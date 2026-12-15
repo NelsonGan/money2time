@@ -27,10 +27,12 @@ Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
     whatsNew: `- Added an Insights tab with spending charts to albums
+- Added Tax Relief to shared ledgers
 - Added the option to not split a group bill
 - Added group payments to the Transactions tab
 - Fixed some entries missing from their album
 - Fixed receipt scans on phones with the wrong clock
+- Fixed App Lock sometimes not unlocking
 
 What gets measured gets managed.`,
   },
@@ -50,10 +52,12 @@ What gets measured gets managed.`,
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
     whatsNew: `- 新增相册洞察标签页，提供支出图表
+- 共享账本新增税务减免
 - 新增群组账单不分摊的选项
 - 新增在交易中显示群组付款
 - 修复了部分记录未显示在所属相册的问题
 - 修复了手机时间不准时无法扫描收据的问题
+- 修复了应用锁有时无法解锁的问题
 
 能衡量，才能管理。`,
   },
@@ -73,10 +77,12 @@ Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
     whatsNew: `- Tab Einblicke mit Ausgabendiagrammen für Alben hinzugefügt
+- Steuervorteile in geteilten Büchern hinzugefügt
 - Option hinzugefügt, eine Gruppenrechnung nicht aufzuteilen
 - Gruppenzahlungen in den Transaktionen hinzugefügt
 - Fehlende Einträge in einigen Alben behoben
 - Belegscans bei falsch gestellter Handyuhr behoben
+- Gelegentlich hängende App-Sperre behoben
 
 Was man messen kann, kann man auch steuern.`,
   },
@@ -96,10 +102,12 @@ Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
     whatsNew: `- Ajout d’un onglet Analyses avec des graphiques de dépenses dans les albums
+- Ajout des Allègements dans les carnets partagés
 - Ajout de l’option pour ne pas partager une addition de groupe
 - Ajout des paiements de groupe dans les transactions
 - Correction d’entrées absentes de leur album
 - Correction des scans de reçus quand l’horloge du téléphone est fausse
+- Correction du verrouillage de l’app parfois bloqué
 
 On ne gère bien que ce que l’on mesure.`,
   },
@@ -119,10 +127,12 @@ Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
     whatsNew: `- Se añadió la pestaña Análisis con gráficos de gastos en los álbumes
+- Se añadieron las Desgravaciones a los libros compartidos
 - Se añadió la opción de no dividir una cuenta del grupo
 - Se añadieron los pagos del grupo a las transacciones
 - Se corrigieron registros que faltaban en su álbum
 - Se corrigió el escaneo de recibos con la hora del teléfono mal configurada
+- Se corrigió el bloqueo de la app que a veces no se desbloqueaba
 
 Lo que no se mide no se puede mejorar.`,
   },
@@ -142,10 +152,12 @@ Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
     whatsNew: `- Adicionada a aba Análises com gráficos de gastos nos álbuns
+- Adicionadas as Deduções fiscais aos livros compartilhados
 - Adicionada a opção de não dividir uma conta do grupo
 - Adicionados os pagamentos do grupo às transações
 - Corrigidos registros que faltavam no seu álbum
 - Corrigida a leitura de recibos com o relógio do celular errado
+- Corrigido o bloqueio do app que às vezes não desbloqueava
 
 O que não se mede não se gerencia.`,
   },
@@ -165,10 +177,12 @@ Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
     whatsNew: `- Aggiunta la scheda Analisi con grafici delle spese negli album
+- Aggiunte le Detrazioni fiscali ai registri condivisi
 - Aggiunta l’opzione per non dividere un conto del gruppo
 - Aggiunti i pagamenti del gruppo alle transazioni
 - Risolte alcune voci mancanti dal loro album
 - Risolta la scansione delle ricevute con l’orologio del telefono sbagliato
+- Risolto il blocco app che a volte non si sbloccava
 
 Ciò che non si misura non si può gestire.`,
   },
@@ -188,10 +202,12 @@ Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
     whatsNew: `- Tabblad Inzichten met uitgavengrafieken in albums toegevoegd
+- Belastingaftrek in gedeelde boeken toegevoegd
 - Optie om een groepsrekening niet te splitsen toegevoegd
 - Groepsbetalingen bij transacties toegevoegd
 - Ontbrekende items in sommige albums verholpen
 - Bonnen scannen met een verkeerde telefoonklok verholpen
+- App-vergrendeling die soms niet ontgrendelde verholpen
 
 Meten is weten.`,
   },
@@ -211,10 +227,12 @@ Meten is weten.`,
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
     whatsNew: `- Добавлена вкладка «Аналитика» с графиками расходов в альбомах
+- Добавлены налоговые вычеты в общие книги
 - Добавлена возможность не делить счёт в группе
 - Добавлены платежи группы в операции
 - Исправлено отсутствие некоторых записей в их альбоме
 - Исправлено сканирование чеков при неверном времени на телефоне
+- Исправлено зависание блокировки приложения
 
 Что измеряют, тем и управляют.`,
   },
@@ -234,10 +252,12 @@ Meten is weten.`,
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
     whatsNew: `- アルバムに支出グラフ付きのインサイトタブを追加しました
+- 共有帳簿で税金の控除を使えるようにしました
 - グループの支払いを割り勘にしないオプションを追加しました
 - グループの精算を取引に表示するようにしました
 - 一部の記録がアルバムに表示されない問題を修正しました
 - 端末の時計がずれているとレシートを読み取れない問題を修正しました
+- アプリロックを解除できないことがある問題を修正しました
 
 測れないものは管理できない。`,
   },
@@ -257,10 +277,12 @@ Meten is weten.`,
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
     whatsNew: `- 앨범에 지출 차트가 있는 인사이트 탭을 추가했습니다
+- 공유 가계부에 세금 공제를 추가했습니다
 - 그룹 청구서를 나누지 않는 옵션을 추가했습니다
 - 그룹 결제를 거래 내역에 표시하도록 했습니다
 - 일부 항목이 앨범에 표시되지 않는 문제를 수정했습니다
 - 휴대폰 시계가 틀리면 영수증 스캔이 안 되는 문제를 수정했습니다
+- 앱 잠금이 가끔 해제되지 않는 문제를 수정했습니다
 
 측정할 수 없으면 관리할 수 없다.`,
   },
@@ -280,10 +302,12 @@ Meten is weten.`,
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
     whatsNew: `- एल्बम में खर्च चार्ट वाला जानकारी टैब जोड़ा
+- साझा बहियों में टैक्स रिलीफ जोड़ा
 - ग्रुप बिल को न बाँटने का विकल्प जोड़ा
 - ग्रुप भुगतान लेनदेन में जोड़े
 - कुछ एंट्री के अपने एल्बम में न दिखने की समस्या ठीक की
 - फ़ोन की घड़ी गलत होने पर रसीद स्कैन की समस्या ठीक की
+- ऐप लॉक के कभी-कभी न खुलने की समस्या ठीक की
 
 जो मापा जाता है, वही सँभाला जाता है।`,
   },
@@ -303,10 +327,12 @@ Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
     whatsNew: `- Menambahkan tab Wawasan dengan grafik pengeluaran di album
+- Menambahkan Keringanan Pajak ke buku bersama
 - Menambahkan opsi untuk tidak membagi tagihan grup
 - Menambahkan pembayaran grup ke transaksi
 - Memperbaiki catatan yang hilang dari albumnya
 - Memperbaiki pemindaian struk saat jam ponsel salah
+- Memperbaiki Kunci Aplikasi yang kadang tidak bisa dibuka
 
 Yang diukur, itulah yang terkelola.`,
   },
@@ -326,10 +352,12 @@ Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
     whatsNew: `- Albümlere harcama grafikleri içeren Analizler sekmesi eklendi
+- Paylaşılan defterlere Vergi İndirimi eklendi
 - Grup hesabını bölmeme seçeneği eklendi
 - Grup ödemeleri işlemlere eklendi
 - Bazı kayıtların albümlerinde görünmemesi giderildi
 - Telefon saati yanlışken fiş taramanın çalışmaması giderildi
+- Uygulama Kilidinin bazen açılmaması giderildi
 
 Ölçülemeyen şey yönetilemez.`,
   },
@@ -349,10 +377,12 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
     whatsNew: `- Thêm tab Thống kê với biểu đồ chi tiêu trong album
+- Thêm Giảm trừ thuế vào sổ dùng chung
 - Thêm tùy chọn không chia hóa đơn nhóm
 - Thêm khoản thanh toán nhóm vào giao dịch
 - Sửa lỗi một số mục không hiện trong album
 - Sửa lỗi quét hóa đơn khi đồng hồ điện thoại bị sai
+- Sửa lỗi Khóa ứng dụng đôi khi không mở được
 
 Đo lường được thì mới quản lý được.`,
   },
@@ -372,10 +402,12 @@ Liên hệ: https://www.money2time.com/contact`,
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
     whatsNew: `- เพิ่มแท็บข้อมูลเชิงลึกพร้อมกราฟค่าใช้จ่ายในอัลบั้ม
+- เพิ่มลดหย่อนภาษีในสมุดบัญชีที่แชร์
 - เพิ่มตัวเลือกไม่หารบิลกลุ่ม
 - เพิ่มการชำระเงินของกลุ่มในรายการ
 - แก้ปัญหาบางรายการไม่แสดงในอัลบั้ม
 - แก้ปัญหาสแกนใบเสร็จไม่ได้เมื่อเวลาในโทรศัพท์ไม่ตรง
+- แก้ปัญหาล็อกแอปบางครั้งปลดล็อกไม่ได้
 
 สิ่งใดวัดได้ สิ่งนั้นจัดการได้`,
   },
@@ -395,10 +427,12 @@ Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
     whatsNew: `- Dodano kartę Analizy z wykresami wydatków w albumach
+- Dodano Ulgi podatkowe do udostępnionych ksiąg
 - Dodano opcję niedzielenia rachunku w grupie
 - Dodano płatności grupy do transakcji
 - Naprawiono brakujące wpisy w niektórych albumach
 - Naprawiono skanowanie paragonów przy złej godzinie w telefonie
+- Naprawiono czasem zawieszającą się blokadę aplikacji
 
 Czego nie można zmierzyć, tym nie można zarządzać.`,
   },
@@ -418,10 +452,12 @@ Czego nie można zmierzyć, tym nie można zarządzać.`,
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
     whatsNew: `- Додано вкладку «Аналітика» з графіками витрат в альбомах
+- Додано податкові пільги до спільних книг
 - Додано можливість не ділити рахунок у групі
 - Додано платежі групи до операцій
 - Виправлено відсутність деяких записів у їхньому альбомі
 - Виправлено сканування чеків за неправильного часу на телефоні
+- Виправлено зависання блокування застосунку
 
 Що вимірюють, тим і керують.`,
   },
@@ -441,10 +477,12 @@ Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
     whatsNew: `- Lade till fliken Insikter med utgiftsdiagram i album
+- Lade till Skatteavdrag i delade kassaböcker
 - Lade till val för att inte dela en gruppnota
 - Lade till gruppbetalningar i transaktioner
 - Åtgärdade poster som saknades i sitt album
 - Åtgärdade kvittoskanning när telefonens klocka går fel
+- Åtgärdade applåset som ibland inte gick att låsa upp
 
 Det som mäts blir gjort.`,
   },
@@ -464,10 +502,12 @@ Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
     whatsNew: `- La til fanen Innsikt med utgiftsdiagrammer i album
+- La til Skattefradrag i delte regnskap
 - La til valg for å ikke dele en grupperegning
 - La til gruppebetalinger i transaksjoner
 - Fikset oppføringer som manglet i albumet sitt
 - Fikset kvitteringsskanning når telefonens klokke går feil
+- Fikset app-låsen som av og til ikke låste opp
 
 Det som måles blir gjort.`,
   },
@@ -487,10 +527,12 @@ Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
     whatsNew: `- Tilføjede fanen Indsigt med udgiftsdiagrammer i albums
+- Tilføjede Skattefradrag i delte regnskaber
 - Tilføjede mulighed for ikke at dele en grupperegning
 - Tilføjede gruppebetalinger i transaktioner
 - Rettede poster der manglede i deres album
 - Rettede kvitteringsscanning når telefonens ur går forkert
+- Rettede app-låsen der nogle gange ikke låste op
 
 Det, der måles, bliver gjort.`,
   },
@@ -510,10 +552,12 @@ Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
     whatsNew: `- Menambah tab Wawasan dengan carta perbelanjaan dalam album
+- Menambah Pelepasan Cukai ke buku dikongsi
 - Menambah pilihan untuk tidak membahagikan bil kumpulan
 - Menambah bayaran kumpulan ke dalam transaksi
 - Membaiki entri yang hilang daripada albumnya
 - Membaiki imbasan resit apabila jam telefon salah
+- Membaiki Kunci Apl yang kadangkala tidak dapat dibuka
 
 Apa yang diukur, itulah yang diurus.`,
   },
@@ -533,10 +577,12 @@ Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
     whatsNew: `- Nagdagdag ng Insights tab na may mga chart ng gastos sa mga album
+- Nagdagdag ng Tax Relief sa mga shared ledger
 - Nagdagdag ng opsyong huwag hatiin ang bill ng grupo
 - Nagdagdag ng mga bayad ng grupo sa mga transaksyon
 - Inayos ang ilang entry na nawawala sa kanilang album
 - Inayos ang pag-scan ng resibo kapag mali ang orasan ng telepono
+- Inayos ang Lock ng App na minsan ay hindi nabubuksan
 
 Ang nasusukat ay napamamahalaan.`,
   },
