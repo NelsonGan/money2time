@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { CategoryEmoji, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 
 import { TaxPill, TaxProgressBar } from './TaxUi';
 
@@ -70,7 +71,10 @@ export function TaxLineRow({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        void triggerHaptic('selection');
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${usedLabel}`}
       className={`flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${

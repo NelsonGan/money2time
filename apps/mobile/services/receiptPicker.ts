@@ -84,6 +84,40 @@ export async function pickAndSaveReceiptImage(source: ReceiptSource): Promise<Pi
   }
 }
 
+export type PickReceiptsResult =
+  | { status: 'saved'; paths: string[] }
+  | { status: 'cancelled' }
+  | { status: 'denied' }
+  | { status: 'failed' };
+
+/**
+ * Like {@link pickAndSaveReceiptImage}, but the photo library and the file
+ * picker take up to `limit` receipts at once (photos and PDFs), stored in the
+ * order picked. The camera takes one.
+ */
+export async function pickAndSaveReceipts(
+  source: ReceiptSource,
+  limit: number,
+): Promise<PickReceiptsResult> {
+  const max = Math.max(1, Math.floor(limit));
+  if (source === 'camera' || max === 1) {
+    const result = await pickAndSaveReceiptImage(source);
+    return result.status === 'saved' ? { status: 'saved', paths: [result.path] } : result;
+  }
+  if (source === 'file') return pickAndSaveReceiptFiles(max);
+  const picked = await pickReceiptAssets(max);
+  if (picked.status !== 'picked') return picked;
+  const paths: string[] = [];
+  try {
+    for (const asset of picked.assets) paths.push(await saveReceiptAsset(asset));
+  } catch {
+    // The ones stored before the failure are kept, so none is left on disk
+    // with nothing pointing at it.
+    Alert.alert(I18n.t('accounts.logo.upload_failed'));
+  }
+  return paths.length > 0 ? { status: 'saved', paths } : { status: 'failed' };
+}
+
 export type PickReceiptAssetsResult =
   | { status: 'picked'; assets: PickedReceiptAsset[] }
   | { status: 'cancelled' }
@@ -130,32 +164,52 @@ export async function pickReceiptAssets(limit: number): Promise<PickReceiptAsset
  * Same results as {@link pickAndSaveReceiptImage}; no permission is needed.
  */
 async function pickAndSaveReceiptFile(): Promise<PickReceiptResult> {
+  const result = await pickAndSaveReceiptFiles(1);
+  return result.status === 'saved' ? { status: 'saved', path: result.paths[0]! } : result;
+}
+
+/**
+ * The file picker for up to `limit` receipts. A PDF over Cloud Sync's size
+ * limit is skipped with an alert; the others are kept.
+ */
+async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResult> {
+  const paths: string[] = [];
   try {
     const result = await withReportedOverlay(() =>
       DocumentPicker.getDocumentAsync({
         type: ['application/pdf', 'image/*'],
         copyToCacheDirectory: true,
-        multiple: false,
+        multiple: limit > 1,
       }),
     );
-    const asset = result.canceled ? null : result.assets?.[0];
-    if (!asset) return { status: 'cancelled' };
-    const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(asset.name ?? '');
-    if (!pdf) {
-      return {
-        status: 'saved',
-        path: await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }),
-      };
+    // The file picker has no limit of its own: past it, files are left out,
+    // and the user is told.
+    const chosen = result.canceled ? [] : (result.assets ?? []);
+    const assets = chosen.slice(0, limit);
+    if (assets.length === 0) return { status: 'cancelled' };
+    if (chosen.length > limit) {
+      Alert.alert(I18n.t('transactions.editor.receipt.too_many', { count: limit }));
     }
-    // Some file providers report no size: read the copy's own.
-    const size = asset.size ?? new File(asset.uri).size;
-    if (size > MAX_RECEIPT_FILE_BYTES) {
-      Alert.alert(I18n.t('transactions.editor.receipt.file_too_large'));
-      return { status: 'failed' };
+    let tooLarge = false;
+    for (const asset of assets) {
+      const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(asset.name ?? '');
+      if (!pdf) {
+        paths.push(await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }));
+        continue;
+      }
+      // Some file providers report no size: read the copy's own.
+      const size = asset.size ?? new File(asset.uri).size;
+      if (size > MAX_RECEIPT_FILE_BYTES) {
+        tooLarge = true;
+        continue;
+      }
+      paths.push(saveReceiptImage(asset.uri, true));
     }
-    return { status: 'saved', path: saveReceiptImage(asset.uri, true) };
+    if (tooLarge) Alert.alert(I18n.t('transactions.editor.receipt.file_too_large'));
   } catch {
     Alert.alert(I18n.t('accounts.logo.upload_failed'));
-    return { status: 'failed' };
   }
+  // The ones stored before a failure are kept, so none is left with nothing
+  // pointing at it.
+  return paths.length > 0 ? { status: 'saved', paths } : { status: 'failed' };
 }

@@ -931,6 +931,77 @@ describe("the choice screen's last change", () => {
   });
 });
 
+describe('tax claims tagged to the same entry', () => {
+  const claim = (id: string) =>
+    app.prepare('SELECT * FROM tax_claims WHERE id = ?').get(id) as
+      | Record<string, unknown>
+      | undefined;
+  /** A claim in the cloud copy, as another phone sent it. */
+  const putCloudClaim = (id: string, amount: number) =>
+    cloud.prepare('INSERT OR REPLACE INTO sync_rows VALUES (?, ?, ?, ?, ?, ?)').run(
+      'tax_claims',
+      id,
+      JSON.stringify({
+        id,
+        profile_id: 'return',
+        relief_key: 'medical_serious',
+        transaction_id: 'clinic',
+        amount,
+        label: 'Clinic',
+        date: '2026-11-05',
+        created_at: '2026-11-06T00:00:00.000Z',
+        updated_at: '2026-11-06T00:00:00.000Z',
+      }),
+      `rev-${id}`,
+      'another-phone',
+      1,
+    );
+  const addLocalClaim = (id: string, amount: number) =>
+    app
+      .prepare(
+        "INSERT INTO tax_claims (id, profile_id, relief_key, transaction_id, amount, label, date, receipt_uri, created_at, updated_at) VALUES (?, 'return', 'medical_serious', 'clinic', ?, 'Dental', '2026-11-05', 'receipts/mine.jpg', ?, ?)",
+      )
+      .run(id, amount, now, now);
+
+  beforeEach(async () => {
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('return', 'default', 'MY', 2026, 'Me', ?, ?)",
+      )
+      .run(now, now);
+    addTransaction('clinic', -450);
+    await engine.syncNow();
+    calls = [];
+  });
+
+  // Every claim is an amount with its own description and receipts, so a
+  // clash on the entry costs the higher id its tag, never the amount.
+  it("keep this phone's amount, untagged, when the other phone's sorts first", async () => {
+    addLocalClaim('z-local', 450);
+    await engine.syncNow();
+    putCloudClaim('a-cloud', 200);
+    remoteChanged = true;
+    await engine.syncNow();
+    expect(claim('a-cloud')).toMatchObject({ transaction_id: 'clinic', amount: 200 });
+    expect(claim('z-local')).toMatchObject({
+      transaction_id: null,
+      amount: 450,
+      receipt_uri: 'receipts/mine.jpg',
+      deleted_at: null,
+    });
+  });
+
+  it("write the other phone's amount untagged when this phone's sorts first", async () => {
+    addLocalClaim('a-local', 450);
+    await engine.syncNow();
+    putCloudClaim('z-cloud', 200);
+    remoteChanged = true;
+    await engine.syncNow();
+    expect(claim('a-local')).toMatchObject({ transaction_id: 'clinic', amount: 450 });
+    expect(claim('z-cloud')).toMatchObject({ transaction_id: null, amount: 200, deleted_at: null });
+  });
+});
+
 describe('exchange rates', () => {
   const addRate = (id: string, quote: string, source: 'api' | 'manual', rate = 1.5) =>
     app

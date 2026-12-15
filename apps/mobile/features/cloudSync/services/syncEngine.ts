@@ -32,6 +32,7 @@ import { reportError } from '~/services/errorReporting';
 import { collectReferencedAssetPaths } from '~/services/userAssetGc';
 import { assetRelativePathFromRef, invalidateCustomUriCache } from '~/services/userAssets';
 import { newId } from '~/utils/id';
+import { assetRefsInColumnValue } from '~/utils/receiptList';
 
 import {
   captureSignature,
@@ -357,15 +358,28 @@ function queueMedia(paths: Iterable<string>, channel: string): void {
 }
 
 /**
+ * Unique indexes whose clash costs the losing row a link instead of the row:
+ * a tax claim is an amount with its own description and receipts, and the
+ * entry tagged to it is one of its fields. Two claims tagged to one entry
+ * (two phones, or a tag moved on one phone while the other still had it)
+ * keep both amounts; the loser loses only its tag.
+ */
+const CLASH_DROPS_COLUMN: Readonly<Partial<Record<string, string>>> = {
+  tax_claims: 'transaction_id',
+};
+
+/**
  * Two phones can each make a row with the same natural key (the week's
  * auto-created budget, an exchange-rate pair, a wage month) under different
  * ids, which the table's unique index refuses. The lower id wins on every
  * phone: a losing local row is retired (soft-deleted, or deleted where the
  * table has no tombstones) and the change queued so the cloud follows; a
- * losing incoming row is skipped. Returns whether the incoming row may be
- * written.
+ * losing incoming row is skipped. Where the clash only drops a link
+ * (`CLASH_DROPS_COLUMN`), the loser keeps its row with that column cleared.
+ * Returns the incoming row to write (maybe with the link cleared), or null.
  */
-function resolveUniqueClashes(table: string, row: Row): boolean {
+function resolveUniqueClashes(table: string, incoming: Row): Row | null {
+  let row = incoming;
   const db = getSQLite();
   const columns = localColumns(table);
   const tombstones = columns.has('deleted_at');
@@ -382,6 +396,8 @@ function resolveUniqueClashes(table: string, row: Row): boolean {
       `SELECT id, ${syncedRowSql(table)} AS synced FROM "${table}" WHERE ${where}`,
       [...index.columns.map((c) => row[c] ?? null), row.id ?? null],
     );
+    const dropped = CLASH_DROPS_COLUMN[table];
+    const dropsLink = !!dropped && index.columns.includes(dropped) && columns.has(dropped);
     for (const clash of clashes) {
       // A row that stays on the phone (a downloaded rate) makes way for a
       // synced one, and the cloud never had it.
@@ -389,7 +405,23 @@ function resolveUniqueClashes(table: string, row: Row): boolean {
         db.runSync(`DELETE FROM "${table}" WHERE id = ?`, [clash.id]);
         continue;
       }
-      if (String(row.id) > clash.id) return false;
+      if (dropsLink && dropped) {
+        if (String(row.id) > clash.id) {
+          // The incoming row is written without the link, and the cloud follows.
+          row = { ...row, [dropped]: null };
+          db.runSync(ENQUEUE_ROW_SQL, [table, String(row.id)]);
+          break;
+        }
+        db.runSync(
+          columns.has('updated_at')
+            ? `UPDATE "${table}" SET "${dropped}" = NULL, updated_at = ? WHERE id = ?`
+            : `UPDATE "${table}" SET "${dropped}" = NULL WHERE id = ?`,
+          columns.has('updated_at') ? [new Date().toISOString(), clash.id] : [clash.id],
+        );
+        db.runSync(ENQUEUE_ROW_SQL, [table, clash.id]);
+        continue;
+      }
+      if (String(row.id) > clash.id) return null;
       if (live) {
         const now = new Date().toISOString();
         db.runSync(
@@ -404,16 +436,20 @@ function resolveUniqueClashes(table: string, row: Row): boolean {
       db.runSync(ENQUEUE_ROW_SQL, [table, clash.id]);
     }
   }
-  return true;
+  return row;
 }
 
 /** Writes one pulled row, keeping this phone's device-local settings. */
-function writeRow(table: string, row: Row, shared = false): boolean {
+function writeRow(table: string, incoming: Row, shared = false): boolean {
   const db = getSQLite();
-  const exists = !!db.getFirstSync('SELECT 1 FROM "' + table + '" WHERE id = ?', [row.id ?? '']);
+  const exists = !!db.getFirstSync('SELECT 1 FROM "' + table + '" WHERE id = ?', [
+    incoming.id ?? '',
+  ]);
   // A settings row only ever updates this phone's own row.
   if (!exists && table === 'settings') return false;
-  if (!resolveUniqueClashes(table, row)) return false;
+  const resolved = resolveUniqueClashes(table, incoming);
+  if (!resolved) return false;
+  const row = resolved;
   // On UPDATE, null-fill absent nullable non-device-local columns so a compact
   // row (omitted never-set nulls) clears any stale local value from a backup
   // restore, cloud reset, or newly attached shared ledger.
@@ -459,10 +495,11 @@ function collectAssetRefs(
 ): void {
   if (!row || !isSyncTable(table)) return;
   for (const column of ASSET_COLUMNS[table] ?? []) {
-    const value = row[column];
-    if (typeof value !== 'string') continue;
-    const rel = assetRelativePathFromRef(value);
-    if (rel && isUserAssetRelativePath(rel) && !except?.has(rel)) into.add(rel);
+    // A column holds one ref, or a JSON array of them (a claim's extra receipts).
+    for (const ref of assetRefsInColumnValue(row[column])) {
+      const rel = assetRelativePathFromRef(ref);
+      if (rel && isUserAssetRelativePath(rel) && !except?.has(rel)) into.add(rel);
+    }
   }
 }
 

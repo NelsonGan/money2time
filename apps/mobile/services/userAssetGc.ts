@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { getSQLite } from '~/lib/db/client';
+import { assetRefsInColumnValue } from '~/utils/receiptList';
 
 import { assetRelativePathFromRef, sweepOrphanUserAssets } from './userAssets';
 
@@ -12,8 +13,10 @@ const BACKFILL_DONE_KEY = 'userAssetGc.backfillDone.v1';
  * (non-soft-deleted) row, across all asset-bearing columns:
  *
  *   - `transactions.receipt_uri`          → `receipts/…`
+ *   - `transactions.extra_receipt_uris`   → a JSON array of `receipts/…`
  *   - `receipt_splits.receipt_image_uri`  → `receipts/…`
  *   - `tax_claims.receipt_uri`            → `receipts/…`
+ *   - `tax_claims.extra_receipt_uris`     → a JSON array of `receipts/…`
  *   - `albums.cover_photo_uri`            → `album-covers/…`
  *   - `albums.icon`                       → `custom:category-icons/…`
  *   - `accounts.goal_cover_uri`           → `goal-covers/…`
@@ -58,6 +61,18 @@ export function collectReferencedAssetPaths(): Set<string> {
   );
   collect(
     `SELECT receipt_uri AS v FROM tax_claims WHERE deleted_at IS NULL AND receipt_uri IS NOT NULL`,
+  );
+  // An entry's and a claim's receipts after the first, JSON arrays (migration 109).
+  const collectList = (sql: string) => {
+    for (const row of db.getAllSync<{ v: string | null }>(sql)) {
+      for (const ref of assetRefsInColumnValue(row.v)) add(ref);
+    }
+  };
+  collectList(
+    `SELECT extra_receipt_uris AS v FROM transactions WHERE deleted_at IS NULL AND extra_receipt_uris IS NOT NULL`,
+  );
+  collectList(
+    `SELECT extra_receipt_uris AS v FROM tax_claims WHERE deleted_at IS NULL AND extra_receipt_uris IS NOT NULL`,
   );
   collect(
     `SELECT cover_photo_uri AS v FROM albums WHERE deleted_at IS NULL AND cover_photo_uri IS NOT NULL`,

@@ -1088,6 +1088,9 @@ const ms = {
         'Bayaran ini kembali kepada baki hutang untuk bil ini. Teruskan?',
       receipt: {
         label: 'Resit',
+        too_many: 'Hanya {{count}} yang pertama ditambah.',
+        thumbnail_label: 'Resit {{index}} daripada {{count}}',
+        add_more: 'Tambah resit',
         add: 'Tambah',
         take_photo: 'Ambil foto',
         choose_from_library: 'Pilih dari pustaka',
@@ -1112,6 +1115,8 @@ const ms = {
         crop_bottom: 'Tepi pangkas bawah',
         crop_bottom_right: 'Sudut pangkas kanan bawah',
         crop_left: 'Tepi pangkas kiri',
+        previous: 'Resit sebelumnya',
+        next: 'Resit seterusnya',
         remove: 'Buang',
         remove_title: 'Buang resit?',
         remove_message: 'Ini menanggalkan imej resit daripada transaksi ini.',
@@ -3158,6 +3163,7 @@ const ms = {
     empty_title: 'Tiada resit lagi',
     empty_message: 'Lampirkan resit pada transaksi untuk melihatnya di sini.',
     no_matches: 'Tiada resit sepadan dengan carian anda.',
+    count_label: 'Resit: {{count}}',
     settings_title: 'Tetapan resit',
     save_scanned_label: 'Simpan resit yang diimbas',
     save_scanned_hint:
@@ -3648,6 +3654,7 @@ const ms = {
     receipts_nudge: '{{count}} tuntutan perlukan resit',
     snap_now: 'Ambil gambar',
     receipt: 'Resit',
+    receipts_count: 'Resit: {{count}}',
     section: {
       income: 'Pendapatan anda',
       more: 'Lagi pelepasan',
@@ -3695,14 +3702,9 @@ const ms = {
       sg_statement_hint:
         'Tiada resit diperlukan. Guna angka pada penyata IR8A, CPF atau bank anda.',
       unconverted: 'Bukan dalam {{currency}}. Tetapkan jumlah yang dituntut.',
-      part_claimed: 'Sebahagian dituntut',
-      open_transaction: 'Buka transaksi',
-      claim_part: 'Tuntut sebahagian',
-      claim_all: 'Tuntut semua',
-      edit_amount: 'Ubah jumlah',
       remove: 'Buang',
       remove_title: 'Buang tuntutan ini?',
-      remove_message: 'Transaksi kekal. Ia cuma tidak dikira di sini lagi.',
+      remove_message: 'Jumlah dan resitnya dibuang. Transaksi yang ditag kekal.',
       amount_title: 'Jumlah dituntut',
       amount_label: 'Jumlah dalam {{currency}}',
       description_label: 'Keterangan',
@@ -3716,6 +3718,17 @@ const ms = {
       guide_title: 'Apa yang dikira',
       allowed_label: 'Dibenarkan',
       not_allowed_label: 'Tidak dibenarkan',
+      tag_title: 'Tag transaksi',
+      untag: 'Buang tag',
+      tag_search: 'Cari transaksi',
+      tag_empty: 'Tiada transaksi untuk ditag pada baris ini tahun ini.',
+      receipts_label: 'Resit',
+      transaction_label: 'Transaksi',
+      change_tag: 'Tukar',
+      remove_entry_receipt:
+        'Resit ini ada pada transaksi yang ditag, jadi ia juga dibuang dari situ.',
+      tagged_a11y: 'Ditag kepada {{name}}',
+      linked_receipt_hint: 'Pada transaksi yang ditag',
     },
     picker: {
       title: 'Tambah ke {{line}}',
@@ -3723,6 +3736,11 @@ const ms = {
       save: 'Simpan',
       selected: '{{count}} dipilih',
       free_left: '{{count}} daripada {{limit}} tuntutan percuma lagi',
+      remove_with_receipts_title: 'Buang jumlah ini?',
+      remove_with_receipts_one:
+        'Salah satunya ada resit yang anda tambah. Resit itu turut dibuang.',
+      remove_with_receipts:
+        '{{count}} daripadanya ada resit yang anda tambah. Resit itu turut dibuang.',
     },
     income: {
       tax_paid: 'Cukai yang sudah dibayar',

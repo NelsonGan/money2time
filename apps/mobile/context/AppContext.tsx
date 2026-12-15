@@ -274,6 +274,7 @@ import {
 import { settingsRepository } from '~/lib/repositories/settingsRepository';
 import {
   type ManualTaxClaimInput,
+  type TaxClaimFromEntry,
   taxReliefRepository,
 } from '~/lib/repositories/taxReliefRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
@@ -404,6 +405,7 @@ import { newId, nowIso } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
+import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
@@ -785,7 +787,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     transactionId: string,
     fields: Pick<
       CreateTransactionInput,
-      'details' | 'receiptUri' | 'sentiment' | 'reimbursable' | 'accountId'
+      'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable' | 'accountId'
     > &
       Partial<TransactionLocationInput>,
   ) => void;
@@ -844,8 +846,14 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     },
   ) => void;
   deleteTaxProfile: (id: string) => void;
-  /** Claims whole entries for one line; an entry on another line of the profile moves. */
-  claimTaxTransactions: (profileId: string, reliefKey: string, transactionIds: string[]) => void;
+  /** Makes an amount from each entry for one line; an entry on another line of the profile moves. */
+  claimTaxTransactions: (
+    profileId: string,
+    reliefKey: string,
+    entries: TaxClaimFromEntry[],
+  ) => void;
+  /** Tags an entry to a claim, or (null) takes its tag off; the entry leaves any other claim. */
+  tagTaxClaim: (claimId: string, transactionId: string | null) => void;
   addManualTaxClaim: (profileId: string, input: ManualTaxClaimInput) => string;
   updateTaxClaim: (
     id: string,
@@ -855,8 +863,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
       label?: string | null;
       date?: string | null;
       note?: string | null;
-      /** A typed-in amount's receipt photo. */
-      receiptUri?: string | null;
+      /** The claim's own receipts, in order (replaces the list). */
+      receiptUris?: string[];
     },
   ) => void;
   removeTaxClaims: (ids: string[]) => void;
@@ -1313,6 +1321,7 @@ function optimisticPaybackTransfer(input: {
     note: input.note,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     sentiment: 'neutral',
     ...NO_REIMBURSEMENT,
     countsAsExpense: false,
@@ -3628,11 +3637,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const claimTaxTransactions = useCallback<AppContextValue['claimTaxTransactions']>(
-    (profileId, reliefKey, transactionIds) =>
-      runMutation(
-        () => taxReliefRepository.claimTransactions(profileId, reliefKey, transactionIds),
-        { refresh: refreshTaxRelief },
-      ),
+    (profileId, reliefKey, entries) =>
+      runMutation(() => taxReliefRepository.claimTransactions(profileId, reliefKey, entries), {
+        refresh: refreshTaxRelief,
+      }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const tagTaxClaim = useCallback<AppContextValue['tagTaxClaim']>(
+    (claimId, transactionId) =>
+      runMutation(() => taxReliefRepository.tagClaim(claimId, transactionId), {
+        refresh: refreshTaxRelief,
+      }),
     [refreshTaxRelief, runMutation],
   );
 
@@ -3895,6 +3911,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Always in the paying account's own currency.
           accountAmount: null,
           receiptUri: null,
+          extraReceiptUris: [],
         },
         getActiveLedgerId(),
       );
@@ -3918,6 +3935,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         note: normalizedInput.note ?? null,
         details: null,
         receiptUri: null,
+        extraReceiptUris: [],
         sentiment: 'neutral',
         reimbursable: false,
         reimbursedAt: null,
@@ -4024,6 +4042,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           toAmount: input.toAmount ?? null,
           accountAmount: computedAccountAmount,
           receiptUri: input.receiptUri ?? null,
+          extraReceiptUris: input.extraReceiptUris ?? [],
         },
         getActiveLedgerId(),
       );
@@ -4047,6 +4066,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
+        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
         reimbursable: normalizedInput.reimbursable ?? false,
         reimbursedAt: normalizedInput.reimbursedAt ?? null,
@@ -5199,6 +5219,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           accountId: input.accountId ?? null,
           details: input.details ?? null,
           receiptUri: input.receiptUri ?? null,
+          extraReceiptUris: input.extraReceiptUris ?? [],
           sentiment: input.sentiment ?? 'neutral',
           reimbursable: input.reimbursable ?? false,
           // Where it happened is the user's own too, never sent to the group.
@@ -5212,6 +5233,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           (!current ||
             (current.details ?? null) !== entry.details ||
             (current.receiptUri ?? null) !== entry.receiptUri ||
+            receiptListColumnValue(current.extraReceiptUris) !==
+              receiptListColumnValue(entry.extraReceiptUris) ||
             (current.sentiment ?? 'neutral') !== entry.sentiment ||
             (current.reimbursable ?? false) !== entry.reimbursable ||
             locationChanges(current, entry))
@@ -5223,6 +5246,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           transactionsRepository.update(existingId, {
             details: entry.details,
             receiptUri: entry.receiptUri,
+            extraReceiptUris: entry.extraReceiptUris,
             sentiment: entry.sentiment,
             reimbursable: entry.reimbursable,
             ...locationInputOf(entry),
@@ -5304,7 +5328,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactionId: string,
       fields: Pick<
         CreateTransactionInput,
-        'details' | 'receiptUri' | 'sentiment' | 'reimbursable' | 'accountId'
+        'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable' | 'accountId'
       > &
         Partial<TransactionLocationInput>,
     ) => {
@@ -5314,6 +5338,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         transactionsRepository.update(transactionId, {
           details: fields.details ?? null,
           receiptUri: fields.receiptUri ?? null,
+          extraReceiptUris: fields.extraReceiptUris ?? [],
           sentiment: fields.sentiment ?? 'neutral',
           reimbursable: fields.reimbursable ?? false,
           ...locationInputOf(fields),
@@ -5803,7 +5828,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // live row, so its file should be reclaimed — otherwise it lingers on disk
       // and rides along in every backup forever.
       const deletedHadReceipt = transactionsRef.current.some(
-        (tx) => idSet.has(tx.id) && !!tx.receiptUri,
+        (tx) => idSet.has(tx.id) && (!!tx.receiptUri || tx.extraReceiptUris.length > 0),
       );
       // With no split or refund to put back, the rows taken out above are the
       // whole change, so only the balances need reading again.
@@ -6150,6 +6175,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         note,
         details: null,
         receiptUri: null,
+        extraReceiptUris: [],
         sentiment: 'neutral',
         ...NO_REIMBURSEMENT,
         reimbursementOfId: id,
@@ -6353,6 +6379,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
+        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
         ...NO_REIMBURSEMENT,
         reimbursable: normalizedInput.reimbursable ?? false,
@@ -7337,6 +7364,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           accountAmount: accountAmountFor(parent.currency, rowPlan.amount),
           details: null,
           receiptUri: null,
+          extraReceiptUris: [],
           dayOrder: null,
           createdAt: paidAtIso,
           updatedAt: paidAtIso,
@@ -8151,14 +8179,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   transactionCountRef.current = transactions.length;
   const getTransactionCount = useCallback(() => transactionCountRef.current, []);
 
-  // Non-reactive count of transactions that carry a receipt image, read on
-  // demand so the editor can gate receipt uploads on the free-plan limit
+  // Non-reactive count of the receipts transactions carry (all of an entry's,
+  // migration 109), read on demand so the editor can gate receipt uploads on the free-plan limit
   // without subscribing to transaction churn.
-  // Typed-in tax amounts keep their own receipt (migration 104); those count too.
+  // Tax claims keep their own receipts (migrations 104 and 109); each counts too.
   const getReceiptCount = useCallback(
     () =>
-      transactionsRef.current.reduce((total, tx) => (tx.receiptUri ? total + 1 : total), 0) +
-      taxClaimsRef.current.reduce((total, claim) => (claim.receiptUri ? total + 1 : total), 0),
+      transactionsRef.current.reduce(
+        (total, tx) => total + allReceipts(tx.receiptUri, tx.extraReceiptUris).length,
+        0,
+      ) + taxClaimsRef.current.reduce((total, claim) => total + claim.receiptUris.length, 0),
     [],
   );
 
@@ -9132,6 +9162,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             updateTaxProfile,
             deleteTaxProfile,
             claimTaxTransactions,
+            tagTaxClaim,
             addManualTaxClaim,
             updateTaxClaim,
             removeTaxClaims,
@@ -9302,6 +9333,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateTaxProfile,
       deleteTaxProfile,
       claimTaxTransactions,
+      tagTaxClaim,
       addManualTaxClaim,
       updateTaxClaim,
       removeTaxClaims,

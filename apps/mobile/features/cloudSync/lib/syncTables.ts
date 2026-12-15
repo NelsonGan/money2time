@@ -179,13 +179,15 @@ export function isUserAssetRelativePath(rel: string): boolean {
 }
 
 /**
- * Columns holding a user image (`receipts/x.jpg`, `custom:account-logos/x.png`).
+ * Columns holding a user image (`receipts/x.jpg`, `custom:account-logos/x.png`),
+ * or a JSON array of them (the `extra_receipt_uris` lists).
  * Keep in step with `collectReferencedAssetPaths` in services/userAssetGc.ts.
  */
 export const ASSET_COLUMNS: Readonly<Partial<Record<SyncTable, readonly string[]>>> = {
-  transactions: ['receipt_uri'],
-  // A typed-in tax claim's receipt (migration 104).
-  tax_claims: ['receipt_uri'],
+  // An entry's first receipt, and a JSON array of the rest (migration 109).
+  transactions: ['receipt_uri', 'extra_receipt_uris'],
+  // A tax claim's first receipt (migration 104) and a JSON array of the rest (109).
+  tax_claims: ['receipt_uri', 'extra_receipt_uris'],
   receipt_splits: ['receipt_image_uri'],
   albums: ['cover_photo_uri', 'icon'],
   accounts: ['logo_id', 'card_design', 'goal_cover_uri', 'goal_emoji'],

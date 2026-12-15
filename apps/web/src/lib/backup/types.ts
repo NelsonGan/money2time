@@ -135,6 +135,12 @@ export type TransactionRow = Row & {
   place_category?: string | null;
   /** The receipt photo's path under user-assets/; null or absent when it has none. */
   receipt_uri?: string | null;
+  /**
+   * Its other receipts, after `receipt_uri`: a JSON array of paths
+   * (`["receipts/a.jpg","receipts/b.pdf"]`, the app's migration 109); null or
+   * absent for none. Read with `rowReceipts` (`receipts.ts`).
+   */
+  extra_receipt_uris?: string | null;
 };
 
 export type TransactionSplitRow = Row & {
@@ -319,16 +325,22 @@ export type TaxClaimRow = Row & {
   profile_id: string;
   /** The line's key (`lifestyle`, `business_expense`). */
   relief_key: string;
-  /** The entry claimed; null for an amount typed in. */
+  /** The entry it is tagged to, if any; null for an amount typed in. */
   transaction_id?: string | null;
-  /** The part claimed, in the profile's currency; null claims the whole entry. */
+  /**
+   * What it claims, in the profile's currency. The app sets it on every claim
+   * now (typed, or taken once from the tagged entry); null only on a claim
+   * from an older app, which claims its whole entry.
+   */
   amount?: number | null;
-  /** A typed-in amount's description and date (`YYYY-MM-DD`). */
+  /** Its description (the app fills it from a tagged entry's note or category) and date (`YYYY-MM-DD`). */
   label?: string | null;
   date?: string | null;
   note?: string | null;
-  /** A typed-in amount's receipt photo (the app's migration 104); absent from an older app. */
+  /** Its own receipt photo (the app's migration 104); absent from an older app. */
   receipt_uri?: string | null;
+  /** Its other receipts, as on a transaction (the app's migration 109); absent from an older app. */
+  extra_receipt_uris?: string | null;
 };
 
 export type UserAsset = { path: string; base64: string };

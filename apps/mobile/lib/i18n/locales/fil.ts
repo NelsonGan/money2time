@@ -1089,6 +1089,9 @@ const fil = {
         'Babalik ang bayad na ito sa natitirang utang para sa bill na ito. Ituloy?',
       receipt: {
         label: 'Resibo',
+        too_many: 'Ang unang {{count}} lang ang naidagdag.',
+        thumbnail_label: 'Resibo {{index}} sa {{count}}',
+        add_more: 'Magdagdag ng mga resibo',
         add: 'Magdagdag',
         take_photo: 'Kumuha ng larawan',
         choose_from_library: 'Pumili mula sa library',
@@ -1113,6 +1116,8 @@ const fil = {
         crop_bottom: 'Ibabang gilid ng crop',
         crop_bottom_right: 'Kanang ibabang sulok ng crop',
         crop_left: 'Kaliwang gilid ng crop',
+        previous: 'Nakaraang resibo',
+        next: 'Susunod na resibo',
         remove: 'Alisin',
         remove_title: 'Alisin ang resibo?',
         remove_message: 'Aalisin nito ang larawan ng resibo sa transaksyong ito.',
@@ -3179,6 +3184,7 @@ const fil = {
     empty_title: 'Wala pang resibo',
     empty_message: 'Maglakip ng resibo sa isang transaksyon para makita ito rito.',
     no_matches: 'Walang resibong tumutugma sa iyong paghahanap.',
+    count_label: 'Mga resibo: {{count}}',
     settings_title: 'Mga setting ng resibo',
     save_scanned_label: 'I-save ang mga na-scan na resibo',
     save_scanned_hint:
@@ -3675,6 +3681,7 @@ const fil = {
     receipts_nudge: '{{count}} claim ang nangangailangan ng resibo',
     snap_now: 'Kunan na',
     receipt: 'Resibo',
+    receipts_count: 'Mga resibo: {{count}}',
     section: {
       income: 'Ang kita mo',
       more: 'Iba pang relief',
@@ -3724,14 +3731,10 @@ const fil = {
       sg_statement_hint:
         'Hindi kailangan ng resibo. Gamitin ang numero sa IR8A, CPF o bank statement mo.',
       unconverted: 'Hindi sa {{currency}}. Itakda ang na-claim na halaga.',
-      part_claimed: 'Bahagi lang ang na-claim',
-      open_transaction: 'Buksan ang transaksyon',
-      claim_part: 'I-claim ang bahagi nito',
-      claim_all: 'I-claim lahat',
-      edit_amount: 'I-edit ang halaga',
       remove: 'Alisin',
       remove_title: 'Alisin ang claim na ito?',
-      remove_message: 'Mananatili ang transaksyon. Hindi na lang ito mabibilang dito.',
+      remove_message:
+        'Aalisin ang halaga at ang mga resibo nito. Mananatili ang naka-tag na transaksyon.',
       amount_title: 'Halagang na-claim',
       amount_label: 'Halaga sa {{currency}}',
       description_label: 'Paglalarawan',
@@ -3746,6 +3749,17 @@ const fil = {
       guide_title: 'Ano ang pasok',
       allowed_label: 'Pasok',
       not_allowed_label: 'Hindi pasok',
+      tag_title: 'I-tag ang isang transaksyon',
+      untag: 'Alisin ang tag',
+      tag_search: 'Maghanap ng transaksyon',
+      tag_empty: 'Walang transaksyong mai-tag sa linyang ito ngayong taon.',
+      receipts_label: 'Mga resibo',
+      transaction_label: 'Transaksyon',
+      change_tag: 'Palitan',
+      remove_entry_receipt:
+        'Nasa naka-tag na transaksyon ang resibong ito, kaya aalisin din ito roon.',
+      tagged_a11y: 'Naka-tag sa {{name}}',
+      linked_receipt_hint: 'Nasa naka-tag na transaksyon',
     },
     picker: {
       title: 'Idagdag sa {{line}}',
@@ -3753,6 +3767,11 @@ const fil = {
       save: 'I-save',
       selected: '{{count}} ang napili',
       free_left: '{{count}} sa {{limit}} libreng claim ang natitira',
+      remove_with_receipts_title: 'Alisin ang mga halagang ito?',
+      remove_with_receipts_one:
+        'May mga resibong idinagdag mo ang isa sa mga ito. Aalisin din ang mga iyon.',
+      remove_with_receipts:
+        'May mga resibong idinagdag mo ang {{count}} sa mga ito. Aalisin din ang mga iyon.',
     },
     income: {
       tax_paid: 'Buwis na nabayaran na',

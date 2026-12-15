@@ -121,6 +121,7 @@ export function AddTransactionScreen({
           firstPayment: {
             details: transaction.details ?? null,
             receiptUri: transaction.receiptUri ?? null,
+            extraReceiptUris: transaction.extraReceiptUris ?? [],
             sentiment: transaction.sentiment,
             reimbursable: transaction.reimbursable ?? false,
             ...locationInputOf(transaction),

@@ -55,6 +55,7 @@ export function othersBillRows(
       note: bill.note,
       details: null,
       receiptUri: null,
+      extraReceiptUris: [],
       recurrencePattern: 'none',
       recurrenceInterval: 1,
       recurrenceEndDate: null,

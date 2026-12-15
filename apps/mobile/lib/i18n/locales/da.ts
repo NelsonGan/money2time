@@ -1085,6 +1085,9 @@ const da = {
         'Denne betaling lægges tilbage på det, der stadig skyldes for denne regning. Fortsæt?',
       receipt: {
         label: 'Kvittering',
+        too_many: 'Kun de første {{count}} blev tilføjet.',
+        thumbnail_label: 'Kvittering {{index}} af {{count}}',
+        add_more: 'Tilføj kvitteringer',
         add: 'Tilføj',
         take_photo: 'Tag billede',
         choose_from_library: 'Vælg fra bibliotek',
@@ -1109,6 +1112,8 @@ const da = {
         crop_bottom: 'Nederste beskæringskant',
         crop_bottom_right: 'Nederste højre beskæringshjørne',
         crop_left: 'Venstre beskæringskant',
+        previous: 'Forrige kvittering',
+        next: 'Næste kvittering',
         remove: 'Fjern',
         remove_title: 'Fjern kvittering?',
         remove_message: 'Dette fjerner kvitteringsbilledet fra denne transaktion.',
@@ -3144,6 +3149,7 @@ const da = {
     empty_title: 'Ingen kvitteringer endnu',
     empty_message: 'Vedhæft en kvittering til en transaktion for at se den her.',
     no_matches: 'Ingen kvitteringer matcher din søgning.',
+    count_label: 'Kvitteringer: {{count}}',
     settings_title: 'Kvitteringsindstillinger',
     save_scanned_label: 'Gem scannede kvitteringer',
     save_scanned_hint:
@@ -3627,6 +3633,7 @@ const da = {
     receipts_nudge: '{{count}} fradrag mangler en kvittering',
     snap_now: 'Tag billede nu',
     receipt: 'Kvittering',
+    receipts_count: 'Kvitteringer: {{count}}',
     section: {
       income: 'Din indkomst',
       more: 'Flere fradrag',
@@ -3676,14 +3683,9 @@ const da = {
       sg_statement_hint:
         'Ingen kvittering nødvendig. Brug tallet fra din IR8A, dit CPF-udtog eller dit kontoudtog.',
       unconverted: 'Ikke i {{currency}}. Angiv det fradragne beløb.',
-      part_claimed: 'Delvist fradraget',
-      open_transaction: 'Åbn transaktion',
-      claim_part: 'Fradrag en del af den',
-      claim_all: 'Fradrag hele beløbet',
-      edit_amount: 'Rediger beløb',
       remove: 'Fjern',
       remove_title: 'Fjern dette fradrag?',
-      remove_message: 'Transaktionen bliver. Den tæller bare ikke længere med her.',
+      remove_message: 'Beløbet og dets kvitteringer fjernes. En tagget transaktion bliver.',
       amount_title: 'Fradraget beløb',
       amount_label: 'Beløb i {{currency}}',
       description_label: 'Beskrivelse',
@@ -3697,6 +3699,17 @@ const da = {
       guide_title: 'Hvad tæller med',
       allowed_label: 'Godkendt',
       not_allowed_label: 'Ikke godkendt',
+      tag_title: 'Tag en transaktion',
+      untag: 'Fjern tag',
+      tag_search: 'Søg i transaktioner',
+      tag_empty: 'Ingen transaktioner at tagge på denne linje i år.',
+      receipts_label: 'Kvitteringer',
+      transaction_label: 'Transaktion',
+      change_tag: 'Skift',
+      remove_entry_receipt:
+        'Denne kvittering ligger på den taggede transaktion, så den fjernes også derfra.',
+      tagged_a11y: 'Tagget til {{name}}',
+      linked_receipt_hint: 'På den taggede transaktion',
     },
     picker: {
       title: 'Føj til {{line}}',
@@ -3704,6 +3717,11 @@ const da = {
       save: 'Gem',
       selected: '{{count}} valgt',
       free_left: '{{count}} af {{limit}} gratis fradrag tilbage',
+      remove_with_receipts_title: 'Fjern disse beløb?',
+      remove_with_receipts_one:
+        'Et af dem har kvitteringer, du har tilføjet. De fjernes sammen med det.',
+      remove_with_receipts:
+        '{{count}} af dem har kvitteringer, du har tilføjet. De fjernes sammen med dem.',
     },
     income: {
       tax_paid: 'Allerede betalt skat',

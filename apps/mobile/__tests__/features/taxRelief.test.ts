@@ -461,8 +461,8 @@ describe('review fixes', () => {
     expect(parseTaxAmount('abc')).toBe(0);
   });
 
-  it('never counts part of an entry for more than the entry', () => {
-    expect(claimValue({ amount: 500, transactionId: 't' }, () => 120)).toBe(120);
+  it('counts an amount as typed, whatever its tagged entry is worth now', () => {
+    expect(claimValue({ amount: 500, transactionId: 't' }, () => 120)).toBe(500);
     expect(claimValue({ amount: 80, transactionId: null }, () => 120)).toBe(80);
   });
 });

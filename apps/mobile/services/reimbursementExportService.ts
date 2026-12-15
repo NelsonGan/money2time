@@ -11,6 +11,7 @@ import {
 import { withReportedOverlay } from '~/services/overlayPresence';
 import type { TransactionWithRelations } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
+import { allReceipts } from '~/utils/receiptList';
 import { buildXlsx, type XlsxCell, xlsxDate, type XlsxSheet } from '~/utils/xlsx';
 
 /**
@@ -45,7 +46,10 @@ export function buildReimbursementSheet(
         transaction.currency,
         transaction.reportingAmount,
         transaction.reportingCurrency,
-        transaction.receiptUri ? labels.yes : labels.no,
+        // Any of its receipts (the first, or one after it).
+        allReceipts(transaction.receiptUri, transaction.extraReceiptUris).length > 0
+          ? labels.yes
+          : labels.no,
       ];
     });
   return { name: sheetName, columns: headerRow(labels, REIMBURSEMENT_COLUMNS), rows };

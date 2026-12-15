@@ -89,6 +89,7 @@ function transaction(overrides: Partial<TransactionWithRelations>): TransactionW
     accountAmount: null,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     date: overrides.date ?? '2026-06-03T12:00:00.000Z',
     accountId: null,
     fromAccountId: null,

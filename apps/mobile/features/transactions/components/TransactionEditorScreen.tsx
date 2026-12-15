@@ -79,6 +79,7 @@ import {
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { InfoTooltipButton } from '~/components/ui/info-tooltip';
+import { ReceiptThumbnailStrip } from '~/components/ui/ReceiptThumbnailStrip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
 import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
@@ -135,6 +136,16 @@ import {
   pickPaybackAccountId,
 } from '~/features/transactions/lib/entryDefaults';
 import { resolveNoteChange } from '~/features/transactions/lib/noteSuggestionPick';
+import {
+  appendReceipts,
+  pendingReceiptCount,
+  receiptPickLimit,
+  receiptsDroppedByChange,
+  receiptsToDeleteOnDiscard,
+  receiptsToDeleteOnSave,
+  removeReceiptAt,
+  replaceReceiptAt,
+} from '~/features/transactions/lib/receiptDraft';
 import { draftPayer } from '~/features/transactions/lib/splitPayer';
 import {
   confirmsSplitBeforeAdd,
@@ -193,6 +204,7 @@ import {
 import { newId } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { perfInteraction } from '~/utils/perfTrace';
+import { allReceipts, splitReceipts } from '~/utils/receiptList';
 import {
   RECURRENCE_FREQUENCIES,
   type RecurrenceFrequency,
@@ -264,6 +276,8 @@ const NOTE_SUGGESTIONS_GAP = 8;
 // The options panel is pulled up into the COLLAPSE_PEEK air above the keypad
 // slot; the details box's keyboard lift is measured from it.
 const OPTIONS_PANEL_PULL_UP = 16;
+/** Edge of a receipt thumbnail in the editor's strip of them. */
+const RECEIPT_TRAY_THUMB_SIZE = 88;
 // Air left between the expanded details box and the top of the keyboard.
 const DETAILS_KEYBOARD_GAP = 12;
 // The expanded details box's height before it grows with the text.
@@ -443,8 +457,10 @@ interface TransactionEditorInitialValues {
   note: string;
   /** The longer free-text note kept beside `note`. */
   details: string;
-  /** Stored receipt relative path (e.g. `receipts/9f3c.jpg`), or null. */
+  /** Stored receipt relative path (e.g. `receipts/9f3c.jpg`), or null: the first receipt. */
   receiptUri: string | null;
+  /** The entry's receipts after the first, in order. */
+  extraReceiptUris?: string[];
   sentiment: TransactionSentiment;
   /** The "to be reimbursed" tick. */
   reimbursable: boolean;
@@ -1003,8 +1019,12 @@ export function TransactionEditorScreen({
   const [sentiment, setSentiment] = useState<TransactionSentiment>(
     initialValues?.sentiment ?? 'neutral',
   );
-  // Optional receipt image (relative path within the user-assets store).
-  const [receiptUri, setReceiptUri] = useState<string | null>(initialValues?.receiptUri ?? null);
+  // The entry's receipts (relative paths within the user-assets store), in
+  // order: the first saves as `receiptUri`, the rest as `extraReceiptUris`.
+  const [initialReceipts] = useState(() =>
+    allReceipts(initialValues?.receiptUri, initialValues?.extraReceiptUris),
+  );
+  const [receipts, setReceipts] = useState<string[]>(initialReceipts);
   // Where it happened. `locationSource` is how it was chosen; 'auto' is the
   // tag a new expense starts with, which a save keeps only while it is still
   // an expense dated today. An edit sends the location only once the user
@@ -1093,53 +1113,104 @@ export function TransactionEditorScreen({
     void triggerHaptic('selection');
     setPickedMemberId(next);
   }, []);
-  // The receipt that was persisted when the editor opened. Used so editing the
-  // attachment cleans up orphaned files (the prior one on disk) without deleting
-  // the originally-saved file until the change is actually committed via Save.
-  const persistedReceiptRef = useRef<string | null>(initialValues?.receiptUri ?? null);
-  // Mirror of the current receipt + whether it was committed via Save, read by
+  // The receipts saved when the editor opened. A file picked since is the
+  // editor's until Save: replacing or removing it deletes it at once, and
+  // closing without saving deletes it. A saved one goes only once a Save
+  // drops it (features/transactions/lib/receiptDraft.ts).
+  const persistedReceiptsRef = useRef<string[]>(initialReceipts);
+  // Mirror of the current list + whether it was committed via Save, read by
   // the unmount cleanup so closing without saving doesn't leave an orphan file.
-  const receiptUriRef = useRef<string | null>(initialValues?.receiptUri ?? null);
+  const receiptsRef = useRef<string[]>(initialReceipts);
   const receiptCommittedRef = useRef(false);
-  const handleReceiptChange = useCallback((nextReceiptUri: string | null) => {
-    setReceiptUri((prev) => {
-      // Drop an in-session temp (a file saved this session that isn't the
-      // originally-persisted one) the moment it's replaced or removed.
-      if (prev && prev !== persistedReceiptRef.current && prev !== nextReceiptUri) {
-        deleteReceiptImage(prev);
-      }
-      return nextReceiptUri;
-    });
-    receiptUriRef.current = nextReceiptUri;
+  const handleReceiptsChange = useCallback((next: string[]) => {
+    for (const path of receiptsDroppedByChange(
+      receiptsRef.current,
+      next,
+      persistedReceiptsRef.current,
+    )) {
+      deleteReceiptImage(path);
+    }
+    receiptsRef.current = next;
+    setReceipts(next);
   }, []);
   // The viewfinder takes over the numpad slot while it is open, so the amount
   // and note stay on screen behind the shot being framed.
   const [receiptCameraOpen, setReceiptCameraOpen] = useState(false);
-  const handleAddReceipt = useCallback(() => {
-    // Attaching a receipt adds a new one to the free-plan total unless this
-    // transaction already has a persisted receipt (that row is already counted,
-    // so replacing it doesn't grow the total). Gate the former case only.
-    if (!persistedReceiptRef.current && !checkLimit('receipts', getReceiptCount())) {
-      return;
-    }
-    void triggerHaptic('selection');
+  // Which receipt the open viewfinder replaces, or null to add more.
+  const [receiptReplaceIndex, setReceiptReplaceIndex] = useState<number | null>(null);
+  // The strip of the entry's receipts, in the numpad's slot like the options.
+  const [receiptTrayOpen, setReceiptTrayOpen] = useState(false);
+  const openReceiptCamera = useCallback((replaceIndex: number | null) => {
     // No "camera or library?" prompt: the inline viewfinder carries its own
-    // album button, so the choice is one tap away instead of a dialog away.
+    // album and Files buttons, so the choice is one tap away instead of a
+    // dialog away.
+    setReceiptReplaceIndex(replaceIndex);
     setNumpadExpanded(true);
     setOptionsOpen(false);
     setReceiptCameraOpen(true);
-  }, [checkLimit, getReceiptCount]);
-  const handleReceiptCaptured = useCallback(
-    (path: string) => {
-      setReceiptCameraOpen(false);
-      handleReceiptChange(path);
+  }, []);
+  // How many receipts the viewfinder's album / Files may take at once: what
+  // the free plan leaves, counting the ones picked here and not saved yet.
+  const receiptCountWithPending = useCallback(
+    () =>
+      getReceiptCount() + pendingReceiptCount(receiptsRef.current, persistedReceiptsRef.current),
+    [getReceiptCount],
+  );
+  const [receiptPickMax, setReceiptPickMax] = useState(1);
+  const handleAddReceipt = useCallback(() => {
+    // Every receipt added counts toward the free plan's total.
+    const count = receiptCountWithPending();
+    if (!checkLimit('receipts', count)) return;
+    void triggerHaptic('selection');
+    setReceiptPickMax(receiptPickLimit(isPro, count));
+    openReceiptCamera(null);
+  }, [checkLimit, isPro, openReceiptCamera, receiptCountWithPending]);
+  // Swapping one the entry keeps does not grow the count: one pick, no gate.
+  const handleReplaceReceipt = useCallback(
+    (index: number) => {
+      void triggerHaptic('selection');
+      setReceiptPickMax(1);
+      openReceiptCamera(index);
     },
-    [handleReceiptChange],
+    [openReceiptCamera],
+  );
+  const handleReceiptsSaved = useCallback(
+    (paths: string[]) => {
+      setReceiptCameraOpen(false);
+      if (paths.length === 0) return;
+      void triggerHaptic('success');
+      const current = receiptsRef.current;
+      const next =
+        receiptReplaceIndex !== null
+          ? replaceReceiptAt(current, receiptReplaceIndex, paths[0]!)
+          : appendReceipts(current, paths);
+      handleReceiptsChange(next);
+      // Several now: the strip shows them (it was open already when adding
+      // from it). The first one alone goes back to the keypad, as before.
+      if (next.length > 1) setReceiptTrayOpen(true);
+      setReceiptReplaceIndex(null);
+    },
+    [handleReceiptsChange, receiptReplaceIndex],
+  );
+  const handleReceiptCaptured = useCallback(
+    (path: string) => handleReceiptsSaved([path]),
+    [handleReceiptsSaved],
   );
   const closeReceiptCamera = useCallback(() => {
     void triggerHaptic('selection');
     setReceiptCameraOpen(false);
+    setReceiptReplaceIndex(null);
   }, []);
+  const toggleReceiptTray = useCallback(() => {
+    setNumpadExpanded(true);
+    setOptionsOpen(false);
+    setReceiptTrayOpen((open) => !open);
+  }, []);
+  const closeReceiptTray = useCallback(() => {
+    void triggerHaptic('selection');
+    setReceiptTrayOpen(false);
+  }, []);
+  const receiptThumbnails = useMemo(() => receipts.map((path) => ({ path })), [receipts]);
   // Flagging an expense as reimbursable is the Pro gate for the feature. The
   // Reimbursements page itself stays open to everyone, and unticking is never
   // gated, so a lapsed subscriber can always clear a flag they already set.
@@ -1170,11 +1241,15 @@ export function TransactionEditorScreen({
     // or it would open off-screen.
     setNumpadExpanded(true);
     setReceiptCameraOpen(false);
+    setReceiptTrayOpen(false);
     setOptionsOpen((open) => !open);
   }, []);
-  // Full-screen preview opened from the action row's view-receipt button.
-  const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
+  // Full-screen preview of one receipt, opened from the strip: the index shown.
+  const [receiptViewerIndex, setReceiptViewerIndex] = useState<number | null>(null);
+  const viewedReceipt = receiptViewerIndex !== null ? (receipts[receiptViewerIndex] ?? null) : null;
   const handleRemoveReceipt = useCallback(() => {
+    const index = receiptViewerIndex;
+    if (index === null) return;
     void triggerHaptic('warning');
     Alert.alert(
       I18n.t('transactions.editor.receipt.remove_title'),
@@ -1185,31 +1260,37 @@ export function TransactionEditorScreen({
           text: I18n.t('transactions.editor.receipt.remove'),
           style: 'destructive',
           onPress: () => {
-            setReceiptViewerVisible(false);
-            handleReceiptChange(null);
+            setReceiptViewerIndex(null);
+            const next = removeReceiptAt(receiptsRef.current, index);
+            handleReceiptsChange(next);
+            if (next.length === 0) setReceiptTrayOpen(false);
           },
         },
       ],
     );
-  }, [handleReceiptChange]);
+  }, [handleReceiptsChange, receiptViewerIndex]);
   const handleCropReceipt = useCallback(
     (croppedFileUri: string) => {
-      handleReceiptChange(saveReceiptImage(croppedFileUri));
+      const index = receiptViewerIndex;
+      if (index === null) return;
+      handleReceiptsChange(
+        replaceReceiptAt(receiptsRef.current, index, saveReceiptImage(croppedFileUri)),
+      );
     },
-    [handleReceiptChange],
+    [handleReceiptsChange, receiptViewerIndex],
   );
-  // On unmount: if the editor closed without committing a Save, delete a
-  // freshly-picked file that never became the persisted attachment (create-mode
-  // attach-then-cancel, or a replace that was abandoned). The persisted file is
-  // left untouched — its row may still reference it.
+  // On unmount: if the editor closed without committing a Save, delete the
+  // files picked here that never became the saved attachments (create-mode
+  // attach-then-cancel, or a replace that was abandoned). The saved files are
+  // left untouched: the row still references them.
   useEffect(
     () => () => {
-      if (
-        !receiptCommittedRef.current &&
-        receiptUriRef.current &&
-        receiptUriRef.current !== persistedReceiptRef.current
-      ) {
-        deleteReceiptImage(receiptUriRef.current);
+      if (receiptCommittedRef.current) return;
+      for (const path of receiptsToDeleteOnDiscard(
+        receiptsRef.current,
+        persistedReceiptsRef.current,
+      )) {
+        deleteReceiptImage(path);
       }
     },
     [],
@@ -2802,7 +2883,7 @@ export function TransactionEditorScreen({
           toAccountId: null,
           note: resolvedNote,
           details: resolvedDetails,
-          receiptUri,
+          ...splitReceipts(receipts),
           sentiment,
           // Only an expense can be reimbursed; income keeps the column false so
           // switching type does not leave a stale flag behind.
@@ -3014,8 +3095,8 @@ export function TransactionEditorScreen({
       }
 
       const finishSave = () => {
-        if (persistedReceiptRef.current && persistedReceiptRef.current !== receiptUri) {
-          deleteReceiptImage(persistedReceiptRef.current);
+        for (const path of receiptsToDeleteOnSave(receipts, persistedReceiptsRef.current)) {
+          deleteReceiptImage(path);
         }
         if (preparedSubmitPayload) onSubmitReady?.(preparedSubmitPayload);
         void triggerHaptic('success');
@@ -3110,9 +3191,11 @@ export function TransactionEditorScreen({
         // The captured payload already owns the receipt — detach it from the
         // editor without deleting the file, and reset the commit flag so the
         // next (not-yet-saved) entry starts clean.
-        receiptUriRef.current = null;
+        receiptsRef.current = [];
+        persistedReceiptsRef.current = [];
         receiptCommittedRef.current = false;
-        setReceiptUri(null);
+        setReceipts([]);
+        setReceiptTrayOpen(false);
         setAmount('');
         setAmountExpression('');
         setNote('');
@@ -3401,6 +3484,7 @@ export function TransactionEditorScreen({
     (type === 'transfer' ? transferCountsAsExpense : type === 'expense' && reimbursable);
   // Receipt attach rides at the right end of the action row (money-in/out).
   const showReceiptButton = useStickyNumpad && (type === 'expense' || type === 'income');
+  const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
   // A transfer's fee. A recurring rule sets it from the Fee row under To instead.
   const showTransferFeeButton = useStickyNumpad && isTransferType;
   // Currency now lives on the amount card, not the action row.
@@ -3600,6 +3684,7 @@ export function TransactionEditorScreen({
       // keyboard). Whatever was borrowing the pad's slot steps aside.
       setNumpadExpanded(true);
       setOptionsOpen(false);
+      setReceiptTrayOpen(false);
       activateField(null);
       return;
     }
@@ -5391,24 +5476,37 @@ export function TransactionEditorScreen({
                 </Pressable>
               ) : null}
               {showReceiptButton ? (
-                // Once a receipt is attached the camera turns into a view button;
-                // replace/remove then live inside the full-screen preview.
+                // Once a receipt is attached the camera turns into a receipts
+                // button: it opens the strip of them in the keypad's slot, where
+                // each opens in the full-screen preview (replace / crop / remove)
+                // and Add takes more.
                 <Pressable
                   onPress={() => {
+                    if (receipts.length === 0) {
+                      handleAddReceipt();
+                      return;
+                    }
                     void triggerHaptic('selection');
-                    if (receiptUri) setReceiptViewerVisible(true);
-                    else handleAddReceipt();
+                    toggleReceiptTray();
                   }}
                   accessibilityRole="button"
                   accessibilityLabel={I18n.t('transactions.editor.receipt.label')}
+                  accessibilityValue={
+                    receipts.length > 1
+                      ? { text: I18n.t('receipts.count_label', { count: receipts.length }) }
+                      : undefined
+                  }
+                  accessibilityState={
+                    receipts.length > 0 ? { expanded: receiptTrayVisible } : undefined
+                  }
                   className={cn(
                     'h-9 flex-row items-center justify-center gap-1.5 rounded-full border active:opacity-70',
-                    receiptUri
+                    receipts.length > 0
                       ? 'border-primary/40 bg-primary/15 px-3.5'
                       : 'w-9 border-border/30 bg-secondary/60',
                   )}
                 >
-                  {receiptUri ? (
+                  {receipts.length > 0 ? (
                     <>
                       {isFlatIcons ? (
                         <ReceiptText size={15} color={themeColors.primary} />
@@ -5418,6 +5516,17 @@ export function TransactionEditorScreen({
                       <Text variant="caption" className="font-medium text-primary">
                         {I18n.t('transactions.editor.receipt.label')}
                       </Text>
+                      {receipts.length > 1 ? (
+                        <View className="h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+                          <Text
+                            variant="label"
+                            className="font-semibold text-primary-foreground"
+                            style={{ fontVariant: ['tabular-nums'] }}
+                          >
+                            {receipts.length}
+                          </Text>
+                        </View>
+                      ) : null}
                     </>
                   ) : (
                     <Camera size={16} color={themeColors.textMuted} />
@@ -5761,7 +5870,8 @@ export function TransactionEditorScreen({
                     <InlineReceiptCamera
                       viewfinderHeight={numpadBodyHeight + 12}
                       onCaptured={handleReceiptCaptured}
-                      onFilePicked={handleReceiptCaptured}
+                      albumPickLimit={receiptPickMax}
+                      onSavedMany={handleReceiptsSaved}
                       onClose={closeReceiptCamera}
                     />
                   </Suspense>
@@ -5885,6 +5995,38 @@ export function TransactionEditorScreen({
                         />
                       )}
                     </ScrollView>
+                  ) : receiptTrayVisible ? (
+                    /* The entry's receipts take the keypad's place, as the
+                       options do: tap one to see, replace, crop or remove it,
+                       or Add for more. Save stays underneath. */
+                    <View
+                      className="flex-1 px-5"
+                      style={{ marginTop: -OPTIONS_PANEL_PULL_UP }}
+                      testID="editor-receipt-tray"
+                    >
+                      <View className="mb-2 flex-row items-center justify-between px-1">
+                        <Text variant="caption" tone="muted" className="uppercase">
+                          {`${I18n.t('receipts.title')} · ${receipts.length}`}
+                        </Text>
+                        <Pressable
+                          onPress={closeReceiptTray}
+                          accessibilityRole="button"
+                          hitSlop={8}
+                          className="active:opacity-70"
+                        >
+                          <Text variant="caption" tone="primary" className="font-semibold">
+                            {I18n.t('common.done')}
+                          </Text>
+                        </Pressable>
+                      </View>
+                      <ReceiptThumbnailStrip
+                        receipts={receiptThumbnails}
+                        onPressReceipt={setReceiptViewerIndex}
+                        onAdd={handleAddReceipt}
+                        size={RECEIPT_TRAY_THUMB_SIZE}
+                        testID="editor-receipt-strip"
+                      />
+                    </View>
                   ) : (
                     <NumpadPanel
                       compact
@@ -6098,15 +6240,19 @@ export function TransactionEditorScreen({
         />
       ) : null}
       <ReceiptViewerModal
-        visible={receiptViewerVisible}
-        fileUri={getReceiptUri(receiptUri)}
-        onClose={() => setReceiptViewerVisible(false)}
+        visible={viewedReceipt !== null}
+        fileUri={getReceiptUri(viewedReceipt)}
+        onClose={() => setReceiptViewerIndex(null)}
         onReplace={() => {
-          setReceiptViewerVisible(false);
-          handleAddReceipt();
+          const index = receiptViewerIndex;
+          setReceiptViewerIndex(null);
+          if (index !== null) handleReplaceReceipt(index);
         }}
         onCrop={handleCropReceipt}
         onRemove={handleRemoveReceipt}
+        index={receiptViewerIndex ?? 0}
+        count={receipts.length}
+        onChangeIndex={setReceiptViewerIndex}
       />
       {instalmentsOffered ? (
         <InstalmentSheet

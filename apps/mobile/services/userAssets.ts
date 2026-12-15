@@ -21,7 +21,10 @@ import { newId } from '~/utils/id';
  *     payment-qr/<id>.<ext>      ← settings.payment_qr_uri
  *     receipts/<id>.<ext>        ← transactions.receipt_uri,
  *                                  receipt_splits.receipt_image_uri,
- *                                  tax_claims.receipt_uri
+ *                                  transactions.extra_receipt_uris,
+ *                                  tax_claims.receipt_uri,
+ *                                  tax_claims.extra_receipt_uris
+ *                                  (the two lists are JSON arrays)
  *     subscription-logos/<id>.<ext> ← recurring_rules.logo_id
  *
  * Logo/icon kinds are referenced with a `custom:` prefix followed by the path

@@ -1090,6 +1090,9 @@ const it = {
         'Questo pagamento torna su quanto resta da pagare per questo conto. Continuare?',
       receipt: {
         label: 'Ricevuta',
+        too_many: 'Sono stati aggiunti solo i primi {{count}}.',
+        thumbnail_label: 'Ricevuta {{index}} di {{count}}',
+        add_more: 'Aggiungi ricevute',
         add: 'Aggiungi',
         take_photo: 'Scatta foto',
         choose_from_library: 'Scegli dalla libreria',
@@ -1114,6 +1117,8 @@ const it = {
         crop_bottom: 'Bordo di ritaglio inferiore',
         crop_bottom_right: 'Angolo di ritaglio in basso a destra',
         crop_left: 'Bordo di ritaglio sinistro',
+        previous: 'Ricevuta precedente',
+        next: 'Ricevuta successiva',
         remove: 'Rimuovi',
         remove_title: 'Rimuovere la ricevuta?',
         remove_message: 'Questo rimuove l’immagine della ricevuta da questa transazione.',
@@ -3155,6 +3160,7 @@ const it = {
     empty_title: 'Ancora nessuna ricevuta',
     empty_message: 'Allega una ricevuta a una transazione per vederla qui.',
     no_matches: 'Nessuna ricevuta corrisponde alla tua ricerca.',
+    count_label: 'Ricevute: {{count}}',
     settings_title: 'Impostazioni ricevute',
     save_scanned_label: 'Salva ricevute scansionate',
     save_scanned_hint:
@@ -3643,6 +3649,7 @@ const it = {
     receipts_nudge: '{{count}} richieste hanno bisogno di una ricevuta',
     snap_now: 'Scatta ora',
     receipt: 'Ricevuta',
+    receipts_count: 'Ricevute: {{count}}',
     section: {
       income: 'Il tuo reddito',
       more: 'Altre detrazioni',
@@ -3690,14 +3697,10 @@ const it = {
       sg_statement_hint:
         'Nessuna ricevuta necessaria. Usa la cifra del tuo IR8A, CPF o estratto conto bancario.',
       unconverted: 'Non in {{currency}}. Imposta l’importo richiesto.',
-      part_claimed: 'Richiesta in parte',
-      open_transaction: 'Apri transazione',
-      claim_part: 'Richiedi una parte',
-      claim_all: 'Richiedi tutto',
-      edit_amount: 'Modifica importo',
       remove: 'Rimuovi',
       remove_title: 'Rimuovere questa richiesta?',
-      remove_message: 'La transazione resta. Semplicemente non conta più qui.',
+      remove_message:
+        'L’importo e le sue ricevute vengono rimossi. Una transazione collegata resta.',
       amount_title: 'Importo richiesto',
       amount_label: 'Importo in {{currency}}',
       description_label: 'Descrizione',
@@ -3711,6 +3714,17 @@ const it = {
       guide_title: 'Cosa conta',
       allowed_label: 'Ammesso',
       not_allowed_label: 'Non ammesso',
+      tag_title: 'Collega una transazione',
+      untag: 'Scollega',
+      tag_search: 'Cerca transazioni',
+      tag_empty: 'Nessuna transazione da collegare a questa voce quest’anno.',
+      receipts_label: 'Ricevute',
+      transaction_label: 'Transazione',
+      change_tag: 'Cambia',
+      remove_entry_receipt:
+        'Questa ricevuta è sulla transazione collegata, quindi viene tolta anche da lì.',
+      tagged_a11y: 'Collegato a {{name}}',
+      linked_receipt_hint: 'Sulla transazione collegata',
     },
     picker: {
       title: 'Aggiungi a {{line}}',
@@ -3718,6 +3732,11 @@ const it = {
       save: 'Salva',
       selected: '{{count}} selezionate',
       free_left: '{{count}} richieste gratuite su {{limit}} rimaste',
+      remove_with_receipts_title: 'Rimuovere questi importi?',
+      remove_with_receipts_one:
+        'Uno di questi ha ricevute che hai aggiunto. Vengono rimosse insieme.',
+      remove_with_receipts:
+        '{{count}} di questi hanno ricevute che hai aggiunto. Vengono rimosse insieme.',
     },
     income: {
       tax_paid: 'Imposta già pagata',

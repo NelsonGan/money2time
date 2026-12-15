@@ -88,6 +88,8 @@ export interface CreateTransactionInput {
   details?: string | null;
   /** Relative path of an attached receipt image, e.g. `receipts/9f3c.jpg`. */
   receiptUri?: string | null;
+  /** The entry's receipts after the first, in order (photos or PDFs). */
+  extraReceiptUris?: string[];
   sentiment?: TransactionSentiment;
   /** Marks an expense as one someone else will pay back. */
   reimbursable?: boolean;
@@ -753,6 +755,7 @@ class TransactionsRepository {
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
+        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
         reimbursable: normalizedInput.reimbursable ?? false,
         reimbursedAt: normalizedInput.reimbursedAt ?? null,

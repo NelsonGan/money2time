@@ -10,6 +10,7 @@ import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursemen
 import type { AccountType, BudgetPeriod, TransactionWithRelations } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { getNetAssetContribution, isLiabilityAccountType } from '~/utils/accountBalances';
+import { allReceipts } from '~/utils/receiptList';
 import {
   projectRecurringOccurrences,
   recurringAmountPerMonth,
@@ -293,7 +294,10 @@ function passes(item: FlowItem, filters: Filters): boolean {
     if (!item.tx.reimbursable) return false;
     if ((filters.reimbursement === 'paid') !== Boolean(item.tx.reimbursedAt)) return false;
   }
-  if (filters.receipt !== undefined && Boolean(item.tx.receiptUri) !== filters.receipt)
+  if (
+    filters.receipt !== undefined &&
+    allReceipts(item.tx.receiptUri, item.tx.extraReceiptUris).length > 0 !== filters.receipt
+  )
     return false;
   return true;
 }

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ImageOff, SquarePen } from 'lucide-react-native';
+import { Files, ImageOff, SquarePen } from 'lucide-react-native';
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -17,6 +17,8 @@ interface ReceiptCardProps {
   transaction: TransactionWithRelations;
   /** Receipt image file URI, pre-resolved by the parent (null when missing on disk). */
   receiptFileUri: string | null;
+  /** How many receipts the entry keeps: above one, a badge shows the count. */
+  receiptCount?: number;
   /** Amount already formatted for the active display mode (money or time). */
   amountText: string;
   isTimeMode: boolean;
@@ -40,6 +42,7 @@ const NEUTRAL_COLOR = '#FFFFFF';
 export const ReceiptCard = memo(function ReceiptCardImpl({
   transaction,
   receiptFileUri,
+  receiptCount = 1,
   amountText,
   isTimeMode,
   onOpenReceipt,
@@ -71,6 +74,11 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
       onPressOut={handlePressOut}
       accessibilityRole="button"
       accessibilityLabel={I18n.t('receipts.view_receipt')}
+      accessibilityValue={
+        receiptCount > 1
+          ? { text: I18n.t('receipts.count_label', { count: receiptCount }) }
+          : undefined
+      }
     >
       <Animated.View
         style={[animatedStyle, { aspectRatio: 3 / 4 }]}
@@ -102,6 +110,24 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
             </Text>
           </View>
         )}
+
+        {/* Several receipts: their count, top-left. The viewer pages through them. */}
+        {receiptCount > 1 ? (
+          <View
+            className="absolute left-2 top-2 h-8 flex-row items-center gap-1 rounded-full px-2.5"
+            style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+            testID="receipt-card-count"
+          >
+            <Files size={13} color="#FFFFFF" />
+            <Text
+              variant="label"
+              className="font-semibold text-white"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {receiptCount}
+            </Text>
+          </View>
+        ) : null}
 
         {/* Edit button pinned to the top-right → opens the transaction. */}
         <Pressable

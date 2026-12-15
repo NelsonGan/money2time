@@ -1,5 +1,14 @@
 import * as Sharing from 'expo-sharing';
-import { Crop, Download, ImageOff, Share2, Trash2, X } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Crop,
+  Download,
+  ImageOff,
+  Share2,
+  Trash2,
+  X,
+} from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 
@@ -27,6 +36,19 @@ interface ReceiptViewerModalProps {
   onCrop: (croppedFileUri: string) => void | Promise<void>;
   /** Remove the attachment. */
   onRemove: () => void;
+  /**
+   * An entry with several receipts: which one is shown (0-based) of how many.
+   * With `onChangeIndex` and more than one, a "1 / 3" pager steps through them.
+   */
+  index?: number;
+  count?: number;
+  onChangeIndex?: (index: number) => void;
+  /**
+   * Drawn as a full-screen view instead of its own Modal: for a viewer opened
+   * from inside a sheet, where a second Modal never shows. Pass it in the
+   * sheet's `overlay`.
+   */
+  inline?: boolean;
 }
 
 /**
@@ -43,6 +65,10 @@ export function ReceiptViewerModal({
   onReplace,
   onCrop,
   onRemove,
+  index = 0,
+  count = 1,
+  onChangeIndex,
+  inline = false,
 }: ReceiptViewerModalProps) {
   // Stable insets, so the controls never tuck under the notch if the
   // in-modal context insets read 0.
@@ -65,6 +91,12 @@ export function ReceiptViewerModal({
   }, [visible]);
 
   const pdf = isPdfReceipt(effectiveFileUri);
+  const paged = !!onChangeIndex && count > 1;
+  const stepTo = (next: number) => {
+    if (!onChangeIndex || next < 0 || next >= count || next === index) return;
+    void triggerHaptic('selection');
+    onChangeIndex(next);
+  };
 
   // A PDF goes out through the share sheet (Save to Files, a PDF app): it is
   // not a photo for the photo library.
@@ -117,13 +149,11 @@ export function ReceiptViewerModal({
     onClose();
   };
 
+  if (inline && !visible) return null;
+  const Frame = inline ? InlineFrame : ThemeModal;
+
   return (
-    <ThemeModal
-      visible={visible}
-      animationType="fade"
-      transparent
-      onRequestClose={closeOrCancelCrop}
-    >
+    <Frame visible={visible} animationType="fade" transparent onRequestClose={closeOrCancelCrop}>
       <View
         style={{
           flex: 1,
@@ -200,6 +230,44 @@ export function ReceiptViewerModal({
                 <ImageOff size={48} color="rgba(255,255,255,0.5)" />
               )}
             </View>
+            {paged ? (
+              <View className="flex-row items-center justify-center gap-5 pt-3">
+                <Pressable
+                  onPress={() => stepTo(index - 1)}
+                  disabled={index <= 0}
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('transactions.editor.receipt.previous')}
+                  accessibilityState={{ disabled: index <= 0 }}
+                  hitSlop={8}
+                  className="h-10 w-10 items-center justify-center rounded-full bg-white/10"
+                  style={{ opacity: index <= 0 ? 0.35 : 1 }}
+                >
+                  <ChevronLeft size={20} color="#FFFFFF" />
+                </Pressable>
+                <Text
+                  variant="bodyStrong"
+                  accessibilityLabel={I18n.t('transactions.editor.receipt.thumbnail_label', {
+                    index: index + 1,
+                    count,
+                  })}
+                  style={{ color: '#FFFFFF', fontVariant: ['tabular-nums'] }}
+                >
+                  {`${index + 1} / ${count}`}
+                </Text>
+                <Pressable
+                  onPress={() => stepTo(index + 1)}
+                  disabled={index >= count - 1}
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('transactions.editor.receipt.next')}
+                  accessibilityState={{ disabled: index >= count - 1 }}
+                  hitSlop={8}
+                  className="h-10 w-10 items-center justify-center rounded-full bg-white/10"
+                  style={{ opacity: index >= count - 1 ? 0.35 : 1 }}
+                >
+                  <ChevronRight size={20} color="#FFFFFF" />
+                </Pressable>
+              </View>
+            ) : null}
             <View className="flex-row gap-3 px-5 py-4">
               {effectiveFileUri && pdf ? (
                 <Pressable
@@ -267,6 +335,15 @@ export function ReceiptViewerModal({
           </>
         )}
       </View>
-    </ThemeModal>
+    </Frame>
+  );
+}
+
+/** The viewer's frame inside another modal: a view over the whole screen. */
+function InlineFrame({ children }: { children: React.ReactNode } & Record<string, unknown>) {
+  return (
+    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 200 }}>
+      {children}
+    </View>
   );
 }

@@ -435,7 +435,10 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
         <TabletContentContainer style={{ flex: 1 }}>
           <View className="flex-row items-center px-5 pb-2 pt-3">
             <Pressable
-              onPress={onClose}
+              onPress={() => {
+                void triggerHaptic('selection');
+                onClose();
+              }}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel={I18n.t('common.close')}
@@ -500,7 +503,10 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
       <TabletContentContainer style={{ flex: 1 }}>
         <View className="flex-row items-center gap-3 px-5 pb-2 pt-3">
           <Pressable
-            onPress={onClose}
+            onPress={() => {
+              void triggerHaptic('selection');
+              onClose();
+            }}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel={I18n.t('common.close')}
@@ -585,7 +591,10 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
                 {t('unsupported_body')}
               </Text>
               <Pressable
-                onPress={() => requestCountry(countryCode ?? OTHER_COUNTRY)}
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  requestCountry(countryCode ?? OTHER_COUNTRY);
+                }}
                 accessibilityRole="link"
                 className="mt-1 flex-row items-center justify-center gap-2 rounded-2xl border border-primary/60 py-2.5 active:opacity-70"
               >
@@ -603,7 +612,14 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             haptic={isLast ? 'success' : 'selection'}
           />
           {stepIndex > 0 ? (
-            <Pressable onPress={back} accessibilityRole="button" className="items-center py-2">
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                back();
+              }}
+              accessibilityRole="button"
+              className="items-center py-2 active:opacity-70"
+            >
               <Text variant="bodyStrong" tone="primary">
                 {t('back')}
               </Text>

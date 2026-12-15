@@ -1,29 +1,31 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Camera, ChevronRight, CircleCheck } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Camera, ChevronRight, CircleCheck, Link2 } from 'lucide-react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { CategoryEmoji, FatButton, SettingsHeader, Text } from '~/components/ui';
-import { useApp } from '~/context/AppContext';
+import { useApp, useTransactions } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
-import { ReceiptViewerModal } from '~/features/transactions/components/editor';
+import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
-import { getReceiptUri, saveReceiptImage } from '~/services/userAssets';
-import { choiceAlertButtons } from '~/utils/choiceAlert';
+import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
-import { TaxAmountSheet } from '../components/TaxAmountSheet';
+import { type TaxAmountDraft, TaxAmountSheet } from '../components/TaxAmountSheet';
 import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
-import { TaxPill, TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
-import { replaceClaimReceipt, useReceiptPrompt, useSnapReceipt } from '../hooks/useSnapReceipt';
+import { TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
+import { replaceClaimReceipts, useSnapReceipt } from '../hooks/useSnapReceipt';
+import { useTaxClaimCount } from '../hooks/useTaxClaimCount';
 import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView';
+import { entryClaimLabel } from '../lib/claimMath';
 import { lineCopy, lineGuide, lineTitle } from '../lib/copy';
+import { claimableEntries } from '../lib/entries';
 import { taxSavingFor } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { isReliefLine } from '../lib/rules';
@@ -34,29 +36,65 @@ interface TaxLineScreenProps {
   onClose: () => void;
 }
 
-type AmountSheet = { mode: 'manual' } | { mode: 'edit'; claim: TaxClaimView } | null;
+type AmountSheet = { mode: 'new' } | { mode: 'edit'; claim: TaxClaimView } | null;
 
 /**
  * One line of a tax profile: how much of its limit is used, what counts (behind
- * the ⓘ), and every claim with its receipt status, a Snap button for one
- * missing its receipt (an entry's, or a typed-in amount's own).
+ * the ⓘ), and every amount claimed on it with its receipts, a Snap button for
+ * one missing them. An amount is added first (Add amount), with an entry
+ * tagged to it if the user likes; Add transactions makes one amount from each
+ * entry picked. Tapping an amount opens it to edit.
  */
 export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const isPro = useIsPro();
-  const { addManualTaxClaim, updateTaxClaim, removeTaxClaims } = useApp();
+  const { addManualTaxClaim, updateTaxClaim, removeTaxClaims, tagTaxClaim } = useApp();
+  const { transactions } = useTransactions();
   const view = useTaxProfileView(profileId);
   const snapReceipt = useSnapReceipt(view?.rules.currency ?? '');
-  const askForReceipt = useReceiptPrompt();
   const [amountSheet, setAmountSheet] = useState<AmountSheet>(null);
-  // The typed-in claim whose receipt photo is open.
-  const [viewerClaimId, setViewerClaimId] = useState<string | null>(null);
+  const { checkLimit } = useProGate();
+  const claimCount = useTaxClaimCount();
+  // The sheet stepped aside for the paywall (a free limit): what it held,
+  // opened again when this page is back on top.
+  const parkedRef = useRef<{ sheet: AmountSheet; draft: TaxAmountDraft; picked: string[] } | null>(
+    null,
+  );
+  const [resumed, setResumed] = useState<{ draft: TaxAmountDraft; picked: string[] } | null>(null);
+  useEffect(
+    () =>
+      navigation.addListener('focus', () => {
+        const parked = parkedRef.current;
+        if (!parked) return;
+        parkedRef.current = null;
+        setResumed({ draft: parked.draft, picked: parked.picked });
+        setAmountSheet(parked.sheet);
+      }),
+    [navigation],
+  );
+  const closeSheet = () => {
+    setAmountSheet(null);
+    setResumed(null);
+  };
 
   const line = view?.lineByKey.get(lineKey) ?? null;
   const result = view?.resultByLine.get(lineKey) ?? null;
   const claims = useMemo(() => view?.claimsByLine.get(lineKey) ?? [], [lineKey, view]);
-  const viewerClaim = claims.find((entry) => entry.claim.id === viewerClaimId)?.claim ?? null;
+  // The entries the amount being edited can be tagged to: the line's, in the
+  // year, and not tagged to another of the profile's amounts.
+  const editedEntryId =
+    amountSheet?.mode === 'edit' ? (amountSheet.claim.transaction?.id ?? null) : null;
+  const taggable = useMemo(() => {
+    const current = view?.lineByKey.get(lineKey);
+    if (!view || !current || !amountSheet) return [];
+    const list = claimableEntries(transactions, current, view.profile.year).filter(
+      (entry) => entry.id === editedEntryId || !view.claimedIds.has(entry.id),
+    );
+    // An older app's claim may be tagged to an entry outside the year: it still shows.
+    const edited = amountSheet.mode === 'edit' ? amountSheet.claim.transaction : null;
+    return edited && !list.some((entry) => entry.id === edited.id) ? [edited, ...list] : list;
+  }, [amountSheet, editedEntryId, lineKey, transactions, view]);
   if (!view || !line || !result) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -83,7 +121,6 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       : 0;
   const guide = lineGuide(line);
   const statementLine = line.kind === 'statement';
-  const amountFirst = statementLine || (line.kind === 'rebate' && !line.needsReceipt);
   // What the amount being typed saves, once there is income to estimate from:
   // against the line without the claim being edited. Income lines add tax.
   const addsIncome = line.kind === 'business_income' || line.kind === 'rental_income';
@@ -93,10 +130,6 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       ? (amount: number) =>
           taxSavingFor(view.rules, view.estimate, view.income, line.key, amount, editedValue)
       : null;
-  // The amount sheet is for an amount typed in (not part of an entry).
-  const typedIn =
-    amountSheet?.mode === 'manual' ||
-    (amountSheet?.mode === 'edit' && !amountSheet.claim.transaction);
 
   const ruleNotes = [
     statementLine ? I18n.t(view.country.copy.statementHint) : '',
@@ -111,87 +144,12 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
 
   const openPicker = () => navigation.navigate('TaxClaimPicker', { profileId, lineKey: line.key });
 
-  const openClaimActions = (claimView: TaxClaimView) => {
+  const openClaim = (claimView: TaxClaimView) => {
     void triggerHaptic('selection');
-    const { claim, transaction } = claimView;
-    const remove = () =>
-      Alert.alert(
-        I18n.t('tax_relief.line.remove_title'),
-        I18n.t('tax_relief.line.remove_message'),
-        [
-          { text: I18n.t('common.cancel'), style: 'cancel' },
-          {
-            text: I18n.t('tax_relief.line.remove'),
-            style: 'destructive',
-            onPress: () => removeTaxClaims([claim.id]),
-          },
-        ],
-      );
-    const cancel = { text: I18n.t('common.cancel'), style: 'cancel' } as const;
-    if (!transaction) {
-      Alert.alert(
-        claim.label ?? lineTitle(line),
-        undefined,
-        choiceAlertButtons(
-          Platform.OS,
-          [
-            {
-              text: I18n.t('tax_relief.line.edit_amount'),
-              onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
-            },
-            ...(claim.receiptUri
-              ? [
-                  {
-                    text: I18n.t('tax_relief.receipt'),
-                    onPress: () => setViewerClaimId(claim.id),
-                  },
-                ]
-              : []),
-            {
-              text: I18n.t('tax_relief.line.remove'),
-              style: 'destructive',
-              onPress: remove,
-            },
-          ],
-          cancel,
-        ),
-        { cancelable: true },
-      );
-      return;
-    }
-    Alert.alert(
-      transaction.note?.trim() || transaction.categoryName || lineTitle(line),
-      undefined,
-      choiceAlertButtons(
-        Platform.OS,
-        [
-          {
-            text: I18n.t('tax_relief.line.open_transaction'),
-            onPress: () =>
-              navigation.navigate('EditTransaction', {
-                transactionId: transaction.id,
-              }),
-          },
-          claim.amount != null
-            ? {
-                text: I18n.t('tax_relief.line.claim_all'),
-                onPress: () => updateTaxClaim(claim.id, { amount: null }),
-              }
-            : {
-                text: I18n.t('tax_relief.line.claim_part'),
-                onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
-              },
-          {
-            text: I18n.t('tax_relief.line.remove'),
-            style: 'destructive',
-            onPress: remove,
-          },
-        ],
-        cancel,
-      ),
-      { cancelable: true },
-    );
+    setAmountSheet({ mode: 'edit', claim: claimView });
   };
+
+  const openNewAmount = () => setAmountSheet({ mode: 'new' });
 
   const summaryTitle =
     relief && cap != null
@@ -282,7 +240,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
                       currency={currency}
                       needsReceipt={line.needsReceipt}
                       fallbackTitle={lineTitle(line)}
-                      onPress={() => openClaimActions(claimView)}
+                      onPress={() => openClaim(claimView)}
                       onSnap={() => snapReceipt(claimView)}
                     />
                   ))}
@@ -297,23 +255,25 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
             className="gap-1 border-t border-border/20 bg-background px-5 pt-3"
             style={{ paddingBottom: Math.max(insets.bottom, 12) }}
           >
-            {/* A statement or balance figure is typed in; spending is picked from entries. */}
+            {/* An amount first; entries are tagged to it, or each picked
+                entry is made into one. */}
             <FatButton
-              label={I18n.t(
-                amountFirst ? 'tax_relief.line.add_amount' : 'tax_relief.line.add_transactions',
-              )}
-              onPress={() => (amountFirst ? setAmountSheet({ mode: 'manual' }) : openPicker())}
+              label={I18n.t('tax_relief.line.add_amount')}
+              onPress={openNewAmount}
               haptic="selection"
+              testID="tax-line-add-amount"
             />
             <Pressable
-              onPress={() => (amountFirst ? openPicker() : setAmountSheet({ mode: 'manual' }))}
+              onPress={() => {
+                void triggerHaptic('selection');
+                openPicker();
+              }}
               accessibilityRole="button"
-              className="items-center py-2"
+              testID="tax-line-add-transactions"
+              className="items-center py-2 active:opacity-70"
             >
               <Text variant="bodyStrong" tone="primary">
-                {I18n.t(
-                  amountFirst ? 'tax_relief.line.add_transactions' : 'tax_relief.line.add_amount',
-                )}
+                {I18n.t('tax_relief.line.add_transactions')}
               </Text>
             </Pressable>
           </View>
@@ -323,25 +283,68 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       <TaxAmountSheet
         visible={!!amountSheet}
         currency={currency}
-        withLabel={typedIn}
-        withReceipt={typedIn && line.needsReceipt}
+        withReceipt={line.needsReceipt}
         descriptionPlaceholder={I18n.t(view.country.copy.amountPlaceholder)}
-        initialAmount={amountSheet?.mode === 'edit' ? amountSheet.claim.value : null}
-        initialLabel={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.label : null}
-        initialReceiptUri={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.receiptUri : null}
+        initial={
+          resumed
+            ? resumed.draft
+            : amountSheet?.mode === 'edit'
+              ? {
+                  amount: amountSheet.claim.value,
+                  label:
+                    amountSheet.claim.claim.label ??
+                    (amountSheet.claim.transaction
+                      ? entryClaimLabel(amountSheet.claim.transaction)
+                      : null),
+                  receiptUris: amountSheet.claim.claim.receiptUris,
+                  transactionId: amountSheet.claim.transaction?.id ?? null,
+                }
+              : null
+        }
+        entries={taggable}
+        entryValue={view.entryValue}
         taxSaving={amountSaving}
-        onClose={() => setAmountSheet(null)}
-        onSave={(amount, label, receiptUri) => {
-          const sheet = amountSheet;
+        initialPicked={resumed?.picked}
+        onClose={closeSheet}
+        onPark={(draft, picked) => {
+          parkedRef.current = { sheet: amountSheet, draft, picked };
           setAmountSheet(null);
+          setResumed(null);
+        }}
+        // A first tag on an amount adds to the free claim count (the one it
+        // had, if any, is already in it).
+        canTag={() =>
+          isPro ||
+          checkLimit(
+            'tax_claims',
+            claimCount - (amountSheet?.mode === 'edit' && amountSheet.claim.transaction ? 1 : 0),
+          )
+        }
+        onRemove={
+          amountSheet?.mode === 'edit'
+            ? () => {
+                const { claim } = amountSheet.claim;
+                closeSheet();
+                removeTaxClaims([claim.id]);
+              }
+            : undefined
+        }
+        onSave={(draft) => {
+          const sheet = amountSheet;
+          closeSheet();
           if (!sheet) return;
-          if (sheet.mode === 'manual') {
+          const tagged = draft.transactionId
+            ? transactions.find((entry) => entry.id === draft.transactionId)
+            : undefined;
+          if (sheet.mode === 'new') {
             addManualTaxClaim(profileId, {
               reliefKey: line.key,
-              amount,
-              label,
-              date: `${view.profile.year}-12-31`,
-              receiptUri,
+              amount: draft.amount,
+              label: draft.label,
+              // A tagged entry's day; else the year's last day.
+              date: tagged ? dayKeyFromIsoLocal(tagged.date) : `${view.profile.year}-12-31`,
+              receiptUris: draft.receiptUris,
+              transactionId: draft.transactionId,
             });
             void trackEvent(AnalyticsEvents.TAX_CLAIMS_ADDED, {
               line: line.key,
@@ -351,51 +354,19 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
             return;
           }
           const { claim } = sheet.claim;
-          if (sheet.claim.transaction) {
-            updateTaxClaim(claim.id, { amount });
-            return;
-          }
-          updateTaxClaim(claim.id, { amount, label });
-          if (receiptUri !== claim.receiptUri) {
-            replaceClaimReceipt(updateTaxClaim, claim, receiptUri);
-          }
-        }}
-      />
-
-      <ReceiptViewerModal
-        visible={!!viewerClaim?.receiptUri}
-        fileUri={getReceiptUri(viewerClaim?.receiptUri)}
-        onClose={() => setViewerClaimId(null)}
-        onReplace={() => {
-          const claim = viewerClaim;
-          if (!claim) return;
-          askForReceipt({
-            title: I18n.t('transactions.editor.receipt.label'),
-            replacing: true,
-            onSaved: (path, source) => {
-              replaceClaimReceipt(updateTaxClaim, claim, path);
-              void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, { source, target: 'amount' });
-            },
+          updateTaxClaim(claim.id, {
+            amount: draft.amount,
+            label: draft.label,
+            ...(tagged && draft.transactionId !== claim.transactionId
+              ? { date: dayKeyFromIsoLocal(tagged.date) }
+              : {}),
           });
-        }}
-        onCrop={(croppedFileUri) => {
-          if (!viewerClaim) return;
-          replaceClaimReceipt(updateTaxClaim, viewerClaim, saveReceiptImage(croppedFileUri));
-        }}
-        onRemove={() => {
-          const claim = viewerClaim;
-          if (!claim) return;
-          Alert.alert(I18n.t('transactions.editor.receipt.remove_title'), undefined, [
-            { text: I18n.t('common.cancel'), style: 'cancel' },
-            {
-              text: I18n.t('transactions.editor.receipt.remove'),
-              style: 'destructive',
-              onPress: () => {
-                replaceClaimReceipt(updateTaxClaim, claim, null);
-                setViewerClaimId(null);
-              },
-            },
-          ]);
+          if (draft.receiptUris.join('\n') !== claim.receiptUris.join('\n')) {
+            replaceClaimReceipts(updateTaxClaim, claim, draft.receiptUris);
+          }
+          if (draft.transactionId !== (sheet.claim.transaction?.id ?? null)) {
+            tagTaxClaim(claim.id, draft.transactionId);
+          }
         }}
       />
     </View>
@@ -420,15 +391,18 @@ function ClaimRow({
   onSnap: () => void;
 }) {
   const themeColors = useThemeColors();
-  const { claim, transaction, value } = view;
-  const title = transaction
-    ? transaction.note?.trim() || transaction.categoryName || fallbackTitle
-    : (claim.label ?? fallbackTitle);
-  const date = transaction?.date ?? claim.date;
+  const { claim, transaction, value, receipts } = view;
+  const entryTitle = transaction ? entryClaimLabel(transaction) : null;
+  const title = claim.label?.trim() || entryTitle || fallbackTitle;
+  const date = claim.date ?? transaction?.date ?? null;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      // The tag is an icon when the entry has the claim's own name: say it.
+      accessibilityHint={
+        transaction ? I18n.t('tax_relief.line.tagged_a11y', { name: entryTitle ?? '' }) : undefined
+      }
       className={`flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${first ? '' : 'border-t border-border/20'}`}
     >
       <View className="h-10 w-10 items-center justify-center rounded-2xl bg-secondary/50">
@@ -438,11 +412,21 @@ function ClaimRow({
         <Text variant="body" numberOfLines={1}>
           {title}
         </Text>
-        <View className="flex-row flex-wrap items-center gap-1.5">
+        <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-0.5">
           {date ? (
             <Text variant="caption" tone="muted">
               {formatTaxDate(date)}
             </Text>
+          ) : null}
+          {transaction ? (
+            <View className="max-w-[160px] flex-row items-center gap-1">
+              <Link2 size={12} color={themeColors.textMuted} />
+              {entryTitle && entryTitle !== title ? (
+                <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+                  {entryTitle}
+                </Text>
+              ) : null}
+            </View>
           ) : null}
           {needsReceipt ? (
             view.missingReceipt ? (
@@ -462,13 +446,12 @@ function ClaimRow({
               <View className="flex-row items-center gap-1">
                 <CircleCheck size={13} color={themeColors.success} />
                 <Text variant="caption" tone="success">
-                  {I18n.t('tax_relief.receipt')}
+                  {receipts.length > 1
+                    ? I18n.t('tax_relief.receipts_count', { count: receipts.length })
+                    : I18n.t('tax_relief.receipt')}
                 </Text>
               </View>
             )
-          ) : null}
-          {claim.amount != null && transaction ? (
-            <TaxPill label={I18n.t('tax_relief.line.part_claimed')} />
           ) : null}
         </View>
         {value == null ? (
