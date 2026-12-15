@@ -44,6 +44,8 @@ export interface TaxProfileView {
   claimsByLine: ReadonlyMap<string, TaxClaimView[]>;
   /** Every entry tagged to a claim of the profile, on any line. */
   claimedIds: ReadonlySet<string>;
+  /** What the claims on income lines count of each tagged entry (it is not salary too). */
+  claimedAsIncome: ReadonlyMap<string, number>;
   /** An entry's value in the profile's currency (null when it has none; undefined when gone). */
   entryValue: (transactionId: string) => number | null | undefined;
   missingReceipts: TaxClaimView[];
@@ -102,6 +104,7 @@ function buildTaxProfileView(
 
   const claimsByLine = new Map<string, TaxClaimView[]>();
   const claimedIds = new Set<string>();
+  const claimedAsIncome = new Map<string, number>();
   const missingReceipts: TaxClaimView[] = [];
   const claimedByLine = new Map<string, number>();
   for (const claim of taxClaims) {
@@ -128,6 +131,12 @@ function buildTaxProfileView(
       claimedIds.add(claim.transactionId);
     }
     const value = claimValue(claim, entryValue);
+    if (claim.transactionId && line.entryType === 'income' && value != null) {
+      claimedAsIncome.set(
+        claim.transactionId,
+        (claimedAsIncome.get(claim.transactionId) ?? 0) + value,
+      );
+    }
     const receipts = [
       ...(transaction ? allReceipts(transaction.receiptUri, transaction.extraReceiptUris) : []).map(
         (path) => ({ path, linked: true }),
@@ -169,6 +178,7 @@ function buildTaxProfileView(
     resultByLine: new Map(estimate.lines.map((result) => [result.line.key, result])),
     claimsByLine,
     claimedIds,
+    claimedAsIncome,
     entryValue,
     missingReceipts,
     lineByKey,

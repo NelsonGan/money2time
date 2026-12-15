@@ -421,7 +421,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
   );
   // Until income is saved, Income & tax paid prefills salary from the year's
   // salary entries: the row says what it found rather than RM0.
-  const prefill = useSalaryPrefill(profile.year, rules.currency);
+  const prefill = useSalaryPrefill(profile.year, rules.currency, view.claimedAsIncome);
   const salaryFound =
     !view.income.confirmed && view.income.salary === 0 && prefill.count > 0
       ? I18n.t('tax_relief.income.salary_found', { amount: money(prefill.salary) })

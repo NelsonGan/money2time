@@ -25,6 +25,7 @@ import {
 import { YA2027 as SG_YA2027 } from '~/features/taxRelief/countries/singapore/years/ya2027';
 import { YA2028 as SG_YA2028 } from '~/features/taxRelief/countries/singapore/years/ya2028';
 import { claimValue, transactionValueIn } from '~/features/taxRelief/lib/claimMath';
+import { salaryPrefill } from '~/features/taxRelief/lib/entries';
 import {
   allocateLines,
   EMPTY_INCOME,
@@ -1131,5 +1132,57 @@ describe('tax relief allowed and not-allowed notes', () => {
     ] as const) {
       expect(en.tax_relief.section_note[sectionKey].trim().length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('salary prefill', () => {
+  const entry = (id: string, patch: Record<string, unknown> = {}) => ({
+    id,
+    type: 'income' as const,
+    date: '2026-05-05',
+    amount: 3_000,
+    currency: 'MYR',
+    reportingCurrency: null,
+    reportingAmount: null,
+    accountAmount: null,
+    accountId: null,
+    note: null,
+    details: null,
+    categoryName: 'Salary',
+    categoryIcon: null,
+    categoryParentName: null,
+    ...patch,
+  });
+  const noAccount = () => null;
+
+  it("adds up the year's salary entries in the profile's currency", () => {
+    const entries = [
+      entry('may'),
+      entry('jun', { date: '2026-06-05', amount: 3_000.5 }),
+      entry('last-year', { date: '2025-12-05' }),
+      entry('usd', { currency: 'USD', amount: 100 }),
+      entry('gift', { categoryName: 'Gift' }),
+    ];
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map())).toEqual({
+      salary: 6_000.5,
+      count: 2,
+    });
+  });
+
+  it('takes off what an entry is claimed for as business or rental income', () => {
+    // One "Salary" income entry claimed on the business income line counted
+    // twice: RM3,000 business income plus the same RM3,000 as salary.
+    const entries = [entry('freelance'), entry('pay', { date: '2026-06-05', amount: 5_000 })];
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 3_000]]))).toEqual(
+      { salary: 5_000, count: 1 },
+    );
+    // Claimed in part: the rest is still salary.
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 1_000]]))).toEqual(
+      { salary: 7_000, count: 2 },
+    );
+    // Claimed for more than it is: nothing left, never negative.
+    expect(
+      salaryPrefill([entry('freelance')], 2026, 'MYR', noAccount, new Map([['freelance', 4_000]])),
+    ).toEqual({ salary: 0, count: 0 });
   });
 });
