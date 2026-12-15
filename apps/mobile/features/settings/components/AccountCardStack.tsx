@@ -877,13 +877,25 @@ function StackCard({
                       <Text style={[styles.creditLabel, { color: palette.meta }]}>
                         {I18n.t('accounts.outstanding')}
                       </Text>
-                      {onRenderBalanceNode(creditSummary.outstanding, {
-                        variant: 'caption',
-                        textClassName: 'text-destructive',
-                        iconColor: negativeColor,
-                        color: palette.negative,
-                        currencyCode: account.currency,
-                      })}
+                      {/* Negative on an overpaid card: that is credit the
+                          card holds, not money owed, so it is not drawn red. */}
+                      {onRenderBalanceNode(
+                        creditSummary.outstanding,
+                        isNegativeForDisplay(creditSummary.outstanding)
+                          ? {
+                              variant: 'caption',
+                              iconColor: palette.balance,
+                              color: palette.balance,
+                              currencyCode: account.currency,
+                            }
+                          : {
+                              variant: 'caption',
+                              textClassName: 'text-destructive',
+                              iconColor: negativeColor,
+                              color: palette.negative,
+                              currencyCode: account.currency,
+                            },
+                      )}
                     </View>
                   </View>
                 </>

@@ -264,7 +264,11 @@ export function bucketTransactionsByAccountPeriod(
 export interface CreditSummary {
   /** Billed on an issued statement and not yet paid. */
   payable: number;
-  /** Spent since the last statement, not billed yet. */
+  /**
+   * Spent since the last statement, not billed yet. Negative when more has
+   * been paid into the card than it owes: that credit is the card's whole
+   * balance, so `payable + outstanding` always equals the balance.
+   */
   outstanding: number;
   /**
    * The part of `payable` billed before the latest statement: what is still
@@ -324,6 +328,10 @@ export function isCreditPaymentTransaction(
  * Splits a credit card's balance into what an issued statement still bills
  * (payable) and what has been spent since (outstanding). Both come out in the
  * card's own currency, since `balance` and the per-transaction deltas are.
+ *
+ * An overpaid card (a negative balance) bills nothing: its credit is carried
+ * as a negative `outstanding`, so the card shows what it really holds rather
+ * than 0.
  */
 export function computeCreditCycleSummary(
   account: Pick<Account, 'id' | 'creditStatementDay'>,
@@ -331,8 +339,8 @@ export function computeCreditCycleSummary(
   balance: number,
   now: Date,
 ): CreditSummary {
-  if (!account.creditStatementDay) {
-    return { outstanding: Math.max(0, balance), payable: 0, earlierPayable: 0 };
+  if (balance < 0 || !account.creditStatementDay) {
+    return { outstanding: balance, payable: 0, earlierPayable: 0 };
   }
   const currentCycleStart = getCurrentStatementCycleStart(account.creditStatementDay, now);
   // Cycle starts as stored dates (a bare day), which a transaction's stored
@@ -352,9 +360,8 @@ export function computeCreditCycleSummary(
     else cycleDelta += delta;
   });
   const outstandingFromCycle = Math.max(0, cycleDelta);
-  const cappedBalance = Math.max(0, balance);
-  const outstanding = Math.min(outstandingFromCycle, cappedBalance);
-  const payable = Math.max(0, cappedBalance - outstanding);
+  const outstanding = Math.min(outstandingFromCycle, balance);
+  const payable = Math.max(0, balance - outstanding);
   // Payments settle the oldest bill first, so whatever is owed beyond the
   // latest statement's own charges is left from an earlier one.
   const earlierPayable = Math.max(0, payable - Math.max(0, previousCycleDelta));

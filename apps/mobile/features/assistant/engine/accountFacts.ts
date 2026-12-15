@@ -50,6 +50,8 @@ interface CreditFacts {
   unbilled_transfers?: number;
   /** The rest of unbilled, read off so the model need not subtract. */
   unbilled_spending?: number;
+  /** More paid in than the card owed: credit on the card, nothing to pay. */
+  overpaid?: number;
   /** The bill's due date to show: the unpaid one, else the next. */
   due_date: string | null;
   days_to_due: number | null;
@@ -117,7 +119,8 @@ export function creditFacts(data: AssistantData, account: Account): CreditFacts 
     cycle_to: cycleTo,
     last_statement: lastStatement ?? (unpaid ? day(statementDate) : null),
     statement_unpaid: money(summary.payable),
-    unbilled: money(summary.outstanding),
+    unbilled: money(Math.max(0, summary.outstanding)),
+    ...(money(summary.outstanding) < 0 ? { overpaid: money(-summary.outstanding) } : {}),
     ...(moved > 0.005 && summary.outstanding > 0.005
       ? {
           unbilled_transfers: money(Math.min(moved, summary.outstanding)),
