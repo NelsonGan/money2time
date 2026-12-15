@@ -581,12 +581,44 @@ describe('computeCreditCycleSummary', () => {
     });
   });
 
-  it('never reports a negative payable when the card is overpaid', () => {
+  it('carries an overpaid card as negative outstanding, with nothing payable', () => {
     expect(computeCreditCycleSummary(account, [], -20, now)).toEqual({
-      outstanding: 0,
+      outstanding: -20,
       payable: 0,
       earlierPayable: 0,
     });
+    expect(
+      computeCreditCycleSummary({ id: CARD_ID, creditStatementDay: null }, [], -20, now),
+    ).toEqual({ outstanding: -20, payable: 0, earlierPayable: 0 });
+  });
+
+  it('shows the real balance when a payment beats both the bill and new spending', () => {
+    const txns = [
+      // Billed on the May 14 statement.
+      makeCardTx({
+        date: new Date(2026, 4, 10).toISOString(),
+        type: 'expense',
+        amount: 80,
+        accountId: CARD_ID,
+      }),
+      makeCardTx({
+        date: new Date(2026, 4, 16).toISOString(),
+        type: 'expense',
+        amount: 30,
+        accountId: CARD_ID,
+      }),
+      // Paid 150 against 110 owed.
+      makeCardTx({
+        date: new Date(2026, 4, 18).toISOString(),
+        type: 'transfer',
+        amount: 150,
+        fromAccountId: 'bank-1',
+        toAccountId: CARD_ID,
+      }),
+    ];
+    const summary = computeCreditCycleSummary(account, txns, -40, now);
+    expect(summary).toEqual({ outstanding: -40, payable: 0, earlierPayable: 0 });
+    expect(summary.payable + summary.outstanding).toBe(-40);
   });
 
   it('tells what is still owed on a statement before the latest one', () => {

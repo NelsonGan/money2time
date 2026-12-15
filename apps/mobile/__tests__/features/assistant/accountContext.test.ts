@@ -68,6 +68,23 @@ describe('where each account stands', () => {
     );
   });
 
+  it('says a card paid beyond what it owed is in credit, with no bill', () => {
+    const card = data.accounts.find((account) => account.name === 'CIMB Visa')!;
+    const overpaid = {
+      ...data,
+      accountBalances: data.accountBalances.map((b) =>
+        b.accountId === card.id ? { ...b, balance: -45.5 } : b,
+      ),
+    };
+    const row = (
+      runAssistantTool(overpaid, 'get_accounts', { types: ['credit'] }, 'r1') as Dataset
+    ).rows.find((r) => r.name === 'CIMB Visa')!;
+    expect(row.statement_unpaid).toBe(0);
+    expect(row.unbilled).toBe(0);
+    expect(row.overpaid).toBe(45.5);
+    expect(rowOf(accounts, 'CIMB Visa').overpaid).toBe(undefined);
+  });
+
   it("splits a card's charges moved to other accounts from its spending", () => {
     const card = data.accounts.find((account) => account.name === 'CIMB Visa')!;
     const wallet = data.accounts.find((account) => account.type === 'debit')!;

@@ -61,6 +61,8 @@ describe('billDueReminderFor', () => {
     expect(billDueReminderFor(card(), summary(), NOW)).toBeNull();
     // A sub-cent residue that shows as zero is nothing owed too.
     expect(billDueReminderFor(card(), summary({ outstanding: 0.001 }), NOW)).toBeNull();
+    // An overpaid card carries its credit as negative outstanding: no bill.
+    expect(billDueReminderFor(card(), summary({ outstanding: -80 }), NOW)).toBeNull();
   });
 
   it('skips a bill whose reminder time has passed', () => {
