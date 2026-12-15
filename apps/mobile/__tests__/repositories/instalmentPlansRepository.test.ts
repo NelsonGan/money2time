@@ -179,6 +179,7 @@ describe('createInstalmentPlan', () => {
         startDate: noon('2026-11-02'),
         firstPayment: {
           receiptUri: 'receipts/a.jpg',
+          extraReceiptUris: ['receipts/b.pdf'],
           details: 'Living room',
           reimbursable: true,
           latitude: 3.1579,
@@ -203,6 +204,7 @@ describe('createInstalmentPlan', () => {
         accountId: 'card',
         categoryId: 'home',
         receiptUri: 'receipts/a.jpg',
+        extraReceiptUris: ['receipts/b.pdf'],
         details: 'Living room',
         reimbursable: true,
         latitude: 3.1579,

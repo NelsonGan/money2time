@@ -34,6 +34,7 @@ function tx(overrides: Partial<Transaction>): Transaction {
     note: null,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     recurrencePattern: 'none',
     recurrenceInterval: 1,
     recurrenceEndDate: null,

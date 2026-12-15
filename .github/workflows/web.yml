@@ -23,11 +23,12 @@ on:
       - 'pnpm-workspace.yaml'
       - '.github/workflows/web.yml'
       - '.github/actions/node-deps/**'
-      # The dashboard bundles the app's tax rules, so a change to them
-      # redeploys it.
+      # The dashboard bundles the app's tax rules and its receipt-list
+      # reader, so a change to them redeploys it.
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
+      - 'apps/mobile/utils/receiptList.ts'
   pull_request:
     paths:
       - 'apps/web/**'
@@ -45,6 +46,8 @@ on:
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
       - 'apps/mobile/lib/i18n/locales/**'
+      # How a backup row lists its receipts (`src/lib/backup/receipts.ts`).
+      - 'apps/mobile/utils/receiptList.ts'
   workflow_dispatch:
 
 # A newer push to a pull request replaces its older run. Production deploys
@@ -77,7 +80,8 @@ jobs:
           fetch-depth: 1
           # The app's album rules too (a few small files): the website's copy
           # of the debt plan is tested against them (`src/lib/album/album.test.ts`).
-          # And its Tax Relief rules and catalogs, which the dashboard imports.
+          # And its Tax Relief rules and catalogs, and its receipt-list reader,
+          # which the dashboard imports.
           # Not cone mode: cone mode also checks out apps/mobile's own files,
           # and the build then reads its tsconfig.json, which extends Expo's
           # (not installed here) and fails. `/*` + `!/*/` keeps the root files.
@@ -91,6 +95,7 @@ jobs:
             /apps/mobile/features/albums/lib/
             /apps/mobile/features/taxRelief/
             /apps/mobile/lib/i18n/locales/
+            /apps/mobile/utils/receiptList.ts
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps

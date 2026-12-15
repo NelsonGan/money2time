@@ -1090,6 +1090,9 @@ const nl = {
         'Deze betaling gaat terug naar wat nog openstaat voor deze rekening. Doorgaan?',
       receipt: {
         label: 'Bon',
+        too_many: 'Alleen de eerste {{count}} zijn toegevoegd.',
+        thumbnail_label: 'Bon {{index}} van {{count}}',
+        add_more: 'Bonnen toevoegen',
         add: 'Toevoegen',
         take_photo: 'Foto maken',
         choose_from_library: 'Kies uit bibliotheek',
@@ -1115,6 +1118,8 @@ const nl = {
         crop_bottom: 'Bijsnijrand onder',
         crop_bottom_right: 'Bijsnijhoek rechtsonder',
         crop_left: 'Bijsnijrand links',
+        previous: 'Vorige bon',
+        next: 'Volgende bon',
         remove: 'Verwijderen',
         remove_title: 'Bon verwijderen?',
         remove_message: 'Hiermee wordt de bonafbeelding van deze transactie losgekoppeld.',
@@ -3175,6 +3180,7 @@ const nl = {
     empty_title: 'Nog geen bonnen',
     empty_message: 'Voeg een bon toe aan een transactie om deze hier te zien.',
     no_matches: 'Geen bonnen komen overeen met je zoekopdracht.',
+    count_label: 'Bonnen: {{count}}',
     settings_title: 'Boninstellingen',
     save_scanned_label: 'Gescande bonnen opslaan',
     save_scanned_hint:
@@ -3663,6 +3669,7 @@ const nl = {
     receipts_nudge: '{{count}} claims hebben een bon nodig',
     snap_now: 'Nu scannen',
     receipt: 'Bon',
+    receipts_count: 'Bonnen: {{count}}',
     section: {
       income: 'Je inkomen',
       more: 'Meer aftrekposten',
@@ -3708,14 +3715,10 @@ const nl = {
       statement_hint: 'Geen bon nodig. Gebruik het bedrag op je overzicht of EA-formulier.',
       sg_statement_hint: 'Geen bon nodig. Gebruik het bedrag op je IR8A, CPF- of bankoverzicht.',
       unconverted: 'Niet in {{currency}}. Stel het geclaimde bedrag in.',
-      part_claimed: 'Deels geclaimd',
-      open_transaction: 'Transactie openen',
-      claim_part: 'Een deel claimen',
-      claim_all: 'Alles claimen',
-      edit_amount: 'Bedrag aanpassen',
       remove: 'Verwijderen',
       remove_title: 'Deze claim verwijderen?',
-      remove_message: 'De transactie blijft staan. Ze telt hier alleen niet meer mee.',
+      remove_message:
+        'Het bedrag en de bonnen worden verwijderd. Een gekoppelde transactie blijft.',
       amount_title: 'Geclaimd bedrag',
       amount_label: 'Bedrag in {{currency}}',
       description_label: 'Omschrijving',
@@ -3729,6 +3732,17 @@ const nl = {
       guide_title: 'Wat telt mee',
       allowed_label: 'Toegestaan',
       not_allowed_label: 'Niet toegestaan',
+      tag_title: 'Transactie koppelen',
+      untag: 'Koppeling verwijderen',
+      tag_search: 'Transacties zoeken',
+      tag_empty: 'Geen transacties om te koppelen op deze regel dit jaar.',
+      receipts_label: 'Bonnen',
+      transaction_label: 'Transactie',
+      change_tag: 'Wijzigen',
+      remove_entry_receipt:
+        'Deze bon hoort bij de gekoppelde transactie en wordt daar ook verwijderd.',
+      tagged_a11y: 'Gekoppeld aan {{name}}',
+      linked_receipt_hint: 'Bij de gekoppelde transactie',
     },
     picker: {
       title: 'Toevoegen aan {{line}}',
@@ -3736,6 +3750,11 @@ const nl = {
       save: 'Opslaan',
       selected: '{{count}} geselecteerd',
       free_left: 'Nog {{count}} van {{limit}} gratis claims',
+      remove_with_receipts_title: 'Deze bedragen verwijderen?',
+      remove_with_receipts_one:
+        'Eén ervan heeft bonnen die je hebt toegevoegd. Die worden mee verwijderd.',
+      remove_with_receipts:
+        '{{count}} ervan hebben bonnen die je hebt toegevoegd. Die worden mee verwijderd.',
     },
     income: {
       tax_paid: 'Al betaalde belasting',

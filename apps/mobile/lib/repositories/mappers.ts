@@ -84,6 +84,7 @@ import type {
 } from '~/types';
 import { NO_TRANSACTION_LOCATION } from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
+import { assetRefsInColumnValue } from '~/utils/receiptList';
 import { isAnchorDay } from '~/utils/recurringRules';
 
 function asAccountType(value: string): Account['type'] {
@@ -732,6 +733,7 @@ export function toTransaction(row: TransactionRow): Transaction {
     note: row.note,
     details: row.details ?? null,
     receiptUri: row.receiptUri ?? null,
+    extraReceiptUris: row.extraReceiptUris ?? [],
     recurrencePattern: asRecurrencePattern(row.recurrencePattern),
     recurrenceInterval: Math.max(1, Math.trunc(row.recurrenceInterval ?? 1)),
     recurrenceEndDate: row.recurrenceEndDate,
@@ -831,7 +833,8 @@ export const TRANSACTION_RAW_COLUMNS_SQL = `
   t.counts_as_expense, t.day_order, t.created_at, t.updated_at, t.deleted_at, t.details,
   t.instalment_rule_id, t.instalment_number, t.created_by, t.member_id, t.fee_of_id,
   t.album_group_id, t.album_category, t.album_category_name, t.album_category_icon,
-  t.latitude, t.longitude, t.place_name, t.place_address, t.place_id, t.place_category`;
+  t.latitude, t.longitude, t.place_name, t.place_address, t.place_id, t.place_category,
+  t.extra_receipt_uris`;
 
 type RawValue = string | number | null;
 
@@ -862,6 +865,7 @@ export function toTransactionWithRelationsFromRaw(
     categoryId: values[13] as string | null,
     note: values[14] as string | null,
     receiptUri: (values[15] as string | null) ?? null,
+    extraReceiptUris: assetRefsInColumnValue(values[47]),
     recurrencePattern: asRecurrencePattern(values[16] as string),
     recurrenceInterval: Math.max(1, Math.trunc((values[17] as number | null) ?? 1)),
     recurrenceEndDate: values[18] as string | null,
@@ -895,16 +899,16 @@ export function toTransactionWithRelationsFromRaw(
       values[45],
       values[46],
     ),
-    accountName: (values[47] as string | null) ?? null,
-    fromAccountName: (values[48] as string | null) ?? null,
-    toAccountName: (values[49] as string | null) ?? null,
+    accountName: (values[48] as string | null) ?? null,
+    fromAccountName: (values[49] as string | null) ?? null,
+    toAccountName: (values[50] as string | null) ?? null,
     ...withAlbumCategory(values[38], values[39], values[40], {
-      categoryName: (values[50] as string | null) ?? null,
-      categoryParentId: (values[52] as string | null) ?? null,
-      categoryParentName: (values[53] as string | null) ?? null,
-      categoryIcon: (values[51] as string | null) ?? null,
+      categoryName: (values[51] as string | null) ?? null,
+      categoryParentId: (values[53] as string | null) ?? null,
+      categoryParentName: (values[54] as string | null) ?? null,
+      categoryIcon: (values[52] as string | null) ?? null,
     }),
-    instalmentCount: (values[54] as number | null) ?? null,
+    instalmentCount: (values[55] as number | null) ?? null,
   };
 }
 
@@ -992,6 +996,8 @@ const TRANSACTION_SPARSE_DEFAULTS: Readonly<Record<string, RawValue>> = {
   place_address: null,
   place_id: null,
   place_category: null,
+  // Most entries keep one receipt at most.
+  extra_receipt_uris: null,
 };
 
 const SPARSE_COLUMNS = TRANSACTION_RAW_COLUMNS.filter(
@@ -1163,6 +1169,7 @@ export function createTransactionAssembler(
       categoryId: common[11] as string | null,
       note: common[12] as string | null,
       receiptUri: null,
+      extraReceiptUris: [],
       recurrencePattern: 'none',
       recurrenceInterval: 1,
       recurrenceEndDate: null,

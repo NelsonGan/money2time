@@ -395,7 +395,7 @@ function LineRow({
   );
 }
 
-/** The chosen line's claims: each entry or typed-in amount, with its receipt. */
+/** The chosen line's claims: each amount, the entry it is tagged to (if any) and its receipts. */
 function LineClaims({
   entry,
   claims,
@@ -473,7 +473,8 @@ function LineClaims({
           {claims.map((claim) => {
             const tx = claim.transactionId ? fullModel.txById.get(claim.transactionId) : undefined;
             const category = tx?.categoryId ? fullModel.categories.get(tx.categoryId) : null;
-            const name = tx ? tx.note || category?.name || tc("uncategorized") : claim.label || t("typedIn");
+            // The app fills a tagged claim's label from its entry; an older one has none.
+            const name = claim.label?.trim() || (tx ? tx.note || category?.name || tc("uncategorized") : t("typedIn"));
             // The local day it was entered for, never the UTC one.
             const parsed = parseLocalDate(claim.date);
             const day = parsed ? dayKeyOf(parsed) : claim.date.slice(0, 10);
@@ -483,7 +484,7 @@ function LineClaims({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-bold text-foreground">{name}</p>
                   <p className="truncate text-[12.5px] text-foreground-soft">
-                    {[day ? f.day(day) : null, !tx ? t("typedIn") : null, claim.partial ? t("partClaimed") : null].filter(Boolean).join(" · ")}
+                    {[day ? f.day(day) : null, tx ? t("linked") : t("typedIn")].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
@@ -498,7 +499,7 @@ function LineClaims({
                     claim.hasReceipt ? (
                       <Pill tone="good">
                         <span aria-hidden="true">✓</span>
-                        {t("receipt")}
+                        {claim.receipts.length > 1 ? t("receipts", { count: claim.receipts.length }) : t("receipt")}
                       </Pill>
                     ) : (
                       <Pill tone="warn">{t("noReceipt")}</Pill>

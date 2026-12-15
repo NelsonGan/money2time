@@ -91,7 +91,7 @@ function backup(tables: Record<string, unknown> = {}) {
         claim("c5", "lifestyle", null, { amount: 200, label: "Gym app", date: "2026-04-01" }),
         claim("c6", "sports", "racket"),
         claim("c7", "epf", null, { amount: 3_000, label: "EPF statement", date: "2026-12-31" }),
-        // Part of an entry.
+        // An amount tagged to an entry, less than it.
         claim("c8", "dental", "dentist", { amount: 120 }),
         // A line these answers no longer give (no zakat): set aside, not counted.
         claim("c9", "zakat", "tithe"),
@@ -155,7 +155,7 @@ test("claims list newest first, with their receipts and values", () => {
       ["c1", 1_299, true, false],
     ],
   );
-  assert.equal(view.claimsByLine.get("dental")![0].partial, true);
+  assert.equal(view.claimsByLine.get("dental")![0].value, 120);
   assert.equal(view.claimsByLine.get("checkup")![0].value, null);
   // Set aside: a line the answers do not give, and entries the line cannot take.
   assert.equal(view.claimsByLine.has("zakat"), false);
@@ -300,4 +300,76 @@ test("a Singapore profile computes YA2027 tax with 250% donations, CPF and SRS",
   assert.equal(view.estimate.taxPayable, 1_929);
   assert.equal(view.estimate.balance, 1_929);
   assert.equal(view.missingReceipts.length, 0);
+});
+
+test("every claim is its amount: not capped by, and not set aside for, its entry", () => {
+  const view = taxBook(
+    backup({
+      tax_claims: [
+        // More than the entry (edited down since): still the amount.
+        claim("more", "dental", "dentist", { amount: 450, label: "Crown", date: "2026-05-02" }),
+        // Tagged to last year's entry and to an income entry: the amount counts.
+        claim("old", "lifestyle", "lastYear", { amount: 70, label: "Laptop bag" }),
+        claim("inc", "lifestyle", "salary", { amount: 30 }),
+        // The tagged entry was deleted, or never came over: set aside.
+        claim("gone", "lifestyle", "gone", { amount: 500 }),
+        claim("missing", "lifestyle", "nowhere", { amount: 40 }),
+        // An older app's claim with no amount: the whole entry, as before.
+        claim("whole", "sports", "racket"),
+        claim("wholeOld", "lifestyle", "lastYear"),
+      ],
+    }).tables,
+    "MYR",
+  )[0].view!;
+  assert.equal(view.resultByLine.get("dental")!.claimed, 450);
+  assert.equal(view.resultByLine.get("lifestyle")!.claimed, 100);
+  assert.equal(view.resultByLine.get("sports")!.claimed, 450);
+  assert.deepEqual(
+    view.claimsByLine
+      .get("lifestyle")!
+      .map((c) => c.id)
+      .sort(),
+    ["inc", "old"],
+  );
+  const crown = view.claimsByLine.get("dental")![0];
+  assert.equal(crown.label, "Crown");
+  // Its own date comes before its entry's.
+  assert.equal(crown.date, "2026-05-02");
+  // With no date of its own, its entry's.
+  assert.equal(view.claimsByLine.get("lifestyle")!.find((c) => c.id === "old")!.date, "2025-12-31");
+});
+
+test("a claim's receipts are its entry's and its own, every one of them", () => {
+  const view = taxBook(
+    backup({
+      transactions: [
+        tx("desk", 800, {
+          receipt_uri: "receipts/desk.jpg",
+          extra_receipt_uris: JSON.stringify(["receipts/desk-2.jpg", "receipts/desk.jpg", "receipts/warranty.pdf"]),
+        }),
+        // An older app cleared the first but the rest stayed.
+        tx("chair", 300, { receipt_uri: null, extra_receipt_uris: '["receipts/chair.jpg"]' }),
+        // Not a list: no extras.
+        tx("lamp", 60, { extra_receipt_uris: "[not json" }),
+      ],
+      tax_claims: [
+        claim("desk", "lifestyle", "desk", { amount: 800, receipt_uri: "receipts/desk-claim.jpg", extra_receipt_uris: '["receipts/desk-2.jpg"]' }),
+        claim("chair", "lifestyle", "chair", { amount: 300 }),
+        claim("lamp", "lifestyle", "lamp", { amount: 60 }),
+        claim("typed", "lifestyle", null, { amount: 99, label: "Course", receipt_uri: "receipts/course.jpg", extra_receipt_uris: '["receipts/course-2.jpg", 7, ""]' }),
+      ],
+    }).tables,
+    "MYR",
+  )[0].view!;
+  const byId = new Map(view.claimsByLine.get("lifestyle")!.map((c) => [c.id, c]));
+  assert.deepEqual(byId.get("desk")!.receipts, ["receipts/desk.jpg", "receipts/desk-2.jpg", "receipts/warranty.pdf", "receipts/desk-claim.jpg"]);
+  assert.deepEqual(byId.get("chair")!.receipts, ["receipts/chair.jpg"]);
+  assert.equal(byId.get("chair")!.hasReceipt, true);
+  assert.deepEqual(byId.get("lamp")!.receipts, []);
+  assert.equal(byId.get("lamp")!.missingReceipt, true);
+  assert.deepEqual(byId.get("typed")!.receipts, ["receipts/course.jpg", "receipts/course-2.jpg"]);
+  assert.deepEqual(
+    view.missingReceipts.map((c) => c.id),
+    ["lamp"],
+  );
 });

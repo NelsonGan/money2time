@@ -119,6 +119,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const startNewProfile = useCallback(() => {
+    void triggerHaptic('selection');
     setSwitcherOpen(false);
     if (!checkLimit('tax_profiles', taxProfiles.length)) return;
     navigation.navigate('TaxProfileSetup');
@@ -137,7 +138,8 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
       {
         text: I18n.t('tax_relief.delete_profile'),
         style: 'destructive',
-        onPress: () =>
+        onPress: () => {
+          void triggerHaptic('warning');
           Alert.alert(I18n.t('tax_relief.delete_title'), I18n.t('tax_relief.delete_message'), [
             { text: I18n.t('common.cancel'), style: 'cancel' },
             {
@@ -145,7 +147,8 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
               style: 'destructive',
               onPress: () => deleteTaxProfile(profile.id),
             },
-          ]),
+          ]);
+        },
       },
       { text: I18n.t('common.cancel'), style: 'cancel' },
     ]);
@@ -529,7 +532,10 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
 
       <View className="mt-6 overflow-hidden rounded-3xl border border-border/30 bg-card">
         <Pressable
-          onPress={() => navigation.navigate('TaxChecklist', { profileId: profile.id })}
+          onPress={() => {
+            void triggerHaptic('selection');
+            navigation.navigate('TaxChecklist', { profileId: profile.id });
+          }}
           accessibilityRole="button"
           className="flex-row items-center gap-3 px-4 py-3.5 active:opacity-70"
         >
@@ -563,7 +569,10 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
   const hidden = formatTaxMoney(0, rules.currency).replace(/0/, '•,•••');
   const refund = estimate.balance < 0;
   const known = isPro && estimate.hasIncome;
-  const openIncome = () => navigation.navigate('TaxIncome', { profileId: profile.id });
+  const openIncome = () => {
+    void triggerHaptic('selection');
+    navigation.navigate('TaxIncome', { profileId: profile.id });
+  };
   const showsTaxFirst = !country.withholdsFromPay && estimate.paid === 0;
 
   const title = !estimate.hasIncome
@@ -584,7 +593,10 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
     );
     action = (
       <Pressable
-        onPress={() => requirePro('tax_estimate')}
+        onPress={() => {
+          void triggerHaptic('selection');
+          requirePro('tax_estimate');
+        }}
         accessibilityRole="button"
         accessibilityLabel={I18n.t(
           country.withholdsFromPay ? 'tax_relief.hero.locked' : 'tax_relief.hero.locked_tax',
@@ -643,11 +655,14 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
     );
   }
 
+  // Only a known estimate opens the income page from anywhere on the card.
+  // Otherwise the card is a plain View: a disabled Pressable is still one
+  // accessibility element, which hid its Add income / Unlock button from
+  // VoiceOver and TalkBack.
+  const Card = known ? Pressable : View;
   return (
-    <Pressable
-      onPress={known ? openIncome : undefined}
-      disabled={!known}
-      accessibilityRole={known ? 'button' : undefined}
+    <Card
+      {...(known ? { onPress: openIncome, accessibilityRole: 'button' as const } : {})}
       className="overflow-hidden rounded-3xl border border-success/20 bg-success/10 px-4 pb-4 pt-4"
     >
       <View className="flex-row items-start gap-3">
@@ -675,6 +690,6 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
           </Text>
         </View>
       </View>
-    </Pressable>
+    </Card>
   );
 }

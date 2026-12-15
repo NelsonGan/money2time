@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
@@ -11,10 +11,13 @@ import { ActivityTransactionList } from '~/features/transactions/components/Acti
 import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
+import { triggerHaptic } from '~/services/haptics';
 import type { TransactionWithRelations } from '~/types';
+import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
 import { useTaxClaimCount } from '../hooks/useTaxClaimCount';
 import { useTaxProfileView } from '../hooks/useTaxProfileView';
+import { entryClaimLabel, roundMoney } from '../lib/claimMath';
 import { lineTitle } from '../lib/copy';
 import { claimableEntries } from '../lib/entries';
 
@@ -26,9 +29,10 @@ interface TaxClaimPickerScreenProps {
 
 /**
  * Picks the year's entries to claim on one line: its expenses (income, for an
- * income line). Entries claimed on
- * another line of the profile are left out; ones on this line start ticked, so
- * unticking takes them off.
+ * income line). Each one picked becomes an amount of its own, filled in from
+ * it. Entries tagged on another line of the profile are left out; ones on
+ * this line start ticked, so unticking takes their amount off (asking first
+ * when receipts were added to it).
  */
 export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPickerScreenProps) {
   const insets = useSafeAreaInsets();
@@ -51,7 +55,7 @@ export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPi
       new Map(
         (view?.claimsByLine.get(lineKey) ?? [])
           .filter((claim) => claim.transaction)
-          .map((claim) => [claim.transaction?.id ?? '', claim.claim.id]),
+          .map((claim) => [claim.transaction?.id ?? '', claim.claim]),
       ),
     [lineKey, view],
   );
@@ -66,6 +70,7 @@ export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPi
   }, [line, onThisLine, transactions, view, year]);
 
   const toggleOne = useCallback((transaction: TransactionWithRelations) => {
+    void triggerHaptic('selection');
     setSelectedIds((prev) =>
       prev.includes(transaction.id)
         ? prev.filter((id) => id !== transaction.id)
@@ -73,6 +78,7 @@ export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPi
     );
   }, []);
   const toggleDay = useCallback((ids: string[]) => {
+    void triggerHaptic('selection');
     setSelectedIds((prev) => {
       const set = new Set(prev);
       const allSelected = ids.every((id) => set.has(id));
@@ -85,24 +91,64 @@ export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPi
   const save = useCallback(() => {
     if (!line) return;
     const toAdd = selectedIds.filter((id) => !onThisLine.has(id));
-    const toRemove = [...onThisLine.entries()]
+    const unticked = [...onThisLine.entries()]
       .filter(([transactionId]) => !selectedIds.includes(transactionId))
-      .map(([, claimId]) => claimId);
-    // Removals always apply; adds past the free limit open the paywall instead.
-    if (toRemove.length > 0) removeTaxClaims(toRemove);
-    if (toAdd.length > 0) {
-      if (!isPro && claimCount - toRemove.length + toAdd.length > PRO_LIMITS.FREE_MAX_TAX_CLAIMS) {
-        checkLimit('tax_claims', PRO_LIMITS.FREE_MAX_TAX_CLAIMS);
-        return;
+      .map(([, claim]) => claim);
+    const commit = () => {
+      // Removals always apply; adds past the free limit open the paywall instead.
+      if (unticked.length > 0) removeTaxClaims(unticked.map((claim) => claim.id));
+      if (toAdd.length > 0) {
+        if (
+          !isPro &&
+          claimCount - unticked.length + toAdd.length > PRO_LIMITS.FREE_MAX_TAX_CLAIMS
+        ) {
+          checkLimit('tax_claims', PRO_LIMITS.FREE_MAX_TAX_CLAIMS);
+          return;
+        }
+        const byId = new Map(transactions.map((entry) => [entry.id, entry]));
+        claimTaxTransactions(
+          profileId,
+          line.key,
+          toAdd.flatMap((transactionId) => {
+            const entry = byId.get(transactionId);
+            if (!entry) return [];
+            const value = view?.entryValue(transactionId);
+            return [
+              {
+                transactionId,
+                amount: value != null ? roundMoney(value) : null,
+                label: entryClaimLabel(entry),
+                date: dayKeyFromIsoLocal(entry.date),
+              },
+            ];
+          }),
+        );
+        void trackEvent(AnalyticsEvents.TAX_CLAIMS_ADDED, {
+          line: line.key,
+          count: toAdd.length,
+          source: 'picker',
+        });
       }
-      claimTaxTransactions(profileId, line.key, toAdd);
-      void trackEvent(AnalyticsEvents.TAX_CLAIMS_ADDED, {
-        line: line.key,
-        count: toAdd.length,
-        source: 'picker',
-      });
+      onClose();
+    };
+    // An entry unticked takes its amount off the line, with any receipts the
+    // user added to it: say so first.
+    const withReceipts = unticked.filter((claim) => claim.receiptUris.length > 0).length;
+    if (withReceipts === 0) {
+      commit();
+      return;
     }
-    onClose();
+    void triggerHaptic('warning');
+    Alert.alert(
+      I18n.t('tax_relief.picker.remove_with_receipts_title'),
+      withReceipts === 1
+        ? I18n.t('tax_relief.picker.remove_with_receipts_one')
+        : I18n.t('tax_relief.picker.remove_with_receipts', { count: withReceipts }),
+      [
+        { text: I18n.t('common.cancel'), style: 'cancel' },
+        { text: I18n.t('tax_relief.line.remove'), style: 'destructive', onPress: commit },
+      ],
+    );
   }, [
     checkLimit,
     claimTaxTransactions,
@@ -114,6 +160,8 @@ export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPi
     removeTaxClaims,
     selectedIds,
     claimCount,
+    transactions,
+    view,
   ]);
 
   return (

@@ -28,6 +28,7 @@ function makeTransaction(
     note: 'Lunch',
     details: 'With the design team',
     receiptUri: 'receipts/9f3c.jpg',
+    extraReceiptUris: ['receipts/2nd.jpg', 'receipts/3rd.pdf'],
     recurrencePattern: 'none',
     recurrenceInterval: 1,
     recurrenceEndDate: null,
@@ -133,6 +134,7 @@ describe('buildDuplicateInput', () => {
   it('carries neither the receipt nor the reimbursement settlement', () => {
     const input = buildDuplicateInput(makeTransaction(), '2026-04-01');
     expect(input.receiptUri).toBeUndefined();
+    expect(input.extraReceiptUris).toBeUndefined();
     expect(input.reimbursedAt).toBeUndefined();
     expect(input.reimbursementAccountId).toBeUndefined();
     expect(input.reimbursementTransactionId).toBeUndefined();

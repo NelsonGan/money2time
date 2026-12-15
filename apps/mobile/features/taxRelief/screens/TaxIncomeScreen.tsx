@@ -13,6 +13,7 @@ import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
+import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
 
 import { TaxSectionLabel } from '../components/TaxUi';
@@ -167,12 +168,13 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     const count = view.claimsByLine.get(key)?.length ?? 0;
     return (
       <Pressable
-        onPress={() =>
+        onPress={() => {
+          void triggerHaptic('selection');
           navigation.navigate('TaxLine', {
             profileId: profile.id,
             lineKey: key,
-          })
-        }
+          });
+        }}
         accessibilityRole="button"
         className={`flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${first ? '' : 'border-t border-border/20'}`}
       >

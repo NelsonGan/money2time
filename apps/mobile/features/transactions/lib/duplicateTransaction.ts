@@ -30,7 +30,8 @@ export function selectDuplicableTransactions<T extends TransactionWithRelations>
  *   `accountAmount`, so `createTransaction` takes a fresh one at write time,
  *   exactly as it would for the same amount typed in by hand today;
  * - the reimbursement settlement links, which point at one specific refund;
- * - `receiptUri`, since a receipt is proof of a single purchase.
+ * - the receipts (`receiptUri`, `extraReceiptUris`), since a receipt is proof
+ *   of a single purchase.
  */
 export function buildDuplicateInput(
   transaction: Transaction,

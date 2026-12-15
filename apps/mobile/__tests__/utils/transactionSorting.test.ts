@@ -41,6 +41,7 @@ function makeTx(overrides: Partial<TransactionWithRelations>): TransactionWithRe
     accountAmount: null,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     date: overrides.date ?? '2026-05-13T00:00:00.000Z',
     accountId: null,
     fromAccountId: null,

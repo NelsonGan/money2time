@@ -245,6 +245,7 @@ export function buildPaybackRows(
         note: buildPaybackTransferNote(split.personName, bill.note),
         details: null,
         receiptUri: null,
+        extraReceiptUris: [],
         sentiment: 'neutral',
         reimbursable: false,
         reimbursedAt: null,

@@ -126,6 +126,7 @@ export interface CreateInstalmentPlanInput {
   firstPayment?: {
     details?: string | null;
     receiptUri?: string | null;
+    extraReceiptUris?: string[];
     sentiment?: TransactionSentiment;
     reimbursable?: boolean;
   } & Partial<TransactionLocationInput>;
@@ -520,6 +521,7 @@ class RecurringRulesRepository {
             ...categorizedRunInput(rule, buildRunContext(), firstDate, amounts[0] ?? 0),
             details: input.firstPayment?.details ?? null,
             receiptUri: input.firstPayment?.receiptUri ?? null,
+            extraReceiptUris: input.firstPayment?.extraReceiptUris ?? [],
             sentiment: input.firstPayment?.sentiment,
             reimbursable: input.firstPayment?.reimbursable ?? false,
             ...locationInputOf(input.firstPayment ?? {}),

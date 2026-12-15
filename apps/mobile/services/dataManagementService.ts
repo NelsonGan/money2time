@@ -49,6 +49,7 @@ import {
 import { buildRateTable, wageRate } from '~/utils/currency';
 import { getErrorMessage } from '~/utils/errorHandling';
 import { newAppUserId, nowIso } from '~/utils/id';
+import { assetRefsInColumnValue } from '~/utils/receiptList';
 
 // Version 4 is a backup holding more than one ledger. It is written only then,
 // so an app from before ledgers refuses it instead of restoring every ledger's
@@ -251,13 +252,20 @@ export async function buildBackupData(opts?: {
   return data;
 }
 
-function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | undefined>) {
+/**
+ * The image paths a column value names: one ref, or each of a JSON list of
+ * them (an entry's or a tax claim's receipts after the first).
+ */
+function assetPathsInValue(value: unknown): string[] {
+  return assetRefsInColumnValue(value).flatMap((ref) => assetRelativePathFromRef(ref) ?? []);
+}
+
+export function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | undefined>) {
   const paths = new Set<string>();
   for (const rows of Object.values(tables)) {
     for (const row of rows ?? [])
       for (const value of Object.values(row)) {
-        const path = typeof value === 'string' ? assetRelativePathFromRef(value) : null;
-        if (path) paths.add(path);
+        for (const path of assetPathsInValue(value)) paths.add(path);
       }
   }
   return paths;
@@ -341,8 +349,7 @@ function onlyOpenLedger(data: BackupData): BackupData {
   for (const rows of Object.values(filtered)) {
     for (const row of rows ?? []) {
       for (const value of Object.values(row)) {
-        const path = typeof value === 'string' ? assetRelativePathFromRef(value) : null;
-        if (path) referenced.add(path);
+        for (const path of assetPathsInValue(value)) referenced.add(path);
       }
     }
   }

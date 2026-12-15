@@ -26,6 +26,7 @@ function ownFieldsOf(id: string, own: OwnFields) {
   return {
     details: own.details !== undefined ? own.details.trim() || null : (tx.details ?? null),
     receiptUri: tx.receiptUri ?? null,
+    extraReceiptUris: tx.extraReceiptUris ?? [],
     sentiment: own.sentiment ?? tx.sentiment ?? 'neutral',
     reimbursable: own.reimbursable ?? tx.reimbursable ?? false,
     accountId: own.accountId !== undefined ? own.accountId : tx.accountId,

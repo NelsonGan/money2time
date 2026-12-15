@@ -45,6 +45,7 @@ function makeTx(id: string, date: string): TransactionWithRelations {
     accountAmount: null,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     date,
     accountId: null,
     fromAccountId: null,

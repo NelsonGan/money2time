@@ -41,4 +41,8 @@ export function blob() {
   return proxy;
 }
 
+export function customType() {
+  return () => proxy;
+}
+
 export default proxy;

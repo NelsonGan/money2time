@@ -78,6 +78,15 @@ describe('buildReimbursementSheet', () => {
     expect(sheet.rows[0][9]).toBe('No');
   });
 
+  it('says Yes for a claim whose only receipts come after the first', () => {
+    const sheet = buildReimbursementSheet(
+      [claim({ receiptUri: null, extraReceiptUris: ['receipts/b.pdf'] })],
+      LABELS,
+      'Reimbursements',
+    );
+    expect(sheet.rows[0][9]).toBe('Yes');
+  });
+
   it('puts a top-level category in the category column', () => {
     const sheet = buildReimbursementSheet(
       [claim({ categoryName: 'Parking', categoryParentName: null })],

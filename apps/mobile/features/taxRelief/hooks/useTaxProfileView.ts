@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import type { Account, TransactionWithRelations } from '~/types';
+import { allReceipts } from '~/utils/receiptList';
 
 import { taxCountry } from '../countries';
 import { claimValue, transactionValueIn } from '../lib/claimMath';
@@ -17,13 +18,18 @@ import {
 import type { TaxLine, TaxYearRules } from '../lib/rules';
 import type { TaxClaim, TaxProfile } from '../types';
 
-/** One claim with the entry it claims (when there is one) and what it counts for. */
+/** One claim (an amount), the entry tagged to it (when there is one) and what it counts for. */
 export interface TaxClaimView {
   claim: TaxClaim;
   transaction: TransactionWithRelations | null;
-  /** In the profile's currency; null when the entry cannot be valued. */
+  /** In the profile's currency; null when an older app's claim has an entry that cannot be valued. */
   value: number | null;
-  /** A claim on a line that needs receipts, with no receipt photo (on its entry, or its own for an amount typed in). */
+  /**
+   * Every receipt behind the claim: the tagged entry's own first (they are
+   * the entry's to change), then the claim's.
+   */
+  receipts: { path: string; linked: boolean }[];
+  /** A claim on a line that needs receipts, with none (its own or its entry's). */
   missingReceipt: boolean;
 }
 
@@ -36,8 +42,10 @@ export interface TaxProfileView {
   estimate: TaxEstimate;
   resultByLine: ReadonlyMap<string, TaxLineResult>;
   claimsByLine: ReadonlyMap<string, TaxClaimView[]>;
-  /** Every entry claimed in the profile, on any line. */
+  /** Every entry tagged to a claim of the profile, on any line. */
   claimedIds: ReadonlySet<string>;
+  /** An entry's value in the profile's currency (null when it has none; undefined when gone). */
+  entryValue: (transactionId: string) => number | null | undefined;
   missingReceipts: TaxClaimView[];
   lineByKey: ReadonlyMap<string, TaxLine>;
 }
@@ -102,28 +110,38 @@ function buildTaxProfileView(
     const transaction = claim.transactionId
       ? (transactionById.get(claim.transactionId) ?? null)
       : null;
-    // A claim counts while its line is one the answers give and its entry
-    // still exists, is in the year and is the line's kind (an expense, or
-    // income for an income line). Otherwise it is set aside, uncounted, and
-    // comes back if the answers or the entry change back.
+    // A claim counts while its line is one the answers give, and is set
+    // aside (uncounted, and back if the answers change back) while not. A
+    // tagged entry that is gone sets its claim aside too. An older app's
+    // claim with no amount follows its entry, as it did there: only while
+    // the entry is the line's kind (an expense, or income for an income
+    // line) and in the year.
     if (!line) continue;
     if (claim.transactionId) {
+      if (!transaction) continue;
       if (
-        !transaction ||
-        transaction.type !== line.entryType ||
-        !inTaxYear(transaction, profile.year)
+        claim.amount == null &&
+        (transaction.type !== line.entryType || !inTaxYear(transaction, profile.year))
       ) {
         continue;
       }
       claimedIds.add(claim.transactionId);
     }
     const value = claimValue(claim, entryValue);
+    const receipts = [
+      ...(transaction ? allReceipts(transaction.receiptUri, transaction.extraReceiptUris) : []).map(
+        (path) => ({ path, linked: true }),
+      ),
+      ...claim.receiptUris.map((path) => ({ path, linked: false })),
+    ].filter(
+      (receipt, index, list) => list.findIndex((other) => other.path === receipt.path) === index,
+    );
     const view: TaxClaimView = {
       claim,
       transaction,
       value,
-      missingReceipt:
-        line.needsReceipt && !(transaction ? transaction.receiptUri : claim.receiptUri),
+      receipts,
+      missingReceipt: line.needsReceipt && receipts.length === 0,
     };
     const list = claimsByLine.get(claim.reliefKey) ?? [];
     list.push(view);
@@ -133,8 +151,8 @@ function buildTaxProfileView(
   }
   for (const list of claimsByLine.values()) {
     list.sort((a, b) => {
-      const dateA = a.transaction?.date ?? a.claim.date ?? a.claim.createdAt;
-      const dateB = b.transaction?.date ?? b.claim.date ?? b.claim.createdAt;
+      const dateA = a.claim.date ?? a.transaction?.date ?? a.claim.createdAt;
+      const dateB = b.claim.date ?? b.transaction?.date ?? b.claim.createdAt;
       return dateA < dateB ? 1 : dateA > dateB ? -1 : 0;
     });
   }
@@ -151,6 +169,7 @@ function buildTaxProfileView(
     resultByLine: new Map(estimate.lines.map((result) => [result.line.key, result])),
     claimsByLine,
     claimedIds,
+    entryValue,
     missingReceipts,
     lineByKey,
   };

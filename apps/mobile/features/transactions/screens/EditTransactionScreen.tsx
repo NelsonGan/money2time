@@ -553,6 +553,7 @@ function TransactionEditor({
           saveAlbumBillOwnFields(transaction.id, {
             details: input.details ?? null,
             receiptUri: input.receiptUri ?? null,
+            extraReceiptUris: input.extraReceiptUris ?? [],
             sentiment: input.sentiment ?? 'neutral',
             reimbursable: input.reimbursable ?? false,
             accountId: input.accountId ?? transaction.accountId,
@@ -711,6 +712,7 @@ function TransactionEditor({
           note: transaction.note ?? '',
           details: transaction.details ?? '',
           receiptUri: transaction.receiptUri ?? null,
+          extraReceiptUris: transaction.extraReceiptUris ?? [],
           sentiment: transaction.sentiment ?? 'neutral',
           reimbursable: transaction.reimbursable,
           reimbursedAt: transaction.reimbursedAt,

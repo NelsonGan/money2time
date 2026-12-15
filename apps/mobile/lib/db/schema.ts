@@ -1,4 +1,16 @@
-import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { customType, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+import { assetRefsInColumnValue, receiptListColumnValue } from '~/utils/receiptList';
+
+/**
+ * A list of receipt paths kept as a JSON array in a TEXT column (NULL for
+ * none): see utils/receiptList.ts. Read leniently, so a bad value is no list.
+ */
+const receiptList = customType<{ data: string[]; driverData: string | null }>({
+  dataType: () => 'text',
+  toDriver: (value) => receiptListColumnValue(value),
+  fromDriver: (value) => assetRefsInColumnValue(value),
+});
 
 export const accountsTable = sqliteTable('accounts', {
   id: text('id').primaryKey(),
@@ -135,6 +147,8 @@ export const transactionsTable = sqliteTable('transactions', {
   // Relative path (within the user-assets store) of an optional receipt image,
   // e.g. `receipts/9f3c.jpg`. Null when no receipt is attached.
   receiptUri: text('receipt_uri'),
+  // The entry's receipts after the first, a JSON array (migration 109).
+  extraReceiptUris: receiptList('extra_receipt_uris'),
   recurrencePattern: text('recurrence_pattern').notNull().default('none'),
   recurrenceInterval: integer('recurrence_interval').notNull().default(1),
   recurrenceEndDate: text('recurrence_end_date'),
@@ -819,8 +833,10 @@ export const taxClaimsTable = sqliteTable('tax_claims', {
   label: text('label'),
   date: text('date'),
   note: text('note'),
-  // A typed-in amount's receipt photo (`receipts/x.jpg`); an entry's stays on the entry.
+  // The claim's first receipt (`receipts/x.jpg` or `.pdf`); an entry's own stays on the entry.
   receiptUri: text('receipt_uri'),
+  // Its receipts after the first, a JSON array of paths (migration 109).
+  extraReceiptUris: receiptList('extra_receipt_uris'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   deletedAt: text('deleted_at'),

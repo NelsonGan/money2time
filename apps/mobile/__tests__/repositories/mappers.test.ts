@@ -991,7 +991,10 @@ describe('toTransactionWithRelationsFromRaw', () => {
     return columns.map((column) => {
       const key = camel(column);
       expect(key in row).toBe(true);
-      return row[key] as string | number | null;
+      const value = row[key];
+      // A receipt list reads back from SQLite as its JSON column value.
+      if (Array.isArray(value)) return value.length > 0 ? JSON.stringify(value) : null;
+      return value as string | number | null;
     });
   }
 
@@ -1014,6 +1017,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       note: 'noodles',
       details: 'Team lunch after the quarterly review',
       receiptUri: 'receipts/1.jpg',
+      extraReceiptUris: ['receipts/2.pdf', 'receipts/3.jpg'],
       recurrencePattern: 'monthly',
       recurrenceInterval: 2,
       recurrenceEndDate: '2027-01-01',
@@ -1071,6 +1075,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       note: null,
       details: null,
       receiptUri: null,
+      extraReceiptUris: null,
       recurrencePattern: null,
       recurrenceInterval: 0,
       recurrenceEndDate: null,
@@ -1267,6 +1272,7 @@ describe('createTransactionAssembler', () => {
       place_address: null,
       place_id: null,
       place_category: null,
+      extra_receipt_uris: '["receipts/2.pdf"]',
     };
     expect(Object.keys(sparse)).toEqual(sparseColumns);
     const sparseById = new Map([['t1', ['t1', ...sparseColumns.map((column) => sparse[column])]]]);

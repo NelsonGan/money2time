@@ -1150,9 +1150,15 @@ export interface Transaction {
   /**
    * Relative path (within the user-assets store) of an optional receipt image,
    * e.g. `receipts/9f3c.jpg`. Resolve to a file uri with `getReceiptUri`. Null
-   * when no receipt is attached.
+   * when no receipt is attached. The first of the entry's receipts.
    */
   receiptUri: string | null;
+  /**
+   * The entry's receipts after the first (photos or PDFs), in the order added
+   * (migration 109). Empty for most entries. Read every receipt with
+   * `allReceipts(receiptUri, extraReceiptUris)` (utils/receiptList.ts).
+   */
+  extraReceiptUris: string[];
   recurrencePattern: RecurrencePattern;
   recurrenceInterval: number;
   recurrenceEndDate: string | null;

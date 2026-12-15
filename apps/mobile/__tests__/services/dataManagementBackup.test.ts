@@ -803,3 +803,27 @@ describe('dataManagementService transaction location backup/restore', () => {
     expect('place_name' in restored).toBe(false);
   });
 });
+
+describe('backup image paths', () => {
+  it('names every receipt of an entry and a tax claim, not only the first', () => {
+    const { backupAssetPaths } = jest.requireActual<
+      typeof import('~/services/dataManagementService')
+    >('~/services/dataManagementService');
+    const paths = backupAssetPaths({
+      transactions: [
+        {
+          id: 't1',
+          receipt_uri: 'receipts/a.jpg',
+          extra_receipt_uris: '["receipts/b.pdf","receipts/c.jpg"]',
+        },
+      ],
+      tax_claims: [{ id: 'c1', receipt_uri: null, extra_receipt_uris: '["receipts/d.jpg"]' }],
+    });
+    expect([...paths].sort()).toEqual([
+      'receipts/a.jpg',
+      'receipts/b.pdf',
+      'receipts/c.jpg',
+      'receipts/d.jpg',
+    ]);
+  });
+});
