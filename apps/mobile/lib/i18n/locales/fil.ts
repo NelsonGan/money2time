@@ -4628,9 +4628,6 @@ const fil = {
       },
     },
     more_reliefs: 'Iba pang relief ({{count}})',
-    shared_title: 'Personal ang Tax Relief',
-    shared_message:
-      'Nasa profile ng buwis ang kita mo, kaya nasa personal ledger mo ito. Buksan iyon para magamit ang Tax Relief.',
     snap_title: 'Resibo para kay {{name}}',
     snap_receipt: 'Kunan ang resibo',
     filed_badge: 'Na-file',

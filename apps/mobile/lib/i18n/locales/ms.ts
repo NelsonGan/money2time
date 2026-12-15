@@ -4594,9 +4594,6 @@ const ms = {
       },
     },
     more_reliefs: 'Lagi pelepasan ({{count}})',
-    shared_title: 'Pelepasan Cukai bersifat peribadi',
-    shared_message:
-      'Profil cukai mengandungi pendapatan anda, jadi ia berada dalam lejar peribadi anda. Buka lejar itu untuk menggunakan Pelepasan Cukai.',
     snap_title: 'Resit untuk {{name}}',
     snap_receipt: 'Ambil gambar resit',
     filed_badge: 'Difailkan',

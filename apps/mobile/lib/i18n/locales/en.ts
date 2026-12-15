@@ -4551,9 +4551,6 @@ const en = {
       },
     },
     more_reliefs: 'More reliefs ({{count}})',
-    shared_title: 'Tax Relief is personal',
-    shared_message:
-      'A tax profile holds your income, so it lives in your personal ledger. Open it to use Tax Relief.',
     snap_title: 'Receipt for {{name}}',
     snap_receipt: 'Snap receipt',
     filed_badge: 'Filed',

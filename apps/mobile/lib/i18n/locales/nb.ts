@@ -4570,9 +4570,6 @@ const nb = {
       },
     },
     more_reliefs: 'Flere fradrag ({{count}})',
-    shared_title: 'Skattefradrag er personlig',
-    shared_message:
-      'En skatteprofil inneholder inntekten din, så den ligger i ditt personlige regnskap. Åpne det for å bruke skattefradrag.',
     snap_title: 'Kvittering for {{name}}',
     snap_receipt: 'Ta bilde av kvittering',
     filed_badge: 'Levert',

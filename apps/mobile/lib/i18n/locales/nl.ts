@@ -4607,9 +4607,6 @@ const nl = {
       },
     },
     more_reliefs: 'Meer aftrekposten ({{count}})',
-    shared_title: 'Belastingaftrek is persoonlijk',
-    shared_message:
-      'Een belastingprofiel bevat je inkomen, dus het staat in je persoonlijke boekhouding. Open die om Belastingaftrek te gebruiken.',
     snap_title: 'Bon voor {{name}}',
     snap_receipt: 'Foto van bon maken',
     filed_badge: 'Ingediend',

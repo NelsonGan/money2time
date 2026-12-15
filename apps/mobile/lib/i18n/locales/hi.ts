@@ -4544,9 +4544,6 @@ const hi = {
       },
     },
     more_reliefs: 'और रिलीफ ({{count}})',
-    shared_title: 'Tax Relief निजी है',
-    shared_message:
-      'टैक्स प्रोफ़ाइल में आपकी आय होती है, इसलिए वह आपकी निजी बही में रहती है। Tax Relief इस्तेमाल करने के लिए उसे खोलें।',
     snap_title: '{{name}} की रसीद',
     snap_receipt: 'रसीद की फ़ोटो लें',
     filed_badge: 'फ़ाइल हो गया',

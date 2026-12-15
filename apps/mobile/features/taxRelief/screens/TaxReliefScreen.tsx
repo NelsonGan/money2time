@@ -31,7 +31,6 @@ import { useIsPro } from '~/context/ProContext';
 import { flagEmojiForCountry } from '~/features/albums/lib/flagEmoji';
 import { taxReliefPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { useSharedLedger } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -68,10 +67,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
   const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
   const insets = useSafeAreaInsets();
-  const { taxProfiles, deleteTaxProfile, activeLedger } = useApp();
-  // A profile holds income and tax paid: it stays out of shared ledgers, which
-  // everyone in them syncs.
-  const sharedLedger = useSharedLedger(activeLedger.id);
+  const { taxProfiles, deleteTaxProfile } = useApp();
   const { checkLimit } = useProGate();
   const [profile, selectProfile] = useSelectedTaxProfile(taxProfiles);
   const view = useTaxProfileView(profile?.id);
@@ -148,7 +144,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
           view?.country.copy.disclaimer ?? 'tax_relief.filing.disclaimer',
         )}`}
         rightAccessory={
-          profile && !sharedLedger ? (
+          profile ? (
             <View className="flex-row items-center gap-2">
               <Pressable
                 onPress={() => {
@@ -181,15 +177,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
         contentContainerStyle={[{ paddingHorizontal: 20, paddingTop: 4 }, bottomNavInset]}
         showsVerticalScrollIndicator={false}
       >
-        {sharedLedger ? (
-          <View className="mt-6">
-            <EmptyState
-              title={I18n.t('tax_relief.shared_title')}
-              message={I18n.t('tax_relief.shared_message')}
-              mascotName="tax-relief"
-            />
-          </View>
-        ) : !profile ? (
+        {!profile ? (
           <View className="mt-6">
             <EmptyState
               title={I18n.t('tax_relief.empty_title')}

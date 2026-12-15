@@ -4586,9 +4586,6 @@ const pt = {
       },
     },
     more_reliefs: 'Mais deduções ({{count}})',
-    shared_title: 'Dedução de imposto é pessoal',
-    shared_message:
-      'Um perfil de imposto contém sua renda, então fica no seu livro pessoal. Abra-o para usar a Dedução de imposto.',
     snap_title: 'Recibo de {{name}}',
     snap_receipt: 'Fotografar recibo',
     filed_badge: 'Declarado',

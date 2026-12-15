@@ -553,6 +553,131 @@ describe('shared ledgers', () => {
   });
 });
 
+describe('tax returns in a shared ledger', () => {
+  const FAMILY = {
+    ledgerId: 'family',
+    shareId: 'family-share',
+    role: 'owner' as const,
+    name: 'Family',
+    ownerName: 'Owner',
+    memberCount: 2,
+    active: true,
+  };
+  const inCopy = (db: DatabaseSync, table: string, id: string) =>
+    !!db.prepare('SELECT 1 FROM sync_rows WHERE table_name = ? AND row_id = ?').get(table, id);
+
+  it('move into the ledger once, from the copy an older version kept them in', async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    // An older version kept a return made before the ledger was shared in the
+    // user's own copy (its rows routed there whatever their ledger).
+    removeSharedLedger('family');
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('return', 'family', 'MY', 2026, 'Me', ?, ?)",
+      )
+      .run(now, now);
+    app
+      .prepare(
+        "INSERT INTO tax_claims (id, profile_id, relief_key, amount, label, date, created_at, updated_at) VALUES ('epf', 'return', 'epf', 4000, 'EPF', '2026-12-01', ?, ?)",
+      )
+      .run(now, now);
+    await engine.syncNow();
+    expect(inCopy(cloud, 'tax_profiles', 'return')).toBe(true);
+    saveSharedLedger(FAMILY);
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+
+    await engine.syncNow();
+    await ledgerEngine.syncNow();
+    expect(inCopy(ledgerCloud, 'tax_profiles', 'return')).toBe(true);
+    expect(inCopy(ledgerCloud, 'tax_claims', 'epf')).toBe(true);
+    // Only once the ledger has them do they leave the user's own copy.
+    expect(inCopy(cloud, 'tax_profiles', 'return')).toBe(true);
+    await engine.syncNow();
+    expect(inCopy(cloud, 'tax_profiles', 'return')).toBe(false);
+    expect(inCopy(cloud, 'tax_claims', 'epf')).toBe(false);
+    expect(app.prepare("SELECT id FROM tax_claims WHERE id = 'epf'").get()).toBeTruthy();
+
+    // Done once: the next round attaches nothing again.
+    await engine.syncNow();
+    expect(
+      app.prepare("SELECT value FROM sync_state WHERE key = 'attached:family-share'").get()?.value,
+    ).toBe('1');
+    ledgerCloud.close();
+  });
+
+  it('leave a ledger this phone holds none in attached', async () => {
+    const { ledgerCloud } = shareFamily({ attached: true, detached: true });
+    await engine.syncNow();
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+    await engine.syncNow();
+    expect(
+      app.prepare("SELECT value FROM sync_state WHERE key = 'attached:family-share'").get()?.value,
+    ).toBe('1');
+    ledgerCloud.close();
+  });
+
+  it("show a member the ledger's returns at once after an update, with no new change", async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    // An older version pulled this row with the ledger but never wrote it.
+    ledgerCloud.prepare('INSERT INTO sync_rows VALUES (?, ?, ?, ?, ?, ?)').run(
+      'tax_profiles',
+      'owners-return',
+      JSON.stringify({
+        id: 'owners-return',
+        ledger_id: 'family',
+        country: 'MY',
+        year: 2026,
+        name: 'Alex',
+        answers_json: '{}',
+        income_json: '{}',
+        sort_order: 0,
+        created_at: now,
+        updated_at: now,
+      }),
+      'rev-owner',
+      'owners-phone',
+      1,
+    );
+    app.exec("INSERT INTO sync_state VALUES ('apply_pending:family-share', '0')");
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+    // Cloud Sync off: only the shared ledger syncs, never the user's own copy.
+    await ledgerEngine.syncNow();
+    expect(app.prepare("SELECT name FROM tax_profiles WHERE id = 'owners-return'").get()).toEqual({
+      name: 'Alex',
+    });
+    ledgerCloud.close();
+  });
+
+  it('move an owner’s returns into the ledger with Cloud Sync off', async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('return', 'family', 'MY', 2026, 'Me', ?, ?)",
+      )
+      .run(now, now);
+    // Made by an older version, which sent it nowhere but the user's own copy.
+    app.exec("DELETE FROM sync_outbox WHERE table_name = 'tax_profiles'");
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+    await ledgerEngine.syncNow();
+    expect(inCopy(ledgerCloud, 'tax_profiles', 'return')).toBe(true);
+    ledgerCloud.close();
+  });
+
+  it('sync a return made in the ledger with the ledger, not the user', async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('ours', 'family', 'MY', 2026, 'Us', ?, ?)",
+      )
+      .run(now, now);
+    await engine.syncNow();
+    await ledgerEngine.syncNow();
+    expect(inCopy(ledgerCloud, 'tax_profiles', 'ours')).toBe(true);
+    expect(inCopy(cloud, 'tax_profiles', 'ours')).toBe(false);
+    ledgerCloud.close();
+  });
+});
+
 describe('with one pull per sync', () => {
   beforeEach(async () => {
     addTransaction('lunch', 12);

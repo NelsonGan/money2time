@@ -4451,9 +4451,6 @@ const ko = {
       },
     },
     more_reliefs: '다른 공제 ({{count}})',
-    shared_title: '세금 공제는 개인용입니다',
-    shared_message:
-      '세금 프로필에는 소득이 들어 있어 개인 장부에 있습니다. 세금 공제를 쓰려면 개인 장부를 여세요.',
     snap_title: '{{name}} 영수증',
     snap_receipt: '영수증 촬영',
     filed_badge: '신고 완료',

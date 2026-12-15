@@ -4591,9 +4591,6 @@ const es = {
       },
     },
     more_reliefs: 'Más desgravaciones ({{count}})',
-    shared_title: 'Desgravaciones es personal',
-    shared_message:
-      'Un perfil fiscal contiene tus ingresos, así que está en tu libro personal. Ábrelo para usar Desgravaciones.',
     snap_title: 'Recibo de {{name}}',
     snap_receipt: 'Fotografiar recibo',
     filed_badge: 'Presentada',

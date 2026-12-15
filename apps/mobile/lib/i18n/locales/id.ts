@@ -4582,9 +4582,6 @@ const id = {
       },
     },
     more_reliefs: 'Keringanan lainnya ({{count}})',
-    shared_title: 'Keringanan Pajak bersifat pribadi',
-    shared_message:
-      'Profil pajak berisi penghasilan Anda, jadi tersimpan di buku pribadi Anda. Buka buku itu untuk memakai Keringanan Pajak.',
     snap_title: 'Kwitansi untuk {{name}}',
     snap_receipt: 'Foto kwitansi',
     filed_badge: 'Dilaporkan',

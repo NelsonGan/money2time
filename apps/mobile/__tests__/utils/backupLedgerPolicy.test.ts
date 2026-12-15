@@ -82,7 +82,7 @@ describe('backup ledger policy', () => {
     ).toEqual([]);
   });
 
-  it('filters budgets, albums, accounts, categories and recurring rules with their ledger', () => {
+  it('filters budgets, albums, accounts, categories, recurring rules and tax returns with their ledger', () => {
     const extra = {
       ...tables,
       account_groups: [{ id: 'group', ledger_id: 'family' }],
@@ -95,6 +95,9 @@ describe('backup ledger policy', () => {
       monthly_budgets: [{ id: 'budget', ledger_id: 'family' }],
       monthly_budget_categories: [{ id: 'month-line', budget_id: 'budget' }],
       items: [{ id: 'owned-item', ledger_id: 'family' }],
+      // A shared ledger's tax returns are the ledger's, like its entries.
+      tax_profiles: [{ id: 'return', ledger_id: 'family' }],
+      tax_claims: [{ id: 'claim', profile_id: 'return' }],
     };
     const filtered = filterBackupLedgers(extra, ['family']);
     for (const [table, rows] of Object.entries(filtered))

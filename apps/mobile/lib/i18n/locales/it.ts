@@ -4593,9 +4593,6 @@ const it = {
       },
     },
     more_reliefs: 'Altre detrazioni ({{count}})',
-    shared_title: 'Le detrazioni fiscali sono personali',
-    shared_message:
-      'Un profilo fiscale contiene il tuo reddito, quindi si trova nel tuo registro personale. Aprilo per usare le detrazioni fiscali.',
     snap_title: 'Ricevuta per {{name}}',
     snap_receipt: 'Fotografa ricevuta',
     filed_badge: 'Presentata',

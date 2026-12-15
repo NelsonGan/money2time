@@ -4575,9 +4575,6 @@ const tr = {
       },
     },
     more_reliefs: 'Diğer indirimler ({{count}})',
-    shared_title: 'Vergi İndirimi kişiseldir',
-    shared_message:
-      'Vergi profili gelirinizi içerir, bu yüzden kişisel defterinizde durur. Vergi İndirimi’ni kullanmak için onu açın.',
     snap_title: '{{name}} için fiş',
     snap_receipt: 'Fiş çek',
     filed_badge: 'Beyan edildi',

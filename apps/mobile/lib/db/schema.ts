@@ -786,7 +786,9 @@ export type LedgerProfileRow = typeof ledgerProfilesTable.$inferSelect;
 // assessment, and what the user claimed toward each of its lines.
 export const taxProfilesTable = sqliteTable('tax_profiles', {
   id: text('id').primaryKey(),
-  // The ledger this row belongs to. No default, as for every root table.
+  // The ledger this row belongs to. No default, as for every root table. In
+  // a shared ledger the return syncs with the ledger, for everyone in it
+  // (migration 102's note predates that: it once stayed on the personal channel).
   ledgerId: text('ledger_id').notNull(),
   // ISO 3166-1 alpha-2; `MY` is the only one supported today.
   country: text('country').notNull(),
