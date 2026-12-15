@@ -180,6 +180,21 @@ const it = {
       'Questo tasso può differire da quelli originali. Conti, movimenti e budget manterranno importi e valute originali.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Gruppi rinnovati e altro',
+      groups: {
+        title: 'Grande aggiornamento per i Gruppi',
+        body: 'Ogni conto mantiene la sua valuta, con i tuoi tassi di cambio per ogni gruppo, e indica quanto presti o devi. Registra un pagamento tra due persone qualsiasi in Saldi, ricevi una notifica quando un conto o un pagamento ti include e scopri chi ha speso cosa nella nuova scheda Analisi.',
+      },
+      transactionTime: {
+        title: 'L’ora nelle transazioni',
+        body: 'Attiva Mostra l’ora nelle transazioni in Impostazioni › Visualizzazione per vedere quando è avvenuta ogni voce. Le nuove voci di oggi prendono l’ora in cui le salvi, e nel foglio della data la imposti o la cambi. Trascinare una riga per riordinare la giornata mantiene la sua ora.',
+      },
+      receiptZoom: {
+        title: 'Ingrandisci le ricevute',
+        body: 'Apri la ricevuta di una voce, poi pizzica, trascina o tocca due volte per leggere i caratteri piccoli.',
+      },
+    },
     tax_relief: {
       title: 'Detrazioni fiscali e altro',
       overview: {
@@ -360,7 +375,7 @@ const it = {
         body: 'Il piano Gratis ora include {{count}} conti di debito o credito, rispetto ai cinque precedenti. Obiettivi e prestiti mantengono limiti separati. Le transazioni esistenti e le altre azioni restano disponibili.',
       },
     },
-    badge: { ad: 'PUBBLICITÀ' },
+    badge: { ad: 'PUBBLICITÀ', new: 'Nuovo' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Conta le calorie',
@@ -556,6 +571,7 @@ const it = {
       open_reimbursements: 'Apri Rimborsi',
       open_accounts_tab: 'Apri Conti',
       open_friend_groups: 'Apri gruppi di amici',
+      open_display_settings: 'Apri Visualizzazione',
       open_share_earn: 'Ottieni Pro gratis',
       open_quick_entry_settings: 'Apri le impostazioni di Inserimento rapido',
       open_auto_log: 'Configura le automazioni',
@@ -614,6 +630,12 @@ const it = {
       album_trip_meta: '4 mar - 11 mar',
       album_celebration: 'Compleanno della mamma',
       album_celebration_meta: '8 transazioni',
+      group_ramen: 'Cena di ramen',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} ha pagato {{to}}',
+      time_coffee: 'Caffè',
+      time_lunch: 'Pranzo',
+      time_groceries: 'Spesa',
       month_starts_on_payday: 'Il tuo mese inizia il giorno di paga',
       excel_sheets: 'Transazioni, conti, categorie',
       backup_working: 'Backup di nuovo attivi',

@@ -179,6 +179,21 @@ const nb = {
       'Denne kursen kan avvike fra de opprinnelige kursene. Kontoer, poster og budsjetter beholder beløp og valuta.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Grupper og mer',
+      groups: {
+        title: 'Grupper har fått en stor oppdatering',
+        body: 'Hver regning beholder sin egen valuta, med dine egne vekslingskurser for hver gruppe, og viser hva du låner ut eller skylder. Registrer en betaling mellom hvilke som helst to personer under Mellomværender, få et varsel når en regning eller betaling gjelder deg, og se hvem som brukte hva i den nye fanen Innsikt.',
+      },
+      transactionTime: {
+        title: 'Klokkeslett på transaksjoner',
+        body: 'Slå på Vis klokkeslett på transaksjoner under Innstillinger › Visning for å se når hver post skjedde. Nye poster i dag får klokkeslettet du lagrer dem, og datoarket setter eller endrer det. Drar du en rad for å endre rekkefølgen på dagen, beholder den klokkeslettet.',
+      },
+      receiptZoom: {
+        title: 'Zoom inn på kvitteringer',
+        body: 'Åpne kvitteringen på en post, og knip, dra eller dobbelttrykk for å lese det med liten skrift.',
+      },
+    },
     tax_relief: {
       title: 'Skattefradrag og mer',
       overview: {
@@ -359,7 +374,7 @@ const nb = {
         body: 'Gratisplanen omfatter nå {{count}} debet- eller kredittkontoer, opp fra fem. Mål og lån har fortsatt egne grenser. Eksisterende transaksjoner og andre handlinger er fortsatt tilgjengelige.',
       },
     },
-    badge: { ad: 'ANNONSE' },
+    badge: { ad: 'ANNONSE', new: 'Ny' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Tell kalorier',
@@ -555,6 +570,7 @@ const nb = {
       open_reimbursements: 'Åpne Refusjoner',
       open_accounts_tab: 'Åpne Kontoer',
       open_friend_groups: 'Åpne vennegrupper',
+      open_display_settings: 'Åpne Visning',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åpne innstillinger for Hurtigregistrering',
       open_auto_log: 'Sett opp automatiseringer',
@@ -613,6 +629,12 @@ const nb = {
       album_trip_meta: '4. mar - 11. mar',
       album_celebration: 'Mammas bursdag',
       album_celebration_meta: '8 transaksjoner',
+      group_ramen: 'Ramen-middag',
+      group_hotel: 'Hotell',
+      group_payment: '{{from}} betalte {{to}}',
+      time_coffee: 'Kaffe',
+      time_lunch: 'Lunsj',
+      time_groceries: 'Dagligvarer',
       month_starts_on_payday: 'Måneden din starter på lønningsdagen',
       excel_sheets: 'Transaksjoner, kontoer, kategorier',
       backup_working: 'Sikkerhetskopier virker igjen',

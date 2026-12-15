@@ -179,6 +179,21 @@ const pl = {
       'Ten kurs może różnić się od pierwotnych kursów. Konta, wpisy i budżety zachowają pierwotne kwoty i waluty.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Nowości w Grupach i nie tylko',
+      groups: {
+        title: 'Duża aktualizacja Grup',
+        body: 'Każdy rachunek zostaje w swojej walucie, z Twoimi własnymi kursami wymiany w każdej grupie, i pokazuje, ile pożyczasz lub jesteś winien. Zapisuj płatność między dowolnymi dwiema osobami w Salda, dostawaj powiadomienie, gdy rachunek lub płatność Cię dotyczy, i sprawdzaj, kto na co wydał, w nowej karcie Analizy.',
+      },
+      transactionTime: {
+        title: 'Godzina przy transakcjach',
+        body: 'Włącz Pokazuj godzinę przy transakcjach w Ustawienia › Wyświetlanie, aby widzieć, kiedy był każdy wpis. Nowe dzisiejsze wpisy dostają godzinę zapisu, a w arkuszu daty ustawisz ją lub zmienisz. Przeciągnięcie wiersza, by zmienić kolejność dnia, zachowuje jego godzinę.',
+      },
+      receiptZoom: {
+        title: 'Powiększaj paragony',
+        body: 'Otwórz paragon dowolnego wpisu, a potem uszczypnij, przeciągnij lub stuknij dwa razy, by przeczytać drobny druk.',
+      },
+    },
     tax_relief: {
       title: 'Ulgi podatkowe i więcej',
       overview: {
@@ -359,7 +374,7 @@ const pl = {
         body: 'Plan Darmowy obejmuje teraz {{count}} kont debetowych lub kredytowych zamiast pięciu. Cele i kredyty mają osobne limity. Istniejące transakcje i inne działania pozostają dostępne.',
       },
     },
-    badge: { ad: 'REKLAMA' },
+    badge: { ad: 'REKLAMA', new: 'Nowe' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Licz kalorie',
@@ -555,6 +570,7 @@ const pl = {
       open_reimbursements: 'Otwórz Zwroty kosztów',
       open_accounts_tab: 'Otwórz Konta',
       open_friend_groups: 'Otwórz grupy znajomych',
+      open_display_settings: 'Otwórz Wyświetlanie',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',
@@ -613,6 +629,12 @@ const pl = {
       album_trip_meta: '4 mar - 11 mar',
       album_celebration: 'Urodziny mamy',
       album_celebration_meta: '8 transakcji',
+      group_ramen: 'Kolacja z ramenem',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} zapłacił(a) {{to}}',
+      time_coffee: 'Kawa',
+      time_lunch: 'Lunch',
+      time_groceries: 'Zakupy spożywcze',
       month_starts_on_payday: 'Twój miesiąc zaczyna się w dniu wypłaty',
       excel_sheets: 'Transakcje, konta, kategorie',
       backup_working: 'Kopie znów działają',

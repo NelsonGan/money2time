@@ -178,6 +178,21 @@ const vi = {
       'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Cập nhật Nhóm và hơn thế',
+      groups: {
+        title: 'Nhóm có bản cập nhật lớn',
+        body: 'Mỗi hóa đơn giữ đúng tiền tệ của nó, với tỷ giá riêng của bạn cho từng nhóm, và cho biết bạn cho mượn hay còn nợ bao nhiêu. Ghi một khoản trả giữa hai người bất kỳ trong Công nợ, nhận thông báo khi hóa đơn hoặc khoản trả có bạn, và xem ai đã chi gì ở thẻ Thống kê mới.',
+      },
+      transactionTime: {
+        title: 'Giờ trên giao dịch',
+        body: 'Bật Hiển thị giờ trên giao dịch trong Cài đặt › Hiển thị để biết mỗi giao dịch diễn ra lúc nào. Giao dịch mới hôm nay lấy giờ bạn lưu, và bảng ngày cho bạn đặt hoặc đổi giờ. Kéo một dòng để sắp lại thứ tự trong ngày vẫn giữ nguyên giờ của nó.',
+      },
+      receiptZoom: {
+        title: 'Phóng to biên lai',
+        body: 'Mở biên lai của bất kỳ giao dịch nào, rồi chụm, kéo hoặc chạm hai lần để đọc chữ nhỏ.',
+      },
+    },
     tax_relief: {
       title: 'Giảm trừ thuế và nhiều hơn nữa',
       overview: {
@@ -358,7 +373,7 @@ const vi = {
         body: 'Gói Miễn phí nay gồm {{count}} tài khoản ghi nợ hoặc tín dụng, tăng từ năm. Mục tiêu và khoản vay vẫn có giới hạn riêng. Các giao dịch hiện có và thao tác khác vẫn dùng được.',
       },
     },
-    badge: { ad: 'QUẢNG CÁO' },
+    badge: { ad: 'QUẢNG CÁO', new: 'Mới' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Theo dõi calo',
@@ -554,6 +569,7 @@ const vi = {
       open_reimbursements: 'Mở Hoàn tiền',
       open_accounts_tab: 'Mở Tài khoản',
       open_friend_groups: 'Mở nhóm bạn bè',
+      open_display_settings: 'Mở Hiển thị',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',
@@ -612,6 +628,12 @@ const vi = {
       album_trip_meta: '4 Th3 - 11 Th3',
       album_celebration: 'Sinh nhật mẹ',
       album_celebration_meta: '8 giao dịch',
+      group_ramen: 'Bữa tối ramen',
+      group_hotel: 'Khách sạn',
+      group_payment: '{{from}} đã trả {{to}}',
+      time_coffee: 'Cà phê',
+      time_lunch: 'Bữa trưa',
+      time_groceries: 'Đi chợ',
       month_starts_on_payday: 'Tháng của bạn bắt đầu vào ngày lương',
       excel_sheets: 'Giao dịch, tài khoản, danh mục',
       backup_working: 'Sao lưu đã hoạt động lại',

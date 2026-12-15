@@ -4046,6 +4046,10 @@ function AppContent() {
           requestOpenSettingsScreen('Reimbursements');
         }}
         onOpenFriendGroups={() => navigationRef.navigate('FriendGroups')}
+        onOpenDisplaySettings={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('DisplaySettings');
+        }}
       />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}

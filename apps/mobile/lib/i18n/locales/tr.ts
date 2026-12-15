@@ -179,6 +179,21 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Grup güncellemesi ve dahası',
+      groups: {
+        title: 'Gruplara büyük güncelleme',
+        body: "Her hesap kendi para biriminde kalır, her grup için kendi döviz kurlarını kullanırsın ve ne kadar borç verdiğini ya da borçlu olduğunu gösterir. Bakiyeler'de herhangi iki kişi arasındaki ödemeyi kaydet, seni içeren bir hesap veya ödeme eklendiğinde bildirim al ve yeni Analizler sekmesinde kimin neye harcadığını gör.",
+      },
+      transactionTime: {
+        title: 'İşlemlerde saat',
+        body: "Her kaydın ne zaman olduğunu görmek için Ayarlar › Görünüm'de İşlemlerde saati göster'i aç. Bugünkü yeni kayıtlar kaydettiğin saati alır, tarih sayfasında da saati ayarlar veya değiştirirsin. Günü yeniden sıralamak için bir satırı sürüklemek saatini korur.",
+      },
+      receiptZoom: {
+        title: 'Fişleri yakınlaştır',
+        body: 'Herhangi bir kaydın fişini aç, küçük yazıları okumak için iki parmakla yakınlaştır, sürükle veya iki kez dokun.',
+      },
+    },
     tax_relief: {
       title: 'Vergi İndirimi ve daha fazlası',
       overview: {
@@ -359,7 +374,7 @@ const tr = {
         body: 'Ücretsiz plan artık beş yerine {{count}} banka veya kredi hesabı içeriyor. Hedeflerin ve kredilerin ayrı sınırları devam ediyor. Mevcut işlemleriniz ve diğer eylemler kullanılabilir.',
       },
     },
-    badge: { ad: 'REKLAM' },
+    badge: { ad: 'REKLAM', new: 'Yeni' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Kalori takibi',
@@ -555,6 +570,7 @@ const tr = {
       open_reimbursements: 'Geri ödemeler sayfasını aç',
       open_accounts_tab: 'Hesaplar sayfasını aç',
       open_friend_groups: 'Arkadaş gruplarını aç',
+      open_display_settings: "Görünüm'ü aç",
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
@@ -613,6 +629,12 @@ const tr = {
       album_trip_meta: '4 Mar - 11 Mar',
       album_celebration: 'Annemin Doğum Günü',
       album_celebration_meta: '8 işlem',
+      group_ramen: 'Ramen akşam yemeği',
+      group_hotel: 'Otel',
+      group_payment: '{{from}}, {{to}} kişisine ödedi',
+      time_coffee: 'Kahve',
+      time_lunch: 'Öğle yemeği',
+      time_groceries: 'Market',
       month_starts_on_payday: 'Ayın maaş gününde başlar',
       excel_sheets: 'İşlemler, hesaplar, kategoriler',
       backup_working: 'Yedekleme yeniden çalışıyor',

@@ -179,6 +179,21 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Update sa Mga Grupo at iba pa',
+      groups: {
+        title: 'Malaking update sa Mga Grupo',
+        body: 'May sariling currency ang bawat bill, may sarili mong exchange rate sa bawat grupo, at sinasabi kung magkano ang ipinahiram mo o utang mo. Mag-record ng bayad sa pagitan ng kahit sinong dalawa sa Mga balanse, makatanggap ng notification kapag kasama ka sa bill o bayad, at tingnan kung sino ang gumastos ng ano sa bagong Insights tab.',
+      },
+      transactionTime: {
+        title: 'Oras sa mga transaksyon',
+        body: 'I-on ang Ipakita ang oras sa mga transaksyon sa Mga setting › Display para makita kung kailan nangyari ang bawat entry. Ang mga bagong entry ngayon ay may oras kung kailan mo sila sine-save, at sa date sheet mo ito itinatakda o binabago. Kapag hinila mo ang isang row para ayusin ang araw, nananatili ang oras nito.',
+      },
+      receiptZoom: {
+        title: 'I-zoom ang mga resibo',
+        body: 'Buksan ang resibo ng kahit anong entry, saka i-pinch, i-drag o i-double tap para mabasa ang maliliit na letra.',
+      },
+    },
     tax_relief: {
       title: 'Tax Relief at iba pa',
       overview: {
@@ -359,7 +374,7 @@ const fil = {
         body: 'Kasama na sa Free plan ang {{count}} debit o credit account, mula sa dating lima. May sarili pa ring limit ang mga goal at loan. Magagamit pa rin ang mga dati mong transaksyon at iba pang gawain.',
       },
     },
-    badge: { ad: 'AD' },
+    badge: { ad: 'AD', new: 'Bago' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Bilangin ang calories',
@@ -555,6 +570,7 @@ const fil = {
       open_reimbursements: 'Buksan ang Mga reimbursement',
       open_accounts_tab: 'Buksan ang Mga Account',
       open_friend_groups: 'Buksan ang mga grupo ng kaibigan',
+      open_display_settings: 'Buksan ang Display',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',
@@ -613,6 +629,12 @@ const fil = {
       album_trip_meta: 'Mar 4 - Mar 11',
       album_celebration: 'Kaarawan ni Mama',
       album_celebration_meta: '8 na transaksyon',
+      group_ramen: 'Ramen na hapunan',
+      group_hotel: 'Hotel',
+      group_payment: 'Binayaran ni {{from}} si {{to}}',
+      time_coffee: 'Kape',
+      time_lunch: 'Tanghalian',
+      time_groceries: 'Grocery',
       month_starts_on_payday: 'Nagsisimula ang buwan mo sa araw ng sahod',
       excel_sheets: 'Mga transaksyon, account, kategorya',
       backup_working: 'Gumagana na ang backup',

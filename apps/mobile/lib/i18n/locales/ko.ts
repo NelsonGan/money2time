@@ -177,6 +177,21 @@ const ko = {
       '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
+    groups_times_receipts: {
+      title: '그룹 업데이트 외',
+      groups: {
+        title: '그룹이 크게 업데이트됐어요',
+        body: '각 청구는 자체 통화를 유지하고 그룹마다 나만의 환율을 쓸 수 있으며, 빌려준 돈이나 갚을 돈을 보여줘요. 정산 현황에서 아무 두 사람 사이의 결제를 기록하고, 나를 포함한 청구나 결제가 추가되면 알림을 받고, 새 인사이트 탭에서 누가 무엇에 썼는지 확인하세요.',
+      },
+      transactionTime: {
+        title: '거래에 시간 표시',
+        body: '설정 › 화면에서 거래에 시간 표시를 켜면 각 거래가 언제였는지 볼 수 있어요. 오늘 새로 입력한 거래에는 저장한 시간이 들어가고, 날짜 시트에서 설정하거나 바꿀 수 있어요. 하루의 순서를 바꾸려고 행을 끌어도 시간은 그대로예요.',
+      },
+      receiptZoom: {
+        title: '영수증 확대',
+        body: '거래의 영수증을 열고 핀치, 드래그 또는 두 번 탭해서 작은 글씨까지 읽어 보세요.',
+      },
+    },
     tax_relief: {
       title: '세금 공제 외 새로운 기능',
       overview: {
@@ -357,7 +372,7 @@ const ko = {
         body: '무료 플랜에서 사용할 수 있는 직불 또는 신용 계좌이 기존 5개에서 {{count}}개로 늘었습니다. 목표와 대출에는 별도의 한도가 있습니다. 기존 거래와 다른 작업은 계속 사용할 수 있습니다.',
       },
     },
-    badge: { ad: '광고' },
+    badge: { ad: '광고', new: '신규' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: '칼로리 기록',
@@ -553,6 +568,7 @@ const ko = {
       open_reimbursements: '환급 열기',
       open_accounts_tab: '계좌 열기',
       open_friend_groups: '친구 그룹 열기',
+      open_display_settings: '화면 설정 열기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',
@@ -611,6 +627,12 @@ const ko = {
       album_trip_meta: '3월 4일 - 3월 11일',
       album_celebration: '엄마 생일',
       album_celebration_meta: '거래 8건',
+      group_ramen: '라멘 저녁',
+      group_hotel: '호텔',
+      group_payment: '{{from}} → {{to}} 결제',
+      time_coffee: '커피',
+      time_lunch: '점심',
+      time_groceries: '장보기',
       month_starts_on_payday: '한 달이 월급날부터 시작돼요',
       excel_sheets: '거래, 계좌, 카테고리',
       backup_working: '백업 정상 작동',

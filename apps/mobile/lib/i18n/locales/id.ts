@@ -177,6 +177,21 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Pembaruan Grup dan lainnya',
+      groups: {
+        title: 'Grup dapat pembaruan besar',
+        body: 'Setiap tagihan tetap dalam mata uangnya sendiri, dengan kurs milikmu sendiri untuk tiap grup, dan menunjukkan berapa yang kamu pinjamkan atau utang. Catat pembayaran antara dua orang mana pun di Utang piutang, dapatkan notifikasi saat tagihan atau pembayaran melibatkanmu, dan lihat siapa belanja apa di tab Wawasan yang baru.',
+      },
+      transactionTime: {
+        title: 'Waktu di transaksi',
+        body: 'Nyalakan Tampilkan waktu di transaksi di Pengaturan › Tampilan untuk melihat kapan setiap entri terjadi. Entri baru hari ini mendapat waktu saat kamu menyimpannya, dan lembar tanggal mengatur atau mengubahnya. Menyeret baris untuk mengurutkan ulang hari tetap menjaga waktunya.',
+      },
+      receiptZoom: {
+        title: 'Perbesar struk',
+        body: 'Buka struk di entri mana pun, lalu cubit, seret, atau ketuk dua kali untuk membaca tulisan kecilnya.',
+      },
+    },
     tax_relief: {
       title: 'Keringanan Pajak dan lainnya',
       overview: {
@@ -357,7 +372,7 @@ const id = {
         body: 'Paket Gratis kini mencakup {{count}} akun debit atau kredit, naik dari lima. Target dan pinjaman tetap memiliki batas tersendiri. Transaksi lama dan tindakan lainnya tetap tersedia.',
       },
     },
-    badge: { ad: 'IKLAN' },
+    badge: { ad: 'IKLAN', new: 'Baru' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Lacak kalori',
@@ -553,6 +568,7 @@ const id = {
       open_reimbursements: 'Buka Penggantian',
       open_accounts_tab: 'Buka Akun',
       open_friend_groups: 'Buka grup teman',
+      open_display_settings: 'Buka Tampilan',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',
@@ -611,6 +627,12 @@ const id = {
       album_trip_meta: '4 Mar - 11 Mar',
       album_celebration: 'Ulang Tahun Ibu',
       album_celebration_meta: '8 transaksi',
+      group_ramen: 'Makan malam ramen',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} membayar {{to}}',
+      time_coffee: 'Kopi',
+      time_lunch: 'Makan siang',
+      time_groceries: 'Belanja dapur',
       month_starts_on_payday: 'Bulanmu dimulai saat gajian',
       excel_sheets: 'Transaksi, akun, kategori',
       backup_working: 'Pencadangan berjalan lagi',

@@ -180,6 +180,21 @@ const es = {
       'Este tipo de cambio puede ser distinto al original. Las cuentas, los movimientos y los presupuestos conservarán sus importes y monedas.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Grupos renovados y más',
+      groups: {
+        title: 'Los grupos se renuevan',
+        body: 'Cada cuenta mantiene su propia moneda, con tus propios tipos de cambio en cada grupo, y dice cuánto prestas o debes. Registra un pago entre dos personas cualesquiera en Saldos, recibe una notificación cuando una cuenta o un pago te incluya y mira quién gastó qué en la nueva pestaña Análisis.',
+      },
+      transactionTime: {
+        title: 'Hora en las transacciones',
+        body: 'Activa Mostrar hora en transacciones en Ajustes › Pantalla para ver cuándo ocurrió cada movimiento. Los de hoy toman la hora en que los guardas, y en la hoja de fecha la pones o la cambias. Al arrastrar una fila para reordenar el día, conserva su hora.',
+      },
+      receiptZoom: {
+        title: 'Amplía los recibos',
+        body: 'Abre el recibo de cualquier movimiento y pellizca, arrastra o toca dos veces para leer la letra pequeña.',
+      },
+    },
     tax_relief: {
       title: 'Desgravaciones fiscales y más',
       overview: {
@@ -360,7 +375,7 @@ const es = {
         body: 'El plan Gratis ahora incluye {{count}} cuentas de débito o crédito, antes eran cinco. Las metas y los préstamos mantienen sus propios límites. Tus transacciones y las demás acciones siguen disponibles.',
       },
     },
-    badge: { ad: 'ANUNCIO' },
+    badge: { ad: 'ANUNCIO', new: 'Nuevo' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Cuenta calorías',
@@ -556,6 +571,7 @@ const es = {
       open_reimbursements: 'Abrir Reembolsos',
       open_accounts_tab: 'Abrir Cuentas',
       open_friend_groups: 'Abrir grupos de amigos',
+      open_display_settings: 'Abrir Pantalla',
       open_share_earn: 'Consigue Pro gratis',
       open_quick_entry_settings: 'Abrir ajustes de Entrada rápida',
       open_auto_log: 'Configurar automatizaciones',
@@ -614,6 +630,12 @@ const es = {
       album_trip_meta: '4 mar - 11 mar',
       album_celebration: 'Cumpleaños de mamá',
       album_celebration_meta: '8 transacciones',
+      group_ramen: 'Cena de ramen',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} pagó a {{to}}',
+      time_coffee: 'Café',
+      time_lunch: 'Almuerzo',
+      time_groceries: 'Supermercado',
       month_starts_on_payday: 'Tu mes empieza el día de pago',
       excel_sheets: 'Transacciones, cuentas, categorías',
       backup_working: 'Copias funcionando otra vez',
