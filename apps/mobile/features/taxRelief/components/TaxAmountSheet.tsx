@@ -1,28 +1,26 @@
 import { Image } from 'expo-image';
 import { Camera, CircleCheck } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  TextInput,
-  type TextInputInstance,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 
-import { CategoryEmoji, FatButton, Text } from '~/components/ui';
+import { CategoryEmoji, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import {
+  evaluateExpression,
+  sanitizeInitialAmount,
+} from '~/features/transactions/components/editor/calculatorEngine';
+import { MiniNumpad } from '~/features/transactions/components/editor/MiniNumpad';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type { ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage, getReceiptUri, isPdfReceipt } from '~/services/userAssets';
+import { currencySymbolForCode } from '~/utils/currency';
 
 import { useReceiptPrompt } from '../hooks/useSnapReceipt';
-import { parseTaxAmount } from '../lib/format';
+import { formatTaxMoney } from '../lib/format';
 
 interface TaxAmountSheetProps {
   visible: boolean;
@@ -35,14 +33,21 @@ interface TaxAmountSheetProps {
   initialAmount?: number | null;
   initialLabel?: string | null;
   initialReceiptUri?: string | null;
+  /**
+   * What the amount typed so far would take off the tax, shown under it as it
+   * is typed. Absent when there is no estimate to show (no income entered, no
+   * Pro, or a line that adds income).
+   */
+  taxSaving?: ((amount: number) => number) | null;
   onClose: () => void;
   /** `receiptUri`: the photo to keep (null for none); the caller deletes a replaced one. */
   onSave: (amount: number, label: string, receiptUri: string | null) => void;
 }
 
 /**
- * Types in an amount claimed (and, for a typed-in claim, what it is and, on a
- * line that needs receipts, its receipt photo).
+ * Types in an amount claimed on the app's calculator pad (and, for a typed-in
+ * claim, what it is and, on a line that needs receipts, its receipt photo),
+ * with the tax it saves updating as it is typed.
  */
 export function TaxAmountSheet({
   visible,
@@ -53,31 +58,38 @@ export function TaxAmountSheet({
   initialAmount,
   initialLabel,
   initialReceiptUri,
+  taxSaving,
   onClose,
   onSave,
 }: TaxAmountSheetProps) {
   const themeColors = useThemeColors();
-  const insets = useSafeAreaInsets();
   const askForReceipt = useReceiptPrompt();
-  const [amountText, setAmountText] = useState('');
+  const [expression, setExpression] = useState('');
+  // Remounts the pad on each open, seeded with that open's amount.
+  const [padKey, setPadKey] = useState(0);
+  // The description has the system keyboard: the pad steps aside for it.
+  const [labelFocused, setLabelFocused] = useState(false);
   const [label, setLabel] = useState('');
   const [receiptUri, setReceiptUri] = useState<string | null>(null);
   // Photos taken in this sheet and not yet saved with a claim: dropped on close.
   const pickedRef = useRef<string[]>([]);
   // Where the last pick came from, for the analytics event sent on save.
   const sourceRef = useRef<ReceiptSource>('camera');
-  const amountInputRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
     if (!visible) return;
-    setAmountText(initialAmount != null ? String(initialAmount) : '');
+    setExpression(initialAmount != null ? sanitizeInitialAmount(String(initialAmount)) : '');
+    setPadKey((key) => key + 1);
+    setLabelFocused(false);
     setLabel(initialLabel ?? '');
     setReceiptUri(initialReceiptUri ?? null);
     pickedRef.current = [];
   }, [initialAmount, initialLabel, initialReceiptUri, visible]);
 
-  const parsed = parseTaxAmount(amountText);
+  const parsed = Math.max(0, evaluateExpression(expression));
   const valid = parsed > 0 && (!withLabel || !!label.trim());
+  const saving = taxSaving && parsed > 0 ? taxSaving(parsed) : null;
+  const symbol = currencySymbolForCode(currency);
   const keptReceipt = withReceipt ? receiptUri : (initialReceiptUri ?? null);
 
   const dropPicked = (keep: string | null) => {
@@ -91,7 +103,11 @@ export function TaxAmountSheet({
   };
 
   const save = () => {
-    if (!valid) return;
+    if (!valid) {
+      void triggerHaptic('warning');
+      return;
+    }
+    void triggerHaptic('success');
     dropPicked(keptReceipt);
     // Counted once it is kept with the claim, not when picked: closing the
     // sheet drops a pick.
@@ -138,7 +154,8 @@ export function TaxAmountSheet({
       onClose={close}
       avoidKeyboard
       maxHeight="92%"
-      style={{ paddingBottom: Math.max(insets.bottom, 16) + 4 }}
+      // The pad brings its own bottom inset.
+      style={labelFocused ? { paddingBottom: 16 } : null}
     >
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
@@ -164,35 +181,52 @@ export function TaxAmountSheet({
                 placeholderTextColor={themeColors.textMuted}
                 maxLength={80}
                 returnKeyType="next"
-                submitBehavior="submit"
-                onSubmitEditing={() => amountInputRef.current?.focus()}
+                submitBehavior="blurAndSubmit"
+                onFocus={() => setLabelFocused(true)}
+                onBlur={() => setLabelFocused(false)}
                 className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[16px]"
                 style={{ color: themeColors.text }}
                 accessibilityLabel={I18n.t('tax_relief.line.description_label')}
               />
             </View>
           ) : null}
-          <View className="gap-1.5">
+          <Pressable
+            onPress={Keyboard.dismiss}
+            accessible
+            accessibilityLabel={I18n.t('tax_relief.line.amount_label', { currency })}
+            accessibilityValue={{ text: `${symbol}${expression || '0'}` }}
+            testID="tax-amount-value"
+            className="items-center gap-1 rounded-3xl border border-border/40 bg-card px-4 py-4"
+          >
             <Text variant="caption" tone="muted">
               {I18n.t('tax_relief.line.amount_label', { currency })}
             </Text>
-            <TextInput
-              ref={amountInputRef}
-              value={amountText}
-              onChangeText={setAmountText}
-              placeholder="0.00"
-              placeholderTextColor={themeColors.textMuted}
-              keyboardType="decimal-pad"
-              returnKeyType="done"
-              onSubmitEditing={save}
-              autoFocus={!withLabel}
-              className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[22px] font-semibold"
-              style={{ color: themeColors.text }}
-              accessibilityLabel={I18n.t('tax_relief.line.amount_label', {
-                currency,
-              })}
-            />
-          </View>
+            <Text
+              variant="display"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              tone={expression ? undefined : 'muted'}
+              className="text-center"
+              {...REPLAY_PRIVATE}
+            >
+              {`${symbol}${expression || '0'}`}
+            </Text>
+            {saving != null ? (
+              <View testID="tax-amount-saving" className="min-h-5 justify-center">
+                <Text
+                  variant="caption"
+                  tone={saving > 0 ? 'success' : 'muted'}
+                  className="font-semibold"
+                >
+                  {saving > 0
+                    ? I18n.t('tax_relief.line.saves_live', {
+                        amount: formatTaxMoney(saving, currency, true),
+                      })
+                    : I18n.t('tax_relief.line.saves_none')}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
           {withReceipt ? (
             <View className="gap-1.5">
               <Text variant="caption" tone="muted">
@@ -239,14 +273,19 @@ export function TaxAmountSheet({
               )}
             </View>
           ) : null}
-          <FatButton
-            label={I18n.t('common.save')}
-            onPress={save}
-            disabled={!valid}
-            haptic="success"
-          />
         </View>
       </ScrollView>
+      {/* Kept mounted while the description has the keyboard, so what was
+          typed on it stays. */}
+      <View className="pt-4" style={labelFocused ? { display: 'none' } : null}>
+        <MiniNumpad
+          key={padKey}
+          initialExpression={initialAmount != null ? String(initialAmount) : ''}
+          onValueChange={setExpression}
+          onConfirm={save}
+          confirmLabel={I18n.t('common.save')}
+        />
+      </View>
     </BottomSheetModal>
   );
 }

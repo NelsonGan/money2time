@@ -3509,6 +3509,8 @@ const zhHant = {
       of_cap: '{{used}} / {{cap}}',
       left: '還剩 {{amount}}',
       saves: '約值 {{amount}} 稅款',
+      saves_live: '可省約 {{amount}} 稅款',
+      saves_none: '不會再省稅',
       limit_reached: '已達上限',
       shared_limit: '與相關減免共用 {{cap}} 的上限。',
       total: '合計 {{amount}}',

@@ -394,6 +394,37 @@ describe('review fixes', () => {
     ).toBe(0);
   });
 
+  it('prices an edited claim against the line without it, within the line’s cap', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const income100k = income({ salary: 100_000 });
+    // RM2,000 of the RM2,500 lifestyle cap already claimed, all in the claim being edited.
+    const estimate = estimateTax(rules, new Map([['lifestyle', 2_000]]), income100k);
+    const fresh = estimateTax(rules, new Map(), income100k);
+    // Editing it to RM1,500 saves what RM1,500 saves on an empty line.
+    expect(taxSavingFor(rules, estimate, income100k, 'lifestyle', 1_500, 2_000)).toBe(
+      taxSavingFor(rules, fresh, income100k, 'lifestyle', 1_500),
+    );
+    // Past the cap, only the cap counts.
+    expect(taxSavingFor(rules, estimate, income100k, 'lifestyle', 9_000, 2_000)).toBe(
+      taxSavingFor(rules, fresh, income100k, 'lifestyle', 2_500),
+    );
+    // A new claim on top has only RM500 of the cap left.
+    expect(taxSavingFor(rules, estimate, income100k, 'lifestyle', 9_000)).toBe(
+      taxSavingFor(rules, estimate, income100k, 'lifestyle', 500),
+    );
+    expect(taxSavingFor(rules, fresh, income100k, 'lifestyle', 1_500)).toBeGreaterThan(0);
+    // No income: no estimate to save from.
+    expect(
+      taxSavingFor(
+        rules,
+        estimateTax(rules, new Map(), EMPTY_INCOME),
+        EMPTY_INCOME,
+        'lifestyle',
+        1_000,
+      ),
+    ).toBe(0);
+  });
+
   it('halves child relief when someone else claims the child, and adds a disabled spouse’s equipment only when married', () => {
     const children = { ...DEFAULT_MALAYSIA_ANSWERS.children, under18: 2 };
     // s48(4): a married parent whose former spouse claims the same children.

@@ -3658,6 +3658,8 @@ const da = {
       of_cap: '{{used}} af {{cap}}',
       left: '{{amount}} tilbage',
       saves: 'værd omkring {{amount}} i skat',
+      saves_live: 'Sparer dig omkring {{amount}} i skat',
+      saves_none: 'Sparer ikke mere skat',
       limit_reached: 'Grænsen er nået',
       shared_limit: 'Deler en grænse på {{cap}} med relaterede fradrag.',
       total: 'I alt {{amount}}',

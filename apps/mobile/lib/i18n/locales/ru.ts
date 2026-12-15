@@ -3660,6 +3660,8 @@ const ru = {
       of_cap: '{{used}} из {{cap}}',
       left: 'осталось {{amount}}',
       saves: 'примерно {{amount}} налога',
+      saves_live: 'Экономия около {{amount}} налога',
+      saves_none: 'Больше не уменьшает налог',
       limit_reached: 'Лимит достигнут',
       shared_limit: 'Лимит {{cap}} общий со связанными вычетами.',
       total: 'Всего {{amount}}',

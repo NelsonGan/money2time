@@ -3669,6 +3669,8 @@ const id = {
       of_cap: '{{used}} dari {{cap}}',
       left: 'sisa {{amount}}',
       saves: 'senilai sekitar {{amount}} pajak',
+      saves_live: 'Menghemat sekitar {{amount}} pajak',
+      saves_none: 'Tidak menghemat pajak lagi',
       limit_reached: 'Batas tercapai',
       shared_limit: 'Berbagi batas {{cap}} dengan keringanan terkait.',
       total: 'Total {{amount}}',

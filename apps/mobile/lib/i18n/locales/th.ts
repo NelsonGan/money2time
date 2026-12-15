@@ -3586,6 +3586,8 @@ const th = {
       of_cap: '{{used}} จาก {{cap}}',
       left: 'เหลือ {{amount}}',
       saves: 'ลดภาษีได้ประมาณ {{amount}}',
+      saves_live: 'ประหยัดภาษีได้ประมาณ {{amount}}',
+      saves_none: 'ไม่ช่วยลดภาษีเพิ่มแล้ว',
       limit_reached: 'ถึงวงเงินแล้ว',
       shared_limit: 'ใช้วงเงิน {{cap}} ร่วมกับสิทธิลดหย่อนที่เกี่ยวข้อง',
       total: 'รวม {{amount}}',

@@ -3677,6 +3677,8 @@ const ms = {
       of_cap: '{{used}} daripada {{cap}}',
       left: '{{amount}} berbaki',
       saves: 'bernilai kira-kira {{amount}} dalam cukai',
+      saves_live: 'Jimat kira-kira {{amount}} cukai',
+      saves_none: 'Tiada lagi cukai dijimatkan',
       limit_reached: 'Had dicapai',
       shared_limit: 'Berkongsi had {{cap}} dengan pelepasan berkaitan.',
       total: 'Jumlah {{amount}}',

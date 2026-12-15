@@ -3633,6 +3633,8 @@ const vi = {
       of_cap: '{{used}} / {{cap}}',
       left: 'còn {{amount}}',
       saves: 'trị giá khoảng {{amount}} tiền thuế',
+      saves_live: 'Tiết kiệm khoảng {{amount}} tiền thuế',
+      saves_none: 'Không giảm thêm thuế',
       limit_reached: 'Đã đạt hạn mức',
       shared_limit: 'Dùng chung hạn mức {{cap}} với các khoản giảm trừ liên quan.',
       total: 'Tổng {{amount}}',

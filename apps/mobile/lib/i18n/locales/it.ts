@@ -3673,6 +3673,8 @@ const it = {
       of_cap: '{{used}} di {{cap}}',
       left: '{{amount}} rimasti',
       saves: 'vale circa {{amount}} di imposte',
+      saves_live: 'Ti fa risparmiare circa {{amount}} di imposte',
+      saves_none: 'Nessun ulteriore risparmio d’imposta',
       limit_reached: 'Limite raggiunto',
       shared_limit: 'Condivide un limite di {{cap}} con le agevolazioni collegate.',
       total: 'Totale {{amount}}',

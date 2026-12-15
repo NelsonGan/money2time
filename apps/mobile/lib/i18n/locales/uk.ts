@@ -3662,6 +3662,8 @@ const uk = {
       of_cap: '{{used}} із {{cap}}',
       left: 'ще {{amount}}',
       saves: 'дає близько {{amount}} економії податку',
+      saves_live: 'Економія близько {{amount}} податку',
+      saves_none: 'Податок більше не зменшується',
       limit_reached: 'Ліміт досягнуто',
       shared_limit: 'Спільний ліміт {{cap}} з пов’язаними пільгами.',
       total: 'Разом {{amount}}',

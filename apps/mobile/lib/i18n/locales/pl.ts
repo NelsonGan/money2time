@@ -3664,6 +3664,8 @@ const pl = {
       of_cap: '{{used}} z {{cap}}',
       left: 'zostało {{amount}}',
       saves: 'warte około {{amount}} podatku',
+      saves_live: 'Oszczędzasz około {{amount}} podatku',
+      saves_none: 'Brak dalszej oszczędności podatku',
       limit_reached: 'Limit osiągnięty',
       shared_limit: 'Dzieli limit {{cap}} z powiązanymi ulgami.',
       total: 'Razem {{amount}}',

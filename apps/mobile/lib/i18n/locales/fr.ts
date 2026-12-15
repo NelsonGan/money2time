@@ -3699,6 +3699,8 @@ const fr = {
       of_cap: '{{used}} sur {{cap}}',
       left: '{{amount}} restants',
       saves: 'vaut environ {{amount}} d’impôt',
+      saves_live: 'Vous fait économiser environ {{amount}} d’impôt',
+      saves_none: 'Plus d’économie d’impôt',
       limit_reached: 'Plafond atteint',
       shared_limit: 'Partage un plafond de {{cap}} avec les allègements liés.',
       total: 'Total {{amount}}',

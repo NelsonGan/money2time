@@ -3655,6 +3655,8 @@ const nb = {
       of_cap: '{{used}} av {{cap}}',
       left: '{{amount}} igjen',
       saves: 'verdt omtrent {{amount}} i skatt',
+      saves_live: 'Sparer deg omtrent {{amount}} i skatt',
+      saves_none: 'Sparer ikke mer skatt',
       limit_reached: 'Grensen er nådd',
       shared_limit: 'Deler en grense på {{cap}} med tilhørende fradrag.',
       total: 'Totalt {{amount}}',
