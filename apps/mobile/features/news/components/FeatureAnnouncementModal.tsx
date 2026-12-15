@@ -471,8 +471,22 @@ export function FeatureAnnouncementModal({
           style={[sheetColumnStyle, styles.sheet]}
         >
           {/* A page taller than the screen (a long language on a small phone)
-              scrolls its preview and copy, and the buttons stay in view. */}
-          <ScrollView style={styles.scroll} bounces={false} showsVerticalScrollIndicator={false}>
+              scrolls its preview and copy, and its buttons stay in view below.
+              Keyed by page, so Next or Back always opens a page at its top. */}
+          <ScrollView key={page.key} style={styles.scroll} bounces={false}>
+            {/* In the scroll, over the hero panel: it never covers the copy. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('common.close')}
+              onPress={handleDismissRequest}
+              hitSlop={8}
+              style={[
+                styles.closeBtn,
+                { backgroundColor: colors.card, borderColor: withColorAlpha(colors.text, 0.08) },
+              ]}
+            >
+              <X size={17} color={colors.textSoft} />
+            </Pressable>
             {/* Hero panel — progress dots and the real widget preview sit on the
               tinted panel so there is no white bar at the top. */}
             <View style={[styles.panel, { backgroundColor: withColorAlpha(accentColor, 0.1) }]}>
@@ -663,47 +677,33 @@ export function FeatureAnnouncementModal({
                   {announcementPageBody(announcement, page)}
                 </Text>
               </View>
-
-              {secondaryCta ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={handleCta}
-                  style={[
-                    styles.secondaryCta,
-                    {
-                      backgroundColor: withColorAlpha(accentColor, 0.12),
-                      borderColor: withColorAlpha(accentColor, 0.24),
-                    },
-                  ]}
-                  className="active:opacity-80"
-                >
-                  <Text variant="bodyStrong" numberOfLines={1} style={{ color: accentColor }}>
-                    {announcementCtaLabel(secondaryCta)}
-                  </Text>
-                  {isExternalCta ? (
-                    <ExternalLink size={16} color={accentColor} />
-                  ) : (
-                    <ArrowRight size={16} color={accentColor} />
-                  )}
-                </Pressable>
-              ) : null}
             </View>
           </ScrollView>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('common.close')}
-            onPress={handleDismissRequest}
-            hitSlop={8}
-            style={[
-              styles.closeBtn,
-              { backgroundColor: colors.card, borderColor: withColorAlpha(colors.text, 0.08) },
-            ]}
-          >
-            <X size={17} color={colors.textSoft} />
-          </Pressable>
-
           <View style={styles.bodyFooter}>
+            {secondaryCta ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={handleCta}
+                style={[
+                  styles.secondaryCta,
+                  {
+                    backgroundColor: withColorAlpha(accentColor, 0.12),
+                    borderColor: withColorAlpha(accentColor, 0.24),
+                  },
+                ]}
+                className="active:opacity-80"
+              >
+                <Text variant="bodyStrong" numberOfLines={1} style={{ color: accentColor }}>
+                  {announcementCtaLabel(secondaryCta)}
+                </Text>
+                {isExternalCta ? (
+                  <ExternalLink size={16} color={accentColor} />
+                ) : (
+                  <ArrowRight size={16} color={accentColor} />
+                )}
+              </Pressable>
+            ) : null}
             <View style={[styles.footer, secondaryCta ? styles.footerWithCta : null]}>
               {pageIndex > 0 ? (
                 <Button variant="ghost" size="sm" className="flex-1" onPress={handlePrevious}>

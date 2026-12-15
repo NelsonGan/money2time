@@ -27,10 +27,36 @@ interface ShowcaseProps {
 // The showcases draw the real screens in miniature, with the app's own copy.
 // Person names are sample data, the same in every language.
 
+/** Whether a currency has no cents (yen, won); two decimals when unsure. */
+function hasNoCents(currencyCode: string): boolean {
+  try {
+    return (
+      new Intl.NumberFormat('en', { style: 'currency', currency: currencyCode }).resolvedOptions()
+        .maximumFractionDigits === 0
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** An amount in a given currency, whole when it has no cents ("¥5,400"). */
-function moneyIn(amount: number, currencyCode: string): string {
-  const text = formatCurrency(amount, currencySymbolForCode(currencyCode));
+function moneyIn(
+  amount: number,
+  currencyCode: string,
+  symbol: string = currencySymbolForCode(currencyCode),
+): string {
+  const text = formatCurrency(hasNoCents(currencyCode) ? Math.round(amount) : amount, symbol);
   return text.endsWith('.00') ? text.slice(0, -3) : text;
+}
+
+/**
+ * A sample amount in the user's own currency and symbol, like the other
+ * showcases. A currency without cents gets it 100 times over, so a coffee is
+ * ¥1,250 rather than ¥13.
+ */
+function homeMoney(amount: number, settings: { currencyCode: string; currencySymbol: string }) {
+  const scaled = hasNoCents(settings.currencyCode) ? amount * 100 : amount;
+  return moneyIn(scaled, settings.currencyCode, settings.currencySymbol);
 }
 
 /** The trip's currency: yen, unless yen is already the user's own. */
@@ -51,7 +77,6 @@ export function GroupsUpdateShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
   const { settings } = useApp();
   const trip = tripCurrency(settings.currencyCode);
-  const home = settings.currencyCode;
   const ramen = I18n.t('news.showcase.group_ramen');
   const tripName = I18n.t('news.showcase.album_trip');
   const tabs = [
@@ -72,9 +97,9 @@ export function GroupsUpdateShowcase({ width }: ShowcaseProps) {
       key: 'hotel',
       icon: '🏨',
       title: I18n.t('news.showcase.group_hotel'),
-      total: moneyIn(1260, home),
+      total: homeMoney(1260, settings),
       side: 'lend' as const,
-      sideAmount: moneyIn(840, home),
+      sideAmount: homeMoney(840, settings),
     },
   ];
 
@@ -225,7 +250,6 @@ export function GroupsUpdateShowcase({ width }: ShowcaseProps) {
 export function TransactionTimeShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
   const { settings } = useApp();
-  const home = settings.currencyCode;
   const rows = [
     {
       key: 'coffee',
@@ -295,7 +319,7 @@ export function TransactionTimeShowcase({ width }: ShowcaseProps) {
                 </Text>
               </View>
               <Text variant="body" className="font-bold text-foreground" numberOfLines={1}>
-                {moneyIn(row.amount, home)}
+                {homeMoney(row.amount, settings)}
               </Text>
             </View>
           );
@@ -331,7 +355,6 @@ export function TransactionTimeShowcase({ width }: ShowcaseProps) {
 export function ReceiptZoomShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
   const { settings } = useApp();
-  const home = settings.currencyCode;
   const lines = [
     { key: 'pasta', label: I18n.t('news.showcase.receipt_pasta'), amount: 32 },
     { key: 'wine', label: I18n.t('news.showcase.receipt_wine'), amount: 18 },
@@ -354,7 +377,7 @@ export function ReceiptZoomShowcase({ width }: ShowcaseProps) {
               {line.label}
             </Text>
             <Text style={styles.paperText} numberOfLines={1}>
-              {moneyIn(line.amount, home)}
+              {homeMoney(line.amount, settings)}
             </Text>
           </View>
         ))}
@@ -364,7 +387,7 @@ export function ReceiptZoomShowcase({ width }: ShowcaseProps) {
             {I18n.t('transactions.receiptSplit.total_label').toUpperCase()}
           </Text>
           <Text style={[styles.paperText, styles.paperTotal]} numberOfLines={1}>
-            {moneyIn(50, home)}
+            {homeMoney(50, settings)}
           </Text>
         </View>
         <View style={styles.paperRule} />
