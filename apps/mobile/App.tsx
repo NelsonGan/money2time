@@ -178,7 +178,6 @@ import { WebDashboardScreen } from '~/features/settings/screens/WebDashboardScre
 import { useOpenLedgerSharedAndActive } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { JoinLedgerScreen } from '~/features/sharedLedgers/screens/JoinLedgerScreen';
 import { TaxChecklistScreen } from '~/features/taxRelief/screens/TaxChecklistScreen';
-import { TaxClaimPickerScreen } from '~/features/taxRelief/screens/TaxClaimPickerScreen';
 import { TaxGroupScreen } from '~/features/taxRelief/screens/TaxGroupScreen';
 import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
 import { TaxLineScreen } from '~/features/taxRelief/screens/TaxLineScreen';
@@ -2872,16 +2871,6 @@ function TaxGroupRouteScreen({ route, navigation }: RootStackRouteProps<'TaxGrou
   );
 }
 
-function TaxClaimPickerRouteScreen({ route, navigation }: RootStackRouteProps<'TaxClaimPicker'>) {
-  return (
-    <TaxClaimPickerScreen
-      profileId={route.params.profileId}
-      lineKey={route.params.lineKey}
-      onClose={() => navigation.goBack()}
-    />
-  );
-}
-
 function TaxIncomeRouteScreen({ route, navigation }: RootStackRouteProps<'TaxIncome'>) {
   return <TaxIncomeScreen profileId={route.params.profileId} onClose={() => navigation.goBack()} />;
 }
@@ -3961,7 +3950,6 @@ function AppContent() {
             <RootStack.Screen name="TaxProfileSetup" component={TaxProfileSetupRouteScreen} />
             <RootStack.Screen name="TaxLine" component={TaxLineRouteScreen} />
             <RootStack.Screen name="TaxGroup" component={TaxGroupRouteScreen} />
-            <RootStack.Screen name="TaxClaimPicker" component={TaxClaimPickerRouteScreen} />
             <RootStack.Screen name="TaxIncome" component={TaxIncomeRouteScreen} />
             <RootStack.Screen name="TaxChecklist" component={TaxChecklistRouteScreen} />
             <RootStack.Screen name="ProPaywall" component={ProPaywallRouteScreen} />

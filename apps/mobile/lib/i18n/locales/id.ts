@@ -3685,7 +3685,6 @@ const id = {
       shared_limit: 'Berbagi batas {{cap}} dengan keringanan terkait.',
       total: 'Total {{amount}}',
       claimed: 'Diklaim',
-      add_transactions: 'Tambah transaksi',
       add_amount: 'Tambah jumlah',
       no_claims: 'Belum ada klaim',
       automatic_hint: 'Jawaban Anda memberi keringanan ini. Tidak ada yang perlu diklaim.',
@@ -3718,18 +3717,6 @@ const id = {
         'Struk ini ada di transaksi yang ditandai, jadi juga dihapus dari sana.',
       tagged_a11y: 'Ditandai ke {{name}}',
       linked_receipt_hint: 'Di transaksi yang ditandai',
-    },
-    picker: {
-      title: 'Tambah ke {{line}}',
-      empty: 'Belum ada transaksi di {{year}}.',
-      save: 'Simpan',
-      selected: '{{count}} dipilih',
-      free_left: 'Sisa {{count}} dari {{limit}} klaim gratis',
-      remove_with_receipts_title: 'Hapus jumlah ini?',
-      remove_with_receipts_one:
-        'Salah satunya punya struk yang kamu tambahkan. Struk itu ikut dihapus.',
-      remove_with_receipts:
-        '{{count}} di antaranya punya struk yang kamu tambahkan. Struk itu ikut dihapus.',
     },
     income: {
       tax_paid: 'Pajak yang sudah dibayar',

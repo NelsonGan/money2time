@@ -3658,7 +3658,6 @@ const en = {
       shared_limit: 'Shares a {{cap}} limit with related reliefs.',
       total: 'Total {{amount}}',
       claimed: 'Claimed',
-      add_transactions: 'Add transactions',
       add_amount: 'Add amount',
       no_claims: 'Nothing claimed yet',
       automatic_hint: 'Your answers give you this relief. There is nothing to claim.',
@@ -3691,17 +3690,6 @@ const en = {
         'This receipt is on the tagged transaction, so it comes off the transaction too.',
       tagged_a11y: 'Tagged to {{name}}',
       linked_receipt_hint: 'On the tagged transaction',
-    },
-    picker: {
-      title: 'Add to {{line}}',
-      empty: 'No transactions in {{year}} yet.',
-      save: 'Save',
-      selected: '{{count}} selected',
-      free_left: '{{count}} of {{limit}} free claims left',
-      remove_with_receipts_title: 'Remove these amounts?',
-      remove_with_receipts_one: 'One of them has receipts you added. They are removed with it.',
-      remove_with_receipts:
-        '{{count}} of them have receipts you added. They are removed with them.',
     },
     income: {
       tax_paid: 'Tax already paid',

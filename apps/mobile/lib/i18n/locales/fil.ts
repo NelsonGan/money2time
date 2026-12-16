@@ -3722,7 +3722,6 @@ const fil = {
       shared_limit: 'Kasamang gumagamit ng {{cap}} na limit ang mga kaugnay na relief.',
       total: 'Kabuuan {{amount}}',
       claimed: 'Na-claim',
-      add_transactions: 'Magdagdag ng mga transaksyon',
       add_amount: 'Magdagdag ng halaga',
       no_claims: 'Wala pang na-claim',
       automatic_hint:
@@ -3760,18 +3759,6 @@ const fil = {
         'Nasa naka-tag na transaksyon ang resibong ito, kaya aalisin din ito roon.',
       tagged_a11y: 'Naka-tag sa {{name}}',
       linked_receipt_hint: 'Nasa naka-tag na transaksyon',
-    },
-    picker: {
-      title: 'Idagdag sa {{line}}',
-      empty: 'Wala pang transaksyon sa {{year}}.',
-      save: 'I-save',
-      selected: '{{count}} ang napili',
-      free_left: '{{count}} sa {{limit}} libreng claim ang natitira',
-      remove_with_receipts_title: 'Alisin ang mga halagang ito?',
-      remove_with_receipts_one:
-        'May mga resibong idinagdag mo ang isa sa mga ito. Aalisin din ang mga iyon.',
-      remove_with_receipts:
-        'May mga resibong idinagdag mo ang {{count}} sa mga ito. Aalisin din ang mga iyon.',
     },
     income: {
       tax_paid: 'Buwis na nabayaran na',

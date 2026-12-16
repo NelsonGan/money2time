@@ -3674,7 +3674,6 @@ const da = {
       shared_limit: 'Deler en grænse på {{cap}} med relaterede fradrag.',
       total: 'I alt {{amount}}',
       claimed: 'Fradraget',
-      add_transactions: 'Tilføj transaktioner',
       add_amount: 'Tilføj beløb',
       no_claims: 'Intet fradraget endnu',
       automatic_hint: 'Dine svar giver dig dette fradrag. Du skal ikke gøre noget.',
@@ -3710,18 +3709,6 @@ const da = {
         'Denne kvittering ligger på den taggede transaktion, så den fjernes også derfra.',
       tagged_a11y: 'Tagget til {{name}}',
       linked_receipt_hint: 'På den taggede transaktion',
-    },
-    picker: {
-      title: 'Føj til {{line}}',
-      empty: 'Ingen transaktioner i {{year}} endnu.',
-      save: 'Gem',
-      selected: '{{count}} valgt',
-      free_left: '{{count}} af {{limit}} gratis fradrag tilbage',
-      remove_with_receipts_title: 'Fjern disse beløb?',
-      remove_with_receipts_one:
-        'Et af dem har kvitteringer, du har tilføjet. De fjernes sammen med det.',
-      remove_with_receipts:
-        '{{count}} af dem har kvitteringer, du har tilføjet. De fjernes sammen med dem.',
     },
     income: {
       tax_paid: 'Allerede betalt skat',

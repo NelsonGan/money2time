@@ -3,13 +3,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Keyboard,
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   TextInput,
   type TextInputInstance,
   View,
 } from 'react-native';
-import { useKeyboardState } from 'react-native-keyboard-controller';
+import { useKeyboardState, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
@@ -136,6 +138,34 @@ export function TaxAmountSheet({
   // never shows it, and either way the pad (and its Save key) must stay.
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
   const padHidden = labelFocused && keyboardVisible;
+
+  // The pad and the keyboard take turns in one slot at the bottom, which
+  // grows or shrinks between their heights frame by frame with the keyboard.
+  // Hiding the pad at once while the keyboard slid in or out left the sheet
+  // jumping: it dropped by the pad's height and rose again with the keyboard,
+  // and on the way back stood a pad plus a keyboard tall for a moment.
+  const keyboard = useReanimatedKeyboardAnimation();
+  const padHeight = useSharedValue(0);
+  const onPadLayout = (event: LayoutChangeEvent) => padHeight.set(event.nativeEvent.layout.height);
+  const slotStyle = useAnimatedStyle(() => {
+    const measured = padHeight.get();
+    // Its own height until the pad is measured (the sheet's first layout).
+    if (measured === 0) return {};
+    const progress = keyboard.progress.get();
+    const keyboardSpace = Math.max(0, -keyboard.height.get()) + 16 * progress;
+    return { height: measured * (1 - progress) + keyboardSpace };
+  });
+  const padStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(keyboard.progress.get(), [0, 0.5], [1, 0], 'clamp'),
+  }));
+
+  // No avoidKeyboard on the sheet (the slot makes room), so it puts the
+  // keyboard away itself on close.
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (wasVisible.current && !visible) Keyboard.dismiss();
+    wasVisible.current = visible;
+  }, [visible]);
 
   useEffect(() => {
     if (!visible) return;
@@ -360,10 +390,7 @@ export function TaxAmountSheet({
     <BottomSheetModal
       visible={visible}
       onClose={handleSheetClose}
-      avoidKeyboard
       maxHeight="92%"
-      // The pad brings its own bottom inset.
-      style={padHidden ? { paddingBottom: 16 } : null}
       overlay={
         <>
           <TaxEntryChooser
@@ -588,16 +615,25 @@ export function TaxAmountSheet({
         </View>
       </ScrollView>
       {/* Kept mounted while the description has the keyboard, so what was
-          typed on it stays. */}
-      <View className="pt-4" style={padHidden ? { display: 'none' } : null}>
-        <MiniNumpad
-          key={pad.key}
-          initialExpression={pad.seed}
-          onValueChange={setExpression}
-          onConfirm={save}
-          confirmLabel={I18n.t('common.save')}
-        />
-      </View>
+          typed on it stays. The pad brings its own bottom inset. */}
+      <Animated.View style={slotStyle} className="overflow-hidden">
+        <Animated.View
+          onLayout={onPadLayout}
+          style={padStyle}
+          className="pt-4"
+          pointerEvents={padHidden ? 'none' : 'auto'}
+          accessibilityElementsHidden={padHidden}
+          importantForAccessibility={padHidden ? 'no-hide-descendants' : 'auto'}
+        >
+          <MiniNumpad
+            key={pad.key}
+            initialExpression={pad.seed}
+            onValueChange={setExpression}
+            onConfirm={save}
+            confirmLabel={I18n.t('common.save')}
+          />
+        </Animated.View>
+      </Animated.View>
     </BottomSheetModal>
   );
 }

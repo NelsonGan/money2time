@@ -3689,7 +3689,6 @@ const it = {
       shared_limit: 'Condivide un limite di {{cap}} con le agevolazioni collegate.',
       total: 'Totale {{amount}}',
       claimed: 'Richiesta',
-      add_transactions: 'Aggiungi transazioni',
       add_amount: 'Aggiungi importo',
       no_claims: 'Ancora nessuna richiesta',
       automatic_hint: 'Le tue risposte ti danno questa agevolazione. Non c’è nulla da richiedere.',
@@ -3725,18 +3724,6 @@ const it = {
         'Questa ricevuta è sulla transazione collegata, quindi viene tolta anche da lì.',
       tagged_a11y: 'Collegato a {{name}}',
       linked_receipt_hint: 'Sulla transazione collegata',
-    },
-    picker: {
-      title: 'Aggiungi a {{line}}',
-      empty: 'Ancora nessuna transazione nel {{year}}.',
-      save: 'Salva',
-      selected: '{{count}} selezionate',
-      free_left: '{{count}} richieste gratuite su {{limit}} rimaste',
-      remove_with_receipts_title: 'Rimuovere questi importi?',
-      remove_with_receipts_one:
-        'Uno di questi ha ricevute che hai aggiunto. Vengono rimosse insieme.',
-      remove_with_receipts:
-        '{{count}} di questi hanno ricevute che hai aggiunto. Vengono rimosse insieme.',
     },
     income: {
       tax_paid: 'Imposta già pagata',

@@ -3727,7 +3727,6 @@ const de = {
       shared_limit: 'Teilt sich eine Grenze von {{cap}} mit verwandten Erleichterungen.',
       total: 'Gesamt {{amount}}',
       claimed: 'Geltend gemacht',
-      add_transactions: 'Transaktionen hinzufügen',
       add_amount: 'Betrag hinzufügen',
       no_claims: 'Noch nichts geltend gemacht',
       automatic_hint:
@@ -3763,18 +3762,6 @@ const de = {
         'Dieser Beleg gehört zur verknüpften Transaktion und wird auch dort entfernt.',
       tagged_a11y: 'Verknüpft mit {{name}}',
       linked_receipt_hint: 'Bei der verknüpften Transaktion',
-    },
-    picker: {
-      title: 'Zu {{line}} hinzufügen',
-      empty: 'Noch keine Transaktionen in {{year}}.',
-      save: 'Speichern',
-      selected: '{{count}} ausgewählt',
-      free_left: 'Noch {{count}} von {{limit}} kostenlosen Ansprüchen',
-      remove_with_receipts_title: 'Diese Beträge entfernen?',
-      remove_with_receipts_one:
-        'Einer davon hat Belege, die du hinzugefügt hast. Sie werden mit entfernt.',
-      remove_with_receipts:
-        '{{count}} davon haben Belege, die du hinzugefügt hast. Sie werden mit entfernt.',
     },
     income: {
       tax_paid: 'Bereits gezahlte Steuer',

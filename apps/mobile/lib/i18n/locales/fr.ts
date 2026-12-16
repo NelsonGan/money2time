@@ -3716,7 +3716,6 @@ const fr = {
       shared_limit: 'Partage un plafond de {{cap}} avec les allègements liés.',
       total: 'Total {{amount}}',
       claimed: 'Déduit',
-      add_transactions: 'Ajouter des transactions',
       add_amount: 'Ajouter un montant',
       no_claims: 'Rien de déduit pour l’instant',
       automatic_hint: 'Vos réponses vous donnent cet allègement. Il n’y a rien à déduire.',
@@ -3752,18 +3751,6 @@ const fr = {
       remove_entry_receipt: 'Ce reçu est sur la transaction liée : il en sera aussi retiré.',
       tagged_a11y: 'Lié à {{name}}',
       linked_receipt_hint: 'Sur la transaction liée',
-    },
-    picker: {
-      title: 'Ajouter à {{line}}',
-      empty: 'Aucune transaction en {{year}} pour l’instant.',
-      save: 'Enregistrer',
-      selected: '{{count}} sélectionnées',
-      free_left: '{{count}} déductions gratuites restantes sur {{limit}}',
-      remove_with_receipts_title: 'Retirer ces montants ?',
-      remove_with_receipts_one:
-        'L’un d’eux a des reçus que vous avez ajoutés. Ils sont retirés avec lui.',
-      remove_with_receipts:
-        '{{count}} d’entre eux ont des reçus que vous avez ajoutés. Ils sont retirés avec eux.',
     },
     income: {
       tax_paid: 'Impôt déjà payé',

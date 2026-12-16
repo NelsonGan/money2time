@@ -41,9 +41,8 @@ type AmountSheet = { mode: 'new' } | { mode: 'edit'; claim: TaxClaimView } | nul
 /**
  * One line of a tax profile: how much of its limit is used, what counts (behind
  * the ⓘ), and every amount claimed on it with its receipts, a Snap button for
- * one missing them. An amount is added first (Add amount), with an entry
- * tagged to it if the user likes; Add transactions makes one amount from each
- * entry picked. Tapping an amount opens it to edit.
+ * one missing them. Every amount is added with Add amount, with an entry
+ * tagged to it if the user likes. Tapping an amount opens it to edit.
  */
 export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -141,8 +140,6 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
 
   const info = [lineCopy(line, 'info'), ...ruleNotes].filter(Boolean).join('\n\n');
   const guideFooter = ruleNotes.join(' ');
-
-  const openPicker = () => navigation.navigate('TaxClaimPicker', { profileId, lineKey: line.key });
 
   const openClaim = (claimView: TaxClaimView) => {
     void triggerHaptic('selection');
@@ -252,30 +249,15 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
 
         {!auto ? (
           <View
-            className="gap-1 border-t border-border/20 bg-background px-5 pt-3"
+            className="border-t border-border/20 bg-background px-5 pt-3"
             style={{ paddingBottom: Math.max(insets.bottom, 12) }}
           >
-            {/* An amount first; entries are tagged to it, or each picked
-                entry is made into one. */}
             <FatButton
               label={I18n.t('tax_relief.line.add_amount')}
               onPress={openNewAmount}
               haptic="selection"
               testID="tax-line-add-amount"
             />
-            <Pressable
-              onPress={() => {
-                void triggerHaptic('selection');
-                openPicker();
-              }}
-              accessibilityRole="button"
-              testID="tax-line-add-transactions"
-              className="items-center py-2 active:opacity-70"
-            >
-              <Text variant="bodyStrong" tone="primary">
-                {I18n.t('tax_relief.line.add_transactions')}
-              </Text>
-            </Pressable>
           </View>
         ) : null}
       </TabletContentContainer>

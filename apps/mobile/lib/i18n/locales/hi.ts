@@ -3656,7 +3656,6 @@ const hi = {
       shared_limit: 'जुड़े रिलीफ के साथ {{cap}} की सीमा साझा करता है।',
       total: 'कुल {{amount}}',
       claimed: 'क्लेम किया',
-      add_transactions: 'लेनदेन जोड़ें',
       add_amount: 'रकम जोड़ें',
       no_claims: 'अभी कुछ क्लेम नहीं किया',
       automatic_hint: 'आपके जवाबों से यह रिलीफ मिलता है। क्लेम करने के लिए कुछ नहीं है।',
@@ -3689,17 +3688,6 @@ const hi = {
       remove_entry_receipt: 'यह रसीद टैग किए गए लेनदेन पर है, इसलिए वहाँ से भी हट जाएगी।',
       tagged_a11y: '{{name}} से टैग किया गया',
       linked_receipt_hint: 'टैग किए गए लेनदेन पर',
-    },
-    picker: {
-      title: '{{line}} में जोड़ें',
-      empty: '{{year}} में अभी कोई लेनदेन नहीं।',
-      save: 'सहेजें',
-      selected: '{{count}} चुने गए',
-      free_left: '{{limit}} में से {{count}} मुफ़्त क्लेम बचे',
-      remove_with_receipts_title: 'ये राशियाँ हटाएँ?',
-      remove_with_receipts_one: 'इनमें से एक में आपकी जोड़ी रसीदें हैं। वे भी साथ में हट जाएँगी।',
-      remove_with_receipts:
-        'इनमें से {{count}} में आपकी जोड़ी रसीदें हैं। वे भी साथ में हट जाएँगी।',
     },
     income: {
       tax_paid: 'पहले से चुकाया गया टैक्स',

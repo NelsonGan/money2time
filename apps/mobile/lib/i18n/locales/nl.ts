@@ -3708,7 +3708,6 @@ const nl = {
       shared_limit: 'Deelt een limiet van {{cap}} met verwante aftrekposten.',
       total: 'Totaal {{amount}}',
       claimed: 'Geclaimd',
-      add_transactions: 'Transacties toevoegen',
       add_amount: 'Bedrag toevoegen',
       no_claims: 'Nog niets geclaimd',
       automatic_hint: 'Deze aftrek volgt uit je antwoorden. Je hoeft niets te claimen.',
@@ -3743,18 +3742,6 @@ const nl = {
         'Deze bon hoort bij de gekoppelde transactie en wordt daar ook verwijderd.',
       tagged_a11y: 'Gekoppeld aan {{name}}',
       linked_receipt_hint: 'Bij de gekoppelde transactie',
-    },
-    picker: {
-      title: 'Toevoegen aan {{line}}',
-      empty: 'Nog geen transacties in {{year}}.',
-      save: 'Opslaan',
-      selected: '{{count}} geselecteerd',
-      free_left: 'Nog {{count}} van {{limit}} gratis claims',
-      remove_with_receipts_title: 'Deze bedragen verwijderen?',
-      remove_with_receipts_one:
-        'Eén ervan heeft bonnen die je hebt toegevoegd. Die worden mee verwijderd.',
-      remove_with_receipts:
-        '{{count}} ervan hebben bonnen die je hebt toegevoegd. Die worden mee verwijderd.',
     },
     income: {
       tax_paid: 'Al betaalde belasting',
