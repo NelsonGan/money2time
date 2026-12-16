@@ -385,6 +385,8 @@ const TransactionItemBody = memo(
     // red when it went out, and what it came to in an account of another
     // currency beneath. Between two others it stays grey, on no account.
     const paymentSideOf = useGroupPaymentSide(transaction.id);
+    // The word a group payment's row names the user by ("You").
+    const youLabel = String(I18n.t('albums.activity.you'));
     const paymentSide = groupPayment ? paymentSideOf : null;
     const transferSubtitleLabel = I18n.t(
       paybackRow ? 'transactions.settleUp.section_paid' : 'transactions.filters.moved',
@@ -809,6 +811,44 @@ const TransactionItemBody = memo(
               compact={compact}
               className={accountBadgeMarginClassName}
             />
+          ) : groupPayment ? (
+            <>
+              {/* Who paid whom, as a bill's "You paid" line reads (avatars and
+                  plain names): only the account the money went through is a
+                  pill, so the two never look alike. */}
+              <View
+                accessible
+                accessibilityLabel={`${fromAccountLabel} → ${toAccountLabel}`}
+                className={cn('min-w-0 flex-row items-center gap-1', compact ? '' : 'mt-0.5')}
+              >
+                <BillPayerAvatar
+                  payer={{ name: fromAccountLabel, self: fromAccountLabel === youLabel }}
+                  size={compact ? 14 : 16}
+                />
+                <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+                  {fromAccountLabel}
+                </Text>
+                <View className="shrink-0">
+                  <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
+                </View>
+                <BillPayerAvatar
+                  payer={{ name: toAccountLabel, self: toAccountLabel === youLabel }}
+                  size={compact ? 14 : 16}
+                />
+                <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+                  {toAccountLabel}
+                </Text>
+              </View>
+              {paymentSide && appSettings.showTransactionAccount ? (
+                <TransactionAccountBadge
+                  account={paymentAccount}
+                  label={paymentAccountLabel}
+                  compact={compact}
+                  className={accountBadgeMarginClassName}
+                  attention={paymentUnplaced}
+                />
+              ) : null}
+            </>
           ) : isTransfer ? (
             <>
               <View
@@ -821,7 +861,6 @@ const TransactionItemBody = memo(
                   label={fromAccountLabel}
                   compact={compact}
                   className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
-                  person={groupPayment ? { name: fromAccountLabel } : null}
                 />
                 <View className="shrink-0">
                   <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
@@ -831,18 +870,8 @@ const TransactionItemBody = memo(
                   label={toAccountLabel}
                   compact={compact}
                   className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
-                  person={groupPayment ? { name: toAccountLabel } : null}
                 />
               </View>
-              {paymentSide && appSettings.showTransactionAccount ? (
-                <TransactionAccountBadge
-                  account={paymentAccount}
-                  label={paymentAccountLabel}
-                  compact={compact}
-                  className={accountBadgeMarginClassName}
-                  attention={paymentUnplaced}
-                />
-              ) : null}
             </>
           ) : accountSubtitleLabel && instalmentLabel ? (
             <View
