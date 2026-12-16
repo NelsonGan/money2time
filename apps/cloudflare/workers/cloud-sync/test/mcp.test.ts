@@ -120,7 +120,7 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 6);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 7);
   assert.equal((await call('describe_data')).tables.length, 23);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
@@ -399,7 +399,7 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   const rpc = (method: string, params = {}) =>
     f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, rotated.access_token);
   const { result } = await (await rpc('tools/list')).json();
-  assert.equal(result.tools.length, 4);
+  assert.equal(result.tools.length, 5);
   assert.ok(result.tools.every((tool: any) => tool.annotations.readOnlyHint));
   const denied = await rpc('tools/call', {
     name: 'write_changes',
@@ -809,7 +809,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 5);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 6);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
@@ -1041,4 +1041,127 @@ test('changing the exchange rate and correcting the amount use the saved rate be
   });
   assert.equal(corrected.changes[0].after.account_amount, 401.29);
   assert.equal(corrected.changes[0].after.reporting_amount, 401.29);
+});
+
+test('balance history sums month-end balances in one call, as the app counts them', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const listed = (await (await rpc('tools/list')).json()).result.tools;
+  assert.ok(listed.some((tool: { name: string }) => tool.name === 'balance_history'));
+  f.seed('accounts', 'card', {
+    ledger_id: 'default',
+    type: 'credit',
+    currency: 'MYR',
+    name: 'Card',
+  });
+  f.seed('accounts', 'usd', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'USD',
+    name: 'USD',
+    starting_balance: 100,
+  });
+  f.seed('accounts', 'epf', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'EPF',
+    include_in_totals: 0,
+    starting_balance: 50,
+  });
+  f.seed('accounts', 'gone', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Gone',
+    deleted_at: '2026-01-01',
+  });
+  const tx = (id: string, data: object) =>
+    f.seed('transactions', id, { ledger_id: 'default', currency: 'MYR', ...data });
+  tx('salary', { type: 'income', account_id: 'cash', amount: 1000, date: '2026-10-01' });
+  tx('shoes', { type: 'expense', account_id: 'card', amount: 200, date: '2026-10-15T13:30' });
+  tx('pay-card', {
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'card',
+    amount: 150,
+    date: '2026-11-03',
+  });
+  tx('to-usd', {
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'usd',
+    amount: 45,
+    to_amount: 10,
+    date: '2026-11-04',
+  });
+  tx('usd-snack', {
+    type: 'expense',
+    account_id: 'usd',
+    currency: 'MYR',
+    amount: 9,
+    account_amount: 2,
+    date: '2026-12-01',
+  });
+  tx('recount', { type: 'balance_adjustment', account_id: 'cash', amount: -5, date: '2026-12-02' });
+  tx('legacy', { type: 'transfer', account_id: 'cash', amount: 999, date: '2026-12-03' });
+  tx('removed', {
+    type: 'expense',
+    account_id: 'cash',
+    amount: 500,
+    date: '2026-11-20',
+    deleted_at: '2026-11-21',
+  });
+  tx('orphan', { type: 'expense', account_id: 'gone', amount: 70, date: '2026-11-20' });
+  tx('later', { type: 'income', account_id: 'cash', amount: 1, date: '2027-01-02' });
+
+  const history = await call('balance_history', { toMonth: '2026-12' });
+  assert.deepEqual(history.months, ['2026-10', '2026-11', '2026-12']);
+  const balances = Object.fromEntries(
+    history.accounts.map((a: { id: string; balances: number[] }) => [a.id, a.balances]),
+  );
+  // Cash: +1000, then -150 -45, then the fixture's lunch -12 and the -5 recount.
+  assert.deepEqual(balances, {
+    cash: [1000, 805, 788],
+    card: [200, 50, 50],
+    usd: [100, 110, 108],
+    epf: [50, 50, 50],
+  });
+  assert.deepEqual(history.totals, [
+    { currency: 'MYR', assets: [1000, 805, 788], liabilities: [200, 50, 50] },
+    { currency: 'USD', assets: [100, 110, 108], liabilities: [0, 0, 0] },
+  ]);
+  const card = history.accounts.find((a: { id: string }) => a.id === 'card');
+  assert.equal(card.liability, true);
+
+  // A later window carries everything before it into its first month.
+  const december = await call('balance_history', { fromMonth: '2026-12', toMonth: '2026-12' });
+  assert.deepEqual(december.months, ['2026-12']);
+  assert.deepEqual(december.accounts.find((a: { id: string }) => a.id === 'cash').balances, [788]);
+  for (const args of [
+    { fromMonth: '2026-13' },
+    { fromMonth: '2027-01', toMonth: '2026-12' },
+    { fromMonth: '1990-01', toMonth: '2026-12' },
+  ]) {
+    const res = await (
+      await rpc('tools/call', { name: 'balance_history', arguments: args })
+    ).json();
+    assert.equal(res.result.isError, true);
+  }
+
+  // read_rows can return only the columns needed, always with the id.
+  const slim = await call('read_rows', {
+    table: 'transactions',
+    fields: ['date', 'amount'],
+    limit: 1,
+  });
+  assert.deepEqual(Object.keys(slim.rows[0].data).sort(), ['amount', 'date', 'id']);
+  const bad = await (
+    await rpc('tools/call', {
+      name: 'read_rows',
+      arguments: { table: 'transactions', fields: ['secret'] },
+    })
+  ).json();
+  assert.equal(bad.result.isError, true);
 });

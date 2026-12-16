@@ -1049,14 +1049,15 @@ is the old behaviour) rather than dropping sessions on the floor.
 or call tools without asking a person. Disable automatic approvals in the
 client to review edits. Choose read-only access to prevent writes entirely.
 
-| Tool              | What it does                                                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_profile`     | Identifies the connected account by its stable ID and name.                                                                                                                   |
-| `describe_data`   | Shows the connection’s access mode, lists tables and describes fields, allowed values, references, operations and rules for a table.                                          |
-| `read_rows`       | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted` and `after` pagination (up to 100 rows).                                 |
-| `write_changes`   | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe. |
-| `confirm_changes` | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                |
-| `change_status`   | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                        |
+| Tool              | What it does                                                                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_profile`     | Identifies the connected account by its stable ID and name.                                                                                                                         |
+| `describe_data`   | Shows the connection’s access mode, lists tables and describes fields, allowed values, references, operations and rules for a table.                                                |
+| `read_rows`       | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns. |
+| `balance_history` | Returns every account's month-end balance from all transactions in one call, with per-currency totals of assets and liabilities, for net worth and asset history.                   |
+| `write_changes`   | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.       |
+| `confirm_changes` | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                      |
+| `change_status`   | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                              |
 
 This is a row interface. Include related rows in the same proposal, for
 example a split and its parent. Money uses major currency units. For a foreign

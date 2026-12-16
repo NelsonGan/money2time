@@ -39,10 +39,27 @@ function validDay(day: unknown): day is string {
 
 export async function readRows(db: GroupDb, input: Input) {
   const table = tableOf(input.table);
-  const { limit = 50, after = '', where = {}, fromDate, toDate, includeDeleted = false } = input;
+  const {
+    limit = 50,
+    after = '',
+    where = {},
+    fromDate,
+    toDate,
+    includeDeleted = false,
+    fields,
+  } = input;
   check(typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 && limit <= 100);
   check(typeof after === 'string' && object(where) && typeof includeDeleted === 'boolean');
   check(Object.keys(where).length <= 32, 'Supply up to 32 filters');
+  check(
+    fields === undefined ||
+      (Array.isArray(fields) &&
+        fields.length > 0 &&
+        fields.every((f) => typeof f === 'string' && Object.hasOwn(fieldsOf(table), f))),
+    'Unknown field in fields',
+  );
+  // Only the requested columns, plus id so each row can still be addressed.
+  const pick = fields && new Set<string>(['id', ...(fields as string[])]);
   let sql = 'SELECT row_id,data,rev FROM sync_rows WHERE table_name=? AND row_id>?';
   const args: Value[] = [table, after];
   if (!includeDeleted) sql += " AND json_extract(data,'$.deleted_at') IS NULL";
@@ -72,9 +89,13 @@ export async function readRows(db: GroupDb, input: Input) {
   const [page] = await db.queryAll([
     { sql: sql + ' ORDER BY row_id LIMIT ?', args: [...args, limit + 1] },
   ]);
-  const rows = page
-    .slice(0, limit)
-    .map((row) => ({ rev: row.rev, data: visible(table, JSON.parse(String(row.data))) }));
+  const rows = page.slice(0, limit).map((row) => {
+    const data = visible(table, JSON.parse(String(row.data)));
+    return {
+      rev: row.rev,
+      data: pick ? Object.fromEntries(Object.entries(data).filter(([k]) => pick.has(k))) : data,
+    };
+  });
   return { rows, next: page.length > limit ? page[limit - 1].row_id : null };
 }
 

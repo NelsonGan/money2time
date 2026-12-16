@@ -4,6 +4,7 @@ import type { Env } from '../env';
 import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
 import { describe, plan, preview, readRows, tableOf } from './data';
+import { balanceHistory } from './history';
 import { check, InputError, object, type Input } from './input';
 import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
@@ -42,6 +43,28 @@ const outputs = {
       next: { type: ['string', 'null'] },
     },
     required: ['rows', 'next'],
+  },
+  balance_history: {
+    properties: {
+      months: { type: 'array', items: text },
+      accounts: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            id: text,
+            name: text,
+            type: text,
+            currency: text,
+            balances: { type: 'array', items: { type: 'number' } },
+          },
+          required: ['id', 'currency', 'balances'],
+        },
+      },
+      totals: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+    required: ['months', 'accounts', 'totals'],
   },
   write_changes: {
     properties: {
@@ -95,9 +118,10 @@ const tools = [
   ),
   tool(
     'read_rows',
-    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. Pass next as after for more.',
+    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. List only the fields you need in fields to keep pages small. Pass next as after for more. For balances over time use balance_history instead of reading every transaction.',
     {
       table,
+      fields: { type: 'array', items: text, minItems: 1, maxItems: 64 },
       where: fields,
       after: text,
       limit: { type: 'integer', minimum: 1, maximum: 100 },
@@ -106,6 +130,12 @@ const tools = [
       toDate: text,
     },
     ['table'],
+  ),
+  tool(
+    'balance_history',
+    'Month-end balance of every account, computed from all transactions in one call: use it for net worth, assets versus liabilities or any balance over time. Each balance is in the account currency, as the app shows it. Credit cards and loans list what is owed. Defaults to every month from the first transaction to this month. Use YYYY-MM for fromMonth and toMonth to narrow it.',
+    { fromMonth: text, toMonth: text, ledgerId: text },
+    [],
   ),
   tool(
     'write_changes',
@@ -216,6 +246,9 @@ export async function mcp(request: Request, env: Env) {
         break;
       case 'read_rows':
         value = await readRows(cloud, args);
+        break;
+      case 'balance_history':
+        value = await balanceHistory(cloud, args);
         break;
       case 'write_changes': {
         if (params.requestState !== undefined || params.inputResponses !== undefined) {
