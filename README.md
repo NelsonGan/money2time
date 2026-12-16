@@ -1049,16 +1049,30 @@ is the old behaviour) rather than dropping sessions on the floor.
 or call tools without asking a person. Disable automatic approvals in the
 client to review edits. Choose read-only access to prevent writes entirely.
 
-| Tool              | What it does                                                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_profile`     | Identifies the connected account by its stable ID and name.                                                                                                                   |
-| `describe_data`   | Shows the connection’s access mode, lists tables and describes fields, allowed values, references, operations and rules for a table.                                          |
-| `read_rows`       | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted` and `after` pagination (up to 100 rows).                                 |
-| `write_changes`   | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe. |
-| `confirm_changes` | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                |
-| `change_status`   | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                        |
+| Tool                     | What it does                                                                                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_profile`            | Identifies the connected account by its stable ID and name.                                                                                                                                          |
+| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations and rules. |
+| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, card due days, loan details and goals.                                                                 |
+| `balance_history`        | Every account's month-end balance and net worth for each month since the first transaction, in one call.                                                                                             |
+| `summarize_transactions` | Spending, income or any kind of entry totalled as the app counts it, grouped by up to two of category, account, trip, note, period or weekday, with hours of work and the largest entries.           |
+| `find_transactions`      | Searches transactions by date, text, category, account, trip, amount and more, sorted newest, oldest or by size, with names resolved and each row's `rev`.                                           |
+| `budget_status`          | A month's budget against spending, line by line, as the Budget screen shows it, with days left and pace.                                                                                             |
+| `list_recurring`         | Subscriptions, bills, salary and repeating transfers, with the next date and the cost per month.                                                                                                     |
+| `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                     |
+| `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                  |
+| `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                        |
+| `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                       |
+| `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                               |
 
-This is a row interface. Include related rows in the same proposal, for
+The question tools (`account_balances` to `split_balances`) read the whole
+history in one call and count it as the app does, so an assistant can answer
+“how much did I spend on coffee this year?” without paging every transaction.
+Amounts are in the ledger's main currency. Other currencies convert at your
+manual rate, else the day's rate from the same feed the app uses, else the
+latest rate your own entries imply; each answer says which.
+
+Writes are a row interface. Include related rows in the same proposal, for
 example a split and its parent. Money uses major currency units. For a foreign
 purchase, supply the amount in the account currency (`account_amount`) and
 the ledger currency (`reporting_amount` or `fx_rate`). When the two currencies

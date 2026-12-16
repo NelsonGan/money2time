@@ -120,7 +120,7 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 6);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 13);
   assert.equal((await call('describe_data')).tables.length, 23);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
@@ -399,7 +399,7 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   const rpc = (method: string, params = {}) =>
     f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, rotated.access_token);
   const { result } = await (await rpc('tools/list')).json();
-  assert.equal(result.tools.length, 4);
+  assert.equal(result.tools.length, 11);
   assert.ok(result.tools.every((tool: any) => tool.annotations.readOnlyHint));
   const denied = await rpc('tools/call', {
     name: 'write_changes',
@@ -809,7 +809,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 5);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 12);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
@@ -1041,4 +1041,537 @@ test('changing the exchange rate and correcting the amount use the saved rate be
   });
   assert.equal(corrected.changes[0].after.account_amount, 401.29);
   assert.equal(corrected.changes[0].after.reporting_amount, 401.29);
+});
+
+test('question tools answer from the whole history in one call, as the app counts it', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const listed = (await (await rpc('tools/list')).json()).result.tools.map(
+    (tool: { name: string }) => tool.name,
+  );
+  for (const name of [
+    'account_balances',
+    'balance_history',
+    'summarize_transactions',
+    'find_transactions',
+    'split_balances',
+    'budget_status',
+    'list_recurring',
+  ])
+    assert.ok(listed.includes(name), name);
+  const account = (id: string, data: object) =>
+    f.seed('accounts', id, { ledger_id: 'default', currency: 'MYR', ...data });
+  account('card', { type: 'credit', name: 'Card', credit_due_day: 10 });
+  account('usd', { type: 'debit', currency: 'USD', name: 'USD', starting_balance: 100 });
+  account('epf', { type: 'debit', name: 'EPF', include_in_totals: 0, starting_balance: 50 });
+  account('gone', { type: 'debit', name: 'Gone', deleted_at: '2026-01-01' });
+  f.seed('categories', 'food', { ledger_id: 'default', name: 'Food', type: 'expense' });
+  f.seed('categories', 'coffee', {
+    ledger_id: 'default',
+    name: 'Coffee',
+    type: 'expense',
+    parent_id: 'food',
+  });
+  const tx = (id: string, data: object) =>
+    f.seed('transactions', id, { ledger_id: 'default', currency: 'MYR', ...data });
+  tx('salary', { type: 'income', account_id: 'cash', amount: 1000, date: '2026-10-01' });
+  tx('shoes', { type: 'expense', account_id: 'card', amount: 200, date: '2026-10-15T13:30' });
+  tx('pay-card', {
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'card',
+    amount: 150,
+    date: '2026-11-03',
+  });
+  tx('to-usd', {
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'usd',
+    amount: 45,
+    to_amount: 10,
+    date: '2026-11-04',
+  });
+  tx('usd-snack', {
+    type: 'expense',
+    account_id: 'usd',
+    category_id: 'coffee',
+    note: 'Snack',
+    amount: 9,
+    account_amount: 2,
+    date: '2026-12-01',
+  });
+  tx('recount', { type: 'balance_adjustment', account_id: 'cash', amount: -5, date: '2026-12-02' });
+  // A transfer marked as spending, like a loan repayment that counts.
+  tx('repay', {
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'card',
+    amount: 30,
+    counts_as_expense: 1,
+    date: '2026-12-05',
+  });
+  tx('legacy', { type: 'transfer', account_id: 'cash', amount: 999, date: '2026-12-03' });
+  tx('removed', {
+    type: 'expense',
+    account_id: 'cash',
+    amount: 500,
+    date: '2026-11-20',
+    deleted_at: '2026-11-21',
+  });
+  tx('orphan', { type: 'expense', account_id: 'gone', amount: 70, date: '2026-11-20' });
+  tx('later', { type: 'income', account_id: 'cash', amount: 1, date: '2027-01-02' });
+
+  // Month ends, with net worth converted at the latest rate the entries imply
+  // (45 MYR for 10 USD, 9 MYR for 2 USD) when there is no manual or live one.
+  const history = await call('balance_history', { toMonth: '2026-12' });
+  assert.deepEqual(history.months, ['2026-10', '2026-11', '2026-12']);
+  assert.deepEqual(history.month_ends, ['2026-10-31', '2026-11-30', '2026-12-31']);
+  const balances = Object.fromEntries(
+    history.accounts.map((a: { id: string; balances: number[] }) => [a.id, a.balances]),
+  );
+  // Cash: +1000, then -150 -45, then the fixture's lunch -12, the -5 recount and -30.
+  assert.deepEqual(balances, {
+    cash: [1000, 805, 758],
+    card: [200, 50, 20],
+    usd: [100, 110, 108],
+    epf: [50, 50, 50],
+  });
+  assert.deepEqual(history.net_worth, [1250, 1250, 1224]);
+  assert.deepEqual(history.liabilities, [200, 50, 20]);
+  assert.equal(history.rates.USD.source, 'transactions');
+  assert.equal(history.rates.USD.rate, 4.5);
+  const december = await call('balance_history', { fromMonth: '2026-12', toMonth: '2026-12' });
+  assert.deepEqual(december.accounts.find((a: { id: string }) => a.id === 'cash').balances, [758]);
+
+  const now = await call('account_balances');
+  assert.equal(now.net_worth, 759 + 486 - 20);
+  assert.deepEqual(
+    now.accounts.map((a: { id: string; balance: number }) => [a.id, a.balance]),
+    [
+      ['card', 20],
+      ['cash', 759],
+      ['epf', 50],
+      ['usd', 108],
+    ],
+  );
+  assert.equal(now.accounts[0].due_day, 10);
+  assert.equal(now.accounts[3].balance_MYR, 486);
+
+  // Spending: expenses (also one whose account was deleted) and the transfer
+  // marked as spending; transfers, adjustments and deleted rows stay out.
+  const spent = await call('summarize_transactions', {
+    fromDate: '2026-10-01',
+    toDate: '2026-12-31',
+    groupBy: 'month',
+    top: 1,
+  });
+  assert.equal(spent.total, 200 + 70 + 9 + 12 + 30);
+  assert.deepEqual(
+    spent.groups.map((g: { month: string; total: number }) => [g.month, g.total]),
+    [
+      ['2026-10', 200],
+      ['2026-11', 70],
+      ['2026-12', 51],
+    ],
+  );
+  assert.equal(spent.largest[0].id, 'shoes');
+  const food = await call('summarize_transactions', { category: 'food', groupBy: 'subcategory' });
+  assert.deepEqual(food.groups, [{ subcategory: 'Coffee', total: 9, count: 1 }]);
+  assert.equal((await call('summarize_transactions', { kind: 'income' })).total, 1001);
+
+  const found = await call('find_transactions', { search: 'LUNCH|snack', sort: 'largest' });
+  assert.deepEqual(
+    found.transactions.map((t: { id: string }) => t.id),
+    ['lunch', 'usd-snack'],
+  );
+  assert.equal(found.transactions[1].category, 'Coffee');
+  assert.equal(found.transactions[1].account, 'USD');
+  const onCard = await call('find_transactions', { account: 'Card', limit: 2 });
+  assert.equal(onCard.matched, 3);
+  assert.equal(onCard.next_offset, 2);
+  for (const [name, args, message] of [
+    ['find_transactions', { category: 'Groceries' }, /Unknown category "Groceries". Known: /],
+    ['summarize_transactions', { fromDate: '2026-12-32' }, /YYYY-MM-DD/],
+    ['summarize_transactions', { groupBy: ['month', 'category', 'day'] }, /groupBy/],
+    ['balance_history', { fromMonth: '2026-13' }, /YYYY-MM/],
+    ['balance_history', { fromMonth: '1990-01', toMonth: '2026-12' }, /360 months/],
+    ['read_rows', { table: 'transactions', fields: ['secret'] }, /Fields of transactions: id, /],
+  ] as const) {
+    const res = await (await rpc('tools/call', { name, arguments: args })).json();
+    assert.equal(res.result.isError, true, name);
+    assert.match(res.result.content[0].text, message);
+  }
+
+  // Split bills: Sam owes their share of the shoes; Kim paid lunch.
+  f.seed('transaction_splits', 's1', { transaction_id: 'shoes', person_name: 'Sam', amount: 80 });
+  f.seed('transaction_splits', 's2', { transaction_id: 'shoes', is_self: 1, amount: 120 });
+  f.seed('transaction_splits', 's3', {
+    transaction_id: 'lunch',
+    person_name: 'Kim',
+    is_payer: 1,
+    // As the app writes a bill a friend paid: their share, not a debt.
+    amount: 0,
+    share_amount: 6,
+  });
+  f.seed('transaction_splits', 's4', { transaction_id: 'lunch', is_self: 1, amount: 6 });
+  const splits = await call('split_balances');
+  assert.equal(splits.people[0].owes_you_items[0].split_id, 's1');
+  assert.equal(splits.owed_to_you, 80);
+  assert.equal(splits.you_owe, 6);
+  assert.deepEqual(
+    splits.people.map((p: { person: string; net: number }) => [p.person, p.net]),
+    [
+      ['Sam', 80],
+      ['Kim', -6],
+    ],
+  );
+
+  // A budget line on a parent category counts its subcategories; spending
+  // with no line stays out of the total when the budget says so.
+  f.seed('monthly_budgets', 'dec', {
+    ledger_id: 'default',
+    month: '2026-12',
+    period: 'month',
+    total_amount: 100,
+    count_unbudgeted: 0,
+  });
+  f.seed('monthly_budget_categories', 'dec-food', {
+    budget_id: 'dec',
+    category_id: 'food',
+    amount: 60,
+  });
+  const budget = await call('budget_status', { month: '2026-12' });
+  assert.equal(budget.spent, 9);
+  assert.equal(budget.unbudgeted, 12 + 30);
+  assert.deepEqual(budget.lines, [
+    { category: 'Food', budget: 60, spent: 9, remaining: 51, percent_used: 15 },
+  ]);
+  assert.equal((await call('budget_status', { month: '2026-11' })).budget, null);
+
+  const rule = (id: string, data: object) =>
+    f.seed('recurring_rules', id, {
+      ledger_id: 'default',
+      type: 'expense',
+      currency: 'MYR',
+      account_id: 'cash',
+      category_id: 'coffee',
+      recurrence_interval: 1,
+      is_active: 1,
+      ...data,
+    });
+  rule('beans', {
+    name: 'Beans',
+    amount: 120,
+    recurrence_pattern: 'yearly',
+    next_run_date: '2027-01-01',
+  });
+  rule('old', {
+    name: 'Old',
+    amount: 5,
+    recurrence_pattern: 'weekly',
+    next_run_date: '2025-01-01',
+    is_active: 0,
+  });
+  const recurring = await call('list_recurring');
+  assert.equal(recurring.monthly_spending, 10);
+  assert.deepEqual(
+    recurring.rules.map((r: { name: string; every: string; category: string }) => [
+      r.name,
+      r.every,
+      r.category,
+    ]),
+    [['Beans', 'year', 'Coffee']],
+  );
+  assert.equal((await call('list_recurring', { includeInactive: true })).rules.length, 2);
+
+  // A found entry carries its revision, ready for an edit.
+  const [snack] = (await call('find_transactions', { search: 'snack' })).transactions;
+  assert.equal(snack.rev, 'old');
+
+  // The directory names what filters and writes refer to.
+  const { directory } = await call('describe_data');
+  assert.deepEqual(directory.categories.at(-1), {
+    id: 'food',
+    name: 'Food',
+    type: 'expense',
+    subcategories: [{ id: 'coffee', name: 'Coffee' }],
+  });
+  assert.ok(directory.accounts.some((a: { id: string }) => a.id === 'card'));
+
+  // read_rows can return only the columns needed, always with the id.
+  const slim = await call('read_rows', {
+    table: 'transactions',
+    fields: ['date', 'amount'],
+    limit: 1,
+  });
+  assert.deepEqual(Object.keys(slim.rows[0].data).sort(), ['amount', 'date', 'id']);
+
+  // A field named as the read tools show it points to the stored one, and
+  // an edit's preview shows what changes and enough to recognise the row.
+  const edit = (values: object) => ({
+    changes: [{ table: 'transactions', op: 'update', id: 'lunch', rev: 'old', values }],
+  });
+  const hint = await (
+    await rpc('tools/call', { name: 'write_changes', arguments: edit({ category: 'coffee' }) })
+  ).json();
+  assert.match(hint.result.content[0].text, /Unknown field: category\. Did you mean category_id\?/);
+  const staged = await call('write_changes', edit({ category_id: 'coffee' }));
+  assert.deepEqual(Object.keys(staged.changes[0].after).sort(), [
+    'amount',
+    'category_id',
+    'currency',
+    'date',
+    'note',
+    'type',
+  ]);
+  assert.equal(staged.changes[0].before.category_id, undefined);
+});
+
+test('balances in another currency use a manual rate, else the day’s live rate', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'usd', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'USD',
+    name: 'USD',
+    starting_balance: 100,
+  });
+  // The feed quotes per USD, as the app reads it.
+  const fixtureFetch = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(url).startsWith('https://api.frankfurter.dev/')) return fixtureFetch(url, init);
+    asked.push(String(url));
+    return Response.json([{ date: '2026-12-15', base: 'USD', quote: 'MYR', rate: 4.2 }]);
+  }) as typeof fetch;
+  t.after(() => (globalThis.fetch = fixtureFetch));
+  const live = await call('account_balances');
+  assert.deepEqual(asked, ['https://api.frankfurter.dev/v2/rates?base=USD&quotes=MYR']);
+  assert.deepEqual(live.rates.USD, { rate: 4.2, source: 'live', asOf: '2026-12-15' });
+  assert.equal(live.net_worth, 420 - 12);
+
+  // A manual rate wins, and needs no request.
+  f.seed('exchange_rates', 'fx', {
+    base_currency: 'MYR',
+    quote_currency: 'USD',
+    rate: 0.25,
+    source: 'manual',
+    as_of_date: '2026-12-01',
+  });
+  const manual = await call('account_balances');
+  assert.equal(asked.length, 1);
+  assert.equal(manual.rates.USD.source, 'manual');
+  assert.equal(manual.net_worth, 400 - 12);
+
+  // A flat-rate loan counts its balance, as the app's totals do, and shows
+  // what is left of the total repayable on its own.
+  f.seed('accounts', 'car', {
+    ledger_id: 'default',
+    type: 'loan',
+    currency: 'MYR',
+    name: 'Car',
+    starting_balance: 1000,
+    loan_original_principal: 1000,
+    loan_total_repayable: 1200,
+    loan_interest_model: 'flat',
+    loan_monthly_payment: 100,
+    loan_term_months: 12,
+  });
+  f.seed('transactions', 'instalment', {
+    ledger_id: 'default',
+    type: 'transfer',
+    currency: 'MYR',
+    from_account_id: 'cash',
+    to_account_id: 'car',
+    amount: 100,
+    date: '2026-12-05',
+  });
+  const loan = await call('account_balances');
+  const car = loan.accounts.find((a: { id: string }) => a.id === 'car');
+  assert.equal(car.balance, 900);
+  assert.equal(car.loan.left_to_pay, 1100);
+  assert.equal(car.loan.payments_left, 11);
+  assert.equal(loan.net_worth, 400 - 12 - 100 - 900);
+});
+
+test('question tools follow the app on runs, shared trips, deleted categories, fees, interest and ledger months', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const seed = (table: string, id: string, data: object) =>
+    f.seed(table, id, { ledger_id: 'default', ...data });
+  const tx = (id: string, data: object) =>
+    seed('transactions', id, { currency: 'MYR', account_id: 'cash', type: 'expense', ...data });
+  seed('accounts', 'card', { type: 'credit', currency: 'MYR', name: 'Card' });
+  // Food was deleted, so Coffee stands on its own, and a line on Food is dropped.
+  seed('categories', 'food', { name: 'Food', type: 'expense', deleted_at: '2026-01-01' });
+  seed('categories', 'coffee', { name: 'Coffee', type: 'expense', parent_id: 'food' });
+  // A run an ordinary rule made is named rr:<rule>:...; a plan's payment is not one.
+  tx('rr:gym:2026-12-01', { amount: 50, category_id: 'coffee', date: '2026-12-01' });
+  tx('plain', { amount: 20, category_id: 'coffee', date: '2026-12-02' });
+  seed('recurring_rules', 'plan', {
+    name: 'Plan',
+    type: 'expense',
+    amount: 30,
+    instalment_count: 3,
+    is_active: 0,
+  });
+  tx('rr:plan:2026-12-03', { amount: 30, date: '2026-12-03', instalment_rule_id: 'plan' });
+
+  const runs = await call('find_transactions', { recurring: true });
+  assert.deepEqual(
+    runs.transactions.map((r: { id: string }) => r.id),
+    ['rr:gym:2026-12-01'],
+  );
+  const dec = await call('summarize_transactions', {
+    fromDate: '2026-12-01',
+    toDate: '2026-12-31',
+    groupBy: ['month', 'category'],
+  });
+  assert.deepEqual(
+    dec.groups.map((g: { category: string; total: number }) => [g.category, g.total]),
+    [
+      ['Coffee', 70],
+      ['Uncategorized', 42],
+    ],
+  );
+  seed('monthly_budgets', 'b', { month: '2026-12', period: 'month', total_amount: 200 });
+  seed('monthly_budget_categories', 'b-food', { budget_id: 'b', category_id: 'food', amount: 100 });
+  seed('monthly_budget_categories', 'b-coffee', {
+    budget_id: 'b',
+    category_id: 'coffee',
+    amount: 60,
+  });
+  const budget = await call('budget_status', { month: '2026-12' });
+  assert.deepEqual(
+    budget.lines.map((l: { category: string; spent: number }) => [l.category, l.spent]),
+    [['Coffee', 70]],
+  );
+
+  // A shared trip group's bill settles in its album; a foreign bill's share
+  // converts at the bill's own rate.
+  tx('trip-bill', { amount: 40, date: '2026-12-04', album_group_id: 'g1' });
+  seed('transaction_splits', 's-trip', {
+    transaction_id: 'trip-bill',
+    person_name: 'Sam',
+    amount: 20,
+  });
+  tx('usd-bill', {
+    amount: 10,
+    currency: 'USD',
+    account_amount: 40,
+    reporting_currency: 'MYR',
+    reporting_amount: 40,
+    fx_rate: 4,
+    date: '2026-12-05',
+  });
+  seed('transaction_splits', 's-usd', {
+    transaction_id: 'usd-bill',
+    person_name: 'Lee',
+    amount: 10,
+  });
+  const splits = await call('split_balances');
+  assert.deepEqual(
+    splits.people.map((p: { person: string; owes_you: number }) => [p.person, p.owes_you]),
+    [['Lee', 40]],
+  );
+
+  // A repeating transfer's fee is spending on every run.
+  seed('recurring_rules', 'move', {
+    name: 'Move',
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'card',
+    amount: 100,
+    currency: 'MYR',
+    recurrence_pattern: 'monthly',
+    recurrence_interval: 0,
+    next_run_date: '2027-01-01',
+    is_active: 1,
+    fee_amount: 2,
+    fee_currency: 'MYR',
+  });
+  const recurring = await call('list_recurring');
+  assert.equal(recurring.monthly_spending, 2);
+
+  // A reducing loan is walked with its monthly interest, as the app does.
+  const anchor = new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10);
+  seed('accounts', 'mortgage', {
+    type: 'loan',
+    currency: 'MYR',
+    name: 'Mortgage',
+    include_in_totals: 0,
+    starting_balance: 1000,
+    loan_interest_model: 'reducing',
+    loan_interest_rate: 12,
+    loan_ledger_anchor_date: anchor,
+  });
+  // An archived loan repaid in full before interest was added still owes
+  // that interest, so it stays listed; nothing here needs a rate request.
+  seed('accounts', 'old-loan', {
+    type: 'loan',
+    currency: 'MYR',
+    name: 'Old loan',
+    include_in_totals: 0,
+    archived_at: '2026-12-01',
+    starting_balance: 1000,
+    loan_interest_model: 'reducing',
+    loan_interest_rate: 12,
+    loan_ledger_anchor_date: anchor,
+  });
+  tx('repay-old', {
+    type: 'transfer',
+    account_id: null,
+    from_account_id: 'cash',
+    to_account_id: 'old-loan',
+    amount: 1000,
+    date: new Date().toISOString().slice(0, 10),
+  });
+  const fixtureFetch = globalThis.fetch;
+  const rateRequests: string[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (String(url).includes('frankfurter')) rateRequests.push(String(url));
+    return fixtureFetch(url, init);
+  }) as typeof fetch;
+  t.after(() => (globalThis.fetch = fixtureFetch));
+  const now = await call('account_balances');
+  const balanceOf = (id: string) => now.accounts.find((a: { id: string }) => a.id === id)?.balance;
+  assert.equal(balanceOf('mortgage'), 1010);
+  assert.equal(balanceOf('old-loan'), 10);
+  await call('budget_status', { month: '2026-12' });
+  await call('list_recurring');
+  assert.deepEqual(rateRequests, []);
+
+  // Another ledger with its own month start.
+  f.seed('ledgers', 'side', {
+    name: 'Side',
+    currency_code: 'MYR',
+    prefs_json: '{"firstDayOfMonth":15}',
+  });
+  f.seed('accounts', 'side-cash', {
+    ledger_id: 'side',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Wallet',
+  });
+  f.seed('transactions', 'side-tx', {
+    ledger_id: 'side',
+    type: 'expense',
+    currency: 'MYR',
+    account_id: 'side-cash',
+    amount: 5,
+    date: '2026-12-10',
+  });
+  const side = await call('summarize_transactions', { ledgerId: 'side', groupBy: 'month' });
+  assert.deepEqual(side.groups, [{ month: '2026-11', total: 5, count: 1 }]);
+
+  for (const args of [{ fromDate: '2026-02-31' }, { category: ' ' }]) {
+    const res = await (
+      await rpc('tools/call', { name: 'summarize_transactions', arguments: args })
+    ).json();
+    assert.equal(res.result.isError, true, JSON.stringify(args));
+  }
 });

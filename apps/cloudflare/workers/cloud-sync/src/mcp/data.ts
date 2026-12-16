@@ -39,10 +39,30 @@ function validDay(day: unknown): day is string {
 
 export async function readRows(db: GroupDb, input: Input) {
   const table = tableOf(input.table);
-  const { limit = 50, after = '', where = {}, fromDate, toDate, includeDeleted = false } = input;
+  const {
+    limit = 50,
+    after = '',
+    where = {},
+    fromDate,
+    toDate,
+    includeDeleted = false,
+    fields,
+  } = input;
   check(typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 && limit <= 100);
   check(typeof after === 'string' && object(where) && typeof includeDeleted === 'boolean');
   check(Object.keys(where).length <= 32, 'Supply up to 32 filters');
+  check(
+    fields === undefined ||
+      (Array.isArray(fields) &&
+        fields.length > 0 &&
+        fields.length <= 64 &&
+        fields.every(
+          (f) => f === 'rev' || (typeof f === 'string' && Object.hasOwn(fieldsOf(table), f)),
+        )),
+    'Unknown field in fields. Fields of ' + table + ': ' + Object.keys(fieldsOf(table)).join(', '),
+  );
+  // Only the requested columns, plus id so each row can still be addressed.
+  const pick = fields && new Set<string>(['id', ...(fields as string[])]);
   let sql = 'SELECT row_id,data,rev FROM sync_rows WHERE table_name=? AND row_id>?';
   const args: Value[] = [table, after];
   if (!includeDeleted) sql += " AND json_extract(data,'$.deleted_at') IS NULL";
@@ -50,7 +70,12 @@ export async function readRows(db: GroupDb, input: Input) {
     check(
       Object.hasOwn(fieldsOf(table), column) &&
         (value === null || typeof value === 'string' || typeof value === 'number'),
-      'Invalid filter',
+      'Invalid filter on ' +
+        column +
+        '. Fields of ' +
+        table +
+        ': ' +
+        Object.keys(fieldsOf(table)).join(', '),
     );
     sql += ' AND json_extract(data,?) IS ?';
     args.push('$.' + column, value);
@@ -72,9 +97,13 @@ export async function readRows(db: GroupDb, input: Input) {
   const [page] = await db.queryAll([
     { sql: sql + ' ORDER BY row_id LIMIT ?', args: [...args, limit + 1] },
   ]);
-  const rows = page
-    .slice(0, limit)
-    .map((row) => ({ rev: row.rev, data: visible(table, JSON.parse(String(row.data))) }));
+  const rows = page.slice(0, limit).map((row) => {
+    const data = visible(table, JSON.parse(String(row.data)));
+    return {
+      rev: row.rev,
+      data: pick ? Object.fromEntries(Object.entries(data).filter(([k]) => pick.has(k))) : data,
+    };
+  });
   return { rows, next: page.length > limit ? page[limit - 1].row_id : null };
 }
 
@@ -184,7 +213,19 @@ function validImage(value: unknown) {
 function validateValue(table: Table, field: string, value: unknown, columns: Fields) {
   check(
     Object.hasOwn(columns, field) && !reserved.has(field),
-    'Unknown or managed field: ' + field,
+    (reserved.has(field) ? 'Managed field: ' : 'Unknown field: ') +
+      field +
+      (Object.hasOwn(columns, field + '_id') && !reserved.has(field + '_id')
+        ? `. Did you mean ${field}_id?`
+        : '') +
+      (!Object.hasOwn(columns, field)
+        ? '. Fields of ' +
+          table +
+          ': ' +
+          Object.keys(columns)
+            .filter((c) => !reserved.has(c))
+            .join(', ')
+        : ''),
   );
   const [type, required] = columns[field];
   if (value === null && !required) return;
@@ -405,6 +446,23 @@ export function preview(changes: Change[]) {
     before: before && visible(table, before),
     after: after && visible(table, after),
   }));
+}
+
+// What the assistant shows the user before approval. An edit lists the
+// fields it changes plus enough of the row to recognise it, instead of the
+// whole row twice; creates and deletes keep the whole row.
+const CONTEXT = ['date', 'type', 'amount', 'currency', 'note', 'name', 'person_name', 'month'];
+export function agentPreview(changes: Change[]) {
+  return preview(changes).map((change) => {
+    if (change.op !== 'update' || !change.before || !change.after) return change;
+    const { before, after } = change;
+    const keys = Object.keys({ ...before, ...after }).filter(
+      (k) => k !== 'updated_at' && (before[k] !== after[k] || CONTEXT.includes(k)),
+    );
+    const pick = (row: Row) =>
+      Object.fromEntries(keys.filter((k) => k in row).map((k) => [k, row[k]]));
+    return { ...change, before: pick(before), after: pick(after) };
+  });
 }
 
 // Run consistency checks inside the same Turso write transaction, after

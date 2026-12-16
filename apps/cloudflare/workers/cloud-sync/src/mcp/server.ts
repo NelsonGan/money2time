@@ -3,7 +3,17 @@
 import type { Env } from '../env';
 import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
-import { describe, plan, preview, readRows, tableOf } from './data';
+import { agentPreview, describe, plan, readRows, tableOf } from './data';
+import {
+  accountBalances,
+  balanceHistory,
+  budgetStatus,
+  directory,
+  listRecurring,
+  findTransactions,
+  splitBalances,
+  summarizeTransactions,
+} from './history';
 import { check, InputError, object, type Input } from './input';
 import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
@@ -27,6 +37,7 @@ const outputs = {
       operations: { type: 'array', items: text },
       fields: { type: 'object' },
       unique: { type: 'array' },
+      directory: { type: 'object' },
     },
   },
   read_rows: {
@@ -42,6 +53,99 @@ const outputs = {
       next: { type: ['string', 'null'] },
     },
     required: ['rows', 'next'],
+  },
+  account_balances: {
+    properties: {
+      currency: text,
+      as_of: text,
+      net_worth: { type: 'number' },
+      assets: { type: 'number' },
+      liabilities: { type: 'number' },
+      rates: { type: 'object' },
+      accounts: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+    required: ['currency', 'net_worth', 'accounts'],
+  },
+  balance_history: {
+    properties: {
+      currency: text,
+      months: { type: 'array', items: text },
+      month_ends: { type: 'array', items: text },
+      net_worth: { type: 'array', items: { type: 'number' } },
+      assets: { type: 'array', items: { type: 'number' } },
+      liabilities: { type: 'array', items: { type: 'number' } },
+      rates: { type: 'object' },
+      accounts: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            id: text,
+            name: text,
+            type: text,
+            currency: text,
+            balances: { type: 'array', items: { type: 'number' } },
+          },
+          required: ['id', 'currency', 'balances'],
+        },
+      },
+      notes: text,
+    },
+    required: ['months', 'accounts', 'net_worth'],
+  },
+  summarize_transactions: {
+    properties: {
+      currency: text,
+      kind: text,
+      total: { type: 'number' },
+      count: { type: 'integer' },
+      groups: { type: 'array', items: { type: 'object' } },
+      largest: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+    required: ['currency', 'total', 'count'],
+  },
+  budget_status: {
+    properties: {
+      month: text,
+      currency: text,
+      budget: { type: ['number', 'null'] },
+      spent: { type: 'number' },
+      remaining: { type: 'number' },
+      lines: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+    required: ['month', 'budget'],
+  },
+  list_recurring: {
+    properties: {
+      currency: text,
+      monthly_spending: { type: 'number' },
+      monthly_income: { type: 'number' },
+      rules: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+    required: ['currency', 'rules'],
+  },
+  split_balances: {
+    properties: {
+      currency: text,
+      owed_to_you: { type: 'number' },
+      you_owe: { type: 'number' },
+      people: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
+    required: ['currency', 'people'],
+  },
+  find_transactions: {
+    properties: {
+      currency: text,
+      matched: { type: 'integer' },
+      transactions: { type: 'array', items: { type: 'object' } },
+      next_offset: { type: ['integer', 'null'] },
+    },
+    required: ['matched', 'transactions', 'next_offset'],
   },
   write_changes: {
     properties: {
@@ -80,6 +184,32 @@ function tool(
     },
   };
 }
+const ledger = { ...text, description: 'Ledger id. Defaults to the main ledger.' };
+const day = { ...text, pattern: '^\\d{4}-\\d{2}-\\d{2}$' };
+const names = { anyOf: [text, { type: 'array', items: text, minItems: 1, maxItems: 50 }] };
+const filters = {
+  fromDate: { ...day, description: 'Inclusive local date YYYY-MM-DD.' },
+  toDate: { ...day, description: 'Inclusive local date YYYY-MM-DD.' },
+  category: {
+    ...names,
+    description: 'Category names or ids. A parent includes its subcategories.',
+  },
+  account: { ...names, description: 'Account names or ids, either end of a transfer.' },
+  trip: { ...names, description: 'Trip (album) names or ids.' },
+  search: {
+    ...text,
+    description:
+      'Case-insensitive text in the note, details or place. Separate alternatives with |, e.g. "starbucks|sbux".',
+  },
+  minAmount: { type: 'number', description: 'Smallest absolute amount in the ledger currency.' },
+  maxAmount: { type: 'number' },
+  reimbursable: { type: 'boolean' },
+  recurring: {
+    type: 'boolean',
+    description: 'Only entries a recurring rule made (not instalment plans), or only the others.',
+  },
+  ledgerId: ledger,
+};
 const tools = [
   tool(
     'get_profile',
@@ -89,15 +219,16 @@ const tools = [
   ),
   tool(
     'describe_data',
-    'Check the current access mode (read, confirm, full) and list personal Cloud Sync tables, or give a table for its fields, defaults and operations. Money uses major currency units, flags use 0/1. Managed fields are automatic.',
+    'Start here. Without a table: the access mode (read, confirm, full), the tables, and a directory of ledgers, accounts, categories and trips with their ids and names. With a table: its fields, defaults and operations. Money uses major currency units, flags use 0/1. Managed fields are automatic.',
     { table },
     [],
   ),
   tool(
     'read_rows',
-    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. Pass next as after for more.',
+    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. List only the fields you need in fields to keep pages small. Pass next as after for more. To answer questions, prefer summarize_transactions, find_transactions, account_balances and balance_history over reading every transaction.',
     {
       table,
+      fields: { type: 'array', items: text, minItems: 1, maxItems: 64 },
       where: fields,
       after: text,
       limit: { type: 'integer', minimum: 1, maximum: 100 },
@@ -106,6 +237,116 @@ const tools = [
       toDate: text,
     },
     ['table'],
+  ),
+  tool(
+    'account_balances',
+    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, and goals. Use it for "how much do I have or owe" questions.',
+    {
+      includeArchived: {
+        type: 'boolean',
+        description: 'Also list archived accounts with no balance.',
+      },
+      ledgerId: ledger,
+    },
+    [],
+  ),
+  tool(
+    'balance_history',
+    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
+    { fromMonth: text, toMonth: text, ledgerId: ledger },
+    [],
+  ),
+  tool(
+    'summarize_transactions',
+    'Totals over all matching transactions in one call, counted as the app counts them, in the ledger currency, with hours of work when wages are set. Use it for any "how much did I spend or earn" question. kind: spending (default; expenses plus transfers marked as spending), income, expense, transfer, balance_adjustment or all. groupBy takes up to two of category, subcategory, account, trip, note, type, year, month, week, day, weekday, e.g. ["month","category"]. top lists the largest matching entries.',
+    {
+      kind: {
+        type: 'string',
+        enum: ['spending', 'income', 'expense', 'transfer', 'balance_adjustment', 'all'],
+      },
+      groupBy: {
+        anyOf: [
+          {
+            type: 'string',
+            enum: [
+              'category',
+              'subcategory',
+              'account',
+              'trip',
+              'note',
+              'type',
+              'year',
+              'month',
+              'week',
+              'day',
+              'weekday',
+            ],
+          },
+          {
+            type: 'array',
+            maxItems: 2,
+            items: {
+              type: 'string',
+              enum: [
+                'category',
+                'subcategory',
+                'account',
+                'trip',
+                'note',
+                'type',
+                'year',
+                'month',
+                'week',
+                'day',
+                'weekday',
+              ],
+            },
+          },
+        ],
+      },
+      top: { type: 'integer', minimum: 0, maximum: 50 },
+      limit: {
+        type: 'integer',
+        minimum: 1,
+        maximum: 500,
+        description: 'Most groups returned. Defaults to 100.',
+      },
+      ...filters,
+    },
+    [],
+  ),
+  tool(
+    'find_transactions',
+    'Search transactions with names resolved (account, category, trip) and amounts in the ledger currency, newest first by default, or oldest, largest or smallest. Use it to list recent entries, look something up by text, or find entries to edit: each carries the rev write_changes needs.',
+    {
+      kind: {
+        type: 'string',
+        enum: ['spending', 'income', 'expense', 'transfer', 'balance_adjustment', 'all'],
+      },
+      sort: { type: 'string', enum: ['newest', 'oldest', 'largest', 'smallest'] },
+      limit: { type: 'integer', minimum: 1, maximum: 200, description: 'Defaults to 25.' },
+      offset: { type: 'integer', minimum: 0 },
+      ...filters,
+    },
+    [],
+  ),
+  tool(
+    'budget_status',
+    "One month's budget against spending, as the app's Budget screen: each category line with spent and remaining, unbudgeted spending, days left and pace. Defaults to the current month; month takes YYYY-MM.",
+    { month: text, ledgerId: ledger },
+    [],
+  ),
+  tool(
+    'list_recurring',
+    'Recurring rules (subscriptions, bills, salary, repeating transfers) with account and category names, the next date and the cost per month in the ledger currency, plus monthly totals. dueBefore (YYYY-MM-DD) lists what is coming up; includeInactive adds cancelled ones.',
+    { includeInactive: { type: 'boolean' }, dueBefore: day, ledgerId: ledger },
+    [],
+  ),
+  tool(
+    'split_balances',
+    "Who owes whom from split bills, per person, as the app's Settle Up: what friends still owe you and what you owe friends who paid, with the open bills. includePaid also lists settled shares.",
+    { includePaid: { type: 'boolean' }, ledgerId: ledger },
+    [],
   ),
   tool(
     'write_changes',
@@ -211,11 +452,34 @@ export async function mcp(request: Request, env: Env) {
       case 'describe_data':
         value = {
           access: grant.mode,
-          ...(args.table === undefined ? { tables: table.enum } : describe(tableOf(args.table))),
+          ...(args.table === undefined
+            ? { tables: table.enum, directory: await directory(cloud) }
+            : describe(tableOf(args.table))),
         };
         break;
       case 'read_rows':
         value = await readRows(cloud, args);
+        break;
+      case 'account_balances':
+        value = await accountBalances(cloud, args);
+        break;
+      case 'balance_history':
+        value = await balanceHistory(cloud, args);
+        break;
+      case 'summarize_transactions':
+        value = await summarizeTransactions(cloud, args);
+        break;
+      case 'find_transactions':
+        value = await findTransactions(cloud, args);
+        break;
+      case 'budget_status':
+        value = await budgetStatus(cloud, args);
+        break;
+      case 'list_recurring':
+        value = await listRecurring(cloud, args);
+        break;
+      case 'split_balances':
+        value = await splitBalances(cloud, args);
         break;
       case 'write_changes': {
         if (params.requestState !== undefined || params.inputResponses !== undefined) {
@@ -239,7 +503,7 @@ export async function mcp(request: Request, env: Env) {
             ? await finish(env, cloud, grant, pending.id, 'full', true)
             : {
                 ...pending,
-                changes: preview(changes),
+                changes: agentPreview(changes),
                 instructions:
                   'Nothing saved. Show the changes, ask the user in this conversation and wait for an explicit answer. Then call confirm_changes with this id and their decision.',
               };
