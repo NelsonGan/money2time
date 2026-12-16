@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Personvernerklæring",
-    "lastUpdated": "Sist oppdatert: 7. desember 2026",
+    "lastUpdated": "Sist oppdatert: 16. desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Endringer i denne erklæringen",
+        "title": "13. AI-assistenter (MCP-kobling)",
+        "paragraphs": [
+          "MCP-koblingen er valgfri. Den lar en AI-assistent du velger, for eksempel Claude, ChatGPT eller Gemini, lese Money2Time-dataene dine og, hvis du tillater det, endre dem. Den fungerer bare når Cloud Sync er slått på og du har et aktivt Pro-abonnement, og bare etter at du har logget på mcp.money2time.com og godkjent den aktuelle assistenten.",
+          "Når du kobler til, velger du assistentens tilgang: Bare lesing (Read only); Bekreft i agenten (Confirm in agent), der hver endring vises for deg i assistenten før den lagres; eller Full tillatelse (Full allow), der endringer lagres umiddelbart. Assistenten kan deretter lese Cloud Sync-dataene dine, for eksempel transaksjoner, kontoer, kategorier, budsjetter, faste regler, delte regninger og lønnsinnstillinger, samt summene serveren vår beregner ut fra dem, for eksempel saldoer, forbruksoversikter og budsjettfremdrift. Den mottar aldri påloggingsopplysningene dine, enhetsinnstillinger, bilder eller andres delte regnskap og album.",
+          "Det assistenten leser, sendes til selskapet som driver den, og behandles etter det selskapets egne vilkår og personvernerklæring, ikke våre. Koble bare til assistenter du stoler på, og sjekk om assistenten din godkjenner endringer automatisk.",
+          "For hver tilkoblet assistent lagrer vi registreringen og callback-adressen dens, tilgangen du valgte, og tilgangs- og oppdateringstokenene dens, som bare oppbevares som hasher. Tilgangstokener varer i én time, og en tilkobling varer i 30 dager og fornyes så lenge assistenten bruker den. En endring som venter på bekreftelsen din, oppbevares kryptert i opptil ti minutter. For å summere beløp i andre valutaer kan serveren vår be Frankfurter om dagens valutakurser og sender da bare valutakoder. Tilkoblingssidene bruker ikke analyseverktøy.",
+          "Du kan når som helst se og koble fra assistentene dine på mcp.money2time.com, og hvis du endrer en assistents tilgang, avbrytes de ventende endringene dens. Hvis du slår av Cloud Sync, mister Pro eller logger av den siste telefonen din, stopper all tilgang, og hvis du sletter kontoen din, fjernes alle tilkoblinger."
+        ]
+      },
+      {
+        "title": "14. Endringer i denne erklæringen",
         "paragraphs": [
           "Vi kan oppdatere denne personvernerklæringen fra tid til annen. Endringer vil vises på denne siden med en oppdatert dato for sist oppdatert. Fortsatt bruk av appen etter endringer innebærer aksept av den oppdaterte erklæringen."
         ]

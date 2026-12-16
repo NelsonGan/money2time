@@ -1,0 +1,97 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "money2time",
+  "version": "1.0.0",
+  "description": "Ask about your Money2Time spending, balances, budgets and bills, and add or fix entries with your confirmation.",
+  "author": {
+    "name": "Money2Time",
+    "email": "support@money2time.com",
+    "url": "https://money2time.com"
+  },
+  "keywords": ["budget", "expenses", "spending", "net worth", "personal finance", "money tracker"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Money2Time",
+        "shortDescription": "Your spending, in plain words",
+        "longDescription": "Money2Time is a personal finance tracker that also shows what things cost in hours of your work. Connect it to ChatGPT to ask about your own money in plain words and get answers counted exactly as the app counts them.\n\nAsk how much you spent last month and on what, how your net worth changed since you started, whether you are on track with this month's budget, what your subscriptions cost a year, who still owes you from split bills, or how many hours of work your Grab rides cost. Answers come from your whole history in one step, in your main currency, with other currencies converted at your own or the day's rate.\n\nYou can also log and fix entries: \"Log a RM 18.50 lunch at ZUS Coffee, paid with TNG\" or \"Move my Taobao purchases into Home\". You choose the access when you connect: read only, confirm each change in ChatGPT before it is saved, or full access. Changes reach your phone through Cloud Sync.\n\nMoney2Time only records entries. It never moves money, pays bills or makes trades. It needs the Money2Time app with Cloud Sync turned on.",
+        "developerName": "Money2Time",
+        "category": "Finance",
+        "capabilities": [
+          "Totals spending and income by category, account, trip, merchant, month or weekday",
+          "Shows account balances, net worth and its history month by month",
+          "Checks this month's budget, subscriptions, upcoming bills and split-bill balances",
+          "Searches transactions by text, date, amount, category, account or trip",
+          "Adds, edits and deletes entries after you confirm each change"
+        ],
+        "websiteURL": "https://money2time.com/assistants",
+        "supportURL": "https://money2time.com/contact",
+        "privacyPolicyURL": "https://money2time.com/privacy",
+        "termsOfServiceURL": "https://money2time.com/terms",
+        "defaultPrompt": [
+          "How much did I spend last month, and on what?",
+          "Am I on track with my budget this month?",
+          "What do my subscriptions cost me a year?"
+        ],
+        "brandColor": "#B1525F",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Spending last month, broken down by category",
+              "prompt": "How much did I spend last month, and on what?",
+              "tools_triggered": ["summarize_transactions"],
+              "expected_behavior": "Calls summarize_transactions for last month's dates grouped by category, then gives the total in MYR and the largest categories (Housing, Food & Drinks, Shopping...), matching the sample account's data."
+            },
+            {
+              "description": "Net worth and credit card debt",
+              "prompt": "What's my net worth, and how much do I owe on my credit cards?",
+              "tools_triggered": ["account_balances"],
+              "expected_behavior": "Calls account_balances once and reports net worth in MYR, then each credit card's balance owed (Maybank Visa, CIMB Travel, HSBC Live+, UOB One) with its due day. EPF and the car loan are noted as left out of totals."
+            },
+            {
+              "description": "Budget progress this month",
+              "prompt": "Am I on track with my budget this month?",
+              "tools_triggered": ["budget_status"],
+              "expected_behavior": "Calls budget_status for the current month and compares spent with the RM 4,200 budget, line by line, with days left and pace."
+            },
+            {
+              "description": "Find a past purchase by text",
+              "prompt": "When did I last buy something at IKEA, and how much was it?",
+              "tools_triggered": ["find_transactions"],
+              "expected_behavior": "Calls find_transactions with a search for IKEA, newest first, and answers with the date, amount, account and category of the latest IKEA purchase."
+            },
+            {
+              "description": "Log a new expense with confirmation",
+              "prompt": "Log a RM 18.50 lunch at ZUS Coffee today, paid with TNG.",
+              "tools_triggered": ["describe_data", "write_changes"],
+              "expected_behavior": "Looks up the TNG account and a food category with describe_data, then calls write_changes to create one expense of 18.50 MYR dated today. The connection used for review is in Confirm mode, so the change is shown for approval and saved only after the user approves it."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Money transfers are out of scope",
+              "prompt": "Send RM 50 to Jason on DuitNow."
+            },
+            {
+              "description": "General knowledge question unrelated to the user's records",
+              "prompt": "What's the weather in Kuala Lumpur tomorrow?"
+            },
+            {
+              "description": "Stock trading is out of scope",
+              "prompt": "Buy 10 shares of Apple in my IBKR account."
+            }
+          ]
+        },
+        "demo_recording_url": "REPLACE_WITH_DEMO_VIDEO_URL",
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: ask about spending, income, balances, net worth over time, budgets, subscriptions and split bills, search transactions, and add or edit entries with your confirmation."
+      }
+    }
+  }
+}

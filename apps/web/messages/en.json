@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: December 7, 2026",
+    "lastUpdated": "Last updated: December 16, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Changes to This Policy",
+        "title": "13. AI Assistants (MCP Connector)",
+        "paragraphs": [
+          "The MCP connector is optional. It lets an AI assistant you choose, such as Claude, ChatGPT or Gemini, read your Money2Time data and, if you allow it, change it. It works only with Cloud Sync turned on and an active Pro plan, and only after you sign in at mcp.money2time.com and approve that assistant.",
+          "When you connect, you choose the assistant's access: Read only; Confirm in agent, where each change is shown to you in the assistant before it is saved; or Full allow, where changes are saved immediately. The assistant can then read your Cloud Sync data, such as transactions, accounts, categories, budgets, recurring rules, split bills and wage settings, and the totals our server works out from it, such as balances, spending summaries and budget progress. It never receives your sign-in details, device preferences, images, or other people's shared ledgers and albums.",
+          "What the assistant reads is sent to the company that runs it and is handled under that company's own terms and privacy policy, not ours. Connect only assistants you trust, and check whether your assistant approves changes automatically.",
+          "For each connected assistant we store its registration and callback address, the access you chose, and its access and refresh tokens, kept only as hashes. Access tokens last one hour, and a connection lasts 30 days and renews while the assistant uses it. A change waiting for your confirmation is kept, encrypted, for up to ten minutes. To total amounts in other currencies, our server may ask Frankfurter for the day's exchange rates, sending only currency codes. The connection pages do not use analytics.",
+          "You can see and disconnect your assistants at mcp.money2time.com at any time, and changing an assistant's access cancels its pending changes. Turning off Cloud Sync, losing Pro or signing out of your last phone stops all access, and deleting your account removes every connection."
+        ]
+      },
+      {
+        "title": "14. Changes to This Policy",
         "paragraphs": [
           "We may update this Privacy Policy from time to time. Changes will be reflected on this page with an updated Last updated date. Continued use of the App after changes constitutes acceptance of the updated policy."
         ]

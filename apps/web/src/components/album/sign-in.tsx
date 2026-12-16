@@ -155,11 +155,11 @@ const PROVIDER_BUTTON =
 
 export function SignIn({ onSignedIn, context }: { onSignedIn: (user: SessionUser) => void; context: "join" | "home" | "album" | "mcp" }) {
   const t = useTranslations("album");
-  const [mode, setMode] = useState<"choose" | "email">("choose");
+  const [mode, setMode] = useState<"choose" | "email" | "password">("choose");
   const [error, setError] = useState<string | null>(null);
 
-  const done = (user: SessionUser, method: "google" | "apple" | "email") => {
-    if (context !== "mcp") track(EVENTS.albumSignedIn, { method, context });
+  const done = (user: SessionUser, method: "google" | "apple" | "email" | "password") => {
+    if (context !== "mcp" && method !== "password") track(EVENTS.albumSignedIn, { method, context });
     onSignedIn(user);
   };
 
@@ -187,7 +187,17 @@ export function SignIn({ onSignedIn, context }: { onSignedIn: (user: SessionUser
               {error}
             </p>
           ) : null}
+          {/* Directory reviewers (Claude, ChatGPT, Gemini) cannot receive a
+              code, so their sample account signs in with a password. The MCP
+              page is in English, like this line. */}
+          {context === "mcp" ? (
+            <button type="button" onClick={() => setMode("password")} className="mx-auto text-[13.5px] font-semibold text-foreground-soft hover:text-foreground">
+              Reviewer? Sign in with a password
+            </button>
+          ) : null}
         </>
+      ) : mode === "password" ? (
+        <PasswordSignIn onSignedIn={(user) => done(user, "password")} onBack={() => setMode("choose")} />
       ) : (
         <EmailSignIn onSignedIn={(user) => done(user, "email")} onBack={() => setMode("choose")} />
       )}
@@ -480,5 +490,44 @@ function EmailSignIn({ onSignedIn, onBack }: { onSignedIn: (user: SessionUser) =
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** The directory reviewers' sample account (sample@money2time.com); nobody else has a password. */
+function PasswordSignIn({ onSignedIn, onBack }: { onSignedIn: (user: SessionUser) => void; onBack: () => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy || !email.trim() || !password) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onSignedIn(await api.signInWithPassword(email.trim(), password));
+    } catch {
+      setError("That email and password don’t match a reviewer account.");
+      setBusy(false);
+    }
+  };
+  const field =
+    "h-14 rounded-[18px] border border-border bg-card px-5 text-[16px] text-foreground outline-none placeholder:text-foreground-muted focus:border-primary";
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3">
+      <input value={email} onChange={(event) => setEmail(event.target.value)} type="email" inputMode="email" autoComplete="username" aria-label="Email" placeholder="Email" autoFocus className={field} />
+      <input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" aria-label="Password" placeholder="Password" className={field} />
+      <Button type="submit" size="lg" busy={busy} className="w-full">
+        Sign in
+      </Button>
+      <button type="button" onClick={onBack} className="mx-auto text-[13.5px] font-semibold text-foreground-soft hover:text-foreground">
+        Other ways to sign in
+      </button>
+      {error ? (
+        <p role="alert" className="text-center text-[13.5px] font-semibold text-error">
+          {error}
+        </p>
+      ) : null}
+    </form>
   );
 }

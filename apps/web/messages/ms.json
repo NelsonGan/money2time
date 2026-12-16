@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Dasar Privasi",
-    "lastUpdated": "Kemas kini terakhir: 7 Disember 2026",
+    "lastUpdated": "Kemas kini terakhir: 16 Disember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Perubahan kepada Dasar Ini",
+        "title": "13. Pembantu AI (Penyambung MCP)",
+        "paragraphs": [
+          "Penyambung MCP adalah pilihan. Ia membolehkan pembantu AI pilihan anda, seperti Claude, ChatGPT atau Gemini, membaca data Money2Time anda dan, jika anda membenarkannya, mengubahnya. Ia hanya berfungsi apabila Cloud Sync dihidupkan dan anda mempunyai langganan Pro yang aktif, dan hanya selepas anda log masuk di mcp.money2time.com dan meluluskan pembantu tersebut.",
+          "Apabila anda menyambung, anda memilih akses pembantu: Baca sahaja (Read only); Sahkan dalam ejen (Confirm in agent), di mana setiap perubahan ditunjukkan kepada anda dalam pembantu sebelum ia disimpan; atau Benarkan sepenuhnya (Full allow), di mana perubahan disimpan serta-merta. Pembantu itu kemudiannya boleh membaca data Cloud Sync anda, seperti transaksi, akaun, kategori, belanjawan, peraturan berulang, bil dikongsi dan tetapan gaji, serta jumlah yang dikira oleh pelayan kami daripadanya, seperti baki, ringkasan perbelanjaan dan kemajuan belanjawan. Ia tidak pernah menerima butiran log masuk anda, keutamaan peranti, imej, atau buku dan album dikongsi milik orang lain.",
+          "Apa yang dibaca oleh pembantu dihantar kepada syarikat yang mengendalikannya dan diuruskan di bawah terma dan dasar privasi syarikat itu sendiri, bukan milik kami. Sambungkan hanya pembantu yang anda percayai, dan semak sama ada pembantu anda meluluskan perubahan secara automatik.",
+          "Bagi setiap pembantu yang disambungkan, kami menyimpan pendaftaran dan alamat callback-nya, akses yang anda pilih, serta token akses dan token refresh-nya, yang disimpan hanya sebagai hash. Token akses sah selama satu jam, dan sambungan kekal selama 30 hari serta diperbaharui selagi pembantu menggunakannya. Perubahan yang menunggu pengesahan anda disimpan dalam keadaan disulitkan sehingga sepuluh minit. Untuk menjumlahkan amaun dalam mata wang lain, pelayan kami mungkin meminta kadar pertukaran hari itu daripada Frankfurter, dengan menghantar kod mata wang sahaja. Halaman sambungan tidak menggunakan analitik.",
+          "Anda boleh melihat dan memutuskan sambungan pembantu anda di mcp.money2time.com pada bila-bila masa, dan menukar akses pembantu akan membatalkan perubahannya yang belum selesai. Mematikan Cloud Sync, kehilangan Pro atau log keluar daripada telefon terakhir anda akan menghentikan semua akses, dan memadam akaun anda akan mengalih keluar setiap sambungan."
+        ]
+      },
+      {
+        "title": "14. Perubahan kepada Dasar Ini",
         "paragraphs": [
           "Kami mungkin mengemas kini Dasar Privasi ini dari semasa ke semasa. Perubahan akan dipaparkan pada halaman ini dengan tarikh Kemas kini terakhir yang dikemas kini. Penggunaan berterusan Aplikasi selepas perubahan bermaksud penerimaan terhadap dasar yang dikemas kini."
         ]

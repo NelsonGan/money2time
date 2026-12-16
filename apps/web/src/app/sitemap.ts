@@ -97,9 +97,15 @@ const routes: Route[] = [
     priority: 0.5,
   },
   {
+    path: "/assistants",
+    changeFrequency: "monthly",
+    lastModified: "2026-12-16",
+    priority: 0.6,
+  },
+  {
     path: "/privacy",
     changeFrequency: "yearly",
-    lastModified: "2026-12-07",
+    lastModified: "2026-12-16",
     priority: 0.3,
   },
   {

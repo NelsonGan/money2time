@@ -106,6 +106,7 @@ export { SyncHub } from './live';
 export { AccountPro } from './accountProEntrypoint';
 
 const SEND_CODE_PATH = '/api/auth/email-otp/send-verification-otp';
+const PASSWORD_PATH = '/api/auth/sign-in/email';
 
 /**
  * The only Better Auth routes the app uses. Everything else Better Auth
@@ -117,6 +118,8 @@ const AUTH_ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/auth/sign-in/social': 'POST',
   [SEND_CODE_PATH]: 'POST',
   '/api/auth/sign-in/email-otp': 'POST',
+  // Directory reviewers' sample account only (authGate).
+  [PASSWORD_PATH]: 'POST',
   '/api/auth/sign-out': 'POST',
   '/api/auth/ok': 'GET',
 };
@@ -150,6 +153,16 @@ export default {
         if (url.origin !== env.MCP_ORIGIN) return json({ error: 'not_found' }, 404);
         if (request.method === 'GET' && url.pathname === '/') {
           return Response.redirect(reviewSite(env) + '/mcp', 302);
+        }
+        if (
+          request.method === 'GET' &&
+          url.pathname === '/.well-known/openai-apps-challenge' &&
+          env.OPENAI_APPS_CHALLENGE
+        ) {
+          // Exactly the token, as OpenAI's domain verification reads it.
+          return new Response(env.OPENAI_APPS_CHALLENGE, {
+            headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' },
+          });
         }
         if (request.method === 'GET' && url.pathname.startsWith('/.well-known/')) {
           const info = metadata(env, url.pathname);
@@ -236,6 +249,12 @@ async function authGate(request: Request, url: URL, env: Env): Promise<Response 
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: ip })).success) {
     return json({ error: 'rate_limited' }, 429);
+  }
+  if (url.pathname === PASSWORD_PATH) {
+    const body = await readJson<{ email: unknown }>(request.clone());
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const allowed = csv(env.REVIEW_ACCOUNTS).map((address) => address.toLowerCase());
+    return email && allowed.includes(email) ? null : json({ error: 'not_found' }, 404);
   }
   if (url.pathname !== SEND_CODE_PATH) return null;
   const body = await readJson<{ email: unknown; type: unknown }>(request.clone());

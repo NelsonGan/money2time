@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Patakaran sa Privacy",
-    "lastUpdated": "Huling na-update: Disyembre 7, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 16, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Mga Pagbabago sa Patakarang Ito",
+        "title": "13. Mga AI Assistant (MCP Connector)",
+        "paragraphs": [
+          "Opsyonal ang MCP connector. Hinahayaan nito ang isang AI assistant na pinili mo, gaya ng Claude, ChatGPT o Gemini, na basahin ang iyong Money2Time data at, kung papayagan mo, baguhin ito. Gumagana lang ito kapag naka-on ang Cloud Sync at may active kang Pro subscription, at pagkatapos lang na mag-sign in ka sa mcp.money2time.com at aprubahan ang assistant na iyon.",
+          "Kapag nag-connect ka, pipiliin mo ang access ng assistant: Read only (basa lang); Confirm in agent (kumpirmahin sa agent), kung saan ipinapakita sa iyo sa assistant ang bawat pagbabago bago ito i-save; o Full allow (buong pahintulot), kung saan agad na sine-save ang mga pagbabago. Pagkatapos, mababasa ng assistant ang iyong Cloud Sync data, gaya ng mga transaksyon, account, kategorya, budget, recurring rules, hating bayarin at wage settings, at ang mga kabuuang kinukuwenta ng aming server mula rito, gaya ng mga balanse, buod ng paggastos at progreso ng budget. Hindi nito kailanman natatanggap ang iyong mga detalye sa pag-sign in, mga preference ng device, mga larawan, o ang mga shared ledger at album ng ibang tao.",
+          "Ang binabasa ng assistant ay ipinapadala sa kumpanyang nagpapatakbo nito at pinangangasiwaan alinsunod sa sariling mga tuntunin at privacy policy ng kumpanyang iyon, hindi sa amin. Mag-connect lang ng mga assistant na pinagkakatiwalaan mo, at alamin kung awtomatikong inaaprubahan ng iyong assistant ang mga pagbabago.",
+          "Para sa bawat naka-connect na assistant, iniimbak namin ang registration at callback address nito, ang access na pinili mo, at ang mga access at refresh token nito, na itinatago lang bilang mga hash. Tumatagal nang isang oras ang mga access token, at tumatagal nang 30 araw ang isang koneksyon at nare-renew ito habang ginagamit ito ng assistant. Ang pagbabagong naghihintay ng iyong kumpirmasyon ay itinatago nang naka-encrypt nang hanggang sampung minuto. Para makuha ang kabuuan ng mga halaga sa ibang currency, maaaring hingin ng aming server sa Frankfurter ang mga exchange rate sa araw na iyon, at mga currency code lang ang ipinapadala. Hindi gumagamit ng analytics ang mga connection page.",
+          "Makikita at madi-disconnect mo ang iyong mga assistant sa mcp.money2time.com anumang oras, at kapag binago mo ang access ng isang assistant, makakansela ang mga nakabinbin nitong pagbabago. Ang pag-off ng Cloud Sync, pagkawala ng Pro o pag-sign out sa huli mong telepono ay humihinto sa lahat ng access, at ang pag-delete ng iyong account ay nag-aalis sa bawat koneksyon."
+        ]
+      },
+      {
+        "title": "14. Mga Pagbabago sa Patakarang Ito",
         "paragraphs": [
           "Maaari naming i-update ang Privacy Policy na ito paminsan-minsan. Makikita ang mga pagbabago sa page na ito kasama ang na-update na Huling na-update na petsa. Ang patuloy na paggamit ng App pagkatapos ng mga pagbabago ay nangangahulugan ng pagtanggap sa na-update na patakaran."
         ]
