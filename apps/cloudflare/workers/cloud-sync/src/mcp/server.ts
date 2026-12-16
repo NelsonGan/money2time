@@ -187,15 +187,18 @@ function tool(
   destructiveHint = !readOnlyHint,
 ) {
   const securitySchemes = [{ type: 'oauth2', scopes: readOnlyHint ? [READ] : [READ, WRITE] }];
+  const title = name.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
   return {
     name,
-    title: name.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase()),
+    title,
     outputSchema: { type: 'object', ...outputs[name] },
     securitySchemes,
     _meta: { securitySchemes, ...(name === 'get_profile' ? { 'openai/profile': true } : {}) },
     description,
     inputSchema: { type: 'object', properties, required, additionalProperties: false },
+    // The directories read the title from the annotations too.
     annotations: {
+      title,
       readOnlyHint,
       destructiveHint,
       openWorldHint: false,

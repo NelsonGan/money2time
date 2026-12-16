@@ -1050,6 +1050,14 @@ test('question tools answer from the whole history in one call, as the app count
   const listed = (await (await rpc('tools/list')).json()).result.tools.map(
     (tool: { name: string }) => tool.name,
   );
+  // Every tool carries its title in the annotations, as the directories check.
+  const all = (await (await rpc('tools/list')).json()).result.tools;
+  for (const tool of all) {
+    assert.equal(typeof tool.annotations.title, 'string', tool.name);
+    assert.equal(tool.annotations.title, tool.title);
+    for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint'])
+      assert.equal(typeof tool.annotations[hint], 'boolean', tool.name + ' ' + hint);
+  }
   for (const name of [
     'account_balances',
     'balance_history',
