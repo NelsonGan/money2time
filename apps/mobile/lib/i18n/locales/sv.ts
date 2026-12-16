@@ -151,6 +151,13 @@ const sv = {
     data_load_failed: 'Försök igen. Om problemet kvarstår, starta om appen.',
     generic_operation_failed: 'Något gick fel. Försök igen.',
   },
+  form_errors: {
+    name_required: 'Ange ett namn',
+    amount_required: 'Ange ett belopp',
+    amount_positive: 'Ange ett belopp över noll',
+    amount_invalid: 'Ange ett giltigt belopp, till exempel 12.50',
+    account_required: 'Välj ett konto',
+  },
   ui: {
     select: {
       placeholder: 'Välj',
@@ -2327,6 +2334,11 @@ const sv = {
       total_repayable_label: 'Totalt att betala tillbaka',
       instalment_error_low: 'För lågt för att betala av lånet inom löptiden.',
       instalment_error_high: 'För högt för det här lånebeloppet och den här löptiden.',
+      principal_required: 'Ange beloppet du lånade',
+      term_required: 'Ange hur många månader lånet löper',
+      rate_or_total_required: 'Ange räntan eller totalt att återbetala',
+      instalment_required: 'Ange din månadsbetalning',
+      contract_incomplete: 'Kontrollera lånets uppgifter: siffrorna går inte ihop till ett lån',
       paid_periods_label: 'Redan betalda månader',
       paid_periods_info:
         'Lämna på 0 för ett nytt lån. Är du i gång, ange hur många betalningar du gjort så räknas ingående saldo ut.',
@@ -3543,6 +3555,13 @@ const sv = {
     allocated_summary: '{{allocated}} av {{total}} fördelat',
     allocated_done: 'Helt fördelad',
     fill_remainder: 'Fyll',
+    save_errors: {
+      total_required: 'Ange en summa eller ge en kategori ett belopp',
+      allocate_rest: 'Fördela de {{amount}} som är kvar på dina kategorier eller sänk summan',
+      over_allocated:
+        'Dina kategorier ligger {{amount}} över summan. Höj summan eller sänk en kategori',
+      subcategories_over: 'Underkategorierna till {{name}} blir mer än dess belopp',
+    },
     currency_label: 'Valuta',
     currency_hint_template:
       'Varje budget behåller kursen från dagen den skapas och räknar om utgifter i andra valutor med den. I dag: 1 {{currency}} = {{rate}} {{main}}.',

@@ -12,6 +12,7 @@ import {
   SettingsHeader,
   SettingsPageLayout,
   Text,
+  useFormValidation,
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { AccountLogo } from '~/components/ui/AccountLogo';
@@ -357,14 +358,19 @@ function InstalmentPlanEditSheet({
   const canEditAmount = upcomingCount >= 2;
   const [amountText, setAmountText] = useState(rule.amount.toFixed(2));
 
+  // Save stays tappable; a missing name turns its row red and says so.
+  const form = useFormValidation();
+  const resetForm = form.reset;
   useEffect(() => {
     if (!visible) return;
+    // The sheet stays mounted while hidden: each opening starts unmarked.
+    resetForm();
     setAmountText(rule.amount.toFixed(2));
     setName(rule.name);
     setAccountId(rule.accountId);
     setCategoryId(rule.categoryId);
     setPicker(null);
-  }, [rule.accountId, rule.amount, rule.categoryId, rule.name, visible]);
+  }, [resetForm, rule.accountId, rule.amount, rule.categoryId, rule.name, visible]);
 
   const categoryOptions = useMemo(
     () => buildCategoryPickerOptions(categories.filter((category) => category.type === 'expense')),
@@ -389,10 +395,17 @@ function InstalmentPlanEditSheet({
   const newLast = amountChanged
     ? instalmentAmounts(plan.leftAmount, upcomingCount, parsedAmount)[upcomingCount - 1]
     : null;
-  const canSave = !!trimmed && amountValid;
+  const nameError = form.errorFor(!trimmed && I18n.t('form_errors.name_required'));
 
   const save = () => {
-    if (!canSave) return;
+    if (
+      !form.validate({
+        name: !trimmed && I18n.t('form_errors.name_required'),
+        amount: !amountValid && I18n.t('instalments.amount_too_large'),
+      })
+    ) {
+      return;
+    }
     void triggerHaptic('success');
     updateInstalmentPlan(rule.id, {
       name: trimmed,
@@ -471,8 +484,13 @@ function InstalmentPlanEditSheet({
             {/* One grouped list: name, category, account. */}
             <View className="gap-2">
               <View className="overflow-hidden rounded-[20px] border border-border/40 bg-background">
-                <View className="min-h-[52px] flex-row items-center gap-3 border-b border-border/30 px-4">
-                  <Text variant="body" tone="muted">
+                <View
+                  className={cn(
+                    'min-h-[52px] flex-row items-center gap-3 border-b border-border/30 px-4',
+                    nameError && 'bg-destructive/5',
+                  )}
+                >
+                  <Text variant="body" tone={nameError ? 'error' : 'muted'}>
                     {I18n.t('instalments.name')}
                   </Text>
                   <TextInput
@@ -535,15 +553,23 @@ function InstalmentPlanEditSheet({
                   </View>
                 ) : null}
               </View>
-              <Text variant="caption" tone={amountValid ? 'muted' : 'error'} className="px-1">
-                {amountValid
-                  ? I18n.t('instalments.edit_hint')
-                  : I18n.t('instalments.amount_too_large')}
-              </Text>
+              {/* Both problems at once, so fixing one does not uncover the other. */}
+              {nameError ? (
+                <Text variant="caption" tone="error" className="px-1">
+                  {nameError}
+                </Text>
+              ) : null}
+              {nameError && amountValid ? null : (
+                <Text variant="caption" tone={amountValid ? 'muted' : 'error'} className="px-1">
+                  {amountValid
+                    ? I18n.t('instalments.edit_hint')
+                    : I18n.t('instalments.amount_too_large')}
+                </Text>
+              )}
             </View>
 
             <View className="gap-1">
-              <Button onPress={save} disabled={!canSave} style={{ opacity: canSave ? 1 : 0.5 }}>
+              <Button onPress={save}>
                 <Text>{I18n.t('common.save')}</Text>
               </Button>
               <Button variant="ghost" size="sm" onPress={confirmDelete}>

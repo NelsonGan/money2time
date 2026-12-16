@@ -150,6 +150,13 @@ const pt = {
     data_load_failed: 'Tente novamente. Se o problema persistir, reinicie o app.',
     generic_operation_failed: 'Algo deu errado. Tente novamente.',
   },
+  form_errors: {
+    name_required: 'Insira um nome',
+    amount_required: 'Insira um valor',
+    amount_positive: 'Insira um valor maior que zero',
+    amount_invalid: 'Insira um valor válido, como 12.50',
+    account_required: 'Escolha uma conta',
+  },
   ui: {
     select: {
       placeholder: 'Selecionar',
@@ -2335,6 +2342,11 @@ const pt = {
       total_repayable_label: 'Total a pagar',
       instalment_error_low: 'Baixa demais para pagar o empréstimo dentro do prazo.',
       instalment_error_high: 'Alta demais para este valor e prazo.',
+      principal_required: 'Insira o valor emprestado',
+      term_required: 'Insira quantos meses dura o empréstimo',
+      rate_or_total_required: 'Insira a taxa de juros ou o total a pagar',
+      instalment_required: 'Insira sua parcela mensal',
+      contract_incomplete: 'Confira os dados do empréstimo: estes valores não formam um empréstimo',
       paid_periods_label: 'Prestações já pagas',
       paid_periods_info:
         'Deixe 0 para um empréstimo novo. Se você já começou a pagar, informe quantas prestações pagou e o saldo inicial é calculado para você.',
@@ -3560,6 +3572,13 @@ const pt = {
     allocated_summary: '{{allocated}} de {{total}} distribuído',
     allocated_done: 'Totalmente distribuído',
     fill_remainder: 'Preencher',
+    save_errors: {
+      total_required: 'Insira um total ou dê um valor a uma categoria',
+      allocate_rest: 'Distribua os {{amount}} restantes entre suas categorias ou diminua o total',
+      over_allocated:
+        'Suas categorias passam do total em {{amount}}. Aumente o total ou diminua uma categoria',
+      subcategories_over: 'As subcategorias de {{name}} somam mais que o valor dela',
+    },
     currency_label: 'Moeda',
     currency_hint_template:
       'Cada orçamento mantém a taxa do dia em que é criado e converte por ela os gastos em outras moedas. Hoje: 1 {{currency}} = {{rate}} {{main}}.',

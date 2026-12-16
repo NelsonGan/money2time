@@ -150,6 +150,13 @@ const ja = {
     data_load_failed: 'もう一度お試しください。繰り返す場合はアプリを再起動してください。',
     generic_operation_failed: 'エラーが発生しました。もう一度お試しください。',
   },
+  form_errors: {
+    name_required: '名前を入力してください',
+    amount_required: '金額を入力してください',
+    amount_positive: '0より大きい金額を入力してください',
+    amount_invalid: '正しい金額を入力してください(例: 12.50)',
+    account_required: '口座を選んでください',
+  },
   ui: {
     select: {
       placeholder: '選択',
@@ -2313,6 +2320,11 @@ const ja = {
       total_repayable_label: '返済総額',
       instalment_error_low: 'この金額では期間内に完済できません。',
       instalment_error_high: 'この借入額と期間には大きすぎます。',
+      principal_required: '借入額を入力してください',
+      term_required: '返済期間(月数)を入力してください',
+      rate_or_total_required: '金利または返済総額を入力してください',
+      instalment_required: '毎月の返済額を入力してください',
+      contract_incomplete: 'ローンの内容を確認してください: この数字ではローンが成り立ちません',
       paid_periods_label: '返済済みの回数',
       paid_periods_info:
         '新規のローンは 0 のままで。返済中の場合は済んだ回数を入れると、開始時の残高が計算されます。',
@@ -3523,6 +3535,13 @@ const ja = {
     allocated_summary: '{{total}}中{{allocated}}を割り当て済み',
     allocated_done: 'すべて割り当て済み',
     fill_remainder: '埋める',
+    save_errors: {
+      total_required: '合計を入力するか、カテゴリに金額を設定してください',
+      allocate_rest: '残りの{{amount}}をカテゴリに割り当てるか、合計を下げてください',
+      over_allocated:
+        'カテゴリが合計を{{amount}}超えています。合計を上げるか、カテゴリを下げてください',
+      subcategories_over: '{{name}}のサブカテゴリの合計がその金額を超えています',
+    },
     currency_label: '通貨',
     currency_hint_template:
       '各予算は作成した日のレートを保ち、他の通貨での支出をそのレートで換算します。今日：1 {{currency}} = {{rate}} {{main}}。',

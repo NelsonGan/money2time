@@ -12,6 +12,13 @@ export { buildCategoryPickerOptions, CategoryPickerSheet } from './CategoryPicke
 export { ClayIcon, type ClayIconName } from './ClayIcon';
 export { CurrencyPickerSheet } from './CurrencyPickerSheet';
 export { FatButton } from './fat-button';
+export {
+  type FieldError,
+  fieldErrorClassName,
+  FormFieldError,
+  type FormValidation,
+  useFormValidation,
+} from './form-validation';
 export { FormScrollView } from './FormScrollView';
 export { GradientPercent } from './GradientPercent';
 export { InfoTooltipButton } from './info-tooltip';

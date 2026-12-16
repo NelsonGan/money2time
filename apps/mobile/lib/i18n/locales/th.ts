@@ -147,6 +147,13 @@ const th = {
     data_load_failed: 'กรุณาลองใหม่ หากยังมีปัญหา ให้รีสตาร์ทแอป',
     generic_operation_failed: 'เกิดข้อผิดพลาด กรุณาลองใหม่',
   },
+  form_errors: {
+    name_required: 'ใส่ชื่อ',
+    amount_required: 'ใส่จำนวนเงิน',
+    amount_positive: 'ใส่จำนวนเงินที่มากกว่าศูนย์',
+    amount_invalid: 'ใส่จำนวนเงินที่ถูกต้อง เช่น 12.50',
+    account_required: 'เลือกบัญชี',
+  },
   ui: {
     select: {
       placeholder: 'เลือก',
@@ -2293,6 +2300,11 @@ const th = {
       total_repayable_label: 'ยอดชำระรวม',
       instalment_error_low: 'น้อยเกินกว่าจะผ่อนหมดภายในระยะเวลาที่กำหนด',
       instalment_error_high: 'มากเกินไปสำหรับยอดกู้และระยะเวลานี้',
+      principal_required: 'ใส่จำนวนเงินที่คุณกู้',
+      term_required: 'ใส่จำนวนเดือนของสินเชื่อ',
+      rate_or_total_required: 'ใส่อัตราดอกเบี้ยหรือยอดชำระคืนทั้งหมด',
+      instalment_required: 'ใส่ยอดผ่อนต่อเดือน',
+      contract_incomplete: 'ตรวจสอบรายละเอียดสินเชื่อ: ตัวเลขเหล่านี้ไม่สอดคล้องกัน',
       paid_periods_label: 'งวดที่ผ่อนไปแล้ว',
       paid_periods_info:
         'สินเชื่อใหม่ให้คงไว้ที่ 0 ถ้าผ่อนมาแล้วให้ใส่จำนวนงวดที่จ่ายไป ระบบจะคำนวณยอดตั้งต้นให้',
@@ -3482,6 +3494,12 @@ const th = {
     allocated_summary: 'จัดสรรแล้ว {{allocated}} จาก {{total}}',
     allocated_done: 'จัดสรรครบแล้ว',
     fill_remainder: 'เติม',
+    save_errors: {
+      total_required: 'ใส่ยอดรวม หรือกำหนดจำนวนเงินให้หมวดหมู่',
+      allocate_rest: 'แบ่ง {{amount}} ที่เหลือให้หมวดหมู่ของคุณ หรือลดยอดรวม',
+      over_allocated: 'หมวดหมู่ของคุณเกินยอดรวม {{amount}} เพิ่มยอดรวมหรือลดหมวดหมู่หนึ่ง',
+      subcategories_over: 'หมวดหมู่ย่อยของ {{name}} รวมกันเกินจำนวนเงินของมัน',
+    },
     currency_label: 'สกุลเงิน',
     currency_hint_template:
       'งบประมาณแต่ละรอบใช้อัตราของวันที่สร้าง และแปลงรายจ่ายในสกุลเงินอื่นตามอัตรานั้น วันนี้: 1 {{currency}} = {{rate}} {{main}}',

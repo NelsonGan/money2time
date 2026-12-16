@@ -150,6 +150,13 @@ const da = {
     data_load_failed: 'Prøv igen. Hvis det fortsætter, genstart appen.',
     generic_operation_failed: 'Noget gik galt. Prøv igen.',
   },
+  form_errors: {
+    name_required: 'Indtast et navn',
+    amount_required: 'Indtast et beløb',
+    amount_positive: 'Indtast et beløb over nul',
+    amount_invalid: 'Indtast et gyldigt beløb, fx 12.50',
+    account_required: 'Vælg en konto',
+  },
   ui: {
     select: {
       placeholder: 'Vælg',
@@ -2330,6 +2337,11 @@ const da = {
       total_repayable_label: 'Samlet tilbagebetaling',
       instalment_error_low: 'For lille til at betale lånet ud inden for løbetiden.',
       instalment_error_high: 'For stor til dette lånebeløb og denne løbetid.',
+      principal_required: 'Indtast det lånte beløb',
+      term_required: 'Indtast hvor mange måneder lånet løber',
+      rate_or_total_required: 'Indtast renten eller det samlede tilbagebetalingsbeløb',
+      instalment_required: 'Indtast din månedlige ydelse',
+      contract_incomplete: 'Tjek lånets oplysninger: tallene passer ikke til et lån',
       paid_periods_label: 'Allerede betalte afdrag',
       paid_periods_info:
         'Lad stå på 0 ved et nyt lån. Er du i gang, så skriv hvor mange afdrag du har betalt, så beregnes startsaldoen.',
@@ -3545,6 +3557,14 @@ const da = {
     allocated_summary: '{{allocated}} af {{total}} fordelt',
     allocated_done: 'Fuldt fordelt',
     fill_remainder: 'Udfyld',
+    save_errors: {
+      total_required: 'Indtast et samlet beløb, eller giv en kategori et beløb',
+      allocate_rest:
+        'Fordel de resterende {{amount}} på dine kategorier, eller sænk det samlede beløb',
+      over_allocated:
+        'Dine kategorier er {{amount}} over det samlede beløb. Hæv det samlede beløb eller sænk en kategori',
+      subcategories_over: 'Underkategorierne til {{name}} giver mere end dens beløb',
+    },
     currency_label: 'Valuta',
     currency_hint_template:
       'Hvert budget bruger kursen fra den dag, det oprettes, og omregner udgifter i andre valutaer med den. I dag: 1 {{currency}} = {{rate}} {{main}}.',

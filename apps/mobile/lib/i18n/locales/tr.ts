@@ -150,6 +150,13 @@ const tr = {
     data_load_failed: 'Lütfen tekrar deneyin. Sorun devam ederse uygulamayı yeniden başlatın.',
     generic_operation_failed: 'Bir şeyler ters gitti. Lütfen tekrar deneyin.',
   },
+  form_errors: {
+    name_required: 'Bir ad girin',
+    amount_required: 'Bir tutar girin',
+    amount_positive: 'Sıfırdan büyük bir tutar girin',
+    amount_invalid: 'Geçerli bir tutar girin, örneğin 12.50',
+    account_required: 'Bir hesap seçin',
+  },
   ui: {
     select: {
       placeholder: 'Seçin',
@@ -2337,6 +2344,11 @@ const tr = {
       total_repayable_label: 'Toplam geri ödeme',
       instalment_error_low: 'Krediyi vade içinde kapatmak için fazla düşük.',
       instalment_error_high: 'Bu kredi tutarı ve vade için fazla yüksek.',
+      principal_required: 'Borç aldığınız tutarı girin',
+      term_required: 'Kredinin kaç ay süreceğini girin',
+      rate_or_total_required: 'Faiz oranını veya toplam geri ödemeyi girin',
+      instalment_required: 'Aylık taksitinizi girin',
+      contract_incomplete: 'Kredi bilgilerini kontrol edin: bu rakamlar bir kredi oluşturmuyor',
       paid_periods_label: 'Ödenmiş taksit sayısı',
       paid_periods_info:
         'Yeni kredide 0 bırakın. Devam eden bir krediyse kaç taksit ödediğinizi girin, açılış bakiyesi hesaplanır.',
@@ -3552,6 +3564,13 @@ const tr = {
     allocated_summary: '{{total}} içinden {{allocated}} dağıtıldı',
     allocated_done: 'Tamamı dağıtıldı',
     fill_remainder: 'Doldur',
+    save_errors: {
+      total_required: 'Bir toplam girin veya bir kategoriye tutar verin',
+      allocate_rest: 'Kalan {{amount}} tutarını kategorilerinize dağıtın veya toplamı düşürün',
+      over_allocated:
+        'Kategorileriniz toplamı {{amount}} aşıyor. Toplamı artırın veya bir kategoriyi düşürün',
+      subcategories_over: '{{name}} alt kategorilerinin toplamı kendi tutarını aşıyor',
+    },
     currency_label: 'Para birimi',
     currency_hint_template:
       'Her bütçe oluşturulduğu günün kurunu korur ve diğer para birimlerindeki harcamaları bu kurla çevirir. Bugün: 1 {{currency}} = {{rate}} {{main}}.',

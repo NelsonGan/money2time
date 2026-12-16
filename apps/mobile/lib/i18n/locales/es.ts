@@ -151,6 +151,13 @@ const es = {
     data_load_failed: 'Inténtalo de nuevo. Si el problema persiste, reinicia la app.',
     generic_operation_failed: 'Algo salió mal. Inténtalo de nuevo.',
   },
+  form_errors: {
+    name_required: 'Escribe un nombre',
+    amount_required: 'Escribe un importe',
+    amount_positive: 'Escribe un importe mayor que cero',
+    amount_invalid: 'Escribe un importe válido, como 12.50',
+    account_required: 'Elige una cuenta',
+  },
   ui: {
     select: {
       placeholder: 'Seleccionar',
@@ -2336,6 +2343,11 @@ const es = {
       total_repayable_label: 'Total a devolver',
       instalment_error_low: 'Demasiado baja para amortizar el préstamo dentro del plazo.',
       instalment_error_high: 'Demasiado alta para este importe y plazo.',
+      principal_required: 'Escribe el importe que pediste prestado',
+      term_required: 'Escribe cuántos meses dura el préstamo',
+      rate_or_total_required: 'Escribe el tipo de interés o el total a devolver',
+      instalment_required: 'Escribe tu cuota mensual',
+      contract_incomplete: 'Revisa los datos del préstamo: estas cifras no cuadran',
       paid_periods_label: 'Cuotas ya pagadas',
       paid_periods_info:
         'Déjalo en 0 si el préstamo es nuevo. Si ya has empezado, indica cuántas cuotas has pagado y se calcula el saldo inicial.',
@@ -3562,6 +3574,13 @@ const es = {
     allocated_summary: '{{allocated}} de {{total}} asignado',
     allocated_done: 'Totalmente asignado',
     fill_remainder: 'Rellenar',
+    save_errors: {
+      total_required: 'Escribe un total o asigna un importe a una categoría',
+      allocate_rest: 'Reparte los {{amount}} restantes entre tus categorías o baja el total',
+      over_allocated:
+        'Tus categorías superan el total en {{amount}}. Sube el total o baja una categoría',
+      subcategories_over: 'Las subcategorías de {{name}} suman más que su importe',
+    },
     currency_label: 'Moneda',
     currency_hint_template:
       'Cada presupuesto conserva el tipo de cambio del día en que se crea y convierte con él los gastos en otras monedas. Hoy: 1 {{currency}} = {{rate}} {{main}}.',
