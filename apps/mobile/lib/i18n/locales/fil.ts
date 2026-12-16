@@ -2343,6 +2343,8 @@ const fil = {
         'Magbabago ang rate mula {{from}}% sa {{to}}%. Ilapat mula ngayon para manatili ang interes na nasingil na, o mula sa simula kung inaayos mo ang isang pagkakamali.',
       rate_change_from_today: 'Mula ngayon',
       rate_change_from_start: 'Mula sa simula',
+      rate_change_instalment:
+        'Mula ngayon, magiging {{amount}} ang hulog mo: ang utang mo ngayon, babayaran sa natitirang {{months}} buwan, gaya ng pagkalkula ng bangko mo.',
       interest_saved_label: 'Naipong interes',
       principal_label: 'Halaga ng utang',
       term_label: 'Tagal ng utang',

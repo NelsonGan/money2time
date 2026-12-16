@@ -2324,6 +2324,8 @@ const pl = {
         'Stopa zmienia się z {{from}}% na {{to}}%. Zastosuj ją od dziś, aby zachować już naliczone odsetki, albo od początku, jeśli poprawiasz błąd.',
       rate_change_from_today: 'Od dziś',
       rate_change_from_start: 'Od początku',
+      rate_change_instalment:
+        'Od dziś Twoja rata wynosi {{amount}}: to, co jesteś winien teraz, spłacane przez pozostałe {{months}} mies., tak jak liczy to Twój bank.',
       interest_saved_label: 'Zaoszczędzone odsetki',
       principal_label: 'Kwota kredytu',
       term_label: 'Okres kredytu',

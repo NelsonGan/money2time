@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Stopa zmienia się z {from}% na {to}%. Zastosuj ją od dziś, aby zachować już naliczone odsetki, albo od początku, jeśli poprawiasz błąd.",
         "rateChangeFromStart": "Od początku",
         "rateChangeFromToday": "Od dziś",
+        "rateChangeInstalment": "Od dziś Twoja rata wynosi {amount}: to, co jesteś winien teraz, spłacane przez pozostałe {months} mies., tak jak liczy to Twój bank.",
         "currencyChangeTitle": "Zmienić walutę konta?",
         "currencyChangeMessage": "Saldo zostanie przeliczone z {from} na {to} po najnowszym kursie. Istniejące wpisy zachowują swoją pierwotną walutę.",
         "currencyChangeAction": "Przelicz i zmień",

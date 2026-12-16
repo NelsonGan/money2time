@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
+import { onPhoneClock } from "@/lib/backup/dates";
 import type { Account } from "@/lib/backup/model";
-import { loanProgress } from "@/lib/backup/loans";
+import { loanProgress, loanRateChanges } from "@/lib/backup/loans";
 
 import { useDashboard, useFormat } from "../state";
 import { AccountLogo, CategoryGlyph, ClayImg, Select } from "../ui";
@@ -41,7 +42,7 @@ import {
   useEditRun,
   formatDecimal,
 } from "./kit";
-import { MAX_LOAN_TERM_MONTHS, computeLoanQuote, contractFields, inputValue, pendingRateChange, rateForTotalRepayable, totalRepayableFor, type LoanModel } from "./loan-math";
+import { MAX_LOAN_TERM_MONTHS, computeLoanQuote, contractFields, inputValue, instalmentAfterRateChange, pendingRateChange, rateForTotalRepayable, totalRepayableFor, unpaidDueDate, type LoanModel } from "./loan-math";
 
 /*
  * The loan block of the app's account editor (AccountsScreen) on the web:
@@ -382,6 +383,28 @@ function LoanForm({ account, onClose }: { account: Account | null; onClose: () =
         )
       : null;
 
+  // What "From today" will make the instalment, as the phone works it out on
+  // Save: re-solved unless the borrower set their own (changed here, or set by
+  // hand on a loan never re-solved; one re-solved by an earlier change is not).
+  const storedInstalment = row?.loan_monthly_payment ?? null;
+  const ownInstalment =
+    draft.manual &&
+    (!(row && loanRateChanges(row).length > 0) || storedInstalment == null || typedInstalment == null || Math.abs(typedInstalment - storedInstalment) > 0.005);
+  const rateInstalment =
+    rateChange && account && !ownInstalment
+      ? instalmentAfterRateChange({
+          balance: typedBalance ?? account.balance,
+          annualRatePercent: rateChange.to,
+          termMonths: quote ? termValue : (row?.loan_term_months ?? null),
+          startDate: draft.startDate,
+          effectiveFrom: rateChange.effectiveFrom,
+          previousInstalment: storedInstalment,
+          previousRatePercent: rateChange.from,
+          unpaidDueDate: row ? unpaidDueDate(row, model.txs, onPhoneClock(new Date())) : null,
+          today,
+        })
+      : null;
+
   const save = () => {
     setTouched(true);
     if (invalid || !ready || busy) return;
@@ -665,7 +688,10 @@ function LoanForm({ account, onClose }: { account: Account | null; onClose: () =
         {prompt === "rate" && rateChange ? (
           <Confirm
             title={t("rateChangeTitle")}
-            body={t("rateChangeMessage", { from: percent(rateChange.from), to: percent(rateChange.to) })}
+            body={[
+              t("rateChangeMessage", { from: percent(rateChange.from), to: percent(rateChange.to) }),
+              ...(rateInstalment ? [t("rateChangeInstalment", { amount: money(rateInstalment.instalment), months: rateInstalment.instalmentsLeft })] : []),
+            ]}
             actions={[
               { label: te("cancel"), onClick: () => setPrompt(null) },
               { label: t("rateChangeFromStart"), tone: "plain", onClick: () => next("start"), disabled: !ready || busy },

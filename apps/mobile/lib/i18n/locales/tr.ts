@@ -2326,6 +2326,8 @@ const tr = {
         'Oran %{{from}} oranından %{{to}} oranına değişiyor. Şimdiye kadar işlenen faizi korumak için bugünden, bir hatayı düzeltiyorsanız baştan itibaren uygulayın.',
       rate_change_from_today: 'Bugünden',
       rate_change_from_start: 'Baştan',
+      rate_change_instalment:
+        'Bugünden itibaren taksitiniz {{amount}} olur: şu anki borcunuz, kalan {{months}} ayda, bankanızın hesapladığı gibi ödenir.',
       interest_saved_label: 'Tasarruf edilen faiz',
       principal_label: 'Kredi tutarı',
       term_label: 'Kredi vadesi',

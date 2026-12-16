@@ -23,9 +23,12 @@ import {
   canPayLoanFrom,
   computeLoanProgress,
   computeLoanQuote,
+  instalmentAfterRateChange,
   isContractTrackingRule,
   isRepaymentRule,
+  loanRateChangesOf,
   loanRateHistoryIsStale,
+  overdueSince,
   pendingLoanRateChange,
   rateForTotalRepayable,
 } from '~/features/loans/lib/loanMath';
@@ -84,6 +87,11 @@ export type LoanForm = {
 export type LoanExtra = {
   /** The generated name of a loan's repayment rule (`accounts.loan.autopay_rule_name`). */
   ruleName: (loanName: string) => string;
+  /**
+   * The loan's own transactions, which say whether this month's instalment is
+   * paid ({@link overdueSince}). Without it every instalment reads as paid.
+   */
+  loanTransactions?: (loanId: string) => Parameters<typeof overdueSince>[1];
 };
 
 export type LoanRuleOp =
@@ -253,6 +261,8 @@ type Contract = {
   finalInstalmentDate: string | null;
   /** Whether `loanQuote` came out, for validation. */
   hasQuote: boolean;
+  /** The level payment the total works out to (total / term), as the editor's auto instalment. */
+  derivedInstalment: number | null;
 };
 
 /** What AccountEditorSheet's handleSave builds from the form, with its checks. */
@@ -365,6 +375,7 @@ function contractOf(
     firstInstalmentDate: quote ? quote.firstInstalmentDate : null,
     finalInstalmentDate: quote ? quote.payoffDate : null,
     hasQuote: quote != null,
+    derivedInstalment,
   });
 }
 
@@ -492,7 +503,40 @@ function planUpdate(tools: PlanTools, current: Account, op: ModuleOp, steps: Edi
   const rateChange = pendingLoanRateChange(current, input, localDay(lookup.now));
   if (rateChange) {
     if (op.rateApply === undefined) return tools.refuse('invalid');
-    input.loanRateChanges = op.rateApply === 'today' ? rateChange.changes : null;
+    // As the editor: an instalment is the borrower's own when it was changed
+    // here, or set by hand on a loan the app never re-solved. One that only
+    // reads as set by hand because an earlier rate change re-solved it is not.
+    const hadRateHistory = loanRateChangesOf(current).length > 0;
+    const ownInstalment =
+      form.instalment !== null &&
+      (!hadRateHistory ||
+        current.loanMonthlyPayment == null ||
+        Math.abs(form.instalment - current.loanMonthlyPayment) > 0.005);
+    if (op.rateApply === 'today') {
+      input.loanRateChanges = rateChange.changes;
+      const { loanTransactions } = tools.extra as LoanExtra;
+      const fromToday = ownInstalment
+        ? null
+        : instalmentAfterRateChange({
+            balance,
+            annualRatePercent: rateChange.nextRatePercent,
+            termMonths: input.loanTermMonths,
+            startDate: form.startDate,
+            effectiveFrom: rateChange.effectiveFrom,
+            previousInstalment: current.loanMonthlyPayment ?? null,
+            previousRatePercent: rateChange.previousRatePercent,
+            unpaidDueDate: loanTransactions
+              ? overdueSince(current, loanTransactions(current.id), lookup.now)
+              : null,
+            todayIso: localDay(lookup.now),
+          });
+      if (fromToday) input.loanMonthlyPayment = fromToday.instalment;
+    } else {
+      input.loanRateChanges = null;
+      if (hadRateHistory && !ownInstalment && contract.value.derivedInstalment != null) {
+        input.loanMonthlyPayment = contract.value.derivedInstalment;
+      }
+    }
   } else if (loanRateHistoryIsStale(current, form.model)) {
     input.loanRateChanges = null;
   }

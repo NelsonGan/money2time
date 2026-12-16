@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Der Zinssatz ändert sich von {from}% auf {to}%. Ab heute anwenden, damit bereits berechnete Zinsen bleiben, oder von Anfang an, wenn du einen Fehler korrigierst.",
         "rateChangeFromStart": "Von Anfang an",
         "rateChangeFromToday": "Ab heute",
+        "rateChangeInstalment": "Ab heute beträgt deine Rate {amount}: das, was du jetzt schuldest, zurückgezahlt über die restlichen {months} Monate, so wie deine Bank es berechnet.",
         "currencyChangeTitle": "Kontowährung ändern?",
         "currencyChangeMessage": "Der Saldo wird zum aktuellen Kurs von {from} in {to} umgerechnet. Vorhandene Buchungen behalten ihre ursprüngliche Währung.",
         "currencyChangeAction": "Umrechnen & ändern",

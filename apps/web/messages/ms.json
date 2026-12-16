@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Kadar bertukar daripada {from}% kepada {to}%. Gunakan dari hari ini untuk mengekalkan faedah yang sudah dikira, atau dari awal jika anda membetulkan kesilapan.",
         "rateChangeFromStart": "Dari awal",
         "rateChangeFromToday": "Dari hari ini",
+        "rateChangeInstalment": "Dari hari ini, ansuran anda menjadi {amount}: baki yang anda berhutang sekarang, dibayar balik dalam {months} bulan yang tinggal, seperti yang dikira oleh bank anda.",
         "currencyChangeTitle": "Tukar mata wang akaun?",
         "currencyChangeMessage": "Baki akan ditukar daripada {from} ke {to} pada kadar terkini. Entri sedia ada mengekalkan mata wang asalnya.",
         "currencyChangeAction": "Tukar & ubah",

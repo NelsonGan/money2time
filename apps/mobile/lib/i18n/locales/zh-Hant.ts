@@ -2222,6 +2222,8 @@ const zhHant = {
         '利率將從 {{from}}% 變為 {{to}}%。從今天起生效可保留已計的利息；如果是修正錯誤，請選擇從一開始。',
       rate_change_from_today: '從今天起',
       rate_change_from_start: '從一開始',
+      rate_change_instalment:
+        '從今天起，你的月供變為 {{amount}}：按你現在的欠款，在剩下的 {{months}} 個月內還清，和銀行的算法一樣。',
       interest_saved_label: '節省利息',
       principal_label: '貸款金額',
       term_label: '貸款期數',

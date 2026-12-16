@@ -2303,6 +2303,8 @@ const hi = {
         'दर {{from}}% से {{to}}% हो रही है। पहले लगा ब्याज वैसा ही रखने के लिए आज से लागू करें, या गलती सुधार रहे हों तो शुरू से।',
       rate_change_from_today: 'आज से',
       rate_change_from_start: 'शुरू से',
+      rate_change_instalment:
+        'आज से आपकी किस्त {{amount}} होगी: अभी का बकाया, बचे हुए {{months}} महीनों में चुकाया जाए, जैसे आपका बैंक गिनता है।',
       interest_saved_label: 'बचा हुआ ब्याज',
       principal_label: 'ऋण राशि',
       term_label: 'ऋण अवधि',

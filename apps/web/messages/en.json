@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "The rate is changing from {from}% to {to}%. Apply it from today to keep the interest already charged as it is, or from the start if you are correcting a mistake.",
         "rateChangeFromStart": "From the start",
         "rateChangeFromToday": "From today",
+        "rateChangeInstalment": "From today, your instalment becomes {amount}: what you owe now, repaid over the {months} months left, as your bank works it out.",
         "currencyChangeTitle": "Change account currency?",
         "currencyChangeMessage": "The balance will be converted from {from} to {to} at the latest rate. Existing entries keep their original currency.",
         "currencyChangeAction": "Convert & change",

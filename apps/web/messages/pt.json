@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "A taxa muda de {from}% para {to}%. Aplique a partir de hoje para manter os juros já cobrados, ou desde o início se estiver a corrigir um erro.",
         "rateChangeFromStart": "Desde o início",
         "rateChangeFromToday": "A partir de hoje",
+        "rateChangeInstalment": "A partir de hoje, sua parcela passa a ser {amount}: o que você deve agora, pago nos {months} meses restantes, como o seu banco calcula.",
         "currencyChangeTitle": "Alterar a moeda da conta?",
         "currencyChangeMessage": "O saldo será convertido de {from} para {to} pela taxa mais recente. Os lançamentos existentes mantêm a moeda original.",
         "currencyChangeAction": "Converter e alterar",

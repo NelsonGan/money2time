@@ -167,6 +167,7 @@ export function loanFacts(data: AssistantData, account: Account): LoanFacts {
     startDate: account.loanStartDate ?? null,
     termMonths: account.loanTermMonths ?? null,
     totalRepayable,
+    rateChanges: account.loanRateChanges ?? null,
     todayIso: data.today,
   });
   return {

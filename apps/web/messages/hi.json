@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "दर {from}% से {to}% हो रही है। पहले लगा ब्याज वैसा ही रखने के लिए आज से लागू करें, या गलती सुधार रहे हों तो शुरू से।",
         "rateChangeFromStart": "शुरू से",
         "rateChangeFromToday": "आज से",
+        "rateChangeInstalment": "आज से आपकी किस्त {amount} होगी: अभी का बकाया, बचे हुए {months} महीनों में चुकाया जाए, जैसे आपका बैंक गिनता है।",
         "currencyChangeTitle": "खाते की मुद्रा बदलें?",
         "currencyChangeMessage": "शेष राशि को नवीनतम दर पर {from} से {to} में बदला जाएगा। मौजूदा प्रविष्टियाँ अपनी मूल मुद्रा में रहेंगी।",
         "currencyChangeAction": "बदलें और लागू करें",

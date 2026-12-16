@@ -79,9 +79,11 @@ import {
   canPayLoanFrom,
   computeLoanProgress,
   computeLoanQuote,
+  instalmentAfterRateChange,
   isContractTrackingRule,
   isRepaymentRule,
   loanInterestModelOf,
+  loanRateChangesOf,
   loanRateHistoryIsStale,
   MAX_LOAN_TERM_MONTHS,
   overdueSince,
@@ -729,6 +731,13 @@ function AccountEditorSheet({
    * have to be enterable; the toggle says which one the app is allowed to move.
    */
   const [loanInstalmentAuto, setLoanInstalmentAuto] = useState(true);
+  /**
+   * Whether the borrower set the instalment by hand in this edit: typed it, or
+   * turned the toggle to set their own. A figure retyped unchanged counts, so a
+   * borrower whose bank keeps the payment the same after a rate change can say
+   * so (see the rate change in handleSave).
+   */
+  const [loanInstalmentSetHere, setLoanInstalmentSetHere] = useState(false);
   const [loanTermMonths, setLoanTermMonths] = useState('');
   const [loanPaidPeriods, setLoanPaidPeriods] = useState('');
   const [loanStartDate, setLoanStartDate] = useState(() => dayKeyFromDateLocal(new Date()));
@@ -888,6 +897,7 @@ function AccountEditorSheet({
       // Inferred rather than stored: a payment that still equals the level one
       // is a payment nothing has been said about, so the toggle can go on
       // following the total. Anything else was typed and must be left alone.
+      setLoanInstalmentSetHere(false);
       setLoanInstalmentAuto(
         storedInstalment == null ||
           storedTotal == null ||
@@ -935,6 +945,7 @@ function AccountEditorSheet({
       setLoanTotalRepayable('');
       setLoanInstalment('');
       setLoanInstalmentAuto(true);
+      setLoanInstalmentSetHere(false);
       // Back to the new-loan defaults. The editor is reused rather than
       // remounted, so without these a new loan would silently inherit the
       // interest model of whichever loan was last opened, and start driven by
@@ -1443,9 +1454,8 @@ function AccountEditorSheet({
     // read at the new rate. The ledger cannot tell the two apart, so the
     // borrower is asked, but only once the loan has interest behind it: on one
     // set up today the two answers are the same.
-    const rateChange = isEdit
-      ? pendingLoanRateChange(account, input, dayKeyFromDateLocal(new Date()))
-      : null;
+    const todayKey = dayKeyFromDateLocal(new Date());
+    const rateChange = isEdit ? pendingLoanRateChange(account, input, todayKey) : null;
     if (!rateChange) {
       // A history only means anything on a reducing balance loan; one left
       // behind on a contract saved as flat would go on charging the old rates.
@@ -1456,21 +1466,74 @@ function AccountEditorSheet({
       );
       return;
     }
-    Alert.alert(
-      I18n.t('accounts.loan.rate_change_title'),
+    // A loan that has had a rate change before carries an instalment the app
+    // re-solved, which no longer equals total / term, so it reopens reading as
+    // one set by hand. That inference is not the borrower's say-so; an
+    // instalment set by hand in this edit, or one on a loan the app never
+    // re-solved, is.
+    const hadRateHistory = loanRateChangesOf(account).length > 0;
+    const ownInstalment = !loanInstalmentAuto && (loanInstalmentSetHere || !hadRateHistory);
+    // From today, the lender re-solves the instalment on what is owed when the
+    // new rate takes effect over the instalments left, which is not what the
+    // rate field's own figure is: that one prices the whole contract at the
+    // new rate from the first instalment (see instalmentAfterRateChange).
+    const fromToday = ownInstalment
+      ? null
+      : instalmentAfterRateChange({
+          balance: parsedBalance,
+          annualRatePercent: rateChange.nextRatePercent,
+          termMonths: input.loanTermMonths,
+          startDate: input.loanStartDate,
+          effectiveFrom: rateChange.effectiveFrom,
+          previousInstalment: account?.loanMonthlyPayment ?? null,
+          previousRatePercent: rateChange.previousRatePercent,
+          unpaidDueDate: account
+            ? overdueSince(account, getTransactionsByAccount(account.id), new Date())
+            : null,
+          todayIso: todayKey,
+        });
+    // From the start, the whole contract is at the new rate, so the instalment
+    // is its level payment again: the one a past re-solve left behind belongs
+    // to the history being dropped.
+    const fromStartInstalment =
+      hadRateHistory && !ownInstalment && derivedLoanInstalment != null
+        ? derivedLoanInstalment
+        : input.loanMonthlyPayment;
+    const message = String(
       I18n.t('accounts.loan.rate_change_message', {
         from: rateChange.previousRatePercent.toFixed(2),
         to: rateChange.nextRatePercent.toFixed(2),
       }),
+    );
+    Alert.alert(
+      I18n.t('accounts.loan.rate_change_title'),
+      fromToday
+        ? `${message}\n\n${String(
+            I18n.t('accounts.loan.rate_change_instalment', {
+              amount: formatAmount(fromToday.instalment, appSettings, {
+                showSign: false,
+                trueHourlyRate: appCurrentMonthWage?.trueHourlyRate ?? 0,
+                currencyCode: currency,
+              }),
+              months: fromToday.instalmentsLeft,
+            }),
+          )}`
+        : message,
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
           text: I18n.t('accounts.loan.rate_change_from_start'),
-          onPress: () => onSave({ ...input, loanRateChanges: null }),
+          onPress: () =>
+            onSave({ ...input, loanMonthlyPayment: fromStartInstalment, loanRateChanges: null }),
         },
         {
           text: I18n.t('accounts.loan.rate_change_from_today'),
-          onPress: () => onSave({ ...input, loanRateChanges: rateChange.changes }),
+          onPress: () =>
+            onSave({
+              ...input,
+              loanMonthlyPayment: fromToday?.instalment ?? input.loanMonthlyPayment,
+              loanRateChanges: rateChange.changes,
+            }),
         },
       ],
     );
@@ -1854,6 +1917,7 @@ function AccountEditorSheet({
                       value={!loanInstalmentAuto}
                       onValueChange={(manual) => {
                         setLoanInstalmentAuto(!manual);
+                        setLoanInstalmentSetHere(manual);
                         // Seeded with the figure already on screen, so turning
                         // this on offers the lender's payment to round rather
                         // than an empty box.
@@ -1889,7 +1953,10 @@ function AccountEditorSheet({
                       variant="currency"
                       currencySymbol={currencySymbolForCode(currency)}
                       value={loanInstalment}
-                      onChangeText={setLoanInstalment}
+                      onChangeText={(text) => {
+                        setLoanInstalmentSetHere(true);
+                        setLoanInstalment(text);
+                      }}
                       placeholder="0.00"
                     />
                   )}
@@ -3968,6 +4035,7 @@ export function AccountsScreen({
           (account.loanMonthlyPayment != null && account.loanTermMonths != null
             ? account.loanMonthlyPayment * account.loanTermMonths
             : null),
+        rateChanges: account.loanRateChanges ?? null,
         todayIso,
       });
       next.set(account.id, {

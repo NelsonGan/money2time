@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Lãi suất đổi từ {from}% sang {to}%. Áp dụng từ hôm nay để giữ nguyên lãi đã tính, hoặc từ đầu nếu bạn đang sửa một sai sót.",
         "rateChangeFromStart": "Từ đầu",
         "rateChangeFromToday": "Từ hôm nay",
+        "rateChangeInstalment": "Từ hôm nay, khoản trả góp của bạn là {amount}: số nợ hiện tại, trả trong {months} tháng còn lại, đúng như ngân hàng tính.",
         "currencyChangeTitle": "Đổi tiền tệ của tài khoản?",
         "currencyChangeMessage": "Số dư sẽ được quy đổi từ {from} sang {to} theo tỷ giá mới nhất. Các giao dịch hiện có vẫn giữ nguyên tiền tệ gốc.",
         "currencyChangeAction": "Quy đổi và thay đổi",

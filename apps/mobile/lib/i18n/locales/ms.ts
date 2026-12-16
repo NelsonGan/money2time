@@ -2327,6 +2327,8 @@ const ms = {
         'Kadar bertukar daripada {{from}}% kepada {{to}}%. Gunakan dari hari ini untuk mengekalkan faedah yang sudah dikira, atau dari awal jika anda membetulkan kesilapan.',
       rate_change_from_today: 'Dari hari ini',
       rate_change_from_start: 'Dari awal',
+      rate_change_instalment:
+        'Dari hari ini, ansuran anda menjadi {{amount}}: baki yang anda berhutang sekarang, dibayar balik dalam {{months}} bulan yang tinggal, seperti yang dikira oleh bank anda.',
       interest_saved_label: 'Faedah dijimatkan',
       principal_label: 'Jumlah pinjaman',
       term_label: 'Tempoh pinjaman',

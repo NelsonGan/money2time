@@ -2316,6 +2316,8 @@ const sv = {
         'Räntan ändras från {{from}}% till {{to}}%. Tillämpa den från idag för att behålla redan debiterad ränta, eller från början om du rättar ett fel.',
       rate_change_from_today: 'Från idag',
       rate_change_from_start: 'Från början',
+      rate_change_instalment:
+        'Från idag blir din månadsbetalning {{amount}}: det du är skyldig nu, återbetalt under de {{months}} månader som är kvar, så som din bank räknar.',
       interest_saved_label: 'Sparad ränta',
       principal_label: 'Lånebelopp',
       term_label: 'Löptid',

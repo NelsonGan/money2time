@@ -2336,6 +2336,8 @@ const fr = {
         "Le taux passe de {{from}} % à {{to}} %. Appliquez-le à partir d'aujourd'hui pour conserver les intérêts déjà facturés, ou depuis le début si vous corrigez une erreur.",
       rate_change_from_today: "À partir d'aujourd'hui",
       rate_change_from_start: 'Depuis le début',
+      rate_change_instalment:
+        "À partir d'aujourd'hui, votre mensualité passe à {{amount}} : ce que vous devez maintenant, remboursé sur les {{months}} mois restants, comme le calcule votre banque.",
       interest_saved_label: 'Intérêts économisés',
       principal_label: 'Montant du prêt',
       term_label: 'Durée du prêt',

@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "利率将从 {from}% 变为 {to}%。从今天起生效可保留已计的利息；如果是修正错误，请选择从一开始。",
         "rateChangeFromStart": "从一开始",
         "rateChangeFromToday": "从今天起",
+        "rateChangeInstalment": "从今天起，你的月供变为 {amount}：按你现在的欠款，在剩下的 {months} 个月内还清，和银行的算法一样。",
         "currencyChangeTitle": "更改账户货币？",
         "currencyChangeMessage": "余额将按最新汇率从 {from} 换算为 {to}。现有记录仍保留其原始货币。",
         "currencyChangeAction": "换算并更改",

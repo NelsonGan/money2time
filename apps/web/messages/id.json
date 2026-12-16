@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Bunga berubah dari {from}% menjadi {to}%. Terapkan mulai hari ini agar bunga yang sudah dikenakan tetap, atau dari awal jika kamu memperbaiki kesalahan.",
         "rateChangeFromStart": "Dari awal",
         "rateChangeFromToday": "Mulai hari ini",
+        "rateChangeInstalment": "Mulai hari ini, cicilan Anda menjadi {amount}: utang Anda saat ini, dilunasi dalam {months} bulan yang tersisa, seperti yang dihitung bank Anda.",
         "currencyChangeTitle": "Ubah mata uang akun?",
         "currencyChangeMessage": "Saldo akan dikonversi dari {from} ke {to} dengan kurs terbaru. Entri yang ada tetap menggunakan mata uang aslinya.",
         "currencyChangeAction": "Konversi & ubah",

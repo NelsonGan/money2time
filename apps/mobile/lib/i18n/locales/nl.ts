@@ -2337,6 +2337,8 @@ const nl = {
         'De rente verandert van {{from}}% naar {{to}}%. Pas hem toe vanaf vandaag om de al berekende rente te behouden, of vanaf het begin als je een fout corrigeert.',
       rate_change_from_today: 'Vanaf vandaag',
       rate_change_from_start: 'Vanaf het begin',
+      rate_change_instalment:
+        'Vanaf vandaag wordt je termijnbedrag {{amount}}: wat je nu schuldig bent, terugbetaald over de {{months}} resterende maanden, zoals je bank het berekent.',
       interest_saved_label: 'Bespaarde rente',
       principal_label: 'Leenbedrag',
       term_label: 'Looptijd',

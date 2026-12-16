@@ -2303,6 +2303,8 @@ const ja = {
         '金利が {{from}}% から {{to}}% に変わります。すでに発生した利息をそのまま残すなら今日から、入力ミスの修正なら最初から適用してください。',
       rate_change_from_today: '今日から',
       rate_change_from_start: '最初から',
+      rate_change_instalment:
+        '今日から返済額は {{amount}} になります。いまの残高を残り {{months}} か月で返す、銀行と同じ計算です。',
       interest_saved_label: '節約できた利息',
       principal_label: '借入額',
       term_label: '返済回数',
