@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Oran {from}% seviyesinden {to}% seviyesine değişiyor. Şimdiye kadar işlenen faizi korumak için bugünden, bir hatayı düzeltiyorsan baştan itibaren uygula.",
         "rateChangeFromStart": "Baştan",
         "rateChangeFromToday": "Bugünden",
+        "rateChangeInstalment": "Bugünden itibaren taksitiniz {amount} olur: şu anki borcunuz, kalan {months} ayda, bankanızın hesapladığı gibi ödenir.",
         "currencyChangeTitle": "Hesap para birimi değiştirilsin mi?",
         "currencyChangeMessage": "Bakiye en güncel kurla {from} biriminden {to} birimine dönüştürülecek. Mevcut kayıtlar kendi para birimini korur.",
         "currencyChangeAction": "Dönüştür ve değiştir",

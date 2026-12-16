@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "De rente verandert van {from}% naar {to}%. Pas hem toe vanaf vandaag om de al berekende rente te behouden, of vanaf het begin als je een fout corrigeert.",
         "rateChangeFromStart": "Vanaf het begin",
         "rateChangeFromToday": "Vanaf vandaag",
+        "rateChangeInstalment": "Vanaf vandaag wordt je termijnbedrag {amount}: wat je nu schuldig bent, terugbetaald over de {months} resterende maanden, zoals je bank het berekent.",
         "currencyChangeTitle": "Rekeningvaluta wijzigen?",
         "currencyChangeMessage": "Het saldo wordt tegen de nieuwste koers omgerekend van {from} naar {to}. Bestaande boekingen behouden hun oorspronkelijke valuta.",
         "currencyChangeAction": "Omrekenen en wijzigen",

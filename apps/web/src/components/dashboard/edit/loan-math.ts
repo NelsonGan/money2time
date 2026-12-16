@@ -6,8 +6,8 @@
  * line so the web previews what the phone will save; the phone works the
  * contract out again from the same form on Save.
  */
-import { addMonthsToDayKey } from "@/lib/backup/dates";
-import { loanAccrualRatePercent, loanLedgerAnchor, money } from "@/lib/backup/loans";
+import { addMonthsToDayKey } from "../../../lib/backup/dates.ts";
+import { loanAccrualRatePercent, loanLedgerAnchor, money } from "../../../lib/backup/loans.ts";
 import type { AccountRow } from "@/lib/backup/types";
 
 export type LoanModel = "reducing" | "flat";
@@ -165,7 +165,7 @@ export function pendingRateChange(
   row: AccountRow,
   next: { model: LoanModel; principal: number | null; totalRepayable: number | null; termMonths: number | null; rate: number | null },
   today: string,
-): { from: number; to: number } | null {
+): { from: number; to: number; effectiveFrom: string } | null {
   if (row.type !== "loan" || row.loan_interest_model !== "reducing" || next.model !== "reducing") return null;
   const from = loanAccrualRatePercent(row) ?? 0;
   const to =
@@ -177,7 +177,78 @@ export function pendingRateChange(
       loan_interest_rate: next.rate,
     }) ?? 0;
   if (Math.abs(from - to) < 0.000001) return null;
-  if (loanLedgerAnchor(row, today) >= today) return null;
-  return { from, to };
+  const anchor = loanLedgerAnchor(row, today);
+  if (anchor >= today) return null;
+  // The phone's `effectiveFrom`: a change made on one of the loan's monthly
+  // rests starts the next day, so the month that ended on it stays at the old rate.
+  return { from, to, effectiveFrom: lastRestOnOrBefore(anchor, today) === today ? addDays(today, 1) : today };
+}
+
+function lastRestOnOrBefore(anchor: string, today: string): string {
+  let rest = anchor;
+  for (let months = 1; months <= 1200; months += 1) {
+    const next = addMonthsToDayKey(anchor, months);
+    if (next > today) break;
+    rest = next;
+  }
+  return rest;
+}
+
+function addDays(dayKey: string, days: number): string {
+  const [y, m, d] = dayKey.split("-").map(Number) as [number, number, number];
+  const date = new Date(y, m - 1, d + days);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function paymentsToClear(balance: number, payment: number, rate: number): number | null {
+  if (payment <= 0 || balance <= 0) return null;
+  if (rate <= 0) return balance / payment;
+  if (payment <= balance * rate) return null;
+  return -Math.log(1 - (rate * balance) / payment) / Math.log(1 + rate);
+}
+
+/**
+ * The app's `instalmentAfterRateChange`: the instalment "From today" saves,
+ * the balance owed when the new rate takes effect repaid at it over the
+ * instalments left, with this month's instalment, due but not yet in the
+ * balance, left to be paid at its old amount. Without a real start date the
+ * instalments left are the ones the balance and the old instalment give.
+ */
+export function instalmentAfterRateChange(input: {
+  balance: number;
+  annualRatePercent: number | null;
+  termMonths: number | null | undefined;
+  startDate: string | null | undefined;
+  effectiveFrom: string;
+  previousInstalment?: number | null;
+  previousRatePercent?: number | null;
+  today: string;
+}): { instalment: number; instalmentsLeft: number } | null {
+  const { balance, termMonths, startDate } = input;
+  if (!Number.isFinite(balance) || balance <= 0) return null;
+  if (termMonths == null || !Number.isInteger(termMonths) || termMonths <= 0) return null;
+  const newRate = monthlyRateFrom(input.annualRatePercent);
+  const previous = input.previousInstalment;
+  const oldRate = monthlyRateFrom(input.previousRatePercent ?? null);
+  const start = startDate && /^\d{4}-\d{2}-\d{2}/.test(startDate) ? startDate.slice(0, 10) : null;
+  if (start == null || start >= input.today) {
+    if (previous == null || !Number.isFinite(previous) || previous <= 0) return null;
+    const left = paymentsToClear(balance, previous, oldRate);
+    if (left == null) return null;
+    const instalmentsLeft = Math.min(termMonths, Math.max(1, Math.round(left)));
+    return { instalment: money(instalmentFor(balance, newRate, instalmentsLeft)), instalmentsLeft };
+  }
+  let behind = 0;
+  while (behind < termMonths && addMonthsToDayKey(start, behind + 1) < input.effectiveFrom) behind += 1;
+  const instalmentsLeft = termMonths - behind;
+  if (instalmentsLeft <= 0) return null;
+  let owedAtOldAmount = 0;
+  if (behind > 0 && previous != null && Number.isFinite(previous) && previous > 0) {
+    const clearedByOld = oldRate > 0 ? (previous * (1 - Math.pow(1 + oldRate, -instalmentsLeft))) / oldRate : previous * instalmentsLeft;
+    if (balance - clearedByOld >= previous / 2) owedAtOldAmount = Math.min(balance, previous);
+  }
+  const toClear = balance - owedAtOldAmount;
+  if (!(toClear > 0)) return null;
+  return { instalment: money(instalmentFor(toClear, newRate, instalmentsLeft)), instalmentsLeft };
 }
 

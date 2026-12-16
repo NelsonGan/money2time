@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "金利が {from}% から {to}% に変わります。すでに発生した利息をそのまま残すなら今日から、入力ミスの修正なら最初から適用してください。",
         "rateChangeFromStart": "最初から",
         "rateChangeFromToday": "今日から",
+        "rateChangeInstalment": "今日から返済額は {amount} になります。いまの残高を残り {months} か月で返す、銀行と同じ計算です。",
         "currencyChangeTitle": "口座の通貨を変更しますか？",
         "currencyChangeMessage": "残高は最新レートで {from} から {to} に換算されます。既存の記録は元の通貨のまま残ります。",
         "currencyChangeAction": "換算して変更",

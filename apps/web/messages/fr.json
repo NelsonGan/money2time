@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Le taux passe de {from}% à {to}%. Appliquez-le à partir d'aujourd'hui pour conserver les intérêts déjà facturés, ou depuis le début si vous corrigez une erreur.",
         "rateChangeFromStart": "Depuis le début",
         "rateChangeFromToday": "À partir d'aujourd'hui",
+        "rateChangeInstalment": "À partir d'aujourd'hui, votre mensualité passe à {amount} : ce que vous devez maintenant, remboursé sur les {months} mois restants, comme le calcule votre banque.",
         "currencyChangeTitle": "Changer la devise du compte ?",
         "currencyChangeMessage": "Le solde sera converti de {from} en {to} au dernier taux. Les écritures existantes conservent leur devise d'origine.",
         "currencyChangeAction": "Convertir et changer",

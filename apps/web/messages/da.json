@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Renten ændres fra {from}% til {to}%. Anvend den fra i dag for at beholde de renter, der allerede er beregnet, eller fra starten, hvis du retter en fejl.",
         "rateChangeFromStart": "Fra starten",
         "rateChangeFromToday": "Fra i dag",
+        "rateChangeInstalment": "Fra i dag bliver din ydelse {amount}: det, du skylder nu, tilbagebetalt over de {months} måneder, der er tilbage, sådan som din bank regner det ud.",
         "currencyChangeTitle": "Skift kontoens valuta?",
         "currencyChangeMessage": "Saldoen omregnes fra {from} til {to} til den seneste kurs. Eksisterende posteringer beholder deres oprindelige valuta.",
         "currencyChangeAction": "Omregn og skift",

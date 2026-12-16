@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Magbabago ang rate mula {from}% sa {to}%. Ilapat mula ngayon para manatili ang interes na nasingil na, o mula sa simula kung inaayos mo ang isang pagkakamali.",
         "rateChangeFromStart": "Mula sa simula",
         "rateChangeFromToday": "Mula ngayon",
+        "rateChangeInstalment": "Mula ngayon, magiging {amount} ang hulog mo: ang utang mo ngayon, babayaran sa natitirang {months} buwan, gaya ng pagkalkula ng bangko mo.",
         "currencyChangeTitle": "Palitan ang pera ng account?",
         "currencyChangeMessage": "Iko-convert ang balanse mula {from} papuntang {to} sa pinakabagong palitan. Pinapanatili ng mga umiiral na entry ang orihinal nilang pera.",
         "currencyChangeAction": "I-convert at palitan",

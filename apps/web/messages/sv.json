@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Räntan ändras från {from}% till {to}%. Tillämpa den från idag för att behålla redan debiterad ränta, eller från början om du rättar ett fel.",
         "rateChangeFromStart": "Från början",
         "rateChangeFromToday": "Från idag",
+        "rateChangeInstalment": "Från idag blir din månadsbetalning {amount}: det du är skyldig nu, återbetalt under de {months} månader som är kvar, så som din bank räknar.",
         "currencyChangeTitle": "Ändra kontots valuta?",
         "currencyChangeMessage": "Saldot räknas om från {from} till {to} med den senaste kursen. Befintliga poster behåller sin ursprungliga valuta.",
         "currencyChangeAction": "Räkna om och ändra",

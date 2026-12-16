@@ -424,42 +424,93 @@ describe('module:loan update', () => {
     expect(refusal([update({ model: 'reducing', total: 12600 })], reducing)).toBeNull();
   });
 
-  it('re-solves the instalment on what is owed now when the new rate applies from today', () => {
-    // 12,000 at 9.5% over a year, four instalments paid by 20 October.
-    const reducing = {
-      ...withCar({
-        loanInterestModel: 'reducing',
-        loanTotalRepayable: 12626.4,
-        loanMonthlyPayment: 1052.2,
-      }),
+  describe('the instalment when a reducing balance loan gets a new rate', () => {
+    // 12,000 at 9.5% over a year from 15 June: four paid by 20 October.
+    const contract = { loanInterestModel: 'reducing' as const, loanTotalRepayable: 12626.4 };
+    const at = (patch: Partial<Account> = {}) => ({
+      ...withCar({ ...contract, loanMonthlyPayment: 1052.2, ...patch }),
       balances: new Map([['car', 8169.79]]),
-    };
+    });
     const changed = { model: 'reducing', total: 12800 };
-    const fromToday = payloadOf(steps([update(changed, { rateApply: 'today' })], reducing)[0]);
-    const updates = fromToday.updates as { loanMonthlyPayment: number };
-    const expected = instalmentAfterRateChange({
-      balance: 8169.79,
-      annualRatePercent: rateForTotalRepayable(12000, 12800, 12),
-      termMonths: 12,
-      startDate: '2026-06-15',
-      todayIso: '2026-10-20',
-    })!;
-    expect(expected.instalmentsLeft).toBe(8);
-    // Within a cent: the module re-solves on the unrounded rate the total
-    // implies, where this reads the two-decimal one back.
-    expect(updates.loanMonthlyPayment).toBeCloseTo(expected.instalment, 1);
-    // The whole contract re-priced would be 12,800 / 12; from the start is that.
-    const fromStart = payloadOf(steps([update(changed, { rateApply: 'start' })], reducing)[0]);
-    expect((fromStart.updates as { loanMonthlyPayment: number }).loanMonthlyPayment).toBeCloseTo(
-      1066.67,
-      2,
-    );
-    expect(updates.loanMonthlyPayment).not.toBeCloseTo(1066.67, 0);
-    // An instalment typed off the bank's letter stands.
-    const typed = payloadOf(
-      steps([update({ ...changed, instalment: 1090 }, { rateApply: 'today' })], reducing)[0],
-    );
-    expect((typed.updates as { loanMonthlyPayment: number }).loanMonthlyPayment).toBe(1090);
+    const instalmentOf = (step: EditStep) =>
+      (payloadOf(step).updates as { loanMonthlyPayment: number }).loanMonthlyPayment;
+    const bankInstalment = (balance = 8169.79) =>
+      instalmentAfterRateChange({
+        balance,
+        annualRatePercent: rateForTotalRepayable(12000, 12800, 12),
+        termMonths: 12,
+        startDate: '2026-06-15',
+        effectiveFrom: '2026-10-20',
+        previousInstalment: 1052.2,
+        previousRatePercent: rateForTotalRepayable(12000, 12626.4, 12),
+        todayIso: '2026-10-20',
+      })!;
+
+    it('from today, is re-solved on what is owed over the instalments left', () => {
+      const [step] = steps([update(changed, { rateApply: 'today' })], at());
+      expect(bankInstalment().instalmentsLeft).toBe(8);
+      // Within a cent: the module re-solves on the unrounded rate the total
+      // implies, where this reads the two-decimal one back.
+      expect(instalmentOf(step!)).toBeCloseTo(bankInstalment().instalment, 1);
+      // Not the whole contract re-priced, 12,800 / 12.
+      expect(instalmentOf(step!)).not.toBeCloseTo(1066.67, 0);
+    });
+
+    it('from the start, is the level payment of the corrected contract', () => {
+      const [step] = steps([update(changed, { rateApply: 'start' })], at());
+      expect(instalmentOf(step!)).toBeCloseTo(1066.67, 2);
+    });
+
+    it('keeps an instalment changed in the same edit', () => {
+      const [step] = steps(
+        [update({ ...changed, instalment: 1090 }, { rateApply: 'today' })],
+        at(),
+      );
+      expect(instalmentOf(step!)).toBe(1090);
+    });
+
+    it('keeps an instalment set by hand on a loan the app never re-solved', () => {
+      // A lender's rounded instalment, or one the bank kept after the move.
+      const [step] = steps(
+        [update({ ...changed, instalment: 1060 }, { rateApply: 'today' })],
+        at({ loanMonthlyPayment: 1060 }),
+      );
+      expect(instalmentOf(step!)).toBe(1060);
+    });
+
+    it('re-solves one that only reads as set by hand because an earlier change re-solved it', () => {
+      const history = [
+        { from: '2026-06-15', annualRatePercent: 9.5 },
+        { from: '2026-08-03', annualRatePercent: 10 },
+      ];
+      const data = at({ loanMonthlyPayment: 1055.1, loanRateChanges: history });
+      const [today] = steps(
+        [update({ ...changed, instalment: 1055.1 }, { rateApply: 'today' })],
+        data,
+      );
+      expect(instalmentOf(today!)).not.toBe(1055.1);
+      expect(
+        (payloadOf(today!).updates as { loanRateChanges: { from: string }[] }).loanRateChanges.map(
+          (change) => change.from,
+        ),
+      ).toEqual(['2026-06-15', '2026-08-03', '2026-10-20']);
+      // Dropping the history drops the instalment it left behind too.
+      const [start] = steps(
+        [update({ ...changed, instalment: 1055.1 }, { rateApply: 'start' })],
+        data,
+      );
+      expect(instalmentOf(start!)).toBeCloseTo(1066.67, 2);
+    });
+
+    it('does not restart the term on a loan without a start date of its own', () => {
+      // The web editor fills today in for a loan saved without one. The months
+      // left are then the eight the balance and the old instalment give.
+      const [step] = steps(
+        [update({ ...changed, startDate: '2026-10-20' }, { rateApply: 'today' })],
+        at({ loanStartDate: null, loanLedgerAnchorDate: '2026-06-15' }),
+      );
+      expect(instalmentOf(step!)).toBeCloseTo(bankInstalment().instalment, 1);
+    });
   });
 });
 

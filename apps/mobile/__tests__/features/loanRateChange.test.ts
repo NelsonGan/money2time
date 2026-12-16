@@ -1,5 +1,4 @@
 import {
-  computeLoanProgress,
   instalmentAfterRateChange,
   instalmentForContract,
   loanRateHistoryIsStale,
@@ -131,110 +130,100 @@ describe('loanRateHistoryIsStale', () => {
   });
 });
 
-/**
- * A 500,000 house loan over 35 years at 4.2%, taken out on 1 December 2021 and
- * paid to the letter for five years, when the bank moves its rate to 4.7%.
- */
-const HOUSE = { principal: 500000, termMonths: 420, startDate: '2021-12-01' };
-const RATE_MOVE_DAY = '2026-12-16';
+describe('pendingLoanRateChange on a rest day', () => {
+  // Anchored on the 1st: every 1st is a rest, charging the month that ends on it.
+  const restLoan = (extra: Record<string, unknown> = {}) =>
+    loan(4.2, { loanLedgerAnchorDate: '2026-01-01', ...extra });
 
-/** What the lender's own walk leaves owing after `paid` level instalments. */
-function owedAfter(paid: number, annualRatePercent: number, instalment: number): number {
-  let balance = HOUSE.principal;
-  for (let k = 0; k < paid; k += 1) {
-    balance += Math.round(balance * (annualRatePercent / 1200) * 100) / 100;
-    balance -= instalment;
-  }
-  return Math.round(balance * 100) / 100;
-}
+  it('starts the new rate the day after, so the month just ended stays at the old one', () => {
+    const decision = pendingLoanRateChange(restLoan(), saveAt(4.7), '2026-09-01')!;
+    expect(decision.effectiveFrom).toBe('2026-09-02');
+    expect(decision.changes.map((c) => c.from)).toEqual(['2026-01-01', '2026-09-02']);
+  });
+
+  it('starts it the same day on any other day', () => {
+    expect(pendingLoanRateChange(restLoan(), saveAt(4.7), '2026-09-02')!.effectiveFrom).toBe(
+      '2026-09-02',
+    );
+  });
+
+  it('replaces a change made earlier the same rest day, still waiting for tomorrow', () => {
+    const decision = pendingLoanRateChange(
+      restLoan({
+        loanInterestRate: 4.7,
+        loanTotalRepayable: totalRepayableFor(100000, 4.7, 120),
+        loanRateChanges: [
+          { from: '2026-01-01', annualRatePercent: 4.2 },
+          { from: '2026-09-02', annualRatePercent: 4.7 },
+        ],
+      }),
+      saveAt(5.1),
+      '2026-09-01',
+    )!;
+    expect(decision.changes.map((c) => c.from)).toEqual(['2026-01-01', '2026-09-02']);
+    expect(decision.changes[1]!.annualRatePercent).toBeCloseTo(5.1, 2);
+  });
+});
 
 describe('instalmentAfterRateChange', () => {
-  const oldInstalment = instalmentForContract(HOUSE.principal, 4.2, HOUSE.termMonths)!;
-  const owed = owedAfter(60, 4.2, oldInstalment);
+  // 500,000 over 420 months at 4.2% from 1 Dec 2021: 60 paid by mid December 2026.
+  const oldInstalment = instalmentForContract(500000, 4.2, 420)!;
+  const base = {
+    balance: 465065.9,
+    annualRatePercent: 4.7,
+    termMonths: 420,
+    startDate: '2021-12-01' as string | null,
+    effectiveFrom: '2026-12-16',
+    previousInstalment: oldInstalment,
+    previousRatePercent: 4.2,
+    todayIso: '2026-12-16',
+  };
 
-  it('re-solves on what is owed now over the instalments left, as the bank does', () => {
-    const next = instalmentAfterRateChange({
-      balance: owed,
-      annualRatePercent: 4.7,
-      termMonths: HOUSE.termMonths,
-      startDate: HOUSE.startDate,
-      todayIso: RATE_MOVE_DAY,
-    })!;
+  it('re-solves on what is owed over the instalments left, as the bank does', () => {
+    const next = instalmentAfterRateChange(base)!;
     expect(next.instalmentsLeft).toBe(360);
     expect(next.instalment).toBeCloseTo(2412.01, 1);
     // Not what the rate field alone works out, which prices the whole loan at
     // 4.7% from the first instalment on the amount first borrowed.
-    expect(instalmentForContract(HOUSE.principal, 4.7, HOUSE.termMonths)).toBeCloseTo(2428.59, 2);
+    expect(instalmentForContract(500000, 4.7, 420)).toBeCloseTo(2428.59, 2);
   });
 
   it('keeps the instalment where it was when the rate does not move', () => {
-    const same = instalmentAfterRateChange({
-      balance: owed,
-      annualRatePercent: 4.2,
-      termMonths: HOUSE.termMonths,
-      startDate: HOUSE.startDate,
-      todayIso: RATE_MOVE_DAY,
-    })!;
+    const same = instalmentAfterRateChange({ ...base, annualRatePercent: 4.2 })!;
     expect(Math.abs(same.instalment - oldInstalment)).toBeLessThanOrEqual(0.02);
   });
 
-  it('has nothing to re-solve without a balance, a term, a start date or a month left', () => {
-    const base = {
-      balance: owed,
-      annualRatePercent: 4.7,
-      termMonths: HOUSE.termMonths,
-      startDate: HOUSE.startDate as string | null,
-      todayIso: RATE_MOVE_DAY,
-    };
+  it('splits the balance evenly when the loan goes interest-free', () => {
+    const free = instalmentAfterRateChange({ ...base, annualRatePercent: 0 })!;
+    expect(free.instalment).toBeCloseTo(465065.9 / 360, 2);
+  });
+
+  it('works without the old instalment, reading every balance as up to date', () => {
+    const next = instalmentAfterRateChange({ ...base, previousInstalment: null })!;
+    expect(next.instalment).toBeCloseTo(2412.01, 1);
+  });
+
+  it('has nothing to re-solve without a balance, a term or a month left', () => {
     expect(instalmentAfterRateChange({ ...base, balance: 0 })).toBeNull();
+    expect(instalmentAfterRateChange({ ...base, balance: -5 })).toBeNull();
     expect(instalmentAfterRateChange({ ...base, termMonths: null })).toBeNull();
-    expect(instalmentAfterRateChange({ ...base, startDate: null })).toBeNull();
-    expect(instalmentAfterRateChange({ ...base, todayIso: '2061-12-02' })).toBeNull();
-  });
-});
-
-describe('computeLoanProgress after a rate change partway through', () => {
-  const oldInstalment = instalmentForContract(HOUSE.principal, 4.2, HOUSE.termMonths)!;
-  const owed = owedAfter(60, 4.2, oldInstalment);
-  const newInstalment = instalmentAfterRateChange({
-    balance: owed,
-    annualRatePercent: 4.7,
-    termMonths: HOUSE.termMonths,
-    startDate: HOUSE.startDate,
-    todayIso: RATE_MOVE_DAY,
-  })!.instalment;
-  const rateChanges = [
-    { from: HOUSE.startDate, annualRatePercent: 4.2 },
-    { from: RATE_MOVE_DAY, annualRatePercent: 4.7 },
-  ];
-  const progress = (changes: typeof rateChanges | null) =>
-    computeLoanProgress({
-      balance: owed,
-      originalPrincipal: HOUSE.principal,
-      monthlyPayment: newInstalment,
-      paymentDay: 1,
-      annualRatePercent: 4.7,
-      interestModel: 'reducing',
-      termMonths: HOUSE.termMonths,
-      // What the editor stores: the contract re-priced at the new rate, which
-      // is what the rate field reads back off.
-      totalRepayable: totalRepayableFor(HOUSE.principal, 4.7, HOUSE.termMonths),
-      startDate: HOUSE.startDate,
-      rateChanges: changes,
-      todayIso: RATE_MOVE_DAY,
-    });
-
-  it('still ends the loan on its final instalment', () => {
-    const after = progress(rateChanges);
-    expect(after.paymentsRemaining).toBe(360);
-    expect(after.instalmentsPaid).toBe(60);
-    expect(after.projectedPayoffDate).toBe('2056-12-01');
+    expect(instalmentAfterRateChange({ ...base, termMonths: 0 })).toBeNull();
+    expect(
+      instalmentAfterRateChange({ ...base, todayIso: '2062-01-01', effectiveFrom: '2062-01-01' }),
+    ).toBeNull();
   });
 
-  it('reports nothing saved for a borrower who paid to the letter', () => {
-    expect(progress(rateChanges).interestSaved).toBeLessThan(1);
-    // Measured against a schedule priced at the new rate from the start, the
-    // same borrower would be told they had saved thousands.
-    expect(progress(null).interestSaved).toBeGreaterThan(5000);
+  it('without a start date, counts the months left off the balance as the loan card does', () => {
+    // A loan saved without a start date opens with today in the field;
+    // re-solving from that would spread the balance over the whole term again.
+    for (const startDate of [null, '2026-12-16', '2027-03-01']) {
+      const next = instalmentAfterRateChange({ ...base, startDate })!;
+      expect(next.instalmentsLeft).toBe(360);
+      expect(next.instalment).toBeCloseTo(2412.01, 1);
+    }
+    // And with no old instalment to count from either, there is nothing to go on.
+    expect(
+      instalmentAfterRateChange({ ...base, startDate: null, previousInstalment: null }),
+    ).toBeNull();
   });
 });

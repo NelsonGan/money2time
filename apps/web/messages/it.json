@@ -2155,6 +2155,7 @@
         "rateChangeMessage": "Il tasso passa da {from}% a {to}%. Applicalo da oggi per mantenere gli interessi già addebitati, o dall'inizio se stai correggendo un errore.",
         "rateChangeFromStart": "Dall'inizio",
         "rateChangeFromToday": "Da oggi",
+        "rateChangeInstalment": "Da oggi la tua rata diventa {amount}: quanto devi ora, rimborsato nei {months} mesi rimanenti, come lo calcola la tua banca.",
         "currencyChangeTitle": "Cambiare la valuta del conto?",
         "currencyChangeMessage": "Il saldo verrà convertito da {from} a {to} al tasso più recente. I movimenti esistenti mantengono la loro valuta originale.",
         "currencyChangeAction": "Converti e cambia",
