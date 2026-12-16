@@ -11,7 +11,8 @@ compatibility_flags = ["nodejs_compat"]
 # service binding.
 routes = [
   { pattern = "workers-cloud-sync.money2time.com", custom_domain = true },
-  { pattern = "ledger.money2time.com", custom_domain = true }
+  { pattern = "ledger.money2time.com", custom_domain = true },
+  { pattern = "mcp.money2time.com", custom_domain = true }
 ]
 workers_dev = false
 preview_urls = false
@@ -80,6 +81,7 @@ simple = { limit = 3, period = 60 }
 crons = ["17 3 * * *"]
 
 [vars]
+MCP_ORIGIN = "https://mcp.money2time.com"
 BETTER_AUTH_URL = "https://workers-cloud-sync.money2time.com"
 # Origins of the invite links an owner shares (`<origin>/join/<code>`): a
 # shared ledger's, served here, and a group's (a shared album's), served by the
@@ -119,3 +121,8 @@ TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com"
 #   REVENUECAT_SECRET_KEY  optional, sk_… (otherwise the public keys above)
 #   TURNSTILE_SECRET_KEY   optional, the money2time.com Turnstile widget's secret
 #                          (unset: sign-in codes are sent without a Turnstile check)
+
+[[ratelimits]]
+name = "MCP_LIMITER"
+namespace_id = "2405"
+simple = { limit = 120, period = 60 }

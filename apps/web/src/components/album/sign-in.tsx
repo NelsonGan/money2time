@@ -129,7 +129,7 @@ export function SignInHero({
   pose: "presenting" | "waving";
   title: string;
   body: string;
-  context: "home" | "album";
+  context: "home" | "album" | "mcp";
   onSignedIn: (user: SessionUser) => void;
 }) {
   return (
@@ -153,13 +153,13 @@ export function SignInHero({
 const PROVIDER_BUTTON =
   "flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#dadce0] bg-white px-3 text-[14px] font-medium text-[#1f1f1f] [color-scheme:light] transition-colors hover:bg-[#f7f8f8] disabled:opacity-60";
 
-export function SignIn({ onSignedIn, context }: { onSignedIn: (user: SessionUser) => void; context: "join" | "home" | "album" }) {
+export function SignIn({ onSignedIn, context }: { onSignedIn: (user: SessionUser) => void; context: "join" | "home" | "album" | "mcp" }) {
   const t = useTranslations("album");
   const [mode, setMode] = useState<"choose" | "email">("choose");
   const [error, setError] = useState<string | null>(null);
 
   const done = (user: SessionUser, method: "google" | "apple" | "email") => {
-    track(EVENTS.albumSignedIn, { method, context });
+    if (context !== "mcp") track(EVENTS.albumSignedIn, { method, context });
     onSignedIn(user);
   };
 

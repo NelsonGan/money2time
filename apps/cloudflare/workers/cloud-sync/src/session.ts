@@ -154,7 +154,8 @@ function finalizeSession(
 
 /**
  * Verifies the request's session and, for Bearer requests, runs `extra`
- * read-only D1 statements in the same single `AUTH_DB.batch` round trip.
+ * D1 statements in the same single `AUTH_DB.batch` round trip. Any write
+ * must independently verify the session in SQL before changing anything.
  * Returns null when unauthenticated or expired (discarding `extra`).
  */
 export async function authenticateBatch(

@@ -11,6 +11,7 @@ export interface Env {
   SYNC_HUB: DurableObjectNamespace;
   /** POSTs to /api/auth per client IP. */
   AUTH_LIMITER?: RateLimit;
+  MCP_LIMITER?: RateLimit;
   /** Live-update nudges per user. */
   NOTIFY_LIMITER?: RateLimit;
   /** Sign-in codes per recipient address. */
@@ -23,6 +24,8 @@ export interface Env {
 
   /** Public origin of this Worker, e.g. https://workers-cloud-sync.money2time.com. */
   BETTER_AUTH_URL: string;
+  /** Dedicated MCP resource and OAuth issuer, separate from the app API. */
+  MCP_ORIGIN: string;
   BETTER_AUTH_SECRET: string;
   /** Origin of shared-ledger invite links, e.g. https://ledger.money2time.com. Falls back to BETTER_AUTH_URL. */
   INVITE_URL?: string;

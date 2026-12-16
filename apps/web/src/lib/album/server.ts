@@ -210,6 +210,15 @@ export async function handleAlbumApi(request: Request, upstream: Upstream): Prom
     }
   }
 
+  // MCP consent and reviews require the same signed-in user and CSRF
+  // header. The Worker looks up the immutable proposal on the server.
+  if (parts.length === 1 && parts[0] === "mcp" && method === "POST") {
+    const body = await readBody(request);
+    if (!body) return json({ error: "bad_request" }, 400);
+    const { kind, id, action, account, readOnly } = body;
+    return authed("/v1/mcp", { method, body: { kind, id, action, account, readOnly } });
+  }
+
   // ------------------------------------------------------------ invites --
   if (parts[0] === "invites" && parts[1] && INVITE_CODE.test(parts[1])) {
     const code = parts[1];

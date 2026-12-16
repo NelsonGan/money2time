@@ -1,5 +1,7 @@
 // Cloud Sync Worker. See README.md > Cloudflare > Cloud-sync Worker.
 //
+//   /mcp, /oauth/*, /.well-known/oauth-*  MCP and OAuth discovery (src/mcp)
+//   POST /v1/mcp               review a proposal, authorize or disconnect a client
 //   /api/auth/*                 Better Auth (Apple, Google, email code; sending a code needs Turnstile)
 //   GET    /v1/account          who is signed in and whether the account is Pro
 //   POST   /v1/account/status {appUserId} → {isPro, limited} for this phone (Pro reaches 5 phones)
@@ -40,6 +42,10 @@
 // A daily cron clears expired sign-in codes, invite links and old rate-limit rows.
 
 import { isAppleRevocationConfigured, revokeAppleTokens, storeAppleRefreshToken } from './apple';
+import { reviewSite } from './mcp/access';
+import { metadata, oauth } from './mcp/oauth';
+import { mcp } from './mcp/server';
+import { decide } from './mcp/reviews';
 import { getAuth } from './auth';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
@@ -139,6 +145,33 @@ export default {
       if (isInviteOnlyHost(env, url) && !(join && request.method === 'GET')) {
         return json({ error: 'not_found' }, 404);
       }
+      if (url.host === hostOf(env.MCP_ORIGIN)) {
+        // Never expose the phone API or Better Auth on the MCP host.
+        if (url.origin !== env.MCP_ORIGIN) return json({ error: 'not_found' }, 404);
+        if (request.method === 'GET' && url.pathname === '/') {
+          return Response.redirect(reviewSite(env) + '/mcp', 302);
+        }
+        if (request.method === 'GET' && url.pathname.startsWith('/.well-known/')) {
+          const info = metadata(env, url.pathname);
+          if (info) return info;
+        }
+        if (url.pathname === '/mcp' || url.pathname.startsWith('/oauth/')) {
+          const origin = request.headers.get('origin');
+          if (
+            url.pathname === '/mcp' &&
+            origin &&
+            origin !== url.origin &&
+            origin !== 'https://claude.ai' &&
+            origin !== 'https://chatgpt.com'
+          )
+            return json({ error: 'forbidden' }, 403);
+          const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
+          if (env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success)
+            return json({ error: 'rate_limited' }, 429);
+          return url.pathname === '/mcp' ? await mcp(request, env) : await oauth(request, url, env);
+        }
+        return json({ error: 'not_found' }, 404);
+      }
       if (url.pathname.startsWith('/api/auth/')) {
         if (AUTH_ROUTES[url.pathname] !== request.method) return json({ error: 'not_found' }, 404);
         const refused = await authGate(request, url, env);
@@ -182,6 +215,9 @@ export default {
         Date.now() - RATE_LIMIT_ROW_TTL_MS,
       ),
       expiredInvitesStatement(env),
+      ...['mcp_reviews', 'mcp_grants', 'mcp_clients'].map((table) =>
+        env.AUTH_DB.prepare('DELETE FROM ' + table + ' WHERE expires_at < ?').bind(Date.now()),
+      ),
       env.AUTH_DB.prepare('DELETE FROM album_push_events WHERE created_at < ?1').bind(
         Date.now() - CLAIM_TTL_MS,
       ),
@@ -247,9 +283,22 @@ async function routeAuthenticated(
     const body = await readJson<{ appUserId: unknown; storePro: unknown }>(request);
     const appUserId = isValidAppUserId(body?.appUserId) ? body.appUserId : null;
     const storePro = typeof body?.storePro === 'boolean' ? body.storePro : undefined;
-    const auth = await authenticateBatch(request, env, ctx, (token) =>
-      checkInStatements(env, SESSION_USER_SUBQUERY, token, appUserId),
-    );
+    const auth = await authenticateBatch(request, env, ctx, (token) => {
+      const statements = checkInStatements(env, SESSION_USER_SUBQUERY, token, appUserId);
+      // Status carries an install id only after markLinked. A credentials
+      // request alone may be followed by Cancel. Independently check session
+      // validity in SQL because this runs in the session lookup batch.
+      if (appUserId)
+        statements.push(
+          env.AUTH_DB.prepare(
+            `INSERT OR IGNORE INTO sync_linked_phones(user_id, app_user_id, session_id)
+         SELECT p.user_id, p.app_user_id, s.id FROM session s
+         JOIN account_phones p ON p.user_id=s.userId
+         WHERE s.token=?1 AND p.app_user_id=?2 AND julianday(s.expiresAt)>julianday('now')`,
+          ).bind(token, appUserId),
+        );
+      return statements;
+    });
     if (!auth) return json({ error: 'unauthorized' }, 401);
     const pro = await checkInPhoneDetailed(env, auth.user.id, appUserId, {
       storePro,
@@ -468,6 +517,11 @@ async function routeAuthenticated(
 async function route(request: Request, url: URL, env: Env, user: SessionUser): Promise<Response> {
   const { pathname } = url;
   const method = request.method;
+
+  if (pathname === '/v1/mcp' && method === 'POST') {
+    if (!request.headers.has('authorization')) return json({ error: 'unauthorized' }, 401);
+    return decide(env, user.id, request);
+  }
 
   if (pathname === '/v1/account/install' && method === 'DELETE') {
     // Signing out: this install no longer makes the account Pro, and its App

@@ -10,10 +10,14 @@ import type { SessionUser } from "./api";
  * not import each other.
  */
 
-export type Route = { name: "home" } | { name: "join"; code: string } | { name: "album"; shareId: string; tab: Tab };
+export type McpRoute = { name: "mcp"; kind: "connect" | "review" | "connections"; id: string };
+export type Route = McpRoute | { name: "home" } | { name: "join"; code: string } | { name: "album"; shareId: string; tab: Tab };
 export type Tab = "transactions" | "insights" | "balances";
 
 export function routeOf(pathname: string, search: string): Route {
+  if (pathname === "/mcp") return { name: "mcp", kind: "connections", id: "" };
+  const mcp = /^\/mcp\/(connect|review)\/([a-f0-9]{64})$/.exec(pathname);
+  if (mcp) return { name: "mcp", kind: mcp[1] === "connect" ? "connect" : "review", id: mcp[2] };
   const join = /^\/join\/([A-Za-z0-9_-]{1,64})\/?$/.exec(pathname);
   if (join) return { name: "join", code: join[1] };
   const album = /^\/a\/([A-Za-z0-9-]{8,64})\/?$/.exec(pathname);
@@ -25,6 +29,7 @@ export function routeOf(pathname: string, search: string): Route {
 }
 
 export function pathOf(route: Route): string {
+  if (route.name === "mcp") return route.id ? `/mcp/${route.kind}/${route.id}` : "/mcp";
   if (route.name === "join") return `/join/${route.code}`;
   if (route.name === "album") return `/a/${route.shareId}${route.tab === "transactions" ? "" : `?tab=${route.tab}`}`;
   return "/";

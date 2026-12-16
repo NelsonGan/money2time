@@ -532,6 +532,7 @@ function startGoogleAnalytics(): void {
 export function startAnalytics(): boolean {
   if (!isProductionSite() || browserDoNotTrack()) return false;
 
+  if (isGroupsHost(window.location.hostname) && window.location.pathname.startsWith("/mcp")) return false;
   trackingEnabled = true;
   if (isPrivatePage()) dashboardUserId ??= readStoredDashboardUser();
   startGoogleAnalytics();

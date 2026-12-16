@@ -1277,6 +1277,70 @@ is the old behaviour) rather than dropping sessions on the floor.
 
 ### Cloud-sync Worker
 
+#### Connect an assistant with MCP
+
+1. Turn on Cloud Sync in the Money2Time app with an active Pro account.
+   Finish choosing which copy to keep and let the phone sync. The server
+   needs a linked phone's account status check. Existing installs may need
+   their next check after deployment (up to a day of normal use).
+2. In a client that supports remote MCP tools and OAuth, such as Claude
+   or ChatGPT with custom connectors enabled, add
+   `https://mcp.money2time.com/mcp` as a Streamable HTTP
+   server. Choose OAuth and automatic client registration. For Claude Code,
+   run `claude mcp add --transport http money2time https://mcp.money2time.com/mcp`
+   and authenticate from `/mcp`.
+3. Sign in with the same Apple, Google or email account as Cloud Sync. Check
+   the destination before allowing access. The assistant can read your
+   **entire personal cloud copy**, including sensitive financial records,
+   locations and notes. Only connect assistants you trust. Uncheck **Allow
+   change requests** for read-only access. A connection that can propose
+   changes still needs your approval for each batch.
+4. Try “Show my spending last week” or “Change yesterday’s lunch to MYR 14.”
+   For a change, open the Money2Time review link, check the account and all
+   changes, then approve or decline. The link expires in ten minutes. Ask
+   the assistant to check the result. Approved changes reach the phone
+   through ordinary sync.
+5. [Manage or disconnect assistants](https://mcp.money2time.com/).
+   Disconnecting removes the grant and its pending changes. Unlinking the
+   last phone, losing Pro or deleting the cloud copy blocks access.
+
+The Worker exposes five tools for personal Cloud Sync data. A read-only connection omits `propose_changes`.
+
+| Tool              | What it does                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `get_profile`     | Identifies the connected account by its stable ID and name.                                                                                      |
+| `describe_data`   | Lists tables or describes a table’s fields, types, defaults, common choices, references, managed fields and allowed operations.                  |
+| `read_rows`       | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted` and `after` pagination (up to 100 rows).    |
+| `propose_changes` | Stages up to 20 creates, updates, deletes or restores together. Supply the current `rev` for existing rows. Only the signed-in user can approve. |
+| `change_status`   | Checks the proposal. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify the records before retrying.     |
+
+This is a row interface. Include related rows in the same proposal, for
+example a split and its parent. Money uses major currency units. Transaction
+dates are local. Settings are update-only, the default ledger stays in place
+and only manual exchange rates sync. Shared databases, device preferences,
+image files, account administration, raw SQL and database tokens are outside
+this interface. The private connection and review pages skip analytics.
+
+The Worker supports [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+with stateless discovery, per-request capabilities, structured results and
+URL elicitation for reviews. Clients using the 2025 protocol can initialize
+as usual and show a review link. Neither a tool call nor a client confirmation
+can approve a change. Consent and review run on `group.money2time.com` using
+the existing Money2Time web sign-in.
+
+OAuth discovery advertises `data:read` and `changes:propose`. The server
+accepts public client metadata documents from selected providers including
+ChatGPT and Claude, and supports dynamic registration for other clients.
+The Worker uses authorization codes with S256 PKCE, exact callback URLs,
+one-hour access tokens and rotating refresh tokens that expire after 30 days
+of inactivity. D1 stores token hashes and encrypted pending proposals. Approval
+claims a proposal once and checks the revisions in a Turso transaction. A
+conflict rolls back the batch. The daily cleanup removes expired records.
+
+After a synced schema change, regenerate the field list from the mobile
+migrations in a full checkout. From `apps/cloudflare/workers/cloud-sync`,
+run `node --import ./test/resolve-ts.mjs test/mcpSchema.mjs` and `pnpm test`.
+
 #### AccountPro RPC
 
 `AccountPro.installHasPro(appUserId)` (`src/accountProEntrypoint.ts`) answers
