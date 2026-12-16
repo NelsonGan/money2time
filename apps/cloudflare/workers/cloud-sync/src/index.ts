@@ -42,7 +42,7 @@
 // A daily cron clears expired sign-in codes, invite links and old rate-limit rows.
 
 import { isAppleRevocationConfigured, revokeAppleTokens, storeAppleRefreshToken } from './apple';
-import { reviewSite } from './mcp/access';
+import { activeSession, reviewSite } from './mcp/access';
 import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
@@ -294,7 +294,7 @@ async function routeAuthenticated(
             `INSERT OR IGNORE INTO sync_linked_phones(user_id, app_user_id, session_id)
          SELECT p.user_id, p.app_user_id, s.id FROM session s
          JOIN account_phones p ON p.user_id=s.userId
-         WHERE s.token=?1 AND p.app_user_id=?2 AND julianday(s.expiresAt)>julianday('now')`,
+         WHERE s.token=?1 AND p.app_user_id=?2 AND ${activeSession}`,
           ).bind(token, appUserId),
         );
       return statements;

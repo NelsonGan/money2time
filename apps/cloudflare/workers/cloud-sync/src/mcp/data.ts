@@ -1,23 +1,22 @@
 // Only user rows cross the MCP boundary. Sync metadata, device preferences,
 // other people's databases, media storage and credentials stay private.
 import type { GroupDb } from '../albumGroups';
+import { affectsAmounts, prepareAmounts } from './amounts';
+import {
+  check,
+  InputError,
+  object,
+  type Input,
+  type Value,
+  type Row,
+  type Table,
+  type Plan,
+  type Change,
+} from './input';
 import { schema } from './schema.generated';
 
-export type Input = Record<string, unknown>;
-type Value = string | number | null;
-type Row = Record<string, Value>;
-type Table = keyof typeof schema;
 type Statement = Parameters<GroupDb['transaction']>[0][number];
 type Fields = Record<string, readonly [string, boolean, Value?]>;
-export class InputError extends Error {}
-
-export function check(valid: unknown, message = 'Invalid arguments'): asserts valid {
-  if (!valid) throw new InputError(message);
-}
-
-export function object(value: unknown): value is Input {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
 export function tableOf(value: unknown): Table {
   check(typeof value === 'string' && Object.hasOwn(schema, value), 'Unknown personal table');
   return value as Table;
@@ -26,6 +25,15 @@ const fieldsOf = (table: Table): Fields => schema[table].fields;
 function visible(table: Table, data: Row): Row {
   return Object.fromEntries(
     Object.entries(data).filter(([k]) => Object.hasOwn(fieldsOf(table), k)),
+  );
+}
+
+function validDay(day: unknown): day is string {
+  return (
+    typeof day === 'string' &&
+    /^\d{4}-\d\d-\d\d$/.test(day) &&
+    Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().startsWith(day)
   );
 }
 
@@ -53,12 +61,14 @@ export async function readRows(db: GroupDb, input: Input) {
   ]) {
     if (date === undefined) continue;
     check(
-      table === 'transactions' && typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date),
+      table === 'transactions' && validDay(date),
       'Date filters require transactions and YYYY-MM-DD',
     );
     sql += " AND substr(json_extract(data,'$.date'),1,10) " + op + ' ?';
     args.push(date);
   }
+  if (typeof fromDate === 'string' && typeof toDate === 'string')
+    check(fromDate <= toDate, 'fromDate must be on or before toDate');
   const [page] = await db.queryAll([
     { sql: sql + ' ORDER BY row_id LIMIT ?', args: [...args, limit + 1] },
   ]);
@@ -86,6 +96,8 @@ const choices: Record<string, readonly Value[]> = {
   'categories.type': ['expense', 'income'],
   'transactions.type': ['income', 'expense', 'transfer', 'balance_adjustment'],
   'recurring_rules.type': ['income', 'expense', 'transfer'],
+  'recurring_rules.recurrence_pattern': ['daily', 'weekly', 'monthly', 'yearly'],
+  fee_side: ['from', 'to'],
   recurrence_pattern: ['none', 'daily', 'weekly', 'monthly', 'yearly'],
   sentiment: ['happy', 'neutral', 'sad'],
   loan_interest_model: ['flat', 'reducing'],
@@ -97,12 +109,48 @@ const choices: Record<string, readonly Value[]> = {
   week_starts_on: [0, 1, 2, 3, 4, 5, 6],
   'exchange_rates.source': ['manual'],
 };
+const flags = new Set([
+  'haptics_enabled',
+  'auto_fx_refresh_enabled',
+  'reimbursements_count_as_expense',
+  'workday_display_enabled',
+  'show_transaction_account',
+  'show_account_picker_balances',
+  'hide_account_balances',
+  'highlight_recurring_transactions',
+  'hide_net_assets',
+  'show_transaction_time',
+  'include_in_totals',
+  'loan_count_as_expense',
+  'is_default',
+  'is_active',
+  'reimbursable',
+  'counts_as_expense',
+  'is_self',
+  'is_payer',
+  'count_unbudgeted',
+]);
 function options(table: Table, field: string) {
+  if (flags.has(field)) return [0, 1];
   return choices[table + '.' + field] ?? choices[field];
 }
+const guidance: Partial<Record<Table, string>> = {
+  accounts:
+    'When changing currency, convert the starting balance, goal or loan amounts and every affected transaction in the same batch. For a large history use the app currency editor.',
+  transactions:
+    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency.',
+  recurring_rules:
+    'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
+  monthly_budgets:
+    'Use month for the period key: YYYY-MM-DD for a week start, YYYY-MM for a month, YYYY for a year.',
+  monthly_wage_settings: 'Use YYYY-MM for month. Provide both base and true hourly rates.',
+  account_groups:
+    'Accounts store the group name in account_group. When renaming or deleting a group, update those accounts together.',
+};
 export function describe(table: Table) {
   const fields = fieldsOf(table);
   return {
+    guidance: guidance[table],
     operations:
       table === 'settings'
         ? ['update']
@@ -122,15 +170,6 @@ export function describe(table: Table) {
     ),
     unique: schema[table].unique,
   };
-}
-
-export interface Change {
-  table: Table;
-  id: string;
-  op: string;
-  rev: string | null;
-  before: Row | null;
-  after: Row | null;
 }
 
 function validImage(value: unknown) {
@@ -176,7 +215,8 @@ function validateValue(table: Table, field: string, value: unknown, columns: Fie
       check(
         /^\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?)?$/.test(value) &&
           Number.isFinite(Date.parse(value)) &&
-          new Date(day).toISOString().startsWith(day),
+          validDay(day) &&
+          !value.includes('T24:'),
         'Use a valid local date',
       );
     }
@@ -202,10 +242,29 @@ function validateRow(table: Table, row: Row) {
         'Invalid working hours',
       );
   }
+  if (table === 'transactions' || table === 'albums') {
+    check(
+      (row.latitude == null) === (row.longitude == null) &&
+        Math.abs(Number(row.latitude ?? 0)) <= 90 &&
+        Math.abs(Number(row.longitude ?? 0)) <= 180,
+      'Supply latitude and longitude together within range',
+    );
+  }
   if (table === 'categories')
     check(row.parent_id !== row.id, 'A category cannot be its own parent');
   if (table === 'monthly_wage_settings')
     check(/^\d{4}-(0[1-9]|1[0-2])$/.test(String(row.month)), 'Use YYYY-MM');
+  if (table === 'monthly_budgets') {
+    const key = String(row.month);
+    check(
+      row.period === 'week'
+        ? validDay(key)
+        : row.period === 'year'
+          ? /^\d{4}$/.test(key)
+          : /^\d{4}-(0[1-9]|1[0-2])$/.test(key),
+      'Use the period key in month: YYYY-MM-DD for a week, YYYY-MM for a month, YYYY for a year',
+    );
+  }
   if (table === 'exchange_rates')
     check(row.source === 'manual' && Number(row.rate) > 0, 'Only positive manual rates sync');
   if (table === 'transactions' || table === 'recurring_rules') {
@@ -213,17 +272,38 @@ function validateRow(table: Table, row: Row) {
       Number(row.amount) > 0 || (row.type === 'balance_adjustment' && table === 'transactions'),
       'Invalid amount',
     );
-    if (row.type === 'transfer')
+    if (row.type === 'transfer') {
+      check(
+        row.account_id == null && row.account_amount == null,
+        'Clear account_id and account_amount for transfers',
+      );
       check(
         row.from_account_id && row.to_account_id && row.from_account_id !== row.to_account_id,
         'Select two different accounts',
       );
-    else check(row.account_id, 'Select an account');
+    } else {
+      check(row.account_id, 'Select an account');
+      check(
+        row.from_account_id == null && row.to_account_id == null && row.to_amount == null,
+        'Clear transfer fields for non-transfers',
+      );
+    }
     check(Number(row.recurrence_interval) > 0, 'Invalid recurrence');
+    if (table === 'recurring_rules') {
+      if (row.type !== 'transfer')
+        check(row.category_id, 'Supply category_id for recurring income or expense');
+      if (row.anchor_day != null)
+        check(Number(row.anchor_day) >= 1 && Number(row.anchor_day) <= 31, 'Invalid anchor_day');
+      if (row.is_active && row.end_date)
+        check(
+          String(row.next_run_date).slice(0, 10) <= String(row.end_date).slice(0, 10),
+          'end_date precedes the next run',
+        );
+    }
   }
 }
 
-export async function plan(db: GroupDb, input: unknown): Promise<Change[]> {
+export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
   check(
     Array.isArray(input) && input.length > 0 && input.length <= 20,
     'Propose between 1 and 20 changes',
@@ -262,7 +342,7 @@ export async function plan(db: GroupDb, input: unknown): Promise<Change[]> {
       args: [table, id],
     })),
   );
-  return items.map(({ op, table, id, values, rev }, index) => {
+  const changes = items.map(({ op, table, id, values, rev }, index) => {
     const existing = current[index][0];
     check((existing?.rev ?? null) === rev, 'Stale revision. Read again.');
     const before: Row | null = existing ? JSON.parse(String(existing.data)) : null;
@@ -291,26 +371,30 @@ export async function plan(db: GroupDb, input: unknown): Promise<Change[]> {
       else after = null;
     } else {
       if (op === 'restore') after.deleted_at = null;
-      if (
-        table === 'transactions' &&
-        before &&
-        values.amount !== undefined &&
-        values.amount !== before.amount
-      ) {
-        for (const field of ['account_amount', 'reporting_amount', 'to_amount']) {
-          if (before[field] != null && !Object.hasOwn(values, field)) {
-            check(before.amount !== 0, 'Supply ' + field);
-            const converted =
-              (Number(before[field]) * Number(after.amount)) / Number(before.amount);
-            check(Number.isFinite(converted), 'Invalid ' + field);
-            after[field] = converted;
-          }
+      if (table === 'accounts' && before && after.currency !== before.currency) {
+        for (const field of [
+          'starting_balance',
+          'goal_target_amount',
+          'loan_original_principal',
+          'loan_monthly_payment',
+          'loan_total_repayable',
+        ]) {
+          if (before[field])
+            check(Object.hasOwn(values, field), 'Convert ' + field + ' to the new currency');
         }
       }
       validateRow(table, after);
     }
     return { table, id, op, rev, before, after };
   });
+  return {
+    changes,
+    dependencies: await prepareAmounts(
+      db,
+      changes,
+      items.map((item) => item.values),
+    ),
+  };
 }
 
 export function preview(changes: Change[]) {
@@ -356,6 +440,14 @@ const live = "json_extract(data,'$.deleted_at') IS NULL";
 
 function constraints({ table, id, after, op, before }: Change): Statement[] {
   const checks: Statement[] = [];
+  if (table === 'account_groups' && before && (op === 'delete' || before.name !== after?.name)) {
+    // The phone stores the name, not the group's id, on each account.
+    checks.push({
+      sql: `NOT EXISTS (SELECT 1 FROM sync_rows WHERE table_name='accounts' AND ${live}
+        AND json_extract(data,'$.ledger_id')=? AND json_extract(data,'$.account_group')=?)`,
+      args: [before.ledger_id, before.name],
+    });
+  }
   if (!after || op === 'delete') {
     for (const [column, target] of Object.entries(references)) {
       if (target !== table) continue;
@@ -370,6 +462,14 @@ function constraints({ table, id, after, op, before }: Change): Statement[] {
     }
     return checks;
   }
+  if (table === 'account_groups') {
+    checks.push({
+      sql: `NOT EXISTS (SELECT 1 FROM sync_rows WHERE table_name='account_groups' AND row_id<>?
+        AND ${live} AND json_extract(data,'$.ledger_id')=?
+        AND lower(json_extract(data,'$.name'))=lower(?))`,
+      args: [id, after.ledger_id, after.name],
+    });
+  }
   for (const [column, target] of Object.entries(references)) {
     const value = after[column];
     if (value == null || !Object.hasOwn(fieldsOf(table), column)) continue;
@@ -378,6 +478,56 @@ function constraints({ table, id, after, op, before }: Change): Statement[] {
     checks.push({
       sql: `EXISTS (SELECT 1 FROM sync_rows WHERE table_name=? AND row_id=? AND ${live}${sameLedger ? " AND json_extract(data,'$.ledger_id')=?" : ''})`,
       args: [target, value, ...(sameLedger ? [after.ledger_id] : [])],
+    });
+  }
+  // Join rows have no ledger_id of their own. Both parents must belong
+  // to the same ledger, including when only one link is being changed.
+  const parents = Object.keys(references).filter(
+    (column) =>
+      after[column] != null &&
+      Object.hasOwn(fieldsOf(table), column) &&
+      fieldsOf(references[column]).ledger_id,
+  );
+  if (!fieldsOf(table).ledger_id && parents.length > 1) {
+    const [first, ...others] = parents;
+    for (const other of others) {
+      checks.push({
+        sql: `EXISTS (SELECT 1 FROM sync_rows a JOIN sync_rows b
+          ON json_extract(a.data,'$.ledger_id')=json_extract(b.data,'$.ledger_id')
+          WHERE a.table_name=? AND a.row_id=? AND b.table_name=? AND b.row_id=?)`,
+        args: [references[first], after[first], references[other], after[other]],
+      });
+    }
+  }
+  if (
+    table === 'receipt_split_item_shares' ||
+    (table === 'transaction_splits' && after.part_of_split_id)
+  ) {
+    const receipt = table === 'receipt_split_item_shares';
+    checks.push({
+      sql: 'EXISTS (SELECT 1 FROM sync_rows WHERE table_name=? AND row_id=? AND json_extract(data,?)=?)',
+      args: receipt
+        ? ['receipt_split_items', after.item_id, '$.receipt_split_id', after.receipt_split_id]
+        : ['transaction_splits', after.part_of_split_id, '$.transaction_id', after.transaction_id],
+    });
+  }
+  if (table === 'categories' && after.parent_id) {
+    checks.push({
+      sql: `EXISTS (SELECT 1 FROM sync_rows WHERE table_name='categories' AND row_id=?
+        AND json_extract(data,'$.parent_id') IS NULL AND json_extract(data,'$.type')=?)
+        AND NOT EXISTS (SELECT 1 FROM sync_rows WHERE table_name='categories'
+        AND json_extract(data,'$.parent_id')=? AND ${live})`,
+      args: [after.parent_id, after.type, id],
+    });
+  }
+  if (
+    (table === 'transactions' || table === 'recurring_rules') &&
+    after.category_id &&
+    (op !== 'update' || before?.type !== after.type || before?.category_id !== after.category_id)
+  ) {
+    checks.push({
+      sql: "EXISTS (SELECT 1 FROM sync_rows WHERE table_name='categories' AND row_id=? AND json_extract(data,'$.type')=?)",
+      args: [after.category_id, after.type === 'income' ? 'income' : 'expense'],
     });
   }
   for (const index of schema[table].unique) {
@@ -395,17 +545,41 @@ function guard({ sql, args }: Statement): Statement {
   return { sql: `SELECT CASE WHEN ${sql} THEN 1 ELSE abs(-9223372036854775807 - 1) END`, args };
 }
 
-export async function apply(db: GroupDb, changes: Change[]) {
+export async function apply(db: GroupDb, { changes, dependencies }: Plan) {
   const now = Date.now(),
     stamp = new Date(now).toISOString();
   const statements: Statement[] = [];
-  for (const { table, id, rev, after, op } of changes) {
+  for (const { table, id, rev } of [...changes, ...dependencies]) {
     statements.push(
       guard({
         sql: '(SELECT rev FROM sync_rows WHERE table_name=? AND row_id=?) IS ?',
         args: [table, id, rev],
       }),
     );
+  }
+  // A currency change must account for existing entries, including ones
+  // created by a phone after the agent read the history. Only transactions
+  // with a newly validated monetary change can participate in the conversion.
+  for (const change of changes) {
+    if (
+      change.table !== 'accounts' ||
+      change.op !== 'update' ||
+      change.before?.currency === change.after?.currency
+    )
+      continue;
+    const converted = changes.filter(
+      (c) => (c.op === 'delete' && c.table === 'transactions') || affectsAmounts(c),
+    );
+    statements.push(
+      guard({
+        sql: `NOT EXISTS (SELECT 1 FROM sync_rows WHERE table_name='transactions' AND ${live}
+        AND ? IN (json_extract(data,'$.account_id'),json_extract(data,'$.from_account_id'),json_extract(data,'$.to_account_id'))
+        ${converted.length ? 'AND row_id NOT IN (' + converted.map(() => '?').join(',') + ')' : ''})`,
+        args: [change.id, ...converted.map((c) => c.id)],
+      }),
+    );
+  }
+  for (const { table, id, after, op } of changes) {
     if (after) {
       const row: Row = { ...after, updated_at: stamp };
       if (op === 'create' && fieldsOf(table).created_at) row.created_at = stamp;

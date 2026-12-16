@@ -3,17 +3,8 @@
 import type { Env } from '../env';
 import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
-import {
-  check,
-  describe,
-  InputError,
-  object,
-  plan,
-  preview,
-  readRows,
-  tableOf,
-  type Input,
-} from './data';
+import { describe, plan, preview, readRows, tableOf } from './data';
+import { check, InputError, object, type Input } from './input';
 import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
 import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
@@ -30,6 +21,8 @@ const outputs = {
   },
   describe_data: {
     properties: {
+      access: { type: 'string', enum: ['read', 'confirm', 'full'] },
+      guidance: text,
       tables: { type: 'array', items: table },
       operations: { type: 'array', items: text },
       fields: { type: 'object' },
@@ -96,7 +89,7 @@ const tools = [
   ),
   tool(
     'describe_data',
-    'List personal Cloud Sync tables, or give a table for its fields, defaults and operations. Money uses major currency units, flags use 0/1. Managed fields are automatic.',
+    'Check the current access mode (read, confirm, full) and list personal Cloud Sync tables, or give a table for its fields, defaults and operations. Money uses major currency units, flags use 0/1. Managed fields are automatic.',
     { table },
     [],
   ),
@@ -116,7 +109,7 @@ const tools = [
   ),
   tool(
     'write_changes',
-    'Write one atomic batch. Full allow saves immediately. Otherwise wait for confirmation in this agent. If pending, present all changes and ask the user before calling confirm_changes. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. For creates supply a stable unique id in Full allow mode. Money uses major units. Use local YYYY-MM-DD dates.',
+    'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Full allow saves immediately. Otherwise wait for confirmation in this agent. If pending, present all changes and ask the user before calling confirm_changes. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. For creates supply a stable unique id in Full allow mode. Money uses major units. Use local YYYY-MM-DD dates.',
     {
       changes: {
         type: 'array',
@@ -216,7 +209,10 @@ export async function mcp(request: Request, env: Env) {
         value = { id: grant.user_id, name: grant.name };
         break;
       case 'describe_data':
-        value = args.table === undefined ? { tables: table.enum } : describe(tableOf(args.table));
+        value = {
+          access: grant.mode,
+          ...(args.table === undefined ? { tables: table.enum } : describe(tableOf(args.table))),
+        };
         break;
       case 'read_rows':
         value = await readRows(cloud, args);
@@ -234,8 +230,9 @@ export async function mcp(request: Request, env: Env) {
             'Full allow requires a stable unique id for each create. Reuse that id on retries.',
           );
         }
-        const changes = await plan(cloud, args.changes);
-        const pending = await stage(env, grant, changes, channel, args);
+        const batch = await plan(cloud, args.changes);
+        const { changes } = batch;
+        const pending = await stage(env, grant, batch, channel, args);
         if (channel === 'form') return result(askInAgent(pending.id, changes));
         value =
           channel === 'full'

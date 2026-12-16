@@ -4,7 +4,8 @@ import { json, readJson } from '../http';
 import { notifyUsers } from '../live';
 import { open, seal } from '../secretBox';
 import { digest, existingCloud, random } from './access';
-import { apply, check, object, preview, type Change, type Input } from './data';
+import { apply, preview } from './data';
+import { check, object, type Change, type Input, type Plan } from './input';
 import { connect, type Mode } from './oauth';
 
 export interface Grant {
@@ -82,16 +83,26 @@ export async function decide(env: Env, user: string, request: Request) {
   });
 }
 
+// Clients may serialize an elicitation retry with different object key order.
+// Array order still matters, as do all field names, values and types.
+function argsHash(args: Input) {
+  return digest(
+    JSON.stringify(args, (_key, value) =>
+      object(value)
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((k) => [k, value[k]]),
+          )
+        : value,
+    ),
+  );
+}
+
 // Keep only the encrypted immutable plan until a single decision claims it.
 // Binding the channel prevents a tool call from answering a native form.
-export async function stage(
-  env: Env,
-  grant: Grant,
-  changes: Change[],
-  channel: Channel,
-  args: Input,
-) {
-  const payload = JSON.stringify(changes);
+export async function stage(env: Env, grant: Grant, batch: Plan, channel: Channel, args: Input) {
+  const payload = JSON.stringify(batch);
   check(
     new TextEncoder().encode(payload).length <= 40000,
     'Batch too large. Propose fewer changes.',
@@ -105,7 +116,7 @@ export async function stage(
     .bind(
       id,
       channel,
-      channel === 'form' ? await digest(JSON.stringify(args)) : null,
+      channel === 'form' ? await argsHash(args) : null,
       await seal(env, 'mcp-review', payload),
       expires,
       grant.id,
@@ -183,15 +194,7 @@ export async function answerForm(
     'Invalid confirmation',
   );
   const approve = accepted && object(answer.content) && answer.content.approve === true;
-  return finish(
-    env,
-    cloud,
-    grant,
-    params.requestState,
-    'form',
-    approve,
-    await digest(JSON.stringify(args)),
-  );
+  return finish(env, cloud, grant, params.requestState, 'form', approve, await argsHash(args));
 }
 
 export async function finish(
@@ -235,8 +238,8 @@ export async function finish(
   check(claimed.meta.changes, 'Connection or proposal changed');
   if (!payload) return { id, status: 'declined' };
   // Never retry an ambiguous COMMIT, including after a lost response.
-  const changes = JSON.parse(payload) as Change[];
-  const result = await apply(cloud, changes).then(
+  const batch = JSON.parse(payload) as Plan;
+  const result = await apply(cloud, batch).then(
     (ok) => (ok ? 'applied' : 'conflict'),
     () => 'unknown',
   );

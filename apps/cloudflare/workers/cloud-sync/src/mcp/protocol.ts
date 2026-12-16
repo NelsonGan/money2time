@@ -1,7 +1,7 @@
 // 2026-07-28 is stateless. A 2025 client instead negotiates a version
 // through initialize and sends no per-request capabilities.
 import { json } from '../http';
-import { object, type Input } from './data';
+import { object, type Input } from './input';
 
 const current = '2026-07-28';
 const legacy = ['2025-11-25', '2025-06-18', '2025-03-26'];

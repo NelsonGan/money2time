@@ -235,8 +235,12 @@ test('stale batches and orphan rows roll back, creates, pagination, tombstones a
   const { id } = await call('write_changes', { changes: [create, edit] });
   f.cloud.exec("UPDATE sync_rows SET rev='phone-edit' WHERE row_id='lunch'");
   assert.equal((await call('confirm_changes', { id: id, decision: 'approve' })).status, 'conflict');
+  await assert.rejects(
+    apply({ ...create, values: { ...create.values, account_id: 'missing' } }),
+    /Missing accounts/,
+  );
   assert.equal(
-    await apply({ ...create, values: { ...create.values, account_id: 'missing' } }),
+    await apply({ ...create, values: { ...create.values, category_id: 'missing' } }),
     'conflict',
   );
   for (const change of [
@@ -529,7 +533,17 @@ test('2026 discovery, header checks and form confirmation binds the exact argume
   assert.equal((await retry({ requestState: 'invalid' })).isError, true);
   assert.equal((await retry({ arguments: { changes: [] } })).isError, true);
   assert.equal((await call('read_rows', { table: 'transactions' })).rows[0].data.amount, 12);
-  assert.equal((await retry()).structuredContent.status, 'applied');
+  const reordered = {
+    values: { note: edit.values.note, amount: 14 },
+    rev: edit.rev,
+    id: edit.id,
+    op: edit.op,
+    table: edit.table,
+  };
+  assert.equal(
+    (await retry({ arguments: { changes: [reordered] } })).structuredContent.status,
+    'applied',
+  );
   assert.equal((await retry()).structuredContent.status, 'applied');
   assert.equal((await call('read_rows', { table: 'transactions' })).rows[0].data.amount, 14);
   assert.deepEqual(f.notices, ['lee:personal']);
@@ -566,6 +580,7 @@ test(
       },
       recurring_rules: {
         name: 'Lunch',
+        category_id: 'categories',
         type: 'expense',
         amount: 4,
         currency: 'MYR',
@@ -644,6 +659,69 @@ test(
           assert.equal(stored[key], value, table + '.' + key);
       }
     });
+    // Exercise every advertised mutation with the revision from a fresh
+    // read. Remove dependants first and restore parents first, as an agent
+    // would have to do across the 20-row boundary.
+    const edits: Record<string, object> = {
+      settings: { theme_mode: 'light' },
+      ledgers: { name: 'Summer' },
+      account_groups: { name: 'Cards' },
+      accounts: { starting_balance: 25 },
+      categories: { name: 'Food' },
+      monthly_wage_settings: { commute_minutes_per_workday: 30 },
+      exchange_rates: { rate: 4.2 },
+      recurring_rules: { is_active: 0 },
+      transactions: { note: 'Lunch meeting' },
+      transaction_splits: { sort_order: 1 },
+      albums: { is_active: 1 },
+      album_transactions: { sort_order: 2 },
+      items: { purchase_price: 80 },
+      budget_templates: { total_amount: 500 },
+      budget_template_categories: { amount: 200 },
+      monthly_budgets: { total_amount: 450 },
+      monthly_budget_categories: { amount: 150 },
+      receipt_splits: { merchant: 'Cafe' },
+      receipt_split_items: { name: 'Latte' },
+      receipt_split_item_shares: { weight: 2 },
+      ledger_profiles: { name: 'Me' },
+      tax_profiles: { name: 'Tax return' },
+      tax_claims: { note: 'Lunch receipt' },
+    };
+    for (const op of ['update', 'delete', 'restore']) {
+      const requests = [];
+      for (const { table, id } of changes) {
+        const { operations } = await call('describe_data', { table });
+        if (!operations.includes(op)) continue;
+        const { rows } = await call('read_rows', { table, where: { id }, includeDeleted: true });
+        assert.equal(rows.length, 1, table);
+        requests.push({
+          table,
+          id,
+          op,
+          rev: rows[0].rev,
+          values: op === 'update' ? edits[table] : undefined,
+        });
+      }
+      assert.equal(requests.length, op === 'update' ? 23 : op === 'delete' ? 22 : 21);
+      if (op === 'delete') requests.reverse();
+      for (const batch of [requests.slice(0, 20), requests.slice(20)]) {
+        const { id } = await call('write_changes', { changes: batch });
+        assert.equal(
+          (await call('confirm_changes', { id, decision: 'approve' })).status,
+          'applied',
+          op,
+        );
+        for (const { table, id, rev } of batch) {
+          const { rows } = await call('read_rows', { table, where: { id } });
+          if (op === 'delete') assert.equal(rows.length, 0, table);
+          else {
+            assert.notEqual(rows[0].rev, rev);
+            for (const [key, expected] of Object.entries(edits[table]))
+              assert.equal(rows[0].data[key], expected, table + '.' + key);
+          }
+        }
+      }
+    }
   },
 );
 
@@ -688,4 +766,207 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   ).json();
   assert.equal(rotated.scope, 'data:read');
   assert.deepEqual(f.notices, ['lee:personal']);
+});
+
+test('a recurring expense needs a schedule and a category that can actually post', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const propose = (values: object) =>
+    call('write_changes', { changes: [{ table: 'recurring_rules', op: 'create', values }] });
+  const rule = {
+    name: 'Rent',
+    amount: 1200,
+    currency: 'MYR',
+    type: 'expense',
+    account_id: 'cash',
+    recurrence_pattern: 'monthly',
+    next_run_date: '2027-01-01',
+  };
+  await assert.rejects(propose(rule), /category_id/);
+  await assert.rejects(propose({ ...rule, recurrence_pattern: 'none' }), /recurrence_pattern/);
+  await assert.rejects(propose({ ...rule, is_active: 2 }), /is_active/);
+  await assert.rejects(
+    propose({ ...rule, category_id: 'rent', end_date: '2026-12-01' }),
+    /end_date/,
+  );
+  assert.deepEqual(f.notices, []);
+});
+
+test('budget keys and inclusive date ranges must represent real days and periods', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  for (const where of [
+    { fromDate: '2026-02-29' },
+    { fromDate: '2026-12-02', toDate: '2026-12-01' },
+  ])
+    await assert.rejects(call('read_rows', { table: 'transactions', ...where }), /date/i);
+  for (const [period, month] of [
+    ['week', '2026-12'],
+    ['month', '2026-13'],
+    ['year', '2026-01'],
+    ['week', '2026-02-30'],
+  ]) {
+    await assert.rejects(
+      call('write_changes', {
+        changes: [{ table: 'monthly_budgets', op: 'create', values: { month, period } }],
+      }),
+      /period/,
+    );
+  }
+});
+
+test('converted spending and transfers preserve balances, including a currency change during approval', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'usd', { ledger_id: 'default', name: 'USD', type: 'debit', currency: 'USD' });
+  const propose = (values: object) =>
+    call('write_changes', {
+      changes: [
+        {
+          table: 'transactions',
+          id: 'fx',
+          op: 'create',
+          values: { date: '2026-12-16', amount: 10, ...values },
+        },
+      ],
+    });
+  const accept = (id: string) => call('confirm_changes', { id, decision: 'approve' });
+  const foreign = { type: 'expense', currency: 'USD', account_id: 'cash' };
+  await assert.rejects(propose(foreign), /account_amount|reporting_amount/);
+  await assert.rejects(propose({ ...foreign, account_id: 'usd' }), /reporting_amount/);
+  const transfer = {
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'usd',
+    currency: 'MYR',
+  };
+  await assert.rejects(propose(transfer), /to_amount/);
+  await assert.rejects(propose({ ...transfer, currency: 'USD' }), /from_account_id/);
+  const pending = await propose({ ...transfer, to_amount: 2.25 });
+  f.cloud.exec(
+    "UPDATE sync_rows SET data=json_set(data,'$.currency','EUR'), rev='new' WHERE row_id='usd'",
+  );
+  assert.equal((await accept(pending.id)).status, 'conflict');
+  assert.deepEqual(f.notices, []);
+  const purchase = await propose({ ...foreign, account_amount: 43.25 });
+  assert.equal(purchase.changes[0].after.reporting_currency, 'MYR');
+  assert.equal(purchase.changes[0].after.reporting_amount, 43.25);
+  assert.equal((await accept(purchase.id)).status, 'applied');
+  const [row] = (await call('read_rows', { table: 'transactions', where: { id: 'fx' } })).rows;
+  const update = (values: object) =>
+    call('write_changes', {
+      changes: [{ table: 'transactions', op: 'update', id: 'fx', rev: row.rev, values }],
+    });
+  await assert.rejects(update({ currency: 'EUR' }), /account_amount|reporting_amount/);
+  const correction = await update({ amount: 12 });
+  assert.equal(correction.changes[0].after.account_amount, 51.9);
+  assert.equal(correction.changes[0].after.reporting_amount, 51.9);
+  assert.equal((await accept(correction.id)).status, 'applied');
+  assert.deepEqual(f.notices, ['lee:personal', 'lee:personal']);
+});
+
+test('a valid linked session works with both date formats and expires immediately', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  f.auth
+    .prepare("UPDATE session SET expiresAt=? WHERE userId='lee'")
+    .run(Date.now() + 365 * 86400000);
+  const { rpc } = await connected(f);
+  assert.equal((await rpc('tools/list')).status, 200);
+  f.auth.prepare("UPDATE session SET expiresAt=? WHERE userId='lee'").run(Date.now() - 1);
+  assert.equal((await rpc('tools/list')).status, 403);
+  f.auth
+    .prepare("UPDATE session SET expiresAt=? WHERE userId='lee'")
+    .run(new Date(Date.now() + 60000).toISOString());
+  assert.equal((await rpc('tools/list')).status, 200);
+  f.cloud.exec(
+    "UPDATE sync_rows SET data=json_set(data,'$.deleted_at','2026-01-01') WHERE table_name='settings'",
+  );
+  assert.equal((await rpc('tools/list')).status, 403);
+});
+
+test('a proposal cannot mix records from different ledgers via join tables or use another receipt’s item', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('ledgers', 'trip', { name: 'Holiday' });
+  f.seed('albums', 'tour', { ledger_id: 'trip' });
+  f.seed('categories', 'taxi', { ledger_id: 'trip', type: 'expense' });
+  f.seed('monthly_budgets', 'budget', { ledger_id: 'default' });
+  f.seed('receipt_splits', 'one', { transaction_id: 'lunch' });
+  f.seed('receipt_splits', 'two', { transaction_id: 'another' });
+  f.seed('receipt_split_items', 'food', { receipt_split_id: 'two' });
+  for (const [table, values] of [
+    ['album_transactions', { album_id: 'tour', transaction_id: 'lunch' }],
+    ['monthly_budget_categories', { budget_id: 'budget', category_id: 'taxi', amount: 50 }],
+    ['receipt_split_item_shares', { receipt_split_id: 'one', item_id: 'food', person_name: 'Kim' }],
+  ]) {
+    const { id } = await call('write_changes', {
+      changes: [{ table, op: 'create', values }, edit],
+    });
+    assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'conflict');
+    assert.equal((await call('read_rows', { table: 'transactions' })).rows[0].data.amount, 12);
+  }
+  assert.deepEqual(f.notices, []);
+});
+
+test('account currency changes and group renames cannot leave existing balances or labels behind', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const apply = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const account = {
+    table: 'accounts',
+    op: 'update',
+    id: 'cash',
+    rev: 'old',
+    values: { currency: 'USD' },
+  };
+  assert.equal(await apply(account), 'conflict');
+  assert.equal(await apply(account, { ...edit, values: { account_amount: 3 } }), 'applied');
+  f.seed('account_groups', 'cards', { name: 'Cards', ledger_id: 'default' });
+  f.seed('accounts', 'card', {
+    name: 'Debit card',
+    account_group: 'Cards',
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+  });
+  const rename = {
+    table: 'account_groups',
+    id: 'cards',
+    rev: 'old',
+    op: 'update',
+    values: { name: 'Wallet' },
+  };
+  assert.equal(await apply(rename), 'conflict');
+  assert.equal(
+    await apply(rename, { ...account, id: 'card', values: { account_group: 'Wallet' } }),
+    'applied',
+  );
+  assert.deepEqual(f.notices, ['lee:personal', 'lee:personal']);
+});
+
+test('changing the exchange rate and correcting the amount use the saved rate before rounding', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const values = { currency: 'USD', fx_rate: 4.0129, amount: 10 };
+  const { id } = await call('write_changes', { changes: [{ ...edit, values }] });
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'applied');
+  const {
+    rows: [row],
+  } = await call('read_rows', { table: 'transactions' });
+  assert.equal(row.data.account_amount, 40.13);
+  const corrected = await call('write_changes', {
+    changes: [{ ...edit, rev: row.rev, values: { amount: 100 } }],
+  });
+  assert.equal(corrected.changes[0].after.account_amount, 401.29);
+  assert.equal(corrected.changes[0].after.reporting_amount, 401.29);
 });

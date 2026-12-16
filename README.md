@@ -1311,15 +1311,24 @@ client to review edits. Choose read-only access to prevent writes entirely.
 | Tool              | What it does                                                                                                                                                                  |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `get_profile`     | Identifies the connected account by its stable ID and name.                                                                                                                   |
-| `describe_data`   | Lists tables or describes fields, types, defaults, choices, references, managed fields and allowed operations.                                                                |
+| `describe_data`   | Shows the connection’s access mode, lists tables and describes fields, allowed values, references, operations and rules for a table.                                          |
 | `read_rows`       | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted` and `after` pagination (up to 100 rows).                                 |
 | `write_changes`   | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe. |
 | `confirm_changes` | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                |
 | `change_status`   | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                        |
 
 This is a row interface. Include related rows in the same proposal, for
-example a split and its parent. Money uses major currency units. Transaction
-dates are local. Settings are update-only, the default ledger stays in place
+example a split and its parent. Money uses major currency units. For a foreign
+purchase, supply the amount in the account currency (`account_amount`) and
+the ledger currency (`reporting_amount` or `fx_rate`). When the two currencies
+match, one conversion is enough. For a transfer, use the source currency and
+supply `to_amount` if the destination currency differs. The preview includes
+these converted values. Changing an account currency requires converting its
+history in the same batch. Use the phone for larger conversions.
+
+Transaction dates are local. Recurring income and expenses need both an account
+and a category. Use the first day of the week, month key or year for the budget
+period (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`). Settings are update-only, the default ledger stays in place
 and only manual exchange rates sync. Shared databases, device preferences,
 image files, account administration, raw SQL and database tokens are outside
 this interface. The private connection pages skip analytics.
