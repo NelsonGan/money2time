@@ -28,6 +28,7 @@ export interface ExcelExportLabels {
   subcategory: string;
   note: string;
   details: string;
+  tags: string;
   sentiment: string;
   recurring: string;
   name: string;
@@ -65,6 +66,7 @@ const LABEL_I18N_KEYS: Record<keyof ExcelExportLabels, string> = {
   subcategory: 'column_subcategory',
   note: 'column_note',
   details: 'column_details',
+  tags: 'column_tags',
   sentiment: 'column_sentiment',
   recurring: 'column_recurring',
   name: 'column_name',
@@ -113,6 +115,7 @@ export const TRANSACTION_COLUMNS = [
   'subcategory',
   'note',
   'details',
+  'tags',
   'sentiment',
   'recurring',
 ] as const;

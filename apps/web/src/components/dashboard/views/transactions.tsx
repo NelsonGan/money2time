@@ -6,6 +6,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
 import { dayPageStarts, foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
+import { tagKey } from "@/lib/backup/tags";
 
 import { accountOptions, categoryOptions, Dropdown, type MenuOption } from "../dropdown";
 import { SentimentIcon } from "../edit/kit";
@@ -41,6 +42,7 @@ export function TransactionsView() {
   const [category, setCategory] = useState("");
   const [account, setAccount] = useState("");
   const [sentiment, setSentiment] = useState("");
+  const [tag, setTag] = useState("");
   const deferred = useDeferredValue(query);
 
   const filtered = useMemo(() => {
@@ -52,14 +54,17 @@ export function TransactionsView() {
       if (category && tx.categoryId !== category && tx.parentId !== category) return false;
       if (account && tx.accountId !== account && tx.fromAccountId !== account && tx.toAccountId !== account) return false;
       if (sentiment && tx.sentiment !== sentiment) return false;
+      if (tag && !tx.tags?.some((name) => tagKey(name) === tag)) return false;
       if (needle) {
         const cat = tx.categoryId ? model.categories.get(tx.categoryId)?.name : "";
-        const hay = `${tx.note} ${cat ?? ""} ${tx.originalAmount}`.toLocaleLowerCase();
+        // Tags read as "#trip", so "#tri" finds them and so does "trip".
+        const tags = tx.tags?.map((name) => `#${name}`).join(" ") ?? "";
+        const hay = `${tx.note} ${cat ?? ""} ${tags} ${tx.originalAmount}`.toLocaleLowerCase();
         if (!hay.includes(needle)) return false;
       }
       return true;
     });
-  }, [current, deferred, type, category, account, sentiment, model]);
+  }, [current, deferred, type, category, account, sentiment, tag, model]);
 
   const sum = useMemo(() => {
     let spend = { money: 0, hours: 0 };
@@ -136,6 +141,29 @@ export function TransactionsView() {
     ],
     [model, t, te],
   );
+  // The tags on the period's entries, most used first (utils/tags.ts).
+  const tagChoices = useMemo<MenuOption[]>(() => {
+    const counts = new Map<string, { name: string; count: number }>();
+    for (const tx of stored) {
+      for (const name of tx.tags ?? []) {
+        const entry = counts.get(tagKey(name));
+        if (entry) entry.count += 1;
+        else counts.set(tagKey(name), { name, count: 1 });
+      }
+    }
+    if (counts.size === 0) return [];
+    const hash = (
+      <span aria-hidden className="inline-flex h-5 w-5 items-center justify-center text-[15px] font-extrabold text-primary">
+        #
+      </span>
+    );
+    return [
+      { value: "", label: t("allTags"), icon: hash },
+      ...[...counts]
+        .sort(([, a], [, b]) => b.count - a.count || a.name.localeCompare(b.name))
+        .map(([key, { name, count }]) => ({ value: key, label: `#${name} (${count})`, icon: hash })),
+    ];
+  }, [stored, t]);
   const typeOptions: MenuOption[] = [
     { value: "all", label: t("types.all"), icon: <ClayImg name="money-time/coins-stack" size={20} /> },
     { value: "expense", label: t("types.expense"), icon: <ClayImg name="money-time/wallet-out" size={20} /> },
@@ -168,6 +196,9 @@ export function TransactionsView() {
           <Dropdown label={t("category")} value={category} onChange={setCategory} options={categoryChoices} searchable className="max-w-[240px]" width={300} />
           <Dropdown label={t("account")} value={account} onChange={setAccount} options={accountChoices} searchable className="max-w-[220px]" width={280} />
           <Dropdown label={t("feeling")} value={sentiment} onChange={setSentiment} options={feelingOptions} align="right" width={220} />
+          {tagChoices.length > 0 || tag ? (
+            <Dropdown label={t("tag")} value={tag} onChange={setTag} options={tagChoices} searchable align="right" className="max-w-[220px]" width={260} />
+          ) : null}
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13.5px] text-foreground-soft">
           <span>{tc("transactions", { count: filtered.filter((tx) => tx.payback !== "row").length })}</span>
@@ -356,6 +387,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
             {/* A shared album's bill: someone else can add, change or remove it (the app's people mark). */}
             {tx.albumGroupId ? <Pill>{te("split.sharedAlbum")}</Pill> : null}
             {category ? <span className="truncate">{parent ? `${parent.name} · ${category.name}` : category.name}</span> : null}
+            {tx.tags?.length ? <span className="truncate font-semibold text-primary">{tx.tags.map((name) => `#${name}`).join(" ")}</span> : null}
             {othersBill ? <span className="truncate">{tb("paidTotal", { name: othersBill.paidBy || te("split.someone"), amount: f.foreign(othersBill.total, othersBill.currency) })}</span> : null}
             {/* No account yet (a shared album's bill someone else said the user paid): the app's dashed box and "No account". */}
             {!account && !isTransfer && !paybackRow && !othersBill ? (

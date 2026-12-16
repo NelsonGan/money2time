@@ -178,6 +178,7 @@ import {
   DuplicateTransactionsDatePicker,
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
+import { tagsOfSelection } from '~/features/transactions/lib/bulkEdit';
 import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { type MonthPagerEdges, type MonthPagerHandle } from '~/hooks/useMonthKeyPager';
@@ -7100,6 +7101,9 @@ export function InsightsScreen({
             <BulkEditTransactionsSheet
               visible={showBulkUpdate}
               selectedCount={selectedTransactionCount}
+              selectionTags={tagsOfSelection(
+                selectedTransactionIds.map((id) => transactionById.get(id)),
+              )}
               categoryTypes={selectionCategoryTypes}
               offerAccount={selectionCanChangeAccount}
               onClose={handleCloseBulkUpdate}

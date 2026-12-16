@@ -1,4 +1,5 @@
 import type { Transaction, TransactionWithRelations } from '~/types';
+import { collectTagUsage, editTags, sameTags } from '~/utils/tags';
 
 export interface BulkTransactionChanges {
   /**
@@ -12,12 +13,16 @@ export interface BulkTransactionChanges {
   incomeCategoryId?: string;
   /** Applied only to selected expense transactions. */
   expenseCategoryId?: string;
+  /** Tags put on every selected entry (utils/tags.ts). */
+  addTags?: string[];
+  /** Tags taken off every selected entry. */
+  removeTags?: string[];
 }
 
 /** What a bulk edit needs to know about each selected entry. */
 export type BulkEditTarget = Pick<
   Transaction,
-  'type' | 'feeOfId' | 'albumGroupId' | 'reimbursementOfId'
+  'type' | 'feeOfId' | 'albumGroupId' | 'reimbursementOfId' | 'tags'
 > &
   Pick<TransactionWithRelations, 'splitsSummary'>;
 
@@ -66,7 +71,17 @@ type BulkUpdateInput = {
   date?: string;
   note?: string | null;
   categoryId?: string;
+  tags?: string[];
 };
+
+/** Every tag on the selected entries, most recently used first, for "Remove tags". */
+export function tagsOfSelection(
+  selected: readonly (Pick<Transaction, 'tags' | 'date'> | undefined)[],
+): string[] {
+  return collectTagUsage(
+    selected.filter((entry): entry is Pick<Transaction, 'tags' | 'date'> => !!entry),
+  ).map((tag) => tag.name);
+}
 
 /**
  * Translates the sheet's draft changes into per-transaction update inputs.
@@ -93,6 +108,10 @@ export function buildBulkUpdateInputs(
       input.categoryId = changes.incomeCategoryId;
     } else if (type === 'expense' && changes.expenseCategoryId) {
       input.categoryId = changes.expenseCategoryId;
+    }
+    if (transaction && (changes.addTags?.length || changes.removeTags?.length)) {
+      const tags = editTags(transaction.tags, changes.addTags, changes.removeTags);
+      if (!sameTags(tags, transaction.tags)) input.tags = tags;
     }
     if (Object.keys(input).length > 0) updates.push({ id, input });
   });

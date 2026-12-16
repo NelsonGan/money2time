@@ -23,6 +23,7 @@ import type {
   RecurringTransactionRule,
   TransactionWithRelations,
 } from '~/types';
+import { formatTagList } from '~/utils/tags';
 import { buildXlsx, type XlsxCell, xlsxDate, type XlsxSheet } from '~/utils/xlsx';
 
 export type { ExcelExportLabels } from '~/services/excelWorkbookSchema';
@@ -76,6 +77,7 @@ function buildTransactionsSheet(data: ExcelExportData): XlsxSheet {
         subcategory,
         transaction.note ?? '',
         transaction.details ?? '',
+        formatTagList(transaction.tags),
         transaction.sentiment,
         transaction.recurrencePattern === 'none' ? labels.no : labels.yes,
       ];

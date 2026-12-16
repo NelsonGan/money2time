@@ -36,6 +36,7 @@ import {
   getDistinctNotesSuggestions,
   getLatestTransactionFieldsByNote,
 } from '~/lib/repositories/transactionsRepository';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type {
   Account,
@@ -58,7 +59,18 @@ import {
   normalizeMoneyAmount,
 } from '~/utils/formatters';
 import { perfInteraction } from '~/utils/perfTrace';
+import {
+  activeHashtagQuery,
+  completeHashtag,
+  extractHashtags,
+  formatTagList,
+  normalizeTagName,
+  snapTagCasing,
+  suggestTags,
+  tagKey,
+} from '~/utils/tags';
 
+import { useTagUsage } from '../../tags/hooks/useTagUsage';
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
 import { matchCategoryByKeywords } from '../utils/categoryKeywords';
 import { categorizeFromHistory } from '../utils/historyCategorizer';
@@ -99,6 +111,8 @@ export interface ExpandToDetailedValues {
   toAccountId: string | null;
   categoryId: string | null;
   note: string;
+  /** The "#tags" typed so far. */
+  tags: string[];
 }
 
 type SheetType = Extract<TransactionType, 'expense' | 'income'>;
@@ -311,6 +325,35 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 14,
   },
+  tagStrip: {
+    flexGrow: 0,
+    marginTop: 10,
+    marginHorizontal: -16,
+  },
+  tagStripContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+  },
+  tagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1,
+    maxWidth: 220,
+  },
+  tagPillNew: {
+    borderStyle: 'dashed',
+  },
+  tagPillText: {
+    fontFamily: FONT.semibold,
+    fontSize: 13,
+    lineHeight: 17,
+  },
 });
 
 const HEADER_EXPENSE_COLOR = '#E25A6A';
@@ -522,6 +565,32 @@ export function QuickAddSheet({
   const parsedLive = useMemo(() => parseQuickInput(text), [text]);
   const parsedSettled = useMemo(() => parseQuickInput(settledText), [settledText]);
 
+  // Hashtags (utils/tags.ts): the "#tag" being typed at the end of the text
+  // offers the tags already in use, and a new one. Saved tags take the
+  // spelling already in use.
+  const { usage: tagUsage, spellings: tagSpellings } = useTagUsage();
+  const hashtagQuery = useMemo(() => activeHashtagQuery(text), [text]);
+  const typedTag = hashtagQuery ? normalizeTagName(hashtagQuery.query) : null;
+  const tagSuggestions = useMemo(() => {
+    if (!hashtagQuery) return [];
+    const others = parsedLive.tags.filter((tag) => !typedTag || tagKey(tag) !== tagKey(typedTag));
+    return suggestTags(tagUsage, hashtagQuery.query, others, 6);
+  }, [hashtagQuery, parsedLive.tags, tagUsage, typedTag]);
+  const offerNewTag =
+    typedTag !== null &&
+    !tagSpellings.has(tagKey(typedTag)) &&
+    !tagSuggestions.some((tag) => tagKey(tag.name) === tagKey(typedTag));
+  const showTagStrip = hashtagQuery !== null && (tagSuggestions.length > 0 || offerNewTag);
+  const savedTags = useMemo(
+    () => snapTagCasing(parsedLive.tags, tagSpellings),
+    [parsedLive.tags, tagSpellings],
+  );
+  // The tags typed so far, but not the one still being typed.
+  const finishedTags = useMemo(
+    () => (typedTag ? savedTags.filter((tag) => tagKey(tag) !== tagKey(typedTag)) : savedTags),
+    [savedTags, typedTag],
+  );
+
   // Clear manual category override once the user types over the description
   // anchored when they last picked a category.
   useEffect(() => {
@@ -693,8 +762,15 @@ export function QuickAddSheet({
       sentiment: 'neutral',
       accountId: effectiveAccountId,
       categoryId: activeCategoryId,
+      ...(savedTags.length > 0 ? { tags: savedTags } : {}),
     };
     perfInteraction('quick_add_save', { txCount: transactions.length });
+    if (savedTags.length > 0) {
+      void trackEvent(AnalyticsEvents.TRANSACTION_TAGGED, {
+        source: 'quick_entry',
+        count: savedTags.length,
+      });
+    }
     // Start the close animation IMMEDIATELY so the user gets instant feedback.
     // Defer the (potentially heavy) onSubmit to the next macrotask so it runs
     // alongside the close animation, not blocking either the animation kickoff
@@ -711,6 +787,7 @@ export function QuickAddSheet({
     parsedLive.amount,
     parsedLive.note,
     entryCurrency,
+    savedTags,
     submitDisabled,
     transactions.length,
     type,
@@ -728,7 +805,10 @@ export function QuickAddSheet({
   const handleSuggestionPress = useCallback(
     (suggestion: string) => {
       void triggerHaptic('selection');
-      const nextText = replaceNoteInQuickInput(text, suggestion);
+      // The note is swapped; the tags typed stay at the end.
+      const { text: untagged, tags: typedTags } = extractHashtags(text);
+      const replaced = replaceNoteInQuickInput(untagged, suggestion);
+      const nextText = typedTags.length > 0 ? `${replaced} ${formatTagList(typedTags)}` : replaced;
       setText(nextText);
       setSettledText(nextText);
       setNoteSuggestions([]);
@@ -813,6 +893,7 @@ export function QuickAddSheet({
       // the inferred/default one, so the full editor opens like the + FAB.
       categoryId: manualCategoryId ?? null,
       note: parsedLive.note.trim(),
+      tags: savedTags,
     };
     onExpandToDetailed(values);
   }, [
@@ -822,8 +903,20 @@ export function QuickAddSheet({
     onExpandToDetailed,
     parsedLive.amount,
     parsedLive.note,
+    savedTags,
     type,
   ]);
+
+  const handleTagSuggestionPress = useCallback(
+    (tag: string) => {
+      if (!hashtagQuery) return;
+      void triggerHaptic('selection');
+      const nextText = completeHashtag(text, hashtagQuery, tag);
+      setText(nextText);
+      setSettledText(nextText);
+    },
+    [hashtagQuery, text],
+  );
 
   const handleOpenCurrencyPicker = useCallback(() => {
     void triggerHaptic('selection');
@@ -1014,7 +1107,7 @@ export function QuickAddSheet({
                     onSubmitEditing={handleSubmit}
                     style={[styles.primaryInput, { color: themeColors.text }]}
                   />
-                  {noteSuggestions.length > 0 ? (
+                  {noteSuggestions.length > 0 && !hashtagQuery ? (
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -1067,6 +1160,63 @@ export function QuickAddSheet({
                   />
                 </Pressable>
               </View>
+
+              {showTagStrip ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="always"
+                  style={styles.tagStrip}
+                  contentContainerStyle={styles.tagStripContent}
+                >
+                  {tagSuggestions.map((tag, index) => {
+                    const best = index === 0;
+                    return (
+                      <Pressable
+                        key={tagKey(tag.name)}
+                        onPress={() => handleTagSuggestionPress(tag.name)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`#${tag.name}`}
+                        style={[
+                          styles.tagPill,
+                          {
+                            backgroundColor: best ? `${themeColors.primary}14` : 'transparent',
+                            borderColor: best
+                              ? `${themeColors.primary}55`
+                              : `${themeColors.border}`,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[styles.tagPillText, { color: themeColors.primary }]}
+                          numberOfLines={1}
+                        >
+                          {`#${tag.name}`}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                  {offerNewTag && typedTag ? (
+                    <Pressable
+                      onPress={() => handleTagSuggestionPress(typedTag)}
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('tags.create', { tag: typedTag })}
+                      style={[
+                        styles.tagPill,
+                        styles.tagPillNew,
+                        { borderColor: `${themeColors.primary}88` },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.tagPillText, { color: themeColors.primary }]}
+                        numberOfLines={1}
+                      >
+                        {I18n.t('tags.create', { tag: typedTag })}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </ScrollView>
+              ) : null}
 
               <View style={styles.summaryRow}>
                 <Pressable
@@ -1124,6 +1274,26 @@ export function QuickAddSheet({
                         {activeCategoryLabel}
                       </Text>
                     </Pressable>
+                  </>
+                ) : null}
+                {/* The tags this entry gets, once one is finished (the one
+                    being typed shows in the strip above). */}
+                {finishedTags.length > 0 ? (
+                  <>
+                    <Text style={styles.summarySep}>·</Text>
+                    <Text
+                      style={[
+                        styles.summaryText,
+                        styles.summaryTextFlexible,
+                        { color: themeColors.primary },
+                      ]}
+                      numberOfLines={1}
+                      accessibilityLabel={I18n.t('tags.row_label', {
+                        tags: finishedTags.join(', '),
+                      })}
+                    >
+                      {formatTagList(finishedTags)}
+                    </Text>
                   </>
                 ) : null}
               </View>

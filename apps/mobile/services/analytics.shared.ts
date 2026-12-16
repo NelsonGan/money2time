@@ -271,6 +271,14 @@ export const GA4_ONLY_EVENTS = {
   // `source`: settings | offer (the one-time offer after a first entry).
   TRANSACTION_LOCATIONS_TOGGLED: 'Transaction Locations Toggled',
   SPENDING_MAP_OPENED: 'Spending Map Opened',
+  // Tags (utils/tags.ts). `source`: quick_entry | editor | bulk; `count` is how
+  // many tags the save put on (bulk: entries changed).
+  TRANSACTION_TAGGED: 'Transaction Tagged',
+  // `count` is the tags shown in the first period.
+  TAGS_OPENED: 'Tags Opened',
+  // `count` is the entries rewritten.
+  TAG_RENAMED: 'Tag Renamed',
+  TAG_DELETED: 'Tag Deleted',
   // The one-time "Turn on Locations?" offer is on screen; once per install at most.
   LOCATIONS_OFFER_SHOWN: 'Locations Offer Shown',
   // Album members and shared albums
@@ -417,6 +425,7 @@ const FEATURE_BY_EVENT = {
   [GA4_ONLY_EVENTS.ITEM_CREATED]: 'items',
   [GA4_ONLY_EVENTS.LEDGER_CREATED]: 'ledgers',
   [GA4_ONLY_EVENTS.TRANSACTION_LOCATION_SET]: 'locations',
+  [GA4_ONLY_EVENTS.TRANSACTION_TAGGED]: 'tags',
 } as const satisfies Partial<Record<AnalyticsEventName, string>>;
 
 export type ProductFeature = (typeof FEATURE_BY_EVENT)[keyof typeof FEATURE_BY_EVENT];

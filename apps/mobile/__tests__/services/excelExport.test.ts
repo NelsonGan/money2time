@@ -44,6 +44,7 @@ function transaction(overrides: Partial<TransactionWithRelations> = {}): Transac
     placeAddress: null,
     placeId: null,
     placeCategory: null,
+    tags: [],
     reportingCurrency: 'MYR',
     reportingAmount: 12.5,
     fxRate: 1,
@@ -229,7 +230,7 @@ describe('buildExcelSheets', () => {
         ],
       }),
     )[0].rows;
-    expect(rows.map((row) => row[14])).toEqual(['No', 'Yes']);
+    expect(rows.map((row) => row[15])).toEqual(['No', 'Yes']);
   });
 
   it('writes the details next to the note', () => {
@@ -238,6 +239,19 @@ describe('buildExcelSheets', () => {
     )[0].rows;
     expect(row[11]).toBe('Dinner');
     expect(row[12]).toBe('With Aisha, split later');
+  });
+
+  it('writes the tags after the details, as "#tag" words', () => {
+    const [tagged, untagged] = buildExcelSheets(
+      data({
+        transactions: [
+          transaction({ date: '2026-01-01', tags: ['japan2026', 'work'] }),
+          transaction({ date: '2026-01-02' }),
+        ],
+      }),
+    )[0].rows;
+    expect(tagged?.[13]).toBe('#japan2026 #work');
+    expect(untagged?.[13]).toBe('');
   });
 
   it('resolves the transfer account names', () => {

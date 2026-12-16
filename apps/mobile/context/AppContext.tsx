@@ -405,6 +405,7 @@ import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
+import { NO_TAGS, normalizeTags, sameTags, tagUsageIndexOf } from '~/utils/tags';
 import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
@@ -791,7 +792,13 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     transactionId: string,
     fields: Pick<
       CreateTransactionInput,
-      'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable' | 'accountId'
+      | 'details'
+      | 'receiptUri'
+      | 'extraReceiptUris'
+      | 'sentiment'
+      | 'reimbursable'
+      | 'accountId'
+      | 'tags'
     > &
       Partial<TransactionLocationInput>,
   ) => void;
@@ -842,6 +849,12 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    */
   getAlbumIdByTransaction: () => ReadonlyMap<string, string>;
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
+  /**
+   * Tag spellings in use, by key (utils/tags.ts), read when needed: a screen
+   * that only snaps a typed tag's casing does not re-render with every
+   * transaction change.
+   */
+  getTagSpellings: () => ReadonlyMap<string, string>;
   getAlbumStats: (albumId: string) => AlbumStats;
 
   /** Tax Relief: the open ledger's tax profiles and their claims. */
@@ -1346,6 +1359,7 @@ function optimisticPaybackTransfer(input: {
     albumCategoryName: null,
     albumCategoryIcon: null,
     ...NO_TRANSACTION_LOCATION,
+    tags: NO_TAGS,
     recurrencePattern: 'none',
     recurrenceInterval: 1,
     recurrenceEndDate: null,
@@ -3736,6 +3750,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return membership.transactionIdsByAlbum;
   }, []);
 
+  const getTagSpellings = useCallback(
+    (): ReadonlyMap<string, string> => tagUsageIndexOf(transactionsRef.current).spellings,
+    [],
+  );
+
   const getAlbumIdByTransaction = useCallback((): ReadonlyMap<string, string> => {
     const entryIds = getAlbumEntryIds();
     const membership = albumMembershipRef.current!;
@@ -3956,6 +3975,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           normalizedInput.placeId,
           normalizedInput.placeCategory,
         ),
+        tags: normalizeTags(normalizedInput.tags ?? []),
         recurrencePattern: 'none',
         recurrenceInterval: 1,
         recurrenceEndDate: null,
@@ -4087,6 +4107,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           normalizedInput.placeId,
           normalizedInput.placeCategory,
         ),
+        tags: normalizeTags(normalizedInput.tags ?? []),
         recurrencePattern: 'none',
         recurrenceInterval: 1,
         recurrenceEndDate: null,
@@ -4558,7 +4579,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const input = inputById.get(tx.id);
             if (!input) return tx;
             const relations = relationById.get(tx.id);
-            const updated = { ...tx, ...input, updatedAt: nextUpdatedAt };
+            const updated = {
+              ...tx,
+              ...input,
+              tags: 'tags' in input ? normalizeTags(input.tags ?? []) : tx.tags,
+              updatedAt: nextUpdatedAt,
+            };
             if ('accountId' in input && relations) updated.accountName = relations.accountName;
             if ('fromAccountId' in input && relations) {
               updated.fromAccountName = relations.fromAccountName;
@@ -5219,8 +5245,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           extraReceiptUris: input.extraReceiptUris ?? [],
           sentiment: input.sentiment ?? 'neutral',
           reimbursable: input.reimbursable ?? false,
-          // Where it happened is the user's own too, never sent to the group.
+          // Where it happened is the user's own too, never sent to the group,
+          // and so are its tags.
           ...locationInputOf(input),
+          ...(input.tags ? { tags: normalizeTags(input.tags) } : null),
         };
         const current = existingId
           ? transactionsRef.current.find((tx) => tx.id === existingId)
@@ -5234,6 +5262,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               receiptListColumnValue(entry.extraReceiptUris) ||
             (current.sentiment ?? 'neutral') !== entry.sentiment ||
             (current.reimbursable ?? false) !== entry.reimbursable ||
+            (entry.tags !== undefined && !sameTags(current.tags, entry.tags)) ||
             locationChanges(current, entry))
         ) {
           // The fields that are the user's own, on the entry they already
@@ -5247,6 +5276,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             sentiment: entry.sentiment,
             reimbursable: entry.reimbursable,
             ...locationInputOf(entry),
+            ...(entry.tags !== undefined ? { tags: entry.tags } : null),
           });
         }
         projectGroup(groupId, env, { expenseId: id, hints: { entry } });
@@ -5325,7 +5355,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactionId: string,
       fields: Pick<
         CreateTransactionInput,
-        'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable' | 'accountId'
+        | 'details'
+        | 'receiptUri'
+        | 'extraReceiptUris'
+        | 'sentiment'
+        | 'reimbursable'
+        | 'accountId'
+        | 'tags'
       > &
         Partial<TransactionLocationInput>,
     ) => {
@@ -5339,6 +5375,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           sentiment: fields.sentiment ?? 'neutral',
           reimbursable: fields.reimbursable ?? false,
           ...locationInputOf(fields),
+          ...(fields.tags ? { tags: fields.tags } : null),
         });
         if (fields.accountId && fields.accountId !== tx.accountId) {
           setGroupEntryAccount(transactionId, fields.accountId);
@@ -6216,6 +6253,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         albumCategoryName: null,
         albumCategoryIcon: null,
         ...NO_TRANSACTION_LOCATION,
+        tags: NO_TAGS,
         recurrencePattern: 'none',
         recurrenceInterval: 1,
         recurrenceEndDate: null,
@@ -6427,6 +6465,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           normalizedInput.placeId,
           normalizedInput.placeCategory,
         ),
+        tags: normalizeTags(normalizedInput.tags ?? []),
         recurrencePattern: 'none',
         recurrenceInterval: 1,
         recurrenceEndDate: null,
@@ -9183,6 +9222,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             getAlbumOwnedTransactionIds,
             getAlbumEntryIds,
             getAlbumIdByTransaction,
+            getTagSpellings,
             getAlbumTransactions,
             getAlbumStats,
             taxProfiles,
@@ -9354,6 +9394,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       getAlbumOwnedTransactionIds,
       getAlbumEntryIds,
       getAlbumIdByTransaction,
+      getTagSpellings,
       getAlbumTransactions,
       getAlbumStats,
       taxProfiles,

@@ -1305,6 +1305,8 @@
       "allAccounts": "सभी खाते",
       "feeling": "एहसास",
       "allFeelings": "कोई भी एहसास",
+      "tag": "टैग",
+      "allTags": "सभी टैग",
       "feelings": {
         "happy": "अच्छा लगा",
         "neutral": "कुछ खास नहीं",

@@ -1305,6 +1305,8 @@
       "allAccounts": "Alle rekeningen",
       "feeling": "Gevoel",
       "allFeelings": "Elk gevoel",
+      "tag": "Tag",
+      "allTags": "Alle tags",
       "feelings": {
         "happy": "Voelde goed",
         "neutral": "Neutraal",

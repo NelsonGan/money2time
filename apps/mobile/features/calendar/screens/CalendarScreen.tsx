@@ -36,6 +36,7 @@ import {
   type InsightsCategoryPickerData,
 } from '~/features/insights/categoryPickerData';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
+import { SearchTagStrip } from '~/features/tags/components/SearchTagStrip';
 import {
   ActivitySearchRow,
   ActivityTransactionList,
@@ -52,6 +53,7 @@ import {
   MONTH_PAGER_TOTAL_SLOTS,
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
+import { tagsOfSelection } from '~/features/transactions/lib/bulkEdit';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import {
@@ -1964,6 +1966,12 @@ export function CalendarScreen({
               onToggleDaySelection={toggleDaySelection}
               emptyTitle={I18n.t('transactions.empty_search_title')}
               emptyMessage={I18n.t('transactions.empty_search_message')}
+              listHeaderComponent={
+                <SearchTagStrip
+                  query={debouncedSearchQuery.trim()}
+                  onOpenTag={(tag) => rootNavigation.navigate('TagDetail', { tag })}
+                />
+              }
               locale={activeLocale}
               compactItems
               disableItemAnimations
@@ -1986,6 +1994,9 @@ export function CalendarScreen({
       <BulkEditTransactionsSheet
         visible={showBulkUpdate}
         selectedCount={selectedTransactionCount}
+        selectionTags={tagsOfSelection(
+          selectedTransactionIds.map((id) => selectedTransactionById.get(id)),
+        )}
         categoryTypes={NO_BULK_CATEGORY_TYPES}
         offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}

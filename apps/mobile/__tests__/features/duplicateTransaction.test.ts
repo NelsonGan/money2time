@@ -40,6 +40,7 @@ function makeTransaction(
     reimbursementTransactionId: 'tx-refund',
     reimbursementOfId: null,
     countsAsExpense: false,
+    tags: [],
     createdAt: '2026-03-14T00:00:00.000Z',
     updatedAt: '2026-03-14T00:00:00.000Z',
     deletedAt: null,
@@ -121,6 +122,13 @@ describe('buildDuplicateInput', () => {
     };
     expect(buildDuplicateInput(makeTransaction(place), '2026-04-01')).toMatchObject(place);
     expect('latitude' in buildDuplicateInput(makeTransaction(), '2026-04-01')).toBe(false);
+  });
+
+  it('keeps the tags of a tagged entry, and adds none to an untagged one', () => {
+    expect(
+      buildDuplicateInput(makeTransaction({ tags: ['japan2026', 'work'] }), '2026-04-01').tags,
+    ).toEqual(['japan2026', 'work']);
+    expect('tags' in buildDuplicateInput(makeTransaction(), '2026-04-01')).toBe(false);
   });
 
   it('leaves the FX snapshot to be retaken at write time', () => {

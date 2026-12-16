@@ -1305,6 +1305,8 @@
       "allAccounts": "全部账户",
       "feeling": "感受",
       "allFeelings": "任何感受",
+      "tag": "标签",
+      "allTags": "全部标签",
       "feelings": {
         "happy": "花得值",
         "neutral": "说不上",

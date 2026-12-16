@@ -3,6 +3,7 @@ import {
   NO_TRANSACTION_LOCATION,
   type TransactionWithRelations,
 } from '~/types';
+import { NO_TAGS } from '~/utils/tags';
 
 import { paidFrom } from './groupDebts';
 
@@ -172,6 +173,7 @@ export function groupPaymentRows(
     albumCategoryName: null,
     albumCategoryIcon: null,
     ...NO_TRANSACTION_LOCATION,
+    tags: NO_TAGS,
     createdAt: item.createdAt,
     updatedAt: item.createdAt,
     deletedAt: null,

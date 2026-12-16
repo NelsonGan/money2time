@@ -38,6 +38,7 @@ function makeTx(id: string, date: string): TransactionWithRelations {
     placeAddress: null,
     placeId: null,
     placeCategory: null,
+    tags: [],
     reportingCurrency: 'USD',
     reportingAmount: 0,
     fxRate: 1,

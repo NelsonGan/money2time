@@ -84,6 +84,7 @@ interface SettingsStackProps {
   onOpenTutorials: () => void;
   /** The Spending map is a root screen (full-bleed map, above the tab bar). */
   onOpenSpendingMap: () => void;
+  onOpenTags: () => void;
   onOpenEditTransaction: (transaction: TransactionWithRelations) => void;
   onOpenAddTransaction: () => void;
   onScreenChange?: (screen: string) => void;
@@ -106,6 +107,7 @@ function SettingsHomeRoute({
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
+  onOpenTags,
 }: SettingsStackRouteProps<'SettingsHome'> & {
   scrollToTopToken: number;
   onOpenProPaywall: (source: string) => void;
@@ -113,6 +115,7 @@ function SettingsHomeRoute({
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
   onOpenSpendingMap: () => void;
+  onOpenTags: () => void;
 }) {
   return (
     <SettingsScreen
@@ -125,6 +128,7 @@ function SettingsHomeRoute({
       onOpenAlbums={() => requestOpenAlbumsTab('albums')}
       onOpenGroups={() => requestOpenAlbumsTab('groups')}
       onOpenSpendingMap={onOpenSpendingMap}
+      onOpenTags={onOpenTags}
       onOpenExchangeRates={() => navigation.navigate('ExchangeRates')}
       onOpenCategories={() => navigation.navigate('Categories')}
       onOpenRecurring={() => navigation.navigate('Recurring')}
@@ -174,6 +178,7 @@ export function SettingsStack({
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
+  onOpenTags,
   onOpenEditTransaction,
   onOpenAddTransaction,
   onScreenChange,
@@ -254,6 +259,7 @@ export function SettingsStack({
               onOpenInstalments={onOpenInstalments}
               onOpenTutorials={onOpenTutorials}
               onOpenSpendingMap={onOpenSpendingMap}
+              onOpenTags={onOpenTags}
             />
           );
         }}

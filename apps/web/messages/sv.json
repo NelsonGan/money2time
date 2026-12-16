@@ -1305,6 +1305,8 @@
       "allAccounts": "Alla konton",
       "feeling": "Känsla",
       "allFeelings": "Valfri känsla",
+      "tag": "Tagg",
+      "allTags": "Alla taggar",
       "feelings": {
         "happy": "Kändes bra",
         "neutral": "Varken eller",

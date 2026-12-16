@@ -58,6 +58,7 @@ import {
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
+import { tagsOfSelection } from '~/features/transactions/lib/bulkEdit';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
@@ -1471,6 +1472,9 @@ export function InsightsDrilldownScreen({
       <BulkEditTransactionsSheet
         visible={showBulkUpdate}
         selectedCount={selectedTransactionCount}
+        selectionTags={tagsOfSelection(
+          selectedTransactionIds.map((id) => payloadTransactionById.get(id)),
+        )}
         categoryTypes={selectionCategoryTypes}
         offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}

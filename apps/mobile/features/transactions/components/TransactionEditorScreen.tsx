@@ -115,6 +115,7 @@ import { useCurrentPlace } from '~/features/places/hooks/useCurrentPlace';
 import { toTransactionLocation } from '~/features/places/lib/placeLocation';
 import { selfMemberIdFor } from '~/features/sharedLedgers/lib/entryStamp';
 import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
+import { AddTagChip, TagChip, TagPickerSheet } from '~/features/tags';
 import {
   NumpadPanel,
   ReceiptViewerModal,
@@ -212,6 +213,15 @@ import {
   type RepeatingPattern,
   storedRecurrenceOf,
 } from '~/utils/recurringRules';
+import {
+  editTags,
+  hasTag,
+  MAX_TAGS_PER_ENTRY,
+  snapTagCasing,
+  takeTrailingHashtag,
+  trackHashtagTyping,
+  type TypedHashtag,
+} from '~/utils/tags';
 import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
 type ActiveField =
@@ -368,6 +378,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  tagRowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingRight: 16,
+  },
   accountChip: {
     maxWidth: 150,
   },
@@ -474,6 +490,8 @@ interface TransactionEditorInitialValues {
   memberId: string | null;
   /** Where it happened, or null. */
   location?: TransactionLocation | null;
+  /** Hashtags without the "#" (utils/tags.ts). */
+  tags?: readonly string[];
 }
 
 /** What a save carries beside the transaction itself. */
@@ -847,6 +865,7 @@ export function TransactionEditorScreen({
     quickEntryPrefs,
     getReceiptCount,
     getUnpaidSplitBillCount,
+    getTagSpellings,
   } = useApp();
   const { checkLimit, requirePro, isPro } = useProGate();
 
@@ -1007,6 +1026,25 @@ export function TransactionEditorScreen({
   const [transferFxModalVisible, setTransferFxModalVisible] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(initialCategorySelectionId);
   const [note, setNote] = useState(initialValues?.note ?? '');
+  // Hashtags, on every entry but not on a recurring rule. A "#tag" typed
+  // into the note moves here as the space after it is typed (or at save, the
+  // last one); the sheet edits them directly. Text already in the note (an
+  // imported "Room #4B") is never turned into a tag.
+  const tagsEnabled = useStickyNumpad;
+  const [tags, setTags] = useState<string[]>(() => [...(initialValues?.tags ?? [])]);
+  const [tagSheetVisible, setTagSheetVisible] = useState(false);
+  const tagsRef = useRef(tags);
+  tagsRef.current = tags;
+  const tagsEnabledRef = useRef(tagsEnabled);
+  tagsEnabledRef.current = tagsEnabled;
+  const getTagSpellingsRef = useRef(getTagSpellings);
+  getTagSpellingsRef.current = getTagSpellings;
+  const noteRef = useRef(note);
+  noteRef.current = note;
+  // The "#tag" being typed in the note (trackHashtagTyping), and the last
+  // one taken out of it, in case the field hands back its text from before.
+  const noteTypingRef = useRef<TypedHashtag | null>(null);
+  const noteTakenRef = useRef<{ from: string; to: string } | null>(null);
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
   const [details, setDetails] = useState(initialValues?.details ?? '');
@@ -2711,7 +2749,14 @@ export function TransactionEditorScreen({
       ? Number(amount)
       : normalizeMoneyAmount(Number(amount));
     const amountDraft = amount.trim();
-    const normalizedNote = note.trim();
+    // A "#tag" the user is still typing at the end of the note joins the
+    // tags, when there is room for it.
+    const noteTags =
+      tagsEnabled && tags.length < MAX_TAGS_PER_ENTRY
+        ? takeTrailingHashtag(note, noteTypingRef.current)
+        : { text: note, tags: [] };
+    const savedTags = editTags(tags, snapTagCasing(noteTags.tags, getTagSpellings()));
+    const normalizedNote = noteTags.text.trim();
     const fallbackDefaultNote =
       autoNoteFromCategoryRef.current?.trim() || categoryPreview?.name?.trim() || '';
     const resolvedNote = normalizedNote.length > 0 ? normalizedNote : fallbackDefaultNote || null;
@@ -2890,6 +2935,12 @@ export function TransactionEditorScreen({
           reimbursable: type === 'expense' ? reimbursable : false,
           ...locationPayload(),
         };
+        preparedSubmitPayload = submitPayload;
+      }
+
+      // A recurring rule has no tags; every entry saved from here does.
+      if (submitPayload && tagsEnabled) {
+        submitPayload = { ...submitPayload, tags: savedTags };
         preparedSubmitPayload = submitPayload;
       }
 
@@ -3094,12 +3145,25 @@ export function TransactionEditorScreen({
         }
       }
 
+      // Tags this save puts on: all of a new entry's (Quick entry's too, when
+      // it opened the editor), and an edited entry's new ones (utils/tags.ts).
+      const addedTagCount = !tagsEnabled
+        ? 0
+        : mode === 'edit'
+          ? savedTags.filter((tag) => !hasTag(initialValues?.tags ?? [], tag)).length
+          : savedTags.length;
       const finishSave = () => {
         for (const path of receiptsToDeleteOnSave(receipts, persistedReceiptsRef.current)) {
           deleteReceiptImage(path);
         }
         if (preparedSubmitPayload) onSubmitReady?.(preparedSubmitPayload);
         void triggerHaptic('success');
+        if (addedTagCount > 0) {
+          void trackEvent(AnalyticsEvents.TRANSACTION_TAGGED, {
+            source: 'editor',
+            count: addedTagCount,
+          });
+        }
         if (locationEventRef.current) {
           void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, {
             source: locationEventRef.current,
@@ -3185,8 +3249,8 @@ export function TransactionEditorScreen({
       // the create off on a short timer (see BULK_CREATE_SUBMIT_DELAY_MS). The
       // create is itself optimistic (the transaction lands in state
       // synchronously and the SQLite write is deferred), so nothing here waits
-      // on the DB. Type / account / category / date / sentiment are kept for
-      // the next entry.
+      // on the DB. Type / account / category / date / sentiment / tags are
+      // kept for the next entry (a trip's entries share its tag).
       if (bulk) {
         // The captured payload already owns the receipt — detach it from the
         // editor without deleting the file, and reset the commit flag so the
@@ -3199,7 +3263,9 @@ export function TransactionEditorScreen({
         setAmount('');
         setAmountExpression('');
         setNote('');
+        noteTypingRef.current = null;
         setDetails('');
+        setTags(savedTags);
         setNoteSuggestions([]);
         setError(null);
         setFieldErrors({});
@@ -3485,6 +3551,7 @@ export function TransactionEditorScreen({
   // Receipt attach rides at the right end of the action row (money-in/out).
   const showReceiptButton = useStickyNumpad && (type === 'expense' || type === 'income');
   const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
+  const showTagButton = tagsEnabled;
   // A transfer's fee. A recurring rule sets it from the Fee row under To instead.
   const showTransferFeeButton = useStickyNumpad && isTransferType;
   // Currency now lives on the amount card, not the action row.
@@ -3692,6 +3759,23 @@ export function TransactionEditorScreen({
   }, [activateField, useStickyNumpad]);
 
   // Toolbar sentiment: neutral -> happy -> sad -> neutral.
+  const openTagSheet = useCallback(() => {
+    void triggerHaptic('selection');
+    // A "#tag" half-typed at the end of the note goes in first, so the sheet
+    // shows it.
+    const pending =
+      tags.length < MAX_TAGS_PER_ENTRY
+        ? takeTrailingHashtag(note, noteTypingRef.current)
+        : { text: note, tags: [] };
+    if (pending.tags.length > 0) {
+      noteTypingRef.current = null;
+      setNote(pending.text);
+      setTags((previous) => editTags(previous, snapTagCasing(pending.tags, getTagSpellings())));
+    }
+    Keyboard.dismiss();
+    setTagSheetVisible(true);
+  }, [getTagSpellings, note, tags.length]);
+
   const cycleSentiment = useCallback(() => {
     void triggerHaptic('selection');
     setSentiment((current) =>
@@ -3772,7 +3856,8 @@ export function TransactionEditorScreen({
     [categoryPreviewById],
   );
 
-  const handleNoteChange = useCallback((nextNote: string) => {
+  const handleNoteChange = useCallback((typedNote: string) => {
+    let nextNote = typedNote;
     // A composing keyboard (Pinyin, Japanese, Korean) still has the half-typed
     // text marked in the field when a suggestion is picked, and the blur in
     // handleSelectNoteSuggestion commits it — firing onChangeText with that text
@@ -3781,9 +3866,32 @@ export function TransactionEditorScreen({
     const resolution = resolveNoteChange(nextNote, pickedNoteRef.current);
     pickedNoteRef.current = null;
     if (resolution.kind === 'keepPick') {
+      noteTypingRef.current = null;
       setNote(resolution.note);
       return;
     }
+    // A keystroke right after a tag was taken out can arrive with the text
+    // from before it (still holding "#tag"): it goes on from the text without.
+    const taken = noteTakenRef.current;
+    noteTakenRef.current = null;
+    if (taken && nextNote !== taken.to && nextNote.startsWith(taken.from)) {
+      nextNote = taken.to + nextNote.slice(taken.from.length);
+    }
+    // A space typed right after a "#tag" the user typed turns it into a chip.
+    const typed = tagsEnabledRef.current
+      ? trackHashtagTyping(noteRef.current, nextNote, noteTypingRef.current)
+      : null;
+    noteTypingRef.current = typed?.typing ?? null;
+    if (typed?.taken && tagsRef.current.length < MAX_TAGS_PER_ENTRY) {
+      const { tags: takenTags, text } = typed.taken;
+      void triggerHaptic('selection');
+      setTags((previous) =>
+        editTags(previous, snapTagCasing(takenTags, getTagSpellingsRef.current())),
+      );
+      noteTakenRef.current = { from: nextNote, to: text };
+      nextNote = text;
+    }
+    noteRef.current = nextNote;
     setNote(nextNote);
     if (autoAlbumCategoryRef.current && !categoryPickedRef.current) {
       const key = albumCategoryForText(nextNote, albumCategoriesRef.current ?? undefined);
@@ -3809,6 +3917,7 @@ export function TransactionEditorScreen({
     (suggestion: string) => {
       if (noteSuggestionsTimerRef.current) clearTimeout(noteSuggestionsTimerRef.current);
       pickedNoteRef.current = suggestion;
+      noteTypingRef.current = null;
       setNote(suggestion);
       setNoteSuggestions([]);
       noteInputRef.current?.blur();
@@ -5816,7 +5925,50 @@ export function TransactionEditorScreen({
                       { color: themeColors.text },
                     ]}
                   />
+                  {/* Tags start here, at the end of the note; once the entry
+                      has some, they get their own row below. */}
+                  {showTagButton && tags.length === 0 ? (
+                    <Pressable
+                      onPress={openTagSheet}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('tags.add')}
+                      className="-my-1 h-8 flex-row items-center gap-1 rounded-full bg-secondary/70 pl-2 pr-2.5 active:opacity-70"
+                    >
+                      <Hash size={14} color={themeColors.textMuted} strokeWidth={2.4} />
+                      <Text variant="caption" tone="muted" numberOfLines={1}>
+                        {I18n.t('tags.add_short')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                 </View>
+                {showTagButton && tags.length > 0 ? (
+                  <>
+                    <View className="h-[1px] bg-border/20" />
+                    <View className="flex-row items-center gap-2.5 py-2.5 pl-4">
+                      <Hash size={16} color={themeColors.textMuted} />
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={styles.tagRowContent}
+                      >
+                        {tags.map((tag) => (
+                          <TagChip
+                            key={tag}
+                            name={tag}
+                            size="sm"
+                            onRemove={() => {
+                              void triggerHaptic('selection');
+                              setTags((previous) => editTags(previous, [], [tag]));
+                            }}
+                          />
+                        ))}
+                        <AddTagChip size="sm" onPress={openTagSheet} />
+                      </ScrollView>
+                    </View>
+                  </>
+                ) : null}
                 {albumNote ? (
                   <>
                     <View className="h-[1px] bg-border/20" />
@@ -6180,6 +6332,14 @@ export function TransactionEditorScreen({
         selectedCategoryId={categoryId}
         onSelect={handleCategorySelect}
       />
+      {showTagButton ? (
+        <TagPickerSheet
+          visible={tagSheetVisible}
+          value={tags}
+          onClose={() => setTagSheetVisible(false)}
+          onChange={setTags}
+        />
+      ) : null}
       {isTransferType ? (
         <TransferFeeSheet
           visible={transferFeeSheetVisible}

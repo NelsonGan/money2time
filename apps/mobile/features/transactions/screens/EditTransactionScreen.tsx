@@ -558,6 +558,7 @@ function TransactionEditor({
             reimbursable: input.reimbursable ?? false,
             accountId: input.accountId ?? transaction.accountId,
             ...locationInputOf(input),
+            ...(input.tags ? { tags: input.tags } : null),
           });
           applyAlbum(input.type);
           return true;
@@ -720,6 +721,7 @@ function TransactionEditor({
           createdBy: transaction.createdBy,
           memberId: transaction.memberId,
           location: locationOfTransaction(transaction),
+          tags: transaction.tags,
         }}
       />
       <TransactionAlbumSheet {...transactionAlbum.sheet} />

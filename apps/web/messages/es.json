@@ -1305,6 +1305,8 @@
       "allAccounts": "Todas las cuentas",
       "feeling": "Sensación",
       "allFeelings": "Cualquier sensación",
+      "tag": "Etiqueta",
+      "allTags": "Todas las etiquetas",
       "feelings": {
         "happy": "Se sintió bien",
         "neutral": "Ni bien ni mal",

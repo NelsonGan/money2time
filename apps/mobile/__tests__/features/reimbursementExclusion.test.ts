@@ -82,6 +82,7 @@ function transaction(overrides: Partial<TransactionWithRelations>): TransactionW
     placeAddress: null,
     placeId: null,
     placeCategory: null,
+    tags: [],
     reportingCurrency: 'USD',
     reportingAmount: overrides.reportingAmount ?? overrides.amount ?? 0,
     fxRate: 1,

@@ -62,6 +62,7 @@ function tx(overrides: Partial<Transaction>): Transaction {
     placeAddress: null,
     placeId: null,
     placeCategory: null,
+    tags: [],
     createdAt: '2026-11-20T04:00:00.000Z',
     updatedAt: '2026-11-20T04:00:00.000Z',
     deletedAt: null,

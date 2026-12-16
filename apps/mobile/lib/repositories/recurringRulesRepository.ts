@@ -129,6 +129,8 @@ export interface CreateInstalmentPlanInput {
     extraReceiptUris?: string[];
     sentiment?: TransactionSentiment;
     reimbursable?: boolean;
+    /** Hashtags (utils/tags.ts); the plan itself has none. */
+    tags?: readonly string[] | null;
   } & Partial<TransactionLocationInput>;
   /**
    * Shared ledgers: whose plan it is (the editor's Belongs to). Left out, the
@@ -525,6 +527,7 @@ class RecurringRulesRepository {
             sentiment: input.firstPayment?.sentiment,
             reimbursable: input.firstPayment?.reimbursable ?? false,
             ...locationInputOf(input.firstPayment ?? {}),
+            tags: input.firstPayment?.tags ?? null,
             instalmentRuleId: ruleId,
             instalmentNumber: 1,
           });

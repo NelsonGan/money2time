@@ -15,6 +15,7 @@ import {
   type TransactionWithRelations,
 } from '~/types';
 import { convert } from '~/utils/currency';
+import { NO_TAGS } from '~/utils/tags';
 
 import { type AlbumCategoryDef, albumCategoryIn, albumCategoryLook } from './albumCategories';
 import { albumCategoryIcon, albumCategoryLabel } from './albumCategoryName';
@@ -78,6 +79,7 @@ export function othersBillRows(
       albumCategoryName: look.name,
       albumCategoryIcon: look.icon,
       ...NO_TRANSACTION_LOCATION,
+      tags: NO_TAGS,
       createdAt: bill.createdAt,
       updatedAt: bill.updatedAt,
       deletedAt: null,
