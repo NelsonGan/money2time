@@ -7,9 +7,6 @@
 // returns the parsed transactions. The OpenRouter key lives only in this
 // Worker's secrets — never in the app.
 
-import type { CreditsEnv } from './assistant/credits';
-import { type AssistantEnv, handleAssistantCancel, handleAssistantCredits, handleAssistantStep } from './assistant/route';
-import { pruneCreditStatements } from './assistant/credits';
 import { AiTrace, type OpenRouterUsage, type PostHogEnv, readSessionId } from './posthog';
 import type { PromptEnv, ResolvedPrompt } from './prompts';
 import {
@@ -42,7 +39,7 @@ import {
 } from './openrouter';
 import { clampReceiptDate, scanToday } from './receiptDate';
 
-export interface Env extends PostHogEnv, PromptEnv, AssistantEnv, CreditsEnv {
+export interface Env extends PostHogEnv, PromptEnv {
   // Rate-limit counters + entitlement cache (schema in apps/cloudflare/d1/receipt-scanner/schema.sql).
   MONEY2TIME_D1_RECEIPT_SCANNER: D1Database;
   OPENROUTER_API_KEY: string;
@@ -179,10 +176,10 @@ interface ScannedTransaction {
 }
 
 // One JSON line per event (keyed by reqId) for Workers Logs.
-export function log(event: string, data: Record<string, unknown>): void {
+function log(event: string, data: Record<string, unknown>): void {
   console.log(JSON.stringify({ event, ...data }));
 }
-export function logError(event: string, data: Record<string, unknown>): void {
+function logError(event: string, data: Record<string, unknown>): void {
   console.error(JSON.stringify({ event, ...data }));
 }
 
@@ -199,19 +196,6 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/notifications/quota') {
       return handleNotifications(request, env, ctx, true);
-    }
-    if (request.method === 'POST' && url.pathname === '/assistant') {
-      if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
-      return handleAssistantStep(request, env, ctx);
-    }
-    if (request.method === 'POST' && url.pathname === '/assistant/credits') {
-      // The same budget as the steps: it reads the session and the account's Pro.
-      if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
-      return handleAssistantCredits(request, env);
-    }
-    if (request.method === 'POST' && url.pathname === '/assistant/cancel') {
-      if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
-      return handleAssistantCancel(request, env);
     }
     if (request.method !== 'POST' || url.pathname !== '/scan') {
       return json({ error: 'not_found' }, 404);
@@ -593,7 +577,6 @@ async function pruneExpired(env: Env): Promise<void> {
       db.prepare('DELETE FROM notification_review_usage WHERE expires_at <= ?1').bind(now),
       db.prepare('DELETE FROM notification_review_charged WHERE expires_at <= ?1').bind(now),
       db.prepare('DELETE FROM quota_overrides WHERE expires_at <= ?1').bind(now),
-      ...pruneCreditStatements(env, now),
     ]);
     log('prune_expired', { now });
   } catch (err) {
@@ -625,7 +608,7 @@ function validate(body: ScanRequest): string | null {
 }
 
 /** The caller's country as Cloudflare places their IP (ISO code), or null. */
-export function requestCountry(request: Request): string | null {
+function requestCountry(request: Request): string | null {
   const country = (request.cf as { country?: unknown } | undefined)?.country;
   return typeof country === 'string' && country ? country : null;
 }
@@ -753,7 +736,7 @@ interface ModelChoice {
 // True when the user's country (Cloudflare's `request.cf.country`) is one
 // where OpenRouter refuses Claude. The refusal follows where the user is, not
 // where the Worker runs: pinning the Worker to Singapore changed nothing.
-export function claudeBlockedIn(env: Env, country: string | null): boolean {
+function claudeBlockedIn(env: Env, country: string | null): boolean {
   if (!country) return false;
   return (env.CLAUDE_BLOCKED_COUNTRIES ?? '')
     .split(',')
@@ -1238,7 +1221,7 @@ function normalizeRow(input: unknown, today: string): ScannedTransaction | null 
   };
 }
 
-export function json(data: unknown, status: number): Response {
+function json(data: unknown, status: number): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },

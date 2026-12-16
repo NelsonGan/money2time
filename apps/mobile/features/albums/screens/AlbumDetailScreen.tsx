@@ -49,13 +49,6 @@ import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
 import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { AssistantFab } from '~/features/assistant/components/AssistantFab';
-import { ASSISTANT_FAB_SIZE } from '~/features/assistant/lib/fabInset';
-import { assistantGroupOf } from '~/features/assistant/lib/groupData';
-import { groupPageFacts } from '~/features/assistant/lib/groupPage';
-import { albumPage } from '~/features/assistant/lib/pageFacts';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { CategoryBreakdownChart } from '~/features/insights/components';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import {
@@ -912,43 +905,10 @@ export function AlbumDetailScreen({
 
   const dateRange = formatAlbumDateRange(stats.startDate, stats.endDate);
 
-  // The Assistant button asks about this album, or, for a shared group, the
-  // whole group: its bills, everyone's share and who owes whom.
-  const assistantAllowed = useAssistantAllowed();
+  // Whether the group settles up in as few payments as possible.
   const groupSimplified = useSyncExternalStore(subscribeAlbumGroups, () =>
     group.share ? groupSimplifiesDebts(group.share.ledgerId) : false,
   );
-  const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (!album || !assistantAllowed) return null;
-    const startDay = stats.startDate?.slice(0, 10) ?? null;
-    const endDay = stats.endDate?.slice(0, 10) ?? null;
-    return albumPage({
-      name: album.name,
-      dates: dateRange || undefined,
-      // As the page shows it: hours in time mode.
-      spent: formatValue(stats.totalSpent),
-      entries: stats.transactionCount,
-      multiDay: !!startDay && !!endDay && startDay !== endDay,
-      hasWage: getTrueHourlyRateForDate(new Date().toISOString()) > 0,
-      group: group.share ? groupPageFacts(assistantGroupOf(group.share, album.name)) : null,
-    });
-    // The group's rows (bills, payments, members, simplify) and the language.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    album,
-    assistantAllowed,
-    dateRange,
-    formatValue,
-    getTrueHourlyRateForDate,
-    group.members,
-    group.share,
-    groupSimplified,
-    sharedBills,
-    sharedSettlements,
-    stats,
-    I18n.locale,
-  ]);
-  useAssistantPage('album', assistantPage);
 
   // An album is deleted from its Edit page, away from the selection's own
   // delete (which only takes entries out). One no longer shared has no Edit
@@ -1499,7 +1459,7 @@ export function AlbumDetailScreen({
         : I18n.t('albums.tab_transactions');
 
   // An archived album takes no new entries until it is brought back.
-  const addFab =
+  const fab =
     isSelectionMode || isArchived || isFrozen ? null : (
       <View pointerEvents="box-none" style={[styles.fab, { bottom: fabBottom }]}>
         <AddFabButton
@@ -1508,25 +1468,6 @@ export function AlbumDetailScreen({
         />
       </View>
     );
-  // The Assistant button, bottom left across from the + and on its centre
-  // line, asking about this album or group. It can be tucked against the
-  // screen's edge, not in the wide layout's panes.
-  const fab = (
-    <>
-      {isSelectionMode ? null : (
-        <View
-          pointerEvents="box-none"
-          style={[
-            styles.assistantFab,
-            { bottom: fabBottom + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2 },
-          ]}
-        >
-          <AssistantFab tab="album" standalone edgeInset={isSplit ? undefined : spacing.lg} />
-        </View>
-      )}
-      {addFab}
-    </>
-  );
 
   // Mounted once first opened (and kept, so they animate closed), not with
   // the page: nobody needs them on the way in.
@@ -2086,14 +2027,7 @@ const styles = StyleSheet.create({
   coverPeople: { position: 'absolute', right: 16 },
   tabBar: { marginTop: -SHEET_OVERLAP, overflow: 'visible' },
   fab: { position: 'absolute', right: spacing.lg, zIndex: 10 },
-  assistantFab: {
-    position: 'absolute',
-    left: spacing.lg,
-    zIndex: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: ASSISTANT_FAB_SIZE,
-  },
+
   splitRow: {
     flex: 1,
     flexDirection: 'row',

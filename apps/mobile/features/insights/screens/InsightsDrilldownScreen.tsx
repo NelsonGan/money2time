@@ -354,7 +354,7 @@ export function InsightsDrilldownScreen({
     member === null
       ? memberName
       : member?.kind === 'person'
-        ? I18n.t('assistant.chart.columns.member_share', { name: memberName })
+        ? I18n.t('albums.bill.member_share', { name: memberName })
         : I18n.t('albums.bill.day_share');
   // The debt view always belongs to the viewer, even after picking someone else.
   const headerName = showingBreakdown ? memberName : me.name;

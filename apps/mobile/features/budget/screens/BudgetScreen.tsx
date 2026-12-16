@@ -438,9 +438,6 @@ function BudgetAlbumRows({
   );
 }
 
-/** Whether the active month is past, current or future; `none` when it has no budget. */
-export type BudgetMonthWhen = 'past' | 'current' | 'future' | 'none';
-
 interface BudgetPagerViewProps {
   onOpenTemplateEditor: (params?: {
     templateId?: string;
@@ -454,8 +451,6 @@ interface BudgetPagerViewProps {
   /** Reports the active month's label so the embedding host (Insights) can
    *  drive the pager from its own header controls. */
   onActiveMonthLabelChange?: (label: string) => void;
-  /** Reports when the active month is, or that it has no budget (for the Assistant's questions). */
-  onActiveMonthWhenChange?: (when: BudgetMonthWhen) => void;
   /** Reports whether the pager is at its first or last month, for the header's arrows. */
   onEdgesChange?: (edges: MonthPagerEdges) => void;
 }
@@ -489,7 +484,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       onCreateCustomBudget,
       onOpenDrilldown,
       onActiveMonthLabelChange,
-      onActiveMonthWhenChange,
       onEdgesChange,
     },
     ref,
@@ -720,28 +714,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
     useEffect(() => {
       onActiveMonthLabelChange?.(monthLabel);
     }, [monthLabel, onActiveMonthLabelChange]);
-
-    // Month keys (YYYY-MM) sort by date; todayKey makes it follow a new month.
-    const thisMonthKey = useMemo(
-      () => budgetPeriodKeyForDate('month', new Date(), clock),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [clock, todayKey],
-    );
-    const activeModel = pageByMonth.get(activeMonth);
-    const activeHasBudget = Boolean(
-      activeModel &&
-      (activeModel.month || activeModel.year || activeModel.weeks.some((week) => week.budget)),
-    );
-    const activeMonthWhen: BudgetMonthWhen = !activeHasBudget
-      ? 'none'
-      : activeMonth < thisMonthKey
-        ? 'past'
-        : activeMonth > thisMonthKey
-          ? 'future'
-          : 'current';
-    useEffect(() => {
-      onActiveMonthWhenChange?.(activeMonthWhen);
-    }, [activeMonthWhen, onActiveMonthWhenChange]);
 
     // Always route through the picker (even with one template) so the Custom
     // one-off option is always reachable. With no template of that period,

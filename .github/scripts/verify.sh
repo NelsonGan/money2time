@@ -21,7 +21,8 @@ else
   grep -q '^apps/web/' <<<"$changed" && apps+=(web)
   grep -q '^apps/app-studio/' <<<"$changed" && apps+=(app-studio)
   for worker in $(grep -oE '^apps/cloudflare/workers/[^/]+' <<<"$changed" | sort -u); do
-    apps+=("${worker#apps/cloudflare/}")
+    # A Worker this branch deletes has nothing left to check.
+    if [ -d "$worker" ]; then apps+=("${worker#apps/cloudflare/}"); fi
   done
 fi
 [ ${#apps[@]} -eq 0 ] && { echo "Nothing changed."; exit 0; }

@@ -44,7 +44,6 @@ import {
   MapPinned,
   Meh,
   MessageCircle,
-  MessageCircleQuestionMark,
   Mic,
   MonitorSmartphone,
   MousePointerClick,
@@ -67,7 +66,6 @@ import {
   SlidersHorizontal,
   Smartphone,
   Smile,
-  Sparkles,
   SplitSquareHorizontal,
   SquarePlus,
   Target,
@@ -207,7 +205,6 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/news': { icon: Newspaper, tone: 'primary' },
   'settings/instalments': { icon: CalendarRange, tone: 'primary' },
   'settings/notifications': { icon: Bell, tone: 'primary' },
-  'settings/assistant': { icon: MessageCircleQuestionMark, tone: 'primary' },
   'settings/pro': { icon: Crown, tone: 'primary' },
   'settings/profile': { icon: UserRound, tone: 'primary' },
   'settings/quick-entry': { icon: Zap, tone: 'primary' },
@@ -231,7 +228,6 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'status/success': { icon: CircleCheck, tone: 'success' },
 
   // ui/ — generic interface chrome
-  'ui/ask': { icon: MessageCircleQuestionMark, tone: 'primary' },
   'ui/calendar': { icon: Calendar, tone: 'primary' },
   'ui/checklist': { icon: ListChecks, tone: 'primary' },
   'ui/eye-off': { icon: EyeOff, tone: 'muted' },
@@ -242,7 +238,6 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'ui/search': { icon: Search, tone: 'primary' },
   'ui/settings': { icon: Settings, tone: 'muted' },
   'ui/share': { icon: Share2, tone: 'primary' },
-  'ui/sparkle': { icon: Sparkles, tone: 'primary' },
 };
 
 /**

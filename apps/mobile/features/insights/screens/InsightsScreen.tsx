@@ -86,10 +86,7 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
-import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
-import { type BudgetMonthWhen, BudgetPagerView } from '~/features/budget/screens';
+import { BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
   type AssetHistoryAccountOverrides,
@@ -2315,17 +2312,13 @@ const InsightsWindowPage = React.memo(
     onScrollNearEnd: (pageData: InsightPageData) => void;
   }) {
     const bottomNavInset = useBottomNavContentInset();
-    // The floating Assistant button sits over the page's trailing corner: the
-    // last row scrolls clear of it (only in the tab shell, where it shows).
-    const assistantFabInset = useAssistantFabInset();
-    const fabInset = bottomNavInset > 0 ? assistantFabInset : 0;
     const reportBottomNavScroll = useBottomNavScrollReporter();
     const contentStyle = useMemo(
       () => ({
         ...INSIGHTS_SCROLL_CONTENT_STYLE,
-        paddingBottom: INSIGHTS_SCROLL_CONTENT_STYLE.paddingBottom + bottomNavInset + fabInset,
+        paddingBottom: INSIGHTS_SCROLL_CONTENT_STYLE.paddingBottom + bottomNavInset,
       }),
-      [bottomNavInset, fabInset],
+      [bottomNavInset],
     );
     const handleScroll = useCallback(
       (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -2622,8 +2615,6 @@ export function InsightsScreen({
   // Budget is a month pager shown in place of the period pager, so the header
   // drives it through this handle.
   const [monthPagerLabel, setMonthPagerLabel] = useState('');
-  // Past, current, future or no budget: what the Assistant's budget questions can ask.
-  const [monthPagerWhen, setMonthPagerWhen] = useState<BudgetMonthWhen>('current');
   // Dims the header's arrow at the pager's first or last month.
   const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
     atStart: false,
@@ -2645,8 +2636,6 @@ export function InsightsScreen({
   const [reviewZoom, setReviewZoom] = useState<ReviewZoom>('week');
   const [reviewFilters, setReviewFilters] = useState<ReviewFilters>(EMPTY_REVIEW_FILTERS);
   const reviewPagerRef = useRef<ReviewPagerViewHandle>(null);
-  // The completed week, month or year the review page shows, for the Assistant.
-  const [reviewPeriodLabel, setReviewPeriodLabel] = useState('');
   const [insightMenuAnchorRect, setInsightMenuAnchorRect] = useState<PeriodPickerAnchorRect | null>(
     null,
   );
@@ -4238,161 +4227,6 @@ export function InsightsScreen({
     : effectivePeriodPreset;
   const displayCurrentPeriodState =
     pendingActivityBreakdownTarget?.periodState ?? currentPeriodState;
-  const assistantAllowed = useAssistantAllowed();
-  // What the page shows, for the floating Assistant button's questions. Each
-  // Insights page is an inner page of the questions ("insights/budget"); one
-  // without questions of its own offers the Insights ones.
-  const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (!assistantAllowed) return null;
-    const type = displaySelectedInsightType;
-    const id = `insights/${type}`;
-    const page = String(I18n.t(`insights.${insightMenuEntryOf(type)}`));
-    if (type === 'budget') {
-      const label = monthPagerLabel;
-      return {
-        id,
-        context: {
-          source: 'budget',
-          description: `Insights page "${page}"${label ? ` for ${label}` : ''}.`,
-          label: page,
-          period: label || undefined,
-        },
-        // What is left to spend, or what may go over, only while the budget runs.
-        facts: { period: label || page, month: monthPagerWhen },
-      };
-    }
-    if (type === 'review') {
-      // Review pages through completed periods on its own rail; the header's
-      // period is the running one, which it never shows.
-      const label = reviewPeriodLabel;
-      return {
-        id,
-        context: {
-          source: 'insights',
-          description: `Insights page "${page}"${label ? ` for ${label}` : ''}.`,
-          label: page,
-          period: label || undefined,
-        },
-        facts: { period: label || undefined },
-      };
-    }
-    // A free user's locked Pro trend shows only its upgrade card, and its page
-    // data is an empty shell: no range and zero figures. Name the period from
-    // the page's own state, as the header does, and share no figures.
-    const locked = !isPro && proTrendTypeSet.has(type);
-    const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
-    const range = locked
-      ? getPeriodRange(
-          displayPeriodPreset,
-          displayCurrentPeriodState.anchorDate,
-          displayCurrentPeriodState.customStart,
-          displayCurrentPeriodState.customEnd,
-          weekStartsOn,
-          monthCycle,
-        )
-      : pageData.range;
-    const period = String(periodLabel(displayPeriodPreset, range, activeLocale));
-    const context = {
-      source: 'insights',
-      description: `Insights page "${page}" for ${period}.`,
-      label: page,
-      period,
-    };
-    if (locked) return { id, context, facts: { period } };
-    if ('categoryRows' in pageData && Array.isArray(pageData.categoryRows)) {
-      const rows = pageData.categoryRows.filter(
-        (row) => Number.isFinite(row.amount) && row.amount > 0,
-      );
-      const total = rows.reduce((sum, row) => sum + row.amount, 0);
-      const top = rows.reduce<(typeof rows)[number] | null>(
-        (best, row) => (!best || row.amount > best.amount ? row : best),
-        null,
-      );
-      const income = type === 'income_breakdown';
-      const share = top && total > 0 ? Math.round((top.amount / total) * 100) : 0;
-      return {
-        id,
-        context: {
-          ...context,
-          // Start-screen questions about a subject are about spending, not income.
-          subject: income || !top ? undefined : top.label,
-          detail: top
-            ? `${top.label} · ${formatAmount(top.amount, settings)} · ${share}%`
-            : undefined,
-        },
-        // A trip's share of one month is no habit: an album on top asks what it went on.
-        facts: income
-          ? { period }
-          : {
-              period,
-              album: top?.album ? top.label : undefined,
-              category: top && !top.album ? top.label : undefined,
-              share: top ? share : undefined,
-            },
-      };
-    }
-    // Each page's own kind of question, about the period it shows.
-    if (pageData.kind === 'analytics') {
-      const spent = formatAmount(pageData.totalExpense, settings);
-      const earned = formatAmount(pageData.totalIncome, settings);
-      const saved =
-        pageData.totalIncome > 0
-          ? ` · ${Math.round((pageData.totalNet / pageData.totalIncome) * 100)}%`
-          : '';
-      return {
-        id,
-        context: { ...context, detail: `${spent} · ${earned}${saved}` },
-        facts: { period },
-      };
-    }
-    if (pageData.kind === 'category_trend') {
-      const category = pageData.selectableCategories.find(
-        (option) => option.id === pageData.selectedCategoryId,
-      )?.label;
-      if (category) {
-        return {
-          id,
-          context: { ...context, subject: category, detail: category },
-          facts: { period, category },
-        };
-      }
-    }
-    if (pageData.kind === 'expense_sentiment') {
-      // Regrets and favourites only once some entries are marked so: with
-      // every entry neutral those questions have nothing to answer.
-      const { happy, neutral, sad } = pageData.totals;
-      return {
-        id,
-        // Shown on the button too, so in the page's own words.
-        context: {
-          ...context,
-          detail: [
-            `${String(I18n.t('review.mood_happy'))} ${happy}`,
-            `${String(I18n.t('review.mood_regret'))} ${sad}`,
-            `${String(I18n.t('review.mood_neutral'))} ${neutral}`,
-          ].join(' · '),
-        },
-        facts: { period, regrets: sad, happy },
-      };
-    }
-    return { id, context, facts: { period } };
-  }, [
-    assistantAllowed,
-    activeLocale,
-    displayCurrentPeriodState,
-    displayPeriodPreset,
-    displaySelectedInsightType,
-    getCachedPageData,
-    isPro,
-    monthCycle,
-    monthPagerLabel,
-    monthPagerWhen,
-    proTrendTypeSet,
-    reviewPeriodLabel,
-    settings,
-    weekStartsOn,
-  ]);
-  useAssistantPage('insights', assistantPage);
   const displayCommittedPageIndex = pendingActivityBreakdownTarget
     ? INSIGHTS_PAGER_CENTER_INDEX
     : committedPageIndex;
@@ -7173,7 +7007,6 @@ export function InsightsScreen({
                     filters={reviewFilters}
                     onFiltersChange={setReviewFilters}
                     onOpenTransaction={onOpenTransaction}
-                    onPeriodLabelChange={setReviewPeriodLabel}
                   />
                 </TransactionsKeptBy>
               ) : isBudgetView ? (
@@ -7185,7 +7018,6 @@ export function InsightsScreen({
                     onCreateCustomBudget={onCreateCustomBudget}
                     onOpenDrilldown={onOpenDrilldown}
                     onActiveMonthLabelChange={setMonthPagerLabel}
-                    onActiveMonthWhenChange={setMonthPagerWhen}
                     onEdgesChange={handleMonthPagerEdgesChange}
                   />
                 </TransactionsKeptBy>

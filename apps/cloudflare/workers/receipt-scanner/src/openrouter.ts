@@ -1,4 +1,4 @@
-// OpenRouter routing shared by the scan path (index.ts) and the assistant.
+// OpenRouter routing for the scan path (index.ts).
 // Kept out of index.ts: the Worker's main module may export only handlers and
 // entrypoints, and workerd refuses to start on an exported constant.
 

@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 
-import { AccountPro } from '../src/accountProEntrypoint.ts';
 import type { Env } from '../src/env.ts';
 import worker from '../src/index.ts';
 import { seal } from '../src/secretBox.ts';
@@ -378,23 +377,4 @@ test('an expired session is rejected with 401 and sliding renewal runs in waitUn
     .run(new Date(Date.now() - 1000).toISOString(), 'sess-1');
   const expired = await f.call('/v1/ledgers?albums=1');
   assert.equal(expired.status, 401);
-});
-
-test('AccountPro.sessionAccount: the account behind a live session token, and whether it has Pro', async (t) => {
-  const { env, db, flushBg } = await fixture(t);
-  const ctx = { waitUntil() {} } as unknown as ExecutionContext;
-  const accounts = new AccountPro(ctx, env);
-  const token = 'raw-token-0123456789abcdef012345';
-  const sig = createHmac('sha256', SECRET).update(token).digest('base64');
-  // u1's purchase is linked to it (pro_links), checked just now.
-  assert.deepEqual(await accounts.sessionAccount(token), { accountId: 'u1', isPro: true });
-  assert.deepEqual(await accounts.sessionAccount(`${token}.${sig}`), { accountId: 'u1', isPro: true });
-  assert.equal(await accounts.sessionAccount(`${token}.forged`), null);
-  assert.equal(await accounts.sessionAccount('no-such-session-token-0123456789'), null);
-  assert.equal(await accounts.sessionAccount(''), null);
-  assert.equal(await accounts.sessionAccount('x'.repeat(5000)), null);
-  // Pro is the account's, not the phone's: without a Pro purchase linked to it, none.
-  db.prepare('UPDATE pro_links SET is_pro = 0 WHERE user_id = ?').run('u1');
-  assert.deepEqual(await accounts.sessionAccount(token), { accountId: 'u1', isPro: false });
-  await flushBg();
 });

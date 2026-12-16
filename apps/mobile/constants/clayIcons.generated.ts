@@ -57,7 +57,6 @@ export const CLAY_ICON_SOURCES = {
   'settings/accounts': require('../assets/clay-icons/settings/accounts.png'),
   'settings/albums': require('../assets/clay-icons/settings/albums.png'),
   'settings/app-lock': require('../assets/clay-icons/settings/app-lock.png'),
-  'settings/assistant': require('../assets/clay-icons/settings/assistant.png'),
   'settings/auto-log': require('../assets/clay-icons/settings/auto-log.png'),
   'settings/budget': require('../assets/clay-icons/settings/budget.png'),
   'settings/categories': require('../assets/clay-icons/settings/categories.png'),
@@ -91,7 +90,6 @@ export const CLAY_ICON_SOURCES = {
   'status/not-allowed': require('../assets/clay-icons/status/not-allowed.png'),
   'status/sorted': require('../assets/clay-icons/status/sorted.png'),
   'status/success': require('../assets/clay-icons/status/success.png'),
-  'ui/ask': require('../assets/clay-icons/ui/ask.png'),
   'ui/calendar': require('../assets/clay-icons/ui/calendar.png'),
   'ui/checklist': require('../assets/clay-icons/ui/checklist.png'),
   'ui/eye-off': require('../assets/clay-icons/ui/eye-off.png'),
@@ -102,7 +100,6 @@ export const CLAY_ICON_SOURCES = {
   'ui/search': require('../assets/clay-icons/ui/search.png'),
   'ui/settings': require('../assets/clay-icons/ui/settings.png'),
   'ui/share': require('../assets/clay-icons/ui/share.png'),
-  'ui/sparkle': require('../assets/clay-icons/ui/sparkle.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type ClayIconName = keyof typeof CLAY_ICON_SOURCES;
