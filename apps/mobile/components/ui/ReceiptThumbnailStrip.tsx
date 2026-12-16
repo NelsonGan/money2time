@@ -39,8 +39,9 @@ interface ReceiptThumbnailStripProps {
  * cannot be.
  */
 function PdfThumbnail({ fileUri, size }: { fileUri: string | null | undefined; size: number }) {
-  const preview = usePdfPreview(fileUri, size);
-  if (!preview) {
+  // Filled by the page's width, so a long receipt stays sharp.
+  const preview = usePdfPreview(fileUri, size, { cover: true });
+  if (!preview.uri) {
     return (
       <View className="flex-1 items-center justify-center gap-0.5">
         <CategoryEmoji icon="document" size={Math.round(size * 0.45)} />
@@ -53,11 +54,12 @@ function PdfThumbnail({ fileUri, size }: { fileUri: string | null | undefined; s
   return (
     <View className="flex-1 bg-white">
       <Image
-        source={{ uri: preview }}
+        source={{ uri: preview.uri }}
         style={{ width: size, height: size }}
         contentFit="cover"
         contentPosition="top"
         transition={120}
+        onError={preview.onError}
         {...REPLAY_PRIVATE}
       />
       <View className="absolute bottom-1 left-1 rounded-md bg-black/55 px-1 py-px">

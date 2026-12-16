@@ -56,8 +56,8 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
   const effectiveReceiptFileUri = receiptFileUri !== brokenUri ? receiptFileUri : null;
   const pdf = !!effectiveReceiptFileUri && isPdfReceipt(effectiveReceiptFileUri);
   // A PDF shows its first page once drawn; the document tile until then.
-  // Sized for the grid's half-width tile.
-  const pdfPreview = usePdfPreview(pdf ? effectiveReceiptFileUri : null, 240);
+  // Sized for the grid's half-width tile, filled by the page's width.
+  const pdfPreview = usePdfPreview(pdf ? effectiveReceiptFileUri : null, 240, { cover: true });
 
   const locale = I18n.locale ?? 'en';
   const title =
@@ -91,15 +91,16 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
       >
         {/* Receipt image, a PDF's first page (a document tile until it is
             drawn), or a placeholder when the file is missing. */}
-        {pdf && pdfPreview ? (
+        {pdf && pdfPreview.uri ? (
           <View style={StyleSheet.absoluteFill} className="bg-white">
             <Image
               {...REPLAY_PRIVATE}
-              source={{ uri: pdfPreview }}
+              source={{ uri: pdfPreview.uri }}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               contentPosition="top"
               transition={120}
+              onError={pdfPreview.onError}
             />
           </View>
         ) : pdf ? (

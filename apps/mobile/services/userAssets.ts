@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system/next';
 
 import { type CardTextTone, customCardDesignFileName } from '~/constants/cardDesigns';
+import { getPdfThumbnailModule } from '~/modules/pdf-thumbnail';
 import { newId } from '~/utils/id';
 
 /**
@@ -278,6 +279,12 @@ export function getReceiptUri(relativePath?: string | null): string | null {
 export function deleteReceiptImage(relativePath?: string | null) {
   if (!relativePath || relativePath.includes('..') || relativePath.startsWith('/')) return;
   const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
+  // A PDF's preview drawings (hooks/usePdfPreview) go with it.
+  if (isPdfReceipt(relativePath)) {
+    void getPdfThumbnailModule()
+      ?.forget(file.uri)
+      .catch(() => {});
+  }
   if (file.exists) file.delete();
 }
 

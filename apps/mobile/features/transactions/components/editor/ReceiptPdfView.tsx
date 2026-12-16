@@ -54,11 +54,12 @@ function PdfCard() {
  * card while it is drawn, and when it cannot be.
  */
 function PdfFirstPage({ fileUri }: { fileUri: string }) {
-  const { height } = useWindowDimensions();
-  const preview = usePdfPreview(fileUri, height);
-  const [broken, setBroken] = useState(false);
-  if (!preview || broken) return <PdfCard />;
-  return <ZoomableReceiptImage fileUri={preview} onError={() => setBroken(true)} />;
+  // The screen's longer side, so turning the phone keeps the same drawing
+  // (and the zoom).
+  const { width, height } = useWindowDimensions();
+  const preview = usePdfPreview(fileUri, Math.max(width, height));
+  if (!preview.uri) return <PdfCard />;
+  return <ZoomableReceiptImage fileUri={preview.uri} onError={preview.onError} />;
 }
 
 /**

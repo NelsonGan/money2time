@@ -274,7 +274,6 @@ import {
 import { settingsRepository } from '~/lib/repositories/settingsRepository';
 import {
   type ManualTaxClaimInput,
-  type TaxClaimFromEntry,
   taxReliefRepository,
 } from '~/lib/repositories/taxReliefRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
@@ -846,12 +845,6 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     },
   ) => void;
   deleteTaxProfile: (id: string) => void;
-  /** Makes an amount from each entry for one line; an entry on another line of the profile moves. */
-  claimTaxTransactions: (
-    profileId: string,
-    reliefKey: string,
-    entries: TaxClaimFromEntry[],
-  ) => void;
   /** Tags an entry to a claim, or (null) takes its tag off; the entry leaves any other claim. */
   tagTaxClaim: (claimId: string, transactionId: string | null) => void;
   addManualTaxClaim: (profileId: string, input: ManualTaxClaimInput) => string;
@@ -3633,14 +3626,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteTaxProfile = useCallback<AppContextValue['deleteTaxProfile']>(
     (id) => runMutation(() => taxReliefRepository.deleteProfile(id), { refresh: refreshTaxRelief }),
-    [refreshTaxRelief, runMutation],
-  );
-
-  const claimTaxTransactions = useCallback<AppContextValue['claimTaxTransactions']>(
-    (profileId, reliefKey, entries) =>
-      runMutation(() => taxReliefRepository.claimTransactions(profileId, reliefKey, entries), {
-        refresh: refreshTaxRelief,
-      }),
     [refreshTaxRelief, runMutation],
   );
 
@@ -9161,7 +9146,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             createTaxProfile,
             updateTaxProfile,
             deleteTaxProfile,
-            claimTaxTransactions,
             tagTaxClaim,
             addManualTaxClaim,
             updateTaxClaim,
@@ -9332,7 +9316,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       createTaxProfile,
       updateTaxProfile,
       deleteTaxProfile,
-      claimTaxTransactions,
       tagTaxClaim,
       addManualTaxClaim,
       updateTaxClaim,
