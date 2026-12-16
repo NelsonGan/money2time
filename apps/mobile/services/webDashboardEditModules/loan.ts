@@ -506,7 +506,7 @@ function planUpdate(tools: PlanTools, current: Account, op: ModuleOp, steps: Edi
             balance,
             annualRatePercent: rateChange.nextRatePercent,
             termMonths: input.loanTermMonths,
-            startDate: input.loanStartDate,
+            startDate: form.startDate,
             todayIso: localDay(lookup.now),
           })
         : null;

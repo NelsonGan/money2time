@@ -1464,7 +1464,7 @@ function AccountEditorSheet({
     const typedInstalment =
       !loanInstalmentAuto &&
       effectiveLoanInstalment != null &&
-      (account.loanMonthlyPayment == null ||
+      (account?.loanMonthlyPayment == null ||
         Math.abs(effectiveLoanInstalment - account.loanMonthlyPayment) > 0.005);
     const fromToday = typedInstalment
       ? null
