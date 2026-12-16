@@ -12,8 +12,6 @@ import {
 } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AlbumDateRangeFields } from '~/features/albums/components/AlbumDateRangeFields';
-import { receiptsPage } from '~/features/assistant/lib/pageFacts';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { ActivitySearchRow } from '~/features/transactions/components/ActivitySearchRow';
 import { ReceiptViewerModal } from '~/features/transactions/components/editor';
 import { removeReceiptAt, replaceReceiptAt } from '~/features/transactions/lib/receiptDraft';
@@ -230,16 +228,6 @@ export function ReceiptsScreen({
     result.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     return result;
   }, [transactions, search, startDate, endDate]);
-
-  // Entries with a receipt, as the page lists them (one card each).
-  const receiptCount = useMemo(
-    () =>
-      transactions.filter((tx) => allReceipts(tx.receiptUri, tx.extraReceiptUris).length > 0)
-        .length,
-    [transactions],
-  );
-  const assistantPage = useMemo<AssistantPage>(() => receiptsPage(receiptCount), [receiptCount]);
-  useAssistantPage('receipts', assistantPage);
 
   // Restart paging from the top whenever the active filters change.
   useEffect(() => {

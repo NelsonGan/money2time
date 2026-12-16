@@ -78,13 +78,6 @@ import {
   EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
-import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
-import { AssistantPageSheet } from '~/features/assistant/components/AssistantPageSheet';
-import { AssistantFabRoomContext, useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
-import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
-import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
-import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
-import { AssistantSettingsScreen } from '~/features/assistant/screens/AssistantSettingsScreen';
 import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
 import { AutoLogLimitPrompt } from '~/features/autoLog/components/AutoLogLimitPrompt';
 import { PaymentAlertSync } from '~/features/autoLog/components/PaymentAlertSync';
@@ -235,7 +228,6 @@ import {
 import { SHARED_NATIVE_STACK_OPTIONS } from '~/navigation/stackOptions';
 import { createNativeStackSwipeHapticListeners } from '~/navigation/swipeBackHaptics';
 import { subscribeRunAddAction } from '~/services/addActionNavigation';
-import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { AnalyticsEvents, setCurrentScreen, trackEvent } from '~/services/analytics';
 import { canApplyNativeColorScheme } from '~/services/appIcon';
 import {
@@ -261,15 +253,13 @@ import {
   markCurrentFeatureAnnouncementsSeen,
   markFeatureAnnouncementSeen,
 } from '~/services/featureAnnouncementState';
-import { refreshFeatureFlagsIfStale } from '~/services/featureFlags';
 import {
   isAnyPromptVisible,
   markPromptHidden,
   markPromptVisible,
 } from '~/services/globalPromptCoordinator';
-import { triggerHaptic } from '~/services/haptics';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
-import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
+import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
@@ -277,6 +267,7 @@ import { subscribeOpenPaywallRequest } from '~/services/paywallNavigation';
 import { initPostHog } from '~/services/posthog';
 import { downscaleReceiptForStorage } from '~/services/receiptImage';
 import { subscribeOpenReceiptSplit } from '~/services/receiptSplitNavigation';
+import { removeAssistantData } from '~/services/removedAssistantData';
 import { recordInsightsView } from '~/services/reviewPrompt';
 import { subscribeOpenScanReview } from '~/services/scanReviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
@@ -580,13 +571,6 @@ interface MainShellScreenProps {
    *  native push) — a safe moment to surface the cloud-backup nudge. */
   onEnterSettingsTab?: () => void;
 }
-
-/** Settings pages that tell the Assistant button what they show, by their screen name. */
-const SETTINGS_ASSISTANT_PAGES: Record<string, string> = {
-  TaxRelief: 'taxRelief',
-  Receipts: 'receipts',
-  Reimbursements: 'reimbursements',
-};
 
 function MainShellScreen({
   navigation,
@@ -1087,15 +1071,6 @@ function MainShellScreen({
     navigation.navigate('SettingsAccounts');
   }, [navigation]);
 
-  const openAssistantFromSettings = useCallback(
-    () =>
-      navigation.navigate('Assistant', {
-        context: { source: 'settings', description: 'Settings, the app settings page.' },
-        // A Settings row opens a page: it slides in from the side like its neighbours.
-        asPage: true,
-      }),
-    [navigation],
-  );
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
@@ -1342,38 +1317,6 @@ function MainShellScreen({
     activeTab === 'recurring' ||
     (activeTab === 'settings' && settingsCurrentScreen === 'Recurring');
   const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
-  // A page with its own + in that corner: Recurring, or Hourly value (a month's wage).
-  const ownPlusOnScreen =
-    recurringOnScreen || (activeTab === 'settings' && settingsCurrentScreen === 'HourlyValue');
-  // The Assistant button floats in the bottom-left corner of every main page,
-  // across from the +; Albums places its own beside its Auto-add card. With
-  // the side rail (iPad, open iPhone Duo) it is an item in the rail instead.
-  // Both open the same sheet about the page on screen.
-  const sideRail = navPlacement === 'side';
-  // A page pushed in Settings (Recurring, Tax Relief…) asks about itself, not Settings.
-  const assistantTab = recurringOnScreen
-    ? 'recurring'
-    : ((activeTab === 'settings' ? SETTINGS_ASSISTANT_PAGES[settingsCurrentScreen] : undefined) ??
-      activeTab);
-  // The page keeps room at its end for the floating button, unless a + in the
-  // other corner already keeps room for that row.
-  const assistantFabNeedsRoom =
-    !sideRail && activeTab !== 'albums' && !showAddFab && !ownPlusOnScreen;
-  const assistantEnabled = useAssistantFabEnabled();
-  const assistantAllowed = useAssistantAllowed();
-  // Flags reload when a screen reads one and they are a day old. The shell
-  // reads the Assistant's and never unmounts, so it asks again whenever the
-  // app comes back: turning the Assistant off reaches an app left open for days.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refreshFeatureFlagsIfStale();
-    });
-    return () => subscription.remove();
-  }, []);
-  const openRailAssistant = useCallback(() => {
-    void triggerHaptic('selection');
-    navigation.navigate('Assistant', { sheetTab: assistantTab });
-  }, [assistantTab, navigation]);
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||
@@ -1442,278 +1385,267 @@ function MainShellScreen({
   }, [activeTab, onVisibleScreenChange, settingsCurrentScreen]);
 
   return (
-    <AssistantFabRoomContext.Provider value={assistantFabNeedsRoom}>
-      <View className="flex-1 bg-background">
-        {/* Margin, not padding, clears the rail: the tab slots are absolutely positioned. */}
-        <View
-          style={[
-            styles.flex,
-            navRailInset > 0 &&
-              (navEdge === 'right' ? { marginRight: navRailInset } : { marginLeft: navRailInset }),
-          ]}
-        >
-          {hostsTab('accounts') ? (
-            <MountedTab
-              name="accounts"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'accounts'}
-              shouldPreload={preloadedTabs.has('accounts')}
-            >
-              <MemoAssetsTab
-                hideBalances={hideAccountBalances}
-                onToggleBalances={toggleHideAccountBalances}
-                resetToAccountsToken={accountsResetToken}
-                onAddItem={openItemEditorFromAssets}
-                onOpenAccountSettings={openAccountSettings}
-                onAddAccount={openNewAccount}
-                renderAccounts={renderAssetsAccounts}
-                renderGoals={renderAssetsGoals}
-                goalsActions={assetsGoalsActions}
-                renderItems={renderAssetsItems}
-              />
-            </MountedTab>
-          ) : null}
-          {hostsTab('calendar') ? (
-            <MountedTab
-              name="calendar"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'calendar'}
-              shouldPreload={preloadedTabs.has('calendar')}
-            >
-              <MemoCalendarScreen
-                resetToCurrentMonthToken={calendarResetToken}
-                goToDayRequest={calendarGoToDayRequest}
-                onOpenTransaction={openTransactionEditor}
-                onOpenTransactionSplitBadge={openTransactionSplitBill}
-                onSelectionModeChange={setIsCalendarSelectionMode}
-                onShowTodayButtonChange={setShowCalendarTodayButton}
-              />
-            </MountedTab>
-          ) : null}
-          {hostsTab('insights') ? (
-            <MountedTab
-              name="insights"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'insights'}
-              shouldPreload={preloadedTabs.has('insights')}
-            >
-              <MemoInsightsScreen
-                resetToCurrentMonthToken={insightsResetToMonthToken}
-                onOpenDrilldown={openInsightsDrilldown}
-                onOpenTransaction={openTransactionEditor}
-                onOpenProPaywall={openInsightsTrendPaywall}
-                onOpenBudgetTemplates={openBudgetTemplates}
-                onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
-                onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
-                onCreateCustomBudget={openCustomBudgetCreator}
-                activityBreakdownInsightRequest={activityBreakdownInsightRequest}
-              />
-            </MountedTab>
-          ) : null}
-          {hostsTab('albums') ? (
-            <MountedTab
-              name="albums"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'albums'}
-              shouldPreload={preloadedTabs.has('albums')}
-            >
-              <MemoAlbumsScreen
-                scrollToTopToken={albumsScrollTopToken}
-                onOpenCreateAlbum={openCreateAlbum}
-                onOpenCreateGroup={openCreateGroup}
-                onOpenAlbumDetail={openAlbumDetail}
-              />
-            </MountedTab>
-          ) : null}
+    <View className="flex-1 bg-background">
+      {/* Margin, not padding, clears the rail: the tab slots are absolutely positioned. */}
+      <View
+        style={[
+          styles.flex,
+          navRailInset > 0 &&
+            (navEdge === 'right' ? { marginRight: navRailInset } : { marginLeft: navRailInset }),
+        ]}
+      >
+        {hostsTab('accounts') ? (
           <MountedTab
-            name="settings"
-            active={activeTab === 'settings'}
-            shouldPreload={preloadedTabs.has('settings')}
+            name="accounts"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'accounts'}
+            shouldPreload={preloadedTabs.has('accounts')}
           >
-            <MemoSettingsStack
-              resetToRootToken={settingsResetToken}
-              scrollToTopToken={settingsScrollTopToken}
-              onOpenRecurringEditor={openRecurringEditor}
-              onOpenItemEditor={openItemEditor}
-              onOpenAccountEditor={openAccountEditor}
-              onOpenPayCreditCard={openPayCreditCard}
-              onOpenCreateGroup={openAccountGroupEditor}
-              onOpenCategoryEditor={openCategoryEditor}
-              onOpenCategoryIconPicker={openCategoryIconPicker}
-              onOpenWageEditor={openWageEditor}
-              onOpenProPaywall={openProPaywall}
-              onOpenSettleUp={openSettleUp}
-              onOpenAssistant={assistantAllowed ? openAssistantFromSettings : undefined}
-              onOpenFriendGroups={openFriendGroups}
-              onOpenInstalments={openInstalments}
-              onOpenTutorials={openTutorials}
-              onOpenSpendingMap={openSpendingMap}
-              onOpenEditTransaction={openTransactionEditor}
-              onOpenAddTransaction={openAddTransactionDetailed}
-              onScreenChange={handleSettingsScreenChange}
+            <MemoAssetsTab
+              hideBalances={hideAccountBalances}
+              onToggleBalances={toggleHideAccountBalances}
+              resetToAccountsToken={accountsResetToken}
+              onAddItem={openItemEditorFromAssets}
+              onOpenAccountSettings={openAccountSettings}
+              onAddAccount={openNewAccount}
+              renderAccounts={renderAssetsAccounts}
+              renderGoals={renderAssetsGoals}
+              goalsActions={assetsGoalsActions}
+              renderItems={renderAssetsItems}
             />
           </MountedTab>
-          {hostsTab('goals') ? (
-            <MountedTab
-              name="goals"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'goals'}
-              shouldPreload={preloadedTabs.has('goals')}
-            >
-              <MemoGoalsTabScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />
-            </MountedTab>
-          ) : null}
-          {hostsTab('recurring') ? (
-            <MountedTab
-              name="recurring"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'recurring'}
-              shouldPreload={preloadedTabs.has('recurring')}
-            >
-              <MemoRecurringScreen
-                onOpenEditor={openRecurringEditor}
-                onOpenSettings={openRecurringSettings}
-              />
-            </MountedTab>
-          ) : null}
-          {hostsTab('instalments') ? (
-            <MountedTab
-              name="instalments"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'instalments'}
-              shouldPreload={preloadedTabs.has('instalments')}
-            >
-              <MemoInstalmentPlansScreen
-                onOpenPlan={openInstalmentPlan}
-                onAddPlan={addInstalmentPlan}
-              />
-            </MountedTab>
-          ) : null}
-          {hostsTab('reimbursements') ? (
-            <MountedTab
-              name="reimbursements"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'reimbursements'}
-              shouldPreload={preloadedTabs.has('reimbursements')}
-            >
-              <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
-            </MountedTab>
-          ) : null}
-          {hostsTab('taxRelief') ? (
-            <MountedTab
-              name="taxRelief"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'taxRelief'}
-              shouldPreload={preloadedTabs.has('taxRelief')}
-            >
-              <MemoTaxReliefScreen />
-            </MountedTab>
-          ) : null}
-          {hostsTab('receipts') ? (
-            <MountedTab
-              name="receipts"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'receipts'}
-              shouldPreload={preloadedTabs.has('receipts')}
-            >
-              <MemoReceiptsScreen
-                onOpenEditTransaction={openTransactionEditor}
-                onOpenSettings={openReceiptSettings}
-              />
-            </MountedTab>
-          ) : null}
-          {hostsTab('settleUp') ? (
-            <MountedTab
-              name="settleUp"
-              resetKey={settings.activeLedgerId}
-              active={activeTab === 'settleUp'}
-              shouldPreload={preloadedTabs.has('settleUp')}
-            >
-              <MemoSettleUpScreen
-                onOpenPerson={openSettleUpPerson}
-                onOpenTransaction={openSettleUpTransaction}
-                onOpenAlbum={openAlbumDetail}
-                onOpenSettings={openSettleUpSettings}
-                onOpenFriendGroups={openFriendGroups}
-                onSplitReceipt={openSettleUpSplitReceipt}
-              />
-            </MountedTab>
-          ) : null}
-        </View>
-
-        {!shouldHideBottomNav ? (
-          <>
-            <TabNav
-              tabs={navTabs}
-              activeTab={activeTab}
-              onTabChange={handleTabChange}
-              onRailPillEnd={setRailPillEnd}
-              onOpenAssistant={sideRail && assistantEnabled ? openRailAssistant : undefined}
+        ) : null}
+        {hostsTab('calendar') ? (
+          <MountedTab
+            name="calendar"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'calendar'}
+            shouldPreload={preloadedTabs.has('calendar')}
+          >
+            <MemoCalendarScreen
+              resetToCurrentMonthToken={calendarResetToken}
+              goToDayRequest={calendarGoToDayRequest}
+              onOpenTransaction={openTransactionEditor}
+              onOpenTransactionSplitBadge={openTransactionSplitBill}
+              onSelectionModeChange={setIsCalendarSelectionMode}
+              onShowTodayButtonChange={setShowCalendarTodayButton}
             />
-            {showAddFab ? (
-              <AddFab
-                railPillEnd={railPillEnd}
-                onPress={handleFabPress}
-                onLongPress={holdAction === 'none' ? undefined : handleFabLongPress}
-                onLongPressEnd={holdIsVoice ? () => voiceHandleRef.current?.stop() : undefined}
-                showVoiceHint={false}
-                accessibilityLabel={I18n.t('onboarding.bootstrap.add_transaction')}
-              />
-            ) : null}
-            {activeTab !== 'albums' ? (
-              <AssistantFabSlot
-                tab={assistantTab}
-                besidePlus={(showAddFab && !sideRail) || ownPlusOnScreen}
-              >
-                {activeTab === 'calendar' && showCalendarTodayButton ? (
-                  <TodayJumpFab onPress={requestCalendarGoToToday} />
-                ) : null}
-              </AssistantFabSlot>
-            ) : null}
-          </>
+          </MountedTab>
         ) : null}
-
-        <AddActionSheet
-          visible={addSheetVisible}
-          canStartTransaction={checkCanStartNewTransaction}
-          onClose={() => setAddSheetVisible(false)}
-          onQuick={openAddTransaction}
-          onFull={() => runAddAction('full')}
-          onSplitManual={openSplitManual}
-          onSettings={() => navigation.navigate('SettingsQuickEntry')}
-          onVoice={() => (checkCanStartNewTransaction() ? handleVoiceTap() : false)}
-          onVoiceStop={() => voiceHandleRef.current?.stop()}
-          onVoiceCancel={() => voiceHandleRef.current?.cancel()}
-          accounts={accounts}
-          accountGroups={accountGroups}
-          selectedAccountId={defaultEntryAccountId}
-          onSelectAccount={handleSelectDefaultAccount}
-        />
-
-        {voiceEnabled ? (
-          <VoiceQuickAddOverlay
-            handleRef={voiceHandleRef}
-            onEditDetailed={(input) => {
-              navigation.navigate('AddTransactionDetailed', {
-                initialAccountId: input.accountId ?? undefined,
-                initialValues: {
-                  type: input.type,
-                  amount: String(input.amount),
-                  date: input.date,
-                  accountId: input.accountId ?? null,
-                  fromAccountId: null,
-                  toAccountId: null,
-                  categoryId: input.categoryId ?? null,
-                  note: input.note ?? '',
-                },
-              });
-            }}
+        {hostsTab('insights') ? (
+          <MountedTab
+            name="insights"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'insights'}
+            shouldPreload={preloadedTabs.has('insights')}
+          >
+            <MemoInsightsScreen
+              resetToCurrentMonthToken={insightsResetToMonthToken}
+              onOpenDrilldown={openInsightsDrilldown}
+              onOpenTransaction={openTransactionEditor}
+              onOpenProPaywall={openInsightsTrendPaywall}
+              onOpenBudgetTemplates={openBudgetTemplates}
+              onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
+              onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
+              onCreateCustomBudget={openCustomBudgetCreator}
+              activityBreakdownInsightRequest={activityBreakdownInsightRequest}
+            />
+          </MountedTab>
+        ) : null}
+        {hostsTab('albums') ? (
+          <MountedTab
+            name="albums"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'albums'}
+            shouldPreload={preloadedTabs.has('albums')}
+          >
+            <MemoAlbumsScreen
+              scrollToTopToken={albumsScrollTopToken}
+              onOpenCreateAlbum={openCreateAlbum}
+              onOpenCreateGroup={openCreateGroup}
+              onOpenAlbumDetail={openAlbumDetail}
+            />
+          </MountedTab>
+        ) : null}
+        <MountedTab
+          name="settings"
+          active={activeTab === 'settings'}
+          shouldPreload={preloadedTabs.has('settings')}
+        >
+          <MemoSettingsStack
+            resetToRootToken={settingsResetToken}
+            scrollToTopToken={settingsScrollTopToken}
+            onOpenRecurringEditor={openRecurringEditor}
+            onOpenItemEditor={openItemEditor}
+            onOpenAccountEditor={openAccountEditor}
+            onOpenPayCreditCard={openPayCreditCard}
+            onOpenCreateGroup={openAccountGroupEditor}
+            onOpenCategoryEditor={openCategoryEditor}
+            onOpenCategoryIconPicker={openCategoryIconPicker}
+            onOpenWageEditor={openWageEditor}
+            onOpenProPaywall={openProPaywall}
+            onOpenSettleUp={openSettleUp}
+            onOpenFriendGroups={openFriendGroups}
+            onOpenInstalments={openInstalments}
+            onOpenTutorials={openTutorials}
+            onOpenSpendingMap={openSpendingMap}
+            onOpenEditTransaction={openTransactionEditor}
+            onOpenAddTransaction={openAddTransactionDetailed}
+            onScreenChange={handleSettingsScreenChange}
           />
+        </MountedTab>
+        {hostsTab('goals') ? (
+          <MountedTab
+            name="goals"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'goals'}
+            shouldPreload={preloadedTabs.has('goals')}
+          >
+            <MemoGoalsTabScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />
+          </MountedTab>
         ) : null}
-
-        {warmupQuickAdd ? <QuickAddWarmup /> : null}
+        {hostsTab('recurring') ? (
+          <MountedTab
+            name="recurring"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'recurring'}
+            shouldPreload={preloadedTabs.has('recurring')}
+          >
+            <MemoRecurringScreen
+              onOpenEditor={openRecurringEditor}
+              onOpenSettings={openRecurringSettings}
+            />
+          </MountedTab>
+        ) : null}
+        {hostsTab('instalments') ? (
+          <MountedTab
+            name="instalments"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'instalments'}
+            shouldPreload={preloadedTabs.has('instalments')}
+          >
+            <MemoInstalmentPlansScreen
+              onOpenPlan={openInstalmentPlan}
+              onAddPlan={addInstalmentPlan}
+            />
+          </MountedTab>
+        ) : null}
+        {hostsTab('reimbursements') ? (
+          <MountedTab
+            name="reimbursements"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'reimbursements'}
+            shouldPreload={preloadedTabs.has('reimbursements')}
+          >
+            <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
+          </MountedTab>
+        ) : null}
+        {hostsTab('taxRelief') ? (
+          <MountedTab
+            name="taxRelief"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'taxRelief'}
+            shouldPreload={preloadedTabs.has('taxRelief')}
+          >
+            <MemoTaxReliefScreen />
+          </MountedTab>
+        ) : null}
+        {hostsTab('receipts') ? (
+          <MountedTab
+            name="receipts"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'receipts'}
+            shouldPreload={preloadedTabs.has('receipts')}
+          >
+            <MemoReceiptsScreen
+              onOpenEditTransaction={openTransactionEditor}
+              onOpenSettings={openReceiptSettings}
+            />
+          </MountedTab>
+        ) : null}
+        {hostsTab('settleUp') ? (
+          <MountedTab
+            name="settleUp"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'settleUp'}
+            shouldPreload={preloadedTabs.has('settleUp')}
+          >
+            <MemoSettleUpScreen
+              onOpenPerson={openSettleUpPerson}
+              onOpenTransaction={openSettleUpTransaction}
+              onOpenAlbum={openAlbumDetail}
+              onOpenSettings={openSettleUpSettings}
+              onOpenFriendGroups={openFriendGroups}
+              onSplitReceipt={openSettleUpSplitReceipt}
+            />
+          </MountedTab>
+        ) : null}
       </View>
-    </AssistantFabRoomContext.Provider>
+
+      {!shouldHideBottomNav ? (
+        <>
+          <TabNav
+            tabs={navTabs}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            onRailPillEnd={setRailPillEnd}
+          />
+          {showAddFab ? (
+            <AddFab
+              railPillEnd={railPillEnd}
+              onPress={handleFabPress}
+              onLongPress={holdAction === 'none' ? undefined : handleFabLongPress}
+              onLongPressEnd={holdIsVoice ? () => voiceHandleRef.current?.stop() : undefined}
+              showVoiceHint={false}
+              accessibilityLabel={I18n.t('onboarding.bootstrap.add_transaction')}
+            />
+          ) : null}
+          {activeTab === 'calendar' && showCalendarTodayButton ? (
+            <TodayJumpFab onPress={requestCalendarGoToToday} />
+          ) : null}
+        </>
+      ) : null}
+
+      <AddActionSheet
+        visible={addSheetVisible}
+        canStartTransaction={checkCanStartNewTransaction}
+        onClose={() => setAddSheetVisible(false)}
+        onQuick={openAddTransaction}
+        onFull={() => runAddAction('full')}
+        onSplitManual={openSplitManual}
+        onSettings={() => navigation.navigate('SettingsQuickEntry')}
+        onVoice={() => (checkCanStartNewTransaction() ? handleVoiceTap() : false)}
+        onVoiceStop={() => voiceHandleRef.current?.stop()}
+        onVoiceCancel={() => voiceHandleRef.current?.cancel()}
+        accounts={accounts}
+        accountGroups={accountGroups}
+        selectedAccountId={defaultEntryAccountId}
+        onSelectAccount={handleSelectDefaultAccount}
+      />
+
+      {voiceEnabled ? (
+        <VoiceQuickAddOverlay
+          handleRef={voiceHandleRef}
+          onEditDetailed={(input) => {
+            navigation.navigate('AddTransactionDetailed', {
+              initialAccountId: input.accountId ?? undefined,
+              initialValues: {
+                type: input.type,
+                amount: String(input.amount),
+                date: input.date,
+                accountId: input.accountId ?? null,
+                fromAccountId: null,
+                toAccountId: null,
+                categoryId: input.categoryId ?? null,
+                note: input.note ?? '',
+              },
+            });
+          }}
+        />
+      ) : null}
+
+      {warmupQuickAdd ? <QuickAddWarmup /> : null}
+    </View>
   );
 }
 
@@ -2948,128 +2880,6 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
-/**
- * Leaves the Assistant's pages for the main shell if the `assistant` flag
- * turns off while one is open (flags reload in the background). Only the page
- * on top acts, so a stack of them closes in one step; one under another page
- * (a transaction, the paywall) leaves as soon as it is back on top, rather
- * than showing blank.
- */
-function useCloseAssistantWhenOff(
-  navigation: RootStackRouteProps<
-    'Assistant' | 'AssistantChats' | 'AssistantSettings'
-  >['navigation'],
-): boolean {
-  const allowed = useAssistantAllowed();
-  useEffect(() => {
-    if (allowed) return undefined;
-    const leave = () => navigation.popTo('Main');
-    if (navigation.isFocused()) leave();
-    return navigation.addListener('focus', leave);
-  }, [allowed, navigation]);
-  return allowed;
-}
-
-function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assistant'>) {
-  const allowed = useCloseAssistantWhenOff(navigation);
-  const backToMain = () => navigation.popTo('Main');
-  if (!allowed) return null;
-  const chat = (onBack: () => void) => (
-    <AssistantScreen
-      context={route.params?.context ?? null}
-      initialQuestion={route.params?.question}
-      initialAttachments={route.params?.attachments}
-      askedAt={route.params?.askedAt}
-      threadId={route.params?.threadId}
-      newChat={route.params?.newChat}
-      onBack={onBack}
-      onOpenChats={() =>
-        navigation.navigate('AssistantChats', {
-          asPage: route.params?.asPage,
-          sheetTab: route.params?.sheetTab,
-        })
-      }
-      onOpenSettings={() => navigation.navigate('AssistantSettings')}
-      onOpenTarget={(target) => {
-        switch (target.screen) {
-          case 'insights':
-            backToMain();
-            requestOpenTab('insights');
-            if (target.insight) requestFocusInsight(target.insight);
-            return;
-          case 'budget':
-            backToMain();
-            requestOpenBudget();
-            return;
-          case 'recurring':
-            navigation.navigate('SettingsRecurring');
-            return;
-          case 'accounts':
-            backToMain();
-            requestOpenTab('accounts');
-            return;
-          case 'albums':
-            backToMain();
-            requestOpenAlbumsTab(target.tab);
-            return;
-          case 'album':
-            navigation.navigate('AlbumDetail', { albumId: target.id });
-            return;
-          case 'transaction':
-            navigation.navigate('EditTransaction', { transactionId: target.id });
-            return;
-        }
-      }}
-      onOpenTransaction={(transaction) =>
-        navigation.navigate('EditTransaction', { transactionId: transaction.id })
-      }
-      onOpenRecurringRule={(ruleId) => navigation.navigate('RecurringEditor', { ruleId })}
-      onUpgrade={() => navigation.navigate('ProPaywall', { source: 'assistant_credits' })}
-      onSignIn={() => {
-        backToMain();
-        requestOpenTab('settings');
-        requestOpenSettingsScreen('Account');
-      }}
-    />
-  );
-  if (!route.params?.sheetTab) return chat(navigation.goBack);
-  return (
-    <AssistantPageSheet
-      tab={route.params.sheetTab}
-      expanded={route.params.askedAt != null}
-      renderChat={chat}
-    />
-  );
-}
-
-function AssistantChatsRouteScreen({ route, navigation }: RootStackRouteProps<'AssistantChats'>) {
-  const allowed = useCloseAssistantWhenOff(navigation);
-  if (!allowed) return null;
-  // Keep how the Assistant was presented, but never replay the previous
-  // question or attachments when switching conversations.
-  const openChat = (selection: { threadId: string } | { newChat: true }) =>
-    navigation.popTo('Assistant', {
-      ...route.params,
-      ...selection,
-      context: { source: 'chats' },
-      askedAt: Date.now(),
-    });
-  return (
-    <AssistantChatsScreen
-      onBack={navigation.goBack}
-      onOpenThread={(threadId) => openChat({ threadId })}
-      onNewChat={() => openChat({ newChat: true })}
-      onOpenSettings={() => navigation.navigate('AssistantSettings')}
-    />
-  );
-}
-
-function AssistantSettingsRouteScreen({ navigation }: RootStackRouteProps<'AssistantSettings'>) {
-  const allowed = useCloseAssistantWhenOff(navigation);
-  if (!allowed) return null;
-  return <AssistantSettingsScreen onBack={() => navigation.goBack()} />;
-}
-
 function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'SettingsRecurring'>) {
   return (
     <RecurringScreen
@@ -3495,9 +3305,7 @@ function AppContent() {
   // never presented during the brief window before the lock gate reports in.
   const [biometricLocked, setBiometricLocked] = useState(settings.biometricLockEnabled);
   const [mainShellCurrentScreen, setMainShellCurrentScreen] = useState('calendar');
-  const [rootActiveScreen, setRootActiveScreen] = useState<
-    keyof RootStackParamList | 'AssistantPrompt'
-  >('Main');
+  const [rootActiveScreen, setRootActiveScreen] = useState<keyof RootStackParamList>('Main');
   const navigationLocaleKey = settings.locale ?? I18n.locale ?? 'en';
   const rootScreenListeners = useMemo(() => createNativeStackSwipeHapticListeners(), []);
   const checkedFeatureAnnouncementUserRef = useRef<string | null>(null);
@@ -3510,17 +3318,10 @@ function AppContent() {
   const navigationReady = readyNavigationKey === navigationLocaleKey;
   const syncRootActiveScreen = useCallback(() => {
     const rootState = navigationRef.getRootState();
-    const current = rootState?.routes[rootState.index];
-    // The prompt blocks other overlays but still belongs to the page under it.
-    const params =
-      current?.name === 'Assistant'
-        ? (current.params as RootStackParamList['Assistant'])
-        : undefined;
-    setRootActiveScreen(
-      params?.sheetTab && params.askedAt == null
-        ? 'AssistantPrompt'
-        : ((current?.name ?? 'Main') as keyof RootStackParamList),
-    );
+    const nextScreen = (rootState?.routes[rootState.index]?.name ??
+      'Main') as keyof RootStackParamList;
+
+    setRootActiveScreen((previous) => (previous === nextScreen ? previous : nextScreen));
   }, [navigationRef]);
   const handleNavigationReady = useCallback(() => {
     setReadyNavigationKey(navigationLocaleKey);
@@ -3553,8 +3354,13 @@ function AppContent() {
   useEffect(() => {
     if (isLoading) return;
 
-    if (visibleScreen !== 'AssistantPrompt') void setCurrentScreen(visibleScreen);
+    void setCurrentScreen(visibleScreen);
   }, [isLoading, visibleScreen]);
+
+  // Leftovers of the removed in-app Assistant, once the app has loaded.
+  useEffect(() => {
+    if (!isLoading) void removeAssistantData();
+  }, [isLoading]);
 
   useEffect(() => {
     const targetLock = isTablet
@@ -3837,23 +3643,6 @@ function AppContent() {
             <RootStack.Screen name="AccountGroupEditor" component={AccountGroupEditorRouteScreen} />
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
-            <RootStack.Screen
-              name="Assistant"
-              component={AssistantRouteScreen}
-              // Ask owns the whole transition, from the sheet through full-screen chat.
-              options={({ route }) =>
-                route.params?.sheetTab
-                  ? {
-                      presentation: 'transparentModal',
-                      animation: 'none',
-                      gestureEnabled: false,
-                      contentStyle: { backgroundColor: 'transparent' },
-                    }
-                  : { animation: route.params?.asPage ? 'default' : 'slide_from_bottom' }
-              }
-            />
-            <RootStack.Screen name="AssistantChats" component={AssistantChatsRouteScreen} />
-            <RootStack.Screen name="AssistantSettings" component={AssistantSettingsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
             <RootStack.Screen
               name="SettingsRecurringSettings"

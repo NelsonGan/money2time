@@ -17,8 +17,6 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import {
   RecurringCommitmentCard,
   type RecurringCommitmentCardProps,
@@ -133,7 +131,7 @@ export function RecurringScreen({
   // shell, above the home indicator on the root-stack page (no bar there).
   const navInset = useBottomNavContentInset();
   const { bottom: safeBottom } = useSafeAreaInsets();
-  // Over the bar it sits on the floating row's centre line, beside the Assistant button.
+  // Over the bar it sits in the same place as Home's +.
   const fabBottom = navInset > 0 ? navInset + ADD_FAB_BOTTOM_GAP : safeBottom + FAB_BOTTOM_GAP;
   // The last card can scroll clear of the +.
   const listBottomPadding = fabBottom + ADD_FAB_SIZE + SETTINGS_LIST_BOTTOM_PADDING;
@@ -514,32 +512,6 @@ export function RecurringScreen({
         );
     }
   }, []);
-
-  // The next payments by name, quoted above a question asked from here.
-  const upcomingNames = rows.flatMap((row) => (row.kind === 'timelineCard' ? [row.card.name] : []));
-  const recurringDetail =
-    upcomingNames.slice(0, 3).join(', ') +
-    (upcomingNames.length > 3 ? ` +${upcomingNames.length - 3}` : '');
-  // What the page shows, for the floating Assistant button's questions.
-  const assistantAllowed = useAssistantAllowed();
-  const assistantPage = useMemo<AssistantPage | null>(
-    () =>
-      assistantAllowed
-        ? {
-            id: 'recurring',
-            context: {
-              source: 'recurring',
-              description: 'The Recurring page: subscriptions, bills and other repeating entries.',
-              label: String(I18n.t('recurring.title')),
-              detail: recurringDetail || undefined,
-            },
-            // No rules yet: nothing to ask about, so the sheet keeps only its box.
-            facts: { hasRecurring: rows.length > 0 },
-          }
-        : null,
-    [assistantAllowed, recurringDetail, rows.length],
-  );
-  useAssistantPage('recurring', assistantPage);
 
   const content = (
     <SettingsPageLayout>

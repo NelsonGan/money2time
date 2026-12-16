@@ -4,8 +4,6 @@ import {
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
-import type { ChatAttachment } from '~/features/assistant/lib/attachmentRules';
-import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
 
@@ -27,35 +25,8 @@ export interface AddTransactionInitialValues {
   receiptUri?: string | null;
 }
 
-// Only presentation travels through Chats. A picked conversation replaces
-// the previous question, attachments and page context.
-type AssistantPresentation = {
-  /** From Ask, show this tab's sheet until a question is sent. */
-  sheetTab?: string;
-  /** The Settings row opens the Assistant like a settings page. */
-  asPage?: boolean;
-};
-
 export type RootStackParamList = {
   Main: undefined;
-  /** Ask about your money; `context` is the page it was opened from. */
-  Assistant:
-    | (AssistantPresentation & {
-        context?: AssistantEntryContext;
-        question?: string;
-        /** Photos and PDFs sent with `question` from the page sheet's box. */
-        attachments?: ChatAttachment[];
-        /** Tells a new tap from the last one when an open chat is asked again. */
-        askedAt?: number;
-        /** A chat from Chats to open (with `askedAt`). */
-        threadId?: string;
-        /** Start a new chat (with `askedAt`). */
-        newChat?: boolean;
-      })
-    | undefined;
-  /** The Assistant's kept chats. */
-  AssistantChats: AssistantPresentation | undefined;
-  AssistantSettings: undefined;
   AddTransaction:
     | {
         initialAccountId?: string;

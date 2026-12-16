@@ -15,6 +15,8 @@
  * session (needed for experiment exposure), which counts against the event
  * budget; pass `{ sendEvent: false }` for reads that are not experiments.
  * Archive a flag in PostHog as soon as its rollout is complete.
+ *
+ * No flag is read today; the module stays for the next rollout.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,10 +25,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { getPostHog } from './posthog';
 
 /** Flag keys as configured in PostHog. */
-export const FEATURE_FLAGS = {
-  /** Who sees the Assistant at all (a kill switch, kept after rollout). */
-  assistant: 'assistant',
-} as const satisfies Record<string, string>;
+export const FEATURE_FLAGS = {} as const satisfies Record<string, string>;
 
 export type FeatureFlagValue = boolean | string | undefined;
 

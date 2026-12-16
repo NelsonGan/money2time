@@ -33,7 +33,7 @@ import Sortable from 'react-native-sortables';
 import { DatePickerModal, MonthYearWheelPicker } from '~/components/datePicker';
 import { monthsBetween, shiftYearMonth, yearMonthFromKey } from '~/components/datePicker/monthJump';
 import { EmptyState } from '~/components/feedback/EmptyState';
-import { ColumnCornerView, useColumnGutter } from '~/components/layout/ColumnGutter';
+import { ColumnCornerView } from '~/components/layout/ColumnGutter';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
@@ -70,11 +70,6 @@ import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
-import { AssistantFab } from '~/features/assistant/components/AssistantFab';
-import { ASSISTANT_FAB_SIZE } from '~/features/assistant/lib/fabInset';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
-import { accountPage } from '~/features/assistant/lib/suggestions';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -592,13 +587,7 @@ const styles = StyleSheet.create({
     right: SETTINGS_HORIZONTAL_PADDING,
     zIndex: 25,
   },
-  assistantFabRow: {
-    position: 'absolute',
-    zIndex: 25,
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: ASSISTANT_FAB_SIZE,
-  },
+
   floatingButtonStack: {
     alignItems: 'center',
     gap: FLOATING_ACTION_GAP,
@@ -3529,28 +3518,6 @@ interface AccountsScreenProps {
   hideOverviewHeader?: boolean;
 }
 
-/**
- * The Assistant button on an account's page: bottom left, across from the +
- * and on its centre line, asking about this account. Moved out to the
- * window's edge with the column, as the + is (iPad, the open Duo), where it
- * cannot be tucked away.
- */
-function AccountAssistantButton({ bottom }: { bottom: number }) {
-  const gutter = useColumnGutter();
-  return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.assistantFabRow, { left: SETTINGS_HORIZONTAL_PADDING - gutter, bottom }]}
-    >
-      <AssistantFab
-        tab="account"
-        standalone
-        edgeInset={gutter > 0 ? undefined : SETTINGS_HORIZONTAL_PADDING}
-      />
-    </View>
-  );
-}
-
 export function AccountsScreen({
   onBack,
   managementOnly = false,
@@ -4254,84 +4221,6 @@ export function AccountsScreen({
     return { stackAccounts: live, archivedAccounts: archived };
   }, [accounts]);
 
-  // What the page shows, for the floating Assistant button's questions.
-  const hasGoals = accounts.some(
-    (account) => account.type === 'goal' && !account.deletedAt && !isAccountArchived(account),
-  );
-  const hasDebt = stackAccounts.some(
-    (account) => account.type === 'credit' || account.type === 'loan',
-  );
-  const hasCards = stackAccounts.some((account) => account.type === 'credit');
-  const netAssetsDetail =
-    hideAccountBalances || hideNetAssetsOnly
-      ? undefined
-      : `${I18n.t('accounts.net_assets')} ${formatAmount(total, settings)}`;
-  const assistantAllowed = useAssistantAllowed();
-  const assistantPage = useMemo<AssistantPage | null>(() => {
-    // An account's own page tells the button about that account (below).
-    if (managementOnly || activeAccountId || !assistantAllowed) return null;
-    // With no accounts yet there is nothing here to ask about: the sheet keeps
-    // only its box, rather than the tabs' general questions.
-    const hasAccounts = stackAccounts.length > 0;
-    return {
-      id: 'accounts',
-      context: {
-        source: 'accounts',
-        description: 'The Accounts page: balances, net worth and savings goals.',
-        label: String(I18n.t('accounts.title')),
-        // Not quoted while the person keeps the figure hidden.
-        detail: hasAccounts ? netAssetsDetail : undefined,
-      },
-      facts: { hasAccounts, hasCards, hasDebt, hasGoals: hasAccounts && hasGoals },
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
-  }, [
-    assistantAllowed,
-    activeAccountId,
-    hasCards,
-    hasDebt,
-    hasGoals,
-    managementOnly,
-    netAssetsDetail,
-    stackAccounts.length,
-    settings.locale,
-  ]);
-  useAssistantPage('accounts', assistantPage);
-
-  // An account's page: the Assistant button asks about this account, in the
-  // period the page shows.
-  const selectedAccountBalance = selectedAccount
-    ? (balanceMap.get(selectedAccount.id) ?? selectedAccount.startingBalance)
-    : 0;
-  const accountAssistantPage = useMemo<AssistantPage | null>(() => {
-    if (managementOnly || !selectedAccount || !assistantAllowed) return null;
-    const balance = formatAmount(normalizeMoneyAmount(selectedAccountBalance), settings, {
-      showSign: false,
-      trueHourlyRate: 0,
-      currencyCode: selectedAccount.currency,
-    });
-    const spends = transactions.some(
-      (tx) => tx.type === 'expense' && tx.accountId === selectedAccount.id && !tx.deletedAt,
-    );
-    return accountPage(
-      selectedAccount,
-      activePagerPeriod.label,
-      `${I18n.t('accounts.current_balance')} ${balance}`,
-      spends,
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
-  }, [
-    assistantAllowed,
-    activePagerPeriod.label,
-    managementOnly,
-    selectedAccount,
-    selectedAccountBalance,
-    settings,
-    settings.locale,
-    transactions,
-  ]);
-  useAssistantPage('account', accountAssistantPage);
-
   const { accountGroupSections, groupCards, staticCards } = useMemo(() => {
     const knownNames = new Set<string>();
     accountGroups.forEach((group) => {
@@ -4930,11 +4819,6 @@ export function AccountsScreen({
                 />
               </View>
             </ColumnCornerView>
-          ) : null}
-          {!isSelectionMode ? (
-            <AccountAssistantButton
-              bottom={safeAreaInsets.bottom + spacing.sm + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2}
-            />
           ) : null}
         </View>
         <DuplicateTransactionsDatePicker

@@ -24,7 +24,7 @@ import { formatAlbumMonthYear } from '../utils';
 /** From this many albums and groups the sheet offers a search field. */
 const SEARCH_FROM = 6;
 const TILE = 40;
-/** The floating Auto-add pill: as tall as the Assistant button beside it. */
+/** The floating Auto-add pill: as tall as the floating row the + sits on. */
 const CARD_HEIGHT = FLOATING_ROW_HEIGHT;
 const CARD_TILE = 34;
 

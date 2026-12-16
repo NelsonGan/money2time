@@ -105,12 +105,6 @@ export const POSTHOG_EVENTS = {
   NOTIFICATION_AI_REVIEW_FAILED: 'Notification AI Review Failed',
   NOTIFICATION_AI_REVIEW_UNDONE: 'Notification AI Review Undone',
 
-  // The money assistant: each answered or failed question, joined to the
-  // Worker's `assistant_step` `$ai_generation` traces. Never the question or
-  // the answer, only their shape (tools, charts, steps, timing).
-  ASSISTANT_QUESTION_ANSWERED: 'Assistant Question Answered',
-  ASSISTANT_QUESTION_FAILED: 'Assistant Question Failed',
-
   // Sharing a settlement receipt puts the app in front of someone new.
   SETTLE_UP_RECEIPT_SHARED: 'Settle Up Receipt Shared',
 
@@ -357,14 +351,6 @@ export const GA4_ONLY_EVENTS = {
 
   // Review prompt
   REVIEW_PROMPT_MANUAL_OPENED: 'Review Prompt Manual Opened',
-
-  // Money assistant: where it is opened from (`source`), and taps on an answer's charts.
-  ASSISTANT_OPENED: 'Assistant Opened',
-  ASSISTANT_CHART_OPENED: 'Assistant Chart Opened',
-  // Chats kept on the phone, and the Assistant's settings.
-  ASSISTANT_CHAT_REOPENED: 'Assistant Chat Reopened',
-  ASSISTANT_CHATS_DELETED: 'Assistant Chats Deleted',
-  ASSISTANT_SETTING_CHANGED: 'Assistant Setting Changed',
 } as const;
 
 export const AnalyticsEvents = { ...POSTHOG_EVENTS, ...GA4_ONLY_EVENTS } as const;
@@ -411,7 +397,6 @@ export function daysSinceInstall(
 const FEATURE_BY_EVENT = {
   [POSTHOG_EVENTS.RECEIPT_SCAN_COMPLETED]: 'receipt_scan',
   [POSTHOG_EVENTS.NOTIFICATION_AI_REVIEW_COMPLETED]: 'notification_ai',
-  [POSTHOG_EVENTS.ASSISTANT_QUESTION_ANSWERED]: 'assistant',
   [GA4_ONLY_EVENTS.VOICE_TRANSACTION_CREATED]: 'voice_entry',
   [GA4_ONLY_EVENTS.AUTOLOG_TRANSACTION_CREATED]: 'autolog',
   [GA4_ONLY_EVENTS.BACK_TAP_TRIGGERED]: 'back_tap',

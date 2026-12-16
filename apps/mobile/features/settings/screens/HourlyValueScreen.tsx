@@ -39,7 +39,7 @@ type DisplayPeriod = 'hourly' | 'weekly' | 'monthly' | 'yearly';
 
 const WEEKS_PER_MONTH = 4.33;
 const WEEKS_PER_YEAR = 52;
-// Over the bar the + sits where Home's does, so the Assistant button lines up with it.
+// Over the bar the + sits where Home's does.
 const HOURLY_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + ADD_FAB_SIZE + ADD_FAB_BOTTOM_GAP;
 /** The +'s gap above the screen's bottom on the root-stack page (no bar there). */
 const ROOT_FAB_BOTTOM_GAP = 12;
