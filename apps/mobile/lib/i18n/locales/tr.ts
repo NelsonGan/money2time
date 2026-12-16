@@ -4995,6 +4995,12 @@ const tr = {
     ai_skip_duplicates: 'Yinelenenleri atla',
     ai_skip_duplicates_info:
       'Bazı bankalar tek bir ödeme için iki bildirim gönderir ya da aynısını yeniden gönderir. Bu açıkken ödeme bir kez kaydedilir ve fazladan bildirim yok sayılır; bunu geri alabilirsiniz. Aynı yerde aynı tutarı birkaç dakika arayla sık sık ödüyorsanız kapatın.',
+    ai_pair_transfers: 'Hesaplar arası transferleri eşleştir',
+    ai_pair_transfers_info:
+      'Bir uygulama hesaplarınızdan birinden para çıktığını, başka bir uygulama da birkaç dakika sonra aynı tutarın başka bir hesabınıza geldiğini bildirirse ikisi bu iki hesap arasında tek bir transfer olarak kaydedilir; bunu geri alabilirsiniz. Aynı tutarı birkaç dakika arayla sık sık ödüyor ve alıyorsanız kapatın.',
+    ai_transfer: 'Transfer',
+    ai_transfer_count_one: '1 transfer',
+    ai_transfer_count_other: '%{count} transfer',
     ai_done_title: 'Sizin için halledildi',
     ai_logged_count: '%{count} kaydedildi',
     ai_ignored_count: '%{count} yok sayıldı',

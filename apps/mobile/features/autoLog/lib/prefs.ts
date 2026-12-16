@@ -19,7 +19,7 @@ export const DEFAULT_PAYMENT_ALERT_PREFS: PaymentAlertPrefs = {
   ignorePhrases: [],
   // Expenses only by default: income notifications (salary, refunds, transfers
   // in) are the ones most often mistaken, so logging them is opt-in.
-  aiReview: { enabled: false, logTypes: 'expense', skipDuplicates: true },
+  aiReview: { enabled: false, logTypes: 'expense', skipDuplicates: true, pairTransfers: true },
 };
 
 // An `accountIds` filter saved by an earlier build is dropped: auto-review
@@ -34,6 +34,7 @@ function parseAiReview(raw: unknown): NotificationAiReviewPrefs {
         : DEFAULT_PAYMENT_ALERT_PREFS.aiReview.logTypes,
     // Saved before the setting existed: on, like a new install.
     skipDuplicates: row.skipDuplicates !== false,
+    pairTransfers: row.pairTransfers !== false,
   };
 }
 

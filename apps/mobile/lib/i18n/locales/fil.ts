@@ -5059,6 +5059,12 @@ const fil = {
     ai_skip_duplicates: 'Laktawan ang mga duplicate',
     ai_skip_duplicates_info:
       'May mga bangkong nagpapadala ng dalawang notification para sa isang bayad, o ipinapadala ulit ang pareho. Kapag naka-on ito, isang beses lang itatala ang bayad at hindi papansinin ang sobrang notification; puwede mo itong i-undo. I-off ito kung madalas kang magbayad ng parehong halaga sa parehong lugar nang ilang minuto lang ang pagitan.',
+    ai_pair_transfers: 'Ipares ang mga transfer sa pagitan ng account',
+    ai_pair_transfers_info:
+      'Kapag sinabi ng isang app na may perang lumabas sa isa mong account at sinabi ng ibang app ilang minuto pagkatapos na pumasok ang parehong halaga sa isa pa, itatala ang dalawa bilang isang transfer sa pagitan nila; puwede mo itong i-undo. I-off ito kung madalas kang magbayad at tumanggap ng parehong halaga nang ilang minuto lang ang pagitan.',
+    ai_transfer: 'Transfer',
+    ai_transfer_count_one: '1 transfer',
+    ai_transfer_count_other: '%{count} transfer',
     ai_done_title: 'Naayos na para sa iyo',
     ai_logged_count: '%{count} na-log',
     ai_ignored_count: '%{count} hindi pinansin',

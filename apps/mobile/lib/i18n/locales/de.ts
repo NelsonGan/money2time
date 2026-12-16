@@ -5058,6 +5058,12 @@ const de = {
     ai_skip_duplicates: 'Duplikate überspringen',
     ai_skip_duplicates_info:
       'Manche Banken senden für eine Zahlung zwei Benachrichtigungen oder dieselbe noch einmal. Ist dies aktiviert, wird die Zahlung einmal erfasst und die zusätzliche Benachrichtigung ignoriert; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag am selben Ort im Abstand weniger Minuten zahlst.',
+    ai_pair_transfers: 'Überweisungen zwischen Konten zusammenführen',
+    ai_pair_transfers_info:
+      'Meldet eine App, dass Geld eines deiner Konten verlassen hat, und eine andere App Minuten später, dass derselbe Betrag auf einem anderen eingegangen ist, werden beide als eine Überweisung zwischen den zwei Konten erfasst; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag im Abstand weniger Minuten zahlst und erhältst.',
+    ai_transfer: 'Überweisung',
+    ai_transfer_count_one: '1 Überweisung',
+    ai_transfer_count_other: '%{count} Überweisungen',
     ai_done_title: 'Für dich sortiert',
     ai_logged_count: '%{count} erfasst',
     ai_ignored_count: '%{count} ignoriert',

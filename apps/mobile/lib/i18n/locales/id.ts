@@ -5006,6 +5006,12 @@ const id = {
     ai_skip_duplicates: 'Lewati duplikat',
     ai_skip_duplicates_info:
       'Beberapa bank mengirim dua notifikasi untuk satu pembayaran, atau mengirim notifikasi yang sama lagi. Jika ini aktif, pembayaran dicatat sekali dan notifikasi tambahan diabaikan; Anda bisa membatalkannya. Matikan jika Anda sering membayar jumlah yang sama di tempat yang sama dalam selang beberapa menit.',
+    ai_pair_transfers: 'Pasangkan transfer antar akun',
+    ai_pair_transfers_info:
+      'Jika satu aplikasi menyebut uang keluar dari salah satu akun Anda dan aplikasi lain beberapa menit kemudian menyebut jumlah yang sama masuk ke akun lain, keduanya dicatat sebagai satu transfer di antara kedua akun itu; Anda bisa membatalkannya. Matikan jika Anda sering membayar dan menerima jumlah yang sama dalam selang beberapa menit.',
+    ai_transfer: 'Transfer',
+    ai_transfer_count_one: '1 transfer',
+    ai_transfer_count_other: '%{count} transfer',
     ai_done_title: 'Sudah dipilah untuk Anda',
     ai_logged_count: '%{count} dicatat',
     ai_ignored_count: '%{count} diabaikan',

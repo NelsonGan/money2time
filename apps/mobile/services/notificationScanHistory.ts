@@ -52,6 +52,26 @@ export interface NotificationScanHistoryEntry {
   selectedAmount?: NotificationAmount | null;
   transactionId?: string | null;
   ai?: NotificationAiReview;
+  /**
+   * Logged as one half of a transfer between the user's own accounts: the
+   * other notification of the pair, and when the two were paired. Both share
+   * `transactionId`.
+   */
+  transfer?: NotificationTransferLink;
+}
+export interface NotificationTransferLink {
+  withId: string;
+  pairedAt: string;
+}
+function parseTransfer(raw: unknown): NotificationTransferLink | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const row = raw as Record<string, unknown>;
+  return typeof row.withId === 'string' &&
+    row.withId &&
+    typeof row.pairedAt === 'string' &&
+    Number.isFinite(Date.parse(row.pairedAt))
+    ? { withId: row.withId, pairedAt: row.pairedAt }
+    : null;
 }
 const LIMIT = 10;
 /** Unseen AI results kept past LIMIT: the newest this many, for this long. */
@@ -160,6 +180,9 @@ function parse(raw: string | null): NotificationScanHistoryEntry[] {
           ? { transactionId: row.transactionId }
           : {}),
         ...(parseAi(row.ai) ? { ai: parseAi(row.ai) as NotificationAiReview } : {}),
+        ...(row.result !== 'pending' && parseTransfer(row.transfer)
+          ? { transfer: parseTransfer(row.transfer) as NotificationTransferLink }
+          : {}),
       }));
   } catch {
     return [];

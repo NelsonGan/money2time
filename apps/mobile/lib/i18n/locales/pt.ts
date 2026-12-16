@@ -5010,6 +5010,12 @@ const pt = {
     ai_skip_duplicates: 'Ignorar duplicados',
     ai_skip_duplicates_info:
       'Alguns bancos enviam duas notificações para um só pagamento, ou enviam a mesma de novo. Com isto ativado, o pagamento é registrado uma vez e a notificação extra é ignorada; você pode desfazer. Desative se costuma pagar o mesmo valor no mesmo lugar com poucos minutos de diferença.',
+    ai_pair_transfers: 'Juntar transferências entre contas',
+    ai_pair_transfers_info:
+      'Quando um app informa que saiu dinheiro de uma das suas contas e outro app informa minutos depois que o mesmo valor entrou em outra, os dois são registrados como uma única transferência entre elas; você pode desfazer. Desative se costuma pagar e receber o mesmo valor com poucos minutos de diferença.',
+    ai_transfer: 'Transferência',
+    ai_transfer_count_one: '1 transferência',
+    ai_transfer_count_other: '%{count} transferências',
     ai_done_title: 'Organizado para você',
     ai_logged_count: '%{count} registradas',
     ai_ignored_count: '%{count} ignoradas',

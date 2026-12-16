@@ -101,7 +101,14 @@ describe('applyNotificationAiResults', () => {
       deps(),
       () => NOW,
     );
-    expect(summary).toEqual({ expense: 1, income: 0, ignored: 0, kept: 0, duplicates: 0 });
+    expect(summary).toEqual({
+      expense: 1,
+      income: 0,
+      ignored: 0,
+      kept: 0,
+      duplicates: 0,
+      transfers: 0,
+    });
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'expense',
@@ -202,7 +209,14 @@ describe('applyNotificationAiResults', () => {
       deps(),
       () => NOW,
     );
-    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 1, duplicates: 0 });
+    expect(summary).toEqual({
+      expense: 0,
+      income: 0,
+      ignored: 0,
+      kept: 1,
+      duplicates: 0,
+      transfers: 0,
+    });
     expect(create).not.toHaveBeenCalled();
     expect(recordNotificationScan).toHaveBeenCalledWith(
       'user',
@@ -283,7 +297,14 @@ describe('applyNotificationAiResults', () => {
       deps(),
       () => NOW,
     );
-    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 0, duplicates: 0 });
+    expect(summary).toEqual({
+      expense: 0,
+      income: 0,
+      ignored: 0,
+      kept: 0,
+      duplicates: 0,
+      transfers: 0,
+    });
     expect(create).not.toHaveBeenCalled();
     expect(recordNotificationScan).toHaveBeenCalledWith(
       'user',
@@ -454,7 +475,14 @@ describe('applyNotificationAiResults: duplicates', () => {
       () => NOW,
     );
 
-    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 0, duplicates: 1 });
+    expect(summary).toEqual({
+      expense: 0,
+      income: 0,
+      ignored: 0,
+      kept: 0,
+      duplicates: 1,
+      transfers: 0,
+    });
     expect(create).not.toHaveBeenCalled();
     expect(table.one).toMatchObject({
       status: 'duplicate',
@@ -495,7 +523,12 @@ describe('applyNotificationAiResults: duplicates', () => {
           alertsEnabled: true,
           sources: {},
           ignorePhrases: [],
-          aiReview: { enabled: true, logTypes: 'both', skipDuplicates: false },
+          aiReview: {
+            enabled: true,
+            logTypes: 'both',
+            skipDuplicates: false,
+            pairTransfers: true,
+          },
         },
       }),
     });
@@ -531,7 +564,14 @@ describe('applyNotificationAiResults: duplicates', () => {
       () => NOW,
     );
 
-    expect(summary).toEqual({ expense: 1, income: 0, ignored: 0, kept: 0, duplicates: 1 });
+    expect(summary).toEqual({
+      expense: 1,
+      income: 0,
+      ignored: 0,
+      kept: 0,
+      duplicates: 1,
+      transfers: 0,
+    });
     expect(table.one).toMatchObject({ status: 'logged', transactionId: 'tx' });
     expect(table.two).toMatchObject({ status: 'duplicate', duplicateOf: 'one' });
   });

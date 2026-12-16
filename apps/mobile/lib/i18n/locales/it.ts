@@ -5019,6 +5019,12 @@ const it = {
     ai_skip_duplicates: 'Salta i duplicati',
     ai_skip_duplicates_info:
       'Alcune banche inviano due notifiche per un solo pagamento, o inviano di nuovo la stessa. Con questa opzione attiva, il pagamento viene registrato una volta e la notifica in più viene ignorata; puoi annullare. Disattivala se paghi spesso lo stesso importo nello stesso posto a pochi minuti di distanza.',
+    ai_pair_transfers: 'Abbina i trasferimenti tra conti',
+    ai_pair_transfers_info:
+      'Quando un’app indica che del denaro è uscito da uno dei tuoi conti e un’altra app indica pochi minuti dopo che lo stesso importo è arrivato su un altro, entrambe vengono registrate come un unico trasferimento tra i due; puoi annullare. Disattivala se paghi e ricevi spesso lo stesso importo a pochi minuti di distanza.',
+    ai_transfer: 'Trasferimento',
+    ai_transfer_count_one: '1 trasferimento',
+    ai_transfer_count_other: '%{count} trasferimenti',
     ai_done_title: 'Smistate per te',
     ai_logged_count: '%{count} registrate',
     ai_ignored_count: '%{count} ignorate',

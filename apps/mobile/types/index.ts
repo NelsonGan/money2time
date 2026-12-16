@@ -1892,6 +1892,12 @@ export interface NotificationAiReviewPrefs {
    * posted again, or a second alert for it. On unless the user turns it off.
    */
   skipDuplicates: boolean;
+  /**
+   * Pair an expense from one app with the same amount arriving in another
+   * account from another app minutes apart, and log them as one transfer
+   * between the two accounts. On unless the user turns it off.
+   */
+  pairTransfers: boolean;
 }
 
 /**

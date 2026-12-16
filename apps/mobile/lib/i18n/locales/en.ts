@@ -4966,6 +4966,12 @@ const en = {
     ai_skip_duplicates: 'Skip duplicates',
     ai_skip_duplicates_info:
       'Some banks send two notifications for one payment, or send the same one again. With this on, the payment is logged once and the extra notification is ignored, which you can undo. Turn it off if you often pay the same amount at the same place minutes apart.',
+    ai_pair_transfers: 'Pair transfers between accounts',
+    ai_pair_transfers_info:
+      'When one app says money left one of your accounts and another app says the same amount arrived in another of them minutes later, both are logged as one transfer between the two, which you can undo. Turn it off if you often pay out and receive the same amount minutes apart.',
+    ai_transfer: 'Transfer',
+    ai_transfer_count_one: '1 transfer',
+    ai_transfer_count_other: '%{count} transfers',
     ai_done_title: 'Sorted for you',
     ai_logged_count: '%{count} logged',
     ai_ignored_count: '%{count} ignored',

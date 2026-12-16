@@ -4690,6 +4690,12 @@ const zh = {
     ai_skip_duplicates: '跳过重复',
     ai_skip_duplicates_info:
       '有些银行会为同一笔付款发送两条通知，或重复发送同一条。开启后，这笔付款只记录一次，多出的通知会被忽略，你也可以撤销。如果你常在几分钟内于同一地点支付相同金额，请关闭此项。',
+    ai_pair_transfers: '合并账户间转账',
+    ai_pair_transfers_info:
+      '如果一个应用通知钱从你的某个账户转出，几分钟内另一个应用通知相同金额转入你的另一个账户，两条通知会记录为这两个账户之间的一笔转账，你也可以撤销。如果你常在几分钟内支付和收到相同金额，请关闭此项。',
+    ai_transfer: '转账',
+    ai_transfer_count_one: '1 笔转账',
+    ai_transfer_count_other: '%{count} 笔转账',
     ai_done_title: '已为你整理',
     ai_logged_count: '已记录 %{count}',
     ai_ignored_count: '已忽略 %{count}',

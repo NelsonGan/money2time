@@ -54,7 +54,8 @@ const IOS_QUEUE_POLL_MS = 5000;
  * and asks Android to rebind the listener when it was dropped.
  */
 export function PaymentAlertSync() {
-  const { accounts, categories, settings, quickEntryPrefs, createTransaction } = useApp();
+  const { accounts, categories, settings, quickEntryPrefs, createTransaction, updateTransaction } =
+    useApp();
   const { paymentAlertPrefs: prefs } = useApp();
   const isPro = useIsPro();
   const { isStatusKnown } = usePro();
@@ -67,6 +68,7 @@ export function PaymentAlertSync() {
     prefs,
     isPro,
     createTransaction,
+    updateTransaction,
   });
   stateRef.current = {
     accounts,
@@ -76,6 +78,7 @@ export function PaymentAlertSync() {
     prefs,
     isPro,
     createTransaction,
+    updateTransaction,
   };
 
   // AI auto-review of whatever is pending and unseen by AI. Safe to call often:
@@ -94,6 +97,7 @@ export function PaymentAlertSync() {
           prefs: current.prefs,
           isPro: current.isPro,
           createTransaction: current.createTransaction,
+          updateTransaction: current.updateTransaction,
         };
       },
     });

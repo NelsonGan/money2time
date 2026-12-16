@@ -4864,6 +4864,12 @@ const ko = {
     ai_skip_duplicates: '중복 건너뛰기',
     ai_skip_duplicates_info:
       '일부 은행은 결제 한 건에 알림을 두 번 보내거나 같은 알림을 다시 보냅니다. 켜 두면 결제는 한 번만 기록되고 추가 알림은 무시되며, 실행 취소할 수 있습니다. 같은 곳에서 같은 금액을 몇 분 간격으로 자주 결제한다면 꺼 두세요.',
+    ai_pair_transfers: '계좌 간 이체로 묶기',
+    ai_pair_transfers_info:
+      '한 앱이 내 계좌에서 돈이 나갔다고 알리고 몇 분 안에 다른 앱이 같은 금액이 다른 계좌로 들어왔다고 알리면, 두 알림을 두 계좌 간 이체 한 건으로 기록하며 실행 취소할 수 있습니다. 같은 금액을 몇 분 간격으로 보내고 받는 일이 잦다면 꺼 두세요.',
+    ai_transfer: '이체',
+    ai_transfer_count_one: '이체 1건',
+    ai_transfer_count_other: '이체 %{count}건',
     ai_done_title: '정리 완료',
     ai_logged_count: '%{count}건 기록',
     ai_ignored_count: '%{count}건 무시',

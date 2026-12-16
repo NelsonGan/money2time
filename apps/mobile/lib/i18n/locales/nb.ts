@@ -4991,6 +4991,12 @@ const nb = {
     ai_skip_duplicates: 'Hopp over duplikater',
     ai_skip_duplicates_info:
       'Noen banker sender to varsler for én betaling, eller sender det samme på nytt. Når dette er på, loggføres betalingen én gang og det ekstra varselet ignoreres, noe du kan angre. Slå det av hvis du ofte betaler samme beløp på samme sted med få minutters mellomrom.',
+    ai_pair_transfers: 'Slå sammen overføringer mellom kontoer',
+    ai_pair_transfers_info:
+      'Når én app sier at penger har gått ut av en av kontoene dine, og en annen app noen minutter senere sier at samme beløp har kommet inn på en annen, loggføres begge som én overføring mellom de to, noe du kan angre. Slå det av hvis du ofte betaler og mottar samme beløp med få minutters mellomrom.',
+    ai_transfer: 'Overføring',
+    ai_transfer_count_one: '1 overføring',
+    ai_transfer_count_other: '%{count} overføringer',
     ai_done_title: 'Sortert for deg',
     ai_logged_count: '%{count} registrert',
     ai_ignored_count: '%{count} ignorert',

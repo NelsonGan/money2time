@@ -4,7 +4,8 @@
 // expenses and incomes are logged to the account their app or shortcut is
 // linked to, clear non-payments ignored, and the rest (including payments with
 // no linked account, which are never guessed) stay in To review with AI's
-// opinion attached.
+// opinion attached. An expense from one app and the same amount arriving in
+// another account from another app minutes later are logged as one transfer.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { CreateTransactionMeta } from '~/context/AppContext';
@@ -149,6 +150,7 @@ export interface NotificationAiReviewDeps {
     prefs: PaymentAlertPrefs;
     isPro: boolean;
     createTransaction: (input: CreateTransactionInput, meta?: CreateTransactionMeta) => string;
+    updateTransaction?: (id: string, input: Partial<CreateTransactionInput>) => void;
   };
 }
 
@@ -234,7 +236,15 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
   const budget =
     quota && !quota.isPro && !first.isPro ? notificationAiRemaining(quota) : candidates.length;
   const queue = candidates.slice(0, budget);
-  const totals = { reviewed: 0, expense: 0, income: 0, ignored: 0, kept: 0, duplicates: 0 };
+  const totals = {
+    reviewed: 0,
+    expense: 0,
+    income: 0,
+    ignored: 0,
+    kept: 0,
+    duplicates: 0,
+    transfers: 0,
+  };
   const reviewDeps = () => ({
     appUserId,
     generation,
@@ -248,6 +258,7 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
         quickEntryPrefs: live.quickEntryPrefs,
         paymentAlertPrefs: live.prefs,
         createTransaction: live.createTransaction,
+        updateTransaction: live.updateTransaction,
       };
     },
   });
@@ -324,6 +335,7 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
     totals.ignored += applied.ignored;
     totals.kept += applied.kept;
     totals.duplicates += applied.duplicates;
+    totals.transfers += applied.transfers;
     const left = queue.length - start - batch.length;
     if (left > 0) setStatus({ reviewing: left });
     if (response.skipped.length > 0) break;
@@ -336,8 +348,10 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
       ignored: totals.ignored,
       kept: totals.kept,
       duplicates: totals.duplicates,
+      transfers: totals.transfers,
       log_types: prefs.logTypes,
       skip_duplicates: prefs.skipDuplicates,
+      pair_transfers: prefs.pairTransfers,
       is_pro: quota?.isPro ?? false,
     });
   }

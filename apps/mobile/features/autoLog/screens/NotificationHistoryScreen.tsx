@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FlashList } from '@shopify/flash-list';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   ChevronDown,
   ChevronUp,
   ListChecks,
@@ -59,6 +60,7 @@ import { minutesOfStoredDate } from '~/utils/transactionDate';
 
 import { NotificationAiCard } from '../components/NotificationAiCard';
 import { isPayableAccount } from '../lib/binding';
+import { countKey } from '../lib/presentation';
 import {
   leavePromptButtons,
   rememberedReviewSelections,
@@ -231,8 +233,13 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
     const transaction = entry.transactionId
       ? transactionsRepository.getById(entry.transactionId)
       : null;
-    const edited =
-      !!transaction && Date.parse(transaction.updatedAt) - Date.parse(transaction.createdAt) > 2000;
+    // A paired transfer was rewritten when its second half arrived: only a
+    // change after that is the user's.
+    const since = Math.max(
+      transaction ? Date.parse(transaction.createdAt) : 0,
+      entry.transfer ? Date.parse(entry.transfer.pairedAt) : 0,
+    );
+    const edited = !!transaction && Date.parse(transaction.updatedAt) - since > 2000;
     if (!edited) {
       void undo(entry);
       return;
@@ -686,17 +693,26 @@ function NotificationReviewCard({
   const pending = entry.result === 'pending';
   const account = accounts.find((item) => item.id === selected.accountId && isPayableAccount(item));
   const logged = entry.result === 'expense' || entry.result === 'income';
+  // Half of a transfer between the user's accounts moved no money in or out.
+  const transfer = logged && !!entry.transfer;
   const label = I18n.t(
-    entry.result === 'expense'
-      ? 'nav.expense'
-      : entry.result === 'income'
-        ? 'nav.income'
-        : entry.result === 'none'
-          ? 'payment_alerts.history_none'
-          : 'payment_alerts.history_failed',
+    transfer
+      ? 'payment_alerts.ai_transfer'
+      : entry.result === 'expense'
+        ? 'nav.expense'
+        : entry.result === 'income'
+          ? 'nav.income'
+          : entry.result === 'none'
+            ? 'payment_alerts.history_none'
+            : 'payment_alerts.history_failed',
   );
-  const tone =
-    entry.result === 'income' ? 'success' : entry.result === 'expense' ? 'error' : 'muted';
+  const tone = transfer
+    ? 'default'
+    : entry.result === 'income'
+      ? 'success'
+      : entry.result === 'expense'
+        ? 'error'
+        : 'muted';
   // AI's guess on one it left for the user: shown by the filled choice.
   const decision = entry.ai && !entry.ai.undone ? entry.ai.decision : null;
   const suggested = decision === 'income' || decision === 'expense' ? decision : null;
@@ -840,11 +856,17 @@ function SortedGroup({
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
-  const logged = entries.filter((entry) => entry.result !== 'none').length;
-  const ignored = entries.length - logged;
+  const paired = entries.filter((entry) => entry.result !== 'none' && entry.transfer);
+  // Both halves of a transfer are one entry: count it once.
+  const transfers = new Set(paired.map((entry) => entry.transactionId ?? entry.id)).size;
+  const logged = entries.filter((entry) => entry.result !== 'none' && !entry.transfer).length;
+  const ignored = entries.length - logged - paired.length;
   const Chevron = open ? ChevronUp : ChevronDown;
   const summary = [
     logged > 0 ? I18n.t('payment_alerts.ai_logged_count', { count: logged }) : null,
+    transfers > 0
+      ? I18n.t(countKey('payment_alerts.ai_transfer_count', transfers), { count: transfers })
+      : null,
     ignored > 0 ? I18n.t('payment_alerts.ai_ignored_count', { count: ignored }) : null,
   ]
     .filter(Boolean)
@@ -928,6 +950,7 @@ function SortedRow({
   onUndo: () => void;
 }) {
   const { accounts, categories } = useApp();
+  const colors = useThemeColors();
   const [expanded, setExpanded] = useState(false);
   const source = entry.sourceLabel ?? I18n.t('payment_alerts.ios_notifications_title');
   const ignored = entry.result === 'none';
@@ -935,7 +958,21 @@ function SortedRow({
     !ignored && entry.transactionId ? transactionsRepository.getById(entry.transactionId) : null;
   const category = categories.find((item) => item.id === transaction?.categoryId);
   const account = accounts.find((item) => item.id === (transaction?.accountId ?? entry.accountId));
-  const title = ignored ? source : transaction?.note?.trim() || source;
+  // Half of a transfer between the user's accounts: it reads as the transfer.
+  const transfer = transaction?.type === 'transfer' && !!entry.transfer;
+  const accountName = (id: string | null | undefined) =>
+    accounts.find((item) => item.id === id)?.name;
+  // The accounts lead (where the money went); the app says which notification it was.
+  const transferRoute = transfer
+    ? [accountName(transaction?.fromAccountId), accountName(transaction?.toAccountId)]
+        .filter(Boolean)
+        .join(' → ')
+    : '';
+  const title = ignored
+    ? source
+    : transfer
+      ? transferRoute || I18n.t('payment_alerts.ai_transfer')
+      : transaction?.note?.trim() || source;
   const reason = entry.ai?.reason;
   // A skipped duplicate shows its amount, muted, so it can be matched to the one logged.
   const shownAmount = !ignored || reason === 'duplicate' ? (entry.selectedAmount ?? null) : null;
@@ -943,7 +980,9 @@ function SortedRow({
     ? reason
       ? `${I18n.t('payment_alerts.history_none')} · ${I18n.t(`payment_alerts.ai_reason_${reason}`)}`
       : I18n.t('payment_alerts.history_none')
-    : [category?.name, account?.name].filter(Boolean).join(' · ');
+    : transfer
+      ? `${I18n.t('payment_alerts.ai_transfer')} · ${source}`
+      : [category?.name, account?.name].filter(Boolean).join(' · ');
   return (
     <View testID={`notification-ai-done-${index}`} className="border-t border-border/40">
       <View className="flex-row items-center gap-3 px-4 py-2.5">
@@ -959,12 +998,14 @@ function SortedRow({
           <View className="h-10 w-10 items-center justify-center rounded-full bg-secondary">
             {ignored ? (
               <ClayIcon name="status/ignored" size={24} flatSize={17} />
+            ) : transfer ? (
+              <ArrowLeftRight size={18} strokeWidth={2.25} color={colors.primary} />
             ) : (
               <CategoryEmoji icon={category?.icon} size={22} />
             )}
           </View>
           <View className="flex-1">
-            <Text variant="bodyStrong" numberOfLines={1}>
+            <Text variant="bodyStrong" numberOfLines={transfer ? 2 : 1}>
               {title}
             </Text>
             {subtitle ? (
@@ -978,7 +1019,15 @@ function SortedRow({
           {shownAmount ? (
             <Text
               variant="bodyStrong"
-              tone={ignored ? 'muted' : entry.result === 'income' ? 'success' : 'error'}
+              tone={
+                ignored
+                  ? 'muted'
+                  : transfer
+                    ? 'default'
+                    : entry.result === 'income'
+                      ? 'success'
+                      : 'error'
+              }
               numberOfLines={1}
             >
               {money(shownAmount.amount, shownAmount.currency)}

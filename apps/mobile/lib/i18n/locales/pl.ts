@@ -4999,6 +4999,12 @@ const pl = {
     ai_skip_duplicates: 'Pomijaj duplikaty',
     ai_skip_duplicates_info:
       'Niektóre banki wysyłają dwa powiadomienia o jednej płatności albo wysyłają to samo ponownie. Gdy to jest włączone, płatność zapisuje się raz, a dodatkowe powiadomienie jest ignorowane; możesz to cofnąć. Wyłącz, jeśli często płacisz tę samą kwotę w tym samym miejscu w odstępie kilku minut.',
+    ai_pair_transfers: 'Łącz przelewy między kontami',
+    ai_pair_transfers_info:
+      'Gdy jedna aplikacja podaje, że pieniądze wyszły z jednego z Twoich kont, a inna kilka minut później, że ta sama kwota wpłynęła na inne, oba powiadomienia zapisują się jako jeden przelew między tymi kontami; możesz to cofnąć. Wyłącz, jeśli często płacisz i otrzymujesz tę samą kwotę w odstępie kilku minut.',
+    ai_transfer: 'Przelew',
+    ai_transfer_count_one: 'Przelewy: 1',
+    ai_transfer_count_other: 'Przelewy: %{count}',
     ai_done_title: 'Posortowane za Ciebie',
     ai_logged_count: 'Zapisano: %{count}',
     ai_ignored_count: 'Pominięto: %{count}',

@@ -260,6 +260,12 @@ function NotificationAiSettingsSheet({
           value={prefs.skipDuplicates}
           onValueChange={(skipDuplicates) => onChange({ ...prefs, skipDuplicates })}
         />
+        <FormSwitchRow
+          label={I18n.t('payment_alerts.ai_pair_transfers')}
+          info={I18n.t('payment_alerts.ai_pair_transfers_info')}
+          value={prefs.pairTransfers}
+          onValueChange={(pairTransfers) => onChange({ ...prefs, pairTransfers })}
+        />
         {free ? (
           <View className="gap-2">
             <Text variant="caption" tone="muted">

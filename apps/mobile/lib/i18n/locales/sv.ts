@@ -4992,6 +4992,12 @@ const sv = {
     ai_skip_duplicates: 'Hoppa över dubbletter',
     ai_skip_duplicates_info:
       'Vissa banker skickar två aviseringar för en betalning, eller skickar samma igen. När detta är på loggas betalningen en gång och den extra aviseringen ignoreras, vilket du kan ångra. Stäng av om du ofta betalar samma belopp på samma ställe med några minuters mellanrum.',
+    ai_pair_transfers: 'Para ihop överföringar mellan konton',
+    ai_pair_transfers_info:
+      'När en app säger att pengar har lämnat ett av dina konton och en annan app några minuter senare säger att samma belopp har kommit in på ett annat, registreras båda som en överföring mellan de två, vilket du kan ångra. Stäng av om du ofta betalar och tar emot samma belopp med några minuters mellanrum.',
+    ai_transfer: 'Överföring',
+    ai_transfer_count_one: '1 överföring',
+    ai_transfer_count_other: '%{count} överföringar',
     ai_done_title: 'Sorterat åt dig',
     ai_logged_count: '%{count} registrerade',
     ai_ignored_count: '%{count} ignorerade',

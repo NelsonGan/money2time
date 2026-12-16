@@ -78,7 +78,13 @@ function deps(aiReview: Partial<NotificationAiReviewPrefs> = {}, isPro = false) 
       categories: [category(), category({ id: 'salary', name: 'Salary', type: 'income' })],
       quickEntryPrefs: {} as QuickEntryPrefs,
       prefs: prefs({
-        aiReview: { enabled: true, logTypes: 'both', skipDuplicates: true, ...aiReview },
+        aiReview: {
+          enabled: true,
+          logTypes: 'both',
+          skipDuplicates: true,
+          pairTransfers: true,
+          ...aiReview,
+        },
       }),
       isPro,
       createTransaction: jest.fn(),

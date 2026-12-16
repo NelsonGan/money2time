@@ -5050,6 +5050,12 @@ const fr = {
     ai_skip_duplicates: 'Ignorer les doublons',
     ai_skip_duplicates_info:
       'Certaines banques envoient deux notifications pour un même paiement, ou renvoient la même. Avec cette option, le paiement est enregistré une fois et la notification en trop est ignorée ; vous pouvez l’annuler. Désactivez-la si vous payez souvent le même montant au même endroit à quelques minutes d’intervalle.',
+    ai_pair_transfers: 'Associer les virements entre comptes',
+    ai_pair_transfers_info:
+      'Quand une app indique qu’un montant a quitté l’un de vos comptes et qu’une autre app indique quelques minutes plus tard que le même montant est arrivé sur un autre, les deux sont enregistrés comme un seul virement entre ces comptes ; vous pouvez l’annuler. Désactivez l’option si vous payez et recevez souvent le même montant à quelques minutes d’intervalle.',
+    ai_transfer: 'Virement',
+    ai_transfer_count_one: '1 virement',
+    ai_transfer_count_other: '%{count} virements',
     ai_done_title: 'Triées pour vous',
     ai_logged_count: '%{count} enregistrées',
     ai_ignored_count: '%{count} ignorées',
