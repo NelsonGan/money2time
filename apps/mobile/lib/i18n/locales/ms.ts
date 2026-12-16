@@ -3056,6 +3056,16 @@ const ms = {
     cta: 'Sandar ke awan',
     dismiss: 'Mungkin nanti',
   },
+  mcp: {
+    title: 'Sambungkan Claude atau ChatGPT',
+    sync: 'Aktifkan penyegerakan awan dengan Pro dan tunggu sehingga selesai.',
+    add: 'Tambahkan pelayan MCP jauh dalam pembantu anda. Tampal URL ini dan pilih OAuth.',
+    login:
+      'Log masuk dengan akaun penyegerakan awan anda. Sambungkan hanya pembantu yang anda percayai untuk mengakses semua rekod peribadi anda.',
+    access:
+      'Pilih akses baca sahaja, sahkan perubahan dalam pembantu atau benarkan semua perubahan. Kelulusan automatik boleh melangkau pengesahan.',
+    manage: 'Urus sambungan',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

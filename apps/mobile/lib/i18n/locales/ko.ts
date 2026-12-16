@@ -2999,6 +2999,16 @@ const ko = {
     cta: '클라우드에 백업',
     dismiss: '나중에',
   },
+  mcp: {
+    title: 'Claude 또는 ChatGPT 연결',
+    sync: 'Pro에서 클라우드 동기화를 켜고 완료될 때까지 기다리세요.',
+    add: '어시스턴트에서 원격 MCP 서버를 추가하세요. 이 URL을 붙여넣고 OAuth를 선택하세요.',
+    login:
+      '클라우드 동기화 계정으로 로그인하세요. 모든 개인 기록을 맡길 수 있는 어시스턴트만 연결하세요.',
+    access:
+      '읽기 전용, 어시스턴트에서 변경 확인, 모든 변경 허용 중 선택하세요. 자동 승인을 켜면 확인 절차를 건너뛸 수 있습니다.',
+    manage: '연결 관리',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

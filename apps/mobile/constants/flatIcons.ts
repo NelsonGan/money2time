@@ -19,6 +19,7 @@ import {
   CloudSync,
   CloudUpload,
   Coins,
+  createLucideIcon,
   CreditCard,
   Crown,
   DatabaseBackup,
@@ -92,6 +93,16 @@ export interface FlatIconSpec {
   /** Draw the glyph solid as well as stroked (an active tab, a Pro crown). */
   filled?: boolean;
 }
+
+// The same interlocking strokes as the clay MCP mark, in the current theme.
+const Mcp = createLucideIcon('Mcp', [
+  ['path', { d: 'M2 11.3 11.3 2a3.32 3.32 0 0 1 4.7 4.7l-7 7', key: 'outer' }],
+  [
+    'path',
+    { d: 'M16 6.7a3.32 3.32 0 0 1 4.7 4.7l-8.1 8.1a1.2 1.2 0 0 0 0 1.7l1.5 1.5', key: 'tail' },
+  ],
+  ['path', { d: 'M13.65 4.35l-7 7a3.32 3.32 0 0 0 4.7 4.7l7-7', key: 'inner' }],
+]);
 
 /**
  * The flat line icon each clay illustration stands in for, used when the user
@@ -192,6 +203,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/exchange-rates': { icon: Coins, tone: 'primary' },
   'settings/hourly-value': { icon: Clock3, tone: 'primary' },
   'settings/items': { icon: Package, tone: 'primary' },
+  'settings/mcp': { icon: Mcp, tone: 'primary', strokeWidth: 1.8 },
   'settings/news': { icon: Newspaper, tone: 'primary' },
   'settings/instalments': { icon: CalendarRange, tone: 'primary' },
   'settings/notifications': { icon: Bell, tone: 'primary' },

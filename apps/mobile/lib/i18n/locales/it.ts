@@ -3055,6 +3055,16 @@ const it = {
     cta: 'Esegui il backup nel cloud',
     dismiss: 'Forse più tardi',
   },
+  mcp: {
+    title: 'Collega Claude o ChatGPT',
+    sync: 'Attiva la sincronizzazione cloud con Pro e attendi che finisca.',
+    add: 'Aggiungi un server MCP remoto nel tuo assistente. Incolla questo URL e scegli OAuth.',
+    login:
+      'Accedi con il tuo account di sincronizzazione. Collega solo assistenti a cui affideresti tutti i tuoi dati personali.',
+    access:
+      'Scegli la sola lettura, conferma le modifiche nell’assistente o consentile tutte. Le approvazioni automatiche possono saltare le richieste di conferma.',
+    manage: 'Gestisci connessioni',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

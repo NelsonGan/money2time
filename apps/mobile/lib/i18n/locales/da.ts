@@ -3043,6 +3043,16 @@ const da = {
     cta: 'Sikkerhedskopiér til skyen',
     dismiss: 'Måske senere',
   },
+  mcp: {
+    title: 'Forbind Claude eller ChatGPT',
+    sync: 'Slå skysynkronisering til med Pro, og vent, til den er færdig.',
+    add: 'Tilføj en ekstern MCP-server i din assistent. Indsæt denne URL, og vælg OAuth.',
+    login:
+      'Log ind med din synkroniseringskonto. Forbind kun assistenter, du betror alle dine personlige data.',
+    access:
+      'Vælg læseadgang, bekræft ændringer i assistenten, eller tillad alle ændringer. Automatisk godkendelse kan springe spørgsmål over.',
+    manage: 'Administrer forbindelser',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

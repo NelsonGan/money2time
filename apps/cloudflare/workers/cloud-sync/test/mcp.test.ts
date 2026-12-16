@@ -50,7 +50,7 @@ async function authorization(f: Fixture) {
       action: 'approve',
       kind: 'connect',
       account: 'lee',
-      readOnly,
+      mode: readOnly ? 'read' : 'confirm',
     });
     assert.equal(answer.status, 200);
     const url = new URL((await answer.json()).redirect);
@@ -110,17 +110,17 @@ test('discovery, exact callbacks, S256, one-use codes, rotating refresh and disc
   const ping = (token: string) => f.post('/mcp', { jsonrpc: '2.0', id: 1, method: 'ping' }, token);
   assert.equal((await ping(tokens.access_token)).status, 401);
   assert.equal((await ping(rotated.access_token)).status, 200);
-  await f.decide(a.id, 'decline', 'connections');
+  await f.decide(a.id, 'disconnect', 'connections');
   assert.equal((await ping(rotated.access_token)).status, 401);
 });
 
-test('MCP bearer cannot approve, switch account, access other tables or bypass sync and Pro checks', async (t) => {
+test('MCP bearer cannot change permissions, switch account, access other tables or bypass sync and Pro checks', async (t) => {
   const f = fixture();
   t.after(f.close);
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 5);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 6);
   assert.equal((await call('describe_data')).tables.length, 23);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
@@ -138,15 +138,21 @@ test('MCP bearer cannot approve, switch account, access other tables or bypass s
       true,
     );
   }
-  const { id } = await call('propose_changes', { changes: [edit] });
-  assert.equal((await f.decide(id, 'approve', 'review', 'lee', tokens.access_token)).status, 401);
-  assert.equal((await f.decide(id, 'approve', 'review', 'sam')).status, 404);
+  const { id } = await call('write_changes', { changes: [edit] });
+  assert.equal(
+    (await f.decide(id, 'set_mode', 'connections', 'lee', tokens.access_token)).status,
+    401,
+  );
+  const other = await connected(f);
+  await assert.rejects(other.call('confirm_changes', { id, decision: 'approve' }), /unavailable/);
+  const confirm = () =>
+    rpc('tools/call', { name: 'confirm_changes', arguments: { id, decision: 'approve' } });
   f.auth.exec('UPDATE pro_links SET is_pro=0');
   assert.equal((await rpc('ping')).status, 403);
-  assert.equal((await f.decide(id, 'approve')).status, 403);
+  assert.equal((await confirm()).status, 403);
   f.auth.exec('UPDATE pro_links SET is_pro=1; DELETE FROM account_phones');
   assert.equal((await rpc('ping')).status, 403);
-  assert.equal((await f.decide(id, 'approve')).status, 403);
+  assert.equal((await confirm()).status, 403);
   assert.deepEqual(f.notices, []);
 });
 
@@ -161,15 +167,22 @@ test('review holds the exact change, decline and expiry leave data alone, approv
   const f = fixture();
   t.after(f.close);
   const { call } = await connected(f);
-  const propose = () => call('propose_changes', { changes: [edit] });
+  const propose = () => call('write_changes', { changes: [edit] });
   const first = await propose();
   assert.equal((await call('change_status', { id: first.id })).status, 'pending');
-  assert.equal((await (await f.decide(first.id, 'decline')).json()).status, 'declined');
-  assert.equal((await f.decide(first.id, 'approve')).status, 404);
+  assert.equal(
+    (await call('confirm_changes', { id: first.id, decision: 'decline' })).status,
+    'declined',
+  );
+  assert.equal(
+    (await call('confirm_changes', { id: first.id, decision: 'approve' })).status,
+    'declined',
+  );
   const second = await propose();
   f.auth.prepare('UPDATE mcp_reviews SET expires_at=0 WHERE id=?').run(second.id);
-  assert.equal((await f.decide(second.id, 'approve')).status, 404);
-  const { id } = await propose();
+  await assert.rejects(call('confirm_changes', { id: second.id, decision: 'approve' }), /expired/);
+  const view = await propose();
+  const { id } = view;
   const read = async () =>
     (
       await call('read_rows', {
@@ -184,17 +197,11 @@ test('review holds the exact change, decline and expiry leave data alone, approv
       'Lunch',
     ),
   );
-  const view = await (await f.decide(id, 'view')).json();
   assert.equal(view.changes[0].after.amount, 14);
-  const decision = await f.post('/v1/mcp', {
-    account: 'lee',
-    kind: 'review',
-    id,
-    action: 'approve',
-    values: { amount: 999 },
-  });
-  assert.equal((await decision.json()).status, 'applied');
-  assert.equal((await f.decide(id, 'approve')).status, 404);
+  assert.equal(view.changes[0].before.amount, 12);
+  const confirm = () => call('confirm_changes', { id, decision: 'approve' });
+  assert.equal((await confirm()).status, 'applied');
+  assert.equal((await confirm()).status, 'applied');
   const row = await read();
   assert.equal(row.data.amount, 14);
   assert.notEqual(row.rev, 'old');
@@ -222,12 +229,12 @@ test('stale batches and orphan rows roll back, creates, pagination, tombstones a
     },
   };
   const apply = async (...changes: object[]) => {
-    const { id } = await call('propose_changes', { changes });
-    return (await (await f.decide(id, 'approve')).json()).status;
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id: id, decision: 'approve' })).status;
   };
-  const { id } = await call('propose_changes', { changes: [create, edit] });
+  const { id } = await call('write_changes', { changes: [create, edit] });
   f.cloud.exec("UPDATE sync_rows SET rev='phone-edit' WHERE row_id='lunch'");
-  assert.equal((await (await f.decide(id, 'approve')).json()).status, 'conflict');
+  assert.equal((await call('confirm_changes', { id: id, decision: 'approve' })).status, 'conflict');
   assert.equal(
     await apply({ ...create, values: { ...create.values, account_id: 'missing' } }),
     'conflict',
@@ -240,7 +247,7 @@ test('stale batches and orphan rows roll back, creates, pagination, tombstones a
     assert.equal(
       (
         await (
-          await rpc('tools/call', { name: 'propose_changes', arguments: { changes: [change] } })
+          await rpc('tools/call', { name: 'write_changes', arguments: { changes: [change] } })
         ).json()
       ).result.isError,
       true,
@@ -328,10 +335,13 @@ test(
         ['delete', {}, 0],
         ['restore', {}, 14],
       ]) {
-        const request = await call('propose_changes', {
+        const request = await call('write_changes', {
           changes: [{ op, values, table, id, rev }],
         });
-        assert.equal((await (await f.decide(request.id, 'approve')).json()).status, 'applied');
+        assert.equal(
+          (await call('confirm_changes', { id: request.id, decision: 'approve' })).status,
+          'applied',
+        );
         const stored = f.cloud
           .prepare('SELECT data,rev FROM sync_rows WHERE table_name=? AND row_id=?')
           .get(table, id)!;
@@ -376,10 +386,10 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   await f.link();
   const a = await authorization(f);
   const exchange = await a.exchange(true);
-  const tokens = await (await a.token({ ...exchange, scope: 'data:read changes:propose' })).json();
+  const tokens = await (await a.token({ ...exchange, scope: 'data:read data:write' })).json();
   assert.equal(tokens.scope, 'data:read');
   const refresh = { grant_type: 'refresh_token', refresh_token: tokens.refresh_token };
-  assert.equal((await a.token({ ...refresh, scope: 'data:read changes:propose' })).status, 400);
+  assert.equal((await a.token({ ...refresh, scope: 'data:read data:write' })).status, 400);
   const rotated = await (await a.token(refresh)).json();
   assert.equal(rotated.scope, 'data:read');
   const rpc = (method: string, params = {}) =>
@@ -388,7 +398,7 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   assert.equal(result.tools.length, 4);
   assert.ok(result.tools.every((tool: any) => tool.annotations.readOnlyHint));
   const denied = await rpc('tools/call', {
-    name: 'propose_changes',
+    name: 'write_changes',
     arguments: { changes: [edit] },
   });
   assert.equal(denied.status, 403);
@@ -397,7 +407,7 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   const b = await authorization(f);
   b.params.set('scope', 'data:read');
   const id = (await b.authorize()).headers.get('location')!.split('/').pop()!;
-  assert.equal((await (await f.decide(id, 'view', 'connect')).json()).canPropose, false);
+  assert.equal((await (await f.decide(id, 'view', 'connect')).json()).mode, 'read');
   const decline = new URL((await (await f.decide(id, 'decline', 'connect')).json()).redirect);
   assert.equal(decline.searchParams.get('iss'), origin);
   assert.equal(decline.searchParams.get('error'), 'access_denied');
@@ -435,7 +445,7 @@ test('client metadata requires an allowed issuer, matching identity and exact ca
   assert.equal(calls, 3);
 });
 
-test('2026 discovery, header checks and URL elicitation never delegate approval to the client', async (t) => {
+test('2026 discovery, header checks and form confirmation binds the exact arguments to a single use', async (t) => {
   const f = fixture();
   t.after(f.close);
   const { tokens, call } = await connected(f);
@@ -458,7 +468,7 @@ test('2026 discovery, header checks and URL elicitation never delegate approval 
         params: {
           _meta: {
             'io.modelcontextprotocol/protocolVersion': version,
-            'io.modelcontextprotocol/clientCapabilities': { elicitation: { url: {} } },
+            'io.modelcontextprotocol/clientCapabilities': { elicitation: { form: {} } },
           },
           ...params,
         },
@@ -480,28 +490,46 @@ test('2026 discovery, header checks and URL elicitation never delegate approval 
   const unsupported = await send('server/discover', {}, { 'Mcp-Protocol-Version': '2099-01-01' });
   assert.equal((await unsupported.json()).error.code, -32022);
   assert.equal((await send('resources/list')).status, 404);
-  const params = { name: 'propose_changes', arguments: { changes: [edit] } };
+  const params = { name: 'write_changes', arguments: { changes: [edit] } };
   const pending = (await (await send('tools/call', params)).json()).result;
   assert.equal(pending.resultType, 'input_required');
   const review = pending.inputRequests.review.params;
-  assert.equal(review.mode, 'url');
-  const id = new URL(review.url).pathname.split('/').pop()!;
+  assert.equal(review.mode, 'form');
+  assert.match(review.message, /Lunch with Sam/);
+  assert.equal(review.requestedSchema.properties.approve.default, false);
+  await assert.rejects(
+    call('confirm_changes', { id: pending.requestState, decision: 'approve' }),
+    /unavailable/,
+  );
   const retry = async (extra = {}) =>
     (
       await (
         await send('tools/call', {
           ...params,
           requestState: pending.requestState,
-          inputResponses: { review: { action: 'accept' } },
+          inputResponses: { review: { action: 'accept', content: { approve: true } } },
           ...extra,
         })
       ).json()
     ).result;
-  assert.equal((await retry()).structuredContent.status, 'pending');
+  const denied = (await (await send('tools/call', params)).json()).result;
+  assert.equal(
+    (
+      await retry({
+        requestState: denied.requestState,
+        inputResponses: { review: { action: 'decline' } },
+      })
+    ).structuredContent.status,
+    'declined',
+  );
+  assert.equal(
+    (await retry({ requestState: denied.requestState })).structuredContent.status,
+    'declined',
+  );
   assert.equal((await retry({ requestState: 'invalid' })).isError, true);
   assert.equal((await retry({ arguments: { changes: [] } })).isError, true);
   assert.equal((await call('read_rows', { table: 'transactions' })).rows[0].data.amount, 12);
-  await f.decide(id, 'approve');
+  assert.equal((await retry()).structuredContent.status, 'applied');
   assert.equal((await retry()).structuredContent.status, 'applied');
   assert.equal((await call('read_rows', { table: 'transactions' })).rows[0].data.amount, 14);
   assert.deepEqual(f.notices, ['lee:personal']);
@@ -588,8 +616,11 @@ test(
         : { op: 'create', id: table }),
     }));
     for (const batch of [changes.slice(0, 12), changes.slice(12)]) {
-      const { id } = await call('propose_changes', { changes: batch });
-      assert.equal((await (await f.decide(id, 'approve')).json()).status, 'applied');
+      const { id } = await call('write_changes', { changes: batch });
+      assert.equal(
+        (await call('confirm_changes', { id: id, decision: 'approve' })).status,
+        'applied',
+      );
     }
     await withPhone(async ({ db, codec }) => {
       for (const { table, id } of changes) {
@@ -615,3 +646,46 @@ test(
     });
   },
 );
+
+test('only the account owner can opt into Full allow and read-only is a permanent ceiling', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, id, rpc, tokens, token } = await connected(f);
+  const setMode = (mode: string, account = 'lee', bearer = 'session-' + account) =>
+    f.post('/v1/mcp', { kind: 'connections', action: 'set_mode', account, id, mode }, bearer);
+  const proposal = await call('write_changes', { changes: [edit] });
+  assert.equal((await setMode('full', 'lee', tokens.access_token)).status, 401);
+  assert.equal((await setMode('full', 'sam')).status, 403);
+  assert.equal((await setMode('other')).status, 400);
+  assert.equal((await setMode('full')).status, 200);
+  assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 5);
+  assert.deepEqual(f.notices, []);
+  await assert.rejects(
+    call('write_changes', {
+      changes: [{ table: 'albums', op: 'create', values: { name: 'Beach' } }],
+    }),
+    /stable unique id/,
+  );
+  assert.equal((await call('write_changes', { changes: [edit] })).status, 'applied');
+  await assert.rejects(call('write_changes', { changes: [edit] }), /Stale/);
+  assert.deepEqual(f.notices, ['lee:personal']);
+  assert.equal((await setMode('confirm')).status, 200);
+  const row = (await call('read_rows', { table: 'transactions' })).rows[0];
+  const next = await call('write_changes', {
+    changes: [{ ...edit, rev: row.rev, values: { amount: 11 } }],
+  });
+  assert.equal(next.status, 'pending');
+  assert.equal((await setMode('read')).status, 200);
+  assert.equal((await setMode('full')).status, 409);
+  const confirm = await rpc('tools/call', {
+    name: 'confirm_changes',
+    arguments: { id: next.id, decision: 'approve' },
+  });
+  assert.equal(confirm.status, 403);
+  const rotated = await (
+    await token({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token })
+  ).json();
+  assert.equal(rotated.scope, 'data:read');
+  assert.deepEqual(f.notices, ['lee:personal']);
+});

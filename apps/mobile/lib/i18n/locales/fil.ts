@@ -3077,6 +3077,16 @@ const fil = {
     cta: 'I-backup sa cloud',
     dismiss: 'Sa susunod na lang',
   },
+  mcp: {
+    title: 'Ikonekta ang Claude o ChatGPT',
+    sync: 'I-on ang Cloud Sync gamit ang Pro at hintaying matapos ang pag-sync.',
+    add: 'Magdagdag ng remote MCP server sa assistant mo. I-paste ang URL na ito at piliin ang OAuth.',
+    login:
+      'Mag-sign in gamit ang Cloud Sync account mo. Ikonekta lang ang mga assistant na mapagkakatiwalaan mo sa lahat ng personal mong tala.',
+    access:
+      'Piliin ang pagbasa lang, kumpirmahin ang mga pagbabago sa assistant o payagan ang lahat. Puwedeng laktawan ng awtomatikong pag-apruba ang mga tanong.',
+    manage: 'Pamahalaan ang mga koneksyon',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

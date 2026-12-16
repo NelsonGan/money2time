@@ -2919,6 +2919,14 @@ const zhHant = {
     cta: '備份到雲端',
     dismiss: '以後再說',
   },
+  mcp: {
+    title: '連接 Claude 或 ChatGPT',
+    sync: '使用 Pro 開啟雲端同步，等待同步完成。',
+    add: '在助理中新增遠端 MCP 伺服器。貼上此網址並選擇 OAuth。',
+    login: '使用雲端同步帳號登入。請只連接你信任的助理，它可以讀取你的所有個人紀錄。',
+    access: '選擇唯讀、在助理中確認修改，或允許所有變更。助理的自動核准功能可能會略過確認。',
+    manage: '管理連線',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

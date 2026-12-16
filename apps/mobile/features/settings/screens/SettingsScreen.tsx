@@ -98,6 +98,7 @@ interface SettingsScreenProps {
   onOpenInstalments: () => void;
   onOpenNotifications: () => void;
   onOpenDataManagement: () => void;
+  onOpenMcp: () => void;
   onOpenWebDashboard: () => void;
   onOpenCloudSync: () => void;
   onOpenAccount: () => void;
@@ -140,6 +141,7 @@ export function SettingsScreen({
   onOpenInstalments,
   onOpenNotifications,
   onOpenDataManagement,
+  onOpenMcp,
   onOpenWebDashboard,
   onOpenCloudSync,
   onOpenAccount,
@@ -753,6 +755,14 @@ export function SettingsScreen({
                   label={I18n.t('settings.web_dashboard')}
                   onPress={onOpenWebDashboard}
                 />
+                {cloudSyncEnabled ? (
+                  <SettingsGridTile
+                    icon={<ClayIcon name="settings/mcp" size={34} flatSize={20} />}
+                    label="MCP"
+                    pro={cloudSyncProTag}
+                    onPress={onOpenMcp}
+                  />
+                ) : null}
                 <SettingsGridTile
                   icon={<ClayIcon name="settings/app-lock" size={34} flatSize={20} />}
                   label={I18n.t('settings.app_lock.title')}

@@ -34,6 +34,7 @@ export async function readRows(db: GroupDb, input: Input) {
   const { limit = 50, after = '', where = {}, fromDate, toDate, includeDeleted = false } = input;
   check(typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 && limit <= 100);
   check(typeof after === 'string' && object(where) && typeof includeDeleted === 'boolean');
+  check(Object.keys(where).length <= 32, 'Supply up to 32 filters');
   let sql = 'SELECT row_id,data,rev FROM sync_rows WHERE table_name=? AND row_id>?';
   const args: Value[] = [table, after];
   if (!includeDeleted) sql += " AND json_extract(data,'$.deleted_at') IS NULL";
@@ -189,6 +190,18 @@ function validateValue(table: Table, field: string, value: unknown, columns: Fie
 }
 
 function validateRow(table: Table, row: Row) {
+  if (table === 'settings') {
+    if (row.first_day_of_month != null)
+      check(
+        Number(row.first_day_of_month) >= 1 && Number(row.first_day_of_month) <= 31,
+        'Invalid first day',
+      );
+    if (row.working_hours_per_day != null)
+      check(
+        Number(row.working_hours_per_day) > 0 && Number(row.working_hours_per_day) <= 24,
+        'Invalid working hours',
+      );
+  }
   if (table === 'categories')
     check(row.parent_id !== row.id, 'A category cannot be its own parent');
   if (table === 'monthly_wage_settings')
@@ -217,7 +230,11 @@ export async function plan(db: GroupDb, input: unknown): Promise<Change[]> {
   );
   const seen = new Set<string>();
   const items = input.map((item) => {
-    check(object(item));
+    check(
+      object(item) &&
+        Object.keys(item).every((k) => ['id', 'table', 'op', 'rev', 'values'].includes(k)),
+      'Unknown change property',
+    );
     const table = tableOf(item.table);
     const { op, values = {}, rev = null } = item;
     check(
@@ -283,7 +300,10 @@ export async function plan(db: GroupDb, input: unknown): Promise<Change[]> {
         for (const field of ['account_amount', 'reporting_amount', 'to_amount']) {
           if (before[field] != null && !Object.hasOwn(values, field)) {
             check(before.amount !== 0, 'Supply ' + field);
-            after[field] = (Number(before[field]) * Number(after.amount)) / Number(before.amount);
+            const converted =
+              (Number(before[field]) * Number(after.amount)) / Number(before.amount);
+            check(Number.isFinite(converted), 'Invalid ' + field);
+            after[field] = converted;
           }
         }
       }

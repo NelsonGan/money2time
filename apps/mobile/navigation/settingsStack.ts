@@ -42,6 +42,7 @@ export type SettingsStackParamList = {
   DataManagement: undefined;
   News: undefined;
   AutoBackupSettings: undefined;
+  Mcp: undefined;
   WebDashboard: undefined;
   CloudSync: undefined;
   /** The account page from the Settings profile card: sign in, or manage the account. */

@@ -10,14 +10,14 @@ import type { SessionUser } from "./api";
  * not import each other.
  */
 
-export type McpRoute = { name: "mcp"; kind: "connect" | "review" | "connections"; id: string };
+export type McpRoute = { name: "mcp"; kind: "connect" | "connections"; id: string };
 export type Route = McpRoute | { name: "home" } | { name: "join"; code: string } | { name: "album"; shareId: string; tab: Tab };
 export type Tab = "transactions" | "insights" | "balances";
 
 export function routeOf(pathname: string, search: string): Route {
   if (pathname === "/mcp") return { name: "mcp", kind: "connections", id: "" };
-  const mcp = /^\/mcp\/(connect|review)\/([a-f0-9]{64})$/.exec(pathname);
-  if (mcp) return { name: "mcp", kind: mcp[1] === "connect" ? "connect" : "review", id: mcp[2] };
+  const mcp = /^\/mcp\/connect\/([a-f0-9]{64})$/.exec(pathname);
+  if (mcp) return { name: "mcp", kind: "connect", id: mcp[1] };
   const join = /^\/join\/([A-Za-z0-9_-]{1,64})\/?$/.exec(pathname);
   if (join) return { name: "join", code: join[1] };
   const album = /^\/a\/([A-Za-z0-9-]{8,64})\/?$/.exec(pathname);

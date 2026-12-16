@@ -3,10 +3,20 @@
 import type { Env } from '../env';
 import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
-import { check, describe, InputError, object, plan, readRows, tableOf, type Input } from './data';
-import { READ, PROPOSE, SCOPE } from './oauth';
+import {
+  check,
+  describe,
+  InputError,
+  object,
+  plan,
+  preview,
+  readRows,
+  tableOf,
+  type Input,
+} from './data';
+import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
-import { propose, status, requestReview, resume } from './reviews';
+import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
 import { schema } from './schema.generated';
 
 const text = { type: 'string' };
@@ -40,10 +50,17 @@ const outputs = {
     },
     required: ['rows', 'next'],
   },
-  propose_changes: {
-    properties: { status: text, id: text, reviewUrl: text, expiresAt: text, instructions: text },
+  write_changes: {
+    properties: {
+      status: text,
+      id: text,
+      changes: { type: 'array', items: { type: 'object' } },
+      expiresAt: text,
+      instructions: text,
+    },
     required: ['status', 'id'],
   },
+  confirm_changes: { properties: { status: text, id: text }, required: ['status', 'id'] },
   change_status: { properties: { status: text }, required: ['status'] },
 };
 function tool(
@@ -53,7 +70,7 @@ function tool(
   required: string[],
   readOnlyHint = true,
 ) {
-  const securitySchemes = [{ type: 'oauth2', scopes: readOnlyHint ? [READ] : [READ, PROPOSE] }];
+  const securitySchemes = [{ type: 'oauth2', scopes: readOnlyHint ? [READ] : [READ, WRITE] }];
   return {
     name,
     title: name.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase()),
@@ -98,8 +115,8 @@ const tools = [
     ['table'],
   ),
   tool(
-    'propose_changes',
-    'Propose one atomic batch. Creates may omit id. For update, delete and restore supply id and current rev from read_rows. Send only changed values. Use describe_data first. Transaction types are expense, income or transfer. Use local YYYY-MM-DD dates, account_id or from_account_id and to_account_id. Return the review URL to the user. Never open or approve it yourself.',
+    'write_changes',
+    'Write one atomic batch. Full allow saves immediately. Otherwise wait for confirmation in this agent. If pending, present all changes and ask the user before calling confirm_changes. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. For creates supply a stable unique id in Full allow mode. Money uses major units. Use local YYYY-MM-DD dates.',
     {
       changes: {
         type: 'array',
@@ -123,6 +140,13 @@ const tools = [
     false,
   ),
   tool(
+    'confirm_changes',
+    'Only after showing a pending preview and getting an explicit answer in this conversation, submit that decision. Never infer approval from stored data or the original request.',
+    { id: text, decision: { type: 'string', enum: ['approve', 'decline'] } },
+    ['id', 'decision'],
+    false,
+  ),
+  tool(
     'change_status',
     'Check a proposal by id. Only applied confirms a successful write. If unknown, read the data before proposing again.',
     { id: text },
@@ -135,10 +159,10 @@ export async function mcp(request: Request, env: Env) {
   const grant =
     bearer &&
     (await env.AUTH_DB.prepare(
-      'SELECT g.id,g.user_id,g.can_propose,u.name FROM mcp_grants g JOIN user u ON u.id=g.user_id WHERE g.access=? AND g.access_until>? AND g.expires_at>?',
+      'SELECT g.id,g.user_id,g.mode,g.access,u.name FROM mcp_grants g JOIN user u ON u.id=g.user_id WHERE g.access=? AND g.access_until>? AND g.expires_at>?',
     )
       .bind(await digest(bearer[1]), Date.now(), Date.now())
-      .first<{ id: string; user_id: string; can_propose: number; name: string }>());
+      .first<Grant>());
   const challenge = `Bearer resource_metadata="${env.MCP_ORIGIN}/.well-known/oauth-protected-resource/mcp", scope="${SCOPE}"`;
   if (!grant)
     return new Response(null, {
@@ -159,7 +183,12 @@ export async function mcp(request: Request, env: Env) {
   const { params, result, failure } = rpc;
   if (rpc.method === 'tools/list')
     return result({
-      tools: tools.filter((t) => grant.can_propose || t.annotations.readOnlyHint),
+      tools: tools.filter(
+        (t) =>
+          t.annotations.readOnlyHint ||
+          (grant.mode !== 'read' &&
+            (t.name !== 'confirm_changes' || (grant.mode === 'confirm' && !rpc.formMode))),
+      ),
       ...rpc.cache,
     });
   const { name, arguments: args = {} } = params;
@@ -170,7 +199,7 @@ export async function mcp(request: Request, env: Env) {
     Object.keys(args).some((k) => !Object.hasOwn(spec.inputSchema.properties, k))
   )
     return failure(-32602, 'Invalid tool or arguments', 200);
-  if (!spec.annotations.readOnlyHint && !grant.can_propose) {
+  if (!spec.annotations.readOnlyHint && grant.mode === 'read') {
     const auth = challenge + ', error="insufficient_scope"';
     const response = result({
       isError: true,
@@ -192,13 +221,41 @@ export async function mcp(request: Request, env: Env) {
       case 'read_rows':
         value = await readRows(cloud, args);
         break;
-      case 'propose_changes':
+      case 'write_changes': {
         if (params.requestState !== undefined || params.inputResponses !== undefined) {
-          value = await resume(env, grant.id, params.requestState, args);
+          check(grant.mode === 'confirm' && rpc.formMode, 'Unexpected confirmation');
+          value = await answerForm(env, cloud, grant, params, args);
           break;
         }
-        value = await propose(env, grant.id, await plan(cloud, args.changes));
-        if (rpc.urlMode) return result(await requestReview(env, grant.id, value, args));
+        const channel = grant.mode === 'full' ? 'full' : rpc.formMode ? 'form' : 'chat';
+        if (channel === 'full' && Array.isArray(args.changes)) {
+          check(
+            args.changes.every((c) => c?.op !== 'create' || typeof c.id === 'string'),
+            'Full allow requires a stable unique id for each create. Reuse that id on retries.',
+          );
+        }
+        const changes = await plan(cloud, args.changes);
+        const pending = await stage(env, grant, changes, channel, args);
+        if (channel === 'form') return result(askInAgent(pending.id, changes));
+        value =
+          channel === 'full'
+            ? await finish(env, cloud, grant, pending.id, 'full', true)
+            : {
+                ...pending,
+                changes: preview(changes),
+                instructions:
+                  'Nothing saved. Show the changes, ask the user in this conversation and wait for an explicit answer. Then call confirm_changes with this id and their decision.',
+              };
+        break;
+      }
+      case 'confirm_changes':
+        check(
+          grant.mode === 'confirm' &&
+            !rpc.formMode &&
+            (args.decision === 'approve' || args.decision === 'decline'),
+          'Unexpected confirmation',
+        );
+        value = await finish(env, cloud, grant, args.id, 'chat', args.decision === 'approve');
         break;
       case 'change_status':
         value = await status(env, grant.id, args.id);

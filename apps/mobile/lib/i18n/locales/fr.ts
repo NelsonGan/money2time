@@ -3077,6 +3077,16 @@ const fr = {
     cta: 'Sauvegarder dans le cloud',
     dismiss: 'Plus tard',
   },
+  mcp: {
+    title: 'Connecter Claude ou ChatGPT',
+    sync: 'Activez la synchronisation cloud avec Pro et attendez la fin de la synchronisation.',
+    add: 'Ajoutez un serveur MCP distant dans votre assistant. Collez cette URL et sélectionnez OAuth.',
+    login:
+      'Connectez-vous avec votre compte de synchronisation. Choisissez un assistant à qui vous confieriez toutes vos données personnelles.',
+    access:
+      'Choisissez la lecture seule, confirmez les modifications dans l’assistant ou autorisez tout. Les approbations automatiques peuvent ignorer les demandes de confirmation.',
+    manage: 'Gérer les connexions',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

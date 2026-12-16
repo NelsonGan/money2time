@@ -3052,6 +3052,16 @@ const pl = {
     cta: 'Utwórz kopię w chmurze',
     dismiss: 'Może później',
   },
+  mcp: {
+    title: 'Połącz Claude lub ChatGPT',
+    sync: 'Włącz synchronizację w chmurze z Pro i poczekaj na jej zakończenie.',
+    add: 'Dodaj zdalny serwer MCP w asystencie. Wklej ten adres URL i wybierz OAuth.',
+    login:
+      'Zaloguj się na konto używane do synchronizacji. Połącz tylko asystentów, którym ufasz na tyle, by udostępnić wszystkie dane osobiste.',
+    access:
+      'Wybierz tylko odczyt, potwierdzaj zmiany w asystencie lub zezwól na wszystkie zmiany. Automatyczne zatwierdzanie może pomijać pytania.',
+    manage: 'Zarządzaj połączeniami',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

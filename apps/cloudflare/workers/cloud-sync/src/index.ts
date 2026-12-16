@@ -1,7 +1,7 @@
 // Cloud Sync Worker. See README.md > Cloudflare > Cloud-sync Worker.
 //
 //   /mcp, /oauth/*, /.well-known/oauth-*  MCP and OAuth discovery (src/mcp)
-//   POST /v1/mcp               review a proposal, authorize or disconnect a client
+//   POST /v1/mcp               authorize, change access or disconnect a client
 //   /api/auth/*                 Better Auth (Apple, Google, email code; sending a code needs Turnstile)
 //   GET    /v1/account          who is signed in and whether the account is Pro
 //   POST   /v1/account/status {appUserId} → {isPro, limited} for this phone (Pro reaches 5 phones)

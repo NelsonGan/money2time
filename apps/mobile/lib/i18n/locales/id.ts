@@ -3052,6 +3052,16 @@ const id = {
     cta: 'Cadangkan ke cloud',
     dismiss: 'Nanti saja',
   },
+  mcp: {
+    title: 'Hubungkan Claude atau ChatGPT',
+    sync: 'Aktifkan Sinkronisasi Cloud dengan Pro dan tunggu hingga selesai.',
+    add: 'Tambahkan server MCP jarak jauh di asisten Anda. Tempel URL ini dan pilih OAuth.',
+    login:
+      'Masuk dengan akun Sinkronisasi Cloud. Hanya hubungkan asisten yang Anda percayai untuk mengakses semua catatan pribadi Anda.',
+    access:
+      'Pilih akses baca saja, konfirmasikan perubahan di asisten, atau izinkan semua perubahan. Persetujuan otomatis dapat melewati konfirmasi.',
+    manage: 'Kelola koneksi',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

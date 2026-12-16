@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS mcp_grants (
   client_id TEXT NOT NULL REFERENCES mcp_clients(id) ON DELETE CASCADE,
   redirect TEXT NOT NULL,
   challenge TEXT NOT NULL,
-  can_propose INTEGER NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('read', 'confirm', 'full')),
   state TEXT,
   user_id TEXT REFERENCES "user"(id) ON DELETE CASCADE,
   code TEXT UNIQUE,
@@ -221,6 +221,8 @@ CREATE INDEX IF NOT EXISTS mcp_grants_user ON mcp_grants(user_id);
 CREATE TABLE IF NOT EXISTS mcp_reviews (
   id TEXT PRIMARY KEY NOT NULL,
   grant_id TEXT NOT NULL REFERENCES mcp_grants(id) ON DELETE CASCADE,
+  channel TEXT NOT NULL CHECK (channel IN ('form', 'chat', 'full')),
+  args_hash TEXT,
   payload TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
   expires_at INTEGER NOT NULL

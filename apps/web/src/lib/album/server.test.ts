@@ -179,9 +179,9 @@ test("an album read is passed through as the Worker sent it; a refusal is still 
   assert.deepEqual(await refused.json(), { error: "busy" });
 });
 
-test("MCP decisions require the signed-in cookie and CSRF header and never forward replacement values", async () => {
+test("MCP access changes require the signed-in cookie and CSRF header and never forward row values", async () => {
   const { calls, upstream } = worker();
-  const decision = { kind: "review", action: "approve", id: "abc", account: "u" };
+  const decision = { kind: "connections", action: "set_mode", id: "abc", account: "u", mode: "full" };
   const post = { method: "POST", body: { ...decision, values: { amount: 500 } } };
   assert.equal((await handleAlbumApi(request("/api/mcp", { ...post, csrf: false }), upstream)).status, 403);
   assert.equal((await handleAlbumApi(request("/api/mcp", { ...post, cookie: null }), upstream)).status, 401);

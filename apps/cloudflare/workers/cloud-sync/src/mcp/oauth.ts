@@ -5,15 +5,16 @@ import { digest, existingCloud, random, reviewSite } from './access';
 const MINUTE = 60000;
 const DAY = 1440 * MINUTE;
 export const READ = 'data:read';
-export const PROPOSE = 'changes:propose';
-export const SCOPE = READ + ' ' + PROPOSE;
+export type Mode = 'read' | 'confirm' | 'full';
+export const WRITE = 'data:write';
+export const SCOPE = READ + ' ' + WRITE;
 const methods = ['none', 'client_secret_post', 'client_secret_basic'];
 const invalid = (error = 'invalid_request') => json({ error }, 400);
 const noGrant = () => invalid('invalid_grant');
 
 export function metadata(env: Env, path: string) {
   const issuer = env.MCP_ORIGIN;
-  const scopes_supported = [READ, PROPOSE];
+  const scopes_supported = [READ, WRITE];
   if (
     path === '/.well-known/oauth-protected-resource/mcp' ||
     path === '/.well-known/oauth-protected-resource'
@@ -72,7 +73,7 @@ function validResource(env: Env, p: URLSearchParams) {
       .every(
         (scope) =>
           !scope ||
-          scope.split(' ').every((s) => s === READ || s === PROPOSE || s === 'offline_access'),
+          scope.split(' ').every((s) => s === READ || s === WRITE || s === 'offline_access'),
       )
   );
 }
@@ -216,7 +217,7 @@ export async function oauth(request: Request, url: URL, env: Env) {
     const id = random();
     await db
       .prepare(
-        'INSERT INTO mcp_grants(id,client_id,redirect,challenge,state,can_propose,expires_at) VALUES (?,?,?,?,?,?,?)',
+        'INSERT INTO mcp_grants(id,client_id,redirect,challenge,state,mode,expires_at) VALUES (?,?,?,?,?,?,?)',
       )
       .bind(
         id,
@@ -224,7 +225,7 @@ export async function oauth(request: Request, url: URL, env: Env) {
         redirect,
         challenge,
         p.get('state'),
-        requested.includes(PROPOSE) ? 1 : 0,
+        requested.includes(WRITE) ? 'confirm' : 'read',
         now + 10 * MINUTE,
       )
       .run();
@@ -285,16 +286,16 @@ export async function oauth(request: Request, url: URL, env: Env) {
       user_id: string;
       redirect: string;
       challenge: string;
-      can_propose: number;
+      mode: Mode;
     }>();
   if (!grant) return noGrant();
   const requested = p.get('scope')?.split(' ');
   if (
     requested &&
-    (!requested.includes(READ) || (renew && !grant.can_propose && requested.includes(PROPOSE)))
+    (!requested.includes(READ) || (renew && grant.mode === 'read' && requested.includes(WRITE)))
   )
     return invalid('invalid_scope');
-  const canPropose = grant.can_propose && (!requested || requested.includes(PROPOSE));
+  const canWrite = grant.mode !== 'read' && (!requested || requested.includes(WRITE));
   const verifier = p.get('code_verifier') ?? '';
   if (
     !renew &&
@@ -308,11 +309,11 @@ export async function oauth(request: Request, url: URL, env: Env) {
     refresh = random();
   const changed = await db
     .prepare(
-      `UPDATE mcp_grants SET code=NULL,can_propose=?,access=?,refresh=?,access_until=?,expires_at=?
-     WHERE id=? AND ${field}=? AND expires_at>?`,
+      `UPDATE mcp_grants SET code=NULL,mode=CASE WHEN ? THEN mode ELSE 'read' END,access=?,refresh=?,access_until=?,expires_at=?
+     WHERE id=? AND ${field}=? AND expires_at>? AND mode=?`,
     )
     .bind(
-      canPropose ? 1 : 0,
+      canWrite ? 1 : 0,
       await digest(access),
       await digest(refresh),
       now + 60 * MINUTE,
@@ -320,6 +321,7 @@ export async function oauth(request: Request, url: URL, env: Env) {
       grant.id,
       hash,
       Date.now(),
+      grant.mode,
     )
     .run();
   if (!changed.meta.changes) return noGrant();
@@ -332,38 +334,32 @@ export async function oauth(request: Request, url: URL, env: Env) {
     refresh_token: refresh,
     token_type: 'Bearer',
     expires_in: 3600,
-    scope: canPropose ? SCOPE : READ,
+    scope: canWrite ? SCOPE : READ,
   });
 }
 
 // Only the signed-in Money2Time website can make these decisions. Show the
 // actual registered destination, never a client-supplied display name.
-export async function connect(
-  env: Env,
-  user: string,
-  id: string,
-  action: string,
-  readOnly: boolean,
-) {
+export async function connect(env: Env, user: string, id: string, action: string, mode: Mode) {
   const grant = await env.AUTH_DB.prepare(
-    'SELECT redirect,state,can_propose FROM mcp_grants WHERE id=? AND user_id IS NULL AND expires_at>?',
+    'SELECT redirect,state,mode FROM mcp_grants WHERE id=? AND user_id IS NULL AND expires_at>?',
   )
     .bind(id, Date.now())
-    .first<{ redirect: string; state: string | null; can_propose: number }>();
+    .first<{ redirect: string; state: string | null; mode: Mode }>();
   if (!grant) return json({ error: 'expired' }, 404);
   const target = new URL(grant.redirect);
-  if (action === 'view')
-    return json({ destination: target.origin, canPropose: !!grant.can_propose });
+  if (action === 'view') return json({ destination: target.origin, mode: grant.mode });
   if (action !== 'approve' && action !== 'decline') return invalid();
+  if (!['read', 'confirm', 'full'].includes(mode)) return invalid();
   const code = random();
   const ok = action === 'approve';
   if (ok && !(await existingCloud(env, user))) return json({ error: 'sync_required' }, 403);
   const result = await env.AUTH_DB.prepare(
-    'UPDATE mcp_grants SET user_id=?,can_propose=?,code=?,state=NULL,expires_at=? WHERE id=? AND user_id IS NULL AND expires_at>?',
+    'UPDATE mcp_grants SET user_id=?,mode=?,code=?,state=NULL,expires_at=? WHERE id=? AND user_id IS NULL AND expires_at>?',
   )
     .bind(
       user,
-      readOnly ? 0 : grant.can_propose,
+      grant.mode === 'read' ? 'read' : mode,
       ok ? await digest(code) : null,
       Date.now() + MINUTE,
       id,
@@ -372,6 +368,7 @@ export async function connect(
     .run();
   if (!result.meta.changes) return invalid();
   target.searchParams.set('iss', env.MCP_ORIGIN);
+  target.searchParams.delete(ok ? 'error' : 'code');
   if (grant.state !== null) target.searchParams.set('state', grant.state);
   target.searchParams.set(ok ? 'code' : 'error', ok ? code : 'access_denied');
   return json({ redirect: target.href });

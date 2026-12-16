@@ -5,12 +5,7 @@
 
 import type { Env } from './env';
 
-export type SecretPurpose =
-  | 'apple-refresh-token'
-  | 'turso-token'
-  | 'invite-code'
-  | 'mcp-review'
-  | 'mcp-resume';
+export type SecretPurpose = 'apple-refresh-token' | 'turso-token' | 'invite-code' | 'mcp-review';
 
 async function keyFor(env: Env, purpose: SecretPurpose): Promise<CryptoKey> {
   const material = await crypto.subtle.digest(
