@@ -4950,9 +4950,13 @@ const vi = {
     ai_description:
       'Khi bạn mở ứng dụng, thông báo mới sẽ được tự động ghi lại hoặc bỏ qua. Những thông báo chưa rõ sẽ ở lại đây để bạn quyết định.',
     ai_log_label: 'Ghi',
-    ai_log_both: 'Cả hai',
     ai_log_expense: 'Chi tiêu',
     ai_log_income: 'Thu nhập',
+    ai_log_transfers: 'Chuyển khoản',
+    ai_scope_expense_transfers: 'Ghi chi tiêu và chuyển khoản',
+    ai_scope_income_transfers: 'Ghi thu nhập và chuyển khoản',
+    ai_scope_both_transfers: 'Ghi chi tiêu, thu nhập và chuyển khoản',
+    ai_scope_none_transfers: 'Chỉ ghi chuyển khoản',
     ai_scope_expense: 'Chỉ ghi chi tiêu',
     ai_scope_income: 'Chỉ ghi thu nhập',
     ai_scope_both: 'Ghi chi tiêu và thu nhập',
@@ -4960,7 +4964,6 @@ const vi = {
     ai_skip_duplicates: 'Bỏ qua trùng lặp',
     ai_skip_duplicates_info:
       'Một số ngân hàng gửi hai thông báo cho một khoản thanh toán, hoặc gửi lại cùng một thông báo. Khi bật, khoản thanh toán chỉ được ghi một lần và thông báo thừa bị bỏ qua; bạn có thể hoàn tác. Hãy tắt nếu bạn thường trả cùng số tiền ở cùng một nơi cách nhau vài phút.',
-    ai_pair_transfers: 'Ghép chuyển khoản giữa các tài khoản',
     ai_pair_transfers_info:
       'Khi một ứng dụng báo tiền đã rời một tài khoản của bạn và vài phút sau một ứng dụng khác báo cùng số tiền đó đã vào một tài khoản khác, cả hai được ghi thành một khoản chuyển giữa hai tài khoản đó; bạn có thể hoàn tác. Hãy tắt nếu bạn thường trả và nhận cùng số tiền cách nhau vài phút.',
     ai_transfer: 'Chuyển khoản',

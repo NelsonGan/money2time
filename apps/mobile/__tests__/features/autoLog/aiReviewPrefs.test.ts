@@ -1,4 +1,9 @@
-import { parsePaymentAlertPrefs } from '~/features/autoLog/lib/prefs';
+import {
+  notificationAiLogKinds,
+  notificationAiScopeKey,
+  parsePaymentAlertPrefs,
+  withNotificationAiLogKind,
+} from '~/features/autoLog/lib/prefs';
 
 describe('AI auto-review prefs', () => {
   it('is off and logs expenses only for prefs saved before the feature', () => {
@@ -56,5 +61,59 @@ describe('AI auto-review prefs', () => {
       parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: true, pairTransfers: 0 } }))
         .aiReview.pairTransfers,
     ).toBe(true);
+  });
+});
+
+describe('what auto-review logs, as the settings choices', () => {
+  const base = parsePaymentAlertPrefs('{}').aiReview;
+
+  it('reads the saved setting as its choices', () => {
+    expect(notificationAiLogKinds(base)).toEqual(['expense', 'transfer']);
+    expect(notificationAiLogKinds({ ...base, logTypes: 'both', pairTransfers: false })).toEqual([
+      'expense',
+      'income',
+    ]);
+    expect(notificationAiLogKinds({ ...base, logTypes: 'none' })).toEqual(['transfer']);
+  });
+
+  it('turns each choice on or off in any mix', () => {
+    const withIncome = withNotificationAiLogKind(base, 'income', true);
+    expect(withIncome).toMatchObject({ logTypes: 'both', pairTransfers: true });
+    const transfersOnly = withNotificationAiLogKind(
+      withNotificationAiLogKind(withIncome, 'expense', false),
+      'income',
+      false,
+    );
+    expect(transfersOnly).toMatchObject({ logTypes: 'none', pairTransfers: true });
+    expect(withNotificationAiLogKind(transfersOnly, 'income', true)).toMatchObject({
+      logTypes: 'income',
+      pairTransfers: true,
+    });
+  });
+
+  it('keeps the last choice on', () => {
+    const transfersOnly = { ...base, logTypes: 'none' as const };
+    expect(withNotificationAiLogKind(transfersOnly, 'transfer', false)).toBe(transfersOnly);
+  });
+
+  it('names the mix on the card', () => {
+    expect(notificationAiScopeKey(base)).toBe('payment_alerts.ai_scope_expense_transfers');
+    expect(notificationAiScopeKey({ ...base, logTypes: 'none' })).toBe(
+      'payment_alerts.ai_scope_none_transfers',
+    );
+    expect(notificationAiScopeKey({ ...base, logTypes: 'both', pairTransfers: false })).toBe(
+      'payment_alerts.ai_scope_both',
+    );
+  });
+
+  it('keeps transfers only, but never a setting that logs nothing', () => {
+    expect(
+      parsePaymentAlertPrefs(JSON.stringify({ aiReview: { logTypes: 'none' } })).aiReview.logTypes,
+    ).toBe('none');
+    expect(
+      parsePaymentAlertPrefs(
+        JSON.stringify({ aiReview: { logTypes: 'none', pairTransfers: false } }),
+      ).aiReview.logTypes,
+    ).toBe('expense');
   });
 });

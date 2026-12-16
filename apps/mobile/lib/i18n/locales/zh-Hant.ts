@@ -4681,9 +4681,13 @@ const zhHant = {
     ai_consent_confirm: '開啟',
     ai_description: '開啟 App 時，新通知會自動記錄或忽略。不明確的通知會留在這裡由你決定。',
     ai_log_label: '記錄',
-    ai_log_both: '兩者',
     ai_log_expense: '支出',
     ai_log_income: '收入',
+    ai_log_transfers: '轉帳',
+    ai_scope_expense_transfers: '記錄支出與轉帳',
+    ai_scope_income_transfers: '記錄收入與轉帳',
+    ai_scope_both_transfers: '記錄支出、收入與轉帳',
+    ai_scope_none_transfers: '僅記錄轉帳',
     ai_scope_expense: '僅記錄支出',
     ai_scope_income: '僅記錄收入',
     ai_scope_both: '記錄支出與收入',
@@ -4691,7 +4695,6 @@ const zhHant = {
     ai_skip_duplicates: '略過重複',
     ai_skip_duplicates_info:
       '有些銀行會為同一筆付款發送兩則通知，或重複發送同一則。開啟後，這筆付款只記錄一次，多出的通知會被忽略，你也可以復原。如果你常在幾分鐘內於同一地點支付相同金額，請關閉此項。',
-    ai_pair_transfers: '合併帳戶間轉帳',
     ai_pair_transfers_info:
       '如果一個 App 通知錢從你的某個帳戶轉出，幾分鐘內另一個 App 通知相同金額轉入你的另一個帳戶，兩則通知會記錄為這兩個帳戶之間的一筆轉帳，你也可以復原。如果你常在幾分鐘內支付和收到相同金額，請關閉此項。',
     ai_transfer: '轉帳',

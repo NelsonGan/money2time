@@ -5000,9 +5000,13 @@ const pt = {
     ai_description:
       'Quando você abre o app, as novas notificações são registradas ou ignoradas para você. As que deixarem dúvida ficam aqui para você decidir.',
     ai_log_label: 'Registrar',
-    ai_log_both: 'Ambos',
     ai_log_expense: 'Despesas',
     ai_log_income: 'Receitas',
+    ai_log_transfers: 'Transferências',
+    ai_scope_expense_transfers: 'Registra despesas e transferências',
+    ai_scope_income_transfers: 'Registra receitas e transferências',
+    ai_scope_both_transfers: 'Registra despesas, receitas e transferências',
+    ai_scope_none_transfers: 'Registra só transferências',
     ai_scope_expense: 'Registra só despesas',
     ai_scope_income: 'Registra só receitas',
     ai_scope_both: 'Registra despesas e receitas',
@@ -5010,7 +5014,6 @@ const pt = {
     ai_skip_duplicates: 'Ignorar duplicados',
     ai_skip_duplicates_info:
       'Alguns bancos enviam duas notificações para um só pagamento, ou enviam a mesma de novo. Com isto ativado, o pagamento é registrado uma vez e a notificação extra é ignorada; você pode desfazer. Desative se costuma pagar o mesmo valor no mesmo lugar com poucos minutos de diferença.',
-    ai_pair_transfers: 'Juntar transferências entre contas',
     ai_pair_transfers_info:
       'Quando um app informa que saiu dinheiro de uma das suas contas e outro app informa minutos depois que o mesmo valor entrou em outra, os dois são registrados como uma única transferência entre elas; você pode desfazer. Desative se costuma pagar e receber o mesmo valor com poucos minutos de diferença.',
     ai_transfer: 'Transferência',

@@ -4956,9 +4956,13 @@ const en = {
     ai_description:
       'When you open the app, new notifications are logged or ignored for you. Unclear ones stay here for you to decide.',
     ai_log_label: 'Log',
-    ai_log_both: 'Both',
     ai_log_expense: 'Expenses',
     ai_log_income: 'Income',
+    ai_log_transfers: 'Transfers',
+    ai_scope_expense_transfers: 'Logs expenses and transfers',
+    ai_scope_income_transfers: 'Logs income and transfers',
+    ai_scope_both_transfers: 'Logs expenses, income and transfers',
+    ai_scope_none_transfers: 'Logs transfers only',
     ai_scope_expense: 'Logs expenses only',
     ai_scope_income: 'Logs income only',
     ai_scope_both: 'Logs expenses and income',
@@ -4966,7 +4970,6 @@ const en = {
     ai_skip_duplicates: 'Skip duplicates',
     ai_skip_duplicates_info:
       'Some banks send two notifications for one payment, or send the same one again. With this on, the payment is logged once and the extra notification is ignored, which you can undo. Turn it off if you often pay the same amount at the same place minutes apart.',
-    ai_pair_transfers: 'Pair transfers between accounts',
     ai_pair_transfers_info:
       'When one app says money left one of your accounts and another app says the same amount arrived in another of them minutes later, both are logged as one transfer between the two, which you can undo. Turn it off if you often pay out and receive the same amount minutes apart.',
     ai_transfer: 'Transfer',

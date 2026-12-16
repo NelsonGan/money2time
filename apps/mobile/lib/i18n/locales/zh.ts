@@ -4680,9 +4680,13 @@ const zh = {
     ai_consent_confirm: '开启',
     ai_description: '打开应用时，新通知会自动记录或忽略。不明确的通知会留在这里由你决定。',
     ai_log_label: '记录',
-    ai_log_both: '两者',
     ai_log_expense: '支出',
     ai_log_income: '收入',
+    ai_log_transfers: '转账',
+    ai_scope_expense_transfers: '记录支出与转账',
+    ai_scope_income_transfers: '记录收入与转账',
+    ai_scope_both_transfers: '记录支出、收入与转账',
+    ai_scope_none_transfers: '仅记录转账',
     ai_scope_expense: '仅记录支出',
     ai_scope_income: '仅记录收入',
     ai_scope_both: '记录支出与收入',
@@ -4690,7 +4694,6 @@ const zh = {
     ai_skip_duplicates: '跳过重复',
     ai_skip_duplicates_info:
       '有些银行会为同一笔付款发送两条通知，或重复发送同一条。开启后，这笔付款只记录一次，多出的通知会被忽略，你也可以撤销。如果你常在几分钟内于同一地点支付相同金额，请关闭此项。',
-    ai_pair_transfers: '合并账户间转账',
     ai_pair_transfers_info:
       '如果一个应用通知钱从你的某个账户转出，几分钟内另一个应用通知相同金额转入你的另一个账户，两条通知会记录为这两个账户之间的一笔转账，你也可以撤销。如果你常在几分钟内支付和收到相同金额，请关闭此项。',
     ai_transfer: '转账',

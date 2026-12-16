@@ -4985,9 +4985,13 @@ const da = {
     ai_description:
       'Når du åbner appen, bliver nye notifikationer registreret eller ignoreret for dig. Uklare bliver her, så du kan beslutte.',
     ai_log_label: 'Registrer',
-    ai_log_both: 'Begge',
     ai_log_expense: 'Udgifter',
     ai_log_income: 'Indtægter',
+    ai_log_transfers: 'Overførsler',
+    ai_scope_expense_transfers: 'Registrerer udgifter og overførsler',
+    ai_scope_income_transfers: 'Registrerer indtægter og overførsler',
+    ai_scope_both_transfers: 'Registrerer udgifter, indtægter og overførsler',
+    ai_scope_none_transfers: 'Registrerer kun overførsler',
     ai_scope_expense: 'Registrerer kun udgifter',
     ai_scope_income: 'Registrerer kun indtægter',
     ai_scope_both: 'Registrerer udgifter og indtægter',
@@ -4995,7 +4999,6 @@ const da = {
     ai_skip_duplicates: 'Spring dubletter over',
     ai_skip_duplicates_info:
       'Nogle banker sender to notifikationer for én betaling eller sender den samme igen. Når dette er slået til, logges betalingen én gang, og den ekstra notifikation ignoreres, hvilket du kan fortryde. Slå det fra, hvis du ofte betaler det samme beløb samme sted med få minutters mellemrum.',
-    ai_pair_transfers: 'Par overførsler mellem konti',
     ai_pair_transfers_info:
       'Når én app siger, at penge har forladt en af dine konti, og en anden app minutter senere siger, at samme beløb er kommet ind på en anden af dem, registreres begge som én overførsel mellem de to, hvilket du kan fortryde. Slå det fra, hvis du ofte betaler og modtager samme beløb med få minutters mellemrum.',
     ai_transfer: 'Overførsel',

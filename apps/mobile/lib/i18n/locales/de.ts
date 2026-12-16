@@ -5048,9 +5048,13 @@ const de = {
     ai_description:
       'Wenn du die App öffnest, werden neue Benachrichtigungen für dich erfasst oder ignoriert. Unklare bleiben hier, damit du entscheidest.',
     ai_log_label: 'Erfassen',
-    ai_log_both: 'Beides',
     ai_log_expense: 'Ausgaben',
     ai_log_income: 'Einnahmen',
+    ai_log_transfers: 'Umbuchungen',
+    ai_scope_expense_transfers: 'Erfasst Ausgaben und Umbuchungen',
+    ai_scope_income_transfers: 'Erfasst Einnahmen und Umbuchungen',
+    ai_scope_both_transfers: 'Erfasst Ausgaben, Einnahmen und Umbuchungen',
+    ai_scope_none_transfers: 'Erfasst nur Umbuchungen',
     ai_scope_expense: 'Erfasst nur Ausgaben',
     ai_scope_income: 'Erfasst nur Einnahmen',
     ai_scope_both: 'Erfasst Ausgaben und Einnahmen',
@@ -5058,7 +5062,6 @@ const de = {
     ai_skip_duplicates: 'Duplikate überspringen',
     ai_skip_duplicates_info:
       'Manche Banken senden für eine Zahlung zwei Benachrichtigungen oder dieselbe noch einmal. Ist dies aktiviert, wird die Zahlung einmal erfasst und die zusätzliche Benachrichtigung ignoriert; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag am selben Ort im Abstand weniger Minuten zahlst.',
-    ai_pair_transfers: 'Umbuchungen zwischen Konten zusammenführen',
     ai_pair_transfers_info:
       'Meldet eine App, dass Geld eines deiner Konten verlassen hat, und eine andere App Minuten später, dass derselbe Betrag auf einem anderen eingegangen ist, werden beide als eine Umbuchung zwischen den zwei Konten erfasst; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag im Abstand weniger Minuten zahlst und erhältst.',
     ai_transfer: 'Umbuchung',

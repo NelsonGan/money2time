@@ -1877,8 +1877,11 @@ export interface PaymentAlertPrefs {
   aiReview: NotificationAiReviewPrefs;
 }
 
-/** Which transaction types AI auto-review may log; others stay for the user. */
-export type NotificationAiLogTypes = 'both' | 'expense' | 'income';
+/**
+ * Which transaction types AI auto-review may log on their own; others stay for
+ * the user. `none` logs neither: only transfers (`pairTransfers`) are logged.
+ */
+export type NotificationAiLogTypes = 'both' | 'expense' | 'income' | 'none';
 
 /**
  * There is no account choice: auto-review logs a notification to the account
@@ -1895,7 +1898,8 @@ export interface NotificationAiReviewPrefs {
   /**
    * Pair an expense from one app with the same amount arriving in another
    * account from another app minutes apart, and log them as one transfer
-   * between the two accounts. On unless the user turns it off.
+   * between the two accounts. On unless the user turns it off; the Transfers
+   * choice beside Expenses and Income in the settings.
    */
   pairTransfers: boolean;
 }

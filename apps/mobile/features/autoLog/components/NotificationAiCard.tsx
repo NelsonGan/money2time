@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react-native';
+import { Check, Pencil } from 'lucide-react-native';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
 
@@ -8,7 +8,6 @@ import {
   FormSwitchRow,
   InfoTooltipButton,
   PromptSheet,
-  SegmentedToggle,
   Text,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
@@ -24,8 +23,14 @@ import {
   notificationAiRemaining,
 } from '~/services/notificationAi';
 import { requestOpenPaywall } from '~/services/paywallNavigation';
-import type { NotificationAiLogTypes, NotificationAiReviewPrefs } from '~/types';
+import type { NotificationAiReviewPrefs } from '~/types';
 
+import {
+  NOTIFICATION_AI_LOG_KINDS,
+  notificationAiLogKinds,
+  notificationAiScopeKey,
+  withNotificationAiLogKind,
+} from '../lib/prefs';
 import {
   getCachedNotificationAiQuota,
   isNotificationAiExhausted,
@@ -110,7 +115,7 @@ export function NotificationAiCard() {
     setSettingsOpen(true);
   };
   // What it logs, on a chip with a pencil, so the setting reads as editable.
-  const scope = I18n.t(`payment_alerts.ai_scope_${prefs.logTypes}`);
+  const scope = I18n.t(notificationAiScopeKey(prefs));
   const subtitle = exhausted
     ? I18n.t('payment_alerts.ai_exhausted', { limit: quota?.limit ?? FREE_NOTIFICATION_AI_REVIEWS })
     : isPro || quota?.isPro
@@ -215,6 +220,55 @@ export function NotificationAiCard() {
  * notification goes to the account its app or shortcut is linked to. Changes
  * save as they are made.
  */
+/**
+ * What auto-review logs on its own, each turned on or off: any mix of
+ * expenses, income and transfers between the user's accounts. The last one on
+ * cannot be turned off; the card's switch turns auto-review off.
+ */
+function LogKindChips({
+  prefs,
+  onChange,
+}: {
+  prefs: NotificationAiReviewPrefs;
+  onChange: (next: NotificationAiReviewPrefs) => void;
+}) {
+  const colors = useThemeColors();
+  const selected = notificationAiLogKinds(prefs);
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      {NOTIFICATION_AI_LOG_KINDS.map((kind) => {
+        const on = selected.includes(kind);
+        const locked = on && selected.length === 1;
+        return (
+          <Pressable
+            key={kind}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on, disabled: locked }}
+            testID={`notification-ai-log-${kind}`}
+            disabled={locked}
+            onPress={() => {
+              void triggerHaptic('selection');
+              onChange(withNotificationAiLogKind(prefs, kind, !on));
+            }}
+            className={`h-10 flex-row items-center gap-1.5 rounded-full border px-3.5 ${
+              on ? 'border-primary/40 bg-primary/10' : 'border-border'
+            }`}
+          >
+            {on ? <Check size={14} strokeWidth={2.5} color={colors.primary} /> : null}
+            <Text variant="caption" className={`font-semibold ${on ? 'text-primary' : ''}`}>
+              {I18n.t(
+                kind === 'transfer'
+                  ? 'payment_alerts.ai_log_transfers'
+                  : `payment_alerts.ai_log_${kind}`,
+              )}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 function NotificationAiSettingsSheet({
   visible,
   prefs,
@@ -242,29 +296,23 @@ function NotificationAiSettingsSheet({
           </Text>
         </View>
         <View className="gap-2">
-          <Text variant="caption" tone="muted" className="font-semibold">
-            {I18n.t('payment_alerts.ai_log_label')}
-          </Text>
-          <SegmentedToggle<NotificationAiLogTypes>
-            value={prefs.logTypes}
-            onChange={(logTypes) => onChange({ ...prefs, logTypes })}
-            options={(['expense', 'income', 'both'] as const).map((value) => ({
-              value,
-              label: I18n.t(`payment_alerts.ai_log_${value}`),
-            }))}
-          />
+          <View className="flex-row items-center gap-1">
+            <Text variant="caption" tone="muted" className="font-semibold">
+              {I18n.t('payment_alerts.ai_log_label')}
+            </Text>
+            <InfoTooltipButton
+              iconSize={13}
+              title={I18n.t('payment_alerts.ai_log_transfers')}
+              infoTooltip={I18n.t('payment_alerts.ai_pair_transfers_info')}
+            />
+          </View>
+          <LogKindChips prefs={prefs} onChange={onChange} />
         </View>
         <FormSwitchRow
           label={I18n.t('payment_alerts.ai_skip_duplicates')}
           info={I18n.t('payment_alerts.ai_skip_duplicates_info')}
           value={prefs.skipDuplicates}
           onValueChange={(skipDuplicates) => onChange({ ...prefs, skipDuplicates })}
-        />
-        <FormSwitchRow
-          label={I18n.t('payment_alerts.ai_pair_transfers')}
-          info={I18n.t('payment_alerts.ai_pair_transfers_info')}
-          value={prefs.pairTransfers}
-          onValueChange={(pairTransfers) => onChange({ ...prefs, pairTransfers })}
         />
         {free ? (
           <View className="gap-2">

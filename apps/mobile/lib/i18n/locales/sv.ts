@@ -4982,9 +4982,13 @@ const sv = {
     ai_description:
       'När du öppnar appen registreras eller ignoreras nya aviseringar åt dig. Oklara finns kvar här så att du kan bestämma.',
     ai_log_label: 'Registrera',
-    ai_log_both: 'Båda',
     ai_log_expense: 'Utgifter',
     ai_log_income: 'Inkomster',
+    ai_log_transfers: 'Överföringar',
+    ai_scope_expense_transfers: 'Bokför utgifter och överföringar',
+    ai_scope_income_transfers: 'Bokför inkomster och överföringar',
+    ai_scope_both_transfers: 'Bokför utgifter, inkomster och överföringar',
+    ai_scope_none_transfers: 'Bokför bara överföringar',
     ai_scope_expense: 'Bokför bara utgifter',
     ai_scope_income: 'Bokför bara inkomster',
     ai_scope_both: 'Bokför utgifter och inkomster',
@@ -4992,7 +4996,6 @@ const sv = {
     ai_skip_duplicates: 'Hoppa över dubbletter',
     ai_skip_duplicates_info:
       'Vissa banker skickar två aviseringar för en betalning, eller skickar samma igen. När detta är på loggas betalningen en gång och den extra aviseringen ignoreras, vilket du kan ångra. Stäng av om du ofta betalar samma belopp på samma ställe med några minuters mellanrum.',
-    ai_pair_transfers: 'Para ihop överföringar mellan konton',
     ai_pair_transfers_info:
       'När en app säger att pengar har lämnat ett av dina konton och en annan app några minuter senare säger att samma belopp har kommit in på ett annat, registreras båda som en överföring mellan de två, vilket du kan ångra. Stäng av om du ofta betalar och tar emot samma belopp med några minuters mellanrum.',
     ai_transfer: 'Överföring',

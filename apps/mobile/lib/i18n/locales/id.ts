@@ -4996,9 +4996,13 @@ const id = {
     ai_description:
       'Saat Anda membuka aplikasi, notifikasi baru dicatat atau diabaikan untuk Anda. Yang belum jelas tetap di sini untuk Anda putuskan.',
     ai_log_label: 'Catat',
-    ai_log_both: 'Keduanya',
     ai_log_expense: 'Pengeluaran',
     ai_log_income: 'Pemasukan',
+    ai_log_transfers: 'Transfer',
+    ai_scope_expense_transfers: 'Mencatat pengeluaran dan transfer',
+    ai_scope_income_transfers: 'Mencatat pemasukan dan transfer',
+    ai_scope_both_transfers: 'Mencatat pengeluaran, pemasukan, dan transfer',
+    ai_scope_none_transfers: 'Hanya mencatat transfer',
     ai_scope_expense: 'Hanya mencatat pengeluaran',
     ai_scope_income: 'Hanya mencatat pemasukan',
     ai_scope_both: 'Mencatat pengeluaran dan pemasukan',
@@ -5006,7 +5010,6 @@ const id = {
     ai_skip_duplicates: 'Lewati duplikat',
     ai_skip_duplicates_info:
       'Beberapa bank mengirim dua notifikasi untuk satu pembayaran, atau mengirim notifikasi yang sama lagi. Jika ini aktif, pembayaran dicatat sekali dan notifikasi tambahan diabaikan; Anda bisa membatalkannya. Matikan jika Anda sering membayar jumlah yang sama di tempat yang sama dalam selang beberapa menit.',
-    ai_pair_transfers: 'Pasangkan transfer antar akun',
     ai_pair_transfers_info:
       'Jika satu aplikasi menyebut uang keluar dari salah satu akun Anda dan aplikasi lain beberapa menit kemudian menyebut jumlah yang sama masuk ke akun lain, keduanya dicatat sebagai satu transfer di antara kedua akun itu; Anda bisa membatalkannya. Matikan jika Anda sering membayar dan menerima jumlah yang sama dalam selang beberapa menit.',
     ai_transfer: 'Transfer',

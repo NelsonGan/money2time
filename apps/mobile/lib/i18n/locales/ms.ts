@@ -5013,9 +5013,13 @@ const ms = {
     ai_description:
       'Apabila anda membuka aplikasi, pemberitahuan baharu direkod atau diabaikan untuk anda. Yang kurang jelas kekal di sini untuk anda putuskan.',
     ai_log_label: 'Rekod',
-    ai_log_both: 'Kedua-duanya',
     ai_log_expense: 'Perbelanjaan',
     ai_log_income: 'Pendapatan',
+    ai_log_transfers: 'Pindahan',
+    ai_scope_expense_transfers: 'Merekod perbelanjaan dan pindahan',
+    ai_scope_income_transfers: 'Merekod pendapatan dan pindahan',
+    ai_scope_both_transfers: 'Merekod perbelanjaan, pendapatan dan pindahan',
+    ai_scope_none_transfers: 'Merekod pindahan sahaja',
     ai_scope_expense: 'Merekod perbelanjaan sahaja',
     ai_scope_income: 'Merekod pendapatan sahaja',
     ai_scope_both: 'Merekod perbelanjaan dan pendapatan',
@@ -5023,7 +5027,6 @@ const ms = {
     ai_skip_duplicates: 'Langkau pendua',
     ai_skip_duplicates_info:
       'Sesetengah bank menghantar dua pemberitahuan untuk satu pembayaran, atau menghantar yang sama sekali lagi. Apabila ini dihidupkan, pembayaran direkodkan sekali dan pemberitahuan tambahan diabaikan; anda boleh membuat asal. Matikan jika anda kerap membayar jumlah yang sama di tempat yang sama dalam beberapa minit.',
-    ai_pair_transfers: 'Pasangkan pindahan antara akaun',
     ai_pair_transfers_info:
       'Apabila satu aplikasi menyatakan wang keluar daripada salah satu akaun anda dan aplikasi lain menyatakan jumlah yang sama masuk ke akaun lain beberapa minit kemudian, kedua-duanya direkodkan sebagai satu pindahan antara dua akaun itu; anda boleh membuat asal. Matikan jika anda kerap membayar dan menerima jumlah yang sama dalam selang beberapa minit.',
     ai_transfer: 'Pindahan',

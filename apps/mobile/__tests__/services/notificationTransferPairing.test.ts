@@ -510,6 +510,30 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
     expect(captures.get('received-again')).toMatchObject({ status: 'pending' });
   });
 
+  it('logs only transfers when that is all the user chose', async () => {
+    sentAlert();
+    receivedAlert();
+    notification('coffee', {
+      sourceKey: MAE,
+      label: 'MAE',
+      accountId: 'maybank',
+      at: '2026-12-16T08:58:00.000Z',
+      text: 'You paid RM12.00 to ZUS COFFEE.',
+    });
+    history.get('coffee')!.amounts = [{ amount: 12, currency: 'MYR' }];
+
+    const summary = await apply(
+      [{ ...SENT, id: 'coffee', amount: 12, note: 'ZUS COFFEE' }, SENT, RECEIVED],
+      'none',
+    );
+
+    // The coffee waits for the user; the two halves still become a transfer.
+    expect(summary).toMatchObject({ expense: 0, income: 0, kept: 1, transfers: 1 });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining(TRANSFER), expect.anything());
+    expect(captures.get('coffee')).toMatchObject({ status: 'pending' });
+  });
+
   it('leaves them apart when the user turned pairing off', async () => {
     sentAlert();
     receivedAlert();

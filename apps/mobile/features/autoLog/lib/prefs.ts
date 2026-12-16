@@ -26,16 +26,62 @@ export const DEFAULT_PAYMENT_ALERT_PREFS: PaymentAlertPrefs = {
 // covers every linked account. A saved choice, Both included, is kept.
 function parseAiReview(raw: unknown): NotificationAiReviewPrefs {
   const row = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const pairTransfers = row.pairTransfers !== false;
   return {
     enabled: row.enabled === true,
     logTypes:
-      row.logTypes === 'both' || row.logTypes === 'income' || row.logTypes === 'expense'
+      row.logTypes === 'both' ||
+      row.logTypes === 'income' ||
+      row.logTypes === 'expense' ||
+      // Transfers only: never with transfers off too, which would log nothing.
+      (row.logTypes === 'none' && pairTransfers)
         ? row.logTypes
         : DEFAULT_PAYMENT_ALERT_PREFS.aiReview.logTypes,
     // Saved before the setting existed: on, like a new install.
     skipDuplicates: row.skipDuplicates !== false,
-    pairTransfers: row.pairTransfers !== false,
+    pairTransfers,
   };
+}
+
+/** What AI auto-review logs on its own, as the settings' choices. */
+export type NotificationAiLogKind = 'expense' | 'income' | 'transfer';
+export const NOTIFICATION_AI_LOG_KINDS: readonly NotificationAiLogKind[] = [
+  'expense',
+  'income',
+  'transfer',
+];
+
+export function notificationAiLogKinds(prefs: NotificationAiReviewPrefs): NotificationAiLogKind[] {
+  return NOTIFICATION_AI_LOG_KINDS.filter((kind) =>
+    kind === 'transfer'
+      ? prefs.pairTransfers
+      : prefs.logTypes === 'both' || prefs.logTypes === kind,
+  );
+}
+
+/** Turns one choice on or off. The last one left stays on: auto-review must log something. */
+export function withNotificationAiLogKind(
+  prefs: NotificationAiReviewPrefs,
+  kind: NotificationAiLogKind,
+  on: boolean,
+): NotificationAiReviewPrefs {
+  const kinds = new Set(notificationAiLogKinds(prefs));
+  if (on) kinds.add(kind);
+  else kinds.delete(kind);
+  if (kinds.size === 0) return prefs;
+  const expense = kinds.has('expense');
+  const income = kinds.has('income');
+  return {
+    ...prefs,
+    logTypes: expense && income ? 'both' : expense ? 'expense' : income ? 'income' : 'none',
+    pairTransfers: kinds.has('transfer'),
+  };
+}
+
+/** The `payment_alerts.ai_scope_*` key that says what auto-review logs. */
+export function notificationAiScopeKey(prefs: NotificationAiReviewPrefs): string {
+  const types = prefs.logTypes === 'none' && !prefs.pairTransfers ? 'expense' : prefs.logTypes;
+  return `payment_alerts.ai_scope_${types}${prefs.pairTransfers ? '_transfers' : ''}`;
 }
 
 const CHANNELS: readonly PaymentAlertChannel[] = ['android_notification', 'ios_alert', 'apple_pay'];

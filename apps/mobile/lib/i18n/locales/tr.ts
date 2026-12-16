@@ -4985,9 +4985,13 @@ const tr = {
     ai_description:
       'Uygulamayı açtığınızda yeni bildirimler sizin için kaydedilir veya yok sayılır. Belirsiz olanlar karar vermeniz için burada kalır.',
     ai_log_label: 'Kaydet',
-    ai_log_both: 'İkisi de',
     ai_log_expense: 'Gider',
     ai_log_income: 'Gelir',
+    ai_log_transfers: 'Transfer',
+    ai_scope_expense_transfers: 'Gider ve transferleri kaydeder',
+    ai_scope_income_transfers: 'Gelir ve transferleri kaydeder',
+    ai_scope_both_transfers: 'Gider, gelir ve transferleri kaydeder',
+    ai_scope_none_transfers: 'Yalnızca transferleri kaydeder',
     ai_scope_expense: 'Yalnızca giderleri kaydeder',
     ai_scope_income: 'Yalnızca gelirleri kaydeder',
     ai_scope_both: 'Gider ve gelirleri kaydeder',
@@ -4995,7 +4999,6 @@ const tr = {
     ai_skip_duplicates: 'Yinelenenleri atla',
     ai_skip_duplicates_info:
       'Bazı bankalar tek bir ödeme için iki bildirim gönderir ya da aynısını yeniden gönderir. Bu açıkken ödeme bir kez kaydedilir ve fazladan bildirim yok sayılır; bunu geri alabilirsiniz. Aynı yerde aynı tutarı birkaç dakika arayla sık sık ödüyorsanız kapatın.',
-    ai_pair_transfers: 'Hesaplar arası transferleri eşleştir',
     ai_pair_transfers_info:
       'Bir uygulama hesaplarınızdan birinden para çıktığını, başka bir uygulama da birkaç dakika sonra aynı tutarın başka bir hesabınıza geldiğini bildirirse ikisi bu iki hesap arasında tek bir transfer olarak kaydedilir; bunu geri alabilirsiniz. Aynı tutarı birkaç dakika arayla sık sık ödüyor ve alıyorsanız kapatın.',
     ai_transfer: 'Transfer',
