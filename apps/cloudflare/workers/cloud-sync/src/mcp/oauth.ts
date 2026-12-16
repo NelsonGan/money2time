@@ -65,6 +65,17 @@ function validCallback(value: unknown) {
   );
 }
 
+// A native app listens on whichever loopback port is free, so a listed
+// loopback callback matches on any port (RFC 8252 7.3). Claude Code lists
+// http://localhost/callback and signs in through http://localhost:<port>/callback.
+function listedCallback(uris: unknown[], redirect: string) {
+  if (uris.includes(redirect)) return true;
+  const u = new URL(redirect);
+  if (u.protocol !== 'http:' || !u.port) return false;
+  u.port = '';
+  return uris.some((x) => typeof x === 'string' && URL.canParse(x) && new URL(x).href === u.href);
+}
+
 function validResource(env: Env, p: URLSearchParams) {
   return (
     p.getAll('resource').every((resource) => resource === env.MCP_ORIGIN + '/mcp') &&
@@ -106,12 +117,17 @@ async function clientDocument(env: Env, id: string, redirect: string) {
   )
     return false;
   try {
+    // Workers throw on redirect: 'error' without a compatibility flag, so take
+    // the redirect as a response and refuse it: a 3xx is not ok.
     const res = await fetch(url, {
       headers: { Accept: 'application/json' },
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(4500),
     });
-    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return false;
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+      await res.body?.cancel();
+      return false;
+    }
     const reader = res.body?.getReader();
     if (!reader) return false;
     const decoder = new TextDecoder();
@@ -138,8 +154,8 @@ async function clientDocument(env: Env, id: string, redirect: string) {
       !Array.isArray(auth) ||
       !auth.includes('none') ||
       !Array.isArray(doc.redirect_uris) ||
-      !doc.redirect_uris.includes(redirect) ||
-      !validCallback(redirect)
+      !validCallback(redirect) ||
+      !listedCallback(doc.redirect_uris, redirect)
     )
       return false;
     await env.AUTH_DB.prepare(
@@ -210,7 +226,12 @@ export async function oauth(request: Request, url: URL, env: Env) {
         .prepare('SELECT redirects FROM mcp_clients WHERE id=? AND expires_at>?')
         .bind(client, now)
         .first<{ redirects: string }>();
-      if (!registered || !JSON.parse(registered.redirects).includes(redirect)) return invalid();
+      if (
+        !registered ||
+        !validCallback(redirect) ||
+        !listedCallback(JSON.parse(registered.redirects), redirect)
+      )
+        return invalid();
     }
     const requested = (p.get('scope') || SCOPE).split(' ');
     if (!requested.includes(READ)) return invalid('invalid_scope');

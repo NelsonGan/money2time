@@ -430,10 +430,13 @@ test('client metadata requires an allowed issuer, matching identity and exact ca
     token_endpoint_auth_methods_supported: ['none'],
   };
   let calls = 0;
+  let moved = false;
   globalThis.fetch = async (url, init) => {
     calls++;
     assert.equal(String(url), id);
-    assert.equal(init?.redirect, 'error');
+    // Workers reject redirect: 'error' unless a compatibility flag is set.
+    assert.equal(init?.redirect, 'manual');
+    if (moved) return new Response(null, { status: 302, headers: { Location: id } });
     return Response.json(doc);
   };
   a.params.set('client_id', 'https://other.example/client.json');
@@ -441,12 +444,81 @@ test('client metadata requires an allowed issuer, matching identity and exact ca
   assert.equal(calls, 0);
   a.params.set('client_id', id);
   assert.equal((await a.authorize()).status, 302);
+  moved = true;
+  assert.equal((await a.authorize()).status, 400);
+  moved = false;
   doc.client_id = 'https://chatgpt.com/other';
   assert.equal((await a.authorize()).status, 400);
   doc.client_id = id;
   a.params.set('redirect_uri', redirect_uri + '/other');
   assert.equal((await a.authorize()).status, 400);
-  assert.equal(calls, 3);
+  assert.equal(calls, 4);
+});
+
+test('a client listing a portless loopback callback signs in on any port, like Claude Code', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  assert.equal((await f.link()).status, 200);
+  const a = await authorization(f);
+  const id = 'https://claude.ai/oauth/claude-code-client-metadata';
+  const cloud = globalThis.fetch;
+  globalThis.fetch = async () =>
+    Response.json({
+      client_id: id,
+      client_name: 'Claude Code',
+      redirect_uris: ['http://localhost/callback', 'http://127.0.0.1'],
+      token_endpoint_auth_method: 'none',
+    });
+  a.params.set('client_id', id);
+  const authorize = async (callback: string) => {
+    a.params.set('redirect_uri', callback);
+    return a.authorize();
+  };
+  for (const ok of ['http://localhost:54123/callback', 'http://127.0.0.1:8080/'])
+    assert.equal((await authorize(ok)).status, 302, ok);
+  for (const bad of [
+    'http://localhost:54123/other',
+    'https://localhost:54123/callback',
+    'http://[::1]:54123/callback',
+    'http://localhost.evil.example:54123/callback',
+  ])
+    assert.equal((await authorize(bad)).status, 400, bad);
+
+  // The code goes to the exact port asked for, and only that port redeems it.
+  const callback = 'http://localhost:54123/callback';
+  const grant = (await authorize(callback)).headers.get('location')!.split('/').pop()!;
+  globalThis.fetch = cloud;
+  const approved = await f.post('/v1/mcp', {
+    id: grant,
+    action: 'approve',
+    kind: 'connect',
+    account: 'lee',
+    mode: 'read',
+  });
+  const sent = new URL((await approved.json()).redirect);
+  assert.equal(sent.origin + sent.pathname, callback);
+  const token = (redirect_uri: string) =>
+    f.send('/oauth/token', {
+      method: 'POST',
+      body: new URLSearchParams({
+        client_id: id,
+        resource,
+        grant_type: 'authorization_code',
+        code: sent.searchParams.get('code')!,
+        code_verifier: verifier,
+        redirect_uri,
+      }),
+    });
+  assert.equal((await token('http://localhost:60000/callback')).status, 400);
+  assert.equal((await token(callback)).status, 200);
+
+  // Clients registered through /oauth/register get the same loopback rule.
+  const { client_id } = await (
+    await f.post('/oauth/register', { redirect_uris: ['http://127.0.0.1/callback'] })
+  ).json();
+  a.params.set('client_id', client_id);
+  assert.equal((await authorize('http://127.0.0.1:4000/callback')).status, 302);
+  assert.equal((await authorize('http://localhost:4000/callback')).status, 400);
 });
 
 test('2026 discovery, header checks and form confirmation binds the exact arguments to a single use', async (t) => {
