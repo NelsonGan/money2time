@@ -45,6 +45,7 @@ import { DisplaySettingsScreen } from './DisplaySettingsScreen';
 import { ExchangeRatesScreen } from './ExchangeRatesScreen';
 import { HourlyValueScreen } from './HourlyValueScreen';
 import { HourlyValueSettingsScreen } from './HourlyValueSettingsScreen';
+import { McpScreen } from './McpScreen';
 import { MonthCycleScreen } from './MonthCycleScreen';
 import { NotificationDetailScreen } from './NotificationDetailScreen';
 import { NotificationsScreen } from './NotificationsScreen';
@@ -133,6 +134,7 @@ function SettingsHomeRoute({
       onOpenInstalments={onOpenInstalments}
       onOpenNotifications={() => navigation.navigate('Notifications')}
       onOpenDataManagement={() => navigation.navigate('DataManagement')}
+      onOpenMcp={() => navigation.navigate('Mcp')}
       onOpenWebDashboard={() => navigation.navigate('WebDashboard')}
       onOpenCloudSync={() => navigation.navigate('CloudSync')}
       onOpenAccount={() => navigation.navigate('Account')}
@@ -473,6 +475,17 @@ export function SettingsStack({
           stackNavigationRef.current = props.navigation;
           return (
             <AccountScreen
+              onBack={() => props.navigation.goBack()}
+              onOpenCloudSync={() => props.navigation.navigate('CloudSync')}
+            />
+          );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Mcp">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return (
+            <McpScreen
               onBack={() => props.navigation.goBack()}
               onOpenCloudSync={() => props.navigation.navigate('CloudSync')}
             />

@@ -3021,6 +3021,17 @@ const vi = {
     cta: 'Sao lưu lên đám mây',
     dismiss: 'Để sau',
   },
+  mcp: {
+    title: 'Kết nối trợ lý',
+    server_url: 'URL máy chủ',
+    sync: 'Bật đồng bộ đám mây với Pro và đợi đồng bộ xong.',
+    add: 'Thêm máy chủ MCP từ xa trong trợ lý. Dán URL này và chọn OAuth.',
+    login:
+      'Đăng nhập bằng tài khoản đồng bộ đám mây. Chỉ kết nối trợ lý mà bạn tin tưởng cho phép truy cập mọi bản ghi cá nhân.',
+    access:
+      'Chọn chỉ đọc, xác nhận chỉnh sửa trong trợ lý hoặc cho phép mọi thay đổi. Tự động phê duyệt có thể bỏ qua lời nhắc.',
+    manage: 'Quản lý kết nối',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

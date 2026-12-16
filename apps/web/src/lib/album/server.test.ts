@@ -178,3 +178,16 @@ test("an album read is passed through as the Worker sent it; a refusal is still 
   assert.equal(refused.status, 409);
   assert.deepEqual(await refused.json(), { error: "busy" });
 });
+
+test("MCP access changes require the signed-in cookie and CSRF header and never forward row values", async () => {
+  const { calls, upstream } = worker();
+  const decision = { kind: "connections", action: "set_mode", id: "abc", account: "u", mode: "full" };
+  const post = { method: "POST", body: { ...decision, values: { amount: 500 } } };
+  assert.equal((await handleAlbumApi(request("/api/mcp", { ...post, csrf: false }), upstream)).status, 403);
+  assert.equal((await handleAlbumApi(request("/api/mcp", { ...post, cookie: null }), upstream)).status, 401);
+  assert.equal((await handleAlbumApi(request("/api/mcp", post), upstream)).status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].auth, "Bearer tok");
+  assert.equal(calls[0].path, "/v1/mcp");
+  assert.deepEqual(calls[0].body, decision);
+});

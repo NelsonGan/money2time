@@ -3082,6 +3082,17 @@ const de = {
     cta: 'In der Cloud sichern',
     dismiss: 'Vielleicht später',
   },
+  mcp: {
+    title: 'Assistent verbinden',
+    server_url: 'Server-URL',
+    sync: 'Aktiviere die Cloud-Synchronisierung mit Pro und warte, bis sie abgeschlossen ist.',
+    add: 'Füge in deinem Assistenten einen externen MCP-Server hinzu. Füge diese URL ein und wähle OAuth.',
+    login:
+      'Melde dich mit deinem Cloud-Sync-Konto an. Verbinde nur Assistenten, denen du alle persönlichen Daten anvertraust.',
+    access:
+      'Wähle Lesezugriff, bestätige Änderungen im Assistenten oder erlaube alle Änderungen. Automatische Freigaben können Rückfragen überspringen.',
+    manage: 'Verbindungen verwalten',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

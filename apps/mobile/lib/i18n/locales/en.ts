@@ -3031,6 +3031,17 @@ const en = {
     cta: 'Back up to the cloud',
     dismiss: 'Maybe later',
   },
+  mcp: {
+    title: 'Connect your assistant',
+    server_url: 'Server URL',
+    sync: 'Turn on Cloud Sync with Pro and let it finish syncing.',
+    add: 'Add a remote MCP server in your assistant. Paste this URL and choose OAuth.',
+    login:
+      'Sign in with your Cloud Sync account. Only connect assistants you trust with all your personal records.',
+    access:
+      'Choose read-only access, confirm edits in your agent or allow all changes. Automatic approvals in your agent can skip prompts.',
+    manage: 'Manage connections',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

@@ -3057,6 +3057,17 @@ const es = {
     cta: 'Hacer copia en la nube',
     dismiss: 'Quizás más tarde',
   },
+  mcp: {
+    title: 'Conecta tu asistente',
+    server_url: 'URL del servidor',
+    sync: 'Activa la sincronización en la nube con Pro y espera a que termine.',
+    add: 'Añade un servidor MCP remoto en tu asistente. Pega esta URL y elige OAuth.',
+    login:
+      'Inicia sesión con tu cuenta de sincronización. Conecta solo asistentes a los que confiarías todos tus datos personales.',
+    access:
+      'Elige solo lectura, confirma los cambios en tu asistente o permite todos los cambios. La aprobación automática puede omitir las preguntas.',
+    manage: 'Gestionar conexiones',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

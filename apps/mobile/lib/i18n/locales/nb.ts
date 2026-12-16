@@ -3041,6 +3041,17 @@ const nb = {
     cta: 'Sikkerhetskopier til skyen',
     dismiss: 'Kanskje senere',
   },
+  mcp: {
+    title: 'Koble til assistenten din',
+    server_url: 'Serveradresse',
+    sync: 'Slå på skysynkronisering med Pro og vent til den er ferdig.',
+    add: 'Legg til en ekstern MCP-server i assistenten. Lim inn denne URL-en og velg OAuth.',
+    login:
+      'Logg inn med kontoen du bruker til synkronisering. Koble bare til assistenter du stoler på med alle personlige data.',
+    access:
+      'Velg lesetilgang, bekreft endringer i assistenten eller tillat alle endringer. Automatisk godkjenning kan hoppe over spørsmål.',
+    manage: 'Administrer tilkoblinger',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

@@ -3057,6 +3057,17 @@ const pt = {
     cta: 'Fazer backup na nuvem',
     dismiss: 'Talvez depois',
   },
+  mcp: {
+    title: 'Conecte seu assistente',
+    server_url: 'URL do servidor',
+    sync: 'Ative a sincronização na nuvem com o Pro e aguarde a conclusão.',
+    add: 'Adicione um servidor MCP remoto no assistente. Cole esta URL e escolha OAuth.',
+    login:
+      'Entre com sua conta de sincronização. Conecte apenas assistentes em que você confia para acessar todos os seus registros pessoais.',
+    access:
+      'Escolha somente leitura, confirme as alterações no assistente ou permita todas. A aprovação automática pode pular a confirmação.',
+    manage: 'Gerenciar conexões',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

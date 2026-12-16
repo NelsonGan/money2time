@@ -1,0 +1,27 @@
+import type { schema } from './schema.generated';
+
+export type Input = Record<string, unknown>;
+export type Value = string | number | null;
+export type Row = Record<string, Value>;
+export type Table = keyof typeof schema;
+export class InputError extends Error {}
+
+export function check(valid: unknown, message = 'Invalid arguments'): asserts valid {
+  if (!valid) throw new InputError(message);
+}
+
+export function object(value: unknown): value is Input {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+export interface Change {
+  table: Table;
+  id: string;
+  op: string;
+  rev: string | null;
+  before: Row | null;
+  after: Row | null;
+}
+export interface Plan {
+  changes: Change[];
+  dependencies: { table: Table; id: string; rev: string }[];
+}

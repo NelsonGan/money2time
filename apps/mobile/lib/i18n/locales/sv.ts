@@ -3042,6 +3042,17 @@ const sv = {
     cta: 'Säkerhetskopiera till molnet',
     dismiss: 'Kanske senare',
   },
+  mcp: {
+    title: 'Anslut din assistent',
+    server_url: 'Serveradress',
+    sync: 'Slå på molnsynkronisering med Pro och vänta tills den är klar.',
+    add: 'Lägg till en extern MCP-server i assistenten. Klistra in denna URL och välj OAuth.',
+    login:
+      'Logga in med ditt synkroniseringskonto. Anslut bara assistenter som du litar på med alla dina personliga uppgifter.',
+    access:
+      'Välj läsbehörighet, bekräfta ändringar i assistenten eller tillåt alla ändringar. Automatiskt godkännande kan hoppa över frågor.',
+    manage: 'Hantera anslutningar',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',

@@ -3050,6 +3050,17 @@ const tr = {
     cta: 'Buluta yedekle',
     dismiss: 'Belki sonra',
   },
+  mcp: {
+    title: 'Asistanınızı bağlayın',
+    server_url: 'Sunucu URL’si',
+    sync: 'Pro ile bulut eşitlemesini açıp tamamlanmasını bekleyin.',
+    add: 'Asistanınıza uzak bir MCP sunucusu ekleyin. Bu URL’yi yapıştırıp OAuth’u seçin.',
+    login:
+      'Bulut eşitleme hesabınızla oturum açın. Yalnızca tüm kişisel kayıtlarınızı emanet edebileceğiniz asistanları bağlayın.',
+    access:
+      'Salt okumayı seçin, değişiklikleri asistanda onaylayın veya tümüne izin verin. Otomatik onay, onay istemlerini atlayabilir.',
+    manage: 'Bağlantıları yönet',
+  },
   cloud_sync: {
     title: 'Cloud Sync',
     tile_label: 'Cloud Sync',
