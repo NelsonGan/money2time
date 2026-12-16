@@ -1210,7 +1210,9 @@ test('question tools answer from the whole history in one call, as the app count
     transaction_id: 'lunch',
     person_name: 'Kim',
     is_payer: 1,
-    amount: 12,
+    // As the app writes a bill a friend paid: their share, not a debt.
+    amount: 0,
+    share_amount: 6,
   });
   f.seed('transaction_splits', 's4', { transaction_id: 'lunch', is_self: 1, amount: 6 });
   const splits = await call('split_balances');
@@ -1376,6 +1378,7 @@ test('balances in another currency use a manual rate, else the day’s live rate
     loan_total_repayable: 1200,
     loan_interest_model: 'flat',
     loan_monthly_payment: 100,
+    loan_term_months: 12,
   });
   f.seed('transactions', 'instalment', {
     ledger_id: 'default',
@@ -1392,4 +1395,150 @@ test('balances in another currency use a manual rate, else the day’s live rate
   assert.equal(car.loan.left_to_pay, 1100);
   assert.equal(car.loan.payments_left, 11);
   assert.equal(loan.net_worth, 400 - 12 - 100 - 900);
+});
+
+test('question tools follow the app on runs, shared trips, deleted categories, fees, interest and ledger months', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const seed = (table: string, id: string, data: object) =>
+    f.seed(table, id, { ledger_id: 'default', ...data });
+  const tx = (id: string, data: object) =>
+    seed('transactions', id, { currency: 'MYR', account_id: 'cash', type: 'expense', ...data });
+  seed('accounts', 'card', { type: 'credit', currency: 'MYR', name: 'Card' });
+  // Food was deleted, so Coffee stands on its own, and a line on Food is dropped.
+  seed('categories', 'food', { name: 'Food', type: 'expense', deleted_at: '2026-01-01' });
+  seed('categories', 'coffee', { name: 'Coffee', type: 'expense', parent_id: 'food' });
+  // A run an ordinary rule made is named rr:<rule>:...; a plan's payment is not one.
+  tx('rr:gym:2026-12-01', { amount: 50, category_id: 'coffee', date: '2026-12-01' });
+  tx('plain', { amount: 20, category_id: 'coffee', date: '2026-12-02' });
+  seed('recurring_rules', 'plan', {
+    name: 'Plan',
+    type: 'expense',
+    amount: 30,
+    instalment_count: 3,
+    is_active: 0,
+  });
+  tx('rr:plan:2026-12-03', { amount: 30, date: '2026-12-03', instalment_rule_id: 'plan' });
+
+  const runs = await call('find_transactions', { recurring: true });
+  assert.deepEqual(
+    runs.transactions.map((r: { id: string }) => r.id),
+    ['rr:gym:2026-12-01'],
+  );
+  const dec = await call('summarize_transactions', {
+    fromDate: '2026-12-01',
+    toDate: '2026-12-31',
+    groupBy: ['month', 'category'],
+  });
+  assert.deepEqual(
+    dec.groups.map((g: { category: string; total: number }) => [g.category, g.total]),
+    [
+      ['Coffee', 70],
+      ['Uncategorized', 42],
+    ],
+  );
+  seed('monthly_budgets', 'b', { month: '2026-12', period: 'month', total_amount: 200 });
+  seed('monthly_budget_categories', 'b-food', { budget_id: 'b', category_id: 'food', amount: 100 });
+  seed('monthly_budget_categories', 'b-coffee', {
+    budget_id: 'b',
+    category_id: 'coffee',
+    amount: 60,
+  });
+  const budget = await call('budget_status', { month: '2026-12' });
+  assert.deepEqual(
+    budget.lines.map((l: { category: string; spent: number }) => [l.category, l.spent]),
+    [['Coffee', 70]],
+  );
+
+  // A shared trip group's bill settles in its album; a foreign bill's share
+  // converts at the bill's own rate.
+  tx('trip-bill', { amount: 40, date: '2026-12-04', album_group_id: 'g1' });
+  seed('transaction_splits', 's-trip', {
+    transaction_id: 'trip-bill',
+    person_name: 'Sam',
+    amount: 20,
+  });
+  tx('usd-bill', {
+    amount: 10,
+    currency: 'USD',
+    account_amount: 40,
+    reporting_currency: 'MYR',
+    reporting_amount: 40,
+    fx_rate: 4,
+    date: '2026-12-05',
+  });
+  seed('transaction_splits', 's-usd', {
+    transaction_id: 'usd-bill',
+    person_name: 'Lee',
+    amount: 10,
+  });
+  const splits = await call('split_balances');
+  assert.deepEqual(
+    splits.people.map((p: { person: string; owes_you: number }) => [p.person, p.owes_you]),
+    [['Lee', 40]],
+  );
+
+  // A repeating transfer's fee is spending on every run.
+  seed('recurring_rules', 'move', {
+    name: 'Move',
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'card',
+    amount: 100,
+    currency: 'MYR',
+    recurrence_pattern: 'monthly',
+    recurrence_interval: 0,
+    next_run_date: '2027-01-01',
+    is_active: 1,
+    fee_amount: 2,
+    fee_currency: 'MYR',
+  });
+  const recurring = await call('list_recurring');
+  assert.equal(recurring.monthly_spending, 2);
+
+  // A reducing loan is walked with its monthly interest, as the app does.
+  const anchor = new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10);
+  seed('accounts', 'mortgage', {
+    type: 'loan',
+    currency: 'MYR',
+    name: 'Mortgage',
+    include_in_totals: 0,
+    starting_balance: 1000,
+    loan_interest_model: 'reducing',
+    loan_interest_rate: 12,
+    loan_ledger_anchor_date: anchor,
+  });
+  const now = await call('account_balances');
+  assert.equal(now.accounts.find((a: { id: string }) => a.id === 'mortgage').balance, 1010);
+
+  // Another ledger with its own month start.
+  f.seed('ledgers', 'side', {
+    name: 'Side',
+    currency_code: 'MYR',
+    prefs_json: '{"firstDayOfMonth":15}',
+  });
+  f.seed('accounts', 'side-cash', {
+    ledger_id: 'side',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Wallet',
+  });
+  f.seed('transactions', 'side-tx', {
+    ledger_id: 'side',
+    type: 'expense',
+    currency: 'MYR',
+    account_id: 'side-cash',
+    amount: 5,
+    date: '2026-12-10',
+  });
+  const side = await call('summarize_transactions', { ledgerId: 'side', groupBy: 'month' });
+  assert.deepEqual(side.groups, [{ month: '2026-11', total: 5, count: 1 }]);
+
+  for (const args of [{ fromDate: '2026-02-31' }, { category: ' ' }]) {
+    const res = await (
+      await rpc('tools/call', { name: 'summarize_transactions', arguments: args })
+    ).json();
+    assert.equal(res.result.isError, true, JSON.stringify(args));
+  }
 });

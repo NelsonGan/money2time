@@ -206,7 +206,7 @@ const filters = {
   reimbursable: { type: 'boolean' },
   recurring: {
     type: 'boolean',
-    description: 'Only entries a recurring rule or instalment plan made, or only the others.',
+    description: 'Only entries a recurring rule made (not instalment plans), or only the others.',
   },
   ledgerId: ledger,
 };
@@ -317,7 +317,7 @@ const tools = [
   ),
   tool(
     'find_transactions',
-    'Search transactions with names resolved (account, category, trip) and amounts in the ledger currency, newest first by default, or oldest, largest or smallest. Use it to list recent entries, look something up by text, or find entries to edit (then read_rows with where {"id": ...} for the rev).',
+    'Search transactions with names resolved (account, category, trip) and amounts in the ledger currency, newest first by default, or oldest, largest or smallest. Use it to list recent entries, look something up by text, or find entries to edit: each carries the rev write_changes needs.',
     {
       kind: {
         type: 'string',

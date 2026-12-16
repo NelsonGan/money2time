@@ -55,6 +55,7 @@ export async function readRows(db: GroupDb, input: Input) {
     fields === undefined ||
       (Array.isArray(fields) &&
         fields.length > 0 &&
+        fields.length <= 64 &&
         fields.every(
           (f) => f === 'rev' || (typeof f === 'string' && Object.hasOwn(fieldsOf(table), f)),
         )),
@@ -214,7 +215,9 @@ function validateValue(table: Table, field: string, value: unknown, columns: Fie
     Object.hasOwn(columns, field) && !reserved.has(field),
     (reserved.has(field) ? 'Managed field: ' : 'Unknown field: ') +
       field +
-      (Object.hasOwn(columns, field + '_id') ? `. Did you mean ${field}_id?` : '') +
+      (Object.hasOwn(columns, field + '_id') && !reserved.has(field + '_id')
+        ? `. Did you mean ${field}_id?`
+        : '') +
       (!Object.hasOwn(columns, field)
         ? '. Fields of ' +
           table +

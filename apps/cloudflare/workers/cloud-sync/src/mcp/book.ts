@@ -15,6 +15,11 @@ import { check } from './input';
 
 const live = "json_extract(data,'$.deleted_at') IS NULL";
 export const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+/** A real calendar day, YYYY-MM-DD (no 2026-02-31). */
+export const isDay = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  DAY.test(value) &&
+  new Date(value + 'T00:00:00Z').toISOString().startsWith(value);
 export const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 type Json = Record<string, unknown>;
@@ -52,8 +57,17 @@ export interface Tx {
   /** As entered, in `currency`. */
   amount: number;
   currency: string;
-  /** In the ledger currency, signed as the app sums it; null when it cannot be converted. */
-  value: number | null;
+  /**
+   * In the ledger currency, signed as the app sums it. With no saved amount
+   * and no rate it is the amount as entered, as the app counts it then.
+   */
+  value: number;
+  /** False when `value` is the entered amount for want of a rate. */
+  converted: boolean;
+  /** The rate saved with the entry into the ledger currency, if any. */
+  fxRate: number | null;
+  /** A bill in a shared trip group, which settles in its album. */
+  shared: boolean;
   accountId: string | null;
   fromAccountId: string | null;
   toAccountId: string | null;
@@ -154,8 +168,8 @@ const TX_COLUMNS = [
   'reimbursable',
   'reimbursed_at',
   'reimbursement_of_id',
-  'recurrence_parent_id',
   'instalment_rule_id',
+  'album_group_id',
   'ledger_id',
 ];
 
@@ -165,7 +179,8 @@ async function liveRates(base: string, currencies: string[]) {
   const quotes = [...new Set([base, ...currencies])]
     .filter((c) => c !== 'USD' && /^[A-Z]{3}$/.test(c))
     .sort();
-  if (!currencies.length || !/^[A-Z]{3}$/.test(base)) return new Map<string, Rate>();
+  if (!currencies.length || !quotes.length || !/^[A-Z]{3}$/.test(base))
+    return new Map<string, Rate>();
   const url = `https://api.frankfurter.dev/v2/rates?base=USD&quotes=${quotes.join(',')}`;
   try {
     const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
@@ -211,7 +226,7 @@ async function liveRates(base: string, currencies: string[]) {
 export async function loadBook(
   db: GroupDb,
   input: { ledgerId?: unknown },
-  options: { now?: Date; live?: boolean } = {},
+  options: { now?: Date; live?: boolean; currencies?: string[] } = {},
 ): Promise<Book> {
   const { ledgerId = 'default' } = input;
   check(typeof ledgerId === 'string' && ledgerId.length > 0, 'Invalid ledgerId');
@@ -229,6 +244,7 @@ export async function loadBook(
     linkRows,
     wageRows,
     rateRows,
+    planRows,
   ] = await db.queryAll([
     rows('settings', " AND row_id='primary'"),
     rows('ledgers', ` AND ${live}`),
@@ -244,6 +260,11 @@ export async function loadBook(
     rows('album_transactions', ` AND ${live}`),
     rows('monthly_wage_settings', ` AND ${live}`),
     rows('exchange_rates'),
+    // Instalment plans, deleted ones too: their payments are not recurring runs.
+    {
+      sql: "SELECT row_id FROM sync_rows WHERE table_name='recurring_rules' AND json_extract(data,'$.instalment_count')>0",
+      args: [],
+    },
   ]);
   const parse = (list: { data?: unknown }[]) =>
     list.map((row) => JSON.parse(String(row.data)) as Json);
@@ -252,7 +273,23 @@ export async function loadBook(
   check(ledger || ledgerId === 'default', 'Unknown ledger. Read the ledgers table for ids.');
   const currency = String(ledger?.currency_code || settings.currency_code || 'USD');
   const inLedger = (row: Json) => String(row.ledger_id ?? 'default') === ledgerId;
-  const { monthOf, monthEnd } = cycle(settings);
+  // Another ledger keeps its own month start once it has one.
+  let prefs: Json = {};
+  try {
+    const parsed = JSON.parse(String(ledger?.prefs_json ?? '{}'));
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) prefs = parsed;
+  } catch {
+    prefs = {};
+  }
+  const { monthOf, monthEnd } = cycle(
+    ledgerId !== 'default' && typeof prefs.firstDayOfMonth === 'number'
+      ? {
+          first_day_of_month: prefs.firstDayOfMonth,
+          first_day_overrides_json:
+            typeof prefs.firstDayOverridesJson === 'string' ? prefs.firstDayOverridesJson : null,
+        }
+      : settings,
+  );
 
   const accounts: Account[] = parse(accountRows)
     .filter(inLedger)
@@ -285,6 +322,11 @@ export async function loadBook(
         },
       ]),
   );
+  // A subcategory whose parent was deleted stands on its own, as in the app.
+  for (const category of categories.values()) {
+    const parent = category.parentId ? categories.get(category.parentId) : undefined;
+    if (category.parentId && (!parent || parent.deleted)) category.parentId = null;
+  }
 
   // Rates: manual ones the user set, then live, then the latest rate the
   // user's own entries imply.
@@ -327,6 +369,7 @@ export async function loadBook(
   const foreign = new Set(accounts.map((a) => a.currency).filter((c) => c !== currency));
   for (const row of rawTxs)
     if (typeof row.currency === 'string' && row.currency !== currency) foreign.add(row.currency);
+  for (const code of options.currencies ?? []) if (code !== currency) foreign.add(code);
   const wanted = [...foreign].filter((c) => !rates.has(c));
   if (options.live !== false && wanted.length)
     for (const [code, rate] of await liveRates(currency, wanted)) rates.set(code, rate);
@@ -337,7 +380,7 @@ export async function loadBook(
     return rate ? amount * rate : null;
   };
 
-  const ruleIds = new Set<string>();
+  const plans = new Set(planRows.map((row) => String(row.row_id)));
   const txs: Tx[] = [];
   for (const row of rawTxs) {
     const date = String(row.date ?? '');
@@ -352,11 +395,15 @@ export async function loadBook(
     const code = String(row.currency || currency);
     const reported =
       row.reporting_amount != null ? num(row.reporting_amount) : toBase(amount, code);
-    const value = reported == null ? null : type === 'transfer' ? Math.abs(reported) : reported;
+    const raw = reported ?? amount;
+    const value = type === 'transfer' ? Math.abs(raw) : raw;
     const excluded =
       !reimbursementsCount &&
       ((type === 'expense' && !!num(row.reimbursable)) || !!row.reimbursement_of_id);
-    if (row.instalment_rule_id) ruleIds.add(String(row.instalment_rule_id));
+    // A run an ordinary rule made is named rr:<ruleId>:..., as the app's
+    // isRecurringRunTransaction reads it; an instalment plan's are not runs.
+    const run = /^rr:([^:]+):/.exec(String(row.id));
+    const recurring = !row.instalment_rule_id && !!run && !plans.has(run[1]);
     txs.push({
       id: String(row.id),
       rev: String(row.rev),
@@ -367,6 +414,9 @@ export async function loadBook(
       amount,
       currency: code,
       value,
+      converted: reported != null,
+      fxRate: row.reporting_currency === currency && num(row.fx_rate) > 0 ? num(row.fx_rate) : null,
+      shared: row.album_group_id != null,
       accountId: str(row.account_id),
       fromAccountId: str(row.from_account_id),
       toAccountId: str(row.to_account_id),
@@ -382,7 +432,7 @@ export async function loadBook(
       earning: type === 'income' && !excluded,
       reimbursable: type === 'expense' && !!num(row.reimbursable),
       reimbursed: row.reimbursed_at != null,
-      recurring: row.recurrence_parent_id != null || row.instalment_rule_id != null,
+      recurring,
       legacy,
     });
   }
