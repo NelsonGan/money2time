@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.nelsongan.money2time'
+version = '1.0.0'
+
+android {
+  namespace "com.nelsongan.money2time.pdfthumbnail"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

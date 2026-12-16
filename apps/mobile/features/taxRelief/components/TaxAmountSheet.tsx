@@ -3,13 +3,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Keyboard,
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   TextInput,
   type TextInputInstance,
   View,
 } from 'react-native';
-import { useKeyboardState } from 'react-native-keyboard-controller';
+import { useKeyboardState, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
@@ -116,8 +118,6 @@ export function TaxAmountSheet({
   // Remounts the pad on each open, seeded with that open's amount (and when
   // a tagged entry fills an empty one in).
   const [pad, setPad] = useState({ key: 0, seed: '' });
-  // The description has focus (the pad steps aside while its keyboard shows).
-  const [labelFocused, setLabelFocused] = useState(false);
   const [label, setLabel] = useState('');
   const [receipts, setReceipts] = useState<string[]>([]);
   const [transactionId, setTransactionId] = useState<string | null>(null);
@@ -131,18 +131,46 @@ export function TaxAmountSheet({
   const sourceRef = useRef<ReceiptSource>('camera');
   const labelInputRef = useRef<TextInputInstance>(null);
 
-  // The pad steps aside only while the description has the on-screen
-  // keyboard: Android's Back hides it without a blur, and a hardware keyboard
-  // never shows it, and either way the pad (and its Save key) must stay.
+  // The pad steps aside while an on-screen keyboard shows. Android's Back
+  // hides it without a blur, and a hardware keyboard never shows it: either
+  // way the pad (and its Save key) stays. The chooser's search has a keyboard
+  // too, so the chooser puts it away when it closes (closeChooser).
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
-  const padHidden = labelFocused && keyboardVisible;
+  const padHidden = keyboardVisible;
+
+  // The pad and the keyboard take turns in one slot at the bottom, which
+  // grows or shrinks between their heights frame by frame with the keyboard.
+  // Hiding the pad at once while the keyboard slid in or out left the sheet
+  // jumping: it dropped by the pad's height and rose again with the keyboard,
+  // and on the way back stood a pad plus a keyboard tall for a moment.
+  const keyboard = useReanimatedKeyboardAnimation();
+  const padHeight = useSharedValue(0);
+  const onPadLayout = (event: LayoutChangeEvent) => padHeight.set(event.nativeEvent.layout.height);
+  const slotStyle = useAnimatedStyle(() => {
+    const measured = padHeight.get();
+    // Its own height until the pad is measured (the sheet's first layout).
+    if (measured === 0) return {};
+    const progress = keyboard.progress.get();
+    const keyboardSpace = Math.max(0, -keyboard.height.get()) + 16 * progress;
+    return { height: measured * (1 - progress) + keyboardSpace };
+  });
+  const padStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(keyboard.progress.get(), [0, 0.5], [1, 0], 'clamp'),
+  }));
+
+  // No avoidKeyboard on the sheet (the slot makes room), so it puts the
+  // keyboard away itself on close.
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (wasVisible.current && !visible) Keyboard.dismiss();
+    wasVisible.current = visible;
+  }, [visible]);
 
   useEffect(() => {
     if (!visible) return;
     const seed = initial?.amount != null ? String(initial.amount) : '';
     setExpression(sanitizeInitialAmount(seed));
     setPad((current) => ({ key: current.key + 1, seed }));
-    setLabelFocused(false);
     setLabel(initial?.label ?? '');
     setReceipts(initial?.receiptUris ?? []);
     setTransactionId(initial?.transactionId ?? null);
@@ -191,6 +219,13 @@ export function TaxAmountSheet({
     onClose();
   };
 
+  // Its search keyboard would otherwise stay up over the sheet, with the pad
+  // stepped aside for it.
+  const closeChooser = () => {
+    Keyboard.dismiss();
+    setChooserOpen(false);
+  };
+
   // Android's Back, and a tap on the dim: what is on top closes first.
   const handleSheetClose = () => {
     if (openReceipt) {
@@ -198,7 +233,7 @@ export function TaxAmountSheet({
       return;
     }
     if (chooserOpen) {
-      setChooserOpen(false);
+      closeChooser();
       return;
     }
     close();
@@ -324,7 +359,7 @@ export function TaxAmountSheet({
         : undefined;
 
   const tagEntry = (picked: TransactionWithRelations) => {
-    setChooserOpen(false);
+    closeChooser();
     setTransactionId(picked.id);
     // Filled in once from the entry; the amount then stays as typed.
     if (!label.trim()) setLabel(entryClaimLabel(picked) ?? '');
@@ -360,10 +395,7 @@ export function TaxAmountSheet({
     <BottomSheetModal
       visible={visible}
       onClose={handleSheetClose}
-      avoidKeyboard
       maxHeight="92%"
-      // The pad brings its own bottom inset.
-      style={padHidden ? { paddingBottom: 16 } : null}
       overlay={
         <>
           <TaxEntryChooser
@@ -372,10 +404,10 @@ export function TaxAmountSheet({
             selectedId={transactionId}
             onSelect={tagEntry}
             onClear={() => {
-              setChooserOpen(false);
+              closeChooser();
               setTransactionId(null);
             }}
-            onClose={() => setChooserOpen(false)}
+            onClose={closeChooser}
           />
           <ReceiptViewerModal
             inline
@@ -474,8 +506,6 @@ export function TaxAmountSheet({
               maxLength={80}
               returnKeyType="next"
               submitBehavior="blurAndSubmit"
-              onFocus={() => setLabelFocused(true)}
-              onBlur={() => setLabelFocused(false)}
               className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[16px]"
               style={{ color: themeColors.text }}
               accessibilityLabel={I18n.t('tax_relief.line.description_label')}
@@ -521,9 +551,7 @@ export function TaxAmountSheet({
           {withReceipt ? (
             <View className="gap-2">
               <Text variant="caption" tone="muted">
-                {shownReceipts.length > 0
-                  ? `${I18n.t('tax_relief.line.receipts_label')} · ${shownReceipts.length}`
-                  : I18n.t('tax_relief.line.receipts_label')}
+                {I18n.t('tax_relief.line.receipts_label')}
               </Text>
               <ReceiptThumbnailStrip
                 receipts={shownReceipts}
@@ -588,16 +616,25 @@ export function TaxAmountSheet({
         </View>
       </ScrollView>
       {/* Kept mounted while the description has the keyboard, so what was
-          typed on it stays. */}
-      <View className="pt-4" style={padHidden ? { display: 'none' } : null}>
-        <MiniNumpad
-          key={pad.key}
-          initialExpression={pad.seed}
-          onValueChange={setExpression}
-          onConfirm={save}
-          confirmLabel={I18n.t('common.save')}
-        />
-      </View>
+          typed on it stays. The pad brings its own bottom inset. */}
+      <Animated.View style={slotStyle} className="overflow-hidden">
+        <Animated.View
+          onLayout={onPadLayout}
+          style={padStyle}
+          className="pt-4"
+          pointerEvents={padHidden ? 'none' : 'auto'}
+          accessibilityElementsHidden={padHidden}
+          importantForAccessibility={padHidden ? 'no-hide-descendants' : 'auto'}
+        >
+          <MiniNumpad
+            key={pad.key}
+            initialExpression={pad.seed}
+            onValueChange={setExpression}
+            onConfirm={save}
+            confirmLabel={I18n.t('common.save')}
+          />
+        </Animated.View>
+      </Animated.View>
     </BottomSheetModal>
   );
 }

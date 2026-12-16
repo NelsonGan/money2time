@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 
 import { CategoryEmoji, Text, TimeValueInline } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { usePdfPreview } from '~/hooks/usePdfPreview';
 import { usePressScale } from '~/hooks/usePressScale';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -53,6 +54,10 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenUri, setBrokenUri] = useState<string | null>(null);
   const effectiveReceiptFileUri = receiptFileUri !== brokenUri ? receiptFileUri : null;
+  const pdf = !!effectiveReceiptFileUri && isPdfReceipt(effectiveReceiptFileUri);
+  // A PDF shows its first page once drawn; the document tile until then.
+  // Sized for the grid's half-width tile, filled by the page's width.
+  const pdfPreview = usePdfPreview(pdf ? effectiveReceiptFileUri : null, 240, { cover: true });
 
   const locale = I18n.locale ?? 'en';
   const title =
@@ -84,9 +89,21 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
         style={[animatedStyle, { aspectRatio: 3 / 4 }]}
         className="overflow-hidden rounded-2xl border border-border/40 shadow-soft"
       >
-        {/* Receipt image, a document tile for a PDF, or a placeholder when the
-            file is missing. */}
-        {effectiveReceiptFileUri && isPdfReceipt(effectiveReceiptFileUri) ? (
+        {/* Receipt image, a PDF's first page (a document tile until it is
+            drawn), or a placeholder when the file is missing. */}
+        {pdf && pdfPreview.uri ? (
+          <View style={StyleSheet.absoluteFill} className="bg-white">
+            <Image
+              {...REPLAY_PRIVATE}
+              source={{ uri: pdfPreview.uri }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              contentPosition="top"
+              transition={120}
+              onError={pdfPreview.onError}
+            />
+          </View>
+        ) : pdf ? (
           <View className="flex-1 items-center justify-center gap-1 bg-secondary pb-10">
             <CategoryEmoji icon="document" size={56} />
             <Text variant="label" tone="muted">

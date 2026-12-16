@@ -3680,7 +3680,6 @@ const pl = {
       shared_limit: 'Dzieli limit {{cap}} z powiązanymi ulgami.',
       total: 'Razem {{amount}}',
       claimed: 'Odliczone',
-      add_transactions: 'Dodaj transakcje',
       add_amount: 'Dodaj kwotę',
       no_claims: 'Nic jeszcze nie odliczono',
       automatic_hint: 'Ta ulga wynika z Twoich odpowiedzi. Nie musisz nic odliczać.',
@@ -3713,18 +3712,6 @@ const pl = {
       remove_entry_receipt: 'Ten paragon jest przy oznaczonej transakcji, więc zniknie też z niej.',
       tagged_a11y: 'Oznaczono: {{name}}',
       linked_receipt_hint: 'Przy oznaczonej transakcji',
-    },
-    picker: {
-      title: 'Dodaj do: {{line}}',
-      empty: 'Brak transakcji w {{year}}.',
-      save: 'Zapisz',
-      selected: 'Wybrano: {{count}}',
-      free_left: 'Zostało {{count}} z {{limit}} darmowych odliczeń',
-      remove_with_receipts_title: 'Usunąć te kwoty?',
-      remove_with_receipts_one:
-        'Jedna z nich ma dodane przez Ciebie paragony. Zostaną usunięte razem z nią.',
-      remove_with_receipts:
-        'Kwoty z dodanymi przez Ciebie paragonami: {{count}}. Paragony zostaną usunięte razem z nimi.',
     },
     income: {
       tax_paid: 'Podatek już zapłacony',

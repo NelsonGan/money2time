@@ -3694,7 +3694,6 @@ const ms = {
       shared_limit: 'Berkongsi had {{cap}} dengan pelepasan berkaitan.',
       total: 'Jumlah {{amount}}',
       claimed: 'Dituntut',
-      add_transactions: 'Tambah transaksi',
       add_amount: 'Tambah jumlah',
       no_claims: 'Belum ada tuntutan',
       automatic_hint: 'Jawapan anda memberikan pelepasan ini. Tiada apa untuk dituntut.',
@@ -3729,18 +3728,6 @@ const ms = {
         'Resit ini ada pada transaksi yang ditag, jadi ia juga dibuang dari situ.',
       tagged_a11y: 'Ditag kepada {{name}}',
       linked_receipt_hint: 'Pada transaksi yang ditag',
-    },
-    picker: {
-      title: 'Tambah ke {{line}}',
-      empty: 'Belum ada transaksi dalam {{year}}.',
-      save: 'Simpan',
-      selected: '{{count}} dipilih',
-      free_left: '{{count}} daripada {{limit}} tuntutan percuma lagi',
-      remove_with_receipts_title: 'Buang jumlah ini?',
-      remove_with_receipts_one:
-        'Salah satunya ada resit yang anda tambah. Resit itu turut dibuang.',
-      remove_with_receipts:
-        '{{count}} daripadanya ada resit yang anda tambah. Resit itu turut dibuang.',
     },
     income: {
       tax_paid: 'Cukai yang sudah dibayar',

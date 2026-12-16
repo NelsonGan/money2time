@@ -3672,7 +3672,6 @@ const nb = {
       shared_limit: 'Deler en grense på {{cap}} med tilhørende fradrag.',
       total: 'Totalt {{amount}}',
       claimed: 'Krevd',
-      add_transactions: 'Legg til transaksjoner',
       add_amount: 'Legg til beløp',
       no_claims: 'Ingenting krevd ennå',
       automatic_hint: 'Svarene dine gir deg dette fradraget. Du trenger ikke kreve noe.',
@@ -3706,17 +3705,6 @@ const nb = {
         'Denne kvitteringen ligger på den merkede transaksjonen, så den fjernes også der.',
       tagged_a11y: 'Merket med {{name}}',
       linked_receipt_hint: 'På den merkede transaksjonen',
-    },
-    picker: {
-      title: 'Legg til i {{line}}',
-      empty: 'Ingen transaksjoner i {{year}} ennå.',
-      save: 'Lagre',
-      selected: '{{count}} valgt',
-      free_left: '{{count}} av {{limit}} gratis krav igjen',
-      remove_with_receipts_title: 'Fjerne disse beløpene?',
-      remove_with_receipts_one: 'Ett av dem har kvitteringer du la til. De fjernes sammen med det.',
-      remove_with_receipts:
-        '{{count}} av dem har kvitteringer du la til. De fjernes sammen med dem.',
     },
     income: {
       tax_paid: 'Allerede betalt skatt',

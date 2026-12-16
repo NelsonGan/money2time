@@ -1351,12 +1351,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "tax-relief-5",
           "title": "Claim from your spending",
-          "body": "Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app or a figure from a statement."
+          "body": "Open a relief and tap Add amount. It works for an expense you already logged, something you paid outside the app, or a figure from a statement."
         },
         {
           "image": "tax-relief-6",
-          "title": "Tick what counts",
-          "body": "Pick the entries that qualify and tap Save. Each saved claim has Snap receipt to keep the proof with it. The free plan links up to 10 transactions across your profiles; amounts you type in do not count."
+          "title": "Type it in or tag the expense",
+          "body": "Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag a transaction links an expense you already logged and fills both in. The free plan tags up to 10 transactions across your profiles; amounts you type in do not count."
         },
         {
           "image": "tax-relief-7",

@@ -3,6 +3,7 @@ import { Link2, Plus } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { usePdfPreview } from '~/hooks/usePdfPreview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -30,6 +31,44 @@ interface ReceiptThumbnailStripProps {
   /** Thumbnail edge in points. */
   size?: number;
   testID?: string;
+}
+
+/**
+ * A PDF's first page, its top showing (where a receipt's shop and total
+ * usually are), marked PDF; a document tile until it is drawn, or when it
+ * cannot be.
+ */
+function PdfThumbnail({ fileUri, size }: { fileUri: string | null | undefined; size: number }) {
+  // Filled by the page's width, so a long receipt stays sharp.
+  const preview = usePdfPreview(fileUri, size, { cover: true });
+  if (!preview.uri) {
+    return (
+      <View className="flex-1 items-center justify-center gap-0.5">
+        <CategoryEmoji icon="document" size={Math.round(size * 0.45)} />
+        <Text variant="label" tone="muted">
+          PDF
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <View className="flex-1 bg-white">
+      <Image
+        source={{ uri: preview.uri }}
+        style={{ width: size, height: size }}
+        contentFit="cover"
+        contentPosition="top"
+        transition={120}
+        onError={preview.onError}
+        {...REPLAY_PRIVATE}
+      />
+      <View className="absolute bottom-1 left-1 rounded-md bg-black/55 px-1 py-px">
+        <Text variant="label" className="text-[9px] font-bold text-white">
+          PDF
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 /**
@@ -72,14 +111,11 @@ export function ReceiptThumbnailStrip({
             className="overflow-hidden rounded-xl border border-border/40 bg-secondary/60 active:opacity-70"
             style={{ width: size, height: size }}
           >
-            {pdf || !fileUri ? (
-              <View className="flex-1 items-center justify-center gap-0.5">
+            {pdf ? (
+              <PdfThumbnail fileUri={fileUri} size={size} />
+            ) : !fileUri ? (
+              <View className="flex-1 items-center justify-center">
                 <CategoryEmoji icon="document" size={Math.round(size * 0.45)} />
-                {pdf ? (
-                  <Text variant="label" tone="muted">
-                    PDF
-                  </Text>
-                ) : null}
               </View>
             ) : (
               <Image

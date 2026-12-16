@@ -3681,7 +3681,6 @@ const tr = {
       shared_limit: 'İlgili indirimlerle {{cap}} sınırını paylaşır.',
       total: 'Toplam {{amount}}',
       claimed: 'Beyan edildi',
-      add_transactions: 'İşlem ekle',
       add_amount: 'Tutar ekle',
       no_claims: 'Henüz beyan yok',
       automatic_hint: 'Yanıtlarınız size bu indirimi veriyor. Beyan edecek bir şey yok.',
@@ -3713,17 +3712,6 @@ const tr = {
       remove_entry_receipt: 'Bu fiş etiketli işlemde; oradan da kaldırılır.',
       tagged_a11y: '{{name}} ile etiketli',
       linked_receipt_hint: 'Etiketli işlemde',
-    },
-    picker: {
-      title: '{{line}} kalemine ekle',
-      empty: '{{year}} yılında henüz işlem yok.',
-      save: 'Kaydet',
-      selected: '{{count}} seçildi',
-      free_left: '{{limit}} ücretsiz beyandan {{count}} hakkınız kaldı',
-      remove_with_receipts_title: 'Bu tutarlar silinsin mi?',
-      remove_with_receipts_one: 'Birinde eklediğin fişler var. Onunla birlikte silinirler.',
-      remove_with_receipts:
-        '{{count}} tanesinde eklediğin fişler var. Onlarla birlikte silinirler.',
     },
     income: {
       tax_paid: 'Ödenmiş vergi',
