@@ -149,6 +149,13 @@ const ms = {
     data_load_failed: 'Sila cuba lagi. Jika masalah berterusan, mulakan semula apl.',
     generic_operation_failed: 'Ada masalah berlaku. Sila cuba lagi.',
   },
+  form_errors: {
+    name_required: 'Masukkan nama',
+    amount_required: 'Masukkan jumlah',
+    amount_positive: 'Masukkan jumlah melebihi sifar',
+    amount_invalid: 'Masukkan jumlah yang sah, contohnya 12.50',
+    account_required: 'Pilih akaun',
+  },
   ui: {
     select: {
       placeholder: 'Pilih',
@@ -2338,6 +2345,11 @@ const ms = {
       total_repayable_label: 'Jumlah bayaran balik',
       instalment_error_low: 'Terlalu kecil untuk melunaskan pinjaman dalam tempoh ini.',
       instalment_error_high: 'Terlalu besar untuk jumlah pinjaman dan tempoh ini.',
+      principal_required: 'Masukkan jumlah yang anda pinjam',
+      term_required: 'Masukkan berapa bulan tempoh pinjaman',
+      rate_or_total_required: 'Masukkan kadar faedah atau jumlah bayaran balik',
+      instalment_required: 'Masukkan ansuran bulanan anda',
+      contract_incomplete: 'Semak butiran pinjaman: angka ini tidak membentuk pinjaman',
       paid_periods_label: 'Ansuran sudah dibayar',
       paid_periods_info:
         'Biarkan 0 untuk pinjaman baharu. Jika sudah berjalan, isi berapa ansuran anda telah bayar dan baki permulaan dikira untuk anda.',
@@ -3564,6 +3576,13 @@ const ms = {
     allocated_summary: '{{allocated}} daripada {{total}} diagihkan',
     allocated_done: 'Diagihkan sepenuhnya',
     fill_remainder: 'Isi',
+    save_errors: {
+      total_required: 'Masukkan jumlah keseluruhan, atau beri kategori satu amaun',
+      allocate_rest: 'Agihkan baki {{amount}} kepada kategori anda, atau kurangkan jumlah',
+      over_allocated:
+        'Kategori anda melebihi jumlah sebanyak {{amount}}. Naikkan jumlah atau kurangkan satu kategori',
+      subcategories_over: 'Subkategori {{name}} melebihi amaunnya',
+    },
     currency_label: 'Mata wang',
     currency_hint_template:
       'Setiap bajet mengekalkan kadar pada hari ia dicipta, dan perbelanjaan dalam mata wang lain ditukar pada kadar itu. Hari ini: 1 {{currency}} = {{rate}} {{main}}.',

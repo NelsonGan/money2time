@@ -3,12 +3,14 @@ import { View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SettingsHeader } from '~/components/ui';
+import { SettingsHeader, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import {
   AllocationCategoryList,
   AllocationFooter,
   AllocationOptionRow,
+  allocationSaveErrors,
+  useAllocationFormScroller,
 } from '~/features/budget/components/AllocationEditor';
 import { BudgetTotalField } from '~/features/budget/components/BudgetTotalField';
 import {
@@ -109,10 +111,13 @@ export function PeriodBudgetEditorScreen({
   const target = budget
     ? { period: budget.period, periodKey: budget.periodKey }
     : (createFor ?? null);
-  const canSave = target != null && draft.allocationsValid;
+  const form = useFormValidation();
+  useAllocationFormScroller(form, scrollRef);
+  const saveErrors = allocationSaveErrors(draft, budgetSettings);
 
   const handleSave = useCallback(() => {
-    if (!canSave) return;
+    if (!form.validate(saveErrors)) return;
+    if (!draft.allocationsValid) return;
     void triggerHaptic('success');
     const input = {
       totalAmount: draft.parsedTotal,
@@ -128,13 +133,14 @@ export function PeriodBudgetEditorScreen({
     onClose();
   }, [
     budget,
-    canSave,
     countUnbudgeted,
     createCustomPeriodBudget,
     createFor,
     currency,
     draft,
+    form,
     onClose,
+    saveErrors,
     updatePeriodBudget,
   ]);
 
@@ -168,6 +174,8 @@ export function PeriodBudgetEditorScreen({
             onChangeCurrency={setCurrency}
             rate={rate}
             hint="budget"
+            inputRef={form.field('total')}
+            error={form.errorFor(saveErrors.total)}
           />
 
           <AllocationCategoryList
@@ -179,6 +187,8 @@ export function PeriodBudgetEditorScreen({
             scrollableRef={scrollRef}
             settings={budgetSettings}
             themeColors={themeColors}
+            containerRef={form.field('allocations')}
+            error={form.errorFor(saveErrors.allocations)}
           />
 
           <AllocationOptionRow
@@ -202,7 +212,7 @@ export function PeriodBudgetEditorScreen({
         themeColors={themeColors}
         onCancel={onClose}
         onSave={handleSave}
-        saveDisabled={!canSave}
+        saveDisabled={false}
       />
     </SafeAreaView>
   );

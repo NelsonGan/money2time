@@ -30,6 +30,7 @@ import {
   SettingsHeader,
   SettingsPageLayout,
   Text,
+  useFormValidation,
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
@@ -217,10 +218,14 @@ export function LedgerEditorScreen({
 
   const trimmedName = name.trim();
   const isDefaultLedger = existing?.id === DEFAULT_LEDGER_ID;
-  const canSave = trimmedName.length > 0 || isDefaultLedger;
+  // The default ledger may go nameless (it shows its default name); any other
+  // needs one, said under the field when Save is tapped without it.
+  const form = useFormValidation();
+  const nameError =
+    trimmedName.length === 0 && !isDefaultLedger && I18n.t('form_errors.name_required');
 
   const handleSave = () => {
-    if (!canSave || savedRef.current) return;
+    if (savedRef.current || !form.validate({ name: nameError })) return;
     savedRef.current = true;
     void triggerHaptic('success');
     if (existing) {
@@ -292,7 +297,7 @@ export function LedgerEditorScreen({
         title={isEditing ? I18n.t('ledgers.edit_title') : I18n.t('ledgers.new')}
         onBack={onBack}
       />
-      <FormScrollView contentContainerStyle={[SCROLL_CONTENT, bottomNavInset]}>
+      <FormScrollView form={form} contentContainerStyle={[SCROLL_CONTENT, bottomNavInset]}>
         <View className="items-center py-2">
           <Pressable
             accessibilityRole="button"
@@ -317,7 +322,10 @@ export function LedgerEditorScreen({
         </View>
 
         <Input
+          ref={form.field('name')}
           label={I18n.t('ledgers.name_label')}
+          required={!isDefaultLedger}
+          error={form.errorFor(nameError)}
           value={name}
           onChangeText={setName}
           placeholder={
@@ -520,12 +528,7 @@ export function LedgerEditorScreen({
           </Button>
         ) : null}
 
-        <Button
-          onPress={handleSave}
-          disabled={!canSave || sharingBusy}
-          testID="ledger-save"
-          className="mt-2"
-        >
+        <Button onPress={handleSave} disabled={sharingBusy} testID="ledger-save" className="mt-2">
           {sharingBusy ? (
             <LoadingDots color="#fff" size="small" />
           ) : (

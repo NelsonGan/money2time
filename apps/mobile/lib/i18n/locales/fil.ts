@@ -150,6 +150,13 @@ const fil = {
     data_load_failed: 'Subukan ulit. Kung patuloy ito, i-restart ang app.',
     generic_operation_failed: 'May nangyaring mali. Subukan ulit.',
   },
+  form_errors: {
+    name_required: 'Maglagay ng pangalan',
+    amount_required: 'Maglagay ng halaga',
+    amount_positive: 'Maglagay ng halagang higit sa zero',
+    amount_invalid: 'Maglagay ng wastong halaga, gaya ng 12.50',
+    account_required: 'Pumili ng account',
+  },
   ui: {
     select: {
       placeholder: 'Pumili',
@@ -2353,6 +2360,11 @@ const fil = {
       total_repayable_label: 'Kabuuang babayaran',
       instalment_error_low: 'Masyadong maliit para mabayaran ang utang sa loob ng tagal nito.',
       instalment_error_high: 'Masyadong malaki para sa halaga at tagal na ito.',
+      principal_required: 'Ilagay ang halagang hiniram mo',
+      term_required: 'Ilagay kung ilang buwan ang utang',
+      rate_or_total_required: 'Ilagay ang interest rate o ang kabuuang babayaran',
+      instalment_required: 'Ilagay ang buwanang hulog mo',
+      contract_incomplete: 'Suriin ang detalye ng utang: hindi tugma ang mga numerong ito',
       paid_periods_label: 'Nabayarang hulog',
       paid_periods_info:
         'Iwan sa 0 kung bagong utang. Kung tumatakbo na, ilagay kung ilang hulog na ang nabayaran at kukwentahin ang panimulang balanse.',
@@ -3589,6 +3601,14 @@ const fil = {
     allocated_summary: '{{allocated}} sa {{total}} ang nailaan',
     allocated_done: 'Ganap nang nailaan',
     fill_remainder: 'Punan',
+    save_errors: {
+      total_required: 'Maglagay ng kabuuan, o bigyan ng halaga ang isang kategorya',
+      allocate_rest:
+        'Ipamahagi ang natitirang {{amount}} sa mga kategorya mo, o babaan ang kabuuan',
+      over_allocated:
+        'Lampas ng {{amount}} sa kabuuan ang mga kategorya mo. Taasan ang kabuuan o babaan ang isang kategorya',
+      subcategories_over: 'Lampas sa halaga ng {{name}} ang mga subkategorya nito',
+    },
     currency_label: 'Currency',
     currency_hint_template:
       'Ginagamit ng bawat badyet ang rate sa araw na ginawa ito, at dito kino-convert ang gastos sa ibang currency. Ngayon: 1 {{currency}} = {{rate}} {{main}}.',

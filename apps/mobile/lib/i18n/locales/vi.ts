@@ -149,6 +149,13 @@ const vi = {
     data_load_failed: 'Vui lòng thử lại. Nếu vẫn xảy ra, hãy khởi động lại ứng dụng.',
     generic_operation_failed: 'Có lỗi xảy ra. Vui lòng thử lại.',
   },
+  form_errors: {
+    name_required: 'Nhập tên',
+    amount_required: 'Nhập số tiền',
+    amount_positive: 'Nhập số tiền lớn hơn 0',
+    amount_invalid: 'Nhập số tiền hợp lệ, ví dụ 12.50',
+    account_required: 'Chọn tài khoản',
+  },
   ui: {
     select: {
       placeholder: 'Chọn',
@@ -2311,6 +2318,11 @@ const vi = {
       total_repayable_label: 'Tổng phải trả',
       instalment_error_low: 'Quá nhỏ để trả hết khoản vay trong kỳ hạn.',
       instalment_error_high: 'Quá lớn so với số tiền vay và kỳ hạn này.',
+      principal_required: 'Nhập số tiền bạn đã vay',
+      term_required: 'Nhập số tháng của khoản vay',
+      rate_or_total_required: 'Nhập lãi suất hoặc tổng số tiền phải trả',
+      instalment_required: 'Nhập khoản trả hàng tháng',
+      contract_incomplete: 'Kiểm tra thông tin khoản vay: các con số này không khớp',
       paid_periods_label: 'Số kỳ đã trả',
       paid_periods_info:
         'Để 0 nếu là khoản vay mới. Nếu đang trả dở, nhập số kỳ đã trả và dư nợ ban đầu sẽ được tính giúp bạn.',
@@ -3520,6 +3532,12 @@ const vi = {
     allocated_summary: 'Đã phân bổ {{allocated}} / {{total}}',
     allocated_done: 'Đã phân bổ đủ',
     fill_remainder: 'Điền',
+    save_errors: {
+      total_required: 'Nhập tổng số, hoặc đặt số tiền cho một danh mục',
+      allocate_rest: 'Phân bổ {{amount}} còn lại cho các danh mục, hoặc giảm tổng số',
+      over_allocated: 'Các danh mục vượt tổng số {{amount}}. Tăng tổng số hoặc giảm một danh mục',
+      subcategories_over: 'Các danh mục con của {{name}} vượt quá số tiền của nó',
+    },
     currency_label: 'Tiền tệ',
     currency_hint_template:
       'Mỗi ngân sách giữ tỷ giá của ngày được tạo và quy đổi chi tiêu bằng tiền tệ khác theo tỷ giá đó. Hôm nay: 1 {{currency}} = {{rate}} {{main}}.',

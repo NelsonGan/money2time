@@ -150,6 +150,13 @@ const pl = {
     data_load_failed: 'Spróbuj ponownie. Jeśli problem nie ustępuje, uruchom ponownie aplikację.',
     generic_operation_failed: 'Coś poszło nie tak. Spróbuj ponownie.',
   },
+  form_errors: {
+    name_required: 'Wpisz nazwę',
+    amount_required: 'Wpisz kwotę',
+    amount_positive: 'Wpisz kwotę większą od zera',
+    amount_invalid: 'Wpisz poprawną kwotę, np. 12.50',
+    account_required: 'Wybierz konto',
+  },
   ui: {
     select: {
       placeholder: 'Wybierz',
@@ -2335,6 +2342,11 @@ const pl = {
       total_repayable_label: 'Łączna kwota do spłaty',
       instalment_error_low: 'Za mała, aby spłacić kredyt w tym okresie.',
       instalment_error_high: 'Za duża dla tej kwoty kredytu i tego okresu.',
+      principal_required: 'Wpisz pożyczoną kwotę',
+      term_required: 'Wpisz, przez ile miesięcy trwa pożyczka',
+      rate_or_total_required: 'Wpisz oprocentowanie lub łączną kwotę do spłaty',
+      instalment_required: 'Wpisz miesięczną ratę',
+      contract_incomplete: 'Sprawdź dane pożyczki: te kwoty nie składają się na pożyczkę',
       paid_periods_label: 'Zapłacone raty',
       paid_periods_info:
         'Zostaw 0 przy nowym kredycie. Jeśli już go spłacasz, podaj liczbę zapłaconych rat, a saldo początkowe zostanie wyliczone.',
@@ -3556,6 +3568,12 @@ const pl = {
     allocated_summary: 'Rozdzielono {{allocated}} z {{total}}',
     allocated_done: 'W pełni rozdzielono',
     fill_remainder: 'Uzupełnij',
+    save_errors: {
+      total_required: 'Wpisz sumę lub przypisz kwotę kategorii',
+      allocate_rest: 'Rozdziel pozostałe {{amount}} między kategorie lub obniż sumę',
+      over_allocated: 'Kategorie przekraczają sumę o {{amount}}. Podnieś sumę lub obniż kategorię',
+      subcategories_over: 'Podkategorie {{name}} przekraczają jej kwotę',
+    },
     currency_label: 'Waluta',
     currency_hint_template:
       'Każdy budżet zachowuje kurs z dnia, w którym został utworzony, i po tym kursie przelicza wydatki w innych walutach. Dziś: 1 {{currency}} = {{rate}} {{main}}.',

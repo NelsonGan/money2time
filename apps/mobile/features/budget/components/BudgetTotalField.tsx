@@ -2,7 +2,13 @@ import { ChevronDown } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { CurrencyPickerSheet, Input, Text } from '~/components/ui';
+import {
+  CurrencyPickerSheet,
+  FormFieldError,
+  type FormValidation,
+  Input,
+  Text,
+} from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { withBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -25,6 +31,8 @@ export function BudgetTotalField({
   onChangeCurrency,
   rate,
   hint,
+  error,
+  inputRef,
 }: {
   label: string;
   total: string;
@@ -36,6 +44,10 @@ export function BudgetTotalField({
   rate: number | null;
   /** A template converts at each budget's start; a budget at its own frozen rate. */
   hint: 'template' | 'budget';
+  /** Why the total cannot be saved yet, shown under the field. */
+  error?: string;
+  /** Ref for the total's input, so a failed save can scroll to it. */
+  inputRef?: ReturnType<FormValidation['field']>;
 }) {
   const { settings, fxCurrencies, accounts } = useApp();
   const themeColors = useThemeColors();
@@ -67,7 +79,10 @@ export function BudgetTotalField({
       <View className="flex-row items-end gap-3">
         <View className="flex-1">
           <Input
+            ref={inputRef}
             label={label}
+            // The message goes under the row, so the currency stays level.
+            invalid={!!error}
             variant="currency"
             currencySymbol={withBudgetCurrency(settings, currency).currencySymbol}
             value={total}
@@ -95,6 +110,7 @@ export function BudgetTotalField({
           </View>
         ) : null}
       </View>
+      <FormFieldError message={error} className="mt-2" />
       {hintText ? (
         <Text
           variant="caption"

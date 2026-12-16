@@ -146,6 +146,13 @@ const zh = {
     data_load_failed: '请重试。如果问题持续，请重启应用。',
     generic_operation_failed: '操作失败，请重试。',
   },
+  form_errors: {
+    name_required: '请输入名称',
+    amount_required: '请输入金额',
+    amount_positive: '请输入大于零的金额',
+    amount_invalid: '请输入有效金额,例如 12.50',
+    account_required: '请选择账户',
+  },
   ui: {
     select: {
       placeholder: '选择',
@@ -2232,6 +2239,11 @@ const zh = {
       total_repayable_label: '还款总额',
       instalment_error_low: '这个金额在贷款期内还不完。',
       instalment_error_high: '对这笔贷款金额和期限来说太大了。',
+      principal_required: '请输入借款金额',
+      term_required: '请输入贷款期限(月数)',
+      rate_or_total_required: '请输入利率或还款总额',
+      instalment_required: '请输入每月还款额',
+      contract_incomplete: '请检查贷款信息:这些数字无法构成一笔贷款',
       paid_periods_label: '已还期数',
       paid_periods_info: '新贷款保持 0。如果已经还了一段时间，填入已还期数，起始余额会自动算出。',
       paid_periods_error: '必须少于贷款期数。',
@@ -3407,6 +3419,12 @@ const zh = {
     allocated_summary: '已分配 {{allocated}} / {{total}}',
     allocated_done: '已全部分配',
     fill_remainder: '补齐',
+    save_errors: {
+      total_required: '请输入总额,或为某个分类设置金额',
+      allocate_rest: '把剩余的 {{amount}} 分配给分类,或降低总额',
+      over_allocated: '分类合计超出总额 {{amount}}。请提高总额或降低某个分类',
+      subcategories_over: '{{name}} 的子分类合计超过了它的金额',
+    },
     currency_label: '货币',
     currency_hint_template:
       '每个预算沿用创建当天的汇率，其他货币的支出按此汇率换算。今天：1 {{currency}} = {{rate}} {{main}}。',

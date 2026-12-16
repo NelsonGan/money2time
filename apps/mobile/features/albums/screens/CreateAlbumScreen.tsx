@@ -5,7 +5,15 @@ import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { Card, FatButton, FormScrollView, Input, SettingsHeader, Text } from '~/components/ui';
+import {
+  Card,
+  FatButton,
+  FormScrollView,
+  Input,
+  SettingsHeader,
+  Text,
+  useFormValidation,
+} from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
@@ -127,7 +135,11 @@ export function CreateAlbumScreen({
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenCoverUri, setBrokenCoverUri] = useState<string | null>(null);
   const effectiveCoverUri = coverUri !== brokenCoverUri ? coverUri : null;
-  const canSave = name.trim().length > 0 && (!group || shareOffered);
+  const form = useFormValidation();
+  const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
+  // Not a missing field: a group that can no longer be made (flags reloaded,
+  // Cloud Sync went off) closes the form, so Create just waits for that.
+  const groupUnavailable = group && !shareOffered;
 
   const pickCover = useCallback(async () => {
     void triggerHaptic('selection');
@@ -164,7 +176,9 @@ export function CreateAlbumScreen({
   };
 
   const handleSave = async () => {
-    if (!canSave || saving) return;
+    if (saving) return;
+    if (!form.validate({ name: nameError })) return;
+    if (groupUnavailable) return;
     if (group && !share) {
       void triggerHaptic('warning');
       scrollRef.current?.scrollToEnd({ animated: true });
@@ -266,6 +280,7 @@ export function CreateAlbumScreen({
 
         <FormScrollView
           ref={scrollRef}
+          form={form}
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 24 }}
           // The name field keeps the keyboard up; a scroll puts it away.
@@ -310,7 +325,10 @@ export function CreateAlbumScreen({
               />
               <View className="flex-1">
                 <Input
+                  ref={form.field('name')}
                   label={I18n.t(group ? 'albums.groups.name_label' : 'albums.name_label')}
+                  required
+                  error={form.errorFor(nameError)}
                   placeholder={I18n.t(
                     group ? 'albums.groups.name_placeholder' : 'albums.name_placeholder',
                   )}
@@ -497,9 +515,10 @@ export function CreateAlbumScreen({
           <FatButton
             label={I18n.t('albums.create')}
             onPress={() => void handleSave()}
-            disabled={!canSave}
+            disabled={groupUnavailable}
             loading={saving}
-            haptic={group && !share ? 'none' : 'success'}
+            // A failed save buzzes its own warning instead.
+            haptic={(group && !share) || nameError ? 'none' : 'success'}
           />
         </View>
       </TabletContentContainer>

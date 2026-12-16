@@ -148,6 +148,13 @@ const ko = {
     data_load_failed: '다시 시도해 주세요. 문제가 지속되면 앱을 재시작하세요.',
     generic_operation_failed: '오류가 발생했습니다. 다시 시도해 주세요.',
   },
+  form_errors: {
+    name_required: '이름을 입력하세요',
+    amount_required: '금액을 입력하세요',
+    amount_positive: '0보다 큰 금액을 입력하세요',
+    amount_invalid: '올바른 금액을 입력하세요(예: 12.50)',
+    account_required: '계좌를 선택하세요',
+  },
   ui: {
     select: {
       placeholder: '선택',
@@ -2297,6 +2304,11 @@ const ko = {
       total_repayable_label: '총 상환액',
       instalment_error_low: '이 금액으로는 대출 기간 안에 다 갚을 수 없습니다.',
       instalment_error_high: '이 대출 금액과 기간에는 너무 큽니다.',
+      principal_required: '빌린 금액을 입력하세요',
+      term_required: '대출 기간(개월)을 입력하세요',
+      rate_or_total_required: '이자율 또는 총 상환액을 입력하세요',
+      instalment_required: '월 상환액을 입력하세요',
+      contract_incomplete: '대출 정보를 확인하세요: 이 숫자로는 대출이 성립하지 않아요',
       paid_periods_label: '이미 상환한 횟수',
       paid_periods_info:
         '새 대출이면 0으로 두세요. 상환 중이라면 지금까지 낸 횟수를 넣으면 시작 잔액이 계산됩니다.',
@@ -3497,6 +3509,12 @@ const ko = {
     allocated_summary: '{{total}} 중 {{allocated}} 배분됨',
     allocated_done: '모두 배분됨',
     fill_remainder: '채우기',
+    save_errors: {
+      total_required: '총액을 입력하거나 카테고리에 금액을 지정하세요',
+      allocate_rest: '남은 {{amount}}을(를) 카테고리에 배분하거나 총액을 낮추세요',
+      over_allocated: '카테고리가 총액보다 {{amount}} 많아요. 총액을 올리거나 카테고리를 줄이세요',
+      subcategories_over: '{{name}}의 하위 카테고리 합계가 그 금액보다 많아요',
+    },
     currency_label: '통화',
     currency_hint_template:
       '각 예산은 만든 날의 환율을 유지하고, 다른 통화로 쓴 지출을 그 환율로 환산합니다. 오늘: 1 {{currency}} = {{rate}} {{main}}.',

@@ -151,6 +151,13 @@ const nl = {
     data_load_failed: 'Probeer het opnieuw. Als dit blijft gebeuren, herstart de app.',
     generic_operation_failed: 'Er is iets misgegaan. Probeer het opnieuw.',
   },
+  form_errors: {
+    name_required: 'Vul een naam in',
+    amount_required: 'Vul een bedrag in',
+    amount_positive: 'Vul een bedrag boven nul in',
+    amount_invalid: 'Vul een geldig bedrag in, zoals 12.50',
+    account_required: 'Kies een rekening',
+  },
   ui: {
     select: {
       placeholder: 'Selecteer',
@@ -2348,6 +2355,11 @@ const nl = {
       total_repayable_label: 'Totaal terug te betalen',
       instalment_error_low: 'Te laag om de lening binnen de looptijd af te betalen.',
       instalment_error_high: 'Te hoog voor dit leenbedrag en deze looptijd.',
+      principal_required: 'Vul het geleende bedrag in',
+      term_required: 'Vul in hoeveel maanden de lening loopt',
+      rate_or_total_required: 'Vul de rente of het totaal terug te betalen bedrag in',
+      instalment_required: 'Vul je maandelijkse aflossing in',
+      contract_incomplete: 'Controleer de leninggegevens: deze bedragen vormen geen lening',
       paid_periods_label: 'Al betaalde termijnen',
       paid_periods_info:
         'Laat op 0 bij een nieuwe lening. Loopt hij al, vul dan in hoeveel termijnen je betaald hebt; het beginsaldo wordt berekend.',
@@ -3579,6 +3591,13 @@ const nl = {
     allocated_summary: '{{allocated}} van {{total}} verdeeld',
     allocated_done: 'Volledig verdeeld',
     fill_remainder: 'Aanvullen',
+    save_errors: {
+      total_required: 'Vul een totaal in of geef een categorie een bedrag',
+      allocate_rest: 'Verdeel de resterende {{amount}} over je categorieën of verlaag het totaal',
+      over_allocated:
+        'Je categorieën zitten {{amount}} boven het totaal. Verhoog het totaal of verlaag een categorie',
+      subcategories_over: 'De subcategorieën van {{name}} komen hoger uit dan het bedrag ervan',
+    },
     currency_label: 'Valuta',
     currency_hint_template:
       "Elk budget houdt de koers van de dag waarop het is aangemaakt, en rekent uitgaven in andere valuta's daartegen om. Vandaag: 1 {{currency}} = {{rate}} {{main}}.",

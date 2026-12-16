@@ -151,6 +151,13 @@ const fr = {
     data_load_failed: "Veuillez réessayer. Si le problème persiste, redémarrez l'application.",
     generic_operation_failed: "Une erreur s'est produite. Veuillez réessayer.",
   },
+  form_errors: {
+    name_required: 'Saisissez un nom',
+    amount_required: 'Saisissez un montant',
+    amount_positive: 'Saisissez un montant supérieur à zéro',
+    amount_invalid: 'Saisissez un montant valide, par exemple 12.50',
+    account_required: 'Choisissez un compte',
+  },
   ui: {
     select: {
       placeholder: 'Sélectionner',
@@ -2346,6 +2353,12 @@ const fr = {
       total_repayable_label: 'Total à rembourser',
       instalment_error_low: 'Trop faible pour rembourser le prêt dans la durée prévue.',
       instalment_error_high: 'Trop élevée pour ce montant et cette durée.',
+      principal_required: 'Saisissez le montant emprunté',
+      term_required: 'Saisissez la durée du prêt en mois',
+      rate_or_total_required: 'Saisissez le taux d’intérêt ou le total à rembourser',
+      instalment_required: 'Saisissez votre mensualité',
+      contract_incomplete:
+        'Vérifiez les détails du prêt : ces montants ne correspondent pas à un prêt',
       paid_periods_label: 'Mensualités déjà payées',
       paid_periods_info:
         'Laissez 0 pour un nouveau prêt. Si vous avez déjà commencé, indiquez le nombre de mensualités payées et le solde de départ est calculé.',
@@ -3583,6 +3596,13 @@ const fr = {
     allocated_summary: '{{allocated}} sur {{total}} répartis',
     allocated_done: 'Entièrement réparti',
     fill_remainder: 'Compléter',
+    save_errors: {
+      total_required: 'Saisissez un total ou attribuez un montant à une catégorie',
+      allocate_rest: 'Répartissez les {{amount}} restants entre vos catégories ou baissez le total',
+      over_allocated:
+        'Vos catégories dépassent le total de {{amount}}. Augmentez le total ou baissez une catégorie',
+      subcategories_over: 'Les sous-catégories de {{name}} dépassent son montant',
+    },
     currency_label: 'Devise',
     currency_hint_template:
       "Chaque budget garde le taux du jour de sa création et convertit à ce taux les dépenses dans d'autres devises. Aujourd'hui : 1 {{currency}} = {{rate}} {{main}}.",

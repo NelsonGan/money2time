@@ -150,6 +150,13 @@ const en = {
     data_load_failed: 'Please try again. If this keeps happening, restart the app.',
     generic_operation_failed: 'Something went wrong. Please try again.',
   },
+  form_errors: {
+    name_required: 'Enter a name',
+    amount_required: 'Enter an amount',
+    amount_positive: 'Enter an amount above zero',
+    amount_invalid: 'Enter a valid amount, like 12.50',
+    account_required: 'Choose an account',
+  },
   ui: {
     select: {
       placeholder: 'Select',
@@ -2296,6 +2303,11 @@ const en = {
         'What you pay every month. It follows the total above; turn the switch on if your bank charges a different amount and we use yours exactly.',
       instalment_error_low: 'Too small to repay the loan within the loan period.',
       instalment_error_high: 'Too large for this loan amount and period.',
+      principal_required: 'Enter the amount you borrowed',
+      term_required: 'Enter how many months the loan runs',
+      rate_or_total_required: 'Enter the interest rate or the total repayable',
+      instalment_required: 'Enter your monthly payment',
+      contract_incomplete: 'Check the loan details: these figures do not add up to a loan',
       paid_periods_label: 'Instalments already paid',
       paid_periods_info:
         'Leave at 0 for a new loan. If you are part way through, enter how many instalments you have paid and the opening balance is worked out for you.',
@@ -3529,6 +3541,13 @@ const en = {
     allocated_summary: '{{allocated}} of {{total}} allocated',
     allocated_done: 'Fully allocated',
     fill_remainder: 'Fill',
+    save_errors: {
+      total_required: 'Enter a total, or give a category an amount',
+      allocate_rest: 'Give the {{amount}} left to your categories, or lower the total',
+      over_allocated:
+        'Your categories are {{amount}} over the total. Raise the total or lower a category',
+      subcategories_over: 'The subcategories of {{name}} add up to more than its amount',
+    },
     currency_label: 'Currency',
     currency_hint_template:
       'Each budget keeps the rate of the day it is created, and converts spending in other currencies at it. Today: 1 {{currency}} = {{rate}} {{main}}.',

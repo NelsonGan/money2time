@@ -150,6 +150,13 @@ const uk = {
     data_load_failed: 'Спробуйте ще раз. Якщо проблема залишається, перезапустіть застосунок.',
     generic_operation_failed: 'Щось пішло не так. Спробуйте ще раз.',
   },
+  form_errors: {
+    name_required: 'Введіть назву',
+    amount_required: 'Введіть суму',
+    amount_positive: 'Введіть суму більше нуля',
+    amount_invalid: 'Введіть коректну суму, наприклад 12.50',
+    account_required: 'Виберіть рахунок',
+  },
   ui: {
     select: {
       placeholder: 'Вибрати',
@@ -2331,6 +2338,11 @@ const uk = {
       total_repayable_label: 'Усього до повернення',
       instalment_error_low: 'Замало, щоб погасити кредит за цей термін.',
       instalment_error_high: 'Забагато для цієї суми кредиту та терміну.',
+      principal_required: 'Введіть суму позики',
+      term_required: 'Введіть строк кредиту в місяцях',
+      rate_or_total_required: 'Введіть відсоткову ставку або загальну суму до повернення',
+      instalment_required: 'Введіть щомісячний платіж',
+      contract_incomplete: 'Перевірте дані кредиту: ці цифри не складаються в кредит',
       paid_periods_label: 'Платежів уже внесено',
       paid_periods_info:
         'Для нового кредиту залиште 0. Якщо ви вже платите, вкажіть кількість внесених платежів, і початковий залишок обчислиться сам.',
@@ -3548,6 +3560,13 @@ const uk = {
     allocated_summary: 'Розподілено {{allocated}} із {{total}}',
     allocated_done: 'Повністю розподілено',
     fill_remainder: 'Заповнити',
+    save_errors: {
+      total_required: 'Введіть загальну суму або задайте суму категорії',
+      allocate_rest: 'Розподіліть решту {{amount}} між категоріями або зменште загальну суму',
+      over_allocated:
+        'Категорії перевищують загальну суму на {{amount}}. Збільште суму або зменште категорію',
+      subcategories_over: 'Підкатегорії {{name}} разом більші за її суму',
+    },
     currency_label: 'Валюта',
     currency_hint_template:
       'Кожен бюджет зберігає курс на день свого створення й перераховує за ним витрати в інших валютах. Сьогодні: 1 {{currency}} = {{rate}} {{main}}.',

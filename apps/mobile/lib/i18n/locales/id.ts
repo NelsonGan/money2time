@@ -148,6 +148,13 @@ const id = {
     data_load_failed: 'Silakan coba lagi. Jika masalah terus berlanjut, mulai ulang aplikasi.',
     generic_operation_failed: 'Terjadi kesalahan. Silakan coba lagi.',
   },
+  form_errors: {
+    name_required: 'Masukkan nama',
+    amount_required: 'Masukkan jumlah',
+    amount_positive: 'Masukkan jumlah di atas nol',
+    amount_invalid: 'Masukkan jumlah yang valid, misalnya 12.50',
+    account_required: 'Pilih akun',
+  },
   ui: {
     select: {
       placeholder: 'Pilih',
@@ -2337,6 +2344,11 @@ const id = {
       total_repayable_label: 'Total yang dibayar',
       instalment_error_low: 'Terlalu kecil untuk melunasi pinjaman dalam tenor ini.',
       instalment_error_high: 'Terlalu besar untuk jumlah pinjaman dan tenor ini.',
+      principal_required: 'Masukkan jumlah yang Anda pinjam',
+      term_required: 'Masukkan berapa bulan jangka waktu pinjaman',
+      rate_or_total_required: 'Masukkan suku bunga atau total pembayaran',
+      instalment_required: 'Masukkan cicilan bulanan Anda',
+      contract_incomplete: 'Periksa detail pinjaman: angka-angka ini tidak membentuk pinjaman',
       paid_periods_label: 'Angsuran yang sudah dibayar',
       paid_periods_info:
         'Biarkan 0 untuk pinjaman baru. Kalau sudah berjalan, isi jumlah angsuran yang dibayar dan saldo awal dihitung otomatis.',
@@ -3556,6 +3568,13 @@ const id = {
     allocated_summary: '{{allocated}} dari {{total}} teralokasi',
     allocated_done: 'Teralokasi penuh',
     fill_remainder: 'Isi',
+    save_errors: {
+      total_required: 'Masukkan total, atau beri kategori sebuah jumlah',
+      allocate_rest: 'Bagikan sisa {{amount}} ke kategori Anda, atau turunkan total',
+      over_allocated:
+        'Kategori Anda melebihi total sebesar {{amount}}. Naikkan total atau turunkan satu kategori',
+      subcategories_over: 'Subkategori {{name}} melebihi jumlahnya',
+    },
     currency_label: 'Mata uang',
     currency_hint_template:
       'Setiap anggaran memakai kurs pada hari anggaran itu dibuat, dan pengeluaran dalam mata uang lain dikonversi dengan kurs tersebut. Hari ini: 1 {{currency}} = {{rate}} {{main}}.',

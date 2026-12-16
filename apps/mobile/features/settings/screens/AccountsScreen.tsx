@@ -49,6 +49,8 @@ import {
   CategoryPickerSheet,
   ClayIcon,
   CurrencyPickerSheet,
+  fieldErrorClassName,
+  FormFieldError,
   FormScrollView,
   InfoTooltipButton,
   Input,
@@ -61,6 +63,7 @@ import {
   SettingsPageLayout,
   Text,
   TimeValueInline,
+  useFormValidation,
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { getAccountLogoMeta } from '~/constants/accountLogos';
@@ -696,6 +699,7 @@ function AccountEditorSheet({
   const [archived, setArchived] = useState(false);
   const [balanceInput, setBalanceInput] = useState('0');
   const [balanceEdited, setBalanceEdited] = useState(false);
+  const form = useFormValidation();
   const [creditStatementDay, setCreditStatementDay] = useState('25');
   const [creditDueDay, setCreditDueDay] = useState('1');
   // How the bill's due date is set: a fixed day of the month (the default), or
@@ -1376,7 +1380,65 @@ function AccountEditorSheet({
     hasValidDueDaysAfter &&
     !dueDaysAfterNeedsStatement;
 
+  // What Save says is missing. Save stays tappable; tapping it with a gap
+  // marks every field that needs filling and scrolls to the first one, rather
+  // than leaving a greyed-out button nobody can explain.
+  const isLoanForm = editedType === 'loan';
+  // The contract fields are needed on a new loan, and on an existing one as
+  // soon as it has a term (one without a term is kept editable as it is).
+  // A contract that already yields a quote is complete, whichever figures were
+  // typed (a payment alone fixes the total), so only an unquoted one asks.
+  const loanContractRequired =
+    isLoanForm && loanQuote == null && (!isEdit || loanTermMonths.trim().length > 0);
+  const loanPaymentTyped = !loanInstalmentAuto && effectiveLoanInstalment != null;
+  const loanRateOrTotalMissing =
+    loanContractRequired &&
+    !loanPaymentTyped &&
+    loanRateValue.trim().length === 0 &&
+    loanTotalRepayableValue.trim().length === 0;
+  // The payment is asked for only when it is the figure being typed and
+  // nothing else gives the contract its total.
+  const loanInstalmentMissing =
+    loanContractRequired &&
+    !loanInstalmentAuto &&
+    effectiveLoanInstalment == null &&
+    loanTotalRepayableValue.trim().length === 0;
+  const loanFieldErrors = {
+    loanPrincipal: isLoanForm && !hasValidPrincipal && I18n.t('accounts.loan.principal_required'),
+    loanTerm:
+      loanTermError ??
+      (isNewLoan && loanTermMonths.trim().length === 0 && I18n.t('accounts.loan.term_required')),
+    loanRate: loanRateOrTotalMissing && I18n.t('accounts.loan.rate_or_total_required'),
+    loanTotal: loanTotalRepayableError,
+    loanInstalment: loanInstalmentMissing && I18n.t('accounts.loan.instalment_required'),
+    loanPaidPeriods: loanPaidPeriodsError,
+  };
+  // Anything else that keeps the contract from adding up is said once, on the
+  // rate field, rather than leaving Save doing nothing.
+  const loanContractIncomplete =
+    !hasValidLoanFields &&
+    !Object.values(loanFieldErrors).some(Boolean) &&
+    I18n.t('accounts.loan.contract_incomplete');
+  const saveErrors = {
+    name: normalizedName.length === 0 && I18n.t('form_errors.name_required'),
+    statementDay: dueDaysAfterNeedsStatement && I18n.t('accounts.due_days_after_needs_statement'),
+    dueDaysAfter:
+      !hasValidDueDaysAfter &&
+      I18n.t('accounts.due_days_after_error', { max: MAX_DUE_DAYS_AFTER_STATEMENT }),
+    ...loanFieldErrors,
+    loanRate: loanFieldErrors.loanRate || loanContractIncomplete,
+    balance:
+      !isNewLoan &&
+      !hasValidBalance &&
+      I18n.t(
+        balanceInput.trim().length === 0
+          ? 'form_errors.amount_required'
+          : 'form_errors.amount_invalid',
+      ),
+  };
+
   const handleSave = () => {
+    if (!form.validate(saveErrors)) return;
     if (!canSave) return;
     if (!isNewLoan && !Number.isFinite(parsedBalance)) return;
     const parsedDueDay = Number(creditDueDay);
@@ -1576,7 +1638,7 @@ function AccountEditorSheet({
           }
         />
 
-        <FormScrollView contentContainerStyle={ACCOUNT_EDITOR_SCROLL_CONTENT_STYLE}>
+        <FormScrollView form={form} contentContainerStyle={ACCOUNT_EDITOR_SCROLL_CONTENT_STYLE}>
           <View className="gap-4">
             <View>
               <Text variant="label" tone="muted" className="mb-2">
@@ -1632,7 +1694,10 @@ function AccountEditorSheet({
               )}
             </View>
             <Input
+              ref={form.field('name')}
               label={I18n.t('accounts.account_name')}
+              required
+              error={form.errorFor(saveErrors.name)}
               value={name}
               onChangeText={setName}
               placeholder={I18n.t('accounts.account_name_placeholder')}
@@ -1745,6 +1810,7 @@ function AccountEditorSheet({
                 <View className="mt-2 flex-row gap-2">
                   <View className="flex-1">
                     <Input
+                      ref={form.field('statementDay')}
                       label={I18n.t('accounts.statement_day')}
                       variant="numeric"
                       value={creditStatementDay}
@@ -1756,6 +1822,7 @@ function AccountEditorSheet({
                   <View className="flex-1">
                     {usesDueDaysAfter ? (
                       <Input
+                        ref={form.field('dueDaysAfter')}
                         label={I18n.t('accounts.due_rule_days_after')}
                         variant="numeric"
                         value={creditDueDaysAfter}
@@ -1819,7 +1886,10 @@ function AccountEditorSheet({
                 </View>
 
                 <Input
+                  ref={form.field('loanPrincipal')}
                   label={I18n.t('accounts.loan.principal_label')}
+                  required
+                  error={form.errorFor(saveErrors.loanPrincipal)}
                   variant="currency"
                   currencySymbol={currencySymbolForCode(currency)}
                   value={loanPrincipal}
@@ -1828,7 +1898,9 @@ function AccountEditorSheet({
                 />
 
                 <Input
+                  ref={form.field('loanTerm')}
                   label={I18n.t('accounts.loan.term_label')}
+                  required={!isEdit}
                   labelAccessory={
                     <InfoTooltipButton
                       title={String(I18n.t('accounts.loan.term_label'))}
@@ -1841,7 +1913,7 @@ function AccountEditorSheet({
                   variant="numeric"
                   value={loanTermMonths}
                   onChangeText={setLoanTermMonths}
-                  error={loanTermError}
+                  error={loanTermError ?? form.errorFor(saveErrors.loanTerm)}
                   placeholder="60"
                 />
 
@@ -1850,6 +1922,7 @@ function AccountEditorSheet({
                     under the model chosen above the two fix each other exactly,
                     so typing either fills the other in. */}
                 <Input
+                  ref={form.field('loanRate')}
                   label={I18n.t('accounts.loan.interest_rate_label')}
                   labelAccessory={
                     <InfoTooltipButton
@@ -1872,10 +1945,12 @@ function AccountEditorSheet({
                     </Text>
                   }
                   helperText={loanEffectiveRateHint}
+                  error={form.errorFor(saveErrors.loanRate)}
                   placeholder="4.20"
                 />
 
                 <Input
+                  ref={form.field('loanTotal')}
                   label={I18n.t('accounts.loan.total_repayable_label')}
                   labelAccessory={
                     <InfoTooltipButton
@@ -1892,6 +1967,7 @@ function AccountEditorSheet({
                     setLoanTotalRepayable(text);
                   }}
                   error={loanTotalRepayableError}
+                  invalid={!!form.errorFor(loanFieldErrors.loanRate)}
                   placeholder="0.00"
                 />
 
@@ -1950,6 +2026,7 @@ function AccountEditorSheet({
                     </View>
                   ) : (
                     <Input
+                      ref={form.field('loanInstalment')}
                       variant="currency"
                       currencySymbol={currencySymbolForCode(currency)}
                       value={loanInstalment}
@@ -1957,6 +2034,7 @@ function AccountEditorSheet({
                         setLoanInstalmentSetHere(true);
                         setLoanInstalment(text);
                       }}
+                      error={form.errorFor(saveErrors.loanInstalment)}
                       placeholder="0.00"
                     />
                   )}
@@ -1964,6 +2042,7 @@ function AccountEditorSheet({
 
                 {!isEdit ? (
                   <Input
+                    ref={form.field('loanPaidPeriods')}
                     label={I18n.t('accounts.loan.paid_periods_label')}
                     labelAccessory={
                       <InfoTooltipButton
@@ -2133,6 +2212,9 @@ function AccountEditorSheet({
                 appears on an existing one, for reconciliation. */}
             {isNewLoan ? null : (
               <Input
+                ref={form.field('balance')}
+                required
+                error={form.errorFor(saveErrors.balance)}
                 label={
                   editedType === 'loan'
                     ? I18n.t('accounts.loan.balance_owed_label')
@@ -2200,7 +2282,7 @@ function AccountEditorSheet({
             ) : null}
           </View>
         </FormScrollView>
-        <SettingsActionBar onCancel={onClose} onSave={handleSave} saveDisabled={!canSave} />
+        <SettingsActionBar onCancel={onClose} onSave={handleSave} />
       </View>
       <DatePickerModal
         visible={showLoanStartPicker}
@@ -2799,7 +2881,16 @@ function PayCreditCardSheet({
   const [note, setNote] = useState(initialNote);
   const themeColors = useThemeColors();
   const numericAmount = Number(amount);
-  const canSave = !!fromAccountId && amount.trim().length > 0 && Number.isFinite(numericAmount);
+  const form = useFormValidation();
+  const saveErrors = {
+    fromAccount: !fromAccountId && I18n.t('form_errors.account_required'),
+    amount:
+      amount.trim().length === 0
+        ? I18n.t('form_errors.amount_required')
+        : !Number.isFinite(numericAmount)
+          ? I18n.t('form_errors.amount_invalid')
+          : numericAmount <= 0 && I18n.t('form_errors.amount_positive'),
+  };
 
   // The transfer leaves the paying account, so the amount is entered in *its*
   // currency. Paying a foreign card converts the payable at the current rate.
@@ -2836,7 +2927,7 @@ function PayCreditCardSheet({
   }, [fromAccountId, fromAccounts]);
 
   const handleSave = () => {
-    if (!canSave || !fromAccountId) return;
+    if (!form.validate(saveErrors) || !fromAccountId) return;
     onSubmit({ fromAccountId, amount: numericAmount, note: note.trim() || null });
     setAmount('');
   };
@@ -2849,15 +2940,19 @@ function PayCreditCardSheet({
           title={I18n.t(isLoan ? 'accounts.loan.make_payment' : 'accounts.pay_credit_card')}
           onBack={onClose}
         />
-        <FormScrollView contentContainerStyle={ACCOUNT_EDITOR_SCROLL_CONTENT_STYLE}>
+        <FormScrollView form={form} contentContainerStyle={ACCOUNT_EDITOR_SCROLL_CONTENT_STYLE}>
           <View className="gap-4">
             <View className="gap-2.5">
               <Text variant="caption" tone="muted">
                 {I18n.t('accounts.pay_from')}
               </Text>
               <Pressable
+                ref={form.field('fromAccount')}
                 onPress={() => setShowFromAccountPicker(true)}
-                className="rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3 flex-row items-center justify-between"
+                className={fieldErrorClassName(
+                  form.errorFor(saveErrors.fromAccount),
+                  'rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3 flex-row items-center justify-between',
+                )}
               >
                 <Text variant="body" tone={fromAccountId ? undefined : 'muted'}>
                   {fromAccountId
@@ -2867,9 +2962,13 @@ function PayCreditCardSheet({
                 </Text>
                 <ChevronRight size={16} color={themeColors.textMuted} />
               </Pressable>
+              <FormFieldError message={form.errorFor(saveErrors.fromAccount)} />
             </View>
             <Input
+              ref={form.field('amount')}
               label={I18n.t('transactions.editor.amount')}
+              required
+              error={form.errorFor(saveErrors.amount)}
               variant="currency"
               currencySymbol={currencySymbolForCode(fromCurrency)}
               value={amount}
@@ -2892,7 +2991,7 @@ function PayCreditCardSheet({
             />
           </View>
         </FormScrollView>
-        <SettingsActionBar onCancel={onClose} onSave={handleSave} saveDisabled={!canSave} />
+        <SettingsActionBar onCancel={onClose} onSave={handleSave} />
       </View>
       <AccountPickerSheet
         visible={showFromAccountPicker}
@@ -3090,13 +3189,13 @@ export function PayCreditCardScreen({
 export function AccountGroupEditorScreen({ onClose }: { onClose: () => void }) {
   const { createAccountGroup } = useApp();
   const [name, setName] = useState('');
-  const canSave = name.trim().length > 0;
+  const form = useFormValidation();
+  const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
   const handleSave = useCallback(() => {
-    const normalized = name.trim();
-    if (!normalized) return;
-    createAccountGroup(normalized);
+    if (!form.validate({ name: nameError })) return;
+    createAccountGroup(name.trim());
     onClose();
-  }, [createAccountGroup, name, onClose]);
+  }, [createAccountGroup, form, name, nameError, onClose]);
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -3112,12 +3211,14 @@ export function AccountGroupEditorScreen({ onClose }: { onClose: () => void }) {
       >
         <Input
           label={I18n.t('accounts.group_name')}
+          required
+          error={form.errorFor(nameError)}
           value={name}
           onChangeText={setName}
           placeholder={I18n.t('accounts.create_group_placeholder')}
         />
       </ScrollView>
-      <SettingsActionBar onCancel={onClose} onSave={handleSave} saveDisabled={!canSave} />
+      <SettingsActionBar onCancel={onClose} onSave={handleSave} />
     </SafeAreaView>
   );
 }

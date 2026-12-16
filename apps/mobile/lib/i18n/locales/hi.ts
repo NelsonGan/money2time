@@ -149,6 +149,13 @@ const hi = {
     data_load_failed: 'कृपया पुनः प्रयास करें। यदि यह बार-बार हो, तो ऐप रीस्टार्ट करें।',
     generic_operation_failed: 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।',
   },
+  form_errors: {
+    name_required: 'नाम दर्ज करें',
+    amount_required: 'राशि दर्ज करें',
+    amount_positive: 'शून्य से अधिक राशि दर्ज करें',
+    amount_invalid: 'मान्य राशि दर्ज करें, जैसे 12.50',
+    account_required: 'खाता चुनें',
+  },
   ui: {
     select: {
       placeholder: 'चुनें',
@@ -2313,6 +2320,11 @@ const hi = {
       total_repayable_label: 'कुल चुकाने की राशि',
       instalment_error_low: 'इतनी किस्त से ऋण अवधि के भीतर कर्ज नहीं चुकेगा।',
       instalment_error_high: 'इस ऋण राशि और अवधि के लिए बहुत ज्यादा है।',
+      principal_required: 'उधार ली गई राशि दर्ज करें',
+      term_required: 'लोन कितने महीने का है, दर्ज करें',
+      rate_or_total_required: 'ब्याज दर या कुल चुकाने वाली राशि दर्ज करें',
+      instalment_required: 'अपनी मासिक किस्त दर्ज करें',
+      contract_incomplete: 'लोन का विवरण जांचें: ये आंकड़े मेल नहीं खाते',
       paid_periods_label: 'चुकाई जा चुकी किस्तें',
       paid_periods_info:
         'नए ऋण के लिए 0 रहने दें। अगर पहले से चल रहा है तो चुकाई गई किस्तें भरें, शुरुआती राशि अपने आप निकल आएगी।',
@@ -3528,6 +3540,13 @@ const hi = {
     allocated_summary: '{{total}} में से {{allocated}} बाँटा गया',
     allocated_done: 'पूरी तरह बाँटा गया',
     fill_remainder: 'भरें',
+    save_errors: {
+      total_required: 'कुल राशि दर्ज करें, या किसी श्रेणी को राशि दें',
+      allocate_rest: 'बची हुई {{amount}} अपनी श्रेणियों में बांटें, या कुल राशि घटाएं',
+      over_allocated:
+        'आपकी श्रेणियां कुल से {{amount}} ज़्यादा हैं। कुल बढ़ाएं या कोई श्रेणी घटाएं',
+      subcategories_over: '{{name}} की उपश्रेणियां उसकी राशि से ज़्यादा हैं',
+    },
     currency_label: 'मुद्रा',
     currency_hint_template:
       'हर बजट उसी दिन की दर रखता है जिस दिन वह बनाया जाता है, और दूसरी मुद्राओं में हुआ खर्च उसी दर से बदलता है। आज: 1 {{currency}} = {{rate}} {{main}}।',

@@ -152,6 +152,13 @@ const de = {
     data_load_failed: 'Bitte erneut versuchen. Falls das Problem anhält, starte die App neu.',
     generic_operation_failed: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
   },
+  form_errors: {
+    name_required: 'Gib einen Namen ein',
+    amount_required: 'Gib einen Betrag ein',
+    amount_positive: 'Gib einen Betrag über null ein',
+    amount_invalid: 'Gib einen gültigen Betrag ein, z. B. 12.50',
+    account_required: 'Wähle ein Konto',
+  },
   ui: {
     select: {
       placeholder: 'Auswählen',
@@ -2356,6 +2363,11 @@ const de = {
       total_repayable_label: 'Rückzahlung gesamt',
       instalment_error_low: 'Zu niedrig, um den Kredit innerhalb der Laufzeit zu tilgen.',
       instalment_error_high: 'Zu hoch für diesen Kreditbetrag und diese Laufzeit.',
+      principal_required: 'Gib den geliehenen Betrag ein',
+      term_required: 'Gib ein, wie viele Monate der Kredit läuft',
+      rate_or_total_required: 'Gib den Zinssatz oder den Gesamtrückzahlungsbetrag ein',
+      instalment_required: 'Gib deine monatliche Rate ein',
+      contract_incomplete: 'Prüfe die Kreditdaten: Diese Werte ergeben keinen Kredit',
       paid_periods_label: 'Bereits gezahlte Raten',
       paid_periods_info:
         'Bei einem neuen Kredit auf 0 lassen. Läuft er schon, gib die Anzahl gezahlter Raten ein, der Startsaldo wird berechnet.',
@@ -3591,6 +3603,13 @@ const de = {
     allocated_summary: '{{allocated}} von {{total}} verteilt',
     allocated_done: 'Vollständig verteilt',
     fill_remainder: 'Auffüllen',
+    save_errors: {
+      total_required: 'Gib eine Summe ein oder gib einer Kategorie einen Betrag',
+      allocate_rest: 'Verteile die übrigen {{amount}} auf deine Kategorien oder senke die Summe',
+      over_allocated:
+        'Deine Kategorien liegen {{amount}} über der Summe. Erhöhe die Summe oder senke eine Kategorie',
+      subcategories_over: 'Die Unterkategorien von {{name}} ergeben mehr als ihren Betrag',
+    },
     currency_label: 'Währung',
     currency_hint_template:
       'Jedes Budget behält den Kurs vom Tag seiner Erstellung und rechnet Ausgaben in anderen Währungen damit um. Heute: 1 {{currency}} = {{rate}} {{main}}.',

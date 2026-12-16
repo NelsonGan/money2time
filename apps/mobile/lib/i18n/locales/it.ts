@@ -151,6 +151,13 @@ const it = {
     data_load_failed: "Riprova. Se il problema persiste, riavvia l'app.",
     generic_operation_failed: 'Qualcosa è andato storto. Riprova.',
   },
+  form_errors: {
+    name_required: 'Inserisci un nome',
+    amount_required: 'Inserisci un importo',
+    amount_positive: 'Inserisci un importo maggiore di zero',
+    amount_invalid: 'Inserisci un importo valido, ad esempio 12.50',
+    account_required: 'Scegli un conto',
+  },
   ui: {
     select: {
       placeholder: 'Seleziona',
@@ -2331,6 +2338,12 @@ const it = {
       total_repayable_label: 'Totale da restituire',
       instalment_error_low: 'Troppo bassa per estinguere il prestito entro la durata.',
       instalment_error_high: 'Troppo alta per questo importo e questa durata.',
+      principal_required: 'Inserisci l’importo preso in prestito',
+      term_required: 'Inserisci per quanti mesi dura il prestito',
+      rate_or_total_required: 'Inserisci il tasso di interesse o il totale da rimborsare',
+      instalment_required: 'Inserisci la rata mensile',
+      contract_incomplete:
+        'Controlla i dati del prestito: queste cifre non corrispondono a un prestito',
       paid_periods_label: 'Rate già pagate',
       paid_periods_info:
         'Lascia 0 per un prestito nuovo. Se è già iniziato, indica quante rate hai pagato e il saldo iniziale viene calcolato.',
@@ -3559,6 +3572,13 @@ const it = {
     allocated_summary: '{{allocated}} di {{total}} assegnati',
     allocated_done: 'Completamente assegnato',
     fill_remainder: 'Riempi',
+    save_errors: {
+      total_required: 'Inserisci un totale o assegna un importo a una categoria',
+      allocate_rest: 'Assegna i {{amount}} rimanenti alle categorie o abbassa il totale',
+      over_allocated:
+        'Le categorie superano il totale di {{amount}}. Alza il totale o abbassa una categoria',
+      subcategories_over: 'Le sottocategorie di {{name}} superano il suo importo',
+    },
     currency_label: 'Valuta',
     currency_hint_template:
       'Ogni budget mantiene il tasso del giorno in cui viene creato e converte a quel tasso le spese in altre valute. Oggi: 1 {{currency}} = {{rate}} {{main}}.',

@@ -1,12 +1,19 @@
 import { AlertCircle, GripVertical } from 'lucide-react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Platform, Pressable, Switch, View } from 'react-native';
-import type { AnimatedRef } from 'react-native-reanimated';
 import type Animated from 'react-native-reanimated';
+import { type AnimatedRef, measure, scrollTo, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Sortable from 'react-native-sortables';
+import { scheduleOnUI } from 'react-native-worklets';
 
-import { CategoryEmoji, SettingsActionBar, Text } from '~/components/ui';
+import {
+  CategoryEmoji,
+  FormFieldError,
+  type FormValidation,
+  SettingsActionBar,
+  Text,
+} from '~/components/ui';
 import type { ColorPalette } from '~/constants/designSystem';
 import { money } from '~/features/budget/lib/format';
 import { useKeyboardHeight } from '~/hooks/useKeyboardHeight';
@@ -16,6 +23,92 @@ import type { Category, UserSettings } from '~/types';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+
+/** Room left above a field scrolled to, so its label shows too (as FormScrollView). */
+const REVEAL_TOP_MARGIN = 56;
+
+/**
+ * Lets a budget editor's failed save scroll to the field that needs fixing.
+ * The budget editors scroll in a Reanimated ScrollView (the category list
+ * drag-reorders against it), so they cannot use FormScrollView; this gives
+ * the form the same "reveal this field" behaviour on that scroll view.
+ */
+export function useAllocationFormScroller(
+  form: FormValidation,
+  scrollRef: AnimatedRef<Animated.ScrollView>,
+) {
+  const offset = useScrollOffset(scrollRef);
+  useEffect(() => {
+    const scroller = form.scrollerRef;
+    scroller.current = {
+      revealWindowY: (fieldY, fieldHeight) => {
+        scheduleOnUI(() => {
+          'worklet';
+          const view = measure(scrollRef);
+          if (!view) return;
+          const visible =
+            fieldY - REVEAL_TOP_MARGIN >= view.pageY &&
+            fieldY + fieldHeight <= view.pageY + view.height;
+          if (visible) return;
+          scrollTo(
+            scrollRef,
+            0,
+            Math.max(0, offset.value + fieldY - view.pageY - REVEAL_TOP_MARGIN),
+            true,
+          );
+        });
+      },
+    };
+    return () => {
+      scroller.current = null;
+    };
+  }, [form.scrollerRef, offset, scrollRef]);
+}
+
+/**
+ * Why a budget's total and allocations cannot be saved yet, one message for
+ * the total field and one for the category list. Both null means they can.
+ */
+export function allocationSaveErrors(
+  draft: {
+    parsedTotal: number;
+    remaining: number;
+    childGaps: Map<string, number>;
+    rootExpenseCategories: Category[];
+  },
+  settings: UserSettings,
+): { total: string | null; allocations: string | null } {
+  // A blank total falls back to the allocated sum, so it is only missing when
+  // no category has an amount either.
+  if (draft.parsedTotal <= 0) {
+    return { total: I18n.t('budget.save_errors.total_required'), allocations: null };
+  }
+  if (draft.remaining > 0) {
+    return {
+      total: null,
+      allocations: I18n.t('budget.save_errors.allocate_rest', {
+        amount: money(draft.remaining, settings),
+      }),
+    };
+  }
+  if (draft.remaining < 0) {
+    return {
+      total: null,
+      allocations: I18n.t('budget.save_errors.over_allocated', {
+        amount: money(Math.abs(draft.remaining), settings),
+      }),
+    };
+  }
+  const gapId = draft.childGaps.keys().next().value;
+  if (gapId != null) {
+    const name = draft.rootExpenseCategories.find((category) => category.id === gapId)?.name;
+    return {
+      total: null,
+      allocations: I18n.t('budget.save_errors.subcategories_over', { name: name ?? '' }),
+    };
+  }
+  return { total: null, allocations: null };
+}
 
 /**
  * Parses a typed/pasted amount, tolerating both decimal commas ("12,5") and
@@ -113,6 +206,8 @@ export function AllocationCategoryList({
   scrollableRef,
   settings,
   themeColors,
+  error,
+  containerRef,
 }: {
   rootCategories: Category[];
   amounts: Record<string, string>;
@@ -125,72 +220,84 @@ export function AllocationCategoryList({
   scrollableRef: AnimatedRef<Animated.ScrollView>;
   settings: UserSettings;
   themeColors: ColorPalette;
+  /** Why the allocations cannot be saved yet: reddens the card and shows under it. */
+  error?: string;
+  /** Ref for the whole list, so a failed save can scroll to it. */
+  containerRef?: ReturnType<FormValidation['field']>;
 }) {
   return (
-    // No overflow-hidden: it would clip a row's lift/shadow mid-drag. Rows and
-    // the card share bg-card, so the rounded border still reads as one card.
-    <View className="rounded-2xl border border-border/40 bg-card">
-      <Sortable.Grid
-        activeItemScale={1.02}
-        activeItemShadowOpacity={0.08}
-        columns={1}
-        customHandle
-        data={rootCategories}
-        dragActivationDelay={0}
-        inactiveItemOpacity={1}
-        keyExtractor={(category) => category.id}
-        rowGap={0}
-        scrollableRef={scrollableRef}
-        onDragEnd={({ data }) => {
-          onReorder(data.map((category) => category.id));
-          void triggerHaptic('selection');
-        }}
-        renderItem={({ item: category, index }) => {
-          const amount = parseAllocationAmount(amounts[category.id] ?? '');
-          const hasGap = childGaps.has(category.id);
-          return (
-            <View
-              className={cn(
-                'flex-row items-center bg-card',
-                index > 0 && 'border-t border-border/25',
-              )}
-            >
-              <Sortable.Handle>
-                <View
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel={`${I18n.t('common.reorder')} ${category.name}`}
-                  className="py-3 pl-3 pr-1"
-                >
-                  <GripVertical size={16} color={themeColors.textMuted} />
-                </View>
-              </Sortable.Handle>
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  onPressCategory(category.id);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={category.name}
-                className="min-w-0 flex-1 flex-row items-center gap-3 py-3 pr-4 active:bg-secondary/30"
+    <View ref={containerRef} className="gap-2">
+      {/* No overflow-hidden: it would clip a row's lift/shadow mid-drag. Rows and
+        the card share bg-card, so the rounded border still reads as one card. */}
+      <View
+        className={cn(
+          'rounded-2xl border bg-card',
+          error ? 'border-destructive/40' : 'border-border/40',
+        )}
+      >
+        <Sortable.Grid
+          activeItemScale={1.02}
+          activeItemShadowOpacity={0.08}
+          columns={1}
+          customHandle
+          data={rootCategories}
+          dragActivationDelay={0}
+          inactiveItemOpacity={1}
+          keyExtractor={(category) => category.id}
+          rowGap={0}
+          scrollableRef={scrollableRef}
+          onDragEnd={({ data }) => {
+            onReorder(data.map((category) => category.id));
+            void triggerHaptic('selection');
+          }}
+          renderItem={({ item: category, index }) => {
+            const amount = parseAllocationAmount(amounts[category.id] ?? '');
+            const hasGap = childGaps.has(category.id);
+            return (
+              <View
+                className={cn(
+                  'flex-row items-center bg-card',
+                  index > 0 && 'border-t border-border/25',
+                )}
               >
-                <CategoryEmoji icon={category.icon} size={18} />
-                <Text variant="body" numberOfLines={1} className="min-w-0 flex-1">
-                  {category.name}
-                </Text>
-                {hasGap ? <AlertCircle size={14} color={themeColors.error} /> : null}
-                <Text
-                  variant={amount > 0 ? 'bodyStrong' : 'body'}
-                  numberOfLines={1}
-                  className={cn('shrink-0', amount > 0 ? '' : 'text-muted-foreground')}
+                <Sortable.Handle>
+                  <View
+                    accessible
+                    accessibilityRole="button"
+                    accessibilityLabel={`${I18n.t('common.reorder')} ${category.name}`}
+                    className="py-3 pl-3 pr-1"
+                  >
+                    <GripVertical size={16} color={themeColors.textMuted} />
+                  </View>
+                </Sortable.Handle>
+                <Pressable
+                  onPress={() => {
+                    void triggerHaptic('selection');
+                    onPressCategory(category.id);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={category.name}
+                  className="min-w-0 flex-1 flex-row items-center gap-3 py-3 pr-4 active:bg-secondary/30"
                 >
-                  {money(amount, settings)}
-                </Text>
-              </Pressable>
-            </View>
-          );
-        }}
-      />
+                  <CategoryEmoji icon={category.icon} size={18} />
+                  <Text variant="body" numberOfLines={1} className="min-w-0 flex-1">
+                    {category.name}
+                  </Text>
+                  {hasGap ? <AlertCircle size={14} color={themeColors.error} /> : null}
+                  <Text
+                    variant={amount > 0 ? 'bodyStrong' : 'body'}
+                    numberOfLines={1}
+                    className={cn('shrink-0', amount > 0 ? '' : 'text-muted-foreground')}
+                  >
+                    {money(amount, settings)}
+                  </Text>
+                </Pressable>
+              </View>
+            );
+          }}
+        />
+      </View>
+      <FormFieldError message={error} />
     </View>
   );
 }

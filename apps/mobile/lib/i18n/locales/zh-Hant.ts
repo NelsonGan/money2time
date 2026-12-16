@@ -146,6 +146,13 @@ const zhHant = {
     data_load_failed: '請重試。如果問題持續發生，請重新啟動 App。',
     generic_operation_failed: '操作失敗，請重試。',
   },
+  form_errors: {
+    name_required: '請輸入名稱',
+    amount_required: '請輸入金額',
+    amount_positive: '請輸入大於零的金額',
+    amount_invalid: '請輸入有效金額,例如 12.50',
+    account_required: '請選擇帳戶',
+  },
   ui: {
     select: {
       placeholder: '選擇',
@@ -2232,6 +2239,11 @@ const zhHant = {
       total_repayable_label: '還款總額',
       instalment_error_low: '這個金額在貸款期內還不完。',
       instalment_error_high: '對這筆貸款金額和期限來說太大了。',
+      principal_required: '請輸入借款金額',
+      term_required: '請輸入貸款期限(月數)',
+      rate_or_total_required: '請輸入利率或還款總額',
+      instalment_required: '請輸入每月還款額',
+      contract_incomplete: '請檢查貸款資料:這些數字無法構成一筆貸款',
       paid_periods_label: '已還期數',
       paid_periods_info: '新貸款保持 0。如果已經還了一段時間，填入已還期數，起始餘額會自動算出。',
       paid_periods_error: '必須少於貸款期數。',
@@ -3408,6 +3420,12 @@ const zhHant = {
     allocated_summary: '已分配 {{allocated}} / {{total}}',
     allocated_done: '已全部分配',
     fill_remainder: '補齊',
+    save_errors: {
+      total_required: '請輸入總額,或為某個分類設定金額',
+      allocate_rest: '把剩餘的 {{amount}} 分配給分類,或降低總額',
+      over_allocated: '分類合計超出總額 {{amount}}。請提高總額或降低某個分類',
+      subcategories_over: '{{name}} 的子分類合計超過了它的金額',
+    },
     currency_label: '貨幣',
     currency_hint_template:
       '每個預算會沿用建立當天的匯率，其他貨幣的支出按此匯率換算。今天：1 {{currency}} = {{rate}} {{main}}。',
