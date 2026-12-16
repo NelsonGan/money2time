@@ -58,6 +58,9 @@ export const api = {
   signInWithApple: (apple: { idToken: string; nonce: string; firstName?: string; lastName?: string }) =>
     call<{ user: SessionUser }>("/session/apple", { method: "POST", body: apple }).then((body) => body.user),
   sendEmailCode: (email: string, captcha: string | null) => call("/session/email-code", { method: "POST", body: { email, captcha } }),
+  /** The directory reviewers' sample account only (the MCP page offers it). */
+  signInWithPassword: (email: string, password: string) =>
+    call<{ user: SessionUser }>("/session/password", { method: "POST", body: { email, password } }).then((body) => body.user),
   signInWithEmail: (email: string, otp: string) => call<{ user: SessionUser }>("/session/email", { method: "POST", body: { email, otp } }).then((body) => body.user),
   invite: (code: string) => call<InvitePreview>(`/invites/${code}`),
   join: (code: string, name: string) => call<{ album: { id: string } }>(`/invites/${code}/join`, { method: "POST", body: { name } }).then((body) => body.album.id),

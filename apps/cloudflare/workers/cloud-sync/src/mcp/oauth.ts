@@ -21,7 +21,7 @@ export function metadata(env: Env, path: string) {
   ) {
     return json({
       resource_name: 'Money2Time',
-      resource_documentation: issuer + '/',
+      resource_documentation: 'https://money2time.com/assistants',
       resource: issuer + '/mcp',
       authorization_servers: [issuer],
       scopes_supported,

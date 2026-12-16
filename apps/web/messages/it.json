@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Informativa sulla privacy",
-    "lastUpdated": "Ultimo aggiornamento: 7 dicembre 2026",
+    "lastUpdated": "Ultimo aggiornamento: 16 dicembre 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Modifiche a questa informativa",
+        "title": "13. Assistenti IA (connettore MCP)",
+        "paragraphs": [
+          "Il connettore MCP è facoltativo. Consente a un assistente IA di tua scelta, come Claude, ChatGPT o Gemini, di leggere i tuoi dati Money2Time e, se lo permetti, di modificarli. Funziona solo con Cloud Sync attivo e un abbonamento Pro attivo, e solo dopo che hai effettuato l'accesso su mcp.money2time.com e approvato quell'assistente.",
+          "Al momento della connessione scegli l'accesso dell'assistente: Sola lettura (Read only); Conferma nell'agente (Confirm in agent), in cui ogni modifica ti viene mostrata nell'assistente prima di essere salvata; oppure Consenti tutto (Full allow), in cui le modifiche vengono salvate immediatamente. L'assistente può quindi leggere i tuoi dati di Cloud Sync, come transazioni, conti, categorie, budget, regole ricorrenti, conti divisi e impostazioni della retribuzione, e i totali che il nostro server ne ricava, come saldi, riepiloghi delle spese e avanzamento dei budget. Non riceve mai i tuoi dati di accesso, le preferenze del dispositivo, le immagini o i registri e gli album condivisi di altre persone.",
+          "Ciò che l'assistente legge viene inviato all'azienda che lo gestisce ed è trattato secondo i termini e l'informativa sulla privacy di quell'azienda, non secondo i nostri. Connetti solo assistenti di cui ti fidi e verifica se il tuo assistente approva le modifiche automaticamente.",
+          "Per ogni assistente connesso archiviamo la sua registrazione e il suo indirizzo di callback, l'accesso che hai scelto e i suoi token di accesso e di aggiornamento, conservati solo come hash. I token di accesso durano un'ora, e una connessione dura 30 giorni e si rinnova finché l'assistente la usa. Una modifica in attesa della tua conferma viene conservata, cifrata, per un massimo di dieci minuti. Per sommare importi in altre valute, il nostro server può chiedere a Frankfurter i tassi di cambio del giorno, inviando solo i codici delle valute. Le pagine di connessione non usano strumenti di analisi.",
+          "Puoi vedere e disconnettere i tuoi assistenti su mcp.money2time.com in qualsiasi momento, e modificare l'accesso di un assistente annulla le sue modifiche in sospeso. Disattivare Cloud Sync, perdere Pro o uscire dall'account sul tuo ultimo telefono interrompe ogni accesso, ed eliminare il tuo account rimuove tutte le connessioni."
+        ]
+      },
+      {
+        "title": "14. Modifiche a questa informativa",
         "paragraphs": [
           "Possiamo aggiornare periodicamente questa Informativa sulla privacy. Le modifiche saranno riportate in questa pagina con una data di Ultimo aggiornamento aggiornata. L'uso continuato dell'App dopo le modifiche costituisce accettazione dell'informativa aggiornata."
         ]

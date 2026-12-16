@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Kebijakan Privasi",
-    "lastUpdated": "Terakhir diperbarui: 7 Desember 2026",
+    "lastUpdated": "Terakhir diperbarui: 16 Desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Perubahan pada Kebijakan Ini",
+        "title": "13. Asisten AI (Konektor MCP)",
+        "paragraphs": [
+          "Konektor MCP bersifat opsional. Konektor ini memungkinkan asisten AI pilihan Anda, seperti Claude, ChatGPT, atau Gemini, membaca data Money2Time Anda dan, jika Anda mengizinkan, mengubahnya. Konektor ini hanya berfungsi jika Cloud Sync aktif dan Anda memiliki langganan Pro aktif, dan hanya setelah Anda masuk di mcp.money2time.com dan menyetujui asisten tersebut.",
+          "Saat menghubungkan, Anda memilih akses asisten: Hanya baca (Read only); Konfirmasi di agen (Confirm in agent), di mana setiap perubahan ditampilkan kepada Anda di asisten sebelum disimpan; atau Izinkan penuh (Full allow), di mana perubahan langsung disimpan. Asisten kemudian dapat membaca data Cloud Sync Anda, seperti transaksi, akun, kategori, anggaran, aturan berulang, tagihan patungan, dan pengaturan upah, serta total yang dihitung server kami dari data tersebut, seperti saldo, ringkasan pengeluaran, dan progres anggaran. Asisten tidak pernah menerima detail masuk Anda, preferensi perangkat, gambar, atau buku dan album bersama milik orang lain.",
+          "Apa yang dibaca asisten dikirim ke perusahaan yang menjalankannya dan ditangani berdasarkan ketentuan dan kebijakan privasi perusahaan tersebut sendiri, bukan milik kami. Hubungkan hanya asisten yang Anda percayai, dan periksa apakah asisten Anda menyetujui perubahan secara otomatis.",
+          "Untuk setiap asisten yang terhubung, kami menyimpan pendaftaran dan alamat callback-nya, akses yang Anda pilih, serta token akses dan token refresh-nya, yang hanya disimpan dalam bentuk hash. Token akses berlaku selama satu jam, dan koneksi berlaku selama 30 hari serta diperpanjang selama asisten menggunakannya. Perubahan yang menunggu konfirmasi Anda disimpan dalam keadaan terenkripsi hingga sepuluh menit. Untuk menjumlahkan nominal dalam mata uang lain, server kami dapat meminta kurs hari itu kepada Frankfurter, dengan hanya mengirimkan kode mata uang. Halaman koneksi tidak menggunakan analitik.",
+          "Anda dapat melihat dan memutus asisten Anda di mcp.money2time.com kapan saja, dan mengubah akses asisten akan membatalkan perubahannya yang masih tertunda. Menonaktifkan Cloud Sync, kehilangan Pro, atau keluar dari ponsel terakhir Anda akan menghentikan semua akses, dan menghapus akun Anda akan menghapus setiap koneksi."
+        ]
+      },
+      {
+        "title": "14. Perubahan pada Kebijakan Ini",
         "paragraphs": [
           "Kami dapat memperbarui Kebijakan Privasi ini dari waktu ke waktu. Perubahan akan ditampilkan di halaman ini dengan tanggal Terakhir diperbarui yang baru. Penggunaan Aplikasi secara berkelanjutan setelah perubahan berarti Anda menerima kebijakan yang diperbarui."
         ]

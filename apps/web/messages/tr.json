@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Gizlilik Politikası",
-    "lastUpdated": "Son güncelleme: 7 Aralık 2026",
+    "lastUpdated": "Son güncelleme: 16 Aralık 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Bu Politikadaki Değişiklikler",
+        "title": "13. Yapay Zekâ Asistanları (MCP Bağlayıcısı)",
+        "paragraphs": [
+          "MCP bağlayıcısı isteğe bağlıdır. Claude, ChatGPT veya Gemini gibi seçtiğiniz bir yapay zekâ asistanının Money2Time verilerinizi okumasını ve izin verirseniz değiştirmesini sağlar. Yalnızca Cloud Sync açıkken ve aktif bir Pro aboneliğiniz varken çalışır; ayrıca yalnızca siz mcp.money2time.com adresinde giriş yapıp o asistanı onayladıktan sonra çalışır.",
+          "Bağlanırken asistanın erişimini seçersiniz: “Yalnızca okuma” (Read only); her değişikliğin kaydedilmeden önce asistanda size gösterildiği “Ajan içinde onayla” (Confirm in agent); veya değişikliklerin hemen kaydedildiği “Tam izin” (Full allow). Ardından asistan; işlemler, hesaplar, kategoriler, bütçeler, düzenli işlem kuralları, bölüşülen hesaplar ve ücret ayarları gibi Cloud Sync verilerinizi ve sunucumuzun bunlardan hesapladığı bakiyeler, harcama özetleri ve bütçe ilerlemesi gibi toplamları okuyabilir. Asistan; giriş bilgilerinizi, cihaz tercihlerinizi, görsellerinizi veya başka kişilerin paylaşılan defterlerini ve albümlerini hiçbir zaman almaz.",
+          "Asistanın okudukları, onu işleten şirkete gönderilir ve bizim değil, o şirketin kendi koşullarına ve gizlilik politikasına göre işlenir. Yalnızca güvendiğiniz asistanları bağlayın ve asistanınızın değişiklikleri otomatik olarak onaylayıp onaylamadığını kontrol edin.",
+          "Bağlı her asistan için kaydını ve geri çağırma (callback) adresini, seçtiğiniz erişimi ve yalnızca karma (hash) olarak saklanan erişim ve yenileme belirteçlerini saklarız. Erişim belirteçleri bir saat geçerlidir; bir bağlantı ise 30 gün sürer ve asistan onu kullandıkça yenilenir. Onayınızı bekleyen bir değişiklik, şifrelenmiş olarak en fazla on dakika saklanır. Diğer para birimlerindeki tutarları toplamak için sunucumuz Frankfurter'dan günün döviz kurlarını isteyebilir ve bunu yaparken yalnızca para birimi kodlarını gönderir. Bağlantı sayfaları analiz araçları kullanmaz.",
+          "Asistanlarınızı istediğiniz zaman mcp.money2time.com adresinde görebilir ve bağlantılarını kesebilirsiniz; bir asistanın erişimini değiştirmek, bekleyen değişikliklerini iptal eder. Cloud Sync'i kapatmak, Pro'yu kaybetmek veya son telefonunuzda oturumu kapatmak tüm erişimi durdurur; hesabınızı silmek ise tüm bağlantıları kaldırır."
+        ]
+      },
+      {
+        "title": "14. Bu Politikadaki Değişiklikler",
         "paragraphs": [
           "Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Değişiklikler, güncellenmiş Son güncelleme tarihiyle bu sayfaya yansıtılacaktır. Değişikliklerden sonra Uygulamayı kullanmaya devam etmeniz, güncellenmiş politikayı kabul ettiğiniz anlamına gelir."
         ]

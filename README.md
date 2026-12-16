@@ -1020,6 +1020,11 @@ is the old behaviour) rather than dropping sessions on the floor.
 
 #### Connect an assistant with MCP
 
+The public guide is [money2time.com/assistants](https://money2time.com/assistants).
+Listing it in the Claude, ChatGPT and Gemini directories, with the reviewers'
+sample account (`sample@money2time.com`, the only account that signs in with
+a password), is under [Listing the connector in directories](#listing-the-connector-in-directories).
+
 1. Open **Settings → Data → MCP** for the guide and a copyable server URL.
    Turn on Cloud Sync in the Money2Time app with an active Pro account.
    Finish choosing which copy to keep and let the phone sync. The server
@@ -1107,6 +1112,117 @@ conflict rolls back the batch. The daily cleanup removes expired records.
 After a synced schema change, regenerate the field list from the mobile
 migrations in a full checkout. From `apps/cloudflare/workers/cloud-sync`,
 run `node --import ./test/resolve-ts.mjs test/mcpSchema.mjs` and `pnpm test`.
+
+##### Listing the connector in directories
+
+The Claude, ChatGPT and Gemini directories each list the connector from the owner's own account. What each asks for, ready to paste: The connector is the Worker's
+`/mcp` route at `https://mcp.money2time.com/mcp`; its public guide is
+<https://money2time.com/assistants> and its privacy terms are section 13 of
+<https://money2time.com/privacy>. Submissions are made from the owner's own
+accounts. The OpenAI package and its listing copy are in `apps/cloudflare/workers/cloud-sync/directory/openai`; keep them in step with the tools in `src/mcp/server.ts`.
+
+##### Before submitting to a directory
+
+1. **Reviewer account.** `sample@money2time.com` signs in with a password on
+   the MCP connection page ("Reviewer? Sign in with a password"). It is the
+   only account that can (`REVIEW_ACCOUNTS` in `wrangler.toml`). Its Pro comes
+   from a lifetime promotional `pro` entitlement in RevenueCat for the install
+   `m2t_47bd4cd6-f4e3-4304-be44-814025b7ffa5`. Refresh its sample data, dated
+   up to today, before each review and after a reviewer's edits:
+
+   ```bash
+   cd apps/cloudflare/workers/cloud-sync
+   REVIEW_PASSWORD='…' node --import ./test/resolve-ts.mjs scripts/review-account/seed.ts
+   ```
+
+   The password lives in the owner's password manager, never in the repo or a
+   package. Give it to reviewers only in each portal's private reviewer field
+   or by email.
+
+2. **Test it yourself** as a custom connector in Claude and in ChatGPT's
+   developer mode, signed in as the sample account, and call every tool.
+
+##### Reviewer instructions
+
+> Sign in at the connection page with **sample@money2time.com** and the
+> password provided. Select "Reviewer? Sign in with a password" under the
+> sign-in buttons. Choose **Confirm in agent** to see write confirmations, or
+> **Read only**. The account holds sample data from August 2019 to today:
+> about 3,800 entries in MYR, USD and VND, 20 accounts (cards, a car loan,
+> investments), budgets for this and last month, subscriptions, two trips
+> (Vietnam, Japan) and split bills. No code, link or second factor is needed.
+
+##### Claude directory
+
+Any paid Claude plan can submit. Anthropic scans it and lists it as a
+Community connector; it may escalate to Verified review, where a reviewer
+emails for test access (send the reviewer instructions and password then).
+
+| Step                           | Answer                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Connection                     | Universal URL `https://mcp.money2time.com/mcp`                                                                     |
+| Tools                          | 13 tools sync; all have titles and read-only or destructive hints                                                  |
+| Listing · name                 | Money2Time                                                                                                         |
+| Listing · one-liner (≤200)     | Ask about your spending, balances, budgets and bills, and log or fix entries in Money2Time with your confirmation. |
+| Listing · description (≤2,000) | The `longDescription` in `directory/openai/plugin.json`, with "ChatGPT" read as "Claude"                           |
+| Listing · categories           | Finance; Productivity                                                                                              |
+| Listing · documentation        | <https://money2time.com/assistants>                                                                                |
+| Listing · privacy policy       | <https://money2time.com/privacy>                                                                                   |
+| Listing · support              | support@money2time.com                                                                                             |
+| Listing · icon                 | `directory/openai/assets/icon.png` (512 px)                                                                        |
+| Listing · slug                 | `money2time` (permanent)                                                                                           |
+| Use cases                      | Personal finance questions over the user's own records; logging and correcting entries                             |
+| Prerequisites                  | Money2Time app with Pro and Cloud Sync turned on                                                                   |
+| Reads / writes                 | Both: read-only by default per the user's choice; writes only in Confirm or Full allow                             |
+| Company                        | Money2Time · money2time.com                                                                                        |
+| Authentication                 | Required · OAuth sign-in · client registration by DCR or CIMD (no Anthropic-held client)                           |
+| Data handling                  | Own first-party API; no personal health data; no sponsored content                                                 |
+| Test & launch                  | Confirm after testing every tool as a custom connector                                                             |
+| Compliance                     | All seven: the connector records entries only, never transfers money                                               |
+
+Verified label: add the TXT record `anthropic-directory-verification=…` that
+the portal shows on money2time.com.
+
+##### ChatGPT directory
+
+Needs a verified developer identity (organization settings) and the owner
+role or Apps Management Write.
+
+1. Replace `REPLACE_WITH_DEMO_VIDEO_URL` in `directory/openai/plugin.json` with an
+   unlisted video of the five positive test cases run in ChatGPT with the
+   sample account.
+2. Build the package and upload it:
+
+   ```bash
+   cd apps/cloudflare/workers/cloud-sync/directory/openai
+   rm -f ../money2time-openai.zip && zip -r ../money2time-openai.zip plugin.json mcp.json assets
+   ```
+
+3. Fix any automated findings, re-upload.
+4. **MCPs → Connect**, then domain verification: set the token the dashboard
+   shows as the Worker secret and it is served at
+   `https://mcp.money2time.com/.well-known/openai-apps-challenge`:
+
+   ```bash
+   cd apps/cloudflare/workers/cloud-sync
+   npx wrangler secret put OPENAI_APPS_CHALLENGE
+   ```
+
+5. **Review information → Review details**: the sample account, the password,
+   the connection page as the login URL, and the reviewer instructions above.
+6. **Submit for review**, then **Publish plugin** once approved.
+
+The test cases, listing copy and release notes are in `directory/openai/plugin.json`.
+Listings may not mention prices, trials or upgrades.
+
+##### Gemini (Google Connected Apps)
+
+A preview US developers apply to at developers.google.com/connected-apps;
+access opens in phases. Until then, the connector works in Gemini on the web
+as a custom app in Developer Mode. Once admitted, register the same server URL
+in Google Connected Console (OAuth: dynamic client registration), verify the
+domain, give the sample account, the reviewer instructions and three example
+prompts (the `defaultPrompt` list), and choose the Gemini app as the surface.
 
 #### AccountPro RPC
 

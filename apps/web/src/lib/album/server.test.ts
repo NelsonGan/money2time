@@ -191,3 +191,16 @@ test("MCP access changes require the signed-in cookie and CSRF header and never 
   assert.equal(calls[0].path, "/v1/mcp");
   assert.deepEqual(calls[0].body, decision);
 });
+
+test("the reviewers' sample account signs in with a password through the Worker's password route", async () => {
+  const { calls, upstream } = worker(() => Response.json({ token: "pw-token", user: { id: "u1", email: "sample@money2time.com", name: "Sample" } }));
+  const res = await handleAlbumApi(request("/api/session/password", { method: "POST", body: { email: "sample@money2time.com", password: "long enough secret" }, cookie: null }), upstream);
+  assert.equal(res.status, 200);
+  assert.ok(!(await res.text()).includes("pw-token"));
+  assert.match(res.headers.get("set-cookie") ?? "", new RegExp(`^${SESSION_COOKIE}=pw-token;`));
+  assert.equal(calls[0].path, "/api/auth/sign-in/email");
+  assert.deepEqual(calls[0].body, { email: "sample@money2time.com", password: "long enough secret" });
+  const missing = await handleAlbumApi(request("/api/session/password", { method: "POST", body: { email: "sample@money2time.com" }, cookie: null }), upstream);
+  assert.equal(missing.status, 400);
+  assert.equal(calls.length, 1);
+});

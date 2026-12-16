@@ -100,6 +100,10 @@ APPLE_APP_BUNDLE_IDENTIFIER = "com.nelsongan.money2time"
 APPLE_TEAM_ID = "A9QF26PBRS"
 APPLE_KEY_ID = "F5629ZF4G6"
 EMAIL_FROM = "hello@money2time.com"
+# The only accounts that can sign in with a password: the sample account
+# Claude, ChatGPT and Gemini reviewers use to test the MCP connector, since
+# they cannot receive a sign-in code. See README.md > Connect an assistant.
+REVIEW_ACCOUNTS = "sample@money2time.com"
 REVENUECAT_ENTITLEMENT_ID = "pro"
 # Public SDK keys (they ship inside the app). A secret REVENUECAT_SECRET_KEY,
 # when set, is used instead.

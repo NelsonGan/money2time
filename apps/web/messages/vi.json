@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Chính sách quyền riêng tư",
-    "lastUpdated": "Cập nhật lần cuối: ngày 7 tháng 12 năm 2026",
+    "lastUpdated": "Cập nhật lần cuối: ngày 16 tháng 12 năm 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Thay đổi đối với chính sách này",
+        "title": "13. Trợ lý AI (Trình kết nối MCP)",
+        "paragraphs": [
+          "Trình kết nối MCP là tùy chọn. Trình kết nối này cho phép một trợ lý AI do bạn chọn, chẳng hạn Claude, ChatGPT hoặc Gemini, đọc dữ liệu Money2Time của bạn và, nếu bạn cho phép, thay đổi dữ liệu đó. Trình kết nối chỉ hoạt động khi Cloud Sync được bật và bạn có gói Pro đang hoạt động, và chỉ sau khi bạn đăng nhập tại mcp.money2time.com và phê duyệt trợ lý đó.",
+          "Khi kết nối, bạn chọn quyền truy cập của trợ lý: Chỉ đọc (Read only); Xác nhận trong agent (Confirm in agent), trong đó mỗi thay đổi được hiển thị cho bạn trong trợ lý trước khi được lưu; hoặc Cho phép toàn bộ (Full allow), trong đó các thay đổi được lưu ngay lập tức. Sau đó, trợ lý có thể đọc dữ liệu Cloud Sync của bạn, chẳng hạn giao dịch, tài khoản, danh mục, ngân sách, quy tắc định kỳ, hóa đơn chia và cài đặt lương, cùng các tổng số mà máy chủ của chúng tôi tính ra từ dữ liệu đó, chẳng hạn số dư, tóm tắt chi tiêu và tiến độ ngân sách. Trợ lý không bao giờ nhận được thông tin đăng nhập, tùy chọn thiết bị, hình ảnh của bạn, hay sổ và album chia sẻ của người khác.",
+          "Những gì trợ lý đọc được gửi đến công ty vận hành trợ lý đó và được xử lý theo điều khoản và chính sách quyền riêng tư riêng của công ty đó, không phải của chúng tôi. Chỉ kết nối những trợ lý bạn tin tưởng, và kiểm tra xem trợ lý của bạn có tự động phê duyệt thay đổi hay không.",
+          "Với mỗi trợ lý đã kết nối, chúng tôi lưu thông tin đăng ký và địa chỉ callback của trợ lý, quyền truy cập bạn đã chọn, cùng token truy cập và token làm mới của trợ lý, chỉ được lưu dưới dạng mã băm. Token truy cập có hiệu lực trong một giờ, còn một kết nối có hiệu lực trong 30 ngày và được gia hạn trong khi trợ lý còn sử dụng. Một thay đổi đang chờ bạn xác nhận được lưu ở dạng mã hóa trong tối đa mười phút. Để cộng tổng các khoản tiền bằng đơn vị tiền tệ khác, máy chủ của chúng tôi có thể yêu cầu Frankfurter cung cấp tỷ giá hối đoái trong ngày, chỉ gửi mã tiền tệ. Các trang kết nối không sử dụng công cụ phân tích.",
+          "Bạn có thể xem và ngắt kết nối các trợ lý của mình tại mcp.money2time.com bất cứ lúc nào, và việc thay đổi quyền truy cập của một trợ lý sẽ hủy các thay đổi đang chờ của trợ lý đó. Việc tắt Cloud Sync, mất gói Pro hoặc đăng xuất khỏi điện thoại cuối cùng của bạn sẽ dừng mọi quyền truy cập, và việc xóa tài khoản của bạn sẽ xóa mọi kết nối."
+        ]
+      },
+      {
+        "title": "14. Thay đổi đối với chính sách này",
         "paragraphs": [
           "Chúng tôi có thể cập nhật Chính sách quyền riêng tư này theo thời gian. Các thay đổi sẽ được phản ánh trên trang này cùng ngày Cập nhật lần cuối mới. Việc tiếp tục sử dụng Ứng dụng sau khi có thay đổi đồng nghĩa với việc chấp nhận chính sách đã cập nhật."
         ]

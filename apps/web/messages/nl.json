@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privacybeleid",
-    "lastUpdated": "Laatst bijgewerkt: 7 december 2026",
+    "lastUpdated": "Laatst bijgewerkt: 16 december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Wijzigingen in dit beleid",
+        "title": "13. AI-assistenten (MCP-connector)",
+        "paragraphs": [
+          "De MCP-connector is optioneel. Hiermee kan een AI-assistent die je kiest, zoals Claude, ChatGPT of Gemini, je Money2Time-gegevens lezen en, als je dat toestaat, wijzigen. Hij werkt alleen als Cloud Sync is ingeschakeld en je een actief Pro-abonnement hebt, en pas nadat je bent ingelogd op mcp.money2time.com en die assistent hebt goedgekeurd.",
+          "Bij het koppelen kies je de toegang van de assistent: Alleen lezen (Read only); Bevestigen in agent (Confirm in agent), waarbij elke wijziging in de assistent aan je wordt getoond voordat die wordt opgeslagen; of Volledig toestaan (Full allow), waarbij wijzigingen direct worden opgeslagen. De assistent kan dan je Cloud Sync-gegevens lezen, zoals transacties, rekeningen, categorieën, budgetten, terugkerende regels, gedeelde rekeningen en looninstellingen, en de totalen die onze server daaruit berekent, zoals saldi, uitgavenoverzichten en budgetvoortgang. Hij ontvangt nooit je inloggegevens, apparaatvoorkeuren, afbeeldingen of de gedeelde boeken en albums van anderen.",
+          "Wat de assistent leest, wordt verzonden naar het bedrijf dat hem beheert en wordt verwerkt volgens de eigen voorwaarden en het eigen privacybeleid van dat bedrijf, niet de onze. Koppel alleen assistenten die je vertrouwt, en controleer of je assistent wijzigingen automatisch goedkeurt.",
+          "Voor elke gekoppelde assistent bewaren we de registratie en het callback-adres ervan, de toegang die je hebt gekozen en de toegangs- en vernieuwingstokens ervan, die alleen als hashes worden bewaard. Toegangstokens zijn één uur geldig, en een koppeling is 30 dagen geldig en wordt verlengd zolang de assistent hem gebruikt. Een wijziging die op je bevestiging wacht, wordt maximaal tien minuten versleuteld bewaard. Om bedragen in andere valuta op te tellen, kan onze server Frankfurter om de wisselkoersen van die dag vragen en stuurt daarbij alleen valutacodes. De koppelingspagina's gebruiken geen analysetools.",
+          "Je kunt je assistenten op elk moment bekijken en ontkoppelen op mcp.money2time.com, en als je de toegang van een assistent wijzigt, worden de openstaande wijzigingen ervan geannuleerd. Als je Cloud Sync uitschakelt, Pro verliest of uitlogt op je laatste telefoon, stopt alle toegang, en als je je account verwijdert, worden alle koppelingen verwijderd."
+        ]
+      },
+      {
+        "title": "14. Wijzigingen in dit beleid",
         "paragraphs": [
           "We kunnen dit privacybeleid van tijd tot tijd bijwerken. Wijzigingen worden op deze pagina weergegeven met een bijgewerkte datum bij Laatst bijgewerkt. Voortgezet gebruik van de App na wijzigingen geldt als acceptatie van het bijgewerkte beleid."
         ]

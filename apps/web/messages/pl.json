@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Polityka prywatności",
-    "lastUpdated": "Ostatnia aktualizacja: 7 grudnia 2026 r.",
+    "lastUpdated": "Ostatnia aktualizacja: 16 grudnia 2026 r.",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,7 +633,17 @@
         ]
       },
       {
-        "title": "13. Zmiany w tej polityce",
+        "title": "13. Asystenci AI (konektor MCP)",
+        "paragraphs": [
+          "Konektor MCP jest opcjonalny. Pozwala wybranemu przez Ciebie asystentowi AI, takiemu jak Claude, ChatGPT czy Gemini, odczytywać Twoje dane Money2Time oraz, jeśli na to zezwolisz, je zmieniać. Działa tylko przy włączonym Cloud Sync i aktywnej subskrypcji Pro oraz dopiero po tym, jak zalogujesz się na mcp.money2time.com i zatwierdzisz tego asystenta.",
+          "Podczas łączenia wybierasz dostęp asystenta: Tylko odczyt (Read only); Potwierdzanie w agencie (Confirm in agent), w którym każda zmiana jest Ci pokazywana w asystencie przed zapisaniem; lub Pełne zezwolenie (Full allow), w którym zmiany są zapisywane natychmiast. Asystent może wtedy odczytywać Twoje dane Cloud Sync, takie jak transakcje, konta, kategorie, budżety, reguły cykliczne, wspólne rachunki i ustawienia wynagrodzenia, a także sumy, które nasz serwer na ich podstawie oblicza, takie jak salda, podsumowania wydatków i postęp budżetów. Nigdy nie otrzymuje Twoich danych logowania, preferencji urządzenia, obrazów ani wspólnych ksiąg i udostępnionych albumów innych osób.",
+          "To, co odczytuje asystent, jest wysyłane do firmy, która go obsługuje, i przetwarzane zgodnie z własnym regulaminem i polityką prywatności tej firmy, a nie naszymi. Łącz tylko asystentów, którym ufasz, i sprawdź, czy Twój asystent zatwierdza zmiany automatycznie.",
+          "Dla każdego połączonego asystenta przechowujemy jego rejestrację i adres callback, wybrany przez Ciebie dostęp oraz jego tokeny dostępu i odświeżania, przechowywane wyłącznie w postaci skrótów (hashy). Tokeny dostępu są ważne przez godzinę, a połączenie trwa 30 dni i odnawia się, dopóki asystent z niego korzysta. Zmiana oczekująca na Twoje potwierdzenie jest przechowywana w postaci zaszyfrowanej przez maksymalnie dziesięć minut. Aby zsumować kwoty w innych walutach, nasz serwer może zapytać Frankfurter o kursy walut z danego dnia, wysyłając wyłącznie kody walut. Strony połączenia nie korzystają z narzędzi analitycznych.",
+          "W każdej chwili możesz zobaczyć i odłączyć swoich asystentów na mcp.money2time.com, a zmiana dostępu asystenta anuluje jego oczekujące zmiany. Wyłączenie Cloud Sync, utrata Pro lub wylogowanie się z ostatniego telefonu zatrzymuje cały dostęp, a usunięcie konta usuwa wszystkie połączenia."
+        ]
+      },
+      {
+        "title": "14. Zmiany w tej polityce",
         "paragraphs": [
           "Możemy od czasu do czasu aktualizować niniejszą Politykę prywatności. Zmiany będą widoczne na tej stronie wraz ze zaktualizowaną datą ostatniej aktualizacji. Dalsze korzystanie z Aplikacji po zmianach oznacza akceptację zaktualizowanej polityki."
         ]
