@@ -50,10 +50,11 @@ const create = jest.fn((input: CreateTransactionInput, meta?: CreateTransactionM
   meta?.onNotificationReviewPersisted?.(id);
   return id;
 });
-const update = jest.fn((id: string, input: Partial<CreateTransactionInput>) => {
+const saveEdit = (id: string, input: Partial<CreateTransactionInput>) => {
   const row = transactions.get(id);
   if (row) Object.assign(row, input);
-});
+};
+const update = jest.fn(saveEdit);
 const deleteTransaction = jest.fn((id: string) => void transactions.delete(id));
 
 function prefs(aiReview: Partial<PaymentAlertPrefs['aiReview']> = {}): PaymentAlertPrefs {
@@ -177,6 +178,8 @@ const apply = (
 
 beforeEach(() => {
   jest.clearAllMocks();
+  update.mockImplementation(saveEdit);
+  deleteTransaction.mockImplementation((id: string) => void transactions.delete(id));
   nextId = 0;
   history = new Map();
   captures = new Map();
@@ -319,8 +322,9 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
 
     const summary = await apply([SENT, RECEIVED], 'income');
 
-    // The expense waited (only income logs); the income completed it.
-    expect(summary).toMatchObject({ kept: 1, income: 0, transfers: 1 });
+    // The expense waited (only income logs); the income completed it, so
+    // nothing is left for the user.
+    expect(summary).toMatchObject({ kept: 0, income: 0, transfers: 1 });
     expect(create).toHaveBeenCalledWith(expect.objectContaining(TRANSFER), expect.anything());
   });
 
@@ -344,6 +348,116 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
       duplicateOf: 'received',
     });
     expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips a repeat of a half even before the rewritten transfer is saved', async () => {
+    // The app saves an edit a moment later: within one batch the row still
+    // reads as the expense it was.
+    update.mockImplementation(() => undefined);
+    sentAlert();
+    receivedAlert();
+    notification('received-again', {
+      sourceKey: OCTO,
+      label: 'CIMB OCTO',
+      accountId: 'cimb',
+      at: '2026-12-16T09:02:00.000Z',
+      text: "You've received RM250.00 from NELSON GAN.",
+    });
+
+    const summary = await apply([SENT, RECEIVED, { ...RECEIVED, id: 'received-again' }]);
+
+    expect(summary).toMatchObject({ transfers: 1, duplicates: 1, income: 0 });
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs another payment of the same amount from the same account after a transfer', async () => {
+    sentAlert();
+    receivedAlert();
+    await apply([SENT, RECEIVED]);
+    notification('uniqlo', {
+      sourceKey: MAE,
+      label: 'MAE',
+      accountId: 'maybank',
+      at: '2026-12-16T09:05:00.000Z',
+      text: 'You paid RM250.00 to UNIQLO.',
+    });
+
+    const summary = await apply([{ ...SENT, id: 'uniqlo', note: 'UNIQLO' }]);
+
+    expect(summary).toMatchObject({ expense: 1, duplicates: 0 });
+  });
+
+  it('never rewrites a half the user confirmed by hand', async () => {
+    // MAE's alert was saved from To review by the user: no AI result on it.
+    sentAlert({ result: 'expense', transactionId: 'tx-manual' });
+    Object.assign(captures.get('sent')!, { status: 'logged', transactionId: 'tx-manual' });
+    transactions.set('tx-manual', {
+      id: 'tx-manual',
+      type: 'expense',
+      amount: 250,
+      currency: 'MYR',
+      accountId: 'maybank',
+      note: 'NELSON GAN',
+    });
+    receivedAlert();
+
+    const summary = await apply([RECEIVED]);
+
+    expect(summary).toMatchObject({ income: 1, transfers: 0 });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('never rewrites a payment logged by another automation, such as an Apple Pay tap', async () => {
+    captures.set('tap', {
+      id: 'tap',
+      channel: 'apple_pay',
+      status: 'logged',
+      reason: 'auto',
+      transactionId: 'tx-tap',
+      sourceKey: 'apple_pay',
+      sourceLabel: 'Apple Pay',
+      capturedAt: '2026-12-16T09:00:00.000Z',
+      dedupeKey: null,
+      nativeKey: null,
+    });
+    transactions.set('tx-tap', {
+      id: 'tx-tap',
+      type: 'expense',
+      amount: 250,
+      currency: 'MYR',
+      accountId: 'maybank',
+      note: 'IKEA',
+    });
+    receivedAlert();
+
+    expect(await apply([RECEIVED])).toMatchObject({ income: 1, transfers: 0 });
+    expect(transactions.get('tx-tap')).toMatchObject({ type: 'expense' });
+  });
+
+  it('leaves a repeated income for the user when only expenses log', async () => {
+    // Two friends paying back RM250 each, minutes apart: not one payment.
+    receivedAlert({ result: 'income', transactionId: 'tx-manual' });
+    Object.assign(captures.get('received')!, { status: 'logged', transactionId: 'tx-manual' });
+    transactions.set('tx-manual', {
+      id: 'tx-manual',
+      type: 'income',
+      amount: 250,
+      currency: 'MYR',
+      accountId: 'cimb',
+      note: 'NELSON GAN',
+    });
+    notification('received-again', {
+      sourceKey: OCTO,
+      label: 'CIMB OCTO',
+      accountId: 'cimb',
+      at: '2026-12-16T09:03:00.000Z',
+      text: "You've received RM250.00 from NELSON GAN.",
+    });
+
+    const summary = await apply([{ ...RECEIVED, id: 'received-again' }], 'expense');
+
+    expect(summary).toMatchObject({ kept: 1, duplicates: 0 });
+    expect(captures.get('received-again')).toMatchObject({ status: 'pending' });
   });
 
   it('leaves them apart when the user turned pairing off', async () => {
@@ -444,6 +558,80 @@ describe('undoNotificationAiReview: paired transfers', () => {
         ai: { applied: false, undone: true },
       });
     }
+  });
+
+  it('reopens a skipped copy of either half, even one that came before both', async () => {
+    sentAlert();
+    receivedAlert({ capturedAt: '2026-12-16T09:09:00.000Z' });
+    captures.get('received')!.capturedAt = '2026-12-16T09:09:00.000Z';
+    await apply([SENT, RECEIVED]);
+    // An earlier copy of MAE's alert, skipped against it.
+    sentAlert();
+    history.set('sent-copy', {
+      ...history.get('sent')!,
+      id: 'sent-copy',
+      capturedAt: '2026-12-16T08:35:00.000Z',
+      result: 'none',
+      transfer: undefined,
+      ai: {
+        decision: 'ignore',
+        reason: 'duplicate',
+        applied: true,
+        seen: false,
+        reviewedAt: NOW.toISOString(),
+      },
+    });
+    captures.set('sent-copy', {
+      id: 'sent-copy',
+      status: 'duplicate',
+      duplicateOf: 'sent',
+      capturedAt: '2026-12-16T08:35:00.000Z',
+    });
+    // Re-apply the pairing state the re-seed above overwrote.
+    history.set('sent', {
+      ...history.get('sent')!,
+      result: 'expense',
+      transactionId: 'tx1',
+      transfer: { withId: 'received', pairedAt: NOW.toISOString() },
+      ai: { decision: 'expense', applied: true, seen: false, reviewedAt: NOW.toISOString() },
+    });
+    Object.assign(captures.get('sent')!, {
+      status: 'logged',
+      reason: 'transfer',
+      transactionId: 'tx1',
+    });
+    jest
+      .mocked(paymentAlertCapturesRepository.listSince)
+      .mockImplementation(
+        (since) =>
+          [...captures.values()]
+            .filter((row) => String(row.capturedAt) >= since)
+            .map((row) => ({ ...row })) as never,
+      );
+
+    await undoNotificationAiReview('received', { ...deps(), deleteTransaction });
+
+    expect(captures.get('sent-copy')).toMatchObject({ status: 'pending', duplicateOf: null });
+    expect(history.get('sent-copy')).toMatchObject({ result: 'pending' });
+  });
+
+  it('turns the transfer back into the other half when that one has left history', async () => {
+    sentAlert();
+    receivedAlert();
+    await apply([SENT, RECEIVED]);
+    history.delete('sent');
+
+    await undoNotificationAiReview('received', { ...deps(), deleteTransaction });
+
+    expect(deleteTransaction).not.toHaveBeenCalled();
+    expect(transactions.get('tx1')).toMatchObject({
+      type: 'expense',
+      accountId: 'maybank',
+      fromAccountId: null,
+      toAccountId: null,
+    });
+    expect(captures.get('sent')).toMatchObject({ status: 'logged', transactionId: 'tx1' });
+    expect(captures.get('received')).toMatchObject({ status: 'pending', transactionId: null });
   });
 
   it('leaves the other half alone once it no longer shares the transfer', async () => {

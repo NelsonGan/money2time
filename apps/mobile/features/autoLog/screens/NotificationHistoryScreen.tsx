@@ -192,17 +192,20 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
   // While Undo runs, its transaction is already gone but history still lists the
   // result: hide that row until the notification is back in To review, so it
   // never flashes as an empty, uncategorised entry.
-  const [undoingId, setUndoingId] = useState<string | null>(null);
+  // A transfer's two halves go back together: both stay hidden until both are.
+  const [undoingIds, setUndoingIds] = useState<readonly string[]>([]);
   useEffect(() => {
     if (
-      undoingId &&
-      history.some((entry) => entry.id === undoingId && entry.result === 'pending')
+      undoingIds.length > 0 &&
+      undoingIds.every((id) =>
+        history.every((entry) => entry.id !== id || entry.result === 'pending'),
+      )
     ) {
-      setUndoingId(null);
+      setUndoingIds([]);
     }
-  }, [history, undoingId]);
+  }, [history, undoingIds]);
   const shown = (entry: NotificationScanHistoryEntry) =>
-    entry.id !== undoingId || entry.result === 'pending';
+    !undoingIds.includes(entry.id) || entry.result === 'pending';
   const aiDone = history.filter((entry) => isUnseenAiResult(entry) && shown(entry));
   // "Done by AI" moves to Recent once the user has been here and left.
   const aiDoneIds = useRef<string[]>([]);
@@ -263,7 +266,7 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
     setBusy(true);
     void triggerHaptic('selection');
     const snapshot = identity.current;
-    setUndoingId(entry.id);
+    setUndoingIds(entry.transfer ? [entry.id, entry.transfer.withId] : [entry.id]);
     try {
       const undone = await undoNotificationAiReview(entry.id, {
         appUserId: snapshot.user,
@@ -278,10 +281,10 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
           ...(entry.ai?.reason ? { reason: entry.ai.reason } : {}),
         });
       } else {
-        setUndoingId(null);
+        setUndoingIds([]);
       }
     } catch {
-      setUndoingId(null);
+      setUndoingIds([]);
       Alert.alert(
         I18n.t('payment_alerts.history_title'),
         I18n.t('payment_alerts.review_save_error'),
@@ -958,16 +961,18 @@ function SortedRow({
     !ignored && entry.transactionId ? transactionsRepository.getById(entry.transactionId) : null;
   const category = categories.find((item) => item.id === transaction?.categoryId);
   const account = accounts.find((item) => item.id === (transaction?.accountId ?? entry.accountId));
-  // Half of a transfer between the user's accounts: it reads as the transfer.
-  const transfer = transaction?.type === 'transfer' && !!entry.transfer;
+  // Half of a transfer between the user's accounts: it reads as the transfer,
+  // even before its rewritten row is saved.
+  const transfer = !ignored && !!entry.transfer;
   const accountName = (id: string | null | undefined) =>
     accounts.find((item) => item.id === id)?.name;
   // The accounts lead (where the money went); the app says which notification it was.
-  const transferRoute = transfer
-    ? [accountName(transaction?.fromAccountId), accountName(transaction?.toAccountId)]
-        .filter(Boolean)
-        .join(' → ')
-    : '';
+  const transferRoute =
+    transfer && transaction?.type === 'transfer'
+      ? [accountName(transaction?.fromAccountId), accountName(transaction?.toAccountId)]
+          .filter(Boolean)
+          .join(' → ')
+      : '';
   const title = ignored
     ? source
     : transfer

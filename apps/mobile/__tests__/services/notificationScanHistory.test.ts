@@ -187,3 +187,18 @@ it('caps unseen AI results and lets them age out after three days', async () => 
   // Three days old, a result no longer waits in Done by AI.
   expect(isUnseenAiResult(history.find((row) => row.id === '99')!)).toBe(false);
 });
+it('keeps the link between the two halves of a paired transfer, and drops it on reopening', async () => {
+  const link = { withId: '2', pairedAt: '2026-10-08T10:03:00.000Z', note: 'ALLY BANK' };
+  await recordNotificationScan('a', { ...entry(1), transactionId: 't', transfer: link });
+  await recordNotificationScan('a', {
+    ...entry(2, 'income'),
+    transfer: { withId: '', pairedAt: 'not a date' },
+  } as never);
+  const [second, first] = await readNotificationScanHistory('a');
+  expect(first.transfer).toEqual(link);
+  expect(second.transfer).toBeUndefined();
+
+  await recordNotificationScan('a', { ...first, result: 'pending' }, undefined, true);
+  const reopened = (await readNotificationScanHistory('a')).find((row) => row.id === '1');
+  expect(reopened?.transfer).toBeUndefined();
+});

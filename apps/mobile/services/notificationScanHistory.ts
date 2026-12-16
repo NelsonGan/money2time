@@ -62,6 +62,8 @@ export interface NotificationScanHistoryEntry {
 export interface NotificationTransferLink {
   withId: string;
   pairedAt: string;
+  /** The payee this notification named, to tell a repeat of it from another payment. */
+  note?: string | null;
 }
 function parseTransfer(raw: unknown): NotificationTransferLink | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -70,7 +72,11 @@ function parseTransfer(raw: unknown): NotificationTransferLink | null {
     row.withId &&
     typeof row.pairedAt === 'string' &&
     Number.isFinite(Date.parse(row.pairedAt))
-    ? { withId: row.withId, pairedAt: row.pairedAt }
+    ? {
+        withId: row.withId,
+        pairedAt: row.pairedAt,
+        ...(typeof row.note === 'string' && row.note ? { note: row.note } : {}),
+      }
     : null;
 }
 const LIMIT = 10;

@@ -288,28 +288,38 @@ interface PairedTransfer {
   currency: string;
 }
 
+/** Which half of a paired transfer a notification was, and the payee it named. */
+interface TransferHalf {
+  type: 'expense' | 'income';
+  note: string | null;
+}
+
 /**
  * Payments already logged from notifications (or another automation) around
  * `capturedAt`, as their transactions now read: an edited amount counts, a
- * deleted one is gone. `twins` are what a repeated alert would match; a
- * paired transfer stands for both its halves, money out of one account and
- * into the other. `sides` are the expenses and incomes a transfer's other
- * half could still turn into a transfer.
+ * deleted one is gone. `twins` are what a repeated alert would match;
+ * `transferTwins` are the ones that are a half of a paired transfer: money out
+ * of one account, or into the other, as that notification announced it.
+ * `sides` are the expenses and incomes a transfer's other half could still
+ * turn into a transfer.
  */
 function loggedNotificationsNear(
   capturedAt: string,
   paired: ReadonlyMap<string, PairedTransfer> = new Map(),
-): { twins: NotificationLogRef[]; sides: TransferSideRef[] } {
+  halfOf: (captureId: string) => TransferHalf | null = () => null,
+): { twins: NotificationLogRef[]; transferTwins: NotificationLogRef[]; sides: TransferSideRef[] } {
   const twins: NotificationLogRef[] = [];
+  const transferTwins: NotificationLogRef[] = [];
   const sides: TransferSideRef[] = [];
   const at = Date.parse(capturedAt);
-  if (Number.isNaN(at)) return { twins, sides };
+  if (Number.isNaN(at)) return { twins, transferTwins, sides };
   const since = new Date(at - NOTIFICATION_REPOST_WINDOW).toISOString();
   for (const capture of paymentAlertCapturesRepository.listSince(since)) {
     if (capture.status !== 'logged' || !capture.transactionId) continue;
     // listSince has no upper bound: skip later captures before reading their transactions.
     if (Date.parse(capture.capturedAt) - at > NOTIFICATION_REPOST_WINDOW) continue;
     const saved = transactionsRepository.getById(capture.transactionId);
+    if (!saved) continue;
     const base = {
       captureId: capture.id,
       sourceKey: capture.sourceKey,
@@ -321,7 +331,7 @@ function loggedNotificationsNear(
     const transfer =
       paired.get(capture.transactionId) ??
       (capture.reason === 'transfer' &&
-      saved?.type === 'transfer' &&
+      saved.type === 'transfer' &&
       saved.fromAccountId &&
       saved.toAccountId
         ? {
@@ -332,15 +342,28 @@ function loggedNotificationsNear(
           }
         : null);
     if (transfer) {
-      if (!saved) continue;
-      const money = { amount: transfer.amount, currency: transfer.currency, note: null };
-      twins.push(
-        { ...base, ...money, type: 'expense', accountId: transfer.fromAccountId },
-        { ...base, ...money, type: 'income', accountId: transfer.toAccountId },
-      );
+      const money = { amount: transfer.amount, currency: transfer.currency };
+      const out = {
+        ...base,
+        ...money,
+        type: 'expense' as const,
+        accountId: transfer.fromAccountId,
+      };
+      const into = { ...base, ...money, type: 'income' as const, accountId: transfer.toAccountId };
+      const half = halfOf(capture.id);
+      // Each notification repeats only its own half, with the payee it named.
+      // One no longer in history could be either: it stands for both.
+      const halves = half
+        ? [{ ...(half.type === 'expense' ? out : into), note: half.note }]
+        : [
+            { ...out, note: null },
+            { ...into, note: null },
+          ];
+      twins.push(...halves);
+      transferTwins.push(...halves);
       continue;
     }
-    if (!saved?.accountId || (saved.type !== 'expense' && saved.type !== 'income')) continue;
+    if (!saved.accountId || (saved.type !== 'expense' && saved.type !== 'income')) continue;
     twins.push({
       ...base,
       type: saved.type,
@@ -360,7 +383,7 @@ function loggedNotificationsNear(
       transactionId: capture.transactionId,
     });
   }
-  return { twins, sides };
+  return { twins, transferTwins, sides };
 }
 
 /** The local amount candidate matching AI's amount; AI may only pick, never invent, money. */
@@ -417,8 +440,29 @@ export function applyNotificationAiResults(
     // Halves still in To review that AI read as an expense or income but did
     // not log (the type is not set to log): a transfer's other half finishes them.
     const open = new Map<string, TransferSideRef>();
-    // Logged in this run, so a half that became a transfer stops counting as one.
+    // Logged or left for the user in this run: a half that became a transfer
+    // stops counting as either.
     const loggedNow = new Set<string>();
+    const keptNow = new Set<string>();
+    // The half of a paired transfer a notification in history was.
+    const halfOf = (id: string): TransferHalf | null => {
+      const row = latest.get(id);
+      return row?.transfer && (row.result === 'expense' || row.result === 'income')
+        ? { type: row.result, note: row.transfer.note ?? null }
+        : null;
+    };
+    // Only a half AI logged itself, still in history, is rewritten into a
+    // transfer: Undo can then put it back in To review. One the user confirmed
+    // by hand, an Apple Pay tap or one gone from history stays as it is.
+    const loggedByAi = (id: string) => {
+      const row = latest.get(id);
+      return (
+        !!row?.ai?.applied &&
+        !row.ai.undone &&
+        !row.transfer &&
+        (row.result === 'expense' || row.result === 'income')
+      );
+    };
     if (pairing) {
       const live = deps.getCurrent();
       for (const row of rows) {
@@ -460,12 +504,13 @@ export function applyNotificationAiResults(
     );
     for (const result of ordered) {
       if (!isCurrent()) break;
-      const entry = rows.find((row) => row.id === result.id && row.result === 'pending');
-      if (!entry || entry.ai) continue;
+      const entry = latest.get(result.id);
+      if (!entry || entry.result !== 'pending' || entry.ai) continue;
       const reviewedAt = now().toISOString();
       const stored = paymentAlertCapturesRepository.getById(entry.id);
       const keep = async (amount: NotificationAmount | null, categoryId?: string) => {
         summary.kept++;
+        keptNow.add(entry.id);
         await save({
           ...entry,
           ...(amount ? { selectedAmount: amount } : {}),
@@ -547,7 +592,7 @@ export function applyNotificationAiResults(
         named?.id ??
         suggestNotificationCategory(entry, type, live.categories, live.quickEntryPrefs);
       const note = result.note?.trim() || notificationNote(entry);
-      const near = loggedNotificationsNear(entry.capturedAt, paired);
+      const near = loggedNotificationsNear(entry.capturedAt, paired, halfOf);
       const twin =
         live.paymentAlertPrefs?.aiReview.skipDuplicates === false
           ? null
@@ -565,7 +610,9 @@ export function applyNotificationAiResults(
                 accountId: account.id,
                 note,
               },
-              near.twins,
+              // A type the user has not set to log is only checked against
+              // transfer halves; any other repeat stays theirs to decide.
+              logsType ? near.twins : near.transferTwins,
             );
       if (twin) {
         // Shown under "Sorted for you" as a duplicate; Undo brings it back to review.
@@ -606,7 +653,10 @@ export function applyNotificationAiResults(
         pairing && holdsMoney(account.id)
           ? findTransferCounterpart(
               side,
-              [...near.sides, ...open.values()].filter(
+              [
+                ...near.sides.filter((logged) => loggedByAi(logged.captureId)),
+                ...open.values(),
+              ].filter(
                 (candidate) =>
                   holdsMoney(candidate.accountId) &&
                   (!candidate.transactionId || !!live.updateTransaction),
@@ -628,12 +678,17 @@ export function applyNotificationAiResults(
           toAmount: null,
           accountAmount: null,
         };
+        const other = latest.get(counterpart.captureId);
+        // The payee each half named, so a repeat of it is still told apart
+        // from another payment of the same amount.
+        let otherNote = other ? notificationNote(other) : null;
         let transactionId: string;
         if (counterpart.transactionId && live.updateTransaction) {
           // The first half was logged already: it becomes the transfer, keeping
           // its id, day and anything attached to it.
           transactionId = counterpart.transactionId;
           if (loggedNow.delete(counterpart.captureId)) summary[counterpart.type]--;
+          otherNote = transactionsRepository.getById(transactionId)?.note ?? otherNote;
           live.updateTransaction(transactionId, transfer);
           paired.set(transactionId, { fromAccountId, toAccountId, ...amount });
           paymentAlertCapturesRepository.update(counterpart.captureId, { reason: 'transfer' });
@@ -671,6 +726,7 @@ export function applyNotificationAiResults(
             },
           );
           open.delete(counterpart.captureId);
+          if (keptNow.delete(counterpart.captureId)) summary.kept--;
         }
         await save({
           ...entry,
@@ -678,10 +734,9 @@ export function applyNotificationAiResults(
           selectedAmount: amount,
           accountId: account.id,
           transactionId,
-          transfer: { withId: counterpart.captureId, pairedAt: reviewedAt },
+          transfer: { withId: counterpart.captureId, pairedAt: reviewedAt, note },
           ai: { decision: type, applied: true, seen: false, reviewedAt },
         });
-        const other = latest.get(counterpart.captureId);
         if (other) {
           await save({
             ...other,
@@ -689,7 +744,7 @@ export function applyNotificationAiResults(
             selectedAmount: { amount: counterpart.amount, currency: counterpart.currency },
             accountId: counterpart.accountId,
             transactionId,
-            transfer: { withId: entry.id, pairedAt: reviewedAt },
+            transfer: { withId: entry.id, pairedAt: reviewedAt, note: otherNote },
             // Back under "Sorted for you", beside the half that completed it.
             ...(other.ai ? { ai: { ...other.ai, applied: true, seen: false, reviewedAt } } : {}),
           });
@@ -767,19 +822,31 @@ export function undoNotificationAiReview(
     if (!stored) throw new Error('notification_review_capture_missing');
     const transactionId = entry.transactionId ?? stored.transactionId;
     // The other half of a paired transfer, while it still shares the transaction.
-    const partnerEntry = entry.transfer
-      ? rows.find((row) => row.id === entry.transfer?.withId && row.result !== 'pending')
-      : undefined;
-    const partner = partnerEntry ? paymentAlertCapturesRepository.getById(partnerEntry.id) : null;
+    const partner = entry.transfer
+      ? paymentAlertCapturesRepository.getById(entry.transfer.withId)
+      : null;
     const partnerLinked =
-      !!partnerEntry &&
       !!partner &&
       !!transactionId &&
       partner.status === 'logged' &&
       partner.transactionId === transactionId;
+    const partnerEntry = partnerLinked
+      ? rows.find((row) => row.id === partner.id && row.result !== 'pending')
+      : undefined;
+    const saved = transactionId ? transactionsRepository.getById(transactionId) : null;
+    const updateTransaction = deps.getCurrent().updateTransaction;
+    // A half no longer in history could not be shown in To review: the
+    // transfer goes back to being that half alone, rather than deleted.
+    const keepPartner =
+      partnerLinked &&
+      !partnerEntry &&
+      !!saved &&
+      saved.type === 'transfer' &&
+      !!updateTransaction &&
+      (entry.result === 'expense' || entry.result === 'income');
     // Detach first: the delete's deferred cleanup only dismisses captures
     // still linked to the deleted transaction.
-    for (const detachId of partnerLinked && partnerEntry ? [id, partnerEntry.id] : [id]) {
+    for (const detachId of partnerEntry ? [id, partnerEntry.id] : [id]) {
       paymentAlertCapturesRepository.update(detachId, {
         status: 'pending',
         reason: 'mode_review',
@@ -787,21 +854,22 @@ export function undoNotificationAiReview(
         duplicateOf: null,
       });
     }
-    if (transactionId && transactionsRepository.getById(transactionId)) {
+    if (keepPartner && saved && transactionId && updateTransaction && partner) {
+      const partnerType = entry.result === 'income' ? 'expense' : 'income';
+      updateTransaction(transactionId, {
+        type: partnerType,
+        accountId: partnerType === 'expense' ? saved.fromAccountId : saved.toAccountId,
+        fromAccountId: null,
+        toAccountId: null,
+      });
+      paymentAlertCapturesRepository.update(partner.id, {
+        reason: partnerType === 'income' ? 'income' : 'auto',
+      });
+    } else if (saved && transactionId) {
       deps.deleteTransaction(transactionId);
     }
-    await recordNotificationScan(
-      deps.appUserId,
-      {
-        ...entry,
-        result: 'pending',
-        transactionId: null,
-        ai: { ...entry.ai, applied: false, seen: true, undone: true },
-      },
-      deps.generation,
-      true,
-    );
-    if (partnerLinked && partnerEntry) {
+    // The other half first, so the pair leaves "Sorted for you" together.
+    if (partnerEntry) {
       await recordNotificationScan(
         deps.appUserId,
         {
@@ -816,10 +884,26 @@ export function undoNotificationAiReview(
         true,
       );
     }
+    await recordNotificationScan(
+      deps.appUserId,
+      {
+        ...entry,
+        result: 'pending',
+        transactionId: null,
+        ai: { ...entry.ai, applied: false, seen: true, undone: true },
+      },
+      deps.generation,
+      true,
+    );
     // Alerts skipped as copies of this payment go back to review with it: with
     // the original undone, one of them may be the payment to keep.
-    const originals = new Set(partnerLinked && partnerEntry ? [id, partnerEntry.id] : [id]);
-    const since = Date.parse(stored.capturedAt) - NOTIFICATION_REPOST_WINDOW;
+    const originals = new Set(partnerEntry ? [id, partnerEntry.id] : [id]);
+    // From the earlier half: a copy of either may have come before it.
+    const since =
+      Math.min(
+        Date.parse(stored.capturedAt),
+        partnerEntry ? Date.parse(partnerEntry.capturedAt) : Infinity,
+      ) - NOTIFICATION_REPOST_WINDOW;
     if (!Number.isNaN(since)) {
       for (const twin of paymentAlertCapturesRepository.listSince(new Date(since).toISOString())) {
         if (twin.status !== 'duplicate' || !twin.duplicateOf || !originals.has(twin.duplicateOf))
