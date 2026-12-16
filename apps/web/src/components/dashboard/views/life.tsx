@@ -542,10 +542,12 @@ export function SplitsView() {
       ),
     [model.splitDebts, model.splitOwed, model.trips, model.txs, model.currency, model.raw],
   );
-  // The totals are every open share, each once (a bill can be in two albums).
-  const owed = model.splitDebts.reduce((s, debt) => s + debt.amountBase, 0);
-  const youOwe = model.splitOwed.reduce((s, debt) => s + debt.amountBase, 0);
-  const owingPeople = new Set(model.splitDebts.map((debt) => debt.key)).size;
+  // The totals are the app's Balances hero: each person's net, outside the
+  // shared albums, whose own balances are their groups' (listed above them).
+  const cents = (total: number) => Math.round(total * 100) / 100;
+  const owed = cents(people.reduce((s, p) => s + Math.max(0, p.net), 0));
+  const youOwe = cents(people.reduce((s, p) => s + Math.max(0, -p.net), 0));
+  const owingPeople = people.filter((p) => p.net > 0).length;
   const largest = [...people, ...albums].reduce((max, p) => Math.max(max, Math.abs(p.net)), 0);
   // Counted by share: a friend who paid in parts has a paid row per payment
   // and maybe one still owed, and is settled once nothing is owed. A bill a

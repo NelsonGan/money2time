@@ -23,7 +23,8 @@ const names: Record<string, string> = { me: 'Nelson', tess: 'Tess', ben: 'Ben' }
 const ctx = {
   selfId: 'me',
   nameOf: (id: string | null) => (id ? names[id] : 'Someone'),
-  money: (amount: number) => `RM${amount}`,
+  money: (amount: number, currency = 'MYR') =>
+    currency === 'MYR' ? `RM${amount}` : `${currency} ${amount}`,
   day: (date: string) => date,
 };
 
@@ -104,6 +105,22 @@ describe('the activity log, one line each', () => {
       text: 'Tess deleted Dinner · RM360',
       mine: 'Your share of RM120 is gone',
     });
+  });
+
+  it('says nothing went of the user’s on a bill they paid for others alone', () => {
+    const forOthers = { ...dinner(60, 'me'), shares: [{ memberId: 'tess', amount: 60 }] };
+    const deleted = entry({ kind: 'bill_deleted', bill: { before: forOthers, after: null } });
+    expect(describeActivity(deleted, ctx).mine).toBeNull();
+  });
+
+  it('says a share moved to another currency in each one’s own', () => {
+    const inBaht = (share: number) => ({ ...dinner(share * 3, 'tess', share), currency: 'THB' });
+    const changed = describeActivity(
+      entry({ bill: { before: dinner(90), after: inBaht(30) } }),
+      ctx,
+    );
+    expect(changed.mine).toBe('Your share RM30 → THB 30');
+    expect(changed.tone).toBe('out');
   });
 
   it('reads payments, members and settings', () => {

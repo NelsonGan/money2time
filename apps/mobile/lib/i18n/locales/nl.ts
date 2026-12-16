@@ -3317,6 +3317,8 @@ const nl = {
       leave_title: '{{name}} verlaten?',
       leave_message:
         'Hij gaat naar Gearchiveerd en wordt niet meer bijgewerkt. Jij houdt je transacties, en de anderen houden de groep en de rekeningen.',
+      leave_open_balance:
+        'Je bent hier nog geld schuldig, of iemand is jou nog iets schuldig. Verreken eerst.',
       end: 'Groep beëindigen',
       end_title: '{{name}} voor iedereen beëindigen?',
       end_message:

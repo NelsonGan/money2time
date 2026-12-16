@@ -3329,6 +3329,8 @@ const de = {
       leave_title: '{{name}} verlassen?',
       leave_message:
         'Sie kommt unter „Archiviert“ und wird nicht mehr aktualisiert. Du behältst deine Transaktionen, und die anderen behalten die Gruppe und ihre Rechnungen.',
+      leave_open_balance:
+        'Hier ist noch Geld offen, das du schuldest oder das man dir schuldet. Begleiche es zuerst.',
       end: 'Gruppe beenden',
       end_title: '{{name}} für alle beenden?',
       end_message:

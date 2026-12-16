@@ -38,7 +38,6 @@ import { AlbumMonthPicker } from '../components/AlbumMonthPicker';
 import { AlbumSharingCard } from '../components/AlbumSharingCard';
 import { SplitWithCard, type SplitWithRow } from '../components/SplitWithCard';
 import { useAlbumScope } from '../hooks/useAlbumGroup';
-import { useSharedAlbumsAllowed } from '../hooks/useSharedAlbumsAllowed';
 import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
 import {
   MAX_ALBUM_PEOPLE,
@@ -79,10 +78,6 @@ export function CreateAlbumScreen({
     () => parseSplitPresets(settings.splitPresetsJson),
     [settings.splitPresetsJson],
   );
-  // New Group is offered only to users on the shared-albums rollout; anyone
-  // can still join a group from a link.
-  const rolledOut = useSharedAlbumsAllowed();
-  const shareOffered = canShare && rolledOut;
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
 
@@ -114,17 +109,16 @@ export function CreateAlbumScreen({
   const [pickerOpen, setPickerOpen] = useState(false);
   // A group is a shared album, chosen by where it is made and never later.
   // It is made only once an account is signed in, and only while groups are
-  // offered (that can change while this screen is open: flags reload, the
-  // ledger changes).
-  const share = group && shareOffered && signedIn;
-  // New Group can no longer make one (flags reloaded, the ledger changed,
-  // Cloud Sync went off): the form closes rather than sit with a dead Create.
+  // offered (that can change while this screen is open: the ledger changes).
+  const share = group && canShare && signedIn;
+  // New Group can no longer make one (the ledger changed, Cloud Sync went
+  // off): the form closes rather than sit with a dead Create.
   const closedRef = useRef(false);
   useEffect(() => {
-    if (!group || shareOffered || closedRef.current) return;
+    if (!group || canShare || closedRef.current) return;
     closedRef.current = true;
     onClose();
-  }, [group, onClose, shareOffered]);
+  }, [group, onClose, canShare]);
   // Signed out, Create brings the sign-in at the foot of the form into view.
   const scrollRef = useRef<ComponentRef<typeof FormScrollView>>(null);
   // A shared album starts simplified (the Worker makes it so); off is the choice.
@@ -137,9 +131,9 @@ export function CreateAlbumScreen({
   const effectiveCoverUri = coverUri !== brokenCoverUri ? coverUri : null;
   const form = useFormValidation();
   const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
-  // Not a missing field: a group that can no longer be made (flags reloaded,
-  // Cloud Sync went off) closes the form, so Create just waits for that.
-  const groupUnavailable = group && !shareOffered;
+  // Not a missing field: a group that can no longer be made (Cloud Sync went
+  // off) closes the form, so Create just waits for that.
+  const groupUnavailable = group && !canShare;
 
   const pickCover = useCallback(async () => {
     void triggerHaptic('selection');

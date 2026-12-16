@@ -3302,6 +3302,8 @@ const ms = {
       leave_title: 'Keluar daripada {{name}}?',
       leave_message:
         'Kumpulan dipindahkan ke Diarkibkan dan tidak lagi dikemas kini. Anda menyimpan transaksi anda, dan yang lain menyimpan kumpulan dan bilnya.',
+      leave_open_balance:
+        'Anda masih berhutang atau ada orang berhutang kepada anda di sini. Selesaikan dahulu.',
       end: 'Tamatkan kumpulan',
       end_title: 'Tamatkan {{name}} untuk semua orang?',
       end_message:

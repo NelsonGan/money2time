@@ -123,6 +123,27 @@ test("a group is read as a phone reads it: bad rows and strangers' rows are left
   );
 });
 
+test("a share of someone not in the group drops that share, not the bill, as on a phone", () => {
+  const group = parseGroup({
+    album,
+    userId: "tess",
+    rows: [
+      member("m-owner", "Nelson", "owner", 0),
+      member("m-tess", "Tess", "tess", 1),
+      billData("dinner", "m-owner", { "m-owner": 30, "m-tess": 30, "m-who": 30 }),
+      // A payment whose id is a member's is one no phone counts.
+      { table: "album_settlements", id: "m-tess", data: { id: "m-tess", ledger_id: "bali", expense_id: "dinner", from_member: "m-tess", to_member: "m-owner", amount: 30, currency: "MYR", date: "2026-11-14", created_at: T, updated_at: T, deleted_at: null } },
+    ],
+  });
+  assert.ok(group);
+  assert.deepEqual(
+    group.bills.map((b) => [b.id, b.shares.map((share) => share.memberId)]),
+    [["dinner", ["m-owner", "m-tess"]]],
+  );
+  assert.deepEqual(group.payments, []);
+  assert.deepEqual(pairwiseDebts(openShares(group.bills, group.payments)), [{ from: "m-tess", to: "m-owner", currency: "MYR", amount: 30 }]);
+});
+
 test("an answer that is not a group reads as none, and the list keeps only albums", () => {
   assert.equal(parseGroup({ album, rows: [] }), null);
   assert.equal(parseGroup(null), null);

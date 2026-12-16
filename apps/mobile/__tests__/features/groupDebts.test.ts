@@ -891,6 +891,118 @@ describe('simplified debts, on many groups', () => {
   });
 });
 
+describe('debts, on many groups with payments already made', () => {
+  // Groups whose bills already have payments on them: past a share, on a
+  // deleted bill, on no bill, in another currency than the bill's.
+  const groups = randomGroups(300, 11).map((expenses, index) => {
+    let state = index + 1;
+    const random = () => {
+      state = (state * 1103515245 + 12345) & 0x7fffffff;
+      return state / 0x7fffffff;
+    };
+    const members = [...new Set(expenses.flatMap((item) => item.shares.map((s) => s.memberId)))];
+    const bills = expenses.map((item) => (random() < 0.1 ? { ...item, deletedAt: at } : item));
+    const settlements = Array.from({ length: Math.floor(random() * 4) }, (_, n) => {
+      const on = random() < 0.8 ? bills[Math.floor(random() * bills.length)] : null;
+      const from = members[Math.floor(random() * members.length)];
+      const to = members.filter((member) => member !== from)[0] ?? from;
+      return {
+        ...payment(`p${n}`, on?.id ?? null, from, to, (1 + Math.floor(random() * 3000)) / 100),
+        currency: on && random() < 0.9 ? on.currency : 'MYR',
+      };
+    }).filter((item) => item.fromMember !== item.toMember);
+    return { bills, settlements, members };
+  });
+  /** What each member gave less what they got, from the bills and payments themselves. */
+  const groupNets = (bills: AlbumExpense[], settlements: AlbumSettlement[]) => {
+    const debts: GroupDebt[] = [];
+    for (const item of bills) {
+      if (item.deletedAt) continue;
+      for (const share of item.shares) {
+        debts.push({
+          from: share.memberId,
+          to: item.paidBy,
+          currency: item.currency,
+          amount: share.amount,
+        });
+      }
+    }
+    for (const item of settlements) {
+      debts.push({
+        from: item.toMember,
+        to: item.fromMember,
+        currency: item.currency,
+        amount: item.amount,
+      });
+    }
+    return netsOf(debts);
+  };
+
+  it('keep what everyone gave and got, simplified or not', () => {
+    for (const { bills, settlements } of groups) {
+      const open = openShares(bills, settlements);
+      expect(netsOf(pairwiseDebts(open))).toEqual(groupNets(bills, settlements));
+      expect(netsOf(simplifyDebts(open))).toEqual(groupNets(bills, settlements));
+    }
+  });
+
+  it('pay any debt, in full or in part, moving only that line', () => {
+    let checked = 0;
+    for (const { bills, settlements } of groups) {
+      const open = openShares(bills, settlements);
+      for (const simplified of [true, false]) {
+        const debts = simplified ? simplifyDebts(open) : pairwiseDebts(open);
+        for (const debt of debts) {
+          for (const amount of [debt.amount, Math.max(0.01, Math.floor(debt.amount * 50) / 100)]) {
+            const payments = settleDebt(open, { ...debt, amount }, { simplified });
+            expect(paidFrom(payments, debt.from)).toBe(amount);
+            const now = openShares(bills, [
+              ...settlements,
+              ...recordedRows(payments, debt.currency, settlements.length),
+            ]);
+            const expected = debts
+              .map((item) =>
+                item === debt
+                  ? { ...item, amount: Math.round((item.amount - amount) * 100) / 100 }
+                  : item,
+              )
+              .filter((item) => item.amount > 0);
+            const left = simplified ? simplifyDebts(now) : pairwiseDebts(now);
+            expect(text(left).sort()).toEqual(text(expected).sort());
+            checked += 1;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(2000);
+  });
+
+  it('record any amount between two members as exactly that money', () => {
+    for (const [index, { bills, settlements, members }] of groups.entries()) {
+      if (members.length < 2) continue;
+      const open = openShares(bills, settlements);
+      const [from, to] = index % 2 ? members : [...members].reverse();
+      const amount = ((index * 37) % 9000) / 100 + 0.01;
+      for (const simplified of [true, false]) {
+        const rows = recordPaymentRows(
+          open,
+          { from, to, amount, currency: 'MYR' },
+          [],
+          Infinity,
+          simplified,
+        );
+        expect(moved(rows)).toEqual(
+          [
+            [from, Math.round(amount * 100)],
+            [to, -Math.round(amount * 100)],
+          ].sort(([a], [b]) => (a < b ? -1 : 1)),
+        );
+        expect(rows.every((row) => row.amount > 0 && row.from !== row.to)).toBe(true);
+      }
+    }
+  });
+});
+
 describe('a big album', () => {
   /** `people` sharing every bill evenly, each paid by one of them, nothing paid back yet. */
   function household(people: number, bills: number) {

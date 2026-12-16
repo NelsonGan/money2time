@@ -3301,6 +3301,7 @@ const es = {
       leave_title: '¿Salir de {{name}}?',
       leave_message:
         'Pasa a Archivados y deja de actualizarse. Conservas tus transacciones, y los demás conservan el grupo y sus cuentas.',
+      leave_open_balance: 'Aún debes dinero aquí o te lo deben. Salda primero.',
       end: 'Terminar grupo',
       end_title: '¿Terminar {{name}} para todos?',
       end_message:

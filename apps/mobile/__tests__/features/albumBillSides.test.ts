@@ -141,6 +141,10 @@ describe('albumBillSides', () => {
     expect(isBillPaymentEntry('b4:t:e333c45c')).toBe(true);
     expect(isBillPaymentEntry('b4')).toBe(false);
     expect(isBillPaymentEntry('3f1c2a9e-0b7d-4c1e-9a4b-2d6f8e1c0a55')).toBe(false);
+    // A recurring run's bill, and a payment of an act recorded together.
+    expect(isBillPaymentEntry('rr:rule1:2026-01-01')).toBe(false);
+    expect(isBillPaymentEntry('rr:rule1:2026-01-01:x:e333c45c')).toBe(true);
+    expect(isBillPaymentEntry('b4:t:rec-e333c45c.2')).toBe(true);
   });
 
   it("reads a bill in its entry's main currency", () => {

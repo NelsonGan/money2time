@@ -70,6 +70,7 @@ import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
+import { currencyOrder } from '~/features/transactions/lib/settleUp';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
@@ -117,6 +118,7 @@ import {
   AlbumBillSidesContext,
   type AlbumBillView,
   AlbumBillViewContext,
+  isBillPaymentEntry,
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
@@ -263,6 +265,7 @@ export function AlbumDetailScreen({
   const albumBills = useSharedAlbumBills(album, group, albumEntryIds, groupCategories);
   const {
     bills: sharedBills,
+    allBills: allSharedBills,
     settlements: sharedSettlements,
     billSides,
     othersBills,
@@ -606,12 +609,21 @@ export function AlbumDetailScreen({
     // The members and the language: the rows are written out in it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [group.share, group.self, group.members, recordings, I18n.locale]);
+  // A part of the user's share they paid is listed once, as its payment's
+  // row: its own entry (`<bill>:x:<payment>`) stays in their ledger.
   const listedTransactions = useMemo(
     () =>
-      othersBills.length > 0 || paymentRows.length > 0
-        ? sortTransactions([...albumTransactions, ...othersBills, ...paymentRows], 'date_desc')
+      group.share
+        ? sortTransactions(
+            [
+              ...albumTransactions.filter((t) => !isBillPaymentEntry(t.id)),
+              ...othersBills,
+              ...paymentRows,
+            ],
+            'date_desc',
+          )
         : albumTransactions,
-    [albumTransactions, othersBills, paymentRows],
+    [albumTransactions, group.share, othersBills, paymentRows],
   );
   // Where each payment the user is part of reached or left their accounts,
   // which its row names (and the sheet starts on when it is changed).
@@ -653,26 +665,29 @@ export function AlbumDetailScreen({
   const editingSide = editingPayment
     ? (paymentSideById?.get(editingPayment.settlementId) ?? null)
     : null;
-  // Each pair's own debts as they would be without the payment open, which
-  // the sheet's line says the changed one pays.
+  // The group's debts as they would be without the payment open, as the save
+  // works them out (`settleGroupDebt`): deleted bills' payments included.
   const editingDebts = useMemo(() => {
     if (!editingPayment) return { open: [], previous: [] };
     const undone = new Set(editingPayment.settlementIds);
     return {
       previous: sharedSettlements.filter((item) => undone.has(item.id)),
       open: openShares(
-        sharedBills,
+        allSharedBills,
         sharedSettlements.filter((item) => !undone.has(item.id)),
       ),
     };
-  }, [editingPayment, sharedBills, sharedSettlements]);
+  }, [editingPayment, allSharedBills, sharedSettlements]);
+  // The album's currencies as its Balances has them, the main one first: its
+  // bills', what is owed in, and the payment's own.
   const paymentCurrencies = useMemo(() => {
-    const codes = new Set(
-      sharedBills.filter((bill) => !bill.deletedAt).map((bill) => bill.currency),
-    );
+    const codes = new Set([
+      ...sharedBills.map((bill) => bill.currency),
+      ...editingDebts.open.map((share) => share.currency),
+    ]);
     if (editingPayment) codes.add(editingPayment.currency);
-    return [...codes].sort();
-  }, [editingPayment, sharedBills]);
+    return [...codes].sort(currencyOrder(settings.currencyCode));
+  }, [editingDebts.open, editingPayment, settings.currencyCode, sharedBills]);
   // Tapping one opens a read-only preview of who paid it and how it was
   // split: it has no entry of the user's to open.
   const { billPreview, showBillPreview, showOthersBill, closeBillPreview } = useAlbumBillPreview(

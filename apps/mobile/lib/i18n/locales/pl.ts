@@ -3296,6 +3296,8 @@ const pl = {
       leave_title: 'Opuścić {{name}}?',
       leave_message:
         'Grupa trafi do sekcji Zarchiwizowane i przestanie się aktualizować. Zachowujesz swoje transakcje, a pozostali zachowują grupę i jej rachunki.',
+      leave_open_balance:
+        'Masz tu jeszcze nierozliczone kwoty: jesteś komuś winien albo ktoś tobie. Najpierw rozlicz.',
       end: 'Zakończ grupę',
       end_title: 'Zakończyć {{name}} dla wszystkich?',
       end_message:

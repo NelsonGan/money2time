@@ -3261,6 +3261,8 @@ const vi = {
       leave_title: 'Rời {{name}}?',
       leave_message:
         'Nhóm sẽ chuyển vào mục Đã lưu trữ và ngừng cập nhật. Bạn giữ giao dịch của mình, còn những người khác giữ nhóm và các hóa đơn.',
+      leave_open_balance:
+        'Bạn vẫn còn nợ, hoặc có người còn nợ bạn, trong nhóm này. Hãy thanh toán trước.',
       end: 'Kết thúc nhóm',
       end_title: 'Kết thúc {{name}} cho mọi người?',
       end_message:

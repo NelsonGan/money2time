@@ -3322,6 +3322,7 @@ const fil = {
       leave_title: 'Umalis sa {{name}}?',
       leave_message:
         'Malilipat ito sa Naka-archive at hindi na mag-a-update. Mananatili sa iyo ang mga transaksyon mo, at mananatili sa iba ang grupo at ang mga bill nito.',
+      leave_open_balance: 'May utang ka pa rito, o may utang pa sa iyo. Mag-settle up muna.',
       end: 'Tapusin ang grupo',
       end_title: 'Tapusin ang {{name}} para sa lahat?',
       end_message:

@@ -47,7 +47,8 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "settle-up": "2026-12-06",
   "spending-map": "2026-12-06",
   "split-a-bill": "2026-12-06",
-  "split-a-trip": "2026-12-07",
+  "split-a-trip": "2026-12-16",
+  "split-costs-in-a-group": "2026-12-16",
   "tax-relief": "2026-12-16",
   "the-add-button": "2026-12-06",
   transfers: "2026-12-06",
@@ -66,7 +67,7 @@ const routes: Route[] = [
   {
     path: "/tutorials",
     changeFrequency: "monthly",
-    lastModified: "2026-12-06",
+    lastModified: "2026-12-16",
     priority: 0.9,
   },
   ...TUTORIALS.map(

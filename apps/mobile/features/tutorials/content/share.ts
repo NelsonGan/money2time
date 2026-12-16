@@ -134,7 +134,76 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-a-trip-6',
         title: 'Create it and invite them',
-        body: 'Sign in, name the group, and share the invite link from People. Friends join in the app or at group.money2time.com. Simplify group debts keeps the paybacks to as few as possible.',
+        body: 'Sign in, name the group, and share the invite link from People. Friends join in the app or at group.money2time.com. Split costs in a group shows the rest.',
+      },
+    ],
+  },
+  {
+    id: 'split-costs-in-a-group',
+    category: 'share',
+    title: 'Split costs in a group',
+    summary:
+      'Add bills with friends, see who owes whom in each currency, and settle up into the right account.',
+    keywords: [
+      'group',
+      'groups',
+      'shared album',
+      'splitwise',
+      'trip',
+      'who owes whom',
+      'settle up',
+      'payback',
+      'record a payment',
+      'simplify debts',
+      'exchange rate',
+      'foreign currency',
+      'leave group',
+    ],
+    steps: [
+      {
+        image: 'split-costs-in-a-group-1',
+        title: 'Add a bill to the group',
+        body: 'The plus on the group\u2019s page starts a bill split with everyone. Paid by says who covered it, and Just for me keeps a bill that was yours alone.',
+      },
+      {
+        image: 'split-costs-in-a-group-2',
+        title: 'Read where each bill stands',
+        body: 'You lend or You owe is what is still open on it for you, and Not involved marks the bills you are not on. Only your share counts as your spending.',
+      },
+      {
+        image: 'split-costs-in-a-group-3',
+        title: 'See who owes whom',
+        body: 'Balances adds up every bill and payment, each currency on its own, so baht is never added to ringgit. With Simplify on, it is the fewest payments that settle everyone.',
+      },
+      {
+        image: 'split-costs-in-a-group-4',
+        title: 'Settle a debt',
+        body: 'Tap a line and the payment opens filled in. Lower the amount for a part payment, and Received into or Paid from picks which of your accounts the money moved through.',
+      },
+      {
+        image: 'split-costs-in-a-group-5',
+        title: 'Set what really arrived',
+        body: 'When that account holds another currency, the line under it shows what the money comes to there. Tap it to type what really arrived, and your balance uses that rate.',
+      },
+      {
+        image: 'split-costs-in-a-group-6',
+        title: 'Record any payment',
+        body: 'Record is for money that changed hands between any two people, even more than was owed. Anything past the debt is owed back the other way.',
+      },
+      {
+        image: 'split-costs-in-a-group-7',
+        title: 'Fix or undo a payment',
+        body: 'Every payment is a row in Transactions. Tap it to change the amount or the account, or delete it for everyone.',
+      },
+      {
+        image: 'split-costs-in-a-group-8',
+        title: 'Simplify, leave or end it',
+        body: 'People turns Simplify group debts on or off for everyone. It is also where you leave the group, or end it if you started it: settle up first, as your copy stops updating.',
+      },
+      {
+        image: 'split-costs-in-a-group-9',
+        title: 'See your share in Insights',
+        body: 'Insights shows what each person spent: their share of every bill, whoever paid. Your own share also lands in your Insights and account balances.',
       },
     ],
   },

@@ -3153,6 +3153,7 @@ const zh = {
       leave: '退出群组',
       leave_title: '退出 {{name}}？',
       leave_message: '群组会移到“已归档”并停止更新。你的交易会保留，其他人也会保留群组和账单。',
+      leave_open_balance: '你在这个群组还有未结清的款项。请先结清。',
       end: '结束群组',
       end_title: '要为所有人结束“{{name}}”吗？',
       end_message: '没有人能再添加或修改账单。每个人的群组都会留在“已归档”，交易和欠款保持原样。',

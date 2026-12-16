@@ -19,6 +19,7 @@ import {
 } from '../lib/memberShare';
 import { othersBillRows, withBillAmounts } from '../lib/othersBills';
 import {
+  listGroupBills,
   listGroupExpenses,
   listGroupSettlements,
   subscribeAlbumGroups,
@@ -42,6 +43,8 @@ export function useSharedAlbumBills(
   const { rateTable, settings, getTrueHourlyRateForDate } = useApp();
   const groupId = group.share ? group.share.ledgerId : null;
   const bills = useSyncExternalStore(subscribeAlbumGroups, () => listGroupExpenses(groupId));
+  // Deleted ones too, for the debts: payments made on one stand (`openShares`).
+  const allBills = useSyncExternalStore(subscribeAlbumGroups, () => listGroupBills(groupId));
   // What is still owed on each bill, payments made on it set off.
   const settlements = useSyncExternalStore(subscribeAlbumGroups, () =>
     listGroupSettlements(groupId),
@@ -95,17 +98,15 @@ export function useSharedAlbumBills(
     () =>
       groupId && selfId
         ? new Map(
-            bills
-              .filter((bill) => !bill.deletedAt)
-              .map((bill) => [
-                bill.id,
-                groupBillShareEntry(
-                  bill,
-                  selfId,
-                  (memberId) =>
-                    names.get(memberId) || String(I18n.t('transactions.settleUp.someone')),
-                ),
-              ]),
+            bills.map((bill) => [
+              bill.id,
+              groupBillShareEntry(
+                bill,
+                selfId,
+                (memberId) =>
+                  names.get(memberId) || String(I18n.t('transactions.settleUp.someone')),
+              ),
+            ]),
           )
         : null,
     // The language: a nameless member reads "Someone" in it.
@@ -179,6 +180,7 @@ export function useSharedAlbumBills(
 
   return {
     bills,
+    allBills,
     settlements,
     names,
     billSides,

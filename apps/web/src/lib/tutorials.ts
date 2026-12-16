@@ -85,7 +85,8 @@ export const TUTORIAL_ICON: Record<string, ClayIconName> = {
   "change-the-bottom-bar": "nav/grid",
   "instalment-plans": "settings/instalments",
   "tax-relief": "settings/tax-relief",
-  "split-a-trip": "settings/groups",
+  "split-a-trip": "settings/albums",
+  "split-costs-in-a-group": "settings/groups",
   "spending-map": "ui/map",
   "web-dashboard": "insights/growth-analysis",
 };

@@ -151,11 +151,18 @@ export function RecordPaymentSheet({
 
   // Seeded as the sheet opens: the user pays whoever they owe the most; else
   // whoever owes the user the most pays them; else the user pays the first
-  // other member. Paybacks' account by default.
+  // other member. Amounts are compared within a currency only, the group's
+  // first currency (the main one) before the others. Paybacks' account by
+  // default.
   const opening = useRef<() => void>(() => {});
   opening.current = () => {
+    const rank = (code: string) => {
+      const index = currencies.indexOf(code);
+      return index < 0 ? currencies.length : index;
+    };
     const largest = (list: readonly GroupDebt[]) =>
-      [...list].sort((a, b) => b.amount - a.amount)[0] ?? null;
+      [...list].sort((a, b) => rank(a.currency) - rank(b.currency) || b.amount - a.amount)[0] ??
+      null;
     const owing = largest(debts.filter((debt) => debt.from === selfId));
     const owedBy = owing ? null : largest(debts.filter((debt) => debt.to === selfId));
     const first = members.find((member) => member.id !== selfId)?.id ?? null;
