@@ -474,7 +474,11 @@ test('a client listing a portless loopback callback signs in on any port, like C
     a.params.set('redirect_uri', callback);
     return a.authorize();
   };
-  for (const ok of ['http://localhost:54123/callback', 'http://127.0.0.1:8080/'])
+  for (const ok of [
+    'http://localhost:54123/callback',
+    'http://127.0.0.1:8080/',
+    'http://localhost:80/callback',
+  ])
     assert.equal((await authorize(ok)).status, 302, ok);
   for (const bad of [
     'http://localhost:54123/other',
@@ -1292,6 +1296,20 @@ test('question tools answer from the whole history in one call, as the app count
     [['Beans', 'year', 'Coffee']],
   );
   assert.equal((await call('list_recurring', { includeInactive: true })).rules.length, 2);
+  // Daily and weekly rules use the app's average month of 365.2425 / 12 days.
+  f.seed('recurring_rules', 'parking', {
+    ledger_id: 'default',
+    type: 'expense',
+    name: 'Parking',
+    amount: 100,
+    currency: 'MYR',
+    account_id: 'cash',
+    recurrence_pattern: 'daily',
+    recurrence_interval: 1,
+    is_active: 1,
+  });
+  const parking = (await call('list_recurring')).rules.find((r: { id: string }) => r.id === 'parking');
+  assert.equal(parking.per_month, 3043.69);
 
   // A found entry carries its revision, ready for an edit.
   const [snack] = (await call('find_transactions', { search: 'snack' })).transactions;

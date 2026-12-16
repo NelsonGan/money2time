@@ -71,7 +71,8 @@ function validCallback(value: unknown) {
 function listedCallback(uris: unknown[], redirect: string) {
   if (uris.includes(redirect)) return true;
   const u = new URL(redirect);
-  if (u.protocol !== 'http:' || !u.port) return false;
+  // URL drops a default port, so http://localhost:80/x has no port to clear.
+  if (u.protocol !== 'http:') return false;
   u.port = '';
   return uris.some((x) => typeof x === 'string' && URL.canParse(x) && new URL(x).href === u.href);
 }

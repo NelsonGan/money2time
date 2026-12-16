@@ -975,9 +975,11 @@ export async function budgetStatus(db: GroupDb, input: Input, clock: Clock = {})
 
 // ------------------------------------------------------------- recurring --
 
+// The app's average month, a Gregorian year over twelve (utils/recurringRules.ts).
+const DAYS_PER_MONTH = 365.2425 / 12;
 const PER_MONTH: Record<string, number> = {
-  daily: 365.25 / 12,
-  weekly: 365.25 / 12 / 7,
+  daily: DAYS_PER_MONTH,
+  weekly: DAYS_PER_MONTH / 7,
   monthly: 1,
   yearly: 1 / 12,
 };
