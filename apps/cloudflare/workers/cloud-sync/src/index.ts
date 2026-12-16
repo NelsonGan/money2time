@@ -1,6 +1,7 @@
 // Cloud Sync Worker. See README.md > Cloudflare > Cloud-sync Worker.
 //
 //   /mcp, /oauth/*, /.well-known/oauth-*  MCP and OAuth discovery (src/mcp)
+//   GET|PUT /upload/<secret>[/<file>]    receipt files for upload_receipts
 //   POST /v1/mcp               authorize, change access or disconnect a client
 //   /api/auth/*                 Better Auth (Apple, Google, email code; sending a code needs Turnstile)
 //   GET    /v1/account          who is signed in and whether the account is Pro
@@ -46,6 +47,7 @@ import { activeSession, reviewSite } from './mcp/access';
 import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
+import { uploadRoute } from './mcp/uploads';
 import { getAuth } from './auth';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
@@ -155,6 +157,12 @@ export default {
           const info = metadata(env, url.pathname);
           if (info) return info;
         }
+        if (url.pathname.startsWith('/upload/')) {
+          const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
+          if (env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success)
+            return json({ error: 'rate_limited' }, 429);
+          return await uploadRoute(request, url, env);
+        }
         if (url.pathname === '/mcp' || url.pathname.startsWith('/oauth/')) {
           const origin = request.headers.get('origin');
           if (
@@ -215,7 +223,7 @@ export default {
         Date.now() - RATE_LIMIT_ROW_TTL_MS,
       ),
       expiredInvitesStatement(env),
-      ...['mcp_reviews', 'mcp_grants', 'mcp_clients'].map((table) =>
+      ...['mcp_reviews', 'mcp_uploads', 'mcp_grants', 'mcp_clients'].map((table) =>
         env.AUTH_DB.prepare('DELETE FROM ' + table + ' WHERE expires_at < ?').bind(Date.now()),
       ),
       env.AUTH_DB.prepare('DELETE FROM album_push_events WHERE created_at < ?1').bind(

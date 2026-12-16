@@ -45,7 +45,18 @@ export function fixture() {
     newer_column: 'preserved',
   });
   const notices: string[] = [];
+  const media = new Map<string, { bytes: Uint8Array; contentType?: string }>();
   const env = {
+    MEDIA: {
+      async head(key: string) {
+        return media.has(key) ? { key } : null;
+      },
+      async put(key: string, value: ArrayBuffer | ReadableStream, options?: any) {
+        const bytes = new Uint8Array(await new Response(value).arrayBuffer());
+        media.set(key, { bytes, contentType: options?.httpMetadata?.contentType });
+        return { key };
+      },
+    },
     BETTER_AUTH_URL: 'https://sync.example',
     MCP_ORIGIN: origin,
     BETTER_AUTH_SECRET: 'fixture-secret-for-the-cloud-sync-worker',
@@ -157,6 +168,7 @@ export function fixture() {
     decide,
     link,
     notices,
+    media,
     close() {
       globalThis.fetch = original;
       auth.close();

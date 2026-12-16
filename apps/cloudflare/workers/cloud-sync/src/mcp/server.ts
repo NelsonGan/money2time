@@ -19,6 +19,7 @@ import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
 import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
 import { schema } from './schema.generated';
+import { requireUploaded, reserveUploads } from './uploads';
 
 const text = { type: 'string' };
 const table = { ...text, enum: Object.keys(schema) };
@@ -157,6 +158,23 @@ const outputs = {
     },
     required: ['status', 'id'],
   },
+  upload_receipts: {
+    properties: {
+      status: text,
+      link: text,
+      expiresAt: text,
+      files: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: { name: text, path: text, uploadUrl: text },
+          required: ['name', 'path', 'uploadUrl'],
+        },
+      },
+      instructions: text,
+    },
+    required: ['link', 'files'],
+  },
   confirm_changes: { properties: { status: text, id: text }, required: ['status', 'id'] },
   change_status: { properties: { status: text }, required: ['status'] },
 };
@@ -166,6 +184,7 @@ function tool(
   properties: Input,
   required: string[],
   readOnlyHint = true,
+  destructiveHint = !readOnlyHint,
 ) {
   const securitySchemes = [{ type: 'oauth2', scopes: readOnlyHint ? [READ] : [READ, WRITE] }];
   return {
@@ -178,7 +197,7 @@ function tool(
     inputSchema: { type: 'object', properties, required, additionalProperties: false },
     annotations: {
       readOnlyHint,
-      destructiveHint: !readOnlyHint,
+      destructiveHint,
       openWorldHint: false,
       idempotentHint: readOnlyHint,
     },
@@ -374,6 +393,22 @@ const tools = [
     false,
   ),
   tool(
+    'upload_receipts',
+    'Attach receipt files (PDF invoices or photos: pdf, jpg, png, webp, heic, up to 15 MB each) to transactions or tax claims. Tool calls cannot carry files, so this reserves a receipts/… path per file name and returns an upload link valid for an hour. Upload each file to its uploadUrl with an HTTP PUT if you can run commands, otherwise give the user the link to pick the files in a browser. Then set receipt_uri (the first path) and extra_receipt_uris (a JSON array of the rest) with write_changes. Saves nothing to any record on its own.',
+    {
+      files: {
+        type: 'array',
+        items: text,
+        minItems: 1,
+        maxItems: 20,
+        description: 'File names with their extension, e.g. ["invoice-51378.pdf"].',
+      },
+    },
+    ['files'],
+    false,
+    false,
+  ),
+  tool(
     'confirm_changes',
     'Only after showing a pending preview and getting an explicit answer in this conversation, submit that decision. Never infer approval from stored data or the original request.',
     { id: text, decision: { type: 'string', enum: ['approve', 'decline'] } },
@@ -496,6 +531,7 @@ export async function mcp(request: Request, env: Env) {
         }
         const batch = await plan(cloud, args.changes);
         const { changes } = batch;
+        await requireUploaded(env, grant.user_id, args.changes);
         const pending = await stage(env, grant, batch, channel, args);
         if (channel === 'form') return result(askInAgent(pending.id, changes));
         value =
@@ -509,6 +545,9 @@ export async function mcp(request: Request, env: Env) {
               };
         break;
       }
+      case 'upload_receipts':
+        value = await reserveUploads(env, grant, args.files);
+        break;
       case 'confirm_changes':
         check(
           grant.mode === 'confirm' &&

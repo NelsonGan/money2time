@@ -120,7 +120,7 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 13);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 14);
   assert.equal((await call('describe_data')).tables.length, 23);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
@@ -809,7 +809,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 12);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 13);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
@@ -1574,4 +1574,120 @@ test('question tools follow the app on runs, shared trips, deleted categories, f
     ).json();
     assert.equal(res.result.isError, true, JSON.stringify(args));
   }
+});
+
+test('upload_receipts stores PDFs and photos the user or agent uploads, and write_changes attaches them only once they arrive', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const listed = (await (await rpc('tools/list')).json()).result.tools;
+  const tool = listed.find((x: any) => x.name === 'upload_receipts');
+  assert.equal(tool.annotations.destructiveHint, false);
+  assert.match(
+    (
+      await (
+        await rpc('tools/call', { name: 'upload_receipts', arguments: { files: ['notes.docx'] } })
+      ).json()
+    ).result.content[0].text,
+    /Unsupported file/,
+  );
+  const reserved = await call('upload_receipts', {
+    files: ['invoice-51378.pdf', 'gym <card>.JPEG'],
+  });
+  assert.equal(reserved.status, 'waiting');
+  const [pdf, photo] = reserved.files;
+  assert.match(pdf.path, /^receipts\/[0-9a-f-]{36}\.pdf$/);
+  assert.match(photo.path, /^receipts\/[0-9a-f-]{36}\.jpg$/);
+  assert.ok(reserved.link.startsWith(origin + '/upload/'));
+  assert.equal(pdf.uploadUrl, reserved.link + '/' + pdf.path.slice('receipts/'.length));
+
+  // The page lists each file, escaped, with a picker that uploads to its slot.
+  const page = await f.send(new URL(reserved.link).pathname);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /invoice-51378\.pdf/);
+  assert.match(html, /gym &lt;card&gt;\.JPEG/);
+  assert.match(page.headers.get('content-security-policy')!, /connect-src 'self'/);
+
+  // A write naming a reserved file that has not arrived is refused.
+  const attach = {
+    op: 'update',
+    table: 'transactions',
+    id: 'lunch',
+    rev: 'old',
+    values: { receipt_uri: pdf.path, extra_receipt_uris: JSON.stringify([photo.path]) },
+  };
+  const early = await (
+    await rpc('tools/call', { name: 'write_changes', arguments: { changes: [attach] } })
+  ).json();
+  assert.ok(early.result.isError);
+  assert.match(early.result.content[0].text, /Not uploaded yet: receipts\//);
+
+  // curl and browsers declare the length; Node's Request does not.
+  const put = (url: string, body: Uint8Array, headers: Record<string, string> = {}) =>
+    f.send(new URL(url).pathname, {
+      method: 'PUT',
+      body,
+      headers: { 'content-length': String(body.byteLength), ...headers },
+    });
+  const pdfBytes = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n%%EOF\n');
+  const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  // Bytes that are not what the name says, another site's page, and a slot
+  // that was never reserved are refused.
+  assert.equal((await put(pdf.uploadUrl, jpegBytes)).status, 415);
+  assert.equal(
+    (await put(pdf.uploadUrl, pdfBytes, { origin: 'https://evil.example' })).status,
+    403,
+  );
+  assert.equal(
+    (await put(reserved.link + '/00000000-0000-4000-8000-000000000000.pdf', pdfBytes)).status,
+    404,
+  );
+  assert.equal(f.media.size, 0);
+
+  // curl -T (no Origin) and the page (same origin) both store the file.
+  assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 200);
+  assert.equal((await put(photo.uploadUrl, jpegBytes, { origin })).status, 200);
+  const stored = f.media.get('u/lee/' + pdf.path)!;
+  assert.equal(stored.contentType, 'application/pdf');
+  assert.deepEqual(stored.bytes, pdfBytes);
+  assert.equal(f.media.get('u/lee/' + photo.path)!.contentType, 'image/jpeg');
+  assert.match(await (await f.send(new URL(reserved.link).pathname)).text(), /Uploaded/);
+
+  const proposal = await call('write_changes', { changes: [attach] });
+  assert.equal(
+    (await call('confirm_changes', { id: proposal.id, decision: 'approve' })).status,
+    'applied',
+  );
+  const row = JSON.parse(
+    String(f.cloud.prepare("SELECT data FROM sync_rows WHERE row_id='lunch'").get()!.data),
+  );
+  assert.equal(row.receipt_uri, pdf.path);
+  assert.deepEqual(JSON.parse(row.extra_receipt_uris), [photo.path]);
+
+  // The link ends with its hour, or when the user disconnects the assistant.
+  f.auth.prepare('UPDATE mcp_uploads SET expires_at=0').run();
+  assert.equal((await f.send(new URL(reserved.link).pathname)).status, 404);
+  assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 404);
+});
+
+test('a read-only connection cannot reserve uploads and a disconnected one cannot receive them', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const { files } = await call('upload_receipts', { files: ['receipt.png'] });
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  f.auth.prepare("UPDATE mcp_grants SET mode='read'").run();
+  const send = () =>
+    f.send(new URL(files[0].uploadUrl).pathname, {
+      method: 'PUT',
+      body: png,
+      headers: { 'content-length': String(png.byteLength) },
+    });
+  assert.equal((await send()).status, 404);
+  f.auth.prepare("UPDATE mcp_grants SET mode='confirm'").run();
+  assert.equal((await send()).status, 200);
+  const grant = f.auth.prepare('SELECT id FROM mcp_grants').get()!.id;
+  assert.equal((await f.decide(String(grant), 'disconnect', 'connections')).status, 200);
+  assert.equal((await send()).status, 404);
 });

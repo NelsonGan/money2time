@@ -28,7 +28,7 @@ export const KNOWN_MEDIA_FOLDERS: ReadonlySet<string> = new Set([
   'receipts',
   'subscription-logos',
 ]);
-const MAX_BYTES = 15 * 1024 * 1024;
+export const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 const MAX_EXISTS_BATCH = 100;
 const CONTENT_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -161,7 +161,7 @@ export async function putMedia(
   if (!Number.isFinite(length) || length <= 0 || !request.body) {
     return json({ error: 'length_required' }, 411);
   }
-  if (length > MAX_BYTES) return json({ error: 'too_large' }, 413);
+  if (length > MAX_MEDIA_BYTES) return json({ error: 'too_large' }, 413);
   const key = mediaKey(space, path);
   let counted: 'replaced' | 'counted' | 'full';
   let body: ArrayBuffer | ReadableStream = request.body;
