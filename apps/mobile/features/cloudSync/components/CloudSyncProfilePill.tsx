@@ -1,6 +1,6 @@
-import { Check, ChevronRight, Cloud, CloudOff, RefreshCw } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -9,9 +9,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
-import { useCloudSync, useCloudSyncEnabled } from '../CloudSyncContext';
-import { profileSyncState } from '../lib/profileStatus';
-import { Spinning } from './SyncStatusView';
+import { CloudSyncStateIcon, useCloudSyncState } from './CloudSyncStateIcon';
 
 /**
  * Cloud Sync's shortcut on the Settings profile card: a pill under the name
@@ -20,45 +18,13 @@ import { Spinning } from './SyncStatusView';
  * Settings tile carries it.
  */
 export function CloudSyncProfilePill({ onPress }: { onPress: () => void }) {
-  const enabled = useCloudSyncEnabled();
-  const { status, isSyncing, lastError, linked, phoneLimited } = useCloudSync();
+  const state = useCloudSyncState();
   const colors = useThemeColors();
-  const state = enabled
-    ? profileSyncState({ status, isSyncing, lastError, linked, phoneLimited })
-    : null;
   if (!state) return null;
 
   const title = I18n.t('cloud_sync.tile_label');
-  const statusText = state.statusKey ? I18n.t(`cloud_sync.${state.statusKey}`) : null;
-
-  const tint =
-    state.tone === 'on'
-      ? colors.success
-      : state.tone === 'busy' || state.tone === 'action'
-        ? colors.primary
-        : colors.textMuted;
+  const { statusText, tint } = state;
   const background = withColorAlpha(tint, tint === colors.primary ? 0.1 : 0.12);
-
-  const icon =
-    state.tone === 'busy' ? (
-      <Spinning>
-        <RefreshCw size={13} color={tint} strokeWidth={2.4} />
-      </Spinning>
-    ) : state.tone === 'problem' ? (
-      <CloudOff size={14} color={tint} strokeWidth={2.2} />
-    ) : (
-      <View>
-        <Cloud size={15} color={tint} strokeWidth={2.2} />
-        {state.tone === 'on' ? (
-          <View
-            className="absolute -bottom-0.5 -right-1 h-[9px] w-[9px] items-center justify-center rounded-full"
-            style={{ backgroundColor: colors.success }}
-          >
-            <Check size={7} color="#fff" strokeWidth={4} />
-          </View>
-        ) : null}
-      </View>
-    );
 
   return (
     <Pressable
@@ -77,7 +43,7 @@ export function CloudSyncProfilePill({ onPress }: { onPress: () => void }) {
       className="mt-2 flex-row items-center gap-1.5 self-start rounded-full py-1 pl-2.5 pr-1.5 active:opacity-70"
       style={{ backgroundColor: background, maxWidth: '100%' }}
     >
-      {icon}
+      <CloudSyncStateIcon tone={state.tone} tint={tint} />
       <Text variant="caption" numberOfLines={1} className="shrink text-xs">
         <Text variant="caption" className="text-xs" style={{ fontFamily: FONT.bold }}>
           {title}

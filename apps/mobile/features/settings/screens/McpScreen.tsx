@@ -11,27 +11,93 @@ import {
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
+import {
+  CloudSyncStateIcon,
+  useCloudSyncState,
+} from '~/features/cloudSync/components/CloudSyncStateIcon';
 import { AI_LINKS, openAssistant } from '~/features/settings/lib/assistantLinks';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { withColorAlpha } from '~/utils/color';
 
 const origin = 'https://mcp.money2time.com';
 const endpoint = origin + '/mcp';
 
-function Step({ number, text, children }: { number: number; text: string; children?: ReactNode }) {
+function Step({
+  number,
+  text,
+  done = false,
+  children,
+}: {
+  number: number;
+  text: string;
+  /** Swaps the number for a green check. */
+  done?: boolean;
+  children?: ReactNode;
+}) {
+  const colors = useThemeColors();
   return (
     <View className="flex-row items-start gap-3">
-      <View className="size-7 items-center justify-center rounded-full bg-primary/10">
-        <Text variant="bodyStrong" tone="primary">
-          {number}
-        </Text>
+      <View
+        className="size-7 items-center justify-center rounded-full"
+        style={{ backgroundColor: withColorAlpha(done ? colors.success : colors.primary, 0.12) }}
+      >
+        {done ? (
+          <Check size={16} color={colors.success} strokeWidth={3} />
+        ) : (
+          <Text variant="bodyStrong" tone="primary">
+            {number}
+          </Text>
+        )}
       </View>
       <View className="flex-1 gap-2 pt-0.5">
         <Text variant="body">{text}</Text>
         {children}
       </View>
     </View>
+  );
+}
+
+/** Step 1's link to Cloud Sync, with its live status so the user sees whether it's on. */
+function CloudSyncStatusRow({ onPress }: { onPress: () => void }) {
+  const state = useCloudSyncState();
+  const colors = useThemeColors();
+  const title = I18n.t('cloud_sync.tile_label');
+  const statusText = state?.statusText;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        statusText ? I18n.t('cloud_sync.profile_a11y_label', { status: statusText }) : title
+      }
+      accessibilityHint={I18n.t('cloud_sync.profile_a11y_hint')}
+      accessibilityState={{ busy: state?.tone === 'busy' }}
+      testID="mcp-cloud-sync"
+      onPress={() => {
+        void triggerHaptic('selection');
+        onPress();
+      }}
+      className="min-h-14 flex-row items-center gap-3 rounded-2xl border border-border/50 bg-background pl-3 pr-2 active:opacity-70"
+    >
+      {state ? (
+        <View
+          className="size-8 items-center justify-center rounded-full"
+          style={{ backgroundColor: withColorAlpha(state.tint, 0.12) }}
+        >
+          <CloudSyncStateIcon tone={state.tone} tint={state.tint} />
+        </View>
+      ) : null}
+      <Text variant="bodyStrong" numberOfLines={1} className="flex-1">
+        {title}
+      </Text>
+      {state && statusText ? (
+        <Text variant="body" numberOfLines={1} className="shrink" style={{ color: state.tint }}>
+          {statusText}
+        </Text>
+      ) : null}
+      <ChevronRight size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -48,6 +114,7 @@ export function McpScreen({
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
   const colors = useThemeColors();
+  const syncState = useCloudSyncState();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -99,17 +166,8 @@ export function McpScreen({
             ))}
           </View>
           <View className="gap-4 rounded-3xl border border-border/50 bg-card p-4">
-            <Step number={1} text={I18n.t('mcp.sync')}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={onOpenCloudSync}
-                className="min-h-10 flex-row items-center gap-1"
-              >
-                <Text variant="bodyStrong" tone="primary">
-                  {I18n.t('cloud_sync.title')}
-                </Text>
-                <ChevronRight size={16} color={colors.primary} />
-              </Pressable>
+            <Step number={1} text={I18n.t('mcp.sync')} done={syncState?.tone === 'on'}>
+              <CloudSyncStatusRow onPress={onOpenCloudSync} />
             </Step>
             <Step number={2} text={I18n.t('mcp.add')}>
               <View className="min-h-14 flex-row items-center rounded-2xl border border-border/50 bg-background pl-3 pr-1">
