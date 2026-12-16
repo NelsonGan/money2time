@@ -232,18 +232,23 @@ CREATE INDEX IF NOT EXISTS mcp_reviews_expiry ON mcp_reviews(expires_at);
 CREATE INDEX IF NOT EXISTS mcp_grants_expiry ON mcp_grants(expires_at);
 CREATE INDEX IF NOT EXISTS mcp_clients_expiry ON mcp_clients(expires_at);
 -- Receipt files an MCP client reserved (upload_receipts): the hashed link
--- secret, the media path the file goes to, and when it arrived.
+-- secret, the media path the file goes to, when it arrived and when a write
+-- first named it (after which it can no longer be replaced). A row outlives
+-- its grant so the daily sweep can still delete a file nothing attached.
 CREATE TABLE IF NOT EXISTS mcp_uploads (
   link TEXT NOT NULL,
   path TEXT NOT NULL,
-  grant_id TEXT NOT NULL REFERENCES mcp_grants(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  grant_id TEXT REFERENCES mcp_grants(id) ON DELETE SET NULL,
   name TEXT NOT NULL,
   sort_order INTEGER NOT NULL,
   uploaded_at INTEGER,
+  proposed_at INTEGER,
   expires_at INTEGER NOT NULL,
   PRIMARY KEY (link, path)
 );
 CREATE INDEX IF NOT EXISTS mcp_uploads_grant ON mcp_uploads(grant_id);
+CREATE INDEX IF NOT EXISTS mcp_uploads_user_path ON mcp_uploads(user_id, path);
 CREATE INDEX IF NOT EXISTS mcp_uploads_expiry ON mcp_uploads(expires_at);
 
 -- Credentials can be requested before the user chooses which copy to keep.

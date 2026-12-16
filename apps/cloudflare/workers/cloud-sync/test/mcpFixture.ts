@@ -56,6 +56,9 @@ export function fixture() {
         media.set(key, { bytes, contentType: options?.httpMetadata?.contentType });
         return { key };
       },
+      async delete(key: string) {
+        media.delete(key);
+      },
     },
     BETTER_AUTH_URL: 'https://sync.example',
     MCP_ORIGIN: origin,

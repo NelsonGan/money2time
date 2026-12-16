@@ -194,6 +194,40 @@ export async function putMedia(
   return json({ ok: true });
 }
 
+/**
+ * Stores bytes already read and checked (an MCP receipt upload), counted
+ * against the quota as putMedia counts them. Returns false when the space is full.
+ */
+export async function storeMedia(
+  env: Env,
+  space: MediaSpace,
+  path: string,
+  bytes: ArrayBuffer,
+): Promise<boolean> {
+  const contentType = contentTypeFor(path);
+  if (!isValidAssetPath(path) || !isKnownMediaFolder(path) || !contentType) {
+    throw new Error('bad_path');
+  }
+  const key = mediaKey(space, path);
+  const counted = await countNewImage(env, space, key);
+  if (counted === 'full') return false;
+  try {
+    await withR2Retry(() => env.MEDIA.put(key, bytes, { httpMetadata: { contentType } }));
+  } catch (error) {
+    if (counted === 'counted') await adjustCount(env, space, -1);
+    throw error;
+  }
+  return true;
+}
+
+/** Deletes one stored file and gives its place in the quota back. */
+export async function deleteMedia(env: Env, space: MediaSpace, path: string): Promise<void> {
+  const key = mediaKey(space, path);
+  if (!(await withR2Retry(() => env.MEDIA.head(key)))) return;
+  await withR2Retry(() => env.MEDIA.delete(key));
+  await adjustCount(env, space, -1);
+}
+
 /** At most this many images per space, a backstop against runaway uploads. */
 const MAX_OBJECTS = 20_000;
 

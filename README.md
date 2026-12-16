@@ -1083,14 +1083,17 @@ these converted values. Changing an account currency requires converting its
 history in the same batch. Use the phone for larger conversions.
 
 Receipt files go through `upload_receipts`, since tool calls carry text, not
-files. An agent that runs commands sends each file to its upload URL; otherwise
-you open the link and pick the files. They land in your cloud copy's media,
-where the phone keeps its own receipts, and reach the phone when
-`write_changes` sets `receipt_uri` and `extra_receipt_uris` to the returned
-paths, under the usual confirmation. A write naming a reserved file that has
-not arrived is refused, and each file must match its extension. The link stops
-working after an hour, when access drops to read only, or when you disconnect
-the assistant.
+files. An agent that runs commands sends each file with
+`curl --fail-with-body -sS -T <file> <uploadUrl>`; otherwise you open the link
+and pick the files. They land in your cloud copy's media, where the phone keeps
+its own receipts, and reach the phone when `write_changes` sets `receipt_uri`
+and `extra_receipt_uris` to the returned paths, under the usual confirmation.
+A write that points a row at a file your cloud copy does not hold is refused,
+and each file must match its extension. Once a write names a file it can no
+longer be replaced. The link stops working after an hour, when access drops to
+read only, or when you disconnect the assistant; the next day, files uploaded
+but never named in a write are deleted. A connection can hold up to 100 open
+uploads.
 
 Transaction dates are local. Recurring income and expenses need both an account
 and a category. Use the first day of the week, month key or year for the budget

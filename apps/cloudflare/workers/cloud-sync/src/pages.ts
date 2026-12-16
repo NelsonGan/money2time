@@ -1,9 +1,11 @@
 // The web pages this Worker serves people (the rest of it is JSON for the
-// app): the page a shared ledger's invite link opens, and the one a broken
-// invite link gets. A shared album's links open on the website instead.
+// app): the page a shared ledger's invite link opens, the one a broken
+// invite link gets, and the page an MCP receipt upload link opens. A shared
+// album's links open on the website instead.
 // Styled as money2time.com (brand.ts); one self-contained document each, with
-// no script or asset of its own beyond the site's fonts and media bucket.
-
+// no asset of its own beyond the site's fonts and media bucket. A page with a
+// script runs it under a per-response nonce, and only the upload page may
+// connect anywhere (its own origin, to send the files).
 import {
   APP_STORE_URL,
   DARK,
@@ -184,7 +186,8 @@ export interface UploadSlot {
   name: string;
   /** Same-origin path the file is PUT to. */
   url: string;
-  uploaded: boolean;
+  /** waiting: no file yet; uploaded: can be replaced; attached: a write named it, so it is fixed. */
+  state: 'waiting' | 'uploaded' | 'attached';
   /** The file picker's accept list, e.g. `.pdf`. */
   accept: string;
 }
@@ -202,19 +205,29 @@ export function uploadPageHtml(
     const body = `<section class="card">
   <div class="mascot"><img src="${MASCOT_THINKING_URL}" alt="" width="116" height="116"></div>
   <p class="eyebrow">Receipt upload</p>
-  <h1>This upload link has expired</h1>
-  <p class="lede">Upload links work for an hour. Ask your assistant for a new one.</p>
+  <h1>This upload link no longer works</h1>
+  <p class="lede">Upload links work for an hour, and stop when your assistant's access changes. Ask your assistant for a new one.</p>
 </section>`;
-    return { html: shell({ title: 'Upload link expired · Money2Time', body }), headers: headers() };
+    return {
+      html: shell({ title: 'Upload link not working · Money2Time', body }),
+      headers: headers(),
+    };
   }
   const rows = slots
-    .map(
-      (slot) => `<li${slot.uploaded ? ' class="done"' : ''}>
-    <span class="name">${escapeHtml(slot.name)}</span>
-    <span class="state">${slot.uploaded ? 'Uploaded' : ''}</span>
-    <label class="pick">${slot.uploaded ? 'Replace' : 'Choose file'}<input type="file" accept="${escapeHtml(slot.accept)}" data-url="${escapeHtml(slot.url)}" aria-label="Choose ${escapeHtml(slot.name)}"></label>
-  </li>`,
-    )
+    .map((slot) => {
+      const label = escapeHtml(slot.name);
+      const done = slot.state !== 'waiting';
+      const status = { waiting: '', uploaded: 'Uploaded', attached: 'Attached' }[slot.state];
+      const picker =
+        slot.state === 'attached'
+          ? ''
+          : `<label class="pick">${done ? 'Replace' : 'Choose file'}<input type="file" accept="${escapeHtml(slot.accept)}" data-url="${escapeHtml(slot.url)}" aria-label="Choose ${label}"></label>`;
+      return `<li${done ? ' class="done"' : ''}>
+    <span class="name">${label}</span>
+    <span class="state">${status}</span>
+    ${picker}
+  </li>`;
+    })
     .join('\n  ');
   const body = `<section class="card">
   <div class="mascot"><img src="${MASCOT_URL}" alt="" width="116" height="116"></div>
@@ -226,7 +239,7 @@ export function uploadPageHtml(
   </ul>
   <p class="note">Files stay in your Money2Time cloud copy and reach your phone once your assistant attaches them. This link works for an hour.</p>
 </section>`;
-  const code = `document.querySelectorAll('input[type=file]').forEach(function(input){input.addEventListener('change',function(){var file=input.files&&input.files[0];if(!file)return;var row=input.closest('li'),state=row.querySelector('.state');row.classList.remove('done');state.textContent='Uploading…';fetch(input.dataset.url,{method:'PUT',body:file}).then(function(r){if(!r.ok)throw r.status;row.classList.add('done');state.textContent='Uploaded';input.parentNode.firstChild.textContent='Replace'}).catch(function(status){state.textContent=status===415?'Not a matching file':status===413?'Too large (15 MB max)':status===404?'Link expired':'Upload failed, try again'})})})`;
+  const code = `document.querySelectorAll('input[type=file]').forEach(function(input){input.addEventListener('change',function(){var file=input.files&&input.files[0];if(!file)return;var row=input.closest('li'),state=row.querySelector('.state');row.classList.remove('done');state.textContent='Uploading…';fetch(input.dataset.url,{method:'PUT',body:file}).then(function(r){if(!r.ok)throw r.status;row.classList.add('done');state.textContent='Uploaded';input.parentNode.firstChild.textContent='Replace'}).catch(function(status){state.textContent=status===415?'Not a matching file':status===413?'Too large (15 MB max)':status===409?'Already attached':status===404?'Link no longer works':status===507?'Cloud storage full':'Upload failed, try again'})})})`;
   return {
     html: shell({ title: 'Add receipts · Money2Time', body, script: { nonce, code } }),
     headers: headers(nonce, "'self'"),

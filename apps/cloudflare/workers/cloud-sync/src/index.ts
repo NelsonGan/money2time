@@ -47,7 +47,7 @@ import { activeSession, reviewSite } from './mcp/access';
 import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
-import { uploadRoute } from './mcp/uploads';
+import { sweepUploads, uploadRoute } from './mcp/uploads';
 import { getAuth } from './auth';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
@@ -223,13 +223,15 @@ export default {
         Date.now() - RATE_LIMIT_ROW_TTL_MS,
       ),
       expiredInvitesStatement(env),
-      ...['mcp_reviews', 'mcp_uploads', 'mcp_grants', 'mcp_clients'].map((table) =>
+      ...['mcp_reviews', 'mcp_grants', 'mcp_clients'].map((table) =>
         env.AUTH_DB.prepare('DELETE FROM ' + table + ' WHERE expires_at < ?').bind(Date.now()),
       ),
       env.AUTH_DB.prepare('DELETE FROM album_push_events WHERE created_at < ?1').bind(
         Date.now() - CLAIM_TTL_MS,
       ),
     ]);
+    // Upload rows outlive their grant (ON DELETE SET NULL) until swept here.
+    await sweepUploads(env);
   },
 } satisfies ExportedHandler<Env>;
 
