@@ -3335,6 +3335,13 @@ const ms = {
       record_paid_to: 'Dibayar kepada {{name}}',
       record_edit_title: 'Edit bayaran',
       record_delete_title: 'Padam bayaran ini?',
+      record_received_into: 'Diterima ke',
+      record_converted: '{{amount}} dalam {{account}}',
+      record_converted_edit: 'Tukar jumlah atau kadar pertukaran',
+      record_converted_label: 'Jumlah dalam {{account}}',
+      record_keep_currency:
+        '{{account}} dalam {{accountCurrency}}. Simpan {{currency}} dalam {{other}}?',
+      record_use_account: 'Guna {{account}}',
     },
     simplify: {
       row: 'Ringkaskan hutang kumpulan',
@@ -3359,6 +3366,10 @@ const ms = {
     },
     bill: {
       payment_title: 'Bayaran',
+      payment_into: 'Ke {{account}}',
+      payment_from: 'Dari {{account}}',
+      payment_choose_account: 'Pilih akaun',
+      payment_accounts: '{{count}} akaun',
       delete_shared:
         'Bil ini berada dalam kumpulan. Memadamnya akan membuangnya untuk semua orang.',
       delete_shared_paid:

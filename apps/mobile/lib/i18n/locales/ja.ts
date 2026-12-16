@@ -3296,6 +3296,13 @@ const ja = {
       record_paid_to: '受け取った人：{{name}}',
       record_edit_title: '支払いを編集',
       record_delete_title: 'この支払いを削除しますか？',
+      record_received_into: '受け取り先',
+      record_converted: '{{account}} に {{amount}}',
+      record_converted_edit: '金額または為替レートを変更',
+      record_converted_label: '{{account}} の金額',
+      record_keep_currency:
+        '{{account}} は {{accountCurrency}} です。{{currency}} のまま {{other}} に入れますか？',
+      record_use_account: '{{account}} にする',
     },
     simplify: {
       row: 'グループの貸し借りをまとめる',
@@ -3320,6 +3327,10 @@ const ja = {
     },
     bill: {
       payment_title: '支払い',
+      payment_into: '{{account}} へ',
+      payment_from: '{{account}} から',
+      payment_choose_account: '口座を選ぶ',
+      payment_accounts: '{{count}} 口座',
       delete_shared: 'この会計はグループにあります。削除すると全員の分が消えます。',
       delete_shared_paid:
         'この会計はグループにあり、支払いもあります。削除すると全員の分が消えます。支払いは残り、すでに支払われた分は返金が必要になります。',

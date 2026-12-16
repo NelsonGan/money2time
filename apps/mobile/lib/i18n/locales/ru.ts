@@ -3320,6 +3320,13 @@ const ru = {
       record_paid_to: 'Получатель: {{name}}',
       record_edit_title: 'Изменить платёж',
       record_delete_title: 'Удалить этот платёж?',
+      record_received_into: 'Получено на',
+      record_converted: '{{amount}} на {{account}}',
+      record_converted_edit: 'Изменить сумму или курс',
+      record_converted_label: 'Сумма на {{account}}',
+      record_keep_currency:
+        '{{account}} в {{accountCurrency}}. Оставить {{currency}} на {{other}}?',
+      record_use_account: 'Выбрать {{account}}',
     },
     simplify: {
       row: 'Упростить долги группы',
@@ -3345,6 +3352,10 @@ const ru = {
     },
     bill: {
       payment_title: 'Платёж',
+      payment_into: 'На {{account}}',
+      payment_from: 'С {{account}}',
+      payment_choose_account: 'Выбрать счёт',
+      payment_accounts: 'Счетов: {{count}}',
       delete_shared: 'Этот счёт в группе. Удаление уберёт его у всех.',
       delete_shared_paid:
         'Этот счёт в группе, и по нему есть платежи. Удаление уберёт его у всех. Платежи останутся, а всё уже оплаченное нужно будет вернуть.',

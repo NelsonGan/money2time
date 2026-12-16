@@ -190,6 +190,8 @@ export function useSharedAlbumBills(
     breakdownValue,
     ownShareOf,
     subtotalNet,
+    /** The app's rates with the album's own over them, as its entries are priced. */
+    rateTable: table,
   };
 }
 

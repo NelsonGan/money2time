@@ -3183,6 +3183,13 @@ const zh = {
       record_paid_to: '收款人：{{name}}',
       record_edit_title: '编辑付款',
       record_delete_title: '要删除这笔付款吗？',
+      record_received_into: '收款账户',
+      record_converted: '{{account}} 中的 {{amount}}',
+      record_converted_edit: '修改金额或汇率',
+      record_converted_label: '{{account}} 中的金额',
+      record_keep_currency:
+        '{{account}} 是 {{accountCurrency}} 账户。把 {{currency}} 留在 {{other}}？',
+      record_use_account: '使用 {{account}}',
     },
     simplify: {
       row: '简化群组欠款',
@@ -3207,6 +3214,10 @@ const zh = {
     },
     bill: {
       payment_title: '付款',
+      payment_into: '存入 {{account}}',
+      payment_from: '来自 {{account}}',
+      payment_choose_account: '选择账户',
+      payment_accounts: '{{count}} 个账户',
       delete_shared: '此账单在群组中。删除后所有人那里都会移除。',
       delete_shared_paid:
         '此账单在群组中且已有付款。删除后所有人那里都会移除。付款记录会保留，已付的金额需要退还。',

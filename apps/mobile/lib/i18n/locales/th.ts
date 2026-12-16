@@ -3256,6 +3256,13 @@ const th = {
       record_paid_to: 'จ่ายให้ {{name}}',
       record_edit_title: 'แก้ไขการจ่ายเงิน',
       record_delete_title: 'ลบการจ่ายเงินนี้ไหม?',
+      record_received_into: 'รับเข้า',
+      record_converted: '{{amount}} ใน {{account}}',
+      record_converted_edit: 'เปลี่ยนจำนวนเงินหรืออัตราแลกเปลี่ยน',
+      record_converted_label: 'จำนวนใน {{account}}',
+      record_keep_currency:
+        '{{account}} เป็นสกุล {{accountCurrency}} เก็บ {{currency}} ไว้ใน {{other}} ไหม',
+      record_use_account: 'ใช้ {{account}}',
     },
     simplify: {
       row: 'รวมหนี้ในกลุ่มให้ง่ายขึ้น',
@@ -3280,6 +3287,10 @@ const th = {
     },
     bill: {
       payment_title: 'การจ่ายเงิน',
+      payment_into: 'เข้า {{account}}',
+      payment_from: 'จาก {{account}}',
+      payment_choose_account: 'เลือกบัญชี',
+      payment_accounts: '{{count}} บัญชี',
       delete_shared: 'บิลนี้อยู่ในกลุ่ม การลบจะนำออกสำหรับทุกคน',
       delete_shared_paid:
         'บิลนี้อยู่ในกลุ่มและมีการชำระแล้ว การลบจะนำออกสำหรับทุกคน การชำระยังคงอยู่ และยอดที่จ่ายไปแล้วต้องคืนกลับ',

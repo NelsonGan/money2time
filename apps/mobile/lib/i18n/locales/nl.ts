@@ -3350,6 +3350,13 @@ const nl = {
       record_paid_to: 'Betaald aan {{name}}',
       record_edit_title: 'Betaling bewerken',
       record_delete_title: 'Deze betaling verwijderen?',
+      record_received_into: 'Ontvangen op',
+      record_converted: '{{amount}} op {{account}}',
+      record_converted_edit: 'Bedrag of wisselkoers wijzigen',
+      record_converted_label: 'Bedrag op {{account}}',
+      record_keep_currency:
+        '{{account}} is in {{accountCurrency}}. {{currency}} op {{other}} houden?',
+      record_use_account: '{{account}} gebruiken',
     },
     simplify: {
       row: 'Groepsschulden vereenvoudigen',
@@ -3374,6 +3381,10 @@ const nl = {
     },
     bill: {
       payment_title: 'Betaling',
+      payment_into: 'Naar {{account}}',
+      payment_from: 'Van {{account}}',
+      payment_choose_account: 'Kies rekening',
+      payment_accounts: '{{count}} rekeningen',
       delete_shared:
         'Deze rekening staat in een groep. Als je hem verwijdert, verdwijnt hij voor iedereen.',
       delete_shared_paid:

@@ -1,27 +1,38 @@
-import { ArrowRight, ChevronDown, ChevronRight, Trash2 } from 'lucide-react-native';
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  Pencil,
+  Trash2,
+} from 'lucide-react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { AccountLogo, AccountPickerSheet, CurrencyPickerSheet, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
-import { useApp } from '~/context/AppContext';
+import { useApp, useTransactions } from '~/context/AppContext';
 import {
   evaluateExpression,
   sanitizeInitialAmount,
 } from '~/features/transactions/components/editor/calculatorEngine';
 import { MiniNumpad } from '~/features/transactions/components/editor/MiniNumpad';
 import { PaidByPickerSheet } from '~/features/transactions/components/editor/PaidByPickerSheet';
+import { TransferFxModal } from '~/features/transactions/components/editor/TransferFxModal';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
-import { pickPaybackAccountId } from '~/features/transactions/lib/entryDefaults';
+import {
+  pickPaybackAccountId,
+  pickPaybackAccountIdIn,
+} from '~/features/transactions/lib/entryDefaults';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import type { AlbumMember, AlbumSettlement } from '~/types';
+import type { AlbumMember, AlbumSettlement, RateTable } from '~/types';
 import { cn } from '~/utils';
-import { currencySymbolForCode } from '~/utils/currency';
-import { normalizeMoneyAmount } from '~/utils/formatters';
+import { convert, currencySymbolForCode } from '~/utils/currency';
+import { formatCurrency, normalizeMoneyAmount } from '~/utils/formatters';
 
 import {
   type GroupDebt,
@@ -54,8 +65,21 @@ interface RecordPaymentSheetProps {
   /** The group's currencies (never empty), the one a payment starts in first. */
   currencies: readonly string[];
   onClose: () => void;
-  /** The account the user's money moved through (null when not theirs, or none). */
-  onConfirm: (payment: RecordedPayment, accountId: string | null) => void;
+  /**
+   * The account the user's money moved through (null when not theirs, or
+   * none), and whether it was picked (by hand, or the one `editingAccountId`
+   * kept) rather than the default the sheet started on.
+   */
+  onConfirm: (
+    payment: RecordedPayment,
+    accountId: string | null,
+    accountChosen: boolean,
+    /**
+     * What the payment came to in the account's currency, when the user set
+     * it (an account in another currency than the payment's); else null.
+     */
+    accountAmount: number | null,
+  ) => void;
   /**
    * Prefilled values when opened from a balance row: seeds people, currency
    * and amount, while still letting the user change any of them.
@@ -66,7 +90,16 @@ interface RecordPaymentSheetProps {
    * over it, and can delete it (`onDelete`). `open` then leaves it out.
    */
   editing?: RecordedPayment | null;
+  /** `editing`: the user's account it reached or left, which the sheet starts on. */
+  editingAccountId?: string | null;
+  /** `editing`: what it came to in that account's currency, when that is another one. */
+  editingAccountAmount?: number | null;
   onDelete?: () => void;
+  /**
+   * The rates the album prices its entries at: an account in another currency
+   * than the payment's says what the money comes to in it.
+   */
+  rateTable?: RateTable | null;
 }
 
 type Side = 'from' | 'to';
@@ -83,7 +116,10 @@ export function RecordPaymentSheet({
   onConfirm,
   prefill = null,
   editing = null,
+  editingAccountId = null,
+  editingAccountAmount = null,
   onDelete,
+  rateTable = null,
 }: RecordPaymentSheetProps) {
   const debts = useMemo(
     () => (simplified ? simplifyDebts(open) : pairwiseDebts(open)),
@@ -92,13 +128,22 @@ export function RecordPaymentSheet({
   const themeColors = useThemeColors();
   const me = useSelfPerson();
   const { accounts, accountGroups, getAccountById, settings } = useApp();
+  const { transactions } = useTransactions();
 
   const [from, setFrom] = useState(selfId);
   const [to, setTo] = useState<string | null>(null);
-  const [picker, setPicker] = useState<Side | 'currency' | 'account' | null>(null);
+  const [picker, setPicker] = useState<Side | 'currency' | 'account' | 'fx' | null>(null);
   const [currency, setCurrency] = useState(currencies[0] ?? '');
   const [expression, setExpression] = useState('');
-  const [accountId, setAccountId] = useState<string | null>(null);
+  const [pickedAccountId, setPickedAccountId] = useState<string | null>(null);
+  // Picked by hand (or the one an edited payment is on). Until then the
+  // account follows the payment: its currency and the bills it pays.
+  const [accountChosen, setAccountChosen] = useState(false);
+  // The rate into an account of another currency (1 of the payment's = this
+  // many of the account's), once the user set it or the payment had one.
+  const [fxRate, setFxRate] = useState<number | null>(null);
+  const paybackIn = (code: string) =>
+    pickPaybackAccountIdIn(accounts, code, settings.defaultPaybackAccountId);
 
   // The pad is remounted for each opening so its pristine seed resets.
   const [padKey, setPadKey] = useState(0);
@@ -121,10 +166,20 @@ export function RecordPaymentSheet({
     setFrom(seed ? seed.from : owedBy ? owedBy.from : selfId);
     setTo(seed ? seed.to : owedBy ? selfId : (owing?.to ?? first));
 
-    setCurrency(seed?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '');
+    const startCurrency = seed?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '';
+    setCurrency(startCurrency);
     setExpression(start);
     setInitialExpression(start);
-    setAccountId(pickPaybackAccountId(accounts, settings.defaultPaybackAccountId));
+    // Where the money went, for a payment being changed; else the payback
+    // account, or one in the payment's own currency when that one is not.
+    const kept = editing && editingAccountId ? editingAccountId : null;
+    setPickedAccountId(kept);
+    setAccountChosen(kept !== null);
+    setFxRate(
+      kept && editing && editingAccountAmount && editing.amount > 0
+        ? editingAccountAmount / editing.amount
+        : null,
+    );
     setPicker(null);
     setPadKey((key) => key + 1);
   };
@@ -162,6 +217,16 @@ export function RecordPaymentSheet({
     }
   };
 
+  // The account each bill the payment pays is on (the user's entry for it).
+  const billAccountOf = useMemo(
+    () =>
+      new Map(
+        transactions.flatMap((entry) =>
+          entry.albumGroupId ? [[entry.id, entry.accountId] as const] : [],
+        ),
+      ),
+    [transactions],
+  );
   const typed = expression ? evaluateExpression(expression) : 0;
   const amount = Number.isFinite(typed) ? normalizeMoneyAmount(typed) : 0;
   const symbol = currencySymbolForCode(currency);
@@ -181,6 +246,25 @@ export function RecordPaymentSheet({
       ? settleDebt(open, probe, { simplified })
       : recordPaymentRows(open, probe, previous, Infinity, simplified)
     : [];
+  // The account a payback goes to unless the user picks one, as the group's
+  // sync would put it: "Paid to" when it holds the payment's currency, else
+  // the account most of the bills it pays were paid from, in that currency.
+  const billAccountIn = (code: string): string | null => {
+    const counts = new Map<string, number>();
+    for (const row of planned) {
+      if (!row.expenseId || row.to !== selfId) continue;
+      const billAccount = billAccountOf.get(row.expenseId);
+      if (!billAccount || getAccountById(billAccount)?.currency !== code) continue;
+      counts.set(billAccount, (counts.get(billAccount) ?? 0) + row.amount);
+    }
+    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  };
+  const paidToHolds =
+    getAccountById(pickPaybackAccountId(accounts, settings.defaultPaybackAccountId) ?? '')
+      ?.currency === currency;
+  const keptIn = (code: string) =>
+    (mine === 'receive' && !paidToHolds ? billAccountIn(code) : null) ?? paybackIn(code);
+  const accountId = accountChosen ? pickedAccountId : keptIn(currency);
   const canRecord = !!to && to !== from && amount > 0;
   const confirm = () => {
     if (!canRecord || !to) {
@@ -188,7 +272,13 @@ export function RecordPaymentSheet({
       return;
     }
     void triggerHaptic('success');
-    onConfirm({ from, to, amount, currency }, showAccount ? accountId : null);
+    onConfirm(
+      { from, to, amount, currency },
+      showAccount ? accountId : null,
+      accountChosen,
+      // The user's rate: set here, or kept from the payment being changed.
+      showAccount && !estimated && converted !== null ? converted : null,
+    );
   };
 
   const confirmDelete = () => {
@@ -201,6 +291,27 @@ export function RecordPaymentSheet({
   };
 
   const account = accountId ? getAccountById(accountId) : null;
+  // An account in another currency than the payment's: what the money comes
+  // to in it, and the account in the payment's own currency it could stay in.
+  const accountCurrency = account?.currency ?? null;
+  const crossCurrency = !!accountCurrency && !!currency && accountCurrency !== currency;
+  // The user's own rate (set here, or the one the payment already had), else
+  // the album's rates as the entries would be priced: an estimate.
+  const conversion =
+    crossCurrency && amount > 0
+      ? fxRate !== null
+        ? { value: normalizeMoneyAmount(amount * fxRate), rateUsed: fxRate }
+        : rateTable
+          ? convert(amount, currency, accountCurrency, rateTable)
+          : null
+      : null;
+  const converted = conversion?.rateUsed != null ? conversion.value : null;
+  const estimated = fxRate === null;
+  const sameCurrencyId = crossCurrency ? keptIn(currency) : null;
+  const sameCurrencyAccount =
+    sameCurrencyId && sameCurrencyId !== accountId
+      ? accounts.find((item) => item.id === sameCurrencyId && item.currency === currency)
+      : undefined;
   // The account the user's money moved through: only what pays a debt goes
   // on it (a payment past one is the group's alone).
   const showAccount =
@@ -252,7 +363,11 @@ export function RecordPaymentSheet({
           accountGroups={accountGroups}
           selectedAccountId={accountId}
           onSelect={(picked) => {
-            setAccountId(picked);
+            if (picked !== accountId) {
+              setFxRate(null);
+            }
+            setPickedAccountId(picked);
+            setAccountChosen(true);
             setPicker(null);
           }}
         />
@@ -325,34 +440,90 @@ export function RecordPaymentSheet({
       </View>
 
       {showAccount ? (
-        <Pressable
-          onPress={() => {
-            void triggerHaptic('selection');
-            setPicker('account');
-          }}
-          accessibilityRole="button"
-          className="mx-4 mt-4 flex-row items-center gap-2 rounded-2xl border border-border/25 bg-card/60 px-4 py-3 active:opacity-70"
-        >
-          <Text variant="body" tone="muted" className="flex-1">
-            {I18n.t(
-              mine === 'pay'
-                ? 'transactions.settleUp.paid_from'
-                : 'transactions.settleUp.payment_paid_to',
-            )}
-          </Text>
-          {account ? (
-            <AccountLogo
-              logoId={account.logoId}
-              type={account.type}
-              goalEmoji={account.goalEmoji}
-              size={18}
-            />
+        <View className="mx-4 mt-4 overflow-hidden rounded-2xl border border-border/25 bg-card/60">
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              setPicker('account');
+            }}
+            accessibilityRole="button"
+            testID="record-payment-account"
+            className="flex-row items-center gap-2 px-4 py-3 active:opacity-70"
+          >
+            <Text variant="body" tone="muted" className="flex-1">
+              {I18n.t(
+                mine === 'pay'
+                  ? 'transactions.settleUp.paid_from'
+                  : 'albums.balances.record_received_into',
+              )}
+            </Text>
+            {account ? (
+              <AccountLogo
+                logoId={account.logoId}
+                type={account.type}
+                goalEmoji={account.goalEmoji}
+                size={18}
+              />
+            ) : null}
+            <Text variant="bodyStrong" numberOfLines={1} className="max-w-[55%]">
+              {account?.name ?? I18n.t('common.no_account')}
+            </Text>
+            <ChevronRight size={16} color={themeColors.textMuted} />
+          </Pressable>
+          {converted !== null ? (
+            // What it comes to in the account: an estimate by the album's rates
+            // until the user sets the amount (or rate) the account really got.
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                setPicker('fx');
+              }}
+              accessibilityRole="button"
+              accessibilityHint={I18n.t('albums.balances.record_converted_edit')}
+              testID="record-payment-converted"
+              className="flex-row items-center gap-2 border-t border-border/20 bg-muted/30 px-4 py-2.5 active:opacity-70"
+            >
+              <ArrowLeftRight size={13} color={themeColors.textMuted} />
+              <Text variant="caption" tone="muted" className="flex-1" numberOfLines={2}>
+                {`${estimated ? '≈ ' : ''}${I18n.t('albums.balances.record_converted', {
+                  amount: formatCurrency(converted, currencySymbolForCode(accountCurrency!)),
+                  account: account?.name ?? '',
+                })}`}
+              </Text>
+              <Pencil size={12} color={themeColors.primary} />
+            </Pressable>
           ) : null}
-          <Text variant="bodyStrong" numberOfLines={1} className="max-w-[55%]">
-            {account?.name ?? I18n.t('common.no_account')}
+        </View>
+      ) : null}
+      {showAccount && sameCurrencyAccount ? (
+        // An account in another currency than the payment's: the money is
+        // converted into it. The one in the payment's own currency is offered.
+        <View className="mx-4 mt-2 flex-row items-center gap-3 rounded-2xl border border-warning/40 bg-warning/10 py-2 pl-4 pr-2">
+          <Text variant="caption" className="flex-1" numberOfLines={3}>
+            {I18n.t('albums.balances.record_keep_currency', {
+              account: account?.name ?? '',
+              accountCurrency: currencySymbolForCode(accountCurrency!),
+              currency: currencySymbolForCode(currency),
+              other: sameCurrencyAccount.name,
+            })}
           </Text>
-          <ChevronRight size={16} color={themeColors.textMuted} />
-        </Pressable>
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              setPickedAccountId(sameCurrencyAccount.id);
+              setAccountChosen(true);
+              setFxRate(null);
+            }}
+            accessibilityRole="button"
+            testID="record-payment-same-currency"
+            hitSlop={6}
+            className="max-w-[50%] rounded-full bg-warning/20 px-3 py-1.5 active:opacity-70"
+          >
+            <Text variant="caption" className="font-semibold" numberOfLines={1}>
+              {I18n.t('albums.balances.record_use_account', { account: sameCurrencyAccount.name })}
+            </Text>
+          </Pressable>
+        </View>
       ) : null}
 
       <View className="pt-3">
@@ -377,11 +548,39 @@ export function RecordPaymentSheet({
         onSelect={({ key }) => pick(key)}
         onClose={() => setPicker(null)}
       />
+      {crossCurrency && accountCurrency ? (
+        <TransferFxModal
+          visible={picker === 'fx'}
+          fromCurrency={currency}
+          toCurrency={accountCurrency}
+          fromAmount={amount}
+          rateTable={rateTable ?? { base: currency, rates: { [currency]: 1 }, asOfDate: null }}
+          toAmount={converted !== null && !estimated ? String(converted) : ''}
+          initialRate={fxRate}
+          targetAmountLabel={I18n.t('albums.balances.record_converted_label', {
+            account: account?.name ?? '',
+          })}
+          onClose={() => setPicker(null)}
+          onApply={(text, rate) => {
+            const value = Number(text.replace(',', '.'));
+            // From the amount received: the rate the modal returns is rounded
+            // (6 places), too coarse for currencies like the đồng.
+            const next = amount > 0 && value > 0 ? value / amount : rate && rate > 0 ? rate : null;
+            setFxRate(next);
+            setPicker(null);
+          }}
+        />
+      ) : null}
       <CurrencyPickerSheet
         visible={picker === 'currency'}
         selectedCode={currency}
         restrictToCodes={currencies}
-        onSelect={setCurrency}
+        onSelect={(code) => {
+          setCurrency(code);
+          if (code !== currency) {
+            setFxRate(null);
+          }
+        }}
         onClose={() => setPicker(null)}
       />
     </BottomSheetModal>

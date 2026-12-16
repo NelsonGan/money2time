@@ -3272,6 +3272,13 @@ const ko = {
       record_paid_to: '받은 사람: {{name}}',
       record_edit_title: '송금 수정',
       record_delete_title: '이 송금을 삭제할까요?',
+      record_received_into: '받은 계좌',
+      record_converted: '{{account}}에 {{amount}}',
+      record_converted_edit: '금액 또는 환율 변경',
+      record_converted_label: '{{account}} 금액',
+      record_keep_currency:
+        '{{account}}은(는) {{accountCurrency}} 계좌예요. {{currency}} 그대로 {{other}}에 둘까요?',
+      record_use_account: '{{account}} 사용',
     },
     simplify: {
       row: '그룹 정산 간단히',
@@ -3296,6 +3303,10 @@ const ko = {
     },
     bill: {
       payment_title: '송금',
+      payment_into: '{{account}}(으)로',
+      payment_from: '{{account}}에서',
+      payment_choose_account: '계좌 선택',
+      payment_accounts: '계좌 {{count}}개',
       delete_shared: '이 청구는 그룹에 있어요. 삭제하면 모두에게서 사라져요.',
       delete_shared_paid:
         '이 청구는 그룹에 있고 결제 기록이 있어요. 삭제하면 모두에게서 사라져요. 결제 기록은 남고, 이미 낸 금액은 다시 돌려줘야 해요.',

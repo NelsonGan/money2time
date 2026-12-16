@@ -3329,6 +3329,13 @@ const id = {
       record_paid_to: 'Dibayar ke {{name}}',
       record_edit_title: 'Ubah pembayaran',
       record_delete_title: 'Hapus pembayaran ini?',
+      record_received_into: 'Diterima di',
+      record_converted: '{{amount}} di {{account}}',
+      record_converted_edit: 'Ubah jumlah atau kurs',
+      record_converted_label: 'Jumlah di {{account}}',
+      record_keep_currency:
+        '{{account}} dalam {{accountCurrency}}. Simpan {{currency}} di {{other}}?',
+      record_use_account: 'Pakai {{account}}',
     },
     simplify: {
       row: 'Sederhanakan utang grup',
@@ -3353,6 +3360,10 @@ const id = {
     },
     bill: {
       payment_title: 'Pembayaran',
+      payment_into: 'Ke {{account}}',
+      payment_from: 'Dari {{account}}',
+      payment_choose_account: 'Pilih akun',
+      payment_accounts: '{{count}} akun',
       delete_shared: 'Tagihan ini ada di grup. Menghapusnya akan menghapusnya untuk semua orang.',
       delete_shared_paid:
         'Tagihan ini ada di grup dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',

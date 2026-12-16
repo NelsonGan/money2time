@@ -3362,6 +3362,13 @@ const de = {
       record_paid_to: 'Bezahlt an {{name}}',
       record_edit_title: 'Zahlung bearbeiten',
       record_delete_title: 'Diese Zahlung löschen?',
+      record_received_into: 'Eingegangen auf',
+      record_converted: '{{amount}} auf {{account}}',
+      record_converted_edit: 'Betrag oder Kurs ändern',
+      record_converted_label: 'Betrag auf {{account}}',
+      record_keep_currency:
+        '{{account}} ist in {{accountCurrency}}. {{currency}} auf {{other}} behalten?',
+      record_use_account: '{{account}} nutzen',
     },
     simplify: {
       row: 'Gruppenschulden vereinfachen',
@@ -3386,6 +3393,10 @@ const de = {
     },
     bill: {
       payment_title: 'Zahlung',
+      payment_into: 'Auf {{account}}',
+      payment_from: 'Von {{account}}',
+      payment_choose_account: 'Konto wählen',
+      payment_accounts: '{{count}} Konten',
       delete_shared:
         'Diese Rechnung ist in einer Gruppe. Wenn du sie löschst, wird sie für alle entfernt.',
       delete_shared_paid:

@@ -3301,6 +3301,13 @@ const hi = {
       record_paid_to: '{{name}} को चुकाया',
       record_edit_title: 'भुगतान बदलें',
       record_delete_title: 'यह भुगतान हटाएँ?',
+      record_received_into: 'इसमें मिला',
+      record_converted: '{{account}} में {{amount}}',
+      record_converted_edit: 'राशि या विनिमय दर बदलें',
+      record_converted_label: '{{account}} में राशि',
+      record_keep_currency:
+        '{{account}} {{accountCurrency}} में है। {{currency}} को {{other}} में रखें?',
+      record_use_account: '{{account}} इस्तेमाल करें',
     },
     simplify: {
       row: 'समूह के उधार सरल करें',
@@ -3325,6 +3332,10 @@ const hi = {
     },
     bill: {
       payment_title: 'भुगतान',
+      payment_into: '{{account}} में',
+      payment_from: '{{account}} से',
+      payment_choose_account: 'खाता चुनें',
+      payment_accounts: '{{count}} खाते',
       delete_shared: 'यह बिल एक समूह में है। इसे हटाने पर यह सभी के लिए हट जाएगा।',
       delete_shared_paid:
         'यह बिल एक समूह में है और इस पर भुगतान दर्ज हैं। इसे हटाने पर यह सभी के लिए हट जाएगा। भुगतान बने रहेंगे, और जो पहले ही चुकाया जा चुका है, वह वापस देना होगा।',

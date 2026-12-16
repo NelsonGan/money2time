@@ -21,6 +21,7 @@ import { formatCurrency } from '~/utils/formatters';
 
 import type { AlbumGroup } from '../hooks/useAlbumGroup';
 import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
+import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { type GroupDebt, settlesGroupDebt } from '../lib/groupDebts';
 import { selfNet } from '../lib/selfNet';
 import { RecordPaymentSheet } from './RecordPaymentSheet';
@@ -76,7 +77,18 @@ const rankOf = (row: Pick<DebtRow, 'mine'>) => ['owed', 'owe', null].indexOf(row
  * is in its bills' own currency, each currency apart.
  */
 export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesProps) {
-  const { settleGroupDebt } = useApp();
+  const { settleGroupDebt, rateTable, albums, settings } = useApp();
+  // The rates the album prices its entries at, for a payment into an account
+  // of another currency.
+  const fxRates = albums.find((album) => album.id === albumId)?.fxRates;
+  const albumRateTable = useMemo(
+    () =>
+      rateTableWithAlbumRates(rateTable, {
+        base: settings.currencyCode,
+        rates: albumRatesInto(fxRates, settings.currencyCode),
+      }),
+    [fxRates, rateTable, settings.currencyCode],
+  );
   const colors = useThemeColors();
   const me = useSelfPerson();
   // The roll-up of the album's own bills: who has a page here, and who is
@@ -550,8 +562,9 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           simplified={shared?.simplified ?? false}
           currencies={currencies.length ? currencies : [summary.reportingCurrency]}
           prefill={paymentSheet?.prefill ?? null}
+          rateTable={albumRateTable}
           onClose={() => setPaymentSheet(null)}
-          onConfirm={(payment, accountId) => {
+          onConfirm={(payment, accountId, _accountChosen, accountAmount) => {
             const prefilled = Boolean(paymentSheet?.prefill);
             setPaymentSheet(null);
             const settle =
@@ -564,7 +577,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
               groupId,
               payment,
               accountId,
-              settle ? undefined : { record: true },
+              settle ? { accountAmount } : { record: true, accountAmount },
             );
           }}
         />

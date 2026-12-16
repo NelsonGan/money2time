@@ -295,6 +295,7 @@ export const GA4_ONLY_EVENTS = {
   ALBUM_CATEGORY_CHANGED: 'Album Category Changed',
   ALBUM_CURRENCIES_ADDED: 'Album Currencies Added',
   ALBUM_BILL_ACCOUNT_SET: 'Album Bill Account Set',
+  ALBUM_PAYMENT_ACCOUNT_SET: 'Album Payment Account Set',
   ALBUM_ACTIVITY_OPENED: 'Album Activity Opened',
 
   // Budgets

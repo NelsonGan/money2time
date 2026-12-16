@@ -129,6 +129,7 @@ import {
 } from '../lib/albumInsights';
 import { personNameKey } from '../lib/albumPeople';
 import { openShares } from '../lib/groupDebts';
+import { groupPaymentSides, GroupPaymentSidesContext } from '../lib/groupPaymentSides';
 import {
   groupPaymentRows,
   groupPaymentSettlementId,
@@ -209,9 +210,11 @@ export function AlbumDetailScreen({
     updateAlbum,
     updateTransactionsBulk,
     setGroupEntriesAccount,
+    setGroupPaymentAccount,
     editGroupBills,
     settleGroupDebt,
     deleteGroupRecording,
+    getAccountById,
   } = useApp();
   const { transactions } = useTransactions();
   const themeColors = useThemeColors();
@@ -270,6 +273,7 @@ export function AlbumDetailScreen({
     breakdownValue,
     ownShareOf,
     subtotalNet,
+    rateTable: albumRateTable,
   } = albumBills;
   // What the bill rows and day totals show, from the toggle beside the tabs.
   const [billView, setBillView] = useState<AlbumBillView>('owed');
@@ -609,6 +613,29 @@ export function AlbumDetailScreen({
         : albumTransactions,
     [albumTransactions, othersBills, paymentRows],
   );
+  // Where each payment the user is part of reached or left their accounts,
+  // which its row names (and the sheet starts on when it is changed).
+  const paymentSideById = useMemo(() => {
+    if (!group.self || recordings.length === 0) return null;
+    const byId = new Map(transactions.map((entry) => [entry.id, entry]));
+    return groupPaymentSides(
+      recordings,
+      sharedSettlements,
+      group.self.id,
+      (id) => byId.get(id),
+      (accountId) => getAccountById(accountId)?.currency,
+    );
+  }, [getAccountById, group.self, recordings, sharedSettlements, transactions]);
+  const paymentSides = useMemo(
+    () =>
+      paymentSideById
+        ? (rowId: string) => {
+            const settlementId = groupPaymentSettlementId(rowId);
+            return settlementId ? (paymentSideById.get(settlementId) ?? null) : null;
+          }
+        : null,
+    [paymentSideById],
+  );
   // The payment open in Record a payment's sheet, to change or delete.
   const [editingPayment, setEditingPayment] = useState<GroupRecording | null>(null);
   const [paymentSheetUsed, setPaymentSheetUsed] = useState(false);
@@ -623,6 +650,9 @@ export function AlbumDetailScreen({
     },
     [recordings],
   );
+  const editingSide = editingPayment
+    ? (paymentSideById?.get(editingPayment.settlementId) ?? null)
+    : null;
   // Each pair's own debts as they would be without the payment open, which
   // the sheet's line says the changed one pays.
   const editingDebts = useMemo(() => {
@@ -1409,38 +1439,40 @@ export function AlbumDetailScreen({
 
   const transactionList = (paddingTop: number, phone: boolean) => (
     <AlbumBillSidesContext.Provider value={billSides}>
-      <AlbumBillViewContext.Provider value={billView}>
-        <ActivityTransactionList
-          transactions={listedTransactions}
-          {...(billSides && billView === 'share'
-            ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
-            : { subtotalNet })}
-          displaySettings={settings}
-          getDisplayValueForTransaction={getDisplayValueForTransaction}
-          getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-          reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
-          onTransactionPress={handleTransactionPress}
-          onTransactionLongPress={handleTransactionLongPress}
-          onToggleDaySelection={toggleDaySelection}
-          isSelectable={isSelectableRow}
-          selectedTransactionIds={selectedTransactionIds}
-          selectionMode={isSelectionMode}
-          emptyTitle={I18n.t('albums.no_transactions_title')}
-          emptyMessage={I18n.t('albums.no_transactions_message')}
-          contentPaddingTop={paddingTop}
-          contentPaddingBottom={listBottomPadding}
-          disableItemAnimations
-          compactItems
-          {...(phone
-            ? {
-                scrollOffset: transactionsY,
-                scrollToOffsetRef: transactionsScrollToRef,
-                minContentHeight,
-                scrollIndicatorInsets: transactionsIndicatorInsets,
-              }
-            : null)}
-        />
-      </AlbumBillViewContext.Provider>
+      <GroupPaymentSidesContext.Provider value={paymentSides}>
+        <AlbumBillViewContext.Provider value={billView}>
+          <ActivityTransactionList
+            transactions={listedTransactions}
+            {...(billSides && billView === 'share'
+              ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+              : { subtotalNet })}
+            displaySettings={settings}
+            getDisplayValueForTransaction={getDisplayValueForTransaction}
+            getTrueHourlyRateForDate={getTrueHourlyRateForDate}
+            reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+            onTransactionPress={handleTransactionPress}
+            onTransactionLongPress={handleTransactionLongPress}
+            onToggleDaySelection={toggleDaySelection}
+            isSelectable={isSelectableRow}
+            selectedTransactionIds={selectedTransactionIds}
+            selectionMode={isSelectionMode}
+            emptyTitle={I18n.t('albums.no_transactions_title')}
+            emptyMessage={I18n.t('albums.no_transactions_message')}
+            contentPaddingTop={paddingTop}
+            contentPaddingBottom={listBottomPadding}
+            disableItemAnimations
+            compactItems
+            {...(phone
+              ? {
+                  scrollOffset: transactionsY,
+                  scrollToOffsetRef: transactionsScrollToRef,
+                  minContentHeight,
+                  scrollIndicatorInsets: transactionsIndicatorInsets,
+                }
+              : null)}
+          />
+        </AlbumBillViewContext.Provider>
+      </GroupPaymentSidesContext.Provider>
     </AlbumBillSidesContext.Provider>
   );
 
@@ -1535,17 +1567,47 @@ export function AlbumDetailScreen({
           simplified={groupSimplified}
           currencies={paymentCurrencies}
           editing={editingPayment}
+          editingAccountId={editingSide?.accountId ?? null}
+          editingAccountAmount={editingSide?.converted?.amount ?? null}
+          rateTable={albumRateTable}
           onClose={() => setEditingPayment(null)}
-          onConfirm={(payment, accountId) => {
+          onConfirm={(payment, accountId, accountChosen, accountAmount) => {
             const open = editingPayment;
             const groupId = group.share?.ledgerId;
             setEditingPayment(null);
             if (!open || !groupId) return;
+            const samePayment =
+              payment.from === open.from &&
+              payment.to === open.to &&
+              payment.currency === open.currency &&
+              Math.round(payment.amount * 100) === Math.round(open.amount * 100);
+            if (samePayment) {
+              // Only where the user's own money went: their entries move, and
+              // the group's payment (everyone's) stays as it was. A payment
+              // spread over several accounts moves only to one picked here:
+              // the default the sheet started on is no choice of the user's.
+              const picked = accountChosen || (editingSide?.accountIds.length ?? 0) === 0;
+              const moved = picked && accountId !== editingSide?.accountId;
+              // Or only what it came to in the account, at the rate the user set.
+              const repriced =
+                accountAmount !== null &&
+                Math.round(accountAmount * 100) !==
+                  Math.round((editingSide?.converted?.amount ?? 0) * 100);
+              if (accountId && editingSide && (moved || repriced)) {
+                setGroupPaymentAccount(groupId, open.settlementIds, accountId, {
+                  direction: editingSide.direction === 'in' ? 'received' : 'paid',
+                  crossCurrency: getAccountById(accountId)?.currency !== open.currency,
+                  accountAmount,
+                });
+              }
+              return;
+            }
             // Saved over the old one, on its day.
             void settleGroupDebt(groupId, payment, accountId, {
               record: true,
               replacing: open.settlementIds,
               date: open.date,
+              accountAmount,
             });
           }}
           onDelete={() => {
