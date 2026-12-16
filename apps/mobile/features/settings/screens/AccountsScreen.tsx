@@ -79,6 +79,7 @@ import {
   canPayLoanFrom,
   computeLoanProgress,
   computeLoanQuote,
+  instalmentAfterRateChange,
   isContractTrackingRule,
   isRepaymentRule,
   loanInterestModelOf,
@@ -1443,9 +1444,8 @@ function AccountEditorSheet({
     // read at the new rate. The ledger cannot tell the two apart, so the
     // borrower is asked, but only once the loan has interest behind it: on one
     // set up today the two answers are the same.
-    const rateChange = isEdit
-      ? pendingLoanRateChange(account, input, dayKeyFromDateLocal(new Date()))
-      : null;
+    const todayKey = dayKeyFromDateLocal(new Date());
+    const rateChange = isEdit ? pendingLoanRateChange(account, input, todayKey) : null;
     if (!rateChange) {
       // A history only means anything on a reducing balance loan; one left
       // behind on a contract saved as flat would go on charging the old rates.
@@ -1456,12 +1456,45 @@ function AccountEditorSheet({
       );
       return;
     }
-    Alert.alert(
-      I18n.t('accounts.loan.rate_change_title'),
+    // From today, the lender re-solves the instalment on what is owed now over
+    // the instalments left, which is not what the rate field's own figure is:
+    // that one prices the whole contract at the new rate from the first
+    // instalment (see instalmentAfterRateChange). An instalment the borrower
+    // typed in this edit is theirs, off their bank's letter, and stands.
+    const typedInstalment =
+      !loanInstalmentAuto &&
+      effectiveLoanInstalment != null &&
+      (account.loanMonthlyPayment == null ||
+        Math.abs(effectiveLoanInstalment - account.loanMonthlyPayment) > 0.005);
+    const fromToday = typedInstalment
+      ? null
+      : instalmentAfterRateChange({
+          balance: parsedBalance,
+          annualRatePercent: rateChange.nextRatePercent,
+          termMonths: input.loanTermMonths,
+          startDate: input.loanStartDate,
+          todayIso: todayKey,
+        });
+    const message = String(
       I18n.t('accounts.loan.rate_change_message', {
         from: rateChange.previousRatePercent.toFixed(2),
         to: rateChange.nextRatePercent.toFixed(2),
       }),
+    );
+    Alert.alert(
+      I18n.t('accounts.loan.rate_change_title'),
+      fromToday
+        ? `${message}\n\n${String(
+            I18n.t('accounts.loan.rate_change_instalment', {
+              amount: formatAmount(fromToday.instalment, appSettings, {
+                showSign: false,
+                trueHourlyRate: appCurrentMonthWage?.trueHourlyRate ?? 0,
+                currencyCode: currency,
+              }),
+              months: fromToday.instalmentsLeft,
+            }),
+          )}`
+        : message,
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
@@ -1470,7 +1503,12 @@ function AccountEditorSheet({
         },
         {
           text: I18n.t('accounts.loan.rate_change_from_today'),
-          onPress: () => onSave({ ...input, loanRateChanges: rateChange.changes }),
+          onPress: () =>
+            onSave({
+              ...input,
+              loanMonthlyPayment: fromToday?.instalment ?? input.loanMonthlyPayment,
+              loanRateChanges: rateChange.changes,
+            }),
         },
       ],
     );
@@ -3968,6 +4006,7 @@ export function AccountsScreen({
           (account.loanMonthlyPayment != null && account.loanTermMonths != null
             ? account.loanMonthlyPayment * account.loanTermMonths
             : null),
+        rateChanges: account.loanRateChanges ?? null,
         todayIso,
       });
       next.set(account.id, {

@@ -2281,6 +2281,8 @@ const en = {
         'The rate is changing from {{from}}% to {{to}}%. Apply it from today to keep the interest already charged as it is, or from the start if you are correcting a mistake.',
       rate_change_from_today: 'From today',
       rate_change_from_start: 'From the start',
+      rate_change_instalment:
+        'From today, your instalment becomes {{amount}}: what you owe now, repaid over the {{months}} months left, as your bank works it out.',
       interest_saved_label: 'Interest saved',
       principal_label: 'Loan amount',
       term_label: 'Loan period',

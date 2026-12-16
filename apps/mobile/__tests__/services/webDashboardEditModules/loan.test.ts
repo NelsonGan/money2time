@@ -1,4 +1,8 @@
-import { computeLoanQuote } from '~/features/loans/lib/loanMath';
+import {
+  computeLoanQuote,
+  instalmentAfterRateChange,
+  rateForTotalRepayable,
+} from '~/features/loans/lib/loanMath';
 import {
   type EditLookup,
   type EditStep,
@@ -418,6 +422,44 @@ describe('module:loan update', () => {
     expect(history.map((change) => change.from)).toEqual(['2026-06-15', '2026-10-20']);
     // The same rate asks nothing.
     expect(refusal([update({ model: 'reducing', total: 12600 })], reducing)).toBeNull();
+  });
+
+  it('re-solves the instalment on what is owed now when the new rate applies from today', () => {
+    // 12,000 at 9.5% over a year, four instalments paid by 20 October.
+    const reducing = {
+      ...withCar({
+        loanInterestModel: 'reducing',
+        loanTotalRepayable: 12626.4,
+        loanMonthlyPayment: 1052.2,
+      }),
+      balances: new Map([['car', 8169.79]]),
+    };
+    const changed = { model: 'reducing', total: 12800 };
+    const fromToday = payloadOf(steps([update(changed, { rateApply: 'today' })], reducing)[0]);
+    const updates = fromToday.updates as { loanMonthlyPayment: number };
+    const expected = instalmentAfterRateChange({
+      balance: 8169.79,
+      annualRatePercent: rateForTotalRepayable(12000, 12800, 12),
+      termMonths: 12,
+      startDate: '2026-06-15',
+      todayIso: '2026-10-20',
+    })!;
+    expect(expected.instalmentsLeft).toBe(8);
+    // Within a cent: the module re-solves on the unrounded rate the total
+    // implies, where this reads the two-decimal one back.
+    expect(updates.loanMonthlyPayment).toBeCloseTo(expected.instalment, 1);
+    // The whole contract re-priced would be 12,800 / 12; from the start is that.
+    const fromStart = payloadOf(steps([update(changed, { rateApply: 'start' })], reducing)[0]);
+    expect((fromStart.updates as { loanMonthlyPayment: number }).loanMonthlyPayment).toBeCloseTo(
+      1066.67,
+      2,
+    );
+    expect(updates.loanMonthlyPayment).not.toBeCloseTo(1066.67, 0);
+    // An instalment typed off the bank's letter stands.
+    const typed = payloadOf(
+      steps([update({ ...changed, instalment: 1090 }, { rateApply: 'today' })], reducing)[0],
+    );
+    expect((typed.updates as { loanMonthlyPayment: number }).loanMonthlyPayment).toBe(1090);
   });
 });
 

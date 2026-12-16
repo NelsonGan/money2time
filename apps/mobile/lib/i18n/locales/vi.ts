@@ -2300,6 +2300,8 @@ const vi = {
         'Lãi suất đổi từ {{from}}% sang {{to}}%. Áp dụng từ hôm nay để giữ nguyên lãi đã tính, hoặc từ đầu nếu bạn đang sửa một sai sót.',
       rate_change_from_today: 'Từ hôm nay',
       rate_change_from_start: 'Từ đầu',
+      rate_change_instalment:
+        'Từ hôm nay, khoản trả góp của bạn là {{amount}}: số nợ hiện tại, trả trong {{months}} tháng còn lại, đúng như ngân hàng tính.',
       interest_saved_label: 'Lãi tiết kiệm được',
       principal_label: 'Số tiền vay',
       term_label: 'Kỳ hạn vay',

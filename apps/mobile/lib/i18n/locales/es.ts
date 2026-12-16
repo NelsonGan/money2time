@@ -2325,6 +2325,8 @@ const es = {
         'La tasa cambia de {{from}}% a {{to}}%. Aplícala desde hoy para conservar los intereses ya cobrados, o desde el inicio si estás corrigiendo un error.',
       rate_change_from_today: 'Desde hoy',
       rate_change_from_start: 'Desde el inicio',
+      rate_change_instalment:
+        'Desde hoy, tu cuota pasa a ser {{amount}}: lo que debes ahora, devuelto en los {{months}} meses que quedan, como lo calcula tu banco.',
       interest_saved_label: 'Intereses ahorrados',
       principal_label: 'Importe del préstamo',
       term_label: 'Plazo del préstamo',

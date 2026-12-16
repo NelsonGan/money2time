@@ -2320,6 +2320,8 @@ const it = {
         "Il tasso passa da {{from}}% a {{to}}%. Applicalo da oggi per mantenere gli interessi già addebitati, o dall'inizio se stai correggendo un errore.",
       rate_change_from_today: 'Da oggi',
       rate_change_from_start: "Dall'inizio",
+      rate_change_instalment:
+        'Da oggi la tua rata diventa {{amount}}: quanto devi ora, rimborsato nei {{months}} mesi rimanenti, come lo calcola la tua banca.',
       interest_saved_label: 'Interessi risparmiati',
       principal_label: 'Importo del prestito',
       term_label: 'Durata del prestito',

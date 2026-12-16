@@ -2319,6 +2319,8 @@ const da = {
         'Renten ændres fra {{from}}% til {{to}}%. Anvend den fra i dag for at beholde de renter, der allerede er beregnet, eller fra starten, hvis du retter en fejl.',
       rate_change_from_today: 'Fra i dag',
       rate_change_from_start: 'Fra starten',
+      rate_change_instalment:
+        'Fra i dag bliver din ydelse {{amount}}: det, du skylder nu, tilbagebetalt over de {{months}} måneder, der er tilbage, sådan som din bank regner det ud.',
       interest_saved_label: 'Sparet rente',
       principal_label: 'Lånebeløb',
       term_label: 'Løbetid',

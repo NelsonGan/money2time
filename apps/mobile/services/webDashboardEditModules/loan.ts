@@ -23,6 +23,7 @@ import {
   canPayLoanFrom,
   computeLoanProgress,
   computeLoanQuote,
+  instalmentAfterRateChange,
   isContractTrackingRule,
   isRepaymentRule,
   loanRateHistoryIsStale,
@@ -493,6 +494,23 @@ function planUpdate(tools: PlanTools, current: Account, op: ModuleOp, steps: Edi
   if (rateChange) {
     if (op.rateApply === undefined) return tools.refuse('invalid');
     input.loanRateChanges = op.rateApply === 'today' ? rateChange.changes : null;
+    // As the editor's "From today": the instalment is re-solved on what is
+    // owed now over the instalments left, unless one was typed in this edit.
+    const typedInstalment =
+      form.instalment !== null &&
+      (current.loanMonthlyPayment == null ||
+        Math.abs(form.instalment - current.loanMonthlyPayment) > 0.005);
+    const fromToday =
+      op.rateApply === 'today' && !typedInstalment
+        ? instalmentAfterRateChange({
+            balance,
+            annualRatePercent: rateChange.nextRatePercent,
+            termMonths: input.loanTermMonths,
+            startDate: input.loanStartDate,
+            todayIso: localDay(lookup.now),
+          })
+        : null;
+    if (fromToday) input.loanMonthlyPayment = fromToday.instalment;
   } else if (loanRateHistoryIsStale(current, form.model)) {
     input.loanRateChanges = null;
   }

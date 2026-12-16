@@ -2345,6 +2345,8 @@ const de = {
         'Der Zinssatz ändert sich von {{from}}% auf {{to}}%. Ab heute anwenden, damit bereits berechnete Zinsen bleiben, oder von Anfang an, wenn du einen Fehler korrigierst.',
       rate_change_from_today: 'Ab heute',
       rate_change_from_start: 'Von Anfang an',
+      rate_change_instalment:
+        'Ab heute beträgt deine Rate {{amount}}: das, was du jetzt schuldest, zurückgezahlt über die restlichen {{months}} Monate, so wie deine Bank es berechnet.',
       interest_saved_label: 'Gesparte Zinsen',
       principal_label: 'Kreditbetrag',
       term_label: 'Laufzeit',

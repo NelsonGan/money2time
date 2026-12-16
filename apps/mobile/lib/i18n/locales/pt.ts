@@ -2324,6 +2324,8 @@ const pt = {
         'A taxa muda de {{from}}% para {{to}}%. Aplique a partir de hoje para manter os juros já cobrados, ou desde o início se estiver corrigindo um erro.',
       rate_change_from_today: 'A partir de hoje',
       rate_change_from_start: 'Desde o início',
+      rate_change_instalment:
+        'A partir de hoje, sua parcela passa a ser {{amount}}: o que você deve agora, pago nos {{months}} meses restantes, como o seu banco calcula.',
       interest_saved_label: 'Juros economizados',
       principal_label: 'Valor do empréstimo',
       term_label: 'Prazo do empréstimo',

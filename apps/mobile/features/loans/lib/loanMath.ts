@@ -49,6 +49,13 @@ export interface LoanMathInput {
    * figure is not reported and nothing else changes.
    */
   startDate?: string | null;
+  /**
+   * The rate changes a variable rate loan has been through (its
+   * `loanRateChanges`). Only the interest saved reads them: the schedule it is
+   * measured against is the one the lender re-solved at every change, not one
+   * that charged today's rate from the first instalment.
+   */
+  rateChanges?: readonly LoanRateChange[] | null;
   /** The evaluation date (YYYY-MM-DD or ISO); injected so the math stays pure. */
   todayIso: string;
 }
@@ -363,6 +370,83 @@ function elapsedInstalments(startDayKey: string, todayKey: string, termMonths: n
     elapsed += 1;
   }
   return elapsed;
+}
+
+/**
+ * Where a variable rate loan's schedule stands after `elapsed` instalments,
+ * the way a lender runs it: each instalment is charged at the rate in force on
+ * its due date, and whenever that rate moves the instalment is re-solved on
+ * what is still owed over the instalments left, so the loan still ends on its
+ * final instalment. Before the first recorded change the earliest rate
+ * applies, which is the rate the loan was on until anything was recorded.
+ *
+ * Unrounded, like {@link scheduledBalanceAfter}, which is what it reduces to
+ * when the rate never moves.
+ */
+function scheduledBalanceWithRateChanges(
+  principal: number,
+  startDayKey: string,
+  termMonths: number,
+  changes: readonly LoanRateChange[],
+  elapsed: number,
+): number {
+  if (elapsed >= termMonths) return 0;
+  let balance = principal;
+  let monthlyRate: number | null = null;
+  let instalment = 0;
+  for (let paid = 0; paid < elapsed; paid += 1) {
+    const due = addMonthsToDayKey(startDayKey, paid + 1);
+    let inForce = changes[0]!;
+    for (const change of changes) {
+      if (change.from <= due) inForce = change;
+      else break;
+    }
+    const rate = monthlyRateFrom(inForce.annualRatePercent);
+    if (rate !== monthlyRate) {
+      instalment = instalmentFor(balance, rate, termMonths - paid);
+      monthlyRate = rate;
+    }
+    balance = balance * (1 + rate) - instalment;
+  }
+  return Math.max(0, balance);
+}
+
+/**
+ * The instalment a lender sets when a variable rate moves partway through a
+ * loan: what is owed today, repaid at the new rate over the instalments the
+ * contract has left, so the loan still ends on the date it always did.
+ *
+ * This is what a bank's letter quotes when its base rate moves, and not what
+ * the editor's rate field works out by itself: that one prices the whole
+ * contract at the new rate from the first instalment, on the amount first
+ * borrowed, which on a 35 year mortgage five years in reads about 0.7% a
+ * month high and pulls the payoff five months early. Null when there is
+ * nothing to re-solve: no balance, no term, no start date, or no instalments
+ * left.
+ */
+export function instalmentAfterRateChange(input: {
+  /** What is owed today, in the loan's currency. */
+  balance: number;
+  /** The new annual rate on the reducing balance, as a percentage. */
+  annualRatePercent: number | null;
+  termMonths: number | null | undefined;
+  /** Contract start date (YYYY-MM-DD). */
+  startDate: string | null | undefined;
+  todayIso: string;
+}): { instalment: number; instalmentsLeft: number } | null {
+  const { balance, termMonths, startDate } = input;
+  if (!Number.isFinite(balance) || balance <= 0) return null;
+  if (termMonths == null || !Number.isInteger(termMonths) || termMonths <= 0) return null;
+  if (!startDate || !/^\d{4}-\d{2}-\d{2}/.test(startDate)) return null;
+  const elapsed = elapsedInstalments(toDayKey(startDate), toDayKey(input.todayIso), termMonths);
+  const instalmentsLeft = termMonths - elapsed;
+  if (instalmentsLeft <= 0) return null;
+  return {
+    instalment: normalizeMoneyAmount(
+      instalmentFor(balance, monthlyRateFrom(input.annualRatePercent), instalmentsLeft),
+    ),
+    instalmentsLeft,
+  };
 }
 
 function isUsableContract(principal: number, termMonths: number): boolean {
@@ -975,12 +1059,22 @@ export function computeLoanProgress(input: LoanMathInput): LoanProgress {
     if (instalmentsTotal == null || input.startDate == null) return null;
     if (!(principal > 0)) return null;
     const elapsed = elapsedInstalments(toDayKey(input.startDate), todayKey, instalmentsTotal);
-    const scheduledRemaining = scheduledBalanceAfter(
-      principal,
-      monthlyRate,
-      instalmentsTotal,
-      elapsed,
-    );
+    // A loan whose rate has moved is measured against the schedule its lender
+    // re-solved at each move. Pricing the whole schedule at today's rate
+    // instead (which is all the contract's total can say) would put the
+    // scheduled balance well above one paid to the letter at the lower rate it
+    // started on, and greet that borrower with thousands "saved".
+    const rateChanges = loanRateChangesOf({ loanRateChanges: input.rateChanges });
+    const scheduledRemaining =
+      rateChanges.length > 0
+        ? scheduledBalanceWithRateChanges(
+            principal,
+            toDayKey(input.startDate),
+            instalmentsTotal,
+            rateChanges,
+            elapsed,
+          )
+        : scheduledBalanceAfter(principal, monthlyRate, instalmentsTotal, elapsed);
     // Run through the same amortization as the actual side, deliberately, and
     // not as `payment x (term - elapsed) - scheduledRemaining`. The instalment
     // is rounded to cents and so is a hair larger than the exact annuity

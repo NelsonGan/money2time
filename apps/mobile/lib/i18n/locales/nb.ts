@@ -2315,6 +2315,8 @@ const nb = {
         'Renten endres fra {{from}}% til {{to}}%. Bruk den fra i dag for å beholde renter som allerede er beregnet, eller fra starten hvis du retter en feil.',
       rate_change_from_today: 'Fra i dag',
       rate_change_from_start: 'Fra starten',
+      rate_change_instalment:
+        'Fra i dag blir terminbeløpet ditt {{amount}}: det du skylder nå, nedbetalt over de {{months}} månedene som er igjen, slik banken din regner det ut.',
       interest_saved_label: 'Spart rente',
       principal_label: 'Lånebeløp',
       term_label: 'Nedbetalingstid',

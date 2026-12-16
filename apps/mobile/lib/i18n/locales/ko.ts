@@ -2287,6 +2287,8 @@ const ko = {
         '금리가 {{from}}%에서 {{to}}%로 바뀝니다. 이미 부과된 이자를 그대로 두려면 오늘부터, 실수를 고치는 것이라면 처음부터 적용하세요.',
       rate_change_from_today: '오늘부터',
       rate_change_from_start: '처음부터',
+      rate_change_instalment:
+        '오늘부터 월 상환액은 {{amount}}입니다. 지금 남은 빚을 남은 {{months}}개월 동안 갚는, 은행과 같은 계산입니다.',
       interest_saved_label: '절약한 이자',
       principal_label: '대출 금액',
       term_label: '대출 기간',

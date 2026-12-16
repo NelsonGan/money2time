@@ -2326,6 +2326,8 @@ const id = {
         'Bunga berubah dari {{from}}% menjadi {{to}}%. Terapkan mulai hari ini agar bunga yang sudah dikenakan tetap, atau dari awal jika Anda memperbaiki kesalahan.',
       rate_change_from_today: 'Mulai hari ini',
       rate_change_from_start: 'Dari awal',
+      rate_change_instalment:
+        'Mulai hari ini, cicilan Anda menjadi {{amount}}: utang Anda saat ini, dilunasi dalam {{months}} bulan yang tersisa, seperti yang dihitung bank Anda.',
       interest_saved_label: 'Bunga dihemat',
       principal_label: 'Jumlah pinjaman',
       term_label: 'Tenor pinjaman',
