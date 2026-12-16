@@ -2919,7 +2919,8 @@ const zh = {
     dismiss: '以后再说',
   },
   mcp: {
-    title: '连接 Claude 或 ChatGPT',
+    title: '连接你的助手',
+    server_url: '服务器网址',
     sync: '使用 Pro 开启云同步，等待同步完成。',
     add: '在助手中添加远程 MCP 服务器。粘贴此网址并选择 OAuth。',
     login: '使用云同步账号登录。请只连接你信任的助手，它可以读取你的所有个人记录。',

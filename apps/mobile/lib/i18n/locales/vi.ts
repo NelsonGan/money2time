@@ -3022,7 +3022,8 @@ const vi = {
     dismiss: 'Để sau',
   },
   mcp: {
-    title: 'Kết nối Claude hoặc ChatGPT',
+    title: 'Kết nối trợ lý',
+    server_url: 'URL máy chủ',
     sync: 'Bật đồng bộ đám mây với Pro và đợi đồng bộ xong.',
     add: 'Thêm máy chủ MCP từ xa trong trợ lý. Dán URL này và chọn OAuth.',
     login:

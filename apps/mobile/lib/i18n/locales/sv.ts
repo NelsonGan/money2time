@@ -3043,7 +3043,8 @@ const sv = {
     dismiss: 'Kanske senare',
   },
   mcp: {
-    title: 'Anslut Claude eller ChatGPT',
+    title: 'Anslut din assistent',
+    server_url: 'Serveradress',
     sync: 'Slå på molnsynkronisering med Pro och vänta tills den är klar.',
     add: 'Lägg till en extern MCP-server i assistenten. Klistra in denna URL och välj OAuth.',
     login:

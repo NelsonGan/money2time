@@ -3078,7 +3078,8 @@ const fil = {
     dismiss: 'Sa susunod na lang',
   },
   mcp: {
-    title: 'Ikonekta ang Claude o ChatGPT',
+    title: 'Ikonekta ang assistant mo',
+    server_url: 'URL ng server',
     sync: 'I-on ang Cloud Sync gamit ang Pro at hintaying matapos ang pag-sync.',
     add: 'Magdagdag ng remote MCP server sa assistant mo. I-paste ang URL na ito at piliin ang OAuth.',
     login:

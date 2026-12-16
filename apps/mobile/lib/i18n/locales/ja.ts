@@ -3023,7 +3023,8 @@ const ja = {
     dismiss: 'あとで',
   },
   mcp: {
-    title: 'Claude または ChatGPT と連携',
+    title: 'アシスタントと連携',
+    server_url: 'サーバー URL',
     sync: 'Pro でクラウド同期をオンにし、同期が完了するまで待ちます。',
     add: 'アシスタントでリモート MCP サーバーを追加し、この URL を貼り付けて OAuth を選択します。',
     login:

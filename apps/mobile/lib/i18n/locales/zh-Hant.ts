@@ -2920,7 +2920,8 @@ const zhHant = {
     dismiss: '以後再說',
   },
   mcp: {
-    title: '連接 Claude 或 ChatGPT',
+    title: '連接你的助理',
+    server_url: '伺服器網址',
     sync: '使用 Pro 開啟雲端同步，等待同步完成。',
     add: '在助理中新增遠端 MCP 伺服器。貼上此網址並選擇 OAuth。',
     login: '使用雲端同步帳號登入。請只連接你信任的助理，它可以讀取你的所有個人紀錄。',

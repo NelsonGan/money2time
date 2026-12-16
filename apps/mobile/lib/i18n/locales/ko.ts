@@ -3000,7 +3000,8 @@ const ko = {
     dismiss: '나중에',
   },
   mcp: {
-    title: 'Claude 또는 ChatGPT 연결',
+    title: '어시스턴트 연결',
+    server_url: '서버 URL',
     sync: 'Pro에서 클라우드 동기화를 켜고 완료될 때까지 기다리세요.',
     add: '어시스턴트에서 원격 MCP 서버를 추가하세요. 이 URL을 붙여넣고 OAuth를 선택하세요.',
     login:

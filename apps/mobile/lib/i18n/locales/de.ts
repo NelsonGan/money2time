@@ -3083,7 +3083,8 @@ const de = {
     dismiss: 'Vielleicht später',
   },
   mcp: {
-    title: 'Claude oder ChatGPT verbinden',
+    title: 'Assistent verbinden',
+    server_url: 'Server-URL',
     sync: 'Aktiviere die Cloud-Synchronisierung mit Pro und warte, bis sie abgeschlossen ist.',
     add: 'Füge in deinem Assistenten einen externen MCP-Server hinzu. Füge diese URL ein und wähle OAuth.',
     login:

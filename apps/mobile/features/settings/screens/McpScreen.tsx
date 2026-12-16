@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { Check, ChevronRight, Copy, ExternalLink } from 'lucide-react-native';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import {
   SettingsHeader,
@@ -10,6 +11,7 @@ import {
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
+import { AI_LINKS, openAssistant } from '~/features/settings/lib/assistantLinks';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -57,6 +59,7 @@ export function McpScreen({
     try {
       if (!(await Clipboard.setStringAsync(endpoint))) return failed();
       setCopied(true);
+      AccessibilityInfo.announceForAccessibility(I18n.t('common.copied'));
       void triggerHaptic('success');
     } catch {
       failed();
@@ -67,14 +70,35 @@ export function McpScreen({
     <SettingsPageLayout>
       <SettingsHeader title="MCP" onBack={onBack} />
       <ScrollView className="flex-1" contentContainerStyle={bottomNavInset}>
-        <View className="gap-5 px-5 pt-4 pb-8">
+        <View className="gap-4 px-5 pt-4 pb-8">
           <View className="flex-row items-center gap-3">
             <ClayIcon name="settings/mcp" size={44} flatSize={26} />
             <Text variant="heading" className="flex-1">
               {I18n.t('mcp.title')}
             </Text>
           </View>
-          <View className="gap-5 rounded-3xl border border-border/50 bg-card p-4">
+          <View className="flex-row gap-2">
+            {AI_LINKS.map((link) => (
+              <Pressable
+                key={link.label}
+                accessibilityRole="link"
+                accessibilityLabel={link.label}
+                onPress={() => void openAssistant(link).catch(failed)}
+                className="min-h-14 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card px-1 active:opacity-70"
+              >
+                <SvgXml xml={link.svg} width={24} height={24} color={link.color ?? colors.text} />
+                <Text
+                  variant="bodyStrong"
+                  className="shrink"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {link.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <View className="gap-4 rounded-3xl border border-border/50 bg-card p-4">
             <Step number={1} text={I18n.t('mcp.sync')}>
               <Pressable
                 accessibilityRole="button"
@@ -88,23 +112,32 @@ export function McpScreen({
               </Pressable>
             </Step>
             <Step number={2} text={I18n.t('mcp.add')}>
-              <View className="rounded-2xl bg-background p-3">
-                <Text selectable variant="mono" className="text-sm">
+              <View className="min-h-14 flex-row items-center rounded-2xl border border-border/50 bg-background pl-3 pr-1">
+                <Text
+                  selectable
+                  variant="mono"
+                  className="flex-1 text-sm"
+                  accessibilityLabel={I18n.t('mcp.server_url') + ', ' + endpoint}
+                >
                   {endpoint}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={
+                    I18n.t(copied ? 'common.copied' : 'common.copy') +
+                    ', ' +
+                    I18n.t('mcp.server_url')
+                  }
                   onPress={copy}
-                  className="mt-2 min-h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary"
+                  className="size-[44px] items-center justify-center active:opacity-70"
                 >
-                  {copied ? <Check size={16} color="white" /> : <Copy size={16} color="white" />}
-                  <Text
-                    variant="bodyStrong"
-                    className="text-primary-foreground"
-                    accessibilityLiveRegion="polite"
-                  >
-                    {I18n.t(copied ? 'common.copied' : 'common.copy')}
-                  </Text>
+                  <View className="size-9 items-center justify-center rounded-xl border border-border/60 bg-card">
+                    {copied ? (
+                      <Check size={19} color={colors.success} />
+                    ) : (
+                      <Copy size={18} color={colors.primary} />
+                    )}
+                  </View>
                 </Pressable>
               </View>
             </Step>

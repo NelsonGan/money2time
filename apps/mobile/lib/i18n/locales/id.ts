@@ -3053,7 +3053,8 @@ const id = {
     dismiss: 'Nanti saja',
   },
   mcp: {
-    title: 'Hubungkan Claude atau ChatGPT',
+    title: 'Hubungkan asisten Anda',
+    server_url: 'URL server',
     sync: 'Aktifkan Sinkronisasi Cloud dengan Pro dan tunggu hingga selesai.',
     add: 'Tambahkan server MCP jarak jauh di asisten Anda. Tempel URL ini dan pilih OAuth.',
     login:

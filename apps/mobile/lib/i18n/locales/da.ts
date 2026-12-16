@@ -3044,7 +3044,8 @@ const da = {
     dismiss: 'Måske senere',
   },
   mcp: {
-    title: 'Forbind Claude eller ChatGPT',
+    title: 'Forbind din assistent',
+    server_url: 'Serveradresse',
     sync: 'Slå skysynkronisering til med Pro, og vent, til den er færdig.',
     add: 'Tilføj en ekstern MCP-server i din assistent. Indsæt denne URL, og vælg OAuth.',
     login:

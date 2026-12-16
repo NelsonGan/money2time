@@ -3074,7 +3074,8 @@ const nl = {
     dismiss: 'Misschien later',
   },
   mcp: {
-    title: 'Claude of ChatGPT koppelen',
+    title: 'Koppel je assistent',
+    server_url: 'Server-URL',
     sync: 'Schakel cloudsynchronisatie in met Pro en wacht tot deze klaar is.',
     add: 'Voeg in je assistent een externe MCP-server toe. Plak deze URL en kies OAuth.',
     login:

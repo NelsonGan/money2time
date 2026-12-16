@@ -3051,7 +3051,8 @@ const tr = {
     dismiss: 'Belki sonra',
   },
   mcp: {
-    title: 'Claude veya ChatGPT’yi bağla',
+    title: 'Asistanınızı bağlayın',
+    server_url: 'Sunucu URL’si',
     sync: 'Pro ile bulut eşitlemesini açıp tamamlanmasını bekleyin.',
     add: 'Asistanınıza uzak bir MCP sunucusu ekleyin. Bu URL’yi yapıştırıp OAuth’u seçin.',
     login:

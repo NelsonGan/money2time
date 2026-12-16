@@ -3056,7 +3056,8 @@ const it = {
     dismiss: 'Forse più tardi',
   },
   mcp: {
-    title: 'Collega Claude o ChatGPT',
+    title: 'Collega il tuo assistente',
+    server_url: 'URL del server',
     sync: 'Attiva la sincronizzazione cloud con Pro e attendi che finisca.',
     add: 'Aggiungi un server MCP remoto nel tuo assistente. Incolla questo URL e scegli OAuth.',
     login:

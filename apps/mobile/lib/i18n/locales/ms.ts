@@ -3057,7 +3057,8 @@ const ms = {
     dismiss: 'Mungkin nanti',
   },
   mcp: {
-    title: 'Sambungkan Claude atau ChatGPT',
+    title: 'Sambungkan pembantu anda',
+    server_url: 'URL pelayan',
     sync: 'Aktifkan penyegerakan awan dengan Pro dan tunggu sehingga selesai.',
     add: 'Tambahkan pelayan MCP jauh dalam pembantu anda. Tampal URL ini dan pilih OAuth.',
     login:
