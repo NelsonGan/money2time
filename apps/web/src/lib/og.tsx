@@ -1,3 +1,4 @@
+import { settledCache } from "@/lib/isolate-cache";
 import { jpegMedia, media } from "@/lib/media";
 import { tutorialImagePath } from "@/lib/tutorials";
 
@@ -124,7 +125,7 @@ function codePoints(font: Buffer) {
   return covered;
 }
 
-let dmSans: Promise<{ covered: Set<number>; faces: OgFont[] }> | undefined;
+const dmSans = settledCache<{ covered: Set<number>; faces: OgFont[] }>();
 
 /**
  * DM Sans, the same family the site loads, as static instances rather than
@@ -133,7 +134,7 @@ let dmSans: Promise<{ covered: Set<number>; faces: OgFont[] }> | undefined;
  * being reachable.
  */
 function dmSansFaces() {
-  dmSans ??= (async () => {
+  return dmSans("DM Sans", async () => {
     const faces = await Promise.all(
       FONT_FILES.map(async ({ load, weight }) => ({
         name: "DM Sans",
@@ -146,9 +147,7 @@ function dmSansFaces() {
     // All three weights are instances of one variable font, so reading the
     // coverage off any of them describes the family.
     return { covered: codePoints(faces[0].data), faces };
-  })();
-
-  return dmSans;
+  });
 }
 
 /**
@@ -164,7 +163,7 @@ const NOTO_FAMILY: Record<string, string> = {
   zh: "Noto+Sans+SC",
 };
 
-const subsets = new Map<string, Promise<OgFont[]>>();
+const subsets = settledCache<OgFont[]>();
 
 /**
  * A Noto subset carrying exactly the characters `text` needs, at the two
@@ -242,48 +241,37 @@ export async function ogFonts(text = "", locale = "en") {
   }
 
   const family = NOTO_FAMILY[locale.split("-")[0]] ?? "Noto+Sans";
-  const key = `${family}:${missing}`;
 
-  let subset = subsets.get(key);
-  if (!subset) {
-    subset = notoSubset(family, missing).catch((error) => {
+  const subset = await subsets(`${family}:${missing}`, () => notoSubset(family, missing)).catch(
+    (error: unknown) => {
       console.error("Failed to load the OG image fallback font.", error);
-      subsets.delete(key);
       return [];
-    });
-    subsets.set(key, subset);
-  }
+    },
+  );
 
-  return [...faces, ...(await subset)];
+  return [...faces, ...subset];
 }
 
 /* ----------------------------------------------------------------- assets -- */
 
-const assets = new Map<string, Promise<string>>();
+const assets = settledCache<string>();
 
 /**
  * A picture inlined as a data URI, so satori has the bytes in hand rather than
  * a URL to resolve. They are read from the media bucket (`src/lib/media.ts`),
- * where the pages show them from too, once per Worker isolate.
+ * where the pages show them from too, once per Worker isolate. A failed fetch
+ * is not remembered, so the next card tries again.
  */
 function inline(key: string, load: () => Promise<Response>) {
-  let asset = assets.get(key);
-
-  if (!asset) {
-    asset = load().then(async (response) => {
-      if (!response.ok) {
-        throw new Error(`OG image asset ${key}: ${response.status}`);
-      }
-      const data = Buffer.from(await response.arrayBuffer());
-      const type = response.headers.get("content-type")?.split(";")[0] || "image/png";
-      return `data:${type};base64,${data.toString("base64")}`;
-    });
-    // A failed fetch is not remembered, so the next card tries again.
-    asset.catch(() => assets.delete(key));
-    assets.set(key, asset);
-  }
-
-  return asset;
+  return assets(key, async () => {
+    const response = await load();
+    if (!response.ok) {
+      throw new Error(`OG image asset ${key}: ${response.status}`);
+    }
+    const data = Buffer.from(await response.arrayBuffer());
+    const type = response.headers.get("content-type")?.split(";")[0] || "image/png";
+    return `data:${type};base64,${data.toString("base64")}`;
+  });
 }
 
 export function appIconAsset() {
