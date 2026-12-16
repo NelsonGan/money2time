@@ -456,6 +456,26 @@ describe('module:loan update', () => {
       expect(instalmentOf(step!)).not.toBeCloseTo(1066.67, 0);
     });
 
+    it("leaves this month's instalment, due and unpaid, at its old amount", () => {
+      // No repayment into the loan since the 15 October instalment, and the
+      // balance still carries it: it is paid at 1,052.20, the rest re-solved.
+      const withRepayments = (balance: number) => ({
+        ...at(),
+        balances: new Map([['car', balance]]),
+        extras: {
+          'module:loan': {
+            ruleName: (name: string) => `${name} repayment`,
+            loanTransactions: () => [],
+          },
+        },
+      });
+      const [unpaid] = steps([update(changed, { rateApply: 'today' })], withRepayments(9221.99));
+      expect(instalmentOf(unpaid!)).toBeCloseTo(bankInstalment().instalment, 1);
+      // Paid already, the balance says so and nothing is held back.
+      const [paid] = steps([update(changed, { rateApply: 'today' })], withRepayments(8169.79));
+      expect(instalmentOf(paid!)).toBeCloseTo(bankInstalment().instalment, 1);
+    });
+
     it('from the start, is the level payment of the corrected contract', () => {
       const [step] = steps([update(changed, { rateApply: 'start' })], at());
       expect(instalmentOf(step!)).toBeCloseTo(1066.67, 2);

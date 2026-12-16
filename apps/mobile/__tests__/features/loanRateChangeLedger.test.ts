@@ -6,6 +6,7 @@ import {
   loanAccrualRatePercent,
   type LoanLedgerMovement,
   loanRateChangesOf,
+  overdueSince,
   pendingLoanRateChange,
   totalRepayableFor,
 } from '~/features/loans/lib/loanMath';
@@ -57,7 +58,9 @@ function setUp(contract: Contract) {
     startDate: contract.startDate,
   })!;
   let account = {
+    id: 'loan',
     type: 'loan',
+    loanPaymentDay: Number(contract.startDate.slice(8, 10)),
     loanInterestModel: 'reducing' as const,
     loanOriginalPrincipal: contract.principal,
     loanTermMonths: contract.termMonths,
@@ -98,8 +101,11 @@ function setUp(contract: Contract) {
         movements.push({ date: due(k), delta: -account.loanMonthlyPayment });
       }
     },
-    /** The editor's Save with a new rate, answered "From today". */
-    changeRate(today: string, ratePercent: number) {
+    /**
+     * The editor's Save with a new rate, answered "From today". With
+     * `keepInstalment` the borrower set their own (the bank kept the payment).
+     */
+    changeRate(today: string, ratePercent: number, keepInstalment = false) {
       const balance = owed(today);
       const next = {
         loanInterestModel: 'reducing' as const,
@@ -109,6 +115,13 @@ function setUp(contract: Contract) {
         loanInterestRate: ratePercent,
       };
       const decision = pendingLoanRateChange(account, next, today)!;
+      // What the editor asks of the loan's own repayments: is this month's paid?
+      const [y, m, d] = today.split('-').map(Number) as [number, number, number];
+      const repayments = movements.map((movement) => ({
+        type: 'transfer' as const,
+        date: movement.date,
+        toAccountId: 'loan',
+      }));
       const fromToday = instalmentAfterRateChange({
         balance,
         annualRatePercent: decision.nextRatePercent,
@@ -117,12 +130,13 @@ function setUp(contract: Contract) {
         effectiveFrom: decision.effectiveFrom,
         previousInstalment: account.loanMonthlyPayment,
         previousRatePercent: decision.previousRatePercent,
+        unpaidDueDate: overdueSince(account, repayments, new Date(y, m - 1, d, 12)),
         todayIso: today,
       })!;
       account = {
         ...account,
         ...next,
-        loanMonthlyPayment: fromToday.instalment,
+        loanMonthlyPayment: keepInstalment ? account.loanMonthlyPayment : fromToday.instalment,
         loanRateChanges: decision.changes,
       };
       return { decision, fromToday, balanceBefore: balance, balanceAfter: owed(today) };
@@ -318,6 +332,33 @@ describe('a rate change partway through, run through the ledger to the last inst
     expect(card.paymentsRemaining).toBe(38);
     loan.payInstalments(23, 60);
     expect(Math.abs(loan.owed('2030-01-31'))).toBeLessThan(roundingAllowance(38));
+  });
+
+  it('when the bank keeps the payment, the loan runs longer and nothing reads as saved', () => {
+    const loan = setUp(HOUSE);
+    const kept = loan.account.loanMonthlyPayment;
+    loan.changeRate('2026-12-16', 4.7, true);
+    expect(loan.account.loanMonthlyPayment).toBe(kept);
+    const card = loan.progress('2026-12-16');
+    expect(card.paymentsRemaining).toBeGreaterThan(360);
+    expect(card.interestSaved).toBeLessThan(1);
+  });
+
+  it('re-solves an instalment set below the schedule without reading it as unpaid', () => {
+    // Found on the simulator: the borrower kept a payment the bank did not
+    // re-solve, so the balance sits above what it clears over the months
+    // left. That is not an unpaid instalment, and must not be taken off.
+    const loan = setUp(HOUSE);
+    loan.changeRate('2026-12-16', 4.7, true);
+    const second = loan.changeRate('2026-12-16', 5);
+    const plain = computeLoanQuote({
+      principal: second.balanceBefore,
+      annualRatePercent: 5,
+      termMonths: 360,
+      paidPeriods: 0,
+      startDate: '2026-12-01',
+    })!.instalment;
+    expect(second.fromToday.instalment).toBeCloseTo(plain, 1);
   });
 
   it('the old way, re-pricing the whole contract, misses the end date by months', () => {

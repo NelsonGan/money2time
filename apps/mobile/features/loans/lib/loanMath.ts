@@ -431,9 +431,9 @@ function scheduledBalanceWithRateChanges(
  *
  * Instalments due before `effectiveFrom` were charged at the old rate and are
  * behind the loan; the rest are re-solved. This month's instalment, fallen due
- * but not in the balance yet (paid late, or not recorded so far), is still
- * owed at its old amount, so it is taken off what the new instalment has to
- * clear rather than spread over the months left. Paying ahead is not an
+ * but not paid yet (`unpaidDueDate`), is still owed at its old amount, so it is
+ * taken off what the new instalment has to clear rather than spread over the
+ * months left. Paying ahead is not an
  * instalment owed, so a borrower who has overpaid gets the lower instalment
  * their lower balance earns, as a bank re-solving over the remaining term
  * gives them.
@@ -456,9 +456,14 @@ export function instalmentAfterRateChange(input: {
   startDate: string | null | undefined;
   /** The day the new rate takes effect (see {@link LoanRateChangeDecision.effectiveFrom}). */
   effectiveFrom: string;
-  /** The instalment and rate the loan was on until now, which read the balance. */
+  /** The instalment and rate the loan was on until now. */
   previousInstalment?: number | null;
   previousRatePercent?: number | null;
+  /**
+   * The due date of an instalment that has fallen due and not been paid, as
+   * {@link overdueSince} reports it, or null when the loan is up to date.
+   */
+  unpaidDueDate?: string | null;
   todayIso: string;
 }): { instalment: number; instalmentsLeft: number } | null {
   const { balance, termMonths, startDate } = input;
@@ -497,15 +502,24 @@ export function instalmentAfterRateChange(input: {
   const instalmentsLeft = termMonths - behind;
   if (instalmentsLeft <= 0) return null;
 
-  // An instalment that has fallen due but is not in the balance yet: the
-  // balance stands above what the old instalment clears over the months left
-  // by about one instalment. Read as money owed now, not as months: one
-  // instalment owed today is worth several at the far end of a long loan, so
-  // counting months would take off far too much. At most one, the current
-  // month's: anything further behind is arrears, which a lender re-solves
-  // into the instalments left like the rest of the balance.
+  // This month's instalment, fallen due before the new rate takes effect but
+  // not in the balance yet: still owed at its old amount. It takes both the
+  // repayments ({@link overdueSince}: none recorded this cycle) and the
+  // balance (about one old instalment above what the old instalment clears
+  // over the months left) to say so. Either alone misreads a loan: the balance
+  // cannot tell a payment not yet made from an instalment the borrower set
+  // below the schedule, and a borrower who keeps the balance up to date by hand
+  // records no repayments at all.
+  const unpaid = input.unpaidDueDate ? toDayKey(input.unpaidDueDate) : null;
   let owedAtOldAmount = 0;
-  if (behind > 0 && previous != null && Number.isFinite(previous) && previous > 0) {
+  if (
+    unpaid != null &&
+    unpaid > start &&
+    unpaid < toDayKey(input.effectiveFrom) &&
+    previous != null &&
+    Number.isFinite(previous) &&
+    previous > 0
+  ) {
     const clearedByOld =
       oldRate > 0
         ? (previous * (1 - Math.pow(1 + oldRate, -instalmentsLeft))) / oldRate

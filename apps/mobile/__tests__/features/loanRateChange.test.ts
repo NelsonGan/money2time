@@ -198,6 +198,35 @@ describe('instalmentAfterRateChange', () => {
     expect(free.instalment).toBeCloseTo(465065.9 / 360, 2);
   });
 
+  it('leaves an instalment due and unpaid to be paid at its old amount', () => {
+    // 1 Jan 2027, its instalment not paid yet: the balance carries it.
+    const day = { ...base, effectiveFrom: '2027-01-02', todayIso: '2027-01-01' };
+    const unpaid = instalmentAfterRateChange({
+      ...day,
+      balance: 466693.68,
+      unpaidDueDate: '2027-01-01',
+    })!;
+    const paid = instalmentAfterRateChange({ ...day, balance: 464419.43 })!;
+    expect(unpaid.instalmentsLeft).toBe(359);
+    expect(unpaid.instalment).toBeCloseTo(paid.instalment, 1);
+    // Only an instalment the old rate covers: one due on or after the day the
+    // new rate starts is the new rate's to price.
+    expect(
+      instalmentAfterRateChange({ ...base, unpaidDueDate: '2026-12-16' })!.instalment,
+    ).toBeCloseTo(2412.01, 1);
+  });
+
+  it('trusts neither signal alone', () => {
+    // No repayment recorded this cycle, but the balance is already past it (a
+    // borrower who keeps the balance up to date by hand): nothing is owed.
+    const byHand = instalmentAfterRateChange({ ...base, unpaidDueDate: '2026-12-01' })!;
+    expect(byHand.instalment).toBeCloseTo(2412.01, 1);
+    // The balance well above the schedule but the cycle paid (an instalment
+    // set below the schedule): nothing is owed either.
+    const below = instalmentAfterRateChange({ ...base, balance: 470000 })!;
+    expect(below.instalment).toBeCloseTo((2412.01 * 470000) / 465065.9, 0);
+  });
+
   it('works without the old instalment, reading every balance as up to date', () => {
     const next = instalmentAfterRateChange({ ...base, previousInstalment: null })!;
     expect(next.instalment).toBeCloseTo(2412.01, 1);

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
+import { onPhoneClock } from "@/lib/backup/dates";
 import type { Account } from "@/lib/backup/model";
 import { loanProgress, loanRateChanges } from "@/lib/backup/loans";
 
@@ -41,7 +42,7 @@ import {
   useEditRun,
   formatDecimal,
 } from "./kit";
-import { MAX_LOAN_TERM_MONTHS, computeLoanQuote, contractFields, inputValue, instalmentAfterRateChange, pendingRateChange, rateForTotalRepayable, totalRepayableFor, type LoanModel } from "./loan-math";
+import { MAX_LOAN_TERM_MONTHS, computeLoanQuote, contractFields, inputValue, instalmentAfterRateChange, pendingRateChange, rateForTotalRepayable, totalRepayableFor, unpaidDueDate, type LoanModel } from "./loan-math";
 
 /*
  * The loan block of the app's account editor (AccountsScreen) on the web:
@@ -399,6 +400,7 @@ function LoanForm({ account, onClose }: { account: Account | null; onClose: () =
           effectiveFrom: rateChange.effectiveFrom,
           previousInstalment: storedInstalment,
           previousRatePercent: rateChange.from,
+          unpaidDueDate: row ? unpaidDueDate(row, model.txs, onPhoneClock(new Date())) : null,
           today,
         })
       : null;

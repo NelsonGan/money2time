@@ -6,7 +6,7 @@
  * line so the web previews what the phone will save; the phone works the
  * contract out again from the same form on Save.
  */
-import { addMonthsToDayKey } from "../../../lib/backup/dates.ts";
+import { addMonthsToDayKey, clampDate, dayKeyOf, parseLocalDate } from "../../../lib/backup/dates.ts";
 import { loanAccrualRatePercent, loanLedgerAnchor, money } from "../../../lib/backup/loans.ts";
 import type { AccountRow } from "@/lib/backup/types";
 
@@ -222,6 +222,8 @@ export function instalmentAfterRateChange(input: {
   effectiveFrom: string;
   previousInstalment?: number | null;
   previousRatePercent?: number | null;
+  /** The due date of an instalment fallen due and not paid (`unpaidDueDate` below), or null. */
+  unpaidDueDate?: string | null;
   today: string;
 }): { instalment: number; instalmentsLeft: number } | null {
   const { balance, termMonths, startDate } = input;
@@ -242,8 +244,10 @@ export function instalmentAfterRateChange(input: {
   while (behind < termMonths && addMonthsToDayKey(start, behind + 1) < input.effectiveFrom) behind += 1;
   const instalmentsLeft = termMonths - behind;
   if (instalmentsLeft <= 0) return null;
+  // Both the repayments and the balance have to say this month's instalment is unpaid.
   let owedAtOldAmount = 0;
-  if (behind > 0 && previous != null && Number.isFinite(previous) && previous > 0) {
+  const unpaid = input.unpaidDueDate ?? null;
+  if (unpaid != null && unpaid > start && unpaid < input.effectiveFrom && previous != null && Number.isFinite(previous) && previous > 0) {
     const clearedByOld = oldRate > 0 ? (previous * (1 - Math.pow(1 + oldRate, -instalmentsLeft))) / oldRate : previous * instalmentsLeft;
     if (balance - clearedByOld >= previous / 2) owedAtOldAmount = Math.min(balance, previous);
   }
@@ -252,3 +256,30 @@ export function instalmentAfterRateChange(input: {
   return { instalment: money(instalmentFor(toClear, newRate, instalmentsLeft)), instalmentsLeft };
 }
 
+
+/**
+ * The app's `overdueSince`: the most recent due date, on or before `now`, with
+ * no repayment into the loan from a week before it, or null when it is paid or
+ * not one the app was watching (before the first instalment, or on or before
+ * the day the loan was added).
+ */
+export function unpaidDueDate(row: AccountRow, repayments: { type: string; date: Date; toAccountId: string | null }[], now: Date): string | null {
+  const day = row.loan_payment_day;
+  if (day == null) return null;
+  const thisMonth = clampDate(now.getFullYear(), now.getMonth(), day);
+  const lastDue = thisMonth.getTime() <= now.getTime() ? thisMonth : clampDate(now.getFullYear(), now.getMonth() - 1, day);
+  if (lastDue.getTime() > now.getTime()) return null;
+  const start = parseLocalDate(row.loan_start_date ?? null);
+  if (start) {
+    const firstDue = clampDate(start.getFullYear(), start.getMonth() + 1, start.getDate());
+    if (lastDue.getTime() < firstDue.getTime()) return null;
+  }
+  const created = parseLocalDate(row.created_at ?? null);
+  if (created) {
+    const createdDay = new Date(created.getFullYear(), created.getMonth(), created.getDate());
+    if (lastDue.getTime() <= createdDay.getTime()) return null;
+  }
+  const windowStart = dayKeyOf(new Date(lastDue.getFullYear(), lastDue.getMonth(), lastDue.getDate() - 7));
+  const paid = repayments.some((tx) => tx.type === "transfer" && tx.toAccountId === row.id && dayKeyOf(tx.date) >= windowStart);
+  return paid ? null : dayKeyOf(lastDue);
+}

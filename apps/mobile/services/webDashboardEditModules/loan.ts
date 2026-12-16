@@ -28,6 +28,7 @@ import {
   isRepaymentRule,
   loanRateChangesOf,
   loanRateHistoryIsStale,
+  overdueSince,
   pendingLoanRateChange,
   rateForTotalRepayable,
 } from '~/features/loans/lib/loanMath';
@@ -86,6 +87,11 @@ export type LoanForm = {
 export type LoanExtra = {
   /** The generated name of a loan's repayment rule (`accounts.loan.autopay_rule_name`). */
   ruleName: (loanName: string) => string;
+  /**
+   * The loan's own transactions, which say whether this month's instalment is
+   * paid ({@link overdueSince}). Without it every instalment reads as paid.
+   */
+  loanTransactions?: (loanId: string) => Parameters<typeof overdueSince>[1];
 };
 
 export type LoanRuleOp =
@@ -508,6 +514,7 @@ function planUpdate(tools: PlanTools, current: Account, op: ModuleOp, steps: Edi
         Math.abs(form.instalment - current.loanMonthlyPayment) > 0.005);
     if (op.rateApply === 'today') {
       input.loanRateChanges = rateChange.changes;
+      const { loanTransactions } = tools.extra as LoanExtra;
       const fromToday = ownInstalment
         ? null
         : instalmentAfterRateChange({
@@ -518,6 +525,9 @@ function planUpdate(tools: PlanTools, current: Account, op: ModuleOp, steps: Edi
             effectiveFrom: rateChange.effectiveFrom,
             previousInstalment: current.loanMonthlyPayment ?? null,
             previousRatePercent: rateChange.previousRatePercent,
+            unpaidDueDate: loanTransactions
+              ? overdueSince(current, loanTransactions(current.id), lookup.now)
+              : null,
             todayIso: localDay(lookup.now),
           });
       if (fromToday) input.loanMonthlyPayment = fromToday.instalment;

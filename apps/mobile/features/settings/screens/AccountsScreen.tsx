@@ -1487,6 +1487,9 @@ function AccountEditorSheet({
           effectiveFrom: rateChange.effectiveFrom,
           previousInstalment: account?.loanMonthlyPayment ?? null,
           previousRatePercent: rateChange.previousRatePercent,
+          unpaidDueDate: account
+            ? overdueSince(account, getTransactionsByAccount(account.id), new Date())
+            : null,
           todayIso: todayKey,
         });
     // From the start, the whole contract is at the new rate, so the instalment
