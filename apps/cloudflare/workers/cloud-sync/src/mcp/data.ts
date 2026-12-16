@@ -167,7 +167,9 @@ const guidance: Partial<Record<Table, string>> = {
   accounts:
     'When changing currency, convert the starting balance, goal or loan amounts and every affected transaction in the same batch. For a large history use the app currency editor.',
   transactions:
-    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency.',
+    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns.',
+  tax_claims:
+    'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   recurring_rules:
     'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
   monthly_budgets:

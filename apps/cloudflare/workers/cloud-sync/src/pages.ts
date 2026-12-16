@@ -1,9 +1,11 @@
 // The web pages this Worker serves people (the rest of it is JSON for the
-// app): the page a shared ledger's invite link opens, and the one a broken
-// invite link gets. A shared album's links open on the website instead.
+// app): the page a shared ledger's invite link opens, the one a broken
+// invite link gets, and the page an MCP receipt upload link opens. A shared
+// album's links open on the website instead.
 // Styled as money2time.com (brand.ts); one self-contained document each, with
-// no script or asset of its own beyond the site's fonts and media bucket.
-
+// no asset of its own beyond the site's fonts and media bucket. A page with a
+// script runs it under a per-response nonce, and only the upload page may
+// connect anywhere (its own origin, to send the files).
 import {
   APP_STORE_URL,
   DARK,
@@ -63,6 +65,14 @@ h1{margin:0 0 10px;font-size:28px;font-weight:800;letter-spacing:-.03em;line-hei
 .store span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
 .store small{font-size:10px;font-weight:500}
 .store strong{font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.files{list-style:none;margin:0 0 8px;padding:0;text-align:left}
+.files li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.files li:first-child{border-top:0}
+.files .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.files .state{font-size:13px;color:var(--foreground-muted);white-space:nowrap}
+.files .done .state{color:var(--primary);font-weight:700}
+.pick{position:relative;overflow:hidden;padding:8px 14px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .note{margin:16px 0 0;color:var(--foreground-muted);font-size:13px;line-height:1.5;text-wrap:pretty}
 footer{color:var(--foreground-muted);font-size:13px;text-align:center;text-wrap:balance}
 footer a{color:var(--foreground-soft);font-weight:600;text-decoration:none}
@@ -103,7 +113,7 @@ ${script ? `<script nonce="${script.nonce}">${script.code}</script>\n` : ''}</bo
 </html>`;
 }
 
-function headers(nonce?: string): HeadersInit {
+function headers(nonce?: string, connect = "'none'"): HeadersInit {
   const scriptSrc = nonce ? `'nonce-${nonce}'` : "'none'";
   return {
     'Content-Type': 'text/html; charset=utf-8',
@@ -115,6 +125,7 @@ function headers(nonce?: string): HeadersInit {
       'font-src https://fonts.gstatic.com',
       `img-src ${MEDIA_ORIGIN}`,
       `script-src ${scriptSrc}`,
+      `connect-src ${connect}`,
       "base-uri 'none'",
       "form-action 'none'",
       "frame-ancestors 'none'",
@@ -169,4 +180,68 @@ export function brokenInvitePageHtml(): { html: string; headers: HeadersInit } {
   <a class="button" href="${SITE_URL}">Go to money2time.com</a>
 </section>`;
   return { html: shell({ title: 'Invite link not found · Money2Time', body }), headers: headers() };
+}
+
+export interface UploadSlot {
+  name: string;
+  /** Same-origin path the file is PUT to. */
+  url: string;
+  /** waiting: no file yet; uploaded: can be replaced; attached: a write named it, so it is fixed. */
+  state: 'waiting' | 'uploaded' | 'attached';
+  /** The file picker's accept list, e.g. `.pdf`. */
+  accept: string;
+}
+
+/**
+ * The page an MCP upload link opens (mcp/uploads.ts): one row per file the
+ * assistant named, each with a picker that sends the chosen file straight to
+ * its slot. An empty list means the link expired or was never valid.
+ */
+export function uploadPageHtml(
+  slots: UploadSlot[],
+  nonce: string,
+): { html: string; headers: HeadersInit } {
+  if (!slots.length) {
+    const body = `<section class="card">
+  <div class="mascot"><img src="${MASCOT_THINKING_URL}" alt="" width="116" height="116"></div>
+  <p class="eyebrow">Receipt upload</p>
+  <h1>This upload link no longer works</h1>
+  <p class="lede">Upload links work for an hour, and stop when your assistant's access changes. Ask your assistant for a new one.</p>
+</section>`;
+    return {
+      html: shell({ title: 'Upload link not working · Money2Time', body }),
+      headers: headers(),
+    };
+  }
+  const rows = slots
+    .map((slot) => {
+      const label = escapeHtml(slot.name);
+      const done = slot.state !== 'waiting';
+      const status = { waiting: '', uploaded: 'Uploaded', attached: 'Attached' }[slot.state];
+      const picker =
+        slot.state === 'attached'
+          ? ''
+          : `<label class="pick">${done ? 'Replace' : 'Choose file'}<input type="file" accept="${escapeHtml(slot.accept)}" data-url="${escapeHtml(slot.url)}" aria-label="Choose ${label}"></label>`;
+      return `<li${done ? ' class="done"' : ''}>
+    <span class="name">${label}</span>
+    <span class="state">${status}</span>
+    ${picker}
+  </li>`;
+    })
+    .join('\n  ');
+  const body = `<section class="card">
+  <div class="mascot"><img src="${MASCOT_URL}" alt="" width="116" height="116"></div>
+  <p class="eyebrow">Receipt upload</p>
+  <h1>Add your receipts</h1>
+  <p class="lede">Your assistant asked for these files. Choose each one, then tell your assistant they are uploaded.</p>
+  <ul class="files">
+  ${rows}
+  </ul>
+  <p class="note">Files stay in your Money2Time cloud copy and reach your phone once your assistant attaches them. This link works for an hour.</p>
+</section>`;
+  const code = `document.querySelectorAll('input[type=file]').forEach(function(input){input.addEventListener('change',function(){var file=input.files&&input.files[0];if(!file)return;var row=input.closest('li'),state=row.querySelector('.state');row.classList.remove('done');state.textContent='Uploading…';fetch(input.dataset.url,{method:'PUT',body:file}).then(function(r){if(!r.ok)throw r.status;row.classList.add('done');state.textContent='Uploaded';input.parentNode.firstChild.textContent='Replace'}).catch(function(status){state.textContent=status===415?'Not a matching file':status===413?'Too large (15 MB max)':status===409?'Already attached':status===404?'Link no longer works':status===507?'Cloud storage full':'Upload failed, try again'})})})`;
+  return {
+    html: shell({ title: 'Add receipts · Money2Time', body, script: { nonce, code } }),
+    headers: headers(nonce, "'self'"),
+  };
 }

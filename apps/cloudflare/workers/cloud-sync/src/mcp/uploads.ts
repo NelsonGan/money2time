@@ -1,0 +1,263 @@
+// Receipt files an assistant attaches. MCP tool calls carry text, not file
+// bytes, so upload_receipts reserves a `receipts/<uuid>.<ext>` path for each
+// file and returns a link that works for an hour. An agent that can run
+// commands PUTs each file to its URL; anyone else opens the link in a browser
+// and picks the files. The bytes land in the user's media space, the same
+// place the phone uploads its own receipts, and the phone downloads them once
+// a synced row points at them. Until then a file is inert: write_changes is
+// what attaches it, under the connection's usual confirmation. Once a write
+// names a file it can no longer be replaced, and a file no write named is
+// deleted by the daily sweep after its link expires.
+import type { Env } from '../env';
+import { json } from '../http';
+import {
+  deleteMedia,
+  MAX_MEDIA_BYTES,
+  mediaKey,
+  storeMedia,
+  userSpace,
+  withR2Retry,
+} from '../media';
+import { uploadPageHtml } from '../pages';
+import { digest, existingCloud, random } from './access';
+import { check, type Change } from './input';
+import type { Grant } from './reviews';
+
+const lifetime = 60 * 60 * 1000;
+const MAX_FILES = 20;
+/** Live reservations per connection, so a looping agent cannot fill the media quota. */
+const MAX_LIVE = 100;
+
+const isJpeg = (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+// HEIF brands a photo (not a video or an AVIF) is written with.
+const heifBrands = new Set(['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1']);
+/** The receipt types the app opens, by extension, with the bytes each file starts with. */
+const kinds: Record<string, { ext: string; matches: (head: Uint8Array) => boolean }> = {
+  // Some PDF writers put a few bytes before the header; readers look within 1 KB.
+  pdf: { ext: 'pdf', matches: (b) => ascii(b, 0, 1024).includes('%PDF-') },
+  jpg: { ext: 'jpg', matches: isJpeg },
+  jpeg: { ext: 'jpg', matches: isJpeg },
+  png: { ext: 'png', matches: (b) => b[0] === 0x89 && ascii(b, 1, 4) === 'PNG' },
+  webp: { ext: 'webp', matches: (b) => ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP' },
+  heic: {
+    ext: 'heic',
+    matches: (b) => ascii(b, 4, 8) === 'ftyp' && heifBrands.has(ascii(b, 8, 12)),
+  },
+};
+const ascii = (bytes: Uint8Array, from: number, to: number) =>
+  String.fromCharCode(...bytes.subarray(from, to));
+const extensionOf = (name: string) => /\.([a-z]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
+const kindOf = (name: string) => {
+  const ext = extensionOf(name);
+  return Object.hasOwn(kinds, ext) ? kinds[ext] : undefined;
+};
+
+/** The upload_receipts tool: one link for the files named in `files`. */
+export async function reserveUploads(env: Env, grant: Grant, files: unknown) {
+  check(
+    Array.isArray(files) && files.length > 0 && files.length <= MAX_FILES,
+    `List between 1 and ${MAX_FILES} file names`,
+  );
+  const reserved = files.map((name) => {
+    check(
+      typeof name === 'string' && name.trim() && name.length <= 120 && !/[\0-\x1f]/.test(name),
+      'Each file needs a name, e.g. invoice-51378.pdf',
+    );
+    const kind = kindOf(name.trim());
+    check(kind, `Unsupported file: ${name}. Use pdf, jpg, jpeg, png, webp or heic.`);
+    return { name: name.trim(), path: `receipts/${crypto.randomUUID()}.${kind.ext}` };
+  });
+  const now = Date.now();
+  const live = await env.AUTH_DB.prepare(
+    'SELECT count(*) AS n FROM mcp_uploads WHERE grant_id=? AND expires_at>?',
+  )
+    .bind(grant.id, now)
+    .first<{ n: number }>();
+  check(
+    (live?.n ?? 0) + reserved.length <= MAX_LIVE,
+    'Too many open uploads. Attach the files already uploaded, or wait an hour for older links to expire.',
+  );
+  const secret = random();
+  const link = await digest(secret);
+  const expires = now + lifetime;
+  await env.AUTH_DB.batch(
+    reserved.map(({ name, path }, order) =>
+      env.AUTH_DB.prepare(
+        'INSERT INTO mcp_uploads (link,path,user_id,grant_id,name,sort_order,expires_at) VALUES (?,?,?,?,?,?,?)',
+      ).bind(link, path, grant.user_id, grant.id, name, order, expires),
+    ),
+  );
+  const page = `${env.MCP_ORIGIN}/upload/${secret}`;
+  return {
+    status: 'waiting',
+    link: page,
+    expiresAt: new Date(expires).toISOString(),
+    files: reserved.map(({ name, path }) => ({
+      name,
+      path,
+      uploadUrl: `${page}/${path.slice('receipts/'.length)}`,
+    })),
+    instructions:
+      "If you can run commands with network access, upload each file with curl --fail-with-body -sS -T '<file>' '<uploadUrl>'; an error explains itself. " +
+      'Otherwise give the user the link to open in a browser, where they pick each file, and wait until they say it is done. ' +
+      'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, ' +
+      'on a transaction or a tax claim. A write naming a file that is not uploaded yet is refused.',
+  };
+}
+
+/** The image and receipt paths a row names. */
+function pathsOf(row: Change['after']) {
+  const paths = new Set<string>();
+  for (const [field, value] of Object.entries(row ?? {})) {
+    if (typeof value !== 'string') continue;
+    if (field === 'extra_receipt_uris') {
+      try {
+        const list: unknown = JSON.parse(value);
+        if (Array.isArray(list)) for (const p of list) if (typeof p === 'string') paths.add(p);
+      } catch {
+        // plan() refuses a list that is not JSON; an older stored row may hold anything.
+      }
+    } else if (field.endsWith('_uri')) paths.add(value);
+  }
+  return paths;
+}
+
+/**
+ * Refuses a write that makes a row point at an image or receipt the user's
+ * media space does not hold, so a synced row never names a file the phone
+ * cannot download: a reserved upload that has not arrived (or was swept), or
+ * a made-up path. Paths the row already held pass unchecked. The files named
+ * are then locked, so what the preview shows is what gets saved.
+ */
+export async function requireStored(env: Env, user: string, changes: Change[]) {
+  const added = new Set<string>();
+  for (const { before, after } of changes) {
+    const held = pathsOf(before);
+    for (const path of pathsOf(after)) if (!held.has(path)) added.add(path);
+  }
+  if (!added.size) return;
+  const space = userSpace(user);
+  const listed = [...added];
+  const missing: string[] = [];
+  for (let i = 0; i < listed.length; i += 20) {
+    const slice = listed.slice(i, i + 20);
+    const heads = await Promise.all(
+      slice.map((path) => withR2Retry(() => env.MEDIA.head(mediaKey(space, path)))),
+    );
+    missing.push(...slice.filter((_, j) => !heads[j]));
+  }
+  check(
+    !missing.length,
+    `Not uploaded: ${missing.join(', ')}. Upload each file to its uploadUrl from upload_receipts, or ask the user to open the link and pick it, then send the changes again. After the link expires, call upload_receipts for a new one.`,
+  );
+  const now = Date.now();
+  await env.AUTH_DB.batch(
+    listed.map((path) =>
+      env.AUTH_DB.prepare(
+        'UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=? AND proposed_at IS NULL',
+      ).bind(now, user, path),
+    ),
+  );
+}
+
+/**
+ * Daily: forgets expired reservations, first deleting each file that arrived
+ * but that no write ever named, so an abandoned upload does not hold quota.
+ */
+export async function sweepUploads(env: Env) {
+  const now = Date.now();
+  const { results } = await env.AUTH_DB.prepare(
+    'SELECT user_id,path FROM mcp_uploads WHERE expires_at<? AND uploaded_at IS NOT NULL AND proposed_at IS NULL',
+  )
+    .bind(now)
+    .all<{ user_id: string; path: string }>();
+  for (const { user_id, path } of results) await deleteMedia(env, userSpace(user_id), path);
+  await env.AUTH_DB.prepare('DELETE FROM mcp_uploads WHERE expires_at<?').bind(now).run();
+}
+
+const refuse = (status: number, error: string, message: string) => json({ error, message }, status);
+
+interface Slot {
+  path: string;
+  name: string;
+  uploaded_at: number | null;
+  proposed_at: number | null;
+  user_id: string;
+}
+
+/** `GET /upload/<secret>` (the page) and `PUT /upload/<secret>/<file>` (one file). */
+export async function uploadRoute(request: Request, url: URL, env: Env): Promise<Response> {
+  const match = /^\/upload\/([a-f0-9]{64})(?:\/([a-f0-9-]{36}\.[a-z]{3,4}))?$/.exec(url.pathname);
+  const page = request.method === 'GET' && match && !match[2];
+  const put = request.method === 'PUT' && match?.[2];
+  if (!match || (!page && !put)) return json({ error: 'not_found' }, 404);
+  const now = Date.now();
+  const link = await digest(match[1]);
+  // Only a live connection that may write can receive files.
+  const { results: slots } = await env.AUTH_DB.prepare(
+    `SELECT u.path,u.name,u.uploaded_at,u.proposed_at,u.user_id FROM mcp_uploads u
+     JOIN mcp_grants g ON g.id=u.grant_id AND g.user_id=u.user_id
+     WHERE u.link=? AND u.expires_at>? AND g.expires_at>? AND g.mode<>'read'
+     ORDER BY u.sort_order`,
+  )
+    .bind(link, now, now)
+    .all<Slot>();
+  if (page) {
+    const { html, headers } = uploadPageHtml(
+      slots.map((s) => ({
+        name: s.name,
+        url: `${url.pathname}/${s.path.slice('receipts/'.length)}`,
+        state:
+          s.proposed_at !== null ? 'attached' : s.uploaded_at !== null ? 'uploaded' : 'waiting',
+        accept: s.path.endsWith('.jpg') ? '.jpg,.jpeg' : '.' + extensionOf(s.path),
+      })),
+      random(),
+    );
+    return new Response(html, { status: slots.length ? 200 : 404, headers });
+  }
+  // The page uploads from its own origin; curl sends no Origin at all.
+  const origin = request.headers.get('origin');
+  if (origin && origin !== env.MCP_ORIGIN)
+    return refuse(
+      403,
+      'forbidden',
+      'Uploads come from the Money2Time page or a command, not another site.',
+    );
+  const slot = slots.find((s) => s.path === 'receipts/' + match[2]);
+  if (!slot)
+    return refuse(
+      404,
+      'expired',
+      'This upload link no longer works. Call upload_receipts for a new one.',
+    );
+  // The assistant has proposed this file: replacing it now would change
+  // what the user approved.
+  if (slot.proposed_at !== null)
+    return refuse(
+      409,
+      'attached',
+      'A change already names this file, so it can no longer be replaced. Reserve a new file instead.',
+    );
+  const length = Number(request.headers.get('content-length') ?? '');
+  if (!Number.isFinite(length) || length <= 0 || !request.body)
+    return refuse(411, 'length_required', 'Send the file with its Content-Length (curl -T does).');
+  if (length > MAX_MEDIA_BYTES) return refuse(413, 'too_large', 'Files can be up to 15 MB.');
+  if (!(await existingCloud(env, slot.user_id)))
+    return refuse(403, 'sync_required', 'Cloud Sync with Pro must be on in the Money2Time app.');
+  const bytes = await request.arrayBuffer().catch(() => null);
+  if (!bytes || bytes.byteLength !== length)
+    return refuse(400, 'incomplete_body', 'The upload was cut off. Send the file again.');
+  const head = new Uint8Array(bytes, 0, Math.min(1024, bytes.byteLength));
+  if (!kindOf(slot.path)?.matches(head))
+    return refuse(
+      415,
+      'wrong_type',
+      `This file is not a ${extensionOf(slot.path).toUpperCase()}. Send the file named ${slot.name}.`,
+    );
+  if (!(await storeMedia(env, userSpace(slot.user_id), slot.path, bytes)))
+    return refuse(507, 'quota', 'Cloud storage for this account is full.');
+  await env.AUTH_DB.prepare('UPDATE mcp_uploads SET uploaded_at=? WHERE link=? AND path=?')
+    .bind(Date.now(), link, slot.path)
+    .run();
+  return json({ ok: true, path: slot.path });
+}

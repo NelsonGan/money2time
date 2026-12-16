@@ -120,7 +120,7 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 13);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 14);
   assert.equal((await call('describe_data')).tables.length, 23);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
@@ -809,7 +809,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 12);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 13);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
@@ -1574,4 +1574,229 @@ test('question tools follow the app on runs, shared trips, deleted categories, f
     ).json();
     assert.equal(res.result.isError, true, JSON.stringify(args));
   }
+});
+
+test('upload_receipts stores PDFs and photos the user or agent uploads, and write_changes attaches them only once they arrive', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const listed = (await (await rpc('tools/list')).json()).result.tools;
+  const tool = listed.find((x: any) => x.name === 'upload_receipts');
+  assert.equal(tool.annotations.destructiveHint, false);
+  assert.match(
+    (
+      await (
+        await rpc('tools/call', { name: 'upload_receipts', arguments: { files: ['notes.docx'] } })
+      ).json()
+    ).result.content[0].text,
+    /Unsupported file/,
+  );
+  const reserved = await call('upload_receipts', {
+    files: ['invoice-51378.pdf', 'gym <card>.JPEG'],
+  });
+  assert.equal(reserved.status, 'waiting');
+  const [pdf, photo] = reserved.files;
+  assert.match(pdf.path, /^receipts\/[0-9a-f-]{36}\.pdf$/);
+  assert.match(photo.path, /^receipts\/[0-9a-f-]{36}\.jpg$/);
+  assert.ok(reserved.link.startsWith(origin + '/upload/'));
+  assert.equal(pdf.uploadUrl, reserved.link + '/' + pdf.path.slice('receipts/'.length));
+
+  // The page lists each file, escaped, with a picker that uploads to its slot.
+  const page = await f.send(new URL(reserved.link).pathname);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /invoice-51378\.pdf/);
+  assert.match(html, /gym &lt;card&gt;\.JPEG/);
+  assert.match(page.headers.get('content-security-policy')!, /connect-src 'self'/);
+
+  // A write naming a reserved file that has not arrived is refused.
+  const attach = {
+    op: 'update',
+    table: 'transactions',
+    id: 'lunch',
+    rev: 'old',
+    values: { receipt_uri: pdf.path, extra_receipt_uris: JSON.stringify([photo.path]) },
+  };
+  const early = await (
+    await rpc('tools/call', { name: 'write_changes', arguments: { changes: [attach] } })
+  ).json();
+  assert.ok(early.result.isError);
+  assert.match(early.result.content[0].text, /Not uploaded: receipts\//);
+
+  // curl and browsers declare the length; Node's Request does not.
+  const put = (url: string, body: Uint8Array, headers: Record<string, string> = {}) =>
+    f.send(new URL(url).pathname, {
+      method: 'PUT',
+      body,
+      headers: { 'content-length': String(body.byteLength), ...headers },
+    });
+  const pdfBytes = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n%%EOF\n');
+  const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  // Bytes that are not what the name says, another site's page, and a slot
+  // that was never reserved are refused.
+  assert.equal((await put(pdf.uploadUrl, jpegBytes)).status, 415);
+  assert.equal(
+    (await put(pdf.uploadUrl, pdfBytes, { origin: 'https://evil.example' })).status,
+    403,
+  );
+  assert.equal(
+    (await put(reserved.link + '/00000000-0000-4000-8000-000000000000.pdf', pdfBytes)).status,
+    404,
+  );
+  assert.equal(f.media.size, 0);
+
+  // curl -T (no Origin) and the page (same origin) both store the file.
+  assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 200);
+  assert.equal((await put(photo.uploadUrl, jpegBytes, { origin })).status, 200);
+  const stored = f.media.get('u/lee/' + pdf.path)!;
+  assert.equal(stored.contentType, 'application/pdf');
+  assert.deepEqual(stored.bytes, pdfBytes);
+  assert.equal(f.media.get('u/lee/' + photo.path)!.contentType, 'image/jpeg');
+  assert.match(await (await f.send(new URL(reserved.link).pathname)).text(), /Uploaded/);
+
+  const proposal = await call('write_changes', { changes: [attach] });
+  assert.equal(
+    (await call('confirm_changes', { id: proposal.id, decision: 'approve' })).status,
+    'applied',
+  );
+  const row = JSON.parse(
+    String(f.cloud.prepare("SELECT data FROM sync_rows WHERE row_id='lunch'").get()!.data),
+  );
+  assert.equal(row.receipt_uri, pdf.path);
+  assert.deepEqual(JSON.parse(row.extra_receipt_uris), [photo.path]);
+
+  // Once a write named a file, the link can no longer swap it.
+  assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 409);
+  const after = await (await f.send(new URL(reserved.link).pathname)).text();
+  assert.match(after, /Attached/);
+  assert.doesNotMatch(after, /type="file"/);
+
+  // The link ends with its hour, or when the user disconnects the assistant.
+  f.auth.prepare('UPDATE mcp_uploads SET expires_at=0').run();
+  assert.equal((await f.send(new URL(reserved.link).pathname)).status, 404);
+  assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 404);
+});
+
+test('a read-only connection cannot reserve uploads and a disconnected one cannot receive them', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const { files } = await call('upload_receipts', { files: ['receipt.png'] });
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  f.auth.prepare("UPDATE mcp_grants SET mode='read'").run();
+  const send = () =>
+    f.send(new URL(files[0].uploadUrl).pathname, {
+      method: 'PUT',
+      body: png,
+      headers: { 'content-length': String(png.byteLength) },
+    });
+  assert.equal((await send()).status, 404);
+  f.auth.prepare("UPDATE mcp_grants SET mode='confirm'").run();
+  assert.equal((await send()).status, 200);
+  const grant = f.auth.prepare('SELECT id FROM mcp_grants').get()!.id;
+  assert.equal((await f.decide(String(grant), 'disconnect', 'connections')).status, 200);
+  assert.equal((await send()).status, 404);
+});
+
+test('uploads stay honest after the link: sweeps, locks, caps, big files and file checks', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const fail = async (name: string, args: object) => {
+    const { result } = await (await rpc('tools/call', { name, arguments: args })).json();
+    assert.ok(result.isError);
+    return result.content[0].text as string;
+  };
+  const put = (url: string, body: Uint8Array) =>
+    f.send(new URL(url).pathname, {
+      method: 'PUT',
+      body,
+      headers: { 'content-length': String(body.byteLength) },
+    });
+  const usage = () =>
+    f.auth.prepare("SELECT objects FROM media_usage WHERE user_id='lee'").get()?.objects;
+  const update = (values: object) => ({
+    op: 'update',
+    table: 'transactions',
+    id: 'lunch',
+    rev: String(f.cloud.prepare("SELECT rev FROM sync_rows WHERE row_id='lunch'").get()!.rev),
+    values,
+  });
+
+  // Extensions are checked as own keys, and HEIC must be a photo, not a video.
+  assert.match(await fail('upload_receipts', { files: ['scan.constructor'] }), /Unsupported/);
+  const { files } = await call('upload_receipts', {
+    files: ['kept.pdf', 'abandoned.pdf', 'clip.heic', 'big.pdf'],
+  });
+  const [kept, abandoned, heic, big] = files;
+  const mp4 = new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode('ftypisom'), 0, 0, 0, 0]);
+  assert.equal((await put(heic.uploadUrl, mp4)).status, 415);
+  const photo = new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode('ftypheic'), 0, 0, 0, 0]);
+  assert.equal((await put(heic.uploadUrl, photo)).status, 200);
+
+  // A scanned invoice larger than the streaming threshold stores whole.
+  const large = new Uint8Array(6 * 1024 * 1024);
+  large.set(new TextEncoder().encode('%PDF-1.7\n'));
+  assert.equal((await put(big.uploadUrl, large)).status, 200);
+  assert.equal(f.media.get('u/lee/' + big.path)!.bytes.byteLength, large.byteLength);
+
+  const pdf = new TextEncoder().encode('%PDF-1.4\n%%EOF\n');
+  assert.equal((await put(kept.uploadUrl, pdf)).status, 200);
+  assert.equal((await put(abandoned.uploadUrl, pdf)).status, 200);
+  assert.equal(usage(), 4);
+
+  // Proposing locks the file even before approval; declining keeps it locked.
+  const proposal = await call('write_changes', { changes: [update({ receipt_uri: kept.path })] });
+  assert.equal((await put(kept.uploadUrl, pdf)).status, 409);
+  await call('confirm_changes', { id: proposal.id, decision: 'decline' });
+
+  // After the link expires and the assistant is disconnected, the daily sweep
+  // deletes what no write named and gives its quota back.
+  f.auth.prepare('UPDATE mcp_uploads SET expires_at=1').run();
+  const grant = String(f.auth.prepare('SELECT id FROM mcp_grants').get()!.id);
+  assert.equal((await f.decide(grant, 'disconnect', 'connections')).status, 200);
+  assert.equal(f.auth.prepare('SELECT count(*) AS n FROM mcp_uploads').get()?.n, 4);
+  await worker.scheduled({} as ScheduledController, f.env);
+  assert.equal(f.auth.prepare('SELECT count(*) AS n FROM mcp_uploads').get()?.n, 0);
+  assert.ok(f.media.has('u/lee/' + kept.path));
+  assert.ok(!f.media.has('u/lee/' + abandoned.path));
+  assert.ok(!f.media.has('u/lee/' + heic.path));
+  assert.ok(!f.media.has('u/lee/' + big.path));
+  assert.equal(usage(), 1);
+
+  // A path the bucket does not hold is refused however long ago it was
+  // reserved; one the row already holds passes, with no cap on how many.
+  const again = await connected(f);
+  const refused = async (values: object) => {
+    const { result } = await (
+      await again.rpc('tools/call', {
+        name: 'write_changes',
+        arguments: { changes: [update(values)] },
+      })
+    ).json();
+    return result.isError ? (result.content[0].text as string) : null;
+  };
+  assert.match((await refused({ receipt_uri: abandoned.path }))!, /Not uploaded: receipts\//);
+  assert.match((await refused({ receipt_uri: 'receipts/made-up.pdf' }))!, /Not uploaded/);
+  const many = Array.from({ length: 150 }, (_, i) => `receipts/phone-${i}.jpg`);
+  for (const p of many) f.media.set('u/lee/' + p, { bytes: new Uint8Array(1) });
+  assert.equal(await refused({ extra_receipt_uris: JSON.stringify(many) }), null);
+  f.cloud
+    .prepare(
+      "UPDATE sync_rows SET data=json_set(data,'$.receipt_uri','receipts/not-synced-yet.jpg') WHERE row_id='lunch'",
+    )
+    .run();
+  assert.equal(await refused({ note: 'Lunch', receipt_uri: 'receipts/not-synced-yet.jpg' }), null);
+
+  // A looping agent cannot reserve without end.
+  for (let i = 0; i < 5; i++)
+    await again.call('upload_receipts', { files: Array(20).fill('x.pdf') });
+  assert.match(
+    (
+      await (
+        await again.rpc('tools/call', { name: 'upload_receipts', arguments: { files: ['y.pdf'] } })
+      ).json()
+    ).result.content[0].text,
+    /Too many open uploads/,
+  );
 });
