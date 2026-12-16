@@ -55,8 +55,10 @@ export async function readRows(db: GroupDb, input: Input) {
     fields === undefined ||
       (Array.isArray(fields) &&
         fields.length > 0 &&
-        fields.every((f) => typeof f === 'string' && Object.hasOwn(fieldsOf(table), f))),
-    'Unknown field in fields',
+        fields.every(
+          (f) => f === 'rev' || (typeof f === 'string' && Object.hasOwn(fieldsOf(table), f)),
+        )),
+    'Unknown field in fields. Fields of ' + table + ': ' + Object.keys(fieldsOf(table)).join(', '),
   );
   // Only the requested columns, plus id so each row can still be addressed.
   const pick = fields && new Set<string>(['id', ...(fields as string[])]);
@@ -67,7 +69,12 @@ export async function readRows(db: GroupDb, input: Input) {
     check(
       Object.hasOwn(fieldsOf(table), column) &&
         (value === null || typeof value === 'string' || typeof value === 'number'),
-      'Invalid filter',
+      'Invalid filter on ' +
+        column +
+        '. Fields of ' +
+        table +
+        ': ' +
+        Object.keys(fieldsOf(table)).join(', '),
     );
     sql += ' AND json_extract(data,?) IS ?';
     args.push('$.' + column, value);
@@ -205,7 +212,17 @@ function validImage(value: unknown) {
 function validateValue(table: Table, field: string, value: unknown, columns: Fields) {
   check(
     Object.hasOwn(columns, field) && !reserved.has(field),
-    'Unknown or managed field: ' + field,
+    (reserved.has(field) ? 'Managed field: ' : 'Unknown field: ') +
+      field +
+      (Object.hasOwn(columns, field + '_id') ? `. Did you mean ${field}_id?` : '') +
+      (!Object.hasOwn(columns, field)
+        ? '. Fields of ' +
+          table +
+          ': ' +
+          Object.keys(columns)
+            .filter((c) => !reserved.has(c))
+            .join(', ')
+        : ''),
   );
   const [type, required] = columns[field];
   if (value === null && !required) return;
@@ -426,6 +443,23 @@ export function preview(changes: Change[]) {
     before: before && visible(table, before),
     after: after && visible(table, after),
   }));
+}
+
+// What the assistant shows the user before approval. An edit lists the
+// fields it changes plus enough of the row to recognise it, instead of the
+// whole row twice; creates and deletes keep the whole row.
+const CONTEXT = ['date', 'type', 'amount', 'currency', 'note', 'name', 'person_name', 'month'];
+export function agentPreview(changes: Change[]) {
+  return preview(changes).map((change) => {
+    if (change.op !== 'update' || !change.before || !change.after) return change;
+    const { before, after } = change;
+    const keys = Object.keys({ ...before, ...after }).filter(
+      (k) => k !== 'updated_at' && (before[k] !== after[k] || CONTEXT.includes(k)),
+    );
+    const pick = (row: Row) =>
+      Object.fromEntries(keys.filter((k) => k in row).map((k) => [k, row[k]]));
+    return { ...change, before: pick(before), after: pick(after) };
+  });
 }
 
 // Run consistency checks inside the same Turso write transaction, after
