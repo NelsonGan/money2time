@@ -1509,8 +1509,41 @@ test('question tools follow the app on runs, shared trips, deleted categories, f
     loan_interest_rate: 12,
     loan_ledger_anchor_date: anchor,
   });
+  // An archived loan repaid in full before interest was added still owes
+  // that interest, so it stays listed; nothing here needs a rate request.
+  seed('accounts', 'old-loan', {
+    type: 'loan',
+    currency: 'MYR',
+    name: 'Old loan',
+    include_in_totals: 0,
+    archived_at: '2026-12-01',
+    starting_balance: 1000,
+    loan_interest_model: 'reducing',
+    loan_interest_rate: 12,
+    loan_ledger_anchor_date: anchor,
+  });
+  tx('repay-old', {
+    type: 'transfer',
+    account_id: null,
+    from_account_id: 'cash',
+    to_account_id: 'old-loan',
+    amount: 1000,
+    date: new Date().toISOString().slice(0, 10),
+  });
+  const fixtureFetch = globalThis.fetch;
+  const rateRequests: string[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (String(url).includes('frankfurter')) rateRequests.push(String(url));
+    return fixtureFetch(url, init);
+  }) as typeof fetch;
+  t.after(() => (globalThis.fetch = fixtureFetch));
   const now = await call('account_balances');
-  assert.equal(now.accounts.find((a: { id: string }) => a.id === 'mortgage').balance, 1010);
+  const balanceOf = (id: string) => now.accounts.find((a: { id: string }) => a.id === id)?.balance;
+  assert.equal(balanceOf('mortgage'), 1010);
+  assert.equal(balanceOf('old-loan'), 10);
+  await call('budget_status', { month: '2026-12' });
+  await call('list_recurring');
+  assert.deepEqual(rateRequests, []);
 
   // Another ledger with its own month start.
   f.seed('ledgers', 'side', {

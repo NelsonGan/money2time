@@ -175,12 +175,10 @@ const TX_COLUMNS = [
 
 // Live rates, cached by the Workers runtime for a few hours. The app uses
 // the same blended feed (apps/mobile/services/exchangeRates.ts).
-async function liveRates(base: string, currencies: string[]) {
-  const quotes = [...new Set([base, ...currencies])]
-    .filter((c) => c !== 'USD' && /^[A-Z]{3}$/.test(c))
-    .sort();
-  if (!currencies.length || !quotes.length || !/^[A-Z]{3}$/.test(base))
-    return new Map<string, Rate>();
+async function liveRates(base: string, wanted: string[]) {
+  const currencies = wanted.filter((c) => c !== base && /^[A-Z]{3}$/.test(c));
+  if (!currencies.length || !/^[A-Z]{3}$/.test(base)) return new Map<string, Rate>();
+  const quotes = [...new Set([base, ...currencies])].filter((c) => c !== 'USD').sort();
   const url = `https://api.frankfurter.dev/v2/rates?base=USD&quotes=${quotes.join(',')}`;
   try {
     const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
@@ -367,9 +365,17 @@ export async function loadBook(
     }
   }
   const foreign = new Set(accounts.map((a) => a.currency).filter((c) => c !== currency));
+  // An entry with its ledger-currency amount saved needs no rate.
   for (const row of rawTxs)
-    if (typeof row.currency === 'string' && row.currency !== currency) foreign.add(row.currency);
+    if (
+      typeof row.currency === 'string' &&
+      row.currency !== currency &&
+      row.reporting_amount == null
+    )
+      foreign.add(row.currency);
   for (const code of options.currencies ?? []) if (code !== currency) foreign.add(code);
+  // Only real codes are worth a rate (a budget in the main currency has none).
+  for (const code of foreign) if (!/^[A-Z]{3}$/.test(code)) foreign.delete(code);
   const wanted = [...foreign].filter((c) => !rates.has(c));
   if (options.live !== false && wanted.length)
     for (const [code, rate] of await liveRates(currency, wanted)) rates.set(code, rate);

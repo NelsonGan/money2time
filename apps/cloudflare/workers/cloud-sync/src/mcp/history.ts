@@ -113,20 +113,19 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
   let unconverted = false;
   const accounts = book.accounts.map((account) => {
     let running = opening.get(account.id)!;
-    let balances = changes.get(account.id)!.map((delta) => cents((running += delta)));
-    if (loanAccruesInterest(account.raw)) {
-      // Walked to each month end with the interest charged by then, never
-      // past today, as the app's asset history does.
-      const moves = loanMoves(book, account.id);
-      balances = ends.map((end) => {
-        const until = end < book.today ? end : book.today;
-        return accrueLoan(
-          account.raw,
-          moves.filter((m) => m.date.slice(0, 10) <= until),
-          until,
-        );
-      });
-    }
+    // A loan that charges interest is walked to each month end with the
+    // interest charged by then, never past today, as the app's asset history.
+    const moves = loanAccruesInterest(account.raw) ? loanMoves(book, account.id) : null;
+    const balances = moves
+      ? ends.map((end) => {
+          const until = end < book.today ? end : book.today;
+          return accrueLoan(
+            account.raw,
+            moves.filter((m) => m.date.slice(0, 10) <= until),
+            until,
+          );
+        })
+      : changes.get(account.id)!.map((delta) => cents((running += delta)));
     if (account.counted) {
       balances.forEach((balance, i) => {
         // With no rate the app counts the account's own balance.
@@ -185,13 +184,15 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
   let assets = 0;
   let liabilities = 0;
   const unconverted: string[] = [];
+  // A loan the lender charges interest on is walked as the app does.
+  const ownOf = (account: Account) =>
+    loanAccruesInterest(account.raw)
+      ? accrueLoan(account.raw, loanMoves(book, account.id), book.today)
+      : cents(balance.get(account.id)!);
   const accounts = book.accounts
-    .filter((a) => includeArchived || !a.archived || Math.abs(balance.get(a.id)!) >= 0.005)
-    .map((account) => {
-      // A loan the lender charges interest on is walked as the app does.
-      const own = loanAccruesInterest(account.raw)
-        ? accrueLoan(account.raw, loanMoves(book, account.id), book.today)
-        : cents(balance.get(account.id)!);
+    .map((account) => ({ account, own: ownOf(account) }))
+    .filter(({ account, own }) => includeArchived || !account.archived || Math.abs(own) >= 0.005)
+    .map(({ account, own }) => {
       const loan = loanInfo(account, own, book);
       // Net worth counts the balance, as the app's totals do; a flat loan's
       // left_to_pay (with the whole term's interest) is shown, not counted.
@@ -562,7 +563,7 @@ export async function summarizeTransactions(db: GroupDb, input: Input, clock: Cl
   const timeFirst =
     groups.length > 0 && ['year', 'month', 'week', 'day', 'weekday'].includes(groups[0]);
   // Periods in order, each one's groups largest first; otherwise largest first.
-  const ordered = [...buckets.entries()].sort(([, x], [, y]) =>
+  const ordered = [...buckets.values()].sort((x, y) =>
     timeFirst ? x.first.localeCompare(y.first) || y.total - x.total : y.total - x.total,
   );
   const withHours = book.wages.length > 0;
@@ -590,7 +591,7 @@ export async function summarizeTransactions(db: GroupDb, input: Input, clock: Cl
     ...(withHours ? { hours_of_work: cents(hours) } : {}),
     ...(groups.length
       ? {
-          groups: ordered.slice(0, Number(limit)).map(([, b]) => ({
+          groups: ordered.slice(0, Number(limit)).map((b) => ({
             ...b.keys,
             total: cents(b.total),
             count: b.count,
@@ -604,7 +605,7 @@ export async function summarizeTransactions(db: GroupDb, input: Input, clock: Cl
     ...(Number(top) > 0
       ? {
           largest: [...found]
-            .sort((a, b) => Math.abs(b.value ?? 0) - Math.abs(a.value ?? 0))
+            .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
             .slice(0, Number(top))
             .map((tx) => view(book, tx)),
         }
@@ -834,20 +835,21 @@ export async function budgetStatus(db: GroupDb, input: Input, clock: Clock = {})
       args: [],
     },
   ]);
+  const allBudgets = budgetRows.map(
+    (row) => JSON.parse(String(row.data)) as Record<string, unknown>,
+  );
   // Budget currencies need a rate even when no account or entry uses them.
   const book = await loadBook(db, input, {
     ...clock,
-    currencies: budgetRows.map((row) => String(JSON.parse(String(row.data)).currency ?? '')),
+    currencies: allBudgets.map((b) => String(b.currency ?? '')),
   });
   const { month = book.monthOf(book.today) } = input;
   check(typeof month === 'string' && MONTH.test(month), 'Use YYYY-MM for month');
-  const budgets = budgetRows
-    .map((row) => JSON.parse(String(row.data)) as Record<string, unknown>)
-    .filter(
-      (b) =>
-        String(b.ledger_id ?? 'default') === book.ledgerId &&
-        (b.period == null || b.period === 'month'),
-    );
+  const budgets = allBudgets.filter(
+    (b) =>
+      String(b.ledger_id ?? 'default') === book.ledgerId &&
+      (b.period == null || b.period === 'month'),
+  );
   const budget = budgets.find((b) => b.month === month);
   if (!budget)
     return {
@@ -1024,6 +1026,7 @@ export async function listRecurring(db: GroupDb, input: Input, clock: Clock = {}
         r.type === 'transfer' &&
         Number(r.fee_amount) > 0 &&
         typeof r.fee_currency === 'string' &&
+        r.fee_currency !== '' &&
         typeof payer === 'string' &&
         book.accountById.has(payer) &&
         book.accountById.get(payer)!.type !== 'loan'

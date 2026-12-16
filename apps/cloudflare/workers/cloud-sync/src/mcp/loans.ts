@@ -138,7 +138,11 @@ function ledgerAnchor(account: Raw, todayKey: string): string {
     const created = new Date(account.created_at);
     if (!Number.isNaN(created.getTime())) return created.toISOString().slice(0, 10);
   }
-  if (account.loan_start_date) return toDayKey(account.loan_start_date);
+  if (
+    typeof account.loan_start_date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}/.test(account.loan_start_date)
+  )
+    return toDayKey(account.loan_start_date);
   return todayKey;
 }
 
