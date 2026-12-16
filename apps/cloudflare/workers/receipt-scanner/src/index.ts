@@ -91,6 +91,8 @@ export interface Env extends PostHogEnv, PromptEnv {
 // Fallback for an unset MODEL / BACKUP_MODEL.
 const DEFAULT_BACKUP_MODEL = 'google/gemma-3-4b-it';
 const INFERENCE_TIMEOUT_MS = 45000;
+// The removed in-app Assistant's routes (see fetch below).
+const RETIRED_ASSISTANT_PATHS = new Set(['/assistant', '/assistant/credits', '/assistant/cancel']);
 const PER_USER_PROMPT_CACHE = { type: 'ephemeral' };
 // Hosted prompts (name@version) already logged as having no shared part, so a
 // `production` label left on a pre-split template shows in Workers Logs once
@@ -196,6 +198,12 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/notifications/quota') {
       return handleNotifications(request, env, ctx, true);
+    }
+    // The in-app Assistant is gone. App builds from before its removal still
+    // call these; 503 `unavailable` shows them "unavailable" rather than a
+    // failed question. Remove once those builds have aged out.
+    if (request.method === 'POST' && RETIRED_ASSISTANT_PATHS.has(url.pathname)) {
+      return json({ error: 'unavailable' }, 503);
     }
     if (request.method !== 'POST' || url.pathname !== '/scan') {
       return json({ error: 'not_found' }, 404);
@@ -672,7 +680,11 @@ async function verifySignature(request: Request, body: ScanRequest, env: Env): P
 }
 
 /** Whether the request is signed for this app user (see verifySignature). */
-export async function verifyAppUser(request: Request, appUserId: string, env: Env): Promise<boolean> {
+export async function verifyAppUser(
+  request: Request,
+  appUserId: string,
+  env: Env,
+): Promise<boolean> {
   // Trim to match the client; a stray trailing newline would otherwise reject
   // every request. A whitespace-only secret counts as unset.
   const secret = env.MONEY2TIME_REQUEST_SIGNING_KEY?.trim();
@@ -906,7 +918,9 @@ async function completeScan(
         temperature,
         provider: opts.denyDataCollection
           ? { ...(choice.anthropic ? ANTHROPIC_FIRST : {}), data_collection: 'deny' }
-          : choice.anthropic ? ANTHROPIC_FIRST : undefined,
+          : choice.anthropic
+            ? ANTHROPIC_FIRST
+            : undefined,
         max_tokens: opts.maxTokens,
         // Receipt parsing is a mechanical OCR/extraction task, so disable
         // reasoning: on reasoning-capable models the chain-of-thought would

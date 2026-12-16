@@ -15,6 +15,8 @@
  * session (needed for experiment exposure), which counts against the event
  * budget; pass `{ sendEvent: false }` for reads that are not experiments.
  * Archive a flag in PostHog as soon as its rollout is complete.
+ *
+ * No flag is read today; the module stays for the next rollout.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
