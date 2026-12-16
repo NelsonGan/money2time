@@ -3334,6 +3334,7 @@ const fr = {
       leave_title: 'Quitter {{name}} ?',
       leave_message:
         'Il passe dans Archivés et ne se met plus à jour. Vous gardez vos transactions, et les autres gardent le groupe et ses dépenses.',
+      leave_open_balance: 'Vous devez encore de l’argent ici, ou on vous en doit. Réglez d’abord.',
       end: 'Terminer le groupe',
       end_title: 'Terminer {{name}} pour tout le monde ?',
       end_message:

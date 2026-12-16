@@ -95,6 +95,77 @@ describe('groupPaymentSides', () => {
     });
   });
 
+  it('in an act that also had the user pay, says what reached the bank: the difference', () => {
+    // Ming pays the user 70,000 on the banh xeo; the user's 30,000 for Ming's
+    // coffee goes out in the same act, from the same bank.
+    const act = [
+      settlement('rec-2.0', 'banhxeo', 'ming', 'me', 70000),
+      settlement('rec-2.1', 'coffee', 'me', 'ming', 30000),
+    ];
+    const sides = groupPaymentSides(
+      [{ ...recording(act), amount: 40000 }],
+      act,
+      'me',
+      entries({
+        banhxeo: {
+          type: 'expense',
+          amount: 30000,
+          accountId: 'wallet',
+          splits: [
+            {
+              settlementId: 'rec-2.0',
+              paybackAccountId: 'bank',
+              paidTransactionId: 'banhxeo:t:rec-2.0',
+            },
+          ],
+        },
+        'banhxeo:t:rec-2.0': { type: 'transfer', amount: 70000, toAmount: 11.2, accountId: null },
+        coffee: {
+          type: 'expense',
+          amount: 30000,
+          accountId: 'bank',
+          accountAmount: 4.8,
+          splits: [{ settlementId: 'rec-2.1', paybackAccountId: 'bank', paidTransactionId: null }],
+        },
+      }),
+      currencyOf,
+    );
+    expect(sides.get('rec-2.0')).toMatchObject({
+      direction: 'in',
+      accountId: 'bank',
+      converted: { amount: 6.4, currency: 'MYR' },
+    });
+  });
+
+  it('names no figure when what reached the bank went on no bill', () => {
+    // Ming's 70,000 went on no bill (no entry holds it); only the user's
+    // 30,000 for the coffee left the bank.
+    const act = [
+      settlement('rec-3.0', null, 'ming', 'me', 70000),
+      settlement('rec-3.1', 'coffee', 'me', 'ming', 30000),
+    ];
+    const sides = groupPaymentSides(
+      [{ ...recording(act), amount: 40000 }],
+      act,
+      'me',
+      entries({
+        coffee: {
+          type: 'expense',
+          amount: 30000,
+          accountId: 'bank',
+          accountAmount: 4.8,
+          splits: [{ settlementId: 'rec-3.1', paybackAccountId: 'bank', paidTransactionId: null }],
+        },
+      }),
+      currencyOf,
+    );
+    expect(sides.get('rec-3.0')).toMatchObject({
+      direction: 'in',
+      accountId: 'bank',
+      converted: null,
+    });
+  });
+
   it('kept on the wallet the bills were paid from: no conversion', () => {
     const sides = groupPaymentSides(
       [recording(paid)],

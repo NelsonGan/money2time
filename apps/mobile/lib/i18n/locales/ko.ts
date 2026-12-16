@@ -3250,6 +3250,7 @@ const ko = {
       leave_title: '{{name}}에서 나갈까요?',
       leave_message:
         '보관됨으로 이동하고 더 이상 업데이트되지 않아요. 내 거래는 유지되고, 다른 사람들에게는 그룹과 청구서가 남습니다.',
+      leave_open_balance: '이 그룹에 아직 정산하지 않은 금액이 있어요. 먼저 정산하세요.',
       end: '그룹 종료',
       end_title: '모두에게 {{name}}을(를) 종료할까요?',
       end_message:

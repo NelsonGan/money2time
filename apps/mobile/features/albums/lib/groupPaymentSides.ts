@@ -103,29 +103,33 @@ export function groupPaymentSides(
     const direction: GroupPaymentSide['direction'] | null =
       recording.to === selfId ? 'in' : recording.from === selfId ? 'out' : null;
     if (!direction) continue;
-    const legs: Leg[] = [];
+    // The user's parts both ways: in an act that both paid them and had them
+    // pay, only the difference reached the account or left it.
+    const legs: (Leg & { sign: 1 | -1 })[] = [];
     for (const id of recording.settlementIds) {
       const settlement = byId.get(id);
       if (!settlement || settlement.deletedAt) continue;
-      const mine: string = direction === 'in' ? settlement.toMember : settlement.fromMember;
-      if (mine !== selfId) continue;
-      const leg = legOf(settlement, direction, entryOf);
-      if (leg) legs.push(leg);
+      const way =
+        settlement.toMember === selfId ? 'in' : settlement.fromMember === selfId ? 'out' : null;
+      if (!way) continue;
+      const leg = legOf(settlement, way, entryOf);
+      if (leg) legs.push({ ...leg, sign: way === direction ? 1 : -1 });
     }
     if (!legs.length) continue;
     const accounts = new Set(legs.flatMap((leg) => (leg.accountId ? [leg.accountId] : [])));
     const unplaced = legs.some((leg) => !leg.accountId);
     const accountId = accounts.size === 1 && !unplaced ? [...accounts][0] : null;
     const accountCurrency = accountId ? currencyOf(accountId) : null;
+    const reached = legs.reduce((sum, leg) => sum + leg.sign * cents(leg.amount ?? 0), 0);
+    // None when a part is not known there, or the parts that reached the
+    // account come to nothing that way (the rest of it went on no bill).
     const converted =
       accountId &&
       accountCurrency &&
       accountCurrency !== recording.currency &&
-      legs.every((leg) => leg.amount !== null)
-        ? {
-            amount: legs.reduce((sum, leg) => sum + cents(leg.amount ?? 0), 0) / 100,
-            currency: accountCurrency,
-          }
+      legs.every((leg) => leg.amount !== null) &&
+      reached > 0
+        ? { amount: reached / 100, currency: accountCurrency }
         : null;
     sides.set(recording.settlementId, {
       direction,

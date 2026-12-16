@@ -79,7 +79,7 @@ import {
   undonePaymentRows,
   undonePaymentsRows,
 } from '~/features/albums/lib/groupRows';
-import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib/groupRules';
+import { billHasPayments, billPeople } from '~/features/albums/lib/groupRules';
 import {
   albumBreakdownRow,
   countsInAlbumBreakdown,
@@ -4758,13 +4758,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * nothing changed then. True when it was made.
    */
   const sendGroupWrite = useCallback(
-    async (
-      groupId: string,
-      rows: readonly GroupRowWrite[],
-      opts?: { reason?: 'close_even' },
-    ): Promise<boolean> => {
+    async (groupId: string, rows: readonly GroupRowWrite[]): Promise<boolean> => {
       try {
-        writeGroup(groupId, rows, opts);
+        writeGroup(groupId, rows);
         return true;
       } catch (error) {
         if (!isExpectedGroupWriteError(error)) reportError(error, { scope: 'album_group_write' });
@@ -4776,10 +4772,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   /** The user's own member in a group, while they are still in it. */
-  const groupSelf = useCallback((groupId: string, env: GroupEnv): AlbumMember | null => {
-    const members = albumGroupsRepository.listMembers(groupId);
-    return canEditGroup(members, env.userId) ? selfMember(members, env.userId) : null;
-  }, []);
+  const groupSelf = useCallback(
+    (groupId: string, env: GroupEnv): AlbumMember | null =>
+      selfMember(albumGroupsRepository.listMembers(groupId), env.userId),
+    [],
+  );
 
   /**
    * After a change made here: with Simplify on, a group that has come out

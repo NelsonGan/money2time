@@ -3295,6 +3295,7 @@ const nb = {
       leave_title: 'Forlate {{name}}?',
       leave_message:
         'Den flyttes til Arkivert og oppdateres ikke lenger. Du beholder transaksjonene dine, og de andre beholder gruppen og regningene.',
+      leave_open_balance: 'Du skylder fortsatt penger her, eller noen skylder deg. Gjør opp først.',
       end: 'Avslutt gruppe',
       end_title: 'Avslutte {{name}} for alle?',
       end_message:

@@ -89,7 +89,12 @@ export interface ProjectHints {
     'accountId' | 'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable'
   > &
     Partial<TransactionLocationInput>;
-  /** The account a settlement just recorded here moved through, by settlement id. */
+  /**
+   * The account the user picked here for a settlement's money, by settlement
+   * id. Null is no pick (none was offered: a debt between two others that runs
+   * along the user's bills), so the settlement goes where any other phone of
+   * theirs would put it.
+   */
   accounts?: ReadonlyMap<string, string | null>;
 }
 
@@ -569,9 +574,8 @@ function projectExpense(
     if (setOff.sent.has(payment.settlementId)) {
       return setOff.sent.get(payment.settlementId) ?? null;
     }
-    if (hints.accounts?.has(payment.settlementId)) {
-      return hints.accounts.get(payment.settlementId) ?? null;
-    }
+    const picked = hints.accounts?.get(payment.settlementId);
+    if (picked != null) return picked;
     const known = prior.get(payment.settlementId);
     if (known) return known.accountId;
     return fallback;
@@ -767,19 +771,33 @@ function projectExpense(
         transfer.toAmount != null &&
         sameMoney(before.to_amount, before.amount) &&
         !sameMoney(transfer.toAmount, transfer.amount);
+      // A transfer between two accounts of one currency for a bill in another
+      // has no converted amount of its own, but keeps the one the user set
+      // (`setPaymentAccountAmount`): what the money really came to.
+      const userSet =
+        before?.to_amount != null &&
+        transfer.toAmount == null &&
+        transfer.currency !== expense.currency;
       if (
         before?.type === 'transfer' &&
         before.currency === transfer.currency &&
         before.from_account_id === tx.account_id &&
         before.to_account_id === entry.accountId &&
         before.amount > 0 &&
-        (before.to_amount == null) === (transfer.toAmount == null) &&
+        ((before.to_amount == null) === (transfer.toAmount == null) || userSet) &&
         !unpricedBefore
       ) {
+        // It follows the part of the share it pays (a lowered bill cuts it),
+        // never the rate the bill's own account is priced at.
+        const was = splits.find((split) => split.settlementId === entry.payment.settlementId);
         transfer.toAmount =
           before.to_amount == null
             ? null
-            : normalizeMoneyAmount((before.to_amount * transfer.amount) / before.amount);
+            : normalizeMoneyAmount(
+                was && was.amount > 0
+                  ? (before.to_amount * entry.payment.amount) / was.amount
+                  : before.to_amount,
+              );
       }
       const input: CreateTransactionInput = {
         type: 'transfer',
@@ -923,12 +941,14 @@ export function projectGroup(
 /**
  * What the user's side of a payment came to in the account it went through,
  * when that account holds another currency than the payment: the amount they
- * say it really was (the rate they got), spread over its parts by their
- * amounts, on the entries the parts made (a payback's transfer, what it
- * received; a part of the user's share, or the last of it on the bill's own
- * entry, what left the account). Later projections keep it, as every
- * payment's entry keeps the rate it was written at. Run after `projectGroup`
- * put the payment on its account. Returns whether anything was written.
+ * say it really was. That sets their rate for the payment, and every part of
+ * it with an entry takes its amount at that rate (a payback's transfer, what
+ * it received; a part of the user's share, or the last of it on the bill's own
+ * entry, what left the account). `total` is for what reached the user or left
+ * them: in an act that both paid them and had them pay, what came in less
+ * what went out. Later projections keep it, as every payment's entry keeps the
+ * rate it was written at. Run after `projectGroup` put the payment on its
+ * account. Returns whether anything was written.
  */
 export function setPaymentAccountAmount(
   groupId: string,
@@ -938,14 +958,16 @@ export function setPaymentAccountAmount(
 ): boolean {
   if (!(total > 0)) return false;
   const wanted = new Set(settlementIds);
-  const parts: { id: string; field: 'toAmount' | 'accountAmount'; weight: number }[] = [];
-  // The whole of the user's side, also what went on no bill of theirs (no
-  // entry holds it): `total` is for all of it.
-  let whole = 0;
+  const parts: { id: string; field: 'toAmount' | 'accountAmount'; cents: number; in: boolean }[] =
+    [];
+  // What reached the user (or left them), what went on no bill included.
+  let net = 0;
   for (const payment of albumGroupsRepository.listSettlements(groupId)) {
     if (!wanted.has(payment.id) || payment.deletedAt) continue;
-    if (payment.fromMember !== selfId && payment.toMember !== selfId) continue;
-    whole += Math.max(0, cents(payment.amount));
+    const received = payment.toMember === selfId;
+    if (!received && payment.fromMember !== selfId) continue;
+    const amount = Math.max(0, cents(payment.amount));
+    net += received ? amount : -amount;
     if (!payment.expenseId) continue;
     const split = transactionSplitsRepository
       .listByTransactionId(payment.expenseId)
@@ -958,27 +980,34 @@ export function setPaymentAccountAmount(
         ? readTx(payment.expenseId)
         : null;
     if (!entry || entry.deleted_at) continue;
-    // Only an amount in another currency: one in the entry's own has none.
-    if (entry.type === 'transfer' ? entry.to_amount == null : entry.account_amount == null) {
-      continue;
-    }
+    // Only an amount in another currency than the payment's: a transfer
+    // converted on its way (or already out of the bill's currency), an
+    // expense with an account amount.
+    const converted =
+      entry.type === 'transfer'
+        ? entry.to_amount != null || entry.currency !== payment.currency
+        : entry.account_amount != null;
+    if (!converted) continue;
     parts.push({
       id: entry.id,
       field: entry.type === 'transfer' ? 'toAmount' : 'accountAmount',
-      weight: Math.max(0, cents(payment.amount)),
+      cents: amount,
+      in: received,
     });
   }
-  const weights = parts.reduce((sum, part) => sum + part.weight, 0);
-  if (!parts.length || weights <= 0 || whole <= 0) return false;
-  // What the parts with an entry come to, in whole cents, handed out so they
-  // add up to it exactly.
-  let left = Math.round((cents(total) * weights) / whole);
-  let spread = weights;
-  for (const part of parts) {
-    const share = Math.round((left * part.weight) / spread);
-    left -= share;
-    spread -= part.weight;
-    transactionsRepository.update(part.id, { [part.field]: share / 100 });
+  if (!parts.length || net === 0) return false;
+  // Each way's parts at the user's rate (`total` for `net`), in whole cents
+  // that add up as they go. Money that stayed on the account a bill was paid
+  // from has no entry of its own here: it keeps the bill's rate.
+  for (const way of [true, false]) {
+    let counted = 0;
+    let given = 0;
+    for (const part of parts.filter((item) => item.in === way)) {
+      counted += part.cents;
+      const upTo = Math.round((counted * cents(total)) / Math.abs(net));
+      transactionsRepository.update(part.id, { [part.field]: (upTo - given) / 100 });
+      given = upTo;
+    }
   }
   return true;
 }
@@ -1166,11 +1195,11 @@ function setOffAccounts(
   };
 
   for (const act of acts) {
-    const hinted = [...act.in, ...act.out].find((payment) =>
-      hints.accounts?.has(payment.settlementId),
-    );
+    const hinted = [...act.in, ...act.out]
+      .map((payment) => hints.accounts?.get(payment.settlementId))
+      .find((account) => account != null);
     let account: string | null;
-    if (hinted) account = hints.accounts!.get(hinted.settlementId) ?? null;
+    if (hinted) account = hinted;
     else if (act.net === 0) account = keptOf(act) ?? most(act.in, billAccount);
     else if (act.net > 0) account = most(act.in, ownAccount);
     else account = most(act.out, ownAccount);

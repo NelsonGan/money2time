@@ -24,8 +24,6 @@ import { getPostHog } from './posthog';
 
 /** Flag keys as configured in PostHog. */
 export const FEATURE_FLAGS = {
-  /** Who may make a shared album. */
-  sharedAlbums: 'shared_albums',
   /** Who sees the Assistant at all (a kill switch, kept after rollout). */
   assistant: 'assistant',
 } as const satisfies Record<string, string>;

@@ -3163,6 +3163,7 @@ const zhHant = {
       leave: '退出群組',
       leave_title: '退出 {{name}}？',
       leave_message: '群組會移到「已封存」並停止更新。你的交易會保留，其他人也會保留群組和帳單。',
+      leave_open_balance: '你在這個群組還有未結清的款項。請先結清。',
       end: '結束群組',
       end_title: '要為所有人結束「{{name}}」嗎？',
       end_message: '沒有人能再新增或修改帳單。每個人的群組都會留在「已封存」，交易和餘額保持原樣。',

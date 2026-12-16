@@ -3028,5 +3028,131 @@
         "pad": 0.004
       }
     ]
+  },
+  "split-costs-in-a-group-1": {
+    "source": "RAW/g-bill.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.064,
+        "y": 0.466,
+        "w": 0.873,
+        "h": 0.086,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-2": {
+    "source": "RAW/g-txns.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.046,
+        "y": 0.55,
+        "w": 0.908,
+        "h": 0.056,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-3": {
+    "source": "RAW/g-bal.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.046,
+        "y": 0.48,
+        "w": 0.908,
+        "h": 0.402,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-4": {
+    "source": "RAW/g-pay.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.037,
+        "y": 0.593,
+        "w": 0.925,
+        "h": 0.048,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-5": {
+    "source": "RAW/g-fx.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.037,
+        "y": 0.531,
+        "w": 0.925,
+        "h": 0.042,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-6": {
+    "source": "RAW/g-bal.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.723,
+        "y": 0.495,
+        "w": 0.197,
+        "h": 0.029,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-7": {
+    "source": "RAW/g-txns.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.046,
+        "y": 0.428,
+        "w": 0.908,
+        "h": 0.077,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-8": {
+    "source": "RAW/g-people.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.052,
+        "y": 0.477,
+        "w": 0.896,
+        "h": 0.057,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-9": {
+    "source": "RAW/g-insights.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.044,
+        "y": 0.402,
+        "w": 0.913,
+        "h": 0.048,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
   }
 }

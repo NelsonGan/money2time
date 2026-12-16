@@ -54,11 +54,11 @@ export const albumBillApply: ApplyModule = {
   select: (): AlbumBillExtra => ({
     groups: listAlbumShares().map((share) => {
       const members = listGroupMembers(share.ledgerId);
-      // The user changes the album only while still in it (`canEditGroup`).
+      // The user changes the album only while still in it (`selfMember`).
       const self = selfMember(members, share.userId);
       return {
         id: share.ledgerId,
-        selfId: self && isCurrentMember(self) ? self.id : null,
+        selfId: self?.id ?? null,
         members: members
           .filter((member) => !member.deletedAt)
           .map((member) => ({

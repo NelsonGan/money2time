@@ -114,10 +114,12 @@ export function openByBill(
 /**
  * Whether an entry is one a payment on a group bill made (the part of a share
  * sent to its payer, or money received; see `linkedIdFor` in albumGroupSync):
- * money moving, not anyone's share of a bill.
+ * money moving, not anyone's share of a bill. Its id is
+ * `<bill>:t|x:<settlement>`, and a bill's id may itself hold colons (a
+ * recurring run's, `rr:<rule>:<day>`); a settlement's never does.
  */
 export function isBillPaymentEntry(transactionId: string): boolean {
-  return /^[^:]+:[tx]:[^:]+$/.test(transactionId);
+  return /^.+:[tx]:[A-Za-z0-9_-]+(\.\d+)?$/.test(transactionId);
 }
 
 /** The word over what is still owed on a bill: "You lend", "You owe" or "Settled". */

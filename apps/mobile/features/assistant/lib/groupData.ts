@@ -1,6 +1,8 @@
 import { albumCategoryIn, albumCategoryNameOf } from '~/features/albums/lib/albumCategories';
 import { selfMember } from '~/features/albums/lib/albumPeople';
 import { openShares, pairwiseDebts, simplifyDebts } from '~/features/albums/lib/groupDebts';
+import { groupRecordings } from '~/features/albums/lib/groupRecordings';
+import { isCurrentMember } from '~/features/albums/lib/groupRules';
 import {
   groupSimplifiesDebts,
   listGroupBills,
@@ -56,7 +58,8 @@ export function assistantGroupOf(
           ? you
           : member.name.trim() || String(I18n.t('transactions.settleUp.someone')),
       self: member.id === self?.id,
-      left: !!member.deletedAt,
+      // Leaving takes the account off the row; the row stays for its bills.
+      left: !isCurrentMember(member),
     })),
     bills: allBills
       .filter((bill) => !bill.deletedAt)
@@ -70,14 +73,24 @@ export function assistantGroupOf(
         paidBy: bill.paidBy,
         shares: bill.shares.map((item) => ({ memberId: item.memberId, amount: item.amount })),
       })),
-    payments: settlements.map((payment) => ({
-      date: dayOf(payment.date),
-      from: payment.fromMember,
-      to: payment.toMember,
-      amount: payment.amount,
-      currency: payment.currency,
-      bill: payment.expenseId ? (billNames.get(payment.expenseId) ?? null) : null,
-    })),
+    // One per payment, as the album's Activity and Transactions tab list
+    // them: a debt paid along several bills is one payment, not one per bill.
+    payments: groupRecordings(settlements).map((payment) => {
+      const bills = new Set(
+        settlements
+          .filter((item) => payment.settlementIds.includes(item.id))
+          .map((item) => item.expenseId),
+      );
+      const [only] = bills;
+      return {
+        date: dayOf(payment.date),
+        from: payment.from,
+        to: payment.to,
+        amount: payment.amount,
+        currency: payment.currency,
+        bill: bills.size === 1 && only ? (billNames.get(only) ?? null) : null,
+      };
+    }),
     debts: (simplified ? simplifyDebts(open) : pairwiseDebts(open)).map((debt) => ({
       from: debt.from,
       to: debt.to,

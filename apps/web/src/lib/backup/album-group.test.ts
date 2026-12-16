@@ -138,6 +138,14 @@ test("describeActivity says what a delete took from the user", () => {
   assert.equal(line.mine, "Your share of RM15 is gone");
 });
 
+test("describeActivity takes no share from a bill the user paid for others, and keeps each currency", () => {
+  const forOthers = snap({ paidBy: "me", shares: [{ memberId: "tess", amount: 30 }] });
+  assert.equal(describeActivity(entry({ kind: "bill_deleted", bill: { before: forOthers, after: null } }), ctx()).mine, null);
+  const money = (amount: number, currency: string) => (currency === "MYR" ? `RM${amount}` : `${currency} ${amount}`);
+  const baht = describeActivity(entry({ kind: "bill_edited", bill: { before: snap(), after: snap({ currency: "THB" }) } }), ctx({ money }));
+  assert.equal(baht.mine, "Your share RM15 → THB 15");
+});
+
 test("describeActivity words payments, members and kinds from a later app", () => {
   const paid = describeActivity(entry({ kind: "payment_recorded", payment: { from: "me", to: "tess", currency: "MYR", amount: 15 } }), ctx());
   assert.equal(paid.text, "You paid Tess RM15");

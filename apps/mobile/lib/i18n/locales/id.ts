@@ -3307,6 +3307,8 @@ const id = {
       leave_title: 'Keluar dari {{name}}?',
       leave_message:
         'Grup pindah ke Diarsipkan dan tidak diperbarui lagi. Kamu tetap punya transaksimu, dan yang lain tetap punya grup dan tagihannya.',
+      leave_open_balance:
+        'Masih ada utang yang belum lunas antara kamu dan anggota lain di sini. Lunasi dulu.',
       end: 'Akhiri grup',
       end_title: 'Akhiri {{name}} untuk semua orang?',
       end_message:

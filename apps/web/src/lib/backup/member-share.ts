@@ -118,9 +118,13 @@ export function groupBillShare(bill: GroupShareBill, memberId: string | null): n
   return Math.round(total * 100) / 100;
 }
 
-/** An entry a payment on a group bill made (`<bill>:t|x:<settlement>`): money moving, already in the bill's shares. */
+/**
+ * An entry a payment on a group bill made (`<bill>:t|x:<settlement>`): money
+ * moving, already in the bill's shares. A bill's id may hold colons (a
+ * recurring run's, `rr:<rule>:<day>`); a settlement's never does.
+ */
 export function isBillPaymentEntry(id: string): boolean {
-  return /^[^:]+:[tx]:[^:]+$/.test(id);
+  return /^.+:[tx]:[A-Za-z0-9_-]+(\.\d+)?$/.test(id);
 }
 
 /**

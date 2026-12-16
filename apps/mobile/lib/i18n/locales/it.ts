@@ -3310,6 +3310,7 @@ const it = {
       leave_title: 'Lasciare {{name}}?',
       leave_message:
         'Passa in Archiviati e smette di aggiornarsi. Tu tieni le tue transazioni, e gli altri tengono il gruppo e le sue spese.',
+      leave_open_balance: 'Qui devi ancora dei soldi, o qualcuno li deve a te. Salda prima.',
       end: 'Chiudi gruppo',
       end_title: 'Chiudere {{name}} per tutti?',
       end_message:

@@ -20,7 +20,7 @@ import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency } from '~/utils/formatters';
 
 import type { AlbumGroup } from '../hooks/useAlbumGroup';
-import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
+import { useGroupDebts } from '../hooks/useGroupDebts';
 import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { type GroupDebt, settlesGroupDebt } from '../lib/groupDebts';
 import { selfNet } from '../lib/selfNet';
@@ -69,12 +69,57 @@ const formatIn = (amount: number, currency: string) =>
   formatCurrency(amount, currencySymbolForCode(currency));
 
 const rankOf = (row: Pick<DebtRow, 'mine'>) => ['owed', 'owe', null].indexOf(row.mine);
+/** Whether the other side of a row has no name; the user's own side is never read. */
+const unnamed = (row: DebtRow) =>
+  row.mine === 'owed'
+    ? !row.fromName
+    : row.mine === 'owe'
+      ? !row.toName
+      : !row.fromName || !row.toName;
+/** The user's own first (owed, then owing), the larger first, someone unnamed last on a tie. */
+const byRow = (a: DebtRow, b: DebtRow) =>
+  rankOf(a) - rankOf(b) || b.amount - a.amount || Number(unnamed(a)) - Number(unnamed(b));
 
 /**
- * A shared album's Balances: what the user is owed or owes across the
- * album's bills, then the whole group's debts (simplified when the group has
- * that on) and what the group spent. Nothing here is converted: every figure
- * is in its bills' own currency, each currency apart.
+ * The people with nothing to pay either way, in the currencies they have
+ * bills in with the user: one row each, or one per currency when the album
+ * has several (a person who still owes in one is found here for the others).
+ * `owes`: they owe or are owed in that currency. `level`: their bills there
+ * are open both ways and come to nothing.
+ */
+function settledRowsOf(
+  people: readonly PersonDebt[],
+  byCurrency: boolean,
+  owes: (person: PersonDebt, currency: string) => boolean,
+  level: (person: PersonDebt, currency: string) => boolean,
+): SettledRow[] {
+  return people.flatMap((person) => {
+    const currencies = [...new Set(person.bills.map((bill) => bill.currency))];
+    if (!byCurrency) {
+      const [currency] = currencies;
+      return currency && !owes(person, currency)
+        ? [{ key: person.key, person, even: level(person, currency) }]
+        : [];
+    }
+    return currencies
+      .filter((currency) => !owes(person, currency))
+      .map((currency) => ({
+        key: `${currency}:${person.key}`,
+        person,
+        currency,
+        even: level(person, currency),
+      }));
+  });
+}
+
+/**
+ * An album's Balances: what the user is owed or owes across its bills, then
+ * who owes whom and what the group spent. Nothing here is converted: every
+ * figure is in its bills' own currency, each currency apart.
+ *
+ * A shared album's figures are its group's (`useGroupDebts`), the same on
+ * every phone: a row records a payment for that debt. An album of the user's
+ * own reads its split bills in their ledger, and a row opens the person.
  */
 export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesProps) {
   const { settleGroupDebt, rateTable, albums, settings } = useApp();
@@ -91,8 +136,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   );
   const colors = useThemeColors();
   const me = useSelfPerson();
-  // The roll-up of the album's own bills: who has a page here, and who is
-  // settled. Only a shared album's page has this tab, so only it pays for it.
+  // The album's own bills by person: the people with a page here.
   const summary = useSettleUpSummary(albumId);
   const groupId = group.share?.ledgerId ?? null;
   const selfId = group.self?.id ?? null;
@@ -101,12 +145,9 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const [paymentSheet, setPaymentSheet] = useState<{ prefill: GroupDebt | null } | null>(null);
 
   const view = useMemo(() => {
-    const openPerson = (personKey: string, currency: string, byCurrency: boolean) =>
-      onOpenPerson(personKey, byCurrency ? currency : undefined);
-
     if (!group.share) {
-      // Offline split album: balances come straight from this album's split
-      // bills in the local ledger, grouped by currency without conversion.
+      // An album of the user's own: its split bills in their ledger, grouped
+      // by currency without conversion.
       const currencies = [
         ...new Set(
           summary.people.flatMap((person) => [
@@ -132,43 +173,26 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
                 amount: abs,
                 amountText: formatIn(abs, entry.currency),
                 currency: entry.currency,
-                onPress: () => openPerson(person.key, entry.currency, byCurrency),
+                onPress: () => onOpenPerson(person.key, byCurrency ? entry.currency : undefined),
               };
             }),
         )
-        .sort(
-          (a, b) =>
-            rankOf(a) - rankOf(b) ||
-            b.amount - a.amount ||
-            Number(!a.fromName && !a.toName) - Number(!b.fromName && !b.toName),
-        );
-
-      const settledRows = summary.people.flatMap((person): SettledRow[] => {
-        if (!byCurrency) {
-          return person.netByCurrency.length === 0
-            ? [{ key: person.key, person, even: person.unpaidBillCount > 0 }]
-            : [];
-        }
-        const owing = new Set(person.netByCurrency.map((entry) => entry.currency));
-        return [...new Set(person.bills.map((bill) => bill.currency))]
-          .filter((currency) => !owing.has(currency))
-          .map((currency) => ({
-            key: `${currency}:${person.key}`,
-            person,
-            currency,
-            even: person.bills.some((bill) => bill.currency === currency && !bill.paidAt),
-          }));
-      });
-
+        .sort(byRow);
       return {
         currencies,
         byCurrency,
         nets,
         open: summary.billCount > 0 || nets.length > 0,
         rows,
-        settledRows,
+        settledRows: settledRowsOf(
+          summary.people,
+          byCurrency,
+          (person, currency) => person.netByCurrency.some((entry) => entry.currency === currency),
+          (person, currency) =>
+            person.bills.some((bill) => bill.currency === currency && !bill.paidAt),
+        ),
         spending: new Map<string, { total: number; selfPaid: number; selfShare: number }>(),
-        empty: rows.length === 0 && settledRows.length === 0,
+        empty: rows.length === 0 && summary.people.length === 0,
       };
     }
 
@@ -178,96 +202,55 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     // dollar debt is not read as ringgit beside it. The reporting currency
     // comes first.
     const currencies = [
-      ...new Set([
-        ...shared.debts.map((debt) => debt.currency),
-        ...shared.spending.keys(),
-        ...summary.people.flatMap((person) => person.netByCurrency.map((entry) => entry.currency)),
-      ]),
+      ...new Set([...shared.debts.map((debt) => debt.currency), ...shared.spending.keys()]),
     ].sort(currencyOrder(summary.reportingCurrency));
     const byCurrency = currencies.length > 1;
-    // The user's net in each currency, in the sections' order: the group's,
-    // what the user owes or is owed there, payments past a share and on
-    // deleted bills included (`openShares`). The Balances page lists the
-    // album with the same figure.
+    // The user's net in each currency: what they owe or are owed in the
+    // group, payments past a share and on deleted bills included
+    // (`openShares`). The Balances page lists the album with the same figure.
     const nets = selfNet(shared.debts, selfId, summary.reportingCurrency).byCurrency;
     const names = new Map(group.members.map((member) => [member.id, member.name]));
     const nameOf = (memberId: string) => names.get(memberId) ?? null;
-
-    // Who has a page here, in which currency: the album's bills with them.
-    const pages = new Set(
-      summary.people.flatMap((person) =>
-        person.bills.map((bill) => `${person.key}:${bill.currency}`),
-      ),
-    );
     const rows = shared.debts
       .map((debt): DebtRow => {
         const mine = debt.to === selfId ? 'owed' : debt.from === selfId ? 'owe' : null;
-        const fromName = nameOf(debt.from);
-        const toName = nameOf(debt.to);
-        const personKey = debtPartyKey(mine === 'owed' ? fromName : toName);
-        // The person's page lists this album's bills with them in the debt's
-        // currency; a member with none here yet (renamed since, or nameless)
-        // is settled as the debt stands instead of opening a page that would
-        // find nobody.
-        const hasPage = pages.has(`${personKey}:${debt.currency}`);
         return {
           key: `${debt.currency}:${debt.from}:${debt.to}`,
           mine,
-          fromName,
-          toName,
+          fromName: nameOf(debt.from),
+          toName: nameOf(debt.to),
           amount: debt.amount,
           amountText: formatIn(debt.amount, debt.currency),
           currency: debt.currency,
-          // Anyone in the album records a payment. A simplified debt, a debt
-          // between two others, or one involving off-bill payments opens the
-          // payment sheet prefilled; a pair's own bill debt opens the person's
-          // page beside its bills.
-          onPress:
-            !mine ||
-            shared.simplified ||
-            !hasPage ||
-            shared.offBill.has(offBillPairKey(debt.currency, debt.from, debt.to))
-              ? () => setPaymentSheet({ prefill: debt })
-              : () => openPerson(personKey, debt.currency, byCurrency),
+          // Anyone in the album records a payment for any debt, as it stands.
+          onPress: () => setPaymentSheet({ prefill: debt }),
         };
       })
-      // The user's own first (what they are owed, then what they owe), the
-      // larger first within each, and someone unnamed last on a tie.
-      .sort(
-        (a, b) =>
-          rankOf(a) - rankOf(b) ||
-          b.amount - a.amount ||
-          Number(!a.fromName || !a.toName) - Number(!b.fromName || !b.toName),
+      .sort(byRow);
+    // The person's page is found by name (`debtPartyKey`), in each currency:
+    // whom the user owes or is owed by there, and whom they have bills open
+    // both ways with.
+    const withSelf = (items: readonly { from: string; to: string; currency: string }[]) =>
+      new Set(
+        items.flatMap((item) => {
+          const other = item.to === selfId ? item.from : item.from === selfId ? item.to : null;
+          return other ? [`${debtPartyKey(nameOf(other))}:${item.currency}`] : [];
+        }),
       );
-
-    // What is settled or level with each person (nothing to pay either way):
-    // their bills in the album are reached from here. With several currencies
-    // it goes per currency, as the lines above do, so a person who still owes
-    // in one currency is found here for the others.
-    const settledRows = summary.people.flatMap((person): SettledRow[] => {
-      if (!byCurrency) {
-        return person.netByCurrency.length === 0
-          ? [{ key: person.key, person, even: person.unpaidBillCount > 0 }]
-          : [];
-      }
-      const owing = new Set(person.netByCurrency.map((entry) => entry.currency));
-      return [...new Set(person.bills.map((bill) => bill.currency))]
-        .filter((currency) => !owing.has(currency))
-        .map((currency) => ({
-          key: `${currency}:${person.key}`,
-          person,
-          currency,
-          even: person.bills.some((bill) => bill.currency === currency && !bill.paidAt),
-        }));
-    });
-
+    const owing = withSelf(shared.debts);
+    const openWith = withSelf(shared.open);
     return {
       currencies,
       byCurrency,
       nets,
-      open: summary.billCount > 0 || nets.length > 0,
+      open: openWith.size > 0,
       rows,
-      settledRows,
+      settledRows: settledRowsOf(
+        summary.people,
+        byCurrency,
+        (person, currency) => owing.has(`${person.key}:${currency}`),
+        (person, currency) => openWith.has(`${person.key}:${currency}`),
+      ),
       spending: shared.spending,
       // Before the album's first split bill there is no balance to state.
       empty: rows.length === 0 && summary.people.length === 0 && shared.spending.size === 0,

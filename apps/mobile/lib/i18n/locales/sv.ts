@@ -3294,6 +3294,8 @@ const sv = {
       leave_title: 'Lämna {{name}}?',
       leave_message:
         'Den flyttas till Arkiverade och uppdateras inte längre. Du behåller dina transaktioner, och de andra behåller gruppen och dess notor.',
+      leave_open_balance:
+        'Du är fortfarande skyldig pengar här, eller någon är skyldig dig. Gör upp först.',
       end: 'Avsluta grupp',
       end_title: 'Avsluta {{name}} för alla?',
       end_message:

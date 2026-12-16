@@ -1,11 +1,11 @@
 import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 
-import { getDb, getSQLite } from '~/lib/db/client';
+import { getDb } from '~/lib/db/client';
 import { getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { albumTransactionsTable, transactionSplitsTable, transactionsTable } from '~/lib/db/schema';
 import type { TransactionSplit } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
-import { newId, nowIso } from '~/utils/id';
+import { nowIso } from '~/utils/id';
 
 import { toTransactionSplit } from './mappers';
 
@@ -139,26 +139,6 @@ class TransactionSplitsRepository {
     return grouped;
   }
 
-  findByPaidTransactionId(paidTransactionId: string): TransactionSplit | null {
-    const db = getDb();
-    const row = db
-      .select()
-      .from(transactionSplitsTable)
-      .where(
-        and(
-          eq(transactionSplitsTable.paidTransactionId, paidTransactionId),
-          isNull(transactionSplitsTable.deletedAt),
-        ),
-      )
-      .get();
-    return row ? toTransactionSplit(row) : null;
-  }
-
-  create(input: CreateTransactionSplitInput): TransactionSplit {
-    const id = newId();
-    return this.createWithId(id, input);
-  }
-
   createWithId(id: string, input: CreateTransactionSplitInput): TransactionSplit {
     const db = getDb();
     const now = nowIso();
@@ -186,20 +166,6 @@ class TransactionSplitsRepository {
     };
     db.insert(transactionSplitsTable).values(row).run();
     return toTransactionSplit(row);
-  }
-
-  createMany(inputs: CreateTransactionSplitInput[]): TransactionSplit[] {
-    if (inputs.length === 0) return [];
-    const sqlite = getSQLite();
-    sqlite.execSync('BEGIN');
-    try {
-      const created = inputs.map((input) => this.create(input));
-      sqlite.execSync('COMMIT');
-      return created;
-    } catch (error) {
-      sqlite.execSync('ROLLBACK');
-      throw error;
-    }
   }
 
   update(id: string, updates: UpdateTransactionSplitInput): void {
@@ -318,10 +284,6 @@ class TransactionSplitsRepository {
         ),
       )
       .run();
-  }
-
-  markPaid(id: string, paidTransactionId: string, paidAt: string): void {
-    this.update(id, { paidAt, paidTransactionId });
   }
 
   markUnpaid(id: string): void {

@@ -3311,6 +3311,7 @@ const pt = {
       leave_title: 'Sair de {{name}}?',
       leave_message:
         'Ele vai para Arquivados e deixa de atualizar. Você mantém suas transações, e os outros mantêm o grupo e as contas.',
+      leave_open_balance: 'Você ainda deve ou tem dinheiro a receber aqui. Acerte antes.',
       end: 'Encerrar grupo',
       end_title: 'Encerrar {{name}} para todos?',
       end_message:

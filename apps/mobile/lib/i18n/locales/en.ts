@@ -3281,6 +3281,7 @@ const en = {
       leave_title: 'Leave {{name}}?',
       leave_message:
         'It moves to Archived and stops updating. You keep your transactions, and the others keep the group and its bills.',
+      leave_open_balance: 'You still owe or are owed money here. Settle up first.',
       end: 'End group',
       end_title: 'End {{name}} for everyone?',
       end_message:

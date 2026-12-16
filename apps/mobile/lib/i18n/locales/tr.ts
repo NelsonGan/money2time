@@ -3303,6 +3303,7 @@ const tr = {
       leave_title: '{{name}} albümünden ayrılmak istiyor musunuz?',
       leave_message:
         "Arşivlenenler'e taşınır ve artık güncellenmez. İşlemlerin sende kalır, diğerleri de grubu ve harcamalarını tutar.",
+      leave_open_balance: 'Burada hâlâ borcun ya da alacağın var. Önce ödeş.',
       end: 'Grubu sonlandır',
       end_title: '{{name}} herkes için sonlandırılsın mı?',
       end_message:
