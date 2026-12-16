@@ -21,6 +21,7 @@ import {
   type GroupEnv,
   paybackAccountFor,
   projectGroup,
+  setPaymentAccountAmount,
 } from '~/features/albums/services/albumGroupSync';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
 import {
@@ -458,7 +459,7 @@ describe('a payback in another currency than "paid to"', () => {
   // "paid to" account a ringgit bank ('bank').
   const vnd: GroupEnv = {
     ...env,
-    currencyOf: (id: string) => (id === 'cash' ? 'VND' : 'MYR'),
+    currencyOf: (id: string) => (id === 'cash' || id === 'cash2' ? 'VND' : 'MYR'),
     rateTable: { base: 'MYR', rates: { MYR: 1, VND: 0.00016 }, asOfDate: null },
   };
   function addVndBill(id: string) {
@@ -501,6 +502,60 @@ describe('a payback in another currency than "paid to"', () => {
       .listByTransactionId('banhmi')
       .find((split) => split.settlementId === 's1');
     expect(aisha?.paybackAccountId).toBe('cash');
+  });
+
+  it('follows the bill to the account it was moved to, not the one it was first on', () => {
+    addVndBill('banhmi');
+    projectGroup(GROUP, vnd);
+    projectGroup(GROUP, vnd, { expenseId: 'banhmi', hints: { entry: { accountId: 'cash2' } } });
+    expect(tx('banhmi')).toMatchObject({ account_id: 'cash2' });
+    payVnd('s1', 100000);
+    projectGroup(GROUP, vnd);
+    // No transfer back to the wallet the bill was first on.
+    expect(liveTransactions()).toEqual([{ id: 'banhmi', type: 'expense', amount: 200000 }]);
+  });
+
+  it('keeps the amount the user says the bank really got, through later syncs', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    expect(tx('banhmi:t:s1')).toMatchObject({ type: 'transfer', to_account_id: 'bank' });
+    expect(setPaymentAccountAmount(GROUP, 'me', ['s1'], 17.5)).toBe(true);
+    const toAmount = () =>
+      app.all('SELECT to_amount FROM transactions WHERE id = ?', 'banhmi:t:s1')[0].to_amount;
+    expect(toAmount()).toBe(17.5);
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+    // A rename (or fresh rates) leaves it as the user set it.
+    groupRows.updateMember(GROUP, 'aisha', { name: 'Ash' });
+    projectGroup(GROUP, {
+      ...vnd,
+      rateTable: { ...vnd.rateTable, rates: { MYR: 1, VND: 0.0002 } },
+    });
+    expect(toAmount()).toBe(17.5);
+  });
+
+  it('a set amount counts the part on no bill too, and adds up to the cent', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    groupRows.createSettlement({
+      id: 's2',
+      groupId: GROUP,
+      expenseId: null,
+      fromMember: 'aisha',
+      toMember: 'me',
+      amount: 100000,
+      currency: 'VND',
+      date: '2026-11-13',
+      createdBy: 'u-aisha',
+      createdAt: '2026-11-13T08:00:00.000Z',
+    });
+    projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    // RM33.33 for both halves: the bill's half holds RM16.67 of it.
+    setPaymentAccountAmount(GROUP, 'me', ['s1', 's2'], 33.33);
+    expect(tx('banhmi:t:s1')).toMatchObject({ type: 'transfer' });
+    expect(
+      app.all('SELECT to_amount FROM transactions WHERE id = ?', 'banhmi:t:s1')[0].to_amount,
+    ).toBe(16.67);
   });
 
   it('one that already went to "paid to" stays there until the user moves it', () => {

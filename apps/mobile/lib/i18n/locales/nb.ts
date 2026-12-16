@@ -3316,7 +3316,9 @@ const nb = {
       record_edit_title: 'Rediger betaling',
       record_delete_title: 'Slette denne betalingen?',
       record_received_into: 'Mottatt på',
-      record_converted: '≈ {{amount}} på {{account}} etter dagens kurs',
+      record_converted: '{{amount}} på {{account}}',
+      record_converted_edit: 'Endre beløpet eller kursen',
+      record_converted_label: 'Beløp på {{account}}',
       record_keep_currency:
         '{{account}} er i {{accountCurrency}}. Beholde {{currency}} på {{other}}?',
       record_use_account: 'Bruk {{account}}',

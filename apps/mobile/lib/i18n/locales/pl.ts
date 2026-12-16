@@ -3328,7 +3328,9 @@ const pl = {
       record_edit_title: 'Edytuj płatność',
       record_delete_title: 'Usunąć tę płatność?',
       record_received_into: 'Wpłynęło na',
-      record_converted: '≈ {{amount}} na {{account}} po dzisiejszym kursie',
+      record_converted: '{{amount}} na {{account}}',
+      record_converted_edit: 'Zmień kwotę lub kurs',
+      record_converted_label: 'Kwota na {{account}}',
       record_keep_currency:
         '{{account}} jest w {{accountCurrency}}. Zostawić {{currency}} na {{other}}?',
       record_use_account: 'Użyj {{account}}',

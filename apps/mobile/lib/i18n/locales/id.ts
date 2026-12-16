@@ -3328,7 +3328,9 @@ const id = {
       record_edit_title: 'Ubah pembayaran',
       record_delete_title: 'Hapus pembayaran ini?',
       record_received_into: 'Diterima di',
-      record_converted: '≈ {{amount}} di {{account}} dengan kurs hari ini',
+      record_converted: '{{amount}} di {{account}}',
+      record_converted_edit: 'Ubah jumlah atau kurs',
+      record_converted_label: 'Jumlah di {{account}}',
       record_keep_currency:
         '{{account}} dalam {{accountCurrency}}. Simpan {{currency}} di {{other}}?',
       record_use_account: 'Pakai {{account}}',

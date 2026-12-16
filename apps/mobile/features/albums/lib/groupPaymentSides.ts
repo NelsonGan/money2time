@@ -59,25 +59,28 @@ function legOf(
   if (!bill || bill.deletedAt) return null;
   const split = bill.splits?.find((row) => row.settlementId === settlement.id);
   if (!split) return null;
+  // Money paid back for a bill on no account moved through none of the
+  // user's accounts (no transfer is made), whatever its share's row names.
+  if (direction === 'in' && !bill.accountId) return null;
   // Money that came in on another account, or a part of the user's share
-  // sent from one: its own entry, in that account's money.
+  // sent from one: its own entry, in that account's money. An expense with
+  // no account amount is in the bill's money (no rate): not known there.
   const linked = split.paidTransactionId ? entryOf(split.paidTransactionId) : undefined;
   if (linked && !linked.deletedAt) {
     return direction === 'in'
       ? { accountId: split.paybackAccountId, amount: linked.toAmount ?? linked.amount }
       : {
           accountId: linked.accountId ?? split.paybackAccountId,
-          amount: linked.accountAmount ?? linked.amount,
+          amount: linked.accountAmount ?? null,
         };
   }
-  // On the bill's own entry: at the bill's own rate into its account.
+  // On the bill's own entry: at the bill's own rate into its account, known
+  // only when the entry holds what it came to there.
   const accountId = split.paybackAccountId ?? (direction === 'in' ? bill.accountId : null);
   const rate =
     accountId === bill.accountId && bill.accountAmount != null && bill.amount > 0
       ? bill.accountAmount / bill.amount
-      : accountId === bill.accountId
-        ? 1
-        : null;
+      : null;
   return { accountId, amount: rate === null ? null : settlement.amount * rate };
 }
 

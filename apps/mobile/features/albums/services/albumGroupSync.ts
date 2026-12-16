@@ -655,9 +655,14 @@ function projectExpense(
       .map((share, index) => [share.memberId, index + 1]),
   );
 
-  // Where a member's share is expected to be paid back to: what the share's
-  // own row says, else the user's "paid to" account in the bill's currency,
-  // else the bill's own (`paybackAccountFor`).
+  // Where a member's share is expected to be paid back to, as its row keeps
+  // it: what the share's own row says, else the user's "paid to" account,
+  // else the bill's own. Kept as written, so a bill moved later to another
+  // account leaves no earlier one behind on its unpaid shares.
+  const shareAccount = (memberId: string) =>
+    rootOf(memberId)?.paybackAccountId ?? env.defaultPaybackAccountId ?? tx.account_id;
+  // Where a payment that came in goes when nobody chose: that, unless it is
+  // only "paid to" in another currency than the bill's (`paybackAccountFor`).
   const expectedAccount = (memberId: string) =>
     paybackAccountFor(env, expense.currency, tx.account_id, rootOf(memberId)?.paybackAccountId);
 
@@ -695,7 +700,7 @@ function projectExpense(
     } else if (payment?.kind === 'sent_final') {
       paybackAccountId = accountId;
     } else if (row.role === 'member' && bill.kind === 'paid') {
-      paybackAccountId = expectedAccount(row.memberId!);
+      paybackAccountId = shareAccount(row.memberId!);
     }
     return {
       id:
@@ -913,6 +918,69 @@ export function projectGroup(
     }
   });
   return changed;
+}
+
+/**
+ * What the user's side of a payment came to in the account it went through,
+ * when that account holds another currency than the payment: the amount they
+ * say it really was (the rate they got), spread over its parts by their
+ * amounts, on the entries the parts made (a payback's transfer, what it
+ * received; a part of the user's share, or the last of it on the bill's own
+ * entry, what left the account). Later projections keep it, as every
+ * payment's entry keeps the rate it was written at. Run after `projectGroup`
+ * put the payment on its account. Returns whether anything was written.
+ */
+export function setPaymentAccountAmount(
+  groupId: string,
+  selfId: string,
+  settlementIds: readonly string[],
+  total: number,
+): boolean {
+  if (!(total > 0)) return false;
+  const wanted = new Set(settlementIds);
+  const parts: { id: string; field: 'toAmount' | 'accountAmount'; weight: number }[] = [];
+  // The whole of the user's side, also what went on no bill of theirs (no
+  // entry holds it): `total` is for all of it.
+  let whole = 0;
+  for (const payment of albumGroupsRepository.listSettlements(groupId)) {
+    if (!wanted.has(payment.id) || payment.deletedAt) continue;
+    if (payment.fromMember !== selfId && payment.toMember !== selfId) continue;
+    whole += Math.max(0, cents(payment.amount));
+    if (!payment.expenseId) continue;
+    const split = transactionSplitsRepository
+      .listByTransactionId(payment.expenseId)
+      .find((row) => row.settlementId === payment.id);
+    if (!split) continue;
+    // Its own entry, else (the last of the user's share) the bill's.
+    const entry = split.paidTransactionId
+      ? readTx(split.paidTransactionId)
+      : split.isPayer
+        ? readTx(payment.expenseId)
+        : null;
+    if (!entry || entry.deleted_at) continue;
+    // Only an amount in another currency: one in the entry's own has none.
+    if (entry.type === 'transfer' ? entry.to_amount == null : entry.account_amount == null) {
+      continue;
+    }
+    parts.push({
+      id: entry.id,
+      field: entry.type === 'transfer' ? 'toAmount' : 'accountAmount',
+      weight: Math.max(0, cents(payment.amount)),
+    });
+  }
+  const weights = parts.reduce((sum, part) => sum + part.weight, 0);
+  if (!parts.length || weights <= 0 || whole <= 0) return false;
+  // What the parts with an entry come to, in whole cents, handed out so they
+  // add up to it exactly.
+  let left = Math.round((cents(total) * weights) / whole);
+  let spread = weights;
+  for (const part of parts) {
+    const share = Math.round((left * part.weight) / spread);
+    left -= share;
+    spread -= part.weight;
+    transactionsRepository.update(part.id, { [part.field]: share / 100 });
+  }
+  return true;
 }
 
 /** A group's entries and shares as `setOffAccounts` reads them, each bill read once. */

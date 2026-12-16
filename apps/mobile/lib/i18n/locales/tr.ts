@@ -3324,7 +3324,9 @@ const tr = {
       record_edit_title: 'Ödemeyi düzenle',
       record_delete_title: 'Bu ödeme silinsin mi?',
       record_received_into: 'Alındığı hesap',
-      record_converted: 'Bugünkü kurla {{account}} hesabında ≈ {{amount}}',
+      record_converted: '{{account}} hesabında {{amount}}',
+      record_converted_edit: 'Tutarı veya kuru değiştir',
+      record_converted_label: '{{account}} hesabındaki tutar',
       record_keep_currency:
         '{{account}} {{accountCurrency}} cinsinden. {{currency}} {{other}} hesabında kalsın mı?',
       record_use_account: '{{account}} kullan',

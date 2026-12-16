@@ -3255,7 +3255,9 @@ const th = {
       record_edit_title: 'แก้ไขการจ่ายเงิน',
       record_delete_title: 'ลบการจ่ายเงินนี้ไหม?',
       record_received_into: 'รับเข้า',
-      record_converted: '≈ {{amount}} ใน {{account}} ตามอัตราวันนี้',
+      record_converted: '{{amount}} ใน {{account}}',
+      record_converted_edit: 'เปลี่ยนจำนวนเงินหรืออัตราแลกเปลี่ยน',
+      record_converted_label: 'จำนวนใน {{account}}',
       record_keep_currency:
         '{{account}} เป็นสกุล {{accountCurrency}} เก็บ {{currency}} ไว้ใน {{other}} ไหม',
       record_use_account: 'ใช้ {{account}}',

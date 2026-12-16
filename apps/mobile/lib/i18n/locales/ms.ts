@@ -3334,7 +3334,9 @@ const ms = {
       record_edit_title: 'Edit bayaran',
       record_delete_title: 'Padam bayaran ini?',
       record_received_into: 'Diterima ke',
-      record_converted: '≈ {{amount}} dalam {{account}} pada kadar hari ini',
+      record_converted: '{{amount}} dalam {{account}}',
+      record_converted_edit: 'Tukar jumlah atau kadar pertukaran',
+      record_converted_label: 'Jumlah dalam {{account}}',
       record_keep_currency:
         '{{account}} dalam {{accountCurrency}}. Simpan {{currency}} dalam {{other}}?',
       record_use_account: 'Guna {{account}}',

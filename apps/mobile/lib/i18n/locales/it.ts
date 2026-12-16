@@ -3330,7 +3330,9 @@ const it = {
       record_edit_title: 'Modifica pagamento',
       record_delete_title: 'Eliminare questo pagamento?',
       record_received_into: 'Ricevuto su',
-      record_converted: '≈ {{amount}} su {{account}} al cambio di oggi',
+      record_converted: '{{amount}} su {{account}}',
+      record_converted_edit: "Cambia l'importo o il tasso di cambio",
+      record_converted_label: 'Importo su {{account}}',
       record_keep_currency:
         '{{account}} è in {{accountCurrency}}. Tenere i {{currency}} su {{other}}?',
       record_use_account: 'Usa {{account}}',

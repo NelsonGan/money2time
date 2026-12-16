@@ -3182,7 +3182,9 @@ const zh = {
       record_edit_title: '编辑付款',
       record_delete_title: '要删除这笔付款吗？',
       record_received_into: '收款账户',
-      record_converted: '按今日汇率约为 {{account}} 中的 {{amount}}',
+      record_converted: '{{account}} 中的 {{amount}}',
+      record_converted_edit: '修改金额或汇率',
+      record_converted_label: '{{account}} 中的金额',
       record_keep_currency:
         '{{account}} 是 {{accountCurrency}} 账户。把 {{currency}} 留在 {{other}}？',
       record_use_account: '使用 {{account}}',

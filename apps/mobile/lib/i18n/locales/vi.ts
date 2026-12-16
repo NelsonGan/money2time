@@ -3292,7 +3292,9 @@ const vi = {
       record_edit_title: 'Sửa khoản trả',
       record_delete_title: 'Xoá khoản trả này?',
       record_received_into: 'Nhận vào',
-      record_converted: '≈ {{amount}} trong {{account}} theo tỷ giá hôm nay',
+      record_converted: '{{amount}} trong {{account}}',
+      record_converted_edit: 'Đổi số tiền hoặc tỷ giá',
+      record_converted_label: 'Số tiền trong {{account}}',
       record_keep_currency:
         '{{account}} dùng {{accountCurrency}}. Giữ {{currency}} trong {{other}}?',
       record_use_account: 'Dùng {{account}}',

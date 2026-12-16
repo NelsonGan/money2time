@@ -3319,7 +3319,9 @@ const uk = {
       record_edit_title: 'Змінити платіж',
       record_delete_title: 'Видалити цей платіж?',
       record_received_into: 'Отримано на',
-      record_converted: '≈ {{amount}} на {{account}} за сьогоднішнім курсом',
+      record_converted: '{{amount}} на {{account}}',
+      record_converted_edit: 'Змінити суму або курс',
+      record_converted_label: 'Сума на {{account}}',
       record_keep_currency:
         '{{account}} у {{accountCurrency}}. Залишити {{currency}} на {{other}}?',
       record_use_account: 'Вибрати {{account}}',

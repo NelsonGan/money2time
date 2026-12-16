@@ -1568,9 +1568,10 @@ export function AlbumDetailScreen({
           currencies={paymentCurrencies}
           editing={editingPayment}
           editingAccountId={editingSide?.accountId ?? null}
+          editingAccountAmount={editingSide?.converted?.amount ?? null}
           rateTable={albumRateTable}
           onClose={() => setEditingPayment(null)}
-          onConfirm={(payment, accountId) => {
+          onConfirm={(payment, accountId, accountChosen, accountAmount) => {
             const open = editingPayment;
             const groupId = group.share?.ledgerId;
             setEditingPayment(null);
@@ -1582,11 +1583,21 @@ export function AlbumDetailScreen({
               Math.round(payment.amount * 100) === Math.round(open.amount * 100);
             if (samePayment) {
               // Only where the user's own money went: their entries move, and
-              // the group's payment (everyone's) stays as it was.
-              if (accountId && editingSide && accountId !== editingSide.accountId) {
+              // the group's payment (everyone's) stays as it was. A payment
+              // spread over several accounts moves only to one picked here:
+              // the default the sheet started on is no choice of the user's.
+              const picked = accountChosen || (editingSide?.accountIds.length ?? 0) === 0;
+              const moved = picked && accountId !== editingSide?.accountId;
+              // Or only what it came to in the account, at the rate the user set.
+              const repriced =
+                accountAmount !== null &&
+                Math.round(accountAmount * 100) !==
+                  Math.round((editingSide?.converted?.amount ?? 0) * 100);
+              if (accountId && editingSide && (moved || repriced)) {
                 setGroupPaymentAccount(groupId, open.settlementIds, accountId, {
                   direction: editingSide.direction === 'in' ? 'received' : 'paid',
                   crossCurrency: getAccountById(accountId)?.currency !== open.currency,
+                  accountAmount,
                 });
               }
               return;
@@ -1596,6 +1607,7 @@ export function AlbumDetailScreen({
               record: true,
               replacing: open.settlementIds,
               date: open.date,
+              accountAmount,
             });
           }}
           onDelete={() => {

@@ -436,12 +436,12 @@ const TransactionItemBody = memo(
     const paymentAccount = paymentSide?.accountIds[0]
       ? getAccountById(paymentSide.accountIds[0])
       : undefined;
+    // Several accounts: how many. One, with a part still on none: that one,
+    // in the dashed outline that asks for an account (`paymentUnplaced`).
     const paymentAccountLabel = !paymentSide
       ? ''
-      : paymentSide.accountIds.length > 1 || (paymentSide.unplaced && paymentAccount)
-        ? I18n.t('albums.bill.payment_accounts', {
-            count: paymentSide.accountIds.length + (paymentSide.unplaced ? 1 : 0),
-          })
+      : paymentSide.accountIds.length > 1
+        ? I18n.t('albums.bill.payment_accounts', { count: paymentSide.accountIds.length })
         : paymentAccount
           ? I18n.t(
               paymentSide.direction === 'in'
@@ -450,6 +450,7 @@ const TransactionItemBody = memo(
               { account: paymentAccount.name },
             )
           : I18n.t('albums.bill.payment_choose_account');
+    const paymentUnplaced = !!paymentSide && (paymentSide.unplaced || !paymentAccount);
     const instalmentLabel = instalmentPillLabel(transaction);
 
     const joinSubtitleParts = (...parts: (string | null | undefined)[]) =>
@@ -839,7 +840,7 @@ const TransactionItemBody = memo(
                   label={paymentAccountLabel}
                   compact={compact}
                   className={accountBadgeMarginClassName}
-                  attention={!paymentAccount}
+                  attention={paymentUnplaced}
                 />
               ) : null}
             </>

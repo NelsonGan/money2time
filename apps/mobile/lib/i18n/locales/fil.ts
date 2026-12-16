@@ -3354,7 +3354,9 @@ const fil = {
       record_edit_title: 'I-edit ang bayad',
       record_delete_title: 'Burahin ang bayad na ito?',
       record_received_into: 'Natanggap sa',
-      record_converted: '≈ {{amount}} sa {{account}} sa rate ngayon',
+      record_converted: '{{amount}} sa {{account}}',
+      record_converted_edit: 'Baguhin ang halaga o palitan',
+      record_converted_label: 'Halaga sa {{account}}',
       record_keep_currency:
         'Nasa {{accountCurrency}} ang {{account}}. Itago ang {{currency}} sa {{other}}?',
       record_use_account: 'Gamitin ang {{account}}',

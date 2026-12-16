@@ -3354,7 +3354,9 @@ const fr = {
       record_edit_title: 'Modifier le paiement',
       record_delete_title: 'Supprimer ce paiement ?',
       record_received_into: 'Reçu sur',
-      record_converted: '≈ {{amount}} sur {{account}} au cours du jour',
+      record_converted: '{{amount}} sur {{account}}',
+      record_converted_edit: 'Modifier le montant ou le taux de change',
+      record_converted_label: 'Montant sur {{account}}',
       record_keep_currency:
         '{{account}} est en {{accountCurrency}}. Garder les {{currency}} sur {{other}} ?',
       record_use_account: 'Utiliser {{account}}',

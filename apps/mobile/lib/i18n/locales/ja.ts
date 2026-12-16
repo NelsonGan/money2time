@@ -3295,7 +3295,9 @@ const ja = {
       record_edit_title: '支払いを編集',
       record_delete_title: 'この支払いを削除しますか？',
       record_received_into: '受け取り先',
-      record_converted: '今日のレートで {{account}} に ≈ {{amount}}',
+      record_converted: '{{account}} に {{amount}}',
+      record_converted_edit: '金額または為替レートを変更',
+      record_converted_label: '{{account}} の金額',
       record_keep_currency:
         '{{account}} は {{accountCurrency}} です。{{currency}} のまま {{other}} に入れますか？',
       record_use_account: '{{account}} にする',

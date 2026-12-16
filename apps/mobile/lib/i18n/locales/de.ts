@@ -3361,7 +3361,9 @@ const de = {
       record_edit_title: 'Zahlung bearbeiten',
       record_delete_title: 'Diese Zahlung löschen?',
       record_received_into: 'Eingegangen auf',
-      record_converted: '≈ {{amount}} auf {{account}} zum heutigen Kurs',
+      record_converted: '{{amount}} auf {{account}}',
+      record_converted_edit: 'Betrag oder Kurs ändern',
+      record_converted_label: 'Betrag auf {{account}}',
       record_keep_currency:
         '{{account}} ist in {{accountCurrency}}. {{currency}} auf {{other}} behalten?',
       record_use_account: '{{account}} nutzen',

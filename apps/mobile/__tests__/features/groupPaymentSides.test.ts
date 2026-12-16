@@ -145,6 +145,43 @@ describe('groupPaymentSides', () => {
     });
   });
 
+  it('leaves out money paid back for a bill on no account: none of theirs holds it', () => {
+    const back = [settlement('b1', 'dinner', 'ming', 'me', 50000)];
+    const sides = groupPaymentSides(
+      [recording(back)],
+      back,
+      'me',
+      entries({
+        dinner: {
+          type: 'expense',
+          amount: 50000,
+          accountId: null,
+          splits: [{ settlementId: 'b1', paybackAccountId: 'bank', paidTransactionId: null }],
+        },
+      }),
+      currencyOf,
+    );
+    expect(sides.size).toBe(0);
+  });
+
+  it('shows no converted figure when the bill holds no amount in its account', () => {
+    const sides = groupPaymentSides(
+      [recording([paid[0]])],
+      [paid[0]],
+      'me',
+      entries({
+        banhxeo: {
+          type: 'expense',
+          amount: 100000,
+          accountId: 'bank',
+          splits: [{ settlementId: 'rec-1.0', paybackAccountId: 'bank', paidTransactionId: null }],
+        },
+      }),
+      currencyOf,
+    );
+    expect(sides.get('rec-1.0')).toMatchObject({ accountId: 'bank', converted: null });
+  });
+
   it("leaves out payments between others, and those on no bill of the user's", () => {
     const others = [settlement('o1', 'dinner', 'ming', 'vanessa', 1000)];
     const loose = [settlement('l1', null, 'ming', 'me', 1000)];

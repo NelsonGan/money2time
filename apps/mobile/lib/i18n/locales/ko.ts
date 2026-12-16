@@ -3271,7 +3271,9 @@ const ko = {
       record_edit_title: '송금 수정',
       record_delete_title: '이 송금을 삭제할까요?',
       record_received_into: '받은 계좌',
-      record_converted: '오늘 환율로 {{account}}에 ≈ {{amount}}',
+      record_converted: '{{account}}에 {{amount}}',
+      record_converted_edit: '금액 또는 환율 변경',
+      record_converted_label: '{{account}} 금액',
       record_keep_currency:
         '{{account}}은(는) {{accountCurrency}} 계좌예요. {{currency}} 그대로 {{other}}에 둘까요?',
       record_use_account: '{{account}} 사용',

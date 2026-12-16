@@ -98,6 +98,7 @@ import {
   type GroupEnv,
   projectGroup,
   type ProjectHints,
+  setPaymentAccountAmount,
 } from '~/features/albums/services/albumGroupSync';
 import {
   followProfileName,
@@ -761,7 +762,13 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     groupId: string,
     debt: GroupDebt,
     accountId: string | null,
-    opts?: { record?: boolean; replacing?: readonly string[]; date?: string },
+    opts?: {
+      record?: boolean;
+      replacing?: readonly string[];
+      date?: string;
+      /** What the user's part came to in `accountId`'s currency, as they set it. */
+      accountAmount?: number | null;
+    },
   ) => Promise<void>;
   /**
    * Deletes a payment between members (its row in the Transactions tab,
@@ -800,7 +807,12 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     groupId: string,
     settlementIds: readonly string[],
     accountId: string,
-    details: { direction: 'paid' | 'received'; crossCurrency: boolean },
+    details: {
+      direction: 'paid' | 'received';
+      crossCurrency: boolean;
+      /** What it came to in the account's currency, as the user set it (null: as priced). */
+      accountAmount?: number | null;
+    },
   ) => void;
   /**
    * A bulk edit's day or title on shared albums' bills, for everyone (one
@@ -5101,6 +5113,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // their entries go on the chosen account, and the payment counts.
         if (!recorded) return;
         projectGroup(groupId, env, { hints: { accounts: paidThrough } });
+        if (opts.accountAmount != null && paidThrough.size) {
+          setPaymentAccountAmount(groupId, self.id, [...paidThrough.keys()], opts.accountAmount);
+        }
         void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_RECORDED, {
           direction:
             debt.from === self.id ? 'paid' : debt.to === self.id ? 'received' : 'between_others',
@@ -5371,10 +5386,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // What the user picks for a payment wins over where it went before
         // (`ProjectHints.accounts`), and stays: its shares keep the account.
         const picked = new Map(settlementIds.map((id) => [id, accountId]));
-        if (projectGroup(groupId, env, { hints: { accounts: picked } })) {
+        const moved = projectGroup(groupId, env, { hints: { accounts: picked } });
+        // Then the amount the account really got (or gave), at the user's rate.
+        const self = groupSelf(groupId, env);
+        const priced =
+          !!self &&
+          details.accountAmount != null &&
+          setPaymentAccountAmount(groupId, self.id, settlementIds, details.accountAmount);
+        if (moved || priced) {
           void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_ACCOUNT_SET, {
             direction: details.direction,
             cross_currency: details.crossCurrency,
+            amount_set: priced,
           });
         }
       } catch (error) {
@@ -5383,7 +5406,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         afterGroupWrite();
       }
     },
-    [afterGroupWrite, groupEnvFor],
+    [afterGroupWrite, groupEnvFor, groupSelf],
   );
 
   const editGroupBills = useCallback(

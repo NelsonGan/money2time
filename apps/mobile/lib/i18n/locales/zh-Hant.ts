@@ -3183,7 +3183,9 @@ const zhHant = {
       record_edit_title: '編輯付款',
       record_delete_title: '要刪除這筆付款嗎？',
       record_received_into: '收款帳戶',
-      record_converted: '按今日匯率約為 {{account}} 中的 {{amount}}',
+      record_converted: '{{account}} 中的 {{amount}}',
+      record_converted_edit: '修改金額或匯率',
+      record_converted_label: '{{account}} 中的金額',
       record_keep_currency:
         '{{account}} 是 {{accountCurrency}} 帳戶。把 {{currency}} 留在 {{other}}？',
       record_use_account: '使用 {{account}}',

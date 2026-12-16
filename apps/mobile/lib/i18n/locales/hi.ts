@@ -3300,7 +3300,9 @@ const hi = {
       record_edit_title: 'भुगतान बदलें',
       record_delete_title: 'यह भुगतान हटाएँ?',
       record_received_into: 'इसमें मिला',
-      record_converted: 'आज की दर से {{account}} में ≈ {{amount}}',
+      record_converted: '{{account}} में {{amount}}',
+      record_converted_edit: 'राशि या विनिमय दर बदलें',
+      record_converted_label: '{{account}} में राशि',
       record_keep_currency:
         '{{account}} {{accountCurrency}} में है। {{currency}} को {{other}} में रखें?',
       record_use_account: '{{account}} इस्तेमाल करें',

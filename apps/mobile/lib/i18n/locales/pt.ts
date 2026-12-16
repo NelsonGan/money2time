@@ -3332,7 +3332,9 @@ const pt = {
       record_edit_title: 'Editar pagamento',
       record_delete_title: 'Excluir este pagamento?',
       record_received_into: 'Recebido em',
-      record_converted: '≈ {{amount}} em {{account}} à cotação de hoje',
+      record_converted: '{{amount}} em {{account}}',
+      record_converted_edit: 'Alterar o valor ou a cotação',
+      record_converted_label: 'Valor em {{account}}',
       record_keep_currency:
         '{{account}} está em {{accountCurrency}}. Manter os {{currency}} em {{other}}?',
       record_use_account: 'Usar {{account}}',

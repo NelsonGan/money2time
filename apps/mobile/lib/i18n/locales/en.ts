@@ -3301,7 +3301,9 @@ const en = {
       record_edit_title: 'Edit payment',
       record_delete_title: 'Delete this payment?',
       record_received_into: 'Received into',
-      record_converted: "≈ {{amount}} in {{account}} at today's rate",
+      record_converted: '{{amount}} in {{account}}',
+      record_converted_edit: 'Change the amount or exchange rate',
+      record_converted_label: 'Amount in {{account}}',
       record_keep_currency:
         '{{account}} is in {{accountCurrency}}. Keep {{currency}} in {{other}}?',
       record_use_account: 'Use {{account}}',

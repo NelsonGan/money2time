@@ -3315,7 +3315,9 @@ const sv = {
       record_edit_title: 'Redigera betalning',
       record_delete_title: 'Radera den här betalningen?',
       record_received_into: 'Mottaget på',
-      record_converted: '≈ {{amount}} på {{account}} till dagens kurs',
+      record_converted: '{{amount}} på {{account}}',
+      record_converted_edit: 'Ändra beloppet eller kursen',
+      record_converted_label: 'Belopp på {{account}}',
       record_keep_currency:
         '{{account}} är i {{accountCurrency}}. Behåll {{currency}} på {{other}}?',
       record_use_account: 'Använd {{account}}',
