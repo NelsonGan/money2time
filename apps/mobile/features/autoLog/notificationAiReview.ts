@@ -150,7 +150,7 @@ export interface NotificationAiReviewDeps {
     prefs: PaymentAlertPrefs;
     isPro: boolean;
     createTransaction: (input: CreateTransactionInput, meta?: CreateTransactionMeta) => string;
-    updateTransaction?: (id: string, input: Partial<CreateTransactionInput>) => void;
+    saveTransactionEdit?: (id: string, input: Partial<CreateTransactionInput>) => Promise<boolean>;
   };
 }
 
@@ -258,7 +258,7 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
         quickEntryPrefs: live.quickEntryPrefs,
         paymentAlertPrefs: live.prefs,
         createTransaction: live.createTransaction,
-        updateTransaction: live.updateTransaction,
+        saveTransactionEdit: live.saveTransactionEdit,
       };
     },
   });

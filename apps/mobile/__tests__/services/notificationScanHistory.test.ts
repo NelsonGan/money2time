@@ -188,7 +188,12 @@ it('caps unseen AI results and lets them age out after three days', async () => 
   expect(isUnseenAiResult(history.find((row) => row.id === '99')!)).toBe(false);
 });
 it('keeps the link between the two halves of a paired transfer, and drops it on reopening', async () => {
-  const link = { withId: '2', pairedAt: '2026-10-08T10:03:00.000Z', note: 'ALLY BANK' };
+  const link = {
+    withId: '2',
+    pairedAt: '2026-10-08T10:03:00.000Z',
+    note: 'ALLY BANK',
+    otherCategoryId: 'rent',
+  };
   await recordNotificationScan('a', { ...entry(1), transactionId: 't', transfer: link });
   await recordNotificationScan('a', {
     ...entry(2, 'income'),
@@ -212,7 +217,7 @@ it('keeps the payee AI read on a notification it left for the user', async () =>
   await recordNotificationScan('a', {
     ...entry(1, 'income'),
     result: 'pending',
-    ai: { ...kept, note: ' ALEX TAN ' },
+    ai: { ...kept, note: ' ALEX TAN ', amountRead: true },
   } as never);
   await recordNotificationScan('a', {
     ...entry(2, 'income'),
@@ -220,6 +225,7 @@ it('keeps the payee AI read on a notification it left for the user', async () =>
     ai: { ...kept, note: 7 },
   } as never);
   const [second, first] = await readNotificationScanHistory('a');
-  expect(first.ai?.note).toBe('ALEX TAN');
+  expect(first.ai).toMatchObject({ note: 'ALEX TAN', amountRead: true });
   expect(second.ai).not.toHaveProperty('note');
+  expect(second.ai).not.toHaveProperty('amountRead');
 });

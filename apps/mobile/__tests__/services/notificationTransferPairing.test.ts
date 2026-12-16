@@ -50,9 +50,11 @@ const create = jest.fn((input: CreateTransactionInput, meta?: CreateTransactionM
   meta?.onNotificationReviewPersisted?.(id);
   return id;
 });
-const saveEdit = (id: string, input: Partial<CreateTransactionInput>) => {
+/** Resolves once the edit is stored, as the app's deferred write does. */
+const saveEdit = async (id: string, input: Partial<CreateTransactionInput>) => {
   const row = transactions.get(id);
   if (row) Object.assign(row, input);
+  return !!row;
 };
 const update = jest.fn(saveEdit);
 const deleteTransaction = jest.fn((id: string) => void transactions.delete(id));
@@ -87,14 +89,18 @@ function deps(
         account({ id: 'cimb', name: 'CIMB' }),
         account({ id: 'wise', name: 'Wise', currency: 'SGD' }),
       ],
-      categories: [category(), category({ id: 'salary', name: 'Salary', type: 'income' })],
+      categories: [
+        category(),
+        category({ id: 'rent', name: 'Rent' }),
+        category({ id: 'salary', name: 'Salary', type: 'income' }),
+      ],
       quickEntryPrefs: {
         defaultExpenseCategoryId: 'c1',
         defaultIncomeCategoryId: 'salary',
       } as QuickEntryPrefs,
       paymentAlertPrefs: prefs(aiReview),
       createTransaction: create,
-      updateTransaction: update,
+      saveTransactionEdit: update,
       ...extra,
     }),
   };
@@ -281,7 +287,11 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
 
     await apply([SENT]);
 
-    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+    // Dated when the money left Maybank, not when it reached CIMB.
+    expect(transactions.get('tx1')).toMatchObject({
+      ...TRANSFER,
+      date: '2026-12-16T09:00:00.000Z',
+    });
   });
 
   it('finishes an income left in To review (only expenses log) with a new transfer', async () => {
@@ -350,24 +360,28 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
     expect(create).toHaveBeenCalledTimes(1);
   });
 
-  it('skips a repeat of a half even before the rewritten transfer is saved', async () => {
-    // The app saves an edit a moment later: within one batch the row still
-    // reads as the expense it was.
-    update.mockImplementation(() => undefined);
+  it('leaves the second half for the user when the transfer edit is not stored', async () => {
     sentAlert();
     receivedAlert();
-    notification('received-again', {
-      sourceKey: OCTO,
-      label: 'CIMB OCTO',
-      accountId: 'cimb',
-      at: '2026-12-16T09:02:00.000Z',
-      text: "You've received RM250.00 from NELSON GAN.",
-    });
+    update.mockResolvedValue(false);
 
-    const summary = await apply([SENT, RECEIVED, { ...RECEIVED, id: 'received-again' }]);
+    const summary = await apply([SENT, RECEIVED]);
 
-    expect(summary).toMatchObject({ transfers: 1, duplicates: 1, income: 0 });
-    expect(update).toHaveBeenCalledTimes(1);
+    // The expense stays as it was; nothing claims a transfer that was not saved.
+    expect(summary).toMatchObject({ expense: 1, kept: 1, transfers: 0 });
+    expect(captures.get('sent')).toMatchObject({ status: 'logged', reason: 'auto' });
+    expect(captures.get('received')).toMatchObject({ status: 'pending' });
+    expect(history.get('sent')?.transfer).toBeUndefined();
+    expect(history.get('received')).toMatchObject({ result: 'pending' });
+  });
+
+  it('never completes a waiting half whose amount AI did not read', async () => {
+    // The card picked RM250, the only amount in the text; AI said 300.
+    receivedAlert({ selectedAmount: { amount: 250, currency: 'MYR' } });
+    sentAlert();
+    await apply([{ ...RECEIVED, amount: 300 }], 'expense');
+
+    expect(await apply([SENT], 'expense')).toMatchObject({ expense: 1, transfers: 0 });
   });
 
   it('logs another payment of the same amount from the same account after a transfer', async () => {
@@ -385,6 +399,23 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
     const summary = await apply([{ ...SENT, id: 'uniqlo', note: 'UNIQLO' }]);
 
     expect(summary).toMatchObject({ expense: 1, duplicates: 0 });
+  });
+
+  it('never rewrites a half the user edited after AI logged it', async () => {
+    sentAlert();
+    await apply([SENT]);
+    Object.assign(transactions.get('tx1')!, {
+      note: 'Rent share',
+      createdAt: '2026-12-16T09:00:00.000Z',
+      updatedAt: '2026-12-16T09:02:00.000Z',
+    });
+    receivedAlert();
+
+    const summary = await apply([RECEIVED]);
+
+    expect(summary.transfers).toBe(0);
+    expect(update).not.toHaveBeenCalled();
+    expect(transactions.get('tx1')).toMatchObject({ type: 'expense', note: 'Rent share' });
   });
 
   it('never rewrites a half the user confirmed by hand', async () => {
@@ -542,7 +573,7 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
     const summary = await apply(
       [SENT, RECEIVED],
       'both',
-      deps({}, { updateTransaction: undefined }),
+      deps({}, { saveTransactionEdit: undefined }),
     );
 
     expect(summary).toMatchObject({ expense: 1, income: 1, transfers: 0 });
@@ -637,13 +668,13 @@ describe('undoNotificationAiReview: paired transfers', () => {
   it('turns the transfer back into the other half when that one has left history', async () => {
     sentAlert();
     receivedAlert();
-    await apply([SENT, RECEIVED]);
+    await apply([{ ...SENT, category: 'Rent' }, RECEIVED]);
     history.delete('sent');
 
     await undoNotificationAiReview('received', { ...deps(), deleteTransaction });
 
     expect(deleteTransaction).not.toHaveBeenCalled();
-    // Back to MAE's expense, filed and named as a new one would be.
+    // Back to MAE's expense, under the category it had before it was paired.
     expect(update).toHaveBeenLastCalledWith(
       'tx1',
       expect.objectContaining({ amount: 250, currency: 'MYR', toAmount: null }),
@@ -653,11 +684,28 @@ describe('undoNotificationAiReview: paired transfers', () => {
       accountId: 'maybank',
       fromAccountId: null,
       toAccountId: null,
-      categoryId: 'c1',
+      categoryId: 'rent',
       note: 'MAE',
     });
     expect(captures.get('sent')).toMatchObject({ status: 'logged', transactionId: 'tx1' });
     expect(captures.get('received')).toMatchObject({ status: 'pending', transactionId: null });
+  });
+
+  it('removes the transfer rather than log a half of a type the user does not log', async () => {
+    receivedAlert();
+    sentAlert();
+    // Incomes are not set to log: the received half waited in To review.
+    await apply([RECEIVED], 'expense');
+    await apply([SENT], 'expense');
+    history.delete('received');
+
+    await undoNotificationAiReview('sent', {
+      ...deps({ logTypes: 'expense' }),
+      deleteTransaction,
+    });
+
+    expect(update).not.toHaveBeenCalled();
+    expect(deleteTransaction).toHaveBeenCalledWith('tx1');
   });
 
   it('leaves the other half alone once it no longer shares the transfer', async () => {

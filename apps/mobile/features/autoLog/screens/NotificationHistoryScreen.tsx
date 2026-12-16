@@ -38,6 +38,7 @@ import {
   type NotificationReviewSelection,
   resolveNotificationReviews,
   reviewAccountFor,
+  storedTransactionEditor,
   suggestNotificationCategory,
   undoNotificationAiReview,
 } from '~/services/notificationReview';
@@ -271,7 +272,11 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
       const undone = await undoNotificationAiReview(entry.id, {
         appUserId: snapshot.user,
         generation: snapshot.generation,
-        getCurrent: () => ({ ...live.current, appUserId: live.current.settings.appUserId }),
+        getCurrent: () => ({
+          ...live.current,
+          appUserId: live.current.settings.appUserId,
+          saveTransactionEdit: storedTransactionEditor(live.current.updateTransactionsBulk),
+        }),
         deleteTransaction: (id) => live.current.deleteTransaction(id),
       });
       if (undone) {

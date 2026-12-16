@@ -37,6 +37,8 @@ export interface NotificationAiReview {
   undone?: boolean;
   /** The payee AI read, on one left for the user: a transfer that completes it keeps it. */
   note?: string;
+  /** AI read the amount it kept in the text: only then can a transfer complete it. */
+  amountRead?: boolean;
   reviewedAt: string;
 }
 export interface NotificationScanHistoryEntry {
@@ -66,6 +68,8 @@ export interface NotificationTransferLink {
   pairedAt: string;
   /** The payee this notification named, to tell a repeat of it from another payment. */
   note?: string | null;
+  /** The other half's category before pairing, for Undo to give it back. */
+  otherCategoryId?: string | null;
 }
 function parseTransfer(raw: unknown): NotificationTransferLink | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -77,7 +81,12 @@ function parseTransfer(raw: unknown): NotificationTransferLink | null {
     ? {
         withId: row.withId,
         pairedAt: row.pairedAt,
-        ...(typeof row.note === 'string' && row.note ? { note: row.note } : {}),
+        ...(typeof row.note === 'string' && row.note.trim()
+          ? { note: row.note.trim().slice(0, 120) }
+          : {}),
+        ...(typeof row.otherCategoryId === 'string' && row.otherCategoryId
+          ? { otherCategoryId: row.otherCategoryId }
+          : {}),
       }
     : null;
 }
@@ -98,6 +107,7 @@ function parseAi(raw: unknown): NotificationAiReview | null {
     applied: row.applied === true,
     seen: row.seen !== false,
     ...(row.undone === true ? { undone: true } : {}),
+    ...(row.amountRead === true ? { amountRead: true } : {}),
     ...(typeof row.note === 'string' && row.note.trim()
       ? { note: row.note.trim().slice(0, 120) }
       : {}),
