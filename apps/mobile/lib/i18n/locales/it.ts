@@ -3329,6 +3329,11 @@ const it = {
       record_paid_to: 'Pagato a {{name}}',
       record_edit_title: 'Modifica pagamento',
       record_delete_title: 'Eliminare questo pagamento?',
+      record_received_into: 'Ricevuto su',
+      record_converted: '≈ {{amount}} su {{account}} al cambio di oggi',
+      record_keep_currency:
+        '{{account}} è in {{accountCurrency}}. Tenere i {{currency}} su {{other}}?',
+      record_use_account: 'Usa {{account}}',
     },
     simplify: {
       row: 'Semplifica i debiti del gruppo',
@@ -3353,6 +3358,10 @@ const it = {
     },
     bill: {
       payment_title: 'Pagamento',
+      payment_into: 'Su {{account}}',
+      payment_from: 'Da {{account}}',
+      payment_choose_account: 'Scegli conto',
+      payment_accounts: '{{count}} conti',
       delete_shared: 'Questo conto è in un gruppo. Eliminandolo viene rimosso per tutti.',
       delete_shared_paid:
         'Questo conto è in un gruppo e ha dei pagamenti. Eliminandolo viene rimosso per tutti. I pagamenti restano, e quanto già pagato andrà restituito.',

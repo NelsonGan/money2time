@@ -3327,6 +3327,11 @@ const pl = {
       record_paid_to: 'Zapłacono {{name}}',
       record_edit_title: 'Edytuj płatność',
       record_delete_title: 'Usunąć tę płatność?',
+      record_received_into: 'Wpłynęło na',
+      record_converted: '≈ {{amount}} na {{account}} po dzisiejszym kursie',
+      record_keep_currency:
+        '{{account}} jest w {{accountCurrency}}. Zostawić {{currency}} na {{other}}?',
+      record_use_account: 'Użyj {{account}}',
     },
     simplify: {
       row: 'Uprość długi grupy',
@@ -3351,6 +3356,10 @@ const pl = {
     },
     bill: {
       payment_title: 'Płatność',
+      payment_into: 'Na {{account}}',
+      payment_from: 'Z {{account}}',
+      payment_choose_account: 'Wybierz konto',
+      payment_accounts: 'Konta: {{count}}',
       delete_shared: 'Ten rachunek jest w grupie. Usunięcie usunie go u wszystkich.',
       delete_shared_paid:
         'Ten rachunek jest w grupie i ma płatności. Usunięcie usunie go u wszystkich. Płatności zostaną, a to, co już zapłacono, trzeba będzie oddać.',

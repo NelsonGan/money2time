@@ -491,6 +491,30 @@ function paidBillAccount(
 }
 
 /**
+ * Where a member's share of a bill the user paid is paid back to when the
+ * user never chose: their "Paid to" account, unless it holds another currency
+ * than the bill's while the bill's own account holds the bill's. Đồng paid
+ * back for a bill paid from a đồng wallet stays in that wallet, rather than
+ * turning into ringgit in a bank. `stored` is what the share's row already
+ * says: the "Paid to" account written there by default is no choice of the
+ * user's, so it gives way the same.
+ */
+export function paybackAccountFor(
+  env: Pick<GroupEnv, 'currencyOf' | 'defaultPaybackAccountId'>,
+  billCurrency: string,
+  billAccountId: string | null,
+  stored?: string | null,
+): string | null {
+  const preferred = env.defaultPaybackAccountId;
+  if (stored && stored !== preferred) return stored;
+  if (!preferred) return stored ?? billAccountId;
+  if (!billAccountId || billAccountId === preferred) return preferred;
+  const preferredCurrency = env.currencyOf(preferred);
+  if (!preferredCurrency || preferredCurrency === billCurrency) return preferred;
+  return env.currencyOf(billAccountId) === billCurrency ? billAccountId : preferred;
+}
+
+/**
  * Brings the user's own side of one bill in step with the group. Returns
  * whether anything was written.
  */
@@ -632,9 +656,10 @@ function projectExpense(
   );
 
   // Where a member's share is expected to be paid back to: what the share's
-  // own row says, else the user's "paid to" account, else the bill's own.
+  // own row says, else the user's "paid to" account in the bill's currency,
+  // else the bill's own (`paybackAccountFor`).
   const expectedAccount = (memberId: string) =>
-    rootOf(memberId)?.paybackAccountId ?? env.defaultPaybackAccountId ?? tx.account_id;
+    paybackAccountFor(env, expense.currency, tx.account_id, rootOf(memberId)?.paybackAccountId);
 
   // Entries a payment needs beside the bill: a transfer for money paid back
   // into another account, an expense for a part of the user's share.
@@ -1039,7 +1064,7 @@ function setOffAccounts(
     );
     const root =
       roots.find((split) => split.id === `${expense.id}:${payment.memberId}`) ?? roots[0];
-    return root?.paybackAccountId ?? env.defaultPaybackAccountId ?? billAccount(id);
+    return paybackAccountFor(env, expense.currency, billAccount(id), root?.paybackAccountId);
   };
   // The account most of `payments` goes through; an account over none on a tie.
   const most = (payments: readonly OwnPayment[], accountOf: (id: string) => string | null) => {

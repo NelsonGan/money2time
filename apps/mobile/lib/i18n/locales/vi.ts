@@ -3291,6 +3291,11 @@ const vi = {
       record_paid_to: 'Trả cho {{name}}',
       record_edit_title: 'Sửa khoản trả',
       record_delete_title: 'Xoá khoản trả này?',
+      record_received_into: 'Nhận vào',
+      record_converted: '≈ {{amount}} trong {{account}} theo tỷ giá hôm nay',
+      record_keep_currency:
+        '{{account}} dùng {{accountCurrency}}. Giữ {{currency}} trong {{other}}?',
+      record_use_account: 'Dùng {{account}}',
     },
     simplify: {
       row: 'Đơn giản hóa nợ nhóm',
@@ -3315,6 +3320,10 @@ const vi = {
     },
     bill: {
       payment_title: 'Khoản trả',
+      payment_into: 'Vào {{account}}',
+      payment_from: 'Từ {{account}}',
+      payment_choose_account: 'Chọn tài khoản',
+      payment_accounts: '{{count}} tài khoản',
       delete_shared: 'Hóa đơn này nằm trong một nhóm. Xóa nó sẽ gỡ khỏi mọi người.',
       delete_shared_paid:
         'Hóa đơn này nằm trong một nhóm và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',

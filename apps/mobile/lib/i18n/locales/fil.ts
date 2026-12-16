@@ -3353,6 +3353,11 @@ const fil = {
       record_paid_to: 'Ibinayad kay {{name}}',
       record_edit_title: 'I-edit ang bayad',
       record_delete_title: 'Burahin ang bayad na ito?',
+      record_received_into: 'Natanggap sa',
+      record_converted: '≈ {{amount}} sa {{account}} sa rate ngayon',
+      record_keep_currency:
+        'Nasa {{accountCurrency}} ang {{account}}. Itago ang {{currency}} sa {{other}}?',
+      record_use_account: 'Gamitin ang {{account}}',
     },
     simplify: {
       row: 'Pasimplehin ang utang ng grupo',
@@ -3378,6 +3383,10 @@ const fil = {
     },
     bill: {
       payment_title: 'Bayad',
+      payment_into: 'Papunta sa {{account}}',
+      payment_from: 'Mula sa {{account}}',
+      payment_choose_account: 'Pumili ng account',
+      payment_accounts: '{{count}} account',
       delete_shared:
         'Nasa isang grupo ang bill na ito. Kapag binura mo, mawawala ito para sa lahat.',
       delete_shared_paid:

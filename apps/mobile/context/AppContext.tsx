@@ -793,6 +793,16 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /** Puts shared albums' entries on an account, on this phone only. Returns how many took it. */
   setGroupEntriesAccount: (transactionIds: readonly string[], accountId: string) => number;
   /**
+   * Puts the user's side of a shared album's payment (its settlements) on one
+   * of their accounts, on this phone only: the group's payment is unchanged.
+   */
+  setGroupPaymentAccount: (
+    groupId: string,
+    settlementIds: readonly string[],
+    accountId: string,
+    details: { direction: 'paid' | 'received'; crossCurrency: boolean },
+  ) => void;
+  /**
    * A bulk edit's day or title on shared albums' bills, for everyone (one
    * change per album). Returns the ids that are such bills: the caller edits
    * only the rest of them that way.
@@ -5353,6 +5363,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [afterGroupWrite, setGroupEntryAccount],
   );
 
+  const setGroupPaymentAccount = useCallback<AppContextValue['setGroupPaymentAccount']>(
+    (groupId, settlementIds, accountId, details) => {
+      const env = groupEnvFor(groupId);
+      if (!env || settlementIds.length === 0) return;
+      try {
+        // What the user picks for a payment wins over where it went before
+        // (`ProjectHints.accounts`), and stays: its shares keep the account.
+        const picked = new Map(settlementIds.map((id) => [id, accountId]));
+        if (projectGroup(groupId, env, { hints: { accounts: picked } })) {
+          void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_ACCOUNT_SET, {
+            direction: details.direction,
+            cross_currency: details.crossCurrency,
+          });
+        }
+      } catch (error) {
+        reportError(error, { scope: 'album_group_payment' });
+      } finally {
+        afterGroupWrite();
+      }
+    },
+    [afterGroupWrite, groupEnvFor],
+  );
+
   const editGroupBills = useCallback(
     (
       transactionIds: readonly string[],
@@ -9131,6 +9164,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             saveAlbumBill,
             saveAlbumBillOwnFields,
             setGroupEntriesAccount,
+            setGroupPaymentAccount,
             editGroupBills,
             deleteGroupBills,
             addTransactionsToAlbum,
@@ -9301,6 +9335,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveAlbumBill,
       saveAlbumBillOwnFields,
       setGroupEntriesAccount,
+      setGroupPaymentAccount,
       editGroupBills,
       deleteGroupBills,
       addTransactionsToAlbum,

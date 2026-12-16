@@ -63,3 +63,21 @@ export function pickPaybackAccountId(
 ): string | null {
   return pickDefaultAccountId(accounts, preferredId);
 }
+
+/**
+ * Where money paid in `currency` lands by default: the payback account when
+ * it holds that currency, else the first live everyday account that does (a
+ * trip's đồng goes to the đồng wallet, not turned into ringgit in a bank),
+ * else the payback account all the same.
+ */
+export function pickPaybackAccountIdIn(
+  accounts: Account[],
+  currency: string,
+  preferredId?: string | null,
+): string | null {
+  const preferred = pickPaybackAccountId(accounts, preferredId);
+  const preferredAccount = accounts.find((account) => account.id === preferred);
+  if (!preferredAccount || preferredAccount.currency === currency) return preferred;
+  const same = accounts.filter((account) => account.currency === currency);
+  return same.length ? (pickDefaultAccountId(same) ?? preferred) : preferred;
+}

@@ -3318,6 +3318,11 @@ const uk = {
       record_paid_to: 'Отримувач: {{name}}',
       record_edit_title: 'Змінити платіж',
       record_delete_title: 'Видалити цей платіж?',
+      record_received_into: 'Отримано на',
+      record_converted: '≈ {{amount}} на {{account}} за сьогоднішнім курсом',
+      record_keep_currency:
+        '{{account}} у {{accountCurrency}}. Залишити {{currency}} на {{other}}?',
+      record_use_account: 'Вибрати {{account}}',
     },
     simplify: {
       row: 'Спростити борги групи',
@@ -3342,6 +3347,10 @@ const uk = {
     },
     bill: {
       payment_title: 'Платіж',
+      payment_into: 'На {{account}}',
+      payment_from: 'З {{account}}',
+      payment_choose_account: 'Вибрати рахунок',
+      payment_accounts: 'Рахунків: {{count}}',
       delete_shared: 'Цей рахунок у групі. Видалення прибере його в усіх.',
       delete_shared_paid:
         'Цей рахунок у групі, і на ньому є платежі. Видалення прибере його в усіх. Платежі залишаться, а все вже сплачене треба буде повернути.',

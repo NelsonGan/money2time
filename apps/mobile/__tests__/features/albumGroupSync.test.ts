@@ -19,6 +19,7 @@ import {
 import {
   evenGroupPayments,
   type GroupEnv,
+  paybackAccountFor,
   projectGroup,
 } from '~/features/albums/services/albumGroupSync';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
@@ -270,7 +271,8 @@ describe('a bill the user paid', () => {
     };
     addBill('dinner', 'me');
     pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
-    projectGroup(GROUP, usd);
+    // Picked by the user: the bank holds another currency than the bill's.
+    projectGroup(GROUP, usd, { hints: { accounts: new Map([['s1', 'bank']]) } });
     const transfer = () =>
       app.all(
         'SELECT amount, currency, to_amount FROM transactions WHERE id = ?',
@@ -299,7 +301,7 @@ describe('a bill the user paid', () => {
     };
     addBill('dinner', 'me');
     pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
-    projectGroup(GROUP, noRate);
+    projectGroup(GROUP, noRate, { hints: { accounts: new Map([['s1', 'bank']]) } });
     const toAmount = () =>
       app.all('SELECT to_amount FROM transactions WHERE id = ?', 'dinner:t:s1')[0].to_amount;
     expect(toAmount()).toBe(10);
@@ -448,6 +450,101 @@ describe('a bill the user paid', () => {
     expect(liveTransactions()).toEqual([{ id: 'dinner', type: 'expense', amount: 60 }]);
     // Projected again without the hint, the row's own account stands.
     expect(projectGroup(GROUP, env)).toBe(false);
+  });
+});
+
+describe('a payback in another currency than "paid to"', () => {
+  // A trip in đồng: the bill paid from a đồng wallet ('cash'), the user's
+  // "paid to" account a ringgit bank ('bank').
+  const vnd: GroupEnv = {
+    ...env,
+    currencyOf: (id: string) => (id === 'cash' ? 'VND' : 'MYR'),
+    rateTable: { base: 'MYR', rates: { MYR: 1, VND: 0.00016 }, asOfDate: null },
+  };
+  function addVndBill(id: string) {
+    groupRows.upsertExpense({
+      id,
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Banh Mi',
+      amount: 300000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'me',
+      shares: ['me', 'aisha', 'ben'].map((memberId) => ({ memberId, amount: 100000 })),
+      createdBy: 'u-me',
+    });
+  }
+  function payVnd(id: string, amount: number) {
+    groupRows.createSettlement({
+      id,
+      groupId: GROUP,
+      expenseId: 'banhmi',
+      fromMember: 'aisha',
+      toMember: 'me',
+      amount,
+      currency: 'VND',
+      date: '2026-11-13',
+      createdBy: 'u-aisha',
+      createdAt: '2026-11-13T08:00:00.000Z',
+    });
+  }
+
+  it('stays in the wallet the bill was paid from, in its own currency', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    projectGroup(GROUP, vnd);
+    expect(tx('banhmi')).toMatchObject({ amount: 200000, account_id: 'cash' });
+    // No transfer into the bank: the đồng never turned into ringgit.
+    expect(liveTransactions()).toEqual([{ id: 'banhmi', type: 'expense', amount: 200000 }]);
+    const aisha = transactionSplitsRepository
+      .listByTransactionId('banhmi')
+      .find((split) => split.settlementId === 's1');
+    expect(aisha?.paybackAccountId).toBe('cash');
+  });
+
+  it('one that already went to "paid to" stays there until the user moves it', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    // As an older app sent it: into the bank, converted.
+    projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    expect(tx('banhmi:t:s1')).toMatchObject({ type: 'transfer', to_account_id: 'bank' });
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+    // The user picks the wallet from the Payment row: the transfer goes.
+    expect(projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'cash']]) } })).toBe(true);
+    expect(tx('banhmi:t:s1').deleted_at).not.toBeNull();
+    expect(tx('banhmi')).toMatchObject({ amount: 200000, account_id: 'cash' });
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+  });
+});
+
+describe('paybackAccountFor', () => {
+  const currencies: Record<string, string> = { bank: 'MYR', wallet: 'VND', usd: 'USD' };
+  const withPaidTo = (id: string | null) => ({
+    currencyOf: (account: string) => currencies[account] ?? null,
+    defaultPaybackAccountId: id,
+  });
+
+  it('is "paid to" when it holds the bill\'s currency', () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'MYR', 'wallet')).toBe('bank');
+  });
+
+  it("is the bill's own account when only that one holds the bill's currency", () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'VND', 'wallet')).toBe('wallet');
+    // The "paid to" account written on the share by default gives way too.
+    expect(paybackAccountFor(withPaidTo('bank'), 'VND', 'wallet', 'bank')).toBe('wallet');
+  });
+
+  it('keeps "paid to" when neither holds the bill\'s currency', () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'THB', 'usd')).toBe('bank');
+  });
+
+  it('keeps an account the share names that is not "paid to"', () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'VND', 'wallet', 'usd')).toBe('usd');
+  });
+
+  it('is the bill\'s own account without a "paid to" one', () => {
+    expect(paybackAccountFor(withPaidTo(null), 'VND', 'wallet')).toBe('wallet');
   });
 });
 

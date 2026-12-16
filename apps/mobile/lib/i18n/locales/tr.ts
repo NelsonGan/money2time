@@ -3323,6 +3323,11 @@ const tr = {
       record_paid_to: 'Alan: {{name}}',
       record_edit_title: 'Ödemeyi düzenle',
       record_delete_title: 'Bu ödeme silinsin mi?',
+      record_received_into: 'Alındığı hesap',
+      record_converted: 'Bugünkü kurla {{account}} hesabında ≈ {{amount}}',
+      record_keep_currency:
+        '{{account}} {{accountCurrency}} cinsinden. {{currency}} {{other}} hesabında kalsın mı?',
+      record_use_account: '{{account}} kullan',
     },
     simplify: {
       row: 'Grup borçlarını sadeleştir',
@@ -3347,6 +3352,10 @@ const tr = {
     },
     bill: {
       payment_title: 'Ödeme',
+      payment_into: '{{account}} hesabına',
+      payment_from: '{{account}} hesabından',
+      payment_choose_account: 'Hesap seç',
+      payment_accounts: '{{count}} hesap',
       delete_shared: 'Bu hesap bir grupta. Silerseniz herkes için kaldırılır.',
       delete_shared_paid:
         'Bu hesap bir grupta ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',

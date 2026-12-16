@@ -3314,6 +3314,11 @@ const sv = {
       record_paid_to: 'Betalt till {{name}}',
       record_edit_title: 'Redigera betalning',
       record_delete_title: 'Radera den här betalningen?',
+      record_received_into: 'Mottaget på',
+      record_converted: '≈ {{amount}} på {{account}} till dagens kurs',
+      record_keep_currency:
+        '{{account}} är i {{accountCurrency}}. Behåll {{currency}} på {{other}}?',
+      record_use_account: 'Använd {{account}}',
     },
     simplify: {
       row: 'Förenkla gruppens skulder',
@@ -3338,6 +3343,10 @@ const sv = {
     },
     bill: {
       payment_title: 'Betalning',
+      payment_into: 'Till {{account}}',
+      payment_from: 'Från {{account}}',
+      payment_choose_account: 'Välj konto',
+      payment_accounts: '{{count}} konton',
       delete_shared: 'Notan finns i en grupp. Om du raderar den försvinner den för alla.',
       delete_shared_paid:
         'Notan finns i en grupp och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',

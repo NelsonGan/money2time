@@ -3316,6 +3316,11 @@ const da = {
       record_paid_to: 'Betalt til {{name}}',
       record_edit_title: 'Rediger betaling',
       record_delete_title: 'Slet denne betaling?',
+      record_received_into: 'Modtaget på',
+      record_converted: '≈ {{amount}} på {{account}} til dagens kurs',
+      record_keep_currency:
+        '{{account}} er i {{accountCurrency}}. Behold {{currency}} på {{other}}?',
+      record_use_account: 'Brug {{account}}',
     },
     simplify: {
       row: 'Forenkl gruppens gæld',
@@ -3340,6 +3345,10 @@ const da = {
     },
     bill: {
       payment_title: 'Betaling',
+      payment_into: 'Til {{account}}',
+      payment_from: 'Fra {{account}}',
+      payment_choose_account: 'Vælg konto',
+      payment_accounts: '{{count}} konti',
       delete_shared: 'Regningen er i en gruppe. Sletter du den, fjernes den for alle.',
       delete_shared_paid:
         'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingerne bliver stående, og det, der allerede er betalt, skal betales tilbage.',
