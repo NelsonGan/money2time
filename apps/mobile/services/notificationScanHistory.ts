@@ -35,6 +35,8 @@ export interface NotificationAiReview {
   seen: boolean;
   /** The user undid AI's result; it no longer offers an opinion. */
   undone?: boolean;
+  /** The payee AI read, on one left for the user: a transfer that completes it keeps it. */
+  note?: string;
   reviewedAt: string;
 }
 export interface NotificationScanHistoryEntry {
@@ -96,6 +98,9 @@ function parseAi(raw: unknown): NotificationAiReview | null {
     applied: row.applied === true,
     seen: row.seen !== false,
     ...(row.undone === true ? { undone: true } : {}),
+    ...(typeof row.note === 'string' && row.note.trim()
+      ? { note: row.note.trim().slice(0, 120) }
+      : {}),
     reviewedAt: row.reviewedAt,
   };
 }

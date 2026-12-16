@@ -197,9 +197,9 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     if (
       undoingIds.length > 0 &&
-      undoingIds.every((id) =>
-        history.every((entry) => entry.id !== id || entry.result === 'pending'),
-      )
+      // The other half is written back first: once this one is, both are
+      // settled, whether the other went back to review or stayed logged.
+      history.every((entry) => entry.id !== undoingIds[0] || entry.result === 'pending')
     ) {
       setUndoingIds([]);
     }

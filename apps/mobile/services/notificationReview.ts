@@ -515,7 +515,15 @@ export function applyNotificationAiResults(
           ...entry,
           ...(amount ? { selectedAmount: amount } : {}),
           ...(categoryId && !entry.categoryId ? { categoryId } : {}),
-          ai: { decision: result.decision, applied: false, seen: true, reviewedAt },
+          ai: {
+            decision: result.decision,
+            applied: false,
+            seen: true,
+            ...(result.decision !== 'unsure' && result.note?.trim()
+              ? { note: result.note.trim() }
+              : {}),
+            reviewedAt,
+          },
         });
       };
       // Settled elsewhere (an interrupted save, a sweep): bring history in line
@@ -681,7 +689,7 @@ export function applyNotificationAiResults(
         const other = latest.get(counterpart.captureId);
         // The payee each half named, so a repeat of it is still told apart
         // from another payment of the same amount.
-        let otherNote = other ? notificationNote(other) : null;
+        let otherNote = other ? (other.ai?.note ?? notificationNote(other)) : null;
         let transactionId: string;
         if (counterpart.transactionId && live.updateTransaction) {
           // The first half was logged already: it becomes the transfer, keeping
@@ -837,11 +845,14 @@ export function undoNotificationAiReview(
     const updateTransaction = deps.getCurrent().updateTransaction;
     // A half no longer in history could not be shown in To review: the
     // transfer goes back to being that half alone, rather than deleted.
+    const partnerType = entry.result === 'income' ? 'expense' : 'income';
+    const partnerAccountId = partnerType === 'expense' ? saved?.fromAccountId : saved?.toAccountId;
     const keepPartner =
       partnerLinked &&
       !partnerEntry &&
       !!saved &&
       saved.type === 'transfer' &&
+      !!partnerAccountId &&
       !!updateTransaction &&
       (entry.result === 'expense' || entry.result === 'income');
     // Detach first: the delete's deferred cleanup only dismisses captures
@@ -855,12 +866,26 @@ export function undoNotificationAiReview(
       });
     }
     if (keepPartner && saved && transactionId && updateTransaction && partner) {
-      const partnerType = entry.result === 'income' ? 'expense' : 'income';
+      const live = deps.getCurrent();
+      const defaultCategoryId =
+        partnerType === 'expense'
+          ? live.quickEntryPrefs.defaultExpenseCategoryId
+          : live.quickEntryPrefs.defaultIncomeCategoryId;
       updateTransaction(transactionId, {
         type: partnerType,
-        accountId: partnerType === 'expense' ? saved.fromAccountId : saved.toAccountId,
+        // Named again so its reporting value is worked out for the new type.
+        amount: saved.amount,
+        currency: saved.currency,
+        toAmount: null,
+        accountId: partnerAccountId,
         fromAccountId: null,
         toAccountId: null,
+        categoryId: live.categories.some(
+          (item) => item.id === defaultCategoryId && item.type === partnerType && !item.deletedAt,
+        )
+          ? defaultCategoryId
+          : null,
+        note: saved.note ?? partner.sourceLabel,
       });
       paymentAlertCapturesRepository.update(partner.id, {
         reason: partnerType === 'income' ? 'income' : 'auto',

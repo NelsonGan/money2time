@@ -202,3 +202,24 @@ it('keeps the link between the two halves of a paired transfer, and drops it on 
   const reopened = (await readNotificationScanHistory('a')).find((row) => row.id === '1');
   expect(reopened?.transfer).toBeUndefined();
 });
+it('keeps the payee AI read on a notification it left for the user', async () => {
+  const kept = {
+    decision: 'income',
+    applied: false,
+    seen: true,
+    reviewedAt: '2026-10-08T10:00:00.000Z',
+  };
+  await recordNotificationScan('a', {
+    ...entry(1, 'income'),
+    result: 'pending',
+    ai: { ...kept, note: ' ALEX TAN ' },
+  } as never);
+  await recordNotificationScan('a', {
+    ...entry(2, 'income'),
+    result: 'pending',
+    ai: { ...kept, note: 7 },
+  } as never);
+  const [second, first] = await readNotificationScanHistory('a');
+  expect(first.ai?.note).toBe('ALEX TAN');
+  expect(second.ai).not.toHaveProperty('note');
+});

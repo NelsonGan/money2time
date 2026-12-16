@@ -434,6 +434,25 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
     expect(transactions.get('tx-tap')).toMatchObject({ type: 'expense' });
   });
 
+  it('keeps the payee of a half that waited, so another payment is not taken for it', async () => {
+    receivedAlert();
+    sentAlert();
+    await apply([RECEIVED], 'expense');
+    await apply([SENT], 'expense');
+    expect(history.get('received')?.transfer).toMatchObject({ note: 'NELSON GAN' });
+    notification('alice', {
+      sourceKey: OCTO,
+      label: 'CIMB OCTO',
+      accountId: 'cimb',
+      at: '2026-12-16T09:05:00.000Z',
+      text: "You've received RM250.00 from ALICE TAN.",
+    });
+
+    const summary = await apply([{ ...RECEIVED, id: 'alice', note: 'ALICE TAN' }], 'expense');
+
+    expect(summary).toMatchObject({ kept: 1, duplicates: 0 });
+  });
+
   it('leaves a repeated income for the user when only expenses log', async () => {
     // Two friends paying back RM250 each, minutes apart: not one payment.
     receivedAlert({ result: 'income', transactionId: 'tx-manual' });
@@ -624,11 +643,18 @@ describe('undoNotificationAiReview: paired transfers', () => {
     await undoNotificationAiReview('received', { ...deps(), deleteTransaction });
 
     expect(deleteTransaction).not.toHaveBeenCalled();
+    // Back to MAE's expense, filed and named as a new one would be.
+    expect(update).toHaveBeenLastCalledWith(
+      'tx1',
+      expect.objectContaining({ amount: 250, currency: 'MYR', toAmount: null }),
+    );
     expect(transactions.get('tx1')).toMatchObject({
       type: 'expense',
       accountId: 'maybank',
       fromAccountId: null,
       toAccountId: null,
+      categoryId: 'c1',
+      note: 'MAE',
     });
     expect(captures.get('sent')).toMatchObject({ status: 'logged', transactionId: 'tx1' });
     expect(captures.get('received')).toMatchObject({ status: 'pending', transactionId: null });
