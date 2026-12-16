@@ -5,6 +5,7 @@ import { notifyUsers } from '../live';
 import { open, seal } from '../secretBox';
 import { digest, existingCloud, random } from './access';
 import { apply, preview } from './data';
+import { releaseUploads } from './uploads';
 import { check, object, type Change, type Input, type Plan } from './input';
 import { connect, type Mode } from './oauth';
 
@@ -216,7 +217,7 @@ export async function finish(
     .first<{ payload: string | null; status: string }>();
   check(row, 'Change expired, unavailable or modified');
   if (row.status !== 'pending') return { id, status: row.status };
-  const payload = approve && row.payload ? await open(env, 'mcp-review', row.payload) : null;
+  const payload = row.payload ? await open(env, 'mcp-review', row.payload) : null;
   check(!approve || payload, 'Change unavailable');
   const now = Date.now();
   const claimed = await db
@@ -236,15 +237,20 @@ export async function finish(
     )
     .run();
   check(claimed.meta.changes, 'Connection or proposal changed');
-  if (!payload) return { id, status: 'declined' };
+  const batch = payload ? (JSON.parse(payload) as Plan) : null;
+  if (!approve || !batch) {
+    await releaseUploads(env, grant.user_id, batch?.locked);
+    return { id, status: 'declined' };
+  }
   // Never retry an ambiguous COMMIT, including after a lost response.
-  const batch = JSON.parse(payload) as Plan;
   const result = await apply(cloud, batch).then(
     (ok) => (ok ? 'applied' : 'conflict'),
     () => 'unknown',
   );
   if (result === 'applied')
     await notifyUsers(env, [grant.user_id], 'personal', null).catch(() => undefined);
+  // An unknown outcome may have saved: its files stay locked.
+  if (result === 'conflict') await releaseUploads(env, grant.user_id, batch.locked);
   await db.prepare('UPDATE mcp_reviews SET status=? WHERE id=?').bind(result, id).run();
   return { id, status: result };
 }

@@ -20,7 +20,7 @@ import {
 } from '../media';
 import { uploadPageHtml } from '../pages';
 import { digest, existingCloud, random } from './access';
-import { check, type Change } from './input';
+import { check, type Change, type Plan } from './input';
 import type { Grant } from './reviews';
 
 const lifetime = 60 * 60 * 1000;
@@ -135,7 +135,7 @@ export async function requireStored(env: Env, user: string, changes: Change[]) {
     const held = pathsOf(before);
     for (const path of pathsOf(after)) if (!held.has(path)) added.add(path);
   }
-  if (!added.size) return;
+  if (!added.size) return undefined;
   const space = userSpace(user);
   const listed = [...added];
   const missing: string[] = [];
@@ -151,11 +151,30 @@ export async function requireStored(env: Env, user: string, changes: Change[]) {
     `Not uploaded: ${missing.join(', ')}. Upload each file to its uploadUrl from upload_receipts, or ask the user to open the link and pick it, then send the changes again. After the link expires, call upload_receipts for a new one.`,
   );
   const now = Date.now();
-  await env.AUTH_DB.batch(
+  const results = await env.AUTH_DB.batch<{ path: string }>(
     listed.map((path) =>
       env.AUTH_DB.prepare(
-        'UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=? AND proposed_at IS NULL',
+        'UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=? AND proposed_at IS NULL RETURNING path',
       ).bind(now, user, path),
+    ),
+  );
+  // Only the files this proposal locked: one an earlier write named stays locked.
+  const paths = [...new Set(results.flatMap((r) => (r.results ?? []).map((row) => row.path)))];
+  return paths.length ? { paths, at: now } : undefined;
+}
+
+/**
+ * A proposal that saved nothing (declined, or rolled back by a conflict)
+ * names no file any more: give back what it locked, so the link can replace
+ * a wrong file and the sweep can delete one nothing attaches.
+ */
+export async function releaseUploads(env: Env, user: string, locked: Plan['locked']) {
+  if (!locked?.paths.length) return;
+  await env.AUTH_DB.batch(
+    locked.paths.map((path) =>
+      env.AUTH_DB.prepare(
+        'UPDATE mcp_uploads SET proposed_at=NULL WHERE user_id=? AND path=? AND proposed_at=?',
+      ).bind(user, path, locked.at),
     ),
   );
 }

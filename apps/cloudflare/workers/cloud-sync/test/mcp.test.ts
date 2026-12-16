@@ -1771,10 +1771,33 @@ test('uploads stay honest after the link: sweeps, locks, caps, big files and fil
   assert.equal((await put(abandoned.uploadUrl, pdf)).status, 200);
   assert.equal(usage(), 4);
 
-  // Proposing locks the file even before approval; declining keeps it locked.
+  // Proposing locks the file even before approval. Declining names it no
+  // more: the link can replace it and the page does not call it attached.
+  const declined = await call('write_changes', {
+    changes: [update({ receipt_uri: abandoned.path })],
+  });
+  assert.equal((await put(abandoned.uploadUrl, pdf)).status, 409);
+  await call('confirm_changes', { id: declined.id, decision: 'decline' });
+  assert.equal((await put(abandoned.uploadUrl, pdf)).status, 200);
+  const link = new URL(abandoned.uploadUrl).pathname.split('/').slice(0, 3).join('/');
+  assert.doesNotMatch(await (await f.send(link)).text(), /Attached/);
+  // A conflict saves nothing either; an applied write keeps its file locked.
+  const conflicted = await call('write_changes', {
+    changes: [update({ receipt_uri: abandoned.path })],
+  });
+  f.cloud.prepare("UPDATE sync_rows SET rev='phone-edit' WHERE row_id='lunch'").run();
+  assert.equal(
+    (await call('confirm_changes', { id: conflicted.id, decision: 'approve' })).status,
+    'conflict',
+  );
+  assert.equal((await put(abandoned.uploadUrl, pdf)).status, 200);
   const proposal = await call('write_changes', { changes: [update({ receipt_uri: kept.path })] });
   assert.equal((await put(kept.uploadUrl, pdf)).status, 409);
-  await call('confirm_changes', { id: proposal.id, decision: 'decline' });
+  assert.equal(
+    (await call('confirm_changes', { id: proposal.id, decision: 'approve' })).status,
+    'applied',
+  );
+  assert.equal((await put(kept.uploadUrl, pdf)).status, 409);
 
   // After the link expires and the assistant is disconnected, the daily sweep
   // deletes what no write named and gives its quota back.

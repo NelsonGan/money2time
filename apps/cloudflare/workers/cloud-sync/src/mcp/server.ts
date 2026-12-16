@@ -19,7 +19,7 @@ import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
 import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
 import { schema } from './schema.generated';
-import { requireStored, reserveUploads } from './uploads';
+import { releaseUploads, requireStored, reserveUploads } from './uploads';
 
 const text = { type: 'string' };
 const table = { ...text, enum: Object.keys(schema) };
@@ -534,8 +534,11 @@ export async function mcp(request: Request, env: Env) {
         }
         const batch = await plan(cloud, args.changes);
         const { changes } = batch;
-        await requireStored(env, grant.user_id, changes);
-        const pending = await stage(env, grant, batch, channel, args);
+        batch.locked = await requireStored(env, grant.user_id, changes);
+        const pending = await stage(env, grant, batch, channel, args).catch(async (error) => {
+          await releaseUploads(env, grant.user_id, batch.locked);
+          throw error;
+        });
         if (channel === 'form') return result(askInAgent(pending.id, changes));
         value =
           channel === 'full'
