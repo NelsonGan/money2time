@@ -9,7 +9,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -258,7 +258,7 @@ export function InstalmentSheet({
               contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
               keyboardShouldPersistTaps="handled"
             >
-              <View className="gap-6 px-5 pt-4">
+              <View className="gap-4 px-5 pt-4">
                 {/* The answer first: what each payment comes to. */}
                 <View className="items-center gap-4" accessibilityLiveRegion="polite">
                   {canSplit ? (
@@ -339,213 +339,184 @@ export function InstalmentSheet({
                       ) : null}
                     </>
                   ) : (
-                    <Text variant="body" tone="muted" className="py-4 text-center">
-                      {hasTotal
-                        ? I18n.t('instalments.total_too_small', { count: choice.count })
-                        : I18n.t('instalments.enter_total_first')}
-                    </Text>
+                    <View className="flex-row items-center gap-2.5 self-stretch rounded-2xl border border-border/30 bg-secondary/40 px-4 py-3.5">
+                      <Info size={18} color={themeColors.textMuted} />
+                      <Text variant="body" tone="muted" className="min-w-0 flex-1">
+                        {hasTotal
+                          ? I18n.t('instalments.total_too_small', { count: choice.count })
+                          : I18n.t('instalments.enter_total_first')}
+                      </Text>
+                    </View>
                   )}
                 </View>
 
-                {/* How many: the common counts as chips, any other by the stepper. */}
-                <View className="gap-3">
-                  <View className="flex-row items-center justify-between">
-                    <Text variant="bodyStrong">{I18n.t('instalments.payments_label')}</Text>
-                    <View className="flex-row items-center overflow-hidden rounded-full border border-border/40 bg-secondary/40">
-                      <Pressable
-                        onPress={() => setCount(choice.count - 1)}
-                        disabled={choice.count <= MIN_INSTALMENT_COUNT}
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('instalments.fewer_payments')}
-                        className="h-9 w-11 items-center justify-center active:opacity-60"
-                        style={{ opacity: choice.count <= MIN_INSTALMENT_COUNT ? 0.35 : 1 }}
-                      >
-                        <Minus size={16} color={themeColors.text} />
-                      </Pressable>
-                      <View className="h-5 w-[1px] bg-border/50" />
-                      <Pressable
-                        onPress={() => setCount(choice.count + 1)}
-                        disabled={choice.count >= MAX_INSTALMENT_COUNT}
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('instalments.more_payments')}
-                        className="h-9 w-11 items-center justify-center active:opacity-60"
-                        style={{ opacity: choice.count >= MAX_INSTALMENT_COUNT ? 0.35 : 1 }}
-                      >
-                        <Plus size={16} color={themeColors.text} />
-                      </Pressable>
-                    </View>
+                {/* How many: one count, stepped or picked from the common ones. */}
+                <View className="gap-3 rounded-2xl border border-border/30 bg-secondary/40 p-3">
+                  <View className="flex-row items-center justify-between gap-3 pl-1">
+                    <Text variant="bodyStrong" className="shrink">
+                      {I18n.t('instalments.payments_label')}
+                    </Text>
+                    <CountStepper
+                      count={choice.count}
+                      min={MIN_INSTALMENT_COUNT}
+                      max={MAX_INSTALMENT_COUNT}
+                      onChange={setCount}
+                    />
                   </View>
-                  <View className="flex-row gap-2">
-                    {/* A count off the presets joins them in order, picked. */}
-                    {[...new Set([...INSTALMENT_COUNT_PRESETS, choice.count])]
-                      .sort((a, b) => a - b)
-                      .map((count) => (
-                        <ChoiceChip
-                          key={count}
-                          label={String(count)}
-                          selected={choice.count === count}
-                          onPress={() => setCount(count)}
-                        />
-                      ))}
-                  </View>
+                  {/* Always the same five: a count off them just leaves none picked. */}
+                  <Segments<number>
+                    options={INSTALMENT_COUNT_PRESETS.map((count) => ({
+                      value: count,
+                      label: String(count),
+                    }))}
+                    value={choice.count}
+                    onChange={setCount}
+                    inset
+                  />
                 </View>
 
                 {/* How often. */}
-                <View className="gap-3">
-                  <Text variant="bodyStrong">{I18n.t('instalments.frequency_label')}</Text>
-                  <View className="flex-row rounded-2xl border border-border/30 bg-secondary/40 p-1">
-                    {INSTALMENT_FREQUENCIES.map((frequency) => {
-                      const selected = choice.frequency === frequency;
-                      return (
-                        <Pressable
-                          key={frequency}
-                          onPress={() => setFrequency(frequency)}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected }}
-                          className={cn(
-                            'h-10 flex-1 items-center justify-center rounded-xl px-1 active:opacity-70',
-                            selected ? 'border border-primary/40 bg-card' : '',
-                          )}
-                        >
-                          <Text
-                            variant="caption"
-                            numberOfLines={1}
-                            className={cn(
-                              'text-[14px]',
-                              selected ? 'text-primary' : 'text-muted-foreground',
-                            )}
-                          >
-                            {I18n.t(`instalments.frequency.${frequency}`)}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
+                <View className="gap-3 rounded-2xl border border-border/30 bg-secondary/40 p-3">
+                  <Text variant="bodyStrong" className="pl-1">
+                    {I18n.t('instalments.frequency_label')}
+                  </Text>
+                  <Segments
+                    options={INSTALMENT_FREQUENCIES.map((frequency) => ({
+                      value: frequency,
+                      label: I18n.t(`instalments.frequency.${frequency}`),
+                    }))}
+                    value={choice.frequency}
+                    onChange={setFrequency}
+                    inset
+                  />
                 </View>
 
-                {/* Optional interest or BNPL processing fee. */}
-                {hasTotal ? (
-                  <View className="gap-2.5">
-                    <View className="flex-row items-center justify-between gap-2">
-                      <Text variant="bodyStrong" className="shrink">
-                        {I18n.t('instalments.fee_label')}
-                      </Text>
-                      <View className="flex-row rounded-full border border-border/30 bg-secondary/40 p-0.5">
-                        {INSTALMENT_FEE_MODES.map((mode) => {
-                          const selected = feeMode === mode;
-                          const label =
-                            mode === 'amount'
-                              ? currencySymbol
-                              : mode === 'percent'
-                                ? '%'
-                                : I18n.t(`instalments.fee_per.${choice.frequency}`);
-                          return (
-                            <Pressable
-                              key={mode}
-                              testID={`instalment-fee-mode-${mode}`}
-                              onPress={() => {
-                                void triggerHaptic('selection');
-                                setFeeMode(mode);
-                              }}
-                              accessibilityRole="button"
-                              accessibilityState={{ selected }}
-                              className={cn(
-                                'h-8 min-w-[44px] items-center justify-center rounded-full px-2.5 active:opacity-70',
-                                selected ? 'border border-primary/40 bg-card' : '',
-                              )}
-                            >
-                              <Text
-                                variant="caption"
-                                numberOfLines={1}
+                {/* The optional fee and the first payment's date, as one group. */}
+                <View className="overflow-hidden rounded-2xl border border-border/30 bg-secondary/40">
+                  {/* Optional interest or BNPL processing fee. */}
+                  {hasTotal ? (
+                    <View className="gap-2.5 border-b border-border/30 px-4 py-3.5">
+                      <View className="flex-row items-center justify-between gap-2">
+                        <Text variant="bodyStrong" className="shrink">
+                          {I18n.t('instalments.fee_label')}
+                        </Text>
+                        <View className="flex-row rounded-full border border-border/30 bg-background/60 p-0.5">
+                          {INSTALMENT_FEE_MODES.map((mode) => {
+                            const selected = feeMode === mode;
+                            const label =
+                              mode === 'amount'
+                                ? currencySymbol
+                                : mode === 'percent'
+                                  ? '%'
+                                  : I18n.t(`instalments.fee_per.${choice.frequency}`);
+                            return (
+                              <Pressable
+                                key={mode}
+                                testID={`instalment-fee-mode-${mode}`}
+                                onPress={() => {
+                                  void triggerHaptic('selection');
+                                  setFeeMode(mode);
+                                }}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected }}
                                 className={cn(
-                                  'font-medium',
-                                  selected ? 'text-primary' : 'text-muted-foreground',
+                                  'h-8 min-w-[44px] items-center justify-center rounded-full px-2.5 active:opacity-70',
+                                  selected ? 'border border-primary/40 bg-card' : '',
                                 )}
                               >
-                                {label}
-                              </Text>
-                            </Pressable>
-                          );
-                        })}
+                                <Text
+                                  variant="caption"
+                                  numberOfLines={1}
+                                  className={cn(
+                                    'font-medium',
+                                    selected ? 'text-primary' : 'text-muted-foreground',
+                                  )}
+                                >
+                                  {label}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
                       </View>
-                    </View>
-                    <View className="flex-row items-center gap-2 rounded-2xl border border-border/40 bg-background px-3.5 py-2.5">
-                      <TextInput
-                        testID="instalment-fee-input"
-                        value={feeText}
-                        onChangeText={(text) => {
-                          const next = text.replace(/[^0-9.,]/g, '');
-                          if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
-                          setFeeText(next);
-                          if (choice.amount != null && Number(next.replace(',', '.')) > 0) {
-                            setChoice((previous) => ({ ...previous, amount: null }));
-                          }
-                        }}
-                        placeholder="0"
-                        placeholderTextColor={themeColors.textMuted}
-                        keyboardType="decimal-pad"
-                        returnKeyType="done"
-                        accessibilityLabel={I18n.t('instalments.fee_label')}
-                        className="min-w-0 flex-1 text-[16px] font-medium text-foreground"
-                        style={{ color: themeColors.text }}
-                      />
-                      <Text variant="caption" tone="muted">
-                        {feeMode === 'amount'
-                          ? currency
-                          : feeMode === 'percent'
-                            ? '%'
-                            : I18n.t(`instalments.fee_per_spaced.${choice.frequency}`)}
-                      </Text>
-                      {feeText.length > 0 ? (
-                        <Pressable
-                          testID="instalment-fee-clear"
-                          onPress={() => {
-                            void triggerHaptic('selection');
-                            setFeeText('');
+                      <View className="flex-row items-center gap-2 rounded-xl border border-border/40 bg-background/60 px-3.5 py-2.5">
+                        <TextInput
+                          testID="instalment-fee-input"
+                          value={feeText}
+                          onChangeText={(text) => {
+                            const next = text.replace(/[^0-9.,]/g, '');
+                            if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
+                            setFeeText(next);
+                            if (choice.amount != null && Number(next.replace(',', '.')) > 0) {
+                              setChoice((previous) => ({ ...previous, amount: null }));
+                            }
                           }}
-                          accessibilityRole="button"
-                          accessibilityLabel={I18n.t('common.clear')}
-                          hitSlop={8}
-                          className="h-6 w-6 items-center justify-center rounded-full bg-secondary/70 active:opacity-70"
-                        >
-                          <X size={13} color={themeColors.textMuted} />
-                        </Pressable>
+                          placeholder="0"
+                          placeholderTextColor={themeColors.textMuted}
+                          keyboardType="decimal-pad"
+                          returnKeyType="done"
+                          accessibilityLabel={I18n.t('instalments.fee_label')}
+                          className="min-w-0 flex-1 text-[16px] font-medium text-foreground"
+                          style={{ color: themeColors.text }}
+                        />
+                        <Text variant="caption" tone="muted">
+                          {feeMode === 'amount'
+                            ? currency
+                            : feeMode === 'percent'
+                              ? '%'
+                              : I18n.t(`instalments.fee_per_spaced.${choice.frequency}`)}
+                        </Text>
+                        {feeText.length > 0 ? (
+                          <Pressable
+                            testID="instalment-fee-clear"
+                            onPress={() => {
+                              void triggerHaptic('selection');
+                              setFeeText('');
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={I18n.t('common.clear')}
+                            hitSlop={8}
+                            className="h-6 w-6 items-center justify-center rounded-full bg-secondary/70 active:opacity-70"
+                          >
+                            <X size={13} color={themeColors.textMuted} />
+                          </Pressable>
+                        ) : null}
+                      </View>
+                      {activeFee && feeSummary.feeAmount > 0 ? (
+                        <Text variant="caption" tone="muted">
+                          <Text variant="caption" tone="primary" className="font-semibold">
+                            {I18n.t('instalments.fee_added', {
+                              fee: money(feeSummary.feeAmount),
+                            })}
+                          </Text>
+                          {` · ${I18n.t('instalments.fee_total', {
+                            total: money(feeSummary.total),
+                          })}`}
+                        </Text>
                       ) : null}
                     </View>
-                    {activeFee && feeSummary.feeAmount > 0 ? (
-                      <Text variant="caption" tone="muted" className="px-1">
-                        <Text variant="caption" tone="primary" className="font-semibold">
-                          {I18n.t('instalments.fee_added', {
-                            fee: money(feeSummary.feeAmount),
-                          })}
-                        </Text>
-                        {` · ${I18n.t('instalments.fee_total', {
-                          total: money(feeSummary.total),
-                        })}`}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : null}
+                  ) : null}
 
-                {/* When the first payment falls: the form's own date. */}
-                <Pressable
-                  onPress={() => {
-                    void triggerHaptic('selection');
-                    onPickFirstPayment({ ...nextChoiceWithFee(), totalOverride });
-                  }}
-                  accessibilityRole="button"
-                  className="h-12 flex-row items-center gap-2 border-y border-border/30 active:opacity-70"
-                >
-                  <Text variant="bodyStrong" className="flex-1">
-                    {I18n.t('instalments.first_payment')}
-                  </Text>
-                  <Text variant="body" tone="muted">
-                    {startsToday
-                      ? `${I18n.t('common.today')}, ${formatPlanDay(firstPaymentIso)}`
-                      : formatPlanDay(firstPaymentIso)}
-                  </Text>
-                  <ChevronRight size={16} color={themeColors.textMuted} />
-                </Pressable>
+                  {/* When the first payment falls: the form's own date. */}
+                  <Pressable
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      onPickFirstPayment({ ...nextChoiceWithFee(), totalOverride });
+                    }}
+                    accessibilityRole="button"
+                    className="min-h-[52px] flex-row items-center gap-2 px-4 active:opacity-70"
+                  >
+                    <Text variant="bodyStrong" className="flex-1">
+                      {I18n.t('instalments.first_payment')}
+                    </Text>
+                    <Text variant="body" tone="muted">
+                      {startsToday
+                        ? `${I18n.t('common.today')}, ${formatPlanDay(firstPaymentIso)}`
+                        : formatPlanDay(firstPaymentIso)}
+                    </Text>
+                    <ChevronRight size={16} color={themeColors.textMuted} />
+                  </Pressable>
+                </View>
 
                 <View className="gap-1">
                   <Button
@@ -775,29 +746,143 @@ function PaymentTimeline({
   );
 }
 
-function ChoiceChip({
-  label,
-  selected,
-  onPress,
+/**
+ * A fixed row of equal segments. Unlike SegmentedToggle it may have none
+ * picked (a count off the presets), and its segments never move.
+ */
+function Segments<T extends string | number>({
+  options,
+  value,
+  onChange,
+  inset = false,
 }: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+  /** Sits inside a card: a darker track so it still reads as one control. */
+  inset?: boolean;
 }) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+    <View
       className={cn(
-        'h-11 flex-1 items-center justify-center rounded-2xl border active:opacity-70',
-        selected ? 'border-primary/50 bg-primary/15' : 'border-border/30 bg-secondary/50',
+        'flex-row rounded-xl border border-border/30 p-1',
+        inset ? 'bg-background/60' : 'bg-secondary/40',
       )}
     >
-      <Text variant="bodyStrong" className={selected ? 'text-primary' : ''}>
-        {label}
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            onPress={() => {
+              if (!selected) onChange(option.value);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            className={cn(
+              'h-10 flex-1 items-center justify-center rounded-lg border px-1 active:opacity-70',
+              selected ? 'border-primary/40 bg-primary/15' : 'border-transparent',
+            )}
+          >
+            <Text
+              variant="body"
+              numberOfLines={1}
+              className={cn(
+                'text-[15px]',
+                selected ? 'font-semibold text-primary' : 'text-muted-foreground',
+              )}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Holding − or + keeps stepping, after a short pause, this often. */
+const STEP_REPEAT_DELAY_MS = 350;
+const STEP_REPEAT_INTERVAL_MS = 90;
+
+/** − count +, with the count always shown between the buttons. */
+function CountStepper({
+  count,
+  min,
+  max,
+  onChange,
+}: {
+  count: number;
+  min: number;
+  max: number;
+  onChange: (count: number) => void;
+}) {
+  const themeColors = useThemeColors();
+  // The interval reads the newest count, not the one it started with.
+  const countRef = useRef(count);
+  countRef.current = count;
+  const repeat = useRef<{
+    delay?: ReturnType<typeof setTimeout>;
+    tick?: ReturnType<typeof setInterval>;
+  }>({});
+
+  const stop = () => {
+    clearTimeout(repeat.current.delay);
+    clearInterval(repeat.current.tick);
+    repeat.current = {};
+  };
+  useEffect(() => stop, []);
+
+  const step = (delta: number) => {
+    const next = Math.min(max, Math.max(min, countRef.current + delta));
+    if (next === countRef.current) {
+      stop();
+      return;
+    }
+    countRef.current = next;
+    onChange(next);
+  };
+  const start = (delta: number) => {
+    stop();
+    step(delta);
+    repeat.current.delay = setTimeout(() => {
+      repeat.current.tick = setInterval(() => step(delta), STEP_REPEAT_INTERVAL_MS);
+    }, STEP_REPEAT_DELAY_MS);
+  };
+
+  const button = (delta: -1 | 1) => {
+    const disabled = delta < 0 ? count <= min : count >= max;
+    const Icon = delta < 0 ? Minus : Plus;
+    return (
+      <Pressable
+        onPressIn={() => start(delta)}
+        onPressOut={stop}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={I18n.t(
+          delta < 0 ? 'instalments.fewer_payments' : 'instalments.more_payments',
+        )}
+        hitSlop={4}
+        className="h-9 w-10 items-center justify-center rounded-lg active:bg-secondary"
+        style={{ opacity: disabled ? 0.35 : 1 }}
+      >
+        <Icon size={16} color={themeColors.text} />
+      </Pressable>
+    );
+  };
+
+  return (
+    <View className="flex-row items-center rounded-xl border border-border/30 bg-background/60 p-0.5">
+      {button(-1)}
+      <Text
+        variant="bodyStrong"
+        className="w-10 text-center text-[17px]"
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
+        {count}
       </Text>
-    </Pressable>
+      {button(1)}
+    </View>
   );
 }
 
