@@ -4888,9 +4888,13 @@ const ja = {
     ai_description:
       'アプリを開くと、新しい通知が自動で記録または無視されます。判断が難しい通知はここに残ります。',
     ai_log_label: '記録',
-    ai_log_both: '両方',
     ai_log_expense: '支出',
     ai_log_income: '収入',
+    ai_log_transfers: '振替',
+    ai_scope_expense_transfers: '支出と振替を記録',
+    ai_scope_income_transfers: '収入と振替を記録',
+    ai_scope_both_transfers: '支出・収入・振替を記録',
+    ai_scope_none_transfers: '振替のみ記録',
     ai_scope_expense: '支出のみ記録',
     ai_scope_income: '収入のみ記録',
     ai_scope_both: '支出と収入を記録',
@@ -4898,6 +4902,11 @@ const ja = {
     ai_skip_duplicates: '重複をスキップ',
     ai_skip_duplicates_info:
       '銀行によっては、1件の支払いに通知を2件送ったり、同じ通知を再送したりします。オンにすると支払いは1回だけ記録され、余分な通知は無視されます（元に戻せます）。同じ場所で同じ金額を数分おきに支払うことが多い場合はオフにしてください。',
+    ai_pair_transfers_info:
+      'あるアプリが口座からの出金を通知し、数分以内に別のアプリが同じ金額の別口座への入金を通知した場合、2つを口座間の振替1件として記録します（元に戻せます）。同じ金額の支払いと受け取りが数分おきに起こることが多い場合はオフにしてください。',
+    ai_transfer: '振替',
+    ai_transfer_count_one: '振替1件',
+    ai_transfer_count_other: '振替%{count}件',
     ai_done_title: '整理済み',
     ai_logged_count: '%{count}件記録',
     ai_ignored_count: '%{count}件無視',

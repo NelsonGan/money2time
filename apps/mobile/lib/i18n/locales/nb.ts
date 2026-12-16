@@ -4981,9 +4981,13 @@ const nb = {
     ai_description:
       'Når du åpner appen, blir nye varsler registrert eller ignorert for deg. Uklare blir liggende her så du kan bestemme.',
     ai_log_label: 'Registrer',
-    ai_log_both: 'Begge',
     ai_log_expense: 'Utgifter',
     ai_log_income: 'Inntekter',
+    ai_log_transfers: 'Overføringer',
+    ai_scope_expense_transfers: 'Fører utgifter og overføringer',
+    ai_scope_income_transfers: 'Fører inntekter og overføringer',
+    ai_scope_both_transfers: 'Fører utgifter, inntekter og overføringer',
+    ai_scope_none_transfers: 'Fører bare overføringer',
     ai_scope_expense: 'Fører bare utgifter',
     ai_scope_income: 'Fører bare inntekter',
     ai_scope_both: 'Fører utgifter og inntekter',
@@ -4991,6 +4995,11 @@ const nb = {
     ai_skip_duplicates: 'Hopp over duplikater',
     ai_skip_duplicates_info:
       'Noen banker sender to varsler for én betaling, eller sender det samme på nytt. Når dette er på, loggføres betalingen én gang og det ekstra varselet ignoreres, noe du kan angre. Slå det av hvis du ofte betaler samme beløp på samme sted med få minutters mellomrom.',
+    ai_pair_transfers_info:
+      'Når én app sier at penger har gått ut av en av kontoene dine, og en annen app noen minutter senere sier at samme beløp har kommet inn på en annen, loggføres begge som én overføring mellom de to, noe du kan angre. Slå det av hvis du ofte betaler og mottar samme beløp med få minutters mellomrom.',
+    ai_transfer: 'Overføring',
+    ai_transfer_count_one: '1 overføring',
+    ai_transfer_count_other: '%{count} overføringer',
     ai_done_title: 'Sortert for deg',
     ai_logged_count: '%{count} registrert',
     ai_ignored_count: '%{count} ignorert',

@@ -6,6 +6,7 @@ import { useIsPro, usePro } from '~/context/ProContext';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
+import { storedTransactionEditor } from '~/services/notificationReview';
 import { getNotificationScanHistoryGeneration } from '~/services/notificationScanHistory';
 import {
   emitTestAlertResult,
@@ -54,7 +55,14 @@ const IOS_QUEUE_POLL_MS = 5000;
  * and asks Android to rebind the listener when it was dropped.
  */
 export function PaymentAlertSync() {
-  const { accounts, categories, settings, quickEntryPrefs, createTransaction } = useApp();
+  const {
+    accounts,
+    categories,
+    settings,
+    quickEntryPrefs,
+    createTransaction,
+    updateTransactionsBulk,
+  } = useApp();
   const { paymentAlertPrefs: prefs } = useApp();
   const isPro = useIsPro();
   const { isStatusKnown } = usePro();
@@ -67,6 +75,7 @@ export function PaymentAlertSync() {
     prefs,
     isPro,
     createTransaction,
+    updateTransactionsBulk,
   });
   stateRef.current = {
     accounts,
@@ -76,6 +85,7 @@ export function PaymentAlertSync() {
     prefs,
     isPro,
     createTransaction,
+    updateTransactionsBulk,
   };
 
   // AI auto-review of whatever is pending and unseen by AI. Safe to call often:
@@ -94,6 +104,7 @@ export function PaymentAlertSync() {
           prefs: current.prefs,
           isPro: current.isPro,
           createTransaction: current.createTransaction,
+          saveTransactionEdit: storedTransactionEditor(current.updateTransactionsBulk),
         };
       },
     });

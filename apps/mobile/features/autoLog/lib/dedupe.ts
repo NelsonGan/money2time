@@ -349,3 +349,54 @@ export function findLoggedNotificationTwin(
   }
   return best?.ref ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// Transfers between the user's own accounts. Moving money from one bank to
+// another posts two notifications from two apps: the sending bank says money
+// left ("You transferred RM100"), the receiving one says it arrived ("You
+// received RM100"). Each alone reads as an expense and an income; together
+// they are one transfer from the first account to the second.
+
+/** Both halves of a transfer between the user's own banks arrive within minutes. */
+export const NOTIFICATION_TRANSFER_WINDOW = 10 * MINUTE;
+
+/** One half of a possible transfer: a notification read as an expense or an income. */
+export interface TransferSideRef {
+  captureId: string;
+  sourceKey: string;
+  capturedAt: string;
+  type: 'expense' | 'income';
+  amount: number;
+  currency: string;
+  accountId: string;
+  /** The transaction it was logged as; null while it waits in To review. */
+  transactionId: string | null;
+}
+
+/**
+ * The other half of the transfer `incoming` belongs to, if any: the opposite
+ * direction, the same amount and currency, another account, another app, and
+ * within minutes. The closest in time wins. Two people paying the user and
+ * the user paying out the same amount minutes apart also match; the setting
+ * that pairs transfers can be turned off for that, and each pairing undone.
+ */
+export function findTransferCounterpart<T extends TransferSideRef>(
+  incoming: TransferSideRef,
+  candidates: readonly T[],
+): T | null {
+  const at = timeOf(incoming.capturedAt);
+  let best: { ref: T; gap: number } | null = null;
+  for (const ref of candidates) {
+    if (ref.captureId === incoming.captureId) continue;
+    if (ref.type === incoming.type) continue;
+    if (ref.accountId === incoming.accountId) continue;
+    // One app announcing both sides is a payment and its refund, or a
+    // transfer to someone else and money back: never the user's own move.
+    if (ref.sourceKey === incoming.sourceKey) continue;
+    if (!sameMoney(ref, incoming)) continue;
+    const gap = Math.abs(timeOf(ref.capturedAt) - at);
+    if (gap > NOTIFICATION_TRANSFER_WINDOW) continue;
+    if (!best || gap < best.gap) best = { ref, gap };
+  }
+  return best?.ref ?? null;
+}

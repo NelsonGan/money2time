@@ -3,8 +3,10 @@ import { isPayableAccount } from '~/features/autoLog/lib/binding';
 import { resolveAlertCategory } from '~/features/autoLog/lib/categorize';
 import {
   findLoggedNotificationTwin,
+  findTransferCounterpart,
   NOTIFICATION_REPOST_WINDOW,
   type NotificationLogRef,
+  type TransferSideRef,
 } from '~/features/autoLog/lib/dedupe';
 import { findAlertSource } from '~/features/autoLog/lib/prefs';
 import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryKeywords';
@@ -49,6 +51,12 @@ export interface NotificationReviewDeps {
     /** The open ledger's watched apps, for the account each one logs into now. */
     paymentAlertPrefs?: PaymentAlertPrefs;
     createTransaction: (input: CreateTransactionInput, meta?: CreateTransactionMeta) => string;
+    /**
+     * Edits a transaction and resolves once the edit is stored (true) or
+     * failed (false): auto-review turns a logged half into a transfer with it,
+     * and marks the notifications only after. See `storedTransactionEditor`.
+     */
+    saveTransactionEdit?: (id: string, input: Partial<CreateTransactionInput>) => Promise<boolean>;
   };
 }
 
@@ -73,6 +81,20 @@ export function reviewAccountFor(
     return captured;
   }
   return payable(findAlertSource(prefs, 'android_notification', sourceKey)?.accountId);
+}
+
+/**
+ * `saveTransactionEdit` from the app's bulk update, whose edits are written a
+ * moment later: it resolves when the write has landed.
+ */
+export function storedTransactionEditor(
+  updateTransactionsBulk: (
+    updates: { id: string; input: Partial<CreateTransactionInput> }[],
+    options?: { afterWrite?: (stored: boolean) => void },
+  ) => void,
+): (id: string, input: Partial<CreateTransactionInput>) => Promise<boolean> {
+  return (id, input) =>
+    new Promise((resolve) => updateTransactionsBulk([{ id, input }], { afterWrite: resolve }));
 }
 
 let decisions: Promise<unknown> = Promise.resolve();
@@ -272,39 +294,104 @@ export interface NotificationAiApplySummary {
   kept: number;
   /** Not logged: the payment was already logged from another notification. */
   duplicates: number;
+  /** Pairs of notifications logged as one transfer between the user's own accounts. */
+  transfers: number;
+}
+
+/** Which half of a paired transfer a notification was, and the payee it named. */
+interface TransferHalf {
+  type: 'expense' | 'income';
+  note: string | null;
 }
 
 /**
  * Payments already logged from notifications (or another automation) around
  * `capturedAt`, as their transactions now read: an edited amount counts, a
- * deleted one is gone.
+ * deleted one is gone. `twins` are what a repeated alert would match;
+ * `transferTwins` are the ones that are a half of a paired transfer: money out
+ * of one account, or into the other, as that notification announced it.
+ * `sides` are the expenses and incomes a transfer's other half could still
+ * turn into a transfer.
  */
-function loggedNotificationsNear(capturedAt: string): NotificationLogRef[] {
+function loggedNotificationsNear(
+  capturedAt: string,
+  halfOf: (captureId: string) => TransferHalf | null = () => null,
+): { twins: NotificationLogRef[]; transferTwins: NotificationLogRef[]; sides: TransferSideRef[] } {
+  const twins: NotificationLogRef[] = [];
+  const transferTwins: NotificationLogRef[] = [];
+  const sides: TransferSideRef[] = [];
   const at = Date.parse(capturedAt);
-  if (Number.isNaN(at)) return [];
+  if (Number.isNaN(at)) return { twins, transferTwins, sides };
   const since = new Date(at - NOTIFICATION_REPOST_WINDOW).toISOString();
-  return paymentAlertCapturesRepository.listSince(since).flatMap((capture) => {
-    if (capture.status !== 'logged' || !capture.transactionId) return [];
+  for (const capture of paymentAlertCapturesRepository.listSince(since)) {
+    if (capture.status !== 'logged' || !capture.transactionId) continue;
     // listSince has no upper bound: skip later captures before reading their transactions.
-    if (Date.parse(capture.capturedAt) - at > NOTIFICATION_REPOST_WINDOW) return [];
+    if (Date.parse(capture.capturedAt) - at > NOTIFICATION_REPOST_WINDOW) continue;
     const saved = transactionsRepository.getById(capture.transactionId);
-    if (!saved?.accountId || (saved.type !== 'expense' && saved.type !== 'income')) return [];
-    return [
-      {
-        captureId: capture.id,
-        sourceKey: capture.sourceKey,
-        sourceLabel: capture.sourceLabel,
-        capturedAt: capture.capturedAt,
-        dedupeKey: capture.dedupeKey,
-        nativeKey: capture.nativeKey,
-        type: saved.type,
-        amount: saved.amount,
-        currency: saved.currency,
-        accountId: saved.accountId,
-        note: saved.note,
-      },
-    ];
-  });
+    if (!saved) continue;
+    const base = {
+      captureId: capture.id,
+      sourceKey: capture.sourceKey,
+      sourceLabel: capture.sourceLabel,
+      capturedAt: capture.capturedAt,
+      dedupeKey: capture.dedupeKey,
+      nativeKey: capture.nativeKey,
+    };
+    const transfer =
+      capture.reason === 'transfer' &&
+      saved.type === 'transfer' &&
+      saved.fromAccountId &&
+      saved.toAccountId
+        ? {
+            fromAccountId: saved.fromAccountId,
+            toAccountId: saved.toAccountId,
+            amount: saved.amount,
+            currency: saved.currency,
+          }
+        : null;
+    if (transfer) {
+      const money = { amount: transfer.amount, currency: transfer.currency };
+      const out = {
+        ...base,
+        ...money,
+        type: 'expense' as const,
+        accountId: transfer.fromAccountId,
+      };
+      const into = { ...base, ...money, type: 'income' as const, accountId: transfer.toAccountId };
+      const half = halfOf(capture.id);
+      // Each notification repeats only its own half, with the payee it named.
+      // One no longer in history could be either: it stands for both.
+      const halves = half
+        ? [{ ...(half.type === 'expense' ? out : into), note: half.note }]
+        : [
+            { ...out, note: null },
+            { ...into, note: null },
+          ];
+      twins.push(...halves);
+      transferTwins.push(...halves);
+      continue;
+    }
+    if (!saved.accountId || (saved.type !== 'expense' && saved.type !== 'income')) continue;
+    twins.push({
+      ...base,
+      type: saved.type,
+      amount: saved.amount,
+      currency: saved.currency,
+      accountId: saved.accountId,
+      note: saved.note,
+    });
+    sides.push({
+      captureId: capture.id,
+      sourceKey: capture.sourceKey,
+      capturedAt: capture.capturedAt,
+      type: saved.type,
+      amount: saved.amount,
+      currency: saved.currency,
+      accountId: saved.accountId,
+      transactionId: capture.transactionId,
+    });
+  }
+  return { twins, transferTwins, sides };
 }
 
 /** The local amount candidate matching AI's amount; AI may only pick, never invent, money. */
@@ -322,7 +409,9 @@ export function matchAiAmount(
 /**
  * Carry out AI auto-review results: log the clear expenses and incomes the user
  * allows, ignore the clear non-payments, and leave the rest pending with AI's
- * opinion attached so they are never sent again. Shares the decision queue and
+ * opinion attached so they are never sent again. An expense and an income of
+ * the same amount, from two apps into two accounts minutes apart, are logged
+ * as one transfer between those accounts. Shares the decision queue and
  * capture guard with manual review.
  */
 export function applyNotificationAiResults(
@@ -338,12 +427,87 @@ export function applyNotificationAiResults(
       ignored: 0,
       kept: 0,
       duplicates: 0,
+      transfers: 0,
     };
     const isCurrent = () =>
       deps.getCurrent().appUserId === deps.appUserId &&
       getNotificationScanHistoryGeneration(deps.appUserId) === deps.generation;
     if (!isCurrent()) return summary;
     const rows = await readNotificationScanHistory(deps.appUserId);
+    // History as this run leaves it: a pairing rewrites the other half's row,
+    // which may have been written a moment ago in this same loop.
+    const latest = new Map(rows.map((row) => [row.id, row]));
+    const save = async (next: NotificationScanHistoryEntry) => {
+      latest.set(next.id, next);
+      await recordNotificationScan(deps.appUserId, next, deps.generation);
+    };
+    const pairing = deps.getCurrent().paymentAlertPrefs?.aiReview.pairTransfers !== false;
+    // Halves still in To review that AI read as an expense or income but did
+    // not log (the type is not set to log): a transfer's other half finishes them.
+    const open = new Map<string, TransferSideRef>();
+    // Logged or left for the user in this run: a half that became a transfer
+    // stops counting as either.
+    const loggedNow = new Set<string>();
+    const keptNow = new Set<string>();
+    // The half of a paired transfer a notification in history was.
+    const halfOf = (id: string): TransferHalf | null => {
+      const row = latest.get(id);
+      return row?.transfer && (row.result === 'expense' || row.result === 'income')
+        ? { type: row.result, note: row.transfer.note ?? null }
+        : null;
+    };
+    // Only a half AI logged itself, still in history, is rewritten into a
+    // transfer: Undo can then put it back in To review. One the user confirmed
+    // by hand, an Apple Pay tap or one gone from history stays as it is.
+    const loggedByAi = (id: string, transactionId: string | null) => {
+      const row = latest.get(id);
+      if (
+        !row?.ai?.applied ||
+        row.ai.undone ||
+        row.transfer ||
+        (row.result !== 'expense' && row.result !== 'income')
+      )
+        return false;
+      // One the user has edited since (a note, a category) is theirs now:
+      // rewriting it into a transfer would drop what they changed.
+      const saved = transactionId ? transactionsRepository.getById(transactionId) : null;
+      return !saved || !(Date.parse(saved.updatedAt) - Date.parse(saved.createdAt) > 2000);
+    };
+    if (pairing) {
+      const live = deps.getCurrent();
+      for (const row of rows) {
+        const decision = row.ai?.decision;
+        if (
+          row.result !== 'pending' ||
+          !row.ai ||
+          row.ai.undone ||
+          (decision !== 'expense' && decision !== 'income') ||
+          // Only an amount AI read in the text, not one picked for the card.
+          !row.ai.amountRead ||
+          !isValidNotificationAmount(row.selectedAmount)
+        )
+          continue;
+        const stored = paymentAlertCapturesRepository.getById(row.id);
+        if (stored?.status !== 'pending') continue;
+        const account = reviewAccountFor(
+          row,
+          stored.sourceKey,
+          live.accounts,
+          live.paymentAlertPrefs,
+        );
+        if (!account) continue;
+        open.set(row.id, {
+          captureId: row.id,
+          sourceKey: stored.sourceKey,
+          capturedAt: row.capturedAt,
+          type: decision,
+          amount: row.selectedAmount.amount,
+          currency: row.selectedAmount.currency,
+          accountId: account.id,
+          transactionId: null,
+        });
+      }
+    }
     // Oldest first, so of two alerts for one payment in this batch the first is
     // the one logged. Across batches (sent newest first) the later one may be.
     const capturedAt = new Map(rows.map((row) => [row.id, Date.parse(row.capturedAt)]));
@@ -352,22 +516,28 @@ export function applyNotificationAiResults(
     );
     for (const result of ordered) {
       if (!isCurrent()) break;
-      const entry = rows.find((row) => row.id === result.id && row.result === 'pending');
-      if (!entry || entry.ai) continue;
+      const entry = latest.get(result.id);
+      if (!entry || entry.result !== 'pending' || entry.ai) continue;
       const reviewedAt = now().toISOString();
       const stored = paymentAlertCapturesRepository.getById(entry.id);
       const keep = async (amount: NotificationAmount | null, categoryId?: string) => {
         summary.kept++;
-        await recordNotificationScan(
-          deps.appUserId,
-          {
-            ...entry,
-            ...(amount ? { selectedAmount: amount } : {}),
-            ...(categoryId && !entry.categoryId ? { categoryId } : {}),
-            ai: { decision: result.decision, applied: false, seen: true, reviewedAt },
+        keptNow.add(entry.id);
+        await save({
+          ...entry,
+          ...(amount ? { selectedAmount: amount } : {}),
+          ...(categoryId && !entry.categoryId ? { categoryId } : {}),
+          ai: {
+            decision: result.decision,
+            applied: false,
+            seen: true,
+            ...(amount ? { amountRead: true } : {}),
+            ...(result.decision !== 'unsure' && result.note?.trim()
+              ? { note: result.note.trim() }
+              : {}),
+            reviewedAt,
           },
-          deps.generation,
-        );
+        });
       };
       // Settled elsewhere (an interrupted save, a sweep): bring history in line
       // with the capture, as manual review does, so it is never sent again.
@@ -375,8 +545,7 @@ export function applyNotificationAiResults(
         const saved = stored.transactionId
           ? transactionsRepository.getById(stored.transactionId)
           : null;
-        await recordNotificationScan(
-          deps.appUserId,
+        await save(
           stored.status === 'logged'
             ? {
                 ...entry,
@@ -385,7 +554,6 @@ export function applyNotificationAiResults(
                 transactionId: stored.transactionId,
               }
             : { ...entry, result: 'none' },
-          deps.generation,
         );
         continue;
       }
@@ -400,33 +568,32 @@ export function applyNotificationAiResults(
           title: null,
           body: null,
         });
-        await recordNotificationScan(
-          deps.appUserId,
-          {
-            ...entry,
-            result: 'none',
-            ai: {
-              decision: 'ignore',
-              ...(result.reason ? { reason: result.reason } : {}),
-              applied: true,
-              seen: false,
-              reviewedAt,
-            },
+        await save({
+          ...entry,
+          result: 'none',
+          ai: {
+            decision: 'ignore',
+            ...(result.reason ? { reason: result.reason } : {}),
+            applied: true,
+            seen: false,
+            reviewedAt,
           },
-          deps.generation,
-        );
+        });
         summary.ignored++;
         continue;
       }
       const amount = result.decision === 'unsure' ? null : matchAiAmount(entry, result);
       const type = result.decision;
       const live = deps.getCurrent();
-      const named = result.category
-        ? live.categories.find(
-            (item) => item.name === result.category && item.type === type && !item.deletedAt,
-          )
-        : undefined;
-      if (type === 'unsure' || (logTypes !== 'both' && logTypes !== type)) {
+      const named =
+        result.category && type !== 'unsure'
+          ? live.categories.find(
+              (item) => item.name === result.category && item.type === type && !item.deletedAt,
+            )
+          : undefined;
+      // Only a transfer's other half can finish a type the user has not set to log.
+      const logsType = logTypes === 'both' || logTypes === type;
+      if (type === 'unsure' || (!logsType && !pairing)) {
         await keep(amount, named?.id);
         continue;
       }
@@ -446,6 +613,7 @@ export function applyNotificationAiResults(
         named?.id ??
         suggestNotificationCategory(entry, type, live.categories, live.quickEntryPrefs);
       const note = result.note?.trim() || notificationNote(entry);
+      const near = loggedNotificationsNear(entry.capturedAt, halfOf);
       const twin =
         live.paymentAlertPrefs?.aiReview.skipDuplicates === false
           ? null
@@ -463,7 +631,9 @@ export function applyNotificationAiResults(
                 accountId: account.id,
                 note,
               },
-              loggedNotificationsNear(entry.capturedAt),
+              // A type the user has not set to log is only checked against
+              // transfer halves; any other repeat stays theirs to decide.
+              logsType ? near.twins : near.transferTwins,
             );
       if (twin) {
         // Shown under "Sorted for you" as a duplicate; Undo brings it back to review.
@@ -474,18 +644,161 @@ export function applyNotificationAiResults(
           title: null,
           body: null,
         });
-        await recordNotificationScan(
-          deps.appUserId,
-          {
-            ...entry,
-            result: 'none',
-            selectedAmount: amount,
-            accountId: account.id,
-            ai: { decision: 'ignore', reason: 'duplicate', applied: true, seen: false, reviewedAt },
-          },
-          deps.generation,
-        );
+        await save({
+          ...entry,
+          result: 'none',
+          selectedAmount: amount,
+          accountId: account.id,
+          ai: { decision: 'ignore', reason: 'duplicate', applied: true, seen: false, reviewedAt },
+        });
         summary.duplicates++;
+        continue;
+      }
+      const side: TransferSideRef = {
+        captureId: entry.id,
+        sourceKey: stored.sourceKey,
+        capturedAt: entry.capturedAt,
+        type,
+        amount: amount.amount,
+        currency: amount.currency,
+        accountId: account.id,
+        transactionId: null,
+      };
+      // A transfer moves one amount between two accounts kept in that
+      // currency; anything else stays an expense and an income.
+      const holdsMoney = (accountId: string) => {
+        const held = live.accounts.find((item) => item.id === accountId);
+        return !!held && isPayableAccount(held) && held.currency === amount.currency;
+      };
+      const counterpart =
+        pairing && holdsMoney(account.id)
+          ? findTransferCounterpart(
+              side,
+              [
+                ...near.sides.filter((logged) =>
+                  loggedByAi(logged.captureId, logged.transactionId),
+                ),
+                ...open.values(),
+              ].filter(
+                (candidate) =>
+                  holdsMoney(candidate.accountId) &&
+                  (!candidate.transactionId || !!live.saveTransactionEdit),
+              ),
+            )
+          : null;
+      if (counterpart) {
+        const fromAccountId = type === 'expense' ? account.id : counterpart.accountId;
+        const toAccountId = type === 'expense' ? counterpart.accountId : account.id;
+        const transfer = {
+          type: 'transfer' as const,
+          amount: amount.amount,
+          currency: amount.currency,
+          fromAccountId,
+          toAccountId,
+          accountId: null,
+          categoryId: null,
+          note: null,
+          toAmount: null,
+          accountAmount: null,
+        };
+        const other = latest.get(counterpart.captureId);
+        // The payee and category each half had, so a repeat of it is still told
+        // apart from another payment, and Undo can give a half back as it was.
+        let otherNote = other ? (other.ai?.note ?? notificationNote(other)) : null;
+        let otherCategoryId = other?.categoryId ?? null;
+        // Dated when the money left: the expense's notification.
+        const date = type === 'expense' ? entry.capturedAt : counterpart.capturedAt;
+        let transactionId: string;
+        if (counterpart.transactionId && live.saveTransactionEdit) {
+          // The first half was logged already: it becomes the transfer, keeping
+          // its id and anything attached to it.
+          transactionId = counterpart.transactionId;
+          const before = transactionsRepository.getById(transactionId);
+          otherNote = before?.note ?? otherNote;
+          otherCategoryId = before?.categoryId ?? otherCategoryId;
+          // Marked first: harmless while the row is still that half, and once
+          // it is the transfer it says so to a later run.
+          paymentAlertCapturesRepository.update(counterpart.captureId, { reason: 'transfer' });
+          const savedEdit = await live.saveTransactionEdit(transactionId, { ...transfer, date });
+          if (!savedEdit || !isCurrent()) {
+            paymentAlertCapturesRepository.update(counterpart.captureId, {
+              reason: counterpart.type === 'income' ? 'income' : 'auto',
+            });
+            if (!isCurrent()) break;
+            // The edit did not land: this one waits for the user instead.
+            await keep(amount, named?.id);
+            continue;
+          }
+          if (loggedNow.delete(counterpart.captureId)) summary[counterpart.type]--;
+          paymentAlertCapturesRepository.update(entry.id, {
+            status: 'logged',
+            reason: 'transfer',
+            transactionId,
+            title: null,
+            body: null,
+          });
+        } else {
+          // Both halves were waiting: one new transfer, saved with both.
+          transactionId = live.createTransaction(
+            { ...transfer, date, sentiment: 'neutral' },
+            {
+              source: 'notification_review',
+              channel: entry.channel,
+              decision: 'ai',
+              automationOccurredAt: date,
+              onNotificationReviewPersisted: (persistedId) => {
+                for (const id of [entry.id, counterpart.captureId]) {
+                  paymentAlertCapturesRepository.update(id, {
+                    status: 'logged',
+                    reason: 'transfer',
+                    transactionId: persistedId,
+                    title: null,
+                    body: null,
+                  });
+                }
+              },
+            },
+          );
+          open.delete(counterpart.captureId);
+          if (keptNow.delete(counterpart.captureId)) summary.kept--;
+        }
+        await save({
+          ...entry,
+          result: type,
+          selectedAmount: amount,
+          accountId: account.id,
+          transactionId,
+          transfer: {
+            withId: counterpart.captureId,
+            pairedAt: reviewedAt,
+            note,
+            otherCategoryId,
+          },
+          ai: { decision: type, applied: true, seen: false, reviewedAt },
+        });
+        if (other) {
+          await save({
+            ...other,
+            result: counterpart.type,
+            selectedAmount: { amount: counterpart.amount, currency: counterpart.currency },
+            accountId: counterpart.accountId,
+            transactionId,
+            transfer: {
+              withId: entry.id,
+              pairedAt: reviewedAt,
+              note: otherNote,
+              otherCategoryId: categoryId,
+            },
+            // Back under "Sorted for you", beside the half that completed it.
+            ...(other.ai ? { ai: { ...other.ai, applied: true, seen: false, reviewedAt } } : {}),
+          });
+        }
+        summary.transfers++;
+        continue;
+      }
+      if (!logsType) {
+        await keep(amount, named?.id);
+        if (pairing) open.set(entry.id, side);
         continue;
       }
       const transactionId = live.createTransaction(
@@ -514,19 +827,16 @@ export function applyNotificationAiResults(
             }),
         },
       );
-      await recordNotificationScan(
-        deps.appUserId,
-        {
-          ...entry,
-          result: type,
-          selectedAmount: amount,
-          accountId: account.id,
-          categoryId,
-          transactionId,
-          ai: { decision: type, applied: true, seen: false, reviewedAt },
-        },
-        deps.generation,
-      );
+      await save({
+        ...entry,
+        result: type,
+        selectedAmount: amount,
+        accountId: account.id,
+        categoryId,
+        transactionId,
+        ai: { decision: type, applied: true, seen: false, reviewedAt },
+      });
+      loggedNow.add(entry.id);
       summary[type]++;
     }
     return summary;
@@ -537,7 +847,8 @@ export function applyNotificationAiResults(
 
 /**
  * Undo an AI auto-review: remove the transaction it logged (if any) and put the
- * notification back in To review. AI is not asked again; the user decides.
+ * notification back in To review. AI is not asked again; the user decides. A
+ * transfer paired from two notifications goes as a whole, and both go back.
  */
 export function undoNotificationAiReview(
   id: string,
@@ -553,17 +864,100 @@ export function undoNotificationAiReview(
     if (!entry || entry.result === 'pending' || !entry.ai?.applied) return false;
     const stored = paymentAlertCapturesRepository.getById(id);
     if (!stored) throw new Error('notification_review_capture_missing');
-    // Detach first: the delete's deferred cleanup only dismisses captures
-    // still linked to the deleted transaction.
-    paymentAlertCapturesRepository.update(id, {
-      status: 'pending',
-      reason: 'mode_review',
-      transactionId: null,
-      duplicateOf: null,
-    });
     const transactionId = entry.transactionId ?? stored.transactionId;
-    if (transactionId && transactionsRepository.getById(transactionId)) {
-      deps.deleteTransaction(transactionId);
+    // The other half of a paired transfer, while it still shares the transaction.
+    const partner = entry.transfer
+      ? paymentAlertCapturesRepository.getById(entry.transfer.withId)
+      : null;
+    const partnerLinked =
+      !!partner &&
+      !!transactionId &&
+      partner.status === 'logged' &&
+      partner.transactionId === transactionId;
+    const partnerEntry = partnerLinked
+      ? rows.find((row) => row.id === partner.id && row.result !== 'pending')
+      : undefined;
+    const saved = transactionId ? transactionsRepository.getById(transactionId) : null;
+    const saveTransactionEdit = deps.getCurrent().saveTransactionEdit;
+    // A half no longer in history could not be shown in To review: the
+    // transfer goes back to being that half alone, rather than deleted.
+    const partnerType = entry.result === 'income' ? 'expense' : 'income';
+    const partnerAccountId = partnerType === 'expense' ? saved?.fromAccountId : saved?.toAccountId;
+    // Only a type auto-review logs on its own: a half that waited in To review
+    // (incomes not set to log) was never the user's to keep alone.
+    const logTypes = deps.getCurrent().paymentAlertPrefs?.aiReview.logTypes;
+    const keepPartner =
+      (logTypes === undefined || logTypes === 'both' || logTypes === partnerType) &&
+      partnerLinked &&
+      !partnerEntry &&
+      !!saved &&
+      saved.type === 'transfer' &&
+      !!partnerAccountId &&
+      !!saveTransactionEdit &&
+      (entry.result === 'expense' || entry.result === 'income');
+    if (keepPartner && saved && transactionId && saveTransactionEdit && partner) {
+      const live = deps.getCurrent();
+      const fits = (categoryId: string | null | undefined) =>
+        !!categoryId &&
+        live.categories.some(
+          (item) => item.id === categoryId && item.type === partnerType && !item.deletedAt,
+        );
+      const kept = entry.transfer?.otherCategoryId;
+      const fallback =
+        partnerType === 'expense'
+          ? live.quickEntryPrefs.defaultExpenseCategoryId
+          : live.quickEntryPrefs.defaultIncomeCategoryId;
+      // Stored before anything else changes: if it fails, nothing has.
+      const restored = await saveTransactionEdit(transactionId, {
+        type: partnerType,
+        // Named again so its reporting value is worked out for the new type.
+        amount: saved.amount,
+        currency: saved.currency,
+        toAmount: null,
+        accountId: partnerAccountId,
+        fromAccountId: null,
+        toAccountId: null,
+        categoryId: fits(kept) ? kept : fits(fallback) ? fallback : null,
+        note: saved.note ?? partner.sourceLabel,
+      });
+      if (!restored) throw new Error('notification_review_transfer_restore_failed');
+      paymentAlertCapturesRepository.update(id, {
+        status: 'pending',
+        reason: 'mode_review',
+        transactionId: null,
+        duplicateOf: null,
+      });
+      paymentAlertCapturesRepository.update(partner.id, {
+        reason: partnerType === 'income' ? 'income' : 'auto',
+      });
+    } else {
+      // Detach first: the delete's deferred cleanup only dismisses captures
+      // still linked to the deleted transaction.
+      for (const detachId of partnerEntry ? [id, partnerEntry.id] : [id]) {
+        paymentAlertCapturesRepository.update(detachId, {
+          status: 'pending',
+          reason: 'mode_review',
+          transactionId: null,
+          duplicateOf: null,
+        });
+      }
+      if (saved && transactionId) deps.deleteTransaction(transactionId);
+    }
+    // The other half first, so the pair leaves "Sorted for you" together.
+    if (partnerEntry) {
+      await recordNotificationScan(
+        deps.appUserId,
+        {
+          ...partnerEntry,
+          result: 'pending',
+          transactionId: null,
+          ...(partnerEntry.ai
+            ? { ai: { ...partnerEntry.ai, applied: false, seen: true, undone: true } }
+            : {}),
+        },
+        deps.generation,
+        true,
+      );
     }
     await recordNotificationScan(
       deps.appUserId,
@@ -578,10 +972,17 @@ export function undoNotificationAiReview(
     );
     // Alerts skipped as copies of this payment go back to review with it: with
     // the original undone, one of them may be the payment to keep.
-    const since = Date.parse(stored.capturedAt) - NOTIFICATION_REPOST_WINDOW;
+    const originals = new Set(partnerEntry ? [id, partnerEntry.id] : [id]);
+    // From the earlier half: a copy of either may have come before it.
+    const since =
+      Math.min(
+        Date.parse(stored.capturedAt),
+        partnerEntry ? Date.parse(partnerEntry.capturedAt) : Infinity,
+      ) - NOTIFICATION_REPOST_WINDOW;
     if (!Number.isNaN(since)) {
       for (const twin of paymentAlertCapturesRepository.listSince(new Date(since).toISOString())) {
-        if (twin.status !== 'duplicate' || twin.duplicateOf !== id) continue;
+        if (twin.status !== 'duplicate' || !twin.duplicateOf || !originals.has(twin.duplicateOf))
+          continue;
         const twinEntry = rows.find((row) => row.id === twin.id);
         // Without its history row it could not be shown in To review: leave it.
         if (!twinEntry) continue;

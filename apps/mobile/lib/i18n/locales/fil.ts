@@ -5049,9 +5049,13 @@ const fil = {
     ai_description:
       'Kapag binuksan mo ang app, awtomatikong nila-log o hindi pinapansin ang mga bagong notification. Nananatili rito ang mga hindi malinaw para ikaw ang magpasya.',
     ai_log_label: 'I-log',
-    ai_log_both: 'Pareho',
     ai_log_expense: 'Gastos',
     ai_log_income: 'Kita',
+    ai_log_transfers: 'Transfer',
+    ai_scope_expense_transfers: 'Itinatala ang gastos at transfer',
+    ai_scope_income_transfers: 'Itinatala ang kita at transfer',
+    ai_scope_both_transfers: 'Itinatala ang gastos, kita at transfer',
+    ai_scope_none_transfers: 'Transfer lang ang itinatala',
     ai_scope_expense: 'Gastos lang ang itinatala',
     ai_scope_income: 'Kita lang ang itinatala',
     ai_scope_both: 'Itinatala ang gastos at kita',
@@ -5059,6 +5063,11 @@ const fil = {
     ai_skip_duplicates: 'Laktawan ang mga duplicate',
     ai_skip_duplicates_info:
       'May mga bangkong nagpapadala ng dalawang notification para sa isang bayad, o ipinapadala ulit ang pareho. Kapag naka-on ito, isang beses lang itatala ang bayad at hindi papansinin ang sobrang notification; puwede mo itong i-undo. I-off ito kung madalas kang magbayad ng parehong halaga sa parehong lugar nang ilang minuto lang ang pagitan.',
+    ai_pair_transfers_info:
+      'Kapag sinabi ng isang app na may perang lumabas sa isa mong account at sinabi ng ibang app ilang minuto pagkatapos na pumasok ang parehong halaga sa isa pa, itatala ang dalawa bilang isang transfer sa pagitan nila; puwede mo itong i-undo. I-off ito kung madalas kang magbayad at tumanggap ng parehong halaga nang ilang minuto lang ang pagitan.',
+    ai_transfer: 'Transfer',
+    ai_transfer_count_one: '1 transfer',
+    ai_transfer_count_other: '%{count} transfer',
     ai_done_title: 'Naayos na para sa iyo',
     ai_logged_count: '%{count} na-log',
     ai_ignored_count: '%{count} hindi pinansin',
