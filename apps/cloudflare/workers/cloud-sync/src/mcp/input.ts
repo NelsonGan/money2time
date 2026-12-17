@@ -24,4 +24,9 @@ export interface Change {
 export interface Plan {
   changes: Change[];
   dependencies: { table: Table; id: string; rev: string }[];
+  /**
+   * Receipt uploads this proposal names, and when it locked them: the ones
+   * still locked at `at` are released if it saves nothing.
+   */
+  locked?: { paths: string[]; at: number };
 }
