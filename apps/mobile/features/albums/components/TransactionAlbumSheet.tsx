@@ -19,6 +19,8 @@ interface TransactionAlbumSheetProps {
   locked: Album | null;
   /** Shown with a lock: a group, which takes only bills made in it. */
   isLocked: (album: Album) => boolean;
+  /** Offer None (out of any album); true unless said otherwise. */
+  noneOffered?: boolean;
   onSelect: (albumId: string | null) => void;
   onClose: () => void;
 }
@@ -34,6 +36,7 @@ export function TransactionAlbumSheet({
   albums,
   locked,
   isLocked,
+  noneOffered = true,
   onSelect,
   onClose,
 }: TransactionAlbumSheetProps) {
@@ -53,7 +56,7 @@ export function TransactionAlbumSheet({
       visible={visible}
       testID="transaction-album"
       title={I18n.t('albums.title')}
-      noneLabel={locked ? null : I18n.t('common.none')}
+      noneLabel={locked || !noneOffered ? null : I18n.t('common.none')}
       value={locked?.id ?? selectedId}
       albums={albums}
       isLocked={isLocked}

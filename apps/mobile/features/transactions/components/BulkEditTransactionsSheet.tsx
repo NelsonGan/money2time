@@ -420,6 +420,7 @@ export function BulkEditTransactionsSheet({
             albums={albumChoice.albums}
             locked={null}
             isLocked={albumChoice.isLocked}
+            noneOffered={albumChoice.noneOffered}
             onSelect={(picked) => {
               setAlbumId(picked);
               setAlbumPickerOpen(false);

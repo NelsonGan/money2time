@@ -6,17 +6,22 @@ import type { Album } from '~/types';
 
 import { type AlbumKind, albumsByKind, isGroupAlbum } from '../lib/albumTabs';
 import {
+  bulkAlbumAbility,
   type BulkAlbumContext,
   type BulkAlbumEntry,
   canBulkChangeAlbum,
   planBulkAlbumMove,
 } from '../lib/bulkAlbumMove';
 
+const NO_ALBUMS: Record<AlbumKind, readonly Album[]> = { albums: [], groups: [] };
+
 /** What the bulk-edit sheet's album field needs (`BulkEditTransactionsSheet`). */
 export interface BulkAlbumChoice {
   /** The user's albums to pick, and their groups, shown locked. */
   albums: Record<AlbumKind, readonly Album[]>;
   isLocked: (album: Album) => boolean;
+  /** Offer None: something selected is in one of the user's albums. */
+  noneOffered: boolean;
 }
 
 /**
@@ -51,9 +56,14 @@ export function useBulkTransactionAlbum(
     return ids;
   }, [hasSelection, transactions]);
 
+  // Read only while there is a selection too: the hosts stay mounted (tabs).
   const context = useMemo<BulkAlbumContext>(() => {
-    const albumById = new Map(albums.map((album) => [album.id, album]));
-    const albumByTransaction = getAlbumIdByTransaction();
+    const albumById = new Map(
+      hasSelection ? albums.map((album) => [album.id, album] as const) : [],
+    );
+    const albumByTransaction: ReadonlyMap<string, string> = hasSelection
+      ? getAlbumIdByTransaction()
+      : new Map();
     return {
       albumOf: (id) => albumByTransaction.get(id),
       isGroupAlbum: (albumId) => {
@@ -62,7 +72,7 @@ export function useBulkTransactionAlbum(
       },
       groupPaymentIds,
     };
-  }, [albums, getAlbumIdByTransaction, groupPaymentIds, sharedIds]);
+  }, [albums, getAlbumIdByTransaction, groupPaymentIds, hasSelection, sharedIds]);
 
   const entries = useMemo(
     () =>
@@ -80,13 +90,16 @@ export function useBulkTransactionAlbum(
   }, [albums, sharedIds]);
   const isLocked = useCallback((album: Album) => isGroupAlbum(album, sharedIds), [sharedIds]);
 
-  const choice = useMemo<BulkAlbumChoice | undefined>(
-    () =>
-      canBulkChangeAlbum(entries, offered.albums.length > 0, context)
-        ? { albums: offered, isLocked }
-        : undefined,
-    [context, entries, isLocked, offered],
-  );
+  // Only what would change something: the albums when a selected entry may
+  // join one (not incomes, transfers or a group's bills), and None when one
+  // is in an album of the user's.
+  const choice = useMemo<BulkAlbumChoice | undefined>(() => {
+    if (!canBulkChangeAlbum(entries, offered.albums.length > 0, context)) return undefined;
+    const abilities = entries.map((entry) => bulkAlbumAbility(entry, context));
+    const anyCanJoin = abilities.some((ability) => ability.canJoin);
+    const anyInAlbum = abilities.some((ability) => ability.currentAlbumId !== null);
+    return { albums: anyCanJoin ? offered : NO_ALBUMS, isLocked, noneOffered: anyInAlbum };
+  }, [context, entries, isLocked, offered]);
 
   /** Moves the selection into the album picked, or out of its albums for null. */
   const apply = useCallback(
