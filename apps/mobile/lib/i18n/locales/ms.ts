@@ -3316,7 +3316,7 @@ const ms = {
     no_transactions_message: 'Tambah transaksi ke album ini untuk melihatnya di sini.',
     delete_title: 'Padam album?',
     delete_body:
-      'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
+      'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
     delete_body_member:
       'Anda keluar daripada kumpulan dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan kumpulan dan bilnya. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk kekal di dalamnya, arkibkannya sahaja.',
     delete_body_owner:

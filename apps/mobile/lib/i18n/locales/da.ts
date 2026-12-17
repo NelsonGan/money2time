@@ -3299,7 +3299,7 @@ const da = {
     no_transactions_message: 'Tilføj transaktioner til dette album for at se dem her.',
     delete_title: 'Slet album?',
     delete_body:
-      'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Det, der stadig skyldes på regningerne, ryddes fra Mellemværender. Arkivér albummet i stedet, hvis du vil beholde det, som det er.',
+      'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér albummet i stedet, hvis du vil beholde det, som det er.',
     delete_body_member:
       'Du forlader gruppen, og den slettes fra denne telefon. Dine transaktioner bevares under dine egne kategorier, og de andre beholder gruppen og regningerne. Det, der stadig skyldes på regningerne, ryddes fra Mellemværender. Arkivér den i stedet, hvis du vil blive i den.',
     delete_body_owner:

@@ -228,6 +228,28 @@ describe('planReceiptArchive', () => {
     ]);
   });
 
+  it('keeps a composed and a decomposed note apart, as one name on a Mac', () => {
+    // "Café" typed (é) and pasted decomposed (e + U+0301): macOS and iOS
+    // take them for one file name, so unzipping there would overwrite one.
+    const paths = planReceiptArchive(
+      [
+        entry({ id: 'a', note: 'Café', receiptUri: 'receipts/1.jpg' }),
+        entry({
+          id: 'b',
+          note: 'Café',
+          receiptUri: 'receipts/2.jpg',
+          createdAt: '2026-12-03T05:00:00.000Z',
+        }),
+      ],
+      LABELS,
+    ).map((item) => item.path);
+
+    expect(paths).toEqual([
+      '2026/12 December/2026-12-03 Café.jpg',
+      '2026/12 December/2026-12-03 Café (2).jpg',
+    ]);
+  });
+
   it('names a receipt by its category, or a fallback, when the note has nothing usable', () => {
     const paths = planReceiptArchive(
       [
@@ -276,7 +298,26 @@ describe('safeFileNamePart', () => {
     expect(safeFileNamePart('a/b\\c: "d" <e>|f?*\ng', 'x')).toBe('a b c d e f g');
     expect(safeFileNamePart('...hidden.', 'x')).toBe('hidden');
     expect(safeFileNamePart(' / ', 'Receipt')).toBe('Receipt');
-    expect(Array.from(safeFileNamePart('🍜'.repeat(80), 'x'))).toHaveLength(60);
+    expect(Array.from(safeFileNamePart('🍜'.repeat(80), 'x'))).toHaveLength(50);
+  });
+
+  it('keeps a whole file name within 255 UTF-8 bytes, emoji included', () => {
+    // 60 emoji are 240 bytes: with the date, a receipt number and `.jpg` the
+    // name would pass the 255 bytes Android, Linux and most NAS drives allow.
+    const paths = planReceiptArchive(
+      [
+        entry({
+          note: '😀'.repeat(80),
+          receiptUri: 'receipts/1.jpg',
+          extraReceiptUris: ['receipts/2.jpg'],
+        }),
+      ],
+      LABELS,
+    ).map((item) => item.path);
+    for (const path of paths) {
+      expect(Buffer.byteLength(path.split('/').pop()!, 'utf8')).toBeLessThanOrEqual(255);
+    }
+    expect(safeFileNamePart('ก'.repeat(80), 'x')).toBe('ก'.repeat(60));
   });
 
   it('never ends in a dot or space where the 60-character cut lands', () => {

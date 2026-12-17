@@ -3336,7 +3336,7 @@ const fr = {
     no_transactions_message: 'Ajoutez des transactions à cet album pour les voir ici.',
     delete_title: "Supprimer l'album ?",
     delete_body:
-      'Vos transactions sont conservées et retournent dans leurs propres catégories. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour garder l’album tel quel, archivez-le plutôt.',
+      'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder l’album tel quel, archivez-le plutôt.',
     delete_body_member:
       'Vous quittez le groupe et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent le groupe et ses dépenses. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour y rester, archivez-le plutôt.',
     delete_body_owner:

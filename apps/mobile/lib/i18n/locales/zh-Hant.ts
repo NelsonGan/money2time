@@ -3167,8 +3167,7 @@ const zhHant = {
     no_transactions_title: '沒有交易',
     no_transactions_message: '向此相簿新增交易後會顯示在這裡。',
     delete_title: '刪除相簿？',
-    delete_body:
-      '你的交易會保留，並回到各自的分類。帳單上尚未結清的款項會從「欠款往來」中清除。若想保留相簿原樣，請改為封存。',
+    delete_body: '你的交易會保留，並回到各自的分類。若想保留相簿原樣，請改為封存。',
     delete_body_member:
       '你會退出群組，並從這支手機刪除它。你的交易會保留在你自己的分類下，其他人會保留群組和帳單。帳單上尚未結清的款項會從「欠款往來」中清除。若想留在群組中，請改為封存。',
     delete_body_owner:

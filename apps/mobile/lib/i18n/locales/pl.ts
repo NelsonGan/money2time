@@ -3310,7 +3310,7 @@ const pl = {
     no_transactions_message: 'Dodaj transakcje do tego albumu, aby je tu zobaczyć.',
     delete_title: 'Usunąć album?',
     delete_body:
-      'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
+      'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
     delete_body_member:
       'Opuszczasz grupę i zostanie ona usunięta z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują grupę i jej rachunki. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby w niej zostać, zarchiwizuj ją zamiast tego.',
     delete_body_owner:

@@ -3298,7 +3298,7 @@ const nb = {
     no_transactions_message: 'Legg til transaksjoner i dette albumet for å se dem her.',
     delete_title: 'Slette album?',
     delete_body:
-      'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Vil du beholde albumet som det er, kan du arkivere det i stedet.',
+      'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde albumet som det er, kan du arkivere det i stedet.',
     delete_body_member:
       'Du forlater gruppen, og den slettes fra denne telefonen. Transaksjonene dine beholdes under dine egne kategorier, og de andre beholder gruppen og regningene. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Vil du bli i den, kan du arkivere den i stedet.',
     delete_body_owner:

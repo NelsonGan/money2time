@@ -1743,6 +1743,41 @@ describe('sharing and its end', () => {
     expect(live('lunch')).toEqual([expect.objectContaining({ isSelf: true, amount: 20 })]);
   });
 
+  it('brings a deleted album’s debts back whole when it is joined again after part payments', () => {
+    // The user paid dinner, Ben paid 10 of his 30 back; Aisha paid lunch and
+    // the user paid her 5 of their 20.
+    addBill('dinner', 'me');
+    addBill('lunch', 'aisha', 60);
+    pay('s1', 'dinner', 'ben', 'me', 10, '2026-11-13T08:00:00.000Z');
+    pay('s2', 'lunch', 'me', 'aisha', 5, '2026-11-13T09:00:00.000Z', 'u-me');
+    projectGroup(GROUP, env);
+    const before = balances();
+    const rows = (id: string) =>
+      app.all(
+        `SELECT id, amount, share_amount, paid_at IS NOT NULL AS paid, part_of_split_id
+         FROM transaction_splits WHERE transaction_id = ? AND deleted_at IS NULL ORDER BY id`,
+        id,
+      );
+    const dinner = rows('dinner');
+    const lunch = rows('lunch');
+    removeSharedLedger(GROUP);
+    releaseAlbumGroup(GROUP);
+    albumsRepository.softDelete(GROUP);
+
+    saveAlbumShare();
+    addBill('dinner', 'me');
+    addBill('lunch', 'aisha', 60);
+    pay('s1', 'dinner', 'ben', 'me', 10, '2026-11-13T08:00:00.000Z');
+    pay('s2', 'lunch', 'me', 'aisha', 5, '2026-11-13T09:00:00.000Z', 'u-me');
+    ensureLocalAlbum({ ledgerId: GROUP, name: 'Bali trip' });
+    projectGroup(GROUP, env);
+    // Ben still owes 20, each payment is a part of its share again, and none
+    // is a part of itself.
+    expect(balances()).toEqual(before);
+    expect(rows('dinner')).toEqual(dinner);
+    expect(rows('lunch')).toEqual(lunch);
+  });
+
   it('takes the debts off Balances of an album deleted on another phone of the user’s', () => {
     addBill('dinner', 'aisha');
     projectGroup(GROUP, env);

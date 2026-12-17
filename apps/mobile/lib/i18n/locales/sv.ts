@@ -3298,7 +3298,7 @@ const sv = {
     no_transactions_message: 'Lägg till transaktioner i det här albumet för att se dem här.',
     delete_title: 'Radera album?',
     delete_body:
-      'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Vill du behålla albumet som det är kan du arkivera det i stället.',
+      'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla albumet som det är kan du arkivera det i stället.',
     delete_body_member:
       'Du lämnar gruppen och den raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller gruppen och dess notor. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Vill du stanna kvar kan du arkivera den i stället.',
     delete_body_owner:

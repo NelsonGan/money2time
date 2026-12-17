@@ -120,6 +120,13 @@ test('app_help lists, searches and fetches by id, and rejects unknown ids', () =
   // Nothing to search for gives the list, not an empty answer.
   assert.equal(appHelp({ question: 'how do I' }).topics!.length, topics.length);
   assert.equal(appHelp({ question: '怎么分账' }).topics!.length, topics.length);
+  // A question in another a-z language matches nothing, which must not read
+  // as "the app cannot do it": the answer asks for English first.
+  for (const question of ['¿cómo divido una cuenta?', 'Währung ändern', 'partager une facture']) {
+    const answer = appHelp({ question });
+    assert.deepEqual(answer.results, [], question);
+    assert.match(answer.notes, /ask again in English/, question);
+  }
   assert.deepEqual(
     appHelp({ ids: ['backup', 'backup'] }).results!.map((r) => r.id),
     ['backup'],

@@ -3166,8 +3166,7 @@ const zh = {
     no_transactions_title: '没有交易',
     no_transactions_message: '向此相册添加交易后会显示在这里。',
     delete_title: '删除相册？',
-    delete_body:
-      '你的交易会保留，并回到各自的分类。账单上尚未结清的款项会从“欠款往来”中清除。若想保留相册原样，请改为归档。',
+    delete_body: '你的交易会保留，并回到各自的分类。若想保留相册原样，请改为归档。',
     delete_body_member:
       '你会退出群组，并从这台手机上删除它。你的交易会保留在你自己的分类下，其他人会保留群组和账单。账单上尚未结清的款项会从“欠款往来”中清除。若想留在群组中，请改为归档。',
     delete_body_owner:

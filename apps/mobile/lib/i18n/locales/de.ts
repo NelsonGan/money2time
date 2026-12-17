@@ -3343,7 +3343,7 @@ const de = {
     no_transactions_message: 'Füge diesem Album Transaktionen hinzu, um sie hier zu sehen.',
     delete_title: 'Album löschen?',
     delete_body:
-      'Deine Transaktionen bleiben erhalten und kommen zurück in ihre eigenen Kategorien. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Um das Album so zu behalten, wie es ist, archiviere es stattdessen.',
+      'Deine Transaktionen bleiben erhalten und kommen zurück in ihre eigenen Kategorien. Um das Album so zu behalten, wie es ist, archiviere es stattdessen.',
     delete_body_member:
       'Du verlässt die Gruppe, und sie wird von diesem Telefon gelöscht. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten, und die anderen behalten die Gruppe und ihre Rechnungen. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Um dabeizubleiben, archiviere sie stattdessen.',
     delete_body_owner:
