@@ -681,13 +681,13 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 **A merge never ships an OTA.** A push to `main` that changes the app cuts iOS and Android store builds (`deploy.yml`'s `deploy`), exactly as before HotUpdater. An OTA goes out only when someone dispatches one by hand:
 
 ```sh
-gh workflow run deploy.yml -f profile=ota -f platform=ios                  # main, at OTA_ROLLOUT_PERCENT
-gh workflow run deploy.yml -f profile=ota -f platform=android -f rollout=100
+gh workflow run deploy.yml -f profile=ota -f platform=all                  # main, both platforms, every device
+gh workflow run deploy.yml -f profile=ota -f platform=android -f rollout=20
 ```
 
-(or Actions → CI / CD → Run workflow, profile `ota`). The dispatch deploys the current `main` to one platform:
+(or Actions → CI / CD → Run workflow, profile `ota`). The dispatch deploys the current `main` to one platform or `all`, and RiceCal's works the same way:
 
-1. `plan` checks that a submitted store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`, reading the `money2time_store_builds` table). If none has, no installed app could take the bundle, so the run fails and nothing ships: that commit needs a store build.
+1. `plan` checks that a submitted store build has the commit's fingerprint on every platform asked for (`.github/scripts/ota-decide.sh`, reading the `money2time_store_builds` table). If none has, no installed app could take the bundle, so the run fails and nothing ships: that commit needs a store build.
 2. `ota` waits for `Checks` and `Lint`, refuses if `main` has moved on since the dispatch, then deploys a signed bundle to the `production` channel. It is built inside `eas env:exec production`, so it inlines the store build's `EXPO_PUBLIC_*` values, and its Hermes source map goes to PostHog.
 
 Each submitted store build is recorded for step 1 by `register`: it opens the binary (`deploy` seals it with `.github/keys/store-build-handoff.pem`, since run artifacts of a public repository are downloadable), records its fingerprint in the OTA database (`.github/scripts/ota-store-builds.sh`), and imports it into HotUpdater (`native-build import`), which makes its JavaScript the patch base for the first OTA after a fresh install. HotUpdater 1.2.5 refuses to import this app's Android builds (`AMBIGUOUS_FINGERPRINT`: their dex holds other SHA-256 strings), so an Android install's first OTA downloads the whole Hermes bundle rather than a patch; assets are still reused.
@@ -709,7 +709,7 @@ Builds embed the bundle-signing public key (`apps/mobile/keys/hot-updater-public
 
 ### Rollout and rollback
 
-Each bundle starts at the dispatch's `rollout`, else the `OTA_ROLLOUT_PERCENT` repository variable, else 20%. Devices keep their cohort, so raising a rollout only adds devices. From GitHub, with no credentials on the laptop (`ota.yml`, main only):
+Each bundle starts at the dispatch's `rollout`, 100% unless you set it lower: a bundle that crashes at startup rolls back on each phone by itself, and a partial rollout has to be raised by hand. Devices keep their cohort, so raising a rollout only adds devices. From GitHub, with no credentials on the laptop (`ota.yml`, main only):
 
 ```sh
 gh workflow run ota.yml -f action=list -f platform=ios

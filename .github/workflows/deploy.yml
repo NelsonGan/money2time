@@ -19,8 +19,10 @@ name: CI / CD
 # (`deploy`), and `register` records each submitted build's fingerprint. An OTA
 # never ships on a push: only a dispatch with `profile: ota` deploys main's
 # JavaScript as a signed HotUpdater bundle to the production channel (`ota`),
-# and only when a recorded store build has the commit's fingerprint
-# (.github/scripts/ota-decide.sh; README: OTA updates).
+# for one platform or `all`, and only when a recorded store build has the
+# commit's fingerprint (.github/scripts/ota-decide.sh; README: OTA updates).
+# `ota.yml` lists bundles and changes a rollout, or disables one, afterwards.
+# RiceCal's CI / CD works the same way.
 
 # Give each run a clear title in the Actions list so production, PR, manual,
 # and branch runs are easy to tell apart at a glance.
@@ -44,6 +46,7 @@ on:
         options:
           - ios
           - android
+          - all
       profile:
         description: 'production: a store build. ota: deploy this commit as an OTA bundle to the production channel (main only). development: a cloud dev-client build.'
         type: choice
@@ -52,14 +55,14 @@ on:
           - production
           - ota
           - development
+      rollout:
+        description: 'ota only: percent of devices offered the bundle, 1 to 100. Raise it later with ota.yml (README: OTA updates)'
+        type: string
+        default: '100'
       submit:
         description: Submit the store build to the store (off builds only, and may run from any branch)
         type: boolean
         default: true
-      rollout:
-        description: 'OTA only: percentage of devices the new bundle reaches (1-100). Empty uses the repository variable OTA_ROLLOUT_PERCENT, else 20.'
-        type: string
-        default: ''
 
 # Only pull request runs cancel each other here. A push to main gets a group of
 # its own: a Worker- or docs-only merge used to start a run in the same group
@@ -498,20 +501,26 @@ jobs:
               echo '{"platform":"android","label":"Android","os":"ubuntu-latest","profile":"production"}'
             fi
           }
-          if [ "$EVENT" = push ]; then
-            store+=("$(entry ios)" "$(entry android)")
-          elif [ "$PROFILE" = ota ]; then
+          case "$EVENT:$PLATFORM" in
+            push:* | *:all) platforms=(ios android) ;;
+            *) platforms=("$PLATFORM") ;;
+          esac
+          if [ "$EVENT" = workflow_dispatch ] && [ "$PROFILE" = ota ]; then
             if [ "$GITHUB_REF" != refs/heads/main ]; then
               echo "::error::OTA bundles deploy only from main (got $GITHUB_REF)."
               exit 1
             fi
-            if [ "$(../../.github/scripts/ota-decide.sh "$PLATFORM")" != ota ]; then
-              echo "::error::An OTA of this commit cannot ship on $PLATFORM; the line above says why. No submitted store build has its fingerprint (ship a store build), fingerprint.json is stale, or the OTA database could not be reached (re-run)."
-              exit 1
-            fi
-            ota+=("\"$PLATFORM\"")
+            # Every platform asked for, or none: a half-shipped `all` is easy
+            # to miss in the run list.
+            for p in "${platforms[@]}"; do
+              if [ "$(../../.github/scripts/ota-decide.sh "$p")" != ota ]; then
+                echo "::error::An OTA of this commit cannot ship on $p; the line above says why. No submitted store build has its fingerprint (ship a store build), fingerprint.json is stale, or the OTA database could not be reached (re-run)."
+                exit 1
+              fi
+              ota+=("\"$p\"")
+            done
           else
-            store+=("$(entry "$PLATFORM")")
+            for p in "${platforms[@]}"; do store+=("$(entry "$p")"); done
           fi
           join() { local IFS=,; echo "[$*]"; }
           echo "include=$(join "${store[@]+"${store[@]}"}")" >> "$GITHUB_OUTPUT"
@@ -1032,9 +1041,10 @@ jobs:
   # check, download it in the background and run it at their next launch; a
   # bundle that fails its first launch is rolled back on the device.
   #
-  # The rollout is `rollout` on a dispatch, else the OTA_ROLLOUT_PERCENT
-  # repository variable, else 20%. Raise it, or disable a bad bundle, with
-  # ota.yml (README: OTA updates).
+  # The rollout is the dispatch's `rollout`, every device by default: a bundle
+  # that crashes at launch is rolled back on each phone by itself, and a
+  # rollout left below 100% is a manual step that gets forgotten. Lower it, or
+  # disable a bad bundle, with ota.yml (README: OTA updates).
   ota:
     name: Production · OTA (${{ matrix.platform }})
     needs: plan
@@ -1087,9 +1097,8 @@ jobs:
         id: rollout
         env:
           INPUT: ${{ github.event.inputs.rollout }}
-          DEFAULT: ${{ vars.OTA_ROLLOUT_PERCENT }}
         run: |
-          value="${INPUT:-${DEFAULT:-20}}"
+          value="${INPUT:-100}"
           if [[ "$value" =~ ^[0-9]{1,3}$ ]]; then value=$((10#$value)); fi
           if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ] || [ "$value" -gt 100 ]; then
             echo "::error::rollout must be a whole percentage from 1 to 100 (got '$value')."

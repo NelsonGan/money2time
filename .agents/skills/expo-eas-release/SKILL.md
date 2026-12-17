@@ -11,7 +11,7 @@ description: "Release the money2time app via the GitHub Actions pipeline, with E
 
 **Merging to `main` is a release, and stays the user's decision.** Any app change (paths outside the workflow's `NON_APP_PATHS`) cuts and submits iOS and Android store builds (`deploy`), then `register` records each build's fingerprint (`ota-store-builds.sh`) and imports it into HotUpdater.
 
-**An OTA never ships on a merge.** Only a dispatch of `deploy.yml` with `profile: ota` deploys the current `main` to one platform, and only when a submitted store build has its fingerprint (`.github/scripts/ota-decide.sh`); otherwise the run fails and nothing ships. The bundle goes to `production` at the dispatch's `rollout`, else the `OTA_ROLLOUT_PERCENT` repository variable, else 20%. Devices download it in the background and run it at their next launch.
+**An OTA never ships on a merge.** Only a dispatch of `deploy.yml` with `profile: ota` deploys the current `main` to one platform or `all`, and only when a submitted store build has its fingerprint on each (`.github/scripts/ota-decide.sh`); otherwise the run fails and nothing ships. The bundle goes to `production` at the dispatch's `rollout`, 100% by default. Devices download it in the background and run it at their next launch.
 
 ## What needs a store build
 
@@ -22,7 +22,7 @@ The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any
 1. Bump `app.json` `expo.version` for a user-facing store release (it changes the fingerprint, so no OTA of the new code reaches the old version). Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncrement`).
 2. Merge to `main`. For one platform's store build, dispatch `deploy.yml` with `platform` and `profile: production`. To try a store build without releasing: `gh workflow run deploy.yml --ref <branch> -f platform=ios -f profile=production -f submit=false` (it still takes a build number).
 3. Watch the run until `deploy` and `register` are green.
-4. Only when the user asks: ship `main`'s JavaScript to the current store version with `gh workflow run deploy.yml -f profile=ota -f platform=ios [-f rollout=N]` (once per platform), and watch `plan` and `ota`.
+4. Only when the user asks: ship `main`'s JavaScript to the current store version with `gh workflow run deploy.yml -f profile=ota -f platform=<ios|android|all> [-f rollout=N]`, and watch `plan` and `ota`.
 
 ## OTA bundles (only when asked)
 
