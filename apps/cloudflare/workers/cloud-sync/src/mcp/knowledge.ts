@@ -1175,6 +1175,8 @@ export const topics: Topic[] = [
     title: 'Archive an account you no longer use',
     where: 'Accounts tab > tap an account > gear (Edit Account) > Archive account',
     keywords: [
+      'archived by accident',
+      'get it back',
       'close account',
       'closed card',
       'hide old account',

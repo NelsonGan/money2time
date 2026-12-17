@@ -1,9 +1,11 @@
 // Run with node --import ./test/resolve-ts.mjs test/mcpProduct.mjs
 // Copy the app's tutorial catalog and free plan limits into the Worker, so
 // app_help answers from the same copy the app and money2time.com show.
-// mcp.test.ts fails when the copy is stale.
+// With --check it only exits 1 when the copy is stale: the app's jest runs
+// that (__tests__/scripts/mcpProductCopy.test.ts), because the Worker's own
+// CI checks out no apps/mobile and so skips mcp.test.ts's comparison.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const mobile = new URL('../../../../mobile/', import.meta.url);
@@ -46,5 +48,13 @@ export async function generate() {
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  writeFileSync(new URL('../src/mcp/product.generated.ts', import.meta.url), await generate());
+  const file = new URL('../src/mcp/product.generated.ts', import.meta.url);
+  const copy = await generate();
+  if (!process.argv.includes('--check')) writeFileSync(file, copy);
+  else if (readFileSync(file, 'utf8') !== copy) {
+    console.error(
+      'product.generated.ts is stale. In apps/cloudflare/workers/cloud-sync run: node --import ./test/resolve-ts.mjs test/mcpProduct.mjs',
+    );
+    process.exitCode = 1;
+  }
 }

@@ -1082,8 +1082,9 @@ latest rate your own entries imply; each answer says which.
 
 `app_help` answers questions about the app rather than the user's data. It
 searches the in-app tutorials (copied from `apps/mobile/features/tutorials`
-with the free plan limits by `test/mcpProduct.mjs`, and checked by the
-tests) and the topics in `src/mcp/knowledge.ts`, which cover what the
+with the free plan limits by `test/mcpProduct.mjs`, which the app's
+`scripts/sync-tutorials-web.mjs` runs too; the app's jest fails when the copy
+is stale) and the topics in `src/mcp/knowledge.ts`, which cover what the
 tutorials leave out: settings, limits, platform differences, and what the
 app cannot do. When a screen, setting or limit changes, update the topic
 that names it; `test/mcpHelp.test.ts` holds questions that must keep

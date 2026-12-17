@@ -386,7 +386,8 @@ const tools = [
     {
       question: {
         ...text,
-        description: 'What the user wants to do or know, e.g. "split a dinner bill with friends".',
+        description:
+          'What the user wants to do or know, in English, e.g. "split a dinner bill with friends".',
       },
       ids: {
         type: 'array',

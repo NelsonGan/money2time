@@ -72,6 +72,9 @@ const EXPECTED: [string, string][] = [
   ['can claude add transactions for me', 'mcp-access-modes'],
   ['where is the Splits tab', 'balances-overview'],
   ['can I track my EPF or CPF contributions', 'retirement-funds-epf-cpf'],
+  // Other forms of a word find the same entry.
+  ['splitting a bill', 'split-a-bill'],
+  ['how do I delete expenses', 'delete-an-entry'],
 ];
 
 test('app_help finds the answer to common questions', () => {
@@ -100,4 +103,11 @@ test('app_help lists, searches and fetches by id, and rejects unknown ids', () =
   assert.throws(() => appHelp({ ids: ['nope'] }), /Unknown topic: nope/);
   assert.throws(() => appHelp({ limit: 0 }), /limit/);
   assert.deepEqual(appHelp({ question: 'zzzz qqqq' }).results, []);
+  // Nothing to search for gives the list, not an empty answer.
+  assert.equal(appHelp({ question: 'how do I' }).topics!.length, topics.length);
+  assert.equal(appHelp({ question: '怎么分账' }).topics!.length, topics.length);
+  assert.deepEqual(
+    appHelp({ ids: ['backup', 'backup'] }).results!.map((r) => r.id),
+    ['backup'],
+  );
 });

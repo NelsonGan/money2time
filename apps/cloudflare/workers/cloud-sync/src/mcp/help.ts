@@ -67,7 +67,7 @@ notification alert reminder notify push
 widget homescreen lockscreen
 time hour hourly worktime
 voice speak talk dictate microphone
-reimbursement reimburse claim expensed refund
+reimbursement reimburse claim refund
 tax relief deduction
 cancel unsubscribe refund
 pro premium paid subscription upgrade plan price cost
@@ -81,13 +81,28 @@ customize customise personalize personalise
   .split('\n')
   .map((line) => line.split(/\s+/).map(stem));
 
-function stem(word: string) {
+// Folds the forms of a word onto one stem, so that "expenses" and "expense",
+// "splitting" and "split", or "sharing", "shared" and "share" match. Settings
+// is a screen, not the verb set, so it keeps a stem of its own.
+function stem(input: string) {
+  let word = input;
   if (word.length <= 3) return word;
+  if (word === 'setting' || word === 'settings') return 'setting';
   if (word.endsWith('ies') && word.length > 4) return word.slice(0, -3) + 'y';
-  if (word.endsWith('ing') && word.length > 5) return word.slice(0, -3);
-  if (word.endsWith('ed') && word.length > 4) return word.slice(0, -2);
-  if (/(s|x|ch|sh)es$/.test(word)) return word.slice(0, -2);
-  if (word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
+  if (/(x|ch|sh|ss)es$/.test(word)) word = word.slice(0, -2);
+  else if (word.endsWith('s') && !word.endsWith('ss')) word = word.slice(0, -1);
+  let suffix = false;
+  if (word.endsWith('ing') && word.length > 5) {
+    word = word.slice(0, -3);
+    suffix = true;
+  } else if (word.endsWith('ed') && word.length > 4) {
+    word = word.slice(0, -2);
+    suffix = true;
+  }
+  // logging -> logg -> log, splitting -> split (but billing stays bill).
+  if (suffix && /([^aeiouls])\1$/.test(word)) word = word.slice(0, -1);
+  // share, shared and sharing all end up as shar.
+  if (word.endsWith('e') && word.length > 3) word = word.slice(0, -1);
   return word;
 }
 function words(text: string) {
@@ -106,7 +121,7 @@ interface Doc {
   name: string;
   /** Weighted term frequencies over every field. */
   terms: Map<string, number>;
-  /** Words of the title (and keywords), for the bonus a direct hit earns. */
+  /** Words of the title, for the bonus a direct hit earns. */
   title: Set<string>;
   /** Keywords of two or more words, as word lists, for the phrase bonus. */
   phrases: string[][];
@@ -278,13 +293,17 @@ export function appHelp(args: Input) {
       missing.length === 0,
       `Unknown topic: ${missing.join(', ')}. Call app_help without arguments for the list.`,
     );
-    return { results: ids.map((id) => docById.get(id)!.body()) };
+    return { results: [...new Set(ids)].map((id) => docById.get(id)!.body()) };
   }
-  if (!question?.trim())
+  // A question with no searchable words (only "how do I", or not in English)
+  // gets the list rather than an empty answer read as "the app cannot".
+  if (!question || words(question).length === 0)
     return {
       topics: topics.map((t) => ({ id: t.id, title: t.title })),
       tutorials: tutorials.map((t) => ({ id: t.id, title: t.title })),
-      notes: 'Pass question, or ids from this list, for the full text.',
+      notes: question?.trim()
+        ? 'Nothing in the question could be searched. Ask again in English, or pass ids from this list for the full text.'
+        : 'Pass question, or ids from this list, for the full text.',
     };
   const hits = searchHelp(question);
   const shown = hits.slice(0, limit as number);
