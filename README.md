@@ -1069,7 +1069,7 @@ client to review edits. Choose read-only access to prevent writes entirely.
 | `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data. |
 | `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                      |
 | `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                            |
-| `upload_receipts`        | Returns a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each), to attach to transactions or tax claims with `write_changes`.                                                                          |
+| `upload_receipts`        | Shows an upload box in the chat and returns a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each), to attach to transactions or tax claims with `write_changes`.                                      |
 | `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                                                           |
 | `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                                                                   |
 
@@ -1100,9 +1100,11 @@ these converted values. Changing an account currency requires converting its
 history in the same batch. Use the phone for larger conversions.
 
 Receipt files go through `upload_receipts`, since tool calls carry text, not
-files. An agent that runs commands sends each file with
-`curl --fail-with-body -sS -T <file> <uploadUrl>`; otherwise you open the link
-and pick the files. They land in your cloud copy's media, where the phone keeps
+files (a file you attach to the chat included). An agent that runs commands
+sends each file with `curl --fail-with-body -sS -T <file> <uploadUrl>`. Chat
+apps that show MCP Apps (Claude, ChatGPT) put an upload box under the call:
+pick or drop the files there, then press Done to tell the assistant. Anywhere
+else, you open the link and pick the files. They land in your cloud copy's media, where the phone keeps
 its own receipts, and reach the phone when `write_changes` sets `receipt_uri`
 and `extra_receipt_uris` to the returned paths, under the usual confirmation.
 A write that points a row at a file your cloud copy does not hold is refused,

@@ -31,7 +31,8 @@ const INVITE_COPY = {
 
 type Palette = typeof LIGHT | typeof DARK;
 
-function vars(p: Palette): string {
+/** The palette as CSS variables, for the upload box too (mcp/uploadBox.ts). */
+export function vars(p: Palette): string {
   return `--background:${p.background};--card:${p.card};--border:${p.border};--foreground:${p.foreground};--foreground-soft:${p.foregroundSoft};--foreground-muted:${p.foregroundMuted};--primary:${p.primary};--primary-dark:${p.primaryDark};--primary-soft:${p.primarySoft};--on-primary:${p.onPrimary};--wm-money:${p.wordmarkMoney};--wm-two:${p.wordmarkTwo};--wm-time:${p.wordmarkTime};`;
 }
 

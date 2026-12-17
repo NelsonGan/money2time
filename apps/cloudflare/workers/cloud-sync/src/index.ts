@@ -1,7 +1,7 @@
 // Cloud Sync Worker. See README.md > Cloudflare > Cloud-sync Worker.
 //
 //   /mcp, /oauth/*, /.well-known/oauth-*  MCP and OAuth discovery (src/mcp)
-//   GET|PUT /upload/<secret>[/<file>]    receipt files for upload_receipts
+//   GET|PUT /upload/<secret>[/<file>|files]  receipt files for upload_receipts
 //   POST /v1/mcp               authorize, change access or disconnect a client
 //   /api/auth/*                 Better Auth (Apple, Google, email code; sending a code needs Turnstile)
 //   GET    /v1/account          who is signed in and whether the account is Pro
@@ -167,12 +167,7 @@ export default {
           const info = metadata(env, url.pathname);
           if (info) return info;
         }
-        if (url.pathname.startsWith('/upload/')) {
-          const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
-          if (env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success)
-            return json({ error: 'rate_limited' }, 429);
-          return await uploadRoute(request, url, env);
-        }
+        if (url.pathname.startsWith('/upload/')) return await uploadRoute(request, url, env);
         if (url.pathname === '/mcp' || url.pathname.startsWith('/oauth/')) {
           const origin = request.headers.get('origin');
           if (
@@ -362,9 +357,8 @@ async function routeAuthenticated(
       : undefined;
     const dbIndex = appUserId !== null ? 3 : 2;
     const preloadedDb = auth.extra
-      ? (((auth.extra[dbIndex]?.results as SyncDatabaseRow[] | undefined)?.[0] ?? null) as
-          | SyncDatabaseRow
-          | null)
+      ? (((auth.extra[dbIndex]?.results as SyncDatabaseRow[] | undefined)?.[0] ??
+          null) as SyncDatabaseRow | null)
       : undefined;
     const pro = await checkInPhoneDetailed(env, auth.user.id, appUserId, {
       storePro,
@@ -508,10 +502,8 @@ async function routeAuthenticated(
     ]);
     if (!auth) return json({ error: 'unauthorized' }, 401);
     const ledger = auth.extra
-      ? (parseAccessRow(
-          (auth.extra[0]?.results as AccessQueryRow[] | undefined)?.[0],
-          auth.user.id,
-        )?.ledger ?? null)
+      ? (parseAccessRow((auth.extra[0]?.results as AccessQueryRow[] | undefined)?.[0], auth.user.id)
+          ?.ledger ?? null)
       : await ledgerForMedia(env, ledgerMedia[1], auth.user.id);
     if (!ledger) return json({ error: 'not_found' }, 404);
     // A shared ledger's images: writing needs the ledger active (anyone in it Pro).

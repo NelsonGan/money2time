@@ -20,6 +20,7 @@ import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
 import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
 import { schema } from './schema.generated';
+import { UPLOAD_BOX_URI, uploadBoxContents, uploadBoxListing } from './uploadBox';
 import { releaseUploads, requireStored, reserveUploads } from './uploads';
 
 const text = { type: 'string' };
@@ -203,7 +204,15 @@ function tool(
     title,
     outputSchema: { type: 'object', ...outputs[name] },
     securitySchemes,
-    _meta: { securitySchemes, ...(name === 'get_profile' ? { 'openai/profile': true } : {}) },
+    _meta: {
+      securitySchemes,
+      ...(name === 'get_profile' ? { 'openai/profile': true } : {}),
+      // MCP Apps hosts show the upload box under the call; the slash form is
+      // the extension's older spelling, which some hosts still read.
+      ...(name === 'upload_receipts'
+        ? { ui: { resourceUri: UPLOAD_BOX_URI }, 'ui/resourceUri': UPLOAD_BOX_URI }
+        : {}),
+    },
     description,
     inputSchema: { type: 'object', properties, required, additionalProperties: false },
     // The directories read the title from the annotations too.
@@ -427,7 +436,7 @@ const tools = [
   ),
   tool(
     'upload_receipts',
-    'Attach receipt files (PDF invoices or photos: pdf, jpg, png, webp, heic, up to 15 MB each) to transactions or tax claims. Tool calls cannot carry files, so this reserves a receipts/… path per file name and returns an upload link valid for an hour. Upload each file to its uploadUrl with an HTTP PUT if you can run commands, otherwise give the user the link to pick the files in a browser. Then set receipt_uri (the first path) and extra_receipt_uris (a JSON array of the rest) with write_changes. Saves nothing to any record on its own.',
+    'Attach receipt files (PDF invoices or photos: pdf, jpg, png, webp, heic, up to 15 MB each) to transactions or tax claims. Tool calls cannot carry files, files attached to the chat included, so this reserves a receipts/… path per file name and returns an upload link valid for an hour. Upload each file to its uploadUrl with an HTTP PUT if you can run commands. Otherwise the user picks the files in the upload box chat apps show with the result, or opens the link in a browser where no box appears. Then set receipt_uri (the first path) and extra_receipt_uris (a JSON array of the rest) with write_changes. Saves nothing to any record on its own.',
     {
       files: {
         type: 'array',
@@ -483,6 +492,14 @@ export async function mcp(request: Request, env: Env) {
   const rpc = protocol(request.headers, await readJson<Input>(request, 65536));
   if (rpc instanceof Response) return rpc;
   const { params, result, failure } = rpc;
+  if (rpc.method === 'resources/list')
+    return result({ resources: [uploadBoxListing(env)], ...rpc.cache });
+  if (rpc.method === 'resources/templates/list')
+    return result({ resourceTemplates: [], ...rpc.cache });
+  if (rpc.method === 'resources/read') {
+    if (params.uri !== UPLOAD_BOX_URI) return failure(-32602, 'Resource not found', 200);
+    return result({ contents: [uploadBoxContents(env)], ...rpc.cache });
+  }
   if (rpc.method === 'tools/list')
     return result({
       tools: tools.filter(
