@@ -5,7 +5,7 @@
  * hundreds of photos never has to fit in memory at once.
  *
  * STORED only: the payloads are XML that is small anyway, or photos and PDFs
- * that are already compressed. No ZIP64, so an archive holds at most 65,535
+ * that are already compressed. No ZIP64, so an archive holds fewer than 65,535
  * entries and 4 GB; `zipLimitsExceeded` says when that would be crossed.
  */
 

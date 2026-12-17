@@ -226,8 +226,10 @@ export async function writeReceiptZip(
     }
     tail.set(zipEndRecord(central.length, centralSize, offset), cursor);
     await handle.writeBytes(tail);
-    handle.close();
+    // Cleared first, so a close that throws is not tried again below.
+    const done = handle;
     handle = null;
+    done.close();
   } catch (error) {
     // Best effort, so the error the user sees is the one that stopped the export.
     try {
@@ -241,15 +243,48 @@ export async function writeReceiptZip(
   return { count: central.length, missing };
 }
 
+export interface ReceiptExportResult extends ReceiptZipResult {
+  /** False where sharing is unavailable (the archive is then deleted). */
+  shared: boolean;
+  /**
+   * True when this call found an export already running (a double tap, or the
+   * page opened again while one was still building) and waited for that one
+   * instead. Its starter reports the outcome; a joined call reports nothing.
+   */
+  joined: boolean;
+}
+
+// One export at a time: each starts by emptying the shared export folder, so a
+// second one would delete the first one's file while it is written or shared.
+let running: Promise<ReceiptExportResult> | null = null;
+
 /**
  * Builds the archive of these entries' receipts and opens the share sheet
- * (Save to Files, AirDrop, mail…). `shared` is false where sharing is
- * unavailable.
+ * (Save to Files, AirDrop, mail…). While an export runs, a call waits for it
+ * and resolves `joined`, never with its error.
  */
-export async function exportReceiptsZip(
+export function exportReceiptsZip(
   transactions: readonly TransactionWithRelations[],
   onProgress?: (done: number, total: number) => void,
-): Promise<ReceiptZipResult & { shared: boolean }> {
+): Promise<ReceiptExportResult> {
+  if (running) {
+    const joined = { count: 0, missing: 0, shared: false, joined: true };
+    return running.then(
+      (result) => ({ ...result, joined: true }),
+      () => joined,
+    );
+  }
+  const current = buildAndShare(transactions, onProgress).finally(() => {
+    running = null;
+  });
+  running = current;
+  return current;
+}
+
+async function buildAndShare(
+  transactions: readonly TransactionWithRelations[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<ReceiptExportResult> {
   const entries = planReceiptArchive(transactions, {
     monthNames: monthNamesFor(I18n.locale ?? 'en'),
     fallbackTitle: I18n.t('transactions.editor.receipt.label'),
@@ -270,8 +305,8 @@ export async function exportReceiptsZip(
         UTI: 'public.zip-archive',
       }),
     );
-    return { ...result, shared: true };
+    return { ...result, shared: true, joined: false };
   }
   file.delete();
-  return { ...result, shared: false };
+  return { ...result, shared: false, joined: false };
 }

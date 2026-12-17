@@ -342,17 +342,16 @@ export function ReceiptsScreen({
 
   // Every receipt the page lists (all of them, or what the search and dates
   // leave), in one ZIP with a folder per year and month.
+  // A second tap, or a tap after leaving and reopening the page while an export
+  // still builds, joins that export (see exportReceiptsZip) and reports nothing.
   const [isExporting, setIsExporting] = useState(false);
-  // Set at once, unlike the state, so a double tap cannot start two exports
-  // into the same file.
-  const exportingRef = useRef(false);
   const handleExport = useCallback(async () => {
-    if (exportingRef.current || filteredReceipts.length === 0) return;
-    exportingRef.current = true;
+    if (filteredReceipts.length === 0) return;
     void triggerHaptic('selection');
     setIsExporting(true);
     try {
       const result = await exportReceiptsZip(filteredReceipts);
+      if (result.joined) return;
       if (result.shared) {
         void trackEvent(AnalyticsEvents.RECEIPTS_EXPORTED, {
           count: result.count,
@@ -374,7 +373,6 @@ export function ReceiptsScreen({
           : I18n.t('receipts.export_error_message'),
       );
     } finally {
-      exportingRef.current = false;
       setIsExporting(false);
     }
   }, [filteredReceipts, isFiltering]);

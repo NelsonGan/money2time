@@ -5,8 +5,8 @@ const written = new Map<string, Uint8Array[]>();
 const folders = new Set<string>();
 // Every handle opened, to check each one is closed on every path.
 const handles: { uri: string; closed: boolean }[] = [];
-// Fault injection: fail the nth write (1-based), or every close.
-const faults = { failWriteAt: 0, failClose: false, writes: 0 };
+// Fault injection: fail opening, the nth write (1-based), or every close.
+const faults = { failOpen: false, failWriteAt: 0, failClose: false, writes: 0 };
 
 jest.mock('expo-file-system/next', () => {
   class Directory {
@@ -45,6 +45,7 @@ jest.mock('expo-file-system/next', () => {
       written.delete(this.uri);
     }
     open() {
+      if (faults.failOpen) throw new Error('open failed');
       const chunks = written.get(this.uri)!;
       const record = { uri: this.uri, closed: false };
       handles.push(record);
@@ -99,6 +100,7 @@ import {
   safeFileNamePart,
   writeReceiptZip,
 } from '~/services/receiptExportService';
+import * as zip from '~/utils/zip';
 import { crc32, dosDateTime, zipLimitsExceeded } from '~/utils/zip';
 
 const LABELS = { monthNames: monthNamesFor('en'), fallbackTitle: 'Receipt' };
@@ -172,7 +174,8 @@ beforeEach(() => {
   handles.length = 0;
   stored.clear();
   unreadable.clear();
-  Object.assign(faults, { failWriteAt: 0, failClose: false, writes: 0 });
+  Object.assign(faults, { failOpen: false, failWriteAt: 0, failClose: false, writes: 0 });
+  jest.restoreAllMocks();
   sharing.available = true;
   sharing.shareAsync.mockClear();
 });
@@ -375,6 +378,46 @@ describe('writeReceiptZip', () => {
     expect(handles).toEqual([{ uri: target.uri, closed: true }]);
   });
 
+  it('removes the file it created when opening it fails', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    const target = new File('cache', 'out.zip');
+    faults.failOpen = true;
+
+    await expect(writeReceiptZip(planReceiptArchive([entry()], LABELS), target)).rejects.toThrow(
+      'open failed',
+    );
+    expect(target.exists).toBe(false);
+  });
+
+  it('checks the limits against the whole archive, directory and end record included', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    stored.set('receipts/b.jpg', Uint8Array.from([4, 5]));
+    const limits = jest.spyOn(zip, 'zipLimitsExceeded');
+    const target = new File('cache', 'out.zip');
+    const plan = planReceiptArchive(
+      [entry({ id: 'a' }), entry({ id: 'b', note: 'Taxi', receiptUri: 'receipts/b.jpg' })],
+      LABELS,
+    );
+
+    await writeReceiptZip(plan, target);
+
+    const fileSize = Buffer.concat(written.get(target.uri)!).length;
+    // The last check saw the finished archive's exact size.
+    expect(limits.mock.calls.at(-1)).toEqual([2, fileSize]);
+  });
+
+  it('stops with too_large and removes the file when the archive would need ZIP64', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    jest.spyOn(zip, 'zipLimitsExceeded').mockReturnValue(true);
+    const target = new File('cache', 'out.zip');
+
+    await expect(
+      writeReceiptZip(planReceiptArchive([entry()], LABELS), target),
+    ).rejects.toMatchObject({ reason: 'too_large' });
+    expect(target.exists).toBe(false);
+    expect(handles).toEqual([{ uri: target.uri, closed: true }]);
+  });
+
   it('still reports the write failure when closing the file fails too', async () => {
     stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
     const plan = planReceiptArchive([entry()], LABELS);
@@ -396,7 +439,7 @@ describe('exportReceiptsZip', () => {
 
     const result = await exportReceiptsZip([entry()]);
 
-    expect(result).toEqual({ count: 1, missing: 0, shared: true });
+    expect(result).toEqual({ count: 1, missing: 0, shared: true, joined: false });
     expect([...written.keys()]).toHaveLength(1);
     const [uri] = [...written.keys()];
     expect(uri).toMatch(/^cache\/receipt-exports\/money2time-receipts-\d{4}-\d{2}-\d{2}\.zip$/);
@@ -415,8 +458,45 @@ describe('exportReceiptsZip', () => {
       count: 1,
       missing: 0,
       shared: false,
+      joined: false,
     });
     expect(written.size).toBe(0);
     expect(sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('lets a second call join a running export instead of starting another', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    let closeSheet = () => {};
+    sharing.shareAsync.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (closeSheet = resolve)),
+    );
+
+    const first = exportReceiptsZip([entry()]);
+    // A double tap, or the page reopened while the first one is shared.
+    const second = exportReceiptsZip([entry()]);
+    await new Promise((resolve) => setImmediate(resolve));
+    closeSheet();
+
+    await expect(first).resolves.toMatchObject({ count: 1, shared: true, joined: false });
+    await expect(second).resolves.toMatchObject({ count: 1, shared: true, joined: true });
+    expect(sharing.shareAsync).toHaveBeenCalledTimes(1);
+    const [uri] = [...written.keys()];
+    expect([...archiveAt(uri).keys()]).toEqual(['2026/12 December/2026-12-03 Lunch.jpg']);
+  });
+
+  it('resolves a joined call quietly when the export it joined fails', async () => {
+    const first = exportReceiptsZip([entry({ receiptUri: 'receipts/gone.jpg' })]);
+    const second = exportReceiptsZip([entry()]);
+
+    await expect(first).rejects.toBeInstanceOf(ReceiptExportError);
+    await expect(second).resolves.toEqual({ count: 0, missing: 0, shared: false, joined: true });
+  });
+
+  it('starts a new export once the last one is done', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    await exportReceiptsZip([entry()]);
+
+    await expect(exportReceiptsZip([entry()])).resolves.toMatchObject({ joined: false });
+    expect(sharing.shareAsync).toHaveBeenCalledTimes(2);
   });
 });
