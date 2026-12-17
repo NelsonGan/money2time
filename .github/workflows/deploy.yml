@@ -20,9 +20,12 @@ name: CI / CD
 # never ships on a push: only a dispatch with `profile: ota` deploys main's
 # JavaScript as a signed HotUpdater bundle to the production channel (`ota`),
 # for one platform or `all`, and only when a recorded store build has the
-# commit's fingerprint (.github/scripts/ota-decide.sh; README: OTA updates).
-# `ota.yml` lists bundles and changes a rollout, or disables one, afterwards.
-# RiceCal's CI / CD works the same way.
+# commit's fingerprint (.github/scripts/ota-decide.sh; README: OTA updates),
+# after the Workers it calls have deployed (wait-for-backend.sh), and never
+# twice or over a newer bundle (ota-pending.sh). Both a store build and an OTA
+# first check that the update server accepts the production client key
+# (check-ota-env.sh). `ota.yml` lists bundles and changes a rollout, or
+# disables one, afterwards. RiceCal's CI / CD works the same way.
 
 # Give each run a clear title in the Actions list so production, PR, manual,
 # and branch runs are easy to tell apart at a glance.
@@ -140,7 +143,7 @@ jobs:
           if [ "$EVENT" = "pull_request" ]; then
             # PR runs check out the merge commit; parent 1 is the base branch,
             # so this diff is exactly the PR's changes.
-            if files=$(git diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
+            if files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
               resolved=true
             fi
           elif [ "$EVENT" = "push" ]; then
@@ -149,9 +152,9 @@ jobs:
             # squash-merge to main looks like anyway.
             if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
               && git fetch --depth=1 origin "$BEFORE" 2>/dev/null \
-              && files=$(git diff --name-only --no-renames "$BEFORE" HEAD 2>/dev/null); then
+              && files=$(git -c core.quotePath=false diff --name-only --no-renames "$BEFORE" HEAD 2>/dev/null); then
               resolved=true
-            elif files=$(git diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
+            elif files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
               resolved=true
             fi
           fi
@@ -454,14 +457,24 @@ jobs:
       ota: ${{ steps.matrix.outputs.ota }}
       release: ${{ steps.newer.outputs.release || 'true' }}
     steps:
+      # An OTA deploys from main only, and only main is given the lookup's
+      # credentials, so say so before checking anything out.
+      - name: Verify branch
+        if: github.event.inputs.profile == 'ota' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::OTA bundles deploy only from main (got ${{ github.ref }})."
+          exit 1
+
       # The app and its lockfile: an OTA dispatch needs the fingerprint, which
       # hashes the native packages in node_modules and the files
       # hot-updater.config.ts lists, and the HotUpdater CLI. Fetched without
-      # the blobs of history, for the newer-release check below.
+      # the blobs of history, for the newer-release check below. An OTA
+      # dispatch takes the whole history (still without blobs), for
+      # `ota-pending.sh`, which compares commits.
       - name: Check out repository
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: ${{ github.event.inputs.profile == 'ota' && '0' || '1' }}
           filter: blob:none
           sparse-checkout: |
             .github
@@ -490,6 +503,8 @@ jobs:
           # A D1 Read token, only for an OTA dispatch on main: no run of
           # another branch gets it, and it cannot write anything.
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && github.event.inputs.profile == 'ota' && secrets.OTA_D1_READ_TOKEN || '' }}
+          # For an OTA dispatch's check against what phones already have.
+          ROLLOUT: ${{ github.event.inputs.rollout }}
         run: |
           set -euo pipefail
           store=()
@@ -517,8 +532,15 @@ jobs:
                 echo "::error::An OTA of this commit cannot ship on $p; the line above says why. No submitted store build has its fingerprint (ship a store build), fingerprint.json is stale, or the OTA database could not be reached (re-run)."
                 exit 1
               fi
-              ota+=("\"$p\"")
             done
+            # Then drop each platform that already has this commit's bundle,
+            # and refuse one that has a newer one, so a repeated dispatch
+            # sends nothing twice and never takes phones back to older code.
+            pending=$(../../.github/scripts/ota-pending.sh "${platforms[*]}")
+            for p in $pending; do ota+=("\"$p\""); done
+            if [ -z "$pending" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              echo "### Nothing sent: this commit's bundle is already out on every platform asked for" >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             for p in "${platforms[@]}"; do store+=("$(entry "$p")"); done
           fi
@@ -787,6 +809,22 @@ jobs:
           if [ "${{ matrix.platform }}" = "ios" ]; then ext=ipa; else ext=aab; fi
           echo "file=./build/money2time-${{ matrix.platform }}-${{ matrix.profile }}.$ext" >> "$GITHUB_OUTPUT"
 
+      # The binary inlines the production environment's OTA client key, and a
+      # store build that cannot reach the update server could never be
+      # corrected over the air, nor could any bundle for its fingerprint. So
+      # the check the OTA job makes runs here, on the environment the build is
+      # about to read, before the build's twenty minutes are spent. RiceCal's
+      # store build makes the same check.
+      - name: Check the production environment reaches the update server
+        if: matrix.profile == 'production'
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/production.env"' EXIT
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
+          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
+
       - name: Build app
         id: build
         working-directory: apps/mobile
@@ -877,6 +915,45 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/wait-for-jobs.sh Checks Lint
 
+      # Two last checks before anything reaches a store, after the build's
+      # twenty minutes, and only for a build that will be submitted. RiceCal's store build
+      # does the same.
+      #
+      # main has moved past this commit with another app change: that run
+      # builds and submits this commit's changes too, so this one does not
+      # submit. Normally the newer run has already cancelled this build; this
+      # catches the rest, such as "Re-run failed jobs" on an older run, whose
+      # build cancelled the newer one's and must not ship older code in its
+      # place (dispatch the newest run again then). Fails open, like `plan`: a
+      # store build is always safe to submit, and a newer one supersedes it.
+      - name: Check that main has not moved on
+        id: fresh
+        if: env.WILL_SUBMIT == 'true'
+        shell: bash
+        run: |
+          rc=0
+          .github/scripts/newer-app-change.sh || rc=$?
+          case $rc in
+            0) echo "::warning::main has newer app changes, and its own run submits them with this commit's, so this build is not submitted."; echo "submit=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "submit=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::warning::Could not compare this commit with main; submitting."; echo "submit=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      # The backend this commit calls must be live before the app that calls
+      # it reaches a store: a successful `cloudflare.yml` run that includes the newest Worker change (.github/scripts/wait-for-backend.sh). A build usually takes long enough
+      # that this finds it deployed. The history it reads is fetched first
+      # (without blobs), since this job checks out one commit.
+      - name: Wait for the backend to deploy
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT_TIMEOUT_SECONDS: 1200
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --unshallow --filter=blob:none origin
+          fi
+          .github/scripts/wait-for-backend.sh
+
       # Hands the binary to `register`, which records it as this fingerprint's
       # store build. Sealed (.github/scripts/store-build-handoff.sh): this
       # repository is public, and anyone signed in to GitHub could download a
@@ -885,11 +962,11 @@ jobs:
       # "Submit build" step succeeded, so a build the store never got cannot
       # let an OTA dispatch target it.
       - name: Seal the build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
         run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
 
       - name: Keep the sealed build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: store-build-${{ matrix.platform }}
@@ -901,7 +978,7 @@ jobs:
 
       # `register` finds this step by its name.
       - name: Submit build
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
         working-directory: apps/mobile
         run: |
           eas submit \
@@ -909,7 +986,6 @@ jobs:
             --profile ${{ matrix.profile }} \
             --path ${{ steps.output.outputs.file }} \
             --non-interactive
-          if-no-files-found: error
 
   # Records each submitted store build: its fingerprint in the OTA database's
   # money2time_store_builds table, which `plan` reads before an OTA dispatch
@@ -966,10 +1042,13 @@ jobs:
           JOB: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
         run: |
           set -uo pipefail
+          # "missing" when the answer has no such job at all, which is not an
+          # answer: it is asked again, and never read as "not submitted".
           for attempt in 1 2 3 4 5; do
             if submitted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
-                --jq '[.jobs[] | select(.name == env.JOB) | .steps[] | select(.name == "Submit build") | .conclusion] | first // "none"'); then break; fi
-            [ "$attempt" -eq 5 ] && { echo "::error::Could not read this run's jobs."; exit 1; }
+                --jq '[.jobs[] | select(.name == env.JOB)] | if length == 0 then "missing" else ([.[0].steps[]? | select(.name == "Submit build") | .conclusion] | first // "none") end') \
+              && [ "$submitted" != missing ]; then break; fi
+            [ "$attempt" -eq 5 ] && { echo "::error::Could not find $JOB among this run's jobs, so this cannot tell whether it submitted a build."; exit 1; }
             sleep 10
           done
           case "$submitted" in
@@ -1055,23 +1134,29 @@ jobs:
   # that crashes at launch is rolled back on each phone by itself, and a
   # rollout left below 100% is a manual step that gets forgotten. Lower it, or
   # disable a bad bundle, with ota.yml (README: OTA updates).
+  #
+  # One job and one `hot-updater deploy` for every platform asked for, as in
+  # RiceCal: HotUpdater writes all of them in one transaction, so an `all`
+  # dispatch never leaves iOS on the new bundle and Android on the old one.
   ota:
-    name: Production · OTA (${{ matrix.platform }})
+    name: Production · OTA (${{ join(fromJSON(needs.plan.outputs.ota), ', ') }})
     needs: plan
-    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'
+      && needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
     environment: ota
-    # Deploys of one platform run one after another and are never cancelled
-    # half-way; "Check that main has not moved on" below stops one that would
-    # deploy older code than main.
+    # One deploy at a time, never cancelled half-way; "Check what phones
+    # already have" below stops one that would send this commit twice or older
+    # code over a newer bundle. A second dispatch waits for the first; a third
+    # replaces the one waiting, since GitHub keeps one waiting job per group,
+    # so check that the replaced one asked for nothing the third does not.
     concurrency:
-      group: ota-production-${{ matrix.platform }}
+      group: ota-production
       cancel-in-progress: false
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: ${{ fromJSON(needs.plan.outputs.ota) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Both waits below have deadlines of their own (the checks' and the
+    # Workers'), and the deploy bundles both platforms.
+    timeout-minutes: 90
     permissions:
       contents: read
       # For "Wait for the checks", which reads this run's jobs.
@@ -1080,9 +1165,12 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
+      # The whole history, without blobs, for `ota-pending.sh`.
       - name: Check out repository
         uses: actions/checkout@v5
         with:
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: |
             .github
             apps/mobile
@@ -1100,23 +1188,38 @@ jobs:
           eas-version: ${{ env.EAS_CLI_VERSION }}
           token: ${{ secrets.EXPO_TOKEN }}
 
-      # The same CLI the store build uploads its source maps with.
+      # The same check the store build makes, on the environment this bundle
+      # inlines: a bundle whose client key the server refuses would leave its
+      # phones unable to ask for the next one. And PostHog's credentials, so a
+      # bundle whose crash stacks would stay unreadable is refused before the
+      # waits below rather than after them, as RiceCal's update job does.
+      - name: Check the production environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/production.env"' EXIT
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
+          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
+          for name in POSTHOG_CLI_API_KEY POSTHOG_CLI_PROJECT_ID; do
+            grep -q "^$name=.." "$RUNNER_TEMP/production.env" || {
+              echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
+          done
+
+      # The same CLI the store build uploads its source maps with, which
+      # hot-updater.config.ts runs as each platform's bundle is built.
       - name: Install posthog-cli
         run: npm install --global @posthog/cli@0.18.10
 
-      - name: Resolve the rollout
+      - name: Check the rollout
         id: rollout
         env:
-          INPUT: ${{ github.event.inputs.rollout }}
+          ROLLOUT: ${{ github.event.inputs.rollout }}
         run: |
-          value="${INPUT:-100}"
-          if [[ "$value" =~ ^[0-9]{1,3}$ ]]; then value=$((10#$value)); fi
-          if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ] || [ "$value" -gt 100 ]; then
-            echo "::error::rollout must be a whole percentage from 1 to 100 (got '$value')."
-            exit 1
-          fi
-          echo "percent=$value" >> "$GITHUB_OUTPUT"
-          echo "Rollout: $value% of devices on this fingerprint."
+          case "$ROLLOUT" in
+            [1-9] | [1-9][0-9] | 100) echo "Offering the bundle to $ROLLOUT% of devices on this fingerprint." ;;
+            *) echo "::error::rollout must be a whole number from 1 to 100 (got \"$ROLLOUT\")."; exit 1 ;;
+          esac
+          echo "percent=$ROLLOUT" >> "$GITHUB_OUTPUT"
 
       # An OTA reaches devices within a minute, so a commit whose checks fail
       # must never get this far: the jobs `Test` reports on, waited for by name
@@ -1129,27 +1232,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/wait-for-jobs.sh Checks Lint
 
-      # Inside this platform's concurrency group, right before uploading: a
-      # dispatch that waited here behind a newer one, or a re-run of an older
-      # one, must not publish older JavaScript as the newest release. Fails
-      # closed, unlike `plan`, and fails the run so the refusal is visible: an
-      # OTA of an older commit is never safe. Rolling back is ota.yml's job
-      # (disable the newer bundle).
-      - name: Check that main has not moved on
+      # An OTA bundle is out in minutes, so it must not reach a phone before
+      # the Workers its JavaScript calls. A store build takes long enough that
+      # the order holds by itself. RiceCal's update job waits the same way.
+      - name: Wait for the Workers to deploy
         working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-backend.sh
+
+      # Inside this platform's concurrency group, right before uploading, the
+      # check `plan` made, again: a dispatch that waited here behind another,
+      # or "Re-run failed jobs", which does not run `plan`, must neither send
+      # this commit's bundle twice nor publish older JavaScript over a newer
+      # bundle. Fails closed. Rolling back is ota.yml's job (disable the newer
+      # bundle).
+      - name: Check what phones already have
+        id: pending
+        env:
+          PLATFORMS: ${{ join(fromJSON(needs.plan.outputs.ota), ' ') }}
+          ROLLOUT: ${{ steps.rollout.outputs.percent }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
         run: |
-          rc=0
-          .github/scripts/newer-app-change.sh || rc=$?
-          case $rc in
-            0) echo "::error::main has newer app changes since this commit, so it is not deployed. Dispatch again to ship main as it is now."; exit 1 ;;
-            1) ;;
-            *) echo "::error::Could not compare this commit with main, so it is not deployed."; exit 1 ;;
-          esac
+          set -euo pipefail
+          pending=$(../../.github/scripts/ota-pending.sh "$PLATFORMS")
+          echo "platforms=$pending" >> "$GITHUB_OUTPUT"
 
       - name: Deploy the bundle
+        id: deploy
+        if: steps.pending.outputs.platforms != ''
         env:
-          PLATFORM: ${{ matrix.platform }}
+          PLATFORMS: ${{ steps.pending.outputs.platforms }}
           ROLLOUT: ${{ steps.rollout.outputs.percent }}
+          # hot-updater.config.ts uploads each platform's source map to PostHog
+          # before anything is published, and with this set a missing key or
+          # a failed upload fails the deploy, as in RiceCal.
+          OTA_SOURCE_MAPS: required
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
           HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
@@ -1157,6 +1275,18 @@ jobs:
         # The script runs inside `eas env:exec production`, so it inherits these
         # and adds the EAS production variables.
         run: eas env:exec production --non-interactive ../../.github/scripts/ota-deploy.sh
+
+      # Reads back what phones will be served, and warns as the catalog nears
+      # its size limit (README: OTA updates). RiceCal's update job ends the
+      # same way.
+      - name: Doctor
+        if: always() && steps.deploy.outcome == 'success'
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}
+        run: pnpm exec hot-updater doctor --server-base-url https://ota.money2time.com
 
   dev-build:
     name: Dev · Build (${{ github.event.inputs.platform }})
