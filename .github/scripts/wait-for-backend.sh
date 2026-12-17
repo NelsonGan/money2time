@@ -154,6 +154,10 @@ while :; do
   fi
   if [ "$(date +%s)" -ge "$deadline" ]; then
     echo "::error::Still waiting after $timeout seconds: ${states[*]}"
+    case "${states[*]}" in
+      *"no cloudflare.yml run on main includes"*)
+        echo "::error::GitHub may not have started cloudflare.yml for that change at all: its path filter reads only a push's first 300 files. Deploy the change with a new push that touches it, then re-run this job." ;;
+    esac
     exit 1
   fi
   echo "Waiting: ${states[*]}"

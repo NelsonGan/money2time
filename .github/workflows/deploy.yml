@@ -143,7 +143,7 @@ jobs:
           if [ "$EVENT" = "pull_request" ]; then
             # PR runs check out the merge commit; parent 1 is the base branch,
             # so this diff is exactly the PR's changes.
-            if files=$(git diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
+            if files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
               resolved=true
             fi
           elif [ "$EVENT" = "push" ]; then
@@ -152,9 +152,9 @@ jobs:
             # squash-merge to main looks like anyway.
             if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
               && git fetch --depth=1 origin "$BEFORE" 2>/dev/null \
-              && files=$(git diff --name-only --no-renames "$BEFORE" HEAD 2>/dev/null); then
+              && files=$(git -c core.quotePath=false diff --name-only --no-renames "$BEFORE" HEAD 2>/dev/null); then
               resolved=true
-            elif files=$(git diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
+            elif files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
               resolved=true
             fi
           fi

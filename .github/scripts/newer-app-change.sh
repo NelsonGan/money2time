@@ -14,8 +14,10 @@ if [ -z "${GITHUB_SHA:-}" ] || [ -z "${NON_APP_PATHS:-}" ]; then
   exit 2
 fi
 changed=$(mktemp)
+# core.quotePath=false: git otherwise prints a non-ASCII path quoted ("apps/web/\346..."),
+# which no NON_APP_PATHS prefix matches, so it would count as an app change.
 if ! git fetch --quiet --depth=1 --filter=blob:none origin main 2>/dev/null \
-  || ! git diff --name-only --no-renames "$GITHUB_SHA" FETCH_HEAD > "$changed" 2>/dev/null; then
+  || ! git -c core.quotePath=false diff --name-only --no-renames "$GITHUB_SHA" FETCH_HEAD > "$changed" 2>/dev/null; then
   echo "Could not compare $GITHUB_SHA with main." >&2
   exit 2
 fi
