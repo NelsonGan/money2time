@@ -19,6 +19,7 @@ import {
   withR2Retry,
 } from '../media';
 import { uploadPageHtml } from '../pages';
+import { open } from '../secretBox';
 import { digest, existingCloud, random } from './access';
 import { check, type Change, type Plan } from './input';
 import type { Grant } from './reviews';
@@ -151,30 +152,60 @@ export async function requireStored(env: Env, user: string, changes: Change[]) {
     `Not uploaded: ${missing.join(', ')}. Upload each file to its uploadUrl from upload_receipts, or ask the user to open the link and pick it, then send the changes again. After the link expires, call upload_receipts for a new one.`,
   );
   const now = Date.now();
-  const results = await env.AUTH_DB.batch<{ path: string }>(
+  await env.AUTH_DB.batch(
     listed.map((path) =>
       env.AUTH_DB.prepare(
-        'UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=? AND proposed_at IS NULL RETURNING path',
+        'UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=? AND proposed_at IS NULL',
       ).bind(now, user, path),
     ),
   );
-  // Only the files this proposal locked: one an earlier write named stays locked.
-  const paths = [...new Set(results.flatMap((r) => (r.results ?? []).map((row) => row.path)))];
-  return paths.length ? { paths, at: now } : undefined;
+  return { paths: listed, at: now };
 }
 
 /**
  * A proposal that saved nothing (declined, or rolled back by a conflict)
  * names no file any more: give back what it locked, so the link can replace
- * a wrong file and the sweep can delete one nothing attaches.
+ * a wrong file and the sweep can delete one nothing attaches. A file another
+ * pending proposal also names passes to it instead, and one another proposal
+ * locked first, or a saved change holds, has another time and is left alone.
  */
 export async function releaseUploads(env: Env, user: string, locked: Plan['locked']) {
   if (!locked?.paths.length) return;
+  const pending = await env.AUTH_DB.prepare(
+    `SELECT r.payload FROM mcp_reviews r JOIN mcp_grants g ON g.id=r.grant_id
+     WHERE g.user_id=? AND r.status='pending' AND r.expires_at>? AND r.payload IS NOT NULL`,
+  )
+    .bind(user, Date.now())
+    .all<{ payload: string }>();
+  const heir = new Map<string, number>();
+  for (const { payload } of pending.results ?? []) {
+    const opened = await open(env, 'mcp-review', payload);
+    const other = opened ? (JSON.parse(opened) as Plan).locked : undefined;
+    for (const path of other?.paths ?? []) if (!heir.has(path)) heir.set(path, other!.at);
+  }
   await env.AUTH_DB.batch(
     locked.paths.map((path) =>
       env.AUTH_DB.prepare(
-        'UPDATE mcp_uploads SET proposed_at=NULL WHERE user_id=? AND path=? AND proposed_at=?',
-      ).bind(user, path, locked.at),
+        'UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=? AND proposed_at=?',
+      ).bind(heir.get(path) ?? null, user, path, locked.at),
+    ),
+  );
+}
+
+/**
+ * A change that saved (or may have) holds its files for good, whoever locked
+ * them: a new time, so declining another proposal naming them releases nothing.
+ */
+export async function holdUploads(env: Env, user: string, locked: Plan['locked']) {
+  if (!locked?.paths.length) return;
+  const now = Math.max(Date.now(), locked.at + 1);
+  await env.AUTH_DB.batch(
+    locked.paths.map((path) =>
+      env.AUTH_DB.prepare('UPDATE mcp_uploads SET proposed_at=? WHERE user_id=? AND path=?').bind(
+        now,
+        user,
+        path,
+      ),
     ),
   );
 }

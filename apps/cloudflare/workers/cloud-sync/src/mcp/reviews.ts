@@ -5,7 +5,7 @@ import { notifyUsers } from '../live';
 import { open, seal } from '../secretBox';
 import { digest, existingCloud, random } from './access';
 import { apply, preview } from './data';
-import { releaseUploads } from './uploads';
+import { holdUploads, releaseUploads } from './uploads';
 import { check, object, type Change, type Input, type Plan } from './input';
 import { connect, type Mode } from './oauth';
 
@@ -238,8 +238,10 @@ export async function finish(
     .run();
   check(claimed.meta.changes, 'Connection or proposal changed');
   const batch = payload ? (JSON.parse(payload) as Plan) : null;
+  // The status is written before files are released: a failed release
+  // leaves a file locked, never a decision unrecorded.
   if (!approve || !batch) {
-    await releaseUploads(env, grant.user_id, batch?.locked);
+    await releaseUploads(env, grant.user_id, batch?.locked).catch(() => undefined);
     return { id, status: 'declined' };
   }
   // Never retry an ambiguous COMMIT, including after a lost response.
@@ -249,8 +251,12 @@ export async function finish(
   );
   if (result === 'applied')
     await notifyUsers(env, [grant.user_id], 'personal', null).catch(() => undefined);
-  // An unknown outcome may have saved: its files stay locked.
-  if (result === 'conflict') await releaseUploads(env, grant.user_id, batch.locked);
   await db.prepare('UPDATE mcp_reviews SET status=? WHERE id=?').bind(result, id).run();
+  // An unknown outcome may have saved: its files are held like an applied one's.
+  await (result === 'conflict' ? releaseUploads : holdUploads)(
+    env,
+    grant.user_id,
+    batch.locked,
+  ).catch(() => undefined);
   return { id, status: result };
 }

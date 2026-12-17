@@ -1724,6 +1724,54 @@ test('a read-only connection cannot reserve uploads and a disconnected one canno
   assert.equal((await send()).status, 404);
 });
 
+test('a file two proposals name stays locked for whichever of them saves', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const put = (url: string, body: Uint8Array) =>
+    f.send(new URL(url).pathname, {
+      method: 'PUT',
+      body,
+      headers: { 'content-length': String(body.byteLength) },
+    });
+  const update = (values: object) => ({
+    op: 'update',
+    table: 'transactions',
+    id: 'lunch',
+    rev: String(f.cloud.prepare("SELECT rev FROM sync_rows WHERE row_id='lunch'").get()!.rev),
+    values,
+  });
+  const pdf = new TextEncoder().encode('%PDF-1.4\n%%EOF\n');
+  const { files } = await call('upload_receipts', { files: ['a.pdf', 'b.pdf'] });
+  const [a, b] = files;
+  for (const file of files) assert.equal((await put(file.uploadUrl, pdf)).status, 200);
+  const propose = async (path: string) =>
+    (await call('write_changes', { changes: [update({ receipt_uri: path })] })).id;
+  const decide = async (id: string, decision: string) =>
+    (await call('confirm_changes', { id, decision })).status;
+
+  // Declining the proposal that locked the file passes the lock to the other.
+  const [first, second] = [await propose(a.path), await propose(a.path)];
+  assert.equal(await decide(first, 'decline'), 'declined');
+  assert.equal((await put(a.uploadUrl, pdf)).status, 409);
+  assert.equal(await decide(second, 'approve'), 'applied');
+  assert.equal((await put(a.uploadUrl, pdf)).status, 409);
+
+  // Declining the other after one saved leaves the saved file locked.
+  const [third, fourth] = [await propose(b.path), await propose(b.path)];
+  assert.equal(await decide(fourth, 'approve'), 'applied');
+  assert.equal(await decide(third, 'decline'), 'declined');
+  assert.equal((await put(b.uploadUrl, pdf)).status, 409);
+
+  // Nothing pending or saved names a file once the last one is declined.
+  const { files: more } = await call('upload_receipts', { files: ['c.pdf'] });
+  assert.equal((await put(more[0].uploadUrl, pdf)).status, 200);
+  const [fifth, sixth] = [await propose(more[0].path), await propose(more[0].path)];
+  assert.equal(await decide(fifth, 'decline'), 'declined');
+  assert.equal(await decide(sixth, 'decline'), 'declined');
+  assert.equal((await put(more[0].uploadUrl, pdf)).status, 200);
+});
+
 test('uploads stay honest after the link: sweeps, locks, caps, big files and file checks', async (t) => {
   const f = fixture();
   t.after(f.close);

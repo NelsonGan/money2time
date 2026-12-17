@@ -536,7 +536,7 @@ export async function mcp(request: Request, env: Env) {
         const { changes } = batch;
         batch.locked = await requireStored(env, grant.user_id, changes);
         const pending = await stage(env, grant, batch, channel, args).catch(async (error) => {
-          await releaseUploads(env, grant.user_id, batch.locked);
+          await releaseUploads(env, grant.user_id, batch.locked).catch(() => undefined);
           throw error;
         });
         if (channel === 'form') return result(askInAgent(pending.id, changes));
