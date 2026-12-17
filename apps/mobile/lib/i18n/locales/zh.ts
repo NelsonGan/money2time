@@ -3049,6 +3049,13 @@ const zh = {
     settings_title: '收据设置',
     save_scanned_label: '保存扫描的收据',
     save_scanned_hint: '扫描收据来记账或分摊账单时保留照片。',
+    export_label: '将收据导出为 ZIP 文件',
+    export_error_title: '导出失败',
+    export_error_message: '无法创建 ZIP 文件，请重试。',
+    export_empty: '这些收据都已不在此设备上。',
+    export_too_large: '收据太多，无法放进一个 ZIP 文件。请选择更短的日期范围后再导出。',
+    export_missing_title: '部分收据未包含在内',
+    export_missing_message: '未包含的收据：{{count}}。它们的文件已不在此设备上。',
   },
   friend_groups: {
     title: '好友群组',

@@ -3133,6 +3133,14 @@ const ko = {
     settings_title: '영수증 설정',
     save_scanned_label: '스캔한 영수증 저장',
     save_scanned_hint: '영수증을 스캔해 기록하거나 나눠 계산할 때 사진을 보관합니다.',
+    export_label: '영수증을 ZIP 파일로 내보내기',
+    export_error_title: '내보내기 실패',
+    export_error_message: 'ZIP 파일을 만들 수 없습니다. 다시 시도해 주세요.',
+    export_empty: '이 영수증들은 더 이상 이 기기에 없습니다.',
+    export_too_large:
+      '하나의 ZIP 파일에 담기에는 영수증이 너무 많습니다. 기간을 줄여 다시 내보내 주세요.',
+    export_missing_title: '일부 영수증이 빠졌습니다',
+    export_missing_message: '빠진 영수증: {{count}}. 파일이 더 이상 이 기기에 없습니다.',
   },
   friend_groups: {
     title: '친구 그룹',

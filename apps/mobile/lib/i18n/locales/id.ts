@@ -3188,6 +3188,15 @@ const id = {
     settings_title: 'Pengaturan struk',
     save_scanned_label: 'Simpan struk hasil pindai',
     save_scanned_hint: 'Simpan foto saat Anda memindai struk untuk mencatat atau membagi tagihan.',
+    export_label: 'Ekspor struk sebagai file ZIP',
+    export_error_title: 'Ekspor gagal',
+    export_error_message: 'Tidak dapat membuat file ZIP. Coba lagi.',
+    export_empty: 'Tidak ada struk ini yang masih ada di perangkat ini.',
+    export_too_large:
+      'Terlalu banyak struk untuk satu file ZIP. Pilih rentang tanggal yang lebih pendek lalu ekspor lagi.',
+    export_missing_title: 'Beberapa struk tidak disertakan',
+    export_missing_message:
+      'Struk yang tidak disertakan: {{count}}. File-nya sudah tidak ada di perangkat ini.',
   },
   friend_groups: {
     title: 'Grup teman',

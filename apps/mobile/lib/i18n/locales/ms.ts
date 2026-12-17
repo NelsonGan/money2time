@@ -3193,6 +3193,15 @@ const ms = {
     save_scanned_label: 'Simpan resit yang diimbas',
     save_scanned_hint:
       'Kekalkan foto apabila anda mengimbas resit untuk merekod atau membahagi bil.',
+    export_label: 'Eksport resit sebagai fail ZIP',
+    export_error_title: 'Eksport gagal',
+    export_error_message: 'Fail ZIP tidak dapat dibina. Sila cuba lagi.',
+    export_empty: 'Tiada resit ini yang masih ada pada peranti ini.',
+    export_too_large:
+      'Terlalu banyak resit untuk satu fail ZIP. Pilih julat tarikh yang lebih pendek dan eksport semula.',
+    export_missing_title: 'Sesetengah resit tidak dimasukkan',
+    export_missing_message:
+      'Resit tidak dimasukkan: {{count}}. Failnya sudah tiada pada peranti ini.',
   },
   friend_groups: {
     title: 'Kumpulan rakan',

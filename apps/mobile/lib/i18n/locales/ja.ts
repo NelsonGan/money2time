@@ -3157,6 +3157,14 @@ const ja = {
     settings_title: 'レシート設定',
     save_scanned_label: 'スキャンしたレシートを保存',
     save_scanned_hint: 'レシートをスキャンして記録・割り勘するとき、写真を残します。',
+    export_label: 'レシートをZIPファイルで書き出す',
+    export_error_title: '書き出せませんでした',
+    export_error_message: 'ZIPファイルを作成できませんでした。もう一度お試しください。',
+    export_empty: 'これらのレシートはどれもこの端末に残っていません。',
+    export_too_large:
+      '1つのZIPファイルに入れるにはレシートが多すぎます。期間を短くして、もう一度書き出してください。',
+    export_missing_title: '一部のレシートを含めませんでした',
+    export_missing_message: '含めなかったレシート: {{count}}。ファイルがこの端末に残っていません。',
   },
   friend_groups: {
     title: '友だちグループ',

@@ -226,6 +226,10 @@ export const GA4_ONLY_EVENTS = {
   /** The pending reimbursements were exported as a spreadsheet to share. */
   REIMBURSEMENTS_EXPORTED: 'Reimbursements Exported',
 
+  // Receipts
+  /** The Receipts page's receipts were exported as a ZIP to share. */
+  RECEIPTS_EXPORTED: 'Receipts Exported',
+
   // Tax Relief
   TAX_PROFILE_CREATED: 'Tax Profile Created',
   TAX_CLAIMS_ADDED: 'Tax Claims Added',

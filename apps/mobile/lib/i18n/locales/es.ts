@@ -3194,6 +3194,15 @@ const es = {
     save_scanned_label: 'Guardar recibos escaneados',
     save_scanned_hint:
       'Conserva la foto cuando escanees un recibo para registrar o dividir una cuenta.',
+    export_label: 'Exportar recibos como archivo ZIP',
+    export_error_title: 'Error al exportar',
+    export_error_message: 'No se pudo crear el archivo ZIP. Inténtalo de nuevo.',
+    export_empty: 'Ninguno de estos recibos sigue en este dispositivo.',
+    export_too_large:
+      'Demasiados recibos para un solo archivo ZIP. Elige un rango de fechas más corto y vuelve a exportar.',
+    export_missing_title: 'Se omitieron algunos recibos',
+    export_missing_message:
+      'Recibos omitidos: {{count}}. Sus archivos ya no están en este dispositivo.',
   },
   friend_groups: {
     title: 'Grupos de amigos',

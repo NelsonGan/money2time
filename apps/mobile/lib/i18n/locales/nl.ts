@@ -3210,6 +3210,15 @@ const nl = {
     save_scanned_label: 'Gescande bonnen opslaan',
     save_scanned_hint:
       'Bewaar de foto wanneer je een bon scant om te boeken of een rekening te splitsen.',
+    export_label: 'Bonnetjes exporteren als ZIP-bestand',
+    export_error_title: 'Exporteren mislukt',
+    export_error_message: 'Het ZIP-bestand kon niet worden gemaakt. Probeer het opnieuw.',
+    export_empty: 'Geen van deze bonnetjes staat nog op dit apparaat.',
+    export_too_large:
+      'Te veel bonnetjes voor één ZIP-bestand. Kies een kortere periode en exporteer opnieuw.',
+    export_missing_title: 'Sommige bonnetjes zijn weggelaten',
+    export_missing_message:
+      'Weggelaten bonnetjes: {{count}}. Hun bestanden staan niet meer op dit apparaat.',
   },
   friend_groups: {
     title: 'Vriendengroepen',

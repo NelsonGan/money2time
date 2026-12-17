@@ -3179,6 +3179,15 @@ const da = {
     save_scanned_label: 'Gem scannede kvitteringer',
     save_scanned_hint:
       'Behold billedet, når du scanner en kvittering for at bogføre eller dele en regning.',
+    export_label: 'Eksportér kvitteringer som ZIP-fil',
+    export_error_title: 'Eksporten mislykkedes',
+    export_error_message: 'ZIP-filen kunne ikke oprettes. Prøv igen.',
+    export_empty: 'Ingen af disse kvitteringer findes længere på denne enhed.',
+    export_too_large:
+      'For mange kvitteringer til én ZIP-fil. Vælg en kortere periode, og eksportér igen.',
+    export_missing_title: 'Nogle kvitteringer blev udeladt',
+    export_missing_message:
+      'Udeladte kvitteringer: {{count}}. Filerne findes ikke længere på denne enhed.',
   },
   friend_groups: {
     title: 'Vennegrupper',

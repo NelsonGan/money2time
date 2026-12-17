@@ -3188,6 +3188,15 @@ const pl = {
     save_scanned_label: 'Zapisuj zeskanowane paragony',
     save_scanned_hint:
       'Zachowaj zdjęcie, gdy skanujesz paragon, aby zapisać lub podzielić rachunek.',
+    export_label: 'Eksportuj paragony jako plik ZIP',
+    export_error_title: 'Eksport nie powiódł się',
+    export_error_message: 'Nie udało się utworzyć pliku ZIP. Spróbuj ponownie.',
+    export_empty: 'Żadnego z tych paragonów nie ma już na tym urządzeniu.',
+    export_too_large:
+      'Za dużo paragonów na jeden plik ZIP. Wybierz krótszy zakres dat i wyeksportuj ponownie.',
+    export_missing_title: 'Część paragonów pominięto',
+    export_missing_message:
+      'Pominięte paragony: {{count}}. Ich plików nie ma już na tym urządzeniu.',
   },
   friend_groups: {
     title: 'Grupy znajomych',
