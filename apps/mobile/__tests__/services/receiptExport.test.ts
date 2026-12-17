@@ -320,6 +320,16 @@ describe('safeFileNamePart', () => {
     expect(safeFileNamePart('ก'.repeat(80), 'x')).toBe('ก'.repeat(60));
   });
 
+  it('never leaves a joiner hanging at the end of a cut name', () => {
+    // The 200-byte cut lands inside the 11th family, after its second joiner.
+    const family = '\u{1f468}\u200d\u{1f469}\u200d\u{1f467}';
+    const name = safeFileNamePart(`Trip ${family.repeat(12)}`, 'x');
+    expect(name).toBe(`Trip ${family.repeat(10)}\u{1f468}\u200d\u{1f469}`);
+    // A whole emoji with its skin tone or style at the end is kept as it is.
+    expect(safeFileNamePart('Great \u{1f44d}\u{1f3fd}', 'x')).toBe('Great \u{1f44d}\u{1f3fd}');
+    expect(safeFileNamePart('Love \u2764\ufe0f', 'x')).toBe('Love \u2764\ufe0f');
+  });
+
   it('never ends in a dot or space where the 60-character cut lands', () => {
     // The 60th character is the dot after "Dr".
     const note = `${'a'.repeat(57)}Dr. Tan's clinic`;

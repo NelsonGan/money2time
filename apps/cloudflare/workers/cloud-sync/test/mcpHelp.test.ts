@@ -127,6 +127,11 @@ test('app_help lists, searches and fetches by id, and rejects unknown ids', () =
     assert.deepEqual(answer.results, [], question);
     assert.match(answer.notes, /ask again in English/, question);
   }
+  // One shared word ("Excel") brings results that may not fit the question:
+  // the note still asks for English before saying the app cannot.
+  const partly = appHelp({ question: '¿cómo exporto mis gastos a Excel?' });
+  assert.ok(partly.results!.length > 0);
+  assert.match(partly.notes, /ask again in English/);
   assert.deepEqual(
     appHelp({ ids: ['backup', 'backup'] }).results!.map((r) => r.id),
     ['backup'],

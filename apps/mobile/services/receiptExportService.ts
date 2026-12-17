@@ -69,7 +69,9 @@ export function safeFileNamePart(text: string, fallback: string): string {
     if (bytes > MAX_TITLE_BYTES) break;
     kept.push(char);
   }
-  const short = kept.join('').replace(/[.\s]+$/, '');
+  // A cut inside a joined emoji (a family) would leave its joiner hanging,
+  // invisible, at the end of the name: drop it with the dots.
+  const short = kept.join('').replace(/[.\s\u200d]+$/, '');
   return short || fallback;
 }
 
