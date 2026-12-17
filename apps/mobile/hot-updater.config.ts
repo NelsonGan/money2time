@@ -68,6 +68,11 @@ export default defineConfig({
       // (expo-build-properties). Conservative: a JavaScript-only dependency
       // bump also needs a store build.
       'package.json',
+      // The workspace's pnpm settings, which decide which of patches/ pnpm
+      // applies (HotUpdater hashes the patch files whether or not they are
+      // registered) and which install scripts run.
+      '../../package.json',
+      '../../pnpm-workspace.yaml',
       'app.json',
       'app.config.ts',
       'eas.json',

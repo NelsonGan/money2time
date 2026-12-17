@@ -256,14 +256,21 @@ it('reports an applied update to GA4 and a rollback to PostHog and error trackin
     from_bundle_id: 'a',
     to_bundle_id: 'b',
   });
-  mockInitOptions?.onNotifyAppReady({ status: 'RECOVERED', fromBundleId: 'b', toBundleId: 'a' });
+  // Release ids where HotUpdater gives them (they match `ota_bundle_id` and
+  // `bundle list`), else the artifact id, as for the built-in bundle.
+  mockInitOptions?.onNotifyAppReady({
+    status: 'RECOVERED',
+    fromBundleId: 'artifact-b',
+    fromReleaseId: 'release-b',
+    toBundleId: 'artifact-builtin',
+  });
   expect(mockTrackEvent).toHaveBeenCalledWith('OTA Update Recovered', {
-    from_bundle_id: 'b',
-    to_bundle_id: 'a',
+    from_bundle_id: 'release-b',
+    to_bundle_id: 'artifact-builtin',
   });
   expect(mockReportError).toHaveBeenCalledWith(
     expect.any(Error),
-    expect.objectContaining({ stage: 'recovered', from_bundle_id: 'b' }),
+    expect.objectContaining({ stage: 'recovered', from_bundle_id: 'release-b' }),
   );
   await flush();
 });

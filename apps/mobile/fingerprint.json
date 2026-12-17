@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "87f0e1195fb062137acd2a7a460b6e9e2a70fd232b5a0bc2104a56c5bd1ce246",
+    "hash": "f4f73ba6280a4758d16769b989a1ecec63db00596298da00187bd70fdf23c851",
     "sources": [
       {
         "type": "contents",
@@ -516,6 +516,12 @@
       },
       {
         "type": "file",
+        "filePath": "../../package.json",
+        "reasons": ["extra-source"],
+        "hash": "34486add6b6f477a8a0f849077ca3e806d61abaf2be76940d047ac7d3c3a6f34"
+      },
+      {
+        "type": "file",
         "filePath": "../../patches/@react-native-firebase__app@26.4.0.patch",
         "reasons": ["native-dependency-patch"],
         "hash": "ea9b536ac6c2e820257e480c16bea096c666bfd6e14c1132fcd8ee745b07cdfd"
@@ -573,6 +579,12 @@
         "filePath": "../../patches/react-native-pager-view@9.0.7.patch",
         "reasons": ["native-dependency-patch"],
         "hash": "a274a7dd3000c7d8a785fed392b6a8505e59283f8370a976c5003797dfb5f75e"
+      },
+      {
+        "type": "file",
+        "filePath": "../../pnpm-workspace.yaml",
+        "reasons": ["extra-source"],
+        "hash": "d8d44a383b680138170ced68b996cd08115d3b4950ba5da8ba20404a5dd0f03b"
       },
       {
         "type": "file",
@@ -1154,7 +1166,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "e811331884ed5e341045df0ac0c316fdbe5a0a66bf2968abce2d424c729508b0",
+    "hash": "8ab3fefeae36de1fcd77ce1df2b49eb521a244430ac7ef185049ac31071e3809",
     "sources": [
       {
         "type": "contents",
@@ -1655,6 +1667,12 @@
       },
       {
         "type": "file",
+        "filePath": "../../package.json",
+        "reasons": ["extra-source"],
+        "hash": "34486add6b6f477a8a0f849077ca3e806d61abaf2be76940d047ac7d3c3a6f34"
+      },
+      {
+        "type": "file",
         "filePath": "../../patches/@react-native-firebase__app@26.4.0.patch",
         "reasons": ["native-dependency-patch"],
         "hash": "ea9b536ac6c2e820257e480c16bea096c666bfd6e14c1132fcd8ee745b07cdfd"
@@ -1712,6 +1730,12 @@
         "filePath": "../../patches/react-native-pager-view@9.0.7.patch",
         "reasons": ["native-dependency-patch"],
         "hash": "a274a7dd3000c7d8a785fed392b6a8505e59283f8370a976c5003797dfb5f75e"
+      },
+      {
+        "type": "file",
+        "filePath": "../../pnpm-workspace.yaml",
+        "reasons": ["extra-source"],
+        "hash": "d8d44a383b680138170ced68b996cd08115d3b4950ba5da8ba20404a5dd0f03b"
       },
       {
         "type": "file",
@@ -2296,6 +2320,8 @@
     "fingerprintPackage": "@hot-updater/expo",
     "extraSources": [
       "package.json",
+      "../../package.json",
+      "../../pnpm-workspace.yaml",
       "app.json",
       "app.config.ts",
       "eas.json",

@@ -304,12 +304,14 @@ jobs:
   # store build after merge. It runs beside `checks` and `lint`, one runner
   # per platform: bundling both on one runner took about twice as long.
   #
-  # On a push to main it only keeps the Metro cache warm for the pull requests
-  # that branch from main (a pull request can read a cache saved by its own
-  # earlier runs or by main, never by another pull request): when the cache
-  # for this key already exists the job stops after looking it up, and when it
-  # does not, the job bundles and saves it. The store build does not wait for
-  # it either way; it bundles again itself.
+  # On a push to main that changes the app it always bundles: the `ota` job
+  # waits for it before publishing, so a commit Metro cannot bundle never goes
+  # out over the air. A push that changes only this workflow keeps the Metro
+  # cache warm for the pull requests that branch from main (a pull request can
+  # read a cache saved by its own earlier runs or by main, never by another
+  # pull request): when the cache for this key already exists the job stops
+  # after looking it up, and when it does not, the job bundles and saves it.
+  # The store build does not wait for it; it bundles again itself.
   bundle:
     name: Bundle (${{ matrix.platform }})
     needs: changes
@@ -351,24 +353,25 @@ jobs:
       # them starts a new cache; otherwise it is saved once and reused as it
       # is, so it is not uploaded again on every run. The files changed since
       # it was saved are transformed again each run, which takes seconds. A
-      # push only looks the cache up (see above), it does not download it.
+      # push that does not change the app only looks the cache up (see
+      # above), it does not download it.
       - name: Restore Metro cache
         id: metro
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/metro-cache
           key: metro-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
-          lookup-only: ${{ github.event_name == 'push' }}
+          lookup-only: ${{ github.event_name == 'push' && needs.changes.outputs.app != 'true' }}
 
       - name: Set up dependencies
-        if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' || needs.changes.outputs.app == 'true' || steps.metro.outputs.cache-hit != 'true'
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
           node-version: 24
 
       - name: Bundle app
-        if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' || needs.changes.outputs.app == 'true' || steps.metro.outputs.cache-hit != 'true'
         env:
           EXPO_METRO_CACHE_OUTPUT_DIR: ${{ runner.temp }}/metro-cache
         run: pnpm exec expo export --platform ${{ matrix.platform }} --output-dir "$RUNNER_TEMP/expo-export"
@@ -979,10 +982,14 @@ jobs:
           directory: apps/mobile
           node-version: 24
 
-      # HotUpdater's registry refuses this app's Android builds (their dex holds
-      # other SHA-256 strings beside the fingerprint), so its import only warns.
-      # The money2time_store_builds row is what `plan` decides by, written only
-      # when the binary really carries this commit's fingerprint.
+      # The record `plan` decides by first, then HotUpdater's registry. The
+      # binary is read offline (`import --dry-run` needs no credentials and
+      # reports what it read even when it refuses the build), and the row is
+      # written only when the binary carries fingerprint.json's fingerprint.
+      # The registry import only adds the patch base for the first OTA after
+      # a fresh install, so its failure (always on Android: the dex holds other
+      # SHA-256 strings beside the fingerprint; on iOS a network or R2 error)
+      # only warns.
       - name: Register the store build
         if: steps.artifact.outputs.found == 'true'
         env:
@@ -995,18 +1002,25 @@ jobs:
           set -uo pipefail
           file=$(../../.github/scripts/store-build-handoff.sh open "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/store-build") || exit 1
           fingerprint=$(jq -r ".${PLATFORM}.hash" fingerprint.json)
-          imported=0
-          pnpm exec hot-updater native-build import "$file" --channel production --json > import.json || imported=$?
-          result=$(sed -n '/^{/,$p' import.json | tail -n 1)
-          if [ "$imported" -ne 0 ]; then
-            echo "::warning::HotUpdater did not import the $PLATFORM build ($(jq -r '[.problems[]?.code] | join(", ")' <<<"$result" 2>/dev/null)); its first OTA downloads the whole bundle instead of a patch."
+          env -u HOT_UPDATER_CLOUDFLARE_API_TOKEN -u HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID -u HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY \
+            pnpm exec hot-updater native-build import "$file" --channel production --dry-run --json > read.json || true
+          artifact=$(sed -n '/^{/,$p' read.json | tail -n 1 | jq -c '.artifact // empty' 2>/dev/null)
+          if [ -z "$artifact" ]; then
+            echo "::error::Could not read the submitted $PLATFORM binary:"
+            tail -n 20 read.json
+            exit 1
           fi
-          if ! jq -e --arg f "$fingerprint" '.artifact.fingerprintCandidates | index($f)' <<<"$result" > /dev/null; then
+          if ! jq -e --arg f "$fingerprint" '.fingerprintCandidates | index($f)' <<<"$artifact" > /dev/null; then
             echo "::error::The submitted $PLATFORM binary does not carry fingerprint.json's fingerprint ($fingerprint); not recording it, so pushes keep cutting store builds."
             exit 1
           fi
           ../../.github/scripts/ota-store-builds.sh record "$PLATFORM" "$fingerprint" \
-            "$(jq -r '.artifact.appVersion // ""' <<<"$result")" "$(jq -r '.artifact.buildNumber // ""' <<<"$result")" "$GITHUB_SHA"
+            "$(jq -r '.appVersion // ""' <<<"$artifact")" "$(jq -r '.buildNumber // ""' <<<"$artifact")" "$GITHUB_SHA" || exit 1
+          if ! pnpm exec hot-updater native-build import "$file" --channel production --json > import.json; then
+            problems=$(sed -n '/^{/,$p' import.json | tail -n 1 | jq -r '[.problems[]?.code] | join(", ")' 2>/dev/null)
+            echo "::warning::HotUpdater did not import the $PLATFORM build (${problems:-see the log}); its first OTA downloads the whole bundle instead of a patch."
+            tail -n 5 import.json
+          fi
           rm -rf "$RUNNER_TEMP/store-build" "$RUNNER_TEMP/sealed"
 
   # Deploys the commit's JavaScript to the production channel as a signed
@@ -1102,10 +1116,12 @@ jobs:
       # Inside this platform's concurrency group, right before uploading: a run
       # that waited here behind a newer one must not replace the newer bundle.
       # Fails closed, unlike `plan`: an OTA of an older commit is never safe.
+      # Dispatches and re-runs too: a re-run of an older run, or a dispatch that
+      # waited here, would otherwise publish older JavaScript as the newest
+      # release. Rolling back is ota.yml's job (disable the newer bundle).
       - name: Check that main has not moved on
         id: fresh
         working-directory: .
-        if: github.event_name == 'push'
         run: |
           rc=0
           .github/scripts/newer-app-change.sh || rc=$?

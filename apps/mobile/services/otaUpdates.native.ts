@@ -115,9 +115,12 @@ function reportLaunch(result: NotifyAppReadyResult): void {
   if (result.status === 'UNCHANGED') return;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { AnalyticsEvents, trackEvent } = require('./analytics') as typeof import('./analytics');
+  // Release ids, the ones `hot-updater bundle list` shows and `getBundleId()`
+  // (the `ota_bundle_id` super property) returns; the artifact ids behind them
+  // only when a side has no release (the built-in bundle).
   const properties = {
-    from_bundle_id: result.fromBundleId,
-    to_bundle_id: result.toBundleId,
+    from_bundle_id: result.fromReleaseId ?? result.fromBundleId,
+    to_bundle_id: result.toReleaseId ?? result.toBundleId,
   };
   if (result.status === 'UPDATE_APPLIED') {
     void trackEvent(AnalyticsEvents.OTA_UPDATE_APPLIED, properties);
@@ -125,7 +128,7 @@ function reportLaunch(result: NotifyAppReadyResult): void {
     void trackEvent(AnalyticsEvents.OTA_UPDATE_RECOVERED, properties);
     // A bundle that crashed before its first render: also an error, so it is
     // seen next to the crash it caused.
-    report(new Error(`OTA bundle ${result.fromBundleId} failed to launch; recovered`), {
+    report(new Error(`OTA bundle ${properties.from_bundle_id} failed to launch; recovered`), {
       stage: 'recovered',
       ...properties,
     });

@@ -27,7 +27,7 @@ The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any
 ## OTA bundles (only when asked)
 
 - Raise a rollout: `gh workflow run ota.yml -f action=rollout -f bundle_id=<id or vN> -f platform=ios -f percent=100`.
-- Roll back: `-f action=disable -f bundle_id=<id>`. Devices pick the previous enabled bundle, or the built-in one, at their next check (about a minute) and run it at their next launch. `action=enable` restores it.
+- Roll back: `-f action=disable -f bundle_id=<id>`. The server serves the change within about a minute; an app sees it at its next check (15 s after a launch, or when it comes back to the foreground, at most every 30 minutes) and runs the previous enabled bundle, or the built-in one, from its next launch. So a phone that stays open keeps the bad bundle until it is reopened. A bundle that crashes at startup needs no action: phones roll it back themselves. `action=enable` restores it.
 - `-f action=list` shows the bundles and their ids.
 
 ## When it fails

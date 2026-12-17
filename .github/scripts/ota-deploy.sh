@@ -35,12 +35,13 @@ if [ -z "${POSTHOG_CLI_API_KEY:-}" ]; then
   echo "::warning::POSTHOG_CLI_API_KEY is not set: this bundle's stack traces stay minified in PostHog."
   exit 0
 fi
+# Everything from here on only makes stack traces readable: a failure warns
+# instead of failing a release that has already gone out (re-running the job
+# would publish another one).
 bundle="dist/index.$PLATFORM.bundle"
 maps="$(mktemp -d)"
-cp "$bundle.hbc.map" "$maps/index.$PLATFORM.bundle.map"
-# A failure here leaves the bundle deployed and only its traces unreadable, so
-# it warns rather than failing a release that has already gone out.
-if ! posthog-cli hermes clone --minified-map-path "$bundle.map" --composed-map-path "$maps/index.$PLATFORM.bundle.map" \
+if ! cp "$bundle.hbc.map" "$maps/index.$PLATFORM.bundle.map" \
+  || ! posthog-cli hermes clone --minified-map-path "$bundle.map" --composed-map-path "$maps/index.$PLATFORM.bundle.map" \
   || ! posthog-cli hermes upload --directory "$maps"; then
   echo "::warning::The source map upload to PostHog failed; the bundle is deployed, its stack traces stay minified."
 fi

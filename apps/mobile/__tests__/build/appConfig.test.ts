@@ -87,6 +87,33 @@ describe('over-the-air updates (HotUpdater)', () => {
   });
 });
 
+describe('the native fingerprint', () => {
+  // A merge whose fingerprint matches a submitted store build ships as an OTA,
+  // so everything native the build reads has to be a fingerprint input. The
+  // workspace manifest decides which of patches/ pnpm applies; HotUpdater
+  // hashes the patch files whether or not they are registered.
+  it.each(['ios', 'android'])(
+    '%s covers the app and workspace manifests and the plugins',
+    (platform) => {
+      const fingerprint = require('../../fingerprint.json');
+      const files = fingerprint[platform].sources.map(
+        (source: { filePath?: string }) => source.filePath,
+      );
+      for (const file of [
+        'package.json',
+        '../../package.json',
+        '../../pnpm-workspace.yaml',
+        'app.json',
+        'app.config.ts',
+        'plugins/withMoney2TimeWidgets.js',
+        'keys/hot-updater-public-key.pem',
+      ]) {
+        expect(files).toContain(file);
+      }
+    },
+  );
+});
+
 describe('Android release minification', () => {
   // WorkManager (expo-background-task) and anything else on Room create their
   // generated `<Database>_Impl` by reflection, so R8 strips its constructor
