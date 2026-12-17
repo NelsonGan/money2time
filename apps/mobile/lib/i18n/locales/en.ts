@@ -163,6 +163,25 @@ const en = {
     },
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AI assistants, receipts and more',
+      mcp: {
+        title: 'Connect your AI assistant',
+        body: 'Claude, ChatGPT and Gemini can now connect to Money2Time with MCP. Ask about your spending in plain words, and approve each change before it is saved. It needs Pro and Cloud Sync. Set it up in Settings › MCP.',
+      },
+      receiptsExport: {
+        title: 'Export all your receipts',
+        body: 'Tap the share button at the top of the Receipts page to get every receipt in one ZIP file, with a folder for each year and month. Send it to your accountant or save it to your files. With a search or dates set, only the receipts listed go in.',
+      },
+      bulkAlbum: {
+        title: 'Move transactions to an album',
+        body: 'Select transactions, tap Update and pick an album under Albums to move them all at once. Pick None to take them out of their albums. Groups only take bills added in them.',
+      },
+      multiReceipts: {
+        title: 'Several receipts, PDFs too',
+        body: 'A transaction or a Tax Relief amount can now keep several photos and PDFs. Pick up to {{count}} at once, and a PDF shows a preview of its first page.',
+      },
+    },
     groups_times_receipts: {
       title: 'Groups update and more',
       groups: {
@@ -566,6 +585,8 @@ const en = {
       open_accounts_tab: 'Open Accounts',
       open_friend_groups: 'Open friend groups',
       open_display_settings: 'Open Display settings',
+      open_mcp: 'Set up MCP',
+      open_receipts: 'Open Receipts',
     },
     showcase: {
       account_note_joint: 'Joint household card',
@@ -622,6 +643,12 @@ const en = {
       time_coffee: 'Coffee',
       time_lunch: 'Lunch',
       time_groceries: 'Groceries',
+      mcp_question: 'How much did I spend on food last month?',
+      mcp_answer: '{{amount}} on food last month, across {{count}} transactions.',
+      mcp_proposal: 'Add {{title}}, {{amount}}',
+      mcp_approve: 'Approve',
+      clinic_visit: 'Clinic visit',
+      bulk_train: 'Train',
       month_starts_on_payday: 'Your month starts on payday',
       excel_sheets: 'Transactions, accounts, categories',
       backup_working: 'Backups working again',

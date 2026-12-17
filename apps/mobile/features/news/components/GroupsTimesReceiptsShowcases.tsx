@@ -54,7 +54,10 @@ function moneyIn(
  * showcases. A currency without cents gets it 100 times over, so a coffee is
  * ¥1,250 rather than ¥13.
  */
-function homeMoney(amount: number, settings: { currencyCode: string; currencySymbol: string }) {
+export function homeMoney(
+  amount: number,
+  settings: { currencyCode: string; currencySymbol: string },
+) {
   const scaled = hasNoCents(settings.currencyCode) ? amount * 100 : amount;
   return moneyIn(scaled, settings.currencyCode, settings.currencySymbol);
 }

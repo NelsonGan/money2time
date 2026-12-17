@@ -187,6 +187,25 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Assistants IA, reçus et plus',
+      mcp: {
+        title: 'Connectez votre assistant IA',
+        body: 'Claude, ChatGPT et Gemini peuvent maintenant se connecter à Money2Time avec MCP. Posez vos questions sur vos dépenses avec vos mots, et validez chaque modification avant son enregistrement. Il faut Pro et Cloud Sync. Configurez-le dans Réglages › MCP.',
+      },
+      receiptsExport: {
+        title: 'Exportez tous vos reçus',
+        body: 'Touchez le bouton de partage en haut de la page Reçus pour obtenir tous vos reçus dans un seul fichier ZIP, avec un dossier par année et par mois. Envoyez-le à votre comptable ou enregistrez-le dans vos fichiers. Avec une recherche ou des dates, seuls les reçus listés y figurent.',
+      },
+      bulkAlbum: {
+        title: 'Déplacez des transactions dans un album',
+        body: 'Sélectionnez des transactions, touchez Mettre à jour et choisissez un album sous Albums pour toutes les déplacer d’un coup. Choisissez Aucun pour les retirer de leurs albums. Les groupes ne prennent que les dépenses ajoutées chez eux.',
+      },
+      multiReceipts: {
+        title: 'Plusieurs reçus, PDF compris',
+        body: 'Une transaction ou un montant dans Allègements fiscaux peut désormais garder plusieurs photos et PDF. Choisissez-en jusqu’à {{count}} à la fois, et un PDF affiche un aperçu de sa première page.',
+      },
+    },
     groups_times_receipts: {
       title: 'Groupes revus et plus',
       groups: {
@@ -579,6 +598,8 @@ const fr = {
       open_accounts_tab: 'Ouvrir Comptes',
       open_friend_groups: "Ouvrir les groupes d'amis",
       open_display_settings: 'Ouvrir Affichage',
+      open_mcp: 'Configurer MCP',
+      open_receipts: 'Ouvrir Reçus',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',
@@ -643,6 +664,12 @@ const fr = {
       time_coffee: 'Café',
       time_lunch: 'Déjeuner',
       time_groceries: 'Courses',
+      mcp_question: 'Combien ai-je dépensé en repas le mois dernier ?',
+      mcp_answer: '{{amount}} en repas le mois dernier, sur {{count}} transactions.',
+      mcp_proposal: 'Ajouter {{title}}, {{amount}}',
+      mcp_approve: 'Valider',
+      clinic_visit: 'Consultation médicale',
+      bulk_train: 'Train',
       month_starts_on_payday: 'Votre mois commence le jour de paie',
       excel_sheets: 'Transactions, comptes, catégories',
       backup_working: 'Sauvegardes de nouveau actives',

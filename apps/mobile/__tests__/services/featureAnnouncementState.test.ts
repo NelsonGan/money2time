@@ -12,6 +12,7 @@ import {
   insightsCtaFocus,
   notificationReviewCtaTarget,
 } from '~/features/news/featureAnnouncements';
+import { MAX_RECEIPTS_PER_PICK } from '~/features/transactions/lib/receiptDraft';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
 import {
@@ -52,8 +53,74 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces the Groups update, times on transactions and receipt zoom on both platforms', () => {
+  it('announces assistants over MCP, the receipts ZIP, moving to an album and several receipts on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'assistants_receipts_albums_2026_12',
+      i18nKey: 'assistants_receipts_albums',
+      announcementNumber: 31,
+      pages: [
+        { key: 'mcp', accent: 'primary', visual: 'mcpAssistants', cta: 'openMcp' },
+        {
+          key: 'receiptsExport',
+          accent: 'sky',
+          visual: 'receiptsExport',
+          cta: 'openReceipts',
+        },
+        { key: 'multiReceipts', accent: 'success', visual: 'multiReceipts', cta: 'openTaxRelief' },
+        { key: 'bulkAlbum', accent: 'lavender', visual: 'bulkAlbum' },
+      ],
+    });
+    // Moving to an album happens from a selection, so the last page ends on Done.
+    expect(latest.pages[3]!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
+    // How many one pick takes comes from the receipt code.
+    const t = jest.spyOn(I18n, 't');
+    announcementPageBody(latest, latest.pages[2]!);
+    expect(t).toHaveBeenCalledWith('news.assistants_receipts_albums.multiReceipts.body', {
+      count: MAX_RECEIPTS_PER_PICK,
+    });
+    t.mockRestore();
+  });
+
+  it('names the real Settings, Receipts, Update, Albums, None and Tax Relief labels in every language', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.assistants_receipts_albums;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(news.mcp.body, [strings.nav.tab_settings, 'MCP', 'Pro', 'Cloud Sync']);
+      expectNames(news.receiptsExport.body, [strings.receipts.title, 'ZIP']);
+      expectNames(news.bulkAlbum.body, [
+        strings.transactions.selection.update,
+        strings.albums.title,
+        strings.common.none,
+      ]);
+      expectNames(news.multiReceipts.body, [strings.tax_relief.title, 'PDF', '{{count}}']);
+      expectNames(strings.news.cta.open_mcp, ['MCP']);
+      expectNames(strings.news.cta.open_receipts, [strings.receipts.title]);
+      for (const key of ['mcp_answer'] as const) {
+        expectNames(strings.news.showcase[key], ['{{amount}}', '{{count}}']);
+      }
+      expectNames(strings.news.showcase.mcp_proposal, ['{{title}}', '{{amount}}']);
+      for (const key of ['mcp_question', 'mcp_approve', 'clinic_visit', 'bulk_train']) {
+        expect([locale, key, strings.news.showcase[key]]).toEqual([
+          locale,
+          key,
+          expect.any(String),
+        ]);
+      }
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces the Groups update, times on transactions and receipt zoom on both platforms', () => {
+    const latest = getFeatureAnnouncementById('groups_times_receipts_2026_12')!;
     expect(latest).toMatchObject({
       id: 'groups_times_receipts_2026_12',
       i18nKey: 'groups_times_receipts',

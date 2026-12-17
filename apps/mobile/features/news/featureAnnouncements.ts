@@ -1,4 +1,5 @@
 import { PRO_LIMITS } from '~/constants/proLimits';
+import { MAX_RECEIPTS_PER_PICK } from '~/features/transactions/lib/receiptDraft';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
 
@@ -85,7 +86,11 @@ export interface FeatureAnnouncementPage {
     | 'hideNetAssets'
     | 'groupsUpdate'
     | 'transactionTime'
-    | 'receiptZoom';
+    | 'receiptZoom'
+    | 'mcpAssistants'
+    | 'receiptsExport'
+    | 'bulkAlbum'
+    | 'multiReceipts';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -126,7 +131,9 @@ export interface FeatureAnnouncementPage {
     | 'openReimbursements'
     | 'openAccountsTab'
     | 'openFriendGroups'
-    | 'openDisplaySettings';
+    | 'openDisplaySettings'
+    | 'openMcp'
+    | 'openReceipts';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -199,6 +206,10 @@ export function announcementPageBody(
   if (announcement.i18nKey === 'budgets_splits_scans_archive' && page.key === 'batchScan') {
     // The album pick limit comes from the scan code, never from the copy.
     return I18n.t(key, { count: MAX_RECEIPT_BATCH });
+  }
+  if (announcement.i18nKey === 'assistants_receipts_albums' && page.key === 'multiReceipts') {
+    // How many one pick takes comes from the receipt code, never from the copy.
+    return I18n.t(key, { count: MAX_RECEIPTS_PER_PICK });
   }
   return I18n.t(key);
 }
@@ -315,6 +326,10 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_friend_groups');
     case 'openDisplaySettings':
       return I18n.t('news.cta.open_display_settings');
+    case 'openMcp':
+      return I18n.t('news.cta.open_mcp');
+    case 'openReceipts':
+      return I18n.t('news.cta.open_receipts');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

@@ -184,6 +184,25 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Asisten AI, struk, dan lainnya',
+      mcp: {
+        title: 'Hubungkan asisten AI kamu',
+        body: 'Claude, ChatGPT, dan Gemini kini bisa terhubung ke Money2Time lewat MCP. Tanyakan pengeluaranmu dengan bahasa sehari-hari, dan setujui setiap perubahan sebelum disimpan. Perlu Pro dan Cloud Sync. Atur di Pengaturan › MCP.',
+      },
+      receiptsExport: {
+        title: 'Ekspor semua struk kamu',
+        body: 'Ketuk tombol bagikan di bagian atas halaman Struk untuk mendapatkan semua struk dalam satu file ZIP, dengan folder untuk setiap tahun dan bulan. Kirim ke akuntanmu atau simpan di file kamu. Jika ada pencarian atau tanggal, hanya struk yang tercantum yang masuk.',
+      },
+      bulkAlbum: {
+        title: 'Pindahkan transaksi ke album',
+        body: 'Pilih transaksi, ketuk Perbarui, lalu pilih album di Album untuk memindahkan semuanya sekaligus. Pilih Tidak Ada untuk mengeluarkannya dari album. Grup hanya menerima tagihan yang ditambahkan di dalamnya.',
+      },
+      multiReceipts: {
+        title: 'Beberapa struk, PDF juga',
+        body: 'Satu transaksi atau satu jumlah di Keringanan Pajak kini bisa menyimpan beberapa foto dan PDF. Pilih hingga {{count}} sekaligus, dan PDF menampilkan pratinjau halaman pertamanya.',
+      },
+    },
     groups_times_receipts: {
       title: 'Pembaruan Grup dan lainnya',
       groups: {
@@ -576,6 +595,8 @@ const id = {
       open_accounts_tab: 'Buka Akun',
       open_friend_groups: 'Buka grup teman',
       open_display_settings: 'Buka Tampilan',
+      open_mcp: 'Atur MCP',
+      open_receipts: 'Buka Struk',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',
@@ -640,6 +661,12 @@ const id = {
       time_coffee: 'Kopi',
       time_lunch: 'Makan siang',
       time_groceries: 'Belanja dapur',
+      mcp_question: 'Berapa pengeluaranku untuk makan bulan lalu?',
+      mcp_answer: '{{amount}} untuk makan bulan lalu, dari {{count}} transaksi.',
+      mcp_proposal: 'Tambah {{title}}, {{amount}}',
+      mcp_approve: 'Setujui',
+      clinic_visit: 'Periksa ke klinik',
+      bulk_train: 'Kereta',
       month_starts_on_payday: 'Bulanmu dimulai saat gajian',
       excel_sheets: 'Transaksi, akun, kategori',
       backup_working: 'Pencadangan berjalan lagi',

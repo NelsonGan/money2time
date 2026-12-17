@@ -186,6 +186,25 @@ const ja = {
       'このレートは当時のレートと異なることがあります。口座、取引、予算の元の金額と通貨は変わりません。',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AIアシスタント、レシートほか',
+      mcp: {
+        title: 'AIアシスタントとつなぐ',
+        body: 'Claude、ChatGPT、GeminiをMCPでMoney2Timeにつなげるようになりました。支出のことをふだんの言葉で質問でき、変更は保存される前にひとつずつ承認できます。ProとCloud Syncが必要です。「設定 › MCP」から設定できます。',
+      },
+      receiptsExport: {
+        title: 'レシートをまとめて書き出し',
+        body: '「レシート」ページ上部の共有ボタンをタップすると、すべてのレシートを1つのZIPファイルで受け取れます。年ごと、月ごとのフォルダに分かれています。税理士に送ったり、ファイルに保存したりできます。検索や期間を指定しているときは、表示中のレシートだけが入ります。',
+      },
+      bulkAlbum: {
+        title: '取引をアルバムへまとめて移動',
+        body: '取引を選んで「更新」をタップし、「アルバム」でアルバムを選ぶと、まとめて移動できます。「なし」を選ぶとアルバムから外せます。グループには、そのグループで追加した請求だけが入ります。',
+      },
+      multiReceipts: {
+        title: 'レシートを複数、PDFも',
+        body: '取引や「税金の控除」の金額に、写真やPDFを複数保存できるようになりました。一度に{{count}}件まで選べて、PDFは1ページ目のプレビューが表示されます。',
+      },
+    },
     groups_times_receipts: {
       title: 'グループの大型アップデートほか',
       groups: {
@@ -578,6 +597,8 @@ const ja = {
       open_accounts_tab: '口座を開く',
       open_friend_groups: '友だちグループを開く',
       open_display_settings: '表示を開く',
+      open_mcp: 'MCPを設定',
+      open_receipts: 'レシートを開く',
       open_share_earn: 'Proを無料で手に入れる',
       open_quick_entry_settings: 'クイック入力の設定を開く',
       open_auto_log: '自動化を設定',
@@ -642,6 +663,12 @@ const ja = {
       time_coffee: 'コーヒー',
       time_lunch: 'ランチ',
       time_groceries: '食料品',
+      mcp_question: '先月、食費にいくら使った？',
+      mcp_answer: '先月の食費は{{amount}}、{{count}}件の取引です。',
+      mcp_proposal: '{{title}}を追加、{{amount}}',
+      mcp_approve: '承認',
+      clinic_visit: 'クリニック受診',
+      bulk_train: '電車',
       month_starts_on_payday: '月は給料日から始まります',
       excel_sheets: '取引、口座、カテゴリ',
       backup_working: 'バックアップが復旧',

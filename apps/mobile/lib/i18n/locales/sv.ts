@@ -187,6 +187,25 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AI-assistenter, kvitton och mer',
+      mcp: {
+        title: 'Anslut din AI-assistent',
+        body: 'Claude, ChatGPT och Gemini kan nu anslutas till Money2Time med MCP. Fråga om dina utgifter med vanliga ord och godkänn varje ändring innan den sparas. Det kräver Pro och Cloud Sync. Ställ in det under Inställningar › MCP.',
+      },
+      receiptsExport: {
+        title: 'Exportera alla dina kvitton',
+        body: 'Tryck på delaknappen högst upp på sidan Kvitton för att få alla kvitton i en ZIP-fil, med en mapp för varje år och månad. Skicka den till din redovisningskonsult eller spara den i dina filer. Med en sökning eller datum valda följer bara kvittona i listan med.',
+      },
+      bulkAlbum: {
+        title: 'Flytta transaktioner till ett album',
+        body: 'Markera transaktioner, tryck på Uppdatera och välj ett album under Album för att flytta alla på en gång. Välj Ingen för att ta ut dem ur sina album. Grupper tar bara räkningar som lagts till i dem.',
+      },
+      multiReceipts: {
+        title: 'Flera kvitton, PDF också',
+        body: 'En transaktion eller ett belopp i Skatteavdrag kan nu spara flera foton och PDF:er. Välj upp till {{count}} åt gången, och en PDF visar en förhandsvisning av första sidan.',
+      },
+    },
     groups_times_receipts: {
       title: 'Grupper och mer',
       groups: {
@@ -579,6 +598,8 @@ const sv = {
       open_accounts_tab: 'Öppna Konton',
       open_friend_groups: 'Öppna vängrupper',
       open_display_settings: 'Öppna Visning',
+      open_mcp: 'Ställ in MCP',
+      open_receipts: 'Öppna Kvitton',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',
@@ -643,6 +664,12 @@ const sv = {
       time_coffee: 'Kaffe',
       time_lunch: 'Lunch',
       time_groceries: 'Matvaror',
+      mcp_question: 'Hur mycket la jag på mat förra månaden?',
+      mcp_answer: '{{amount}} på mat förra månaden, fördelat på {{count}} transaktioner.',
+      mcp_proposal: 'Lägg till {{title}}, {{amount}}',
+      mcp_approve: 'Godkänn',
+      clinic_visit: 'Läkarbesök',
+      bulk_train: 'Tåg',
       month_starts_on_payday: 'Din månad börjar på lönedagen',
       excel_sheets: 'Transaktioner, konton, kategorier',
       backup_working: 'Säkerhetskopior fungerar igen',

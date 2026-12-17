@@ -184,6 +184,25 @@ const ko = {
       '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AI 어시스턴트, 영수증 등',
+      mcp: {
+        title: 'AI 어시스턴트 연결하기',
+        body: '이제 Claude, ChatGPT, Gemini를 MCP로 Money2Time에 연결할 수 있어요. 지출을 평소 말투로 물어보고, 변경 사항은 저장되기 전에 하나씩 승인하세요. Pro와 Cloud Sync가 필요해요. 설정 › MCP에서 설정하세요.',
+      },
+      receiptsExport: {
+        title: '영수증 한 번에 내보내기',
+        body: '영수증 페이지 위쪽의 공유 버튼을 누르면 모든 영수증을 ZIP 파일 하나로 받을 수 있어요. 연도별, 월별 폴더로 정리돼 있어요. 세무사에게 보내거나 파일에 저장하세요. 검색어나 기간을 정해 두면 목록에 있는 영수증만 들어가요.',
+      },
+      bulkAlbum: {
+        title: '거래를 앨범으로 옮기기',
+        body: '거래를 선택하고 수정을 누른 다음 앨범에서 앨범을 고르면 한 번에 옮길 수 있어요. 없음을 고르면 앨범에서 빠져요. 그룹에는 그 그룹에서 추가한 청구만 들어가요.',
+      },
+      multiReceipts: {
+        title: '영수증 여러 장, PDF도',
+        body: '이제 거래나 세금 공제 금액 하나에 사진과 PDF를 여러 개 저장할 수 있어요. 한 번에 최대 {{count}}개까지 고를 수 있고, PDF는 첫 페이지 미리보기가 보여요.',
+      },
+    },
     groups_times_receipts: {
       title: '그룹 업데이트 외',
       groups: {
@@ -576,6 +595,8 @@ const ko = {
       open_accounts_tab: '계좌 열기',
       open_friend_groups: '친구 그룹 열기',
       open_display_settings: '화면 설정 열기',
+      open_mcp: 'MCP 설정',
+      open_receipts: '영수증 열기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',
@@ -640,6 +661,12 @@ const ko = {
       time_coffee: '커피',
       time_lunch: '점심',
       time_groceries: '장보기',
+      mcp_question: '지난달 식비로 얼마 썼어?',
+      mcp_answer: '지난달 식비는 {{amount}}, 거래 {{count}}건이에요.',
+      mcp_proposal: '{{title}} 추가, {{amount}}',
+      mcp_approve: '승인',
+      clinic_visit: '병원 진료',
+      bulk_train: '기차',
       month_starts_on_payday: '한 달이 월급날부터 시작돼요',
       excel_sheets: '거래, 계좌, 카테고리',
       backup_working: '백업 정상 작동',

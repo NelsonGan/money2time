@@ -185,6 +185,25 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Pembantu AI, resit dan banyak lagi',
+      mcp: {
+        title: 'Sambungkan pembantu AI anda',
+        body: 'Claude, ChatGPT dan Gemini kini boleh bersambung ke Money2Time dengan MCP. Tanya tentang perbelanjaan anda dalam bahasa biasa, dan luluskan setiap perubahan sebelum ia disimpan. Ia memerlukan Pro dan Cloud Sync. Sediakannya di Tetapan › MCP.',
+      },
+      receiptsExport: {
+        title: 'Eksport semua resit anda',
+        body: 'Ketik butang kongsi di bahagian atas halaman Resit untuk mendapatkan semua resit dalam satu fail ZIP, dengan folder untuk setiap tahun dan bulan. Hantar kepada akauntan anda atau simpan dalam fail anda. Jika ada carian atau tarikh dipilih, hanya resit yang tersenarai dimasukkan.',
+      },
+      bulkAlbum: {
+        title: 'Pindahkan transaksi ke album',
+        body: 'Pilih transaksi, ketik Kemas kini dan pilih album di bawah Album untuk memindahkan semuanya sekali gus. Pilih Tiada untuk mengeluarkannya daripada album. Kumpulan hanya menerima bil yang ditambah di dalamnya.',
+      },
+      multiReceipts: {
+        title: 'Beberapa resit, PDF juga',
+        body: 'Satu transaksi atau satu amaun dalam Pelepasan Cukai kini boleh menyimpan beberapa foto dan PDF. Pilih sehingga {{count}} sekali gus, dan PDF menunjukkan pratonton halaman pertamanya.',
+      },
+    },
     groups_times_receipts: {
       title: 'Kemas kini Kumpulan dan lagi',
       groups: {
@@ -577,6 +596,8 @@ const ms = {
       open_accounts_tab: 'Buka Akaun',
       open_friend_groups: 'Buka kumpulan rakan',
       open_display_settings: 'Buka Paparan',
+      open_mcp: 'Sediakan MCP',
+      open_receipts: 'Buka Resit',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',
@@ -641,6 +662,12 @@ const ms = {
       time_coffee: 'Kopi',
       time_lunch: 'Makan tengah hari',
       time_groceries: 'Barang dapur',
+      mcp_question: 'Berapa saya belanja untuk makanan bulan lepas?',
+      mcp_answer: '{{amount}} untuk makanan bulan lepas, daripada {{count}} transaksi.',
+      mcp_proposal: 'Tambah {{title}}, {{amount}}',
+      mcp_approve: 'Luluskan',
+      clinic_visit: 'Lawatan klinik',
+      bulk_train: 'Kereta api',
       month_starts_on_payday: 'Bulan anda bermula pada hari gaji',
       excel_sheets: 'Transaksi, akaun, kategori',
       backup_working: 'Sandaran berfungsi semula',

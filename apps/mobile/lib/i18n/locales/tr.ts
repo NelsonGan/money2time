@@ -186,6 +186,25 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Yapay zekâ asistanları, fişler ve daha fazlası',
+      mcp: {
+        title: 'Yapay zekâ asistanını bağla',
+        body: 'Claude, ChatGPT ve Gemini artık MCP ile Money2Time’a bağlanabiliyor. Harcamalarını kendi sözlerinle sor ve her değişikliği kaydedilmeden önce onayla. Pro ve Cloud Sync gerekir. Ayarlar › MCP bölümünden kur.',
+      },
+      receiptsExport: {
+        title: 'Tüm fişlerini dışa aktar',
+        body: 'Fişler sayfasının üstündeki paylaş düğmesine dokunarak tüm fişleri tek bir ZIP dosyasında al; her yıl ve ay için ayrı bir klasör olur. Muhasebecine gönder ya da dosyalarına kaydet. Bir arama veya tarih seçiliyse yalnızca listedeki fişler eklenir.',
+      },
+      bulkAlbum: {
+        title: 'İşlemleri bir albüme taşı',
+        body: 'İşlemleri seç, Güncelle’ye dokun ve Albümler altında bir albüm seçerek hepsini tek seferde taşı. Albümlerinden çıkarmak için Yok’u seç. Gruplar yalnızca içlerinde eklenen faturaları alır.',
+      },
+      multiReceipts: {
+        title: 'Birden fazla fiş, PDF de',
+        body: 'Bir işlem ya da Vergi İndirimi içindeki bir tutar artık birden fazla fotoğraf ve PDF tutabiliyor. Tek seferde {{count}} taneye kadar seç; PDF ilk sayfasının önizlemesini gösterir.',
+      },
+    },
     groups_times_receipts: {
       title: 'Grup güncellemesi ve dahası',
       groups: {
@@ -578,6 +597,8 @@ const tr = {
       open_accounts_tab: 'Hesaplar sayfasını aç',
       open_friend_groups: 'Arkadaş gruplarını aç',
       open_display_settings: "Görünüm'ü aç",
+      open_mcp: 'MCP’yi kur',
+      open_receipts: 'Fişler’i aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
@@ -642,6 +663,12 @@ const tr = {
       time_coffee: 'Kahve',
       time_lunch: 'Öğle yemeği',
       time_groceries: 'Market',
+      mcp_question: 'Geçen ay yemeğe ne kadar harcadım?',
+      mcp_answer: 'Geçen ay yemeğe {{amount}}, {{count}} işlemde.',
+      mcp_proposal: '{{title}} ekle, {{amount}}',
+      mcp_approve: 'Onayla',
+      clinic_visit: 'Klinik ziyareti',
+      bulk_train: 'Tren',
       month_starts_on_payday: 'Ayın maaş gününde başlar',
       excel_sheets: 'İşlemler, hesaplar, kategoriler',
       backup_working: 'Yedekleme yeniden çalışıyor',

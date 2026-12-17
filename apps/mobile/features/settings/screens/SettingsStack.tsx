@@ -445,6 +445,8 @@ export function SettingsStack({
               onOpenReimbursements={() => props.navigation.navigate('Reimbursements')}
               onOpenFriendGroups={onOpenFriendGroups}
               onOpenDisplaySettings={() => props.navigation.navigate('DisplaySettings')}
+              onOpenMcp={() => props.navigation.navigate('Mcp')}
+              onOpenReceipts={() => props.navigation.navigate('Receipts')}
             />
           );
         }}

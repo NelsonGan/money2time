@@ -186,6 +186,25 @@ const da = {
       'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AI-assistenter, kvitteringer og mere',
+      mcp: {
+        title: 'Forbind din AI-assistent',
+        body: 'Claude, ChatGPT og Gemini kan nu forbinde til Money2Time med MCP. Spørg til dit forbrug med almindelige ord, og godkend hver ændring, før den gemmes. Det kræver Pro og Cloud Sync. Sæt det op under Indstillinger › MCP.',
+      },
+      receiptsExport: {
+        title: 'Eksportér alle dine kvitteringer',
+        body: 'Tryk på del-knappen øverst på siden Kvitteringer for at få alle kvitteringer i én ZIP-fil med en mappe for hvert år og hver måned. Send den til din revisor, eller gem den i dine filer. Med en søgning eller datoer valgt kommer kun de viste kvitteringer med.',
+      },
+      bulkAlbum: {
+        title: 'Flyt transaktioner til et album',
+        body: 'Vælg transaktioner, tryk på Opdater, og vælg et album under Album for at flytte dem alle på én gang. Vælg Ingen for at tage dem ud af deres album. Grupper tager kun regninger, der er tilføjet i dem.',
+      },
+      multiReceipts: {
+        title: 'Flere kvitteringer, også PDF',
+        body: 'En transaktion eller et beløb i Skattefradrag kan nu gemme flere fotos og PDF-filer. Vælg op til {{count}} ad gangen, og en PDF viser et eksempel på sin første side.',
+      },
+    },
     groups_times_receipts: {
       title: 'Grupper og mere',
       groups: {
@@ -578,6 +597,8 @@ const da = {
       open_accounts_tab: 'Åbn Konti',
       open_friend_groups: 'Åbn vennegrupper',
       open_display_settings: 'Åbn Visning',
+      open_mcp: 'Opsæt MCP',
+      open_receipts: 'Åbn Kvitteringer',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',
@@ -642,6 +663,12 @@ const da = {
       time_coffee: 'Kaffe',
       time_lunch: 'Frokost',
       time_groceries: 'Dagligvarer',
+      mcp_question: 'Hvor meget brugte jeg på mad sidste måned?',
+      mcp_answer: '{{amount}} på mad sidste måned, fordelt på {{count}} transaktioner.',
+      mcp_proposal: 'Tilføj {{title}}, {{amount}}',
+      mcp_approve: 'Godkend',
+      clinic_visit: 'Lægebesøg',
+      bulk_train: 'Tog',
       month_starts_on_payday: 'Din måned starter på lønningsdagen',
       excel_sheets: 'Transaktioner, konti, kategorier',
       backup_working: 'Backup virker igen',

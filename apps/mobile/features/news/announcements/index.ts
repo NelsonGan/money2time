@@ -28,6 +28,7 @@ import { locationTaggingAnnouncement } from './027_location_tagging';
 import { groupsTabAnnouncement } from './028_groups_tab';
 import { taxReliefAnnouncement } from './029_tax_relief';
 import { groupsTimesReceiptsAnnouncement } from './030_groups_times_receipts';
+import { assistantsReceiptsAlbumsAnnouncement } from './031_assistants_receipts_albums';
 
 export const FEATURE_ANNOUNCEMENTS = [
   homeWidgetsAnnouncement,
@@ -60,4 +61,5 @@ export const FEATURE_ANNOUNCEMENTS = [
   groupsTabAnnouncement,
   taxReliefAnnouncement,
   groupsTimesReceiptsAnnouncement,
+  assistantsReceiptsAlbumsAnnouncement,
 ] as const;
