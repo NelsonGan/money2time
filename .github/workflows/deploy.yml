@@ -15,13 +15,12 @@ name: CI / CD
 # from the pnpm store cache in .github/actions/node-deps, and `test` is the
 # one check that says all three passed.
 #
-# A push to main that changes the app ships it one of two ways per platform
-# (README: OTA updates). When a store build with the commit's fingerprint is
-# registered (.github/scripts/ota-decide.sh), `ota` deploys the JavaScript as a
-# signed HotUpdater bundle to the production channel; otherwise `deploy` cuts
-# an EAS store build as before, and `register` records it so later pushes with
-# the same native code go out as OTA. Either way, a merge to main ships to
-# users: merging stays the user's decision.
+# A push to main that changes the app cuts an EAS store build of both platforms
+# (`deploy`), and `register` records each submitted build's fingerprint. An OTA
+# never ships on a push: only a dispatch with `profile: ota` deploys main's
+# JavaScript as a signed HotUpdater bundle to the production channel (`ota`),
+# and only when a recorded store build has the commit's fingerprint
+# (.github/scripts/ota-decide.sh; README: OTA updates).
 
 # Give each run a clear title in the Actions list so production, PR, manual,
 # and branch runs are easy to tell apart at a glance.
@@ -245,9 +244,9 @@ jobs:
       - name: Run tests
         run: pnpm test
 
-      # fingerprint.json is what decides whether a merge ships as an OTA or
-      # a store build (`plan`), and the fingerprint every store build embeds.
-      # A native change that does not update it would go out as an OTA to
+      # fingerprint.json is the fingerprint every store build embeds and that
+      # an OTA dispatch checks against the recorded store builds (`plan`). A
+      # native change that does not update it could go out as an OTA to
       # binaries without that native code, so a stale file fails here.
       - name: Check that fingerprint.json is current
         run: ../../.github/scripts/check-fingerprint.sh
@@ -304,14 +303,12 @@ jobs:
   # store build after merge. It runs beside `checks` and `lint`, one runner
   # per platform: bundling both on one runner took about twice as long.
   #
-  # On a push to main that changes the app it always bundles: the `ota` job
-  # waits for it before publishing, so a commit Metro cannot bundle never goes
-  # out over the air. A push that changes only this workflow keeps the Metro
-  # cache warm for the pull requests that branch from main (a pull request can
-  # read a cache saved by its own earlier runs or by main, never by another
-  # pull request): when the cache for this key already exists the job stops
-  # after looking it up, and when it does not, the job bundles and saves it.
-  # The store build does not wait for it; it bundles again itself.
+  # On a push to main it only keeps the Metro cache warm for the pull requests
+  # that branch from main (a pull request can read a cache saved by its own
+  # earlier runs or by main, never by another pull request): when the cache
+  # for this key already exists the job stops after looking it up, and when it
+  # does not, the job bundles and saves it. The store build does not wait for
+  # it either way; it bundles again itself, and so does an OTA deploy.
   bundle:
     name: Bundle (${{ matrix.platform }})
     needs: changes
@@ -353,25 +350,24 @@ jobs:
       # them starts a new cache; otherwise it is saved once and reused as it
       # is, so it is not uploaded again on every run. The files changed since
       # it was saved are transformed again each run, which takes seconds. A
-      # push that does not change the app only looks the cache up (see
-      # above), it does not download it.
+      # push only looks the cache up (see above), it does not download it.
       - name: Restore Metro cache
         id: metro
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/metro-cache
           key: metro-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
-          lookup-only: ${{ github.event_name == 'push' && needs.changes.outputs.app != 'true' }}
+          lookup-only: ${{ github.event_name == 'push' }}
 
       - name: Set up dependencies
-        if: github.event_name == 'pull_request' || needs.changes.outputs.app == 'true' || steps.metro.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
           node-version: 24
 
       - name: Bundle app
-        if: github.event_name == 'pull_request' || needs.changes.outputs.app == 'true' || steps.metro.outputs.cache-hit != 'true'
+        if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
         env:
           EXPO_METRO_CACHE_OUTPUT_DIR: ${{ runner.temp }}/metro-cache
         run: pnpm exec expo export --platform ${{ matrix.platform }} --output-dir "$RUNNER_TEMP/expo-export"
@@ -438,7 +434,7 @@ jobs:
     # workflow has always worked this way; checks that passed on the pull
     # request almost never fail on `main`, and two app merges close together
     # are much more common, where replacing the older build is what saves time.
-    # An OTA deploy waits for the checks before it uploads anything (`ota`).
+    # An OTA dispatch waits for the checks before it uploads anything (`ota`).
     needs: changes
     # A push to main only ships when something in the push can reach the
     # binary — a Worker-only or docs-only merge stops here. Manual dispatch
@@ -455,10 +451,10 @@ jobs:
       ota: ${{ steps.matrix.outputs.ota }}
       release: ${{ steps.newer.outputs.release || 'true' }}
     steps:
-      # The app and its lockfile: deciding needs the fingerprint, which hashes
-      # the native packages in node_modules and the files hot-updater.config.ts
-      # lists, and the HotUpdater CLI. Fetched without the blobs of history,
-      # for the newer-release check below.
+      # The app and its lockfile: an OTA dispatch needs the fingerprint, which
+      # hashes the native packages in node_modules and the files
+      # hot-updater.config.ts lists, and the HotUpdater CLI. Fetched without
+      # the blobs of history, for the newer-release check below.
       - name: Check out repository
         uses: actions/checkout@v5
         with:
@@ -470,15 +466,16 @@ jobs:
             patches
 
       - name: Set up dependencies
-        if: github.event_name == 'push' || github.event.inputs.profile == 'ota'
+        if: github.event.inputs.profile == 'ota'
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
           node-version: 24
 
-      # A push: per platform, an OTA when a submitted store build has this
-      # fingerprint, else a store build. A dispatch: what it asked for, and an
-      # OTA dispatch only when such a build exists (else nothing could take it).
+      # A push: a store build of both platforms. An OTA never ships on a push,
+      # only on a dispatch that asks for one, and only when a submitted store
+      # build has this commit's fingerprint (else no installed app could take
+      # it). Any other dispatch: the store build it asked for.
       - name: Decide how each platform ships
         id: matrix
         shell: bash
@@ -487,9 +484,9 @@ jobs:
           EVENT: ${{ github.event_name }}
           PROFILE: ${{ github.event.inputs.profile }}
           PLATFORM: ${{ github.event.inputs.platform }}
-          # A D1 Read token, and only on main: no run of another branch gets
-          # it, and it cannot write anything.
-          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.OTA_D1_READ_TOKEN || '' }}
+          # A D1 Read token, only for an OTA dispatch on main: no run of
+          # another branch gets it, and it cannot write anything.
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && github.event.inputs.profile == 'ota' && secrets.OTA_D1_READ_TOKEN || '' }}
         run: |
           set -euo pipefail
           store=()
@@ -502,13 +499,7 @@ jobs:
             fi
           }
           if [ "$EVENT" = push ]; then
-            for platform in ios android; do
-              if [ "$(../../.github/scripts/ota-decide.sh "$platform")" = ota ]; then
-                ota+=("\"$platform\"")
-              else
-                store+=("$(entry "$platform")")
-              fi
-            done
+            store+=("$(entry ios)" "$(entry android)")
           elif [ "$PROFILE" = ota ]; then
             if [ "$GITHUB_REF" != refs/heads/main ]; then
               echo "::error::OTA bundles deploy only from main (got $GITHUB_REF)."
@@ -534,8 +525,8 @@ jobs:
       # got here after the newer one, it would cancel the build of the newer
       # code. When main has already moved on with an app change, the newer run
       # ships this commit too, and this one stands down. Last in this job, so
-      # the window before `deploy` starts is seconds; `ota` checks again just
-      # before it deploys. Fails open: a store build is always safe to cut.
+      # the window before `deploy` starts is seconds. Fails open: a store build
+      # is always safe to cut.
       - name: Check for a newer app change on main
         id: newer
         if: github.event_name == 'push'
@@ -889,7 +880,7 @@ jobs:
 
       # Hands the submitted binary to `register`, which records it as this
       # fingerprint's store build. Only after a submit that worked: a build the
-      # store never got must not make later pushes go out as OTA. Sealed first
+      # store never got must not let an OTA dispatch target it. Sealed first
       # (.github/scripts/store-build-handoff.sh): this repository is public, and
       # anyone signed in to GitHub could download a plain run artifact.
       - name: Seal the submitted build for registration
@@ -906,8 +897,8 @@ jobs:
           if-no-files-found: error
 
   # Records each submitted store build: its fingerprint in the OTA database's
-  # money2time_store_builds table, which `plan` reads to send later pushes
-  # with the same native code out as OTA bundles, and the binary in
+  # money2time_store_builds table, which `plan` reads before an OTA dispatch
+  # to check that installed apps can take the bundle, and the binary in
   # HotUpdater's registry (`native-build import`), whose built-in JavaScript the
   # first OTA after a fresh install patches from. In the `ota` environment,
   # which only main can use and which holds the D1 write token, the R2 keys and
@@ -1011,7 +1002,7 @@ jobs:
             exit 1
           fi
           if ! jq -e --arg f "$fingerprint" '.fingerprintCandidates | index($f)' <<<"$artifact" > /dev/null; then
-            echo "::error::The submitted $PLATFORM binary does not carry fingerprint.json's fingerprint ($fingerprint); not recording it, so pushes keep cutting store builds."
+            echo "::error::The submitted $PLATFORM binary does not carry fingerprint.json's fingerprint ($fingerprint); not recording it, so an OTA dispatch of this native code is refused."
             exit 1
           fi
           ../../.github/scripts/ota-store-builds.sh record "$PLATFORM" "$fingerprint" \
@@ -1023,9 +1014,9 @@ jobs:
           fi
           rm -rf "$RUNNER_TEMP/store-build" "$RUNNER_TEMP/sealed"
 
-  # Deploys the commit's JavaScript to the production channel as a signed
-  # HotUpdater bundle, for each platform `plan` found a store build with this
-  # fingerprint. The bundle is built inside the EAS production environment
+  # Deploys main's JavaScript to the production channel as a signed HotUpdater
+  # bundle. Only a dispatch with `profile: ota` runs it, never a push, and only
+  # when `plan` found a store build with this fingerprint. The bundle is built inside the EAS production environment
   # (`eas env:exec`), so it inlines the same EXPO_PUBLIC_* values as the store
   # build, the HotUpdater client key among them. Devices find it at their next
   # check, download it in the background and run it at their next launch; a
@@ -1100,39 +1091,32 @@ jobs:
       # An OTA reaches devices within a minute, so a commit whose checks fail
       # must never get this far: the jobs `Test` reports on, waited for by name
       # (`Test` itself does not exist until they finish). A dispatch skips the
-      # Metro bundle jobs, as `Test` does.
+      # Metro bundle jobs, as `Test` does; the deploy bundles with Metro itself
+      # and stops before uploading if that fails.
       - name: Wait for the checks
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT" = push ]; then
-            .github/scripts/wait-for-jobs.sh Checks Lint "Bundle (ios)" "Bundle (android)"
-          else
-            .github/scripts/wait-for-jobs.sh Checks Lint
-          fi
+        run: .github/scripts/wait-for-jobs.sh Checks Lint
 
-      # Inside this platform's concurrency group, right before uploading: a run
-      # that waited here behind a newer one must not replace the newer bundle.
-      # Fails closed, unlike `plan`: an OTA of an older commit is never safe.
-      # Dispatches and re-runs too: a re-run of an older run, or a dispatch that
-      # waited here, would otherwise publish older JavaScript as the newest
-      # release. Rolling back is ota.yml's job (disable the newer bundle).
+      # Inside this platform's concurrency group, right before uploading: a
+      # dispatch that waited here behind a newer one, or a re-run of an older
+      # one, must not publish older JavaScript as the newest release. Fails
+      # closed, unlike `plan`, and fails the run so the refusal is visible: an
+      # OTA of an older commit is never safe. Rolling back is ota.yml's job
+      # (disable the newer bundle).
       - name: Check that main has not moved on
-        id: fresh
         working-directory: .
         run: |
           rc=0
           .github/scripts/newer-app-change.sh || rc=$?
           case $rc in
-            0) echo "::notice::main has newer app changes; their run ships this commit too. Not deploying."; echo "deploy=false" >> "$GITHUB_OUTPUT" ;;
-            1) echo "deploy=true" >> "$GITHUB_OUTPUT" ;;
+            0) echo "::error::main has newer app changes since this commit, so it is not deployed. Dispatch again to ship main as it is now."; exit 1 ;;
+            1) ;;
             *) echo "::error::Could not compare this commit with main, so it is not deployed."; exit 1 ;;
           esac
 
       - name: Deploy the bundle
-        if: steps.fresh.outputs.deploy != 'false'
         env:
           PLATFORM: ${{ matrix.platform }}
           ROLLOUT: ${{ steps.rollout.outputs.percent }}

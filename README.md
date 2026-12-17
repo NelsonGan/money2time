@@ -674,20 +674,25 @@ what it gates and what off means.
 
 The app's JavaScript updates over the air through [HotUpdater](https://hot-updater.dev) 1.2.5, self-hosted on this Cloudflare account. Every `hot-updater` / `@hot-updater/*` package (the app's and the OTA Worker's) is pinned to the same exact version; `__tests__/build/appConfig.test.ts` fails when they drift. `expo-updates` is gone: its launch path ran before React Native got a bundle, and when its cache resolution failed (`Launch asset not found for update`) hundreds of users sat on the native splash through 1.3.3–1.4.3, so production never took OTA under it.
 
-**Agents: never push a hot update unless the user asks for it in that conversation.** No `hot-updater deploy`, no rollout change, no enabling, promoting or force-updating a bundle, and no dispatching `deploy.yml` with `profile: ota` or `ota.yml`. A merge to `main` ships an OTA or a store build, so merging stays the user's decision too.
+**Agents: never push a hot update unless the user asks for it in that conversation.** No `hot-updater deploy`, no rollout change, no enabling, promoting or force-updating a bundle, and no dispatching `deploy.yml` with `profile: ota` or `ota.yml`. A merge to `main` cuts store builds, so merging stays the user's decision too.
 
 ### How a release ships
 
-A push to `main` that changes the app decides per platform in `deploy.yml`'s `plan` job (`.github/scripts/ota-decide.sh`):
+**A merge never ships an OTA.** A push to `main` that changes the app cuts iOS and Android store builds (`deploy.yml`'s `deploy`), exactly as before HotUpdater. An OTA goes out only when someone dispatches one by hand:
 
-| The commit's fingerprint (`apps/mobile/fingerprint.json`)    | What ships                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A submitted store build has it                               | `ota`: after `Checks`, `Lint` and both `Bundle` jobs pass, and only if `main` has no newer app change, a signed bundle goes to the `production` channel, built inside `eas env:exec production` so it inlines the store build's `EXPO_PUBLIC_*` values, and its Hermes source map goes to PostHog.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| No registered build has it, or the lookup or the file is off | `deploy`: the EAS store build and submit, as before. `register` then opens the binary (`deploy` seals it with `.github/keys/store-build-handoff.pem`, since run artifacts of a public repository are downloadable) and records its fingerprint in the `money2time_store_builds` table of the OTA database (`.github/scripts/ota-store-builds.sh`), so later pushes with the same native code ship as OTA, and imports it into HotUpdater (`native-build import`), which makes its JavaScript the patch base for the first OTA after a fresh install. HotUpdater 1.2.5 refuses to import this app's Android builds (`AMBIGUOUS_FINGERPRINT`: their dex holds other SHA-256 strings), so an Android install's first OTA downloads the whole Hermes bundle rather than a patch; assets are still reused. |
+```sh
+gh workflow run deploy.yml -f profile=ota -f platform=ios                  # main, at OTA_ROLLOUT_PERCENT
+gh workflow run deploy.yml -f profile=ota -f platform=android -f rollout=100
+```
 
-The first merge after HotUpdater landed has no recorded build, so it cuts store builds. A version bump in `app.json` changes the fingerprint (below), so it does too. A build counts once it is submitted, not once it is approved: if Apple or Google rejects it, later pushes still go out as OTA bundles that only that build would take, so cut a new store build by hand (`deploy.yml`, `profile: production`).
+(or Actions → CI / CD → Run workflow, profile `ota`). The dispatch deploys the current `main` to one platform:
 
-A dispatch of `deploy.yml` with `profile: ota` deploys the current `main` to one platform; `profile: production` still cuts one platform's store build.
+1. `plan` checks that a submitted store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`, reading the `money2time_store_builds` table). If none has, no installed app could take the bundle, so the run fails and nothing ships: that commit needs a store build.
+2. `ota` waits for `Checks` and `Lint`, refuses if `main` has moved on since the dispatch, then deploys a signed bundle to the `production` channel. It is built inside `eas env:exec production`, so it inlines the store build's `EXPO_PUBLIC_*` values, and its Hermes source map goes to PostHog.
+
+Each submitted store build is recorded for step 1 by `register`: it opens the binary (`deploy` seals it with `.github/keys/store-build-handoff.pem`, since run artifacts of a public repository are downloadable), records its fingerprint in the OTA database (`.github/scripts/ota-store-builds.sh`), and imports it into HotUpdater (`native-build import`), which makes its JavaScript the patch base for the first OTA after a fresh install. HotUpdater 1.2.5 refuses to import this app's Android builds (`AMBIGUOUS_FINGERPRINT`: their dex holds other SHA-256 strings), so an Android install's first OTA downloads the whole Hermes bundle rather than a patch; assets are still reused.
+
+So an OTA is for shipping `main`'s JavaScript to people on the current store version before the next store build reaches them, a fix that cannot wait for review, say. A build counts once it is submitted, not once it is approved: if Apple or Google rejects it, an OTA dispatch would target a build nobody has, so cut a new store build first (`deploy.yml`, `profile: production`).
 
 ### What needs a store build
 
@@ -704,7 +709,7 @@ Builds embed the bundle-signing public key (`apps/mobile/keys/hot-updater-public
 
 ### Rollout and rollback
 
-Each bundle starts at the `OTA_ROLLOUT_PERCENT` repository variable (else 20%, or `rollout` on a dispatch). Devices keep their cohort, so raising a rollout only adds devices. From GitHub, with no credentials on the laptop (`ota.yml`, main only):
+Each bundle starts at the dispatch's `rollout`, else the `OTA_ROLLOUT_PERCENT` repository variable, else 20%. Devices keep their cohort, so raising a rollout only adds devices. From GitHub, with no credentials on the laptop (`ota.yml`, main only):
 
 ```sh
 gh workflow run ota.yml -f action=list -f platform=ios
