@@ -17,8 +17,9 @@ function assistantGuide(name: string, steps: TutorialStep[]): Tutorial {
   return {
     id: `connect-${name.toLowerCase()}`,
     category: 'data',
+    assistant: name,
     title: `Connect ${name}`,
-    summary: `Set up Money2Time on the ${name} website in your phone’s browser. Turn on Cloud Sync with Pro and let it finish syncing first.`,
+    summary: `Connect Money2Time on the ${name} website using your phone’s browser.`,
     keywords: ['MCP', 'AI', 'assistant', 'connector', 'plugin', 'OAuth'],
     pro: true,
     steps: [
@@ -30,8 +31,8 @@ function assistantGuide(name: string, steps: TutorialStep[]): Tutorial {
       },
       {
         ...capture('access', 730),
-        title: 'Check the destination and access',
-        body: `Check that the destination belongs to ${name}. The example shows Claude. Read only shares all personal Cloud Sync records without allowing edits. If you agree, tap Allow access, then ask ${name} for your Money2Time balances.`,
+        title: 'Choose your access level',
+        body: `Check that the destination belongs to ${name}.${name === 'Claude' ? '' : ' The example shows Claude.'} Select Read only to share all personal Cloud Sync records without allowing edits. If you agree, tap Allow access and ask ${name} for your Money2Time balances.`,
       },
     ],
   };
@@ -169,7 +170,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
     {
       ...capture('claude-add', 188),
       title: 'Open Your plugins in Claude',
-      body: 'Open this website in your phone’s browser, sign in and tap Add.',
+      body: 'Turn on Cloud Sync with Pro and wait for it to finish. Open this website in your phone’s browser, sign in and tap Add.',
       website: 'https://claude.ai/plugins/yours',
     },
     {
@@ -183,29 +184,11 @@ export const DATA_TUTORIALS: Tutorial[] = [
       body: `Paste ${server} into Server URL. Review the warning and tap Continue if you trust the connector. If prompted, name it Money2Time and tap Connect.`,
     },
   ]),
-  assistantGuide('Gemini', [
-    {
-      ...capture('gemini-add', 223),
-      title: 'Open Connectors in Gemini',
-      body: 'Open this website in your phone’s browser, sign in and tap + at the top right.',
-      website: 'https://gemini.google.com/customize/connectors',
-    },
-    {
-      ...capture('gemini-url', 448),
-      title: 'Enter the server URL',
-      body: `Paste ${server} into MCP Server URL. Check that it ends in /mcp, then tap Next.`,
-    },
-    {
-      ...capture('gemini-review', 376),
-      title: 'Review the permissions',
-      body: 'Check the server address and Google account, then scroll through the permissions. If you agree, tick the box and tap Connect.',
-    },
-  ]),
   assistantGuide('ChatGPT', [
     {
       ...capture('chatgpt-add', 178),
       title: 'Open Plugins in ChatGPT',
-      body: 'Open this website in your phone’s browser, sign in and tap Add.',
+      body: 'Turn on Cloud Sync with Pro and wait for it to finish. Open this website in your phone’s browser, sign in and tap Add.',
       website: 'https://chatgpt.com/plugins',
     },
     {
@@ -222,6 +205,24 @@ export const DATA_TUTORIALS: Tutorial[] = [
       ...capture('chatgpt-review', 349),
       title: 'Review the risks',
       body: 'Scroll down and read the warning. If you agree, tick I understand and want to continue, then tap Create as a plugin. Choose Connect if prompted.',
+    },
+  ]),
+  assistantGuide('Gemini', [
+    {
+      ...capture('gemini-add', 223),
+      title: 'Open Connectors in Gemini',
+      body: 'Turn on Cloud Sync with Pro and wait for it to finish. Open this website in your phone’s browser, sign in and tap + at the top right.',
+      website: 'https://gemini.google.com/customize/connectors',
+    },
+    {
+      ...capture('gemini-url', 448),
+      title: 'Enter the server URL',
+      body: `Paste ${server} into MCP Server URL. Check that it ends in /mcp, then tap Next.`,
+    },
+    {
+      ...capture('gemini-review', 376),
+      title: 'Review the permissions',
+      body: 'Check the server address and Google account, then scroll through the permissions. If you agree, tick the box and tap Connect.',
     },
   ]),
 ];

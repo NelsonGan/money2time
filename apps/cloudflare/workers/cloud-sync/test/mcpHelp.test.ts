@@ -18,6 +18,20 @@ test('every topic is well formed and points at real tutorials', () => {
   }
 });
 
+test('assistant setup help links each tutorial to the matching website', () => {
+  const topic = topics.find((entry) => entry.id === 'mcp-connect-assistant');
+  const websites = {
+    'connect-claude': 'https://claude.ai/plugins/yours',
+    'connect-chatgpt': 'https://chatgpt.com/plugins',
+    'connect-gemini': 'https://gemini.google.com/customize/connectors',
+  };
+  assert.deepEqual(topic?.tutorials, Object.keys(websites));
+  for (const [id, url] of Object.entries(websites)) {
+    const guide = tutorials.find((entry) => entry.id === id);
+    assert.ok(guide?.steps[0][1].includes(url), id);
+  }
+});
+
 // Questions people ask about the app, and a topic or tutorial that must be
 // among the first three answers. A regression here means a question that used
 // to find its answer no longer does.

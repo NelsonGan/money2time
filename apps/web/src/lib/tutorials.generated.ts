@@ -37,6 +37,8 @@ export type Tutorial = {
   title: string;
   summary: string;
   keywords: string[];
+  /** Assistant setup guides also appear on the MCP screen and /assistants. */
+  assistant?: string;
   /** Set when the feature only exists on one platform. */
   platform?: "ios";
   /** Set when the feature needs Pro. */
@@ -2026,8 +2028,9 @@ export const TUTORIALS: Tutorial[] = [
     {
       "id": "connect-claude",
       "category": "data",
+      "assistant": "Claude",
       "title": "Connect Claude",
-      "summary": "Set up Money2Time on the Claude website in your phone’s browser. Turn on Cloud Sync with Pro and let it finish syncing first.",
+      "summary": "Connect Money2Time on the Claude website using your phone’s browser.",
       "keywords": [
         "MCP",
         "AI",
@@ -2046,7 +2049,7 @@ export const TUTORIALS: Tutorial[] = [
             "width": 390
           },
           "title": "Open Your plugins in Claude",
-          "body": "Open this website in your phone’s browser, sign in and tap Add.",
+          "body": "Turn on Cloud Sync with Pro and wait for it to finish. Open this website in your phone’s browser, sign in and tap Add.",
           "website": "https://claude.ai/plugins/yours"
         },
         {
@@ -2086,84 +2089,17 @@ export const TUTORIALS: Tutorial[] = [
             "height": 730,
             "width": 390
           },
-          "title": "Check the destination and access",
-          "body": "Check that the destination belongs to Claude. The example shows Claude. Read only shares all personal Cloud Sync records without allowing edits. If you agree, tap Allow access, then ask Claude for your Money2Time balances."
-        }
-      ]
-    },
-    {
-      "id": "connect-gemini",
-      "category": "data",
-      "title": "Connect Gemini",
-      "summary": "Set up Money2Time on the Gemini website in your phone’s browser. Turn on Cloud Sync with Pro and let it finish syncing first.",
-      "keywords": [
-        "MCP",
-        "AI",
-        "assistant",
-        "connector",
-        "plugin",
-        "OAuth"
-      ],
-      "pro": true,
-      "steps": [
-        {
-          "image": null,
-          "screenshot": {
-            "url": "https://media.money2time.com/guides/mcp/2026-12-17/gemini-add.webp",
-            "height": 223,
-            "width": 390
-          },
-          "title": "Open Connectors in Gemini",
-          "body": "Open this website in your phone’s browser, sign in and tap + at the top right.",
-          "website": "https://gemini.google.com/customize/connectors"
-        },
-        {
-          "image": null,
-          "screenshot": {
-            "url": "https://media.money2time.com/guides/mcp/2026-12-17/gemini-url.webp",
-            "height": 448,
-            "width": 390
-          },
-          "title": "Enter the server URL",
-          "body": "Paste https://mcp.money2time.com/mcp into MCP Server URL. Check that it ends in /mcp, then tap Next."
-        },
-        {
-          "image": null,
-          "screenshot": {
-            "url": "https://media.money2time.com/guides/mcp/2026-12-17/gemini-review.webp",
-            "height": 376,
-            "width": 390
-          },
-          "title": "Review the permissions",
-          "body": "Check the server address and Google account, then scroll through the permissions. If you agree, tick the box and tap Connect."
-        },
-        {
-          "image": null,
-          "screenshot": {
-            "url": "https://media.money2time.com/guides/mcp/2026-12-17/sign-in.webp",
-            "height": 446,
-            "width": 390
-          },
-          "title": "Sign in to Money2Time",
-          "body": "When mcp.money2time.com opens, sign in with your Cloud Sync account. If you’re already signed in, check the email on the next screen."
-        },
-        {
-          "image": null,
-          "screenshot": {
-            "url": "https://media.money2time.com/guides/mcp/2026-12-17/access.webp",
-            "height": 730,
-            "width": 390
-          },
-          "title": "Check the destination and access",
-          "body": "Check that the destination belongs to Gemini. The example shows Claude. Read only shares all personal Cloud Sync records without allowing edits. If you agree, tap Allow access, then ask Gemini for your Money2Time balances."
+          "title": "Choose your access level",
+          "body": "Check that the destination belongs to Claude. Select Read only to share all personal Cloud Sync records without allowing edits. If you agree, tap Allow access and ask Claude for your Money2Time balances."
         }
       ]
     },
     {
       "id": "connect-chatgpt",
       "category": "data",
+      "assistant": "ChatGPT",
       "title": "Connect ChatGPT",
-      "summary": "Set up Money2Time on the ChatGPT website in your phone’s browser. Turn on Cloud Sync with Pro and let it finish syncing first.",
+      "summary": "Connect Money2Time on the ChatGPT website using your phone’s browser.",
       "keywords": [
         "MCP",
         "AI",
@@ -2182,7 +2118,7 @@ export const TUTORIALS: Tutorial[] = [
             "width": 390
           },
           "title": "Open Plugins in ChatGPT",
-          "body": "Open this website in your phone’s browser, sign in and tap Add.",
+          "body": "Turn on Cloud Sync with Pro and wait for it to finish. Open this website in your phone’s browser, sign in and tap Add.",
           "website": "https://chatgpt.com/plugins"
         },
         {
@@ -2232,8 +2168,77 @@ export const TUTORIALS: Tutorial[] = [
             "height": 730,
             "width": 390
           },
-          "title": "Check the destination and access",
-          "body": "Check that the destination belongs to ChatGPT. The example shows Claude. Read only shares all personal Cloud Sync records without allowing edits. If you agree, tap Allow access, then ask ChatGPT for your Money2Time balances."
+          "title": "Choose your access level",
+          "body": "Check that the destination belongs to ChatGPT. The example shows Claude. Select Read only to share all personal Cloud Sync records without allowing edits. If you agree, tap Allow access and ask ChatGPT for your Money2Time balances."
+        }
+      ]
+    },
+    {
+      "id": "connect-gemini",
+      "category": "data",
+      "assistant": "Gemini",
+      "title": "Connect Gemini",
+      "summary": "Connect Money2Time on the Gemini website using your phone’s browser.",
+      "keywords": [
+        "MCP",
+        "AI",
+        "assistant",
+        "connector",
+        "plugin",
+        "OAuth"
+      ],
+      "pro": true,
+      "steps": [
+        {
+          "image": null,
+          "screenshot": {
+            "url": "https://media.money2time.com/guides/mcp/2026-12-17/gemini-add.webp",
+            "height": 223,
+            "width": 390
+          },
+          "title": "Open Connectors in Gemini",
+          "body": "Turn on Cloud Sync with Pro and wait for it to finish. Open this website in your phone’s browser, sign in and tap + at the top right.",
+          "website": "https://gemini.google.com/customize/connectors"
+        },
+        {
+          "image": null,
+          "screenshot": {
+            "url": "https://media.money2time.com/guides/mcp/2026-12-17/gemini-url.webp",
+            "height": 448,
+            "width": 390
+          },
+          "title": "Enter the server URL",
+          "body": "Paste https://mcp.money2time.com/mcp into MCP Server URL. Check that it ends in /mcp, then tap Next."
+        },
+        {
+          "image": null,
+          "screenshot": {
+            "url": "https://media.money2time.com/guides/mcp/2026-12-17/gemini-review.webp",
+            "height": 376,
+            "width": 390
+          },
+          "title": "Review the permissions",
+          "body": "Check the server address and Google account, then scroll through the permissions. If you agree, tick the box and tap Connect."
+        },
+        {
+          "image": null,
+          "screenshot": {
+            "url": "https://media.money2time.com/guides/mcp/2026-12-17/sign-in.webp",
+            "height": 446,
+            "width": 390
+          },
+          "title": "Sign in to Money2Time",
+          "body": "When mcp.money2time.com opens, sign in with your Cloud Sync account. If you’re already signed in, check the email on the next screen."
+        },
+        {
+          "image": null,
+          "screenshot": {
+            "url": "https://media.money2time.com/guides/mcp/2026-12-17/access.webp",
+            "height": 730,
+            "width": 390
+          },
+          "title": "Choose your access level",
+          "body": "Check that the destination belongs to Gemini. The example shows Claude. Select Read only to share all personal Cloud Sync records without allowing edits. If you agree, tap Allow access and ask Gemini for your Money2Time balances."
         }
       ]
     }

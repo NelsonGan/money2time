@@ -132,6 +132,8 @@ export type Tutorial = {
   title: string;
   summary: string;
   keywords: string[];
+  /** Assistant setup guides also appear on the MCP screen and /assistants. */
+  assistant?: string;
   /** Set when the feature only exists on one platform. */
   platform?: "ios";
   /** Set when the feature needs Pro. */

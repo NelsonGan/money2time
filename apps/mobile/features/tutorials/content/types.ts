@@ -59,6 +59,8 @@ export interface Tutorial {
   summary: string;
   /** Words a user might search for that the copy above does not already contain. */
   keywords: string[];
+  /** Assistant setup guides also appear on the MCP screen and /assistants. */
+  assistant?: string;
   /** Set when the feature only exists on one platform, so the row can say so. */
   platform?: 'ios';
   /** Set when the feature needs Pro, so the row can badge it. */

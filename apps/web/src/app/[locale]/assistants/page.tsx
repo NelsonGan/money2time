@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { pageAlternates, pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
+import { TUTORIALS } from "@/lib/tutorials";
 
 /*
  * The public guide to the MCP connector, which the Claude, ChatGPT and Gemini
@@ -109,17 +110,17 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
               <li>An assistant that supports remote MCP connectors with sign-in, such as Claude, ChatGPT or Gemini.</li>
             </ul>
             <p>
-              Copy the server address below, or tap it in Money2Time under Settings → Data → MCP.
+              Copy the server address below, or use the copy button in Money2Time under Settings → Data → MCP.
             </p>
             <code className="block select-all break-all rounded-xl border border-border bg-card p-3 text-sm text-foreground">{SERVER_URL}</code>
           </Section>
 
           <Section title="Connect your assistant">
-            <p>Set up the connection on your assistant’s website in your phone’s browser. Choose a step-by-step tutorial with screenshots.</p>
+            <p>Use your phone’s browser to set up the connection on your assistant’s website. Choose a tutorial to see each step.</p>
             <ul className="list-disc space-y-2 pl-5">
-              <li><Link className={link} href="/tutorials/connect-claude">Connect Claude</Link></li>
-              <li><Link className={link} href="/tutorials/connect-gemini">Connect Gemini</Link></li>
-              <li><Link className={link} href="/tutorials/connect-chatgpt">Connect ChatGPT</Link></li>
+              {TUTORIALS.filter((tutorial) => tutorial.assistant).map(({ id, title }) => (
+                <li key={id}><Link className={link} href={`/tutorials/${id}`}>{title}</Link></li>
+              ))}
             </ul>
           </Section>
 

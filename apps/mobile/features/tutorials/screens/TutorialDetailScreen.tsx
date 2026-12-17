@@ -98,7 +98,7 @@ export function TutorialDetailScreen({ id, onBack }: TutorialDetailScreenProps) 
           <Text variant="body" className="text-foreground font-semibold">
             {step.title}
           </Text>
-          <Text selectable variant="caption" tone="muted">
+          <Text selectable={!!step.screenshot} variant="caption" tone="muted">
             {step.body}
           </Text>
           {website ? (

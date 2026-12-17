@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 
 import { AI_LINKS, openAssistant } from '~/features/settings/lib/assistantLinks';
+import { TUTORIALS } from '~/features/tutorials/content/tutorials';
 
 jest.mock('react-native', () => ({
   Linking: { canOpenURL: jest.fn(), openURL: jest.fn() },
@@ -11,6 +12,11 @@ describe('assistant shortcuts', () => {
     jest.resetAllMocks();
     jest.mocked(Linking.canOpenURL).mockResolvedValue(false);
     jest.mocked(Linking.openURL).mockResolvedValue(undefined);
+  });
+
+  it('lists the MCP tutorials in the same order as the assistant shortcuts', () => {
+    const guides = TUTORIALS.filter((tutorial) => tutorial.assistant);
+    expect(guides.map((guide) => guide.assistant)).toEqual(AI_LINKS.map((link) => link.label));
   });
 
   it('opens the official websites when apps are unavailable', async () => {

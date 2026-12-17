@@ -80,7 +80,10 @@ describe('tutorial catalog', () => {
     ['chatgpt', 'https://chatgpt.com/plugins'],
   ])('links the %s MCP guide to the setup website and shows every step', (name, website) => {
     const guide = getTutorial('connect-' + name);
+    expect(guide?.assistant?.toLowerCase()).toBe(name);
     expect(guide?.steps[0].website).toBe(website);
+    expect(guide?.steps[0].body).toContain('Cloud Sync');
+    expect(guide?.steps.at(-1)?.body).toContain('Select Read only');
     expect(guide?.steps.some((step) => step.body.includes('https://mcp.money2time.com/mcp'))).toBe(
       true,
     );
