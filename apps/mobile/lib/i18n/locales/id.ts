@@ -3310,13 +3310,13 @@ const id = {
     no_transactions_message: 'Tambahkan transaksi ke album ini untuk melihatnya di sini.',
     delete_title: 'Hapus album?',
     delete_body:
-      'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan album apa adanya, arsipkan saja.',
+      'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Sisa utang di tagihannya dihapus dari Utang piutang. Untuk menyimpan album apa adanya, arsipkan saja.',
     delete_body_member:
-      'Kamu keluar dari grup dan grup dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya grup dan tagihannya. Untuk tetap di dalamnya, arsipkan saja.',
+      'Kamu keluar dari grup dan grup dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya grup dan tagihannya. Sisa utang di tagihannya dihapus dari Utang piutang. Untuk tetap di dalamnya, arsipkan saja.',
     delete_body_owner:
-      'Album juga berakhir untuk semua orang: yang lain tetap punya album ini di Diarsipkan seperti sekarang, dan tidak ada yang bisa mengubah tagihannya. Transaksimu tetap disimpan di kategorimu sendiri. Agar tetap berjalan, arsipkan saja.',
+      'Album juga berakhir untuk semua orang: yang lain tetap punya album ini di Diarsipkan seperti sekarang, dan tidak ada yang bisa mengubah tagihannya. Transaksimu tetap disimpan di kategorimu sendiri. Sisa utang di tagihannya dihapus dari Utang piutang. Agar tetap berjalan, arsipkan saja.',
     delete_body_ended:
-      'Grup dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya grup ini.',
+      'Grup dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya grup ini. Sisa utang di tagihannya dihapus dari Utang piutang.',
     cover_permission_title: 'Perlu akses foto',
     cover_permission_body: 'Izinkan akses foto untuk memilih gambar sampul.',
     people: {

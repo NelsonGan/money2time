@@ -1671,10 +1671,11 @@ describe('sharing and its end', () => {
     albumsRepository.softDelete(GROUP);
     expect(isAlbumDeleted(GROUP)).toBe(true);
     // The entry stays, under the user's own category, in no album: it can
-    // go in another album now, and its debt is settled on the Balances page.
-    expect(tx('dinner')).toMatchObject({ deleted_at: null, category_id: 'food' });
+    // go in another album now. What the user still owed on it went with the
+    // group, so nothing is left on the Balances page.
+    expect(tx('dinner')).toMatchObject({ deleted_at: null, category_id: 'food', amount: 30 });
     expect(albumCategory('dinner')).toBeNull();
-    expect(balances()).toEqual({ Aisha: -30 });
+    expect(balances()).toEqual({});
     app.connection.exec(`
       INSERT INTO albums (id, ledger_id, name, sort_order, created_at, updated_at)
         VALUES ('tokyo', 'default', 'Tokyo', 1, '${NOW}', '${NOW}');
@@ -1695,6 +1696,85 @@ describe('sharing and its end', () => {
     });
     expect(albumsRepository.getTransactionIds(GROUP)).toEqual(['dinner']);
     expect(albumCategory('dinner')).toBe('food');
+    // And with it what the user owes.
+    expect(balances()).toEqual({ Aisha: -30 });
+  });
+
+  it('takes a deleted album’s debts off Balances, both ways, and keeps what was paid', () => {
+    addBill('dinner', 'me');
+    addBill('lunch', 'aisha', 60);
+    // Ben paid back 10 of his 30 on dinner; Aisha all of hers.
+    pay('s1', 'dinner', 'ben', 'me', 10, '2026-11-13T08:00:00.000Z');
+    pay('s2', 'dinner', 'aisha', 'me', 30, '2026-11-13T09:00:00.000Z');
+    projectGroup(GROUP, env);
+    expect(balances()).toEqual({ Aisha: -20, Ben: 20 });
+    const before = liveTransactions();
+    removeSharedLedger(GROUP);
+    releaseAlbumGroup(GROUP);
+    // Left, not deleted: the debts are the user's own, on the Balances page.
+    expect(balances()).toEqual({ Aisha: -20, Ben: 20 });
+
+    albumsRepository.softDelete(GROUP);
+    // Settled with both: only the payments made are left, as history.
+    expect(balances()).toEqual({ Aisha: 0, Ben: 0 });
+    // Nothing the user spent or got back changes: the same entries, the same amounts.
+    expect(liveTransactions()).toEqual(before);
+    const live = (id: string) =>
+      transactionSplitsRepository
+        .listByTransactionId(id)
+        .map(({ isSelf, amount, paidAt, partOfSplitId, albumMemberId }) => ({
+          isSelf,
+          amount,
+          paid: !!paidAt,
+          part: !!partOfSplitId,
+          albumMemberId,
+        }));
+    // Dinner: the user's share, Aisha's paid share, and Ben's payment, now
+    // the first row of what is left of his share.
+    expect(live('dinner')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ isSelf: true }),
+        { isSelf: false, amount: 30, paid: true, part: false, albumMemberId: 'aisha' },
+        { isSelf: false, amount: 10, paid: true, part: false, albumMemberId: 'ben' },
+      ]),
+    );
+    expect(live('dinner')).toHaveLength(3);
+    // Lunch, which Aisha paid: only the user's own share is left.
+    expect(live('lunch')).toEqual([expect.objectContaining({ isSelf: true, amount: 20 })]);
+  });
+
+  it('takes the debts off Balances of an album deleted on another phone of the user’s', () => {
+    addBill('dinner', 'aisha');
+    projectGroup(GROUP, env);
+    app.connection.exec(`
+      UPDATE albums SET deleted_at = '${NOW}' WHERE id = '${GROUP}';
+      UPDATE album_transactions SET deleted_at = '${NOW}' WHERE album_id = '${GROUP}';
+    `);
+    removeSharedLedger(GROUP);
+    releaseAlbumGroup(GROUP);
+    expect(tx('dinner')).toMatchObject({ deleted_at: null, amount: 30 });
+    expect(balances()).toEqual({});
+  });
+
+  it('keeps the splits of the user’s own album when it is deleted', () => {
+    transactionsRepository.createWithId('taxi', {
+      type: 'expense',
+      amount: 40,
+      currency: 'MYR',
+      date: '2026-11-12',
+      accountId: 'cash',
+    } as Parameters<typeof transactionsRepository.create>[0]);
+    app.connection.exec(`
+      INSERT INTO albums (id, ledger_id, name, sort_order, created_at, updated_at)
+        VALUES ('tokyo', 'default', 'Tokyo', 1, '${NOW}', '${NOW}');
+      INSERT INTO album_transactions (id, album_id, transaction_id, sort_order, created_at, updated_at)
+        VALUES ('tokyo-link', 'tokyo', 'taxi', 0, '${NOW}', '${NOW}');
+      INSERT INTO transaction_splits (id, transaction_id, person_name, amount, is_self, sort_order, created_at, updated_at)
+        VALUES ('taxi-me', 'taxi', NULL, 20, 1, 0, '${NOW}', '${NOW}'),
+               ('taxi-sam', 'taxi', 'Sam', 20, 0, 1, '${NOW}', '${NOW}');
+    `);
+    albumsRepository.softDelete('tokyo');
+    expect(balances()).toEqual({ Sam: 20 });
   });
 
   it('keeps an entry another album holds when the album it came from is deleted', () => {

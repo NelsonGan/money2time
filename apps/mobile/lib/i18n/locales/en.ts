@@ -3273,13 +3273,13 @@ const en = {
     no_transactions_message: 'Add transactions to this album to see them here.',
     delete_title: 'Delete album?',
     delete_body:
-      'Your transactions are kept and go back under their own categories. To keep the album as it is, archive it instead.',
+      'Your transactions are kept and go back under their own categories. Anything still owed on its bills is cleared from Balances. To keep the album as it is, archive it instead.',
     delete_body_member:
-      "You leave the group and it's deleted from this phone. Your transactions are kept, under your own categories, and the others keep the group and its bills. To stay in it, archive it instead.",
+      "You leave the group and it's deleted from this phone. Your transactions are kept, under your own categories, and the others keep the group and its bills. Anything still owed on its bills is cleared from Balances. To stay in it, archive it instead.",
     delete_body_owner:
-      'This ends it for everyone too: the others keep it in Archived as it is now, and nobody can change its bills. Your transactions are kept, under your own categories. To keep it going, archive it instead.',
+      'This ends it for everyone too: the others keep it in Archived as it is now, and nobody can change its bills. Your transactions are kept, under your own categories. Anything still owed on its bills is cleared from Balances. To keep it going, archive it instead.',
     delete_body_ended:
-      "It's deleted from this phone, and your transactions go back under their own categories. The others keep the group.",
+      "It's deleted from this phone, and your transactions go back under their own categories. The others keep the group. Anything still owed on its bills is cleared from Balances.",
     cover_permission_title: 'Photo access needed',
     cover_permission_body: 'Allow photo access to choose a cover image.',
     location: {

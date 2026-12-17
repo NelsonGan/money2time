@@ -3331,13 +3331,13 @@ const nl = {
     no_transactions_message: 'Voeg transacties aan dit album toe om ze hier te zien.',
     delete_title: 'Album verwijderen?',
     delete_body:
-      'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je het album houden zoals het is, archiveer het dan.',
+      'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi. Wil je het album houden zoals het is, archiveer het dan.',
     delete_body_member:
-      'Je verlaat de groep en die wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden de groep en de rekeningen. Wil je erin blijven, archiveer de groep dan.',
+      'Je verlaat de groep en die wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden de groep en de rekeningen. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi. Wil je erin blijven, archiveer de groep dan.',
     delete_body_owner:
-      'Daarmee stopt het ook voor iedereen: de anderen houden het onder Gearchiveerd zoals het nu is, en niemand kan de rekeningen nog wijzigen. Je transacties blijven bewaard onder je eigen categorieën. Wil je het laten doorgaan, archiveer het dan.',
+      'Daarmee stopt het ook voor iedereen: de anderen houden het onder Gearchiveerd zoals het nu is, en niemand kan de rekeningen nog wijzigen. Je transacties blijven bewaard onder je eigen categorieën. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi. Wil je het laten doorgaan, archiveer het dan.',
     delete_body_ended:
-      'Hij wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden de groep.',
+      'Hij wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden de groep. Wat er op de rekeningen nog openstaat, verdwijnt uit Saldi.',
     cover_permission_title: "Toegang tot foto's nodig",
     cover_permission_body: "Geef toegang tot foto's om een omslagafbeelding te kiezen.",
     people: {

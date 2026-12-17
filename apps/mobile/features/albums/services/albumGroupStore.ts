@@ -310,7 +310,8 @@ export function syncAlbumCover(groupId: string): boolean {
  * since the group is not this phone's to delete, and the group keeps
  * everything the user wrote, so nobody else's bills or balances change; the
  * user's own entries for its bills stay, as ordinary split bills (settled on
- * the Balances page), with their album categories.
+ * the Balances page), with their album categories, until the album is
+ * deleted (`albumsRepository.dropGroupDebts`).
  */
 export function releaseAlbumGroup(groupId: string): void {
   const db = getSQLite();
@@ -336,9 +337,12 @@ export function releaseAlbumGroup(groupId: string): void {
     [endedAt, endedAt, now, groupId],
   );
   // Deleted (on another phone of the user's, whose deletion came down
-  // first): its entries go back under the user's own categories, as the
-  // deleting phone's did.
-  if (isAlbumDeleted(groupId)) albumsRepository.clearAlbumCategories(groupId);
+  // first): its entries go back under the user's own categories, and its
+  // debts go, as the deleting phone's did.
+  if (isAlbumDeleted(groupId)) {
+    albumsRepository.clearAlbumCategories(groupId);
+    albumsRepository.dropGroupDebts(groupId);
+  }
   deleteGroupRowsLocally(groupId);
   notifyAlbumGroups();
 }

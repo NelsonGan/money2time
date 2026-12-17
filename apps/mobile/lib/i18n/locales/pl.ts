@@ -3310,13 +3310,13 @@ const pl = {
     no_transactions_message: 'Dodaj transakcje do tego albumu, aby je tu zobaczyć.',
     delete_title: 'Usunąć album?',
     delete_body:
-      'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
+      'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
     delete_body_member:
-      'Opuszczasz grupę i zostanie ona usunięta z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują grupę i jej rachunki. Aby w niej zostać, zarchiwizuj ją zamiast tego.',
+      'Opuszczasz grupę i zostanie ona usunięta z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują grupę i jej rachunki. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby w niej zostać, zarchiwizuj ją zamiast tego.',
     delete_body_owner:
-      'To zakończy album także dla wszystkich: pozostali zachowają go w sekcji Zarchiwizowane w obecnym stanie i nikt nie będzie mógł zmieniać rachunków. Twoje transakcje zostaną zachowane w Twoich kategoriach. Aby album trwał dalej, zarchiwizuj go zamiast tego.',
+      'To zakończy album także dla wszystkich: pozostali zachowają go w sekcji Zarchiwizowane w obecnym stanie i nikt nie będzie mógł zmieniać rachunków. Twoje transakcje zostaną zachowane w Twoich kategoriach. Niespłacone kwoty z rachunków znikną z Rozliczeń. Aby album trwał dalej, zarchiwizuj go zamiast tego.',
     delete_body_ended:
-      'Grupa zostanie usunięta z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują grupę.',
+      'Grupa zostanie usunięta z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują grupę. Niespłacone kwoty z rachunków znikną z Rozliczeń.',
     cover_permission_title: 'Wymagany dostęp do zdjęć',
     cover_permission_body: 'Zezwól na dostęp do zdjęć, aby wybrać okładkę.',
     people: {

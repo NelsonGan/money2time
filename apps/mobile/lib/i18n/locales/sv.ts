@@ -3298,13 +3298,13 @@ const sv = {
     no_transactions_message: 'Lägg till transaktioner i det här albumet för att se dem här.',
     delete_title: 'Radera album?',
     delete_body:
-      'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla albumet som det är kan du arkivera det i stället.',
+      'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Vill du behålla albumet som det är kan du arkivera det i stället.',
     delete_body_member:
-      'Du lämnar gruppen och den raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller gruppen och dess notor. Vill du stanna kvar kan du arkivera den i stället.',
+      'Du lämnar gruppen och den raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller gruppen och dess notor. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Vill du stanna kvar kan du arkivera den i stället.',
     delete_body_owner:
-      'Det avslutar också albumet för alla: de andra behåller det under Arkiverade som det är nu, och ingen kan ändra dess notor. Dina transaktioner sparas under dina egna kategorier. Ska det fortsätta kan du arkivera det i stället.',
+      'Det avslutar också albumet för alla: de andra behåller det under Arkiverade som det är nu, och ingen kan ändra dess notor. Dina transaktioner sparas under dina egna kategorier. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden. Ska det fortsätta kan du arkivera det i stället.',
     delete_body_ended:
-      'Den raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller gruppen.',
+      'Den raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller gruppen. Det som fortfarande är skyldigt på notorna tas bort från Mellanhavanden.',
     cover_permission_title: 'Åtkomst till foton krävs',
     cover_permission_body: 'Tillåt åtkomst till foton för att välja en omslagsbild.',
     people: {

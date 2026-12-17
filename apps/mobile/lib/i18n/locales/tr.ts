@@ -3305,13 +3305,13 @@ const tr = {
     no_transactions_message: 'Bu albüme işlem ekleyince burada görünür.',
     delete_title: 'Albüm silinsin mi?',
     delete_body:
-      'İşlemlerin korunur ve kendi kategorilerine geri döner. Albümü olduğu gibi tutmak için bunun yerine arşivle.',
+      "İşlemlerin korunur ve kendi kategorilerine geri döner. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Albümü olduğu gibi tutmak için bunun yerine arşivle.",
     delete_body_member:
-      'Gruptan ayrılırsın ve grup bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de grubu ve harcamalarını tutar. Grupta kalmak için bunun yerine arşivle.',
+      "Gruptan ayrılırsın ve grup bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de grubu ve harcamalarını tutar. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Grupta kalmak için bunun yerine arşivle.",
     delete_body_owner:
-      "Bu, albümü herkes için de bitirir: diğerleri albümü şu anki haliyle Arşivlenenler'de tutar ve kimse harcamalarını değiştiremez. İşlemlerin kendi kategorilerinde korunur. Devam etmesi için bunun yerine arşivle.",
+      "Bu, albümü herkes için de bitirir: diğerleri albümü şu anki haliyle Arşivlenenler'de tutar ve kimse harcamalarını değiştiremez. İşlemlerin kendi kategorilerinde korunur. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Devam etmesi için bunun yerine arşivle.",
     delete_body_ended:
-      'Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar.',
+      "Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir.",
     cover_permission_title: 'Fotoğraf erişimi gerekli',
     cover_permission_body: 'Kapak resmi seçmek için fotoğraf erişimine izin verin.',
     people: {

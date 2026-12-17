@@ -3275,13 +3275,13 @@ const vi = {
     no_transactions_message: 'Thêm giao dịch vào album này để xem tại đây.',
     delete_title: 'Xóa album?',
     delete_body:
-      'Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Để giữ nguyên album, hãy lưu trữ thay vì xóa.',
+      'Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ. Để giữ nguyên album, hãy lưu trữ thay vì xóa.',
     delete_body_member:
-      'Bạn sẽ rời nhóm và nhóm bị xóa khỏi điện thoại này. Giao dịch của bạn được giữ lại trong danh mục của bạn, còn những người khác giữ nhóm và các hóa đơn. Để ở lại, hãy lưu trữ thay vì xóa.',
+      'Bạn sẽ rời nhóm và nhóm bị xóa khỏi điện thoại này. Giao dịch của bạn được giữ lại trong danh mục của bạn, còn những người khác giữ nhóm và các hóa đơn. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ. Để ở lại, hãy lưu trữ thay vì xóa.',
     delete_body_owner:
-      'Album cũng kết thúc với mọi người: những người khác giữ album trong mục Đã lưu trữ như hiện tại, và không ai sửa được hóa đơn nữa. Giao dịch của bạn được giữ lại trong danh mục của bạn. Để album tiếp tục, hãy lưu trữ thay vì xóa.',
+      'Album cũng kết thúc với mọi người: những người khác giữ album trong mục Đã lưu trữ như hiện tại, và không ai sửa được hóa đơn nữa. Giao dịch của bạn được giữ lại trong danh mục của bạn. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ. Để album tiếp tục, hãy lưu trữ thay vì xóa.',
     delete_body_ended:
-      'Nhóm bị xóa khỏi điện thoại này, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ nhóm.',
+      'Nhóm bị xóa khỏi điện thoại này, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ nhóm. Khoản còn nợ trên các hóa đơn sẽ bị xóa khỏi Công nợ.',
     cover_permission_title: 'Cần quyền truy cập ảnh',
     cover_permission_body: 'Cho phép truy cập ảnh để chọn ảnh bìa.',
     people: {
