@@ -506,7 +506,7 @@ jobs:
               exit 1
             fi
             if [ "$(../../.github/scripts/ota-decide.sh "$PLATFORM")" != ota ]; then
-              echo "::error::No store build on $PLATFORM has this commit's fingerprint, so no installed app could take an OTA of it. Ship a store build instead."
+              echo "::error::An OTA of this commit cannot ship on $PLATFORM; the line above says why. No submitted store build has its fingerprint (ship a store build), fingerprint.json is stale, or the OTA database could not be reached (re-run)."
               exit 1
             fi
             ota+=("\"$PLATFORM\"")
@@ -935,14 +935,18 @@ jobs:
             patches
 
       # The artifact exists only when this platform's build was submitted. A
-      # missing one skips registration; one that exists but cannot be fetched
-      # fails the job, so a submitted build is never silently left unrecorded.
+      # missing one skips registration when a build failed (it may be the
+      # other platform's), but fails the job when every build succeeded (a
+      # re-run after the artifact expired, say); one that exists but cannot be
+      # fetched fails it too, so a submitted build is never silently left
+      # unrecorded.
       - name: Fetch the sealed build
         id: artifact
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: store-build-${{ matrix.platform }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
         run: |
           set -uo pipefail
           for attempt in 1 2 3 4 5; do
@@ -951,6 +955,10 @@ jobs:
             sleep 10
           done
           if ! grep -qx "$NAME" <<<"$names"; then
+            if [ "$DEPLOY_RESULT" = success ]; then
+              echo "::error::Every store build succeeded but $NAME is missing (expired?), so the submitted build is not recorded. Record it with .github/scripts/ota-store-builds.sh record, or cut a new store build."
+              exit 1
+            fi
             echo "No $NAME artifact: this platform's build was not submitted, so there is nothing to record."
             echo "found=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -974,9 +982,12 @@ jobs:
           node-version: 24
 
       # The record `plan` decides by first, then HotUpdater's registry. The
-      # binary is read offline (`import --dry-run` needs no credentials and
-      # reports what it read even when it refuses the build), and the row is
-      # written only when the binary carries fingerprint.json's fingerprint.
+      # binary is read with `import --dry-run`, which records nothing and
+      # reports what it read whether it accepts the build, already has it, or
+      # refuses it. It needs the credentials: for a build it accepts it asks
+      # the registry whether that build is already there, and without them it
+      # errors before reporting. The row is written only when the binary
+      # carries fingerprint.json's fingerprint.
       # The registry import only adds the patch base for the first OTA after
       # a fresh install, so its failure (always on Android: the dex holds other
       # SHA-256 strings beside the fingerprint; on iOS a network or R2 error)
@@ -993,8 +1004,7 @@ jobs:
           set -uo pipefail
           file=$(../../.github/scripts/store-build-handoff.sh open "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/store-build") || exit 1
           fingerprint=$(jq -r ".${PLATFORM}.hash" fingerprint.json)
-          env -u HOT_UPDATER_CLOUDFLARE_API_TOKEN -u HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID -u HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY \
-            pnpm exec hot-updater native-build import "$file" --channel production --dry-run --json > read.json || true
+          pnpm exec hot-updater native-build import "$file" --channel production --dry-run --json > read.json 2>&1 || true
           artifact=$(sed -n '/^{/,$p' read.json | tail -n 1 | jq -c '.artifact // empty' 2>/dev/null)
           if [ -z "$artifact" ]; then
             echo "::error::Could not read the submitted $PLATFORM binary:"

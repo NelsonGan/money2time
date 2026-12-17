@@ -35,6 +35,6 @@ The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any
 - `deploy` build fails: read the EAS log in the job output; signing and credentials are managed by EAS (`eas credentials`).
 - Submit rejected: the version or build number is already used on the store, or the `ascAppId` / Play track in `eas.json` is wrong.
 - A store rejects a submitted build: `register` already recorded its fingerprint, so an OTA dispatch would target a build nobody has. Fix it and dispatch `deploy.yml` with `profile: production` for each platform before any OTA.
-- `plan` fails on an OTA dispatch with "No store build on <platform> has this commit's fingerprint": `main` changed native code since the last store build, so it needs a store build. `ota` fails before upload: nothing shipped. `Check that fingerprint.json is current` red on a PR: run `fingerprint create`.
+- `plan` fails on an OTA dispatch with "An OTA of this commit cannot ship": the line above it says why. No submitted store build has the fingerprint (`main` changed native code since the last store build, so it needs a store build), `fingerprint.json` is stale, or the OTA database could not be reached (re-run). `ota` fails before upload: nothing shipped. `Check that fingerprint.json is current` red on a PR: run `fingerprint create`.
 
 The store "What's New" note comes from [update-whats-new](../update-whats-new/SKILL.md); screenshots from [work-on-app-studio](../work-on-app-studio/SKILL.md). Uploading them is a separate step the user asks for.

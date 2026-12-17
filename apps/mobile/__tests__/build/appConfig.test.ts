@@ -88,8 +88,8 @@ describe('over-the-air updates (HotUpdater)', () => {
 });
 
 describe('the native fingerprint', () => {
-  // A merge whose fingerprint matches a submitted store build ships as an OTA,
-  // so everything native the build reads has to be a fingerprint input. The
+  // An OTA dispatch ships only to store builds with the same fingerprint, so
+  // everything native the build reads has to be a fingerprint input. The
   // workspace manifest decides which of patches/ pnpm applies; HotUpdater
   // hashes the patch files whether or not they are registered.
   it.each(['ios', 'android'])(

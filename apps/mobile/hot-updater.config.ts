@@ -28,7 +28,7 @@ const ACCOUNT_ID = '1807480618facf8aedfbbe714a0707b7';
 export default defineConfig({
   // `expo export:embed`, as the store build bundles. Source maps are written so
   // CI can upload them to PostHog for the bundle's own release
-  // (scripts/ota-upload-sourcemaps.mjs).
+  // (.github/scripts/ota-deploy.sh).
   build: expo({ sourcemap: true }),
   storage: r2Storage({
     bucketName: 'money2time-ota',

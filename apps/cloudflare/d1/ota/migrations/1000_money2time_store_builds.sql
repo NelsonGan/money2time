@@ -1,7 +1,7 @@
 -- money2time's own record of the store builds deploy.yml has submitted, one row
--- per platform and native fingerprint (README: OTA updates). `plan` reads it to
--- decide that a push whose fingerprint already shipped in a store build goes out
--- as an OTA bundle. HotUpdater's `native_builds` registry would say the same,
+-- per platform and native fingerprint (README: OTA updates). `plan` reads it on
+-- an OTA dispatch, which ships only when a submitted store build has the
+-- commit's fingerprint. HotUpdater's `native_builds` registry would say the same,
 -- but `hot-updater native-build import` refuses this app's Android builds: their
 -- dex holds other SHA-256 strings beside the fingerprint (AMBIGUOUS_FINGERPRINT).
 -- Not a HotUpdater table; its own migrations never touch it.
