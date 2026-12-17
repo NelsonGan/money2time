@@ -18,8 +18,8 @@ test('the ledger host opens invite links', async () => {
   assert.ok((await res.text()).includes(`money2time://join/${code}`));
 });
 
-test("the groups host is the website's: this Worker opens no invite there", async () => {
-  for (const host of ['group.money2time.com']) {
+test('the Worker rejects invite links on the Groups website and unrelated hosts', async () => {
+  for (const host of ['group.money2time.com', 'ledger.example.org']) {
     const res = await worker.fetch(new Request(`https://${host}/join/${code}`), env);
     assert.equal(res.status, 404, host);
   }
