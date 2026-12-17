@@ -11,6 +11,8 @@ import type {
 } from '~/types';
 import { timeFromDateLocal } from '~/utils/formatters';
 
+import { iosSourceKey } from './prefs';
+
 /** A previously stored capture, as much as dedupe needs. */
 export interface CaptureRef {
   id: string;
@@ -363,7 +365,8 @@ export const NOTIFICATION_TRANSFER_WINDOW = 10 * MINUTE;
 /** One half of a possible transfer: a notification read as an expense or an income. */
 export interface TransferSideRef {
   captureId: string;
-  sourceKey: string;
+  /** The app that posted it; null when unknown (see `transferSourceOf`). */
+  sourceKey: string | null;
   capturedAt: string;
   type: 'expense' | 'income';
   amount: number;
@@ -374,9 +377,26 @@ export interface TransferSideRef {
 }
 
 /**
+ * The app a notification came from, as transfer pairing tells its two halves
+ * apart; null when the notification does not say. The iPhone's Log
+ * Notification action is never told which app posted, so every iPhone
+ * notification shares one catch-all source: there each automation's account
+ * stands in for its app.
+ */
+export function transferSourceOf(capture: {
+  channel?: PaymentAlertChannel | null;
+  sourceKey: string;
+}): string | null {
+  return capture.channel === 'ios_alert' && capture.sourceKey === iosSourceKey(null)
+    ? null
+    : capture.sourceKey;
+}
+
+/**
  * The other half of the transfer `incoming` belongs to, if any: the opposite
- * direction, the same amount and currency, another account, another app, and
- * within minutes. The closest in time wins. Two people paying the user and
+ * direction, the same amount and currency, another account, another app (when
+ * both apps are known), and within minutes. The closest in time wins. Two
+ * people paying the user and
  * the user paying out the same amount minutes apart also match; the setting
  * that pairs transfers can be turned off for that, and each pairing undone.
  */
@@ -392,7 +412,7 @@ export function findTransferCounterpart<T extends TransferSideRef>(
     if (ref.accountId === incoming.accountId) continue;
     // One app announcing both sides is a payment and its refund, or a
     // transfer to someone else and money back: never the user's own move.
-    if (ref.sourceKey === incoming.sourceKey) continue;
+    if (ref.sourceKey !== null && ref.sourceKey === incoming.sourceKey) continue;
     if (!sameMoney(ref, incoming)) continue;
     const gap = Math.abs(timeOf(ref.capturedAt) - at);
     if (gap > NOTIFICATION_TRANSFER_WINDOW) continue;

@@ -2,6 +2,7 @@ import {
   findTransferCounterpart,
   NOTIFICATION_TRANSFER_WINDOW,
   type TransferSideRef,
+  transferSourceOf,
 } from '~/features/autoLog/lib/dedupe';
 
 // Money leaves Maybank (MAE says "You've transferred RM250.00") and arrives in
@@ -56,6 +57,20 @@ describe('findTransferCounterpart', () => {
     expect(
       findTransferCounterpart(received(), [sent({ sourceKey: 'com.cimb.cimbocto' })]),
     ).toBeNull();
+  });
+
+  it('pairs iPhone notifications, which never say which app posted, by their accounts', () => {
+    const ios = { sourceKey: null };
+    expect(findTransferCounterpart(received(ios), [sent(ios)])?.captureId).toBe('sent');
+    expect(
+      findTransferCounterpart(received(ios), [sent({ ...ios, accountId: 'cimb' })]),
+    ).toBeNull();
+  });
+
+  it('knows an iPhone notification without a From as an unknown app', () => {
+    expect(transferSourceOf({ channel: 'ios_alert', sourceKey: 'ios' })).toBeNull();
+    expect(transferSourceOf({ channel: 'ios_alert', sourceKey: 'ryt bank' })).toBe('ryt bank');
+    expect(transferSourceOf({ channel: 'android_notification', sourceKey: 'ios' })).toBe('ios');
   });
 
   it('needs both within minutes of each other', () => {
