@@ -8,6 +8,8 @@ import { isLocale } from "@/i18n/routing";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { pageAlternates, pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
 
+import { SetupGuide } from "./setup-guide";
+
 /*
  * The public guide to the MCP connector, which the Claude, ChatGPT and Gemini
  * directories link to. In English for every locale for now, like the
@@ -109,23 +111,13 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
               <li>An assistant that supports remote MCP connectors with sign-in, such as Claude, ChatGPT or Gemini.</li>
             </ul>
             <p>
-              The server address is <code className="font-mono text-foreground">{SERVER_URL}</code>. The app shows it, with these steps, in Settings → Data → MCP.
+              Copy the server address below, or tap it in Money2Time under Settings → Data → MCP.
             </p>
+            <code className="block select-all break-all rounded-xl border border-border bg-card p-3 text-sm text-foreground">{SERVER_URL}</code>
           </Section>
 
           <Section title="Connect your assistant">
-            <p>
-              <strong className="text-foreground">Claude.</strong> Open Settings → Connectors. Choose Money2Time from the directory, or add a custom connector with the server address. Then select Connect.
-            </p>
-            <p>
-              <strong className="text-foreground">ChatGPT.</strong> Open Settings → Apps and connect Money2Time. Until it appears there, turn on developer mode for apps and add the server address as a new app.
-            </p>
-            <p>
-              <strong className="text-foreground">Gemini.</strong> On gemini.google.com, add a custom app with the server address (Gemini adds these on the web, not in the mobile app).
-            </p>
-            <p>
-              Your assistant then opens mcp.money2time.com. Sign in with the account you use for Cloud Sync, choose the access, and approve. You return to your assistant, connected.
-            </p>
+            <SetupGuide />
           </Section>
 
           <Section title="Choose what your assistant may do">

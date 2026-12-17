@@ -100,7 +100,7 @@ const routes: Route[] = [
   {
     path: "/assistants",
     changeFrequency: "monthly",
-    lastModified: "2026-12-17",
+    lastModified: "2026-12-17T05:33:00.000Z",
     priority: 0.6,
   },
   {
@@ -127,7 +127,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.flatMap(({ changeFrequency, lastModified, path, priority }) => {
     return routing.locales.map((locale) => ({
       url: localizedUrl(path, locale),
-      lastModified: new Date(`${lastModified}T00:00:00.000Z`),
+      lastModified: new Date(lastModified),
       changeFrequency,
       priority,
       images:
