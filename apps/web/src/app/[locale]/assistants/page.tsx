@@ -41,6 +41,7 @@ const READ_TOOLS: [string, string][] = [
   ["budget_status", "This month's budget line by line, with what's left and your pace."],
   ["list_recurring", "Subscriptions, bills and salary, with the next date and the monthly cost."],
   ["split_balances", "Who owes you, and whom you owe, from split bills."],
+  ["app_help", "How to do something in the app, where a setting is, and whether a feature exists."],
   ["describe_data", "Your access mode, and the accounts, categories and trips to refer to."],
   ["read_rows", "Raw records, for anything the tools above don't cover."],
   ["get_profile", "Which Money2Time account is connected."],
@@ -57,6 +58,7 @@ const EXAMPLES = [
   "Am I on track with my food budget this month?",
   "What subscriptions do I pay for, and what do they cost a year?",
   "How many hours of work did my Grab rides cost this year?",
+  "How do I split a dinner bill with friends in Money2Time?",
   "Log a RM 18.50 lunch at ZUS Coffee today, paid with TNG.",
 ];
 

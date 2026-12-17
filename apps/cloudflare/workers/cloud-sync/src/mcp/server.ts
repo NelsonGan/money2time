@@ -3,6 +3,7 @@
 import type { Env } from '../env';
 import { json, readJson } from '../http';
 import { digest, existingCloud } from './access';
+import { appHelp } from './help';
 import { agentPreview, describe, plan, readRows, tableOf } from './data';
 import {
   accountBalances,
@@ -174,6 +175,15 @@ const outputs = {
       instructions: text,
     },
     required: ['link', 'files'],
+  },
+  app_help: {
+    properties: {
+      results: { type: 'array', items: { type: 'object' } },
+      more: { type: 'array', items: { type: 'object' } },
+      topics: { type: 'array', items: { type: 'object' } },
+      tutorials: { type: 'array', items: { type: 'object' } },
+      notes: text,
+    },
   },
   confirm_changes: { properties: { status: text, id: text }, required: ['status', 'id'] },
   change_status: { properties: { status: text }, required: ['status'] },
@@ -371,6 +381,26 @@ const tools = [
     [],
   ),
   tool(
+    'app_help',
+    "How to use the Money2Time app: where a screen or setting is, the steps for a task, whether a feature exists, free plan limits against Pro, and iPhone or Android differences. Use it for any question about the app rather than the user's data, and before telling the user how to do something in the app. Ask in plain words with question, or fetch topics by ids. Without arguments it lists every topic. Answers come from the app's own guide; if no result covers the question, say the app does not appear to do it rather than guessing.",
+    {
+      question: {
+        ...text,
+        description:
+          'What the user wants to do or know, in English, e.g. "split a dinner bill with friends".',
+      },
+      ids: {
+        type: 'array',
+        items: text,
+        minItems: 1,
+        maxItems: 10,
+        description: 'Topic or tutorial ids from an earlier answer.',
+      },
+      limit: { type: 'integer', minimum: 1, maximum: 10, description: 'Defaults to 4.' },
+    },
+    [],
+  ),
+  tool(
     'write_changes',
     'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Full allow saves immediately. Otherwise wait for confirmation in this agent. If pending, present all changes and ask the user before calling confirm_changes. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. For creates supply a stable unique id in Full allow mode. Money uses major units. Use local YYYY-MM-DD dates.',
     {
@@ -518,6 +548,9 @@ export async function mcp(request: Request, env: Env) {
         break;
       case 'split_balances':
         value = await splitBalances(cloud, args);
+        break;
+      case 'app_help':
+        value = appHelp(args);
         break;
       case 'write_changes': {
         if (params.requestState !== undefined || params.inputResponses !== undefined) {

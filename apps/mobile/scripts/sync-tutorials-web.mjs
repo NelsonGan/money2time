@@ -19,8 +19,11 @@
  *   MONEY2TIME_WEB_DIR=... node scripts/sync-tutorials-web.mjs
  *
  * Run it after changing anything under `features/tutorials/content/` or
- * re-running `scripts/annotate-tutorials.mjs`.
+ * re-running `scripts/annotate-tutorials.mjs`. It also refreshes the MCP
+ * server's copy (apps/cloudflare/workers/cloud-sync/src/mcp/product.generated.ts),
+ * which app_help answers "how do I" questions from.
  */
+import { spawnSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -167,6 +170,23 @@ async function main() {
   const catalogPath = path.join(webDir, 'src/lib/tutorials.generated.ts');
   await fs.writeFile(catalogPath, renderCatalog(tutorials, order));
   const copied = await copyImages(webDir, tutorials);
+
+  // The Worker reads the catalog through its own TypeScript loader. Only in
+  // this repository's layout: a --web elsewhere (the tests) leaves it alone.
+  const worker = path.resolve(ROOT, '../cloudflare/workers/cloud-sync');
+  const inRepo = webDir === path.resolve(ROOT, '../web');
+  const mcp = !inRepo
+    ? { status: 0 }
+    : spawnSync(process.execPath, ['--import', './test/resolve-ts.mjs', 'test/mcpProduct.mjs'], {
+        cwd: worker,
+        stdio: ['ignore', 'inherit', 'pipe'],
+        encoding: 'utf8',
+      });
+  if (mcp.status !== 0) {
+    console.error(mcp.stderr);
+    process.exitCode = 1;
+    return;
+  }
 
   console.warn(
     `Synced ${tutorials.length} tutorial(s) and ${copied} screenshot(s) to ${path.relative(ROOT, webDir)}. ` +

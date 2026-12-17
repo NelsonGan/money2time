@@ -134,7 +134,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'log-by-voice-2',
         title: 'Say what you spent',
-        body: 'Talk normally: "lunch twelve dollars". Tap anywhere to stop. Everything is recognised on your phone.',
+        body: 'Talk normally: "lunch twelve dollars". Tap anywhere to stop. The speech recognition on your phone turns it into an entry.',
       },
       {
         image: 'log-by-voice-3',
