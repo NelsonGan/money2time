@@ -1,4 +1,4 @@
-import { Directory, File, FileMode, Paths } from 'expo-file-system/next';
+import { Directory, File, type FileHandle, FileMode, Paths } from 'expo-file-system/next';
 import * as Sharing from 'expo-sharing';
 
 import { I18n } from '~/lib/i18n';
@@ -43,29 +43,29 @@ export interface ReceiptArchiveEntry {
 }
 
 /** Characters no file system (or Windows' unzip) accepts in a name. */
-
 const UNSAFE_NAME_CHARS = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
 const MAX_TITLE_CHARS = 60;
 
 /** A note or category as a file-name part: no path or reserved characters, one line, short. */
 export function safeFileNamePart(text: string, fallback: string): string {
+  // A leading dot hides the file, and Windows drops trailing dots and spaces:
+  // trim the front before the cut and the end after it. The cut counts code
+  // points, so an emoji is never cut in half.
   const cleaned = text
     .replace(UNSAFE_NAME_CHARS, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    // Windows drops trailing dots and spaces; a leading dot hides the file.
-    .replace(/^[.\s]+|[.\s]+$/g, '');
-  // By code point, so an emoji is never cut in half.
-  const chars = Array.from(cleaned);
-  const short =
-    chars.length > MAX_TITLE_CHARS ? chars.slice(0, MAX_TITLE_CHARS).join('').trim() : cleaned;
+    .replace(/^[.\s]+/, '');
+  const short = Array.from(cleaned)
+    .slice(0, MAX_TITLE_CHARS)
+    .join('')
+    .replace(/[.\s]+$/, '');
   return short || fallback;
 }
 
 function extensionOf(ref: string): string {
   const name = ref.slice(ref.lastIndexOf('/') + 1);
   const dot = name.lastIndexOf('.');
-  return dot > 0 ? name.slice(dot + 1).toLowerCase() : 'jpg';
+  return (dot > 0 ? name.slice(dot + 1).toLowerCase() : '') || 'jpg';
 }
 
 function modifiedTime(dateIso: string): DosDateTime {
@@ -106,9 +106,10 @@ export function planReceiptArchive(
     const month = dayKey.slice(5, 7);
     const monthName = labels.monthNames[Number(month) - 1] ?? '';
     const folder = `${year}/${safeFileNamePart(`${month} ${monthName}`, month)}`;
+    // A note with nothing usable in a name (`???`) falls back to the category.
     const title = safeFileNamePart(
-      transaction.note?.trim() || transaction.categoryName || '',
-      labels.fallbackTitle,
+      transaction.note ?? '',
+      safeFileNamePart(transaction.categoryName ?? '', labels.fallbackTitle),
     );
     const modified = modifiedTime(transaction.date);
 
@@ -174,13 +175,15 @@ export async function writeReceiptZip(
   target: File,
   onProgress?: (done: number, total: number) => void,
 ): Promise<ReceiptZipResult> {
-  if (target.exists) target.delete();
-  target.create();
-  const handle = target.open(FileMode.WriteOnly);
   const central: Uint8Array[] = [];
+  let centralSize = 0;
   let offset = 0;
   let missing = 0;
+  let handle: FileHandle | null = null;
   try {
+    if (target.exists) target.delete();
+    target.create();
+    handle = target.open(FileMode.WriteOnly);
     for (const [index, entry] of entries.entries()) {
       const source = receiptFileForUpload(entry.ref);
       const bytes = source ? await source.read().catch(() => null) : null;
@@ -195,12 +198,18 @@ export async function writeReceiptZip(
           modified: entry.modified,
         };
         const local = zipLocalHeader(header);
-        if (zipLimitsExceeded(central.length + 1, offset + local.length + bytes.length)) {
+        const centralHeader = zipCentralHeader(header);
+        // The whole archive as it would end with this entry: what is written,
+        // this entry, and the directory and end record still to come.
+        const archiveSize =
+          offset + local.length + bytes.length + centralSize + centralHeader.length + 22;
+        if (zipLimitsExceeded(central.length + 1, archiveSize)) {
           throw new ReceiptExportError('too_large', I18n.t('receipts.export_too_large'));
         }
         await handle.writeBytes(local);
         await handle.writeBytes(bytes);
-        central.push(zipCentralHeader(header));
+        central.push(centralHeader);
+        centralSize += centralHeader.length;
         offset += local.length + bytes.length;
       }
       onProgress?.(index + 1, entries.length);
@@ -209,7 +218,6 @@ export async function writeReceiptZip(
       throw new ReceiptExportError('empty', I18n.t('receipts.export_empty'));
     }
 
-    const centralSize = central.reduce((sum, part) => sum + part.length, 0);
     const tail = new Uint8Array(centralSize + 22);
     let cursor = 0;
     for (const part of central) {
@@ -218,12 +226,18 @@ export async function writeReceiptZip(
     }
     tail.set(zipEndRecord(central.length, centralSize, offset), cursor);
     await handle.writeBytes(tail);
-  } catch (error) {
     handle.close();
-    if (target.exists) target.delete();
+    handle = null;
+  } catch (error) {
+    // Best effort, so the error the user sees is the one that stopped the export.
+    try {
+      handle?.close();
+    } catch {}
+    try {
+      if (target.exists) target.delete();
+    } catch {}
     throw error;
   }
-  handle.close();
   return { count: central.length, missing };
 }
 

@@ -167,12 +167,13 @@ export function zipEndRecord(
   return end;
 }
 
-const MAX_ENTRIES = 0xffff;
-const MAX_OFFSET = 0xffffffff;
-
-/** Whether an archive this big needs ZIP64, which these writers do not do. */
+/**
+ * Whether an archive this big needs ZIP64, which these writers do not do.
+ * `0xffff` entries and `0xffffffff` bytes are themselves out: readers take
+ * those values as "see the ZIP64 record".
+ */
 export function zipLimitsExceeded(entryCount: number, byteLength: number): boolean {
-  return entryCount > MAX_ENTRIES || byteLength > MAX_OFFSET;
+  return entryCount >= 0xffff || byteLength >= 0xffffffff;
 }
 
 export interface ZipEntry {

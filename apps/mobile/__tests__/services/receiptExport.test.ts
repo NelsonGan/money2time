@@ -1,41 +1,88 @@
 import type { TransactionWithRelations } from '~/types';
 
-// An in-memory stand-in for the file the archive is streamed into.
+// An in-memory stand-in for the file system: files are chunk lists by uri.
 const written = new Map<string, Uint8Array[]>();
+const folders = new Set<string>();
+// Every handle opened, to check each one is closed on every path.
+const handles: { uri: string; closed: boolean }[] = [];
+// Fault injection: fail the nth write (1-based), or every close.
+const faults = { failWriteAt: 0, failClose: false, writes: 0 };
 
 jest.mock('expo-file-system/next', () => {
-  class File {
+  class Directory {
     readonly uri: string;
-    exists = false;
     constructor(...parts: unknown[]) {
       this.uri = parts.map(String).join('/');
     }
+    get exists() {
+      return folders.has(this.uri);
+    }
     create() {
-      this.exists = true;
+      folders.add(this.uri);
+    }
+    delete() {
+      folders.delete(this.uri);
+      for (const uri of [...written.keys()]) {
+        if (uri.startsWith(`${this.uri}/`)) written.delete(uri);
+      }
+    }
+    toString() {
+      return this.uri;
+    }
+  }
+  class File {
+    readonly uri: string;
+    constructor(...parts: unknown[]) {
+      this.uri = parts.map(String).join('/');
+    }
+    get exists() {
+      return written.has(this.uri);
+    }
+    create() {
       written.set(this.uri, []);
     }
     delete() {
-      this.exists = false;
       written.delete(this.uri);
     }
     open() {
       const chunks = written.get(this.uri)!;
+      const record = { uri: this.uri, closed: false };
+      handles.push(record);
       return {
         writeBytes: async (bytes: Uint8Array) => {
+          if (record.closed) throw new Error('write after close');
+          faults.writes += 1;
+          if (faults.writes === faults.failWriteAt) throw new Error('disk full');
           chunks.push(Uint8Array.from(bytes));
         },
-        close: () => {},
+        close: () => {
+          record.closed = true;
+          if (faults.failClose) throw new Error('close failed');
+        },
       };
     }
   }
-  return { File, Directory: class {}, Paths: { cache: 'cache' }, FileMode: { WriteOnly: 'w' } };
+  return { File, Directory, Paths: { cache: 'cache' }, FileMode: { WriteOnly: 'w' } };
 });
-jest.mock('expo-sharing', () => ({}));
 
-// Receipts on "disk": ref → bytes. A ref missing here is a deleted file.
+const sharing = {
+  available: true,
+  shareAsync: jest.fn(async (_uri: string, _options: unknown) => {}),
+};
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: async () => sharing.available,
+  shareAsync: (uri: string, options: unknown) => sharing.shareAsync(uri, options),
+}));
+
+// Receipts on "disk": ref → bytes. A ref missing here is a deleted file; one
+// in `unreadable` exists but fails to read.
 const stored = new Map<string, Uint8Array>();
+const unreadable = new Set<string>();
 jest.mock('~/services/userAssets', () => ({
   receiptFileForUpload: (ref: string) => {
+    if (unreadable.has(ref)) {
+      return { mime: 'image/jpeg', size: 1, read: () => Promise.reject(new Error('io')) };
+    }
     const bytes = stored.get(ref);
     return bytes ? { mime: 'image/jpeg', size: bytes.length, read: async () => bytes } : null;
   },
@@ -44,6 +91,7 @@ jest.mock('~/services/userAssets', () => ({
 import { File } from 'expo-file-system/next';
 
 import {
+  exportReceiptsZip,
   monthNamesFor,
   planReceiptArchive,
   ReceiptExportError,
@@ -51,7 +99,7 @@ import {
   safeFileNamePart,
   writeReceiptZip,
 } from '~/services/receiptExportService';
-import { crc32 } from '~/utils/zip';
+import { crc32, dosDateTime, zipLimitsExceeded } from '~/utils/zip';
 
 const LABELS = { monthNames: monthNamesFor('en'), fallbackTitle: 'Receipt' };
 
@@ -71,34 +119,63 @@ function entry(overrides: Partial<TransactionWithRelations> = {}): TransactionWi
   } as TransactionWithRelations;
 }
 
-/** Reads a STORED ZIP back through its central directory: { path: bytes }. */
-function readZip(bytes: Uint8Array): Map<string, Uint8Array> {
+interface ZipFile {
+  data: Uint8Array;
+  /** DOS date from the central directory. */
+  date: number;
+}
+
+/**
+ * Reads a STORED ZIP back through its end record and central directory,
+ * checking every header agrees: signatures, UTF-8 flag, CRC, offsets and the
+ * directory's size.
+ */
+function readZip(bytes: Uint8Array): Map<string, ZipFile> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const endAt = bytes.length - 22;
   expect(view.getUint32(endAt, true)).toBe(0x06054b50);
   const count = view.getUint16(endAt + 10, true);
-  let at = view.getUint32(endAt + 16, true);
-  const files = new Map<string, Uint8Array>();
+  const centralSize = view.getUint32(endAt + 12, true);
+  const centralAt = view.getUint32(endAt + 16, true);
+  expect(centralAt + centralSize).toBe(endAt);
+  let at = centralAt;
+  const files = new Map<string, ZipFile>();
   for (let i = 0; i < count; i += 1) {
     expect(view.getUint32(at, true)).toBe(0x02014b50);
+    expect(view.getUint16(at + 8, true)).toBe(0x0800);
+    const date = view.getUint16(at + 14, true);
     const crc = view.getUint32(at + 16, true);
     const size = view.getUint32(at + 20, true);
     const nameLength = view.getUint16(at + 28, true);
     const localAt = view.getUint32(at + 42, true);
     const name = Buffer.from(bytes.slice(at + 46, at + 46 + nameLength)).toString('utf8');
     expect(view.getUint32(localAt, true)).toBe(0x04034b50);
+    expect(view.getUint16(localAt + 6, true)).toBe(0x0800);
+    expect(view.getUint16(localAt + 12, true)).toBe(date);
     const dataAt = localAt + 30 + view.getUint16(localAt + 26, true);
     const data = bytes.slice(dataAt, dataAt + size);
     expect(crc32(data)).toBe(crc);
-    files.set(name, data);
+    files.set(name, { data, date });
     at += 46 + nameLength;
   }
+  expect(at).toBe(endAt);
   return files;
 }
 
-function concat(chunks: Uint8Array[]): Uint8Array {
-  return Uint8Array.from(Buffer.concat(chunks));
+function archiveAt(uri: string): Map<string, ZipFile> {
+  return readZip(Uint8Array.from(Buffer.concat(written.get(uri)!)));
 }
+
+beforeEach(() => {
+  written.clear();
+  folders.clear();
+  handles.length = 0;
+  stored.clear();
+  unreadable.clear();
+  Object.assign(faults, { failWriteAt: 0, failClose: false, writes: 0 });
+  sharing.available = true;
+  sharing.shareAsync.mockClear();
+});
 
 describe('planReceiptArchive', () => {
   it('puts each receipt in a year folder, then a month folder, oldest first', () => {
@@ -148,18 +225,35 @@ describe('planReceiptArchive', () => {
     ]);
   });
 
-  it('names a receipt by its category, or a fallback, when the note is empty', () => {
+  it('names a receipt by its category, or a fallback, when the note has nothing usable', () => {
     const paths = planReceiptArchive(
       [
         entry({ id: 'a', note: '  ', categoryName: 'Groceries', receiptUri: 'receipts/1.jpg' }),
-        entry({ id: 'b', note: null, categoryName: null, receiptUri: 'receipts/2.heic' }),
+        entry({ id: 'b', note: '???', categoryName: 'Transport', receiptUri: 'receipts/2.jpg' }),
+        entry({ id: 'c', note: null, categoryName: null, receiptUri: 'receipts/3.heic' }),
       ],
       LABELS,
     ).map((item) => item.path);
 
     expect(paths).toEqual([
       '2026/12 December/2026-12-03 Groceries.jpg',
+      '2026/12 December/2026-12-03 Transport.jpg',
       '2026/12 December/2026-12-03 Receipt.heic',
+    ]);
+  });
+
+  it('gives a receipt with no usable extension `.jpg`', () => {
+    const paths = planReceiptArchive(
+      [
+        entry({ id: 'a', receiptUri: 'receipts/abc.' }),
+        entry({ id: 'b', note: 'Taxi', receiptUri: 'receipts/abc' }),
+      ],
+      LABELS,
+    ).map((item) => item.path);
+
+    expect(paths).toEqual([
+      '2026/12 December/2026-12-03 Lunch.jpg',
+      '2026/12 December/2026-12-03 Taxi.jpg',
     ]);
   });
 
@@ -181,6 +275,25 @@ describe('safeFileNamePart', () => {
     expect(safeFileNamePart(' / ', 'Receipt')).toBe('Receipt');
     expect(Array.from(safeFileNamePart('🍜'.repeat(80), 'x'))).toHaveLength(60);
   });
+
+  it('never ends in a dot or space where the 60-character cut lands', () => {
+    // The 60th character is the dot after "Dr".
+    const note = `${'a'.repeat(57)}Dr. Tan's clinic`;
+    expect(safeFileNamePart(note, 'x')).toBe(`${'a'.repeat(57)}Dr`);
+    expect(safeFileNamePart(`${'b'.repeat(59)} rest`, 'x')).toBe('b'.repeat(59));
+  });
+
+  it('does not spend the length on leading dots and spaces', () => {
+    expect(safeFileNamePart(` ..${'c'.repeat(60)}`, 'x')).toBe('c'.repeat(60));
+  });
+});
+
+describe('zipLimitsExceeded', () => {
+  it('stops short of the values that mean "see the ZIP64 record"', () => {
+    expect(zipLimitsExceeded(0xfffe, 0xfffffffe)).toBe(false);
+    expect(zipLimitsExceeded(0xffff, 100)).toBe(true);
+    expect(zipLimitsExceeded(1, 0xffffffff)).toBe(true);
+  });
 });
 
 describe('receiptExportFileName', () => {
@@ -192,19 +305,14 @@ describe('receiptExportFileName', () => {
 });
 
 describe('writeReceiptZip', () => {
-  beforeEach(() => {
-    written.clear();
-    stored.clear();
-  });
-
-  it('streams every receipt into a valid ZIP at its planned path', async () => {
+  it('streams every receipt into a valid ZIP at its planned path, then closes the file', async () => {
     const photo = Uint8Array.from([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);
     const pdf = Uint8Array.from(Buffer.from('%PDF-1.7 receipt'));
     stored.set('receipts/a.jpg', photo);
     stored.set('receipts/b.pdf', pdf);
     const plan = planReceiptArchive(
       [
-        entry({ id: 'a', receiptUri: 'receipts/a.jpg' }),
+        entry({ id: 'a', note: 'Café 🍜', receiptUri: 'receipts/a.jpg' }),
         entry({ id: 'b', date: '2027-01-02', note: 'Hotel', receiptUri: 'receipts/b.pdf' }),
       ],
       LABELS,
@@ -216,30 +324,34 @@ describe('writeReceiptZip', () => {
 
     expect(result).toEqual({ count: 2, missing: 0 });
     expect(progress).toEqual([1, 2]);
-    const files = readZip(concat(written.get(target.uri)!));
+    const files = archiveAt(target.uri);
     expect([...files.keys()]).toEqual([
-      '2026/12 December/2026-12-03 Lunch.jpg',
+      '2026/12 December/2026-12-03 Café 🍜.jpg',
       '2027/01 January/2027-01-02 Hotel.pdf',
     ]);
-    expect(files.get('2026/12 December/2026-12-03 Lunch.jpg')).toEqual(photo);
-    expect(files.get('2027/01 January/2027-01-02 Hotel.pdf')).toEqual(pdf);
+    expect(files.get('2026/12 December/2026-12-03 Café 🍜.jpg')).toEqual({
+      data: photo,
+      date: dosDateTime(2026, 12, 3).date,
+    });
+    expect(files.get('2027/01 January/2027-01-02 Hotel.pdf')?.data).toEqual(pdf);
+    expect(handles).toEqual([{ uri: target.uri, closed: true }]);
   });
 
-  it('skips and counts receipts whose file is gone', async () => {
+  it('skips and counts receipts whose file is gone or cannot be read', async () => {
     stored.set('receipts/a.jpg', Uint8Array.from([1]));
+    unreadable.add('receipts/broken.jpg');
     const plan = planReceiptArchive(
       [
         entry({ id: 'a', receiptUri: 'receipts/a.jpg' }),
         entry({ id: 'b', note: 'Gone', receiptUri: 'receipts/gone.jpg' }),
+        entry({ id: 'c', note: 'Broken', receiptUri: 'receipts/broken.jpg' }),
       ],
       LABELS,
     );
     const target = new File('cache', 'out.zip');
 
-    await expect(writeReceiptZip(plan, target)).resolves.toEqual({ count: 1, missing: 1 });
-    expect([...readZip(concat(written.get(target.uri)!)).keys()]).toEqual([
-      '2026/12 December/2026-12-03 Lunch.jpg',
-    ]);
+    await expect(writeReceiptZip(plan, target)).resolves.toEqual({ count: 1, missing: 2 });
+    expect([...archiveAt(target.uri).keys()]).toEqual(['2026/12 December/2026-12-03 Lunch.jpg']);
   });
 
   it('fails without leaving a file when no receipt is on the device', async () => {
@@ -248,6 +360,63 @@ describe('writeReceiptZip', () => {
 
     await expect(writeReceiptZip(plan, target)).rejects.toBeInstanceOf(ReceiptExportError);
     expect(target.exists).toBe(false);
-    expect(written.has(target.uri)).toBe(false);
+    expect(handles.every((handle) => handle.closed)).toBe(true);
+  });
+
+  it('closes and removes the file when a write fails, and reports that failure', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    const plan = planReceiptArchive([entry()], LABELS);
+    const target = new File('cache', 'out.zip');
+    // The receipt's bytes, after its header.
+    faults.failWriteAt = 2;
+
+    await expect(writeReceiptZip(plan, target)).rejects.toThrow('disk full');
+    expect(target.exists).toBe(false);
+    expect(handles).toEqual([{ uri: target.uri, closed: true }]);
+  });
+
+  it('still reports the write failure when closing the file fails too', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    const plan = planReceiptArchive([entry()], LABELS);
+    const target = new File('cache', 'out.zip');
+    faults.failWriteAt = 1;
+    faults.failClose = true;
+
+    await expect(writeReceiptZip(plan, target)).rejects.toThrow('disk full');
+    expect(target.exists).toBe(false);
+  });
+});
+
+describe('exportReceiptsZip', () => {
+  it('shares the ZIP from an emptied export folder', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    // Left over from an earlier export.
+    folders.add('cache/receipt-exports');
+    written.set('cache/receipt-exports/money2time-receipts-2026-01-01.zip', [Uint8Array.of(9)]);
+
+    const result = await exportReceiptsZip([entry()]);
+
+    expect(result).toEqual({ count: 1, missing: 0, shared: true });
+    expect([...written.keys()]).toHaveLength(1);
+    const [uri] = [...written.keys()];
+    expect(uri).toMatch(/^cache\/receipt-exports\/money2time-receipts-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(sharing.shareAsync).toHaveBeenCalledWith(
+      uri,
+      expect.objectContaining({ mimeType: 'application/zip', UTI: 'public.zip-archive' }),
+    );
+    expect([...archiveAt(uri).keys()]).toEqual(['2026/12 December/2026-12-03 Lunch.jpg']);
+  });
+
+  it('deletes the ZIP when sharing is unavailable', async () => {
+    stored.set('receipts/a.jpg', Uint8Array.from([1, 2, 3]));
+    sharing.available = false;
+
+    await expect(exportReceiptsZip([entry()])).resolves.toEqual({
+      count: 1,
+      missing: 0,
+      shared: false,
+    });
+    expect(written.size).toBe(0);
+    expect(sharing.shareAsync).not.toHaveBeenCalled();
   });
 });

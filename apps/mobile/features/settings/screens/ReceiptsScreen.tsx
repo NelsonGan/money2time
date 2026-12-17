@@ -343,8 +343,12 @@ export function ReceiptsScreen({
   // Every receipt the page lists (all of them, or what the search and dates
   // leave), in one ZIP with a folder per year and month.
   const [isExporting, setIsExporting] = useState(false);
+  // Set at once, unlike the state, so a double tap cannot start two exports
+  // into the same file.
+  const exportingRef = useRef(false);
   const handleExport = useCallback(async () => {
-    if (isExporting || filteredReceipts.length === 0) return;
+    if (exportingRef.current || filteredReceipts.length === 0) return;
+    exportingRef.current = true;
     void triggerHaptic('selection');
     setIsExporting(true);
     try {
@@ -356,7 +360,7 @@ export function ReceiptsScreen({
           filtered: isFiltering,
         });
       }
-      if (result.missing > 0) {
+      if (result.shared && result.missing > 0) {
         Alert.alert(
           I18n.t('receipts.export_missing_title'),
           I18n.t('receipts.export_missing_message', { count: result.missing }),
@@ -370,9 +374,10 @@ export function ReceiptsScreen({
           : I18n.t('receipts.export_error_message'),
       );
     } finally {
+      exportingRef.current = false;
       setIsExporting(false);
     }
-  }, [filteredReceipts, isExporting, isFiltering]);
+  }, [filteredReceipts, isFiltering]);
 
   return (
     <SettingsPageLayout contentMaxWidth={wideColumns.maxWidth}>
@@ -382,7 +387,8 @@ export function ReceiptsScreen({
         title={I18n.t('receipts.title')}
         rightAccessory={
           <View className="flex-row items-center gap-4">
-            {filteredReceipts.length > 0 ? (
+            {/* Kept while an export runs, even if the filters now list nothing. */}
+            {filteredReceipts.length > 0 || isExporting ? (
               <Pressable
                 onPress={() => void handleExport()}
                 disabled={isExporting}
