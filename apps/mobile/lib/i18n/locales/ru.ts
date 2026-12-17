@@ -1137,6 +1137,7 @@ const ru = {
       to: 'Куда',
       swap_accounts: 'Поменять счета местами',
       choose_account: 'Выбрать счёт',
+      choose_album: 'Выбрать альбом',
       choose_category: 'Выбрать категорию',
       choose_field: 'Выбрать {{field}}',
       optional: 'Необязательно',

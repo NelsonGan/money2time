@@ -1142,6 +1142,7 @@ const nl = {
       to: 'Naar',
       swap_accounts: 'Van- en naar-rekening wisselen',
       choose_account: 'Rekening kiezen',
+      choose_album: 'Album kiezen',
       choose_category: 'Categorie kiezen',
       choose_field: '{{field}} kiezen',
       optional: 'Optioneel',

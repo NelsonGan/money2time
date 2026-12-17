@@ -1139,6 +1139,7 @@ const ms = {
       to: 'Ke',
       swap_accounts: 'Tukar akaun dari dan ke',
       choose_account: 'Pilih akaun',
+      choose_album: 'Pilih album',
       choose_category: 'Pilih kategori',
       choose_field: 'Pilih {{field}}',
       optional: 'Pilihan',

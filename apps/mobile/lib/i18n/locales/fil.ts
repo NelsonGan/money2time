@@ -1140,6 +1140,7 @@ const fil = {
       to: 'Patungo',
       swap_accounts: 'Pagpalitin ang Mula at Patungo na account',
       choose_account: 'Pumili ng account',
+      choose_album: 'Pumili ng album',
       choose_category: 'Pumili ng kategorya',
       choose_field: 'Pumili ng {{field}}',
       optional: 'Opsyonal',

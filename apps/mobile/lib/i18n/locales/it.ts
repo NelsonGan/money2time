@@ -1141,6 +1141,7 @@ const it = {
       to: 'A',
       swap_accounts: 'Scambia conti mittente e destinatario',
       choose_account: 'Scegli conto',
+      choose_album: 'Scegli album',
       choose_category: 'Scegli categoria',
       choose_field: 'Scegli {{field}}',
       optional: 'Facoltativo',

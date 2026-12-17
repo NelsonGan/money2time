@@ -85,6 +85,7 @@ import { useIsPro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { albumLineId } from '~/features/albums/lib/albumLines';
 import { BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
@@ -6189,20 +6190,22 @@ export function InsightsScreen({
   const handleCloseBulkUpdate = useCallback(() => {
     setShowBulkUpdate(false);
   }, []);
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, transactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
       const updates = buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
         transactionById.get(id),
       );
-      if (updates.length > 0) {
-        updateTransactionsBulk(updates);
-        void triggerHaptic('success');
-      }
+      if (updates.length > 0) updateTransactionsBulk(updates);
+      if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
+      if (updates.length > 0 || changes.albumId !== undefined) void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, transactionById, updateTransactionsBulk],
+    [applyBulkAlbum, selectedTransactionIds, transactionById, updateTransactionsBulk],
   );
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -7103,6 +7106,7 @@ export function InsightsScreen({
               categoryTypes={selectionCategoryTypes}
               offerAccount={selectionCanChangeAccount}
               onClose={handleCloseBulkUpdate}
+              albumChoice={bulkAlbum.choice}
               onApply={handleApplyBulkUpdate}
             />
 

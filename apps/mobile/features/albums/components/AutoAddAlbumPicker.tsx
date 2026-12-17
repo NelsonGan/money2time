@@ -32,7 +32,7 @@ const CARD_TILE = 34;
  * An album's tile in the album pickers: the icon the user picked for it,
  * else its cover photo, else its first letter, on a tinted rounded square.
  */
-const AlbumTile = memo(function AlbumTileImpl({
+export const AlbumTile = memo(function AlbumTileImpl({
   album,
   size = TILE,
 }: {

@@ -1131,6 +1131,7 @@ const th = {
       to: 'ไปยัง',
       swap_accounts: 'สลับบัญชีต้นทางและปลายทาง',
       choose_account: 'เลือกบัญชี',
+      choose_album: 'เลือกอัลบั้ม',
       choose_category: 'เลือกหมวดหมู่',
       choose_field: 'เลือก {{field}}',
       optional: 'ไม่บังคับ',

@@ -1141,6 +1141,7 @@ const es = {
       to: 'Hacia',
       swap_accounts: 'Intercambiar cuentas de origen y destino',
       choose_account: 'Elegir cuenta',
+      choose_album: 'Elegir álbum',
       choose_category: 'Elegir categoría',
       choose_field: 'Elegir {{field}}',
       optional: 'Opcional',

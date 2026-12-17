@@ -1093,6 +1093,7 @@ const zh = {
       to: '到',
       swap_accounts: '交换转出和转入账户',
       choose_account: '选择账户',
+      choose_album: '选择相册',
       received_amount: '到账金额（{{currency}}）',
       transfer_rate_hint: '留空则按最新汇率将 {{from}} → {{to}} 换算。',
       received_label: '到账',

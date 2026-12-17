@@ -15,6 +15,9 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { AlbumTile } from '~/features/albums/components/AutoAddAlbumPicker';
+import { TransactionAlbumSheet } from '~/features/albums/components/TransactionAlbumSheet';
+import type { BulkAlbumChoice } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { Category, CategoryType } from '~/types';
@@ -30,6 +33,10 @@ export {
   type BulkTransactionChanges,
   canBulkChangeAccount,
 } from '../lib/bulkEdit';
+
+// The album picker's value while no album was picked yet: not an album's id,
+// and not None (null), so None can be picked too.
+const ALBUM_UNCHANGED = '';
 
 const SCROLL_CONTENT_STYLE = {
   padding: spacing.screenHorizontal,
@@ -94,6 +101,11 @@ interface BulkEditTransactionsSheetProps {
   offerAccount?: boolean;
   /** The expense categories to offer instead of the user's (a shared album's own). */
   expenseCategories?: Category[];
+  /**
+   * Offer an album (`useBulkTransactionAlbum`): one of the user's albums, or
+   * None. Left out when nothing selected could change album.
+   */
+  albumChoice?: BulkAlbumChoice;
   onClose: () => void;
   onApply: (changes: BulkTransactionChanges) => void;
 }
@@ -109,12 +121,16 @@ export function BulkEditTransactionsSheet({
   categoryTypes,
   offerAccount = false,
   expenseCategories,
+  albumChoice,
   onClose,
   onApply,
 }: BulkEditTransactionsSheetProps) {
   const { categories, accounts, accountGroups, getAccountById } = useApp();
   const [accountId, setAccountId] = useState<string | null>(null);
   const [accountPickerOpen, setAccountPickerOpen] = useState(false);
+  // undefined until an album (or None, null) is picked.
+  const [albumId, setAlbumId] = useState<string | null | undefined>(undefined);
+  const [albumPickerOpen, setAlbumPickerOpen] = useState(false);
 
   const [bulkDate, setBulkDate] = useState(() => formatDateInput(new Date()));
   const [bulkDateTouched, setBulkDateTouched] = useState(false);
@@ -146,6 +162,8 @@ export function BulkEditTransactionsSheet({
     setActiveCategoryPicker(null);
     setAccountId(null);
     setAccountPickerOpen(false);
+    setAlbumId(undefined);
+    setAlbumPickerOpen(false);
   }, [visible]);
 
   const hasBulkChanges =
@@ -153,13 +171,18 @@ export function BulkEditTransactionsSheet({
     bulkNoteTouched ||
     incomeCategoryId !== null ||
     expenseCategoryId !== null ||
-    (offerAccount && accountId !== null);
+    (offerAccount && accountId !== null) ||
+    (!!albumChoice && albumId !== undefined);
   const account = accountId ? getAccountById(accountId) : undefined;
+  const album = albumId
+    ? albumChoice?.albums.albums.find((item) => item.id === albumId)
+    : undefined;
 
   const handleApply = () => {
     if (!hasBulkChanges) return;
     const changes: BulkTransactionChanges = {};
     if (offerAccount && accountId) changes.accountId = accountId;
+    if (albumChoice && albumId !== undefined) changes.albumId = albumId;
     if (bulkDateTouched) changes.date = bulkDate;
     if (bulkNoteTouched) {
       const normalizedNote = bulkNote.trim();
@@ -300,6 +323,39 @@ export function BulkEditTransactionsSheet({
             </View>
           ) : null}
 
+          {albumChoice ? (
+            <View className="gap-2.5">
+              <Text variant="caption" tone="muted">
+                {I18n.t('albums.title')}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  setAlbumPickerOpen(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('albums.title')}
+                testID="bulk-edit-album"
+                className="rounded-2xl border border-border/30 bg-card px-3.5 py-3.5 flex-row items-center gap-2"
+              >
+                {album ? (
+                  <>
+                    <AlbumTile album={album} size={22} />
+                    <Text variant="caption" className="flex-1">
+                      {album.name}
+                    </Text>
+                  </>
+                ) : (
+                  <Text variant="caption" tone={albumId === null ? 'default' : 'muted'}>
+                    {albumId === null
+                      ? I18n.t('common.none')
+                      : I18n.t('transactions.editor.choose_album')}
+                  </Text>
+                )}
+              </Pressable>
+            </View>
+          ) : null}
+
           <View className="gap-2.5">
             <Text variant="caption" tone="muted">
               {I18n.t('transactions.editor.date')}
@@ -355,6 +411,20 @@ export function BulkEditTransactionsSheet({
               setAccountId(picked);
               setAccountPickerOpen(false);
             }}
+          />
+        ) : null}
+        {albumChoice ? (
+          <TransactionAlbumSheet
+            visible={albumPickerOpen}
+            selectedId={albumId === undefined ? ALBUM_UNCHANGED : albumId}
+            albums={albumChoice.albums}
+            locked={null}
+            isLocked={albumChoice.isLocked}
+            onSelect={(picked) => {
+              setAlbumId(picked);
+              setAlbumPickerOpen(false);
+            }}
+            onClose={() => setAlbumPickerOpen(false)}
           />
         ) : null}
         <CategoryPickerSheet

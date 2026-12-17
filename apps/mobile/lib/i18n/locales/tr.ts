@@ -1137,6 +1137,7 @@ const tr = {
       to: 'Hedef',
       swap_accounts: 'Kaynak ve hedef hesapları değiştir',
       choose_account: 'Hesap seçin',
+      choose_album: 'Albüm seçin',
       choose_category: 'Kategori seçin',
       choose_field: '{{field}} seçin',
       optional: 'İsteğe bağlı',

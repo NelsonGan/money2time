@@ -1140,6 +1140,7 @@ const fr = {
       to: 'Vers',
       swap_accounts: 'Inverser les comptes source et destination',
       choose_account: 'Choisir un compte',
+      choose_album: 'Choisir un album',
       choose_category: 'Choisir une catégorie',
       choose_field: 'Choisir {{field}}',
       optional: 'Optionnel',

@@ -1134,6 +1134,7 @@ const vi = {
       to: 'Đến',
       swap_accounts: 'Hoán đổi tài khoản nguồn và đích',
       choose_account: 'Chọn tài khoản',
+      choose_album: 'Chọn album',
       choose_category: 'Chọn danh mục',
       choose_field: 'Chọn {{field}}',
       optional: 'Tùy chọn',

@@ -1140,6 +1140,7 @@ const pt = {
       to: 'Para',
       swap_accounts: 'Trocar contas de origem e destino',
       choose_account: 'Escolher conta',
+      choose_album: 'Escolher álbum',
       choose_category: 'Escolher categoria',
       choose_field: 'Escolher {{field}}',
       optional: 'Opcional',
