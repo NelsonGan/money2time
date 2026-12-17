@@ -234,7 +234,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'notifications-2',
         title: 'Choose what reaches you',
-        body: 'A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Send test notification shows you what each looks like.',
+        body: 'A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Turn each one on or off with its switch.',
       },
       {
         image: 'notifications-3',

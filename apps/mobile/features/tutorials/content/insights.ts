@@ -85,7 +85,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'review-2',
         title: 'Pick a window',
-        body: 'The filter button in the top right sets the period: a week, a month, a year, or a custom range. It can also leave expense categories out. The strip under the header moves between finished periods.',
+        body: 'The filter button in the top right sets the period: a week, a month or a year. It can also leave accounts, expense categories or income categories out. The strip under the header moves between finished periods.',
       },
       {
         image: 'review-3',

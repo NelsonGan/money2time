@@ -5,6 +5,7 @@ import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
 import { fixture, origin } from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
+import { generate as generateProduct } from './mcpProduct.mjs';
 
 test(
   'personal schema matches the migrated phone database',
@@ -13,6 +14,17 @@ test(
     assert.equal(
       await generate(),
       readFileSync(new URL('../src/mcp/schema.generated.ts', import.meta.url), 'utf8'),
+    );
+  },
+);
+
+test(
+  "app_help's tutorials and plan limits match the app",
+  { skip: !existsSync(new URL('../../../../mobile/features/tutorials', import.meta.url)) },
+  async () => {
+    assert.equal(
+      await generateProduct(),
+      readFileSync(new URL('../src/mcp/product.generated.ts', import.meta.url), 'utf8'),
     );
   },
 );
@@ -120,7 +132,7 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 14);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 15);
   assert.equal((await call('describe_data')).tables.length, 23);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
@@ -399,8 +411,14 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   const rpc = (method: string, params = {}) =>
     f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, rotated.access_token);
   const { result } = await (await rpc('tools/list')).json();
-  assert.equal(result.tools.length, 11);
+  assert.equal(result.tools.length, 12);
   assert.ok(result.tools.every((tool: any) => tool.annotations.readOnlyHint));
+  // A read-only connection can still ask how the app works.
+  const help = await (
+    await rpc('tools/call', { name: 'app_help', arguments: { question: 'set a budget' } })
+  ).json();
+  assert.equal(help.result.isError, false);
+  assert.equal(help.result.structuredContent.results[0].id, 'budgets');
   const denied = await rpc('tools/call', {
     name: 'write_changes',
     arguments: { changes: [edit] },
@@ -813,7 +831,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 13);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 14);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
