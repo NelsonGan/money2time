@@ -822,14 +822,30 @@ function CountStepper({
       repeat.current.tick = setInterval(() => step(delta), STEP_REPEAT_INTERVAL_MS);
     }, STEP_REPEAT_DELAY_MS);
   };
+  // A touch steps on press-in. TalkBack's double tap, Switch Access and a
+  // keyboard press send only a click, which reaches onPress without a
+  // press-in, so onPress steps once unless a touch already did.
+  const touching = useRef(false);
 
   const button = (delta: -1 | 1) => {
     const disabled = delta < 0 ? count <= min : count >= max;
     const Icon = delta < 0 ? Minus : Plus;
     return (
       <Pressable
-        onPressIn={() => start(delta)}
-        onPressOut={stop}
+        onPressIn={() => {
+          touching.current = true;
+          start(delta);
+        }}
+        onPressOut={() => {
+          stop();
+          // onPress for this touch runs before this timer.
+          setTimeout(() => {
+            touching.current = false;
+          });
+        }}
+        onPress={() => {
+          if (!touching.current) step(delta);
+        }}
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={I18n.t(
