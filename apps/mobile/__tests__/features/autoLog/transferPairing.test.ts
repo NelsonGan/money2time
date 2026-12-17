@@ -68,9 +68,17 @@ describe('findTransferCounterpart', () => {
   });
 
   it('knows an iPhone notification without a From as an unknown app', () => {
-    expect(transferSourceOf({ channel: 'ios_alert', sourceKey: 'ios' })).toBeNull();
-    expect(transferSourceOf({ channel: 'ios_alert', sourceKey: 'ryt bank' })).toBe('ryt bank');
-    expect(transferSourceOf({ channel: 'android_notification', sourceKey: 'ios' })).toBe('ios');
+    const ios = { channel: 'ios_alert' as const, sourceKey: 'ios' };
+    expect(transferSourceOf({ ...ios, sourceLabel: null })).toBeNull();
+    expect(transferSourceOf({ ...ios, sourceLabel: ' ' })).toBeNull();
+    // A From typed as "iOS" folds to the same key, but names a source.
+    expect(transferSourceOf({ ...ios, sourceLabel: 'iOS' })).toBe('ios');
+    expect(
+      transferSourceOf({ channel: 'ios_alert', sourceKey: 'ryt bank', sourceLabel: 'Ryt Bank' }),
+    ).toBe('ryt bank');
+    expect(
+      transferSourceOf({ channel: 'android_notification', sourceKey: 'ios', sourceLabel: null }),
+    ).toBe('ios');
   });
 
   it('needs both within minutes of each other', () => {

@@ -11,8 +11,6 @@ import type {
 } from '~/types';
 import { timeFromDateLocal } from '~/utils/formatters';
 
-import { iosSourceKey } from './prefs';
-
 /** A previously stored capture, as much as dedupe needs. */
 export interface CaptureRef {
   id: string;
@@ -386,10 +384,11 @@ export interface TransferSideRef {
 export function transferSourceOf(capture: {
   channel?: PaymentAlertChannel | null;
   sourceKey: string;
+  sourceLabel: string | null;
 }): string | null {
-  return capture.channel === 'ios_alert' && capture.sourceKey === iosSourceKey(null)
-    ? null
-    : capture.sourceKey;
+  // Keyed by the From typed in an older Shortcut ("iOS" folds to the
+  // catch-all key too), so only a missing From is unknown.
+  return capture.channel === 'ios_alert' && !capture.sourceLabel?.trim() ? null : capture.sourceKey;
 }
 
 /**

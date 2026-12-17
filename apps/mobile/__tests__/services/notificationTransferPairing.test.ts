@@ -660,11 +660,28 @@ describe('applyNotificationAiResults: iPhone transfers', () => {
     });
   });
 
-  it('pairs both halves in one batch, either way round', async () => {
+  it('pairs both halves in one batch', async () => {
     iosSent();
     iosReceived();
     expect(await apply([RECEIVED, SENT], 'expense')).toMatchObject({ transfers: 1 });
     expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+  });
+
+  it('finishes an income left in To review when the expense arrives after it', async () => {
+    // The receiving app was the faster one: the income comes first and, not a
+    // type set to log, waits in To review for its other half.
+    iosReceived();
+    history.get('received')!.capturedAt = '2026-12-16T08:59:40.000Z';
+    captures.get('received')!.capturedAt = '2026-12-16T08:59:40.000Z';
+    expect(await apply([RECEIVED], 'expense')).toMatchObject({ kept: 1, transfers: 0 });
+    iosSent();
+
+    const summary = await apply([SENT], 'expense');
+
+    expect(summary).toMatchObject({ expense: 0, kept: 0, transfers: 1 });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+    expect(captures.get('received')).toMatchObject({ status: 'logged', reason: 'transfer' });
   });
 
   it('still leaves them apart when both log into the same account', async () => {
