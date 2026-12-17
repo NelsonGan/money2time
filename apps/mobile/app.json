@@ -354,26 +354,6 @@
           }
         }
       }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/27dec73c-197f-4b74-87ae-542e75fc549e",
-      "assetPatternsToBeBundled": [
-        "assets/*.png",
-        "assets/app-icons/**/*",
-        "assets/autolog/**/*",
-        "assets/brands/**/*",
-        "assets/card-designs/**/*",
-        "assets/clay-icons/**/*",
-        "assets/db/**/*",
-        "assets/icon-atlases/**/*",
-        "assets/items/**/*",
-        "assets/mascots/**/*",
-        "node_modules/**/*",
-        "../../node_modules/.pnpm/**/*"
-      ]
     }
   }
 }

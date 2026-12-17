@@ -106,8 +106,22 @@ describe('what never gets committed', () => {
     const secrets = execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8' })
       .split('\n')
       .filter((path) =>
-        /\.p8$|(^|\/)\.env\.local$|service[-_]?account.*\.json$|\.keystore$|\.jks$/i.test(path),
+        /\.p8$|(^|\/)\.env\.local$|(^|\/)\.env\.hotupdater$|service[-_]?account.*\.json$|\.keystore$|\.jks$/i.test(
+          path,
+        ),
       );
     expect(secrets).toEqual([]);
+  });
+
+  it('no key files but the OTA bundle-signing public key', () => {
+    const keys = gitFiles('*.pem', '*.key');
+    expect(keys.filter((path) => path !== 'apps/mobile/keys/hot-updater-public-key.pem')).toEqual(
+      [],
+    );
+    for (const path of keys) {
+      const pem = read(path);
+      expect(pem).toMatch(/^-----BEGIN PUBLIC KEY-----\n/);
+      expect(pem).not.toMatch(/PRIVATE KEY/);
+    }
   });
 });

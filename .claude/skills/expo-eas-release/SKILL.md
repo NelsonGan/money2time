@@ -1,23 +1,39 @@
 ---
 name: expo-eas-release
-description: Release the money2time app via the GitHub Actions pipeline (EAS Build → EAS Submit). Use when cutting a release, triggering or debugging the deploy workflow, submitting to TestFlight / App Store / Play, bumping the version, or choosing a build profile. Releases run only through CI — there is no manual local-build or OTA path.
+description: Release the money2time app via the GitHub Actions pipeline: an OTA bundle through HotUpdater when a store build already has the commit's native fingerprint, otherwise EAS Build → EAS Submit. Use when cutting a release, triggering or debugging the deploy workflow, submitting to TestFlight / App Store / Play, bumping the version, deciding between OTA and a store build, or rolling back, changing the rollout of or disabling an OTA bundle. Releases run only through CI.
 ---
 
 # Expo EAS release (money2time)
 
-**Releases happen only through `.github/workflows/deploy.yml`.** Never run `eas build`, `eas submit` or `eas update` by hand for a release; read-only `eas build:list` / `eas build:view` are fine. The workflow's header comments, `eas.json` and `app.json` are the reference for jobs, profiles and store targets.
+**Releases happen only through `.github/workflows/deploy.yml`** (and `ota.yml` to manage bundles). Never run `eas build`, `eas submit` or `eas update` by hand for a release; read-only `eas build:list` / `eas build:view` are fine. The workflow's header comments, `eas.json`, `app.json` and README's "OTA updates" section are the reference.
 
-**Merging to `main` is a release.** Any change under `apps/mobile` (even a test or a script) cuts iOS and Android production builds and submits them; a newer app push cancels an in-flight store build. Paths the workflow's `NON_APP_PATHS` lists never build.
+**Never push a hot update unless the user asks for it in this conversation.** That means no `hot-updater deploy`, no `bundle update` (rollout), `bundle enable`, `bundle promote` or force update, and no dispatching `deploy.yml` with `profile: ota` or `ota.yml`. Read-only `hot-updater bundle list` / `bundle show` / `native-build find` are fine. A test deploy to a channel no store build uses (never `production`) needs the same explicit ask.
+
+**Merging to `main` is a release, and stays the user's decision.** Any app change (paths outside the workflow's `NON_APP_PATHS`) ships per platform:
+
+- **OTA** when a registered store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`): `ota` deploys a signed bundle to `production` at the `OTA_ROLLOUT_PERCENT` repository variable (else 20%). Devices download it in the background and run it at their next launch.
+- **Store build** otherwise: `deploy` builds and submits as before, then `register` imports the binary with `hot-updater native-build import`, so later pushes with the same native code go out as OTA.
+
+## What needs a store build
+
+The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any native package, patch, local module in `modules/`, and every file `hot-updater.config.ts` lists in `fingerprint.extraSources`: `app.json` (so the version too), `app.config.ts`, `eas.json`, `plugins/`, the Firebase files and the icons. After such a change run `pnpm exec hot-updater fingerprint create` in `apps/mobile` and commit the file. For a native change the fingerprint can't see, bump `fingerprint.nativeVersion`.
 
 ## How to release
 
-1. Bump `app.json` `expo.version` for a user-facing release. Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncrement`).
-2. Merge to `main` for a normal two-platform release. For one platform or a non-production profile, dispatch `deploy.yml` with `platform` and `profile`. To try a store build without releasing: `gh workflow run deploy.yml --ref <branch> -f platform=ios -f profile=production -f submit=false` (it still takes a build number).
-3. Watch the run until `deploy` is green and the build reached the store track.
+1. Bump `app.json` `expo.version` for a user-facing store release (it changes the fingerprint, so the merge cuts store builds). Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncrement`).
+2. Merge to `main`. For one platform's store build, dispatch `deploy.yml` with `platform` and `profile: production`. To try a store build without releasing: `gh workflow run deploy.yml --ref <branch> -f platform=ios -f profile=production -f submit=false` (it still takes a build number).
+3. Watch the run until `ota` or `deploy` and `register` are green.
+
+## OTA bundles (only when asked)
+
+- Raise a rollout: `gh workflow run ota.yml -f action=rollout -f bundle_id=<id or vN> -f platform=ios -f percent=100`.
+- Roll back: `-f action=disable -f bundle_id=<id>`. Devices pick the previous enabled bundle, or the built-in one, at their next check (about a minute) and run it at their next launch. `action=enable` restores it.
+- `-f action=list` shows the bundles and their ids.
 
 ## When it fails
 
 - `deploy` build fails: read the EAS log in the job output; signing and credentials are managed by EAS (`eas credentials`).
 - Submit rejected: the version or build number is already used on the store, or the `ascAppId` / Play track in `eas.json` is wrong.
+- `ota` fails before upload: nothing shipped. `Check that fingerprint.json is current` red on a PR: run `fingerprint create`.
 
 The store "What's New" note comes from [update-whats-new](../update-whats-new/SKILL.md); screenshots from [work-on-app-studio](../work-on-app-studio/SKILL.md). Uploading them is a separate step the user asks for.

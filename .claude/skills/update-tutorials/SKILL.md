@@ -190,11 +190,11 @@ Check the frame matches the app you are looking at right now. That is the whole 
 
 ## Watch out for
 
-- **Asset budget.** `assets/tutorials` is deliberately absent from
-  `expo.updates.assetPatternsToBeBundled` in `app.json`, so the frames ride the native binary
-  instead of eating the 1000-asset OTA cap. Do not "fix" that by adding it. Frames are written
-  as quality-85 lossy WebP for the same reason (~7.6MB, against ~12.9MB as 256-colour PNG and
-  ~40MB as true-colour PNG). The website serves the same WebP files,
+- **Asset budget.** The frames ship inside the native binary, and an over-the-air update
+  carries only the frames that changed: every installed app downloads each changed frame
+  (unchanged ones are reused from the binary by hash). Frames are written as quality-85 lossy
+  WebP to keep both small (~7.6MB, against ~12.9MB as 256-colour PNG and ~40MB as true-colour
+  PNG). The website serves the same WebP files,
   which `scripts/sync-tutorials-web.mjs` copies across.
 - **Do not recapture what did not change.** Every recapture is bytes in the diff and a chance to
   introduce dev-build noise into a shipped frame.

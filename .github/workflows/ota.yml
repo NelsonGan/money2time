@@ -1,0 +1,109 @@
+name: OTA
+
+# Manages the over-the-air bundles deploy.yml publishes (README: OTA updates),
+# without HotUpdater credentials on a laptop: list them, change a bundle's
+# rollout, or disable one so devices go back to the previous bundle (or the
+# one built into the app) at their next check. Each action changes what
+# installed apps run within about a minute, so like a deploy, only the user
+# decides to run one. Runs only from main, in the `ota` environment that holds
+# the R2 keys.
+run-name: >-
+  ${{ format('OTA · {0}{1}{2}', inputs.action, inputs.bundle_id != '' && format(' {0}', inputs.bundle_id) || '', inputs.action == 'rollout' && format(' → {0}%', inputs.percent) || '') }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "list: recent bundles. rollout: set a bundle's percentage. disable: stop a bundle (devices roll back). enable: restore a disabled bundle."
+        type: choice
+        required: true
+        default: list
+        options:
+          - list
+          - rollout
+          - disable
+          - enable
+      bundle_id:
+        description: Bundle ID, or its label such as v12 (from `list`); not used by list
+        type: string
+        default: ''
+      platform:
+        description: Platform of a label (a bundle ID needs none) and the filter for list
+        type: choice
+        default: ios
+        options:
+          - ios
+          - android
+      percent:
+        description: 'rollout: percentage of devices, 0-100 (0 keeps the bundle for its target cohorts only)'
+        type: string
+        default: '100'
+
+concurrency:
+  group: ota-manage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  manage:
+    name: OTA · ${{ inputs.action }}
+    if: github.ref == 'refs/heads/main'
+    environment: ota
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
+
+      - name: Run ${{ inputs.action }}
+        env:
+          ACTION: ${{ inputs.action }}
+          BUNDLE: ${{ inputs.bundle_id }}
+          PLATFORM: ${{ inputs.platform }}
+          PERCENT: ${{ inputs.percent }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          hu() { pnpm exec hot-updater "$@"; }
+          if [ "$ACTION" = list ]; then
+            hu bundle list -c production -p "$PLATFORM" --limit 20
+            exit 0
+          fi
+          if [ -z "$BUNDLE" ]; then
+            echo "::error::$ACTION needs bundle_id (an ID or a label from list)."
+            exit 1
+          fi
+          # A label (v12) names a bundle per channel and platform; an ID needs neither.
+          scope=()
+          if [[ "$BUNDLE" =~ ^v[0-9]+$ ]]; then scope=(-c production -p "$PLATFORM"); fi
+          case "$ACTION" in
+            rollout)
+              if ! [[ "$PERCENT" =~ ^[0-9]+$ ]] || [ "$PERCENT" -gt 100 ]; then
+                echo "::error::percent must be a whole number from 0 to 100 (got '$PERCENT')."
+                exit 1
+              fi
+              # HotUpdater counts 1000 cohorts: 25% is 250.
+              hu bundle update "$BUNDLE" "${scope[@]}" --rollout-cohort-count "$((PERCENT * 10))" -y
+              ;;
+            disable) hu bundle disable "$BUNDLE" "${scope[@]}" -y ;;
+            enable) hu bundle enable "$BUNDLE" "${scope[@]}" -y ;;
+          esac
+          hu bundle show "$BUNDLE" "${scope[@]}"

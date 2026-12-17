@@ -17,3 +17,4 @@ What no check catches:
 - A new or changed analytics event needs its trigger and properties in README.md's Analytics tables: the test checks names, not meaning.
 - `apps/web` runs on vinext, not Next.js: check `node_modules/vinext/README.md` before relying on a Next.js feature. When a page changes, bump that route's `lastModified` in `src/app/sitemap.ts`.
 - Never commit screenshots, recordings or store credentials, and never run a store upload (`asc`, `gplay`) unless asked.
+- Never push a hot update unless the user asks for it in that conversation: no `hot-updater deploy`, no change to a bundle's rollout, no enabling, promoting or force-updating a bundle, and no dispatching the OTA jobs (`deploy.yml` with `profile: ota`, `ota.yml`). A merge to `main` ships an OTA or a store build through CI, so merging stays the user's decision.

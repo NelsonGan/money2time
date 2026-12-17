@@ -31,10 +31,16 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
+# ...except the OTA bundle-signing public key every build embeds (README: OTA
+# updates). The private key never enters the repository.
+!/apps/mobile/keys/hot-updater-public-key.pem
 
 # local env files
 .env
 .env*.local
+# HotUpdater CLI credentials (R2, D1, signing key) and its build output.
+.env.hotupdater
+/apps/mobile/.hot-updater/
 
 # typescript
 *.tsbuildinfo

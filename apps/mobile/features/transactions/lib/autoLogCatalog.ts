@@ -34,7 +34,7 @@ export interface AutoLogCatalogCategory {
    * No longer displayed — the picker shows the bare name, since only some
    * categories have an emoji and the mix read as ragged. Still emitted because
    * the Swift `CatalogCategory` decodable declares it non-optional: a JS-only
-   * `eas update` that stopped writing it would fail to decode the catalog on
+   * over-the-air update that stopped writing it would fail to decode the catalog on
    * every already-shipped binary, taking the whole automation down with it.
    * Safe to drop once no build that requires it is in the wild.
    */

@@ -170,6 +170,11 @@ export const POSTHOG_EVENTS = {
 
   // Demand for a country Tax Relief does not support yet: which to build next.
   TAX_COUNTRY_REQUESTED: 'Tax Country Requested',
+
+  // An over-the-air bundle that failed its first launch, so the device went
+  // back to the previous bundle by itself (automatic rollback). Rare, and each
+  // one means a broken release: worth a PostHog alert.
+  OTA_UPDATE_RECOVERED: 'OTA Update Recovered',
 } as const;
 
 /** Per-use product telemetry and data maintenance, which only GA4 receives. */
@@ -355,6 +360,12 @@ export const GA4_ONLY_EVENTS = {
 
   // Review prompt
   REVIEW_PROMPT_MANUAL_OPENED: 'Review Prompt Manual Opened',
+
+  // Over-the-air updates: the first launch of a newly downloaded bundle, once
+  // per bundle per device. Every device sends one for each release, so it
+  // stays out of PostHog's budget; PostHog sees adoption through the
+  // `ota_bundle_id` super property instead.
+  OTA_UPDATE_APPLIED: 'OTA Update Applied',
 } as const;
 
 export const AnalyticsEvents = { ...POSTHOG_EVENTS, ...GA4_ONLY_EVENTS } as const;

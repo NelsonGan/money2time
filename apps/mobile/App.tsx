@@ -262,6 +262,7 @@ import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigatio
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
+import { startOtaUpdates } from '~/services/otaUpdates';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenPaywallRequest } from '~/services/paywallNavigation';
 import { initPostHog } from '~/services/posthog';
@@ -3908,6 +3909,12 @@ export default function App() {
       void SplashScreen.hideAsync();
     }, 8000);
     return () => clearTimeout(timer);
+  }, []);
+
+  // Over-the-air updates are looked for in the background, after this first
+  // render; a found one runs at the next launch (services/otaUpdates).
+  useEffect(() => {
+    startOtaUpdates();
   }, []);
 
   // Splash stays up (prevented from auto-hiding) while fonts resolve, so this

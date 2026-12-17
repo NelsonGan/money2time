@@ -1,0 +1,79 @@
+import { existsSync } from 'node:fs';
+
+import { d1Database, r2Storage } from '@hot-updater/cloudflare';
+import { expo } from '@hot-updater/expo';
+import { defineConfig, secret } from 'hot-updater';
+import { apiKeys, insights, remoteConfig } from 'hot-updater/plugins';
+
+// The HotUpdater CLI's configuration (README: OTA updates): what `hot-updater
+// deploy` bundles, where it uploads (the money2time-ota R2 bucket and D1
+// database the OTA Worker in apps/cloudflare/workers/ota serves), and which
+// native builds a bundle may reach.
+//
+// Credentials never live here. CI passes them as environment variables, and a
+// laptop can keep them in the git-ignored apps/mobile/.env.hotupdater:
+//   HOT_UPDATER_CLOUDFLARE_API_TOKEN          D1 edit (the CLI reads and writes D1 over the API)
+//   HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID   R2 token, Object Read & Write on money2time-ota
+//   HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY
+//   HOT_UPDATER_BUNDLE_SIGNING_KEY            RSA private key, PEM (or the file `hot-updater
+//                                             secrets` keeps in your home directory)
+// A native build reads none of them: the build only needs the public key in
+// keys/hot-updater-public-key.pem and fingerprint.json.
+if (existsSync('.env.hotupdater')) {
+  process.loadEnvFile('.env.hotupdater');
+}
+
+const ACCOUNT_ID = '1807480618facf8aedfbbe714a0707b7';
+
+export default defineConfig({
+  // `expo export:embed`, as the store build bundles. Source maps are written so
+  // CI can upload them to PostHog for the bundle's own release
+  // (scripts/ota-upload-sourcemaps.mjs).
+  build: expo({ sourcemap: true }),
+  storage: r2Storage({
+    bucketName: 'money2time-ota',
+    accountId: ACCOUNT_ID,
+    credentials: {
+      accessKeyId: secret('HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID'),
+      secretAccessKey: secret('HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY'),
+    },
+  }),
+  database: d1Database({
+    databaseId: 'c3611d82-06dc-4cfb-a8ca-4b25fca940e3',
+    accountId: ACCOUNT_ID,
+    cloudflareApiToken: secret('HOT_UPDATER_CLOUDFLARE_API_TOKEN'),
+  }),
+  // The plugins the OTA Worker runs, so the CLI reads and writes the same
+  // tables (API keys, Insights, Remote Config).
+  plugins: [apiKeys(), insights(), remoteConfig()],
+  // Every bundle is signed; builds embed the public key (the @hot-updater/expo
+  // plugin's publicKeyPath in app.json) and refuse anything else.
+  signing: secret('bundle-signing-key'),
+  // A bundle reaches only builds with the same fingerprint. HotUpdater hashes
+  // the native interface JavaScript can call: React Native, every native
+  // package and its patches, and the local Expo modules in modules/. It does
+  // not see config plugins or the app config, and this app writes a lot of
+  // native code from them (the widgets, Auto Log, Share Scan and Payment
+  // Capture are Swift and Kotlin inside plugins/*.js). So the fingerprint also
+  // hashes every file that decides what prebuild generates, and a change to
+  // any of them, the app version in app.json included, needs a store build
+  // rather than an OTA.
+  updateStrategy: 'fingerprint',
+  fingerprint: {
+    extraSources: [
+      'app.json',
+      'app.config.ts',
+      'eas.json',
+      'plugins/',
+      'GoogleService-Info.plist',
+      'google-services.json',
+      // Read by plugins at prebuild: the payment apps Payment Capture listens
+      // to, the widget's logo, and the app icons and splash the native
+      // projects are drawn from.
+      'features/autoLog/lib/paymentApps.ts',
+      'assets/app-icons/',
+      'assets/ios/',
+      'assets/splash.png',
+    ],
+  },
+});

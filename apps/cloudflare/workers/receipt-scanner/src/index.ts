@@ -49,7 +49,7 @@ export interface Env extends PostHogEnv, PromptEnv {
   // runs and tests without the binding still work (then: its own Pro only).
   CLOUD_SYNC_PRO?: AccountProService;
   // Shared secret the app signs requests with (X-Signature / X-Timestamp).
-  // When unset, signature checking is skipped so preview builds still work.
+  // When unset, signature checking is skipped so local builds still work.
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
   ENTITLEMENT_ID: string;
   // Claude prefers our Anthropic key and can use OpenRouter credits.
