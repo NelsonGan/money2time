@@ -7,6 +7,7 @@ import {
   NOTIFICATION_REPOST_WINDOW,
   type NotificationLogRef,
   type TransferSideRef,
+  transferSourceOf,
 } from '~/features/autoLog/lib/dedupe';
 import { findAlertSource } from '~/features/autoLog/lib/prefs';
 import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryKeywords';
@@ -382,7 +383,7 @@ function loggedNotificationsNear(
     });
     sides.push({
       captureId: capture.id,
-      sourceKey: capture.sourceKey,
+      sourceKey: transferSourceOf(capture),
       capturedAt: capture.capturedAt,
       type: saved.type,
       amount: saved.amount,
@@ -498,7 +499,7 @@ export function applyNotificationAiResults(
         if (!account) continue;
         open.set(row.id, {
           captureId: row.id,
-          sourceKey: stored.sourceKey,
+          sourceKey: transferSourceOf(stored),
           capturedAt: row.capturedAt,
           type: decision,
           amount: row.selectedAmount.amount,
@@ -656,7 +657,7 @@ export function applyNotificationAiResults(
       }
       const side: TransferSideRef = {
         captureId: entry.id,
-        sourceKey: stored.sourceKey,
+        sourceKey: transferSourceOf(stored),
         capturedAt: entry.capturedAt,
         type,
         amount: amount.amount,

@@ -109,7 +109,13 @@ function deps(
 /** A notification waiting in To review, with its capture. */
 function notification(
   id: string,
-  options: { sourceKey: string; label: string; accountId: string; at: string; text: string },
+  options: {
+    sourceKey: string;
+    label: string | null;
+    accountId: string;
+    at: string;
+    text: string;
+  },
   overrides: Partial<NotificationScanHistoryEntry> = {},
 ) {
   history.set(id, {
@@ -130,6 +136,7 @@ function notification(
     reason: 'mode_review',
     transactionId: null,
     duplicateOf: null,
+    channel: overrides.channel ?? 'android_notification',
     sourceKey: options.sourceKey,
     sourceLabel: options.label,
     capturedAt: options.at,
@@ -601,6 +608,88 @@ describe('applyNotificationAiResults: transfers between own accounts', () => {
     );
 
     expect(summary).toMatchObject({ expense: 1, income: 1, transfers: 0 });
+  });
+});
+
+// iPhone notifications come through the Log Notification Shortcut action,
+// which is never told the app that posted: both halves share one catch-all
+// source. Each automation's account tells the two banks apart instead.
+describe('applyNotificationAiResults: iPhone transfers', () => {
+  const iosSent = () =>
+    notification(
+      'sent',
+      {
+        sourceKey: 'ios',
+        label: null,
+        accountId: 'maybank',
+        at: '2026-12-16T09:00:00.000Z',
+        text: "Nice! Transfer settled! You've sent RM250.00 to NELSON GAN.",
+      },
+      { channel: 'ios_alert' },
+    );
+  const iosReceived = () =>
+    notification(
+      'received',
+      {
+        sourceKey: 'ios',
+        label: null,
+        accountId: 'cimb',
+        at: '2026-12-16T09:00:20.000Z',
+        text: "You've received money! NELSON GAN has transferred RM 250.00 to you.",
+      },
+      { channel: 'ios_alert' },
+    );
+
+  it('pairs a logged expense with an income that arrives in a later run', async () => {
+    iosSent();
+    expect(await apply([SENT], 'expense')).toMatchObject({ expense: 1, transfers: 0 });
+    iosReceived();
+
+    const summary = await apply([RECEIVED], 'expense');
+
+    expect(summary).toMatchObject({ expense: 0, income: 0, kept: 0, transfers: 1 });
+    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+    expect(captures.get('received')).toMatchObject({
+      status: 'logged',
+      reason: 'transfer',
+      transactionId: 'tx1',
+    });
+    expect(history.get('received')).toMatchObject({
+      result: 'income',
+      transfer: { withId: 'sent' },
+    });
+  });
+
+  it('pairs both halves in one batch', async () => {
+    iosSent();
+    iosReceived();
+    expect(await apply([RECEIVED, SENT], 'expense')).toMatchObject({ transfers: 1 });
+    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+  });
+
+  it('finishes an income left in To review when the expense arrives after it', async () => {
+    // The receiving app was the faster one: the income comes first and, not a
+    // type set to log, waits in To review for its other half.
+    iosReceived();
+    history.get('received')!.capturedAt = '2026-12-16T08:59:40.000Z';
+    captures.get('received')!.capturedAt = '2026-12-16T08:59:40.000Z';
+    expect(await apply([RECEIVED], 'expense')).toMatchObject({ kept: 1, transfers: 0 });
+    iosSent();
+
+    const summary = await apply([SENT], 'expense');
+
+    expect(summary).toMatchObject({ expense: 0, kept: 0, transfers: 1 });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(transactions.get('tx1')).toMatchObject(TRANSFER);
+    expect(captures.get('received')).toMatchObject({ status: 'logged', reason: 'transfer' });
+  });
+
+  it('still leaves them apart when both log into the same account', async () => {
+    iosSent();
+    iosReceived();
+    history.get('received')!.accountId = 'maybank';
+
+    expect(await apply([SENT, RECEIVED])).toMatchObject({ expense: 1, income: 1, transfers: 0 });
   });
 });
 

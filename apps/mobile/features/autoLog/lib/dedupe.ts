@@ -363,7 +363,8 @@ export const NOTIFICATION_TRANSFER_WINDOW = 10 * MINUTE;
 /** One half of a possible transfer: a notification read as an expense or an income. */
 export interface TransferSideRef {
   captureId: string;
-  sourceKey: string;
+  /** The app that posted it; null when unknown (see `transferSourceOf`). */
+  sourceKey: string | null;
   capturedAt: string;
   type: 'expense' | 'income';
   amount: number;
@@ -374,9 +375,27 @@ export interface TransferSideRef {
 }
 
 /**
+ * The app a notification came from, as transfer pairing tells its two halves
+ * apart; null when the notification does not say. The iPhone's Log
+ * Notification action is never told which app posted, so every iPhone
+ * notification shares one catch-all source: there each automation's account
+ * stands in for its app.
+ */
+export function transferSourceOf(capture: {
+  channel?: PaymentAlertChannel | null;
+  sourceKey: string;
+  sourceLabel: string | null;
+}): string | null {
+  // Keyed by the From typed in an older Shortcut ("iOS" folds to the
+  // catch-all key too), so only a missing From is unknown.
+  return capture.channel === 'ios_alert' && !capture.sourceLabel?.trim() ? null : capture.sourceKey;
+}
+
+/**
  * The other half of the transfer `incoming` belongs to, if any: the opposite
- * direction, the same amount and currency, another account, another app, and
- * within minutes. The closest in time wins. Two people paying the user and
+ * direction, the same amount and currency, another account, another app (when
+ * both apps are known), and within minutes. The closest in time wins. Two
+ * people paying the user and
  * the user paying out the same amount minutes apart also match; the setting
  * that pairs transfers can be turned off for that, and each pairing undone.
  */
@@ -392,7 +411,7 @@ export function findTransferCounterpart<T extends TransferSideRef>(
     if (ref.accountId === incoming.accountId) continue;
     // One app announcing both sides is a payment and its refund, or a
     // transfer to someone else and money back: never the user's own move.
-    if (ref.sourceKey === incoming.sourceKey) continue;
+    if (ref.sourceKey !== null && ref.sourceKey === incoming.sourceKey) continue;
     if (!sameMoney(ref, incoming)) continue;
     const gap = Math.abs(timeOf(ref.capturedAt) - at);
     if (gap > NOTIFICATION_TRANSFER_WINDOW) continue;
