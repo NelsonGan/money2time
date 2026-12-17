@@ -4,6 +4,10 @@ import { digest, existingCloud, random } from './access';
 
 const MINUTE = 60000;
 const DAY = 1440 * MINUTE;
+// How long an approved code waits for the token exchange. OpenAI's connector
+// relay can take over a minute to redeem one, so a minute was too short; the
+// OAuth spec allows up to ten.
+export const CODE_LIFETIME = 5 * MINUTE;
 export const READ = 'data:read';
 export type Mode = 'read' | 'confirm' | 'full';
 export const WRITE = 'data:write';
@@ -384,7 +388,7 @@ export async function connect(env: Env, user: string, id: string, action: string
       user,
       grant.mode === 'read' ? 'read' : mode,
       ok ? await digest(code) : null,
-      Date.now() + MINUTE,
+      Date.now() + CODE_LIFETIME,
       id,
       Date.now(),
     )

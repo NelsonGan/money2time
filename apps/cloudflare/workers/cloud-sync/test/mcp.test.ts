@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
+import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
 import { fixture, origin } from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
 import { generate as generateProduct } from './mcpProduct.mjs';
@@ -325,6 +326,22 @@ test('registered client secrets must match the declared token authentication met
     }
     assert.equal((await f.send('/oauth/token', { method: 'POST', headers, body })).status, 200);
   }
+});
+
+test('an approved code survives a slow token exchange, then expires', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  assert.equal((await f.link()).status, 200);
+  const a = await authorization(f);
+  const late = await authorization(f);
+  const body = await a.exchange();
+  const lateBody = await late.exchange();
+  const start = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now: start + 2 * 60000 });
+  // OpenAI's connector relay redeemed a code about 70 seconds after approval.
+  assert.equal((await a.token(body)).status, 200);
+  t.mock.timers.setTime(start + CODE_LIFETIME + 1000);
+  assert.equal((await late.token(lateBody)).status, 400);
 });
 
 test(
