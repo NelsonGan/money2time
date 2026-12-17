@@ -45,20 +45,33 @@ export interface ReceiptArchiveEntry {
 /** Characters no file system (or Windows' unzip) accepts in a name. */
 const UNSAFE_NAME_CHARS = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
 const MAX_TITLE_CHARS = 60;
+// Most file systems (Android's storage, Linux, many NAS drives) take 255 UTF-8
+// bytes per name. The date, a `(n)`, a ` (copy)` and the extension take up to
+// about 30, so the title keeps to 200: 60 emoji alone would be 240.
+const MAX_TITLE_BYTES = 200;
 
 /** A note or category as a file-name part: no path or reserved characters, one line, short. */
 export function safeFileNamePart(text: string, fallback: string): string {
   // A leading dot hides the file, and Windows drops trailing dots and spaces:
   // trim the front before the cut and the end after it. The cut counts code
   // points, so an emoji is never cut in half.
+  // Composed (NFC), as macOS and iOS compare names: "Café" typed and "Café"
+  // pasted decomposed are one name there, so they must be one name here.
   const cleaned = text
+    .normalize('NFC')
     .replace(UNSAFE_NAME_CHARS, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[.\s]+/, '');
-  const short = Array.from(cleaned)
-    .slice(0, MAX_TITLE_CHARS)
-    .join('')
-    .replace(/[.\s]+$/, '');
+  const kept: string[] = [];
+  let bytes = 0;
+  for (const char of Array.from(cleaned).slice(0, MAX_TITLE_CHARS)) {
+    bytes += utf8Bytes(char).length;
+    if (bytes > MAX_TITLE_BYTES) break;
+    kept.push(char);
+  }
+  // A cut inside a joined emoji (a family) would leave its joiner hanging,
+  // invisible, at the end of the name: drop it with the dots.
+  const short = kept.join('').replace(/[.\s\u200d]+$/, '');
   return short || fallback;
 }
 

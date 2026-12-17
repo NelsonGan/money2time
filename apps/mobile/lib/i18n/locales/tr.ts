@@ -3305,7 +3305,7 @@ const tr = {
     no_transactions_message: 'Bu albüme işlem ekleyince burada görünür.',
     delete_title: 'Albüm silinsin mi?',
     delete_body:
-      "İşlemlerin korunur ve kendi kategorilerine geri döner. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Albümü olduğu gibi tutmak için bunun yerine arşivle.",
+      'İşlemlerin korunur ve kendi kategorilerine geri döner. Albümü olduğu gibi tutmak için bunun yerine arşivle.',
     delete_body_member:
       "Gruptan ayrılırsın ve grup bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de grubu ve harcamalarını tutar. Harcamalarda hâlâ ödenmemiş tutarlar Bakiyeler'den silinir. Grupta kalmak için bunun yerine arşivle.",
     delete_body_owner:

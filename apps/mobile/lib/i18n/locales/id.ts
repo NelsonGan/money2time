@@ -3310,7 +3310,7 @@ const id = {
     no_transactions_message: 'Tambahkan transaksi ke album ini untuk melihatnya di sini.',
     delete_title: 'Hapus album?',
     delete_body:
-      'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Sisa utang di tagihannya dihapus dari Utang piutang. Untuk menyimpan album apa adanya, arsipkan saja.',
+      'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan album apa adanya, arsipkan saja.',
     delete_body_member:
       'Kamu keluar dari grup dan grup dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya grup dan tagihannya. Sisa utang di tagihannya dihapus dari Utang piutang. Untuk tetap di dalamnya, arsipkan saja.',
     delete_body_owner:

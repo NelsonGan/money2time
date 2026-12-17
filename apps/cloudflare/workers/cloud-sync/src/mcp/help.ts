@@ -312,7 +312,11 @@ export function appHelp(args: Input) {
     more: hits
       .slice(shown.length, shown.length + 6)
       .map((hit) => ({ id: hit.d.id, title: hit.d.name })),
-    notes:
-      'From the Money2Time guide. Answer from these results and quote the on-screen path. If none of them covers the question, say the app does not appear to support it rather than guessing. Links open the tutorial on the web or in the app.',
+    // Words in another language that uses a-z ("dividir una cuenta") are
+    // searchable but match nothing, or only a shared word ("Excel"): that is
+    // not "the app cannot".
+    notes: hits.length
+      ? 'From the Money2Time guide. Answer from these results and quote the on-screen path. The guide is in English: if the question was not and these results do not fit it, ask again in English before answering. If none of them covers the question, say the app does not appear to support it rather than guessing. Links open the tutorial on the web or in the app.'
+      : 'Nothing in the guide matched. The guide is in English: if the question was not, ask again in English before answering. Otherwise say the app does not appear to support it rather than guessing.',
   };
 }

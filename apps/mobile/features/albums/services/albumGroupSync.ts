@@ -641,16 +641,27 @@ function projectExpense(
     splits.filter((split) => split.isSelf),
     `${expense.id}:self`,
   );
+  // A part payment that became its share's first row when what was still
+  // owed went (Remove on Balances, or the album deleted: `planShareHandover`,
+  // `albumsRepository.dropGroupDebts`) is still that payment: never taken for
+  // the member's share, which would write the share and the payment on one
+  // row, a part of itself, and lose what is owed.
+  const partSettlements = new Set(
+    bill.splits.filter((row) => row.role === 'payment').map((row) => row.settlementId),
+  );
+  const isPart = (split: TransactionSplit) =>
+    !!split.partOfSplitId ||
+    (!!split.settlementId &&
+      partSettlements.has(split.settlementId) &&
+      split.id !== `${expense.id}:${split.albumMemberId}`);
   const rootOf = (memberId: string) =>
     pick(
-      splits.filter(
-        (split) => !split.isSelf && !split.partOfSplitId && split.albumMemberId === memberId,
-      ),
+      splits.filter((split) => !split.isSelf && !isPart(split) && split.albumMemberId === memberId),
       `${expense.id}:${memberId}`,
     );
   const rootId = (memberId: string) => rootOf(memberId)?.id ?? `${expense.id}:${memberId}`;
   const partId = (settlementId: string) =>
-    splits.find((split) => !!split.partOfSplitId && split.settlementId === settlementId)?.id ??
+    splits.find((split) => isPart(split) && split.settlementId === settlementId)?.id ??
     `${expense.id}:${settlementId}`;
   // The user's row first, then the others in the bill's order.
   const order = new Map(

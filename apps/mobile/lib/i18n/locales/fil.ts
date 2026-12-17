@@ -3336,7 +3336,7 @@ const fil = {
     no_transactions_message: 'Magdagdag ng transaksyon sa album na ito para makita dito.',
     delete_title: 'Burahin ang album?',
     delete_body:
-      'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
+      'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
     delete_body_member:
       'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para manatili rito, i-archive na lang ito.',
     delete_body_owner:

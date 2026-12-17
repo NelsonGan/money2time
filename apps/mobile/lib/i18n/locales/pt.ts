@@ -3314,7 +3314,7 @@ const pt = {
     no_transactions_message: 'Adicione transações a este álbum para vê-las aqui.',
     delete_title: 'Excluir álbum?',
     delete_body:
-      'Suas transações são mantidas e voltam para as próprias categorias. O que ainda se deve nas contas é removido de Saldos. Para manter o álbum como está, arquive-o.',
+      'Suas transações são mantidas e voltam para as próprias categorias. Para manter o álbum como está, arquive-o.',
     delete_body_member:
       'Você sai do grupo e ele é excluído deste celular. Suas transações são mantidas nas suas próprias categorias, e os outros mantêm o grupo e as contas. O que ainda se deve nas contas é removido de Saldos. Para continuar nele, arquive-o.',
     delete_body_owner:

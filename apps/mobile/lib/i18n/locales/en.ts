@@ -3273,7 +3273,7 @@ const en = {
     no_transactions_message: 'Add transactions to this album to see them here.',
     delete_title: 'Delete album?',
     delete_body:
-      'Your transactions are kept and go back under their own categories. Anything still owed on its bills is cleared from Balances. To keep the album as it is, archive it instead.',
+      'Your transactions are kept and go back under their own categories. To keep the album as it is, archive it instead.',
     delete_body_member:
       "You leave the group and it's deleted from this phone. Your transactions are kept, under your own categories, and the others keep the group and its bills. Anything still owed on its bills is cleared from Balances. To stay in it, archive it instead.",
     delete_body_owner:

@@ -3312,7 +3312,7 @@ const it = {
     no_transactions_message: 'Aggiungi transazioni a questo album per vederle qui.',
     delete_title: "Eliminare l'album?",
     delete_body:
-      'Le tue transazioni restano e tornano nelle loro categorie. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per tenere l’album così com’è, archivialo invece.',
+      'Le tue transazioni restano e tornano nelle loro categorie. Per tenere l’album così com’è, archivialo invece.',
     delete_body_member:
       'Esci dal gruppo e viene eliminato da questo telefono. Le tue transazioni restano, nelle tue categorie, e gli altri tengono il gruppo e le sue spese. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per restarci, archivialo invece.',
     delete_body_owner:
