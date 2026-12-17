@@ -1129,6 +1129,7 @@ const ko = {
       to: '입금',
       swap_accounts: '출금·입금 계좌 교체',
       choose_account: '계좌 선택',
+      choose_album: '앨범 선택',
       choose_category: '카테고리 선택',
       choose_field: '{{field}} 선택',
       optional: '선택',

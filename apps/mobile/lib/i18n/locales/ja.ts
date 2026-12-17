@@ -1132,6 +1132,7 @@ const ja = {
       to: '送金先',
       swap_accounts: '送金元と送金先を入れ替え',
       choose_account: '口座を選択',
+      choose_album: 'アルバムを選択',
       choose_category: 'カテゴリを選択',
       choose_field: '{{field}}を選択',
       optional: '任意',

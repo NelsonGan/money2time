@@ -1136,6 +1136,7 @@ const da = {
       to: 'Til',
       swap_accounts: 'Byt fra- og til-konti',
       choose_account: 'Vælg konto',
+      choose_album: 'Vælg album',
       choose_category: 'Vælg kategori',
       choose_field: 'Vælg {{field}}',
       optional: 'Valgfrit',

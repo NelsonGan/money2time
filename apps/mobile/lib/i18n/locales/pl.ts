@@ -1141,6 +1141,7 @@ const pl = {
       to: 'Do',
       swap_accounts: 'Zamień konta źródłowe i docelowe',
       choose_account: 'Wybierz konto',
+      choose_album: 'Wybierz album',
       choose_category: 'Wybierz kategorię',
       choose_field: 'Wybierz {{field}}',
       optional: 'Opcjonalne',

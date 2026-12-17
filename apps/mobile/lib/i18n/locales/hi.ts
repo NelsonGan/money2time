@@ -1133,6 +1133,7 @@ const hi = {
       to: 'को',
       swap_accounts: 'भेजने और पाने वाले खाते आपस में बदलें',
       choose_account: 'खाता चुनें',
+      choose_album: 'एल्बम चुनें',
       choose_category: 'श्रेणी चुनें',
       choose_field: '{{field}} चुनें',
       optional: 'वैकल्पिक',

@@ -1139,6 +1139,7 @@ const uk = {
       to: 'На',
       swap_accounts: 'Поміняти рахунки місцями',
       choose_account: 'Вибрати рахунок',
+      choose_album: 'Вибрати альбом',
       choose_category: 'Вибрати категорію',
       choose_field: 'Вибрати {{field}}',
       optional: 'Необов’язково',

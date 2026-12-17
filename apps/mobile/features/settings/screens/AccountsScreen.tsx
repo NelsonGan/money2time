@@ -70,6 +70,7 @@ import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -4412,6 +4413,9 @@ export function AccountsScreen({
   const handleCloseBulkUpdate = useCallback(() => {
     setShowBulkUpdate(false);
   }, []);
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, selectedTransactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
@@ -4420,10 +4424,11 @@ export function AccountsScreen({
           selectedTransactionById.get(id),
         ),
       );
+      if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
+    [applyBulkAlbum, selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -4833,6 +4838,7 @@ export function AccountsScreen({
           categoryTypes={NO_BULK_CATEGORY_TYPES}
           offerAccount={selectionCanChangeAccount}
           onClose={handleCloseBulkUpdate}
+          albumChoice={bulkAlbum.choice}
           onApply={handleApplyBulkUpdate}
         />
       </SettingsPageLayout>,

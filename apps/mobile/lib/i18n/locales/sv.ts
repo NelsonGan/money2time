@@ -1137,6 +1137,7 @@ const sv = {
       to: 'Till',
       swap_accounts: 'Byt från- och till-konton',
       choose_account: 'Välj konto',
+      choose_album: 'Välj album',
       choose_category: 'Välj kategori',
       choose_field: 'Välj {{field}}',
       optional: 'Valfritt',

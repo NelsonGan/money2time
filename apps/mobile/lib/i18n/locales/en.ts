@@ -1108,6 +1108,7 @@ const en = {
       to: 'To',
       swap_accounts: 'Swap from and to accounts',
       choose_account: 'Choose account',
+      choose_album: 'Choose album',
       received_amount: 'Amount received ({{currency}})',
       transfer_rate_hint: 'Leave blank to convert {{from}} → {{to}} at the latest rate.',
       received_label: 'Received',

@@ -1147,6 +1147,7 @@ const de = {
       to: 'An',
       swap_accounts: 'Von- und An-Konto tauschen',
       choose_account: 'Konto wählen',
+      choose_album: 'Album wählen',
       choose_category: 'Kategorie wählen',
       choose_field: '{{field}} wählen',
       optional: 'Optional',

@@ -49,6 +49,7 @@ import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
 import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { CategoryBreakdownChart } from '~/features/insights/components';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import {
@@ -1058,13 +1059,16 @@ export function AlbumDetailScreen({
     });
     return total;
   }, [displayValue, selectedTransactionIds, transactionById]);
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, transactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
       // A shared album's bills: their account is the user's own, on this phone;
       // their day, title and category (one of the album's) are the group's,
       // changed for everyone.
-      const { accountId, ...rest } = changes;
+      const { accountId, albumId: movedToAlbumId, ...rest } = changes;
       if (accountId) setGroupEntriesAccount(selectedTransactionIds, accountId);
       const { bills: groupBills } = editGroupBills(selectedTransactionIds, {
         date: rest.date,
@@ -1075,11 +1079,14 @@ export function AlbumDetailScreen({
         transactionById.get(id),
       ).filter(({ id }) => !groupBills.has(id));
       if (updates.length > 0) updateTransactionsBulk(updates);
+      // Into another of the user's albums, or out of this one (never a group's).
+      if (movedToAlbumId !== undefined) applyBulkAlbum(movedToAlbumId);
       void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
     [
+      applyBulkAlbum,
       editGroupBills,
       selectedTransactionIds,
       setGroupEntriesAccount,
@@ -1501,6 +1508,7 @@ export function AlbumDetailScreen({
           }
           expenseCategories={albumCategoryOptions}
           onClose={() => setShowBulkUpdate(false)}
+          albumChoice={bulkAlbum.choice}
           onApply={handleApplyBulkUpdate}
         />
       ) : null}

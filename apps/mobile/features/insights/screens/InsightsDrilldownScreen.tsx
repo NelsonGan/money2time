@@ -25,6 +25,7 @@ import { AlbumBillPreviewSheet } from '~/features/albums/components/AlbumBillPre
 import { AlbumBillViewToggle } from '~/features/albums/components/AlbumBillViewToggle';
 import { useAlbumCategories } from '~/features/albums/hooks/useAlbumCategories';
 import { useAlbumGroup } from '~/features/albums/hooks/useAlbumGroup';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import {
   useAlbumBillPreview,
   useSharedAlbumBills,
@@ -906,20 +907,22 @@ export function InsightsDrilldownScreen({
   const handleCloseBulkUpdate = useCallback(() => {
     setShowBulkUpdate(false);
   }, []);
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, payloadTransactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
       const updates = buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
         payloadTransactionById.get(id),
       );
-      if (updates.length > 0) {
-        updateTransactionsBulk(updates);
-        void triggerHaptic('success');
-      }
+      if (updates.length > 0) updateTransactionsBulk(updates);
+      if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
+      if (updates.length > 0 || changes.albumId !== undefined) void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, payloadTransactionById, updateTransactionsBulk],
+    [applyBulkAlbum, selectedTransactionIds, payloadTransactionById, updateTransactionsBulk],
   );
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -1474,6 +1477,7 @@ export function InsightsDrilldownScreen({
         categoryTypes={selectionCategoryTypes}
         offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}
+        albumChoice={bulkAlbum.choice}
         onApply={handleApplyBulkUpdate}
       />
       <DuplicateTransactionsDatePicker

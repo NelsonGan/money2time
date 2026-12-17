@@ -1093,6 +1093,7 @@ const zhHant = {
       to: '到',
       swap_accounts: '交換轉出和轉入帳戶',
       choose_account: '選擇帳戶',
+      choose_album: '選擇相簿',
       received_amount: '到帳金額（{{currency}}）',
       transfer_rate_hint: '留空則按最新匯率將 {{from}} → {{to}} 換算。',
       received_label: '到帳',

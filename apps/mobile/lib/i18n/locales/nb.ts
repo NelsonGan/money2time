@@ -1137,6 +1137,7 @@ const nb = {
       to: 'Til',
       swap_accounts: 'Bytt fra- og til-konto',
       choose_account: 'Velg konto',
+      choose_album: 'Velg album',
       choose_category: 'Velg kategori',
       choose_field: 'Velg {{field}}',
       optional: 'Valgfritt',

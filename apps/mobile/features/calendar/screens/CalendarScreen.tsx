@@ -31,6 +31,7 @@ import {
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { ActiveAlbumCard } from '~/features/albums/components/ActiveAlbumCard';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import {
   buildInsightsCategoryPickerData,
   type InsightsCategoryPickerData,
@@ -1449,6 +1450,9 @@ export function CalendarScreen({
     setShowBulkUpdate(false);
   }, []);
 
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, selectedTransactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
@@ -1457,11 +1461,12 @@ export function CalendarScreen({
           selectedTransactionById.get(id),
         ),
       );
+      if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
       void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
+    [applyBulkAlbum, selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
 
   const handleDeleteSelectedTransactions = useCallback(() => {
@@ -1989,6 +1994,7 @@ export function CalendarScreen({
         categoryTypes={NO_BULK_CATEGORY_TYPES}
         offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}
+        albumChoice={bulkAlbum.choice}
         onApply={handleApplyBulkUpdate}
       />
 

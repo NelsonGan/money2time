@@ -1137,6 +1137,7 @@ const id = {
       to: 'Ke',
       swap_accounts: 'Tukar akun asal dan tujuan',
       choose_account: 'Pilih akun',
+      choose_album: 'Pilih album',
       choose_category: 'Pilih kategori',
       choose_field: 'Pilih {{field}}',
       optional: 'Opsional',
