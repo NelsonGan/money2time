@@ -4,7 +4,15 @@ import { MEDIA_ORIGIN } from "@/lib/media";
 
 // Browser captures live outside the web/ mirror so pruning local media leaves them intact.
 const captures = MEDIA_ORIGIN + "/guides/mcp/2026-12-17";
-const link = "font-semibold text-primary hover:underline";
+
+function Website({ address }: { address: string }) {
+  const split = address.lastIndexOf("/") + 1;
+  return (
+    <a className="font-semibold text-primary underline [overflow-wrap:anywhere]" href={`https://${address}`} target="_blank" rel="noopener noreferrer">
+      {address.slice(0, split)}<wbr />{address.slice(split)}
+    </a>
+  );
+}
 
 type Step = [image: string, height: number, alt: string, instruction: ReactNode];
 
@@ -22,7 +30,7 @@ const guides: { name: string; steps: Step[] }[] = [
     name: "Claude",
     steps: [
       ["claude-add", 188, "Add beside the search field in Your plugins", <>
-        Open <a className={link} href="https://claude.ai/plugins/yours" target="_blank" rel="noopener noreferrer">Your plugins in Claude</a> and tap <strong>Add</strong>.
+        In your browser, open <Website address="claude.ai/plugins/yours" />. On <strong>Your plugins</strong>, tap <strong>Add</strong>.
       </>],
       ["claude-menu", 154, "Add custom connector in Claude’s Add menu", <>
         Tap <strong>Add custom connector</strong>.
@@ -36,7 +44,7 @@ const guides: { name: string; steps: Step[] }[] = [
     name: "Gemini",
     steps: [
       ["gemini-add", 223, "Plus button beside Search on Gemini’s Connectors tab", <>
-        Open <a className={link} href="https://gemini.google.com/customize/connectors" target="_blank" rel="noopener noreferrer">Connectors in Gemini</a> in your browser. Tap <strong>+</strong> at the top right.
+        In your browser, open <Website address="gemini.google.com/customize/connectors" />. On <strong>Connectors</strong>, tap <strong>+</strong> at the top right.
       </>],
       ["gemini-url", 448, "MCP Server URL field in Gemini’s connection dialog", <>
         Paste the address into <strong>MCP Server URL</strong>. Check that it ends in <strong>/mcp</strong>, then tap <strong>Next</strong>.
@@ -50,7 +58,7 @@ const guides: { name: string; steps: Step[] }[] = [
     name: "ChatGPT",
     steps: [
       ["chatgpt-add", 178, "Add at the top right of ChatGPT’s Plugins page", <>
-        Open <a className={link} href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins in ChatGPT</a> and tap <strong>Add</strong>.
+        In your browser, open <Website address="chatgpt.com/plugins" />. On <strong>Plugins</strong>, tap <strong>Add</strong>.
       </>],
       ["chatgpt-menu", 199, "Add custom MCP server in ChatGPT’s Add menu", <>
         Choose <strong>Add custom MCP server</strong>.
@@ -68,7 +76,7 @@ const guides: { name: string; steps: Step[] }[] = [
 export function SetupGuide() {
   return (
     <>
-      <p>Open your assistant’s guide below. Follow the links in your phone’s browser and sign in if asked. If the option to add a server is missing, check whether your plan or workspace allows custom connectors.</p>
+      <p>Set up Money2Time on your assistant’s website using your phone’s browser. Choose a guide below and sign in if asked. If the option to add a server is missing, check whether your plan or workspace allows custom connectors.</p>
       {guides.map(({ name, steps }) => (
         <details key={name} name="assistant" className="rounded-2xl border border-border bg-card px-4">
           <summary className="cursor-pointer py-4 font-bold text-foreground">{name} · {steps.length + finish.length} steps</summary>
