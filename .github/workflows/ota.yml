@@ -3,10 +3,10 @@ name: OTA
 # Manages the over-the-air bundles deploy.yml publishes (README: OTA updates),
 # without HotUpdater credentials on a laptop: list them, change a bundle's
 # rollout, or disable one so devices go back to the previous bundle (or the
-# one built into the app) at their next check. Each action changes what
-# installed apps run within about a minute, so like a deploy, only the user
-# decides to run one. Runs only from main, in the `ota` environment that holds
-# the D1 write token.
+# one built into the app) at their next check. Each action but `list` changes
+# what installed apps run within about a minute, so like a deploy, only the
+# user decides to run one. Runs only from main, in the `ota` environment that
+# holds the D1 write token. RiceCal has the same workflow.
 run-name: >-
   ${{ format('OTA · {0}{1}{2}', inputs.action, inputs.bundle_id != '' && format(' {0}', inputs.bundle_id) || '', inputs.action == 'rollout' && format(' → {0}%', inputs.percent) || '') }}
 
@@ -49,7 +49,6 @@ permissions:
 jobs:
   manage:
     name: OTA · ${{ inputs.action }}
-    if: github.ref == 'refs/heads/main'
     environment: ota
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -57,6 +56,15 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
+      # A failed run, not a skipped one: a disable dispatched from a branch
+      # must not look like a rollback that happened.
+      - name: Verify branch
+        if: github.ref != 'refs/heads/main'
+        working-directory: .
+        run: |
+          echo "::error::ota.yml runs only from main (got $GITHUB_REF)."
+          exit 1
+
       - name: Check out repository
         uses: actions/checkout@v5
         with:

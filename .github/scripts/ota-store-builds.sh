@@ -14,7 +14,11 @@ set -uo pipefail
 
 ACCOUNT_ID=1807480618facf8aedfbbe714a0707b7
 DATABASE_ID=c3611d82-06dc-4cfb-a8ca-4b25fca940e3
-: "${HOT_UPDATER_CLOUDFLARE_API_TOKEN:?}"
+# Exit 2, never 1: for `has`, 1 would read as "no store build has it".
+[ -n "${HOT_UPDATER_CLOUDFLARE_API_TOKEN:-}" ] || {
+  echo "HOT_UPDATER_CLOUDFLARE_API_TOKEN is not set, so the OTA database cannot be asked." >&2
+  exit 2
+}
 
 query() { # <sql> <params JSON array> -> the first statement's rows as JSON
   local body response
