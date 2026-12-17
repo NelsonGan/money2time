@@ -1,7 +1,7 @@
 import type { FeatureAnnouncement } from '../featureAnnouncements';
 
 // The 1.8.0 release: shared albums for trips with friends, who can also use
-// them on the web (#724 onwards, opened to everyone with the
+// them at album.money2time.com (#724 onwards, opened to everyone with the
 // shared_albums flag at 100%), splitting a bill a friend paid (#722),
 // splitting by percentage, shares or adjustment (#748) and album icons (#755).
 export const splitBillsAlbumIconsAnnouncement: FeatureAnnouncement = {
