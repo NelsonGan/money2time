@@ -3165,6 +3165,15 @@ const en = {
     settings_title: 'Receipt settings',
     save_scanned_label: 'Save scanned receipts',
     save_scanned_hint: 'Keep the photo when you scan a receipt to log or split a bill.',
+    export_label: 'Export receipts as a ZIP file',
+    export_error_title: 'Export failed',
+    export_error_message: 'Could not build the ZIP file. Please try again.',
+    export_empty: 'None of these receipts are on this device anymore.',
+    export_too_large:
+      'Too many receipts for one ZIP file. Pick a shorter date range and export again.',
+    export_missing_title: 'Some receipts were left out',
+    export_missing_message:
+      'Receipts left out: {{count}}. Their files are no longer on this device.',
   },
   friend_groups: {
     title: 'Friend groups',

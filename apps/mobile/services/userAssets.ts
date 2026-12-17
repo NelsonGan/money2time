@@ -314,9 +314,9 @@ export async function readReceiptBase64(
 }
 
 /**
- * A stored receipt's size and type, for the scan's multipart upload, or null
- * when the path is not a stored asset or the file is gone. `read` gives its
- * bytes.
+ * A stored receipt's size and type, for the scan's multipart upload and the
+ * receipts ZIP export, or null when the path is not a stored asset or the file
+ * is gone. `read` gives its bytes.
  */
 export function receiptFileForUpload(
   relativePath?: string | null,

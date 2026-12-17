@@ -3214,6 +3214,14 @@ const fr = {
     save_scanned_label: 'Enregistrer les reçus scannés',
     save_scanned_hint:
       'Conservez la photo quand vous scannez un reçu pour enregistrer ou partager une note.',
+    export_label: 'Exporter les reçus en fichier ZIP',
+    export_error_title: "Échec de l'export",
+    export_error_message: 'Impossible de créer le fichier ZIP. Veuillez réessayer.',
+    export_empty: "Aucun de ces reçus n'est plus sur cet appareil.",
+    export_too_large:
+      'Trop de reçus pour un seul fichier ZIP. Choisissez une période plus courte et exportez à nouveau.',
+    export_missing_title: 'Certains reçus ont été omis',
+    export_missing_message: 'Reçus omis : {{count}}. Leurs fichiers ne sont plus sur cet appareil.',
   },
   friend_groups: {
     title: "Groupes d'amis",

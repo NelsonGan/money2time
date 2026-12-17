@@ -3186,6 +3186,14 @@ const tr = {
     save_scanned_label: 'Taranan fişleri kaydet',
     save_scanned_hint:
       'Bir işlemi kaydetmek veya hesabı bölmek için fiş taradığınızda fotoğrafı saklayın.',
+    export_label: 'Fişleri ZIP dosyası olarak dışa aktar',
+    export_error_title: 'Dışa aktarılamadı',
+    export_error_message: 'ZIP dosyası oluşturulamadı. Lütfen tekrar deneyin.',
+    export_empty: 'Bu fişlerin hiçbiri artık bu cihazda değil.',
+    export_too_large:
+      'Tek bir ZIP dosyası için çok fazla fiş var. Daha kısa bir tarih aralığı seçip yeniden dışa aktarın.',
+    export_missing_title: 'Bazı fişler dahil edilmedi',
+    export_missing_message: 'Dahil edilmeyen fişler: {{count}}. Dosyaları artık bu cihazda değil.',
   },
   friend_groups: {
     title: 'Arkadaş grupları',

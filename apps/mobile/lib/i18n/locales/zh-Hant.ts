@@ -3050,6 +3050,13 @@ const zhHant = {
     settings_title: '收據設定',
     save_scanned_label: '儲存掃描的收據',
     save_scanned_hint: '掃描收據來記帳或分攤帳單時保留照片。',
+    export_label: '將收據匯出為 ZIP 檔案',
+    export_error_title: '匯出失敗',
+    export_error_message: '無法建立 ZIP 檔案，請再試一次。',
+    export_empty: '這些收據都已不在此裝置上。',
+    export_too_large: '收據太多，無法放進一個 ZIP 檔案。請選擇較短的日期範圍後再匯出。',
+    export_missing_title: '部分收據未包含在內',
+    export_missing_message: '未包含的收據：{{count}}。它們的檔案已不在此裝置上。',
   },
   friend_groups: {
     title: '好友群組',

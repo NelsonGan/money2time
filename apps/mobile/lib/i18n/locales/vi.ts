@@ -3155,6 +3155,15 @@ const vi = {
     settings_title: 'Cài đặt biên lai',
     save_scanned_label: 'Lưu biên lai đã quét',
     save_scanned_hint: 'Giữ ảnh khi bạn quét biên lai để ghi hoặc chia hóa đơn.',
+    export_label: 'Xuất biên lai thành tệp ZIP',
+    export_error_title: 'Xuất không thành công',
+    export_error_message: 'Không thể tạo tệp ZIP. Vui lòng thử lại.',
+    export_empty: 'Không còn biên lai nào trong số này trên thiết bị.',
+    export_too_large:
+      'Quá nhiều biên lai cho một tệp ZIP. Hãy chọn khoảng ngày ngắn hơn rồi xuất lại.',
+    export_missing_title: 'Một số biên lai bị bỏ qua',
+    export_missing_message:
+      'Biên lai bị bỏ qua: {{count}}. Tệp của chúng không còn trên thiết bị này.',
   },
   friend_groups: {
     title: 'Nhóm bạn bè',

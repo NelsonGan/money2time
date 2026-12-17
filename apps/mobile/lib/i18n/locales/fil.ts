@@ -3214,6 +3214,15 @@ const fil = {
     save_scanned_label: 'I-save ang mga na-scan na resibo',
     save_scanned_hint:
       'Panatilihin ang larawan kapag nag-scan ka ng resibo para mag-log o maghati ng bill.',
+    export_label: 'I-export ang mga resibo bilang ZIP file',
+    export_error_title: 'Hindi na-export',
+    export_error_message: 'Hindi magawa ang ZIP file. Pakisubukan ulit.',
+    export_empty: 'Wala na sa device na ito ang alinman sa mga resibong ito.',
+    export_too_large:
+      'Sobrang dami ng resibo para sa isang ZIP file. Pumili ng mas maikling hanay ng petsa at i-export ulit.',
+    export_missing_title: 'May mga resibong hindi naisama',
+    export_missing_message:
+      'Mga resibong hindi naisama: {{count}}. Wala na sa device na ito ang mga file nila.',
   },
   friend_groups: {
     title: 'Mga grupo ng kaibigan',

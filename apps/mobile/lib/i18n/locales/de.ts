@@ -3218,6 +3218,15 @@ const de = {
     settings_title: 'Beleg-Einstellungen',
     save_scanned_label: 'Gescannte Belege speichern',
     save_scanned_hint: 'Behalte das Foto, wenn du einen Beleg zum Buchen oder Teilen scannst.',
+    export_label: 'Belege als ZIP-Datei exportieren',
+    export_error_title: 'Export fehlgeschlagen',
+    export_error_message: 'Die ZIP-Datei konnte nicht erstellt werden. Bitte versuche es erneut.',
+    export_empty: 'Keiner dieser Belege ist mehr auf diesem Gerät.',
+    export_too_large:
+      'Zu viele Belege für eine ZIP-Datei. Wähle einen kürzeren Zeitraum und exportiere erneut.',
+    export_missing_title: 'Einige Belege fehlen',
+    export_missing_message:
+      'Ausgelassene Belege: {{count}}. Ihre Dateien sind nicht mehr auf diesem Gerät.',
   },
   friend_groups: {
     title: 'Freundesgruppen',

@@ -3191,6 +3191,15 @@ const it = {
     save_scanned_label: 'Salva ricevute scansionate',
     save_scanned_hint:
       'Conserva la foto quando scansioni una ricevuta per registrare o dividere un conto.',
+    export_label: 'Esporta le ricevute come file ZIP',
+    export_error_title: 'Esportazione non riuscita',
+    export_error_message: 'Impossibile creare il file ZIP. Riprova.',
+    export_empty: 'Nessuna di queste ricevute è ancora su questo dispositivo.',
+    export_too_large:
+      'Troppe ricevute per un solo file ZIP. Scegli un intervallo di date più breve ed esporta di nuovo.',
+    export_missing_title: 'Alcune ricevute sono state escluse',
+    export_missing_message:
+      'Ricevute escluse: {{count}}. I loro file non sono più su questo dispositivo.',
   },
   friend_groups: {
     title: 'Gruppi di amici',

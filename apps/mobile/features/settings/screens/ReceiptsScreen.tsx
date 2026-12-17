@@ -18,7 +18,9 @@ import { removeReceiptAt, replaceReceiptAt } from '~/features/transactions/lib/r
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { exportReceiptsZip, ReceiptExportError } from '~/services/receiptExportService';
 import { pickAndSaveReceiptImage, type ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage, getReceiptUri, saveReceiptImage } from '~/services/userAssets';
 import type { TransactionWithRelations } from '~/types';
@@ -338,6 +340,43 @@ export function ReceiptsScreen({
 
   const isFiltering = search.trim().length > 0 || startDate !== null || endDate !== null;
 
+  // Every receipt the page lists (all of them, or what the search and dates
+  // leave), in one ZIP with a folder per year and month.
+  // A second tap, or a tap after leaving and reopening the page while an export
+  // still builds, joins that export (see exportReceiptsZip) and reports nothing.
+  const [isExporting, setIsExporting] = useState(false);
+  const handleExport = useCallback(async () => {
+    if (filteredReceipts.length === 0) return;
+    void triggerHaptic('selection');
+    setIsExporting(true);
+    try {
+      const result = await exportReceiptsZip(filteredReceipts);
+      if (result.joined) return;
+      if (result.shared) {
+        void trackEvent(AnalyticsEvents.RECEIPTS_EXPORTED, {
+          count: result.count,
+          missing: result.missing,
+          filtered: isFiltering,
+        });
+      }
+      if (result.shared && result.missing > 0) {
+        Alert.alert(
+          I18n.t('receipts.export_missing_title'),
+          I18n.t('receipts.export_missing_message', { count: result.missing }),
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        I18n.t('receipts.export_error_title'),
+        error instanceof ReceiptExportError
+          ? error.message
+          : I18n.t('receipts.export_error_message'),
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [filteredReceipts, isFiltering]);
+
   return (
     <SettingsPageLayout contentMaxWidth={wideColumns.maxWidth}>
       <SettingsHeader
@@ -345,17 +384,38 @@ export function ReceiptsScreen({
         onBack={onBack}
         title={I18n.t('receipts.title')}
         rightAccessory={
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onOpenSettings();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('receipts.settings_title')}
-          >
-            <ClayIcon name="ui/settings" size={26} flatSize={20} />
-          </Pressable>
+          <View className="flex-row items-center gap-4">
+            {/* Kept while an export runs, even if the filters now list nothing. */}
+            {filteredReceipts.length > 0 || isExporting ? (
+              <Pressable
+                onPress={() => void handleExport()}
+                disabled={isExporting}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('receipts.export_label')}
+                accessibilityState={{ disabled: isExporting, busy: isExporting }}
+                testID="receipts-export"
+                className="h-[26px] w-[26px] items-center justify-center"
+              >
+                {isExporting ? (
+                  <ActivityIndicator size="small" color={themeColors.primary} />
+                ) : (
+                  <ClayIcon name="ui/share" size={26} flatSize={20} />
+                )}
+              </Pressable>
+            ) : null}
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                onOpenSettings();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('receipts.settings_title')}
+            >
+              <ClayIcon name="ui/settings" size={26} flatSize={20} />
+            </Pressable>
+          </View>
         }
       />
 

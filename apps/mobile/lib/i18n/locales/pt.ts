@@ -3194,6 +3194,15 @@ const pt = {
     save_scanned_label: 'Salvar recibos digitalizados',
     save_scanned_hint:
       'Mantenha a foto ao digitalizar um recibo para registrar ou dividir uma conta.',
+    export_label: 'Exportar recibos como arquivo ZIP',
+    export_error_title: 'Falha na exportação',
+    export_error_message: 'Não foi possível criar o arquivo ZIP. Tente novamente.',
+    export_empty: 'Nenhum desses recibos está mais neste dispositivo.',
+    export_too_large:
+      'Recibos demais para um único arquivo ZIP. Escolha um intervalo de datas menor e exporte novamente.',
+    export_missing_title: 'Alguns recibos ficaram de fora',
+    export_missing_message:
+      'Recibos de fora: {{count}}. Os arquivos não estão mais neste dispositivo.',
   },
   friend_groups: {
     title: 'Grupos de amigos',

@@ -3178,6 +3178,15 @@ const sv = {
     settings_title: 'Kvittoinställningar',
     save_scanned_label: 'Spara skannade kvitton',
     save_scanned_hint: 'Behåll fotot när du skannar ett kvitto för att bokföra eller dela en nota.',
+    export_label: 'Exportera kvitton som ZIP-fil',
+    export_error_title: 'Exporten misslyckades',
+    export_error_message: 'Det gick inte att skapa ZIP-filen. Försök igen.',
+    export_empty: 'Inget av de här kvittona finns kvar på den här enheten.',
+    export_too_large:
+      'För många kvitton för en ZIP-fil. Välj en kortare period och exportera igen.',
+    export_missing_title: 'Några kvitton utelämnades',
+    export_missing_message:
+      'Utelämnade kvitton: {{count}}. Filerna finns inte längre på den här enheten.',
   },
   friend_groups: {
     title: 'Vängrupper',
