@@ -1,8 +1,7 @@
 import type { FeatureAnnouncement } from '../featureAnnouncements';
 
-// Shared albums renamed Groups, with their own tab on the Albums page and
-// their website moved to groups.money2time.com (#826), since renamed
-// group.money2time.com.
+// Shared albums became Groups and got their own tab on the Albums page
+// (#826). The Groups website now lives at group.money2time.com.
 export const groupsTabAnnouncement: FeatureAnnouncement = {
   id: 'groups_tab_2026_12',
   i18nKey: 'groups_tab',
