@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@expo-google-fonts/work-sans": "^0.4.2",
+    "@hot-updater/react-native": "1.2.5",
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
@@ -77,7 +78,6 @@
     "expo-status-bar": "~58.0.4",
     "expo-store-review": "~58.0.2",
     "expo-task-manager": "58.0.15",
-    "expo-updates": "~58.0.18",
     "fflate": "^0.8.3",
     "i18n-js": "^4.5.2",
     "js-sha256": "^0.11.1",
@@ -106,6 +106,8 @@
     "tailwindcss": "^3.4.19"
   },
   "devDependencies": {
+    "@hot-updater/cloudflare": "1.2.5",
+    "@hot-updater/expo": "1.2.5",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.2",
     "@types/react": "~19.3.0",
@@ -114,6 +116,7 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "eslint-plugin-simple-import-sort": "^12.1.1",
+    "hot-updater": "1.2.5",
     "jest": "~30.5.2",
     "jest-environment-node": "~30.5.2",
     "jimp-compact": "0.16.1",

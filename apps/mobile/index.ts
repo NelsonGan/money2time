@@ -1,4 +1,7 @@
 import './bootstrap/perfStart';
+// HotUpdater has to be set up before the first render, so it sees this
+// launch's result (README: OTA updates).
+import './services/otaUpdates';
 import 'react-native-gesture-handler';
 import './bootstrap/logbox';
 

@@ -1,0 +1,276 @@
+// The background update flow (services/otaUpdates.native.ts): launch never
+// waits on it, checks are spaced out, a download runs at the next launch, and
+// only a forced update reloads sooner, when the user comes back to the app.
+
+type AppStateListener = (state: string) => void;
+
+const mockAppState = {
+  currentState: 'active',
+  listeners: [] as AppStateListener[],
+  addEventListener: jest.fn((_event: string, listener: AppStateListener) => {
+    mockAppState.listeners.push(listener);
+    return { remove: jest.fn() };
+  }),
+};
+
+const mockInstance = {
+  checkForUpdate: jest.fn(),
+  reload: jest.fn(() => Promise.resolve()),
+  getBundleId: jest.fn(() => '0192aaaa-0000-7000-8000-000000000001'),
+  getReleaseLabel: jest.fn((): number | null => 12),
+  getChannel: jest.fn(() => 'production'),
+};
+let mockInitOptions: {
+  requestHeaders: Record<string, string>;
+  onNotifyAppReady: (result: unknown) => void;
+} | null = null;
+
+const mockReportError = jest.fn();
+const mockTrackEvent = jest.fn(() => Promise.resolve());
+
+let mockNativeModule: object | null = {};
+jest.mock('react-native', () => ({
+  AppState: mockAppState,
+  TurboModuleRegistry: { get: jest.fn(() => mockNativeModule) },
+}));
+jest.mock('@hot-updater/react-native', () => ({
+  HotUpdater: {
+    init: jest.fn((options) => {
+      mockInitOptions = options;
+      return mockInstance;
+    }),
+  },
+  insights: jest.fn(() => ({ id: 'insights' })),
+}));
+jest.mock('~/services/errorReporting', () => ({ reportError: mockReportError }));
+jest.mock('~/services/analytics', () => ({
+  AnalyticsEvents: {
+    OTA_UPDATE_APPLIED: 'OTA Update Applied',
+    OTA_UPDATE_RECOVERED: 'OTA Update Recovered',
+  },
+  trackEvent: mockTrackEvent,
+}));
+
+type OtaModule = typeof import('~/services/otaUpdates.native');
+
+const originalKey = process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY;
+const globals = globalThis as { __DEV__?: boolean };
+
+function load({ apiKey = 'client-key', dev = false, native = true } = {}): OtaModule {
+  jest.resetModules();
+  mockNativeModule = native ? {} : null;
+  mockInitOptions = null;
+  mockAppState.listeners = [];
+  mockAppState.currentState = 'active';
+  if (apiKey) process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY = apiKey;
+  else delete process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY;
+  globals.__DEV__ = dev;
+  return require('~/services/otaUpdates.native');
+}
+
+function setAppState(state: string) {
+  for (const listener of mockAppState.listeners) listener(state);
+}
+
+const flush = () => new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve));
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  mockInstance.checkForUpdate.mockReset();
+  mockInstance.checkForUpdate.mockResolvedValue(null);
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  if (originalKey === undefined) delete process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY;
+  else process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY = originalKey;
+  delete globals.__DEV__;
+});
+
+it('sends the client key and checks only after the app has been up a while', async () => {
+  const ota = load();
+  expect(mockInitOptions?.requestHeaders).toEqual({ 'x-api-key': 'client-key' });
+  ota.startOtaUpdates();
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS - 1);
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(1);
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({ updateStrategy: 'fingerprint' });
+});
+
+it('stages a found update for the next launch without reloading', async () => {
+  const updateBundle = jest.fn(() => Promise.resolve(true));
+  mockInstance.checkForUpdate.mockResolvedValue({
+    id: 'b2',
+    shouldForceUpdate: false,
+    updateBundle,
+  });
+  const ota = load();
+  await ota.checkForOtaUpdate();
+  expect(updateBundle).toHaveBeenCalled();
+  ota.startOtaUpdates();
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.reload).not.toHaveBeenCalled();
+});
+
+it('reloads a forced update only when the user comes back to the app', async () => {
+  mockInstance.checkForUpdate.mockResolvedValue({
+    id: 'b3',
+    status: 'UPDATE',
+    shouldForceUpdate: true,
+    updateBundle: () => Promise.resolve(true),
+  });
+  const ota = load();
+  ota.startOtaUpdates();
+  await ota.checkForOtaUpdate();
+  expect(mockInstance.reload).not.toHaveBeenCalled();
+  setAppState('inactive');
+  setAppState('active');
+  expect(mockInstance.reload).not.toHaveBeenCalled();
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.reload).toHaveBeenCalledTimes(1);
+});
+
+it('applies a rollback at the next launch, even though HotUpdater marks it forced', async () => {
+  mockInstance.checkForUpdate.mockResolvedValue({
+    id: 'b1',
+    status: 'ROLLBACK',
+    shouldForceUpdate: true,
+    updateBundle: () => Promise.resolve(true),
+  });
+  const ota = load();
+  ota.startOtaUpdates();
+  await ota.checkForOtaUpdate();
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.reload).not.toHaveBeenCalled();
+});
+
+it('never checks before the first delay, even when the user comes back sooner', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  jest.advanceTimersByTime(5_000);
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS);
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+});
+
+it('runs without OTA, and without loading the SDK, on a binary lacking the native module', async () => {
+  const ota = load({ native: false });
+  expect(ota.hotUpdater).toBeNull();
+  expect(mockInitOptions).toBeNull();
+  ota.startOtaUpdates();
+  await ota.checkForOtaUpdate();
+  jest.runOnlyPendingTimers();
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  expect(ota.getOtaContext()).toEqual({});
+});
+
+it('checks again on foreground at most every half hour, one check at a time', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  await ota.checkForOtaUpdate();
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+  jest.setSystemTime(Date.now() + ota.FOREGROUND_CHECK_INTERVAL_MS);
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
+  await ota.checkForOtaUpdate(); // joins the check coming back started
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
+  // A second call while the first is running joins it.
+  let finish: (value: null) => void = () => {};
+  mockInstance.checkForUpdate.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+  const first = ota.checkForOtaUpdate();
+  const second = ota.checkForOtaUpdate();
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(3);
+  finish(null);
+  await Promise.all([first, second]);
+});
+
+it('never throws when a check or a download fails', async () => {
+  mockInstance.checkForUpdate.mockRejectedValueOnce(new Error('offline'));
+  const ota = load();
+  await expect(ota.checkForOtaUpdate()).resolves.toBeUndefined();
+  expect(mockReportError).toHaveBeenCalledWith(
+    expect.any(Error),
+    expect.objectContaining({ stage: 'check' }),
+  );
+  mockInstance.checkForUpdate.mockResolvedValueOnce({
+    id: 'b4',
+    shouldForceUpdate: true,
+    updateBundle: () => Promise.resolve(false),
+  });
+  await ota.checkForOtaUpdate();
+  expect(mockReportError).toHaveBeenCalledWith(
+    expect.any(Error),
+    expect.objectContaining({ stage: 'download' }),
+  );
+});
+
+it('does nothing in development or without a client key', async () => {
+  const dev = load({ dev: true });
+  dev.startOtaUpdates();
+  await dev.checkForOtaUpdate();
+  jest.runOnlyPendingTimers();
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+
+  const keyless = load({ apiKey: '' });
+  expect(mockInitOptions?.requestHeaders).toEqual({});
+  keyless.startOtaUpdates();
+  jest.runOnlyPendingTimers();
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  expect(mockReportError).toHaveBeenCalledWith(
+    expect.any(Error),
+    expect.objectContaining({ stage: 'config' }),
+  );
+});
+
+it('names the running bundle for PostHog', () => {
+  expect(load().getOtaContext()).toEqual({
+    ota_bundle_id: '0192aaaa-0000-7000-8000-000000000001',
+    ota_release: 'v12',
+    ota_channel: 'production',
+  });
+  mockInstance.getReleaseLabel.mockReturnValueOnce(null);
+  expect(load().getOtaContext().ota_release).toBe('builtin');
+});
+
+it('reports an applied update to GA4 and a rollback to PostHog and error tracking', async () => {
+  load();
+  mockInitOptions?.onNotifyAppReady({ status: 'UNCHANGED' });
+  expect(mockTrackEvent).not.toHaveBeenCalled();
+  mockInitOptions?.onNotifyAppReady({
+    status: 'UPDATE_APPLIED',
+    fromBundleId: 'a',
+    toBundleId: 'b',
+  });
+  expect(mockTrackEvent).toHaveBeenCalledWith('OTA Update Applied', {
+    from_bundle_id: 'a',
+    to_bundle_id: 'b',
+  });
+  // Release ids where HotUpdater gives them (they match `ota_bundle_id` and
+  // `bundle list`), else the artifact id, as for the built-in bundle.
+  mockInitOptions?.onNotifyAppReady({
+    status: 'RECOVERED',
+    fromBundleId: 'artifact-b',
+    fromReleaseId: 'release-b',
+    toBundleId: 'artifact-builtin',
+  });
+  expect(mockTrackEvent).toHaveBeenCalledWith('OTA Update Recovered', {
+    from_bundle_id: 'release-b',
+    to_bundle_id: 'artifact-builtin',
+  });
+  expect(mockReportError).toHaveBeenCalledWith(
+    expect.any(Error),
+    expect.objectContaining({ stage: 'recovered', from_bundle_id: 'release-b' }),
+  );
+  await flush();
+});

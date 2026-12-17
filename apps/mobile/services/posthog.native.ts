@@ -16,6 +16,7 @@ import { POSTHOG_HOST, POSTHOG_PROJECT_TOKEN } from '~/constants/posthog';
 
 import { POSTHOG_EVENT_NAMES } from './analytics.shared';
 import { beforeSendException } from './errorReporting.shared';
+import { getOtaContext } from './otaUpdates';
 
 const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
@@ -41,7 +42,7 @@ function isRunningInTestLab(): boolean {
 }
 
 /**
- * `development`, `preview` or `production`, from the EAS build profile, or
+ * `development` or `production`, from the EAS build profile, or
  * `test_lab` for a store build Google Play runs on its pre-launch test devices.
  * A development bundle always reports `development`: local Metro serves a
  * manifest evaluated without `APP_VARIANT`, which would otherwise read as
@@ -175,7 +176,9 @@ export function initPostHog(): PostHog | null {
       capturePushNotificationOpened: false,
       flushInterval: 30000,
     });
-    client.register({ app_variant: getAppVariant() });
+    // The OTA bundle this launch runs, so an exception maps to the bundle (and
+    // its uploaded source map) it came from.
+    client.register({ app_variant: getAppVariant(), ...getOtaContext() });
   } catch (error) {
     client = null;
     if (IS_DEVELOPMENT) console.warn('[PostHog] initialization failed:', error);
