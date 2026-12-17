@@ -1,4 +1,7 @@
-import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { d1Database, r2Storage } from '@hot-updater/cloudflare';
 import { expo } from '@hot-updater/expo';
@@ -25,11 +28,61 @@ if (existsSync('.env.hotupdater')) {
 
 const ACCOUNT_ID = '1807480618facf8aedfbbe714a0707b7';
 
+type BuildAdapterFactory = ReturnType<typeof expo>;
+
+// PostHog reads a bundle's crash stacks only with its source map, and
+// HotUpdater's source map plugins cover Sentry, Datadog and BugSnag. So after
+// each platform's bundle is built, and before anything is uploaded to R2, this
+// sends the map to PostHog the way the store build does: Metro's map and the
+// one composed with Hermes's are in the build folder, and `hermes clone` copies
+// the chunk id posthog-react-native/metro injected into the composed map, by
+// which PostHog matches an exception to it. The maps go to a folder of their
+// own, so they never reach R2.
+//
+// It runs where PostHog's credentials are: CI deploys inside `eas env:exec
+// production`, which sets POSTHOG_CLI_API_KEY and POSTHOG_CLI_PROJECT_ID, and
+// sets OTA_SOURCE_MAPS=required, so a missing key or a failed upload stops the
+// deploy before anything is published: a bundle whose crashes nobody can read
+// is not one to ship. A local test deploy has neither and uploads nothing.
+// RiceCal's hot-updater.config.ts does the same.
+export function withPostHogSourceMaps(factory: BuildAdapterFactory): BuildAdapterFactory {
+  return (context) => {
+    const adapter = factory(context);
+    return {
+      ...adapter,
+      async build(options) {
+        const result = await adapter.build(options);
+        const required = process.env.OTA_SOURCE_MAPS === 'required';
+        if (!process.env.POSTHOG_CLI_API_KEY?.trim()) {
+          if (required) {
+            throw new Error('OTA_SOURCE_MAPS=required, but POSTHOG_CLI_API_KEY is not set.');
+          }
+          return result;
+        }
+        const bundle = join(result.buildPath, `index.${options.platform}.bundle`);
+        const maps = mkdtempSync(join(tmpdir(), 'ota-maps-'));
+        const composed = join(maps, `index.${options.platform}.bundle.map`);
+        copyFileSync(`${bundle}.hbc.map`, composed);
+        const run = (args: string[]) => execFileSync('posthog-cli', args, { stdio: 'inherit' });
+        run([
+          'hermes',
+          'clone',
+          '--minified-map-path',
+          `${bundle}.map`,
+          '--composed-map-path',
+          composed,
+        ]);
+        run(['hermes', 'upload', '--directory', maps]);
+        return result;
+      },
+    };
+  };
+}
+
 export default defineConfig({
-  // `expo export:embed`, as the store build bundles. Source maps are written so
-  // CI can upload them to PostHog for the bundle's own release
-  // (.github/scripts/ota-deploy.sh).
-  build: expo({ sourcemap: true }),
+  // `expo export:embed`, as the store build bundles, with source maps for
+  // PostHog (withPostHogSourceMaps above).
+  build: withPostHogSourceMaps(expo({ sourcemap: true })),
   storage: r2Storage({
     bucketName: 'money2time-ota',
     accountId: ACCOUNT_ID,

@@ -37,30 +37,47 @@ esac
 
 pending=()
 for p in $1; do
-  if ! releases=$(pnpm exec hot-updater bundle list -c production -p "$p" --limit 100 --json); then
-    echo "::error::Could not list the $p releases on production, so this run cannot tell what phones already have." >&2
-    exit 1
-  fi
-  # The newest enabled release, as "<id> <rollout cohorts of 1000> <message>",
-  # or nothing. The list is newest first (release ids are time-ordered).
-  if ! newest=$(jq -er '
-      if type != "array" then error("not a list") else
-        [.[] | select(.enabled == true or .enabled == 1)] | first
-        | if . == null then "" else "\(.id) \(.rollout_cohort_count) \(.message // "")" end
-      end' <<< "$releases"); then
-    echo "::error::The $p release list was not a list: $releases" >&2
-    exit 1
-  fi
+  # The newest enabled release, as "<id> <rollout cohorts of 1000> <commit>",
+  # or nothing. The list is newest first (release ids are time-ordered), a
+  # page at a time, so an enabled release behind a hundred disabled ones is
+  # still found. <commit> is the "(<sha7>)" the whole message ends with, or
+  # "-" when it ends with none.
+  newest="" cursor=() pages=0
+  while :; do
+    if ! releases=$(pnpm exec hot-updater bundle list -c production -p "$p" --limit 100 ${cursor[@]+"${cursor[@]}"} --json); then
+      echo "::error::Could not list the $p releases on production, so this run cannot tell what phones already have." >&2
+      exit 1
+    fi
+    if ! answer=$(jq -er '
+        if type != "array" then error("not a list") else
+          ([.[] | select(.enabled == true or .enabled == 1)] | first
+           | if . == null then "" else
+               "\(.id) \(.rollout_cohort_count) \(([(.message // "") | capture("\\((?<sha>[0-9a-f]{7})\\)\\z")][0].sha) // "-")"
+             end)
+          + "|" + (if length < 100 then "" else .[-1].id end)
+        end' <<< "$releases"); then
+      echo "::error::The $p release list was not a list: $releases" >&2
+      exit 1
+    fi
+    # One line, "<newest>|<id to continue after>", either part possibly empty.
+    IFS='|' read -r newest last <<< "$answer"
+    [ -z "$newest" ] && [ -n "$last" ] || break
+    pages=$((pages + 1))
+    if [ "$pages" -ge 50 ]; then
+      echo "::error::No enabled $p release in the newest 5,000, so this run stops rather than read on." >&2
+      exit 1
+    fi
+    cursor=(--cursor "$last")
+  done
   if [ -z "$newest" ]; then
     pending+=("$p")
     continue
   fi
-  read -r id cohorts message <<< "$newest"
-  if [[ ! "$message" =~ \(([0-9a-f]{7})\)$ ]]; then
+  read -r id cohorts sent <<< "$newest"
+  if [ "$sent" = - ]; then
     echo "::error::The $p update phones get ($id) was not sent by CI (its message names no commit), so this run cannot tell whether it is newer than this commit. Disable it or send this one by hand (README: OTA updates)." >&2
     exit 1
   fi
-  sent=${BASH_REMATCH[1]}
   if [ "$sent" = "${GITHUB_SHA::7}" ]; then
     if [ "$cohorts" = "$((ROLLOUT * 10))" ]; then
       echo "::notice::$p already has this commit's update ($id at $ROLLOUT%), so it is not sent again." >&2

@@ -915,6 +915,45 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/wait-for-jobs.sh Checks Lint
 
+      # Two last checks before anything reaches a store, after the build's
+      # twenty minutes, and only for a build that will be submitted. RiceCal's store build
+      # does the same.
+      #
+      # main has moved past this commit with another app change: that run
+      # builds and submits this commit's changes too, so this one does not
+      # submit. Normally the newer run has already cancelled this build; this
+      # catches the rest, such as "Re-run failed jobs" on an older run, whose
+      # build cancelled the newer one's and must not ship older code in its
+      # place (dispatch the newest run again then). Fails open, like `plan`: a
+      # store build is always safe to submit, and a newer one supersedes it.
+      - name: Check that main has not moved on
+        id: fresh
+        if: env.WILL_SUBMIT == 'true'
+        shell: bash
+        run: |
+          rc=0
+          .github/scripts/newer-app-change.sh || rc=$?
+          case $rc in
+            0) echo "::warning::main has newer app changes, and its own run submits them with this commit's, so this build is not submitted."; echo "submit=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "submit=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::warning::Could not compare this commit with main; submitting."; echo "submit=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      # The backend this commit calls must be live before the app that calls
+      # it reaches a store: a successful `cloudflare.yml` run that includes the newest Worker change (.github/scripts/wait-for-backend.sh). A build usually takes long enough
+      # that this finds it deployed. The history it reads is fetched first
+      # (without blobs), since this job checks out one commit.
+      - name: Wait for the backend to deploy
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT_TIMEOUT_SECONDS: 1200
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --unshallow --filter=blob:none origin
+          fi
+          .github/scripts/wait-for-backend.sh
+
       # Hands the binary to `register`, which records it as this fingerprint's
       # store build. Sealed (.github/scripts/store-build-handoff.sh): this
       # repository is public, and anyone signed in to GitHub could download a
@@ -923,11 +962,11 @@ jobs:
       # "Submit build" step succeeded, so a build the store never got cannot
       # let an OTA dispatch target it.
       - name: Seal the build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
         run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
 
       - name: Keep the sealed build for registration
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: store-build-${{ matrix.platform }}
@@ -939,7 +978,7 @@ jobs:
 
       # `register` finds this step by its name.
       - name: Submit build
-        if: env.WILL_SUBMIT == 'true'
+        if: env.WILL_SUBMIT == 'true' && steps.fresh.outputs.submit == 'true'
         working-directory: apps/mobile
         run: |
           eas submit \
@@ -1003,10 +1042,13 @@ jobs:
           JOB: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
         run: |
           set -uo pipefail
+          # "missing" when the answer has no such job at all, which is not an
+          # answer: it is asked again, and never read as "not submitted".
           for attempt in 1 2 3 4 5; do
             if submitted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
-                --jq '[.jobs[] | select(.name == env.JOB) | .steps[] | select(.name == "Submit build") | .conclusion] | first // "none"'); then break; fi
-            [ "$attempt" -eq 5 ] && { echo "::error::Could not read this run's jobs."; exit 1; }
+                --jq '[.jobs[] | select(.name == env.JOB)] | if length == 0 then "missing" else ([.[0].steps[]? | select(.name == "Submit build") | .conclusion] | first // "none") end') \
+              && [ "$submitted" != missing ]; then break; fi
+            [ "$attempt" -eq 5 ] && { echo "::error::Could not find $JOB among this run's jobs, so this cannot tell whether it submitted a build."; exit 1; }
             sleep 10
           done
           case "$submitted" in
@@ -1092,25 +1134,29 @@ jobs:
   # that crashes at launch is rolled back on each phone by itself, and a
   # rollout left below 100% is a manual step that gets forgotten. Lower it, or
   # disable a bad bundle, with ota.yml (README: OTA updates).
+  #
+  # One job and one `hot-updater deploy` for every platform asked for, as in
+  # RiceCal: HotUpdater writes all of them in one transaction, so an `all`
+  # dispatch never leaves iOS on the new bundle and Android on the old one.
   ota:
-    name: Production · OTA (${{ matrix.platform }})
+    name: Production · OTA (${{ join(fromJSON(needs.plan.outputs.ota), ', ') }})
     needs: plan
     if: >-
       github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'
       && needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
     environment: ota
-    # Deploys of one platform run one after another and are never cancelled
-    # half-way; "Check what phones already have" below stops one that would
-    # send this commit twice or older code over a newer bundle.
+    # One deploy at a time, never cancelled half-way; "Check what phones
+    # already have" below stops one that would send this commit twice or older
+    # code over a newer bundle. A second dispatch waits for the first; a third
+    # replaces the one waiting, since GitHub keeps one waiting job per group,
+    # so check that the replaced one asked for nothing the third does not.
     concurrency:
-      group: ota-production-${{ matrix.platform }}
+      group: ota-production
       cancel-in-progress: false
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: ${{ fromJSON(needs.plan.outputs.ota) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Both waits below have deadlines of their own (the checks' and the
+    # Workers'), and the deploy bundles both platforms.
+    timeout-minutes: 90
     permissions:
       contents: read
       # For "Wait for the checks", which reads this run's jobs.
@@ -1159,7 +1205,8 @@ jobs:
               echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
           done
 
-      # The same CLI the store build uploads its source maps with.
+      # The same CLI the store build uploads its source maps with, which
+      # hot-updater.config.ts runs as each platform's bundle is built.
       - name: Install posthog-cli
         run: npm install --global @posthog/cli@0.18.10
 
@@ -1203,20 +1250,24 @@ jobs:
       - name: Check what phones already have
         id: pending
         env:
-          PLATFORM: ${{ matrix.platform }}
+          PLATFORMS: ${{ join(fromJSON(needs.plan.outputs.ota), ' ') }}
           ROLLOUT: ${{ steps.rollout.outputs.percent }}
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          pending=$(../../.github/scripts/ota-pending.sh "$PLATFORM")
-          echo "send=$([ -n "$pending" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          pending=$(../../.github/scripts/ota-pending.sh "$PLATFORMS")
+          echo "platforms=$pending" >> "$GITHUB_OUTPUT"
 
       - name: Deploy the bundle
         id: deploy
-        if: steps.pending.outputs.send == 'true'
+        if: steps.pending.outputs.platforms != ''
         env:
-          PLATFORM: ${{ matrix.platform }}
+          PLATFORMS: ${{ steps.pending.outputs.platforms }}
           ROLLOUT: ${{ steps.rollout.outputs.percent }}
+          # hot-updater.config.ts uploads each platform's source map to PostHog
+          # before anything is published, and with this set a missing key or
+          # a failed upload fails the deploy, as in RiceCal.
+          OTA_SOURCE_MAPS: required
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
           HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
