@@ -21,6 +21,12 @@ export interface Env {
    * tokens and the sends. Unset (a local run without it): no push at all.
    */
   NOTIFICATIONS?: NotificationsRpc;
+  /**
+   * The website's Worker (apps/web), which serves the MCP host's pages: the
+   * connection page and the connected assistants. Unset (a local run without
+   * it): those paths are not found.
+   */
+  WEB?: Fetcher;
 
   /** Public origin of this Worker, e.g. https://workers-cloud-sync.money2time.com. */
   BETTER_AUTH_URL: string;

@@ -51,6 +51,14 @@ binding = "NOTIFICATIONS"
 service = "money2time-workers-notifications"
 entrypoint = "Notifications"
 
+# The website's Worker (apps/web) serves mcp.money2time.com's pages: signing
+# in to connect an assistant (/connect/<id>) and the connected assistants (/).
+# This Worker answers the MCP and OAuth routes there and passes it the rest.
+# The website binds back to this one (CLOUD_SYNC); both must exist to deploy.
+[[services]]
+binding = "WEB"
+service = "money2time-workers-web"
+
 # Sign-in codes. The sender domain must be onboarded to Email Service.
 [[send_email]]
 name = "EMAIL"
@@ -115,8 +123,8 @@ TURSO_GROUP = "m2t-sync"
 # not verify; anything else lets a missing token through (for older builds).
 TURNSTILE_ENFORCE = "true"
 # The page origins a Turnstile token may come from: the app's WebView, and the
-# groups website's email sign-in.
-TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com"
+# groups website's and the MCP connection page's email sign-in.
+TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com,mcp.money2time.com"
 
 # Secrets (wrangler secret put):
 #   BETTER_AUTH_SECRET     random 32+ bytes

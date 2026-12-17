@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 
 import { api, type SessionUser } from "./api";
 import { AlbumScreen } from "./album-screen";
-import { McpScreen } from "./mcp-screen";
 import { HomeScreen } from "./home-screen";
 import { JoinScreen } from "./join-screen";
 import { pathOf, routeOf, SiteContext, type Route } from "./site";
@@ -72,7 +71,6 @@ export function AlbumApp() {
 }
 
 function Screen({ route }: { route: Route }): ReactNode {
-  if (route.name === "mcp") return <McpScreen key={pathOf(route)} route={route} />;
   if (route.name === "join") return <JoinScreen key={route.code} code={route.code} />;
   if (route.name === "album") return <AlbumScreen key={route.shareId} shareId={route.shareId} tab={route.tab} />;
   return <HomeScreen />;

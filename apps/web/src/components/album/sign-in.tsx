@@ -20,11 +20,11 @@ import { Button, Icon, Mascot } from "./ui";
 const GOOGLE_CLIENT_ID = "229377044166-862vte0l859hsifla83k0q1rhjtcs9h0.apps.googleusercontent.com";
 /**
  * The Services ID the Worker accepts Apple's web ID tokens from. Its domain
- * and return URL are group.money2time.com's, so the button shows on
- * that host only.
+ * and return URLs are group.money2time.com's and mcp.money2time.com's, so
+ * the button shows on those hosts only.
  */
 const APPLE_SERVICES_ID = "com.nelsongan.money2time.web";
-const APPLE_HOST = "group.money2time.com";
+const APPLE_HOSTS = new Set(["group.money2time.com", "mcp.money2time.com"]);
 /**
  * Apple's script comes in one build per language, which is the language of
  * its popup; a website locale Apple has no build for gets the US English one.
@@ -56,7 +56,7 @@ const APPLE_LOCALES: Record<string, string> = {
   zh: "zh_CN",
 };
 const appleScript = (locale: string) => `https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/${APPLE_LOCALES[locale] ?? "en_US"}/appleid.auth.js`;
-/** The Turnstile widget the app's email sign-in uses; its domain covers group.money2time.com. */
+/** The Turnstile widget the app's email sign-in uses; its domain covers group. and mcp.money2time.com. */
 const TURNSTILE_SITE_KEY = "0x4AAAAAAFqdQg_MRfc4cWPB";
 /** Cloudflare's test key that always passes, for `*.localhost` (the local Worker skips the check). */
 const TURNSTILE_TEST_KEY = "1x00000000000000000000AA";
@@ -289,7 +289,7 @@ function AppleButton({ onCredential, onError }: { onCredential: (credential: App
   const nonce = useRef<string | null>(null);
 
   useEffect(() => {
-    if (window.location.hostname !== APPLE_HOST) return;
+    if (!APPLE_HOSTS.has(window.location.hostname)) return;
     let live = true;
     // The page's language, else English: a missing build must not hide the button.
     loadScript(appleScript(locale))

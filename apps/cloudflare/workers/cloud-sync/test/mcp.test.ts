@@ -37,7 +37,10 @@ async function authorization(f: Fixture) {
   const authorize = () => f.send('/oauth/authorize?' + params);
   const response = await authorize();
   assert.equal(response.status, 302);
-  const id = response.headers.get('location')!.split('/').pop()!;
+  const location = response.headers.get('location')!;
+  // The connection page is on the MCP host itself, not the groups website.
+  assert.match(location, new RegExp('^' + origin + '/connect/[a-f0-9]{64}$'));
+  const id = location.split('/').pop()!;
   async function token(body: Record<string, string>) {
     return f.send('/oauth/token', {
       method: 'POST',
@@ -368,11 +371,36 @@ test(
 test('the MCP origin isolates discovery and transport from sign-in, session and approval routes', async (t) => {
   const f = fixture();
   t.after(f.close);
-  const root = await f.send('/');
-  assert.equal(root.headers.get('Location'), 'https://group.money2time.com/mcp');
-  for (const path of ['/api/auth/ok', '/v1/account', '/v1/mcp', '/v1/sync/credentials']) {
+  // Without the website's binding, its pages are simply not found here.
+  for (const path of ['/', '/connect/' + 'a'.repeat(64), '/api/auth/ok', '/v1/account', '/v1/mcp', '/v1/sync/credentials']) {
     assert.equal((await worker.fetch(new Request(origin + path), f.env)).status, 404);
   }
+  // With it, every path that is not MCP or OAuth goes to the website as it
+  // came (whose /api is its own relay, not this Worker's sign-in or API).
+  const seen: string[] = [];
+  const web = {
+    fetch: async (request: Request) => {
+      seen.push(new URL(request.url).href);
+      return new Response('page');
+    },
+  } as unknown as Fetcher;
+  const withWeb = { ...f.env, WEB: web };
+  for (const path of ['/', '/connect/' + 'a'.repeat(64), '/api/session', '/v1/account']) {
+    const response = await worker.fetch(new Request(origin + path), withWeb);
+    assert.equal(await response.text(), 'page');
+  }
+  assert.deepEqual(seen, [
+    origin + '/',
+    origin + '/connect/' + 'a'.repeat(64),
+    origin + '/api/session',
+    origin + '/v1/account',
+  ]);
+  const discovery = await worker.fetch(
+    new Request(origin + '/.well-known/oauth-authorization-server'),
+    withWeb,
+  );
+  assert.equal((await discovery.json()).issuer, origin);
+  assert.equal(seen.length, 4);
   for (const path of ['/mcp', '/oauth/register', '/.well-known/oauth-authorization-server']) {
     assert.equal(
       (await worker.fetch(new Request(f.env.BETTER_AUTH_URL + path), f.env)).status,

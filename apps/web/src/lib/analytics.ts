@@ -3,7 +3,7 @@
 import { isLocale, type Locale } from "@/i18n/routing";
 import type { CountryCode } from "@/lib/countries";
 import { POSTHOG_HOST, POSTHOG_PROJECT_TOKEN } from "@/lib/analytics-config";
-import { isAppHost, isGroupsHost, isProductionHost, type DownloadTarget } from "@/lib/platform";
+import { isAppHost, isGroupsHost, isMcpHost, isProductionHost, type DownloadTarget } from "@/lib/platform";
 
 /**
  * The website's product-analytics contract, fanned out to PostHog and GA4.
@@ -532,7 +532,8 @@ function startGoogleAnalytics(): void {
 export function startAnalytics(): boolean {
   if (!isProductionSite() || browserDoNotTrack()) return false;
 
-  if (isGroupsHost(window.location.hostname) && window.location.pathname.startsWith("/mcp")) return false;
+  // Connecting an assistant is never tracked.
+  if (isMcpHost(window.location.hostname)) return false;
   trackingEnabled = true;
   if (isPrivatePage()) dashboardUserId ??= readStoredDashboardUser();
   startGoogleAnalytics();

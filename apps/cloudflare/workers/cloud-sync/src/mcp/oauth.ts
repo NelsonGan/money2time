@@ -1,6 +1,6 @@
 import type { Env } from '../env';
 import { json, readJson } from '../http';
-import { digest, existingCloud, random, reviewSite } from './access';
+import { digest, existingCloud, random } from './access';
 
 const MINUTE = 60000;
 const DAY = 1440 * MINUTE;
@@ -254,7 +254,8 @@ export async function oauth(request: Request, url: URL, env: Env) {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: reviewSite(env) + '/mcp/connect/' + id,
+        // The website's connection page, served on this host (src/index.ts).
+        Location: env.MCP_ORIGIN + '/connect/' + id,
         'Cache-Control': 'no-store',
         'Referrer-Policy': 'no-referrer',
       },

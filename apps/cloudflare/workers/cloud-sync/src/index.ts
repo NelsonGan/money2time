@@ -43,7 +43,7 @@
 // A daily cron clears expired sign-in codes, invite links and old rate-limit rows.
 
 import { isAppleRevocationConfigured, revokeAppleTokens, storeAppleRefreshToken } from './apple';
-import { activeSession, reviewSite } from './mcp/access';
+import { activeSession } from './mcp/access';
 import { metadata, oauth } from './mcp/oauth';
 import { mcp } from './mcp/server';
 import { decide } from './mcp/reviews';
@@ -153,9 +153,6 @@ export default {
       if (url.host === hostOf(env.MCP_ORIGIN)) {
         // Never expose the phone API or Better Auth on the MCP host.
         if (url.origin !== env.MCP_ORIGIN) return json({ error: 'not_found' }, 404);
-        if (request.method === 'GET' && url.pathname === '/') {
-          return Response.redirect(reviewSite(env) + '/mcp', 302);
-        }
         if (
           request.method === 'GET' &&
           url.pathname === '/.well-known/openai-apps-challenge' &&
@@ -191,6 +188,10 @@ export default {
             return json({ error: 'rate_limited' }, 429);
           return url.pathname === '/mcp' ? await mcp(request, env) : await oauth(request, url, env);
         }
+        // Everything else on this host is the website's (apps/web): the
+        // sign-in and approval page an authorization opens (/connect/<id>),
+        // the connected assistants (/), and that page's /api and files.
+        if (env.WEB) return await env.WEB.fetch(request);
         return json({ error: 'not_found' }, 404);
       }
       if (url.pathname.startsWith('/api/auth/')) {

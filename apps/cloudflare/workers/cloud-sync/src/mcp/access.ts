@@ -32,7 +32,6 @@ export async function existingCloud(env: Env, user: string) {
   return settings.length ? db : null;
 }
 
-export const reviewSite = (env: Env) => env.ALBUM_INVITE_URL ?? 'https://group.money2time.com';
 export const random = () =>
   crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
 export async function digest(value: string) {
