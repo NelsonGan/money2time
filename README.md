@@ -870,18 +870,16 @@ latest Worker version is an undeployed preview version, `secret put` refuses; us
 
 ### Retired: the in-app Assistant
 
-The in-app Assistant was removed in December 2026. Two things outlive it on
-purpose:
+The in-app Assistant was removed in December 2026. The receipt scanner still
+answers `POST /assistant`, `/assistant/credits` and `/assistant/cancel` with
+`503 { "error": "unavailable" }`, so app builds from before the removal show
+"unavailable" rather than a failed question. Remove the routes once those
+builds have aged out.
 
-- The receipt scanner still answers `POST /assistant`, `/assistant/credits`
-  and `/assistant/cancel` with `503 { "error": "unavailable" }`, so app builds
-  from before the removal show "unavailable" rather than a failed question.
-  Remove the routes once those builds have aged out.
-- The `money2time-workers-assistant-suggestions` Worker (on
-  `workers-assistant-suggestions.money2time.com`) and its D1 database
-  `money2time-d1-assistant-suggestions` are still deployed, and nothing in this
-  repository deploys them any more. Delete both on Cloudflare
-  (`wrangler delete`, `wrangler d1 delete`) at the same time.
+Its suggested-questions Worker (`money2time-workers-assistant-suggestions`, on
+`workers-assistant-suggestions.money2time.com`) and D1 database
+(`money2time-d1-assistant-suggestions`) were deleted on Cloudflare on
+2026-12-17. Builds from before the removal get no suggested questions.
 
 ### Places Worker
 
@@ -1282,7 +1280,7 @@ Made for this feature on 2026-10-28, all new (nothing existing is shared):
 
 | Resource                 | Name / id                                                                                                                                                                                                   | Remove with                                                                                      |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Worker + custom domains  | `money2time-workers-cloud-sync`, `workers-cloud-sync` + `ledger` .money2time.com, cron `17 3 * * *` (`album`, now `groups`, is the website's)                                                               | `pnpm exec wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)      |
+| Worker + custom domains  | `money2time-workers-cloud-sync`, `workers-cloud-sync` + `ledger` .money2time.com, cron `17 3 * * *` (`group` is the website's)                                                                              | `pnpm exec wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)      |
 | D1 database              | `money2time-cloud-sync-auth`, `2154e310-6fce-49eb-aa4b-565e343c9eb7`                                                                                                                                        | `pnpm exec wrangler d1 delete money2time-cloud-sync-auth`                                        |
 | R2 bucket (private)      | `money2time-cloud-sync-media-apac` (APAC, added 2026-11-10)                                                                                                                                                 | empty it, then `pnpm exec wrangler r2 bucket delete money2time-cloud-sync-media-apac`            |
 | Rate limit namespaces    | `2402` (`AUTH_LIMITER`), `2403` (`OTP_LIMITER`)                                                                                                                                                             | go with the Worker                                                                               |
