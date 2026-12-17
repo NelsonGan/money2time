@@ -1,13 +1,16 @@
 // Receipt files an assistant attaches. MCP tool calls carry text, not file
 // bytes, so upload_receipts reserves a `receipts/<uuid>.<ext>` path for each
 // file and returns a link that works for an hour. An agent that can run
-// commands PUTs each file to its URL; anyone else opens the link in a browser
-// and picks the files. The bytes land in the user's media space, the same
-// place the phone uploads its own receipts, and the phone downloads them once
-// a synced row points at them. Until then a file is inert: write_changes is
-// what attaches it, under the connection's usual confirmation. Once a write
-// names a file it can no longer be replaced, and a file no write named is
-// deleted by the daily sweep after its link expires.
+// commands PUTs each file to its URL. In a chat app that shows MCP Apps the
+// user picks the files in the upload box under the tool call (uploadBox.ts),
+// which PUTs them from its sandboxed frame; anyone else opens the link in a
+// browser. The secret in the URL is the only credential, so any origin may
+// send to it. The bytes land in the user's media space, the same place the
+// phone uploads its own receipts, and the phone downloads them once a synced
+// row points at them. Until then a file is inert: write_changes is what
+// attaches it, under the connection's usual confirmation. Once a write names a
+// file it can no longer be replaced, and a file no write named is deleted by
+// the daily sweep after its link expires.
 import type { Env } from '../env';
 import { json } from '../http';
 import {
@@ -100,7 +103,8 @@ export async function reserveUploads(env: Env, grant: Grant, files: unknown) {
     })),
     instructions:
       "If you can run commands with network access, upload each file with curl --fail-with-body -sS -T '<file>' '<uploadUrl>'; an error explains itself. " +
-      'Otherwise give the user the link to open in a browser, where they pick each file, and wait until they say it is done. ' +
+      'Otherwise ask the user to choose the files in the Money2Time upload box shown with this result. A file they attached to this chat cannot be passed on, so they pick it again there. ' +
+      'If no box appears, give them the link to open in a browser instead. Wait until they say the files are uploaded. ' +
       'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, ' +
       'on a transaction or a tax claim. A write naming a file that is not uploaded yet is refused.',
   };
@@ -235,12 +239,40 @@ interface Slot {
   user_id: string;
 }
 
-/** `GET /upload/<secret>` (the page) and `PUT /upload/<secret>/<file>` (one file). */
+/** Any origin may send: the link's secret is the credential, and no cookie rides along. */
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, PUT',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '600',
+};
+
+/**
+ * `GET /upload/<secret>` (the page), `GET /upload/<secret>/files` (each
+ * file's state, for the upload box) and `PUT /upload/<secret>/<file>` (one file).
+ */
 export async function uploadRoute(request: Request, url: URL, env: Env): Promise<Response> {
-  const match = /^\/upload\/([a-f0-9]{64})(?:\/([a-f0-9-]{36}\.[a-z]{3,4}))?$/.exec(url.pathname);
+  // Limited here, not in index.ts, so the box can read a 429 like any refusal.
+  const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
+  const limited = env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success;
+  const response = limited
+    ? refuse(429, 'rate_limited', 'Too many uploads at once. Wait a minute and try again.')
+    : await route(request, url, env);
+  if (response.headers.get('content-type')?.startsWith('text/html')) return response;
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(cors)) headers.set(name, value);
+  return new Response(response.body, { status: response.status, headers });
+}
+
+async function route(request: Request, url: URL, env: Env): Promise<Response> {
+  const match = /^\/upload\/([a-f0-9]{64})(?:\/(files|[a-f0-9-]{36}\.[a-z]{3,4}))?$/.exec(
+    url.pathname,
+  );
+  if (match && request.method === 'OPTIONS') return new Response(null, { status: 204 });
   const page = request.method === 'GET' && match && !match[2];
-  const put = request.method === 'PUT' && match?.[2];
-  if (!match || (!page && !put)) return json({ error: 'not_found' }, 404);
+  const list = request.method === 'GET' && match?.[2] === 'files';
+  const put = request.method === 'PUT' && match?.[2] && match[2] !== 'files';
+  if (!match || (!page && !list && !put)) return json({ error: 'not_found' }, 404);
   const now = Date.now();
   const link = await digest(match[1]);
   // Only a live connection that may write can receive files.
@@ -252,27 +284,25 @@ export async function uploadRoute(request: Request, url: URL, env: Env): Promise
   )
     .bind(link, now, now)
     .all<Slot>();
+  const stateOf = (s: Slot) =>
+    s.proposed_at !== null ? 'attached' : s.uploaded_at !== null ? 'uploaded' : 'waiting';
+  if (list) {
+    if (!slots.length)
+      return refuse(404, 'expired', 'This upload link no longer works. Ask for a new one.');
+    return json({ files: slots.map((s) => ({ name: s.name, path: s.path, state: stateOf(s) })) });
+  }
   if (page) {
     const { html, headers } = uploadPageHtml(
       slots.map((s) => ({
         name: s.name,
         url: `${url.pathname}/${s.path.slice('receipts/'.length)}`,
-        state:
-          s.proposed_at !== null ? 'attached' : s.uploaded_at !== null ? 'uploaded' : 'waiting',
+        state: stateOf(s),
         accept: s.path.endsWith('.jpg') ? '.jpg,.jpeg' : '.' + extensionOf(s.path),
       })),
       random(),
     );
     return new Response(html, { status: slots.length ? 200 : 404, headers });
   }
-  // The page uploads from its own origin; curl sends no Origin at all.
-  const origin = request.headers.get('origin');
-  if (origin && origin !== env.MCP_ORIGIN)
-    return refuse(
-      403,
-      'forbidden',
-      'Uploads come from the Money2Time page or a command, not another site.',
-    );
   const slot = slots.find((s) => s.path === 'receipts/' + match[2]);
   if (!slot)
     return refuse(

@@ -615,7 +615,20 @@ test('2026 discovery, header checks and form confirmation binds the exact argume
   assert.equal((await mismatch.json()).error.code, -32020);
   const unsupported = await send('server/discover', {}, { 'Mcp-Protocol-Version': '2099-01-01' });
   assert.equal((await unsupported.json()).error.code, -32022);
-  assert.equal((await send('resources/list')).status, 404);
+  assert.equal((await send('prompts/list')).status, 404);
+  // The upload box (MCP Apps) is the one resource, read with its URI in Mcp-Name.
+  const uri = 'ui://money2time/receipt-upload.html';
+  const resources = (await (await send('resources/list')).json()).result.resources;
+  assert.deepEqual(
+    resources.map((r: any) => [r.uri, r.mimeType]),
+    [[uri, 'text/html;profile=mcp-app']],
+  );
+  const box = await send('resources/read', { uri }, { 'Mcp-Name': uri });
+  const [contents] = (await box.json()).result.contents;
+  assert.match(contents.text, /^<!doctype html>/);
+  assert.deepEqual(contents._meta.ui.csp.connectDomains, [origin]);
+  const wrong = await send('resources/read', { uri }, { 'Mcp-Name': 'ui://other' });
+  assert.equal((await wrong.json()).error.code, -32020);
   const params = { name: 'write_changes', arguments: { changes: [edit] } };
   const pending = (await (await send('tools/call', params)).json()).result;
   assert.equal(pending.resultType, 'input_required');
@@ -1354,7 +1367,9 @@ test('question tools answer from the whole history in one call, as the app count
     recurrence_interval: 1,
     is_active: 1,
   });
-  const parking = (await call('list_recurring')).rules.find((r: { id: string }) => r.id === 'parking');
+  const parking = (await call('list_recurring')).rules.find(
+    (r: { id: string }) => r.id === 'parking',
+  );
   assert.equal(parking.per_month, 3043.69);
 
   // A found entry carries its revision, ready for an edit.
@@ -1655,6 +1670,18 @@ test('upload_receipts stores PDFs and photos the user or agent uploads, and writ
   const listed = (await (await rpc('tools/list')).json()).result.tools;
   const tool = listed.find((x: any) => x.name === 'upload_receipts');
   assert.equal(tool.annotations.destructiveHint, false);
+  // Chat apps with MCP Apps show the upload box under the call.
+  const uri = 'ui://money2time/receipt-upload.html';
+  assert.equal(tool._meta.ui.resourceUri, uri);
+  const read = await (await rpc('resources/read', { uri })).json();
+  const [box] = read.result.contents;
+  assert.equal(box.mimeType, 'text/html;profile=mcp-app');
+  assert.match(box.text, /ui\/initialize/);
+  assert.deepEqual(box._meta.ui.csp.connectDomains, [origin]);
+  assert.equal(
+    (await (await rpc('resources/read', { uri: 'ui://money2time/other' })).json()).error.code,
+    -32602,
+  );
   assert.match(
     (
       await (
@@ -1704,22 +1731,39 @@ test('upload_receipts stores PDFs and photos the user or agent uploads, and writ
     });
   const pdfBytes = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n%%EOF\n');
   const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-  // Bytes that are not what the name says, another site's page, and a slot
-  // that was never reserved are refused.
-  assert.equal((await put(pdf.uploadUrl, jpegBytes)).status, 415);
-  assert.equal(
-    (await put(pdf.uploadUrl, pdfBytes, { origin: 'https://evil.example' })).status,
-    403,
-  );
+  // Bytes that are not what the name says, and a slot that was never
+  // reserved, are refused, with CORS headers so the upload box can say why.
+  const wrongType = await put(pdf.uploadUrl, jpegBytes, {
+    origin: 'https://abc.claudemcpcontent.com',
+  });
+  assert.equal(wrongType.status, 415);
+  assert.equal(wrongType.headers.get('access-control-allow-origin'), '*');
   assert.equal(
     (await put(reserved.link + '/00000000-0000-4000-8000-000000000000.pdf', pdfBytes)).status,
     404,
   );
   assert.equal(f.media.size, 0);
 
-  // curl -T (no Origin) and the page (same origin) both store the file.
+  // The upload box's frame asks first: the link's secret is the credential,
+  // so any origin may send.
+  const preflight = await f.send(new URL(pdf.uploadUrl).pathname, {
+    method: 'OPTIONS',
+    headers: { origin: 'https://abc.claudemcpcontent.com', 'access-control-request-method': 'PUT' },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), '*');
+  assert.match(preflight.headers.get('access-control-allow-methods')!, /PUT/);
+  const files = async () => {
+    const res = await f.send(new URL(reserved.link).pathname + '/files');
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    return res.status === 200 ? (await res.json()).files.map((x: any) => x.state) : res.status;
+  };
+  assert.deepEqual(await files(), ['waiting', 'waiting']);
+
+  // curl -T (no Origin), the page (same origin) and the box all store the file.
   assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 200);
   assert.equal((await put(photo.uploadUrl, jpegBytes, { origin })).status, 200);
+  assert.deepEqual(await files(), ['uploaded', 'uploaded']);
   const stored = f.media.get('u/lee/' + pdf.path)!;
   assert.equal(stored.contentType, 'application/pdf');
   assert.deepEqual(stored.bytes, pdfBytes);
@@ -1742,11 +1786,19 @@ test('upload_receipts stores PDFs and photos the user or agent uploads, and writ
   const after = await (await f.send(new URL(reserved.link).pathname)).text();
   assert.match(after, /Attached/);
   assert.doesNotMatch(after, /type="file"/);
+  assert.deepEqual(await files(), ['attached', 'attached']);
 
   // The link ends with its hour, or when the user disconnects the assistant.
   f.auth.prepare('UPDATE mcp_uploads SET expires_at=0').run();
   assert.equal((await f.send(new URL(reserved.link).pathname)).status, 404);
   assert.equal((await put(pdf.uploadUrl, pdfBytes)).status, 404);
+  assert.equal(await files(), 404);
+
+  // A refusal from the rate limit carries CORS too, so the box can say so.
+  (f.env as any).MCP_LIMITER = { limit: async () => ({ success: false }) };
+  const limited = await put(pdf.uploadUrl, pdfBytes);
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('access-control-allow-origin'), '*');
 });
 
 test('a read-only connection cannot reserve uploads and a disconnected one cannot receive them', async (t) => {
