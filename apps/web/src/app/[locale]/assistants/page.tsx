@@ -8,8 +8,6 @@ import { isLocale } from "@/i18n/routing";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { pageAlternates, pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
 
-import { SetupGuide } from "./setup-guide";
-
 /*
  * The public guide to the MCP connector, which the Claude, ChatGPT and Gemini
  * directories link to. In English for every locale for now, like the
@@ -117,7 +115,12 @@ export default async function Assistants({ params }: PageProps<"/[locale]/assist
           </Section>
 
           <Section title="Connect your assistant">
-            <SetupGuide />
+            <p>Set up the connection on your assistant’s website in your phone’s browser. Choose a step-by-step tutorial with screenshots.</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li><Link className={link} href="/tutorials/connect-claude">Connect Claude</Link></li>
+              <li><Link className={link} href="/tutorials/connect-gemini">Connect Gemini</Link></li>
+              <li><Link className={link} href="/tutorials/connect-chatgpt">Connect ChatGPT</Link></li>
+            </ul>
           </Section>
 
           <Section title="Choose what your assistant may do">

@@ -108,9 +108,11 @@ function failed() {
 export function McpScreen({
   onBack,
   onOpenCloudSync,
+  onOpenTutorial,
 }: {
   onBack: () => void;
   onOpenCloudSync: () => void;
+  onOpenTutorial: (id: string) => void;
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
   const colors = useThemeColors();
@@ -198,6 +200,24 @@ export function McpScreen({
                   </View>
                 </Pressable>
               </View>
+              <Text variant="caption" tone="muted">
+                {I18n.t('tutorials.title')}
+              </Text>
+              {AI_LINKS.map((link) => (
+                <Pressable
+                  key={link.label}
+                  accessibilityRole="link"
+                  accessibilityLabel={I18n.t('tutorials.title') + ', ' + link.label}
+                  onPress={() => onOpenTutorial('connect-' + link.label.toLowerCase())}
+                  className="min-h-11 flex-row items-center gap-2 rounded-xl bg-background px-3 active:opacity-70"
+                >
+                  <SvgXml xml={link.svg} width={18} height={18} color={link.color ?? colors.text} />
+                  <Text variant="bodyStrong" className="flex-1">
+                    {link.label}
+                  </Text>
+                  <ChevronRight size={18} color={colors.textMuted} />
+                </Pressable>
+              ))}
             </Step>
             <Step number={3} text={I18n.t('mcp.login')} />
             <Step number={4} text={I18n.t('mcp.access')} />

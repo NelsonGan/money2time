@@ -82,6 +82,7 @@ interface SettingsStackProps {
   onOpenFriendGroups: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
+  onOpenMcpTutorial: (id: string) => void;
   /** The Spending map is a root screen (full-bleed map, above the tab bar). */
   onOpenSpendingMap: () => void;
   onOpenEditTransaction: (transaction: TransactionWithRelations) => void;
@@ -173,6 +174,7 @@ export function SettingsStack({
   onOpenFriendGroups,
   onOpenInstalments,
   onOpenTutorials,
+  onOpenMcpTutorial,
   onOpenSpendingMap,
   onOpenEditTransaction,
   onOpenAddTransaction,
@@ -480,6 +482,7 @@ export function SettingsStack({
           stackNavigationRef.current = props.navigation;
           return (
             <McpScreen
+              onOpenTutorial={onOpenMcpTutorial}
               onBack={() => props.navigation.goBack()}
               onOpenCloudSync={() => props.navigation.navigate('CloudSync')}
             />

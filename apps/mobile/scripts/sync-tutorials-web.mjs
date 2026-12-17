@@ -119,6 +119,9 @@ ${CATEGORY_ORDER.map((id) => `  "${id}",`).join('\n')}
 export type TutorialStep = {
   /** File name (no extension) under media/tutorials. */
   image: string | null;
+  /** Hosted browser capture, with dimensions to reserve space while loading. */
+  screenshot?: { url: string; width: number; height: number };
+  website?: string;
   title: string;
   body: string;
 };

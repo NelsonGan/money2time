@@ -37,10 +37,13 @@ export interface TutorialStep {
   /**
    * File name (no extension) under `assets/tutorials/`, produced by
    * `scripts/annotate-tutorials.mjs` from a simulator capture plus the red
-   * marker spec in `scripts/data/tutorial-shots.json`. `null` renders an empty
-   * frame, for a step that is pure copy or has no capture yet.
+   * marker spec in `scripts/data/tutorial-shots.json`. Leave null for hosted
+   * screenshots or steps with no image.
    */
   image: string | null;
+  /** Hosted browser capture, with dimensions to reserve space while loading. */
+  screenshot?: { url: string; width: number; height: number };
+  website?: string;
   /** Short heading, a few words. */
   title: string;
   /** One or two plain sentences saying what to do and why. */

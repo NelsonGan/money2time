@@ -92,7 +92,7 @@ export default async function TutorialDetail({
       url: `${localizedUrl(path, locale as Locale)}#step-${index + 1}`,
       ...(step.image
         ? { image: media(tutorialImagePath(step.image)) }
-        : {}),
+        : step.screenshot ? { image: step.screenshot.url } : {}),
     })),
   };
 
@@ -171,14 +171,14 @@ export default async function TutorialDetail({
           {tutorial.steps.map((step, index) => (
             <li key={`${tutorial.id}-${index}`} id={`step-${index + 1}`} className="scroll-mt-28">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-                {step.image ? (
+                {step.image || step.screenshot ? (
                   <div className="card-surface mx-auto w-full max-w-[260px] shrink-0 overflow-hidden rounded-[26px] sm:mx-0 sm:w-[260px]">
                     {/* eslint-disable-next-line @next/next/no-img-element -- resized at the edge, see responsiveMedia */}
                     <img
-                      {...responsiveMedia(tutorialImagePath(step.image), 260, 90)}
+                      {...(step.image ? responsiveMedia(tutorialImagePath(step.image), 260, 90) : { src: step.screenshot?.url })}
                       alt={step.title}
-                      width={820}
-                      height={1783}
+                      width={step.screenshot?.width ?? 820}
+                      height={step.screenshot?.height ?? 1783}
                       loading="lazy"
                       decoding="async"
                       sizes="260px"
@@ -191,9 +191,14 @@ export default async function TutorialDetail({
                     {t("stepCounter", { current: index + 1, total: tutorial.steps.length })}
                   </p>
                   <h2 className="mt-2 text-[22px] font-extrabold tracking-tight">{step.title}</h2>
-                  <p className="mt-2 text-[16px] leading-relaxed text-foreground-soft">
+                  <p className="mt-2 text-[16px] leading-relaxed text-foreground-soft [overflow-wrap:anywhere]">
                     {step.body}
                   </p>
+                  {step.website ? (
+                    <a href={step.website} target="_blank" rel="noopener noreferrer" className="mt-2 block font-semibold text-primary underline [overflow-wrap:anywhere]">
+                      {step.website.slice(0, step.website.lastIndexOf("/") + 1)}<wbr />{step.website.slice(step.website.lastIndexOf("/") + 1)}
+                    </a>
+                  ) : null}
                 </div>
               </div>
             </li>
