@@ -3336,13 +3336,13 @@ const fr = {
     no_transactions_message: 'Ajoutez des transactions à cet album pour les voir ici.',
     delete_title: "Supprimer l'album ?",
     delete_body:
-      'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder l’album tel quel, archivez-le plutôt.',
+      'Vos transactions sont conservées et retournent dans leurs propres catégories. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour garder l’album tel quel, archivez-le plutôt.',
     delete_body_member:
-      'Vous quittez le groupe et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent le groupe et ses dépenses. Pour y rester, archivez-le plutôt.',
+      'Vous quittez le groupe et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent le groupe et ses dépenses. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour y rester, archivez-le plutôt.',
     delete_body_owner:
-      'L’album prend aussi fin pour tout le monde : les autres le gardent dans Archivés tel qu’il est, et plus personne ne peut modifier ses dépenses. Vos transactions sont conservées, dans vos propres catégories. Pour qu’il continue, archivez-le plutôt.',
+      'L’album prend aussi fin pour tout le monde : les autres le gardent dans Archivés tel qu’il est, et plus personne ne peut modifier ses dépenses. Vos transactions sont conservées, dans vos propres catégories. Ce qui reste dû sur ses dépenses disparaît des Soldes. Pour qu’il continue, archivez-le plutôt.',
     delete_body_ended:
-      'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent le groupe.',
+      'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent le groupe. Ce qui reste dû sur ses dépenses disparaît des Soldes.',
     cover_permission_title: 'Accès aux photos requis',
     cover_permission_body: "Autorisez l'accès aux photos pour choisir une image de couverture.",
     people: {

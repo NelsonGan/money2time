@@ -3314,13 +3314,13 @@ const pt = {
     no_transactions_message: 'Adicione transações a este álbum para vê-las aqui.',
     delete_title: 'Excluir álbum?',
     delete_body:
-      'Suas transações são mantidas e voltam para as próprias categorias. Para manter o álbum como está, arquive-o.',
+      'Suas transações são mantidas e voltam para as próprias categorias. O que ainda se deve nas contas é removido de Saldos. Para manter o álbum como está, arquive-o.',
     delete_body_member:
-      'Você sai do grupo e ele é excluído deste celular. Suas transações são mantidas nas suas próprias categorias, e os outros mantêm o grupo e as contas. Para continuar nele, arquive-o.',
+      'Você sai do grupo e ele é excluído deste celular. Suas transações são mantidas nas suas próprias categorias, e os outros mantêm o grupo e as contas. O que ainda se deve nas contas é removido de Saldos. Para continuar nele, arquive-o.',
     delete_body_owner:
-      'Isso também encerra o álbum para todos: os outros o mantêm em Arquivados como está agora, e ninguém pode alterar as contas. Suas transações são mantidas nas suas próprias categorias. Para que continue, arquive-o.',
+      'Isso também encerra o álbum para todos: os outros o mantêm em Arquivados como está agora, e ninguém pode alterar as contas. Suas transações são mantidas nas suas próprias categorias. O que ainda se deve nas contas é removido de Saldos. Para que continue, arquive-o.',
     delete_body_ended:
-      'Ele é excluído deste celular, e suas transações voltam para as próprias categorias. Os outros mantêm o grupo.',
+      'Ele é excluído deste celular, e suas transações voltam para as próprias categorias. Os outros mantêm o grupo. O que ainda se deve nas contas é removido de Saldos.',
     cover_permission_title: 'Acesso a fotos necessário',
     cover_permission_body: 'Permita o acesso a fotos para escolher uma imagem de capa.',
     people: {

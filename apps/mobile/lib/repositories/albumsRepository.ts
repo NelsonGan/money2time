@@ -221,6 +221,62 @@ class AlbumsRepository {
       .where(and(eq(albumTransactionsTable.albumId, id), isNull(albumTransactionsTable.deletedAt)))
       .run();
     this.clearAlbumCategories(id);
+    this.dropGroupDebts(id);
+  }
+
+  /**
+   * A deleted shared album's debts go with it: every share of its bills still
+   * owed between the user and one of its members is removed, as Remove on
+   * the Balances page removes one, so nothing of the group stays on Balances
+   * to be cleared a bill at a time. Shares already paid stay, as the history
+   * of what was paid, and the entries stay as the user's own spending. Only
+   * an album the group's shares came from has any (`album_member_id`): the
+   * user's own album keeps the splits they typed. Joining the album again
+   * brings the shares back as the group is projected.
+   */
+  dropGroupDebts(albumId: string) {
+    const sqlite = getSQLite();
+    const now = nowIso();
+    const owed = sqlite.getAllSync<{ id: string }>(
+      `SELECT s.id FROM transaction_splits s
+       JOIN transactions t ON t.id = s.transaction_id AND t.deleted_at IS NULL
+       JOIN albums a ON a.id = ? AND a.deleted_at IS NOT NULL
+       WHERE s.deleted_at IS NULL AND s.is_self = 0 AND s.paid_at IS NULL
+         AND s.album_member_id IS NOT NULL
+         AND EXISTS (
+           SELECT 1 FROM album_transactions l
+           WHERE l.album_id = a.id AND l.transaction_id = t.id
+             AND (l.deleted_at IS NULL OR l.deleted_at = a.deleted_at)
+         )`,
+      [albumId],
+    );
+    for (const { id } of owed) {
+      sqlite.runSync('UPDATE transaction_splits SET deleted_at = ?, updated_at = ? WHERE id = ?', [
+        now,
+        now,
+        id,
+      ]);
+      // The share's part payments stay one share, under its first part
+      // (`planShareHandover`).
+      const parts = sqlite.getAllSync<{ id: string }>(
+        `SELECT id FROM transaction_splits
+         WHERE part_of_split_id = ? AND deleted_at IS NULL
+         ORDER BY created_at, id`,
+        [id],
+      );
+      const [first, ...rest] = parts;
+      if (!first) continue;
+      sqlite.runSync(
+        'UPDATE transaction_splits SET part_of_split_id = NULL, updated_at = ? WHERE id = ?',
+        [now, first.id],
+      );
+      for (const part of rest) {
+        sqlite.runSync(
+          'UPDATE transaction_splits SET part_of_split_id = ?, updated_at = ? WHERE id = ?',
+          [first.id, now, part.id],
+        );
+      }
+    }
   }
 
   /**

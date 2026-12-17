@@ -3336,13 +3336,13 @@ const fil = {
     no_transactions_message: 'Magdagdag ng transaksyon sa album na ito para makita dito.',
     delete_title: 'Burahin ang album?',
     delete_body:
-      'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
+      'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
     delete_body_member:
-      'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Para manatili rito, i-archive na lang ito.',
+      'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para manatili rito, i-archive na lang ito.',
     delete_body_owner:
-      'Matatapos din ito para sa lahat: mananatili ito sa iba sa Naka-archive kung ano ito ngayon, at wala nang makakapagbago ng mga bill nito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya. Para magpatuloy ito, i-archive na lang ito.',
+      'Matatapos din ito para sa lahat: mananatili ito sa iba sa Naka-archive kung ano ito ngayon, at wala nang makakapagbago ng mga bill nito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito. Para magpatuloy ito, i-archive na lang ito.',
     delete_body_ended:
-      'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo.',
+      'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo. Mabubura sa Mga Balanse ang anumang utang pa sa mga bill nito.',
     cover_permission_title: 'Kailangan ng access sa photos',
     cover_permission_body: 'Payagan ang access sa photos para pumili ng cover image.',
     people: {

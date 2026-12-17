@@ -3343,13 +3343,13 @@ const de = {
     no_transactions_message: 'Füge diesem Album Transaktionen hinzu, um sie hier zu sehen.',
     delete_title: 'Album löschen?',
     delete_body:
-      'Deine Transaktionen bleiben erhalten und kommen zurück in ihre eigenen Kategorien. Um das Album so zu behalten, wie es ist, archiviere es stattdessen.',
+      'Deine Transaktionen bleiben erhalten und kommen zurück in ihre eigenen Kategorien. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Um das Album so zu behalten, wie es ist, archiviere es stattdessen.',
     delete_body_member:
-      'Du verlässt die Gruppe, und sie wird von diesem Telefon gelöscht. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten, und die anderen behalten die Gruppe und ihre Rechnungen. Um dabeizubleiben, archiviere sie stattdessen.',
+      'Du verlässt die Gruppe, und sie wird von diesem Telefon gelöscht. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten, und die anderen behalten die Gruppe und ihre Rechnungen. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Um dabeizubleiben, archiviere sie stattdessen.',
     delete_body_owner:
-      'Damit endet es auch für alle: Die anderen behalten es unter „Archiviert“, so wie es jetzt ist, und niemand kann seine Rechnungen ändern. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten. Damit es weitergeht, archiviere es stattdessen.',
+      'Damit endet es auch für alle: Die anderen behalten es unter „Archiviert“, so wie es jetzt ist, und niemand kann seine Rechnungen ändern. Deine Transaktionen bleiben in deinen eigenen Kategorien erhalten. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden. Damit es weitergeht, archiviere es stattdessen.',
     delete_body_ended:
-      'Sie wird von diesem Telefon gelöscht, und deine Transaktionen kommen zurück in ihre eigenen Kategorien. Die anderen behalten die Gruppe.',
+      'Sie wird von diesem Telefon gelöscht, und deine Transaktionen kommen zurück in ihre eigenen Kategorien. Die anderen behalten die Gruppe. Was auf den Rechnungen noch offen ist, verschwindet aus den Salden.',
     cover_permission_title: 'Fotozugriff erforderlich',
     cover_permission_body: 'Erlaube den Fotozugriff, um ein Titelbild auszuwählen.',
     people: {

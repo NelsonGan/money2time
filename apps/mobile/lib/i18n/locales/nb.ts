@@ -3298,13 +3298,13 @@ const nb = {
     no_transactions_message: 'Legg til transaksjoner i dette albumet for å se dem her.',
     delete_title: 'Slette album?',
     delete_body:
-      'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde albumet som det er, kan du arkivere det i stedet.',
+      'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Vil du beholde albumet som det er, kan du arkivere det i stedet.',
     delete_body_member:
-      'Du forlater gruppen, og den slettes fra denne telefonen. Transaksjonene dine beholdes under dine egne kategorier, og de andre beholder gruppen og regningene. Vil du bli i den, kan du arkivere den i stedet.',
+      'Du forlater gruppen, og den slettes fra denne telefonen. Transaksjonene dine beholdes under dine egne kategorier, og de andre beholder gruppen og regningene. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Vil du bli i den, kan du arkivere den i stedet.',
     delete_body_owner:
-      'Det avslutter også albumet for alle: De andre beholder det under Arkivert slik det er nå, og ingen kan endre regningene. Transaksjonene dine beholdes under dine egne kategorier. Skal det fortsette, kan du arkivere det i stedet.',
+      'Det avslutter også albumet for alle: De andre beholder det under Arkivert slik det er nå, og ingen kan endre regningene. Transaksjonene dine beholdes under dine egne kategorier. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender. Skal det fortsette, kan du arkivere det i stedet.',
     delete_body_ended:
-      'Den slettes fra denne telefonen, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder gruppen.',
+      'Den slettes fra denne telefonen, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder gruppen. Det som fortsatt skyldes på regningene, fjernes fra Mellomværender.',
     cover_permission_title: 'Trenger tilgang til bilder',
     cover_permission_body: 'Gi tilgang til bilder for å velge et omslagsbilde.',
     people: {

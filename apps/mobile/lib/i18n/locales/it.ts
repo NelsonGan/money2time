@@ -3312,13 +3312,13 @@ const it = {
     no_transactions_message: 'Aggiungi transazioni a questo album per vederle qui.',
     delete_title: "Eliminare l'album?",
     delete_body:
-      'Le tue transazioni restano e tornano nelle loro categorie. Per tenere l’album così com’è, archivialo invece.',
+      'Le tue transazioni restano e tornano nelle loro categorie. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per tenere l’album così com’è, archivialo invece.',
     delete_body_member:
-      'Esci dal gruppo e viene eliminato da questo telefono. Le tue transazioni restano, nelle tue categorie, e gli altri tengono il gruppo e le sue spese. Per restarci, archivialo invece.',
+      'Esci dal gruppo e viene eliminato da questo telefono. Le tue transazioni restano, nelle tue categorie, e gli altri tengono il gruppo e le sue spese. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per restarci, archivialo invece.',
     delete_body_owner:
-      'L’album finisce anche per tutti: gli altri lo tengono in Archiviati così com’è ora, e nessuno può più modificarne le spese. Le tue transazioni restano, nelle tue categorie. Per farlo continuare, archivialo invece.',
+      'L’album finisce anche per tutti: gli altri lo tengono in Archiviati così com’è ora, e nessuno può più modificarne le spese. Le tue transazioni restano, nelle tue categorie. Quanto resta da pagare sulle sue spese sparisce dai Saldi. Per farlo continuare, archivialo invece.',
     delete_body_ended:
-      'Viene eliminato da questo telefono e le tue transazioni tornano nelle loro categorie. Gli altri tengono il gruppo.',
+      'Viene eliminato da questo telefono e le tue transazioni tornano nelle loro categorie. Gli altri tengono il gruppo. Quanto resta da pagare sulle sue spese sparisce dai Saldi.',
     cover_permission_title: 'Accesso alle foto necessario',
     cover_permission_body: "Consenti l'accesso alle foto per scegliere un'immagine di copertina.",
     people: {

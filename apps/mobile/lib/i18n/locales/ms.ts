@@ -3316,13 +3316,13 @@ const ms = {
     no_transactions_message: 'Tambah transaksi ke album ini untuk melihatnya di sini.',
     delete_title: 'Padam album?',
     delete_body:
-      'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
+      'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
     delete_body_member:
-      'Anda keluar daripada kumpulan dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan kumpulan dan bilnya. Untuk kekal di dalamnya, arkibkannya sahaja.',
+      'Anda keluar daripada kumpulan dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan kumpulan dan bilnya. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk kekal di dalamnya, arkibkannya sahaja.',
     delete_body_owner:
-      'Album ini juga tamat untuk semua orang: yang lain menyimpannya dalam Diarkibkan seperti sekarang, dan tiada sesiapa boleh mengubah bilnya. Transaksi anda dikekalkan dalam kategori anda sendiri. Untuk meneruskannya, arkibkannya sahaja.',
+      'Album ini juga tamat untuk semua orang: yang lain menyimpannya dalam Diarkibkan seperti sekarang, dan tiada sesiapa boleh mengubah bilnya. Transaksi anda dikekalkan dalam kategori anda sendiri. Baki hutang pada bilnya dikosongkan daripada Hutang piutang. Untuk meneruskannya, arkibkannya sahaja.',
     delete_body_ended:
-      'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan kumpulan ini.',
+      'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan kumpulan ini. Baki hutang pada bilnya dikosongkan daripada Hutang piutang.',
     cover_permission_title: 'Akses foto diperlukan',
     cover_permission_body: 'Benarkan akses foto untuk memilih imej kulit.',
     people: {
