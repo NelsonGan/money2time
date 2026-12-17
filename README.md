@@ -1218,10 +1218,19 @@ the portal shows on money2time.com.
 Needs a verified developer identity (organization settings) and the owner
 role or Apps Management Write.
 
-1. Replace `REPLACE_WITH_DEMO_VIDEO_URL` in `directory/openai/plugin.json` with an
-   unlisted video of the five positive test cases run in ChatGPT with the
-   sample account.
-2. Build the package and upload it:
+Submitted 2026-12-17 (version 1.0.0, in review).
+
+1. `demo_recording_url` in `directory/openai/plugin.json` points at the
+   walkthrough of all eight test cases run in ChatGPT with the sample
+   account, stored in the `money2time-assets` R2 bucket under `review/openai/`
+   (uploaded like the tutorial videos in [Tutorial media (R2)](#tutorial-media-r2)).
+   To record a new one before approval, add the server in ChatGPT under
+   **Plugins → Add → Add custom MCP server**, sign in as the sample account,
+   and crop out the ChatGPT sidebar. A new video takes a new dated key.
+   Each test case's `tools_triggered` is one comma-separated string: the
+   upload rejects a list.
+2. Build the package and upload it (the review form takes the video URL too,
+   so a ZIP without `demo_recording_url` also works):
 
    ```bash
    cd apps/cloudflare/workers/cloud-sync/directory/openai
@@ -1229,8 +1238,9 @@ role or Apps Management Write.
    ```
 
 3. Fix any automated findings, re-upload.
-4. **MCPs → Connect**, then domain verification: set the token the dashboard
-   shows as the Worker secret and it is served at
+4. **MCP → Connect** (allow the sign-in popup: OpenAI's relay redeems the
+   code through it, within the code's 5 minutes), then domain verification:
+   set the token the dashboard shows as the Worker secret and it is served at
    `https://mcp.money2time.com/.well-known/openai-apps-challenge`:
 
    ```bash
