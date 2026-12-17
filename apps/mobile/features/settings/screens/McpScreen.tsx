@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Check, ChevronRight, Copy, ExternalLink } from 'lucide-react-native';
+import { BookOpen, Check, ChevronRight, Copy, ExternalLink } from 'lucide-react-native';
 import { type ReactNode, useEffect, useState } from 'react';
 import { AccessibilityInfo, Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -16,10 +16,13 @@ import {
   useCloudSyncState,
 } from '~/features/cloudSync/components/CloudSyncStateIcon';
 import { AI_LINKS, openAssistant } from '~/features/settings/lib/assistantLinks';
+import { TUTORIALS } from '~/features/tutorials/content/tutorials';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
+
+const assistantGuides = TUTORIALS.filter((tutorial) => tutorial.assistant);
 
 const origin = 'https://mcp.money2time.com';
 const endpoint = origin + '/mcp';
@@ -108,9 +111,11 @@ function failed() {
 export function McpScreen({
   onBack,
   onOpenCloudSync,
+  onOpenTutorial,
 }: {
   onBack: () => void;
   onOpenCloudSync: () => void;
+  onOpenTutorial: (id: string) => void;
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
   const colors = useThemeColors();
@@ -197,6 +202,32 @@ export function McpScreen({
                     )}
                   </View>
                 </Pressable>
+              </View>
+              <View className="flex-row items-center gap-2 pt-2">
+                <BookOpen size={16} color={colors.primary} />
+                <Text variant="bodyStrong">{I18n.t('tutorials.title')}</Text>
+              </View>
+              <View className="overflow-hidden rounded-2xl border border-border/50 bg-background">
+                {assistantGuides.map(({ id, assistant, steps }, index) => {
+                  const count = I18n.t('tutorials.step_count', { count: steps.length });
+                  return (
+                    <Pressable
+                      key={id}
+                      accessibilityRole="link"
+                      accessibilityLabel={[I18n.t('tutorials.title'), assistant, count].join(', ')}
+                      onPress={() => onOpenTutorial(id)}
+                      className={`min-h-12 flex-row items-center gap-2 px-3 py-2 active:opacity-70 ${index ? 'border-t border-border/50' : ''}`}
+                    >
+                      <Text variant="bodyStrong" className="flex-1">
+                        {assistant}
+                      </Text>
+                      <Text variant="caption" tone="muted" className="shrink">
+                        {count}
+                      </Text>
+                      <ChevronRight size={18} color={colors.textMuted} />
+                    </Pressable>
+                  );
+                })}
               </View>
             </Step>
             <Step number={3} text={I18n.t('mcp.login')} />

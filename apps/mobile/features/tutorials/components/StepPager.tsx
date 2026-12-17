@@ -42,6 +42,26 @@ export function useStepPager(count: number, onExit: () => void) {
   return { index, isLast, goNext, goBack };
 }
 
+// A new URL must clear the previous screenshot, even while the next one loads.
+function HostedScreenshot({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <Button variant="ghost" onPress={() => setFailed(false)}>
+        <Text>{I18n.t('common.retry')}</Text>
+      </Button>
+    );
+  }
+  return (
+    <Image
+      source={url}
+      style={styles.frameImage}
+      contentFit="contain"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 interface StepPagerProps {
   image: ImageProps['source'];
   count: number;
@@ -72,7 +92,9 @@ export function StepPager({
   return (
     <View style={styles.body}>
       <View style={[styles.frame, { backgroundColor: `${themeColors.primary}0A` }]}>
-        {image ? (
+        {typeof image === 'string' ? (
+          <HostedScreenshot key={image} url={image} />
+        ) : image ? (
           <Image source={image} style={styles.frameImage} contentFit="contain" />
         ) : (
           <ImageIcon size={28} color={themeColors.textMuted} />

@@ -14,6 +14,9 @@ type Route = {
 /** Baseline date for tutorials without a newer content update. */
 const TUTORIALS_UPDATED = "2026-08-27";
 const TUTORIAL_UPDATED_DATES: Record<string, string> = {
+  "connect-claude": "2026-12-17",
+  "connect-gemini": "2026-12-17",
+  "connect-chatgpt": "2026-12-17",
   accounts: "2026-12-06",
   albums: "2026-12-06",
   "app-lock": "2026-12-06",
@@ -68,7 +71,7 @@ const routes: Route[] = [
   {
     path: "/tutorials",
     changeFrequency: "monthly",
-    lastModified: "2026-12-16",
+    lastModified: "2026-12-17",
     priority: 0.9,
   },
   ...TUTORIALS.map(
@@ -100,7 +103,7 @@ const routes: Route[] = [
   {
     path: "/assistants",
     changeFrequency: "monthly",
-    lastModified: "2026-12-17",
+    lastModified: "2026-12-17T06:14:23.000Z",
     priority: 0.6,
   },
   {
@@ -127,7 +130,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.flatMap(({ changeFrequency, lastModified, path, priority }) => {
     return routing.locales.map((locale) => ({
       url: localizedUrl(path, locale),
-      lastModified: new Date(`${lastModified}T00:00:00.000Z`),
+      lastModified: new Date(lastModified),
       changeFrequency,
       priority,
       images:

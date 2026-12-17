@@ -74,6 +74,28 @@ describe('tutorial catalog', () => {
     }
   });
 
+  it.each([
+    ['claude', 'https://claude.ai/plugins/yours'],
+    ['gemini', 'https://gemini.google.com/customize/connectors'],
+    ['chatgpt', 'https://chatgpt.com/plugins'],
+  ])('links the %s MCP guide to the setup website and shows every step', (name, website) => {
+    const guide = getTutorial('connect-' + name);
+    expect(guide?.assistant?.toLowerCase()).toBe(name);
+    expect(guide?.steps[0].website).toBe(website);
+    expect(guide?.steps[0].body).toContain('Cloud Sync');
+    expect(guide?.steps.at(-1)?.body).toContain('Select Read only');
+    expect(guide?.steps.some((step) => step.body.includes('https://mcp.money2time.com/mcp'))).toBe(
+      true,
+    );
+    for (const step of guide?.steps ?? []) {
+      expect(step.screenshot?.url).toMatch(
+        /^https:\/\/media\.money2time\.com\/guides\/mcp\/.+\.webp$/,
+      );
+      expect(step.screenshot?.height).toBeGreaterThan(0);
+      expect(step.screenshot?.width).toBeGreaterThan(0);
+    }
+  });
+
   it('uses every bundled image', () => {
     const referenced = new Set(
       TUTORIALS.flatMap((tutorial) => tutorial.steps.map((step) => step.image)).filter(Boolean),

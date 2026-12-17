@@ -1149,6 +1149,13 @@ function MainShellScreen({
     });
     navigation.navigate('Tutorials');
   }, [navigation]);
+  const openMcpTutorial = useCallback(
+    (id: string) => {
+      void trackEvent(AnalyticsEvents.TUTORIAL_OPENED, { tutorial: id, source: 'mcp' });
+      navigation.navigate('TutorialDetail', { id });
+    },
+    [navigation],
+  );
   const openSpendingMap = useCallback(() => navigation.navigate('SpendingMap'), [navigation]);
   const openItemEditorFromAssets = useCallback(() => openItemEditor(), [openItemEditor]);
   const openAddTransactionForAccount = useCallback(
@@ -1488,6 +1495,7 @@ function MainShellScreen({
             onOpenFriendGroups={openFriendGroups}
             onOpenInstalments={openInstalments}
             onOpenTutorials={openTutorials}
+            onOpenMcpTutorial={openMcpTutorial}
             onOpenSpendingMap={openSpendingMap}
             onOpenEditTransaction={openTransactionEditor}
             onOpenAddTransaction={openAddTransactionDetailed}

@@ -3640,12 +3640,12 @@ export const topics: Topic[] = [
     facts: [
       'You need Pro and Cloud Sync turned on, with your phone done syncing. The assistant reads your Cloud Sync copy.',
       'Settings > Data > MCP shows the steps and a Server URL to copy: https://mcp.money2time.com/mcp.',
-      'Claude: Settings > Connectors, pick Money2Time from the directory or add a custom connector with the server URL, then Connect.',
-      'ChatGPT: Settings > Apps and connect Money2Time. Until it is listed there, turn on developer mode for apps and add the server URL as a new app.',
-      'Gemini: on gemini.google.com, add a custom app with the server URL. Gemini adds these on the web, not in its mobile app.',
+      'Open the tutorial for your assistant under the server URL. Use the website in your phone’s browser and choose OAuth if prompted.',
+      'Claude: Your plugins > Add > Add custom connector. ChatGPT: Plugins > Add > Add custom MCP server. Gemini: Connectors > +.',
       'Then sign in at mcp.money2time.com with the same Apple, Google or email account you use for Cloud Sync, choose the access, and approve.',
       'Try asking: How much did I spend last month, and on what? Am I on track with my food budget? What subscriptions do I pay for?',
     ],
+    tutorials: ['connect-claude', 'connect-chatgpt', 'connect-gemini'],
   },
   {
     id: 'mcp-access-modes',
