@@ -795,6 +795,7 @@ function CountStepper({
   const countRef = useRef(count);
   countRef.current = count;
   const repeat = useRef<{
+    delta?: number;
     delay?: ReturnType<typeof setTimeout>;
     tick?: ReturnType<typeof setInterval>;
   }>({});
@@ -818,18 +819,39 @@ function CountStepper({
   const start = (delta: number) => {
     stop();
     step(delta);
+    repeat.current.delta = delta;
     repeat.current.delay = setTimeout(() => {
       repeat.current.tick = setInterval(() => step(delta), STEP_REPEAT_INTERVAL_MS);
     }, STEP_REPEAT_DELAY_MS);
   };
+  // A touch steps on press-in. TalkBack's double tap, Switch Access and a
+  // keyboard press send only a click, which reaches onPress without a
+  // press-in, so onPress steps once unless a touch on that button already did.
+  const touching = useRef<Record<number, boolean>>({});
 
   const button = (delta: -1 | 1) => {
     const disabled = delta < 0 ? count <= min : count >= max;
     const Icon = delta < 0 ? Minus : Plus;
     return (
       <Pressable
-        onPressIn={() => start(delta)}
-        onPressOut={stop}
+        onPressIn={() => {
+          touching.current[delta] = true;
+          start(delta);
+        }}
+        onPressOut={() => {
+          // Pressability can send a quick tap's press-out late, after the
+          // other button is already held: leave that button's repeat alone.
+          if (repeat.current.delta === delta) stop();
+          // onPress for this touch runs before this timer.
+          setTimeout(() => {
+            touching.current[delta] = false;
+          });
+        }}
+        onPress={() => {
+          if (!touching.current[delta]) step(delta);
+        }}
+        // The step already happened on press-in; no click when the finger lifts.
+        android_disableSound
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={I18n.t(
