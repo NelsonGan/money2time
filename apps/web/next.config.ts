@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import { MEDIA_ORIGIN } from "./src/lib/media";
-import { GROUPS_HOST_PATTERN } from "./src/lib/platform";
+import { GROUPS_HOST_PATTERN, MCP_HOST_PATTERN } from "./src/lib/platform";
 
 const relayOrigin = new URL(
   process.env.NEXT_PUBLIC_WEB_DASHBOARD_RELAY_URL || "https://workers-web-dashboard.money2time.com",
@@ -38,7 +38,9 @@ const dashboardPolicy = [
  * only itself (its `/api`, in front of the cloud-sync Worker), Google's
  * sign-in, PostHog and GA4. Sign-in tokens never reach the page: they live
  * in an HttpOnly cookie its API reads. Google's sign-in popup needs
- * `same-origin-allow-popups` and the page's origin as referrer.
+ * `same-origin-allow-popups` and the page's origin as referrer. The MCP
+ * host's page (mcp.money2time.com) signs in the same way, so it has the same
+ * policy.
  */
 const googleSignIn = "https://accounts.google.com/gsi/";
 const turnstile = "https://challenges.cloudflare.com";
@@ -117,7 +119,7 @@ const nextConfig: NextConfig = {
       // The marketing site: no framing by other sites, no MIME sniffing.
       {
         source: "/:path*",
-        missing: [{ type: "host" as const, value: `(app\\..*|${GROUPS_HOST_PATTERN})` }],
+        missing: [{ type: "host" as const, value: `(app\\..*|${GROUPS_HOST_PATTERN}|${MCP_HOST_PATTERN})` }],
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -139,7 +141,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:path*",
-        has: [{ type: "host" as const, value: GROUPS_HOST_PATTERN }],
+        has: [{ type: "host" as const, value: `(${GROUPS_HOST_PATTERN}|${MCP_HOST_PATTERN})` }],
         headers: [
           { key: "Content-Security-Policy", value: albumPolicy },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

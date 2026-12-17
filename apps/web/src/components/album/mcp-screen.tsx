@@ -30,7 +30,7 @@ function problem(error: unknown) {
 export function McpScreen({ route }: { route: McpRoute }) {
   const { user, setUser } = useSite();
   if (!user) return (
-    <Page wide="lg">
+    <Page wide="lg" homeLabel="Connected assistants">
       <SignInHero pose="waving" title="Connect your assistant" body="Sign in with the same account you use for Money2Time Cloud Sync." context="mcp" onSignedIn={setUser} />
     </Page>
   );
@@ -76,7 +76,7 @@ function SignedIn({ route: { kind, id }, user }: { route: McpRoute; user: Sessio
 
   const connect = kind === "connect";
   return (
-    <Page>
+    <Page homeLabel="Connected assistants">
       <main className="my-auto space-y-5 pb-12 text-[15px] [overflow-wrap:anywhere]" lang="en">
         <div>
           <h1 className="text-[28px] font-extrabold tracking-tight">{connect ? "Connect your assistant" : "Connected assistants"}</h1>

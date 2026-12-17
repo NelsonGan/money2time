@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isLocale, routing, type Locale } from "./i18n/routing";
-import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isProductionHost } from "./lib/platform";
+import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isMcpHost, isProductionHost, MCP_ORIGIN, movedMcpPath } from "./lib/platform";
 import { SITE_URL } from "./lib/seo";
 
 /*
@@ -210,6 +210,20 @@ function albumHostResponse(request: NextRequest) {
 }
 
 /**
+ * mcp.money2time.com's pages, which the cloud-sync Worker passes here: an
+ * assistant's sign-in and approval (`/connect/<id>`) and the connected
+ * assistants (`/`), one page that reads which from the address.
+ */
+function mcpHostResponse(request: NextRequest) {
+  const nextUrl = request.nextUrl.clone();
+  nextUrl.pathname = `/${hostLocale(request)}/mcp`;
+  return NextResponse.rewrite(nextUrl);
+}
+
+/** `/mcp` or `/<locale>/mcp` on the marketing host. */
+const MCP_PATH = /^\/(?:[a-z]{2,3}(?:-[a-z]{2})?\/)?mcp\/?$/;
+
+/**
  * `www` serves the site, and the bare domain only redirects to `SITE_URL`, the
  * origin every canonical, sitemap `<loc>` and hreflang alternate names. Here
  * rather than in `next.config.ts` because vinext's config redirects drop the
@@ -236,7 +250,18 @@ export default function proxy(request: NextRequest) {
     if (pathname === "/sitemap.xml") return new NextResponse("Not found", { status: 404 });
     return appHostResponse(request);
   }
+  if (isMcpHost(host)) {
+    // Sign-in and approvals: nothing on this host is for an index.
+    if (pathname === "/robots.txt") {
+      return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
+    }
+    if (pathname === "/sitemap.xml") return new NextResponse("Not found", { status: 404 });
+    return mcpHostResponse(request);
+  }
   if (isGroupsHost(host)) {
+    // An assistant's sign-in used to be here; a link from before goes on.
+    const moved = movedMcpPath(pathname);
+    if (moved) return NextResponse.redirect(new URL(moved, MCP_ORIGIN), 308);
     // Invites and groups are private: nothing on this host is for an index.
     if (pathname === "/robots.txt") {
       return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
@@ -257,6 +282,10 @@ export default function proxy(request: NextRequest) {
   // of its paths and picks it itself.
   if (ALBUM_PATH.test(decodedPath(pathname)) && isProductionHost(host)) {
     return NextResponse.redirect(new URL("/", GROUPS_ORIGIN), 308);
+  }
+  // The MCP page likewise answers on the MCP host only.
+  if (MCP_PATH.test(decodedPath(pathname)) && isProductionHost(host)) {
+    return NextResponse.redirect(new URL("/", MCP_ORIGIN), 308);
   }
 
   if (pathnameLocale(pathname) || request.cookies.has("NEXT_LOCALE")) {

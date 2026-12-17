@@ -1106,7 +1106,11 @@ and a category. Use the first day of the week, month key or year for the budget
 period (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`). Settings are update-only, the default ledger stays in place
 and only manual exchange rates sync. Shared databases, device preferences,
 images other than receipts, account administration, raw SQL and database tokens are outside
-this interface. The private connection pages skip analytics.
+this interface. The connection pages are on the MCP host too: the Worker
+answers MCP and OAuth there and passes every other path to the website's
+Worker (the `WEB` service binding), which signs you in and asks for approval
+at `https://mcp.money2time.com/connect/<id>` and lists the connected
+assistants at `https://mcp.money2time.com/`. They skip analytics.
 
 The Worker supports [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
 with stateless discovery, per-request capabilities, structured results and
@@ -1224,7 +1228,8 @@ role or Apps Management Write.
    ```
 
 5. **Review information → Review details**: the sample account, the password,
-   the connection page as the login URL, and the reviewer instructions above.
+   the connection page (`https://mcp.money2time.com/`) as the login URL, and
+   the reviewer instructions above.
 6. **Submit for review**, then **Publish plugin** once approved.
 
 The test cases, listing copy and release notes are in `directory/openai/plugin.json`.

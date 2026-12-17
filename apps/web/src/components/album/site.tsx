@@ -5,8 +5,8 @@ import { createContext, useContext } from "react";
 import type { SessionUser } from "./api";
 
 /**
- * Where the album site is, and who is signed in: shared by every screen
- * (`AlbumApp` provides it). Its own module, so the screens and the shell do
+ * Where the album site (or the MCP host's page) is, and who is signed in:
+ * shared by every screen (`AlbumApp` or `McpApp` provides it). Its own module, so the screens and the shell do
  * not import each other.
  */
 
@@ -14,10 +14,17 @@ export type McpRoute = { name: "mcp"; kind: "connect" | "connections"; id: strin
 export type Route = McpRoute | { name: "home" } | { name: "join"; code: string } | { name: "album"; shareId: string; tab: Tab };
 export type Tab = "transactions" | "insights" | "balances";
 
+/**
+ * Where an MCP page is on the MCP host (mcp.money2time.com, `McpApp`): an
+ * assistant's sign-in and approval at `/connect/<id>`, the connected
+ * assistants anywhere else.
+ */
+export function mcpRouteOf(pathname: string): McpRoute {
+  const connect = /^\/connect\/([a-f0-9]{64})\/?$/.exec(pathname);
+  return connect ? { name: "mcp", kind: "connect", id: connect[1] } : { name: "mcp", kind: "connections", id: "" };
+}
+
 export function routeOf(pathname: string, search: string): Route {
-  if (pathname === "/mcp") return { name: "mcp", kind: "connections", id: "" };
-  const mcp = /^\/mcp\/connect\/([a-f0-9]{64})$/.exec(pathname);
-  if (mcp) return { name: "mcp", kind: "connect", id: mcp[1] };
   const join = /^\/join\/([A-Za-z0-9_-]{1,64})\/?$/.exec(pathname);
   if (join) return { name: "join", code: join[1] };
   const album = /^\/a\/([A-Za-z0-9-]{8,64})\/?$/.exec(pathname);
@@ -29,7 +36,7 @@ export function routeOf(pathname: string, search: string): Route {
 }
 
 export function pathOf(route: Route): string {
-  if (route.name === "mcp") return route.id ? `/mcp/${route.kind}/${route.id}` : "/mcp";
+  if (route.name === "mcp") return route.kind === "connect" && route.id ? `/connect/${route.id}` : "/";
   if (route.name === "join") return `/join/${route.code}`;
   if (route.name === "album") return `/a/${route.shareId}${route.tab === "transactions" ? "" : `?tab=${route.tab}`}`;
   return "/";
