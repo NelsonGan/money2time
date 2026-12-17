@@ -16,7 +16,7 @@ set -euo pipefail
 # POSTHOG_CLI_API_KEY too: without it this bundle's crash stacks would stay
 # unreadable for as long as phones run it (RiceCal's update job refuses the
 # same way).
-for name in EXPO_PUBLIC_HOT_UPDATER_API_KEY HOT_UPDATER_BUNDLE_SIGNING_KEY POSTHOG_CLI_API_KEY \
+for name in EXPO_PUBLIC_HOT_UPDATER_API_KEY HOT_UPDATER_BUNDLE_SIGNING_KEY POSTHOG_CLI_API_KEY POSTHOG_CLI_PROJECT_ID \
   HOT_UPDATER_CLOUDFLARE_API_TOKEN HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID \
   HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY; do
   if [ -z "${!name:-}" ]; then
@@ -38,8 +38,9 @@ pnpm exec hot-updater deploy -p "$PLATFORM" -c production -r "$ROLLOUT" -m "$mes
 # id posthog-react-native/metro injected, which `hermes clone` copies into the
 # composed map, the same two steps the store build's upload runs.
 # Everything from here on only makes stack traces readable: a failure warns
-# instead of failing a release that has already gone out (re-running the job
-# would publish another one).
+# instead of failing a release that has already gone out. Re-running the job
+# would not retry it: the bundle is out, so ota-pending.sh skips the deploy.
+# Upload the maps from a local `hot-updater` build of that commit instead.
 bundle="dist/index.$PLATFORM.bundle"
 maps="$(mktemp -d)"
 if ! cp "$bundle.hbc.map" "$maps/index.$PLATFORM.bundle.map" \

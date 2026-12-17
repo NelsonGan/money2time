@@ -8,7 +8,8 @@
 #
 # A store build took long enough that the order held by itself. An update is
 # out in minutes, so an `ota` dispatch runs this before it looks anything up.
-# It waits for a `cloudflare.yml` run on main that succeeded and includes the
+# It waits for a `cloudflare.yml` push run on main that succeeded (a dispatch
+# of that workflow deploys nothing here, so it does not count) and includes the
 # newest change to `apps/cloudflare` (Markdown aside, as cloudflare.yml's own
 # path filter) or to that workflow at or before this commit: its deploy jobs
 # apply each Worker's D1 schema and migrations and deploy every Worker that
@@ -33,7 +34,8 @@ timeout=${WAIT_TIMEOUT_SECONDS:-1800}
 deadline=$(( $(date +%s) + timeout ))
 repo="repos/$GITHUB_REPOSITORY"
 
-paths=(apps/cloudflare ':(exclude)apps/cloudflare/**/*.md' .github/workflows/cloudflare.yml)
+# `glob` so `**/` also matches no folder, as cloudflare.yml's own filter does.
+paths=(apps/cloudflare ':(exclude,glob)apps/cloudflare/**/*.md' .github/workflows/cloudflare.yml)
 # The newest change on main's own line of commits: `--first-parent`, so a merge
 # commit stands for the branch it merged, as the workflow saw it.
 if ! change=$(git log -1 --first-parent --format=%H "$GITHUB_SHA" -- "${paths[@]}"); then
@@ -85,7 +87,7 @@ includes_change() {
 cloudflare=""
 check_cloudflare() {
   if ! api "$repo/actions/workflows/cloudflare.yml/runs?branch=main&per_page=50" \
-    --jq ".workflow_runs[] | select(.event == \"push\" or .event == \"workflow_dispatch\")
+    --jq ".workflow_runs[] | select(.event == \"push\")
           | select((.created_at | fromdateiso8601) >= $since)
           | [.head_sha, .status, (.conclusion // \"\")] | @tsv"; then
     cloudflare="pending:GitHub did not answer"
@@ -104,7 +106,7 @@ check_cloudflare() {
       verdict=ok
       break
     else
-      ended="cloudflare.yml on ${sha:0:7}: $conclusion"
+      [ -n "$ended" ] || ended="cloudflare.yml on ${sha:0:7}: $conclusion"
     fi
   done <<< "$runs"
 

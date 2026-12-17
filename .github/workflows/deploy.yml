@@ -449,24 +449,28 @@ jobs:
       (github.event_name == 'push' && needs.changes.outputs.app == 'true')
       || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile != 'development')
     runs-on: ubuntu-latest
-    # The backend wait's own deadline (20 minutes, below) plus the install.
-    timeout-minutes: 40
+    timeout-minutes: 15
     permissions:
       contents: read
-      # For "Wait for the Workers to deploy", which reads cloudflare.yml's runs.
-      actions: read
     outputs:
       include: ${{ steps.matrix.outputs.include }}
       ota: ${{ steps.matrix.outputs.ota }}
       release: ${{ steps.newer.outputs.release || 'true' }}
     steps:
+      # An OTA deploys from main only, and only main is given the lookup's
+      # credentials, so say so before checking anything out.
+      - name: Verify branch
+        if: github.event.inputs.profile == 'ota' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::OTA bundles deploy only from main (got ${{ github.ref }})."
+          exit 1
+
       # The app and its lockfile: an OTA dispatch needs the fingerprint, which
       # hashes the native packages in node_modules and the files
       # hot-updater.config.ts lists, and the HotUpdater CLI. Fetched without
       # the blobs of history, for the newer-release check below. An OTA
-      # dispatch takes the whole history (still without blobs): the backend
-      # wait finds the newest Worker change in it, and `ota-pending.sh`
-      # compares commits.
+      # dispatch takes the whole history (still without blobs), for
+      # `ota-pending.sh`, which compares commits.
       - name: Check out repository
         uses: actions/checkout@v5
         with:
@@ -483,17 +487,6 @@ jobs:
         with:
           directory: apps/mobile
           node-version: 24
-
-      # An OTA bundle is out in minutes, so it must not reach a phone before
-      # the Workers its JavaScript calls. A store build takes long enough that
-      # the order holds by itself. Before the lookup below, too: it reads the
-      # OTA database, whose schema the same cloudflare.yml run applies.
-      - name: Wait for the Workers to deploy
-        if: github.event.inputs.profile == 'ota' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          WAIT_TIMEOUT_SECONDS: 1200
-        run: .github/scripts/wait-for-backend.sh
 
       # A push: a store build of both platforms. An OTA never ships on a push,
       # only on a dispatch that asks for one, and only when a submitted store
@@ -1102,7 +1095,9 @@ jobs:
   ota:
     name: Production · OTA (${{ matrix.platform }})
     needs: plan
-    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'
+      && needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
     environment: ota
     # Deploys of one platform run one after another and are never cancelled
     # half-way; "Check what phones already have" below stops one that would
@@ -1149,14 +1144,20 @@ jobs:
 
       # The same check the store build makes, on the environment this bundle
       # inlines: a bundle whose client key the server refuses would leave its
-      # phones unable to ask for the next one.
-      - name: Check the production environment reaches the update server
+      # phones unable to ask for the next one. And PostHog's credentials, so a
+      # bundle whose crash stacks would stay unreadable is refused before the
+      # waits below rather than after them, as RiceCal's update job does.
+      - name: Check the production environment
         shell: bash
         run: |
           set -euo pipefail
           trap 'rm -f "$RUNNER_TEMP/production.env"' EXIT
           eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
           ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
+          for name in POSTHOG_CLI_API_KEY POSTHOG_CLI_PROJECT_ID; do
+            grep -q "^$name=.." "$RUNNER_TEMP/production.env" || {
+              echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
+          done
 
       # The same CLI the store build uploads its source maps with.
       - name: Install posthog-cli
@@ -1183,6 +1184,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/wait-for-jobs.sh Checks Lint
+
+      # An OTA bundle is out in minutes, so it must not reach a phone before
+      # the Workers its JavaScript calls. A store build takes long enough that
+      # the order holds by itself. RiceCal's update job waits the same way.
+      - name: Wait for the Workers to deploy
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-backend.sh
 
       # Inside this platform's concurrency group, right before uploading, the
       # check `plan` made, again: a dispatch that waited here behind another,

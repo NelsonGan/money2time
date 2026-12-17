@@ -42,8 +42,11 @@ echo "::add-mask::$key"
 headers=$(mktemp)
 trap 'rm -f "$headers"' EXIT
 zeros=$(printf '0%.0s' $(seq 64))
-status=$(curl -s --retry 3 -o /dev/null -D "$headers" -w '%{http_code}' -H "x-api-key: $key" \
-  "https://ota.money2time.com/release-catalogs/fingerprint/ios/cHJvZHVjdGlvbg/$zeros")
+if ! status=$(curl -sS --retry 3 --max-time 20 -o /dev/null -D "$headers" -w '%{http_code}' -H "x-api-key: $key" \
+  "https://ota.money2time.com/release-catalogs/fingerprint/ios/cHJvZHVjdGlvbg/$zeros"); then
+  echo "::error::Could not reach the update server to check the production client key."
+  exit 1
+fi
 if [ "$status" = 200 ] || { [ "$status" = 404 ] && grep -qi '^x-hot-updater-catalog: none' "$headers"; }; then
   echo "The update server accepts the production client key."
 else
