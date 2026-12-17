@@ -201,7 +201,7 @@ const ms = {
       },
       multiReceipts: {
         title: 'Beberapa resit, PDF juga',
-        body: 'Satu transaksi atau satu amaun dalam Pelepasan Cukai kini boleh menyimpan beberapa foto dan PDF. Pilih sehingga {{count}} sekali gus, dan PDF menunjukkan pratonton halaman pertamanya.',
+        body: 'Satu transaksi atau satu amaun dalam Pelepasan Cukai kini boleh menyimpan beberapa foto dan PDF. Pilih beberapa sekali gus, dan PDF menunjukkan pratonton halaman pertamanya.',
       },
     },
     groups_times_receipts: {

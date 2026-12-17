@@ -202,7 +202,7 @@ const pt = {
       },
       multiReceipts: {
         title: 'Vários recibos, PDF também',
-        body: 'Uma transação ou um valor em Deduções fiscais agora pode guardar várias fotos e PDFs. Escolha até {{count}} de uma vez, e um PDF mostra uma prévia da primeira página.',
+        body: 'Uma transação ou um valor em Deduções fiscais agora pode guardar várias fotos e PDFs. Escolha vários de uma vez, e um PDF mostra uma prévia da primeira página.',
       },
     },
     groups_times_receipts: {

@@ -203,7 +203,7 @@ const es = {
       },
       multiReceipts: {
         title: 'Varios recibos, también PDF',
-        body: 'Una transacción o un importe de Desgravaciones fiscales ahora puede guardar varias fotos y PDF. Elige hasta {{count}} a la vez, y un PDF muestra una vista previa de su primera página.',
+        body: 'Una transacción o un importe de Desgravaciones fiscales ahora puede guardar varias fotos y PDF. Elige varios a la vez, y un PDF muestra una vista previa de su primera página.',
       },
     },
     groups_times_receipts: {

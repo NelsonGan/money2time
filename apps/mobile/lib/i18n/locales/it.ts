@@ -203,7 +203,7 @@ const it = {
       },
       multiReceipts: {
         title: 'Più ricevute, anche PDF',
-        body: 'Una transazione o un importo in Detrazioni fiscali ora può tenere più foto e PDF. Scegline fino a {{count}} alla volta, e un PDF mostra un’anteprima della prima pagina.',
+        body: 'Una transazione o un importo in Detrazioni fiscali ora può tenere più foto e PDF. Scegline diversi alla volta, e un PDF mostra un’anteprima della prima pagina.',
       },
     },
     groups_times_receipts: {

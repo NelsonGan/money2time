@@ -204,7 +204,7 @@ const de = {
       },
       multiReceipts: {
         title: 'Mehrere Belege, auch PDFs',
-        body: 'Eine Buchung oder ein Betrag in Steuererleichterungen kann jetzt mehrere Fotos und PDFs behalten. Wähle bis zu {{count}} auf einmal, und ein PDF zeigt eine Vorschau seiner ersten Seite.',
+        body: 'Eine Buchung oder ein Betrag in Steuererleichterungen kann jetzt mehrere Fotos und PDFs behalten. Wähle mehrere auf einmal, und ein PDF zeigt eine Vorschau seiner ersten Seite.',
       },
     },
     groups_times_receipts: {

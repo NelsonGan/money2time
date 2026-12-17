@@ -201,7 +201,7 @@ const vi = {
       },
       multiReceipts: {
         title: 'Nhiều biên lai, cả PDF',
-        body: 'Một giao dịch hoặc một khoản trong Giảm trừ thuế giờ có thể giữ nhiều ảnh và PDF. Chọn tối đa {{count}} tệp mỗi lần, và PDF hiện bản xem trước trang đầu.',
+        body: 'Một giao dịch hoặc một khoản trong Giảm trừ thuế giờ có thể giữ nhiều ảnh và PDF. Chọn nhiều tệp cùng lúc, và PDF hiện bản xem trước trang đầu.',
       },
     },
     groups_times_receipts: {

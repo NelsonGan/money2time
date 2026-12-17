@@ -35,6 +35,7 @@ import {
   announcementBadgeLabel,
   announcementCtaLabel,
   announcementPageBody,
+  announcementPagesForBuild,
   announcementPagesForPlatform,
   announcementPageTitle,
   type FeatureAnnouncement,
@@ -299,9 +300,16 @@ export function FeatureAnnouncementModal({
 
   // A page for a feature this platform cannot have (a Live Activity off iOS)
   // is dropped, so the pager, the dots and Done all count the real pages.
+  // A Cloud Sync page (MCP) is dropped too in a build without Cloud Sync.
   const pages = useMemo(
-    () => (announcement ? announcementPagesForPlatform(announcement, Platform.OS) : []),
-    [announcement],
+    () =>
+      announcement
+        ? announcementPagesForBuild(
+            announcementPagesForPlatform(announcement, Platform.OS),
+            cloudSyncEnabled,
+          )
+        : [],
+    [announcement, cloudSyncEnabled],
   );
 
   const page = pages[pageIndex] ?? null;
@@ -360,8 +368,8 @@ export function FeatureAnnouncementModal({
     openAccountsTab: () => requestOpenTab('accounts'),
     openFriendGroups: onOpenFriendGroups,
     openDisplaySettings: onOpenDisplaySettings,
-    // Settings shows MCP only in a build with Cloud Sync, so the button follows it.
-    openMcp: cloudSyncEnabled ? onOpenMcp : undefined,
+    // Its page only shows in a build with Cloud Sync (see the pages above).
+    openMcp: onOpenMcp,
     openReceipts: onOpenReceipts,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.

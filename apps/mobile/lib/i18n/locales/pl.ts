@@ -202,7 +202,7 @@ const pl = {
       },
       multiReceipts: {
         title: 'Kilka paragonów, także PDF',
-        body: 'Transakcja lub kwota w Ulgi podatkowe może teraz mieć kilka zdjęć i plików PDF. Wybierz do {{count}} naraz, a PDF pokazuje podgląd pierwszej strony.',
+        body: 'Transakcja lub kwota w Ulgi podatkowe może teraz mieć kilka zdjęć i plików PDF. Wybierz kilka naraz, a PDF pokazuje podgląd pierwszej strony.',
       },
     },
     groups_times_receipts: {

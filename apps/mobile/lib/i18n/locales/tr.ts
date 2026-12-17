@@ -202,7 +202,7 @@ const tr = {
       },
       multiReceipts: {
         title: 'Birden fazla fiş, PDF de',
-        body: 'Bir işlem ya da Vergi İndirimi içindeki bir tutar artık birden fazla fotoğraf ve PDF tutabiliyor. Tek seferde {{count}} taneye kadar seç; PDF ilk sayfasının önizlemesini gösterir.',
+        body: 'Bir işlem ya da Vergi İndirimi içindeki bir tutar artık birden fazla fotoğraf ve PDF tutabiliyor. Tek seferde birkaç tane seç; PDF ilk sayfasının önizlemesini gösterir.',
       },
     },
     groups_times_receipts: {

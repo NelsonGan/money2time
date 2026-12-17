@@ -12,7 +12,13 @@ export const assistantsReceiptsAlbumsAnnouncement: FeatureAnnouncement = {
   announcementNumber: 31,
   releaseDate: '2026-12-17',
   pages: [
-    { key: 'mcp', accent: 'primary', visual: 'mcpAssistants', cta: 'openMcp' },
+    {
+      key: 'mcp',
+      accent: 'primary',
+      visual: 'mcpAssistants',
+      cta: 'openMcp',
+      requiresCloudSync: true,
+    },
     { key: 'receiptsExport', accent: 'sky', visual: 'receiptsExport', cta: 'openReceipts' },
     { key: 'multiReceipts', accent: 'success', visual: 'multiReceipts', cta: 'openTaxRelief' },
     { key: 'bulkAlbum', accent: 'lavender', visual: 'bulkAlbum' },

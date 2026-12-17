@@ -202,7 +202,7 @@ const nb = {
       },
       multiReceipts: {
         title: 'Flere kvitteringer, også PDF',
-        body: 'En transaksjon eller et beløp i Skattefradrag kan nå ha flere bilder og PDF-er. Velg opptil {{count}} om gangen, og en PDF viser en forhåndsvisning av første side.',
+        body: 'En transaksjon eller et beløp i Skattefradrag kan nå ha flere bilder og PDF-er. Velg flere om gangen, og en PDF viser en forhåndsvisning av første side.',
       },
     },
     groups_times_receipts: {

@@ -203,7 +203,7 @@ const fr = {
       },
       multiReceipts: {
         title: 'Plusieurs reçus, PDF compris',
-        body: 'Une transaction ou un montant dans Allègements fiscaux peut désormais garder plusieurs photos et PDF. Choisissez-en jusqu’à {{count}} à la fois, et un PDF affiche un aperçu de sa première page.',
+        body: 'Une transaction ou un montant dans Allègements fiscaux peut désormais garder plusieurs photos et PDF. Choisissez-en plusieurs à la fois, et un PDF affiche un aperçu de sa première page.',
       },
     },
     groups_times_receipts: {

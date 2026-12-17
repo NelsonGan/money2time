@@ -175,7 +175,7 @@ const zh = {
       },
       multiReceipts: {
         title: '多张收据，PDF 也可以',
-        body: '现在一笔交易或“税务减免”中的一笔金额可以保存多张照片和 PDF。一次最多选 {{count}} 个，PDF 会显示第一页的预览。',
+        body: '现在一笔交易或“税务减免”中的一笔金额可以保存多张照片和 PDF。一次可选多个，PDF 会显示第一页的预览。',
       },
     },
     groups_times_receipts: {

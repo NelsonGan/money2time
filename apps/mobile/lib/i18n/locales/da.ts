@@ -202,7 +202,7 @@ const da = {
       },
       multiReceipts: {
         title: 'Flere kvitteringer, også PDF',
-        body: 'En transaktion eller et beløb i Skattefradrag kan nu gemme flere fotos og PDF-filer. Vælg op til {{count}} ad gangen, og en PDF viser et eksempel på sin første side.',
+        body: 'En transaktion eller et beløb i Skattefradrag kan nu gemme flere fotos og PDF-filer. Vælg flere ad gangen, og en PDF viser et eksempel på sin første side.',
       },
     },
     groups_times_receipts: {

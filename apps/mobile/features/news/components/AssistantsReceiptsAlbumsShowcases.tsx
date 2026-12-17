@@ -18,7 +18,7 @@ import { SvgXml } from 'react-native-svg';
 import { CategoryEmoji, Text } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { useApp } from '~/context/AppContext';
-import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
+import { AlbumTile } from '~/features/albums/components/AutoAddAlbumPicker';
 import { AI_LINKS } from '~/features/settings/lib/assistantLinks';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -124,25 +124,28 @@ export function McpAssistantsShowcase({ width }: ShowcaseProps) {
   );
 }
 
-/** Today's date and last month's, so the sample archive looks current. */
+/**
+ * Last month and this month, as the export's folders name them. The sample
+ * receipts are dated last month, so none is ever later than the ZIP's date.
+ */
 function sampleMonths(now: Date) {
   const pad = (value: number) => String(value).padStart(2, '0');
   const year = now.getFullYear();
   const month = now.getMonth() + 1;
-  const previous = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+  const last = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
   return {
     year: String(year),
     month: pad(month),
-    previousYear: String(previous.year),
-    previousMonth: pad(previous.month),
-    day: (value: number) => `${year}-${pad(month)}-${pad(value)}`,
+    lastYear: String(last.year),
+    lastMonth: pad(last.month),
+    day: (value: number) => `${last.year}-${pad(last.month)}-${pad(value)}`,
   };
 }
 
 /**
- * The ZIP the Receipts page's Export builds, opened: a folder for the year,
- * one for each month, and every receipt named after its day and note, the
- * way the export names them.
+ * The ZIP the Receipts page's Export builds, opened: a folder for each year,
+ * one for each month inside it, and every receipt named after its day and
+ * note, the way the export names them.
  */
 export function ReceiptsExportShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
@@ -162,11 +165,6 @@ export function ReceiptsExportShowcase({ width }: ShowcaseProps) {
       pdf: false,
     },
   ];
-  // Last month sits in last year's folder in January; drawn beside this year's.
-  const previousLabel =
-    months.previousYear === months.year
-      ? folder(months.previousMonth)
-      : `${months.previousYear}/${folder(months.previousMonth)}`;
 
   return (
     <View
@@ -201,8 +199,8 @@ export function ReceiptsExportShowcase({ width }: ShowcaseProps) {
       </View>
 
       <View style={[styles.tree, hairlineTop(colors.border)]}>
-        <TreeRow depth={0} open label={months.year} />
-        <TreeRow depth={1} open label={folder(months.month)} />
+        <TreeRow depth={0} open label={months.lastYear} />
+        <TreeRow depth={1} open label={folder(months.lastMonth)} />
         {files.map((file) => (
           <View key={file.key} style={[styles.treeRow, { paddingLeft: 2 * INDENT }]}>
             {file.pdf ? (
@@ -218,7 +216,9 @@ export function ReceiptsExportShowcase({ width }: ShowcaseProps) {
             </Text>
           </View>
         ))}
-        <TreeRow depth={1} label={previousLabel} />
+        {/* In January, this month starts a new year's folder, as in the export. */}
+        {months.lastYear !== months.year ? <TreeRow depth={0} open label={months.year} /> : null}
+        <TreeRow depth={1} label={folder(months.month)} />
       </View>
     </View>
   );
@@ -326,7 +326,7 @@ export function BulkAlbumShowcase({ width }: ShowcaseProps) {
             borderColor: withColorAlpha(colors.lavender, 0.5),
           }}
         >
-          <AlbumLineIcon album={{ name: tripName, icon: 'plane' }} size={15} />
+          <AlbumTile album={{ name: tripName, icon: 'plane', coverPhotoUri: null }} size={20} />
           <Text
             variant="caption"
             className="min-w-0 flex-1 font-semibold text-foreground"

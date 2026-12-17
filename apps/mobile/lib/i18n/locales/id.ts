@@ -200,7 +200,7 @@ const id = {
       },
       multiReceipts: {
         title: 'Beberapa struk, PDF juga',
-        body: 'Satu transaksi atau satu jumlah di Keringanan Pajak kini bisa menyimpan beberapa foto dan PDF. Pilih hingga {{count}} sekaligus, dan PDF menampilkan pratinjau halaman pertamanya.',
+        body: 'Satu transaksi atau satu jumlah di Keringanan Pajak kini bisa menyimpan beberapa foto dan PDF. Pilih beberapa sekaligus, dan PDF menampilkan pratinjau halaman pertamanya.',
       },
     },
     groups_times_receipts: {

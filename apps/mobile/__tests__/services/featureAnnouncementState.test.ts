@@ -4,6 +4,7 @@ import * as path from 'path';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import {
   announcementPageBody,
+  announcementPagesForBuild,
   announcementPagesForPlatform,
   getFeatureAnnouncementById,
   getFeatureAnnouncementsNewestFirst,
@@ -12,7 +13,6 @@ import {
   insightsCtaFocus,
   notificationReviewCtaTarget,
 } from '~/features/news/featureAnnouncements';
-import { MAX_RECEIPTS_PER_PICK } from '~/features/transactions/lib/receiptDraft';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
 import {
@@ -76,13 +76,18 @@ describe('feature announcement state', () => {
     expect(latest.requiresCapability).toBeUndefined();
     expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
     expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
-    // How many one pick takes comes from the receipt code.
-    const t = jest.spyOn(I18n, 't');
-    announcementPageBody(latest, latest.pages[2]!);
-    expect(t).toHaveBeenCalledWith('news.assistants_receipts_albums.multiReceipts.body', {
-      count: MAX_RECEIPTS_PER_PICK,
-    });
-    t.mockRestore();
+    // The MCP page goes with Settings' MCP tile: only in a build with Cloud Sync.
+    expect(announcementPagesForBuild(latest.pages, true).map((page) => page.key)).toEqual([
+      'mcp',
+      'receiptsExport',
+      'multiReceipts',
+      'bulkAlbum',
+    ]);
+    expect(announcementPagesForBuild(latest.pages, false).map((page) => page.key)).toEqual([
+      'receiptsExport',
+      'multiReceipts',
+      'bulkAlbum',
+    ]);
   });
 
   it('names the real Settings, Receipts, Update, Albums, None and Tax Relief labels in every language', () => {
@@ -101,7 +106,12 @@ describe('feature announcement state', () => {
         strings.albums.title,
         strings.common.none,
       ]);
-      expectNames(news.multiReceipts.body, [strings.tax_relief.title, 'PDF', '{{count}}']);
+      expectNames(news.multiReceipts.body, [strings.tax_relief.title, 'PDF']);
+      // A free pick can take fewer than Pro's, so the page promises no number.
+      expect([locale, news.multiReceipts.body]).toEqual([
+        locale,
+        expect.not.stringMatching(/\{\{count\}\}|10/),
+      ]);
       expectNames(strings.news.cta.open_mcp, ['MCP']);
       expectNames(strings.news.cta.open_receipts, [strings.receipts.title]);
       for (const key of ['mcp_answer'] as const) {

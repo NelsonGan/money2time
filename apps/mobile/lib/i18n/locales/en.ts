@@ -179,7 +179,7 @@ const en = {
       },
       multiReceipts: {
         title: 'Several receipts, PDFs too',
-        body: 'A transaction or a Tax Relief amount can now keep several photos and PDFs. Pick up to {{count}} at once, and a PDF shows a preview of its first page.',
+        body: 'A transaction or a Tax Relief amount can now keep several photos and PDFs. Pick several at once, and a PDF shows a preview of its first page.',
       },
     },
     groups_times_receipts: {

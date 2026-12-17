@@ -202,7 +202,7 @@ const fil = {
       },
       multiReceipts: {
         title: 'Maraming resibo, pati PDF',
-        body: 'Ang isang transaksyon o halaga sa Tax Relief ay puwede nang magtabi ng maraming larawan at PDF. Pumili ng hanggang {{count}} nang sabay, at may preview ng unang page ang PDF.',
+        body: 'Ang isang transaksyon o halaga sa Tax Relief ay puwede nang magtabi ng maraming larawan at PDF. Pumili ng marami nang sabay, at may preview ng unang page ang PDF.',
       },
     },
     groups_times_receipts: {

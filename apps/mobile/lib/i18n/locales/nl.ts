@@ -203,7 +203,7 @@ const nl = {
       },
       multiReceipts: {
         title: 'Meerdere bonnen, ook PDF',
-        body: 'Een transactie of een bedrag in Belastingaftrek kan nu meerdere foto’s en PDF’s bewaren. Kies er tot {{count}} tegelijk, en een PDF toont een voorbeeld van de eerste pagina.',
+        body: 'Een transactie of een bedrag in Belastingaftrek kan nu meerdere foto’s en PDF’s bewaren. Kies er meerdere tegelijk, en een PDF toont een voorbeeld van de eerste pagina.',
       },
     },
     groups_times_receipts: {

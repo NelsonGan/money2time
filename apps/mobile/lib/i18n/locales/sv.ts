@@ -203,7 +203,7 @@ const sv = {
       },
       multiReceipts: {
         title: 'Flera kvitton, PDF också',
-        body: 'En transaktion eller ett belopp i Skatteavdrag kan nu spara flera foton och PDF:er. Välj upp till {{count}} åt gången, och en PDF visar en förhandsvisning av första sidan.',
+        body: 'En transaktion eller ett belopp i Skatteavdrag kan nu spara flera foton och PDF:er. Välj flera åt gången, och en PDF visar en förhandsvisning av första sidan.',
       },
     },
     groups_times_receipts: {
