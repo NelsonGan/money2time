@@ -9,6 +9,7 @@ import {
   fileKeyFromPath,
   fileUrl,
   IMMUTABLE_CACHE_CONTROL,
+  readBounded,
 } from '../src/files.ts';
 
 // The OTA Worker's artifact URLs, the keys it agrees to serve, and the cache
@@ -88,4 +89,27 @@ test('errors and unauthorized answers are never cached', () => {
     catalogCacheHeaders(new Headers({ 'cache-control': 'private, no-store', 'cdn-cache-control': 'public, max-age=5' })),
     null,
   );
+});
+
+test('an Insights body is read only up to its limit', async () => {
+  const stream = (sizes: number[]) => {
+    let cancelled = false;
+    let i = 0;
+    const s = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (i < sizes.length) controller.enqueue(new Uint8Array(sizes[i++]));
+        else controller.close();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return { s, wasCancelled: () => cancelled };
+  };
+  const small = stream([10, 20]);
+  assert.equal((await readBounded(small.s, 100))?.byteLength, 30);
+  const big = stream([60, 60, 60, 60]);
+  assert.equal(await readBounded(big.s, 100), null);
+  assert.ok(big.wasCancelled(), 'the rest of an oversized body is cancelled');
+  assert.equal((await readBounded(null, 100))?.byteLength, 0);
 });

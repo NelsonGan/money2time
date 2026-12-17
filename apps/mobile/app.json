@@ -300,7 +300,7 @@
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keep class expo.modules.notifications.** { *; }\n-keep class expo.modules.taskmanager.** { *; }\n-keepnames class com.swmansion.rnscreens.Screen"
+            "extraProguardRules": "-keep class expo.modules.notifications.** { *; }\n-keep class expo.modules.taskmanager.** { *; }\n-keepnames class com.swmansion.rnscreens.Screen\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           },
           "ios": {
             "deploymentTarget": "16.4",

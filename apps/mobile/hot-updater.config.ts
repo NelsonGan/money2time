@@ -55,12 +55,19 @@ export default defineConfig({
   // not see config plugins or the app config, and this app writes a lot of
   // native code from them (the widgets, Auto Log, Share Scan and Payment
   // Capture are Swift and Kotlin inside plugins/*.js). So the fingerprint also
-  // hashes every file that decides what prebuild generates, and a change to
-  // any of them, the app version in app.json included, needs a store build
-  // rather than an OTA.
+  // hashes every file that decides what prebuild or the native build reads, and
+  // a change to any of them, the app version in app.json included, needs a
+  // store build rather than an OTA. A lockfile-only bump of a package without
+  // native code but with a config plugin is still invisible: bump
+  // `nativeVersion` for that.
   updateStrategy: 'fingerprint',
   fingerprint: {
     extraSources: [
+      // Build settings native code is compiled with, such as Reanimated's
+      // static feature flags, and the versions of config-plugin-only packages
+      // (expo-build-properties). Conservative: a JavaScript-only dependency
+      // bump also needs a store build.
+      'package.json',
       'app.json',
       'app.config.ts',
       'eas.json',

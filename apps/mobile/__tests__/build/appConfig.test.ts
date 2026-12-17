@@ -87,6 +87,24 @@ describe('over-the-air updates (HotUpdater)', () => {
   });
 });
 
+describe('Android release minification', () => {
+  // WorkManager (expo-background-task) and anything else on Room create their
+  // generated `<Database>_Impl` by reflection, so R8 strips its constructor
+  // unless a rule keeps it. expo-updates used to bring this rule along; since
+  // it is gone, a release build without it crashes at launch in
+  // androidx.startup.InitializationProvider
+  // (NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>).
+  it('keeps the constructors Room calls by reflection', () => {
+    const plugin = require('../../app.json').expo.plugins.find(
+      (entry: unknown) => Array.isArray(entry) && entry[0] === 'expo-build-properties',
+    );
+    expect(plugin[1].android.enableMinifyInReleaseBuilds).toBe(true);
+    expect(plugin[1].android.extraProguardRules).toContain(
+      '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+    );
+  });
+});
+
 describe('build variants', () => {
   it.each(['development', 'production', undefined])(
     '%s builds the store app, widgets included',

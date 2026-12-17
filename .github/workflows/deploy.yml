@@ -466,34 +466,6 @@ jobs:
             apps/mobile
             patches
 
-      # Pushes no longer cancel each other at the workflow level, so two app
-      # merges close together both get here. Whichever store build starts
-      # last cancels the other (`deploy`'s concurrency), so if this older run
-      # got here after the newer one, it would cancel the build of the newer
-      # code, and an OTA deploy of this older commit would replace the newer
-      # one's bundle. When main has already moved on with an app change, the
-      # newer run ships this commit too, and this one stands down. Fails open.
-      - name: Check for a newer app change on main
-        id: newer
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          set -uo pipefail
-          if ! git fetch --depth=1 --filter=blob:none origin main 2>/dev/null \
-            || ! git diff --name-only --no-renames "$GITHUB_SHA" FETCH_HEAD > newer.txt 2>/dev/null; then
-            echo "Could not compare with main; releasing."
-            echo "release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          grep -vE "$NON_APP_PATHS" newer.txt > newer_app.txt || true
-          if [ -s newer_app.txt ]; then
-            echo "main ($(git rev-parse --short FETCH_HEAD)) already has newer app changes; its own run ships them with this commit:"
-            sed 's/^/  /' newer_app.txt
-            echo "release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "release=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Set up dependencies
         if: github.event_name == 'push' || github.event.inputs.profile == 'ota'
         uses: ./.github/actions/node-deps
@@ -501,8 +473,8 @@ jobs:
           directory: apps/mobile
           node-version: 24
 
-      # A push: per platform, an OTA when a store build with this fingerprint
-      # is registered, else a store build. A dispatch: what it asked for, and an
+      # A push: per platform, an OTA when a submitted store build has this
+      # fingerprint, else a store build. A dispatch: what it asked for, and an
       # OTA dispatch only when such a build exists (else nothing could take it).
       - name: Decide how each platform ships
         id: matrix
@@ -512,8 +484,9 @@ jobs:
           EVENT: ${{ github.event_name }}
           PROFILE: ${{ github.event.inputs.profile }}
           PLATFORM: ${{ github.event.inputs.platform }}
-          # Reads D1 only (native-build find): the Workers token, D1 edit.
-          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # A D1 Read token, and only on main: no run of another branch gets
+          # it, and it cannot write anything.
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.OTA_D1_READ_TOKEN || '' }}
         run: |
           set -euo pipefail
           store=()
@@ -552,12 +525,33 @@ jobs:
           echo "Store builds: $(join "${store[@]+"${store[@]}"}")"
           echo "OTA deploys:  $(join "${ota[@]+"${ota[@]}"}")"
 
+      # Pushes no longer cancel each other at the workflow level, so two app
+      # merges close together both get here. Whichever store build starts
+      # last cancels the other (`deploy`'s concurrency), so if this older run
+      # got here after the newer one, it would cancel the build of the newer
+      # code. When main has already moved on with an app change, the newer run
+      # ships this commit too, and this one stands down. Last in this job, so
+      # the window before `deploy` starts is seconds; `ota` checks again just
+      # before it deploys. Fails open: a store build is always safe to cut.
+      - name: Check for a newer app change on main
+        id: newer
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          rc=0
+          .github/scripts/newer-app-change.sh || rc=$?
+          case $rc in
+            0) echo "Its own run ships them with this commit; standing down."; echo "release=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "release=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Could not compare with main; releasing."; echo "release=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+
   deploy:
     name: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
     needs: plan
     if: >-
       needs.plan.outputs.release == 'true'
-      && needs.plan.outputs.include != '[]'
+      && needs.plan.outputs.include != '[]' && needs.plan.outputs.include != ''
       && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'production'))
     # A newer store build of the same platform and profile replaces this one.
     # Job-level, so only a run that gets this far (an app change) cancels a
@@ -892,28 +886,36 @@ jobs:
 
       # Hands the submitted binary to `register`, which records it as this
       # fingerprint's store build. Only after a submit that worked: a build the
-      # store never got must not make later pushes go out as OTA.
-      - name: Keep the submitted build for registration
+      # store never got must not make later pushes go out as OTA. Sealed first
+      # (.github/scripts/store-build-handoff.sh): this repository is public, and
+      # anyone signed in to GitHub could download a plain run artifact.
+      - name: Seal the submitted build for registration
+        if: env.WILL_SUBMIT == 'true'
+        run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
+
+      - name: Keep the sealed build for registration
         if: env.WILL_SUBMIT == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: store-build-${{ matrix.platform }}
-          path: apps/mobile/${{ steps.output.outputs.file }}
+          path: ${{ runner.temp }}/handoff
           retention-days: 3
           if-no-files-found: error
 
-  # Records each submitted store build with HotUpdater (`native-build import`):
-  # its fingerprint, which tells `plan` that later pushes with the same native
-  # code can go out as OTA bundles, and its built-in JavaScript, which the first
-  # OTA after a fresh install patches from (a binary diff instead of the whole
-  # bundle). In the `ota` environment, the only place the R2 keys are, which
-  # only main can use. One platform's failed build leaves the other's
-  # registration to run: each looks for its own artifact.
+  # Records each submitted store build: its fingerprint in the OTA database's
+  # money2time_store_builds table, which `plan` reads to send later pushes
+  # with the same native code out as OTA bundles, and the binary in
+  # HotUpdater's registry (`native-build import`), whose built-in JavaScript the
+  # first OTA after a fresh install patches from. In the `ota` environment,
+  # which only main can use and which holds the D1 write token, the R2 keys and
+  # the key that opens the sealed binary. Each platform looks for its own
+  # artifact, so one platform's failed build leaves the other's registration.
   register:
     name: Production · Register (${{ matrix.label }})
     needs: [plan, deploy]
     if: >-
-      !cancelled() && needs.plan.outputs.include != '[]'
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.release == 'true'
+      && needs.plan.outputs.include != '[]' && needs.plan.outputs.include != ''
       && (github.event_name == 'push' || (github.event.inputs.profile == 'production' && github.event.inputs.submit == 'true'))
       && github.ref == 'refs/heads/main'
     environment: ota
@@ -930,16 +932,7 @@ jobs:
       run:
         working-directory: apps/mobile
     steps:
-      - name: Download the submitted build
-        id: artifact
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: store-build-${{ matrix.platform }}
-          path: ${{ runner.temp }}/store-build
-
       - name: Check out repository
-        if: steps.artifact.outcome == 'success'
         uses: actions/checkout@v5
         with:
           sparse-checkout: |
@@ -947,22 +940,74 @@ jobs:
             apps/mobile
             patches
 
+      # The artifact exists only when this platform's build was submitted. A
+      # missing one skips registration; one that exists but cannot be fetched
+      # fails the job, so a submitted build is never silently left unrecorded.
+      - name: Fetch the sealed build
+        id: artifact
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: store-build-${{ matrix.platform }}
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3 4 5; do
+            if names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].name'); then break; fi
+            [ "$attempt" -eq 5 ] && { echo "::error::Could not list this run's artifacts."; exit 1; }
+            sleep 10
+          done
+          if ! grep -qx "$NAME" <<<"$names"; then
+            echo "No $NAME artifact: this platform's build was not submitted, so there is nothing to record."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          for attempt in 1 2 3 4 5; do
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "$NAME" -D "$RUNNER_TEMP/sealed"; then
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            rm -rf "$RUNNER_TEMP/sealed"
+            sleep 15
+          done
+          echo "::error::$NAME exists but could not be downloaded."
+          exit 1
+
       - name: Set up dependencies
-        if: steps.artifact.outcome == 'success'
+        if: steps.artifact.outputs.found == 'true'
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
           node-version: 24
 
+      # HotUpdater's registry refuses this app's Android builds (their dex holds
+      # other SHA-256 strings beside the fingerprint), so its import only warns.
+      # The money2time_store_builds row is what `plan` decides by, written only
+      # when the binary really carries this commit's fingerprint.
       - name: Register the store build
-        if: steps.artifact.outcome == 'success'
+        if: steps.artifact.outputs.found == 'true'
         env:
-          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PLATFORM: ${{ matrix.platform }}
+          STORE_BUILD_HANDOFF_KEY: ${{ secrets.STORE_BUILD_HANDOFF_KEY }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
           HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
-          file=$(ls "$RUNNER_TEMP"/store-build/*)
-          pnpm exec hot-updater native-build import "$file" --channel production --json
+          set -uo pipefail
+          file=$(../../.github/scripts/store-build-handoff.sh open "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/store-build") || exit 1
+          fingerprint=$(jq -r ".${PLATFORM}.hash" fingerprint.json)
+          imported=0
+          pnpm exec hot-updater native-build import "$file" --channel production --json > import.json || imported=$?
+          result=$(sed -n '/^{/,$p' import.json | tail -n 1)
+          if [ "$imported" -ne 0 ]; then
+            echo "::warning::HotUpdater did not import the $PLATFORM build ($(jq -r '[.problems[]?.code] | join(", ")' <<<"$result" 2>/dev/null)); its first OTA downloads the whole bundle instead of a patch."
+          fi
+          if ! jq -e --arg f "$fingerprint" '.artifact.fingerprintCandidates | index($f)' <<<"$result" > /dev/null; then
+            echo "::error::The submitted $PLATFORM binary does not carry fingerprint.json's fingerprint ($fingerprint); not recording it, so pushes keep cutting store builds."
+            exit 1
+          fi
+          ../../.github/scripts/ota-store-builds.sh record "$PLATFORM" "$fingerprint" \
+            "$(jq -r '.artifact.appVersion // ""' <<<"$result")" "$(jq -r '.artifact.buildNumber // ""' <<<"$result")" "$GITHUB_SHA"
+          rm -rf "$RUNNER_TEMP/store-build" "$RUNNER_TEMP/sealed"
 
   # Deploys the commit's JavaScript to the production channel as a signed
   # HotUpdater bundle, for each platform `plan` found a store build with this
@@ -978,7 +1023,7 @@ jobs:
   ota:
     name: Production · OTA (${{ matrix.platform }})
     needs: plan
-    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]'
+    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
     environment: ota
     # Deploys of one platform run one after another and are never cancelled
     # half-way; `plan` makes an older run stand down instead.
@@ -1030,6 +1075,7 @@ jobs:
           DEFAULT: ${{ vars.OTA_ROLLOUT_PERCENT }}
         run: |
           value="${INPUT:-${DEFAULT:-20}}"
+          if [[ "$value" =~ ^[0-9]{1,3}$ ]]; then value=$((10#$value)); fi
           if ! [[ "$value" =~ ^[0-9]+$ ]] || [ "$value" -lt 1 ] || [ "$value" -gt 100 ]; then
             echo "::error::rollout must be a whole percentage from 1 to 100 (got '$value')."
             exit 1
@@ -1038,18 +1084,43 @@ jobs:
           echo "Rollout: $value% of devices on this fingerprint."
 
       # An OTA reaches devices within a minute, so a commit whose checks fail
-      # must never get this far.
+      # must never get this far: the jobs `Test` reports on, waited for by name
+      # (`Test` itself does not exist until they finish). A dispatch skips the
+      # Metro bundle jobs, as `Test` does.
       - name: Wait for the checks
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-jobs.sh Checks Lint
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            .github/scripts/wait-for-jobs.sh Checks Lint "Bundle (ios)" "Bundle (android)"
+          else
+            .github/scripts/wait-for-jobs.sh Checks Lint
+          fi
+
+      # Inside this platform's concurrency group, right before uploading: a run
+      # that waited here behind a newer one must not replace the newer bundle.
+      # Fails closed, unlike `plan`: an OTA of an older commit is never safe.
+      - name: Check that main has not moved on
+        id: fresh
+        working-directory: .
+        if: github.event_name == 'push'
+        run: |
+          rc=0
+          .github/scripts/newer-app-change.sh || rc=$?
+          case $rc in
+            0) echo "::notice::main has newer app changes; their run ships this commit too. Not deploying."; echo "deploy=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "deploy=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Could not compare this commit with main, so it is not deployed."; exit 1 ;;
+          esac
 
       - name: Deploy the bundle
+        if: steps.fresh.outputs.deploy != 'false'
         env:
           PLATFORM: ${{ matrix.platform }}
           ROLLOUT: ${{ steps.rollout.outputs.percent }}
-          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
           HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
           HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}

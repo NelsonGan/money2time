@@ -113,11 +113,13 @@ describe('what never gets committed', () => {
     expect(secrets).toEqual([]);
   });
 
-  it('no key files but the OTA bundle-signing public key', () => {
+  it('no key files but the OTA public keys', () => {
+    const publicKeys = [
+      'apps/mobile/keys/hot-updater-public-key.pem',
+      '.github/keys/store-build-handoff.pem',
+    ];
     const keys = gitFiles('*.pem', '*.key');
-    expect(keys.filter((path) => path !== 'apps/mobile/keys/hot-updater-public-key.pem')).toEqual(
-      [],
-    );
+    expect(keys.filter((path) => !publicKeys.includes(path))).toEqual([]);
     for (const path of keys) {
       const pem = read(path);
       expect(pem).toMatch(/^-----BEGIN PUBLIC KEY-----\n/);

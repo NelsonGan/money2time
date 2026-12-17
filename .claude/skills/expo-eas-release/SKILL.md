@@ -11,8 +11,8 @@ description: Release the money2time app via the GitHub Actions pipeline: an OTA 
 
 **Merging to `main` is a release, and stays the user's decision.** Any app change (paths outside the workflow's `NON_APP_PATHS`) ships per platform:
 
-- **OTA** when a registered store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`): `ota` deploys a signed bundle to `production` at the `OTA_ROLLOUT_PERCENT` repository variable (else 20%). Devices download it in the background and run it at their next launch.
-- **Store build** otherwise: `deploy` builds and submits as before, then `register` imports the binary with `hot-updater native-build import`, so later pushes with the same native code go out as OTA.
+- **OTA** when a submitted store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`): `ota` deploys a signed bundle to `production` at the `OTA_ROLLOUT_PERCENT` repository variable (else 20%). Devices download it in the background and run it at their next launch.
+- **Store build** otherwise: `deploy` builds and submits as before, then `register` records its fingerprint (`ota-store-builds.sh`) and imports it into HotUpdater, so later pushes with the same native code go out as OTA.
 
 ## What needs a store build
 
@@ -34,6 +34,7 @@ The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any
 
 - `deploy` build fails: read the EAS log in the job output; signing and credentials are managed by EAS (`eas credentials`).
 - Submit rejected: the version or build number is already used on the store, or the `ascAppId` / Play track in `eas.json` is wrong.
+- A store rejects a submitted build: `register` already recorded its fingerprint, so later pushes ship OTA bundles only that build takes. Fix it and dispatch `deploy.yml` with `profile: production` for each platform.
 - `ota` fails before upload: nothing shipped. `Check that fingerprint.json is current` red on a PR: run `fingerprint create`.
 
 The store "What's New" note comes from [update-whats-new](../update-whats-new/SKILL.md); screenshots from [work-on-app-studio](../work-on-app-studio/SKILL.md). Uploading them is a separate step the user asks for.

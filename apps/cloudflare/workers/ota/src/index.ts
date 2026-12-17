@@ -3,7 +3,13 @@ import { createHotUpdater } from '@hot-updater/server';
 import { apiKeys, insights, remoteConfig } from '@hot-updater/server/plugins';
 import { env } from 'cloudflare:workers';
 
-import { catalogCacheHeaders, fileCacheControl, fileKeyFromPath, fileUrl } from './files';
+import {
+  catalogCacheHeaders,
+  fileCacheControl,
+  fileKeyFromPath,
+  fileUrl,
+  readBounded,
+} from './files';
 
 // The app's over-the-air update server (README: OTA updates). It is the
 // Worker `hot-updater init` deploys for Cloudflare (the same HotUpdater
@@ -71,6 +77,10 @@ async function serveFile(request: Request, pathname: string): Promise<Response> 
   return new Response(request.method === 'HEAD' ? null : object.body, { headers });
 }
 
+function tooLarge(): Response {
+  return new Response(null, { status: 413, headers: { 'cache-control': 'private, no-store' } });
+}
+
 function notFound(): Response {
   return new Response('Not found', { status: 404, headers: { 'cache-control': 'private, no-store' } });
 }
@@ -82,10 +92,11 @@ function notFound(): Response {
  */
 async function acceptEvents(request: Request, ctx: ExecutionContext): Promise<Response> {
   const length = Number(request.headers.get('content-length') ?? '0');
-  if (length > MAX_EVENTS_BODY_BYTES) return new Response(null, { status: 413 });
-  // The body has to be read before the response goes out.
-  const body = await request.arrayBuffer();
-  if (body.byteLength > MAX_EVENTS_BODY_BYTES) return new Response(null, { status: 413 });
+  if (length > MAX_EVENTS_BODY_BYTES) return tooLarge();
+  // The body has to be read before the response goes out, and without a
+  // Content-Length only as far as the limit.
+  const body = await readBounded(request.body, MAX_EVENTS_BODY_BYTES);
+  if (body === null) return tooLarge();
   const replay = new Request(request.url, { method: 'POST', headers: request.headers, body });
   ctx.waitUntil(
     hotUpdater.handlers

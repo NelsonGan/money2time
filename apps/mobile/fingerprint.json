@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "2e9b7d1a8263533fdb7fa459c09c10c6e07e07e3b748b8e0e66a084b2839bcd0",
+    "hash": "87f0e1195fb062137acd2a7a460b6e9e2a70fd232b5a0bc2104a56c5bd1ce246",
     "sources": [
       {
         "type": "contents",
@@ -590,7 +590,7 @@
         "type": "file",
         "filePath": "app.json",
         "reasons": ["extra-source"],
-        "hash": "c9e936d15f9146d91ff96bf2632c9a88e7103ad0c15c72eb262249f13ea17739"
+        "hash": "419b8fe60f553f39dd8aa21ec3542157af4d529c81bca33528ab5aebc804e0e9"
       },
       {
         "type": "file",
@@ -1086,6 +1086,12 @@
       },
       {
         "type": "file",
+        "filePath": "package.json",
+        "reasons": ["extra-source"],
+        "hash": "28da677d419d1bfb2069e7ba6dc4bd7b4566340341713a0b1bc269bf3d0d6972"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withAndroidAlternateIcons.js",
         "reasons": ["extra-source"],
         "hash": "b05e2f8cda83580071f7443565599772a143714e02c142b1efd5f72afee3466f"
@@ -1148,7 +1154,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "e2cb3941bcd86595500f104b0e412a014baf48c6d5b9a04eb744193dfb4d73d3",
+    "hash": "e811331884ed5e341045df0ac0c316fdbe5a0a66bf2968abce2d424c729508b0",
     "sources": [
       {
         "type": "contents",
@@ -1723,7 +1729,7 @@
         "type": "file",
         "filePath": "app.json",
         "reasons": ["extra-source"],
-        "hash": "c9e936d15f9146d91ff96bf2632c9a88e7103ad0c15c72eb262249f13ea17739"
+        "hash": "419b8fe60f553f39dd8aa21ec3542157af4d529c81bca33528ab5aebc804e0e9"
       },
       {
         "type": "file",
@@ -2219,6 +2225,12 @@
       },
       {
         "type": "file",
+        "filePath": "package.json",
+        "reasons": ["extra-source"],
+        "hash": "28da677d419d1bfb2069e7ba6dc4bd7b4566340341713a0b1bc269bf3d0d6972"
+      },
+      {
+        "type": "file",
         "filePath": "plugins/withAndroidAlternateIcons.js",
         "reasons": ["extra-source"],
         "hash": "b05e2f8cda83580071f7443565599772a143714e02c142b1efd5f72afee3466f"
@@ -2283,6 +2295,7 @@
     "adapter": "expo",
     "fingerprintPackage": "@hot-updater/expo",
     "extraSources": [
+      "package.json",
       "app.json",
       "app.config.ts",
       "eas.json",

@@ -28,7 +28,11 @@ let mockInitOptions: {
 const mockReportError = jest.fn();
 const mockTrackEvent = jest.fn(() => Promise.resolve());
 
-jest.mock('react-native', () => ({ AppState: mockAppState }));
+let mockNativeModule: object | null = {};
+jest.mock('react-native', () => ({
+  AppState: mockAppState,
+  TurboModuleRegistry: { get: jest.fn(() => mockNativeModule) },
+}));
 jest.mock('@hot-updater/react-native', () => ({
   HotUpdater: {
     init: jest.fn((options) => {
@@ -52,8 +56,10 @@ type OtaModule = typeof import('~/services/otaUpdates.native');
 const originalKey = process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY;
 const globals = globalThis as { __DEV__?: boolean };
 
-function load({ apiKey = 'client-key', dev = false } = {}): OtaModule {
+function load({ apiKey = 'client-key', dev = false, native = true } = {}): OtaModule {
   jest.resetModules();
+  mockNativeModule = native ? {} : null;
+  mockInitOptions = null;
   mockAppState.listeners = [];
   mockAppState.currentState = 'active';
   if (apiKey) process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY = apiKey;
@@ -112,6 +118,7 @@ it('stages a found update for the next launch without reloading', async () => {
 it('reloads a forced update only when the user comes back to the app', async () => {
   mockInstance.checkForUpdate.mockResolvedValue({
     id: 'b3',
+    status: 'UPDATE',
     shouldForceUpdate: true,
     updateBundle: () => Promise.resolve(true),
   });
@@ -125,6 +132,43 @@ it('reloads a forced update only when the user comes back to the app', async () 
   setAppState('background');
   setAppState('active');
   expect(mockInstance.reload).toHaveBeenCalledTimes(1);
+});
+
+it('applies a rollback at the next launch, even though HotUpdater marks it forced', async () => {
+  mockInstance.checkForUpdate.mockResolvedValue({
+    id: 'b1',
+    status: 'ROLLBACK',
+    shouldForceUpdate: true,
+    updateBundle: () => Promise.resolve(true),
+  });
+  const ota = load();
+  ota.startOtaUpdates();
+  await ota.checkForOtaUpdate();
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.reload).not.toHaveBeenCalled();
+});
+
+it('never checks before the first delay, even when the user comes back sooner', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  jest.advanceTimersByTime(5_000);
+  setAppState('background');
+  setAppState('active');
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS);
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+});
+
+it('runs without OTA, and without loading the SDK, on a binary lacking the native module', async () => {
+  const ota = load({ native: false });
+  expect(ota.hotUpdater).toBeNull();
+  expect(mockInitOptions).toBeNull();
+  ota.startOtaUpdates();
+  await ota.checkForOtaUpdate();
+  jest.runOnlyPendingTimers();
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  expect(ota.getOtaContext()).toEqual({});
 });
 
 it('checks again on foreground at most every half hour, one check at a time', async () => {

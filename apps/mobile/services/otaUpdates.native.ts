@@ -19,10 +19,16 @@
  * `HotUpdater.init` has to run at module scope, before the first render: it
  * receives the native launch result (applied, recovered) and connects the
  * native crash-recovery check. index.ts imports this module first.
+ *
+ * The SDK is loaded only when its native module is in the binary. Every store
+ * build has it, but a development client built before HotUpdater replaced
+ * expo-updates does not, and the SDK's import alone would throw there
+ * (`TurboModuleRegistry.getEnforcing`); such a client runs without OTA until it
+ * is rebuilt.
  */
 
-import { HotUpdater, insights, type NotifyAppReadyResult } from '@hot-updater/react-native';
-import { AppState, type AppStateStatus } from 'react-native';
+import type { HotUpdaterInstance, NotifyAppReadyResult } from '@hot-updater/react-native';
+import { AppState, type AppStateStatus, TurboModuleRegistry } from 'react-native';
 
 import { OTA_BASE_URL, OTA_UPDATE_STRATEGY } from '~/constants/ota';
 
@@ -44,19 +50,28 @@ function report(error: unknown, context: Record<string, unknown> = {}): void {
 
 let launchResult: NotifyAppReadyResult | null = null;
 
-export const hotUpdater = HotUpdater.init({
-  baseURL: OTA_BASE_URL,
-  requestHeaders: API_KEY ? { 'x-api-key': API_KEY } : {},
-  plugins: [insights()],
-  onError: (error) => {
-    // A failed check is retried at the next foreground; nothing to show.
-    if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
-  },
-  onNotifyAppReady: (result) => {
-    launchResult = result;
-    reportLaunch(result);
-  },
-});
+function initHotUpdater(): HotUpdaterInstance | null {
+  if (TurboModuleRegistry.get('HotUpdater') == null) return null;
+  const { HotUpdater, insights } =
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('@hot-updater/react-native') as typeof import('@hot-updater/react-native');
+  return HotUpdater.init({
+    baseURL: OTA_BASE_URL,
+    requestHeaders: API_KEY ? { 'x-api-key': API_KEY } : {},
+    plugins: [insights()],
+    onError: (error) => {
+      // A failed check is retried at the next foreground; nothing to show.
+      if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
+    },
+    onNotifyAppReady: (result) => {
+      launchResult = result;
+      reportLaunch(result);
+    },
+  });
+}
+
+/** The app's HotUpdater instance; null without the native module. */
+export const hotUpdater = initHotUpdater();
 
 /**
  * What this launch runs, read once at startup: a download staged later in the
@@ -64,6 +79,7 @@ export const hotUpdater = HotUpdater.init({
  */
 const runningBundle = (() => {
   try {
+    if (!hotUpdater) return { bundleId: null, release: null, channel: null };
     return {
       bundleId: hotUpdater.getBundleId(),
       release: hotUpdater.getReleaseLabel(),
@@ -81,6 +97,7 @@ const runningBundle = (() => {
  * release label (`v12` in `hot-updater bundle list`), or `builtin`.
  */
 export function getOtaContext(): Record<string, string> {
+  if (!hotUpdater) return {};
   const context: Record<string, string> = {
     ota_release: runningBundle.release === null ? 'builtin' : `v${runningBundle.release}`,
   };
@@ -116,14 +133,15 @@ function reportLaunch(result: NotifyAppReadyResult): void {
 }
 
 let checking: Promise<void> | null = null;
-let lastCheckAt = 0;
+/** No check starts before this: startOtaUpdates() sets it to the first check. */
+let nextCheckAt = Number.POSITIVE_INFINITY;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
 let started = false;
 
-async function checkAndStage(): Promise<void> {
-  lastCheckAt = Date.now();
-  const update = await hotUpdater.checkForUpdate({ updateStrategy: OTA_UPDATE_STRATEGY });
+async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
+  nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
+  const update = await instance.checkForUpdate({ updateStrategy: OTA_UPDATE_STRATEGY });
   // null: nothing to do, or a failure onError already reported.
   if (!update) return;
   const staged = await update.updateBundle();
@@ -134,13 +152,17 @@ async function checkAndStage(): Promise<void> {
     });
     return;
   }
-  if (update.shouldForceUpdate) reloadOnReturn = true;
+  // Only a new bundle deployed with force update reloads early. HotUpdater marks
+  // a rollback (a disabled bundle, back to an older or the built-in one) as
+  // forced too, but a rollback waits for the next launch like any update: the
+  // bundle being left already rendered, so nothing is urgent.
+  if (update.status === 'UPDATE' && update.shouldForceUpdate) reloadOnReturn = true;
 }
 
 /** Starts a check unless one is running; never throws. */
 export function checkForOtaUpdate(): Promise<void> {
-  if (IS_DEVELOPMENT || !API_KEY) return Promise.resolve();
-  checking ??= checkAndStage()
+  if (IS_DEVELOPMENT || !API_KEY || !hotUpdater) return Promise.resolve();
+  checking ??= checkAndStage(hotUpdater)
     .catch((error: unknown) => report(error, { stage: 'check' }))
     .finally(() => {
       checking = null;
@@ -154,12 +176,12 @@ function handleAppStateChange(next: AppStateStatus): void {
   const returned = previousAppState === 'background' && next === 'active';
   previousAppState = next;
   if (!returned) return;
-  if (reloadOnReturn) {
+  if (reloadOnReturn && hotUpdater) {
     reloadOnReturn = false;
     hotUpdater.reload().catch((error: unknown) => report(error, { stage: 'reload' }));
     return;
   }
-  if (Date.now() - lastCheckAt >= FOREGROUND_CHECK_INTERVAL_MS) void checkForOtaUpdate();
+  if (Date.now() >= nextCheckAt) void checkForOtaUpdate();
 }
 
 /**
@@ -167,7 +189,7 @@ function handleAppStateChange(next: AppStateStatus): void {
  * Development builds load JavaScript from Metro and never check.
  */
 export function startOtaUpdates(): void {
-  if (started || IS_DEVELOPMENT) return;
+  if (started || IS_DEVELOPMENT || !hotUpdater) return;
   started = true;
   if (!API_KEY) {
     report(new Error('EXPO_PUBLIC_HOT_UPDATER_API_KEY is missing; OTA updates are off'), {
@@ -175,6 +197,11 @@ export function startOtaUpdates(): void {
     });
     return;
   }
-  setTimeout(() => void checkForOtaUpdate(), FIRST_CHECK_DELAY_MS);
+  // The first check, and the earliest one coming back to the app may start.
+  // A check that ran since (from a foreground) pushes nextCheckAt on.
+  nextCheckAt = Date.now() + FIRST_CHECK_DELAY_MS;
+  setTimeout(() => {
+    if (Date.now() >= nextCheckAt) void checkForOtaUpdate();
+  }, FIRST_CHECK_DELAY_MS);
   AppState.addEventListener('change', handleAppStateChange);
 }
