@@ -13,7 +13,10 @@
 set -euo pipefail
 : "${PLATFORM:?}" "${ROLLOUT:?}"
 
-for name in EXPO_PUBLIC_HOT_UPDATER_API_KEY HOT_UPDATER_BUNDLE_SIGNING_KEY \
+# POSTHOG_CLI_API_KEY too: without it this bundle's crash stacks would stay
+# unreadable for as long as phones run it (RiceCal's update job refuses the
+# same way).
+for name in EXPO_PUBLIC_HOT_UPDATER_API_KEY HOT_UPDATER_BUNDLE_SIGNING_KEY POSTHOG_CLI_API_KEY \
   HOT_UPDATER_CLOUDFLARE_API_TOKEN HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID \
   HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY; do
   if [ -z "${!name:-}" ]; then
@@ -22,7 +25,10 @@ for name in EXPO_PUBLIC_HOT_UPDATER_API_KEY HOT_UPDATER_BUNDLE_SIGNING_KEY \
   fi
 done
 
-message="$(git log -1 --format='%h %s' | cut -c1-200)"
+# Ends in the commit as "(<sha7>)": ota-pending.sh reads it back to tell
+# whether a bundle is this commit's, an older one's or a newer one's. RiceCal
+# writes the same message.
+message="$(git log -1 --format=%s | cut -c1-180) (${GITHUB_SHA::7})"
 pnpm exec hot-updater deploy -p "$PLATFORM" -c production -r "$ROLLOUT" -m "$message"
 
 # The bundle is live, but a device runs it only at its next launch after it
@@ -31,10 +37,6 @@ pnpm exec hot-updater deploy -p "$PLATFORM" -c production -r "$ROLLOUT" -m "$mes
 # with Hermes's in dist/. PostHog matches an exception to the map by the chunk
 # id posthog-react-native/metro injected, which `hermes clone` copies into the
 # composed map, the same two steps the store build's upload runs.
-if [ -z "${POSTHOG_CLI_API_KEY:-}" ]; then
-  echo "::warning::POSTHOG_CLI_API_KEY is not set: this bundle's stack traces stay minified in PostHog."
-  exit 0
-fi
 # Everything from here on only makes stack traces readable: a failure warns
 # instead of failing a release that has already gone out (re-running the job
 # would publish another one).
