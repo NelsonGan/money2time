@@ -3835,6 +3835,14 @@ function AppContent() {
           requestOpenTab('settings');
           requestOpenSettingsScreen('DisplaySettings');
         }}
+        onOpenMcp={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('Mcp');
+        }}
+        onOpenReceipts={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('Receipts');
+        }}
       />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}

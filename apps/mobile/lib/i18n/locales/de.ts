@@ -188,6 +188,25 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'KI-Assistenten, Belege und mehr',
+      mcp: {
+        title: 'Verbinde deinen KI-Assistenten',
+        body: 'Claude, ChatGPT und Gemini lassen sich jetzt per MCP mit Money2Time verbinden. Frag in eigenen Worten nach deinen Ausgaben und bestätige jede Änderung, bevor sie gespeichert wird. Dafür brauchst du Pro und Cloud Sync. Einrichten unter Einstellungen › MCP.',
+      },
+      receiptsExport: {
+        title: 'Alle Belege exportieren',
+        body: 'Tippe oben auf der Seite Belege auf die Teilen-Taste, um alle Belege in einer ZIP-Datei zu erhalten, mit einem Ordner für jedes Jahr und jeden Monat. Schick sie an deine Steuerberatung oder speichere sie in deinen Dateien. Mit einer Suche oder einem Zeitraum kommen nur die angezeigten Belege hinein.',
+      },
+      bulkAlbum: {
+        title: 'Buchungen in ein Album verschieben',
+        body: 'Wähle Buchungen aus, tippe auf Aktualisieren und wähle unter Alben ein Album, um alle auf einmal zu verschieben. Mit Keine nimmst du sie aus ihren Alben. Gruppen nehmen nur Rechnungen auf, die in ihnen hinzugefügt wurden.',
+      },
+      multiReceipts: {
+        title: 'Mehrere Belege, auch PDFs',
+        body: 'Eine Buchung oder ein Betrag in Steuererleichterungen kann jetzt mehrere Fotos und PDFs behalten. Wähle mehrere auf einmal, und ein PDF zeigt eine Vorschau seiner ersten Seite.',
+      },
+    },
     groups_times_receipts: {
       title: 'Gruppen-Update und mehr',
       groups: {
@@ -580,6 +599,8 @@ const de = {
       open_accounts_tab: 'Konten öffnen',
       open_friend_groups: 'Freundesgruppen öffnen',
       open_display_settings: 'Anzeige öffnen',
+      open_mcp: 'MCP einrichten',
+      open_receipts: 'Belege öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',
@@ -644,6 +665,12 @@ const de = {
       time_coffee: 'Kaffee',
       time_lunch: 'Mittagessen',
       time_groceries: 'Lebensmittel',
+      mcp_question: 'Wie viel habe ich letzten Monat für Essen ausgegeben?',
+      mcp_answer: '{{amount}} für Essen im letzten Monat, in {{count}} Buchungen.',
+      mcp_proposal: '{{title}} hinzufügen, {{amount}}',
+      mcp_approve: 'Bestätigen',
+      clinic_visit: 'Arztbesuch',
+      bulk_train: 'Zug',
       month_starts_on_payday: 'Dein Monat beginnt am Zahltag',
       excel_sheets: 'Transaktionen, Konten, Kategorien',
       backup_working: 'Backups laufen wieder',

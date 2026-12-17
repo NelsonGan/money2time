@@ -186,6 +186,25 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Mga AI assistant, resibo at iba pa',
+      mcp: {
+        title: 'Ikonekta ang iyong AI assistant',
+        body: 'Puwede nang kumonekta ang Claude, ChatGPT at Gemini sa Money2Time gamit ang MCP. Magtanong tungkol sa gastos mo sa sarili mong salita, at aprubahan ang bawat pagbabago bago ito i-save. Kailangan nito ng Pro at Cloud Sync. I-set up ito sa Mga setting › MCP.',
+      },
+      receiptsExport: {
+        title: 'I-export ang lahat ng resibo mo',
+        body: 'I-tap ang share button sa itaas ng page na Mga Resibo para makuha ang lahat ng resibo sa iisang ZIP file, may folder para sa bawat taon at buwan. Ipadala ito sa accountant mo o i-save sa mga file mo. Kapag may search o mga petsa, ang mga resibong nakalista lang ang kasama.',
+      },
+      bulkAlbum: {
+        title: 'Ilipat ang mga transaksyon sa album',
+        body: 'Pumili ng mga transaksyon, i-tap ang I-update at pumili ng album sa Mga Album para mailipat silang lahat nang sabay. Piliin ang Wala para alisin sila sa kanilang mga album. Ang mga group ay tumatanggap lang ng mga bill na idinagdag sa kanila.',
+      },
+      multiReceipts: {
+        title: 'Maraming resibo, pati PDF',
+        body: 'Ang isang transaksyon o halaga sa Tax Relief ay puwede nang magtabi ng maraming larawan at PDF. Pumili ng marami nang sabay, at may preview ng unang page ang PDF.',
+      },
+    },
     groups_times_receipts: {
       title: 'Update sa Mga Grupo at iba pa',
       groups: {
@@ -578,6 +597,8 @@ const fil = {
       open_accounts_tab: 'Buksan ang Mga Account',
       open_friend_groups: 'Buksan ang mga grupo ng kaibigan',
       open_display_settings: 'Buksan ang Display',
+      open_mcp: 'I-set up ang MCP',
+      open_receipts: 'Buksan ang Mga Resibo',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',
@@ -642,6 +663,12 @@ const fil = {
       time_coffee: 'Kape',
       time_lunch: 'Tanghalian',
       time_groceries: 'Grocery',
+      mcp_question: 'Magkano ang ginastos ko sa pagkain noong nakaraang buwan?',
+      mcp_answer: '{{amount}} sa pagkain noong nakaraang buwan, sa {{count}} transaksyon.',
+      mcp_proposal: 'Idagdag ang {{title}}, {{amount}}',
+      mcp_approve: 'Aprubahan',
+      clinic_visit: 'Pagpapatingin sa klinika',
+      bulk_train: 'Tren',
       month_starts_on_payday: 'Nagsisimula ang buwan mo sa araw ng sahod',
       excel_sheets: 'Mga transaksyon, account, kategorya',
       backup_working: 'Gumagana na ang backup',

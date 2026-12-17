@@ -159,6 +159,25 @@ const zhHant = {
     },
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AI 助理、收據等新功能',
+      mcp: {
+        title: '連接你的 AI 助理',
+        body: 'Claude、ChatGPT 和 Gemini 現在可以透過 MCP 連接 Money2Time。用平常的話詢問你的支出，每項變更在儲存前都由你核准。需要 Pro 和 Cloud Sync。請到「設定 › MCP」設定。',
+      },
+      receiptsExport: {
+        title: '匯出所有收據',
+        body: '點選「收據」頁面上方的分享按鈕，即可把所有收據匯出成一個 ZIP 檔，依年份和月份分資料夾。可以傳給會計師，或存到你的檔案。設定了搜尋或日期時，只會匯出列表中的收據。',
+      },
+      bulkAlbum: {
+        title: '把交易移到相簿',
+        body: '選取交易，點選「更新」，再在「相簿」中選一本相簿，就能一次全部移過去。選「無」可把它們移出相簿。群組只收在群組裡新增的帳單。',
+      },
+      multiReceipts: {
+        title: '多張收據，PDF 也可以',
+        body: '現在一筆交易或「稅務減免」中的一筆金額可以保存多張相片和 PDF。一次可選多個，PDF 會顯示第一頁的預覽。',
+      },
+    },
     groups_times_receipts: {
       title: '群組大更新及更多',
       groups: {
@@ -551,6 +570,8 @@ const zhHant = {
       open_accounts_tab: '開啟帳戶',
       open_friend_groups: '開啟好友群組',
       open_display_settings: '開啟顯示設定',
+      open_mcp: '設定 MCP',
+      open_receipts: '開啟收據',
       open_share_earn: '免費取得 Pro',
       open_quick_entry_settings: '開啟快速記帳設定',
       open_auto_log: '設定自動化',
@@ -615,6 +636,12 @@ const zhHant = {
       time_coffee: '咖啡',
       time_lunch: '午餐',
       time_groceries: '買菜',
+      mcp_question: '我上個月吃飯花了多少？',
+      mcp_answer: '上個月餐飲支出 {{amount}}，共 {{count}} 筆交易。',
+      mcp_proposal: '新增{{title}}，{{amount}}',
+      mcp_approve: '核准',
+      clinic_visit: '診所看診',
+      bulk_train: '火車',
       month_starts_on_payday: '你的一個月從發薪日開始',
       excel_sheets: '交易、帳戶、分類',
       backup_working: '備份已恢復',

@@ -185,6 +185,25 @@ const vi = {
       'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Trợ lý AI, biên lai và hơn thế',
+      mcp: {
+        title: 'Kết nối trợ lý AI của bạn',
+        body: 'Claude, ChatGPT và Gemini giờ đã kết nối được với Money2Time qua MCP. Hỏi về chi tiêu bằng lời thường ngày, và duyệt từng thay đổi trước khi được lưu. Cần có Pro và Cloud Sync. Thiết lập trong Cài đặt › MCP.',
+      },
+      receiptsExport: {
+        title: 'Xuất tất cả biên lai',
+        body: 'Chạm nút chia sẻ ở đầu trang Biên lai để nhận mọi biên lai trong một tệp ZIP, có thư mục cho từng năm và từng tháng. Gửi cho kế toán của bạn hoặc lưu vào tệp của bạn. Khi có tìm kiếm hoặc chọn ngày, chỉ những biên lai trong danh sách được đưa vào.',
+      },
+      bulkAlbum: {
+        title: 'Chuyển giao dịch vào album',
+        body: 'Chọn giao dịch, chạm Cập nhật và chọn một album ở mục Album để chuyển tất cả cùng lúc. Chọn Không có để đưa chúng ra khỏi album. Nhóm chỉ nhận các hóa đơn được thêm trong nhóm.',
+      },
+      multiReceipts: {
+        title: 'Nhiều biên lai, cả PDF',
+        body: 'Một giao dịch hoặc một khoản trong Giảm trừ thuế giờ có thể giữ nhiều ảnh và PDF. Chọn nhiều tệp cùng lúc, và PDF hiện bản xem trước trang đầu.',
+      },
+    },
     groups_times_receipts: {
       title: 'Cập nhật Nhóm và hơn thế',
       groups: {
@@ -577,6 +596,8 @@ const vi = {
       open_accounts_tab: 'Mở Tài khoản',
       open_friend_groups: 'Mở nhóm bạn bè',
       open_display_settings: 'Mở Hiển thị',
+      open_mcp: 'Thiết lập MCP',
+      open_receipts: 'Mở Biên lai',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',
@@ -641,6 +662,12 @@ const vi = {
       time_coffee: 'Cà phê',
       time_lunch: 'Bữa trưa',
       time_groceries: 'Đi chợ',
+      mcp_question: 'Tháng trước tôi chi bao nhiêu cho ăn uống?',
+      mcp_answer: '{{amount}} cho ăn uống tháng trước, qua {{count}} giao dịch.',
+      mcp_proposal: 'Thêm {{title}}, {{amount}}',
+      mcp_approve: 'Duyệt',
+      clinic_visit: 'Khám phòng khám',
+      bulk_train: 'Tàu hỏa',
       month_starts_on_payday: 'Tháng của bạn bắt đầu vào ngày lương',
       excel_sheets: 'Giao dịch, tài khoản, danh mục',
       backup_working: 'Sao lưu đã hoạt động lại',

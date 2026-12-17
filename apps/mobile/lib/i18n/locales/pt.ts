@@ -186,6 +186,25 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'Assistentes de IA, recibos e mais',
+      mcp: {
+        title: 'Conecte seu assistente de IA',
+        body: 'Claude, ChatGPT e Gemini agora podem se conectar ao Money2Time com MCP. Pergunte sobre seus gastos com suas palavras e aprove cada alteração antes de ser salva. Precisa de Pro e Cloud Sync. Configure em Configurações › MCP.',
+      },
+      receiptsExport: {
+        title: 'Exporte todos os seus recibos',
+        body: 'Toque no botão de compartilhar no topo da página Recibos para receber todos os recibos em um único arquivo ZIP, com uma pasta para cada ano e mês. Envie para seu contador ou salve nos seus arquivos. Com uma busca ou datas definidas, só entram os recibos listados.',
+      },
+      bulkAlbum: {
+        title: 'Mova transações para um álbum',
+        body: 'Selecione transações, toque em Atualizar e escolha um álbum em Álbuns para mover todas de uma vez. Escolha Nenhum para tirá-las dos álbuns. Grupos só aceitam contas adicionadas neles.',
+      },
+      multiReceipts: {
+        title: 'Vários recibos, PDF também',
+        body: 'Uma transação ou um valor em Deduções fiscais agora pode guardar várias fotos e PDFs. Escolha vários de uma vez, e um PDF mostra uma prévia da primeira página.',
+      },
+    },
     groups_times_receipts: {
       title: 'Grupos renovados e mais',
       groups: {
@@ -578,6 +597,8 @@ const pt = {
       open_accounts_tab: 'Abrir Contas',
       open_friend_groups: 'Abrir grupos de amigos',
       open_display_settings: 'Abrir Exibição',
+      open_mcp: 'Configurar MCP',
+      open_receipts: 'Abrir Recibos',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',
@@ -642,6 +663,12 @@ const pt = {
       time_coffee: 'Café',
       time_lunch: 'Almoço',
       time_groceries: 'Mercado',
+      mcp_question: 'Quanto gastei com comida no mês passado?',
+      mcp_answer: '{{amount}} com comida no mês passado, em {{count}} transações.',
+      mcp_proposal: 'Adicionar {{title}}, {{amount}}',
+      mcp_approve: 'Aprovar',
+      clinic_visit: 'Consulta médica',
+      bulk_train: 'Trem',
       month_starts_on_payday: 'Seu mês começa no dia do pagamento',
       excel_sheets: 'Transações, contas, categorias',
       backup_working: 'Backups funcionando de novo',

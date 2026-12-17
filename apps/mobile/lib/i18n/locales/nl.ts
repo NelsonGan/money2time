@@ -187,6 +187,25 @@ const nl = {
       'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
+    assistants_receipts_albums: {
+      title: 'AI-assistenten, bonnen en meer',
+      mcp: {
+        title: 'Koppel je AI-assistent',
+        body: 'Claude, ChatGPT en Gemini kunnen nu met MCP verbinden met Money2Time. Vraag in je eigen woorden naar je uitgaven en keur elke wijziging goed voordat die wordt opgeslagen. Hiervoor heb je Pro en Cloud Sync nodig. Stel het in via Instellingen › MCP.',
+      },
+      receiptsExport: {
+        title: 'Exporteer al je bonnen',
+        body: 'Tik bovenaan de pagina Bonnen op de deelknop om al je bonnen in één ZIP-bestand te krijgen, met een map voor elk jaar en elke maand. Stuur het naar je boekhouder of bewaar het in je bestanden. Met een zoekopdracht of datums erin gaan alleen de getoonde bonnen mee.',
+      },
+      bulkAlbum: {
+        title: 'Transacties naar een album verplaatsen',
+        body: 'Selecteer transacties, tik op Bijwerken en kies een album onder Albums om ze allemaal tegelijk te verplaatsen. Kies Geen om ze uit hun albums te halen. Groepen nemen alleen rekeningen op die erin zijn toegevoegd.',
+      },
+      multiReceipts: {
+        title: 'Meerdere bonnen, ook PDF',
+        body: 'Een transactie of een bedrag in Belastingaftrek kan nu meerdere foto’s en PDF’s bewaren. Kies er meerdere tegelijk, en een PDF toont een voorbeeld van de eerste pagina.',
+      },
+    },
     groups_times_receipts: {
       title: 'Groepen-update en meer',
       groups: {
@@ -579,6 +598,8 @@ const nl = {
       open_accounts_tab: 'Rekeningen openen',
       open_friend_groups: 'Vriendengroepen openen',
       open_display_settings: 'Weergave openen',
+      open_mcp: 'MCP instellen',
+      open_receipts: 'Bonnen openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',
@@ -643,6 +664,12 @@ const nl = {
       time_coffee: 'Koffie',
       time_lunch: 'Lunch',
       time_groceries: 'Boodschappen',
+      mcp_question: 'Hoeveel heb ik vorige maand aan eten uitgegeven?',
+      mcp_answer: '{{amount}} aan eten vorige maand, verdeeld over {{count}} transacties.',
+      mcp_proposal: '{{title}} toevoegen, {{amount}}',
+      mcp_approve: 'Goedkeuren',
+      clinic_visit: 'Doktersbezoek',
+      bulk_train: 'Trein',
       month_starts_on_payday: 'Je maand begint op je betaaldag',
       excel_sheets: 'Transacties, rekeningen, categorieën',
       backup_working: 'Back-ups werken weer',

@@ -16,6 +16,7 @@ import { Button, FatButton, Text, ThemeModal } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
+import { useCloudSyncEnabled } from '~/features/cloudSync/CloudSyncContext';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -34,6 +35,7 @@ import {
   announcementBadgeLabel,
   announcementCtaLabel,
   announcementPageBody,
+  announcementPagesForBuild,
   announcementPagesForPlatform,
   announcementPageTitle,
   type FeatureAnnouncement,
@@ -59,6 +61,12 @@ import {
   NotificationReviewShowcase,
   WebDashboardShowcase,
 } from './AppUpdatesShowcases';
+import {
+  BulkAlbumShowcase,
+  McpAssistantsShowcase,
+  MultiReceiptsShowcase,
+  ReceiptsExportShowcase,
+} from './AssistantsReceiptsAlbumsShowcases';
 import { AutoLogShowcase } from './AutoLogShowcase';
 import {
   AutoReviewShowcase,
@@ -186,6 +194,10 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenFriendGroups?: () => void;
   /** Open Settings > Display, where Show time on transactions lives. */
   onOpenDisplaySettings?: () => void;
+  /** Open Settings > MCP, where an assistant is connected. */
+  onOpenMcp?: () => void;
+  /** Open the Receipts page, where Export lives. */
+  onOpenReceipts?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -267,10 +279,13 @@ export function FeatureAnnouncementModal({
   onOpenReimbursements,
   onOpenFriendGroups,
   onOpenDisplaySettings,
+  onOpenMcp,
+  onOpenReceipts,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
   const isPro = useIsPro();
+  const cloudSyncEnabled = useCloudSyncEnabled();
   const insets = useSafeAreaInsets();
   // A readable column on a wide screen (iPad, the open iPhone Duo).
   const sheetColumnStyle = useSheetColumnStyle();
@@ -285,9 +300,16 @@ export function FeatureAnnouncementModal({
 
   // A page for a feature this platform cannot have (a Live Activity off iOS)
   // is dropped, so the pager, the dots and Done all count the real pages.
+  // A Cloud Sync page (MCP) is dropped too in a build without Cloud Sync.
   const pages = useMemo(
-    () => (announcement ? announcementPagesForPlatform(announcement, Platform.OS) : []),
-    [announcement],
+    () =>
+      announcement
+        ? announcementPagesForBuild(
+            announcementPagesForPlatform(announcement, Platform.OS),
+            cloudSyncEnabled,
+          )
+        : [],
+    [announcement, cloudSyncEnabled],
   );
 
   const page = pages[pageIndex] ?? null;
@@ -346,6 +368,9 @@ export function FeatureAnnouncementModal({
     openAccountsTab: () => requestOpenTab('accounts'),
     openFriendGroups: onOpenFriendGroups,
     openDisplaySettings: onOpenDisplaySettings,
+    // Its page only shows in a build with Cloud Sync (see the pages above).
+    openMcp: onOpenMcp,
+    openReceipts: onOpenReceipts,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -508,7 +533,15 @@ export function FeatureAnnouncementModal({
                 </View>
               ) : null}
               <View style={styles.showcaseSlot}>
-                {page.visual === 'groupsUpdate' ? (
+                {page.visual === 'mcpAssistants' ? (
+                  <McpAssistantsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'receiptsExport' ? (
+                  <ReceiptsExportShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'bulkAlbum' ? (
+                  <BulkAlbumShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'multiReceipts' ? (
+                  <MultiReceiptsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'groupsUpdate' ? (
                   <GroupsUpdateShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'transactionTime' ? (
                   <TransactionTimeShowcase width={Math.round(showcaseWidth * 0.92)} />

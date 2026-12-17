@@ -4,6 +4,7 @@ import * as path from 'path';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import {
   announcementPageBody,
+  announcementPagesForBuild,
   announcementPagesForPlatform,
   getFeatureAnnouncementById,
   getFeatureAnnouncementsNewestFirst,
@@ -52,8 +53,84 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces the Groups update, times on transactions and receipt zoom on both platforms', () => {
+  it('announces assistants over MCP, the receipts ZIP, moving to an album and several receipts on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'assistants_receipts_albums_2026_12',
+      i18nKey: 'assistants_receipts_albums',
+      announcementNumber: 31,
+      pages: [
+        { key: 'mcp', accent: 'primary', visual: 'mcpAssistants', cta: 'openMcp' },
+        {
+          key: 'receiptsExport',
+          accent: 'sky',
+          visual: 'receiptsExport',
+          cta: 'openReceipts',
+        },
+        { key: 'multiReceipts', accent: 'success', visual: 'multiReceipts', cta: 'openTaxRelief' },
+        { key: 'bulkAlbum', accent: 'lavender', visual: 'bulkAlbum' },
+      ],
+    });
+    // Moving to an album happens from a selection, so the last page ends on Done.
+    expect(latest.pages[3]!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
+    // The MCP page goes with Settings' MCP tile: only in a build with Cloud Sync.
+    expect(announcementPagesForBuild(latest.pages, true).map((page) => page.key)).toEqual([
+      'mcp',
+      'receiptsExport',
+      'multiReceipts',
+      'bulkAlbum',
+    ]);
+    expect(announcementPagesForBuild(latest.pages, false).map((page) => page.key)).toEqual([
+      'receiptsExport',
+      'multiReceipts',
+      'bulkAlbum',
+    ]);
+  });
+
+  it('names the real Settings, Receipts, Update, Albums, None and Tax Relief labels in every language', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.assistants_receipts_albums;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(news.mcp.body, [strings.nav.tab_settings, 'MCP', 'Pro', 'Cloud Sync']);
+      expectNames(news.receiptsExport.body, [strings.receipts.title, 'ZIP']);
+      expectNames(news.bulkAlbum.body, [
+        strings.transactions.selection.update,
+        strings.albums.title,
+        strings.common.none,
+      ]);
+      expectNames(news.multiReceipts.body, [strings.tax_relief.title, 'PDF']);
+      // A free pick can take fewer than Pro's, so the page promises no number.
+      expect([locale, news.multiReceipts.body]).toEqual([
+        locale,
+        expect.not.stringMatching(/\{\{count\}\}|10/),
+      ]);
+      expectNames(strings.news.cta.open_mcp, ['MCP']);
+      expectNames(strings.news.cta.open_receipts, [strings.receipts.title]);
+      for (const key of ['mcp_answer'] as const) {
+        expectNames(strings.news.showcase[key], ['{{amount}}', '{{count}}']);
+      }
+      expectNames(strings.news.showcase.mcp_proposal, ['{{title}}', '{{amount}}']);
+      for (const key of ['mcp_question', 'mcp_approve', 'clinic_visit', 'bulk_train']) {
+        expect([locale, key, strings.news.showcase[key]]).toEqual([
+          locale,
+          key,
+          expect.any(String),
+        ]);
+      }
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces the Groups update, times on transactions and receipt zoom on both platforms', () => {
+    const latest = getFeatureAnnouncementById('groups_times_receipts_2026_12')!;
     expect(latest).toMatchObject({
       id: 'groups_times_receipts_2026_12',
       i18nKey: 'groups_times_receipts',
