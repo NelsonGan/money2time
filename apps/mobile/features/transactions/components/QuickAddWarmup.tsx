@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
  * the JS/main thread mid-slide, which is why the first open janks while every
  * subsequent open is smooth.
  *
- * Mounting this once during idle (after the tabs have pre-loaded) pays those
+ * Mounting this once after the splash lifts pays those
  * one-time costs in the background. There is no autofocus, so the keyboard
  * never appears. Once the native view classes are registered they stay warm for
  * the session, so the host can unmount this shortly after.

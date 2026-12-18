@@ -70,7 +70,7 @@ async function coldLaunch() {
   log.clear();
   run('xcrun', simctlArgs('launch', device, APP_BUNDLE));
   await waitFor(log.events, (events) => events.some((event) => event.kind === 'post_launch'));
-  // Past the tab preloads, so they are not counted against the save.
+  // Keep launch work out of the save measurement.
   await sleep(1500);
   // Attach the automation session to the app that is already running.
   ui('open', APP_BUNDLE);

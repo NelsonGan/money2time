@@ -2,7 +2,7 @@
 /**
  * Tab-switch timing on an iOS simulator, against a release build bundled with
  * EXPO_PUBLIC_PERF_TRACE=1 (see utils/perfTrace.ts): per run, restore the
- * snapshot, cold launch, wait until the hidden tabs have preloaded, then tap
+ * snapshot, cold launch, wait for the post-launch report, then tap
  * each bottom-bar tab in turn and collect the `tab_<name>` frame report the
  * shell logs for each switch (longest freeze and dropped-frame time in the
  * 2.5 s after the tap). A second pass over the same tabs times switching back

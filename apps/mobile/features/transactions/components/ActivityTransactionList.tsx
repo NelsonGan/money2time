@@ -93,6 +93,7 @@ type ActivityRow =
 
 type DayRow = Extract<ActivityRow, { kind: 'day' }>;
 
+const OFFSCREEN_LIST_PROPS = { initialDrawBatchSize: 1 };
 const MAINTAIN_VISIBLE_CONTENT_DISABLED = { disabled: true } as const;
 // Shared so an unselected list keeps one `selectedTransactionIds` identity.
 const NO_SELECTED_IDS: string[] = [];
@@ -162,6 +163,8 @@ interface ActivityTransactionListProps {
    * render selection state.
    */
   reorderActive?: boolean;
+  /** Adjacent pager pages need only enough rows to fill the viewport. */
+  offscreen?: boolean;
   /** Toggle selection of every transaction under a day header (select-all). */
   onToggleDaySelection?: (transactionIds: string[]) => void;
   /**
@@ -402,6 +405,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   selectedTransactionIds = NO_SELECTED_IDS,
   selectionMode = false,
   reorderActive = true,
+  offscreen = false,
   onToggleDaySelection,
   isSelectable,
   emptyTitle,
@@ -1283,7 +1287,11 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       extraData={listExtraData}
       keyExtractor={keyExtractor}
       getItemType={getItemType}
-      drawDistance={420}
+      // FlashList can mount a whole day of transactions per item. Measure one
+      // day at a time on the neighbouring pages and leave the scroll buffer
+      // for the page the user can actually scroll.
+      drawDistance={offscreen ? 0 : 420}
+      overrideProps={offscreen ? OFFSCREEN_LIST_PROPS : undefined}
       maintainVisibleContentPosition={MAINTAIN_VISIBLE_CONTENT_DISABLED}
       removeClippedSubviews
       bounces={!disableScrollBounce}

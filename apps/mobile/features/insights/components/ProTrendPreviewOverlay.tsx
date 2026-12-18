@@ -15,13 +15,8 @@ interface ProTrendPreviewOverlayProps {
 export function ProTrendPreviewOverlay({ onUpgrade }: ProTrendPreviewOverlayProps) {
   const tc = useThemeColors();
 
-  // No reanimated `entering` animations or animated mascot here: this overlay is
-  // rendered once per insights pager page (×3), and the whole insights tab mounts
-  // hidden during the cold-start preload. Each entering animation / animated
-  // shared value sets up worklets via `executeOnUIRuntimeSync` (a synchronous
-  // JS↔UI-thread round-trip) at mount, which piled up in the launch commit and
-  // stalled the JS thread — worst on the New-Architecture iOS simulator. A plain
-  // static overlay commits cheaply.
+  // Keep the locked chart static. Entering animations and animated mascots
+  // set up worklets synchronously when the user first opens Insights.
   return (
     <View className="items-center justify-center px-8 py-16 relative overflow-hidden">
       <View

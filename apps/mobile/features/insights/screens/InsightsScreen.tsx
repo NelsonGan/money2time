@@ -2475,20 +2475,28 @@ export function InsightsScreen({
     [keepPersonRow, rawTransactions],
   );
   const monthCycle = monthCycleOf(settings);
+  const [selectedInsightType, setSelectedInsightType] = useState<InsightType>('expense_breakdown');
+  // Opening Breakdown doesn't need the date indexes used by the charts.
+  const needsDateKeys =
+    insightGroupOf(selectedInsightType) === 'trends' ||
+    selectedInsightType === 'savings_rate' ||
+    selectedInsightType === 'expense_sentiment';
   const { transactionDayKeyById, transactionMonthKeyById } = useMemo(() => {
     const dayKeyById = new Map<string, string>();
     const monthKeyById = new Map<string, string>();
 
-    rawTransactions.forEach((transaction) => {
-      dayKeyById.set(transaction.id, dayKeyFromIsoLocal(transaction.date));
-      monthKeyById.set(transaction.id, financialMonthKeyForIso(transaction.date, monthCycle));
-    });
+    if (needsDateKeys) {
+      rawTransactions.forEach((transaction) => {
+        dayKeyById.set(transaction.id, dayKeyFromIsoLocal(transaction.date));
+        monthKeyById.set(transaction.id, financialMonthKeyForIso(transaction.date, monthCycle));
+      });
+    }
 
     return {
       transactionDayKeyById: dayKeyById,
       transactionMonthKeyById: monthKeyById,
     };
-  }, [rawTransactions, monthCycle]);
+  }, [rawTransactions, monthCycle, needsDateKeys]);
   const themeColors = useThemeColors();
   const isDark = useResolvedTheme() === 'dark';
   const activeLocale = settings.locale ?? I18n.locale ?? 'en';
@@ -2514,7 +2522,6 @@ export function InsightsScreen({
   const [customEnd, setCustomEnd] = useState(() => formatDateInput(new Date()));
   const [activeCustomDateField, setActiveCustomDateField] = useState<'start' | 'end'>('start');
   const [filterCustomDateModalVisible, setFilterCustomDateModalVisible] = useState(false);
-  const [selectedInsightType, setSelectedInsightType] = useState<InsightType>('expense_breakdown');
   const persistedPeriodPreset = clampPeriodPreset(
     selectedInsightType,
     periodPresetByInsight[selectedInsightType] ?? getDefaultPeriodPreset(selectedInsightType),
@@ -3092,7 +3099,9 @@ export function InsightsScreen({
   );
   // The category chips, biggest spend first; the first is the default chart.
   const categoryTrendChipOptions = useMemo<CategoryTrendCategoryOption[]>(() => {
-    if (categoryTrendCategoryOptions.length === 0) return [];
+    if (selectedInsightType !== 'category_trend' || categoryTrendCategoryOptions.length === 0) {
+      return [];
+    }
     const totalsByRootId = new Map<string, number>();
     allTransactions.forEach((tx) => {
       if (!countsAsExpenseRow(tx)) return;
@@ -3110,6 +3119,7 @@ export function InsightsScreen({
       .map((entry) => entry.option);
   }, [
     allTransactions,
+    selectedInsightType,
     categoryTrendCategoryOptions,
     categoryTrendLineOf,
     settings.reimbursementsCountAsExpense,
@@ -6091,9 +6101,11 @@ export function InsightsScreen({
 
   const transactionById = useMemo(() => {
     const map = new Map<string, TransactionWithRelations>();
-    rawTransactions.forEach((transaction) => map.set(transaction.id, transaction));
+    if (isSelectionMode) {
+      rawTransactions.forEach((transaction) => map.set(transaction.id, transaction));
+    }
     return map;
-  }, [rawTransactions]);
+  }, [isSelectionMode, rawTransactions]);
 
   const selectedTransactionTotal = useMemo(() => {
     let total = 0;
@@ -7027,9 +7039,7 @@ export function InsightsScreen({
               ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (
                 // Locked Pro trend: every pager page would just render the paywall
                 // overlay, so skip the horizontal VirtualizedList (4801 slots) entirely
-                // and mount a single static overlay. Mounting that windowed list — with
-                // its layout pass — during the cold-start preload was a large chunk of
-                // the launch commit, especially on the New-Architecture iOS simulator.
+                // and mount a single static overlay.
                 <View className="flex-1">
                   <TabletContentContainer>
                     <ProTrendPreviewOverlay onUpgrade={handleTrendUpgrade} />
@@ -7057,8 +7067,8 @@ export function InsightsScreen({
                   // pages can stay detached after a swipe, leaving the chart blank.
                   // Disable it explicitly; windowSize still limits mounted pages.
                   removeClippedSubviews={false}
-                  initialNumToRender={3}
-                  maxToRenderPerBatch={3}
+                  initialNumToRender={1}
+                  maxToRenderPerBatch={1}
                   windowSize={3}
                   renderItem={renderInsightsWindowPage}
                   initialScrollIndex={INSIGHTS_PAGER_CENTER_INDEX}

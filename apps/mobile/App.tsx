@@ -41,7 +41,12 @@ import {
   BottomNavMinimizeProvider,
   useBottomNavMinimize,
 } from '~/components/navigation/BottomNavMinimize';
-import { homeNavTab, parseNavTabs, showsTransactionFab } from '~/components/navigation/navTabs';
+import {
+  homeNavTab,
+  mountedTabKey,
+  parseNavTabs,
+  showsTransactionFab,
+} from '~/components/navigation/navTabs';
 import { SideNavRail } from '~/components/navigation/SideNavRail';
 import { TodayJumpFab } from '~/components/navigation/TodayJumpFab';
 import {
@@ -311,28 +316,6 @@ startTikTokAppEvents();
 
 type MainTab = TabName;
 
-// Hidden tabs mounted ahead of their first visit, in this order, starting a
-// beat after the splash lifts and spaced out after that (see MainShellScreen).
-// Only the ones in the user's bottom bar are preloaded; a page that is not in
-// the bar mounts on its first visit.
-const TAB_PRELOAD_ORDER: MainTab[] = [
-  'settings',
-  'calendar',
-  'insights',
-  'accounts',
-  'albums',
-  'goals',
-  'recurring',
-  'instalments',
-  'reimbursements',
-  'receipts',
-  'settleUp',
-  'taxRelief',
-];
-const TAB_PRELOAD_START_DELAY_MS = 800;
-const TAB_PRELOAD_GAP_MS = 300;
-// The quick-add warm-up goes first, before the tab preloads start (and after
-// the calendar has filled in the months either side of the one on screen).
 const QUICK_ADD_WARMUP_DELAY_MS = 400;
 type ActivityInsightType =
   | 'expense_breakdown'
@@ -423,53 +406,22 @@ const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail']);
 
 function MountedTab({
   name,
+  resetKey = name,
   active,
-  shouldPreload = false,
-  resetKey,
   children,
 }: {
+  resetKey?: string;
   name: MainTab;
   active: boolean;
-  shouldPreload?: boolean;
-  /**
-   * A change remounts the page with fresh state. Pages pass the open ledger, so
-   * a switch drops the old ledger's selections, scroll and filters.
-   */
-  resetKey?: string;
   children: React.ReactNode;
 }) {
-  // Each tab renders nothing until it either becomes active or is flagged
-  // for preload by the shell. Mounting all 5 tabs on the first render after
-  // data loads would stagger the home tab as the others run FlashList
-  // measurements, effects, and theme resolution in parallel — so the shell
-  // mounts home first, then progressively flips `shouldPreload` per tab via
-  // runAfterInteractions, paying each mount cost in the background instead of
-  // on the user's first tap. Once mounted, the tab stays mounted.
-  //
-  // After a ledger switch (`resetKey`) a hidden page waits to be shown before
-  // it mounts again, instead of every page remounting in the same frame as the
-  // switch. Kept as state adjusted during render (React's pattern for state
-  // derived from changing props), so a render React throws away leaves
-  // nothing behind.
-  const [mountState, setMountState] = useState({
-    resetKey,
-    hasBeenActive: active,
-    waitForShow: false,
-  });
-  let nextMountState = mountState;
-  if (nextMountState.resetKey !== resetKey) {
-    nextMountState = { resetKey, hasBeenActive: active, waitForShow: !active };
-  }
-  if (active && (!nextMountState.hasBeenActive || nextMountState.waitForShow)) {
-    nextMountState = {
-      ...nextMountState,
-      hasBeenActive: true,
-      waitForShow: false,
-    };
-  }
-  if (nextMountState !== mountState) setMountState(nextMountState);
-  const shouldMount =
-    nextMountState.hasBeenActive || (shouldPreload && !nextMountState.waitForShow);
+  // Hidden tabs used to mount on timers during the first few seconds of
+  // use. Their lists, charts and layout effects still blocked touches even
+  // inside a transition. Keep each visited page until its ledger changes.
+  const [visitedKey, setVisitedKey] = useState<string | null>(active ? resetKey : null);
+  const nextKey = mountedTabKey(visitedKey, resetKey, active);
+  if (nextKey !== visitedKey) setVisitedKey(nextKey);
+  const shouldMount = nextKey !== null;
   useEffect(() => {
     if (shouldMount) perfMark(`tab_${name}_mounted`);
   }, [name, shouldMount]);
@@ -676,7 +628,6 @@ function MainShellScreen({
   const [settingsScrollTopToken, setSettingsScrollTopToken] = useState(0);
   const [settingsResetToken, setSettingsResetToken] = useState(0);
   const previousActiveTabRef = useRef<MainTab | null>(null);
-  const [preloadedTabs, setPreloadedTabs] = useState<Set<MainTab>>(() => new Set());
   // Drives the off-screen quick-add warm-up: mounted briefly during idle so the
   // first FAB tap doesn't pay the sheet's one-time module/view init cost.
   const [warmupQuickAdd, setWarmupQuickAdd] = useState(false);
@@ -730,63 +681,9 @@ function MainShellScreen({
     return false;
   }, [newTransactionGate, navigation]);
 
-  // The other tabs mount hidden ahead of their first visit so switching to
-  // one is instant. Mounting one is a large render (Insights and Settings walk
-  // every transaction), so none of it starts until the splash has lifted onto
-  // the first screen, the tabs go one at a time with a gap between them, and
-  // each renders as a transition: React works through it in slices and yields
-  // to touches and frames in between, instead of freezing the screen the user
-  // has just been shown.
-  const [tabPreloadStarted, setTabPreloadStarted] = useState(false);
   useEffect(() => {
-    let startTimer: ReturnType<typeof setTimeout> | null = null;
-    const stopWaiting = whenSplashHidden(() => {
-      startTimer = setTimeout(() => setTabPreloadStarted(true), TAB_PRELOAD_START_DELAY_MS);
-    });
-    return () => {
-      stopWaiting();
-      if (startTimer) clearTimeout(startTimer);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!tabPreloadStarted) return undefined;
-    const tab = TAB_PRELOAD_ORDER.find(
-      (candidate) => navTabs.includes(candidate) && !preloadedTabs.has(candidate),
-    );
-    if (!tab) return undefined;
-    let cancelled = false;
-    let interaction: ReturnType<typeof runAfterInteractions> | null = null;
-    // Runs again once the previous tab has committed, so the gap is measured
-    // from the end of one mount to the start of the next.
-    const timer = setTimeout(
-      () => {
-        interaction = runAfterInteractions(() => {
-          if (cancelled) return;
-          perfMark(`tab_${tab}_preload`);
-          startTransition(() => {
-            setPreloadedTabs((prev) => {
-              if (prev.has(tab)) return prev;
-              const next = new Set(prev);
-              next.add(tab);
-              return next;
-            });
-          });
-        });
-      },
-      preloadedTabs.size === 0 ? 0 : TAB_PRELOAD_GAP_MS,
-    );
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-      interaction?.cancel();
-    };
-  }, [navTabs, preloadedTabs, tabPreloadStarted]);
-
-  useEffect(() => {
-    // Warm up the quick-add sheet off-screen shortly after the splash lifts,
-    // ahead of the tab preloads: adding an entry is the most likely first thing
-    // anyone does. This evaluates its lazy module graph and registers the cold
+    // Warm up the quick-add sheet off-screen shortly after the splash lifts.
+    // This evaluates its lazy module graph and registers the cold
     // TextInput/keyboard-controller view classes so the first FAB tap is as
     // smooth as later ones. Unmount after a beat — the registrations stay warm
     // for the session.
@@ -800,7 +697,6 @@ function MainShellScreen({
         interaction = runAfterInteractions(() => {
           if (cancelled) return;
           perfMark('quick_add_warmup');
-          // A transition for the same reason as the tab preloads above.
           startTransition(() => setWarmupQuickAdd(true));
           unmountTimer = setTimeout(() => setWarmupQuickAdd(false), 3000);
         });
@@ -1128,12 +1024,8 @@ function MainShellScreen({
     },
     [navigation],
   );
-  // Stable per-tab prop wrappers. The five tab screens stay mounted for the
-  // app's lifetime and are wrapped in React.memo, but inline arrow/render props
-  // gave them a fresh identity on every MainShellScreen render — so each of the
-  // ~7 app-level state settles during cold-start hydration re-rendered all five
-  // tabs (100–390ms per cascade). Hoisting these to stable callbacks lets the
-  // memo bail out so hidden tabs no longer recompute on unrelated churn.
+  // Stable callbacks let memoized pages skip unrelated shell updates once
+  // they have been visited and are still mounted in the background.
   const openInsightsTrendPaywall = useCallback(
     () => openProPaywall('insights_trend'),
     [openProPaywall],
@@ -1407,7 +1299,6 @@ function MainShellScreen({
             name="accounts"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'accounts'}
-            shouldPreload={preloadedTabs.has('accounts')}
           >
             <MemoAssetsTab
               hideBalances={hideAccountBalances}
@@ -1428,7 +1319,6 @@ function MainShellScreen({
             name="calendar"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'calendar'}
-            shouldPreload={preloadedTabs.has('calendar')}
           >
             <MemoCalendarScreen
               resetToCurrentMonthToken={calendarResetToken}
@@ -1445,7 +1335,6 @@ function MainShellScreen({
             name="insights"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'insights'}
-            shouldPreload={preloadedTabs.has('insights')}
           >
             <MemoInsightsScreen
               resetToCurrentMonthToken={insightsResetToMonthToken}
@@ -1465,7 +1354,6 @@ function MainShellScreen({
             name="albums"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'albums'}
-            shouldPreload={preloadedTabs.has('albums')}
           >
             <MemoAlbumsScreen
               scrollToTopToken={albumsScrollTopToken}
@@ -1475,11 +1363,7 @@ function MainShellScreen({
             />
           </MountedTab>
         ) : null}
-        <MountedTab
-          name="settings"
-          active={activeTab === 'settings'}
-          shouldPreload={preloadedTabs.has('settings')}
-        >
+        <MountedTab name="settings" active={activeTab === 'settings'}>
           <MemoSettingsStack
             resetToRootToken={settingsResetToken}
             scrollToTopToken={settingsScrollTopToken}
@@ -1508,7 +1392,6 @@ function MainShellScreen({
             name="goals"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'goals'}
-            shouldPreload={preloadedTabs.has('goals')}
           >
             <MemoGoalsTabScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />
           </MountedTab>
@@ -1518,7 +1401,6 @@ function MainShellScreen({
             name="recurring"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'recurring'}
-            shouldPreload={preloadedTabs.has('recurring')}
           >
             <MemoRecurringScreen
               onOpenEditor={openRecurringEditor}
@@ -1531,7 +1413,6 @@ function MainShellScreen({
             name="instalments"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'instalments'}
-            shouldPreload={preloadedTabs.has('instalments')}
           >
             <MemoInstalmentPlansScreen
               onOpenPlan={openInstalmentPlan}
@@ -1544,7 +1425,6 @@ function MainShellScreen({
             name="reimbursements"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'reimbursements'}
-            shouldPreload={preloadedTabs.has('reimbursements')}
           >
             <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
           </MountedTab>
@@ -1554,7 +1434,6 @@ function MainShellScreen({
             name="taxRelief"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'taxRelief'}
-            shouldPreload={preloadedTabs.has('taxRelief')}
           >
             <MemoTaxReliefScreen />
           </MountedTab>
@@ -1564,7 +1443,6 @@ function MainShellScreen({
             name="receipts"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'receipts'}
-            shouldPreload={preloadedTabs.has('receipts')}
           >
             <MemoReceiptsScreen
               onOpenEditTransaction={openTransactionEditor}
@@ -1577,7 +1455,6 @@ function MainShellScreen({
             name="settleUp"
             resetKey={settings.activeLedgerId}
             active={activeTab === 'settleUp'}
-            shouldPreload={preloadedTabs.has('settleUp')}
           >
             <MemoSettleUpScreen
               onOpenPerson={openSettleUpPerson}

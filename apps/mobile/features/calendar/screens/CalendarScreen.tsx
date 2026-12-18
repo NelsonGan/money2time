@@ -287,7 +287,10 @@ export function CalendarScreen({
   // froze the screen the user had just seen.
   const [listNeighboursReady, setListNeighboursReady] = useState(false);
   useEffect(() => whenSplashHidden(() => setListNeighboursReady(true)), []);
-  const listPagerWindowSize = listNeighboursReady ? MONTH_PAGER_LIST_CONFIG.windowSize : 1;
+  // FlatList includes the page ending exactly at the left edge of its
+  // window. One viewport of overscan on each side therefore mounts TWO
+  // previous months. Half a viewport still reaches both adjacent months.
+  const listPagerWindowSize = listNeighboursReady ? 2 : 1;
   const gridPagerWindowSize = yearLayerMounted ? MONTH_PAGER_LIST_CONFIG.windowSize : 1;
   // The focused day — used by the year view, the grid→list scroll target, and
   // "today". The list view itself is paged by month (see the list month pager).
@@ -1569,7 +1572,7 @@ export function CalendarScreen({
         onTransactionSplitBadgePress={handleTransactionSplitBadgePress}
         selectedTransactionIds={item === activeListMonthIndex ? selectedTransactionIds : undefined}
         selectionMode={item === activeListMonthIndex && isSelectionMode}
-        reorderActive={item === activeListMonthIndex}
+        active={item === activeListMonthIndex}
         onToggleDaySelection={toggleDaySelection}
         getScrollToTopRef={getPageScrollToTopRef}
         getScrollToDayRef={getPageScrollToDayRef}

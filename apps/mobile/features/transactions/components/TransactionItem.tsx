@@ -36,7 +36,7 @@ import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { isPaybackRow } from '~/features/transactions/lib/paybackGroups';
 import { recurringTintColors } from '~/features/transactions/lib/recurringTint';
 import { billPayer } from '~/features/transactions/lib/splitPayer';
-import { usePressScale } from '~/hooks/usePressScale';
+import { usePressScaleValue } from '~/hooks/usePressScale';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -1007,6 +1007,25 @@ const TransactionItemBody = memo(
     prev.getTrueHourlyRateForDate === next.getTrueHourlyRateForDate,
 );
 
+// Only a newly created row needs a flash. Mount the animation with the
+// highlight so ordinary rows don't install a worklet or a transparent view.
+function RowHighlight({ color }: { color: string }) {
+  const flash = useSharedValue(0);
+  useEffect(() => {
+    flash.value = withSequence(
+      withTiming(HIGHLIGHT_PEAK_OPACITY, { duration: 160 }),
+      withTiming(0, { duration: 900 }),
+    );
+  }, [flash]);
+  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, flashStyle, { backgroundColor: color }]}
+    />
+  );
+}
+
 function TransactionItemView({
   transaction,
   onPress,
@@ -1029,24 +1048,6 @@ function TransactionItemView({
   const themeColors = useThemeColors();
   const resolvedTheme = useResolvedTheme();
 
-  // Flash a brief tint over the row when asked (e.g. just after it was created),
-  // then fade back to normal. Driven on the UI thread so it completes even if
-  // the list clears the highlight state before the fade finishes.
-  const flash = useSharedValue(0);
-  useEffect(() => {
-    if (!highlighted) {
-      // Clear any in-flight flash — otherwise a recycled cell (FlashList reuses
-      // the view for a different transaction) could show the tail of a previous
-      // row's flash. Direct assignment cancels a running animation.
-      flash.value = 0;
-      return;
-    }
-    flash.value = withSequence(
-      withTiming(HIGHLIGHT_PEAK_OPACITY, { duration: 160 }),
-      withTiming(0, { duration: 900 }),
-    );
-  }, [highlighted, flash]);
-  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   const { isIncome, isTransfer, isBalanceAdjustment, title } = describeTransaction(transaction);
   const splitsSummary = transaction.splitsSummary;
   // Tint the row + show a count badge while friends still owe. Once everyone's
@@ -1150,11 +1151,7 @@ function TransactionItemView({
           />
         ) : null}
 
-        {/* Post-create highlight flash — tint behind the row content, fades out */}
-        <Animated.View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, flashStyle, { backgroundColor: themeColors.primary }]}
-        />
+        {highlighted ? <RowHighlight key={transaction.id} color={themeColors.primary} /> : null}
 
         {/* Color-coded left accent strip */}
         {!compact && !hideAccent ? (
@@ -1213,7 +1210,7 @@ function AnimatedTransactionItem({
   settings,
   getTrueHourlyRateForDate,
 }: TransactionItemViewProps) {
-  const { scale, handlePressIn, handlePressOut } = usePressScale({ depth: 0.98 });
+  const { scale, handlePressIn, handlePressOut } = usePressScaleValue({ depth: 0.98 });
   const animatedStyle = useReorderItemStyle(transaction.id, scale);
   const handleLayout = useReorderItemLayout(transaction.id);
 
@@ -1268,7 +1265,7 @@ function StaticTransactionItem({
   // No layout or enter/exit animations here (recycled list cells), but the
   // press feedback stays: without it a long press shows nothing until the
   // selection menu appears, which reads as lag.
-  const { scale, handlePressIn, handlePressOut } = usePressScale({ depth: 0.98 });
+  const { scale, handlePressIn, handlePressOut } = usePressScaleValue({ depth: 0.98 });
   // The same view also slides out of a dragged row's way and reports its
   // height for the drag, so reordering adds no views of its own to a row.
   const animatedStyle = useReorderItemStyle(transaction.id, scale);
