@@ -193,6 +193,10 @@ const it = {
         title: 'Collega il tuo assistente IA',
         body: 'Claude, ChatGPT e Gemini ora possono collegarsi a Money2Time con MCP. Chiedi delle tue spese con parole tue e approva ogni modifica prima che venga salvata. Servono Pro e Cloud Sync. Configuralo in Impostazioni › MCP.',
       },
+      notificationTransfers: {
+        title: 'Due notifiche, un trasferimento',
+        body: 'La Revisione automatica ora riconosce i trasferimenti tra i tuoi conti. Abbina la notifica di addebito a quella di accredito e registra un solo trasferimento.',
+      },
       receiptsExport: {
         title: 'Esporta tutte le ricevute',
         body: 'Tocca il pulsante di condivisione in alto nella pagina Ricevute per avere tutte le ricevute in un unico file ZIP, con una cartella per ogni anno e mese. Mandalo al tuo commercialista o salvalo nei tuoi file. Con una ricerca o delle date impostate, entrano solo le ricevute elencate.',

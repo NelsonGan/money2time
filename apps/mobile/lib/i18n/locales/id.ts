@@ -190,6 +190,10 @@ const id = {
         title: 'Hubungkan asisten AI kamu',
         body: 'Claude, ChatGPT, dan Gemini kini bisa terhubung ke Money2Time lewat MCP. Tanyakan pengeluaranmu dengan bahasa sehari-hari, dan setujui setiap perubahan sebelum disimpan. Perlu Pro dan Cloud Sync. Atur di Pengaturan › MCP.',
       },
+      notificationTransfers: {
+        title: 'Dua notifikasi, satu transfer',
+        body: 'Tinjauan otomatis kini mengenali transfer antarrekening milikmu. Notifikasi uang keluar dan masuk dipasangkan dan dicatat sebagai satu transfer.',
+      },
       receiptsExport: {
         title: 'Ekspor semua struk kamu',
         body: 'Ketuk tombol bagikan di bagian atas halaman Struk untuk mendapatkan semua struk dalam satu file ZIP, dengan folder untuk setiap tahun dan bulan. Kirim ke akuntanmu atau simpan di file kamu. Jika ada pencarian atau tanggal, hanya struk yang tercantum yang masuk.',

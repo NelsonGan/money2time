@@ -191,6 +191,10 @@ const vi = {
         title: 'Kết nối trợ lý AI của bạn',
         body: 'Claude, ChatGPT và Gemini giờ đã kết nối được với Money2Time qua MCP. Hỏi về chi tiêu bằng lời thường ngày, và duyệt từng thay đổi trước khi được lưu. Cần có Pro và Cloud Sync. Thiết lập trong Cài đặt › MCP.',
       },
+      notificationTransfers: {
+        title: 'Hai thông báo, một lần chuyển khoản',
+        body: 'Tự động xem lại giờ đây nhận biết các khoản chuyển tiền giữa các tài khoản của bạn. Tính năng này ghép thông báo tiền đi và tiền đến rồi ghi lại một giao dịch chuyển khoản duy nhất.',
+      },
       receiptsExport: {
         title: 'Xuất tất cả biên lai',
         body: 'Chạm nút chia sẻ ở đầu trang Biên lai để nhận mọi biên lai trong một tệp ZIP, có thư mục cho từng năm và từng tháng. Gửi cho kế toán của bạn hoặc lưu vào tệp của bạn. Khi có tìm kiếm hoặc chọn ngày, chỉ những biên lai trong danh sách được đưa vào.',

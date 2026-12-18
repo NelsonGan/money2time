@@ -53,7 +53,7 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces assistants over MCP, the receipts ZIP, moving to an album and several receipts on both platforms', () => {
+  it('announces transfer recognition after AI assistants and before receipts and albums on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
     expect(latest).toMatchObject({
       id: 'assistants_receipts_albums_2026_12',
@@ -61,6 +61,12 @@ describe('feature announcement state', () => {
       announcementNumber: 31,
       pages: [
         { key: 'mcp', accent: 'primary', visual: 'mcpAssistants', cta: 'openMcp' },
+        {
+          key: 'notificationTransfers',
+          accent: 'success',
+          visual: 'notificationTransfers',
+          cta: 'openNotificationReview',
+        },
         {
           key: 'receiptsExport',
           accent: 'sky',
@@ -72,25 +78,27 @@ describe('feature announcement state', () => {
       ],
     });
     // Moving to an album happens from a selection, so the last page ends on Done.
-    expect(latest.pages[3]!.cta).toBeUndefined();
+    expect(latest.pages.at(-1)!.cta).toBeUndefined();
     expect(latest.requiresCapability).toBeUndefined();
-    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
-    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(5);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(5);
     // The MCP page goes with Settings' MCP tile: only in a build with Cloud Sync.
     expect(announcementPagesForBuild(latest.pages, true).map((page) => page.key)).toEqual([
       'mcp',
+      'notificationTransfers',
       'receiptsExport',
       'multiReceipts',
       'bulkAlbum',
     ]);
     expect(announcementPagesForBuild(latest.pages, false).map((page) => page.key)).toEqual([
+      'notificationTransfers',
       'receiptsExport',
       'multiReceipts',
       'bulkAlbum',
     ]);
   });
 
-  it('names the real Settings, Receipts, Update, Albums, None and Tax Relief labels in every language', () => {
+  it('uses the real feature labels in every language for announcement 31', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const news = strings.news.assistants_receipts_albums;
@@ -100,6 +108,8 @@ describe('feature announcement state', () => {
         }
       };
       expectNames(news.mcp.body, [strings.nav.tab_settings, 'MCP', 'Pro', 'Cloud Sync']);
+      expect(news.notificationTransfers.title.trim()).not.toBe('');
+      expectNames(news.notificationTransfers.body, [strings.payment_alerts.ai_title]);
       expectNames(news.receiptsExport.body, [strings.receipts.title, 'ZIP']);
       expectNames(news.bulkAlbum.body, [
         strings.transactions.selection.update,

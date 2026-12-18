@@ -65,6 +65,7 @@ import {
   BulkAlbumShowcase,
   McpAssistantsShowcase,
   MultiReceiptsShowcase,
+  NotificationTransfersShowcase,
   ReceiptsExportShowcase,
 } from './AssistantsReceiptsAlbumsShowcases';
 import { AutoLogShowcase } from './AutoLogShowcase';
@@ -535,6 +536,8 @@ export function FeatureAnnouncementModal({
               <View style={styles.showcaseSlot}>
                 {page.visual === 'mcpAssistants' ? (
                   <McpAssistantsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'notificationTransfers' ? (
+                  <NotificationTransfersShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'receiptsExport' ? (
                   <ReceiptsExportShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'bulkAlbum' ? (
