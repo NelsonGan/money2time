@@ -6,6 +6,7 @@ import {
   DEFAULT_NAV_TABS,
   homeNavTab,
   MAX_NAV_TABS,
+  mountedTabKey,
   navTabIcon,
   parseNavTabs,
   removeNavTab,
@@ -186,5 +187,25 @@ describe('home page icon', () => {
     expect(navTabIcon('calendar', tabs)).toBe('calendar');
     expect(navTabIcon('calendar', parseNavTabs(null))).toBe('home');
     expect(navTabIcon('insights', parseNavTabs(null))).toBe('insights');
+  });
+});
+
+describe('mountedTabKey', () => {
+  it('mounts only the chosen home page on launch, including a reordered bar', () => {
+    const tabs = parseNavTabs(JSON.stringify(['settings', 'calendar', 'insights']));
+    expect(tabs.map((tab) => mountedTabKey(null, tab, tab === homeNavTab(tabs)))).toEqual([
+      'settings',
+      null,
+      null,
+    ]);
+  });
+
+  it('keeps a visited tab until a ledger switch, then waits for another visit', () => {
+    const visited = mountedTabKey(null, 'a', true);
+    expect(mountedTabKey(visited, 'a', false)).toBe('a');
+    const hidden = mountedTabKey(visited, 'b', false);
+    expect(hidden).toBeNull();
+    expect(mountedTabKey(hidden, 'a', false)).toBeNull();
+    expect(mountedTabKey(visited, 'b', true)).toBe('b');
   });
 });

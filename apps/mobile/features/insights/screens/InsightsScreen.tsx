@@ -2428,7 +2428,6 @@ interface InsightsScreenProps {
     customStart?: string;
     monthKey: string;
     periodPreset?: PeriodPreset;
-    token: number;
   } | null;
 }
 
@@ -2475,20 +2474,28 @@ export function InsightsScreen({
     [keepPersonRow, rawTransactions],
   );
   const monthCycle = monthCycleOf(settings);
+  const [selectedInsightType, setSelectedInsightType] = useState<InsightType>('expense_breakdown');
+  // Opening Breakdown doesn't need the date indexes used by the charts.
+  const needsDateKeys =
+    insightGroupOf(selectedInsightType) === 'trends' ||
+    selectedInsightType === 'savings_rate' ||
+    selectedInsightType === 'expense_sentiment';
   const { transactionDayKeyById, transactionMonthKeyById } = useMemo(() => {
     const dayKeyById = new Map<string, string>();
     const monthKeyById = new Map<string, string>();
 
-    rawTransactions.forEach((transaction) => {
-      dayKeyById.set(transaction.id, dayKeyFromIsoLocal(transaction.date));
-      monthKeyById.set(transaction.id, financialMonthKeyForIso(transaction.date, monthCycle));
-    });
+    if (needsDateKeys) {
+      rawTransactions.forEach((transaction) => {
+        dayKeyById.set(transaction.id, dayKeyFromIsoLocal(transaction.date));
+        monthKeyById.set(transaction.id, financialMonthKeyForIso(transaction.date, monthCycle));
+      });
+    }
 
     return {
       transactionDayKeyById: dayKeyById,
       transactionMonthKeyById: monthKeyById,
     };
-  }, [rawTransactions, monthCycle]);
+  }, [rawTransactions, monthCycle, needsDateKeys]);
   const themeColors = useThemeColors();
   const isDark = useResolvedTheme() === 'dark';
   const activeLocale = settings.locale ?? I18n.locale ?? 'en';
@@ -2514,7 +2521,6 @@ export function InsightsScreen({
   const [customEnd, setCustomEnd] = useState(() => formatDateInput(new Date()));
   const [activeCustomDateField, setActiveCustomDateField] = useState<'start' | 'end'>('start');
   const [filterCustomDateModalVisible, setFilterCustomDateModalVisible] = useState(false);
-  const [selectedInsightType, setSelectedInsightType] = useState<InsightType>('expense_breakdown');
   const persistedPeriodPreset = clampPeriodPreset(
     selectedInsightType,
     periodPresetByInsight[selectedInsightType] ?? getDefaultPeriodPreset(selectedInsightType),
@@ -2713,8 +2719,8 @@ export function InsightsScreen({
   const isChartScrubLockedRef = useRef(false);
   const selectedInsightTypeRef = useRef<InsightType>(selectedInsightType);
   const periodPresetByInsightRef = useRef(periodPresetByInsight);
-  const [handledActivityBreakdownRequestToken, setHandledActivityBreakdownRequestToken] =
-    useState(0);
+  const [handledActivityRequest, setHandledActivityRequest] =
+    useState<InsightsScreenProps['activityBreakdownInsightRequest']>(null);
   const committedPageIndexRef = useRef(INSIGHTS_PAGER_CENTER_INDEX);
   // Mirror of committedPageIndexRef held in React state. The pager maps each slot
   // to a month via `item - committedPageIndex` shifted from `anchorDate`, so the
@@ -2770,24 +2776,18 @@ export function InsightsScreen({
 
   const pendingActivityBreakdownTarget = useMemo(() => {
     if (!activityBreakdownInsightRequest) return null;
-    if (activityBreakdownInsightRequest.token <= handledActivityBreakdownRequestToken) {
-      return null;
-    }
+    if (activityBreakdownInsightRequest === handledActivityRequest) return null;
 
     return {
       insightType: activityBreakdownInsightRequest.insightType,
       periodState: resolveActivityInsightPeriodState(activityBreakdownInsightRequest, monthCycle),
       periodPreset: activityBreakdownInsightRequest.periodPreset,
     };
-  }, [activityBreakdownInsightRequest, handledActivityBreakdownRequestToken, monthCycle]);
+  }, [activityBreakdownInsightRequest, handledActivityRequest, monthCycle]);
 
   useEffect(() => {
     if (!activityBreakdownInsightRequest) return;
-    if (activityBreakdownInsightRequest.token <= handledActivityBreakdownRequestToken) {
-      return;
-    }
-
-    setHandledActivityBreakdownRequestToken(activityBreakdownInsightRequest.token);
+    setHandledActivityRequest(activityBreakdownInsightRequest);
     const nextPeriodState = resolveActivityInsightPeriodState(
       activityBreakdownInsightRequest,
       monthCycleRef.current,
@@ -2821,7 +2821,7 @@ export function InsightsScreen({
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [activityBreakdownInsightRequest, handledActivityBreakdownRequestToken, commitPageIndex]);
+  }, [activityBreakdownInsightRequest, commitPageIndex]);
 
   /** A focus request consumed on mount outranks the restored last page. */
   const focusRequestedOnMountRef = useRef(false);
@@ -2899,10 +2899,6 @@ export function InsightsScreen({
           [saved.selectedInsightType!]: saved.periodPreset,
         }));
       }
-      if (saved.selectedInsightType && !focusRequestedOnMountRef.current) {
-        setSelectedInsightType(saved.selectedInsightType);
-      }
-      if (saved.activeCustomDateField) setActiveCustomDateField(saved.activeCustomDateField);
       if (saved.selectedAccountIds) setSelectedAccountIds(saved.selectedAccountIds);
       if (saved.excludedExpenseTrendAccountIds) {
         setExcludedExpenseTrendAccountIds(saved.excludedExpenseTrendAccountIds);
@@ -2959,6 +2955,15 @@ export function InsightsScreen({
         setCategoryTrendCompareCategoryId(saved.categoryTrendCompareCategoryId ?? null);
       }
       if (saved.lastInsightTypeByGroup) setLastInsightTypeByGroup(saved.lastInsightTypeByGroup);
+
+      // Accounts can open Net Assets on the very first render of Insights.
+      // Restore filters and presets above, but keep the requested chart and
+      // period instead of overwriting them with the last visit.
+      if (activityBreakdownInsightRequest) return;
+      if (saved.selectedInsightType && !focusRequestedOnMountRef.current) {
+        setSelectedInsightType(saved.selectedInsightType);
+      }
+      if (saved.activeCustomDateField) setActiveCustomDateField(saved.activeCustomDateField);
       if (saved.anchorDate) {
         const parsedAnchorDate = parseDateInput(saved.anchorDate);
         if (parsedAnchorDate) {
@@ -2973,7 +2978,7 @@ export function InsightsScreen({
       if (saved.customStart) setCustomStart(saved.customStart);
       if (saved.customEnd) setCustomEnd(saved.customEnd);
     },
-    [],
+    [activityBreakdownInsightRequest],
   );
 
   const insightsPreferencesSnapshot = useMemo<InsightsPreferencesSnapshot>(
@@ -3092,7 +3097,9 @@ export function InsightsScreen({
   );
   // The category chips, biggest spend first; the first is the default chart.
   const categoryTrendChipOptions = useMemo<CategoryTrendCategoryOption[]>(() => {
-    if (categoryTrendCategoryOptions.length === 0) return [];
+    if (selectedInsightType !== 'category_trend' || categoryTrendCategoryOptions.length === 0) {
+      return [];
+    }
     const totalsByRootId = new Map<string, number>();
     allTransactions.forEach((tx) => {
       if (!countsAsExpenseRow(tx)) return;
@@ -3110,6 +3117,7 @@ export function InsightsScreen({
       .map((entry) => entry.option);
   }, [
     allTransactions,
+    selectedInsightType,
     categoryTrendCategoryOptions,
     categoryTrendLineOf,
     settings.reimbursementsCountAsExpense,
@@ -6091,9 +6099,11 @@ export function InsightsScreen({
 
   const transactionById = useMemo(() => {
     const map = new Map<string, TransactionWithRelations>();
-    rawTransactions.forEach((transaction) => map.set(transaction.id, transaction));
+    if (isSelectionMode) {
+      rawTransactions.forEach((transaction) => map.set(transaction.id, transaction));
+    }
     return map;
-  }, [rawTransactions]);
+  }, [isSelectionMode, rawTransactions]);
 
   const selectedTransactionTotal = useMemo(() => {
     let total = 0;
@@ -7027,9 +7037,7 @@ export function InsightsScreen({
               ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (
                 // Locked Pro trend: every pager page would just render the paywall
                 // overlay, so skip the horizontal VirtualizedList (4801 slots) entirely
-                // and mount a single static overlay. Mounting that windowed list — with
-                // its layout pass — during the cold-start preload was a large chunk of
-                // the launch commit, especially on the New-Architecture iOS simulator.
+                // and mount a single overlay.
                 <View className="flex-1">
                   <TabletContentContainer>
                     <ProTrendPreviewOverlay onUpgrade={handleTrendUpgrade} />
@@ -7057,8 +7065,8 @@ export function InsightsScreen({
                   // pages can stay detached after a swipe, leaving the chart blank.
                   // Disable it explicitly; windowSize still limits mounted pages.
                   removeClippedSubviews={false}
-                  initialNumToRender={3}
-                  maxToRenderPerBatch={3}
+                  initialNumToRender={1}
+                  maxToRenderPerBatch={1}
                   windowSize={3}
                   renderItem={renderInsightsWindowPage}
                   initialScrollIndex={INSIGHTS_PAGER_CENTER_INDEX}

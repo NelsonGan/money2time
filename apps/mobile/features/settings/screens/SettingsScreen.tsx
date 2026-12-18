@@ -26,7 +26,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { DiscordIcon } from '~/components/icons/SocialIcons';
 import { useContentFrame } from '~/components/layout/ContentFrame';
@@ -311,10 +310,7 @@ export function SettingsScreen({
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <Animated.View
-          entering={FadeIn.delay(200).duration(400)}
-          style={[styles.contentBody, isWide && styles.wideBody]}
-        >
+        <View style={[styles.contentBody, isWide && styles.wideBody]}>
           {/* Two columns (iPad, the open Duo): the profile and its cards in a
               column of their own, the tile sections beside it. Stacked
               everywhere else. */}
@@ -869,7 +865,7 @@ export function SettingsScreen({
               </SettingsSection>
             ) : null}
           </View>
-        </Animated.View>
+        </View>
         {appVersion ? (
           <View className="mx-5 mt-6 flex-row items-center self-center gap-2 rounded-full border border-border bg-card px-4 py-2">
             <Tag size={15} color={themeColors.primary} />

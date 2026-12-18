@@ -109,6 +109,19 @@ export function homeNavTab(tabs: readonly TabName[]): TabName {
   return tabs[0] ?? DEFAULT_NAV_TABS[0];
 }
 
+/**
+ * A tab mounts on its first visit and stays mounted across switches. When
+ * the ledger changes, a hidden tab must forget the old visit, even if the
+ * user switches straight back to that ledger without opening the tab.
+ */
+export function mountedTabKey(
+  previous: string | null,
+  key: string,
+  active: boolean,
+): string | null {
+  return active || previous === key ? key : null;
+}
+
 /** The home glyph follows the first page; other pages keep their own glyph. */
 export function navTabIcon(tab: TabName, tabs: readonly TabName[]): TabName | 'home' {
   return tab === homeNavTab(tabs) ? 'home' : tab;
