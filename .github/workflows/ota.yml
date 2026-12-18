@@ -53,7 +53,7 @@ on:
 # other action has a queue of its own, so a disable never waits behind one.
 concurrency:
   group: ${{ inputs.action == 'promote' && 'ota-production' || 'ota-manage' }}
-  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read

@@ -39,8 +39,8 @@ type BuildAdapterFactory = ReturnType<typeof expo>;
 // which PostHog matches an exception to it. The maps go to a folder of their
 // own, so they never reach R2.
 //
-// It runs where PostHog's credentials are: CI deploys inside `eas env:exec
-// production`, which sets POSTHOG_CLI_API_KEY and POSTHOG_CLI_PROJECT_ID, and
+// It runs where PostHog's credentials are: CI loads the checked production
+// snapshot with POSTHOG_CLI_API_KEY and POSTHOG_CLI_PROJECT_ID, and
 // sets OTA_SOURCE_MAPS=required, so a missing key or a failed upload stops the
 // deploy before anything is published: a bundle whose crashes nobody can read
 // is not one to ship. A local test deploy has neither and uploads nothing.
@@ -79,18 +79,47 @@ export function withPostHogSourceMaps(factory: BuildAdapterFactory): BuildAdapte
   };
 }
 
+// Hot Updater checks every content-addressed file before uploading it. One
+// paginated R2 listing per deploy replaces thousands of HEAD requests on a
+// warm bucket. Never persist the index across runs or use it during pruning.
+type Storage = ReturnType<typeof r2Storage>;
+export function withAssetIndex(storage: Storage): Storage {
+  let index: Promise<Set<string> | null> | undefined;
+  return {
+    ...storage,
+    async exists(input) {
+      if (input.storageUri.includes('/assets/sha256/')) {
+        index ??= storage
+          .listObjects('assets/sha256')
+          .then((objects) => new Set(objects.map((object) => object.storageUri)))
+          .catch(() => {
+            console.warn('R2 asset listing failed. Checking each object directly.');
+            return null;
+          });
+        if ((await index)?.has(input.storageUri)) return { exists: true };
+      }
+      // This also sees assets uploaded by the first platform after the list.
+      return storage.exists(input);
+    },
+  };
+}
+
+const storage = r2Storage({
+  bucketName: 'money2time-ota',
+  accountId: ACCOUNT_ID,
+  credentials: {
+    accessKeyId: secret('HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID'),
+    secretAccessKey: secret('HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY'),
+  },
+});
+
 export default defineConfig({
   // `expo export:embed`, as the store build bundles, with source maps for
   // PostHog (withPostHogSourceMaps above).
-  build: withPostHogSourceMaps(expo({ sourcemap: true })),
-  storage: r2Storage({
-    bucketName: 'money2time-ota',
-    accountId: ACCOUNT_ID,
-    credentials: {
-      accessKeyId: secret('HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID'),
-      secretAccessKey: secret('HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY'),
-    },
-  }),
+  build: withPostHogSourceMaps(
+    expo({ sourcemap: true, resetCache: !process.env.EXPO_METRO_CACHE_OUTPUT_DIR }),
+  ),
+  storage: process.env.OTA_ASSET_INDEX === '1' ? withAssetIndex(storage) : storage,
   database: d1Database({
     databaseId: 'c3611d82-06dc-4cfb-a8ca-4b25fca940e3',
     accountId: ACCOUNT_ID,

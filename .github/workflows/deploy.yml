@@ -1035,6 +1035,10 @@ jobs:
       && needs.plan.outputs.include != '[]' && needs.plan.outputs.include != ''
       && (github.event_name == 'schedule' || (github.event.inputs.profile == 'production' && github.event.inputs.submit == 'true'))
       && github.ref == 'refs/heads/main'
+    # A native import also uploads shared assets. Queue every registration.
+    concurrency:
+      group: ota-storage
+      queue: max
     environment: ota
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -1169,7 +1173,7 @@ jobs:
   # the platforms `plan` found store builds for. TestFlight installs follow
   # beta (services/otaUpdates.native.ts); `promote` copies the same bundle to
   # production an hour later. The bundle is built inside the EAS production
-  # environment (`eas env:exec`), so it inlines the same EXPO_PUBLIC_* values as
+  # environment (`eas env:pull`), so it inlines the same EXPO_PUBLIC_* values as
   # the store build, the HotUpdater client key among them. Devices find it at
   # their next check, download it in the background and run it at their next
   # launch; a bundle that fails its first launch is rolled back on the device.
@@ -1184,14 +1188,10 @@ jobs:
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'))
       && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
     environment: ota
-    # One deploy at a time, never cancelled half-way. A second merge's deploy
-    # waits for the first; a third replaces the second while it waits (GitHub
-    # keeps one waiting job per group), which is right, since the third
-    # includes the second. "Check what beta already has" below stops a deploy
-    # that would send a commit twice or older code over a newer bundle.
+    # Never overlap an upload with the weekly storage prune.
     concurrency:
-      group: ota-beta
-      cancel-in-progress: false
+      group: ota-storage
+      queue: max
     runs-on: ubuntu-latest
     # Both waits below have deadlines of their own (the checks' and the
     # Workers'), and the deploy bundles both platforms.
@@ -1226,23 +1226,6 @@ jobs:
         with:
           eas-version: ${{ env.EAS_CLI_VERSION }}
           token: ${{ secrets.EXPO_TOKEN }}
-
-      # The same check the store build makes, on the environment this bundle
-      # inlines: a bundle whose client key the server refuses would leave its
-      # phones unable to ask for the next one. And PostHog's credentials, so a
-      # bundle whose crash stacks would stay unreadable is refused before the
-      # waits below rather than after them, as RiceCal's update job does.
-      - name: Check the production environment
-        shell: bash
-        run: |
-          set -euo pipefail
-          trap 'rm -f "$RUNNER_TEMP/production.env"' EXIT
-          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
-          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
-          for name in POSTHOG_CLI_API_KEY POSTHOG_CLI_PROJECT_ID; do
-            grep -q "^$name=.." "$RUNNER_TEMP/production.env" || {
-              echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
-          done
 
       # The same CLI the store build uploads its source maps with, which
       # hot-updater.config.ts runs as each platform's bundle is built.
@@ -1286,6 +1269,34 @@ jobs:
           pending=$(../../.github/scripts/ota-pending.sh "$PLATFORMS")
           echo "platforms=$pending" >> "$GITHUB_OUTPUT"
 
+      # The same check the store build makes, on the environment this bundle
+      # inlines: a bundle whose client key the server refuses would leave its
+      # phones unable to ask for the next one. And PostHog's credentials, so a
+      # bundle whose crash stacks would stay unreadable is refused before uploading.
+      - name: Check the production environment
+        if: steps.pending.outputs.platforms != ''
+        id: production-env
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
+          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
+          # Babel inlines public variables. Invalidate even on an env-only change.
+          echo "public=$(grep '^EXPO_PUBLIC_' "$RUNNER_TEMP/production.env" | LC_ALL=C sort | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          for name in POSTHOG_CLI_API_KEY POSTHOG_CLI_PROJECT_ID; do
+            grep -q "^$name=.." "$RUNNER_TEMP/production.env" || {
+              echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
+          done
+
+      # Only Metro transforms, never .env files, signed bundles or source maps.
+      - name: Restore OTA Metro cache
+        if: steps.pending.outputs.platforms != ''
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/ota-metro
+          key: ota-metro-v1-${{ runner.os }}-${{ steps.production-env.outputs.public }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.*', 'apps/mobile/tailwind.config.*', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
+
       - name: Deploy the bundle
         id: deploy
         if: steps.pending.outputs.platforms != ''
@@ -1298,13 +1309,22 @@ jobs:
           # a failed upload fails the deploy, as in RiceCal. Promotion reuses
           # the bundle, so production's crashes read with the same maps.
           OTA_SOURCE_MAPS: required
+          OTA_ASSET_INDEX: '1'
+          EXPO_METRO_CACHE_OUTPUT_DIR: ${{ runner.temp }}/ota-metro
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
           HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
           HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}
-        # The script runs inside `eas env:exec production`, so it inherits these
-        # and adds the EAS production variables.
-        run: eas env:exec production --non-interactive ../../.github/scripts/ota-deploy.sh
+        # Use the exact production snapshot validated and hashed above.
+        run: |
+          node -e '
+            process.loadEnvFile(process.env.RUNNER_TEMP + "/production.env")
+            require("node:child_process").execFileSync("../../.github/scripts/ota-deploy.sh", {stdio: "inherit"})
+          '
+
+      - name: Remove production variables
+        if: always()
+        run: rm -f "$RUNNER_TEMP/production.env"
 
       # Reads back what phones will be served, and warns as the catalog nears
       # its size limit (README: OTA updates). RiceCal's update job ends the
@@ -1349,11 +1369,10 @@ jobs:
     name: Production · Promote (${{ needs.plan.outputs.updates }})
     needs: [plan, soak]
     environment: ota
-    # One at a time; a newer merge's promotion waiting here replaces an older
-    # one's, which ota-promote.sh would skip anyway.
+    # Recheck eligibility after waiting for other promotions.
     concurrency:
       group: ota-production
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

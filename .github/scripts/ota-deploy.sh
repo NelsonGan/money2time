@@ -2,7 +2,7 @@
 # Deploys apps/mobile's JavaScript as a signed HotUpdater bundle to CHANNEL
 # (`beta`, which TestFlight installs follow; ota-promote.sh copies it to
 # production an hour later), for every platform in PLATFORMS at once (README:
-# OTA updates). deploy.yml's `beta` job runs it inside `eas env:exec production`, so
+# OTA updates). deploy.yml's `beta` job loads the checked production snapshot, so
 # the bundle inlines the store build's EXPO_PUBLIC_* values and
 # POSTHOG_CLI_API_KEY / POSTHOG_CLI_PROJECT_ID are set for the source maps
 # hot-updater.config.ts uploads.

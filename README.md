@@ -695,7 +695,7 @@ gh workflow run deploy.yml -f profile=ota                          # send main a
 **A merge** (`deploy.yml` on a push to `main`):
 
 1. `plan` checks that an uploaded store build has the commit's fingerprint, per platform (`.github/scripts/ota-decide.sh`, reading the `money2time_store_builds` table). A platform without one gets no update: the commit changed native code, and ships with the next store build. It then compares the commit with the newest enabled bundle on `beta` (`.github/scripts/ota-pending.sh`, table below).
-2. `beta`, one job for both platforms, checks that the server accepts the production client key (`.github/scripts/check-ota-env.sh`, which the store build runs too: a binary or bundle that cannot reach the update server could only be fixed by another store release) and that PostHog's credentials are there, waits for `Checks` and `Lint`, waits for the Workers this commit ships with (`.github/scripts/wait-for-backend.sh`: a successful `cloudflare.yml` push run on `main` that includes the newest change to `apps/cloudflare`, since a bundle is out in minutes and must not call code that is not deployed yet), makes step 1's comparison again right before uploading, then deploys a signed bundle of every platform in one `hot-updater deploy` (published together or not at all) to `beta` and runs `hot-updater doctor`. It is built inside `eas env:exec production`, so it inlines the store build's `EXPO_PUBLIC_*` values. Each platform's Hermes source map goes to PostHog as it is built, before anything is published (`hot-updater.config.ts`), and a failed upload stops the deploy. The bundle's message ends in its commit, `(<sha7>)`, which is how the scripts read it back.
+2. `beta`, one job for both platforms, checks that the server accepts the production client key (`.github/scripts/check-ota-env.sh`, which the store build runs too: a binary or bundle that cannot reach the update server could only be fixed by another store release) and that PostHog's credentials are there, waits for `Checks` and `Lint`, waits for the Workers this commit ships with (`.github/scripts/wait-for-backend.sh`: a successful `cloudflare.yml` push run on `main` that includes the newest change to `apps/cloudflare`, since a bundle is out in minutes and must not call code that is not deployed yet), makes step 1's comparison again right before uploading, then deploys a signed bundle of every platform in one `hot-updater deploy` (published together or not at all) to `beta` and runs `hot-updater doctor`. It uses the checked `eas env:pull production` snapshot, so it inlines the store build's `EXPO_PUBLIC_*` values. Each platform's Hermes source map goes to PostHog as it is built, before anything is published (`hot-updater.config.ts`), and a failed upload stops the deploy. The bundle's message ends in its commit, `(<sha7>)`, which is how the scripts read it back.
 3. `soak` waits an hour: the wait timer (60 minutes) of the GitHub environment `ota-soak`, so no runner is held.
 4. `promote` copies the beta bundle to `production` at 100% (`hot-updater bundle promote`: the same files, no new build), through `.github/scripts/ota-promote.sh`. It skips, with a notice, when:
    - production already had this commit's bundle (a re-run, or a rollback that stands);
@@ -714,7 +714,7 @@ gh workflow run deploy.yml -f profile=ota                          # send main a
 | From a newer commit that includes this one      | Skips it: runs can finish out of order | Fails: it would take phones back to older code. Dispatch the newest `main` |
 | Not sent by CI (no commit in its message)       | Fails: disable it, or send by hand     | Fails: disable it, or send by hand                                         |
 
-HotUpdater creates a channel with its first deploy, so before the first update `beta` does not exist; the scripts read a channel the server has not got as empty. A disabled bundle does not count, so dispatching `profile: ota` for a rolled-back commit sends it to beta again (its promotion still sees production had it, and skips). One `beta` and one `promote` job run at a time and are never cancelled; GitHub keeps only one waiting job per group, so a newer merge's job replaces an older one still waiting, which is right since the newer includes the older. Every step is safe to re-run.
+HotUpdater creates a channel with its first deploy, so before the first update `beta` does not exist; the scripts read a channel the server has not got as empty. A disabled bundle does not count, so dispatching `profile: ota` for a rolled-back commit sends it to beta again (its promotion still sees production had it, and skips). Beta uploads, native imports and pruning share a queue. Promotions have a separate queue and recheck eligibility when they start. Every step is safe to re-run.
 
 **A store build** (Monday's `schedule`, or a dispatch with `profile: production`): `plan` skips a platform whose app has not changed since its last recorded store build (Monday only) and works out the version: the higher of `apps/mobile/version.json` and the newest recorded store build's with its patch raised by one (`.github/scripts/store-version.sh`; 1.10.4 → 1.10.5). For a minor or major release, raise `version.json` in a pull request. The version is passed to the build as `APP_VERSION` and is deliberately not in `app.json`: `app.json` is a fingerprint input, and a weekly version bump there would leave every older version without updates. `deploy` builds, waits for `Checks` and `Lint` and for the Workers, and uploads: iOS to TestFlight, Android as a draft on Play's production track (`eas.json`). Submitting for review and releasing are yours, in App Store Connect and the Play Console. A newer store build of a platform replaces one still building.
 
@@ -768,13 +768,37 @@ A disable is served within about a minute (the catalog's edge lifetime). An app 
 
 Measured from Kuala Lumpur on 2026-12-17 (KUL colo, a new TLS connection per request): an update check answered from the edge took p50 29 ms / p95 36 ms (`cf-cache-status: HIT`); one that ran the Worker and D1 p50 70 ms / p95 220 ms (`MISS`). The first OTA after a fresh install downloaded the manifest (2.3 MB compressed) and a 1.7 MB bsdiff patch against the registered store build's bundle, about 0.3 s from the edge, and reused every one of the ~3,900 built-in assets; the full archive (66 MB, never needed while a patch applies) took 5.3 s on a cache miss and 1.7–2.1 s on a hit.
 
-Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 monthly devices make roughly 1–2 M Worker requests a month (cache hits count) and up to about 15 M D1 row writes from Insights (it updates several counter rows per report), inside the plan's 10 M requests and 50 M writes; R2 egress is free and storage grows by about 70 MB per platform per deploy (mostly `bundle.tar.br`). Delete old disabled bundles (`bundle delete`) and run `pnpm exec hot-updater storage prune` now and then.
+Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 monthly devices make roughly 1–2 M Worker requests a month (cache hits count) and up to about 15 M D1 row writes from Insights (it updates several counter rows per report), inside the plan's 10 M requests and 50 M writes; R2 egress is free and storage grows by about 70 MB per platform per deploy (mostly `bundle.tar.br`).
+
+#### OTA storage and retention
+
+Beta caches Metro transforms by toolchain and public production variables.
+A deploy lists R2's shared assets once and reuses exact content hashes. A
+missing entry or failed listing falls back to checking the object directly.
+The index dies with the deploy. Never run a local upload during pruning.
+
+`ota-storage.yml` runs Thursdays at 03:17 Kuala Lumpur time. A manual run
+on main only previews both steps. The schedule does the following.
+
+1. Retire beta and production OTAs unchanged for 30 days only when five
+   newer enabled, untargeted, 100% releases cover the same channel, platform,
+   fingerprint and native compatibility key. Disable and delete by revision.
+   A changed revision stops cleanup. An old device can still update, but
+   may download a full file instead of a patch from a retired release.
+2. Run Hot Updater's [reference-aware prune](https://hot-updater.dev/docs/guides/storage-cleanup)
+   with seven days of object protection. This measures object age, not time
+   since deletion. Promoted copies share files. Disabling alone frees no space.
+   Uploads and pruning queue together so an unpublished asset cannot disappear.
+
+Never expire the entire bucket by age. Registered native binaries and their
+built-in patch bases are separate from OTAs and remain until explicitly
+retired. Storage can still grow with new fingerprints and store builds.
 
 ### Credentials
 
 | Credential                                                                                                               | Where it lives                                                                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Client API key (`EXPO_PUBLIC_HOT_UPDATER_API_KEY`)                                                                       | EAS `production` environment (sensitive), so store builds and the `beta` job's `eas env:exec` both inline it. `app.config.ts` refuses a production store build without it.                                                              |
+| Client API key (`EXPO_PUBLIC_HOT_UPDATER_API_KEY`)                                                                       | EAS `production` environment (sensitive), so store builds and the `beta` job both inline it. `app.config.ts` refuses a production store build without it.                                                                               |
 | Bundle-signing private key (`HOT_UPDATER_BUNDLE_SIGNING_KEY`, RSA-4096)                                                  | GitHub environment `ota` (deployments from `main` only), the macOS Keychain item "money2time HotUpdater bundle signing key" (`security find-generic-password -s "…" -w \| xxd -r -p`), and `~/.config/money2time/`. Never in a build.   |
 | R2 keys (`HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID` / `_SECRET_ACCESS_KEY`), Object Read & Write on `money2time-ota` only | GitHub environment `ota`, the Keychain item "money2time HotUpdater R2 token (money2time-ota)", and `~/.config/money2time/hot-updater-r2.env`.                                                                                           |
 | D1 write (`HOT_UPDATER_CLOUDFLARE_API_TOKEN`), the token "money2time-ota CI: D1 edit (environment ota)"                  | GitHub environment `ota` (the `beta`, `promote` and `register` jobs, `ota.yml`). Locally, `pnpm exec wrangler auth token` from any Worker folder works too.                                                                             |
