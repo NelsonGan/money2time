@@ -297,6 +297,7 @@ import {
   trackEvent,
 } from '~/services/analytics';
 import { startAppIconSync, supportsAppIconSwitching } from '~/services/appIcon';
+import { reportAppLoadFailure } from '~/services/appLoadFailure';
 import {
   registerBackgroundTask,
   runAutoBackupIfDue,
@@ -2758,8 +2759,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // gets the retry card instead of the app. It swallows migration throws and
       // repository read failures alike, so without an explicit report these are
       // completely invisible in error tracking — the users worst affected are exactly
-      // the ones we hear nothing from.
-      reportError(error, { scope: 'app_load' });
+      // the ones we hear nothing from. A load that failed in the background is
+      // the exception: the effect below retries it in front, and only a retry
+      // that fails there is reported (`reportAppLoadFailure` says why).
+      reportAppLoadFailure(error);
       setLoadError(getErrorMessage(error, I18n.t('errors.data_load_failed')));
     }
   }, [scheduleReminders]);
@@ -7815,8 +7818,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // to the default — reading as "already correct" for the one device that most
   // needs the repair. `syncAppIcon` rather than `applyAppIcon` because the two
   // differ over exactly that case; its header says why. `startAppIconSync`
-  // wraps it so an Android sync that ran with no activity in front waits for
-  // the foreground instead of failing; its header says why too.
+  // wraps it so a sync that ran with the app out of front (no Android activity,
+  // an iOS background launch) waits for the foreground instead of failing; its
+  // header says why too.
   const chosenAppIcon = settings?.appIcon;
   useEffect(() => {
     if (!chosenAppIcon || !supportsAppIconSwitching) return;
