@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { usePagerWidthResnap } from '~/hooks/usePagerWidthResnap';
-import { pageIndexFromOffset } from '~/utils/pagerOffset';
+import { pageIndexFromOffset, restingPageIndex } from '~/utils/pagerOffset';
 
 interface UseMonthPagerParams {
   listRef: React.RefObject<FlatList<number> | null>;
@@ -25,6 +25,11 @@ interface UseMonthPagerResult {
   setActiveIndex: (index: number) => void;
   handleMomentumEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   handleScrollEndDrag: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /**
+   * The list's `onScroll`. Once the list has stopped on a page, makes that
+   * page the active one, however it got there.
+   */
+  handleScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   handleScrollToIndexFailed: (info: { index: number }) => void;
   getItemLayout: (
     data: ArrayLike<number> | null | undefined,
@@ -37,6 +42,13 @@ interface UseMonthPagerResult {
 }
 
 const monthPagerSlotsCache = new Map<number, number[]>();
+
+/**
+ * How long a pager must go without a scroll event to count as stopped. Long
+ * enough to outlast the gaps between frames of a slow animation, short enough
+ * that a page the end events missed is corrected before the user reads it.
+ */
+const PAGER_REST_MS = 120;
 
 function getMonthPagerSlots(totalSlots: number): number[] {
   const cached = monthPagerSlotsCache.get(totalSlots);
@@ -112,6 +124,39 @@ export function useMonthPager({
     [commitOffsetToIndex],
   );
 
+  // The scroll end events above miss some of the ways the list moves. Android
+  // sends neither for a scroll made without animation (such as the list's own
+  // jump to `initialScrollIndex`) nor for a touch the system cancels mid-drag
+  // (it only handles ACTION_UP). The list then shows one month and the header
+  // (period, totals) another. So once the list has been still for a moment,
+  // the page it rests on is the active one. Waiting for it to stop keeps an
+  // arrow tap's animation, which starts from the old page, from briefly
+  // committing that page.
+  const restTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (restTimerRef.current) clearTimeout(restTimerRef.current);
+    },
+    [],
+  );
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, layoutMeasurement } = event.nativeEvent;
+      const offsetX = contentOffset.x;
+      const measuredWidth = layoutMeasurement?.width;
+      if (restTimerRef.current) clearTimeout(restTimerRef.current);
+      restTimerRef.current = setTimeout(() => {
+        restTimerRef.current = null;
+        // A list that has not made its first jump yet reports the start of
+        // its content: slot 0, a century back, never a page to settle on.
+        if (offsetX <= 0 && initialIndex > 0) return;
+        const index = restingPageIndex(offsetX, measuredWidth, pageWidth);
+        if (index !== null) setActiveIndex(index);
+      }, PAGER_REST_MS);
+    },
+    [initialIndex, pageWidth, setActiveIndex],
+  );
+
   const handleScrollToIndexFailed = useCallback(
     (info: { index: number }) => {
       const clampedIndex = clampIndex(info.index);
@@ -165,6 +210,7 @@ export function useMonthPager({
     setActiveIndex,
     handleMomentumEnd,
     handleScrollEndDrag,
+    handleScroll,
     handleScrollToIndexFailed,
     getItemLayout,
     keyExtractor,
