@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "f4f73ba6280a4758d16769b989a1ecec63db00596298da00187bd70fdf23c851",
+    "hash": "21da1f84dbcbedbaef703ae671fc5273eb3c58d5d11597587b0afdac63a749f8",
     "sources": [
       {
         "type": "contents",
@@ -481,6 +481,13 @@
       },
       {
         "type": "contents",
+        "id": "expo-module-config:install-source",
+        "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"modules\":[\"InstallSourceModule\"]}}",
+        "reasons": ["local-dependency-expo-module"],
+        "hash": "80048b1fb75eaa340f91957984f3b114a8f9ceee20515487a6b6f464a2539e18"
+      },
+      {
+        "type": "contents",
         "id": "expo-module-config:meta-app-events",
         "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"appDelegateSubscribers\":[\"MetaAppEventsAppDelegate\"],\"modules\":[\"MetaAppEventsModule\"]}}",
         "reasons": ["local-dependency-expo-module"],
@@ -596,13 +603,13 @@
         "type": "file",
         "filePath": "app.config.ts",
         "reasons": ["extra-source"],
-        "hash": "d4cdde06456fe25a1cef6ac645bd013b4d8442e492b678a88d995b98c769ea1e"
+        "hash": "2b3685162e2574f1d7ec85a90114540c259c03a655a65b10e07057ebad83ec54"
       },
       {
         "type": "file",
         "filePath": "app.json",
         "reasons": ["extra-source"],
-        "hash": "419b8fe60f553f39dd8aa21ec3542157af4d529c81bca33528ab5aebc804e0e9"
+        "hash": "8df1a5647b78f3dd25639f12fbab8ea1af1ad2f122ff5141141a4cdf3aedadde"
       },
       {
         "type": "file",
@@ -1040,7 +1047,7 @@
         "type": "file",
         "filePath": "eas.json",
         "reasons": ["extra-source"],
-        "hash": "7ad8b01fafb848c1229570b2e09b10a1da5ec0341360ac2f4908c73fe8268f38"
+        "hash": "22c77454ae015ec419c0f85b8e9415a1e642b0bacc7315fad5a77b2b0e973e52"
       },
       {
         "type": "file",
@@ -1059,6 +1066,18 @@
         "filePath": "keys/hot-updater-public-key.pem",
         "reasons": ["extra-source"],
         "hash": "03706e863b88650a74bfadd22222338b5b1a8d65b6ceb656f0a475832e4a874c"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/install-source/ios/InstallSource.podspec",
+        "reasons": ["local-dependency-native"],
+        "hash": "e934d50cffd60901dc76e2cd89d1425c8d525367a034e96b26c0685110243227"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/install-source/ios/InstallSourceModule.swift",
+        "reasons": ["local-dependency-native"],
+        "hash": "abcc9a2f2df3ea14805b01cffa7d5e96be31d4e2776ffa6057abd11c01d387bd"
       },
       {
         "type": "file",
@@ -1166,7 +1185,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "8ab3fefeae36de1fcd77ce1df2b49eb521a244430ac7ef185049ac31071e3809",
+    "hash": "47b52d6df3279872f4656179fdd061b493707125ce51ae5f48adcc7615ff833c",
     "sources": [
       {
         "type": "contents",
@@ -1747,13 +1766,13 @@
         "type": "file",
         "filePath": "app.config.ts",
         "reasons": ["extra-source"],
-        "hash": "d4cdde06456fe25a1cef6ac645bd013b4d8442e492b678a88d995b98c769ea1e"
+        "hash": "2b3685162e2574f1d7ec85a90114540c259c03a655a65b10e07057ebad83ec54"
       },
       {
         "type": "file",
         "filePath": "app.json",
         "reasons": ["extra-source"],
-        "hash": "419b8fe60f553f39dd8aa21ec3542157af4d529c81bca33528ab5aebc804e0e9"
+        "hash": "8df1a5647b78f3dd25639f12fbab8ea1af1ad2f122ff5141141a4cdf3aedadde"
       },
       {
         "type": "file",
@@ -2191,7 +2210,7 @@
         "type": "file",
         "filePath": "eas.json",
         "reasons": ["extra-source"],
-        "hash": "7ad8b01fafb848c1229570b2e09b10a1da5ec0341360ac2f4908c73fe8268f38"
+        "hash": "22c77454ae015ec419c0f85b8e9415a1e642b0bacc7315fad5a77b2b0e973e52"
       },
       {
         "type": "file",

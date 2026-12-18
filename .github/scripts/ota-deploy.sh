@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
-# Deploys apps/mobile's JavaScript as a signed HotUpdater bundle to the
-# production channel, for every platform in PLATFORMS at once (README: OTA
-# updates). deploy.yml's `ota` job runs it inside `eas env:exec production`, so
+# Deploys apps/mobile's JavaScript as a signed HotUpdater bundle to CHANNEL
+# (`beta`, which TestFlight installs follow; ota-promote.sh copies it to
+# production an hour later), for every platform in PLATFORMS at once (README:
+# OTA updates). deploy.yml's `beta` job runs it inside `eas env:exec production`, so
 # the bundle inlines the store build's EXPO_PUBLIC_* values and
 # POSTHOG_CLI_API_KEY / POSTHOG_CLI_PROJECT_ID are set for the source maps
 # hot-updater.config.ts uploads.
 #
-# Environment: PLATFORMS ("ios android", "ios" or "android"), ROLLOUT (1-100),
-# and the HotUpdater credentials hot-updater.config.ts reads. Run in apps/mobile.
+# Environment: PLATFORMS ("ios android", "ios" or "android"), CHANNEL, ROLLOUT
+# (1-100), and the HotUpdater credentials hot-updater.config.ts reads. Run in
+# apps/mobile. The bundle is built with the production environment's values
+# whatever the channel: beta and production run the same store binary.
 #
-# Agents: never run this, or anything that deploys to `production`, unless the
-# user asked for that deploy in the conversation (AGENTS.md).
+# Agents: never run this unless the user asked for that deploy in the
+# conversation (AGENTS.md).
 set -euo pipefail
-: "${PLATFORMS:?}" "${ROLLOUT:?}"
+: "${PLATFORMS:?}" "${CHANNEL:?}" "${ROLLOUT:?}"
 
 # POSTHOG_CLI_API_KEY too: without it this bundle's crash stacks would stay
 # unreadable for as long as phones run it (RiceCal's update job refuses the
@@ -34,4 +37,4 @@ message="$(git log -1 --format=%s | cut -c1-180) (${GITHUB_SHA::7})"
 # all. It uploads each platform's source map to PostHog as it builds it, before
 # publishing anything (hot-updater.config.ts).
 if [ "$PLATFORMS" = "ios android" ]; then platform_args=(); else platform_args=(-p "$PLATFORMS"); fi
-pnpm exec hot-updater deploy ${platform_args[@]+"${platform_args[@]}"} -c production -r "$ROLLOUT" -m "$message"
+pnpm exec hot-updater deploy ${platform_args[@]+"${platform_args[@]}"} -c "$CHANNEL" -r "$ROLLOUT" -m "$message"

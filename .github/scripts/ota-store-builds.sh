@@ -7,6 +7,10 @@
 #       exit 0 when a submitted store build has that fingerprint, 1 when none
 #       does, 2 when the database could not be asked.
 #   ota-store-builds.sh record <ios|android> <fingerprint> <app version> <build number> <commit>
+#   ota-store-builds.sh latest
+#       one line per platform with a recorded build, "<platform> <app version>
+#       <commit>" of its newest one, for the weekly store build (what changed
+#       since, and the next version); exit 2 when the database could not be asked.
 #
 # Needs HOT_UPDATER_CLOUDFLARE_API_TOKEN (D1 edit). Talks to the D1 HTTP API with
 # curl, so it needs neither wrangler nor the app's node_modules.
@@ -67,8 +71,14 @@ case "${1:-}" in
         --argjson t "$(($(date +%s) * 1000))" '[$p, $f, (if $v == "" then null else $v end), (if $b == "" then null else $b end), $c, $t]')" >/dev/null || exit 2
     echo "Recorded the $2 store build ${4:-?} (${5:-?}) with fingerprint $3." >&2
     ;;
+  latest)
+    rows=$(query 'SELECT platform, app_version, git_commit FROM money2time_store_builds s
+                  WHERE registered_at_ms = (SELECT MAX(registered_at_ms) FROM money2time_store_builds WHERE platform = s.platform)
+                  ORDER BY platform' '[]') || exit 2
+    jq -r '.[] | "\(.platform) \(.app_version // "-") \(.git_commit)"' <<<"$rows"
+    ;;
   *)
-    echo "usage: $0 has <ios|android> <fingerprint> | record <ios|android> <fingerprint> <version> <build> <commit>" >&2
+    echo "usage: $0 has <ios|android> <fingerprint> | latest | record <ios|android> <fingerprint> <version> <build> <commit>" >&2
     exit 2
     ;;
 esac

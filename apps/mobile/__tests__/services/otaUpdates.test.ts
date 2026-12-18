@@ -19,6 +19,7 @@ const mockInstance = {
   getBundleId: jest.fn(() => '0192aaaa-0000-7000-8000-000000000001'),
   getReleaseLabel: jest.fn((): number | null => 12),
   getChannel: jest.fn(() => 'production'),
+  getDefaultChannel: jest.fn(() => 'production'),
 };
 let mockInitOptions: {
   requestHeaders: Record<string, string>;
@@ -26,6 +27,10 @@ let mockInitOptions: {
 } | null = null;
 
 const mockReportError = jest.fn();
+let mockInstallSource: { isTestFlight: () => boolean } | null = null;
+jest.mock('~/modules/install-source', () => ({
+  getInstallSourceModule: () => mockInstallSource,
+}));
 const mockTrackEvent = jest.fn(() => Promise.resolve());
 
 let mockNativeModule: object | null = {};
@@ -79,6 +84,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockInstance.checkForUpdate.mockReset();
   mockInstance.checkForUpdate.mockResolvedValue(null);
+  mockInstance.getDefaultChannel.mockReturnValue('production');
+  mockInstallSource = null;
 });
 
 afterEach(() => {
@@ -96,7 +103,61 @@ it('sends the client key and checks only after the app has been up a while', asy
   jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS - 1);
   expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
   jest.advanceTimersByTime(1);
-  expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({ updateStrategy: 'fingerprint' });
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({
+    updateStrategy: 'fingerprint',
+    channel: 'production',
+  });
+});
+
+describe('update channel', () => {
+  it('follows beta in a TestFlight install', () => {
+    mockInstallSource = { isTestFlight: () => true };
+    const ota = load();
+    expect(ota.updateChannel(mockInstance as never)).toBe('beta');
+  });
+
+  it('names production in an App Store install, undoing a switch a TestFlight install saved', () => {
+    mockInstallSource = { isTestFlight: () => false };
+    const ota = load();
+    expect(ota.updateChannel(mockInstance as never)).toBe('production');
+  });
+
+  it('checks production where there is no TestFlight check (Android, older builds)', () => {
+    const ota = load();
+    expect(ota.updateChannel(mockInstance as never)).toBe('production');
+  });
+
+  it('leaves a build made on a test channel on that channel', () => {
+    mockInstallSource = { isTestFlight: () => true };
+    mockInstance.getDefaultChannel.mockReturnValue('ota-test');
+    const ota = load();
+    expect(ota.updateChannel(mockInstance as never)).toBeUndefined();
+  });
+
+  it('falls back to production and reports a failing TestFlight check', () => {
+    mockInstallSource = {
+      isTestFlight: () => {
+        throw new Error('no receipt');
+      },
+    };
+    const ota = load();
+    expect(ota.updateChannel(mockInstance as never)).toBe('production');
+    expect(mockReportError).toHaveBeenCalledWith(expect.any(Error), {
+      scope: 'ota_updates',
+      stage: 'channel',
+    });
+  });
+
+  it('asks beta for updates on TestFlight', () => {
+    mockInstallSource = { isTestFlight: () => true };
+    const ota = load();
+    ota.startOtaUpdates();
+    jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS);
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({
+      updateStrategy: 'fingerprint',
+      channel: 'beta',
+    });
+  });
 });
 
 it('stages a found update for the next launch without reloading', async () => {
