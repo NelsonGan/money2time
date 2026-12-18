@@ -81,6 +81,7 @@ import { ReceiptThumbnailStrip } from '~/components/ui/ReceiptThumbnailStrip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
 import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
+import { ThemeModal } from '~/components/ui/theme-modal';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import { getSubscriptionLogoMeta, suggestSubscriptionLogo } from '~/constants/subscriptionLogos';
 import { useApp, useTransferFeeIndex } from '~/context/AppContext';
@@ -128,7 +129,8 @@ import {
 import {
   TransactionOptionsCard,
   type TransferReportingChoice,
-  TransferReportingPicker,
+  TransferReportingChoices,
+  TransferReportingRow,
 } from '~/features/transactions/components/editor/TransactionOptionsCard';
 import { TransferFeeSheet } from '~/features/transactions/components/editor/TransferFeeSheet';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
@@ -1083,7 +1085,8 @@ export function TransactionEditorScreen({
   const [transferCategoryId, setTransferCategoryId] = useState<string | null>(
     initialValues?.type === 'transfer' ? (initialValues?.categoryId ?? null) : null,
   );
-  const [transferCategoryPickerVisible, setTransferCategoryPickerVisible] = useState(false);
+  const [transferPicker, setTransferPicker] = useState<'reporting' | 'category' | null>(null);
+  const closeTransferPicker = useCallback(() => setTransferPicker(null), []);
   // A fee charged on the transfer (a card top-up's 1%, say). Saved as its own
   // expense row on the account that paid it; edited here with the transfer.
   // See features/transactions/lib/transferFee.ts.
@@ -1229,12 +1232,12 @@ export function TransactionEditorScreen({
   const handleTransferReporting = useCallback((choice: TransferReportingChoice) => {
     setTransferReporting(choice);
     setTransferCategoryId(null);
-    if (choice !== 'none') setTransferCategoryPickerVisible(true);
+    setTransferPicker(choice === 'none' ? null : 'category');
   }, []);
   const handleTransferCategorySelect = useCallback((nextCategoryId: string) => {
     void triggerHaptic('selection');
     setTransferCategoryId(nextCategoryId);
-    setTransferCategoryPickerVisible(false);
+    setTransferPicker(null);
   }, []);
   const toggleOptionsPanel = useCallback(() => {
     void triggerHaptic('selection');
@@ -4513,11 +4516,11 @@ export function TransactionEditorScreen({
                         {/* Loan repayments follow the loan's reporting preference. */}
                         {pageToAccount?.type !== 'loan' ? (
                           <>
-                            <TransferReportingPicker
+                            <TransferReportingRow
                               value={transferReporting}
-                              onChange={(choice) => {
+                              onPress={() => {
                                 clearActiveField();
-                                handleTransferReporting(choice);
+                                setTransferPicker('reporting');
                               }}
                             />
                             {transferCounted ? (
@@ -4525,10 +4528,10 @@ export function TransactionEditorScreen({
                                 <View className="h-[1px] bg-border/15 mx-4" />
                                 <SummaryRow
                                   label={I18n.t('transactions.editor.category')}
-                                  isActive={transferCategoryPickerVisible}
+                                  isActive={transferPicker === 'category'}
                                   onPress={() => {
                                     clearActiveField();
-                                    setTransferCategoryPickerVisible(true);
+                                    setTransferPicker('category');
                                   }}
                                   rightElement={null}
                                 >
@@ -5938,9 +5941,9 @@ export function TransactionEditorScreen({
                           isReimbursed={isReimbursed}
                           onToggleReimbursable={handleToggleReimbursable}
                           reporting={transferReporting}
-                          onChangeReporting={handleTransferReporting}
+                          onPickReporting={() => setTransferPicker('reporting')}
                           category={transferCategoryPreview}
-                          onPickCategory={() => setTransferCategoryPickerVisible(true)}
+                          onPickCategory={() => setTransferPicker('category')}
                           location={
                             showLocationRow
                               ? {
@@ -6157,19 +6160,37 @@ export function TransactionEditorScreen({
           }}
         />
       ) : null}
-      {/* Categories for a counted transfer; the page's own
-          category grid is empty on a transfer. */}
-      <CategoryPickerSheet
-        visible={transferCategoryPickerVisible}
-        onClose={() => setTransferCategoryPickerVisible(false)}
-        parents={categoryDataByType[transferReporting === 'income' ? 'income' : 'expense'].parents}
-        childByParent={
-          categoryDataByType[transferReporting === 'income' ? 'income' : 'expense'].childByParent
-        }
-        allowParentSelection
-        selectedCategoryId={transferCategoryId}
-        onSelect={handleTransferCategorySelect}
-      />
+      {/* Keep both steps in one native modal so the category picker can open immediately. */}
+      <ThemeModal
+        visible={transferPicker !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={closeTransferPicker}
+      >
+        {transferPicker === 'reporting' ? (
+          <TransferReportingChoices
+            value={transferReporting}
+            onChange={handleTransferReporting}
+            onClose={closeTransferPicker}
+          />
+        ) : (
+          <CategoryPickerSheet
+            overlay
+            visible={transferPicker === 'category'}
+            onClose={closeTransferPicker}
+            parents={
+              categoryDataByType[transferReporting === 'income' ? 'income' : 'expense'].parents
+            }
+            childByParent={
+              categoryDataByType[transferReporting === 'income' ? 'income' : 'expense']
+                .childByParent
+            }
+            allowParentSelection
+            selectedCategoryId={transferCategoryId}
+            onSelect={handleTransferCategorySelect}
+          />
+        )}
+      </ThemeModal>
       <CurrencyPickerSheet
         visible={currencyPickerVisible}
         onClose={() => setCurrencyPickerVisible(false)}
