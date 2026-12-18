@@ -7,6 +7,13 @@
 #       exit 0 when a submitted store build has that fingerprint, 1 when none
 #       does, 2 when the database could not be asked.
 #   ota-store-builds.sh record <ios|android> <fingerprint> <app version> <build number> <commit>
+#   ota-store-builds.sh latest
+#       one line per platform with a recorded build, "<platform> <app version>
+#       <commit>" of its newest one, for the weekly store build (what changed
+#       since); exit 2 when the database could not be asked.
+#   ota-store-builds.sh versions
+#       every recorded store version, one a line, for the next version
+#       (store-version.sh takes the highest); exit 2 as above.
 #
 # Needs HOT_UPDATER_CLOUDFLARE_API_TOKEN (D1 edit). Talks to the D1 HTTP API with
 # curl, so it needs neither wrangler nor the app's node_modules.
@@ -62,13 +69,26 @@ case "${1:-}" in
            VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (platform, fingerprint_hash) DO UPDATE SET
              app_version = excluded.app_version, build_number = excluded.build_number,
-             git_commit = excluded.git_commit, registered_at_ms = excluded.registered_at_ms' \
+             git_commit = excluded.git_commit, registered_at_ms = excluded.registered_at_ms
+           -- A re-run of an older registration never replaces a newer build.
+           WHERE money2time_store_builds.build_number IS NULL
+             OR CAST(excluded.build_number AS INTEGER) >= CAST(money2time_store_builds.build_number AS INTEGER)' \
       "$(jq -nc --arg p "$2" --arg f "$3" --arg v "${4:-}" --arg b "${5:-}" --arg c "${6:?commit}" \
         --argjson t "$(($(date +%s) * 1000))" '[$p, $f, (if $v == "" then null else $v end), (if $b == "" then null else $b end), $c, $t]')" >/dev/null || exit 2
     echo "Recorded the $2 store build ${4:-?} (${5:-?}) with fingerprint $3." >&2
     ;;
+  latest)
+    rows=$(query 'SELECT platform, app_version, git_commit FROM money2time_store_builds s
+                  WHERE registered_at_ms = (SELECT MAX(registered_at_ms) FROM money2time_store_builds WHERE platform = s.platform)
+                  ORDER BY platform' '[]') || exit 2
+    jq -r '.[] | "\(.platform) \(.app_version // "-") \(.git_commit)"' <<<"$rows"
+    ;;
+  versions)
+    rows=$(query 'SELECT DISTINCT app_version FROM money2time_store_builds WHERE app_version IS NOT NULL' '[]') || exit 2
+    jq -r '.[].app_version' <<<"$rows"
+    ;;
   *)
-    echo "usage: $0 has <ios|android> <fingerprint> | record <ios|android> <fingerprint> <version> <build> <commit>" >&2
+    echo "usage: $0 has <ios|android> <fingerprint> | latest | versions | record <ios|android> <fingerprint> <version> <build> <commit>" >&2
     exit 2
     ;;
 esac

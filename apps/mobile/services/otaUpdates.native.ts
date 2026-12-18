@@ -16,6 +16,11 @@
  *   start. Only a bundle deployed with force update reloads sooner, and then
  *   only when the user comes back to the app, never in the middle of a task.
  *
+ * A TestFlight install follows the `beta` channel, which CI deploys every app
+ * merge to an hour before production (README: OTA updates). TestFlight and the
+ * App Store install the same binary, built on `production`, so the channel is
+ * chosen at each check (`updateChannel`) rather than when the app is built.
+ *
  * `HotUpdater.init` has to run at module scope, before the first render: it
  * receives the native launch result (applied, recovered) and connects the
  * native crash-recovery check. index.ts imports this module first.
@@ -30,7 +35,13 @@
 import type { HotUpdaterInstance, NotifyAppReadyResult } from '@hot-updater/react-native';
 import { AppState, type AppStateStatus, TurboModuleRegistry } from 'react-native';
 
-import { OTA_BASE_URL, OTA_UPDATE_STRATEGY } from '~/constants/ota';
+import {
+  OTA_BASE_URL,
+  OTA_BETA_CHANNEL,
+  OTA_PRODUCTION_CHANNEL,
+  OTA_UPDATE_STRATEGY,
+} from '~/constants/ota';
+import { getInstallSourceModule } from '~/modules/install-source';
 
 const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
@@ -143,6 +154,27 @@ function reportLaunch(result: NotifyAppReadyResult): void {
   }
 }
 
+/**
+ * The channel to check: `beta` in a TestFlight install, `production` in any
+ * other store install. Always named, never left to HotUpdater's saved choice:
+ * the App Store version installed over a TestFlight one of the same build
+ * keeps that install's data, and with it the switch to `beta`, which
+ * `checkAndStage` undoes. A build made on another channel (a local test build,
+ * README: OTA updates) keeps its own. Android has no TestFlight check (it
+ * cannot tell a Play testing track from production), so it always checks
+ * `production`.
+ */
+export function updateChannel(instance: HotUpdaterInstance): string | undefined {
+  if (instance.getDefaultChannel() !== OTA_PRODUCTION_CHANNEL) return undefined;
+  let testFlight = false;
+  try {
+    testFlight = getInstallSourceModule()?.isTestFlight() ?? false;
+  } catch (error) {
+    report(error, { stage: 'channel' });
+  }
+  return testFlight ? OTA_BETA_CHANNEL : OTA_PRODUCTION_CHANNEL;
+}
+
 let checking: Promise<void> | null = null;
 /** No check starts before this: startOtaUpdates() sets it to the first check. */
 let nextCheckAt = Number.POSITIVE_INFINITY;
@@ -152,7 +184,18 @@ let started = false;
 
 async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
-  const update = await instance.checkForUpdate({ updateStrategy: OTA_UPDATE_STRATEGY });
+  const channel = updateChannel(instance);
+  // HotUpdater refuses to check another channel while the install is switched
+  // to one (an App Store install that kept a TestFlight install's `beta`), so
+  // the switch is undone first. That stages the built-in bundle, which the
+  // check below replaces with the production update, if there is one.
+  if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
+    await instance.resetChannel();
+  }
+  const update = await instance.checkForUpdate({
+    updateStrategy: OTA_UPDATE_STRATEGY,
+    ...(channel ? { channel } : {}),
+  });
   // null: nothing to do, or a failure onError already reported.
   if (!update) return;
   const staged = await update.updateBundle();

@@ -62,6 +62,26 @@ function applyPostHogSymbolUpload(cfg: ExpoConfig): ExpoConfig {
   };
 }
 
+// The store version (CFBundleShortVersionString, versionName). It is not in
+// app.json on purpose: app.json is a fingerprint input (hot-updater.config.ts),
+// so every weekly version bump there would leave the version before it without
+// OTA updates, though a version number changes nothing JavaScript can call.
+// version.json, which the fingerprint does not read, holds the lowest version
+// the next store build may have; the weekly store build passes APP_VERSION, the
+// higher of that and the last store version with its patch raised
+// (.github/scripts/store-version.sh; README: OTA updates). Raise version.json in
+// a pull request for a minor or major release.
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+
+function appVersion(): string {
+  const version =
+    process.env.APP_VERSION?.trim() || (require('./version.json') as { version: string }).version;
+  if (!VERSION_PATTERN.test(version)) {
+    throw new Error(`The app version must be MAJOR.MINOR.PATCH (got "${version}").`);
+  }
+  return version;
+}
+
 // Google Maps draws the maps on Android (react-native-maps; iOS uses Apple
 // Maps, which needs no key). The key is restricted to the Maps SDK for Android
 // in the money2time-expo Cloud project and comes from the environment (EAS env
@@ -94,6 +114,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const merged: ExpoConfig = {
     ...baseConfig,
     ...config,
+    version: appVersion(),
     extra: {
       ...baseConfig.extra,
       ...config.extra,

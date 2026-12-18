@@ -5,6 +5,7 @@ const ENV_KEYS = [
   'HOT_UPDATER_CHANNEL',
   'EXPO_PUBLIC_HOT_UPDATER_API_KEY',
   'GOOGLE_MAPS_ANDROID_API_KEY',
+  'APP_VERSION',
 ] as const;
 const originalEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 
@@ -112,6 +113,33 @@ describe('the native fingerprint', () => {
       }
     },
   );
+});
+
+describe('the store version', () => {
+  // The weekly store build bumps the version, and app.json is a fingerprint
+  // input: a bump there would leave every older version without OTA updates.
+  it('is not in app.json, so a version bump keeps the fingerprint', () => {
+    expect(require('../../app.json').expo.version).toBeUndefined();
+    const fingerprint = require('../../fingerprint.json');
+    for (const platform of ['ios', 'android']) {
+      const files = fingerprint[platform].sources.map(
+        (source: { filePath?: string }) => source.filePath,
+      );
+      expect(files).not.toContain('version.json');
+    }
+  });
+
+  it('comes from version.json in a local build', () => {
+    expect(configure().version).toBe(require('../../version.json').version);
+  });
+
+  it('comes from APP_VERSION in a store build', () => {
+    expect(configure({ APP_VERSION: '2.3.4' }).version).toBe('2.3.4');
+  });
+
+  it('refuses a version a store would not take', () => {
+    expect(() => configure({ APP_VERSION: '2.3' })).toThrow(/MAJOR\.MINOR\.PATCH/);
+  });
 });
 
 describe('Android release minification', () => {

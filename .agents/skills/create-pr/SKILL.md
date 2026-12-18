@@ -19,7 +19,7 @@ The description is a snapshot of the branch as it is now, never a changelog. Aft
 - Assess analytics impact for every change. If tracking or a tracked flow changes, update the [Analytics](../../../README.md#analytics) tables in `README.md` in the same change, and explain any PostHog volume change (against the README event budget) in the PR.
 - Assess Web Dashboard impact for every change: does `apps/web` show, edit or parse what changed? Its website change (`apps/web`) goes in the same PR; give it a row in the Verification table: what was checked on the dashboard, or "No impact" and why.
 - For a change to visible UI, find the mockup it was built from (the [ui-mockups](../ui-mockups/SKILL.md) skill saves it in `.github/pr-assets/<topic>/`) and the notes on what was taken from it. If there is none and the change alters how a screen looks, make one and check the UI against it before opening the PR. A UI change without a mockup says why (no visible design change, the user supplied the design, or no image backend worked).
-- This repository holds the app (`apps/mobile`), the Workers (`apps/cloudflare`), the website (`apps/web`) and App Studio (`apps/app-studio`). Work that spans them goes in one PR. Name the apps it changes, run `.github/scripts/verify.sh`, and say what merging does: `apps/web` deploys the website at once, any change under `apps/mobile` cuts a store build, a Worker change deploys that Worker, and App Studio deploys nothing.
+- This repository holds the app (`apps/mobile`), the Workers (`apps/cloudflare`), the website (`apps/web`) and App Studio (`apps/app-studio`). Work that spans them goes in one PR. Name the apps it changes, run `.github/scripts/verify.sh`, and say what merging does: `apps/web` deploys the website at once, `apps/mobile` sends an update (native ones wait for Monday), a Worker change deploys that Worker, and App Studio deploys nothing.
 - Run the repository's checks for code changes; when only rewriting a description, reuse results verified on the same commit and name any gaps.
 - Commit only the intended changes, preserve unrelated work, and push the branch before writing. When rewriting a PR, update that PR instead of opening a duplicate.
 
@@ -50,7 +50,7 @@ Start with one sentence explaining what the PR achieves. No Summary heading is n
 
 - A UI change has an "Against the mockup" row: what matched the mockup, and each deliberate difference and why (a project rule, an existing primitive, real data). Without a mockup, the row says why there is none.
 - Name the platform, device or simulator, and whether the backend was local, staging, or production when relevant. Distinguish manual checks, automated checks, and pending CI. Keep untested platforms or paths, the Web Dashboard row, and the Analytics row in the table instead of in loose paragraphs.
-- A setup worth knowing (seeded data, an account state, the build used) goes in one sentence above the table. After the table, one line says what merging does, such as "**Merging** cuts a store build."
+- A setup worth knowing (seeded data, an account state, the build used) goes in one sentence above the table. After the table, one line says what merging does, such as "**Merging** sends an update."
 - For instructions-only changes without UI testing, the table has the documentation checks and a row saying no app behavior changed. Leave out the Evidence section; screenshots of unchanged app screens are not required.
 
 ### Evidence
