@@ -4,7 +4,7 @@
  * not be sent (hot-updater.config.ts, README: OTA updates).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -32,8 +32,10 @@ function adapterBuilding(buildPath: string) {
   return { build, adapter: withPostHogSourceMaps(factory)({ cwd: '.' } as never) };
 }
 
+const folders: string[] = [];
 function buildFolder() {
   const dir = mkdtempSync(join(tmpdir(), 'ota-build-'));
+  folders.push(dir);
   writeFileSync(join(dir, 'index.ios.bundle.map'), '{}');
   writeFileSync(join(dir, 'index.ios.bundle.hbc.map'), '{}');
   return dir;
@@ -43,6 +45,7 @@ const env = { ...process.env };
 afterEach(() => {
   process.env = { ...env };
   run.mockReset();
+  for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
 test('uploads the composed map after the build, before returning to the deploy', async () => {
@@ -63,11 +66,16 @@ test('uploads the composed map after the build, before returning to the deploy',
 
 test('a failed upload fails the build, so nothing is published', async () => {
   process.env.POSTHOG_CLI_API_KEY = 'phx_test';
-  run.mockImplementation(() => {
-    throw new Error('upload failed');
-  });
+  run
+    .mockImplementationOnce(() => undefined)
+    .mockImplementationOnce(() => {
+      throw new Error('upload failed');
+    });
   const { adapter } = adapterBuilding(buildFolder());
   await expect(adapter.build({ platform: 'ios' } as never)).rejects.toThrow('upload failed');
+  const upload = run.mock.calls[1][1];
+  expect(upload[1]).toBe('upload');
+  expect(existsSync(upload[upload.indexOf('--directory') + 1])).toBe(false);
 });
 
 test('CI refuses a build without the PostHog key', async () => {

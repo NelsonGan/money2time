@@ -772,6 +772,13 @@ Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 mo
 
 #### OTA storage and retention
 
+Beta uses Brotli quality 7 for individual downloads and the full archive.
+Hot Updater 1.2.5 hardcodes quality 11. The deploy command preloads
+`ota-compression.mjs` in that process only, so Hot Updater still computes
+hashes and signatures over the final files. On upgrade, check for a native
+quality setting and replace the preload when available. A version mismatch
+warns and uses the upstream defaults.
+
 Beta caches Metro transforms by toolchain and public production variables.
 A deploy lists R2's shared assets once and reuses exact content hashes. A
 missing entry or failed listing falls back to checking the object directly.

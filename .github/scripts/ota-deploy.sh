@@ -37,4 +37,4 @@ message="$(git log -1 --format=%s | cut -c1-180) (${GITHUB_SHA::7})"
 # all. It uploads each platform's source map to PostHog as it builds it, before
 # publishing anything (hot-updater.config.ts).
 if [ "$PLATFORMS" = "ios android" ]; then platform_args=(); else platform_args=(-p "$PLATFORMS"); fi
-pnpm exec hot-updater deploy ${platform_args[@]+"${platform_args[@]}"} -c "$CHANNEL" -r "$ROLLOUT" -m "$message"
+node --import ../../.github/scripts/ota-compression.mjs ./node_modules/hot-updater/dist/index.mjs deploy ${platform_args[@]+"${platform_args[@]}"} -c "$CHANNEL" -r "$ROLLOUT" -m "$message"
