@@ -158,8 +158,8 @@ function reportLaunch(result: NotifyAppReadyResult): void {
  * The channel to check: `beta` in a TestFlight install, `production` in any
  * other store install. Always named, never left to HotUpdater's saved choice:
  * the App Store version installed over a TestFlight one of the same build
- * keeps that install's data, and with it the switch to `beta`, which naming
- * `production` undoes. A build made on another channel (a local test build,
+ * keeps that install's data, and with it the switch to `beta`, which
+ * `checkAndStage` undoes. A build made on another channel (a local test build,
  * README: OTA updates) keeps its own. Android has no TestFlight check (it
  * cannot tell a Play testing track from production), so it always checks
  * `production`.
@@ -185,6 +185,13 @@ let started = false;
 async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
   const channel = updateChannel(instance);
+  // HotUpdater refuses to check another channel while the install is switched
+  // to one (an App Store install that kept a TestFlight install's `beta`), so
+  // the switch is undone first. That stages the built-in bundle, which the
+  // check below replaces with the production update, if there is one.
+  if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
+    await instance.resetChannel();
+  }
   const update = await instance.checkForUpdate({
     updateStrategy: OTA_UPDATE_STRATEGY,
     ...(channel ? { channel } : {}),

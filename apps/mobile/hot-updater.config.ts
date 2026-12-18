@@ -109,8 +109,10 @@ export default defineConfig({
   // native code from them (the widgets, Auto Log, Share Scan and Payment
   // Capture are Swift and Kotlin inside plugins/*.js). So the fingerprint also
   // hashes every file that decides what prebuild or the native build reads, and
-  // a change to any of them, the app version in app.json included, needs a
-  // store build rather than an OTA. A lockfile-only bump of a package without
+  // a change to any of them needs a store build rather than an OTA. The app
+  // version is not one: it lives in version.json, outside the fingerprint, so
+  // the weekly store build's version bump keeps updates reaching the versions
+  // before it (app.config.ts). A lockfile-only bump of a package without
   // native code but with a config plugin is still invisible: bump
   // `nativeVersion` for that.
   updateStrategy: 'fingerprint',

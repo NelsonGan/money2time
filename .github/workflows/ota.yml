@@ -74,9 +74,13 @@ jobs:
           echo "::error::ota.yml runs only from main (got $GITHUB_REF)."
           exit 1
 
+      # The whole history without blobs, for `promote`'s check against what
+      # production already has (ota-pending.sh compares commits).
       - name: Check out repository
         uses: actions/checkout@v5
         with:
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: |
             .github
             apps/mobile
@@ -124,8 +128,25 @@ jobs:
             disable) hu bundle disable "$BUNDLE" "${scope[@]}" -y ;;
             enable) hu bundle enable "$BUNDLE" "${scope[@]}" -y ;;
             # A copy: the beta bundle stays, and deploy.yml's own promotion of
-            # it later finds production already has it and sends nothing.
+            # it later finds production already has it and sends nothing. The
+            # same check as that promotion first (ota-pending.sh), so a promote
+            # never sends production older code than it has, nor this bundle
+            # twice. A rollback does not stop it: this is how a fix goes out
+            # after one.
             promote)
+              releases=$(hu bundle list -c beta -p "$PLATFORM" --limit 100 --json)
+              commit=$(jq -r --arg b "$BUNDLE" '
+                [.[] | select(.id == $b or ("v\(.label)" == $b))] | first | .message // ""
+                | capture("\\((?<sha>[0-9a-f]{7})\\)$").sha // ""' <<< "$releases" 2> /dev/null || true)
+              if [ -z "$commit" ] || ! full=$(git rev-parse --verify --quiet "$commit^{commit}"); then
+                echo "::error::$BUNDLE is not among the newest $PLATFORM bundles on beta, or names no commit, so it is not promoted."
+                exit 1
+              fi
+              pending=$(GITHUB_SHA=$full CHANNEL=production ROLLOUT=100 ../../.github/scripts/ota-pending.sh "$PLATFORM")
+              if [ -z "$pending" ]; then
+                echo "Production already has this bundle; nothing to do."
+                exit 0
+              fi
               hu bundle promote "$BUNDLE" "${scope[@]}" -t production -a copy -y
               exit 0
               ;;

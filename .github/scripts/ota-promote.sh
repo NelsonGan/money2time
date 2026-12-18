@@ -12,6 +12,11 @@
 #
 #   1. production has never had this commit's bundle. One that was promoted
 #      and then disabled was rolled back on purpose, and is not sent again.
+#      And production's newest release is not a disabled one: after a
+#      rollback (ota.yml `disable`), every newer merge still holds the code
+#      that was rolled back unless it reverted it, which cannot be told from
+#      here, so promotion stops until someone promotes a fix by hand (ota.yml
+#      `promote`), which puts an enabled release on top again.
 #   2. this commit's bundle is on beta and still enabled. Disabling it on beta
 #      during the hour (ota.yml) is how to stop it reaching production.
 #   3. main has no newer app change on the same native fingerprint. That
@@ -90,6 +95,14 @@ for p in $platforms; do
   read -r id _ <<< "$(this_commit "$production")"
   if [ -n "$id" ]; then
     echo "::notice::$p: production already had this commit's bundle ($id), so it is not promoted again. If it is disabled, that was a rollback, which stands." >&2
+    continue
+  fi
+  # The releases above the newest enabled one, all disabled: a rollback.
+  rolled_back=$(jq -r 'reduce .[] as $r ({done: false, ids: []};
+      if .done then . elif ($r.enabled == true or $r.enabled == 1) then .done = true
+      else .ids += [$r.id] end) | .ids | join(", ")' <<< "$production")
+  if [ -n "$rolled_back" ]; then
+    echo "::warning::$p: production was rolled back ($rolled_back disabled), and this commit may still hold that code, so it is not promoted. Once a fix is on beta, promote it with ota.yml (action promote); automatic promotion resumes after it (README: OTA updates)." >&2
     continue
   fi
 

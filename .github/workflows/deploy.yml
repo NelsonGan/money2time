@@ -464,6 +464,7 @@ jobs:
     outputs:
       include: ${{ steps.matrix.outputs.include }}
       ota: ${{ steps.matrix.outputs.ota }}
+      updates: ${{ steps.matrix.outputs.updates }}
       version: ${{ steps.matrix.outputs.version }}
     env:
       UPDATE: ${{ github.event_name == 'push' || github.event.inputs.profile == 'ota' }}
@@ -513,6 +514,7 @@ jobs:
           set -euo pipefail
           store=()
           ota=()
+          updates=""
           version=""
           entry() {
             if [ "$1" = ios ]; then
@@ -551,6 +553,10 @@ jobs:
             # commit's bundle, so a repeat sends nothing twice. A push also
             # steps aside for a newer merge's bundle already there (two runs
             # can finish out of order); a dispatch fails on one.
+            # Every platform the update is for, sent now or before: `promote`
+            # takes them to production, so a re-run whose beta deploy sends
+            # nothing (it already went) still promotes.
+            updates="${ota[*]-}"
             if [ "${#ota[@]}" -gt 0 ]; then
               on_newer=fail
               [ "$EVENT" = push ] && on_newer=skip
@@ -599,6 +605,7 @@ jobs:
           join() { local IFS=,; echo "[$*]"; }
           echo "include=$(join "${store[@]+"${store[@]}"}")" >> "$GITHUB_OUTPUT"
           echo "ota=$(join "${ota[@]+"${ota[@]}"}")" >> "$GITHUB_OUTPUT"
+          echo "updates=$updates" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Store builds: $(join "${store[@]+"${store[@]}"}")"
           echo "Updates:      $(join "${ota[@]+"${ota[@]}"}")"
@@ -1183,8 +1190,6 @@ jobs:
       contents: read
       # For "Wait for the checks", which reads this run's jobs.
       actions: read
-    outputs:
-      platforms: ${{ steps.deploy.outcome == 'success' && steps.pending.outputs.platforms || '' }}
     defaults:
       run:
         working-directory: apps/mobile
@@ -1308,10 +1313,16 @@ jobs:
   # is held. To send it sooner, promote it with ota.yml (`promote`); this job
   # then finds production already has it. Cancelling the run, or disabling the
   # bundle on beta (ota.yml), keeps it from production.
+  #
+  # It follows `beta` when that sent the bundle, and also when `beta` had
+  # nothing to send because beta already had it (a re-run), so a run whose
+  # deploy published and then failed still promotes once it is re-run.
   soak:
     name: Beta · Soak an hour
-    needs: beta
-    if: needs.beta.outputs.platforms != ''
+    needs: [plan, beta]
+    if: >-
+      !cancelled() && needs.plan.outputs.updates != ''
+      && (needs.beta.result == 'success' || needs.beta.result == 'skipped')
     environment: ota-soak
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1325,8 +1336,8 @@ jobs:
   # merge's own run promotes it, so a reverted merge never reaches production),
   # or production already has it or something newer (ota-promote.sh).
   promote:
-    name: Production · Promote (${{ needs.beta.outputs.platforms }})
-    needs: [beta, soak]
+    name: Production · Promote (${{ needs.plan.outputs.updates }})
+    needs: [plan, soak]
     environment: ota
     # One at a time; a newer merge's promotion waiting here replaces an older
     # one's, which ota-promote.sh would skip anyway.
@@ -1360,7 +1371,7 @@ jobs:
 
       - name: Promote to production
         env:
-          PLATFORMS: ${{ needs.beta.outputs.platforms }}
+          PLATFORMS: ${{ needs.plan.outputs.updates }}
           # Promotion only changes the database: the bundle's files are reused.
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
         run: ../../.github/scripts/ota-promote.sh "$PLATFORMS"

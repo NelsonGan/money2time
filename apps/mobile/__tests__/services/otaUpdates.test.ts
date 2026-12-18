@@ -20,6 +20,8 @@ const mockInstance = {
   getReleaseLabel: jest.fn((): number | null => 12),
   getChannel: jest.fn(() => 'production'),
   getDefaultChannel: jest.fn(() => 'production'),
+  isChannelSwitched: jest.fn(() => false),
+  resetChannel: jest.fn(() => Promise.resolve(true)),
 };
 let mockInitOptions: {
   requestHeaders: Record<string, string>;
@@ -85,6 +87,8 @@ beforeEach(() => {
   mockInstance.checkForUpdate.mockReset();
   mockInstance.checkForUpdate.mockResolvedValue(null);
   mockInstance.getDefaultChannel.mockReturnValue('production');
+  mockInstance.getChannel.mockReturnValue('production');
+  mockInstance.isChannelSwitched.mockReturnValue(false);
   mockInstallSource = null;
 });
 
@@ -146,6 +150,28 @@ describe('update channel', () => {
       scope: 'ota_updates',
       stage: 'channel',
     });
+  });
+
+  it('undoes a beta switch an App Store install kept, then checks production', async () => {
+    mockInstallSource = { isTestFlight: () => false };
+    mockInstance.isChannelSwitched.mockReturnValue(true);
+    mockInstance.getChannel.mockReturnValue('beta');
+    const ota = load();
+    await ota.checkForOtaUpdate();
+    expect(mockInstance.resetChannel).toHaveBeenCalled();
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({
+      updateStrategy: 'fingerprint',
+      channel: 'production',
+    });
+  });
+
+  it('keeps a TestFlight install on the beta it switched to', async () => {
+    mockInstallSource = { isTestFlight: () => true };
+    mockInstance.isChannelSwitched.mockReturnValue(true);
+    mockInstance.getChannel.mockReturnValue('beta');
+    const ota = load();
+    await ota.checkForOtaUpdate();
+    expect(mockInstance.resetChannel).not.toHaveBeenCalled();
   });
 
   it('asks beta for updates on TestFlight', () => {

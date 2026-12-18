@@ -14,7 +14,7 @@ description: "Release the money2time app via the GitHub Actions pipeline, where 
 1. `plan`: each platform whose uploaded store build has the commit's fingerprint (`.github/scripts/ota-decide.sh`) gets an update; one without (a native change) waits for the next store build.
 2. `beta`: deploys a signed bundle to the `beta` channel, which TestFlight installs follow, after the checks and the Workers it calls.
 3. `soak`: waits an hour (the `ota-soak` environment's wait timer).
-4. `promote`: copies the same bundle to `production` at 100% (`.github/scripts/ota-promote.sh`), unless it was disabled on beta, a newer merge on the same fingerprint replaces it (so a reverted merge never reaches production, and two merges in an hour send one update), or production already has it or something newer.
+4. `promote`: copies the same bundle to `production` at 100% (`.github/scripts/ota-promote.sh`), unless it was disabled on beta, a newer merge on the same fingerprint replaces it (so a reverted merge never reaches production, and two merges in an hour send one update), production already has it or something newer, or production was rolled back (its newest release is disabled), which stops promotion until a fix is promoted by hand.
 
 Every step is safe to re-run.
 
@@ -33,7 +33,7 @@ Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncr
 - List: `gh workflow run ota.yml -f action=list -f platform=ios [-f channel=beta]`.
 - Keep a beta bundle from production: `-f action=disable -f bundle_id=<id> -f channel=beta`.
 - Promote a beta bundle now instead of after its hour: `-f action=promote -f bundle_id=<id or vN> -f platform=ios`.
-- Roll back production: `-f action=disable -f bundle_id=<id>`. The server serves the change within about a minute; an app sees it at its next check (15 s after a launch, or when it comes back to the foreground, at most every 30 minutes) and runs the previous enabled bundle, or the built-in one, from its next launch. A bundle that crashes at startup needs no action: phones roll it back themselves. `action=enable` restores it. Then merge the revert; its promotion follows an hour later.
+- Roll back production: `-f action=disable -f bundle_id=<id>`. Automatic promotion then stops until the fix is promoted with `action=promote`. The server serves the change within about a minute; an app sees it at its next check (15 s after a launch, or when it comes back to the foreground, at most every 30 minutes) and runs the previous enabled bundle, or the built-in one, from its next launch. A bundle that crashes at startup needs no action: phones roll it back themselves. `action=enable` restores it. Then merge the revert; its promotion follows an hour later.
 - `-f action=rollout -f percent=N` changes a bundle's rollout.
 
 ## When it fails
