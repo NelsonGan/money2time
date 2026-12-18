@@ -1727,6 +1727,7 @@ const nb = {
     language_confirm_action: 'Bytt',
     user_id: 'Bruker-ID',
     user_id_unavailable: 'Ikke tilgjengelig',
+    app_version: 'Versjon {{version}}',
     section_personal: 'Preferanser',
     section_money: 'Penger',
     section_data: 'Data',

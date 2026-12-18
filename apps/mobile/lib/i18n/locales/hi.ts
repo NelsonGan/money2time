@@ -1717,6 +1717,7 @@ const hi = {
     language_confirm_action: 'बदलें',
     user_id: 'यूजर ID',
     user_id_unavailable: 'अनुपलब्ध',
+    app_version: 'संस्करण {{version}}',
     section_personal: 'प्राथमिकताएं',
     section_money: 'पैसा',
     section_data: 'डेटा',

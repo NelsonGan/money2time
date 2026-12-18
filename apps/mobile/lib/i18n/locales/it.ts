@@ -1730,6 +1730,7 @@ const it = {
     language_confirm_action: 'Cambia',
     user_id: 'ID utente',
     user_id_unavailable: 'Non disponibile',
+    app_version: 'Versione {{version}}',
     section_personal: 'Preferenze',
     section_money: 'Denaro',
     section_data: 'Dati',

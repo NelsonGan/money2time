@@ -1702,6 +1702,7 @@ const ko = {
     language_confirm_action: '변경',
     user_id: '사용자 ID',
     user_id_unavailable: '사용 불가',
+    app_version: '버전 {{version}}',
     section_personal: '환경설정',
     section_money: '금융',
     section_data: '데이터',

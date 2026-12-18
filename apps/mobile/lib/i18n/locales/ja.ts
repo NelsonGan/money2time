@@ -1717,6 +1717,7 @@ const ja = {
     language_confirm_action: '変更',
     user_id: 'ユーザーID',
     user_id_unavailable: '利用不可',
+    app_version: 'バージョン {{version}}',
     section_personal: '設定',
     section_money: 'お金',
     section_data: 'データ',

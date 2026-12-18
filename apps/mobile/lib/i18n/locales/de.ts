@@ -1747,6 +1747,7 @@ const de = {
     language_confirm_action: 'Ändern',
     user_id: 'Benutzer-ID',
     user_id_unavailable: 'Nicht verfügbar',
+    app_version: 'Version {{version}}',
     section_personal: 'Präferenzen',
     section_money: 'Finanzen',
     section_data: 'Daten',

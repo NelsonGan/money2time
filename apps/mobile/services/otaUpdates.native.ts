@@ -106,6 +106,14 @@ export function getOtaContext(): Record<string, string> {
   return context;
 }
 
+/**
+ * The OTA release this launch runs (`v12` in `hot-updater bundle list` is 12),
+ * or null on the built-in bundle. Settings shows it next to the app version.
+ */
+export function getRunningOtaRelease(): number | null {
+  return runningBundle.release;
+}
+
 /** The launch result HotUpdater reported for this launch, once it has. */
 export function getLaunchResult(): NotifyAppReadyResult | null {
   return launchResult;

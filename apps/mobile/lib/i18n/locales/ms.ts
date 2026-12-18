@@ -1734,6 +1734,7 @@ const ms = {
     language_confirm_action: 'Tukar',
     user_id: 'ID Pengguna',
     user_id_unavailable: 'Tidak tersedia',
+    app_version: 'Versi {{version}}',
     section_personal: 'Keutamaan',
     section_money: 'Wang',
     section_data: 'Data',

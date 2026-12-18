@@ -1702,6 +1702,7 @@ const th = {
     language_confirm_action: 'เปลี่ยน',
     user_id: 'รหัสผู้ใช้',
     user_id_unavailable: 'ไม่พร้อมใช้งาน',
+    app_version: 'เวอร์ชัน {{version}}',
     section_personal: 'ค่ากำหนด',
     section_money: 'การเงิน',
     section_data: 'ข้อมูล',

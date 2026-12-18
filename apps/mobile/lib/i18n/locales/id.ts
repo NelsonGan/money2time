@@ -1732,6 +1732,7 @@ const id = {
     language_confirm_action: 'Ganti',
     user_id: 'ID Pengguna',
     user_id_unavailable: 'Tidak tersedia',
+    app_version: 'Versi {{version}}',
     section_personal: 'Preferensi',
     section_money: 'Keuangan',
     section_data: 'Data',

@@ -1713,6 +1713,7 @@ const vi = {
     language_confirm_action: 'Đổi',
     user_id: 'ID người dùng',
     user_id_unavailable: 'Không khả dụng',
+    app_version: 'Phiên bản {{version}}',
     section_personal: 'Tùy chọn',
     section_money: 'Tài chính',
     section_data: 'Dữ liệu',

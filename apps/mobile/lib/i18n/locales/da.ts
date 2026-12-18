@@ -1730,6 +1730,7 @@ const da = {
     language_confirm_action: 'Skift',
     user_id: 'Bruger-ID',
     user_id_unavailable: 'Ikke tilgængeligt',
+    app_version: 'Version {{version}}',
     section_personal: 'Præferencer',
     section_money: 'Økonomi',
     section_data: 'Data',
