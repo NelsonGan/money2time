@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -61,18 +61,22 @@ export function withPostHogSourceMaps(factory: BuildAdapterFactory): BuildAdapte
         }
         const bundle = join(result.buildPath, `index.${options.platform}.bundle`);
         const maps = mkdtempSync(join(tmpdir(), 'ota-maps-'));
-        const composed = join(maps, `index.${options.platform}.bundle.map`);
-        copyFileSync(`${bundle}.hbc.map`, composed);
-        const run = (args: string[]) => execFileSync('posthog-cli', args, { stdio: 'inherit' });
-        run([
-          'hermes',
-          'clone',
-          '--minified-map-path',
-          `${bundle}.map`,
-          '--composed-map-path',
-          composed,
-        ]);
-        run(['hermes', 'upload', '--directory', maps]);
+        try {
+          const composed = join(maps, `index.${options.platform}.bundle.map`);
+          copyFileSync(`${bundle}.hbc.map`, composed);
+          const run = (args: string[]) => execFileSync('posthog-cli', args, { stdio: 'inherit' });
+          run([
+            'hermes',
+            'clone',
+            '--minified-map-path',
+            `${bundle}.map`,
+            '--composed-map-path',
+            composed,
+          ]);
+          run(['hermes', 'upload', '--directory', maps]);
+        } finally {
+          rmSync(maps, { recursive: true, force: true });
+        }
         return result;
       },
     };
