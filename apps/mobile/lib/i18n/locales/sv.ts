@@ -1728,6 +1728,7 @@ const sv = {
     language_confirm_action: 'Byta',
     user_id: 'Användar-ID',
     user_id_unavailable: 'Ej tillgängligt',
+    app_version: 'Version {{version}}',
     section_personal: 'Preferenser',
     section_money: 'Pengar',
     section_data: 'Data',

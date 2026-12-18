@@ -1736,6 +1736,7 @@ const tr = {
     language_confirm_action: 'Değiştir',
     user_id: 'Kullanıcı ID',
     user_id_unavailable: 'Kullanılamıyor',
+    app_version: 'Sürüm {{version}}',
     section_personal: 'Tercihler',
     section_money: 'Para',
     section_data: 'Veri',

@@ -1654,6 +1654,7 @@ const zhHant = {
     language_confirm_action: '切換',
     user_id: '使用者 ID',
     user_id_unavailable: '不可用',
+    app_version: '版本 {{version}}',
     section_personal: '偏好',
     section_money: '資金',
     section_data: '資料',

@@ -1702,6 +1702,7 @@ const en = {
     language_confirm_action: 'Change',
     user_id: 'User ID',
     user_id_unavailable: 'Unavailable',
+    app_version: 'Version {{version}}',
     section_personal: 'Preferences',
     section_money: 'Money',
     section_data: 'Data',

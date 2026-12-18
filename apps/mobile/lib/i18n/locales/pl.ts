@@ -1733,6 +1733,7 @@ const pl = {
     language_confirm_action: 'Zmień',
     user_id: 'ID użytkownika',
     user_id_unavailable: 'Niedostępne',
+    app_version: 'Wersja {{version}}',
     section_personal: 'Preferencje',
     section_money: 'Finanse',
     section_data: 'Dane',

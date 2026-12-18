@@ -10,6 +10,10 @@ export function getOtaContext(): Record<string, string> {
   return {};
 }
 
+export function getRunningOtaRelease(): null {
+  return null;
+}
+
 export function getLaunchResult(): null {
   return null;
 }

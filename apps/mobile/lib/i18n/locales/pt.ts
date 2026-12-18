@@ -1735,6 +1735,7 @@ const pt = {
     language_confirm_action: 'Mudar',
     user_id: 'ID do usuário',
     user_id_unavailable: 'Indisponível',
+    app_version: 'Versão {{version}}',
     section_personal: 'Preferências',
     section_money: 'Dinheiro',
     section_data: 'Dados',

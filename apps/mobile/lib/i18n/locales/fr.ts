@@ -1741,6 +1741,7 @@ const fr = {
     language_confirm_action: 'Changer',
     user_id: 'Identifiant utilisateur',
     user_id_unavailable: 'Indisponible',
+    app_version: 'Version {{version}}',
     section_personal: 'Préférences',
     section_money: 'Finances',
     section_data: 'Données',

@@ -1654,6 +1654,7 @@ const zh = {
     language_confirm_action: '切换',
     user_id: '用户 ID',
     user_id_unavailable: '不可用',
+    app_version: '版本 {{version}}',
     section_personal: '偏好',
     section_money: '资金',
     section_data: '数据',

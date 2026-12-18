@@ -1729,6 +1729,7 @@ const uk = {
     language_confirm_action: 'Змінити',
     user_id: 'ID користувача',
     user_id_unavailable: 'Недоступно',
+    app_version: 'Версія {{version}}',
     section_personal: 'Налаштування',
     section_money: 'Фінанси',
     section_data: 'Дані',

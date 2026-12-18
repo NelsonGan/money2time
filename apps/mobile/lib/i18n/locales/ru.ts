@@ -1730,6 +1730,7 @@ const ru = {
     language_confirm_action: 'Изменить',
     user_id: 'ID пользователя',
     user_id_unavailable: 'Недоступно',
+    app_version: 'Версия {{version}}',
     section_personal: 'Предпочтения',
     section_money: 'Деньги',
     section_data: 'Данные',

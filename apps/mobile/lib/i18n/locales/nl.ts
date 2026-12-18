@@ -1742,6 +1742,7 @@ const nl = {
     language_confirm_action: 'Wijzigen',
     user_id: 'Gebruikers-ID',
     user_id_unavailable: 'Niet beschikbaar',
+    app_version: 'Versie {{version}}',
     section_personal: 'Voorkeuren',
     section_money: 'Geld',
     section_data: 'Gegevens',

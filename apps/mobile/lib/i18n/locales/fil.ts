@@ -1747,6 +1747,7 @@ const fil = {
     language_confirm_action: 'Baguhin',
     user_id: 'User ID',
     user_id_unavailable: 'Hindi available',
+    app_version: 'Bersyon {{version}}',
     section_personal: 'Mga Kagustuhan',
     section_money: 'Pera',
     section_data: 'Data',
