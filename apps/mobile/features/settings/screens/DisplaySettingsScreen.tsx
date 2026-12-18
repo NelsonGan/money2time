@@ -1,4 +1,3 @@
-import * as Application from 'expo-application';
 import * as Clipboard from 'expo-clipboard';
 import { Check, ChevronRight, Copy } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -31,9 +30,7 @@ import { IconStylePreview } from '~/features/settings/components/IconStylePrevie
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getLocaleLabel, I18n, orderedLocales, setAppLocale, SUPPORTED_LOCALES } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { getRunningOtaRelease } from '~/services/otaUpdates';
 import type { IconStyle, ThemeColor, ThemeMode, WeekStartsOn } from '~/types';
-import { formatAppVersion } from '~/utils/appVersionLabel';
 import { monthCycleDefaultDay, monthCycleOf } from '~/utils/financialMonth';
 
 interface DisplaySettingsScreenProps {
@@ -89,17 +86,6 @@ export function DisplaySettingsScreen({
   // exposes only the same suffix that is visible on screen.
   const appUserIdSuffix = appUserId ? appUserId.slice(-8) : null;
   const maskedUserId = appUserIdSuffix ? `••••${appUserIdSuffix}` : null;
-  // Fixed for the whole launch: a downloaded OTA runs only after a restart.
-  const appVersion = useMemo(
-    () =>
-      formatAppVersion({
-        version: Application.nativeApplicationVersion,
-        build: Application.nativeBuildVersion,
-        otaRelease: getRunningOtaRelease(),
-      }),
-    [],
-  );
-
   useEffect(() => {
     if (!didCopyUserId) {
       return;
@@ -305,11 +291,6 @@ export function DisplaySettingsScreen({
                     )}
                   </Pressable>
                 </View>
-                {appVersion ? (
-                  <Text variant="caption" tone="muted" className="px-1" selectable>
-                    {I18n.t('settings.app_version', { version: appVersion })}
-                  </Text>
-                ) : null}
               </View>
 
               <SelectField

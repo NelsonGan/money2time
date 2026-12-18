@@ -1,3 +1,4 @@
+import * as Application from 'expo-application';
 import { Image } from 'expo-image';
 import {
   CalendarDays,
@@ -7,6 +8,7 @@ import {
   Pencil,
   ReceiptText,
   RefreshCcw,
+  Tag,
   TrendingUp,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -69,9 +71,11 @@ import { resetCloudBackupPromptState } from '~/services/cloudBackupPrompt';
 import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
 import { isLiveActivityAvailable } from '~/services/liveActivity';
+import { getRunningOtaRelease } from '~/services/otaUpdates';
 import { openStoreReviewManually } from '~/services/reviewPrompt';
 import { deleteProfileAvatar, getProfileAvatarUri, saveProfileAvatar } from '~/services/userAssets';
 import { cn } from '~/utils';
+import { formatAppVersion } from '~/utils/appVersionLabel';
 import {
   financialMonthKeyForDate,
   financialMonthKeyForIso,
@@ -163,6 +167,17 @@ export function SettingsScreen({
   onManageLedgers,
 }: SettingsScreenProps) {
   const { settings, updateSettings, getLedgerEntryCounts } = useApp();
+  // Fixed for the whole launch: a downloaded OTA runs only after a restart.
+  const appVersion = useMemo(
+    () =>
+      formatAppVersion({
+        version: Application.nativeApplicationVersion,
+        build: Application.nativeBuildVersion,
+        otaRelease: getRunningOtaRelease(),
+      }),
+    [],
+  );
+
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
   const { isPro, setDevProOverride } = usePro();
@@ -855,6 +870,14 @@ export function SettingsScreen({
             ) : null}
           </View>
         </Animated.View>
+        {appVersion ? (
+          <View className="mx-5 mt-6 flex-row items-center self-center gap-2 rounded-full border border-border bg-card px-4 py-2">
+            <Tag size={15} color={themeColors.primary} />
+            <Text variant="caption" tone="muted" className="shrink text-center" selectable>
+              {I18n.t('settings.app_version', { version: appVersion })}
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       <FeatureAnnouncementModal

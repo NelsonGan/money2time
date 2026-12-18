@@ -1,5 +1,5 @@
 /**
- * The version line under the User ID in Settings → Display: the store version,
+ * The version line at the bottom of Settings: the store version,
  * its build number, and the over-the-air release running on top of it, so a
  * support reply can tell exactly which code a person has.
  *
