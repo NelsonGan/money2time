@@ -33,7 +33,7 @@ Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncr
 - List: `gh workflow run ota.yml -f action=list -f platform=ios [-f channel=beta]`.
 - Keep a beta bundle from production: `-f action=disable -f bundle_id=<id> -f channel=beta`.
 - Promote a beta bundle now instead of after its hour: `-f action=promote -f bundle_id=<id or vN> -f platform=ios`.
-- Roll back production: `-f action=disable -f bundle_id=<id>`. Automatic promotion then stops until the fix is promoted with `action=promote`. The server serves the change within about a minute; an app sees it at its next check (15 s after a launch, or when it comes back to the foreground, at most every 30 minutes) and runs the previous enabled bundle, or the built-in one, from its next launch. A bundle that crashes at startup needs no action: phones roll it back themselves. `action=enable` restores it. Then merge the revert; its promotion follows an hour later.
+- Roll back production: `-f action=disable -f bundle_id=<id>`. Automatic promotion then stops until the fix is promoted with `action=promote`. The server serves the change within about a minute; an app sees it at its next check (15 s after a launch, or when it comes back to the foreground, at most every 30 minutes) and runs the previous enabled bundle, or the built-in one, from its next launch. A bundle that crashes at startup needs no action: phones roll it back themselves. `action=enable` restores it. Then merge the revert, and once it is on beta, promote it with `action=promote`: automatic promotion stays stopped after a rollback until a fix is promoted by hand.
 - `-f action=rollout -f percent=N` changes a bundle's rollout.
 
 ## When it fails

@@ -3,7 +3,7 @@
 # channel, and refuses one that would be wrong to send. Run by Production · Plan
 # and by the beta deploy right before it uploads (as "Re-run failed jobs" on
 # that job does not run Plan again), and by ota-promote.sh before it copies a
-# beta bundle to production.
+# beta bundle to production. RiceCal's is the same.
 #
 #   ota-pending.sh <ios android|ios|android>
 #
@@ -46,6 +46,22 @@ esac
 channel=${CHANNEL:-production}
 case "$channel" in production | beta) ;; *) echo "::error::CHANNEL must be production or beta (got \"$channel\")." >&2; exit 1 ;; esac
 
+# One page of a channel's releases as JSON. HotUpdater creates a channel with
+# its first deploy and refuses to list one it has not got ("No channel named
+# beta."), which here means nothing was sent: an empty list. Any other failure
+# stays a failure.
+list_page() { # <platform> [--cursor <id>]
+  local out err status=0
+  err=$(mktemp)
+  out=$(pnpm exec hot-updater bundle list -c "$channel" -p "$@" --limit 100 --json 2> "$err") || status=$?
+  if [ "$status" -ne 0 ] && printf '%s\n%s\n' "$out" "$(cat "$err")" | grep -qF "No channel named $channel"; then
+    out='[]' status=0
+  fi
+  [ "$status" -eq 0 ] || cat "$err" >&2
+  rm -f "$err"
+  [ "$status" -eq 0 ] && printf '%s\n' "$out"
+}
+
 pending=()
 for p in $1; do
   # The newest enabled release, as "<id> <rollout cohorts of 1000> <commit>",
@@ -55,7 +71,7 @@ for p in $1; do
   # "-" when it ends with none.
   newest="" cursor=() pages=0
   while :; do
-    if ! releases=$(pnpm exec hot-updater bundle list -c "$channel" -p "$p" --limit 100 ${cursor[@]+"${cursor[@]}"} --json); then
+    if ! releases=$(list_page "$p" ${cursor[@]+"${cursor[@]}"}); then
       echo "::error::Could not list the $p releases on $channel, so this run cannot tell what phones already have." >&2
       exit 1
     fi

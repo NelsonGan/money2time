@@ -595,8 +595,18 @@ jobs:
               fi
               store+=("$(entry "$p")")
             done
-            # shellcheck disable=SC2046
-            version=$(../../.github/scripts/store-version.sh "$(jq -r .version version.json)" $(awk '{ print $2 }' <<< "$recorded"))
+            # Every recorded version, not only each platform's newest: a re-run
+            # of an older registration must never lower the next one.
+            versions=""
+            if [ -n "$HOT_UPDATER_CLOUDFLARE_API_TOKEN" ]; then
+              versions=$(../../.github/scripts/ota-store-builds.sh versions) || {
+                echo "::error::Could not read the recorded store versions. Re-run."
+                exit 1
+              }
+            fi
+            # One version a line, split on purpose.
+            # shellcheck disable=SC2086
+            version=$(../../.github/scripts/store-version.sh "$(jq -r .version version.json)" $versions)
             if [ "${#store[@]}" -gt 0 ]; then
               echo "Store version: $version"
               summary "### Store builds: version $version"
