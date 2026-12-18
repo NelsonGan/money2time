@@ -725,42 +725,36 @@ export function loanRepaymentReporting(destination: LoanReportingAccount | null 
   return { countsAsExpense: true, categoryId: destination.loanPaymentCategoryId ?? null };
 }
 
-/**
- * How a recurring transfer rule saved from the editor is reported. A rule
- * paying into a loan follows the loan (`loanRepaymentReporting`), whatever the
- * editor held; any other rule follows the editor's "Count as expense" switch
- * and the category picked under it, as a one-off transfer does.
- */
-/**
- * A transfer rule's own Count as expense setting: what its editor opens with,
- * and what a Web Dashboard edit that leaves the switch out keeps. A rule paying
- * into a loan has none of its own (its flag and category are the loan's), and
- * neither does one whose destination is gone, so re-pointing such a rule at
- * another account starts it as a plain transfer, as it was before the switch
- * existed, rather than counting it under the loan's category.
- */
+interface TransferReporting {
+  countsAsExpense: boolean;
+  countsAsIncome?: boolean;
+  categoryId: string | null;
+}
+
+// Loan rules inherit their destination's settings and have no independent choice.
 export function ownTransferRuleReporting(
-  rule: { type: string; countsAsExpense: boolean; categoryId: string | null },
+  rule: TransferReporting & { type: string },
   destination: LoanReportingAccount | null | undefined,
-): { countsAsExpense: boolean; categoryId: string | null } {
-  if (
-    rule.type !== 'transfer' ||
-    !destination ||
-    destination.type === 'loan' ||
-    !rule.countsAsExpense
-  ) {
+): TransferReporting {
+  if (rule.type !== 'transfer' || !destination || destination.type === 'loan') {
     return { countsAsExpense: false, categoryId: null };
   }
-  return { countsAsExpense: true, categoryId: rule.categoryId };
+  return transferRuleReporting(destination, rule);
 }
 
 export function transferRuleReporting(
   destination: LoanReportingAccount | null | undefined,
-  editor: { countsAsExpense?: boolean | null; categoryId?: string | null },
-): { countsAsExpense: boolean; categoryId: string | null } {
+  editor: {
+    countsAsExpense?: boolean | null;
+    countsAsIncome?: boolean | null;
+    categoryId?: string | null;
+  },
+): TransferReporting {
   if (destination?.type === 'loan') return loanRepaymentReporting(destination);
-  if (!editor.countsAsExpense) return { countsAsExpense: false, categoryId: null };
-  return { countsAsExpense: true, categoryId: editor.categoryId ?? null };
+  const categoryId = editor.categoryId ?? null;
+  if (editor.countsAsExpense) return { countsAsExpense: true, categoryId };
+  if (editor.countsAsIncome) return { countsAsExpense: false, countsAsIncome: true, categoryId };
+  return { countsAsExpense: false, categoryId: null };
 }
 
 /**

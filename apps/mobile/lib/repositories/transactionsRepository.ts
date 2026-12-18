@@ -20,6 +20,7 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 import { escapeLike, rankNoteSuggestions } from '~/utils/noteSuggestions';
 import { perfSpan } from '~/utils/perfTrace';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { storedDayRange, toStoredDate } from '~/utils/transactionDate';
 import { sortTransactions } from '~/utils/transactionSorting';
 
@@ -103,6 +104,7 @@ export interface CreateTransactionInput {
    * repayment). Analytics only; see `utils/spending.ts`.
    */
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
   /** Set on a transfer fee's expense row; points at the transfer it was charged on. */
   feeOfId?: string | null;
   /** Written by a drag reorder only; a new row always starts unordered. */
@@ -548,12 +550,12 @@ class TransactionsRepository {
         }
       }
 
-      if (transaction.type === 'income' && hasIncomeCategoryFilter) {
+      if (countsAsIncomeRow(transaction) && hasIncomeCategoryFilter) {
         if (!matchesIncludedCategory(transaction, normalized.incomeCategoryId as string)) {
           return false;
         }
       }
-      if (transaction.type === 'expense' && hasExpenseCategoryFilter) {
+      if (countsAsExpenseRow(transaction) && hasExpenseCategoryFilter) {
         if (!matchesIncludedCategory(transaction, normalized.expenseCategoryId as string)) {
           return false;
         }
@@ -562,20 +564,20 @@ class TransactionsRepository {
         !hasIncomeCategoryFilter &&
         !hasExpenseCategoryFilter &&
         hasCategoryFilter &&
-        (transaction.type === 'income' || transaction.type === 'expense') &&
+        (countsAsIncomeRow(transaction) || countsAsExpenseRow(transaction)) &&
         !matchesIncludedCategory(transaction, normalized.categoryId as string)
       ) {
         return false;
       }
       if (
-        transaction.type === 'income' &&
+        countsAsIncomeRow(transaction) &&
         hasExcludedIncomeCategoryFilter &&
         matchesExcludedCategory(transaction, excludedIncomeCategoryIdSet)
       ) {
         return false;
       }
       if (
-        transaction.type === 'expense' &&
+        countsAsExpenseRow(transaction) &&
         hasExcludedExpenseCategoryFilter &&
         matchesExcludedCategory(transaction, excludedExpenseCategoryIdSet)
       ) {
@@ -763,6 +765,7 @@ class TransactionsRepository {
         reimbursementTransactionId: normalizedInput.reimbursementTransactionId ?? null,
         reimbursementOfId: normalizedInput.reimbursementOfId ?? null,
         countsAsExpense: normalizedInput.countsAsExpense ?? false,
+        countsAsIncome: normalizedInput.countsAsIncome ?? false,
         feeOfId: normalizedInput.feeOfId ?? null,
         dayOrder: null,
         instalmentRuleId: normalizedInput.instalmentRuleId ?? null,

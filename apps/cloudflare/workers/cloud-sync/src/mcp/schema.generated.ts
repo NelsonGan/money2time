@@ -205,7 +205,8 @@ export const schema = {
       "fee_amount": [ "real", false ],
       "fee_currency": [ "text", false ],
       "fee_side": [ "text", false ],
-      "fee_category_id": [ "text", false ]
+      "fee_category_id": [ "text", false ],
+      "counts_as_income": [ "integer", true, 0 ]
     },
     "unique": []
   },
@@ -259,7 +260,8 @@ export const schema = {
       "place_address": [ "text", false ],
       "place_id": [ "text", false ],
       "place_category": [ "text", false ],
-      "extra_receipt_uris": [ "text", false ]
+      "extra_receipt_uris": [ "text", false ],
+      "counts_as_income": [ "integer", true, 0 ]
     },
     "unique": []
   },

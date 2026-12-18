@@ -1089,9 +1089,7 @@ const id = {
         title: 'Detail',
         empty: 'Tambahkan catatan yang lebih panjang',
       },
-      transfer_expense_label: 'Hitung sebagai pengeluaran',
-      transfer_expense_tooltip:
-        'Menghitung transfer ini sebagai pengeluaran di total, anggaran, dan grafik kamu, di bawah kategori yang kamu pilih. Uang tetap berpindah antara kedua akun seperti biasa.',
+      transfer_count_as: 'Hitung sebagai',
       received_amount: 'Jumlah diterima ({{currency}})',
       transfer_rate_hint: 'Biarkan kosong untuk mengonversi {{from}} → {{to}} dengan kurs terbaru.',
       received_label: 'Diterima',

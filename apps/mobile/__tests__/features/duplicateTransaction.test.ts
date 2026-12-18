@@ -97,6 +97,7 @@ describe('buildDuplicateInput', () => {
       sentiment: 'happy',
       reimbursable: true,
       countsAsExpense: false,
+      countsAsIncome: false,
       memberId: null,
     });
   });

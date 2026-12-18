@@ -1089,9 +1089,7 @@ const sv = {
         title: 'Detaljer',
         empty: 'Lägg till en längre anteckning',
       },
-      transfer_expense_label: 'Räkna som utgift',
-      transfer_expense_tooltip:
-        'Räknar den här överföringen som utgift i dina summor, budgetar och diagram, under kategorin du väljer. Pengarna flyttas fortfarande mellan de två kontona som vanligt.',
+      transfer_count_as: 'Räkna som',
       received_amount: 'Mottaget belopp ({{currency}})',
       transfer_rate_hint: 'Lämna tomt för att räkna om {{from}} → {{to}} med den senaste kursen.',
       received_label: 'Mottaget',

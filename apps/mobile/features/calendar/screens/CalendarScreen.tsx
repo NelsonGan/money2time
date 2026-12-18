@@ -89,7 +89,7 @@ import {
   type SelectionFilterMode,
   type TransactionSelectionFilters,
 } from '~/utils/selectionFilter';
-import { countsAsExpenseRow } from '~/utils/spending';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { whenSplashHidden } from '~/utils/splashState';
 import { reuseUnchangedGroups, transactionSearchText } from '~/utils/transactions';
 import { mergeTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
@@ -760,17 +760,15 @@ export function CalendarScreen({
         agg = { dayKey, income: 0, expense: 0, net: 0, transactionCount: 0, transactions: [] };
         map.set(dayKey, agg);
       }
-      // Transfers and balance adjustments count as activity but don't feed the
-      // income/expense subtotals, and nor does a reimbursement when the user
-      // has set those not to count.
+      // Match the monthly calendar's treatment of transfers and reimbursements.
       if (
-        (tx.type === 'income' || countsAsExpenseRow(tx)) &&
+        (countsAsIncomeRow(tx) || countsAsExpenseRow(tx)) &&
         countsTowardSpending(tx, settings.reimbursementsCountAsExpense)
       ) {
         const value = isTimeMode
           ? getDisplayValueForTransaction(tx)
           : (tx.reportingAmount ?? tx.amount);
-        if (tx.type === 'income') {
+        if (countsAsIncomeRow(tx)) {
           agg.income += value;
         } else {
           agg.expense += value;

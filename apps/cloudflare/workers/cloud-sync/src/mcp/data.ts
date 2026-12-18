@@ -155,6 +155,7 @@ const flags = new Set([
   'is_active',
   'reimbursable',
   'counts_as_expense',
+  'counts_as_income',
   'is_self',
   'is_payer',
   'count_unbudgeted',
@@ -315,6 +316,7 @@ function validateRow(table: Table, row: Row) {
       Number(row.amount) > 0 || (row.type === 'balance_adjustment' && table === 'transactions'),
       'Invalid amount',
     );
+    check(!row.counts_as_income || (row.type === 'transfer' && !row.counts_as_expense), 'Choose one transfer reporting type');
     if (row.type === 'transfer') {
       check(
         row.account_id == null && row.account_amount == null,
@@ -583,11 +585,11 @@ function constraints({ table, id, after, op, before }: Change): Statement[] {
   if (
     (table === 'transactions' || table === 'recurring_rules') &&
     after.category_id &&
-    (op !== 'update' || before?.type !== after.type || before?.category_id !== after.category_id)
+    (op !== 'update' || before?.type !== after.type || before?.category_id !== after.category_id || before?.counts_as_income !== after.counts_as_income)
   ) {
     checks.push({
       sql: "EXISTS (SELECT 1 FROM sync_rows WHERE table_name='categories' AND row_id=? AND json_extract(data,'$.type')=?)",
-      args: [after.category_id, after.type === 'income' ? 'income' : 'expense'],
+      args: [after.category_id, after.type === 'income' || after.counts_as_income ? 'income' : 'expense'],
     });
   }
   for (const index of schema[table].unique) {

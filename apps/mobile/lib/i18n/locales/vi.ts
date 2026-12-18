@@ -1086,9 +1086,7 @@ const vi = {
         title: 'Chi tiết',
         empty: 'Thêm ghi chú dài hơn',
       },
-      transfer_expense_label: 'Tính là chi tiêu',
-      transfer_expense_tooltip:
-        'Tính khoản chuyển này là chi tiêu trong tổng, ngân sách và biểu đồ của bạn, theo danh mục bạn chọn. Tiền vẫn chuyển giữa hai tài khoản như thường.',
+      transfer_count_as: 'Tính là',
       received_amount: 'Số tiền nhận ({{currency}})',
       transfer_rate_hint: 'Để trống để quy đổi {{from}} → {{to}} theo tỷ giá mới nhất.',
       received_label: 'Đã nhận',

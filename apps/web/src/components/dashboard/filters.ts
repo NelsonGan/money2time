@@ -84,7 +84,7 @@ export function applyFilters(model: Model, filters: Filters): Model {
   const keep = (tx: Tx) => {
     const accountIds = includeAccounts ? [tx.accountId, tx.fromAccountId, tx.toAccountId] : [tx.accountId];
     if (!passes(filters.accountMode, accounts, accountIds)) return false;
-    const kind = tx.type === "transfer" && tx.countsAsExpense ? "expense" : tx.type;
+    const kind = tx.type === "transfer" && tx.earning ? "income" : tx.type === "transfer" && tx.countsAsExpense ? "expense" : tx.type;
     if (kind !== "expense" && kind !== "income") return true;
     const category = tx.categoryId ? model.categories.get(tx.categoryId) : undefined;
     const categoryIds = tx.categoryId ? [tx.categoryId, category?.parentId] : [];

@@ -106,5 +106,6 @@
   "108_clear_orphan_album_categories.ts": "8a39275d8e7607340e09738841db10a9459f74ef009b34dc17931bca25a35d11",
   "109_extra_receipts.ts": "6df6a53925ca7d3c2d62e8239bd39c0ce8c7cbae7e69d79912e3f269fb1f0dd2",
   "110_tax_claim_amounts.ts": "3a8d759d735a453f965d544c8b81492a2f2f07cbcd7ab03fce00e8800d708b23",
-  "111_drop_deleted_group_debts.ts": "8b2861dd78380b320a4f48b7185b8ba51a640c8d02ac2e9761b057ecdcf3ebc1"
+  "111_drop_deleted_group_debts.ts": "8b2861dd78380b320a4f48b7185b8ba51a640c8d02ac2e9761b057ecdcf3ebc1",
+  "112_transfer_income.ts": "0864ca1b3dafd6cc947582353d6771b0f51a6246d3de32af3d89daab19f13d10"
 }

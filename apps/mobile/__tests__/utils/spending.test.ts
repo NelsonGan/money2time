@@ -109,3 +109,26 @@ describe('toSpendingRows', () => {
     expect(toSpendingRows(rows)).toBe(rows);
   });
 });
+
+it('reports income on the receiving account without changing either transfer leg', () => {
+  const row = {
+    type: 'transfer',
+    countsAsIncome: true,
+    fromAccountId: 'a',
+    toAccountId: 'b',
+    toAccountName: 'Cash',
+    amount: 10,
+    currency: 'USD',
+    toAmount: 45,
+    reportingAmount: 44,
+  };
+  expect(countsAsExpenseRow(row)).toBe(false);
+  expect(toSpendingRows([row])[0]).toMatchObject({
+    type: 'income',
+    accountId: 'b',
+    accountName: 'Cash',
+    accountAmount: 45,
+    reportingAmount: 44,
+  });
+  expect(row).toMatchObject({ type: 'transfer', amount: 10, toAmount: 45 });
+});

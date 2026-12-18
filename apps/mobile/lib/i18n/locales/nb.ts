@@ -1089,9 +1089,7 @@ const nb = {
         title: 'Detaljer',
         empty: 'Legg til et lengre notat',
       },
-      transfer_expense_label: 'Tell som utgift',
-      transfer_expense_tooltip:
-        'Teller denne overføringen som forbruk i totalene, budsjettene og diagrammene dine, under kategorien du velger. Pengene flyttes fortsatt mellom de to kontoene som vanlig.',
+      transfer_count_as: 'Regn som',
       received_amount: 'Mottatt beløp ({{currency}})',
       transfer_rate_hint: 'La stå tomt for å regne om {{from}} → {{to}} til siste kurs.',
       received_label: 'Mottatt',

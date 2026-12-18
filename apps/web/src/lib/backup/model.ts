@@ -6,7 +6,7 @@
  *   as tombstones and the app filters them on read.
  * - Totals use the frozen main-currency snapshot, `reporting_amount ?? amount`.
  *   Only balances, items and recurring rules are converted with live rates.
- * - Spending is expenses plus transfers marked `counts_as_expense`. When
+ * - Transfers can count as spending or income in reports. When
  *   reimbursements do not count as spending, both the reimbursable expense and
  *   the income that paid it back drop out of analytics (never out of balances).
  * - A date's month is its financial month (the user's custom month start), and
@@ -239,6 +239,7 @@ export type RecurringRule = {
   endDate: string | null;
   active: boolean;
   counts: boolean;
+  countsAsIncome: boolean;
   logoId: string | null;
   categoryId: string | null;
   accountId: string | null;
@@ -574,7 +575,8 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     const reimbursementSide = (type === "expense" && !!row.reimbursable) || !!row.reimbursement_of_id;
     const excluded = !reimbursementsCount && reimbursementSide;
     const spending = (type === "expense" || countsTransfer) && !excluded;
-    const earning = type === "income" && !excluded;
+    const incomeTransfer = type === "transfer" && !countsTransfer && row.counts_as_income === 1;
+    const earning = (type === "income" || incomeTransfer) && !excluded;
     // Recurring and imported rows are stamped at exactly local midnight; that
     // is a date, not a moment anyone logged.
     const hasTime =
@@ -593,7 +595,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       originalAmount: row.amount,
       ...(row.reporting_currency === currency && row.fx_rate ? { reportingRate: row.fx_rate } : {}),
       currency: row.currency || currency,
-      accountId: countsTransfer ? (row.from_account_id ?? null) : (row.account_id ?? null),
+      accountId: incomeTransfer ? (row.to_account_id ?? null) : countsTransfer ? (row.from_account_id ?? null) : (row.account_id ?? null),
       fromAccountId: row.from_account_id ?? null,
       toAccountId: row.to_account_id ?? null,
       categoryId: row.category_id && categories.has(row.category_id) ? row.category_id : null,
@@ -848,6 +850,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       nextRun: parseLocalDate(row.next_run_date ?? null),
       endDate: row.end_date ?? null,
       active: row.is_active !== 0,
+      countsAsIncome: row.type === "transfer" && row.counts_as_income === 1 && row.counts_as_expense !== 1,
       counts: row.type === "expense" || (row.type === "transfer" && row.counts_as_expense === 1),
       logoId: row.logo_id ?? null,
       categoryId: row.category_id ?? null,

@@ -21,6 +21,7 @@ export function affectsAmounts({ table, op, before, after }: Change) {
       'reporting_amount',
       'fx_rate',
       'counts_as_expense',
+      'counts_as_income',
     ].some((key) => before?.[key] !== after[key])
   );
 }
@@ -83,7 +84,7 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
         check(Number(row.to_amount) > 0, 'Supply to_amount in ' + destination);
       else
         check(row.to_amount == null || row.to_amount === amount, 'Check same-currency to_amount');
-      if (!row.counts_as_expense) continue;
+      if (!row.counts_as_expense && !row.counts_as_income) continue;
     }
     if (!transfer && currency) {
       if (currency === row.currency)

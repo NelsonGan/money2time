@@ -1091,9 +1091,7 @@ const es = {
         title: 'Detalles',
         empty: 'Añade una nota más larga',
       },
-      transfer_expense_label: 'Contar como gasto',
-      transfer_expense_tooltip:
-        'Cuenta esta transferencia como gasto en tus totales, presupuestos y gráficos, bajo la categoría que elijas. El dinero sigue moviéndose entre las dos cuentas como siempre.',
+      transfer_count_as: 'Contar como',
       received_amount: 'Importe recibido ({{currency}})',
       transfer_rate_hint: 'Déjalo en blanco para convertir {{from}} → {{to}} al tipo más reciente.',
       received_label: 'Recibido',

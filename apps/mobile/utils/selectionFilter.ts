@@ -1,4 +1,5 @@
 import type { Transaction } from '~/types';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 
 /**
  * How a filter reads the ids picked for it.
@@ -90,11 +91,11 @@ export function applyTransactionSelectionFilters<T extends FilterableTransaction
       ? [transaction.accountId, transaction.fromAccountId, transaction.toAccountId]
       : [transaction.accountId];
     if (!passesSelectionFilter(filters.accountMode, accounts, accountIds)) return false;
-    if (transaction.type !== 'expense' && transaction.type !== 'income') return true;
+    if (!countsAsExpenseRow(transaction) && !countsAsIncomeRow(transaction)) return true;
     const categoryIds = transaction.categoryId
       ? [transaction.categoryId, parentIdByCategoryId.get(transaction.categoryId)]
       : [];
-    return transaction.type === 'expense'
+    return countsAsExpenseRow(transaction)
       ? passesSelectionFilter(filters.expenseCategoryMode, expenseCategories, categoryIds)
       : passesSelectionFilter(filters.incomeCategoryMode, incomeCategories, categoryIds);
   });

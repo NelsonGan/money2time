@@ -405,6 +405,7 @@ import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
@@ -2149,21 +2150,21 @@ function applyTransactionFilters(
       }
     }
 
-    if (transaction.type === 'income' && hasIncomeCategoryFilter) {
+    if (countsAsIncomeRow(transaction) && hasIncomeCategoryFilter) {
       if (!matchesIncludedCategory(transaction, filters.incomeCategoryId as string)) continue;
     }
-    if (transaction.type === 'expense' && hasExpenseCategoryFilter) {
+    if (countsAsExpenseRow(transaction) && hasExpenseCategoryFilter) {
       if (!matchesIncludedCategory(transaction, filters.expenseCategoryId as string)) continue;
     }
     if (
-      transaction.type === 'income' &&
+      countsAsIncomeRow(transaction) &&
       hasExcludedIncomeCategoryFilter &&
       matchesExcludedCategory(transaction, excludedIncomeCategoryIdSet)
     ) {
       continue;
     }
     if (
-      transaction.type === 'expense' &&
+      countsAsExpenseRow(transaction) &&
       hasExcludedExpenseCategoryFilter &&
       matchesExcludedCategory(transaction, excludedExpenseCategoryIdSet)
     ) {
@@ -2173,7 +2174,7 @@ function applyTransactionFilters(
       !hasIncomeCategoryFilter &&
       !hasExpenseCategoryFilter &&
       hasCategoryFilter &&
-      (transaction.type === 'income' || transaction.type === 'expense') &&
+      (countsAsIncomeRow(transaction) || countsAsExpenseRow(transaction)) &&
       !matchesIncludedCategory(transaction, filters.categoryId as string)
     ) {
       continue;
@@ -2481,13 +2482,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // frozen reporting figure, because that is the number every expense
       // total reads. Without it a foreign-currency loan repayment would be
       // counted at face value in the reporting currency.
-      countsAsExpense = false,
+      countTransfer = false,
     ): {
       reportingCurrency: string | null;
       reportingAmount: number | null;
       fxRate: number | null;
     } => {
-      if ((type === 'transfer' && !countsAsExpense) || type === 'balance_adjustment') {
+      if ((type === 'transfer' && !countTransfer) || type === 'balance_adjustment') {
         return { reportingCurrency: null, reportingAmount: null, fxRate: null };
       }
       const reporting = reportingCurrencyRef.current;
@@ -4008,7 +4009,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         input.type,
         normalizedAmount,
         input.currency,
-        input.countsAsExpense ?? false,
+        !!(input.countsAsExpense || input.countsAsIncome),
       );
       // Freeze the account-currency value when the entry currency differs from
       // the account's own currency (e.g. spending EUR from an MYR account via the
@@ -4071,6 +4072,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reimbursementTransactionId: normalizedInput.reimbursementTransactionId ?? null,
         reimbursementOfId: normalizedInput.reimbursementOfId ?? null,
         countsAsExpense: normalizedInput.countsAsExpense ?? false,
+        countsAsIncome: normalizedInput.countsAsIncome ?? false,
         feeOfId: normalizedInput.feeOfId ?? null,
         dayOrder: null,
         createdBy: normalizedInput.createdBy,
@@ -4430,13 +4432,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // totals with nothing on screen to explain why. An explicit
         // `countsAsExpense` in the input is the caller's decision and wins.
         if (
-          currentTransaction?.countsAsExpense &&
+          (currentTransaction?.countsAsExpense || currentTransaction?.countsAsIncome) &&
           !('countsAsExpense' in normalizedInput) &&
+          !('countsAsIncome' in normalizedInput) &&
           (('type' in normalizedInput && normalizedInput.type !== 'transfer') ||
             ('toAccountId' in normalizedInput &&
               normalizedInput.toAccountId !== currentTransaction.toAccountId))
         ) {
-          normalizedInput = { ...normalizedInput, countsAsExpense: false };
+          normalizedInput = { ...normalizedInput, countsAsExpense: false, countsAsIncome: false };
         }
         // A caller that says nothing about the count but carries
         // `categoryId: null` (a transfer save from a surface with no category
@@ -4446,9 +4449,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // stopped being counted falls through, since the clear above set the
         // flag false.
         if (
-          currentTransaction?.countsAsExpense &&
+          (currentTransaction?.countsAsExpense || currentTransaction?.countsAsIncome) &&
           currentTransaction.categoryId &&
-          normalizedInput.countsAsExpense !== false &&
+          !('countsAsExpense' in normalizedInput || 'countsAsIncome' in normalizedInput) &&
           'categoryId' in normalizedInput &&
           normalizedInput.categoryId == null
         ) {
@@ -4459,26 +4462,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // A counted transfer needs one too: the reporting figure is the number
         // every expense total reads.
         const affectsSnapshot =
-          ('amount' in normalizedInput || 'currency' in normalizedInput) &&
+          ('amount' in normalizedInput ||
+            'currency' in normalizedInput ||
+            'countsAsIncome' in normalizedInput ||
+            'countsAsExpense' in normalizedInput) &&
           !('reportingAmount' in normalizedInput);
         const effectiveType = normalizedInput.type ?? currentTransaction?.type ?? 'expense';
-        const effectiveCountsAsExpense =
-          'countsAsExpense' in normalizedInput
-            ? !!normalizedInput.countsAsExpense
-            : !!currentTransaction?.countsAsExpense;
-        const isCountedTransferRow = effectiveType === 'transfer' && effectiveCountsAsExpense;
-        if (affectsSnapshot && (effectiveType !== 'transfer' || isCountedTransferRow)) {
+        const counted = !!(
+          (normalizedInput.countsAsExpense ?? currentTransaction?.countsAsExpense) ||
+          (normalizedInput.countsAsIncome ?? currentTransaction?.countsAsIncome)
+        );
+        if (
+          affectsSnapshot &&
+          (effectiveType !== 'transfer' ||
+            counted ||
+            currentTransaction?.countsAsIncome ||
+            currentTransaction?.countsAsExpense)
+        ) {
           const nextAmount = normalizedInput.amount ?? currentTransaction?.amount ?? 0;
           const nextCurrency =
             normalizedInput.currency ??
             currentTransaction?.currency ??
             reportingCurrencyRef.current;
-          const snap = buildSnapshot(
-            effectiveType,
-            nextAmount,
-            nextCurrency,
-            effectiveCountsAsExpense,
-          );
+          const snap = buildSnapshot(effectiveType, nextAmount, nextCurrency, counted);
           normalizedInput = {
             ...normalizedInput,
             reportingCurrency: snap.reportingCurrency,

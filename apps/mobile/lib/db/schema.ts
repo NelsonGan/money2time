@@ -167,6 +167,7 @@ export const transactionsTable = sqliteTable('transactions', {
   // Analytics only: balances and asset history always count the row as the
   // transfer it is. See utils/spending.ts.
   countsAsExpense: integer('counts_as_expense', { mode: 'boolean' }).notNull().default(false),
+  countsAsIncome: integer('counts_as_income', { mode: 'boolean' }).notNull().default(false),
   // On the expense row of a fee charged on a transfer: the transfer it was
   // charged on (migration 085). The fee is an ordinary expense otherwise.
   feeOfId: text('fee_of_id'),
@@ -233,6 +234,7 @@ export const recurringRulesTable = sqliteTable('recurring_rules', {
   isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
   // Stamped onto every transfer this rule generates. Loan auto-repayment only.
   countsAsExpense: integer('counts_as_expense', { mode: 'boolean' }).notNull().default(false),
+  countsAsIncome: integer('counts_as_income', { mode: 'boolean' }).notNull().default(false),
   // Set on an instalment plan only (migration 078): the number of payments,
   // their total and the first payment's date. Null on an ordinary rule.
   instalmentCount: integer('instalment_count'),

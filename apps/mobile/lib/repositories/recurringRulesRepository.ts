@@ -82,6 +82,7 @@ export interface CreateRecurringRuleInput {
    * only; see `utils/spending.ts`.
    */
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
   /**
    * Shared ledgers: the account the rule's entries belong to (null = the
    * ledger's owner). Left out, a new rule is this phone's account when it is
@@ -461,6 +462,7 @@ class RecurringRulesRepository {
         endDate: toStoredDateOrNull(input.endDate),
         isActive: input.isActive ?? true,
         countsAsExpense: input.countsAsExpense ?? false,
+        countsAsIncome: input.countsAsIncome ?? false,
         instalmentCount: input.instalmentCount ?? null,
         instalmentTotal: input.instalmentTotal ?? null,
         instalmentStartDate: input.instalmentStartDate ? ruleDay(input.instalmentStartDate) : null,
@@ -1009,7 +1011,7 @@ class RecurringRulesRepository {
               // the same snapshot an expense would, and carries the rule's
               // category so it lands in the breakdown and depletes a budget line.
               // An ordinary transfer keeps the nulls it has always had.
-              const counted = rule.countsAsExpense;
+              const counted = rule.countsAsExpense || rule.countsAsIncome;
               const snapshot = counted
                 ? convert(rule.amount, rule.currency, reporting, rateTable)
                 : null;
@@ -1031,7 +1033,8 @@ class RecurringRulesRepository {
                 toAccountId: rule.toAccountId,
                 categoryId: counted ? rule.categoryId : null,
                 note: rule.note,
-                countsAsExpense: counted,
+                countsAsExpense: rule.countsAsExpense,
+                countsAsIncome: rule.countsAsIncome,
               };
               const transferId = recurringRunTransactionId(rule.id, cursor);
               const fee = transferFeeRunInput(rule, context, cursor, transferId, feeNote);

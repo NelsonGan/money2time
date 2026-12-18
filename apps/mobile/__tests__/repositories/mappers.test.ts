@@ -422,6 +422,7 @@ describe('toTransaction', () => {
       recurrenceParentId: null,
       sentiment: 'neutral',
       countsAsExpense: 1,
+      countsAsIncome: 0,
       ...STAMPS,
     } as any);
     expect(transaction.countsAsExpense).toBe(true);
@@ -1029,6 +1030,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       reimbursementTransactionId: 't9',
       reimbursementOfId: null,
       countsAsExpense: 1,
+      countsAsIncome: 0,
       dayOrder: 1234,
       instalmentRuleId: 'plan1',
       instalmentNumber: 4,
@@ -1087,6 +1089,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       reimbursementTransactionId: null,
       reimbursementOfId: null,
       countsAsExpense: 0,
+      countsAsIncome: 0,
       dayOrder: null,
       instalmentRuleId: null,
       instalmentNumber: null,
@@ -1273,6 +1276,7 @@ describe('createTransactionAssembler', () => {
       place_id: null,
       place_category: null,
       extra_receipt_uris: '["receipts/2.pdf"]',
+      counts_as_income: 1,
     };
     expect(Object.keys(sparse)).toEqual(sparseColumns);
     const sparseById = new Map([['t1', ['t1', ...sparseColumns.map((column) => sparse[column])]]]);

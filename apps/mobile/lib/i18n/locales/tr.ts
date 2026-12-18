@@ -1088,9 +1088,7 @@ const tr = {
         title: 'Ayrıntılar',
         empty: 'Daha uzun bir not ekleyin',
       },
-      transfer_expense_label: 'Gider olarak say',
-      transfer_expense_tooltip:
-        'Bu transferi seçtiğin kategori altında toplamlarında, bütçelerinde ve grafiklerinde gider olarak sayar. Para iki hesap arasında her zamanki gibi hareket eder.',
+      transfer_count_as: 'Şu şekilde say',
       received_amount: 'Alınan tutar ({{currency}})',
       transfer_rate_hint: 'En güncel kurla {{from}} → {{to}} dönüştürmek için boş bırakın.',
       received_label: 'Alınan',

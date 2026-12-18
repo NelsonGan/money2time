@@ -1179,15 +1179,11 @@ export interface Transaction {
    */
   reimbursementOfId: string | null;
   /**
-   * A transfer the user asked to be counted as spending — today only a loan
-   * repayment made while the loan's "count instalment as expense" toggle is
-   * on. Stamped at write time, never derived, so flipping the toggle later
-   * cannot rewrite totals the user has already read.
-   *
-   * Analytics only. Account balances, statement periods and asset history
-   * always treat the row as the transfer it is. See `utils/spending.ts`.
+   * Mutually exclusive reporting choices. Both default to false. Balances
+   * and statements always use the underlying transfer (see utils/spending).
    */
   countsAsExpense: boolean;
+  countsAsIncome?: boolean;
   /**
    * On a transfer fee's expense row, the transfer it was charged on. The fee
    * is an ordinary expense on the account that paid it, so balances and
@@ -1630,6 +1626,7 @@ export interface RecurringTransactionRule {
    * counts as spending without the engine reading the account back.
    */
   countsAsExpense: boolean;
+  countsAsIncome?: boolean;
   /**
    * Set on an instalment plan only (null on every ordinary rule): how many
    * payments the plan has, what they add up to, and when the first one falls.

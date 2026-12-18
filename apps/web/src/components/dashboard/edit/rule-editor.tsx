@@ -1,5 +1,6 @@
 "use client";
 
+import { TransferReporting } from "./transfer-reporting";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
@@ -14,7 +15,6 @@ import { AccountLogo, CategoryGlyph, ClayImg, Segmented, Select, SubscriptionLog
 import {
   AccountPickerSheet,
   CategoryPickerSheet,
-  CheckRow,
   DAY_MAX,
   DAY_MIN,
   EditBlocked,
@@ -59,6 +59,7 @@ type Draft = {
   categoryId: string | null;
   /** A transfer rule counted as spending, as the app's Count as expense switch. */
   countsAsExpense: boolean;
+  countsAsIncome: boolean;
   note: string;
   name: string;
   /** The logo the user picked; ignored while `logoManual` is false. */
@@ -97,11 +98,11 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
   const initial = useMemo<Draft>(() => {
     if (rule) {
       const type: RuleType = rule.type === "income" || rule.type === "transfer" ? rule.type : "expense";
-      // As the app's `ownTransferRuleReporting`: a transfer rule's own Count as
-      // expense setting; none when its flag and category are a loan's (or its
+      // As the app's `ownTransferRuleReporting`: a transfer rule's own reporting
+      // choice; none when its flag and category are a loan's (or its
       // destination is gone), so pointing it elsewhere starts it uncounted.
       const ruleTo = rule.toAccountId ? model.accountById.get(rule.toAccountId) : undefined;
-      const ownCounted = type === "transfer" && rule.counts && !!ruleTo && ruleTo.type !== "loan";
+      const ownCounted = type === "transfer" && (rule.counts || rule.countsAsIncome) && !!ruleTo && ruleTo.type !== "loan";
       const cadence = recurrenceFrequencyOf(isRepeatingPattern(rule.pattern) ? rule.pattern : "monthly", rule.interval || 1);
       return {
         type,
@@ -112,7 +113,8 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
         fromAccountId: type === "transfer" ? rule.fromAccountId : null,
         toAccountId: type === "transfer" ? rule.toAccountId : null,
         categoryId: type === "transfer" ? (ownCounted ? rule.categoryId : null) : rule.categoryId,
-        countsAsExpense: ownCounted,
+        countsAsExpense: ownCounted && rule.counts,
+        countsAsIncome: ownCounted && rule.countsAsIncome,
         note: rule.note,
         name: rule.name,
         logoId: rule.logoId,
@@ -135,6 +137,7 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
       toAccountId: null,
       categoryId: null,
       countsAsExpense: false,
+      countsAsIncome: false,
       note: "",
       name: "",
       logoId: null,
@@ -200,6 +203,7 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
       type: next,
       categoryId: keepCategory ? draft.categoryId : null,
       countsAsExpense: false,
+      countsAsIncome: false,
       accountId: next === "transfer" ? null : (account?.id ?? from?.id ?? base?.id ?? null),
       currency: next === "transfer" || account ? draft.currency : ((from ?? base)?.currency ?? draft.currency),
       fromAccountId: next === "transfer" ? (from?.id ?? account?.id ?? base?.id ?? null) : null,
@@ -233,7 +237,8 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
       // loan's rule follows the loan.
       if (offersCounted) {
         out.countsAsExpense = draft.countsAsExpense;
-        out.categoryId = draft.countsAsExpense ? draft.categoryId : null;
+        if (link.incomeTransfers) out.countsAsIncome = draft.countsAsIncome;
+        out.categoryId = draft.countsAsExpense || draft.countsAsIncome ? draft.categoryId : null;
       }
     }
     if (!rule) return out;
@@ -250,6 +255,7 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
       isActive: initial.active,
       accountId: initial.accountId,
       categoryId: initial.categoryId,
+      countsAsIncome: initial.type === "transfer" ? initial.countsAsIncome : undefined,
       countsAsExpense: initial.type === "transfer" ? initial.countsAsExpense : undefined,
       currency: initial.type === "transfer" ? null : initial.currency,
       fromAccountId: initial.fromAccountId,
@@ -413,17 +419,14 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
                 {touched && missing.same ? req(true, t("differentAccount")) : req(missing.from || missing.to)}
                 {offersCounted ? (
                   <>
-                    <CheckRow
-                      checked={draft.countsAsExpense}
-                      onChange={(countsAsExpense) => {
-                        set({ countsAsExpense });
-                        // As in the app, counting it asks which spending it is.
-                        if (countsAsExpense && !draft.categoryId) setPicker("transferCategory");
+                    <TransferReporting
+                      value={draft.countsAsIncome ? "income" : draft.countsAsExpense ? "expense" : "none"}
+                      onChange={(choice) => {
+                        set({ countsAsExpense: choice === "expense", countsAsIncome: choice === "income", categoryId: null });
+                        if (choice !== "none") setPicker("transferCategory");
                       }}
-                      label={t("countAsExpense")}
-                      hint={t("countAsExpenseHint")}
                     />
-                    {draft.countsAsExpense ? (
+                    {draft.countsAsExpense || draft.countsAsIncome ? (
                       <PickerRow
                         label={t("categoryLabel")}
                         value={categoryLabel(model, draft.categoryId)}
@@ -560,7 +563,7 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
       {picker === "account" ? <AccountPickerSheet value={draft.accountId} onClose={() => setPicker(null)} onChange={(id) => set({ accountId: id, currency: model.accountById.get(id)?.currency ?? draft.currency })} /> : null}
       {picker === "from" ? <AccountPickerSheet value={draft.fromAccountId} disabledId={draft.toAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ fromAccountId: id })} /> : null}
       {picker === "to" ? <AccountPickerSheet value={draft.toAccountId} disabledId={draft.fromAccountId} onClose={() => setPicker(null)} onChange={(id) => set({ toAccountId: id })} /> : null}
-      {picker === "transferCategory" ? <CategoryPickerSheet type="expense" value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} /> : null}
+      {picker === "transferCategory" ? <CategoryPickerSheet type={draft.countsAsIncome ? "income" : "expense"} value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} /> : null}
       {picker === "category" && flow ? <CategoryPickerSheet type={type as "expense" | "income"} value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} /> : null}
       {picker === "logo" ? (
         <LogoPickerSheet

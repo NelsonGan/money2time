@@ -26,6 +26,7 @@ export type TxFields = {
   sentiment?: Sentiment;
   reimbursable?: boolean;
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
 };
 
 export type AccountFields = {
@@ -73,6 +74,7 @@ export type RuleFields = {
    * to a phone that names `counted-transfer-rules` (an older app refuses it).
    */
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
   note?: string;
   logoId?: string | null;
   pattern?: "daily" | "weekly" | "monthly" | "yearly";

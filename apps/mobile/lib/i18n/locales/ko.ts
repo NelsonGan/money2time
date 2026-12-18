@@ -1082,9 +1082,7 @@ const ko = {
         title: '상세',
         empty: '긴 메모 추가',
       },
-      transfer_expense_label: '지출로 계산',
-      transfer_expense_tooltip:
-        '이 이체를 선택한 카테고리의 지출로 합계, 예산, 차트에 반영합니다. 두 계좌 사이의 자금 이동은 평소처럼 이루어집니다.',
+      transfer_count_as: '집계 방식',
       received_amount: '받는 금액 ({{currency}})',
       transfer_rate_hint: '비워 두면 최신 환율로 {{from}} → {{to}}(으)로 환산합니다.',
       received_label: '받음',

@@ -1,12 +1,28 @@
-import { FileText, Images, MapPin, Tag, Undo2, Wallet } from 'lucide-react-native';
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  Check,
+  FileText,
+  Images,
+  MapPin,
+  Tag,
+  Undo2,
+  Wallet,
+  X,
+} from 'lucide-react-native';
 import React from 'react';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { BelongsToPicker } from '~/features/sharedLedgers/components/BelongsToPicker';
 import type { LedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
+import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 import type { TransactionType } from '~/types';
 
 import { OptionRow, OptionsCard } from './OptionRow';
@@ -25,9 +41,8 @@ interface TransactionOptionsCardProps {
   reimbursable: boolean;
   isReimbursed: boolean;
   onToggleReimbursable: () => void;
-  /** Transfers: counted as spending, and the category it is filed under. */
-  countsAsExpense: boolean;
-  onToggleCountsAsExpense: () => void;
+  reporting: TransferReportingChoice;
+  onPickReporting: () => void;
   category: { name: string; icon: string | null | undefined } | null;
   onPickCategory: () => void;
   /**
@@ -58,8 +73,8 @@ export function TransactionOptionsCard({
   reimbursable,
   isReimbursed,
   onToggleReimbursable,
-  countsAsExpense,
-  onToggleCountsAsExpense,
+  reporting,
+  onPickReporting,
   category,
   onPickCategory,
   location,
@@ -144,19 +159,9 @@ export function TransactionOptionsCard({
         />
       ) : null}
       {type === 'transfer' ? (
-        <OptionRow
-          divider
-          icon={<Wallet {...tile} />}
-          label={I18n.t('transactions.editor.transfer_expense_label')}
-          info={{
-            title: I18n.t('transactions.editor.transfer_expense_label'),
-            tooltip: I18n.t('transactions.editor.transfer_expense_tooltip'),
-          }}
-          switchValue={countsAsExpense}
-          onToggle={onToggleCountsAsExpense}
-        />
+        <TransferReportingRow value={reporting} onPress={onPickReporting} />
       ) : null}
-      {type === 'transfer' && countsAsExpense ? (
+      {type === 'transfer' && reporting !== 'none' ? (
         /* The category a counted transfer is filed under: a row rather than the
            page's category grid, since a transfer's page has no category slot. */
         <OptionRow
@@ -178,5 +183,107 @@ export function TransactionOptionsCard({
         />
       ) : null}
     </OptionsCard>
+  );
+}
+
+export type TransferReportingChoice = 'none' | 'expense' | 'income';
+
+function reportingLabel(value: TransferReportingChoice) {
+  return I18n.t(
+    value === 'none'
+      ? 'common.none'
+      : value === 'expense'
+        ? 'categories.expense'
+        : 'categories.income',
+  );
+}
+
+export function TransferReportingRow({
+  value,
+  onPress,
+}: {
+  value: TransferReportingChoice;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  const label = reportingLabel(value);
+  return (
+    <OptionRow
+      divider
+      icon={<Wallet size={16} color={colors.primary} />}
+      label={I18n.t('transactions.editor.transfer_count_as')}
+      accessibilityValue={label}
+      value={
+        <Text variant="body" tone="muted" numberOfLines={1} className="shrink">
+          {label}
+        </Text>
+      }
+      onPress={onPress}
+    />
+  );
+}
+
+export function TransferReportingChoices({
+  value,
+  onChange,
+  onClose,
+}: {
+  value: TransferReportingChoice;
+  onChange: (choice: TransferReportingChoice) => void;
+  onClose: () => void;
+}) {
+  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const column = useSheetColumnStyle({ onTablet: true });
+  const options = [
+    { key: 'none', Icon: ArrowLeftRight, color: colors.textMuted },
+    { key: 'expense', Icon: ArrowUpRight, color: colors.error },
+    { key: 'income', Icon: ArrowDownLeft, color: colors.success },
+  ] as const;
+  return (
+    <Pressable accessible={false} className="flex-1 justify-end bg-black/40" onPress={onClose}>
+      <Pressable
+        accessible={false}
+        onPress={(event) => event.stopPropagation()}
+        style={[column, { paddingBottom: Math.max(insets.bottom, 16) }]}
+        className="rounded-t-[28px] bg-card px-4 pt-4"
+      >
+        <View className="flex-row items-center justify-between px-1 pb-3">
+          <Text variant="subheading">{I18n.t('transactions.editor.transfer_count_as')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('common.close')}
+            onPress={onClose}
+            hitSlop={8}
+            className="h-9 w-9 items-center justify-center rounded-full bg-secondary/50"
+          >
+            <X size={18} color={colors.textMuted} />
+          </Pressable>
+        </View>
+        {options.map(({ key, Icon, color }) => {
+          const selected = key === value;
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              accessibilityLabel={reportingLabel(key)}
+              onPress={() => {
+                void triggerHaptic('selection');
+                if (selected) onClose();
+                else onChange(key);
+              }}
+              className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl px-3 py-2 active:opacity-70 ${selected ? 'bg-primary/10' : ''}`}
+            >
+              <Icon size={19} color={color} />
+              <Text variant="body" className="flex-1">
+                {reportingLabel(key)}
+              </Text>
+              {selected ? <Check size={19} color={colors.primary} /> : null}
+            </Pressable>
+          );
+        })}
+      </Pressable>
+    </Pressable>
   );
 }

@@ -1092,9 +1092,7 @@ const pl = {
         title: 'Szczegóły',
         empty: 'Dodaj dłuższą notatkę',
       },
-      transfer_expense_label: 'Licz jako wydatek',
-      transfer_expense_tooltip:
-        'Liczy ten przelew jako wydatek w podsumowaniach, budżetach i wykresach, w wybranej kategorii. Pieniądze nadal przechodzą między dwoma kontami jak zwykle.',
+      transfer_count_as: 'Uwzględnij jako',
       received_amount: 'Otrzymana kwota ({{currency}})',
       transfer_rate_hint: 'Pozostaw puste, aby przeliczyć {{from}} → {{to}} po najnowszym kursie.',
       received_label: 'Otrzymano',
