@@ -15,8 +15,6 @@ interface ProTrendPreviewOverlayProps {
 export function ProTrendPreviewOverlay({ onUpgrade }: ProTrendPreviewOverlayProps) {
   const tc = useThemeColors();
 
-  // Keep the locked chart static. Entering animations and animated mascots
-  // set up worklets synchronously when the user first opens Insights.
   return (
     <View className="items-center justify-center px-8 py-16 relative overflow-hidden">
       <View

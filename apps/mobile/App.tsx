@@ -351,7 +351,6 @@ interface ActivityBreakdownInsightRequest {
   customEnd?: string;
   customStart?: string;
   periodPreset?: ActivityInsightPeriodPreset;
-  token: number;
 }
 
 interface ActivityInsightOpenOptions {
@@ -937,15 +936,14 @@ function MainShellScreen({
   );
   const openActivityBreakdownInsight = useCallback(
     (insightType: ActivityInsightType, monthKey: string, options?: ActivityInsightOpenOptions) => {
-      setActivityBreakdownInsightRequest((previous) => ({
+      setActivityBreakdownInsightRequest({
         insightType,
         monthKey,
         anchorDateKey: options?.anchorDateKey,
         customEnd: options?.customEnd,
         customStart: options?.customStart,
         periodPreset: options?.periodPreset,
-        token: (previous?.token ?? 0) + 1,
-      }));
+      });
       setActiveTab('insights');
     },
     [],
@@ -1271,6 +1269,9 @@ function MainShellScreen({
     previousActiveTabRef.current = activeTab;
 
     if (previousTab === activeTab) return;
+    // A shortcut belongs to this visit. A remount after a ledger change or
+    // removing Insights from the bar must not replay it.
+    if (previousTab === 'insights') setActivityBreakdownInsightRequest(null);
     if (activeTab === 'insights') {
       recordInsightsView();
     }
