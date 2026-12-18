@@ -1091,9 +1091,7 @@ const fr = {
         title: 'Détails',
         empty: 'Ajouter une note plus longue',
       },
-      transfer_expense_label: 'Compter comme dépense',
-      transfer_expense_tooltip:
-        "Compte ce virement comme une dépense dans vos totaux, budgets et graphiques, dans la catégorie choisie. L'argent est toujours transféré entre les deux comptes comme d'habitude.",
+      transfer_count_as: 'Comptabiliser comme',
       received_amount: 'Montant reçu ({{currency}})',
       transfer_rate_hint: 'Laissez vide pour convertir {{from}} → {{to}} au dernier taux.',
       received_label: 'Reçu',

@@ -1,5 +1,6 @@
 "use client";
 
+import { TransferReporting } from "./transfer-reporting";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
@@ -77,6 +78,7 @@ type Draft = {
   sentiment: Sentiment;
   reimbursable: boolean;
   countsAsExpense: boolean;
+  countsAsIncome: boolean;
 };
 
 const TYPE_TINT: Record<TxType, string> = {
@@ -146,6 +148,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
         sentiment: tx.sentiment,
         reimbursable: tx.reimbursable,
         countsAsExpense: tx.countsAsExpense,
+        countsAsIncome: tx.type === "transfer" && tx.earning,
       };
     }
     const account = entryAccount(model);
@@ -164,6 +167,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
       sentiment: "neutral",
       reimbursable: false,
       countsAsExpense: false,
+      countsAsIncome: false,
     };
   }, [tx, model, f.locale]);
 
@@ -173,7 +177,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
     setDraft((current) => ({ ...current, ...patch }));
   };
   const [picker, setPicker] = useState<"account" | "from" | "to" | "transferCategory" | null>(null);
-  const [options, setOptions] = useState(() => Boolean(tx && (tx.details || tx.reimbursable || tx.countsAsExpense)));
+  const [options, setOptions] = useState(() => Boolean(tx && (tx.details || tx.reimbursable || tx.countsAsExpense || (tx.type === "transfer" && tx.earning))));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [touched, setTouched] = useState(false);
 
@@ -265,6 +269,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
       currency: next === "transfer" ? draft.currency : (account ?? from ?? base)?.currency ?? model.currency,
       sentiment: next === "expense" ? draft.sentiment : "neutral",
       reimbursable: next === "expense" ? draft.reimbursable : false,
+      countsAsIncome: next === "transfer" ? draft.countsAsIncome : false,
       countsAsExpense: next === "transfer" ? draft.countsAsExpense : false,
     });
   };
@@ -290,7 +295,8 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
       out.fromAccountId = draft.fromAccountId;
       out.toAccountId = draft.toAccountId;
       out.countsAsExpense = draft.countsAsExpense;
-      out.categoryId = draft.countsAsExpense ? draft.categoryId : null;
+      if (link.incomeTransfers) out.countsAsIncome = draft.countsAsIncome;
+      out.categoryId = draft.countsAsExpense || draft.countsAsIncome ? draft.categoryId : null;
       const received = cross ? evaluateAmount(draft.toAmount, f.locale) : null;
       // Empty or 0 means "convert at the rate", as the app reads it: never a real 0.
       out.toAmount = received !== null && received > 0 ? received : null;
@@ -310,6 +316,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
       fromAccountId: initial.fromAccountId,
       toAccountId: initial.toAccountId,
       countsAsExpense: initial.countsAsExpense,
+      countsAsIncome: initial.countsAsIncome,
       toAmount: evaluateAmount(initial.toAmount, f.locale),
     };
     const changed: Record<string, unknown> = {};
@@ -516,7 +523,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
                 aria-label={t("options")}
                 title={t("options")}
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
-                  options || draft.details || draft.reimbursable || draft.countsAsExpense ? "border-primary/40 bg-primary/15 text-primary-dark" : "border-border bg-background-subtle/60 text-foreground-soft"
+                  options || draft.details || draft.reimbursable || draft.countsAsExpense || draft.countsAsIncome ? "border-primary/40 bg-primary/15 text-primary-dark" : "border-border bg-background-subtle/60 text-foreground-soft"
                 }`}
               >
                 <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
@@ -655,17 +662,14 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
               ) : null}
               {type === "transfer" ? (
                 <>
-                  <CheckRow
-                    checked={draft.countsAsExpense}
-                    onChange={(countsAsExpense) => {
-                      set({ countsAsExpense });
-                      // As in the app, counting it asks which spending it is.
-                      if (countsAsExpense && !draft.categoryId) setPicker("transferCategory");
+                  <TransferReporting
+                    value={draft.countsAsIncome ? "income" : draft.countsAsExpense ? "expense" : "none"}
+                    onChange={(choice) => {
+                      set({ countsAsExpense: choice === "expense", countsAsIncome: choice === "income", categoryId: null });
+                      if (choice !== "none") setPicker("transferCategory");
                     }}
-                    label={t("countAsExpense")}
-                    hint={t("countAsExpenseHint")}
                   />
-                  {draft.countsAsExpense ? (
+                  {draft.countsAsExpense || draft.countsAsIncome ? (
                     <button type="button" onClick={() => setPicker("transferCategory")} className="flex w-full items-center justify-between rounded-2xl bg-background-subtle/70 px-4 py-2.5 text-left text-[14px] font-bold text-foreground">
                       <span className="truncate">{categoryLabel(model, draft.categoryId) ?? t("categoryLabel")}</span>
                       <span aria-hidden="true">›</span>
@@ -709,7 +713,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
         />
       ) : null}
       {picker === "transferCategory" ? (
-        <CategoryPickerSheet type="expense" value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} />
+        <CategoryPickerSheet type={draft.countsAsIncome ? "income" : "expense"} value={draft.categoryId} onChange={(id) => set({ categoryId: id })} onClose={() => setPicker(null)} />
       ) : null}
     </Sheet>
   );

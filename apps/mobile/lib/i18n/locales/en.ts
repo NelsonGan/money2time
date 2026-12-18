@@ -1069,9 +1069,7 @@ const en = {
         title: 'Details',
         empty: 'Add a longer note',
       },
-      transfer_expense_label: 'Count as expense',
-      transfer_expense_tooltip:
-        'Counts this transfer as spending in your totals, budgets and charts, filed under the category you pick. The money still moves between the two accounts as usual.',
+      transfer_count_as: 'Count as',
       transfer_fee: {
         chip_label: 'Fee',
         chip_active: 'Fee {{amount}}',

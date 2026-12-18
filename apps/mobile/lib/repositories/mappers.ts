@@ -745,6 +745,7 @@ export function toTransaction(row: TransactionRow): Transaction {
     reimbursementTransactionId: row.reimbursementTransactionId ?? null,
     reimbursementOfId: row.reimbursementOfId ?? null,
     countsAsExpense: !!row.countsAsExpense,
+    countsAsIncome: !!row.countsAsIncome,
     feeOfId: row.feeOfId ?? null,
     dayOrder: row.dayOrder ?? null,
     instalmentRuleId: row.instalmentRuleId ?? null,
@@ -834,7 +835,7 @@ export const TRANSACTION_RAW_COLUMNS_SQL = `
   t.instalment_rule_id, t.instalment_number, t.created_by, t.member_id, t.fee_of_id,
   t.album_group_id, t.album_category, t.album_category_name, t.album_category_icon,
   t.latitude, t.longitude, t.place_name, t.place_address, t.place_id, t.place_category,
-  t.extra_receipt_uris`;
+  t.extra_receipt_uris, t.counts_as_income`;
 
 type RawValue = string | number | null;
 
@@ -877,6 +878,7 @@ export function toTransactionWithRelationsFromRaw(
     reimbursementTransactionId: (values[24] as string | null) ?? null,
     reimbursementOfId: (values[25] as string | null) ?? null,
     countsAsExpense: !!values[26],
+    countsAsIncome: !!values[48],
     dayOrder: (values[27] as number | null) ?? null,
     createdAt: values[28] as string,
     updatedAt: values[29] as string,
@@ -899,16 +901,16 @@ export function toTransactionWithRelationsFromRaw(
       values[45],
       values[46],
     ),
-    accountName: (values[48] as string | null) ?? null,
-    fromAccountName: (values[49] as string | null) ?? null,
-    toAccountName: (values[50] as string | null) ?? null,
+    accountName: (values[49] as string | null) ?? null,
+    fromAccountName: (values[50] as string | null) ?? null,
+    toAccountName: (values[51] as string | null) ?? null,
     ...withAlbumCategory(values[38], values[39], values[40], {
-      categoryName: (values[51] as string | null) ?? null,
-      categoryParentId: (values[53] as string | null) ?? null,
-      categoryParentName: (values[54] as string | null) ?? null,
-      categoryIcon: (values[52] as string | null) ?? null,
+      categoryName: (values[52] as string | null) ?? null,
+      categoryParentId: (values[54] as string | null) ?? null,
+      categoryParentName: (values[55] as string | null) ?? null,
+      categoryIcon: (values[53] as string | null) ?? null,
     }),
-    instalmentCount: (values[55] as number | null) ?? null,
+    instalmentCount: (values[56] as number | null) ?? null,
   };
 }
 
@@ -976,6 +978,7 @@ const TRANSACTION_SPARSE_DEFAULTS: Readonly<Record<string, RawValue>> = {
   reimbursement_transaction_id: null,
   reimbursement_of_id: null,
   counts_as_expense: 0,
+  counts_as_income: 0,
   day_order: null,
   // The loads that use this only read live rows.
   deleted_at: null,
@@ -1181,6 +1184,7 @@ export function createTransactionAssembler(
       reimbursementTransactionId: null,
       reimbursementOfId: null,
       countsAsExpense: false,
+      countsAsIncome: false,
       dayOrder: null,
       createdAt: common[13] as string,
       updatedAt: common[14] as string,
@@ -1314,6 +1318,7 @@ export function toRecurringRule(row: RecurringRuleRow): RecurringTransactionRule
     endDate: row.endDate,
     isActive: row.isActive,
     countsAsExpense: !!row.countsAsExpense,
+    countsAsIncome: !!row.countsAsIncome,
     // A count below 1 (never written by the app) reads as an ordinary rule.
     instalmentCount:
       row.instalmentCount != null && row.instalmentCount >= 1

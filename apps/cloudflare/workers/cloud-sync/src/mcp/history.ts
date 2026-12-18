@@ -1036,7 +1036,7 @@ export async function listRecurring(db: GroupDb, input: Input, clock: Clock = {}
           : 0;
       const active = r.is_active !== 0;
       if (active) {
-        if (r.type === 'income') income += monthly;
+        if (r.type === 'income' || (r.type === 'transfer' && r.counts_as_income === 1)) income += monthly;
         else if (r.type === 'expense' || (r.type === 'transfer' && r.counts_as_expense === 1))
           spending += monthly;
         spending += fee * perMonth;

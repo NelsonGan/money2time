@@ -1083,9 +1083,7 @@ const th = {
         title: 'รายละเอียด',
         empty: 'เพิ่มบันทึกที่ยาวขึ้น',
       },
-      transfer_expense_label: 'นับเป็นรายจ่าย',
-      transfer_expense_tooltip:
-        'นับการโอนนี้เป็นรายจ่ายในยอดรวม งบประมาณ และแผนภูมิของคุณ ภายใต้หมวดหมู่ที่คุณเลือก เงินยังคงย้ายระหว่างสองบัญชีตามปกติ',
+      transfer_count_as: 'นับเป็น',
       received_amount: 'จำนวนที่ได้รับ ({{currency}})',
       transfer_rate_hint: 'เว้นว่างไว้เพื่อแปลง {{from}} → {{to}} ตามอัตราล่าสุด',
       received_label: 'ได้รับ',

@@ -1086,9 +1086,7 @@ const ja = {
         title: '詳細',
         empty: '長めのメモを追加',
       },
-      transfer_expense_label: '支出として計上',
-      transfer_expense_tooltip:
-        'この振替を選んだカテゴリの支出として合計、予算、グラフに計上します。2つの口座間のお金の移動はこれまで通り行われます。',
+      transfer_count_as: '集計方法',
       received_amount: '受取金額（{{currency}}）',
       transfer_rate_hint: '空欄にすると、最新レートで {{from}} → {{to}} に換算します。',
       received_label: '受取',

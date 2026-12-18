@@ -1089,9 +1089,7 @@ const pt = {
         title: 'Detalhes',
         empty: 'Adicione uma nota mais longa',
       },
-      transfer_expense_label: 'Contar como despesa',
-      transfer_expense_tooltip:
-        'Conta esta transferência como despesa nos totais, orçamentos e gráficos, na categoria que você escolher. O dinheiro continua passando entre as duas contas normalmente.',
+      transfer_count_as: 'Contar como',
       received_amount: 'Valor recebido ({{currency}})',
       transfer_rate_hint:
         'Deixe em branco para converter {{from}} → {{to}} pela taxa mais recente.',

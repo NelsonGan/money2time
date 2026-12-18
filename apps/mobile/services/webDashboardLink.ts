@@ -413,13 +413,14 @@ type SessionEvents = {
  *   longer sharing (`module:album` delete), which an older app refuses.
  * - `counted-transfer-rules`: changes nothing in what is sent; named so the
  *   phone's `meta.features` tells a page that a recurring transfer rule may
- *   carry `countsAsExpense` and its category (the editor's Count as expense
- *   switch), which an older app refuses as unknown.
+ *   carry `countsAsExpense` and its category.
+ * - `income-transfers`: accepts `countsAsIncome` on transfers and their rules.
  */
 export const WANT_FEATURES = [
   'album-categories',
   'budget-currencies',
   'counted-transfer-rules',
+  'income-transfers',
   'credit-due-days-after',
   'ended-album-delete',
   'shared-albums',

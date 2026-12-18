@@ -1092,9 +1092,7 @@ const nl = {
         title: 'Details',
         empty: 'Langere notitie toevoegen',
       },
-      transfer_expense_label: 'Tellen als uitgave',
-      transfer_expense_tooltip:
-        'Telt deze overboeking als uitgave in je totalen, budgetten en grafieken, onder de gekozen categorie. Het geld gaat nog steeds gewoon van de ene rekening naar de andere.',
+      transfer_count_as: 'Meetellen als',
       received_amount: 'Ontvangen bedrag ({{currency}})',
       transfer_rate_hint: 'Laat leeg om {{from}} → {{to}} tegen de nieuwste koers om te rekenen.',
       received_label: 'Ontvangen',

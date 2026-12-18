@@ -1056,9 +1056,7 @@ const zhHant = {
         title: '詳細資料',
         empty: '新增較長的備註',
       },
-      transfer_expense_label: '計為支出',
-      transfer_expense_tooltip:
-        '將此轉帳計為支出，按你選擇的分類計入總額、預算和圖表。資金仍照常在兩個帳戶之間轉移。',
+      transfer_count_as: '計入方式',
       transfer_fee: {
         chip_label: '手續費',
         chip_active: '手續費 {{amount}}',

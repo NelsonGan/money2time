@@ -104,7 +104,8 @@ function duplicateFields(tx: Tx, day: string): TxFields {
     out.fromAccountId = tx.fromAccountId;
     out.toAccountId = tx.toAccountId;
     out.countsAsExpense = tx.countsAsExpense;
-    out.categoryId = tx.countsAsExpense ? tx.categoryId : null;
+    if (tx.earning) out.countsAsIncome = true;
+    out.categoryId = tx.countsAsExpense || tx.earning ? tx.categoryId : null;
     out.toAmount = tx.toAmount && tx.toAmount > 0 ? tx.toAmount : null;
   } else {
     out.accountId = tx.accountId;

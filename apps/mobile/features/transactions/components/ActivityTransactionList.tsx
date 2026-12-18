@@ -56,7 +56,7 @@ import { currencySymbolForCode } from '~/utils/currency';
 import { formatDayHeaderParts } from '~/utils/dayHeader';
 import { dayKeyFromIsoLocal, formatAmount, formatCurrency, formatHours } from '~/utils/formatters';
 import { isRecurringRunTransaction } from '~/utils/recurringRules';
-import { countsAsExpenseRow, isCountedTransfer } from '~/utils/spending';
+import { countsAsExpenseRow, countsAsIncomeRow, isCountedTransfer } from '~/utils/spending';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 export type TransactionDisplaySettings = Pick<
@@ -124,11 +124,8 @@ interface ActivityTransactionListProps {
   /**
    * The account this list is scoped to, when it is scoped to one.
    *
-   * Only counted loan repayments read it. Such a repayment is spending for the
-   * account the money **left**, so it belongs in that account's subtotal and in
-   * the unscoped list; on the loan's own page it is money coming in against the
-   * debt, and adding it to that page's expense subtotal would read backwards
-   * (and in the wrong currency for a cross-currency repayment).
+   * A counted transfer belongs to the sending account for spending and to
+   * the receiving account for income. The unscoped list includes either.
    */
   subtotalAccountId?: string | null;
   /**
@@ -561,11 +558,12 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       if (subtotalNet) {
         dayRow.netSubtotal = (dayRow.netSubtotal ?? 0) + subtotalNet.of(transaction);
       }
-      // The row itself is pushed below exactly as it is — a counted loan
-      // repayment still renders as the transfer it is. Only the day's
-      // income/expense subtotals treat it as spending, and only on a page where
-      // the money actually left the account being totalled (see
-      // `subtotalAccountId`).
+      // Only the subtotal changes. The list still displays a transfer.
+      const incomeHere =
+        countsAsIncomeRow(transaction) &&
+        (transaction.type !== 'transfer' ||
+          subtotalAccountId == null ||
+          transaction.toAccountId === subtotalAccountId);
       const countsHere =
         countsAsExpenseRow(transaction) &&
         (!isCountedTransfer(transaction) ||
@@ -573,17 +571,19 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
           transaction.fromAccountId === subtotalAccountId);
       if (
         !subtotalNet &&
-        (transaction.type === 'income' || countsHere) &&
+        (incomeHere || countsHere) &&
         countsTowardSpending(transaction, reimbursementsCountAsExpense)
       ) {
         const value =
           (isTimeMode
             ? getDisplayValueForTransaction(transaction)
             : subtotalCurrencyCode
-              ? (transaction.accountAmount ?? transaction.amount)
+              ? incomeHere && transaction.type === 'transfer'
+                ? (transaction.toAmount ?? transaction.amount)
+                : (transaction.accountAmount ?? transaction.amount)
               : (transaction.reportingAmount ?? transaction.amount)) *
           (subtotalShareOf ? subtotalShareOf(transaction) : 1);
-        if (transaction.type === 'income') {
+        if (incomeHere) {
           dayRow.incomeSubtotal += value;
         } else {
           dayRow.expenseSubtotal += value;

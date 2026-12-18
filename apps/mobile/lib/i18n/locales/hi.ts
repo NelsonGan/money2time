@@ -1087,9 +1087,7 @@ const hi = {
         title: 'विवरण',
         empty: 'लंबा नोट जोड़ें',
       },
-      transfer_expense_label: 'खर्च के रूप में गिनें',
-      transfer_expense_tooltip:
-        'इस ट्रांसफ़र को आपके कुल, बजट और चार्ट में आपकी चुनी श्रेणी के तहत खर्च के रूप में गिनता है। पैसा दोनों खातों के बीच पहले की तरह ही जाता है।',
+      transfer_count_as: 'इस रूप में गिनें',
       received_amount: 'प्राप्त राशि ({{currency}})',
       transfer_rate_hint: '{{from}} → {{to}} को नवीनतम दर पर बदलने के लिए खाली छोड़ें।',
       received_label: 'प्राप्त',

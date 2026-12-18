@@ -1056,9 +1056,7 @@ const zh = {
         title: '详细信息',
         empty: '添加更长的备注',
       },
-      transfer_expense_label: '计为支出',
-      transfer_expense_tooltip:
-        '将此转账计为支出，按你选择的分类计入总额、预算和图表。资金仍照常在两个账户之间转移。',
+      transfer_count_as: '计入方式',
       transfer_fee: {
         chip_label: '手续费',
         chip_active: '手续费 {{amount}}',

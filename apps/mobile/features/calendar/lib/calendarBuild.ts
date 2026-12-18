@@ -2,7 +2,7 @@ import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursemen
 import type { MonthCycleInput, TransactionWithRelations, WeekStartsOn } from '~/types';
 import { financialMonthDayKeys, financialMonthKeyForDate } from '~/utils/financialMonth';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
-import { countsAsExpenseRow } from '~/utils/spending';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { compareTransactionsByDateDesc } from '~/utils/transactionSorting';
 
 export type CalendarDayAggregate = {
@@ -190,8 +190,7 @@ function buildCalendarMonthCore(
   for (const tx of transactions) {
     // Every transaction type (income, expense, transfer, balance adjustment)
     // counts toward the day's activity so it shows up in the grid and day list.
-    // Only income/expense feed the income/expense/net totals, since transfers
-    // and balance adjustments are not spending or earning.
+    // Transfers enter totals only when explicitly counted.
     const dayKey = dayKeyFromIsoLocal(tx.date);
     let agg = dailyByDayKey.get(dayKey);
     if (!agg) {
@@ -206,13 +205,13 @@ function buildCalendarMonthCore(
       dailyByDayKey.set(dayKey, agg);
     }
     if (
-      (tx.type === 'income' || countsAsExpenseRow(tx)) &&
+      (countsAsIncomeRow(tx) || countsAsExpenseRow(tx)) &&
       countsTowardSpending(tx, reimbursementsCountAsExpense)
     ) {
       const value = isTimeMode
         ? getDisplayValueForTransaction(tx)
         : (tx.reportingAmount ?? tx.amount);
-      if (tx.type === 'income') {
+      if (countsAsIncomeRow(tx)) {
         agg.income += value;
         totalIncome += value;
       } else {

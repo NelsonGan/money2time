@@ -1092,9 +1092,7 @@ const it = {
         title: 'Dettagli',
         empty: 'Aggiungi una nota più lunga',
       },
-      transfer_expense_label: 'Conta come spesa',
-      transfer_expense_tooltip:
-        'Conta questo trasferimento come spesa nei totali, nei budget e nei grafici, nella categoria che scegli. Il denaro si sposta comunque tra i due conti come al solito.',
+      transfer_count_as: 'Conta come',
       received_amount: 'Importo ricevuto ({{currency}})',
       transfer_rate_hint: 'Lascia vuoto per convertire {{from}} → {{to}} al tasso più recente.',
       received_label: 'Ricevuto',

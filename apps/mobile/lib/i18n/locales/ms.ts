@@ -1091,9 +1091,7 @@ const ms = {
         title: 'Butiran',
         empty: 'Tambah nota yang lebih panjang',
       },
-      transfer_expense_label: 'Kira sebagai perbelanjaan',
-      transfer_expense_tooltip:
-        'Mengira pemindahan ini sebagai perbelanjaan dalam jumlah, bajet dan carta anda, di bawah kategori yang anda pilih. Wang tetap berpindah antara kedua-dua akaun seperti biasa.',
+      transfer_count_as: 'Kira sebagai',
       received_amount: 'Jumlah diterima ({{currency}})',
       transfer_rate_hint: 'Biarkan kosong untuk menukar {{from}} → {{to}} pada kadar terkini.',
       received_label: 'Diterima',

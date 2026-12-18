@@ -13,7 +13,8 @@ export interface CurrencyChange {
   rate: number;
 }
 
-const reportable = "(type NOT IN ('transfer', 'balance_adjustment') OR counts_as_expense = 1)";
+const reportable =
+  "(type NOT IN ('transfer', 'balance_adjustment') OR counts_as_expense = 1 OR counts_as_income = 1)";
 
 /** Change the reporting unit, leaving every entered amount and account leg intact. */
 export function changeMainCurrency({ ledgerId, from, to, rate }: CurrencyChange) {

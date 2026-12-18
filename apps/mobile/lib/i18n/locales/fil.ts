@@ -1091,9 +1091,7 @@ const fil = {
         title: 'Mga detalye',
         empty: 'Magdagdag ng mas mahabang tala',
       },
-      transfer_expense_label: 'Ibilang bilang gastos',
-      transfer_expense_tooltip:
-        'Ibinibilang ang transfer na ito bilang gastos sa iyong mga kabuuan, badyet at chart, sa ilalim ng kategoryang pipiliin mo. Gumagalaw pa rin ang pera sa pagitan ng dalawang account gaya ng dati.',
+      transfer_count_as: 'Bilangin bilang',
       received_amount: 'Halagang natanggap ({{currency}})',
       transfer_rate_hint:
         'Iwanang blangko para i-convert ang {{from}} → {{to}} sa pinakabagong rate.',

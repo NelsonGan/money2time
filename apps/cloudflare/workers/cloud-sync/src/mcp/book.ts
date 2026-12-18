@@ -165,6 +165,7 @@ const TX_COLUMNS = [
   'details',
   'place_name',
   'counts_as_expense',
+  'counts_as_income',
   'reimbursable',
   'reimbursed_at',
   'reimbursement_of_id',
@@ -435,7 +436,7 @@ export async function loadBook(
       spending:
         (type === 'expense' || (type === 'transfer' && num(row.counts_as_expense) === 1)) &&
         !excluded,
-      earning: type === 'income' && !excluded,
+      earning: (type === 'income' || (type === 'transfer' && !num(row.counts_as_expense) && num(row.counts_as_income) === 1)) && !excluded,
       reimbursable: type === 'expense' && !!num(row.reimbursable),
       reimbursed: row.reimbursed_at != null,
       recurring,

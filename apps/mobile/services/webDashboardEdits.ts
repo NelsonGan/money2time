@@ -95,6 +95,7 @@ export type TxFields = {
   sentiment?: TransactionSentiment;
   reimbursable?: boolean;
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
 };
 
 export type AccountFields = {
@@ -144,6 +145,7 @@ export type RuleFields = {
    * rule keeps what it had; a rule paying into a loan follows the loan.
    */
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
   note?: string;
   logoId?: string | null;
   pattern?: Pattern;
@@ -364,6 +366,7 @@ const RULE_KEYS: Checks = {
   toAccountId: (v) => v === null || isId(v),
   categoryId: (v) => v === null || isId(v),
   countsAsExpense: (v) => typeof v === 'boolean',
+  countsAsIncome: (v) => typeof v === 'boolean',
   note: (v) => isText(v, MAX_NOTE),
   logoId: isLogo,
   currency: isCurrency,
@@ -579,10 +582,18 @@ function transactionPayload(
     const to = findAccount(ctx, pick('toAccountId', current?.toAccountId ?? null));
     if (!from || !to || from.id === to.id) return refuse('invalid');
     const counts = pick('countsAsExpense', current?.countsAsExpense ?? false) ?? false;
-    const categoryId = counts ? (pick('categoryId', current?.categoryId ?? null) ?? null) : null;
+    const income = pick('countsAsIncome', current?.countsAsIncome ?? false) ?? false;
+    if (income && counts) return refuse('invalid');
+    const categoryId =
+      counts || income ? (pick('categoryId', current?.categoryId ?? null) ?? null) : null;
     // A category the row already has may since have been deleted; it stays, as in the app.
-    const keptCategory = !!current && categoryId === current.categoryId;
-    if (categoryId && !keptCategory && findCategory(ctx, categoryId)?.type !== 'expense') {
+    const keptCategory =
+      !!current && categoryId === current.categoryId && income === !!current.countsAsIncome;
+    if (
+      categoryId &&
+      !keptCategory &&
+      findCategory(ctx, categoryId)?.type !== (income ? 'income' : 'expense')
+    ) {
       return refuse('invalid');
     }
     let toAmount: number | null = null;
@@ -603,6 +614,7 @@ function transactionPayload(
       accountId: null,
       categoryId,
       countsAsExpense: counts,
+      countsAsIncome: income,
       sentiment: 'neutral',
       reimbursable: false,
     });
@@ -659,6 +671,7 @@ function transactionPayload(
     fromAccountId: null,
     toAccountId: null,
     countsAsExpense: false,
+    ...(current?.countsAsIncome ? { countsAsIncome: false } : {}),
     sentiment,
     reimbursable,
   });
@@ -715,7 +728,8 @@ function planTransaction(
   for (const current of rows) {
     const flow = current.type === 'expense' || current.type === 'income';
     if (bulk && !flow && 'accountId' in set) return refuse('invalid');
-    if (bulk && !flow && 'categoryId' in set && !current.countsAsExpense) return refuse('invalid');
+    if (bulk && !flow && 'categoryId' in set && !current.countsAsExpense && !current.countsAsIncome)
+      return refuse('invalid');
     // A bulk move keeps each amount as it is, so only into an account of the row's currency.
     if (bulk && set.accountId && findAccount(ctx, set.accountId)?.currency !== current.currency) {
       return refuse('invalid');
@@ -1076,24 +1090,33 @@ function rulePayload(
     if (!from || !to || from.id === to.id) return refuse('invalid');
     // Reported as in the app's recurring editor (`transferRuleReporting`): a
     // repayment into a loan the way the loan says, any other transfer as the
-    // page's Count as expense switch says, or as the rule already was when
+    // page's reporting choice says, or as the rule already was when
     // the page did not send it (a rename must not stop it counting). A rule
     // that paid into a loan has no setting of its own to keep.
     const own = current
       ? ownTransferRuleReporting(current, findAccount(ctx, current.toAccountId))
       : { countsAsExpense: false, categoryId: null };
+
+    const countsAsExpense = pick('countsAsExpense', own.countsAsExpense);
+    const countsAsIncome = pick('countsAsIncome', own.countsAsIncome ?? false);
+    if (countsAsExpense && countsAsIncome) return refuse('invalid');
     const reporting = transferRuleReporting(to, {
-      countsAsExpense: pick('countsAsExpense', own.countsAsExpense),
+      countsAsExpense,
+      countsAsIncome,
       categoryId: pick('categoryId', own.categoryId),
     });
     // A category the rule already has may since have been deleted; it stays,
-    // as in the app. A new one must be an expense category.
-    const keptCategory = !!own.categoryId && reporting.categoryId === own.categoryId;
+    // as in the app. A new one must match the reporting choice.
+    const keptCategory =
+      !!own.categoryId &&
+      reporting.categoryId === own.categoryId &&
+      !!reporting.countsAsIncome === !!own.countsAsIncome;
     if (
       to.type !== 'loan' &&
       reporting.categoryId &&
       !keptCategory &&
-      findCategory(ctx, reporting.categoryId)?.type !== 'expense'
+      findCategory(ctx, reporting.categoryId)?.type !==
+        (reporting.countsAsIncome ? 'income' : 'expense')
     ) {
       return refuse('invalid');
     }
@@ -1105,6 +1128,7 @@ function rulePayload(
       accountId: null,
       categoryId: reporting.categoryId,
       countsAsExpense: reporting.countsAsExpense,
+      countsAsIncome: reporting.countsAsIncome ?? false,
     });
   }
   const account = findAccount(ctx, pick('accountId', current?.accountId ?? null));
@@ -1127,6 +1151,7 @@ function rulePayload(
     fromAccountId: null,
     toAccountId: null,
     countsAsExpense: false,
+    countsAsIncome: false,
     // Only a transfer rule carries a fee, as the app's editor saves it.
     feeAmount: null,
     feeCurrency: null,

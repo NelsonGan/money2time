@@ -269,6 +269,12 @@ describe('transactions', () => {
         tx: { type: 'transfer', amount: 1, fromAccountId: 'myr', ...extra },
       },
     ];
+    const income = { toAccountId: 'card', countsAsIncome: true, categoryId: 'salary' };
+    expect(steps(transfer(income))[0]).toMatchObject({
+      input: { ...income, countsAsExpense: false },
+    });
+    expect(refusal(transfer({ ...income, countsAsExpense: true }))).toEqual({ error: 'invalid' });
+    expect(refusal(transfer({ ...income, categoryId: 'food' }))).toEqual({ error: 'invalid' });
     expect(refusal(transfer({ toAccountId: 'myr' }))).toEqual({ error: 'invalid' });
     expect(
       refusal(transfer({ toAccountId: 'card', countsAsExpense: true, categoryId: 'salary' })),

@@ -1,5 +1,6 @@
 import type { MonthCycleInput, TransactionSplit, TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso } from '~/utils/financialMonth';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { insertTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
 
 export interface MonthSummary {
@@ -23,10 +24,10 @@ function accumulateSummary(
   resolveValue: (transaction: TransactionWithRelations) => number,
 ): void {
   summary.count += 1;
-  if (transaction.type !== 'income' && transaction.type !== 'expense') return;
+  if (!countsAsIncomeRow(transaction) && !countsAsExpenseRow(transaction)) return;
   const value = resolveValue(transaction);
-  if (transaction.type === 'income') summary.income += value;
-  if (transaction.type === 'expense') summary.expense += value;
+  if (countsAsIncomeRow(transaction)) summary.income += value;
+  if (countsAsExpenseRow(transaction)) summary.expense += value;
 }
 
 export function bucketTransactionsByMonth(

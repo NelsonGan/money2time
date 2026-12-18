@@ -28,7 +28,6 @@ import {
   Trash2,
   Type,
   UsersRound,
-  Wallet,
 } from 'lucide-react-native';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -78,7 +77,6 @@ import {
   Text,
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
-import { InfoTooltipButton } from '~/components/ui/info-tooltip';
 import { ReceiptThumbnailStrip } from '~/components/ui/ReceiptThumbnailStrip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
 import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
@@ -127,7 +125,11 @@ import {
   evaluateExpression,
   formatMoney,
 } from '~/features/transactions/components/editor/calculatorEngine';
-import { TransactionOptionsCard } from '~/features/transactions/components/editor/TransactionOptionsCard';
+import {
+  TransactionOptionsCard,
+  type TransferReportingChoice,
+  TransferReportingPicker,
+} from '~/features/transactions/components/editor/TransactionOptionsCard';
 import { TransferFeeSheet } from '~/features/transactions/components/editor/TransferFeeSheet';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
@@ -468,6 +470,7 @@ interface TransactionEditorInitialValues {
   reimbursedAt: string | null;
   /** Whether a transfer is counted as spending (a loan repayment, say). */
   countsAsExpense: boolean;
+  countsAsIncome?: boolean;
   /** Shared ledgers: who added the entry (null = the ledger's owner). */
   createdBy: string | null;
   /** Shared ledgers: whose entry it is (null = the ledger's owner). */
@@ -1067,15 +1070,16 @@ export function TransactionEditorScreen({
   // money-in entry too, which is the Reimbursements page's job.
   const [reimbursable, setReimbursable] = useState(initialValues?.reimbursable ?? false);
   const isReimbursed = !!initialValues?.reimbursedAt;
-  // A transfer the user wants counted as spending (a loan repayment, a card
-  // payment they think of as the month's cost), and the expense category it is
-  // filed under. A transfer moves money between two accounts, so a category is
-  // not asked for on the page itself; it lives in the options panel with the
-  // tick that gives it meaning. Only a transfer reads these; every other type
-  // writes false.
-  const [transferCountsAsExpense, setTransferCountsAsExpense] = useState(
-    initialValues?.type === 'transfer' && (initialValues?.countsAsExpense ?? false),
+  const [transferReporting, setTransferReporting] = useState<TransferReportingChoice>(
+    initialValues?.type !== 'transfer'
+      ? 'none'
+      : initialValues.countsAsExpense
+        ? 'expense'
+        : initialValues.countsAsIncome
+          ? 'income'
+          : 'none',
   );
+  const transferCounted = transferReporting !== 'none';
   const [transferCategoryId, setTransferCategoryId] = useState<string | null>(
     initialValues?.type === 'transfer' ? (initialValues?.categoryId ?? null) : null,
   );
@@ -1222,14 +1226,11 @@ export function TransactionEditorScreen({
     setReimbursable(next);
     void trackEvent(AnalyticsEvents.REIMBURSEMENT_FLAGGED, { reimbursable: next });
   }, [isReimbursed, reimbursable, requirePro]);
-  const handleToggleTransferExpense = useCallback(() => {
-    void triggerHaptic('selection');
-    const next = !transferCountsAsExpense;
-    setTransferCountsAsExpense(next);
-    // A counted transfer needs a category to be filed under, so ticking the
-    // box opens the picker straight away rather than leaving a second tap.
-    if (next && !transferCategoryId) setTransferCategoryPickerVisible(true);
-  }, [transferCategoryId, transferCountsAsExpense]);
+  const handleTransferReporting = useCallback((choice: TransferReportingChoice) => {
+    setTransferReporting(choice);
+    setTransferCategoryId(null);
+    if (choice !== 'none') setTransferCategoryPickerVisible(true);
+  }, []);
   const handleTransferCategorySelect = useCallback((nextCategoryId: string) => {
     void triggerHaptic('selection');
     setTransferCategoryId(nextCategoryId);
@@ -2823,11 +2824,10 @@ export function TransactionEditorScreen({
           fromAccountId,
           toAccountId,
           accountId: null,
-          // A transfer counted as spending carries the category it is filed
-          // under, exactly as a loan's own repayment rows do; an ordinary
-          // transfer carries none.
-          categoryId: transferCountsAsExpense ? transferCategoryId : null,
-          countsAsExpense: transferCountsAsExpense,
+          // Only a counted transfer has a reporting category.
+          categoryId: transferCounted ? transferCategoryId : null,
+          countsAsExpense: transferReporting === 'expense',
+          countsAsIncome: transferReporting === 'income',
           note: resolvedNote,
           details: resolvedDetails,
           sentiment: 'neutral',
@@ -3433,10 +3433,10 @@ export function TransactionEditorScreen({
   }, [categories, groupCategories]);
   const transferCategoryPreview = useMemo(
     () =>
-      transferCountsAsExpense && transferCategoryId
+      transferCounted && transferCategoryId
         ? (allCategoryPreviewById.get(transferCategoryId) ?? null)
         : null,
-    [allCategoryPreviewById, transferCategoryId, transferCountsAsExpense],
+    [allCategoryPreviewById, transferCategoryId, transferCounted],
   );
   const inlineRecurringFields: ActiveField[] = ['ruleName', 'interval', 'status'];
   const showToolZone =
@@ -3481,7 +3481,7 @@ export function TransactionEditorScreen({
   const optionsActive =
     hasDetails ||
     (showLocationRow && location !== null) ||
-    (type === 'transfer' ? transferCountsAsExpense : type === 'expense' && reimbursable);
+    (type === 'transfer' ? transferCounted : type === 'expense' && reimbursable);
   // Receipt attach rides at the right end of the action row (money-in/out).
   const showReceiptButton = useStickyNumpad && (type === 'expense' || type === 'income');
   const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
@@ -4510,57 +4510,17 @@ export function TransactionEditorScreen({
                             </Text>
                           </View>
                         </SummaryRow>
-                        {/* Count as expense, and the category it is filed
-                            under: the one-off editor's options-panel switch,
-                            stamped onto every run. A rule paying into a loan
-                            follows the loan's own setting instead, so the
-                            switch is not offered there. */}
+                        {/* Loan repayments follow the loan's reporting preference. */}
                         {pageToAccount?.type !== 'loan' ? (
                           <>
-                            <View className="h-[1px] bg-border/15 mx-4" />
-                            <SummaryRow
-                              label={I18n.t('transactions.editor.transfer_expense_label')}
-                              isActive={false}
-                              onPress={() => {
+                            <TransferReportingPicker
+                              value={transferReporting}
+                              onChange={(choice) => {
                                 clearActiveField();
-                                handleToggleTransferExpense();
+                                handleTransferReporting(choice);
                               }}
-                              rightElement={null}
-                            >
-                              <View className="flex-row items-center justify-between">
-                                <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                                  <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                                    <Wallet size={13} color={themeColors.textMuted} />
-                                  </View>
-                                  <Text variant="caption" tone="muted" numberOfLines={1}>
-                                    {I18n.t('transactions.editor.transfer_expense_label')}
-                                  </Text>
-                                  <InfoTooltipButton
-                                    title={I18n.t('transactions.editor.transfer_expense_label')}
-                                    infoTooltip={I18n.t(
-                                      'transactions.editor.transfer_expense_tooltip',
-                                    )}
-                                  />
-                                </View>
-                                <Switch
-                                  value={transferCountsAsExpense}
-                                  onValueChange={() => {
-                                    clearActiveField();
-                                    handleToggleTransferExpense();
-                                  }}
-                                  trackColor={{
-                                    false: `${themeColors.mutedForeground}40`,
-                                    true: themeColors.primary,
-                                  }}
-                                  ios_backgroundColor={`${themeColors.mutedForeground}40`}
-                                  thumbColor="#FFFFFF"
-                                  accessibilityLabel={I18n.t(
-                                    'transactions.editor.transfer_expense_label',
-                                  )}
-                                />
-                              </View>
-                            </SummaryRow>
-                            {transferCountsAsExpense ? (
+                            />
+                            {transferCounted ? (
                               <>
                                 <View className="h-[1px] bg-border/15 mx-4" />
                                 <SummaryRow
@@ -5977,8 +5937,8 @@ export function TransactionEditorScreen({
                           reimbursable={reimbursable}
                           isReimbursed={isReimbursed}
                           onToggleReimbursable={handleToggleReimbursable}
-                          countsAsExpense={transferCountsAsExpense}
-                          onToggleCountsAsExpense={handleToggleTransferExpense}
+                          reporting={transferReporting}
+                          onChangeReporting={handleTransferReporting}
                           category={transferCategoryPreview}
                           onPickCategory={() => setTransferCategoryPickerVisible(true)}
                           location={
@@ -6197,13 +6157,15 @@ export function TransactionEditorScreen({
           }}
         />
       ) : null}
-      {/* Expense categories for a transfer counted as spending; the page's own
+      {/* Categories for a counted transfer; the page's own
           category grid is empty on a transfer. */}
       <CategoryPickerSheet
         visible={transferCategoryPickerVisible}
         onClose={() => setTransferCategoryPickerVisible(false)}
-        parents={categoryDataByType.expense.parents}
-        childByParent={categoryDataByType.expense.childByParent}
+        parents={categoryDataByType[transferReporting === 'income' ? 'income' : 'expense'].parents}
+        childByParent={
+          categoryDataByType[transferReporting === 'income' ? 'income' : 'expense'].childByParent
+        }
         allowParentSelection
         selectedCategoryId={transferCategoryId}
         onSelect={handleTransferCategorySelect}

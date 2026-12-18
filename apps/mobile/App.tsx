@@ -3207,19 +3207,8 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
             logoId: recurring.logoId,
           } as const;
           const effectiveAccountId = transaction.accountId ?? null;
-          // A loan's auto-repayment rule carries how its transfers are
-          // reported (counted as spending, and under which category). That is
-          // set on the loan, so it is read off the destination account rather
-          // than carried over from whatever this rule last held: the loan is
-          // the source of truth that `resyncRepaymentReporting` already
-          // re-points every rule paying into it to, and reporting two
-          // repayments into the same loan two different ways is never what
-          // anyone wants. It also means a rule the borrower rebuilt by hand,
-          // after deleting the one the loan set up, counts exactly like the
-          // original instead of silently dropping out of their spending while
-          // the loan still says it counts. Any other transfer rule is reported
-          // the way the editor's "Count as expense" switch says, exactly as a
-          // one-off transfer is (the switch is not offered on a loan's rule).
+          // A rule paying into a loan inherits the loan's reporting setting.
+          // Every other transfer rule follows the choice in the editor.
           const repaymentReporting = transferRuleReporting(
             transaction.type === 'transfer' && transaction.toAccountId
               ? accounts.find((account) => account.id === transaction.toAccountId)
@@ -3235,6 +3224,7 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
                   accountId: null,
                   categoryId: repaymentReporting.categoryId,
                   countsAsExpense: repaymentReporting.countsAsExpense,
+                  countsAsIncome: repaymentReporting.countsAsIncome ?? false,
                   // Written beside every run, in the paying account's currency;
                   // a fee left as it opened keeps what the rule stores.
                   ...recurringRuleFeeFieldsOnSave({
@@ -3257,6 +3247,7 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
                   toAccountId: null,
                   // No longer a transfer, so there is nothing to stamp.
                   countsAsExpense: false,
+                  countsAsIncome: false,
                   ...NO_RECURRING_RULE_FEE,
                 };
 
@@ -3280,7 +3271,7 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
               accountId: editingRule.accountId,
               fromAccountId: editingRule.fromAccountId,
               toAccountId: editingRule.toAccountId,
-              // A transfer rule opens with its own Count as expense setting,
+              // A transfer rule opens with its own reporting choice,
               // none when its flag and category are a loan's.
               ...(editingRule.type === 'transfer'
                 ? ownTransferRuleReporting(

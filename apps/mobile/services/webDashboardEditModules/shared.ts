@@ -89,6 +89,7 @@ export const TX_KEYS: Checks = {
   sentiment: (v) => SENTIMENTS.includes(v as TransactionSentiment),
   reimbursable: (v) => typeof v === 'boolean',
   countsAsExpense: (v) => typeof v === 'boolean',
+  countsAsIncome: (v) => typeof v === 'boolean',
 };
 
 /** Only known keys, each of the right shape; null if anything is off. */

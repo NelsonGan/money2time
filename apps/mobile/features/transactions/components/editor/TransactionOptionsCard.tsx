@@ -1,7 +1,8 @@
-import { FileText, Images, MapPin, Tag, Undo2, Wallet } from 'lucide-react-native';
+import { FileText, Images, MapPin, Tag, Undo2 } from 'lucide-react-native';
 import React from 'react';
+import { View } from 'react-native';
 
-import { CategoryEmoji, Text } from '~/components/ui';
+import { CategoryEmoji, SegmentedToggle, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { BelongsToPicker } from '~/features/sharedLedgers/components/BelongsToPicker';
 import type { LedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
@@ -25,9 +26,8 @@ interface TransactionOptionsCardProps {
   reimbursable: boolean;
   isReimbursed: boolean;
   onToggleReimbursable: () => void;
-  /** Transfers: counted as spending, and the category it is filed under. */
-  countsAsExpense: boolean;
-  onToggleCountsAsExpense: () => void;
+  reporting: TransferReportingChoice;
+  onChangeReporting: (choice: TransferReportingChoice) => void;
   category: { name: string; icon: string | null | undefined } | null;
   onPickCategory: () => void;
   /**
@@ -58,8 +58,8 @@ export function TransactionOptionsCard({
   reimbursable,
   isReimbursed,
   onToggleReimbursable,
-  countsAsExpense,
-  onToggleCountsAsExpense,
+  reporting,
+  onChangeReporting,
   category,
   onPickCategory,
   location,
@@ -144,19 +144,9 @@ export function TransactionOptionsCard({
         />
       ) : null}
       {type === 'transfer' ? (
-        <OptionRow
-          divider
-          icon={<Wallet {...tile} />}
-          label={I18n.t('transactions.editor.transfer_expense_label')}
-          info={{
-            title: I18n.t('transactions.editor.transfer_expense_label'),
-            tooltip: I18n.t('transactions.editor.transfer_expense_tooltip'),
-          }}
-          switchValue={countsAsExpense}
-          onToggle={onToggleCountsAsExpense}
-        />
+        <TransferReportingPicker value={reporting} onChange={onChangeReporting} />
       ) : null}
-      {type === 'transfer' && countsAsExpense ? (
+      {type === 'transfer' && reporting !== 'none' ? (
         /* The category a counted transfer is filed under: a row rather than the
            page's category grid, since a transfer's page has no category slot. */
         <OptionRow
@@ -178,5 +168,33 @@ export function TransactionOptionsCard({
         />
       ) : null}
     </OptionsCard>
+  );
+}
+
+export type TransferReportingChoice = 'none' | 'expense' | 'income';
+
+export function TransferReportingPicker({
+  value,
+  onChange,
+}: {
+  value: TransferReportingChoice;
+  onChange: (choice: TransferReportingChoice) => void;
+}) {
+  return (
+    <View className="mx-4 gap-2 border-t border-border/30 py-3">
+      <Text variant="caption" tone="muted">
+        {I18n.t('transactions.editor.transfer_count_as')}
+      </Text>
+      <SegmentedToggle<TransferReportingChoice>
+        size="compact"
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: 'none', label: I18n.t('common.none') },
+          { value: 'expense', label: I18n.t('categories.expense') },
+          { value: 'income', label: I18n.t('categories.income') },
+        ]}
+      />
+    </View>
   );
 }

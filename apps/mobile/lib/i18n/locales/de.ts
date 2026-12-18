@@ -1097,9 +1097,7 @@ const de = {
         title: 'Details',
         empty: 'Längere Notiz hinzufügen',
       },
-      transfer_expense_label: 'Als Ausgabe zählen',
-      transfer_expense_tooltip:
-        'Zählt diese Überweisung als Ausgabe in deinen Summen, Budgets und Diagrammen, unter der gewählten Kategorie. Das Geld wird wie gewohnt zwischen den beiden Konten bewegt.',
+      transfer_count_as: 'Zählen als',
       received_amount: 'Erhaltener Betrag ({{currency}})',
       transfer_rate_hint: 'Leer lassen, um {{from}} → {{to}} zum aktuellen Kurs umzurechnen.',
       received_label: 'Erhalten',

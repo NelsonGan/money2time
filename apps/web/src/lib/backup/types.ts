@@ -97,6 +97,7 @@ export type TransactionRow = Row & {
   details?: string | null;
   reimbursed_at?: string | null;
   counts_as_expense?: number | null;
+  counts_as_income?: number | null;
   /** The instalment plan (a recurring rule) this row is a payment of. */
   instalment_rule_id?: string | null;
   /**
@@ -202,6 +203,7 @@ export type RecurringRuleRow = Row & {
   is_active?: number | null;
   logo_id?: string | null;
   counts_as_expense?: number | null;
+  counts_as_income?: number | null;
   /** Set on an instalment plan only (the app's migration 078). */
   instalment_count?: number | null;
   /**

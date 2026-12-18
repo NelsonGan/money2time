@@ -717,6 +717,7 @@ function TransactionEditor({
           reimbursable: transaction.reimbursable,
           reimbursedAt: transaction.reimbursedAt,
           countsAsExpense: transaction.countsAsExpense,
+          countsAsIncome: transaction.countsAsIncome,
           createdBy: transaction.createdBy,
           memberId: transaction.memberId,
           location: locationOfTransaction(transaction),

@@ -1088,9 +1088,7 @@ const da = {
         title: 'Detaljer',
         empty: 'Tilføj en længere note',
       },
-      transfer_expense_label: 'Tæl som udgift',
-      transfer_expense_tooltip:
-        'Tæller denne overførsel som forbrug i dine totaler, budgetter og diagrammer under den kategori, du vælger. Pengene flyttes stadig mellem de to konti som normalt.',
+      transfer_count_as: 'Medregn som',
       received_amount: 'Modtaget beløb ({{currency}})',
       transfer_rate_hint: 'Lad stå tom for at omregne {{from}} → {{to}} til den seneste kurs.',
       received_label: 'Modtaget',
