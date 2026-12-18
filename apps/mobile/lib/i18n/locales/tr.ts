@@ -192,6 +192,10 @@ const tr = {
         title: 'Yapay zekâ asistanını bağla',
         body: 'Claude, ChatGPT ve Gemini artık MCP ile Money2Time’a bağlanabiliyor. Harcamalarını kendi sözlerinle sor ve her değişikliği kaydedilmeden önce onayla. Pro ve Cloud Sync gerekir. Ayarlar › MCP bölümünden kur.',
       },
+      notificationTransfers: {
+        title: 'İki bildirim, tek transfer',
+        body: 'Otomatik inceleme artık kendi hesaplarınız arasındaki transferleri tanıyor. Para çıkışı ve girişi bildirimlerini eşleştirip tek bir transfer kaydediyor.',
+      },
       receiptsExport: {
         title: 'Tüm fişlerini dışa aktar',
         body: 'Fişler sayfasının üstündeki paylaş düğmesine dokunarak tüm fişleri tek bir ZIP dosyasında al; her yıl ve ay için ayrı bir klasör olur. Muhasebecine gönder ya da dosyalarına kaydet. Bir arama veya tarih seçiliyse yalnızca listedeki fişler eklenir.',

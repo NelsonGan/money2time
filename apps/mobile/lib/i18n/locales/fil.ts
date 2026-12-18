@@ -192,6 +192,10 @@ const fil = {
         title: 'Ikonekta ang iyong AI assistant',
         body: 'Puwede nang kumonekta ang Claude, ChatGPT at Gemini sa Money2Time gamit ang MCP. Magtanong tungkol sa gastos mo sa sarili mong salita, at aprubahan ang bawat pagbabago bago ito i-save. Kailangan nito ng Pro at Cloud Sync. I-set up ito sa Mga setting › MCP.',
       },
+      notificationTransfers: {
+        title: 'Dalawang abiso, isang transfer',
+        body: 'Nakikilala na ng Auto-review ang mga transfer sa pagitan ng sarili mong mga account. Pinagtatambal nito ang mga abiso ng pagpapadala at pagtanggap para isang transfer lang ang maitala.',
+      },
       receiptsExport: {
         title: 'I-export ang lahat ng resibo mo',
         body: 'I-tap ang share button sa itaas ng page na Mga Resibo para makuha ang lahat ng resibo sa iisang ZIP file, may folder para sa bawat taon at buwan. Ipadala ito sa accountant mo o i-save sa mga file mo. Kapag may search o mga petsa, ang mga resibong nakalista lang ang kasama.',

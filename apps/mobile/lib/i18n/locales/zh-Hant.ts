@@ -165,6 +165,10 @@ const zhHant = {
         title: '連接你的 AI 助理',
         body: 'Claude、ChatGPT 和 Gemini 現在可以透過 MCP 連接 Money2Time。用平常的話詢問你的支出，每項變更在儲存前都由你核准。需要 Pro 和 Cloud Sync。請到「設定 › MCP」設定。',
       },
+      notificationTransfers: {
+        title: '兩則通知，一筆轉帳',
+        body: '自動確認現在能辨識你自己帳戶之間的轉帳。系統會比對轉出和轉入通知，只記錄一筆轉帳。',
+      },
       receiptsExport: {
         title: '匯出所有收據',
         body: '點選「收據」頁面上方的分享按鈕，即可把所有收據匯出成一個 ZIP 檔，依年份和月份分資料夾。可以傳給會計師，或存到你的檔案。設定了搜尋或日期時，只會匯出列表中的收據。',

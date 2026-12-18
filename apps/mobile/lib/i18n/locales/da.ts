@@ -192,6 +192,10 @@ const da = {
         title: 'Forbind din AI-assistent',
         body: 'Claude, ChatGPT og Gemini kan nu forbinde til Money2Time med MCP. Spørg til dit forbrug med almindelige ord, og godkend hver ændring, før den gemmes. Det kræver Pro og Cloud Sync. Sæt det op under Indstillinger › MCP.',
       },
+      notificationTransfers: {
+        title: 'To beskeder, én overførsel',
+        body: 'Autogennemgang genkender nu overførsler mellem dine egne konti. Den samler de to beskeder om, at pengene er sendt og modtaget, i én overførsel.',
+      },
       receiptsExport: {
         title: 'Eksportér alle dine kvitteringer',
         body: 'Tryk på del-knappen øverst på siden Kvitteringer for at få alle kvitteringer i én ZIP-fil med en mappe for hvert år og hver måned. Send den til din revisor, eller gem den i dine filer. Med en søgning eller datoer valgt kommer kun de viste kvitteringer med.',

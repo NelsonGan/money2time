@@ -191,6 +191,10 @@ const ms = {
         title: 'Sambungkan pembantu AI anda',
         body: 'Claude, ChatGPT dan Gemini kini boleh bersambung ke Money2Time dengan MCP. Tanya tentang perbelanjaan anda dalam bahasa biasa, dan luluskan setiap perubahan sebelum ia disimpan. Ia memerlukan Pro dan Cloud Sync. Sediakannya di Tetapan › MCP.',
       },
+      notificationTransfers: {
+        title: 'Dua notifikasi, satu pindahan',
+        body: 'Semakan automatik kini mengenal pasti pindahan antara akaun anda sendiri. Notifikasi wang keluar dan wang masuk dipadankan dan direkodkan sebagai satu pindahan.',
+      },
       receiptsExport: {
         title: 'Eksport semua resit anda',
         body: 'Ketik butang kongsi di bahagian atas halaman Resit untuk mendapatkan semua resit dalam satu fail ZIP, dengan folder untuk setiap tahun dan bulan. Hantar kepada akauntan anda atau simpan dalam fail anda. Jika ada carian atau tarikh dipilih, hanya resit yang tersenarai dimasukkan.',
