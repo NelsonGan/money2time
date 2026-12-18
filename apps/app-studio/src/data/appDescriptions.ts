@@ -26,15 +26,12 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added an Insights tab with spending charts to albums
-- Added Tax Relief to shared ledgers
-- Added the option to not split a group bill
-- Added group payments to the Transactions tab
-- Fixed some entries missing from their album
-- Fixed receipt scans on phones with the wrong clock
-- Fixed App Lock sometimes not unlocking
+    whatsNew: `- Added the ability to connect AI assistants to Money2Time
+- Added support for multiple receipts and PDFs per transaction
+- Added the option to export all receipts as one ZIP file
+- Added the ability to move transactions to an album in bulk
 
-What gets measured gets managed.`,
+Time saved is time earned.`,
   },
 
   zh: {
@@ -51,15 +48,12 @@ What gets measured gets managed.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增相册洞察标签页，提供支出图表
-- 共享账本新增税务减免
-- 新增群组账单不分摊的选项
-- 新增在交易中显示群组付款
-- 修复了部分记录未显示在所属相册的问题
-- 修复了手机时间不准时无法扫描收据的问题
-- 修复了应用锁有时无法解锁的问题
+    whatsNew: `- 新增了将 AI 助手连接到 Money2Time 的功能
+- 新增了为每笔交易附加多张收据和多个 PDF 文件的功能
+- 新增了将所有收据导出为一个 ZIP 文件的功能
+- 新增了将交易批量移至相册的功能
 
-能衡量，才能管理。`,
+省下的时间就是赚到的时间。`,
   },
 
   de: {
@@ -76,15 +70,12 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tab Einblicke mit Ausgabendiagrammen für Alben hinzugefügt
-- Steuervorteile in geteilten Büchern hinzugefügt
-- Option hinzugefügt, eine Gruppenrechnung nicht aufzuteilen
-- Gruppenzahlungen in den Transaktionen hinzugefügt
-- Fehlende Einträge in einigen Alben behoben
-- Belegscans bei falsch gestellter Handyuhr behoben
-- Gelegentlich hängende App-Sperre behoben
+    whatsNew: `- Verbindung von KI-Assistenten mit Money2Time hinzugefügt
+- Unterstützung für mehrere Belege und PDFs pro Transaktion hinzugefügt
+- Export aller Belege als eine ZIP-Datei hinzugefügt
+- Möglichkeit hinzugefügt, mehrere Transaktionen auf einmal in ein Album zu verschieben
 
-Was man messen kann, kann man auch steuern.`,
+Gesparte Zeit ist gewonnene Zeit.`,
   },
 
   fr: {
@@ -101,15 +92,12 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout d’un onglet Analyses avec des graphiques de dépenses dans les albums
-- Ajout des Allègements dans les carnets partagés
-- Ajout de l’option pour ne pas partager une addition de groupe
-- Ajout des paiements de groupe dans les transactions
-- Correction d’entrées absentes de leur album
-- Correction des scans de reçus quand l’horloge du téléphone est fausse
-- Correction du verrouillage de l’app parfois bloqué
+    whatsNew: `- Ajout de la possibilité de connecter des assistants IA à Money2Time
+- Ajout de la prise en charge de plusieurs reçus et PDF par transaction
+- Ajout de l’export de tous les reçus dans un seul fichier ZIP
+- Ajout de la possibilité de déplacer plusieurs transactions à la fois vers un album
 
-On ne gère bien que ce que l’on mesure.`,
+Le temps économisé est du temps gagné.`,
   },
 
   es: {
@@ -126,15 +114,12 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió la pestaña Análisis con gráficos de gastos en los álbumes
-- Se añadieron las Desgravaciones a los libros compartidos
-- Se añadió la opción de no dividir una cuenta del grupo
-- Se añadieron los pagos del grupo a las transacciones
-- Se corrigieron registros que faltaban en su álbum
-- Se corrigió el escaneo de recibos con la hora del teléfono mal configurada
-- Se corrigió el bloqueo de la app que a veces no se desbloqueaba
+    whatsNew: `- Se añadió la opción de conectar asistentes de IA a Money2Time
+- Se añadió la opción de adjuntar varios recibos y PDF por transacción
+- Se añadió la opción de exportar todos los recibos en un solo archivo ZIP
+- Se añadió la opción de mover varias transacciones a un álbum a la vez
 
-Lo que no se mide no se puede mejorar.`,
+El tiempo ahorrado es tiempo ganado.`,
   },
 
   pt: {
@@ -151,15 +136,12 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionada a aba Análises com gráficos de gastos nos álbuns
-- Adicionadas as Deduções fiscais aos livros compartilhados
-- Adicionada a opção de não dividir uma conta do grupo
-- Adicionados os pagamentos do grupo às transações
-- Corrigidos registros que faltavam no seu álbum
-- Corrigida a leitura de recibos com o relógio do celular errado
-- Corrigido o bloqueio do app que às vezes não desbloqueava
+    whatsNew: `- Adicionada a opção de conectar assistentes de IA ao Money2Time
+- Adicionada a opção de anexar vários recibos e PDFs por transação
+- Adicionada a opção de exportar todos os recibos em um único arquivo ZIP
+- Adicionada a opção de mover várias transações de uma só vez para um álbum
 
-O que não se mede não se gerencia.`,
+Tempo poupado é tempo ganho.`,
   },
 
   it: {
@@ -176,15 +158,12 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunta la scheda Analisi con grafici delle spese negli album
-- Aggiunte le Detrazioni fiscali ai registri condivisi
-- Aggiunta l’opzione per non dividere un conto del gruppo
-- Aggiunti i pagamenti del gruppo alle transazioni
-- Risolte alcune voci mancanti dal loro album
-- Risolta la scansione delle ricevute con l’orologio del telefono sbagliato
-- Risolto il blocco app che a volte non si sbloccava
+    whatsNew: `- Aggiunta la possibilità di collegare gli assistenti IA a Money2Time
+- Aggiunto il supporto per più ricevute e PDF per transazione
+- Aggiunta l’esportazione di tutte le ricevute in un unico file ZIP
+- Aggiunta la possibilità di spostare più transazioni insieme in un album
 
-Ciò che non si misura non si può gestire.`,
+Il tempo risparmiato è tempo guadagnato.`,
   },
 
   nl: {
@@ -201,15 +180,12 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Tabblad Inzichten met uitgavengrafieken in albums toegevoegd
-- Belastingaftrek in gedeelde boeken toegevoegd
-- Optie om een groepsrekening niet te splitsen toegevoegd
-- Groepsbetalingen bij transacties toegevoegd
-- Ontbrekende items in sommige albums verholpen
-- Bonnen scannen met een verkeerde telefoonklok verholpen
-- App-vergrendeling die soms niet ontgrendelde verholpen
+    whatsNew: `- Mogelijkheid toegevoegd om AI-assistenten aan Money2Time te koppelen
+- Ondersteuning voor meerdere bonnen en pdf’s per transactie toegevoegd
+- Optie toegevoegd om alle bonnen als één zipbestand te exporteren
+- Mogelijkheid toegevoegd om meerdere transacties tegelijk naar een album te verplaatsen
 
-Meten is weten.`,
+Bespaarde tijd is gewonnen tijd.`,
   },
 
   ru: {
@@ -226,15 +202,12 @@ Meten is weten.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлена вкладка «Аналитика» с графиками расходов в альбомах
-- Добавлены налоговые вычеты в общие книги
-- Добавлена возможность не делить счёт в группе
-- Добавлены платежи группы в операции
-- Исправлено отсутствие некоторых записей в их альбоме
-- Исправлено сканирование чеков при неверном времени на телефоне
-- Исправлено зависание блокировки приложения
+    whatsNew: `- Добавлена возможность подключать ИИ-ассистентов к Money2Time
+- Добавлена возможность прикреплять к одной операции несколько чеков и PDF-файлов
+- Добавлен экспорт всех чеков в один ZIP-архив
+- Добавлена возможность переносить сразу несколько операций в альбом
 
-Что измеряют, тем и управляют.`,
+Экономя время, мы выигрываем время.`,
   },
 
   ja: {
@@ -251,15 +224,12 @@ Meten is weten.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- アルバムに支出グラフ付きのインサイトタブを追加しました
-- 共有帳簿で税金の控除を使えるようにしました
-- グループの支払いを割り勘にしないオプションを追加しました
-- グループの精算を取引に表示するようにしました
-- 一部の記録がアルバムに表示されない問題を修正しました
-- 端末の時計がずれているとレシートを読み取れない問題を修正しました
-- アプリロックを解除できないことがある問題を修正しました
+    whatsNew: `- AIアシスタントをMoney2Timeに接続できるようにしました
+- 1件の取引に複数のレシートやPDFを添付できるようにしました
+- すべてのレシートを1つのZIPファイルに書き出せるようにしました
+- 複数の取引をまとめてアルバムに移動できるようにしました
 
-測れないものは管理できない。`,
+節約した時間は、自分のために使える時間です。`,
   },
 
   ko: {
@@ -276,15 +246,12 @@ Meten is weten.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 앨범에 지출 차트가 있는 인사이트 탭을 추가했습니다
-- 공유 가계부에 세금 공제를 추가했습니다
-- 그룹 청구서를 나누지 않는 옵션을 추가했습니다
-- 그룹 결제를 거래 내역에 표시하도록 했습니다
-- 일부 항목이 앨범에 표시되지 않는 문제를 수정했습니다
-- 휴대폰 시계가 틀리면 영수증 스캔이 안 되는 문제를 수정했습니다
-- 앱 잠금이 가끔 해제되지 않는 문제를 수정했습니다
+    whatsNew: `- AI 어시스턴트를 Money2Time에 연결하는 기능을 추가했습니다
+- 거래 한 건에 여러 영수증과 PDF를 첨부할 수 있도록 했습니다
+- 모든 영수증을 ZIP 파일 하나로 내보내는 기능을 추가했습니다
+- 여러 거래를 한 번에 앨범으로 옮기는 기능을 추가했습니다
 
-측정할 수 없으면 관리할 수 없다.`,
+아낀 시간만큼 내 시간이 늘어납니다.`,
   },
 
   hi: {
@@ -301,15 +268,12 @@ Meten is weten.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- एल्बम में खर्च चार्ट वाला जानकारी टैब जोड़ा
-- साझा बहियों में टैक्स रिलीफ जोड़ा
-- ग्रुप बिल को न बाँटने का विकल्प जोड़ा
-- ग्रुप भुगतान लेनदेन में जोड़े
-- कुछ एंट्री के अपने एल्बम में न दिखने की समस्या ठीक की
-- फ़ोन की घड़ी गलत होने पर रसीद स्कैन की समस्या ठीक की
-- ऐप लॉक के कभी-कभी न खुलने की समस्या ठीक की
+    whatsNew: `- AI असिस्टेंट को Money2Time से जोड़ने की सुविधा जोड़ी गई
+- एक लेन-देन में कई रसीदें और PDF जोड़ने की सुविधा जोड़ी गई
+- सभी रसीदों को एक ZIP फ़ाइल में एक्सपोर्ट करने की सुविधा जोड़ी गई
+- कई लेन-देन एक साथ किसी एल्बम में ले जाने की सुविधा जोड़ी गई
 
-जो मापा जाता है, वही सँभाला जाता है।`,
+बचाया हुआ समय ही कमाया हुआ समय है।`,
   },
 
   id: {
@@ -326,15 +290,12 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan tab Wawasan dengan grafik pengeluaran di album
-- Menambahkan Keringanan Pajak ke buku bersama
-- Menambahkan opsi untuk tidak membagi tagihan grup
-- Menambahkan pembayaran grup ke transaksi
-- Memperbaiki catatan yang hilang dari albumnya
-- Memperbaiki pemindaian struk saat jam ponsel salah
-- Memperbaiki Kunci Aplikasi yang kadang tidak bisa dibuka
+    whatsNew: `- Menambahkan opsi untuk menghubungkan asisten AI ke Money2Time
+- Menambahkan dukungan untuk beberapa struk dan PDF per transaksi
+- Menambahkan opsi untuk mengekspor semua struk dalam satu file ZIP
+- Menambahkan opsi untuk memindahkan beberapa transaksi sekaligus ke album
 
-Yang diukur, itulah yang terkelola.`,
+Waktu yang dihemat adalah waktu yang kita peroleh.`,
   },
 
   tr: {
@@ -351,15 +312,12 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Albümlere harcama grafikleri içeren Analizler sekmesi eklendi
-- Paylaşılan defterlere Vergi İndirimi eklendi
-- Grup hesabını bölmeme seçeneği eklendi
-- Grup ödemeleri işlemlere eklendi
-- Bazı kayıtların albümlerinde görünmemesi giderildi
-- Telefon saati yanlışken fiş taramanın çalışmaması giderildi
-- Uygulama Kilidinin bazen açılmaması giderildi
+    whatsNew: `- Yapay zekâ asistanlarını Money2Time’a bağlama özelliği eklendi
+- Bir işleme birden fazla fiş ve PDF ekleme özelliği eklendi
+- Tüm fişleri tek bir ZIP dosyası olarak dışa aktarma seçeneği eklendi
+- İşlemleri toplu olarak bir albüme taşıma özelliği eklendi
 
-Ölçülemeyen şey yönetilemez.`,
+Tasarruf edilen zaman kazanılan zamandır.`,
   },
 
   vi: {
@@ -376,15 +334,12 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm tab Thống kê với biểu đồ chi tiêu trong album
-- Thêm Giảm trừ thuế vào sổ dùng chung
-- Thêm tùy chọn không chia hóa đơn nhóm
-- Thêm khoản thanh toán nhóm vào giao dịch
-- Sửa lỗi một số mục không hiện trong album
-- Sửa lỗi quét hóa đơn khi đồng hồ điện thoại bị sai
-- Sửa lỗi Khóa ứng dụng đôi khi không mở được
+    whatsNew: `- Thêm khả năng kết nối trợ lý AI với Money2Time
+- Thêm khả năng đính kèm nhiều hóa đơn và tệp PDF cho mỗi giao dịch
+- Thêm tùy chọn xuất tất cả hóa đơn thành một tệp ZIP
+- Thêm khả năng chuyển nhiều giao dịch cùng lúc vào một album
 
-Đo lường được thì mới quản lý được.`,
+Thời gian tiết kiệm được là thời gian ta có thêm.`,
   },
 
   th: {
@@ -401,15 +356,12 @@ Liên hệ: https://www.money2time.com/contact`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มแท็บข้อมูลเชิงลึกพร้อมกราฟค่าใช้จ่ายในอัลบั้ม
-- เพิ่มลดหย่อนภาษีในสมุดบัญชีที่แชร์
-- เพิ่มตัวเลือกไม่หารบิลกลุ่ม
-- เพิ่มการชำระเงินของกลุ่มในรายการ
-- แก้ปัญหาบางรายการไม่แสดงในอัลบั้ม
-- แก้ปัญหาสแกนใบเสร็จไม่ได้เมื่อเวลาในโทรศัพท์ไม่ตรง
-- แก้ปัญหาล็อกแอปบางครั้งปลดล็อกไม่ได้
+    whatsNew: `- เพิ่มความสามารถในการเชื่อมต่อผู้ช่วย AI กับ Money2Time
+- เพิ่มความสามารถในการแนบใบเสร็จและไฟล์ PDF หลายไฟล์ต่อรายการ
+- เพิ่มตัวเลือกส่งออกใบเสร็จทั้งหมดเป็นไฟล์ ZIP ไฟล์เดียว
+- เพิ่มความสามารถในการย้ายหลายรายการไปยังอัลบั้มพร้อมกัน
 
-สิ่งใดวัดได้ สิ่งนั้นจัดการได้`,
+เวลาที่ประหยัดได้คือเวลาที่เราได้คืนมา`,
   },
 
   pl: {
@@ -426,15 +378,12 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano kartę Analizy z wykresami wydatków w albumach
-- Dodano Ulgi podatkowe do udostępnionych ksiąg
-- Dodano opcję niedzielenia rachunku w grupie
-- Dodano płatności grupy do transakcji
-- Naprawiono brakujące wpisy w niektórych albumach
-- Naprawiono skanowanie paragonów przy złej godzinie w telefonie
-- Naprawiono czasem zawieszającą się blokadę aplikacji
+    whatsNew: `- Dodano możliwość łączenia asystentów AI z Money2Time
+- Dodano możliwość dołączania wielu paragonów i plików PDF do jednej transakcji
+- Dodano eksport wszystkich paragonów do jednego pliku ZIP
+- Dodano możliwość przenoszenia wielu transakcji naraz do albumu
 
-Czego nie można zmierzyć, tym nie można zarządzać.`,
+Zaoszczędzony czas to zyskany czas.`,
   },
 
   uk: {
@@ -451,15 +400,12 @@ Czego nie można zmierzyć, tym nie można zarządzać.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано вкладку «Аналітика» з графіками витрат в альбомах
-- Додано податкові пільги до спільних книг
-- Додано можливість не ділити рахунок у групі
-- Додано платежі групи до операцій
-- Виправлено відсутність деяких записів у їхньому альбомі
-- Виправлено сканування чеків за неправильного часу на телефоні
-- Виправлено зависання блокування застосунку
+    whatsNew: `- Додано можливість підключати ШІ-асистентів до Money2Time
+- Додано можливість прикріплювати кілька чеків і PDF-файлів до однієї операції
+- Додано експорт усіх чеків в один ZIP-архів
+- Додано можливість переносити кілька операцій до альбому одночасно
 
-Що вимірюють, тим і керують.`,
+Заощаджений час дає нам більше часу для себе.`,
   },
 
   sv: {
@@ -476,15 +422,12 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till fliken Insikter med utgiftsdiagram i album
-- Lade till Skatteavdrag i delade kassaböcker
-- Lade till val för att inte dela en gruppnota
-- Lade till gruppbetalningar i transaktioner
-- Åtgärdade poster som saknades i sitt album
-- Åtgärdade kvittoskanning när telefonens klocka går fel
-- Åtgärdade applåset som ibland inte gick att låsa upp
+    whatsNew: `- Lade till möjligheten att ansluta AI-assistenter till Money2Time
+- Lade till stöd för flera kvitton och PDF-filer per transaktion
+- Lade till möjligheten att exportera alla kvitton som en enda zip-fil
+- Lade till möjligheten att flytta flera transaktioner samtidigt till ett album
 
-Det som mäts blir gjort.`,
+Sparad tid är vunnen tid.`,
   },
 
   nb: {
@@ -501,15 +444,12 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til fanen Innsikt med utgiftsdiagrammer i album
-- La til Skattefradrag i delte regnskap
-- La til valg for å ikke dele en grupperegning
-- La til gruppebetalinger i transaksjoner
-- Fikset oppføringer som manglet i albumet sitt
-- Fikset kvitteringsskanning når telefonens klokke går feil
-- Fikset app-låsen som av og til ikke låste opp
+    whatsNew: `- La til muligheten for å koble KI-assistenter til Money2Time
+- La til støtte for flere kvitteringer og PDF-filer per transaksjon
+- La til muligheten for å eksportere alle kvitteringer som én ZIP-fil
+- La til muligheten for å flytte flere transaksjoner til et album samtidig
 
-Det som måles blir gjort.`,
+Spart tid er vunnet tid.`,
   },
 
   da: {
@@ -526,15 +466,12 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede fanen Indsigt med udgiftsdiagrammer i albums
-- Tilføjede Skattefradrag i delte regnskaber
-- Tilføjede mulighed for ikke at dele en grupperegning
-- Tilføjede gruppebetalinger i transaktioner
-- Rettede poster der manglede i deres album
-- Rettede kvitteringsscanning når telefonens ur går forkert
-- Rettede app-låsen der nogle gange ikke låste op
+    whatsNew: `- Tilføjede mulighed for at forbinde AI-assistenter med Money2Time
+- Tilføjede understøttelse af flere kvitteringer og PDF-filer pr. transaktion
+- Tilføjede mulighed for at eksportere alle kvitteringer som én ZIP-fil
+- Tilføjede mulighed for at flytte flere transaktioner til et album på én gang
 
-Det, der måles, bliver gjort.`,
+Sparet tid er vundet tid.`,
   },
 
   ms: {
@@ -551,15 +488,12 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah tab Wawasan dengan carta perbelanjaan dalam album
-- Menambah Pelepasan Cukai ke buku dikongsi
-- Menambah pilihan untuk tidak membahagikan bil kumpulan
-- Menambah bayaran kumpulan ke dalam transaksi
-- Membaiki entri yang hilang daripada albumnya
-- Membaiki imbasan resit apabila jam telefon salah
-- Membaiki Kunci Apl yang kadangkala tidak dapat dibuka
+    whatsNew: `- Menambah pilihan untuk menyambungkan pembantu AI ke Money2Time
+- Menambah sokongan untuk beberapa resit dan fail PDF bagi setiap transaksi
+- Menambah pilihan untuk mengeksport semua resit dalam satu fail ZIP
+- Menambah keupayaan untuk memindahkan beberapa transaksi serentak ke album
 
-Apa yang diukur, itulah yang diurus.`,
+Masa yang dijimatkan ialah masa yang kita peroleh kembali.`,
   },
 
   fil: {
@@ -576,15 +510,12 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng Insights tab na may mga chart ng gastos sa mga album
-- Nagdagdag ng Tax Relief sa mga shared ledger
-- Nagdagdag ng opsyong huwag hatiin ang bill ng grupo
-- Nagdagdag ng mga bayad ng grupo sa mga transaksyon
-- Inayos ang ilang entry na nawawala sa kanilang album
-- Inayos ang pag-scan ng resibo kapag mali ang orasan ng telepono
-- Inayos ang Lock ng App na minsan ay hindi nabubuksan
+    whatsNew: `- Nagdagdag ng opsyong ikonekta ang mga AI assistant sa Money2Time
+- Nagdagdag ng suporta para sa maraming resibo at PDF sa bawat transaksyon
+- Nagdagdag ng opsyong i-export ang lahat ng resibo sa isang ZIP file
+- Nagdagdag ng opsyong ilipat ang maraming transaksyon sa isang album nang sabay-sabay
 
-Ang nasusukat ay napamamahalaan.`,
+Ang oras na natipid ay oras na nadagdag sa iyo.`,
   },
 
 };
