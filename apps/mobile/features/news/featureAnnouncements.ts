@@ -87,6 +87,7 @@ export interface FeatureAnnouncementPage {
     | 'transactionTime'
     | 'receiptZoom'
     | 'mcpAssistants'
+    | 'notificationTransfers'
     | 'receiptsExport'
     | 'bulkAlbum'
     | 'multiReceipts';

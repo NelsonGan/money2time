@@ -169,6 +169,10 @@ const en = {
         title: 'Connect your AI assistant',
         body: 'Claude, ChatGPT and Gemini can now connect to Money2Time with MCP. Ask about your spending in plain words, and approve each change before it is saved. It needs Pro and Cloud Sync. Set it up in Settings › MCP.',
       },
+      notificationTransfers: {
+        title: 'Two alerts, one transfer',
+        body: 'Auto-review now recognizes transfers between your own accounts. It matches the outgoing and incoming notifications and logs one transfer.',
+      },
       receiptsExport: {
         title: 'Export all your receipts',
         body: 'Tap the share button at the top of the Receipts page to get every receipt in one ZIP file, with a folder for each year and month. Send it to your accountant or save it to your files. With a search or dates set, only the receipts listed go in.',

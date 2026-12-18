@@ -192,6 +192,10 @@ const pl = {
         title: 'Połącz swojego asystenta AI',
         body: 'Claude, ChatGPT i Gemini mogą teraz łączyć się z Money2Time przez MCP. Pytaj o swoje wydatki własnymi słowami i zatwierdzaj każdą zmianę, zanim zostanie zapisana. Wymaga Pro i Cloud Sync. Skonfiguruj to w Ustawienia › MCP.',
       },
+      notificationTransfers: {
+        title: 'Dwa powiadomienia, jeden przelew',
+        body: 'Autosprawdzanie rozpoznaje teraz przelewy między Twoimi kontami. Łączy powiadomienia o wysłaniu i otrzymaniu pieniędzy i zapisuje jeden przelew.',
+      },
       receiptsExport: {
         title: 'Eksportuj wszystkie paragony',
         body: 'Stuknij przycisk udostępniania u góry strony Paragony, aby dostać wszystkie paragony w jednym pliku ZIP, z folderem na każdy rok i miesiąc. Wyślij go księgowej lub zapisz w swoich plikach. Gdy ustawisz wyszukiwanie lub daty, trafią tam tylko paragony z listy.',

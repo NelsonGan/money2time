@@ -193,6 +193,10 @@ const fr = {
         title: 'Connectez votre assistant IA',
         body: 'Claude, ChatGPT et Gemini peuvent maintenant se connecter à Money2Time avec MCP. Posez vos questions sur vos dépenses avec vos mots, et validez chaque modification avant son enregistrement. Il faut Pro et Cloud Sync. Configurez-le dans Réglages › MCP.',
       },
+      notificationTransfers: {
+        title: 'Deux alertes, un virement',
+        body: 'La Vérification auto reconnaît désormais les virements entre vos comptes. Elle rapproche les notifications de débit et de crédit pour enregistrer un seul virement.',
+      },
       receiptsExport: {
         title: 'Exportez tous vos reçus',
         body: 'Touchez le bouton de partage en haut de la page Reçus pour obtenir tous vos reçus dans un seul fichier ZIP, avec un dossier par année et par mois. Envoyez-le à votre comptable ou enregistrez-le dans vos fichiers. Avec une recherche ou des dates, seuls les reçus listés y figurent.',

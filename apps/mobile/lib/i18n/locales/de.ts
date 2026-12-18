@@ -194,6 +194,10 @@ const de = {
         title: 'Verbinde deinen KI-Assistenten',
         body: 'Claude, ChatGPT und Gemini lassen sich jetzt per MCP mit Money2Time verbinden. Frag in eigenen Worten nach deinen Ausgaben und bestätige jede Änderung, bevor sie gespeichert wird. Dafür brauchst du Pro und Cloud Sync. Einrichten unter Einstellungen › MCP.',
       },
+      notificationTransfers: {
+        title: 'Zwei Meldungen, eine Umbuchung',
+        body: 'Die Autoprüfung erkennt jetzt Umbuchungen zwischen deinen eigenen Konten. Sie ordnet die Benachrichtigungen zu Abgang und Eingang einander zu und erfasst eine einzige Umbuchung.',
+      },
       receiptsExport: {
         title: 'Alle Belege exportieren',
         body: 'Tippe oben auf der Seite Belege auf die Teilen-Taste, um alle Belege in einer ZIP-Datei zu erhalten, mit einem Ordner für jedes Jahr und jeden Monat. Schick sie an deine Steuerberatung oder speichere sie in deinen Dateien. Mit einer Suche oder einem Zeitraum kommen nur die angezeigten Belege hinein.',
