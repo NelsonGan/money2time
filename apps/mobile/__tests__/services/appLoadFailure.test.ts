@@ -43,7 +43,9 @@ describe('reportAppLoadFailure', () => {
     reportAppLoadFailure(diskError);
 
     expect(mockReportError).not.toHaveBeenCalled();
-    expect(mockAddErrorStep).toHaveBeenCalledWith('Data load failed in the background');
+    expect(mockAddErrorStep).toHaveBeenCalledWith('Data load failed in the background', {
+      message: 'disk I/O error',
+    });
   });
 
   it('still reports a load that failed while inactive', () => {

@@ -137,8 +137,8 @@ export const syncAppIcon = async (id: AppIconId): Promise<void> => {
  * home screen is out of step with the stored choice failed and was reported on
  * every such launch (PostHog 01a185ab, all with the app in the background or
  * inactive). There `AppState.currentState` is the word to go by, so a failure
- * from a try that started, or ended, with the app anywhere but `active` waits
- * for the foreground the same way.
+ * from a try that started or ended with the app anywhere but `active`, or that
+ * left the front along the way, waits for the foreground the same way.
  *
  * The listener goes up before the first try, so a resume that lands while the
  * native call is still failing counts too and the retry runs at once, rather
@@ -155,13 +155,14 @@ export const startAppIconSync = (
   let cancelled = false;
   let phase: 'first-try' | 'waiting' | 'settled' = 'first-try';
   let resumedDuringFirstTry = false;
+  let leftFrontDuringFirstTry = false;
   let subscription: NativeEventSubscription | null = null;
   const startedInFront = AppState.currentState === 'active';
   /** Whether `error` only says the app was not in front, so the try is worth repeating there. */
   const failedOutOfFront = (error: unknown): boolean =>
     Platform.OS === 'android'
       ? isNoActivityError(error)
-      : !startedInFront || AppState.currentState !== 'active';
+      : !startedInFront || leftFrontDuringFirstTry || AppState.currentState !== 'active';
 
   const stopListening = () => {
     subscription?.remove();
@@ -177,8 +178,10 @@ export const startAppIconSync = (
     if (cancelled) return;
     // Only a resume that still holds counts: in front, then gone again,
     // means out of front once more.
-    if (state !== 'active') resumedDuringFirstTry = false;
-    else if (phase === 'waiting') retry();
+    if (state !== 'active') {
+      resumedDuringFirstTry = false;
+      if (phase === 'first-try') leftFrontDuringFirstTry = true;
+    } else if (phase === 'waiting') retry();
     else if (phase === 'first-try') resumedDuringFirstTry = true;
   });
 

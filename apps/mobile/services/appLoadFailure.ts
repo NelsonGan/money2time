@@ -17,7 +17,9 @@ import { addErrorStep, reportError } from '~/services/errorReporting';
  */
 export function reportAppLoadFailure(error: unknown): void {
   if (AppState.currentState === 'background') {
-    addErrorStep('Data load failed in the background');
+    addErrorStep('Data load failed in the background', {
+      message: error instanceof Error ? error.message : String(error),
+    });
     return;
   }
   reportError(error, { scope: 'app_load' });
