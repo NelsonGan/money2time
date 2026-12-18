@@ -1,0 +1,68 @@
+name: OTA storage
+on:
+  schedule:
+    - cron: '17 19 * * 3'
+  workflow_dispatch: {} # Preview only
+
+permissions:
+  contents: read
+
+jobs:
+  retire:
+    if: github.ref == 'refs/heads/main'
+    environment: ota
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Freeze manual changes to the rollback set during selection and deletion.
+    concurrency:
+      group: ota-manage
+      queue: max
+    steps:
+      - &checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+      - &pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - &node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/mobile/package.json
+      - &install
+        run: pnpm install --frozen-lockfile --filter ./apps/mobile...
+      - run: node --test .github/scripts/ota-retention.test.mjs
+      - name: Review or retire old releases
+        working-directory: apps/mobile
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+        run: pnpm exec node ../../.github/scripts/ota-retention.mjs ${{ github.event_name == 'schedule' && '--apply' || '' }}
+
+  prune:
+    needs: retire
+    environment: ota
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Hot Updater rechecks references, but in-flight uploads have none yet.
+    concurrency:
+      group: ota-storage
+      queue: max
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - name: Check all manifests and reclaim orphaned files
+        working-directory: apps/mobile
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: pnpm exec hot-updater storage prune --protect-newer-than 7d ${{ github.event_name == 'schedule' && '--yes' || '--dry-run' }}
