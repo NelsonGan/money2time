@@ -131,6 +131,15 @@ export const syncAppIcon = async (id: AppIconId): Promise<void> => {
  * one, is reported as before. It is the event, not `AppState.currentState`,
  * because that can still read `active` from before the activity went away.
  *
+ * iOS refuses `setAlternateIconName` unless the app is in front, rejecting with
+ * "The operation was cancelled." It launches this app in the background (the
+ * auto-backup task, a notification), and a background launch on a device whose
+ * home screen is out of step with the stored choice failed and was reported on
+ * every such launch (PostHog 01a185ab, all with the app in the background or
+ * inactive). There `AppState.currentState` is the word to go by, so a failure
+ * from a try that started or ended with the app anywhere but `active`, or that
+ * left the front along the way, waits for the foreground the same way.
+ *
  * The listener goes up before the first try, so a resume that lands while the
  * native call is still failing counts too and the retry runs at once, rather
  * than waiting for the user to leave and come back, which would also move the
@@ -146,7 +155,14 @@ export const startAppIconSync = (
   let cancelled = false;
   let phase: 'first-try' | 'waiting' | 'settled' = 'first-try';
   let resumedDuringFirstTry = false;
+  let leftFrontDuringFirstTry = false;
   let subscription: NativeEventSubscription | null = null;
+  const startedInFront = AppState.currentState === 'active';
+  /** Whether `error` only says the app was not in front, so the try is worth repeating there. */
+  const failedOutOfFront = (error: unknown): boolean =>
+    Platform.OS === 'android'
+      ? isNoActivityError(error)
+      : !startedInFront || leftFrontDuringFirstTry || AppState.currentState !== 'active';
 
   const stopListening = () => {
     subscription?.remove();
@@ -158,16 +174,16 @@ export const startAppIconSync = (
     syncAppIcon(id).catch(onError);
   };
 
-  if (Platform.OS === 'android') {
-    subscription = AppState.addEventListener('change', (state) => {
-      if (cancelled) return;
-      // Only a resume that still holds counts: in front, then gone again,
-      // means no activity once more.
-      if (state !== 'active') resumedDuringFirstTry = false;
-      else if (phase === 'waiting') retry();
-      else if (phase === 'first-try') resumedDuringFirstTry = true;
-    });
-  }
+  subscription = AppState.addEventListener('change', (state) => {
+    if (cancelled) return;
+    // Only a resume that still holds counts: in front, then gone again,
+    // means out of front once more.
+    if (state !== 'active') {
+      resumedDuringFirstTry = false;
+      if (phase === 'first-try') leftFrontDuringFirstTry = true;
+    } else if (phase === 'waiting') retry();
+    else if (phase === 'first-try') resumedDuringFirstTry = true;
+  });
 
   syncAppIcon(id).then(
     () => {
@@ -175,7 +191,7 @@ export const startAppIconSync = (
       stopListening();
     },
     (error: unknown) => {
-      if (!isNoActivityError(error) || Platform.OS !== 'android') {
+      if (!failedOutOfFront(error)) {
         // A real fault is reported even after cleanup, as it always was.
         phase = 'settled';
         stopListening();
