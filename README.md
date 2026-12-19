@@ -1853,9 +1853,14 @@ than guessing.
 - The first query after the snapshot is restored reads the table from disk.
   That cost lands on whichever query runs first, so judge a query change by
   the whole `txList`, not by one span.
-- For a JavaScript CPU profile, start Metro with `--no-dev` and attach to the
-  dev client (`agent-device cdp profile cpu start`). A profile of a
-  development bundle mostly shows React's development checks. The sampler
+- To profile a native dev client, run
+  `EXPO_NO_METRO_LAZY=1 EXPO_PUBLIC_PERF_TRACE=1 pnpm exec expo start --no-dev`
+  in `apps/mobile`. This enables frame traces and bundles on-demand modules
+  with the app, as Expo does for exports. Without `EXPO_NO_METRO_LAZY=1`,
+  the client can fail to load separate chunks for offline city search and
+  other features when Metro runs with `--no-dev`.
+  For a JavaScript CPU profile on clients that support sampling, attach with
+  `agent-device cdp profile cpu start`. The sampler
   takes a sample about every 14 ms, so it finds a hot function over a
   second-long pause and misses one that is merely called 20,000 times; time
   those with `perfSpan`, or with a `runtime eval` loop.

@@ -11,7 +11,7 @@ import {
 import { SYNC_TABLES, type SyncTable } from '~/features/cloudSync/lib/syncTables';
 import { sharedLedgerIds } from '~/features/cloudSync/services/ledgerChannels';
 import { listSharedLedgers } from '~/features/cloudSync/services/sharedLedgerStore';
-import { getSQLite } from '~/lib/db/client';
+import { getSQLite, withReadSnapshot } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { rewriteLegacyDates } from '~/lib/db/legacyDates';
 import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
@@ -167,20 +167,64 @@ export async function buildBackupData(opts?: {
   /** Keep only the open ledger's rows (the Web Dashboard shows one ledger). */
   openLedgerOnly?: boolean;
 }): Promise<BackupData> {
-  const sqlite = getSQLite();
   const assetFiles = opts?.assetFiles ? listUserAssetFilesForBackup(opts.includeAsset) : undefined;
   const userAssets = assetFiles
     ? undefined
     : await collectUserAssetsForBackup(opts?.includeAsset, opts?.assetCache);
-  // Keep ledger metadata and table rows in the same synchronous read after asset I/O.
+  // Capture membership before yielding. The automatic backup uses its own
+  // read transaction. An interactive export still reads all tables in one turn.
+  const shared = opts?.openLedgerOnly ? [] : listSharedLedgers();
+  const data = assetFiles
+    ? await withReadSnapshot((sqlite) => readBackupTables(sqlite, true))
+    : await readBackupTables(getSQLite(), false);
+  if (assetFiles) data.assetFiles = assetFiles;
+  else data.userAssets = userAssets;
+  if (opts?.openLedgerOnly) return onlyOpenLedger(data);
+  const excluded = shared
+    .filter((ledger) => ledger.role === 'member')
+    .map((ledger) => ledger.ledgerId);
+  data.tables = filterBackupLedgers(data.tables, excluded);
+  const owned = shared.filter(
+    (ledger) =>
+      ledger.role === 'owner' && data.tables.ledgers?.some((row) => row.id === ledger.ledgerId),
+  );
+  if (owned.length) {
+    data.sharedLedgers = owned.map(({ ledgerId, shareId }) => ({ ledgerId, shareId }));
+    data.version = 5;
+  } else {
+    data.version =
+      (data.tables.ledgers ?? []).filter((row) => row.deleted_at == null).length > 1
+        ? MULTI_LEDGER_BACKUP_VERSION
+        : BACKUP_VERSION;
+  }
+  if (excluded.length && (data.userAssets?.length || data.assetFiles?.length)) {
+    const paths = backupAssetPaths(data.tables);
+    if (data.userAssets) data.userAssets = data.userAssets.filter((asset) => paths.has(asset.path));
+    if (data.assetFiles) data.assetFiles = data.assetFiles.filter((file) => paths.has(file.path));
+  }
+  return data;
+}
+
+async function readTransactionsInBatches(sqlite: ReturnType<typeof getSQLite>) {
+  const rows: Record<string, unknown>[] = [];
+  for (const row of sqlite.getEachSync<Record<string, unknown>>('SELECT * FROM transactions')) {
+    rows.push(row);
+    if (rows.length % 400 === 0) await yieldToEventLoop();
+  }
+  return rows;
+}
+
+async function readBackupTables(
+  sqlite: ReturnType<typeof getSQLite>,
+  batched: boolean,
+): Promise<BackupData> {
   const now = nowIso();
   const ledgers = tryReadTable(sqlite, 'ledgers');
   const liveLedgerCount = ledgers.filter((row) => row.deleted_at == null).length;
 
-  const data: BackupData = {
+  return {
     version: liveLedgerCount > 1 ? MULTI_LEDGER_BACKUP_VERSION : BACKUP_VERSION,
     exportedAt: now,
-    ...(assetFiles ? { assetFiles } : { userAssets }),
     tables: {
       accounts: sqlite.getAllSync('SELECT * FROM accounts') as Record<string, unknown>[],
       account_groups: sqlite.getAllSync('SELECT * FROM account_groups') as Record<
@@ -188,7 +232,9 @@ export async function buildBackupData(opts?: {
         unknown
       >[],
       categories: sqlite.getAllSync('SELECT * FROM categories') as Record<string, unknown>[],
-      transactions: sqlite.getAllSync('SELECT * FROM transactions') as Record<string, unknown>[],
+      transactions: batched
+        ? await readTransactionsInBatches(sqlite)
+        : sqlite.getAllSync<Record<string, unknown>>('SELECT * FROM transactions'),
       transaction_splits: tryReadTable(sqlite, 'transaction_splits'),
       exchange_rates: tryReadTable(sqlite, 'exchange_rates'),
       recurring_rules: sqlite.getAllSync('SELECT * FROM recurring_rules') as Record<
@@ -223,47 +269,22 @@ export async function buildBackupData(opts?: {
       ledgers,
     },
   };
-  if (opts?.openLedgerOnly) return onlyOpenLedger(data);
-  const shared = listSharedLedgers();
-  const excluded = shared
-    .filter((ledger) => ledger.role === 'member')
-    .map((ledger) => ledger.ledgerId);
-  data.tables = filterBackupLedgers(data.tables, excluded);
-  const owned = shared.filter(
-    (ledger) =>
-      ledger.role === 'owner' && data.tables.ledgers?.some((row) => row.id === ledger.ledgerId),
-  );
-  if (owned.length) {
-    data.sharedLedgers = owned.map(({ ledgerId, shareId }) => ({ ledgerId, shareId }));
-    data.version = 5;
-  } else {
-    data.version =
-      (data.tables.ledgers ?? []).filter((row) => row.deleted_at == null).length > 1
-        ? MULTI_LEDGER_BACKUP_VERSION
-        : BACKUP_VERSION;
-  }
-  if (excluded.length) {
-    const paths = backupAssetPaths(data.tables);
-    if (data.userAssets) data.userAssets = data.userAssets.filter((asset) => paths.has(asset.path));
-    if (data.assetFiles) data.assetFiles = data.assetFiles.filter((file) => paths.has(file.path));
-  }
-  return data;
 }
 
 /**
  * The image paths a column value names: one ref, or each of a JSON list of
  * them (an entry's or a tax claim's receipts after the first).
  */
-function assetPathsInValue(value: unknown): string[] {
-  return assetRefsInColumnValue(value).flatMap((ref) => assetRelativePathFromRef(ref) ?? []);
-}
-
 export function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | undefined>) {
   const paths = new Set<string>();
   for (const rows of Object.values(tables)) {
     for (const row of rows ?? [])
       for (const value of Object.values(row)) {
-        for (const path of assetPathsInValue(value)) paths.add(path);
+        if (typeof value !== 'string' || !value) continue;
+        for (const ref of assetRefsInColumnValue(value)) {
+          const path = assetRelativePathFromRef(ref);
+          if (path) paths.add(path);
+        }
       }
   }
   return paths;
@@ -341,16 +362,10 @@ function onlyOpenLedger(data: BackupData): BackupData {
     ledgers: ledger ? [ledger] : [],
   };
 
-  // Only the images the kept rows name. Every string value is offered: one
-  // that is not an image path matches no file, which is harmless.
-  const referenced = new Set<string>();
-  for (const rows of Object.values(filtered)) {
-    for (const row of rows ?? []) {
-      for (const value of Object.values(row)) {
-        for (const path of assetPathsInValue(value)) referenced.add(path);
-      }
-    }
-  }
+  const referenced =
+    data.userAssets?.length || data.assetFiles?.length
+      ? backupAssetPaths(filtered)
+      : new Set<string>();
 
   return {
     ...data,

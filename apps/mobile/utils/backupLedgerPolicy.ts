@@ -24,6 +24,7 @@ export interface RestoreLedgerChoice extends BackupSharedLedger {
 
 /** Resolve descendants from the snapshot itself, including nested receipt items. */
 export function filterBackupLedgers<T extends Tables>(tables: T, excluded: readonly string[]): T {
+  if (excluded.length === 0) return tables;
   const excludedIds = new Set(excluded);
   const byId = new Map(
     Object.entries(tables).map(([table, rows]) => [

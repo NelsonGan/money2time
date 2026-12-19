@@ -60,6 +60,7 @@ import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitche
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import { ReimbursementTileBadge } from '~/features/reimbursements/components/ReimbursementTileBadge';
+import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import { DisplayModeToggle } from '~/features/transactions/components';
 import { SettleUpTileBadge } from '~/features/transactions/components/SettleUpTileBadge';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -75,13 +76,8 @@ import { openStoreReviewManually } from '~/services/reviewPrompt';
 import { deleteProfileAvatar, getProfileAvatarUri, saveProfileAvatar } from '~/services/userAssets';
 import { cn } from '~/utils';
 import { formatAppVersion } from '~/utils/appVersionLabel';
-import {
-  financialMonthKeyForDate,
-  financialMonthKeyForIso,
-  monthCycleOf,
-} from '~/utils/financialMonth';
+import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
-import { timeOfStoredDate } from '~/utils/transactionDate';
 
 const DISCORD_BRAND_COLOR = '#5865F2';
 
@@ -201,19 +197,12 @@ export function SettingsScreen({
   const profileStats = useMemo(() => {
     // Anchor "days tracking" on the earliest transaction, falling back to the
     // account creation date when nothing has been logged yet.
-    let earliestMs = Number.POSITIVE_INFINITY;
-    const currentMonthKey = financialMonthKeyForDate(new Date(), monthCycle);
-    let thisMonthCount = 0;
-    for (const tx of transactions) {
-      const ms = timeOfStoredDate(tx.date);
-      if (!Number.isNaN(ms) && ms < earliestMs) earliestMs = ms;
-      if (financialMonthKeyForIso(tx.date, monthCycle) === currentMonthKey) thisMonthCount += 1;
-    }
-
-    if (!Number.isFinite(earliestMs)) {
-      const created = new Date(settings.createdAt).getTime();
-      if (!Number.isNaN(created)) earliestMs = created;
-    }
+    const { earliestMs: firstEntry, thisMonthCount } = profileTransactions(
+      transactions,
+      monthCycle,
+      new Date(),
+    );
+    const earliestMs = Number.isFinite(firstEntry) ? firstEntry : Date.parse(settings.createdAt);
 
     const hasAnchor = Number.isFinite(earliestMs);
     const anchor = hasAnchor ? new Date(earliestMs) : null;

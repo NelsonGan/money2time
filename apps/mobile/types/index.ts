@@ -1700,7 +1700,6 @@ export interface AppState {
   accounts: Account[];
   categories: Category[];
   transactions: TransactionWithRelations[];
-  activeAccountFilter: string | null;
 }
 
 // Payment alerts (shown to users as Notifications): bank and wallet notifications

@@ -22,6 +22,10 @@ const tables = {
 };
 
 describe('backup ledger policy', () => {
+  it('reuses the snapshot when no ledgers are excluded', () => {
+    expect(filterBackupLedgers(tables, [])).toBe(tables);
+  });
+
   it('excludes a ledger and all its descendants, without mutating the source', () => {
     const filtered = filterBackupLedgers(tables, ['family']);
     expect(filtered.ledgers).toEqual([{ id: 'default' }]);

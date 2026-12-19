@@ -53,7 +53,7 @@ import {
   MONTH_PAGER_TOTAL_SLOTS,
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
-import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
+import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import {
   useIndexedNotifyingHandlerRefs,
@@ -72,7 +72,6 @@ import {
   addFinancialMonths,
   financialMonthAnchorForToday,
   financialMonthKeyForDate,
-  financialMonthKeyForIso,
   financialMonthOffsetForDayKey,
   monthCycleOf,
 } from '~/utils/financialMonth';
@@ -91,8 +90,8 @@ import {
 } from '~/utils/selectionFilter';
 import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { whenSplashHidden } from '~/utils/splashState';
-import { reuseUnchangedGroups, transactionSearchText } from '~/utils/transactions';
-import { mergeTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
+import { groupLedgerMonths, transactionsForIds } from '~/utils/transactions';
+import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
 
 import { CalendarMonthGrid } from '../components/CalendarMonthGrid';
 import {
@@ -101,11 +100,6 @@ import {
   TOTAL_YEAR_SLOTS,
 } from '../components/CalendarYearView';
 import { HomeActivity } from '../components/HomeActivity';
-import {
-  amountKeyMatches,
-  parseAmountQuery,
-  transactionAmountSearchKeys,
-} from '../lib/amountSearch';
 import type { CalendarDayAggregate, CalendarMonthData } from '../lib/calendarBuild';
 import {
   buildCalendarMonthFromGrouped,
@@ -119,6 +113,7 @@ import {
   type HomeSummaryMetric,
   parseCalendarPreferencesSnapshot,
 } from '../lib/calendarPreferences';
+import { createCalendarSearch } from '../lib/calendarSearch';
 import { getMonthToYearZoomGeometry } from '../lib/calendarZoom';
 import { formatSummaryAmount, formatSummaryHours } from '../lib/summaryValue';
 
@@ -670,46 +665,14 @@ export function CalendarScreen({
     excludedIncomeCategoryIds.length +
     excludedExpenseCategoryIds.length;
 
-  // Lowercased haystack per transaction, built lazily once search is open (and
-  // rebuilt only when the non-search transaction set changes) — so non-search
-  // sessions and unrelated mutations don't pay for it. Typing then costs a
-  // single `includes` per row instead of repeated `toLowerCase` calls. The
-  // amounts the row shows are keyed alongside, so a numeric query finds them.
-  const searchIndex = useMemo(() => {
-    if (!isSearchOpen) return [];
-    return filteredTransactions.map((tx) => {
-      let haystack = transactionSearchText(tx);
-      if (tx.categoryName) haystack += `\n${tx.categoryName.toLowerCase()}`;
-      if (tx.categoryParentName) haystack += `\n${tx.categoryParentName.toLowerCase()}`;
-      return {
-        tx,
-        haystack,
-        amountKeys: transactionAmountSearchKeys(tx),
-      };
-    });
-  }, [isSearchOpen, filteredTransactions]);
-
-  // The list shown while searching drops the day/month/year scoping and shows
-  // matching transactions across all history, grouped by date (newest first).
-  // Driven by the debounced query so it doesn't recompute on every keystroke;
-  // an empty query browses everything. Computed only while search is open.
-  const searchResults = useMemo(() => {
-    if (!isSearchOpen) return [];
-    const q = debouncedSearchQuery.trim().toLowerCase();
-    const amountQuery = q ? parseAmountQuery(q) : null;
-    const matched = q
-      ? searchIndex
-          .filter(
-            (entry) =>
-              entry.haystack.includes(q) ||
-              (amountQuery !== null &&
-                entry.amountKeys.some((key) => amountKeyMatches(key, amountQuery))),
-          )
-          .map((entry) => entry.tx)
-      : filteredTransactions;
-    // Already newest first, so this is a check rather than a sort.
-    return sortTransactions(matched, 'date_desc');
-  }, [isSearchOpen, debouncedSearchQuery, searchIndex, filteredTransactions]);
+  const search = useMemo(
+    () => (isSearchOpen ? createCalendarSearch(filteredTransactions) : null),
+    [isSearchOpen, filteredTransactions],
+  );
+  const searchResults = useMemo(
+    () => search?.(debouncedSearchQuery) ?? [],
+    [search, debouncedSearchQuery],
+  );
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -723,7 +686,7 @@ export function CalendarScreen({
     return () => clearTimeout(handle);
   }, [searchQuery]);
 
-  // Pre-group transactions by month key (single pass)
+  // Group the newest-first ledger by financial month.
   // Built from the (non-search) filtered set so the calendar grids/day pages
   // stay stable while searching — the search overlay covers them anyway.
   // Months whose rows did not change keep their previous array, so saving one
@@ -733,17 +696,11 @@ export function CalendarScreen({
   const transactionsByMonthKey = useMemo(
     () =>
       perfSpan('calendar_months', () => {
-        const map = new Map<string, TransactionWithRelations[]>();
-        for (const tx of filteredTransactions) {
-          const mk = financialMonthKeyForIso(tx.date, monthCycle);
-          let arr = map.get(mk);
-          if (!arr) {
-            arr = [];
-            map.set(mk, arr);
-          }
-          arr.push(tx);
-        }
-        const stable = reuseUnchangedGroups(previousMonthGroupsRef.current, map);
+        const stable = groupLedgerMonths(
+          filteredTransactions,
+          monthCycle,
+          previousMonthGroupsRef.current,
+        );
         previousMonthGroupsRef.current = stable;
         return stable;
       }),
@@ -899,47 +856,42 @@ export function CalendarScreen({
     ],
   );
 
+  const selectedTransactionById = useMemo(
+    () => transactionsForIds(filteredTransactions, new Set(selectedTransactionIds)),
+    [filteredTransactions, selectedTransactionIds],
+  );
+  const selectedTransactions = useMemo(
+    () => [...selectedTransactionById.values()],
+    [selectedTransactionById],
+  );
   const selectedTransactionTotalLabel = useMemo(() => {
-    if (selectedTransactionIds.length === 0) return '';
-    const selectedIdSet = new Set(selectedTransactionIds);
-    let total = 0;
-    filteredTransactions.forEach((transaction) => {
-      if (!selectedIdSet.has(transaction.id)) return;
-      total += transaction.reportingAmount ?? transaction.amount;
-    });
+    if (selectedTransactions.length === 0) return '';
+    const total = selectedTransactions.reduce(
+      (sum, transaction) => sum + (transaction.reportingAmount ?? transaction.amount),
+      0,
+    );
     return formatAmount(
       Math.abs(total),
       { currencySymbol: settings.currencySymbol, displayMode: 'money' },
       { showSign: false, trueHourlyRate: 0 },
     );
-  }, [filteredTransactions, selectedTransactionIds, settings.currencySymbol]);
+  }, [selectedTransactions, settings.currencySymbol]);
 
   const duplicableSelectedTransactions = useMemo(
-    () => selectDuplicableTransactions(filteredTransactions, selectedTransactionIds),
-    [filteredTransactions, selectedTransactionIds],
+    () => selectedTransactions.filter(canDuplicateTransaction),
+    [selectedTransactions],
   );
-  const selectedTransactionById = useMemo(() => {
-    if (selectedTransactionIds.length === 0) return new Map<string, TransactionWithRelations>();
-    const selectedIds = new Set(selectedTransactionIds);
-    return new Map(
-      filteredTransactions
-        .filter((transaction) => selectedIds.has(transaction.id))
-        .map((transaction) => [transaction.id, transaction]),
-    );
-  }, [filteredTransactions, selectedTransactionIds]);
-  const selectionCanChangeAccount = useMemo(
-    () => [...selectedTransactionById.values()].some(canBulkChangeAccount),
-    [selectedTransactionById],
-  );
+  const selectionCanChangeAccount = selectedTransactions.some(canBulkChangeAccount);
 
   useEffect(() => {
-    if (selectedTransactionIds.length === 0) return;
-    const availableIds = new Set(filteredTransactions.map((transaction) => transaction.id));
-    setSelectedTransactionIds((previous) => {
-      const next = previous.filter((id) => availableIds.has(id));
-      return next.length === previous.length ? previous : next;
-    });
-  }, [filteredTransactions, selectedTransactionIds.length]);
+    if (selectedTransactionIds.every((id) => selectedTransactionById.has(id))) return;
+    // A reload or a filter removed a selected row. Leave newer taps alone.
+    setSelectedTransactionIds((previous) =>
+      previous === selectedTransactionIds
+        ? previous.filter((id) => selectedTransactionById.has(id))
+        : previous,
+    );
+  }, [selectedTransactionById, selectedTransactionIds]);
 
   useEffect(() => {
     if (!isSelectionMode) {
@@ -1553,6 +1505,10 @@ export function CalendarScreen({
     ],
   );
 
+  // Selecting search results must not mount the sortable list behind them.
+  const visibleLayer = isSearchOpen ? 'search' : viewMode;
+  const monthSelection =
+    visibleLayer === 'day' && isSelectionMode ? selectedTransactionIds : undefined;
   const renderListMonthPage = useCallback(
     ({ item }: { item: number }) => (
       <MonthPagerPage
@@ -1570,8 +1526,8 @@ export function CalendarScreen({
         onTransactionPress={handleTransactionPress}
         onTransactionLongPress={handleTransactionLongPress}
         onTransactionSplitBadgePress={handleTransactionSplitBadgePress}
-        selectedTransactionIds={item === activeListMonthIndex ? selectedTransactionIds : undefined}
-        selectionMode={item === activeListMonthIndex && isSelectionMode}
+        selectedTransactionIds={item === activeListMonthIndex ? monthSelection : undefined}
+        selectionMode={item === activeListMonthIndex && !!monthSelection?.length}
         active={item === activeListMonthIndex}
         onToggleDaySelection={toggleDaySelection}
         getScrollToTopRef={getPageScrollToTopRef}
@@ -1594,11 +1550,10 @@ export function CalendarScreen({
       handleTransactionLongPress,
       handleTransactionPress,
       handleTransactionSplitBadgePress,
-      isSelectionMode,
       listHorizontalPadding,
       monthPageStyle,
       monthPagerAnchorDate,
-      selectedTransactionIds,
+      monthSelection,
       monthCycle,
       settings.reimbursementsCountAsExpense,
       toggleDaySelection,
@@ -1872,7 +1827,8 @@ export function CalendarScreen({
             !isSearchOpen && !twoPane && styles.normalCalendarLayerOffset,
             dayLayerStyle,
           ]}
-          pointerEvents={viewMode === 'day' ? 'auto' : 'none'}
+          aria-hidden={visibleLayer !== 'day'}
+          pointerEvents={visibleLayer === 'day' ? 'auto' : 'none'}
         >
           <FlatList
             ref={listPagerRef}
@@ -1899,7 +1855,8 @@ export function CalendarScreen({
             !isSearchOpen && !twoPane && styles.normalCalendarLayerOffset,
             monthLayerStyle,
           ]}
-          pointerEvents={viewMode === 'month' ? 'auto' : 'none'}
+          aria-hidden={visibleLayer !== 'month'}
+          pointerEvents={visibleLayer === 'month' ? 'auto' : 'none'}
         >
           <FlatList
             ref={handleMonthListRef}
@@ -1930,7 +1887,8 @@ export function CalendarScreen({
         {/* Year layer */}
         <Reanimated.View
           style={[styles.zoomLayer, styles.yearLayerZ, yearLayerStyle]}
-          pointerEvents={viewMode === 'year' ? 'auto' : 'none'}
+          aria-hidden={visibleLayer !== 'year'}
+          pointerEvents={visibleLayer === 'year' ? 'auto' : 'none'}
         >
           {yearLayerMounted ? (
             <CalendarYearView
