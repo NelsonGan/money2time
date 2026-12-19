@@ -8,6 +8,26 @@ import {
   sortTransactions,
 } from '~/utils/transactionSorting';
 
+/**
+ * Calculate hours only for rows a screen reads. The ledger replaces edited
+ * objects, so a new amount or date gets a fresh value even with the same id.
+ * Removed rows and temporary copies can be collected with their cache entries.
+ */
+export function createTransactionDisplayValue(
+  isTimeMode: boolean,
+  toHours: (amount: number, date: string) => number,
+): (tx: TransactionWithRelations) => number {
+  if (!isTimeMode) return (tx) => tx.amount;
+  const hours = new WeakMap<TransactionWithRelations, number>();
+  return (tx) => {
+    const cached = hours.get(tx);
+    if (cached !== undefined) return cached;
+    const value = toHours(tx.reportingAmount ?? tx.amount, tx.date);
+    hours.set(tx, value);
+    return value;
+  };
+}
+
 export interface MonthSummary {
   count: number;
   income: number;
@@ -64,26 +84,41 @@ export function bucketTransactionsByMonth(
 }
 
 /**
- * Swaps each group in `next` for its counterpart in `previous` when the two
- * hold the same rows in the same order. Regrouping after one transaction
- * changed then hands every untouched group back by its old reference, so
- * memoized consumers (a month page, a month grid) skip re-rendering for the
- * months the change did not touch. Mutates and returns `next`.
+ * The ledger is newest first and financial months never overlap. Probe
+ * exponentially farther into a month, then bisect the last gap. A sparse
+ * month needs only a few reads and a busy one avoids converting every date.
  */
-export function reuseUnchangedGroups<K, T>(
-  previous: ReadonlyMap<K, readonly T[]> | null | undefined,
-  next: Map<K, T[]>,
-): Map<K, T[]> {
-  if (!previous) return next;
-  next.forEach((rows, key) => {
-    const old = previous.get(key);
-    if (!old || old === rows || old.length !== rows.length) return;
-    for (let index = 0; index < rows.length; index += 1) {
-      if (old[index] !== rows[index]) return;
+export function groupLedgerMonths(
+  rows: readonly TransactionWithRelations[],
+  cycle: MonthCycleInput,
+  previous?: ReadonlyMap<string, TransactionWithRelations[]> | null,
+): Map<string, TransactionWithRelations[]> {
+  const groups = new Map<string, TransactionWithRelations[]>();
+  const keyAt = (index: number) => financialMonthKeyForIso(rows[index].date, cycle);
+  let start = 0;
+  while (start < rows.length) {
+    const key = keyAt(start);
+    let low = start + 1;
+    let high = low;
+    while (high < rows.length && keyAt(high) === key) {
+      low = high + 1;
+      high = start + 2 * (high - start);
     }
-    next.set(key, old as T[]);
-  });
-  return next;
+    high = Math.min(high, rows.length);
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (keyAt(middle) === key) low = middle + 1;
+      else high = middle;
+    }
+
+    // A save in another month should leave this page's array untouched.
+    const old = previous?.get(key);
+    const unchanged =
+      old && old.length === low - start && old.every((row, index) => row === rows[start + index]);
+    groups.set(key, unchanged ? old : rows.slice(start, low));
+    start = low;
+  }
+  return groups;
 }
 
 /**

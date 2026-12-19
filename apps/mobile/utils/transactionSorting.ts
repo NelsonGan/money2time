@@ -211,6 +211,7 @@ export function sortTransactions<T extends SortableTransaction>(
     default: {
       // Check adjacent rows once without building day and time maps for
       // every distinct timestamp. Only exceptional pairs need those lookups.
+      let repaired: T[] | undefined;
       let previous = transactions[0];
       let previousText = sortsAsText(previous);
       for (let index = 1; index < transactions.length; index += 1) {
@@ -222,11 +223,33 @@ export function sortTransactions<T extends SortableTransaction>(
               compareText(current.createdAt, previous.createdAt) ||
               compareText(current.id, previous.id)
             : compareByDateDesc(previous, current);
-        if (order > 0) return [...transactions].sort(compareByDateDesc);
+        if (order > 0) {
+          // SQLite orders by stored date. A drag or a creation-time tie can
+          // disturb a single day without affecting any of its neighbours.
+          // Genuinely unsorted input and legacy instants can cross days.
+          const day = resolveDayKey(current.date);
+          if (resolveDayKey(previous.date) !== day) {
+            return transactions.slice().sort(compareByDateDesc);
+          }
+          let start = index - 1;
+          let end = index + 1;
+          while (start > 0 && resolveDayKey(transactions[start - 1].date) === day) start -= 1;
+          while (end < transactions.length && resolveDayKey(transactions[end].date) === day)
+            end += 1;
+          const ordered = transactions.slice(start, end).sort(compareByDateDesc);
+          repaired ??= transactions.slice();
+          for (let i = 0; i < ordered.length; i += 1) repaired[start + i] = ordered[i];
+          // The next pair spans two days, so its order is independent of
+          // which row ended up last within the day just repaired.
+          index = end - 1;
+          previous = transactions[index];
+          previousText = sortsAsText(previous);
+          continue;
+        }
         previous = current;
         previousText = currentText;
       }
-      return transactions as T[];
+      return repaired ?? (transactions as T[]);
     }
   }
 }

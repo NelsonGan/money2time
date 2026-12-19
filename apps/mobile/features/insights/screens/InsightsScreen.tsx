@@ -147,6 +147,7 @@ import {
 } from '~/features/insights/insightsFilterModes';
 import { periodLabel } from '~/features/insights/lib/periodLabel';
 import { getPeriodPagerCommitSteps } from '~/features/insights/lib/periodPager';
+import { periodTransactions } from '~/features/insights/lib/periodTransactions';
 import {
   compareCategoryTotals,
   percentChange,
@@ -230,7 +231,6 @@ import {
   monthKeyFromDateLocal,
   parseMonthKey,
   startOfMonthDate,
-  timeFromDateLocal,
   toRange,
 } from '~/utils/formatters';
 import { pageIndexFromOffset } from '~/utils/pagerOffset';
@@ -240,7 +240,7 @@ import {
   passesSelectionFilter,
   type SelectionFilterMode,
 } from '~/utils/selectionFilter';
-import { asSpendingRow, countsAsExpenseRow } from '~/utils/spending';
+import { countsAsExpenseRow } from '~/utils/spending';
 import { compareText } from '~/utils/transactionSorting';
 
 import type { InsightsDrilldownPayload } from './InsightsDrilldownScreen';
@@ -2475,27 +2475,6 @@ export function InsightsScreen({
   );
   const monthCycle = monthCycleOf(settings);
   const [selectedInsightType, setSelectedInsightType] = useState<InsightType>('expense_breakdown');
-  // Opening Breakdown doesn't need the date indexes used by the charts.
-  const needsDateKeys =
-    insightGroupOf(selectedInsightType) === 'trends' ||
-    selectedInsightType === 'savings_rate' ||
-    selectedInsightType === 'expense_sentiment';
-  const { transactionDayKeyById, transactionMonthKeyById } = useMemo(() => {
-    const dayKeyById = new Map<string, string>();
-    const monthKeyById = new Map<string, string>();
-
-    if (needsDateKeys) {
-      rawTransactions.forEach((transaction) => {
-        dayKeyById.set(transaction.id, dayKeyFromIsoLocal(transaction.date));
-        monthKeyById.set(transaction.id, financialMonthKeyForIso(transaction.date, monthCycle));
-      });
-    }
-
-    return {
-      transactionDayKeyById: dayKeyById,
-      transactionMonthKeyById: monthKeyById,
-    };
-  }, [rawTransactions, monthCycle, needsDateKeys]);
   const themeColors = useThemeColors();
   const isDark = useResolvedTheme() === 'dark';
   const activeLocale = settings.locale ?? I18n.locale ?? 'en';
@@ -3182,35 +3161,6 @@ export function InsightsScreen({
     () => new Set(effectiveSelectedAccountIds),
     [effectiveSelectedAccountIds],
   );
-  const accountScopedNonTransferEntries = useMemo(() => {
-    const hasAccountScope = effectiveSelectedAccountIdSet.size > 0;
-    const scopedEntries: { transaction: TransactionWithRelations; timestamp: number }[] = [];
-
-    allTransactions.forEach((raw) => {
-      // A loan repayment the borrower asked to count as spending arrives here
-      // reshaped as an expense on the funding account, so every page below
-      // handles it as the expense it is being reported as. Every other
-      // transfer drops out, as it always has.
-      const transaction = asSpendingRow(raw);
-      if (transaction.type === 'transfer') return;
-      // Every page fed from here is a spending readout, so a reimbursement
-      // drops out once at the source. Asset history reads `allTransactions`
-      // directly and is deliberately left alone: the money did move.
-      if (!countsTowardSpending(transaction, settings.reimbursementsCountAsExpense)) return;
-      if (
-        hasAccountScope &&
-        (!transaction.accountId || !effectiveSelectedAccountIdSet.has(transaction.accountId))
-      ) {
-        return;
-      }
-      scopedEntries.push({
-        transaction,
-        timestamp: timeFromDateLocal(transaction.date),
-      });
-    });
-
-    return scopedEntries;
-  }, [allTransactions, effectiveSelectedAccountIdSet, settings.reimbursementsCountAsExpense]);
   // The home-screen savings widgets build the very same predicate, so the
   // widget and this chart cannot disagree about what a filter keeps.
   const includeInSavings = useMemo(
@@ -3291,17 +3241,9 @@ export function InsightsScreen({
     return buildAssetHistoryLedger({
       accounts: includedAssetHistoryAccounts,
       transactions: rawTransactions,
-      monthKeyOf: (transaction) =>
-        transactionMonthKeyById.get(transaction.id) ??
-        financialMonthKeyForIso(transaction.date, monthCycle),
+      monthKeyOf: (transaction) => financialMonthKeyForIso(transaction.date, monthCycle),
     });
-  }, [
-    rawTransactions,
-    includedAssetHistoryAccounts,
-    selectedInsightType,
-    transactionMonthKeyById,
-    monthCycle,
-  ]);
+  }, [rawTransactions, includedAssetHistoryAccounts, selectedInsightType, monthCycle]);
   const reportingCurrency = settings.currencyCode ?? rateTable.base;
   const toAssetHistoryReportingCurrency = useCallback(
     (amount: number, currency: string) => {
@@ -3387,13 +3329,15 @@ export function InsightsScreen({
           transactionType: 'expense',
         };
       }
-      const rangeStartMs = Date.parse(range.start);
-      const rangeEndMs = Date.parse(range.end);
-      const inRangeTransactions: TransactionWithRelations[] = [];
-      accountScopedNonTransferEntries.forEach((entry) => {
-        if (entry.timestamp < rangeStartMs || entry.timestamp > rangeEndMs) return;
-        inRangeTransactions.push(entry.transaction);
-      });
+      const inRangeTransactions =
+        insightType === 'asset_history'
+          ? []
+          : periodTransactions(
+              allTransactions,
+              range,
+              effectiveSelectedAccountIdSet,
+              settings.reimbursementsCountAsExpense,
+            );
 
       if (insightType === 'expense_trend') {
         const year = state.anchorDate.getFullYear();
@@ -3469,12 +3413,10 @@ export function InsightsScreen({
           if (!Number.isFinite(value) || value <= 0) return;
 
           const rowKey = isLifetime
-            ? (
-                transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle)
-              ).slice(0, 4)
+            ? financialMonthKeyForIso(tx.date, monthCycle).slice(0, 4)
             : isYearPeriod
-              ? (transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle))
-              : (transactionDayKeyById.get(tx.id) ?? dayKeyFromIsoLocal(tx.date));
+              ? financialMonthKeyForIso(tx.date, monthCycle)
+              : dayKeyFromIsoLocal(tx.date);
           let monthRow = monthRowByKey.get(rowKey);
           if (!monthRow) {
             if (!isLifetime) return;
@@ -3583,12 +3525,10 @@ export function InsightsScreen({
           if (!Number.isFinite(value) || value <= 0) return;
 
           const rowKey = isLifetime
-            ? (
-                transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle)
-              ).slice(0, 4)
+            ? financialMonthKeyForIso(tx.date, monthCycle).slice(0, 4)
             : isYearPeriod
-              ? (transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle))
-              : (transactionDayKeyById.get(tx.id) ?? dayKeyFromIsoLocal(tx.date));
+              ? financialMonthKeyForIso(tx.date, monthCycle)
+              : dayKeyFromIsoLocal(tx.date);
           let monthRow = monthRowByKey.get(rowKey);
           if (!monthRow) {
             if (!isLifetime) return;
@@ -3706,12 +3646,10 @@ export function InsightsScreen({
           if (!Number.isFinite(value) || value <= 0) return;
 
           const rowKey = isLifetime
-            ? (
-                transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle)
-              ).slice(0, 4)
+            ? financialMonthKeyForIso(tx.date, monthCycle).slice(0, 4)
             : isYearPeriod
-              ? (transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle))
-              : (transactionDayKeyById.get(tx.id) ?? dayKeyFromIsoLocal(tx.date));
+              ? financialMonthKeyForIso(tx.date, monthCycle)
+              : dayKeyFromIsoLocal(tx.date);
           let monthRow = rowByKey.get(rowKey);
           if (!monthRow) {
             if (!isLifetime) return;
@@ -3794,8 +3732,7 @@ export function InsightsScreen({
 
           inRangeTransactions.forEach((tx) => {
             if (tx.type !== 'expense') return;
-            const monthKey =
-              transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle);
+            const monthKey = financialMonthKeyForIso(tx.date, monthCycle);
             const row = rowByKey.get(monthKey);
             if (!row) return;
             filteredForRange.push(tx);
@@ -3831,7 +3768,7 @@ export function InsightsScreen({
 
         inRangeTransactions.forEach((tx) => {
           if (tx.type !== 'expense') return;
-          const dayKey = transactionDayKeyById.get(tx.id) ?? dayKeyFromIsoLocal(tx.date);
+          const dayKey = dayKeyFromIsoLocal(tx.date);
           const dayRow = dayRowByKey.get(dayKey);
           if (!dayRow) return;
 
@@ -3956,7 +3893,7 @@ export function InsightsScreen({
             settings.displayMode === 'time'
               ? getDisplayValueForTransaction(tx)
               : (tx.reportingAmount ?? tx.amount);
-          const dayKey = transactionDayKeyById.get(tx.id) ?? dayKeyFromIsoLocal(tx.date);
+          const dayKey = dayKeyFromIsoLocal(tx.date);
           const row = dayByKey.get(dayKey);
           if (row) {
             if (tx.type === 'income') {
@@ -3969,8 +3906,7 @@ export function InsightsScreen({
             row.transactions.push(tx);
           }
 
-          const monthKey =
-            transactionMonthKeyById.get(tx.id) ?? financialMonthKeyForIso(tx.date, monthCycle);
+          const monthKey = financialMonthKeyForIso(tx.date, monthCycle);
           const monthRow = savingsRateRowByMonth.get(monthKey);
           if (monthRow) {
             if (tx.type === 'income') {
@@ -4096,7 +4032,9 @@ export function InsightsScreen({
       };
     },
     [
-      accountScopedNonTransferEntries,
+      allTransactions,
+      effectiveSelectedAccountIdSet,
+      settings.reimbursementsCountAsExpense,
       albumLines,
       assetHistoryLedger,
       categoryTrendLineOf,
@@ -4118,8 +4056,6 @@ export function InsightsScreen({
       toAssetHistoryReportingCurrency,
       activeLocale,
       settings.displayMode,
-      transactionDayKeyById,
-      transactionMonthKeyById,
       weekStartsOn,
       monthCycle,
     ],

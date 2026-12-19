@@ -72,7 +72,6 @@ import {
   addFinancialMonths,
   financialMonthAnchorForToday,
   financialMonthKeyForDate,
-  financialMonthKeyForIso,
   financialMonthOffsetForDayKey,
   monthCycleOf,
 } from '~/utils/financialMonth';
@@ -91,7 +90,7 @@ import {
 } from '~/utils/selectionFilter';
 import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { whenSplashHidden } from '~/utils/splashState';
-import { reuseUnchangedGroups, transactionsForIds } from '~/utils/transactions';
+import { groupLedgerMonths, transactionsForIds } from '~/utils/transactions';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
 
 import { CalendarMonthGrid } from '../components/CalendarMonthGrid';
@@ -687,7 +686,7 @@ export function CalendarScreen({
     return () => clearTimeout(handle);
   }, [searchQuery]);
 
-  // Pre-group transactions by month key (single pass)
+  // Group the newest-first ledger by financial month.
   // Built from the (non-search) filtered set so the calendar grids/day pages
   // stay stable while searching — the search overlay covers them anyway.
   // Months whose rows did not change keep their previous array, so saving one
@@ -697,17 +696,11 @@ export function CalendarScreen({
   const transactionsByMonthKey = useMemo(
     () =>
       perfSpan('calendar_months', () => {
-        const map = new Map<string, TransactionWithRelations[]>();
-        for (const tx of filteredTransactions) {
-          const mk = financialMonthKeyForIso(tx.date, monthCycle);
-          let arr = map.get(mk);
-          if (!arr) {
-            arr = [];
-            map.set(mk, arr);
-          }
-          arr.push(tx);
-        }
-        const stable = reuseUnchangedGroups(previousMonthGroupsRef.current, map);
+        const stable = groupLedgerMonths(
+          filteredTransactions,
+          monthCycle,
+          previousMonthGroupsRef.current,
+        );
         previousMonthGroupsRef.current = stable;
         return stable;
       }),

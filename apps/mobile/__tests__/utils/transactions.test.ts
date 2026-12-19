@@ -2,9 +2,10 @@ import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMat
 import type { TransactionWithRelations } from '~/types';
 import {
   bucketTransactionsByMonth,
+  createTransactionDisplayValue,
+  groupLedgerMonths,
   reconcileTransactionRow,
   reconcileTransactionRows,
-  reuseUnchangedGroups,
   reuseUnchangedTransactions,
   transactionSearchText,
   transactionsForIds,
@@ -108,41 +109,72 @@ describe('bucketTransactionsByMonth', () => {
   });
 });
 
-describe('reuseUnchangedGroups', () => {
-  it('hands back the old array for a group holding the same rows', () => {
-    const a = makeTx({ id: 'a' });
-    const b = makeTx({ id: 'b' });
-    const c = makeTx({ id: 'c' });
-    const previous = new Map([
-      ['2026-05', [a, b]],
-      ['2026-04', [c]],
-    ]);
-    const next = new Map([
-      ['2026-05', [a, b]],
-      ['2026-04', [c, makeTx({ id: 'd' })]],
-    ]);
-    const result = reuseUnchangedGroups(previous, next);
-    expect(result.get('2026-05')).toBe(previous.get('2026-05'));
-    expect(result.get('2026-04')).not.toBe(previous.get('2026-04'));
-    expect(result.get('2026-04')?.map((tx) => tx.id)).toEqual(['c', 'd']);
-  });
-
-  it('keeps the new array when a row object changed or the order did', () => {
-    const a = makeTx({ id: 'a' });
-    const b = makeTx({ id: 'b' });
-    const previous = new Map([['2026-05', [a, b]]]);
-    expect(reuseUnchangedGroups(previous, new Map([['2026-05', [b, a]]])).get('2026-05')).not.toBe(
-      previous.get('2026-05'),
+describe('createTransactionDisplayValue', () => {
+  it('values visible rows on demand, including zero, new dates and same-id edits', () => {
+    const convert = jest.fn(
+      (amount: number, day: string) => amount / (day === '2025-01-01' ? 5 : 10),
     );
-    const edited = { ...a, amount: 5 };
-    expect(
-      reuseUnchangedGroups(previous, new Map([['2026-05', [edited, b]]])).get('2026-05'),
-    ).not.toBe(previous.get('2026-05'));
+    const tx = makeTx({ amount: 800, reportingAmount: 20, date: '2025-01-01' });
+    const hours = createTransactionDisplayValue(true, convert);
+    expect(createTransactionDisplayValue(false, convert)(tx)).toBe(800);
+    expect(convert).not.toHaveBeenCalled();
+    expect(hours(tx)).toBe(4);
+    expect(hours(tx)).toBe(4);
+    expect(hours({ ...tx, date: '2025-02-01' })).toBe(2);
+    const edited = { ...tx, reportingAmount: 0 };
+    expect(hours(edited)).toBe(0);
+    expect(hours(edited)).toBe(0);
+    expect(hours({ ...tx, reportingAmount: null })).toBe(160);
+    expect(convert).toHaveBeenCalledTimes(4);
+    expect(createTransactionDisplayValue(true, (amount) => amount / 4)(tx)).toBe(5);
+  });
+});
+
+describe('groupLedgerMonths', () => {
+  it('reuses only months with the same rows in the same order', () => {
+    const a = makeTx({ id: 'a', date: '2026-05-01' });
+    const b = makeTx({ id: 'b', date: '2026-05-01' });
+    const c = makeTx({ id: 'c', date: '2026-04-13' });
+    const d = makeTx({ id: 'd', date: '2026-04-08' });
+    const previous = groupLedgerMonths([a, b, c], 1);
+    const next = groupLedgerMonths([a, b, c, d], 1, previous);
+    expect(next.get('2026-05')).toBe(previous.get('2026-05'));
+    expect(next.get('2026-04')).toEqual([c, d]);
+    expect(next.get('2026-04')).not.toBe(previous.get('2026-04'));
+    for (const changed of [
+      [b, a],
+      [{ ...a, amount: 5 }, b],
+    ]) {
+      const updated = groupLedgerMonths(changed, 1, previous);
+      expect(updated.size).toBe(1);
+      expect(updated.get('2026-05')).not.toBe(previous.get('2026-05'));
+      expect(updated.get('2026-05')).toEqual(changed);
+    }
   });
 
-  it('returns the new map untouched without a previous one', () => {
-    const next = new Map([['2026-05', [makeTx({ id: 'a' })]]]);
-    expect(reuseUnchangedGroups(null, next)).toBe(next);
+  it('matches a full pass through empty, sparse and busy months across pinned cycles', () => {
+    const rows = sortTransactions(
+      Array.from({ length: 1400 }, (_, i) => {
+        const stamp = new Date(
+          Date.UTC(2026, 8, 1) - i * (i < 800 ? 3600000 : 93600000),
+        ).toISOString();
+        return makeTx({
+          id: String(i),
+          date: i % 3 === 0 ? stamp : stamp.slice(0, i % 2 ? 10 : 23),
+        });
+      }),
+      'date_desc',
+    );
+    const pinned = { defaultDay: 31, overrides: { '2026-08': 2, '2026-07': 29 } };
+    for (const cycle of [1, 25, pinned]) {
+      for (const length of [0, 1, 2, 3, 15, 16, 17, 128, 576, 825, 1400]) {
+        const slice = rows.slice(0, length);
+        const expected = bucketTransactionsByMonth(slice, (tx) => tx.amount, cycle).transactionsMap;
+        const actual = groupLedgerMonths(slice, cycle);
+        expect([...actual.keys()]).toEqual([...expected.keys()]);
+        for (const [key, list] of expected) expect(actual.get(key)).toEqual(list);
+      }
+    }
   });
 });
 

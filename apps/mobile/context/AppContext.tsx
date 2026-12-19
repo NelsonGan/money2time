@@ -159,6 +159,7 @@ import {
   pickDefaultAccountId,
   pickPaybackAccountId,
 } from '~/features/transactions/lib/entryDefaults';
+import { linkedTransactions } from '~/features/transactions/lib/linkedTransactions';
 import {
   type AccountCurrencyLookup,
   buildPaybackRows,
@@ -200,7 +201,6 @@ import {
   canChargeTransferFee,
   EMPTY_TRANSFER_FEE_INDEX,
   indexTransferFees,
-  isTransferFee,
   planTransferFeeWrite,
   sameTransferFeeIndex,
   transferFeeAccountAmount,
@@ -406,6 +406,7 @@ import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { storedDateNow } from '~/utils/transactionDate';
 import {
+  createTransactionDisplayValue,
   reconcileTransactionRow,
   reconcileTransactionRows,
   reuseUnchangedTransactions,
@@ -2075,6 +2076,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // re-renders every consumer, defeating the two-context split.
   const transactionsRef = useRef<TransactionWithRelations[]>(transactions);
   transactionsRef.current = transactions;
+  const linked = useMemo(() => linkedTransactions(transactions), [transactions]);
+  const linkedRef = useRef(linked);
+  linkedRef.current = linked;
   // Counts the full reloads of the list, so a create can tell whether one
   // ran between its optimistic row and its write (see reconcileTransactionRow).
   const transactionReloadsRef = useRef(0);
@@ -2233,7 +2237,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // before the undo removes them, so a bill at 0 is restored at the rate that
   // transfer used (`splitRestoreRates`).
   const undonePaybackOf = useCallback((splitId: string) => {
-    const parent = transactionsRef.current.find((tx) => tx.splits?.some((s) => s.id === splitId));
+    const parent = linkedRef.current.bills.find((tx) => tx.splits?.some((s) => s.id === splitId));
     const split = parent?.splits?.find((s) => s.id === splitId);
     if (!split) return undefined;
     const transfer = split.paidTransactionId
@@ -4064,7 +4068,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // side that paid it: a new date (the editor, bulk edit, the Web
       // Dashboard), a drag or a new account on the fee's side moves the fee
       // with it, unless the same call moves the fee itself.
-      const feeByTransferId = indexTransferFees(transactionsRef.current);
+      const feeByTransferId = indexTransferFees(linkedRef.current.fees);
       // A shared album's bill is filed under one of the album's categories,
       // the group's for everyone: a new category on one (a bulk edit) goes
       // to its group, and the entry follows from there.
@@ -5515,17 +5519,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const reimbursementIdSet = new Set(uniqueIds);
       // A transfer's fee goes with it: the fee was charged on that transfer.
       // Deleting only the fee leaves the transfer as it was.
-      transactionsRef.current.forEach((tx) => {
-        if (
-          isTransferFee(tx) &&
-          reimbursementIdSet.has(tx.feeOfId as string) &&
-          !reimbursementIdSet.has(tx.id)
-        ) {
+      linkedRef.current.fees.forEach((tx) => {
+        if (tx.feeOfId && reimbursementIdSet.has(tx.feeOfId) && !reimbursementIdSet.has(tx.id)) {
           uniqueIds.push(tx.id);
         }
       });
       const reopenExpenseIds: string[] = [];
-      transactionsRef.current.forEach((tx) => {
+      linkedRef.current.reimbursements.forEach((tx) => {
         if (reimbursementIdSet.has(tx.id) && tx.reimbursementTransactionId) {
           if (!reimbursementIdSet.has(tx.reimbursementTransactionId)) {
             uniqueIds.push(tx.reimbursementTransactionId);
@@ -5551,15 +5551,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const payBackRestoreByParentId = new Map<string, number>(); // bill id → back on the Me row
       // parentId → one undone payback, for the rate a bill at 0 is restored at
       const undoneByParentId = new Map<string, ReturnType<typeof undonePaybackOf>>();
-      transactionsRef.current.forEach((tx) => {
-        if (idSet.has(tx.id) && tx.splits && tx.splits.length > 0) {
+      linkedRef.current.bills.forEach((tx) => {
+        if (idSet.has(tx.id)) {
           parentTxIdsWithSplits.add(tx.id);
         }
         // A part the user paid a friend back is an expense of its own, cut out
         // of the bill that friend paid. Deleting it puts the part back on what
         // is still owed; once the rest is paid too the bill is settled, so the
         // part just goes with its expense.
-        const stillOwesPayer = !!billPayer(tx.splits) && !billPayer(tx.splits)?.paidAt;
+        const payer = billPayer(tx.splits);
+        const stillOwesPayer = !!payer && !payer.paidAt;
         tx.splits?.forEach((s) => {
           if (s.paidTransactionId && idSet.has(s.paidTransactionId) && isPayBackPart(s)) {
             droppedPayBackParts.set(s.id, tx.id);
@@ -5589,67 +5590,70 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const reopenExpenseIdSet = new Set(reopenExpenseIds);
       setTransactions((prev) =>
-        prev
-          .filter((tx) => !idSet.has(tx.id))
-          .map((tx) => {
-            // An expense can need both treatments in one bulk delete (its
-            // refund row and a paid split's transfer both going), so reopening
-            // is merged in rather than returned early.
-            const reopened = reopenExpenseIdSet.has(tx.id)
-              ? {
-                  reimbursedAt: null,
-                  reimbursementAccountId: null,
-                  reimbursementTransactionId: null,
+        updateTransactionsByDateDesc(prev, (tx) => {
+          if (idSet.has(tx.id)) return null;
+          // An expense can need both treatments in one bulk delete (its
+          // refund row and a paid split's transfer both going), so reopening
+          // is merged in rather than returned early.
+          const reopened = reopenExpenseIdSet.has(tx.id)
+            ? {
+                reimbursedAt: null,
+                reimbursementAccountId: null,
+                reimbursementTransactionId: null,
+              }
+            : null;
+          if (
+            !tx.splits?.some(
+              (split) =>
+                droppedPayBackParts.has(split.id) ||
+                (split.paidTransactionId && idSet.has(split.paidTransactionId)),
+            )
+          ) {
+            return reopened ? { ...tx, ...reopened } : tx;
+          }
+          const restore = restoreByParentId.get(tx.id) ?? 0;
+          const backOnSelf = payBackRestoreByParentId.get(tx.id) ?? 0;
+          const reopenedSplitIds: string[] = [];
+          const updatedSplits = foldReopenedSplits(
+            tx.splits
+              .filter((s) => !droppedPayBackParts.has(s.id))
+              .map((s) =>
+                s.isSelf && backOnSelf > 0
+                  ? { ...s, amount: normalizeMoneyAmount(s.amount + backOnSelf) }
+                  : s,
+              )
+              .map((s) => {
+                if (s.paidTransactionId && idSet.has(s.paidTransactionId)) {
+                  reopenedSplitIds.push(s.id);
+                  return { ...s, paidAt: null, paidTransactionId: null };
                 }
-              : null;
-            if (!tx.splits || tx.splits.length === 0) {
-              return reopened ? { ...tx, ...reopened } : tx;
-            }
-            const restore = restoreByParentId.get(tx.id) ?? 0;
-            const backOnSelf = payBackRestoreByParentId.get(tx.id) ?? 0;
-            const reopenedSplitIds: string[] = [];
-            const updatedSplits = foldReopenedSplits(
-              tx.splits
-                .filter((s) => !droppedPayBackParts.has(s.id))
-                .map((s) =>
-                  s.isSelf && backOnSelf > 0
-                    ? { ...s, amount: normalizeMoneyAmount(s.amount + backOnSelf) }
-                    : s,
+                return s;
+              }),
+            reopenedSplitIds,
+            nowIso(),
+          );
+          return {
+            ...tx,
+            ...reopened,
+            ...(restore > 0
+              ? rescaleSplitAdjustedAmounts(tx, tx.amount + restore, () =>
+                  splitRestoreRates(
+                    tx,
+                    rateTableRef.current,
+                    accountCurrencyOf,
+                    undoneByParentId.get(tx.id),
+                  ),
                 )
-                .map((s) => {
-                  if (s.paidTransactionId && idSet.has(s.paidTransactionId)) {
-                    reopenedSplitIds.push(s.id);
-                    return { ...s, paidAt: null, paidTransactionId: null };
-                  }
-                  return s;
-                }),
-              reopenedSplitIds,
-              nowIso(),
-            );
-            return {
-              ...tx,
-              ...reopened,
-              ...(restore > 0
-                ? rescaleSplitAdjustedAmounts(tx, tx.amount + restore, () =>
-                    splitRestoreRates(
-                      tx,
-                      rateTableRef.current,
-                      accountCurrencyOf,
-                      undoneByParentId.get(tx.id),
-                    ),
-                  )
-                : null),
-              splits: updatedSplits,
-              splitsSummary: summarizeSplits(updatedSplits),
-            };
-          }),
+              : null),
+            splits: updatedSplits,
+            splitsSummary: summarizeSplits(updatedSplits),
+          };
+        }),
       );
       // A deleted transaction's receipt image is no longer referenced by any
       // live row, so its file should be reclaimed — otherwise it lingers on disk
       // and rides along in every backup forever.
-      const deletedHadReceipt = transactionsRef.current.some(
-        (tx) => idSet.has(tx.id) && (!!tx.receiptUri || tx.extraReceiptUris.length > 0),
-      );
+      const deletedHadReceipt = linkedRef.current.receipts.some((tx) => idSet.has(tx.id));
       // With no split or refund to put back, the rows taken out above are the
       // whole change, so only the balances need reading again.
       const removedRowsOnly =
@@ -5755,9 +5759,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transfer: TransferForFee & { createdAt: string; dayOrder: number | null },
       draft: TransferFeeDraft | null,
     ) => {
-      const existing =
-        transactionsRef.current.find((tx) => isTransferFee(tx) && tx.feeOfId === transfer.id) ??
-        null;
+      const existing = linkedRef.current.fees.find((tx) => tx.feeOfId === transfer.id) ?? null;
       const write = planTransferFeeWrite({
         transfer,
         draft,
@@ -8111,39 +8113,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [getHourlyRateForMonth, isTimeDisplayMode, monthCycle],
   );
 
-  const displayValueByTransactionId = useMemo(() => {
-    if (!isTimeDisplayMode) return null;
-    const next = new Map<string, number>();
-    const hourlyRateByMonth = new Map<string, number>();
-    transactions.forEach((transaction) => {
-      const monthKey = financialMonthKeyForIso(transaction.date, monthCycle);
-      let rate = hourlyRateByMonth.get(monthKey);
-      if (rate === undefined) {
-        rate = getHourlyRateForMonth(monthKey);
-        hourlyRateByMonth.set(monthKey, rate);
-      }
-      next.set(
-        transaction.id,
-        amountToHoursByRate(transaction.reportingAmount ?? transaction.amount, rate),
-      );
-    });
-    return next;
-  }, [getHourlyRateForMonth, isTimeDisplayMode, transactions, monthCycle]);
-
-  // The per-transaction map is read via a render-synced ref so this callback's
-  // identity doesn't change on every write in time mode (which would rebuild
-  // the useApp() value). It still changes when the display mode or the wage
-  // history changes — the signals consumers' memos actually need.
-  const displayValueByTransactionIdRef = useRef(displayValueByTransactionId);
-  displayValueByTransactionIdRef.current = displayValueByTransactionId;
-  const getDisplayValueForTransaction = useCallback(
-    (transaction: TransactionWithRelations) => {
-      if (!isTimeDisplayMode) return transaction.amount;
-      return (
-        displayValueByTransactionIdRef.current?.get(transaction.id) ??
-        valueForDisplay(transaction.reportingAmount ?? transaction.amount, transaction.date)
-      );
-    },
+  // The resolver and its cache live for one display mode, cycle and wage
+  // history. Saving a row leaves every other row's value available.
+  const getDisplayValueForTransaction = useMemo(
+    () => createTransactionDisplayValue(isTimeDisplayMode, valueForDisplay),
     [isTimeDisplayMode, valueForDisplay],
   );
 
@@ -9241,23 +9214,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const paybackIndex = useMemo(() => {
     const albumNames = new Map(albums.map((album) => [album.id, album.name]));
     const next = perfSpan('payback_index', () =>
-      indexPaybacks(transactions, (albumGroupId) => albumNames.get(albumGroupId) ?? null),
+      indexPaybacks(linked.bills, (albumGroupId) => albumNames.get(albumGroupId) ?? null),
     );
     if (samePaybackIndex(paybackIndexRef.current, next)) return paybackIndexRef.current;
     paybackIndexRef.current = next;
     return next;
-  }, [albums, transactions]);
+  }, [albums, linked.bills]);
   // Each transfer's fee, for the editor and the lists; the same object back
   // while the fees do not change.
   const transferFeeIndexRef = useRef<TransferFeeIndex>(EMPTY_TRANSFER_FEE_INDEX);
   const transferFeeIndex = useMemo(() => {
-    const next = perfSpan('fee_index', () => buildTransferFeeIndex(transactions));
+    const next = perfSpan('fee_index', () => buildTransferFeeIndex(linked.fees));
     if (sameTransferFeeIndex(transferFeeIndexRef.current, next)) {
       return transferFeeIndexRef.current;
     }
     transferFeeIndexRef.current = next;
     return next;
-  }, [transactions]);
+  }, [linked.fees]);
   // Paybacks with no transfer get a row of their own in the activity lists,
   // built from their split; the same array back while they do not change.
   const paybackRowsRef = useRef<TransactionWithRelations[]>(EMPTY_PAYBACK_ROWS);
@@ -9266,12 +9239,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = reusePaybackRows(
       paybackRowsRef.current,
       perfSpan('payback_rows', () =>
-        buildPaybackRows(transactions, (accountId) => currencyById.get(accountId), rateTable),
+        buildPaybackRows(linked.bills, (accountId) => currencyById.get(accountId), rateTable),
       ),
     ) as TransactionWithRelations[];
     paybackRowsRef.current = next.length === 0 ? EMPTY_PAYBACK_ROWS : next;
     return paybackRowsRef.current;
-  }, [accounts, rateTable, transactions]);
+  }, [accounts, rateTable, linked.bills]);
 
   if (!settings) {
     if (isLoading) {

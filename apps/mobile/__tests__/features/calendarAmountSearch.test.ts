@@ -143,3 +143,46 @@ describe('calendar search', () => {
     expect(matches(12.999, '12')).toBe(false);
   });
 });
+
+it('narrows typed queries only when both the text and amount matches are subsets', () => {
+  const rows = [
+    tx({ note: 'Morning coffee', amount: 1.23 }),
+    tx({ note: 'Coffee shop', amount: 12.5 }),
+    tx({ note: 'Shop', amount: 1234 }),
+    tx({ note: 'USD 12.59', amount: 12.59 }),
+    tx({ note: '1.234', amount: 0.5 }),
+    tx({ note: 'Break', amount: 0.56 }),
+  ];
+  const search = createCalendarSearch(rows);
+  for (const query of [
+    'co',
+    'coff',
+    'coffee',
+    'morning coffee',
+    'coffee',
+    'shop',
+    '',
+    '1',
+    '12',
+    '12.',
+    '12.5',
+    '12.50',
+    '1',
+    '1.2',
+    '1.23',
+    '1.234',
+    'USD',
+    'USD 12',
+    'USD 12.5',
+    '.',
+    '.5',
+    '0.5',
+    '0.56',
+    '0',
+    'co',
+    'coff',
+    'coffee shop',
+  ]) {
+    expect(search(query)).toEqual(createCalendarSearch(rows)(query));
+  }
+});
