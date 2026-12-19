@@ -1,14 +1,21 @@
-import {
-  amountKeyMatches,
-  amountSearchKey,
-  parseAmountQuery,
-  transactionAmountSearchKeys,
-} from '~/features/calendar/lib/amountSearch';
+import { amountMatcher, parseAmountQuery } from '~/features/calendar/lib/amountSearch';
+import { createCalendarSearch } from '~/features/calendar/lib/calendarSearch';
 import type { TransactionWithRelations } from '~/types';
+
+function tx(fields: Partial<TransactionWithRelations>) {
+  return {
+    type: 'expense',
+    currency: 'MYR',
+    reportingCurrency: 'MYR',
+    reportingAmount: null,
+    amount: 0,
+    ...fields,
+  } as TransactionWithRelations;
+}
 
 function matches(amount: number, query: string): boolean {
   const parsed = parseAmountQuery(query);
-  return parsed !== null && amountKeyMatches(amountSearchKey(amount), parsed);
+  return parsed !== null && amountMatcher(parsed)(tx({ amount }));
 }
 
 describe('parseAmountQuery', () => {
@@ -100,47 +107,39 @@ describe('amount matching', () => {
   });
 });
 
-describe('transactionAmountSearchKeys', () => {
-  const tx = (fields: Partial<TransactionWithRelations>) =>
-    ({
-      type: 'expense',
-      currency: 'MYR',
-      reportingCurrency: 'MYR',
-      reportingAmount: null,
-      ...fields,
-    }) as TransactionWithRelations;
-
-  it('keys the entered amount', () => {
-    expect(transactionAmountSearchKeys(tx({ amount: 12.5 }))).toEqual(['12.50']);
+describe('calendar search', () => {
+  it('browses the original rows on open and clear without inspecting amounts', () => {
+    const rows = [tx({ note: 'Coffee' })];
+    const amount = jest.fn(() => 3);
+    Object.defineProperty(rows[0], 'amount', { get: amount });
+    const search = createCalendarSearch(rows);
+    expect(search('')).toBe(rows);
+    expect(search(' coff ')).toEqual(rows);
+    expect(search('   ')).toBe(rows);
+    expect(amount).not.toHaveBeenCalled();
   });
 
-  it('adds the reporting amount a foreign-currency row also shows', () => {
-    expect(
-      transactionAmountSearchKeys(
-        tx({ amount: 1000, currency: 'JPY', reportingAmount: 29.25, reportingCurrency: 'MYR' }),
-      ),
-    ).toEqual(['1000.00', '29.25']);
+  it('matches text or visible amounts in ledger order, including a second currency', () => {
+    const rows = [
+      tx({ amount: 1000, currency: 'JPY', reportingAmount: 29.25, categoryName: 'Lunch' }),
+      tx({ amount: 29.25, currency: 'SGD', reportingAmount: 29.25, details: 'Cafe' }),
+      tx({ amount: 100, currency: 'USD', reportingAmount: 29.25, type: 'transfer' }),
+      tx({ amount: 12.5, reportingAmount: 29.25, categoryParentName: 'Food' }),
+      tx({ note: 'table 29.25' }),
+    ];
+    const search = createCalendarSearch(rows);
+    expect(search('29.25')).toEqual([rows[0], rows[1], rows[4]]);
+    expect(search('1000')).toEqual([rows[0]]);
+    expect(search('12,5')).toEqual([rows[3]]);
+    expect(search('LUNCH')).toEqual([rows[0]]);
+    expect(search('cafe')).toEqual([rows[1]]);
+    expect(search('food')).toEqual([rows[3]]);
   });
 
-  it('does not repeat an identical reporting amount', () => {
-    expect(
-      transactionAmountSearchKeys(
-        tx({ amount: 12.5, currency: 'SGD', reportingAmount: 12.5, reportingCurrency: 'MYR' }),
-      ),
-    ).toEqual(['12.50']);
-  });
-
-  it('leaves out a reporting amount the row does not show', () => {
-    const transfer = tx({
-      type: 'transfer',
-      amount: 100,
-      currency: 'USD',
-      reportingAmount: 470,
-      reportingCurrency: 'MYR',
-    });
-    expect(transactionAmountSearchKeys(transfer)).toEqual(['100.00']);
-    expect(transactionAmountSearchKeys(tx({ amount: 12.5, reportingAmount: 13 }))).toEqual([
-      '12.50',
-    ]);
+  it('uses the displayed cents even when rounding changes the whole part', () => {
+    expect(matches(11.999, '12')).toBe(true);
+    expect(matches(-11.999, '12.00')).toBe(true);
+    expect(matches(11.99, '12')).toBe(false);
+    expect(matches(12.999, '12')).toBe(false);
   });
 });

@@ -114,6 +114,32 @@ describe('compareTransactionsByDateAsc', () => {
 });
 
 describe('sortTransactions', () => {
+  it('agrees with the full comparator across stored dates and exceptional neighbours', () => {
+    const rows = [
+      '2026-06-15',
+      '2026-06-15T00:00:00.000',
+      '2026-06-15T00:00:00.001',
+      '2026-06-15T23:59:59.999',
+      '2026-06-15T23:59:59.999Z',
+      '2026-06-15T17:00:00+02:00',
+      '2026-06-15T02:15',
+      '2026-06-15 02:30:00.000',
+      '2026-06-16',
+    ].map((date, index) => makeTx({ id: String(index), date }));
+    rows.push(
+      makeTx({ id: 'drag', date: '2026-06-15', dayOrder: 100 }),
+      makeTx({ id: 'tie', date: '2026-06-15', dayOrder: Date.UTC(2026, 5, 15) }),
+      makeTx({ id: 'later', date: '2026-06-15', createdAt: '2026-06-16T14:00:00.000Z' }),
+    );
+    for (const a of rows) {
+      for (const b of rows) {
+        const expected = compareTransactionsByDateDesc(a, b) <= 0 ? [a, b] : [b, a];
+        expect(sortTransactions([a, b], 'date_desc')).toEqual(expected);
+        expect(sortTransactions(expected, 'date_desc')).toBe(expected);
+      }
+    }
+  });
+
   const t1 = makeTx({ id: 't1', amount: 10, date: '2026-05-10T00:00:00.000Z' });
   const t2 = makeTx({ id: 't2', amount: 50, date: '2026-05-12T00:00:00.000Z' });
   const t3 = makeTx({ id: 't3', amount: 25, date: '2026-05-15T00:00:00.000Z' });

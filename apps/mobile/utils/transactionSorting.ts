@@ -137,6 +137,20 @@ export function compareTransactionsByDateAsc(
   return compareWithinDay(a, b, resolveTimeOfDay);
 }
 
+// SQLite already returns the ledger by date, creation and id. The two
+// formats we write sort as text. Explicit midnight ties with a bare day,
+// so let the full comparator handle it, legacy instants and dragged rows.
+const STORED_CLOCK = /^\d{4}-\d\d-\d\dT\d\d:[0-5]\d:[0-5]\d\.\d{3}$/;
+
+function sortsAsText(row: SortableTransaction): boolean {
+  const date = row.date;
+  return (
+    row.dayOrder == null &&
+    (date.length === 10 ||
+      (date.length === 23 && !date.endsWith('T00:00:00.000') && STORED_CLOCK.test(date)))
+  );
+}
+
 export function sortTransactions<T extends SortableTransaction>(
   transactions: readonly T[],
   sortBy: TransactionFilters['sortBy'],
@@ -194,8 +208,26 @@ export function sortTransactions<T extends SortableTransaction>(
         return compareByDateAsc(a, b);
       });
     case 'date_desc':
-    default:
-      return ensureSorted(compareByDateDesc);
+    default: {
+      // Check adjacent rows once without building day and time maps for
+      // every distinct timestamp. Only exceptional pairs need those lookups.
+      let previous = transactions[0];
+      let previousText = sortsAsText(previous);
+      for (let index = 1; index < transactions.length; index += 1) {
+        const current = transactions[index];
+        const currentText = sortsAsText(current);
+        const order =
+          previousText && currentText
+            ? compareText(current.date, previous.date) ||
+              compareText(current.createdAt, previous.createdAt) ||
+              compareText(current.id, previous.id)
+            : compareByDateDesc(previous, current);
+        if (order > 0) return [...transactions].sort(compareByDateDesc);
+        previous = current;
+        previousText = currentText;
+      }
+      return transactions as T[];
+    }
   }
 }
 

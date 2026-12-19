@@ -20,7 +20,6 @@ import {
 
 import {
   DEFAULT_CURRENCY,
-  DEFAULT_TRANSACTION_FILTERS,
   ONBOARDING_DEFAULT_GROUPS,
   ONBOARDING_MINIMAL_ACCOUNTS,
   ONBOARDING_MINIMAL_EXPENSE_CATEGORIES,
@@ -363,7 +362,6 @@ import {
   type ReceiptSplit,
   type RecurringTransactionRule,
   type SplitPreset,
-  type TransactionFilters,
   type TransactionSplit,
   type TransactionWithRelations,
   type UserSettings,
@@ -406,19 +404,15 @@ import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
-import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
-import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
+import { storedDateNow } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
   reconcileTransactionRows,
   reuseUnchangedTransactions,
-  transactionSearchText,
+  transactionsForIds,
+  updateTransactionsByDateDesc,
 } from '~/utils/transactions';
-import {
-  editDropsDayOrder,
-  insertTransactionsByDateDesc,
-  sortTransactions,
-} from '~/utils/transactionSorting';
+import { editDropsDayOrder, insertTransactionsByDateDesc } from '~/utils/transactionSorting';
 
 /** A row of the split editor, as `saveAlbumBill` takes it: a person and their share of the whole bill. */
 export interface AlbumBillRowInput {
@@ -545,10 +539,7 @@ export interface CreateBudgetTemplateInput {
  */
 export interface TransactionsContextValue {
   transactions: TransactionWithRelations[];
-  filteredTransactions: TransactionWithRelations[];
   accountBalances: AccountBalance[];
-  transactionFilters: TransactionFilters;
-  activeAccountFilter: string | null;
 }
 
 export interface InstalmentPlanUpdate {
@@ -560,7 +551,7 @@ export interface InstalmentPlanUpdate {
   categoryId?: string;
 }
 
-interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccountFilter'> {
+interface AppContextValue extends Omit<AppState, 'transactions'> {
   monthlyWages: MonthlyWageSettings[];
 
   // Multi-currency / FX
@@ -583,9 +574,6 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   removeFxCurrency: (code: string) => void;
   /** Persist a new display order for the tracked sub-currencies. */
   reorderFxCurrencies: (codes: string[]) => void;
-  setActiveAccountFilter: (accountId: string | null) => void;
-  setTransactionFilters: (filters: Partial<TransactionFilters>) => void;
-  resetTransactionFilters: () => void;
   refreshAll: () => void;
   refreshSettings: () => void;
 
@@ -1920,16 +1908,6 @@ function buildNormalizedRateHistory(history: MonthlyWageSettings[]) {
     .map((entry) => ({ month: entry.month, rate: entry.rate }));
 }
 
-function buildEffectiveFilters(
-  filters: TransactionFilters,
-  activeAccountFilter: string | null,
-): TransactionFilters {
-  return {
-    ...filters,
-    accountId: activeAccountFilter ?? filters.accountId,
-  };
-}
-
 /** An expense or income: a logged entry, as opposed to money moving between accounts. */
 function isLoggedEntryType(type: TransactionWithRelations['type']): boolean {
   return type === 'expense' || type === 'income';
@@ -2037,166 +2015,6 @@ function indexTransactionsByAccount(
   return byAccountId;
 }
 
-function applyTransactionFilters(
-  transactions: TransactionWithRelations[],
-  filters: TransactionFilters,
-  noteSearchTextById?: Map<string, string>,
-): TransactionWithRelations[] {
-  const searchTerm = filters.search.trim().toLowerCase();
-  const dateRange = filters.dateRange;
-  // Stored dates compare as text only against bounds in the same form.
-  const storedRange = dateRange ? storedDayRange(dateRange) : null;
-  const dateRangeStart = storedRange?.start;
-  const dateRangeEnd = storedRange?.end;
-  const minAmount = filters.minAmount;
-  const maxAmount = filters.maxAmount;
-  const excludedAccountIdSet = new Set(filters.excludedAccountIds);
-  const excludedIncomeCategoryIdSet = new Set(filters.excludedIncomeCategoryIds);
-  const excludedExpenseCategoryIdSet = new Set(filters.excludedExpenseCategoryIds);
-  const hasDateRange = filters.dateRange !== null;
-  const hasAccountFilter = filters.accountId !== null;
-  const hasExcludedAccountFilter = excludedAccountIdSet.size > 0;
-  const hasIncomeCategoryFilter = filters.incomeCategoryId !== null;
-  const hasExpenseCategoryFilter = filters.expenseCategoryId !== null;
-  const hasExcludedIncomeCategoryFilter = excludedIncomeCategoryIdSet.size > 0;
-  const hasExcludedExpenseCategoryFilter = excludedExpenseCategoryIdSet.size > 0;
-  const hasCategoryFilter = filters.categoryId !== null;
-  const hasMinAmount = filters.minAmount !== null;
-  const hasMaxAmount = filters.maxAmount !== null;
-  const hasTypeFilter = filters.type !== 'all';
-  const requiresLegacyTransferTypeCheck =
-    filters.type === 'transfer' || filters.type === 'balance_adjustment';
-  const hasSearchFilter = searchTerm.length > 0;
-  const hasAnyFilter =
-    hasDateRange ||
-    hasAccountFilter ||
-    hasExcludedAccountFilter ||
-    hasIncomeCategoryFilter ||
-    hasExpenseCategoryFilter ||
-    hasExcludedIncomeCategoryFilter ||
-    hasExcludedExpenseCategoryFilter ||
-    hasCategoryFilter ||
-    hasMinAmount ||
-    hasMaxAmount ||
-    hasTypeFilter ||
-    hasSearchFilter;
-
-  if (!hasAnyFilter) {
-    return filters.sortBy === 'date_desc'
-      ? transactions
-      : sortTransactions(transactions, filters.sortBy);
-  }
-
-  const filtered: TransactionWithRelations[] = [];
-
-  const matchesExcludedCategory = (
-    transaction: TransactionWithRelations,
-    excludedCategoryIdSet: ReadonlySet<string>,
-  ) => {
-    if (!transaction.categoryId) return false;
-    return (
-      excludedCategoryIdSet.has(transaction.categoryId) ||
-      (!!transaction.categoryParentId && excludedCategoryIdSet.has(transaction.categoryParentId))
-    );
-  };
-
-  // Selecting a parent category includes its child sub-categories: a transaction
-  // matches when filed directly under the selected category or under one of its
-  // children (i.e. its category's parent is the selected category).
-  const matchesIncludedCategory = (transaction: TransactionWithRelations, categoryId: string) =>
-    transaction.categoryId === categoryId || transaction.categoryParentId === categoryId;
-
-  for (let index = 0; index < transactions.length; index += 1) {
-    const transaction = transactions[index];
-    const isLegacyBalanceAdjustmentTransfer =
-      hasTypeFilter && requiresLegacyTransferTypeCheck
-        ? transaction.type === 'transfer' &&
-          !!transaction.accountId &&
-          !transaction.fromAccountId &&
-          !transaction.toAccountId
-        : false;
-    const matchesType = !hasTypeFilter
-      ? true
-      : filters.type === 'balance_adjustment'
-        ? transaction.type === 'balance_adjustment' || isLegacyBalanceAdjustmentTransfer
-        : filters.type === 'transfer'
-          ? transaction.type === 'transfer' && !isLegacyBalanceAdjustmentTransfer
-          : transaction.type === filters.type;
-    if (!matchesType) continue;
-
-    if (hasDateRange) {
-      if (
-        (dateRangeStart && transaction.date < dateRangeStart) ||
-        (dateRangeEnd && transaction.date > dateRangeEnd)
-      ) {
-        continue;
-      }
-    }
-
-    if (hasAccountFilter) {
-      const matchesAccount =
-        transaction.accountId === filters.accountId ||
-        transaction.fromAccountId === filters.accountId ||
-        transaction.toAccountId === filters.accountId;
-      if (!matchesAccount) continue;
-    }
-
-    if (hasExcludedAccountFilter) {
-      if (
-        (transaction.accountId && excludedAccountIdSet.has(transaction.accountId)) ||
-        (transaction.fromAccountId && excludedAccountIdSet.has(transaction.fromAccountId)) ||
-        (transaction.toAccountId && excludedAccountIdSet.has(transaction.toAccountId))
-      ) {
-        continue;
-      }
-    }
-
-    if (countsAsIncomeRow(transaction) && hasIncomeCategoryFilter) {
-      if (!matchesIncludedCategory(transaction, filters.incomeCategoryId as string)) continue;
-    }
-    if (countsAsExpenseRow(transaction) && hasExpenseCategoryFilter) {
-      if (!matchesIncludedCategory(transaction, filters.expenseCategoryId as string)) continue;
-    }
-    if (
-      countsAsIncomeRow(transaction) &&
-      hasExcludedIncomeCategoryFilter &&
-      matchesExcludedCategory(transaction, excludedIncomeCategoryIdSet)
-    ) {
-      continue;
-    }
-    if (
-      countsAsExpenseRow(transaction) &&
-      hasExcludedExpenseCategoryFilter &&
-      matchesExcludedCategory(transaction, excludedExpenseCategoryIdSet)
-    ) {
-      continue;
-    }
-    if (
-      !hasIncomeCategoryFilter &&
-      !hasExpenseCategoryFilter &&
-      hasCategoryFilter &&
-      (countsAsIncomeRow(transaction) || countsAsExpenseRow(transaction)) &&
-      !matchesIncludedCategory(transaction, filters.categoryId as string)
-    ) {
-      continue;
-    }
-    if (hasMinAmount && minAmount !== null && transaction.amount < minAmount) continue;
-    if (hasMaxAmount && maxAmount !== null && transaction.amount > maxAmount) continue;
-
-    if (hasSearchFilter) {
-      const text = noteSearchTextById?.get(transaction.id) ?? transactionSearchText(transaction);
-      if (!text.includes(searchTerm)) continue;
-    }
-
-    filtered.push(transaction);
-  }
-
-  if (filters.sortBy === 'date_desc') {
-    return filtered;
-  }
-  return sortTransactions(filtered, filters.sortBy);
-}
-
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [settingsState, setSettings] = useState<UserSettings | null>(null);
@@ -2285,10 +2103,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // The latest list, for callbacks that only look a budget up.
   const periodBudgetsRef = useRef(periodBudgets);
   periodBudgetsRef.current = periodBudgets;
-  const [transactionFilters, setTransactionFiltersState] = useState<TransactionFilters>(
-    DEFAULT_TRANSACTION_FILTERS,
-  );
-  const [activeAccountFilter, setActiveAccountFilter] = useState<string | null>(null);
   const [insightsPreferencesJson, setInsightsPreferencesJson] = useState<string | null>(null);
   const [calendarPreferencesJson, setCalendarPreferencesJson] = useState<string | null>(null);
   const [notificationPrefsState, setNotificationPrefs] = useState<NotificationPreferences>(
@@ -2978,34 +2792,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(false);
     }
   }, [refreshAll]);
-
-  const setTransactionFilters = useCallback((filters: Partial<TransactionFilters>) => {
-    setTransactionFiltersState((prev) => ({ ...prev, ...filters }));
-  }, []);
-
-  const resetTransactionFilters = useCallback(() => {
-    setTransactionFiltersState(DEFAULT_TRANSACTION_FILTERS);
-  }, []);
-
-  const effectiveFilters = useMemo(
-    () => buildEffectiveFilters(transactionFilters, activeAccountFilter),
-    [activeAccountFilter, transactionFilters],
-  );
-  const hasSearchFilter = effectiveFilters.search.trim().length > 0;
-  const noteSearchTextByTransactionId = useMemo(() => {
-    if (!hasSearchFilter) return undefined;
-    return new Map(
-      transactions.map((transaction) => [transaction.id, transactionSearchText(transaction)]),
-    );
-  }, [hasSearchFilter, transactions]);
-
-  const filteredTransactions = useMemo(
-    () =>
-      perfSpan('tx_filter', () =>
-        applyTransactionFilters(transactions, effectiveFilters, noteSearchTextByTransactionId),
-      ),
-    [effectiveFilters, noteSearchTextByTransactionId, transactions],
-  );
 
   const runMutation = useCallback(
     <T,>(operation: () => T, options?: { fallbackMessage?: string; refresh?: () => void }): T => {
@@ -4272,9 +4058,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (afterWrite) runDeferredWrite(() => afterWrite(true));
         return;
       }
-      const transactionById = new Map(
-        transactionsRef.current.map((transaction) => [transaction.id, transaction]),
-      );
+      const requestedIds = new Set(requested.map((update) => update.id));
+      const transactionById = transactionsForIds(transactionsRef.current, requestedIds);
       // A transfer's fee keeps its day, its place under the transfer and the
       // side that paid it: a new date (the editor, bulk edit, the Web
       // Dashboard), a drag or a new account on the fee's side moves the fee
@@ -4342,7 +4127,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         editGroupBillsRef.current?.(ids, { category });
       }
       if (feeByTransferId.size > 0) {
-        const requestedIds = new Set(requested.map((update) => update.id));
         requested.forEach(({ id, input }) => {
           const fee = feeByTransferId.get(id);
           if (!fee || requestedIds.has(fee.id)) return;
@@ -4392,7 +4176,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               }
             }
           }
-          if (Object.keys(follow).length > 0) updates.push({ id: fee.id, input: follow });
+          if (Object.keys(follow).length > 0) {
+            transactionById.set(fee.id, fee);
+            updates.push({ id: fee.id, input: follow });
+          }
         });
       }
       const normalizedUpdates: { id: string; input: Partial<CreateTransactionInput> }[] = [];
@@ -4562,28 +4349,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const nextUpdatedAt = nowIso();
       setTransactions((prev) =>
-        sortTransactions(
-          prev.map((tx) => {
-            const input = inputById.get(tx.id);
-            if (!input) return tx;
-            const relations = relationById.get(tx.id);
-            const updated = { ...tx, ...input, updatedAt: nextUpdatedAt };
-            if ('accountId' in input && relations) updated.accountName = relations.accountName;
-            if ('fromAccountId' in input && relations) {
-              updated.fromAccountName = relations.fromAccountName;
-            }
-            if ('toAccountId' in input && relations)
-              updated.toAccountName = relations.toAccountName;
-            if ('categoryId' in input && relations) {
-              updated.categoryName = relations.categoryName;
-              updated.categoryIcon = relations.categoryIcon;
-              updated.categoryParentId = relations.categoryParentId;
-              updated.categoryParentName = relations.categoryParentName;
-            }
-            return updated;
-          }),
-          'date_desc',
-        ),
+        updateTransactionsByDateDesc(prev, (tx) => {
+          const input = inputById.get(tx.id);
+          if (!input) return tx;
+          const relations = relationById.get(tx.id);
+          const updated = { ...tx, ...input, updatedAt: nextUpdatedAt };
+          if ('accountId' in input && relations) updated.accountName = relations.accountName;
+          if ('fromAccountId' in input && relations) {
+            updated.fromAccountName = relations.fromAccountName;
+          }
+          if ('toAccountId' in input && relations) updated.toAccountName = relations.toAccountName;
+          if ('categoryId' in input && relations) {
+            updated.categoryName = relations.categoryName;
+            updated.categoryIcon = relations.categoryIcon;
+            updated.categoryParentId = relations.categoryParentId;
+            updated.categoryParentName = relations.categoryParentName;
+          }
+          return updated;
+        }),
       );
       runDeferredWrite(() => {
         // The rows this write changed. `reload` is set when it changed rows
@@ -8769,9 +8552,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!ledgersRepository.getById(ledgerId)) return;
         settingsRepository.updateActiveLedgerId(ledgerId);
         setActiveLedgerId(ledgerId);
-        // Filters name the old ledger's accounts and categories.
-        setTransactionFiltersState(DEFAULT_TRANSACTION_FILTERS);
-        setActiveAccountFilter(null);
         // Drop the old ledger's rows rather than diff against them: no id is
         // shared between ledgers, so nothing could be reused.
         setTransactions([]);
@@ -8887,17 +8667,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetTransactionsOnly = useCallback(() => {
     const historyUserId = settings?.appUserId;
-    runMutation(() => {
-      purgeTransactionsOnly();
-      resetTransactionFilters();
-    });
+    runMutation(purgeTransactionsOnly);
     resetAutomationCaptureData(historyUserId);
     // Deleting every transaction orphans their receipt images; reclaim them.
     runDeferredWrite(() => {
       runUserAssetGc();
     });
     void trackEvent(AnalyticsEvents.DATA_RESET, { scope: 'transactions_only' });
-  }, [resetTransactionFilters, runMutation, settings?.appUserId]);
+  }, [runMutation, settings?.appUserId]);
 
   const importMoneyManagerBackup = useCallback(
     async (uri: string, fileName?: string) => {
@@ -9128,9 +8905,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             addFxCurrency,
             removeFxCurrency,
             reorderFxCurrencies,
-            setActiveAccountFilter,
-            setTransactionFilters,
-            resetTransactionFilters,
             refreshAll,
             refreshSettings,
             createAccount,
@@ -9300,9 +9074,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addFxCurrency,
       removeFxCurrency,
       reorderFxCurrencies,
-      setActiveAccountFilter,
-      setTransactionFilters,
-      resetTransactionFilters,
       refreshAll,
       refreshSettings,
       createAccount,
@@ -9458,12 +9229,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const transactionsValue = useMemo<TransactionsContextValue>(
     () => ({
       transactions,
-      filteredTransactions,
       accountBalances,
-      transactionFilters,
-      activeAccountFilter,
     }),
-    [transactions, filteredTransactions, accountBalances, transactionFilters, activeAccountFilter],
+    [transactions, accountBalances],
   );
 
   // Every payback transfer by id, for the activity list's tint and folding.
@@ -9590,9 +9358,8 @@ export function TransactionsWhileVisible({
 }
 
 /**
- * Gives the tree below it only the transactions `keep` accepts, in
- * `transactions` and `filteredTransactions`: the Insights pages of a shared
- * ledger viewed for one person read their own transactions through this.
+ * Gives the tree below it only the transactions `keep` accepts.
+ * Shared ledger Insights uses this to show one person’s transactions.
  * Balances are left alone. A null `keep` passes the state through unchanged.
  */
 export function TransactionsKeptBy({
@@ -9609,7 +9376,6 @@ export function TransactionsKeptBy({
         ? {
             ...live,
             transactions: live.transactions.filter(keep),
-            filteredTransactions: live.filteredTransactions.filter(keep),
           }
         : live,
     [keep, live],
@@ -9618,8 +9384,7 @@ export function TransactionsKeptBy({
 }
 
 /**
- * Subscribe to volatile transaction-derived state (transactions,
- * filteredTransactions, accountBalances, filters). Components that do NOT need
+ * Subscribe to transactions and account balances. Components that do NOT need
  * this data should use `useApp()` instead so they don't re-render on every
  * transaction mutation. Inside a hidden tab this is the state from when the tab
  * was last visible (see `TransactionsWhileVisible`).

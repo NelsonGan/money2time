@@ -7,9 +7,15 @@ import {
   reuseUnchangedGroups,
   reuseUnchangedTransactions,
   transactionSearchText,
+  transactionsForIds,
+  updateTransactionsByDateDesc,
 } from '~/utils/transactions';
+import { sortTransactions } from '~/utils/transactionSorting';
 
-function makeTx(overrides: Partial<TransactionWithRelations>): TransactionWithRelations {
+type FullRow = Required<Omit<TransactionWithRelations, 'splits' | 'splitsSummary'>> &
+  Pick<TransactionWithRelations, 'splits' | 'splitsSummary'>;
+
+function makeTx(overrides: Partial<TransactionWithRelations>): FullRow {
   return {
     id: overrides.id ?? 'tx',
     type: overrides.type ?? 'expense',
@@ -49,6 +55,15 @@ function makeTx(overrides: Partial<TransactionWithRelations>): TransactionWithRe
     recurrenceEndDate: null,
     recurrenceParentId: null,
     sentiment: 'neutral',
+    instalmentCount: null,
+    accountName: null,
+    fromAccountName: null,
+    toAccountName: null,
+    categoryName: null,
+    categoryParentId: null,
+    categoryParentName: null,
+    categoryIcon: null,
+    countsAsIncome: false,
     countsAsExpense: false,
     feeOfId: null,
     ...NO_REIMBURSEMENT,
@@ -131,11 +146,75 @@ describe('reuseUnchangedGroups', () => {
   });
 });
 
+describe('working with selected transactions', () => {
+  const a = makeTx({ id: 'a', date: '2026-05-14' });
+  const b = makeTx({ id: 'b', date: '2026-05-13' });
+  const c = makeTx({ id: 'c', date: '2026-05-12' });
+  const rows = [a, b, c];
+
+  it('keeps ledger order for bulk actions and skips missing ids', () => {
+    const selected = transactionsForIds(rows, new Set(['c', 'gone', 'a']));
+    expect([...selected.values()]).toEqual([a, c]);
+    expect(transactionsForIds(rows, new Set()).size).toBe(0);
+  });
+
+  it('matches a full sort for edits, moves, removals and manual ordering', () => {
+    const changes = [
+      { ...c, amount: 42 },
+      { ...b, date: '2026-05-14T12:00:00.000' },
+      { ...a, date: '2026-05-13', dayOrder: 5 },
+      { ...c, date: '2026-05-13', createdAt: '2026-05-15T11:30:00.000Z' },
+      null,
+    ];
+    for (const first of changes) {
+      for (const second of changes) {
+        const replace = (tx: TransactionWithRelations) => {
+          const next = tx === a ? first : tx === c ? second : tx;
+          return next && { ...next, id: tx.id };
+        };
+        const expected = sortTransactions(
+          rows.flatMap((tx) => replace(tx) ?? []),
+          'date_desc',
+        );
+        expect(updateTransactionsByDateDesc(rows, replace)).toEqual(expected);
+      }
+    }
+    expect(updateTransactionsByDateDesc(rows, (tx) => tx)).toBe(rows);
+    expect(rows).toEqual([a, b, c]);
+  });
+});
+
 describe('reuseUnchangedTransactions', () => {
   it('returns the previous list when a reload changed nothing', () => {
     const prev = [makeTx({ id: 'a', amount: 1 }), makeTx({ id: 'b', amount: 2 })];
     const reloaded = prev.map((tx) => ({ ...tx }));
     expect(reuseUnchangedTransactions(prev, reloaded)).toBe(prev);
+  });
+
+  it('observes a change to every stored field and relation, even with the same updatedAt', () => {
+    const row = makeTx({
+      splits: [],
+      splitsSummary: { count: 1, paidCount: 0, unpaidAmount: 1, totalOwed: 1, youOwe: false },
+    });
+    for (const field of Object.keys(row)) {
+      const changed = { ...row, [field]: undefined };
+      expect(reuseUnchangedTransactions([row], [changed])[0]).toBe(changed);
+    }
+  });
+
+  it('reuses independently read receipt lists only when all paths and their order match', () => {
+    const prev = [makeTx({ id: 'a' }), makeTx({ id: 'b', extraReceiptUris: ['one', 'two'] })];
+    const read = (paths: string[]) => [
+      makeTx({ id: 'a' }),
+      makeTx({ id: 'b', extraReceiptUris: paths }),
+    ];
+    expect(reuseUnchangedTransactions(prev, read(['one', 'two']))).toBe(prev);
+    for (const paths of [['two', 'one'], ['one'], ['one', 'three'], ['one', 'two', 'three']]) {
+      const next = read(paths);
+      const result = reuseUnchangedTransactions(prev, next);
+      expect(result[0]).toBe(prev[0]);
+      expect(result[1]).toBe(next[1]);
+    }
   });
 
   it('keeps the old object for every unchanged row and takes the changed ones', () => {
@@ -197,7 +276,9 @@ describe('reconcileTransactionRow', () => {
 
   it('keeps the list when the stored row matches the optimistic one', () => {
     const prev = [optimistic, other];
-    expect(reconcileTransactionRow(prev, 'new', { ...optimistic })).toBe(prev);
+    expect(reconcileTransactionRow(prev, 'new', { ...optimistic, extraReceiptUris: [] })).toBe(
+      prev,
+    );
   });
 
   it('swaps in the stored row when it differs', () => {
@@ -207,6 +288,11 @@ describe('reconcileTransactionRow', () => {
     expect(result).not.toBe(prev);
     expect(result[0]).toBe(stored);
     expect(result[1]).toBe(other);
+  });
+
+  it('moves the row if the stored time differs from the optimistic one', () => {
+    const stored = { ...optimistic, date: '2026-05-01' };
+    expect(reconcileTransactionRow([optimistic, other], 'new', stored)).toEqual([other, stored]);
   });
 
   it('drops the optimistic row when the write did not land', () => {

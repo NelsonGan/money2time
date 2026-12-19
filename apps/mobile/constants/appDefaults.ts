@@ -1,4 +1,4 @@
-import type { Account, AccountType, Category, TransactionFilters, WageConfig } from '~/types';
+import type { Account, AccountType, Category, WageConfig } from '~/types';
 
 export const DEFAULT_WAGE_CONFIG: WageConfig = {
   wageType: 'monthly',
@@ -6,22 +6,6 @@ export const DEFAULT_WAGE_CONFIG: WageConfig = {
   hoursWorkedPerWeek: 40,
   workdaysPerWeek: 5,
   commuteMinutesPerWorkday: 0,
-};
-
-export const DEFAULT_TRANSACTION_FILTERS: TransactionFilters = {
-  search: '',
-  dateRange: null,
-  accountId: null,
-  excludedAccountIds: [],
-  type: 'all',
-  incomeCategoryId: null,
-  expenseCategoryId: null,
-  excludedIncomeCategoryIds: [],
-  excludedExpenseCategoryIds: [],
-  categoryId: null,
-  minAmount: null,
-  maxAmount: null,
-  sortBy: 'date_desc',
 };
 
 export const DEFAULT_CURRENCY = 'USD';

@@ -297,11 +297,11 @@ const IN_CLAUSE_SCAN_THRESHOLD = 900;
 
 function attachSplits(transactions: TransactionWithRelations[]): void {
   if (transactions.length === 0) return;
-  const ids = transactions.map((t) => t.id);
   const grouped =
-    ids.length > IN_CLAUSE_SCAN_THRESHOLD
+    transactions.length > IN_CLAUSE_SCAN_THRESHOLD
       ? transactionSplitsRepository.listAllActiveGrouped()
-      : transactionSplitsRepository.listByTransactionIds(ids);
+      : transactionSplitsRepository.listByTransactionIds(transactions.map((t) => t.id));
+  if (grouped.size === 0) return;
   for (const transaction of transactions) {
     const splits = grouped.get(transaction.id);
     if (splits && splits.length > 0) {
@@ -521,6 +521,20 @@ class TransactionsRepository {
     const hasExcludedExpenseCategoryFilter = excludedExpenseCategoryIdSet.size > 0;
     const requiresLegacyTransferTypeCheck =
       normalized.type === 'transfer' || normalized.type === 'balance_adjustment';
+
+    // SQL has already applied the range, account, amount and search. A normal
+    // launch has no remaining filters, so keep the array the loader just built.
+    if (
+      normalized.type === 'all' &&
+      !hasExcludedAccountFilter &&
+      !hasIncomeCategoryFilter &&
+      !hasExpenseCategoryFilter &&
+      !hasCategoryFilter &&
+      !hasExcludedIncomeCategoryFilter &&
+      !hasExcludedExpenseCategoryFilter
+    ) {
+      return perfSpan('tx_sort', () => sortTransactions(transactions, normalized.sortBy));
+    }
 
     const filtered = transactions.filter((transaction) => {
       const isLegacyBalanceAdjustmentTransfer =

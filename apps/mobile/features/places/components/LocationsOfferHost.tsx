@@ -31,7 +31,7 @@ import {
 } from '../lib/locationsOffer';
 import { getLocationPermission, requestLocationPermission } from '../services/deviceLocation';
 
-const LOCATIONS_OFFER_ART = require('../../../assets/illustrations/locations-offer.png');
+const LOCATIONS_OFFER_ART = require('../../../assets/illustrations/locations-offer.webp');
 
 /** After the screen frees up: lets the sheet that saved the entry finish closing. */
 const OFFER_DELAY_MS = 900;
