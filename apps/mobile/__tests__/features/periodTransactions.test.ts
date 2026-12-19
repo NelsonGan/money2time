@@ -1,8 +1,15 @@
+/**
+ * @jest-environment ./__tests__/environments/timeZoneEnvironment.js
+ */
 import { periodTransactions } from '~/features/insights/lib/periodTransactions';
 import type { TransactionWithRelations } from '~/types';
 import { dayKeyFromIsoLocal, timeFromDateLocal, toRange } from '~/utils/formatters';
+import { resetLocalDays, syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { transactionDayRange } from '~/utils/transactionRange';
-import { sortTransactions } from '~/utils/transactionSorting';
+import { groupLedgerMonths } from '~/utils/transactions';
+import { sortTransactions, transactionsAfterTimeZoneChange } from '~/utils/transactionSorting';
+
+declare const setTimeZone: (zone: string | undefined) => void;
 
 function row(date: string, fields: Partial<TransactionWithRelations> = {}) {
   return {
@@ -48,6 +55,31 @@ it('includes both whole days even after dragging, across offsets, gaps and empty
     }
   }
   expect(transactionDayRange([], '2026-01-01', '2026-01-31')).toEqual({ start: 0, end: 0 });
+});
+
+it('keeps reports and calendar months aligned after a time zone change', () => {
+  setTimeZone('Asia/Kuala_Lumpur');
+  resetLocalDays();
+  try {
+    const instant = row('2026-11-30T20:00:00.000Z');
+    const december = [row('2026-12-02'), row('2026-12-01')];
+    const rows = sortTransactions([...december, instant, row('2026-11-29')], 'date_desc');
+    const prior = groupLedgerMonths(rows, 1);
+    expect(prior.get('2026-12')).toEqual([december[0], instant, december[1]]);
+
+    setTimeZone('America/New_York');
+    expect(syncLocalDaysWithTimeZone()).toBe(true);
+    const next = transactionsAfterTimeZoneChange(rows);
+    const range = toRange(new Date(2026, 11, 1), new Date(2026, 11, 31));
+    expect(periodTransactions(next, range, new Set(), true)).toEqual(december);
+    expect(groupLedgerMonths(next, 1, prior).get('2026-12')).toEqual(december);
+    // A single row can change month without changing position.
+    const single = [instant];
+    expect(transactionsAfterTimeZoneChange(single)).not.toBe(single);
+  } finally {
+    setTimeZone(undefined);
+    resetLocalDays();
+  }
 });
 
 it('applies account filters to the reporting side of transfers and respects reimbursements', () => {

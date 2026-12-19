@@ -255,6 +255,16 @@ export function sortTransactions<T extends SortableTransaction>(
 }
 
 /**
+ * Legacy instants can move across a stored local day when the phone changes
+ * zones. Even if their relative order holds, a new array makes period lookups
+ * and the generated payback rows read the new days.
+ */
+export function transactionsAfterTimeZoneChange<T extends SortableTransaction>(rows: T[]): T[] {
+  const sorted = sortTransactions(rows, 'date_desc');
+  return sorted === rows ? rows.slice() : sorted;
+}
+
+/**
  * Adds rows to a list already in `date_desc` order, each at the place a full
  * sort would put it. A binary search per row instead of re-sorting the whole
  * list: a save used to re-sort every loaded transaction whenever the new row

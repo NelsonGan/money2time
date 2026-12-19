@@ -413,7 +413,11 @@ import {
   transactionsForIds,
   updateTransactionsByDateDesc,
 } from '~/utils/transactions';
-import { editDropsDayOrder, insertTransactionsByDateDesc } from '~/utils/transactionSorting';
+import {
+  editDropsDayOrder,
+  insertTransactionsByDateDesc,
+  transactionsAfterTimeZoneChange,
+} from '~/utils/transactionSorting';
 
 /** A row of the split editor, as `saveAlbumBill` takes it: a person and their share of the whole bill. */
 export interface AlbumBillRowInput {
@@ -7703,11 +7707,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // reload on the first foreground of each new day so due recurring entries
   // (and the weekly notification body) materialize without a cold start.
   const lastFullRefreshDayRef = useRef(dayKeyFromDateLocal(new Date()));
+  const [timeZoneVersion, setTimeZoneVersion] = useState(0);
   useEffect(() => {
     const sub = RNAppState.addEventListener('change', (state: AppStateStatus) => {
       if (state !== 'active') return;
-      // The phone may have changed time zone while the app was away.
-      syncLocalDaysWithTimeZone();
+      // A legacy instant can change days even if today is still the same.
+      if (syncLocalDaysWithTimeZone()) {
+        setTransactions(transactionsAfterTimeZoneChange);
+        setTimeZoneVersion((version) => version + 1);
+      }
       const today = dayKeyFromDateLocal(new Date());
       if (today === lastFullRefreshDayRef.current) return;
       lastFullRefreshDayRef.current = today;
@@ -8097,7 +8105,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const targetMonth = financialMonthKeyForIso(dateIso, monthCycle);
       return getHourlyRateForMonth(targetMonth);
     },
-    [getHourlyRateForMonth, monthCycle],
+    // The local month of an instant depends on the device's time zone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [getHourlyRateForMonth, monthCycle, timeZoneVersion],
   );
 
   const isTimeDisplayMode = settings?.displayMode === 'time';
@@ -8106,11 +8116,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!isTimeDisplayMode) {
         return amount;
       }
-      const targetMonth = financialMonthKeyForIso(dateIso, monthCycle);
-      const rate = getHourlyRateForMonth(targetMonth);
-      return amountToHoursByRate(amount, rate);
+      return amountToHoursByRate(amount, getTrueHourlyRateForDate(dateIso));
     },
-    [getHourlyRateForMonth, isTimeDisplayMode, monthCycle],
+    [getTrueHourlyRateForDate, isTimeDisplayMode],
   );
 
   // The resolver and its cache live for one display mode, cycle and wage
