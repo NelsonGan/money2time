@@ -1,10 +1,12 @@
 /**
  * Gzip and gunzip a slice at a time, yielding to the event loop between
  * slices, so packing a backup or the Web Dashboard's export, or unpacking the
- * cities database, does not freeze the screen. fflate loads on first use.
+ * cities database, does not freeze the screen.
  */
 
-const GZIP_SLICE_BYTES = 1024 * 1024;
+import { Gunzip, Gzip, strFromU8, strToU8 } from 'fflate';
+
+const GZIP_SLICE_BYTES = 64 * 1024;
 const GUNZIP_SLICE_BYTES = 256 * 1024;
 
 const nextTick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -25,7 +27,6 @@ export function isGzip(bytes: Uint8Array): boolean {
 }
 
 export async function gzipInSlices(bytes: Uint8Array): Promise<Uint8Array> {
-  const { Gzip } = await import('fflate');
   const chunks: Uint8Array[] = [];
   const stream = new Gzip({ level: 6 }, (chunk) => chunks.push(chunk));
   if (bytes.length === 0) stream.push(bytes, true);
@@ -38,7 +39,6 @@ export async function gzipInSlices(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 export async function gunzipInSlices(compressed: Uint8Array): Promise<Uint8Array> {
-  const { Gunzip } = await import('fflate');
   const chunks: Uint8Array[] = [];
   const stream = new Gunzip((chunk) => chunks.push(chunk));
   for (let start = 0; start < compressed.length; start += GUNZIP_SLICE_BYTES) {
@@ -51,7 +51,8 @@ export async function gunzipInSlices(compressed: Uint8Array): Promise<Uint8Array
 
 /** UTF-8 text to gzip, a slice at a time. */
 export async function gzipText(text: string): Promise<Uint8Array> {
-  const { strToU8 } = await import('fflate');
+  // Let the frame that serialized a large export finish before converting it.
+  if (text.length > GZIP_SLICE_BYTES) await nextTick();
   const bytes = strToU8(text);
   await nextTick();
   return gzipInSlices(bytes);
@@ -59,7 +60,6 @@ export async function gzipText(text: string): Promise<Uint8Array> {
 
 /** Gzip to UTF-8 text, a slice at a time. */
 export async function gunzipText(compressed: Uint8Array): Promise<string> {
-  const { strFromU8 } = await import('fflate');
   const bytes = await gunzipInSlices(compressed);
   await nextTick();
   return strFromU8(bytes);

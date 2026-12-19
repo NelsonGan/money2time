@@ -60,8 +60,8 @@ describe('backup file names', () => {
 });
 
 describe('writing', () => {
-  it('packs each table as columns and rows, keeping nulls', () => {
-    const file = JSON.parse(backupFileJson(backup()));
+  it('packs each table as columns and rows, keeping nulls', async () => {
+    const file = JSON.parse(await backupFileJson(backup()));
     expect(file).toMatchObject({ version: 6, dataVersion: 3 });
     expect(file.tables.transactions).toEqual({
       columns: ['id', 'amount', 'note', 'deleted_at', 'place_name'],
@@ -73,33 +73,35 @@ describe('writing', () => {
     expect(file.tables.account_groups).toEqual([]);
   });
 
-  it('keeps a table whose rows differ as one object per row', () => {
+  it('keeps a table whose rows differ as one object per row', async () => {
     // A missing key restores the column default; a null writes NULL. Packing
     // these rows would turn one into the other.
     const rows = [{ id: 'x', a: 1 }, { id: 'y' }];
     const data = backup();
     data.tables.items = rows;
     data.tables.albums = [{ id: 'al', icon: undefined }];
-    const file = JSON.parse(backupFileJson(data));
+    const file = JSON.parse(await backupFileJson(data));
     expect(file.tables.items).toEqual(rows);
     expect(Array.isArray(file.tables.albums)).toBe(true);
   });
 
-  it('embeds photos unless they are listed', () => {
-    expect(JSON.parse(backupFileJson(backup())).userAssets).toHaveLength(1);
-    const listed = JSON.parse(backupFileJson(backup(), [{ path: 'avatars/me.jpg', photo: PHOTO }]));
+  it('embeds photos unless they are listed', async () => {
+    expect(JSON.parse(await backupFileJson(backup())).userAssets).toHaveLength(1);
+    const listed = JSON.parse(
+      await backupFileJson(backup(), [{ path: 'avatars/me.jpg', photo: PHOTO }]),
+    );
     expect(listed.userAssets).toBeUndefined();
     expect(listed.photos).toEqual([{ path: 'avatars/me.jpg', photo: PHOTO }]);
   });
 
-  it('never writes the in-memory file list', () => {
+  it('never writes the in-memory file list', async () => {
     const data = backup({ assetFiles: [{ path: 'avatars/me.jpg', uri: 'file:///x' }] });
-    expect(backupFileJson(data, [])).not.toContain('file:///x');
+    expect(await backupFileJson(data, [])).not.toContain('file:///x');
   });
 
-  it('carries the shared ledgers a version 5 backup names', () => {
+  it('carries the shared ledgers a version 5 backup names', async () => {
     const sharedLedgers = [{ ledgerId: 'l1', shareId: 's1' }];
-    const file = JSON.parse(backupFileJson(backup({ version: 5, sharedLedgers })));
+    const file = JSON.parse(await backupFileJson(backup({ version: 5, sharedLedgers })));
     expect(file).toMatchObject({ version: 6, dataVersion: 5, sharedLedgers });
   });
 });
@@ -113,6 +115,17 @@ describe('reading', () => {
     // Readable by any gzip tool.
     expect(JSON.parse(gunzipSync(bytes).toString('utf8')).version).toBe(6);
     await expect(decodeBackupFile(bytes)).resolves.toEqual(data);
+  });
+
+  it('keeps every row and Unicode text across packing and gzip boundaries', async () => {
+    const data = backup();
+    data.tables.transactions = Array.from({ length: 2101 }, (_, index) => ({
+      id: String(index),
+      note: '午餐 👛 Café'.repeat(10),
+      amount: index / 10,
+      deleted_at: null,
+    }));
+    await expect(decodeBackupFile(await encodeBackupFile(data))).resolves.toEqual(data);
   });
 
   it('decodes listed photos', async () => {
@@ -132,13 +145,13 @@ describe('reading', () => {
     await expect(decodeBackupFile(new Uint8Array(gzipSync(text)))).resolves.toEqual(legacy);
   });
 
-  it('never takes a file list from a file, which would copy any local file into place', () => {
+  it('never takes a file list from a file, which would copy any local file into place', async () => {
     const crafted = {
       ...backup(),
       assetFiles: [{ path: 'album-covers/x.jpg', uri: 'file:///Documents/SQLite/money2time.db' }],
     };
     expect(parseBackupJson(JSON.stringify(crafted)).assetFiles).toBeUndefined();
-    const v6 = { ...JSON.parse(backupFileJson(backup())), assetFiles: crafted.assetFiles };
+    const v6 = { ...JSON.parse(await backupFileJson(backup())), assetFiles: crafted.assetFiles };
     expect(parseBackupJson(JSON.stringify(v6)).assetFiles).toBeUndefined();
   });
 
@@ -166,25 +179,25 @@ describe('reading', () => {
     expect(parseBackupJson(JSON.stringify(legacy)).photos).toBeUndefined();
   });
 
-  it('refuses versions it does not know', () => {
+  it('refuses versions it does not know', async () => {
     expect(() => parseBackupJson(JSON.stringify({ ...backup(), version: 7 }))).toThrow(
       'Unsupported backup version: 7',
     );
-    const file = JSON.parse(backupFileJson(backup()));
+    const file = JSON.parse(await backupFileJson(backup()));
     expect(() => parseBackupJson(JSON.stringify({ ...file, dataVersion: 9 }))).toThrow(
       'Unsupported backup version: 9',
     );
   });
 
-  it('refuses a shared-ledger backup without its ledgers, in either format', () => {
+  it('refuses a shared-ledger backup without its ledgers, in either format', async () => {
     const legacy = backup({ version: 5 });
     expect(() => parseBackupJson(JSON.stringify(legacy))).toThrow('Invalid shared ledger backup');
-    const file = JSON.parse(backupFileJson(backup({ version: 5 })));
+    const file = JSON.parse(await backupFileJson(backup({ version: 5 })));
     expect(() => parseBackupJson(JSON.stringify(file))).toThrow('Invalid shared ledger backup');
   });
 
-  it('refuses a damaged table or a photo name that is not a stored photo', () => {
-    const file = JSON.parse(backupFileJson(backup()));
+  it('refuses a damaged table or a photo name that is not a stored photo', async () => {
+    const file = JSON.parse(await backupFileJson(backup()));
     const shortRow = structuredClone(file);
     shortRow.tables.transactions.rows[0].pop();
     expect(() => parseBackupJson(JSON.stringify(shortRow))).toThrow('Invalid backup format');
@@ -260,7 +273,7 @@ describe('size', () => {
     const data = backup({ userAssets: [] });
     data.tables.transactions = transactions(5000);
     const legacy = JSON.stringify(data).length;
-    const packed = backupFileJson(data, []).length;
+    const packed = (await backupFileJson(data, [])).length;
     const compact = (await encodeBackupFile(data, [])).length;
     expect(packed / legacy).toBeLessThan(0.5);
     expect(compact / legacy).toBeLessThan(0.1);
