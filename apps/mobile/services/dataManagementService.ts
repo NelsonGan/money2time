@@ -171,17 +171,17 @@ export async function buildBackupData(opts?: {
   const userAssets = assetFiles
     ? undefined
     : await collectUserAssetsForBackup(opts?.includeAsset, opts?.assetCache);
-  // Capture membership before yielding. The automatic backup uses its own
-  // read transaction. An interactive export still reads all tables in one turn.
-  const shared = opts?.openLedgerOnly ? [] : listSharedLedgers();
-  const data = assetFiles
-    ? await withReadSnapshot((sqlite) => readBackupTables(sqlite, true))
-    : await readBackupTables(getSQLite(), false);
+  // Pin the dashboard's ledger when reading the tables, after asset I/O.
+  // A switch while the read resolves must not change which rows we send.
+  const openLedgerId = opts?.openLedgerOnly ? getActiveLedgerId() : null;
+  const read = (sqlite: ReturnType<typeof getSQLite>) =>
+    readBackupTables(sqlite, !!assetFiles, openLedgerId === null);
+  const { data, shared } = assetFiles ? await withReadSnapshot(read) : await read(getSQLite());
   if (assetFiles) data.assetFiles = assetFiles;
   else data.userAssets = userAssets;
-  if (opts?.openLedgerOnly) return onlyOpenLedger(data);
+  if (openLedgerId !== null) return onlyOpenLedger(data, openLedgerId);
   const excluded = shared
-    .filter((ledger) => ledger.role === 'member')
+    .filter((ledger) => ledger.role !== 'owner')
     .map((ledger) => ledger.ledgerId);
   data.tables = filterBackupLedgers(data.tables, excluded);
   const owned = shared.filter(
@@ -217,14 +217,18 @@ async function readTransactionsInBatches(sqlite: ReturnType<typeof getSQLite>) {
 async function readBackupTables(
   sqlite: ReturnType<typeof getSQLite>,
   batched: boolean,
-): Promise<BackupData> {
-  const now = nowIso();
-  const ledgers = tryReadTable(sqlite, 'ledgers');
-  const liveLedgerCount = ledgers.filter((row) => row.deleted_at == null).length;
-
-  return {
-    version: liveLedgerCount > 1 ? MULTI_LEDGER_BACKUP_VERSION : BACKUP_VERSION,
-    exportedAt: now,
+  includeMembership: boolean,
+) {
+  // Read membership from the same snapshot as the rows. A stale cache or a
+  // failed lookup must never turn a member's ledger into a personal backup.
+  const shared = includeMembership
+    ? sqlite.getAllSync<BackupSharedLedger & { role: string }>(
+        'SELECT ledger_id AS ledgerId, share_id AS shareId, role FROM shared_ledgers ORDER BY updated_at',
+      )
+    : [];
+  const data: BackupData = {
+    version: BACKUP_VERSION,
+    exportedAt: nowIso(),
     tables: {
       accounts: sqlite.getAllSync('SELECT * FROM accounts') as Record<string, unknown>[],
       account_groups: sqlite.getAllSync('SELECT * FROM account_groups') as Record<
@@ -266,9 +270,10 @@ async function readBackupTables(
       ledger_profiles: tryReadTable(sqlite, 'ledger_profiles'),
       tax_profiles: tryReadTable(sqlite, 'tax_profiles'),
       tax_claims: tryReadTable(sqlite, 'tax_claims'),
-      ledgers,
+      ledgers: tryReadTable(sqlite, 'ledgers'),
     },
   };
+  return { data, shared };
 }
 
 /**
@@ -295,8 +300,7 @@ export function backupAssetPaths(tables: Record<string, Record<string, unknown>[
  * settings row as that ledger reads it. Root rows match on `ledger_id`; child
  * rows follow their parents.
  */
-function onlyOpenLedger(data: BackupData): BackupData {
-  const ledgerId = getActiveLedgerId();
+function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
   const tables = data.tables;
   const inLedger = (rows: Record<string, unknown>[] | undefined) =>
     (rows ?? []).filter((row) => (row.ledger_id ?? DEFAULT_LEDGER_ID) === ledgerId);

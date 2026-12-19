@@ -32,6 +32,7 @@ function backup(transactions: Record<string, unknown>[]): BackupData {
     version: 3,
     exportedAt: '2026-12-07T00:00:00.000Z',
     tables: {
+      ledgers: [{ id: 'home' }],
       accounts: [],
       account_groups: [],
       categories: [],
@@ -46,6 +47,7 @@ function backup(transactions: Record<string, unknown>[]): BackupData {
 
 describe('withWebDashboardLedgerPeople', () => {
   it('lists the ledger’s people, then anyone only found on an entry', () => {
+    const peopleFor = jest.fn(() => people);
     const data = withWebDashboardLedgerPeople(
       backup([
         { id: 't1', member_id: null },
@@ -53,8 +55,9 @@ describe('withWebDashboardLedgerPeople', () => {
         { id: 't3', member_id: 'user-gone' },
         { id: 't4', member_id: 'user-deleted', deleted_at: '2026-12-01' },
       ]),
-      people,
+      peopleFor,
     );
+    expect(peopleFor).toHaveBeenCalledWith('home');
     const rows = (data.tables as unknown as Record<string, Record<string, unknown>[]>)
       .web_ledger_people;
     expect(rows).toEqual([
@@ -96,6 +99,14 @@ describe('withWebDashboardLedgerPeople', () => {
 
   it('adds nothing outside a shared ledger', () => {
     const data = backup([{ id: 't1', member_id: null }]);
-    expect(withWebDashboardLedgerPeople(data, null)).toBe(data);
+    expect(withWebDashboardLedgerPeople(data, () => null)).toBe(data);
+  });
+
+  it('never falls back to the currently open ledger when the exported ledger is missing', () => {
+    const data = backup([]);
+    delete data.tables.ledgers;
+    const peopleFor = jest.fn(() => people);
+    expect(withWebDashboardLedgerPeople(data, peopleFor)).toBe(data);
+    expect(peopleFor).not.toHaveBeenCalled();
   });
 });
