@@ -32,7 +32,9 @@ function normalizeReceiptItem(input: unknown): ScannedReceiptItem | null {
   if (!input || typeof input !== 'object') return null;
   const row = input as Record<string, unknown>;
   const name = typeof row.name === 'string' ? row.name.trim() : '';
-  if (!name) return null;
+  // A tip is already part of the final amount. Splitting it as a purchase
+  // would assign it to one diner. Match only standalone charge labels.
+  if (!name || /^(?:tips?|gratuity)$/i.test(name)) return null;
   const lineTotal = Number(row.lineTotal);
   if (!Number.isFinite(lineTotal) || lineTotal < 0) return null;
   const quantity = Number(row.quantity);

@@ -495,7 +495,7 @@ what it gates and what off means.
 | `$ai_input_tokens`, `$ai_output_tokens`, `$ai_cache_read_input_tokens`, `$ai_cache_creation_input_tokens` | From OpenRouter's `usage`. On Claude, the cache pair is the prompt text read from or written to Anthropic's prompt cache; other models can report implicit cache reads of their own.                                                                                                                                        |
 | `$ai_total_cost_usd`, `$ai_cost_passthrough`                                                              | What the call cost, passed through rather than re-priced: OpenRouter's charge (`usage.cost`), plus, when our own Anthropic key paid, what Anthropic bills directly (`usage.cost_details.upstream_inference_cost`), since under BYOK `cost` is only OpenRouter's fee. On Workers AI, the call's neurons at $0.011 per 1,000. |
 | `byok`                                                                                                    | `usage.is_byok`: `true` when our Anthropic key paid. An `anthropic/` generation with `false` means OpenRouter credits were spent on it (see [Config](#config)).                                                                                                                                                             |
-| `$ai_latency`, `$ai_http_status`, `$ai_is_error`, `$ai_error`                                             | Seconds, status, and a 200-character error message on failure.                                                                                                                                                                                                                                                              |
+| `$ai_latency`, `$ai_http_status`, `$ai_is_error`, `$ai_error`                                             | Seconds, status, and a short error message on failure. Provider response text is omitted.                                                                                                                                                                                                                                   |
 | `$ai_temperature`, `$ai_max_tokens`                                                                       | The actual token ceiling includes 1,024 extra tokens on Ember for reasoning. Temperature rises on the empty-result retry. Claude is sent no temperature, so its generations carry none.                                                                                                                                     |
 | `scan_mode`, `is_pro`, `is_backup_model`, `attempt`, `parsed_transactions`, `parsed_items`                | Request context and the parsed outcome of that attempt. `is_backup_model` is true for Haiku and for the alternate backups used where Claude cannot run. A truncated reply or a missing results or transactions array counts as a failed generation.                                                                         |
 | `$ai_prompt_name`, `$ai_prompt_version`, `prompt_source`                                                  | The hosted prompt the call used (below); version is absent and `prompt_source` is `bundled` when the fallback served it.                                                                                                                                                                                                    |
@@ -887,10 +887,11 @@ Worker sends `meta/muse-ember-1.1` in JSON object mode. Ember requires
 reasoning and defaults to maximum effort. Minimal effort and 1,024 extra
 tokens leave room for the answer even on a single notification. The Worker
 tries `BACKUP_MODEL` (`anthropic/claude-haiku-5.5`) on a refusal, timeout,
-truncation, or answer missing the expected array. An empty transactions
-array is a valid result. Photos still get one retry when time permits and
-screenshots get none. Both notification routes require OpenRouter providers
-with `data_collection: deny`.
+incomplete reply or missing results. A nonempty transaction list needs at
+least one positive amount. An empty transaction list is valid. Photos still
+get one retry when time permits and screenshots get none. Notification
+reviews must answer at least one message in the batch. Every OpenRouter
+notification request requires a provider with `data_collection: deny`.
 
 **Where Haiku cannot run, Ember still goes first.** OpenRouter refused
 Claude for 492 of 624 requests from Hong Kong and China in the 30 days to

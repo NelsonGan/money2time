@@ -55,9 +55,12 @@ Return a JSON object with exactly these keys: ${fields.join(', ')}`;
           messages: [{ role: 'user', content: prompt }],
         }),
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        await res.body?.cancel();
+        continue;
+      }
       const choice = (await res.json()).choices?.[0];
-      if (!choice || choice.finish_reason === 'length') continue;
+      if (!choice || (choice.finish_reason && choice.finish_reason !== 'stop')) continue;
       const raw = choice.message.content.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
       const copy = JSON.parse(raw);
       if (!copy || Object.keys(copy).length !== fields.length ||

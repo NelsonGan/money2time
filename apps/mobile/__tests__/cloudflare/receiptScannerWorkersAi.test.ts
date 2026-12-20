@@ -191,7 +191,7 @@ describe('receipt scanner falling back to Workers AI', () => {
     expect(last).toMatchObject({
       $ai_model: WORKERS_AI_MODEL,
       $ai_is_error: true,
-      $ai_error: `workers-ai: ${message}`,
+      $ai_error: status === 429 ? 'workers-ai capacity' : 'workers-ai failed',
     });
   });
 

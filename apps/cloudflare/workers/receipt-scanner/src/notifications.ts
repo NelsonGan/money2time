@@ -170,9 +170,29 @@ function positiveAmount(value: unknown): number | null {
   return typeof amount === 'number' && Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 
-/** Whether the model's answer has the expected shape (a `results` array). */
-export function isNotificationAnswer(parsed: unknown): boolean {
-  return Array.isArray((parsed as { results?: unknown } | null)?.results);
+// Keep partial batches, but don't report success when no row maps to a notification.
+function resultIndex(row: unknown, position: number): number {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return -1;
+  const index = (row as Record<string, unknown>).i;
+  // Older answers without indices used request order. Never attach an
+  // explicitly indexed payment to a different alert just because it moved.
+  if (index === undefined) return position;
+  if (typeof index === 'string' && /^\d+$/.test(index)) return Number(index);
+  return typeof index === 'number' && Number.isInteger(index) ? index : -1;
+}
+
+export function isNotificationAnswer(
+  parsed: unknown,
+  count = MAX_NOTIFICATIONS_PER_REQUEST,
+): boolean {
+  const rows = (parsed as { results?: unknown } | null)?.results;
+  return (
+    Array.isArray(rows) &&
+    rows.some((row, position) => {
+      const index = resultIndex(row, position);
+      return index >= 0 && index < count;
+    })
+  );
 }
 
 /**
@@ -189,10 +209,8 @@ export function normalizeNotificationResults(
   const byIndex = new Map<number, Record<string, unknown>>();
   if (Array.isArray(rows)) {
     rows.forEach((row, position) => {
-      if (!row || typeof row !== 'object') return;
-      const record = row as Record<string, unknown>;
-      const index = Number.isInteger(record.i) ? (record.i as number) : position;
-      if (!byIndex.has(index)) byIndex.set(index, record);
+      const index = resultIndex(row, position);
+      if (index >= 0 && !byIndex.has(index)) byIndex.set(index, row);
     });
   }
   return request.notifications.flatMap((item, index): NotificationReviewResult[] => {

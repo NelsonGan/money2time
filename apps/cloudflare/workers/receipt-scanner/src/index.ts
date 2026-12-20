@@ -482,6 +482,7 @@ async function handleNotifications(
         trace,
         promptRef: { name: NOTIFICATION_PROMPT_NAME, version: null, source: 'bundled' },
         denyDataCollection: true,
+        notificationCount: batch.notifications.length,
       },
       '',
       requestCountry(request),
@@ -798,6 +799,7 @@ export interface AttemptOptions {
    * providers that do not store or train on prompts.
    */
   denyDataCollection?: boolean;
+  notificationCount?: number;
 }
 
 /** What follows the prompt in the user message: the receipt image, or notification text. */
@@ -875,18 +877,17 @@ async function completeScan(
         opts.temperature,
         Math.min(INFERENCE_TIMEOUT_MS, remaining),
       ).catch((err: unknown) => {
-        // Same rule as OpenRouter's error bodies: notification text never
-        // reaches the logs, PostHog or the client.
-        throw new Error(
-          opts.spanName === 'notification_review'
-            ? 'workers-ai failed'
-            : `workers-ai: ${(err instanceof Error ? err.message : String(err)).slice(0, 200)}`,
-        );
+        // The binding can quote the prompt. Keep only a safe failure category.
+        const message = err instanceof Error ? err.message : String(err);
+        if (/429|overloaded|capacity|concurren/i.test(message))
+          throw new Error('workers-ai capacity');
+        if (message === 'workers-ai timed out') throw new Error(message);
+        throw new Error('workers-ai failed');
       });
       httpStatus = 200;
       usage = result.usage;
       log('workers_ai_response', { reqId, model, ms: Date.now() - calledAt });
-      return checkedAnswer(result.content, opts.spanName);
+      return checkedAnswer(result.content, opts);
     }
     const res = await fetch(OPENROUTER_URL, {
       method: 'POST',
@@ -927,17 +928,18 @@ async function completeScan(
     });
 
     if (!res.ok) {
+      // Neither the error body nor a JSON parse exception is safe to log.
+      // A provider can quote the receipt or bank alert in either one.
       const text = await res.text().catch(() => '');
-      // A provider error body can echo the input (moderation errors quote it),
-      // so notification text never reaches the logs, PostHog or the client.
-      throw new Error(
-        opts.spanName === 'notification_review'
-          ? `openrouter ${res.status}`
-          : `openrouter ${res.status}: ${text.slice(0, 200)}`,
-      );
+      const capacity = /overloaded|capacity|concurren/i.test(text);
+      throw new Error(`openrouter ${res.status}${capacity ? ' capacity' : ''}`);
     }
 
-    const completion = (await res.json()) as {
+    const completion = (await res.json().catch(() => {
+      throw new Error(
+        controller.signal.aborted ? 'openrouter timed out' : 'invalid openrouter response',
+      );
+    })) as {
       choices?: { message?: { content?: string }; finish_reason?: string }[];
       usage?: OpenRouterUsage;
     };
@@ -947,8 +949,9 @@ async function completeScan(
       logError('byok_unverified', { reqId, model });
     }
     const first = completion?.choices?.[0];
-    if (first?.finish_reason === 'length') throw new Error('answer truncated');
-    return checkedAnswer(first?.message?.content ?? '', opts.spanName);
+    if (first?.finish_reason && first.finish_reason !== 'stop')
+      throw new Error('incomplete answer');
+    return checkedAnswer(first?.message?.content ?? '', opts);
   } catch (err) {
     failure = err instanceof Error ? err.message : String(err);
     throw err;
@@ -973,14 +976,20 @@ async function completeScan(
   }
 }
 
-// A valid empty array means there was nothing to record. A missing array
-// means the model failed, and must be counted as such before trying Haiku.
-function checkedAnswer(content: string, spanName: string): string {
+// An empty screenshot is a valid answer. Rows that all fail normalization
+// are a model failure, as is a review that answered none of the batch.
+function checkedAnswer(content: string, opts: AttemptOptions): string {
+  if (typeof content !== 'string') throw new Error('missing answer text');
   const parsed = extractParsedObject(content);
-  if (spanName === 'notification_review') {
-    if (!isNotificationAnswer(parsed)) throw new Error('answer held no results');
-  } else if (!Array.isArray((parsed as { transactions?: unknown } | null)?.transactions)) {
-    throw new Error('answer held no transactions array');
+  if (opts.spanName === 'notification_review') {
+    if (!isNotificationAnswer(parsed, opts.notificationCount))
+      throw new Error('answer held no results');
+  } else {
+    const rows = (parsed as { transactions?: unknown } | null)?.transactions;
+    if (!Array.isArray(rows)) throw new Error('answer held no transactions array');
+    if (rows.length && !rows.some((row) => coerceAmount(row?.amount) !== null)) {
+      throw new Error('answer held no usable amounts');
+    }
   }
   return content;
 }
@@ -1162,6 +1171,7 @@ async function runInference(
 
 /** A line amount as a positive finite number, or null when unusable. */
 function coerceAmount(value: unknown): number | null {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
   const amount = Number(value);
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 }

@@ -19,6 +19,7 @@ test('Haiku gets the original listing if Ember fails or violates the store limit
   for (const failure of [
     () => new Response(null, { status: 429 }),
     () => answer({ description: 'Incomplete' }),
+    () => Response.json({ choices: [{ message: { content: JSON.stringify(french) }, finish_reason: 'error' }] }),
     () => answer({ ...french, keywords: 'a'.repeat(101) }),
     () => { throw new Error('timeout'); },
   ]) {

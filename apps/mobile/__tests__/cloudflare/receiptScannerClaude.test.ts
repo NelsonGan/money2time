@@ -75,6 +75,7 @@ describe('receipt scanner with Ember and Claude', () => {
   const originalCrypto = globalThis.crypto;
   let answers: (() => Response)[];
   let fetchMock: jest.Mock;
+  let logs: jest.SpyInstance;
   let waits: Promise<unknown>[];
   const ctx = { waitUntil: (promise: Promise<unknown>) => waits.push(promise) };
 
@@ -103,7 +104,7 @@ describe('receipt scanner with Ember and Claude', () => {
       throw new Error(`unexpected fetch ${url}`);
     });
     global.fetch = fetchMock as unknown as typeof fetch;
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    logs = jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
   afterEach(() => {
@@ -117,6 +118,14 @@ describe('receipt scanner with Ember and Claude', () => {
     ['rate limit', failure(429)],
     ['unreadable JSON', completion('{"transactions":[')],
     ['missing transactions', completion('{"other":[]}')],
+    [
+      'unusable amounts',
+      completion('{"transactions":[{},{"amount":0},{"amount":true},{"amount":[12]}]}'),
+    ],
+    [
+      'interrupted answer',
+      () => Response.json({ choices: [{ message: { content: ANSWER }, finish_reason: 'error' }] }),
+    ],
     [
       'truncated answer',
       () => Response.json({ choices: [{ message: { content: ANSWER }, finish_reason: 'length' }] }),
@@ -160,6 +169,33 @@ describe('receipt scanner with Ember and Claude', () => {
       [EMBER, 2224, true, false],
       [CLAUDE, 1200, false, true],
     ]);
+  });
+
+  it('keeps provider response text out of scan errors, logs and analytics', async () => {
+    const privateText = 'PRIVATE_RECEIPT_ABC';
+    answers.push(
+      () => new Response(privateText),
+      () => new Response(`Capacity exceeded ${privateText}`, { status: 503 }),
+    );
+    const response = await worker.fetch(
+      request(),
+      { ...env, MODEL: EMBER, BACKUP_MODEL: CLAUDE },
+      ctx,
+    );
+    expect(response.status).toBe(429);
+    await Promise.all(waits);
+    expect(generations().map(({ properties }) => properties.$ai_error)).toEqual([
+      'invalid openrouter response',
+      'openrouter 503 capacity',
+    ]);
+    expect(
+      JSON.stringify([
+        await response.json(),
+        generations(),
+        jest.mocked(console.error).mock.calls,
+        logs.mock.calls,
+      ]),
+    ).not.toContain(privateText);
   });
 
   it('accepts an empty screenshot from Ember without retrying it on Haiku', async () => {
