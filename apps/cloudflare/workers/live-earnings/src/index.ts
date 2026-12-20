@@ -60,7 +60,7 @@ const MAX_CURRENCY_SYMBOL_CHARS = 8;
  * extractable by anyone who unpacks the IPA - it raises the cost of casual
  * abuse, it is not authentication. Without a cap, one extracted key could
  * register unbounded rows under a single id and make every cron window do
- * unbounded work. Rows are self-limiting in time (a session is at most 8 hours
+ * unbounded work. Rows are self-limiting in time (a session is at most 24 hours
  * and the reaper drops it), so bounding them in number closes the other axis.
  */
 const MAX_SESSIONS_PER_USER = 3;

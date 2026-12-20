@@ -1135,7 +1135,7 @@ What that leaves, and why it is acceptable:
   this app's topic, which cannot be forged and is only ever issued to a real
   install of this app.
 - **Registering junk to make the cron work.** Bounded on both axes: rows expire
-  with the session (8 hours, hard), and an account keeps at most
+  with the session (24 hours, hard), and an account keeps at most
   `MAX_SESSIONS_PER_USER` of them. A fabricated token also self-heals in one
   window - APNs answers `BadDeviceToken` and the row is dropped.
 - **Unregistering someone else's session.** Possible if their `appUserId` is
@@ -1147,7 +1147,7 @@ What that leaves, and why it is acceptable:
 - **What is stored.** Push token, app user id, session window, currency symbol,
   and the user's **hourly rate** - which is salary-derived and the most
   sensitive field here. It is required to compute the figure, it is never
-  logged, and it lives at most 8 hours. Nothing else about the user is stored,
+  logged, and it lives at most 24 hours. Nothing else about the user is stored,
   and no transaction data ever reaches this Worker.
 
 Tokens are never written to logs. A dropped token is reported by APNs reason

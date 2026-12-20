@@ -60,6 +60,24 @@ describe('buildLiveEarningsTicks', () => {
     expect(ticks[ticks.length - 1].at).toBe(sessionOf(8).endsAt);
   });
 
+  it('scales the coarse step so 12-hour and 24-hour sessions stay covered without freezing mid-shift', () => {
+    for (const hours of [12, 24]) {
+      const session = sessionOf(hours);
+      const ticks = buildLiveEarningsTicks(session, money, NOW);
+      expect(ticks.length).toBeLessThanOrEqual(LIVE_EARNINGS_MAX_TICKS);
+      expect(ticks[0].at).toBe(NOW);
+      expect(ticks[ticks.length - 1].at).toBe(session.endsAt);
+      expect(ticks[ticks.length - 1].label).toBe(`$${(hours * RATE).toFixed(2)}`);
+
+      // No giant gap before the closing tick: every coarse step is <= 15 min.
+      let maxGapMinutes = 0;
+      for (let i = 1; i < ticks.length; i += 1) {
+        maxGapMinutes = Math.max(maxGapMinutes, (ticks[i].at - ticks[i - 1].at) / MS_PER_MINUTE);
+      }
+      expect(maxGapMinutes).toBeLessThanOrEqual(15);
+    }
+  });
+
   it('never repeats an instant, so no two entries fight over the same minute', () => {
     const ticks = buildLiveEarningsTicks(sessionOf(8), money, NOW);
     expect(new Set(ticks.map((tick) => tick.at)).size).toBe(ticks.length);

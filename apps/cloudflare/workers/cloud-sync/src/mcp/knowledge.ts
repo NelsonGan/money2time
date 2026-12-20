@@ -2216,7 +2216,7 @@ export const topics: Topic[] = [
     facts: [
       'Live earnings puts a Live Activity on your Lock Screen and Dynamic Island showing what you have earned so far, counting up at your true hourly rate.',
       'iPhone only, on iOS 16.2 or later. It is not available on Android.',
-      'Start manually sets the duration, up to 8 hours, because iOS ends a Live Activity after 8 hours. You can set an earlier start time. Stop the clock ends it.',
+      'Start manually sets the duration, up to 24 hours. You can set an earlier start time. Stop the clock ends it.',
       'Start automatically (Pro) runs on chosen days, at a set time and shift length. On iOS 17.2 and later it starts by itself, even with the app closed. On older versions you get a notification, and tapping it starts the clock.',
       'It needs an hourly value first. If Live Activities are off for Money2Time in iOS Settings, turn them back on there.',
     ],
