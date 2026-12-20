@@ -1,4 +1,4 @@
-import { countsAsExpenseRow, countsAsIncomeRow, type CountedSpendingRow } from '~/utils/spending';
+import { type CountedSpendingRow, countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 
 /**
  * Whether a row belongs on a drilldown's Income or Expense tab. A transfer
