@@ -228,8 +228,8 @@ describe('the live-earnings auto-start block', () => {
       days: [1],
       hour: DEFAULT_NOTIFICATION_PREFS.liveEarningsStart.hour,
       minute: DEFAULT_NOTIFICATION_PREFS.liveEarningsStart.minute,
-      hours: 8,
-      shiftHours: 8,
+      hours: 24,
+      shiftHours: 24,
     });
   });
 });

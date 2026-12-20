@@ -1,7 +1,7 @@
 -- D1 schema for the live-earnings Worker.
 --
 -- One row per running Live Activity. The row exists only for the life of a
--- session (at most the 8 hours iOS allows one to run), and the cron that pushes
+-- session (at most 24 hours), and the cron that pushes
 -- updates is also what prunes it: there is no separate cleanup job, because a
 -- session that has ended is exactly a session the pusher has just finished with.
 --

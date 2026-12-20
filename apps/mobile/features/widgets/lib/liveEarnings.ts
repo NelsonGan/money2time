@@ -14,11 +14,15 @@ export const MS_PER_HOUR = 60 * 60 * 1000;
 export const LIVE_EARNINGS_MIN_HOURS = 1 / 60;
 
 /**
- * iOS force-ends a Live Activity 8 hours after it starts, whatever the app
- * asked for, so offering more than 8 would only promise something the OS then
- * takes away.
+ * Maximum live-earnings duration: a full day.
+ *
+ * iOS ActivityKit stops updating an individual Live Activity after 8 hours of
+ * active runtime, but allowing up to 24 hours lets people track longer shifts
+ * (including backdated starts whose remaining time fits inside the 8-hour OS
+ * window), keeps the home/Lock Screen widget timeline running all shift, and
+ * supports scheduled shifts longer than 8 hours.
  */
-export const LIVE_EARNINGS_MAX_HOURS = 8;
+export const LIVE_EARNINGS_MAX_HOURS = 24;
 
 export const LIVE_EARNINGS_DURATION_HOUR_OPTIONS: number[] = Array.from(
   { length: LIVE_EARNINGS_MAX_HOURS + 1 },
@@ -44,9 +48,7 @@ export const MS_PER_MINUTE = 60 * 1000;
  * How far back a session may be backdated, in minutes.
  *
  * Bounded by the session itself: backdating the full duration would start a
- * session that is already over, so the bound stops one minute short. The
- * iOS 8-hour ceiling is measured from the moment the activity is *requested*,
- * so backdating never risks it, it only ever brings the end nearer.
+ * session that is already over, so the bound stops one minute short.
  */
 export function maxStartedMinutesAgo(hours: number): number {
   return Math.max(0, sessionMinutesFromHours(hours) - 1);
