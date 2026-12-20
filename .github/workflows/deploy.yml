@@ -32,8 +32,10 @@ name: CI / CD
 # Store builds run every Monday (`schedule`) when the app changed since the
 # last one, or on a dispatch with `profile: production`. `deploy` builds both
 # platforms with the next version (store-version.sh) and uploads them, iOS to
-# TestFlight and Android to a draft on Play's production track; submitting for
-# review and releasing stay manual. `register` then records each uploaded
+# TestFlight and Android to Play's production track, which sends it for review
+# (`releaseStatus: completed` in eas.json). Submitting iOS for review and
+# publishing either platform stay manual: Play's managed publishing holds an
+# approved Android build until it is published by hand. `register` then records each uploaded
 # build's fingerprint, which is what lets updates reach it.
 #
 # Both a store build and an update first check that the update server accepts
@@ -77,7 +79,7 @@ on:
           - ota
           - development
       submit:
-        description: 'Upload the store build (TestFlight, a Play draft). Off: build only, which may run from any branch'
+        description: 'Upload the store build (TestFlight, Play review). Off: build only, which may run from any branch'
         type: boolean
         default: true
 

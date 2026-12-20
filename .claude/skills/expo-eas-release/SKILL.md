@@ -18,7 +18,7 @@ description: Release the money2time app via the GitHub Actions pipeline, where e
 
 Every step is safe to re-run.
 
-**Store builds** run every Monday 01:00 UTC when the app changed since the last one, or on `gh workflow run deploy.yml -f profile=production -f platform=<ios|android|all>`. `plan` picks the version (`.github/scripts/store-version.sh`: the higher of `version.json` and the last recorded store version with its patch raised) and passes it as `APP_VERSION`. `deploy` uploads iOS to TestFlight and Android as a draft on Play's production track; the user submits for review and releases. `register` records each build's fingerprint and version (`ota-store-builds.sh`) and imports it into HotUpdater.
+**Store builds** run every Monday 01:00 UTC when the app changed since the last one, or on `gh workflow run deploy.yml -f profile=production -f platform=<ios|android|all>`. `plan` picks the version (`.github/scripts/store-version.sh`: the higher of `version.json` and the last recorded store version with its patch raised) and passes it as `APP_VERSION`. `deploy` uploads iOS to TestFlight and Android to Play's production track, which sends it for review (`releaseStatus: completed`); the user submits iOS for review and publishes both (Play's managed publishing holds an approved build). `register` records each build's fingerprint and version (`ota-store-builds.sh`) and imports it into HotUpdater.
 
 ## What needs a store build
 
