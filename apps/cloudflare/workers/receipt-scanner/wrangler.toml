@@ -64,28 +64,16 @@ enabled = true
 head_sampling_rate = 1
 
 [vars]
-# Prefer Anthropic BYOK, then allow the same Claude model on OpenRouter credits.
-# If the request fails or returns no JSON, try BACKUP_MODEL.
-MODEL = "anthropic/claude-haiku-5.5"
-# Backup model tried automatically if the primary MODEL errors, times out or
-# (for Claude) answers without JSON. Paid from OpenRouter credits. Any
-# multimodal OpenRouter model works; set it to the same value as MODEL and
-# remove SECOND_BACKUP_MODEL to disable failover, or swap the two lines to put
-# Qwen back in front.
-BACKUP_MODEL = "qwen/qwen3.7-flash"
-# Tried last, when BACKUP_MODEL fails too. Paid from OpenRouter credits.
-# OpenRouter serves qwen3.7-flash from Alibaba alone, which rate-limits it
-# ("temporarily rate-limited upstream") at busy times since 2026-11-11; this
-# model runs on dozens of providers, so one busy provider does not stop it, and
-# it is not refused in China or Hong Kong the way Claude and OpenAI are.
-# Remove the line to stop at BACKUP_MODEL.
+# Receipts and notification review both use Ember. Haiku prefers Anthropic
+# BYOK, with other eligible Claude providers on OpenRouter credits.
+MODEL = "meta/muse-ember-1.1"
+BACKUP_MODEL = "anthropic/claude-haiku-5.5"
+# Only used where Haiku cannot run (blocked countries or unsupported images).
 SECOND_BACKUP_MODEL = "deepseek/deepseek-v4.1-flash-1017"
-# Tried after every OpenRouter model has failed, on Workers AI (the [ai]
-# binding above), so an OpenRouter refusal does not end the scan: since
-# 2026-11-25 OpenRouter refuses many requests from mainland China with a 400
-# "Request path cannot be relayed". Remove the line to stop at the models above.
+# In blocked countries OpenRouter itself can refuse to relay the request.
+# Preserve the independent Workers AI route for that case.
 WORKERS_AI_MODEL = "@cf/qwen/qwen3.8-27b"
-# Countries whose users skip Claude and start at BACKUP_MODEL. OpenRouter
+# Countries whose users skip Claude and still start on Ember. OpenRouter
 # refuses Claude there ("This model is not available in your region", 403),
 # going by where the user is: a Worker pinned to Singapore was still refused.
 # Matched against Cloudflare's request.cf.country, so a user on a VPN abroad

@@ -141,7 +141,7 @@ Decisions:
 
 Fields for expense and income:
 - amount: the movement's positive magnitude as a JSON number. Respect regional separators and 0- or 3-decimal currencies ("1.234,56" is 1234.56; RM0.20 is 0.2). Never a balance, limit, points, reference number, OTP or offered savings. A leading Malaysian SMS "RM0.00" is a message-charge prefix, not the amount.
-- currency: uppercase ISO code written in the text (RM = MYR, ₹ = INR, ₱ = PHP, € = EUR, £ = GBP, ฿ = THB, ₩ = KRW, ₫ = VND). For a bare "$", "Rs" or no symbol use null; the app uses the account's currency. Never convert.
+- currency: uppercase ISO code for the currency explicitly named in the text (人民币 or RMB = CNY, RM = MYR, ₹ = INR, ₱ = PHP, € = EUR, £ = GBP, ฿ = THB, ₩ = KRW, ₫ = VND). For a bare "$", "Rs" or no currency use null. "$12.49" alone has currency null even at a US merchant. "USD 12.49" has currency "USD". The app uses the account's currency for null. Never convert.
 - category: the exact name from the matching list (expense list for expenses, income list for income), or "" when none clearly fits. Never invent one.
 - note: merchant, payee or payer name, else "". No card or account numbers, codes, balances or references.
 
@@ -170,9 +170,29 @@ function positiveAmount(value: unknown): number | null {
   return typeof amount === 'number' && Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 
-/** Whether the model's answer has the expected shape (a `results` array). */
-export function isNotificationAnswer(parsed: unknown): boolean {
-  return Array.isArray((parsed as { results?: unknown } | null)?.results);
+// Keep partial batches, but don't report success when no row maps to a notification.
+function resultIndex(row: unknown, position: number): number {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return -1;
+  const index = (row as Record<string, unknown>).i;
+  // Older answers without indices used request order. Never attach an
+  // explicitly indexed payment to a different alert just because it moved.
+  if (index === undefined) return position;
+  if (typeof index === 'string' && /^\d+$/.test(index)) return Number(index);
+  return typeof index === 'number' && Number.isInteger(index) ? index : -1;
+}
+
+export function isNotificationAnswer(
+  parsed: unknown,
+  count = MAX_NOTIFICATIONS_PER_REQUEST,
+): boolean {
+  const rows = (parsed as { results?: unknown } | null)?.results;
+  return (
+    Array.isArray(rows) &&
+    rows.some((row, position) => {
+      const index = resultIndex(row, position);
+      return index >= 0 && index < count;
+    })
+  );
 }
 
 /**
@@ -189,10 +209,8 @@ export function normalizeNotificationResults(
   const byIndex = new Map<number, Record<string, unknown>>();
   if (Array.isArray(rows)) {
     rows.forEach((row, position) => {
-      if (!row || typeof row !== 'object') return;
-      const record = row as Record<string, unknown>;
-      const index = Number.isInteger(record.i) ? (record.i as number) : position;
-      if (!byIndex.has(index)) byIndex.set(index, record);
+      const index = resultIndex(row, position);
+      if (index >= 0 && !byIndex.has(index)) byIndex.set(index, row);
     });
   }
   return request.notifications.flatMap((item, index): NotificationReviewResult[] => {

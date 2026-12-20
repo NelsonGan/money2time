@@ -1,11 +1,8 @@
 // Cloudflare Worker proxy for receipt scanning, served at /scan. Validates the
 // request, verifies the RevenueCat entitlement and per-user scan quota, runs
-// OpenRouter inference (primary MODEL, falling back to BACKUP_MODEL, then
-// SECOND_BACKUP_MODEL; Claude is skipped where it is refused; a Claude
-// model prefers our Anthropic key before OpenRouter credits), then WORKERS_AI_MODEL on
-// Cloudflare when every OpenRouter model failed, and
-// returns the parsed transactions. The OpenRouter key lives only in this
-// Worker's secrets — never in the app.
+// OpenRouter inference (Ember then Haiku, with separate routes where Haiku
+// cannot run) and returns the parsed transactions. The OpenRouter key stays
+// in the Worker's secrets.
 
 import { AiTrace, type OpenRouterUsage, type PostHogEnv, readSessionId } from './posthog';
 import type { PromptEnv, ResolvedPrompt } from './prompts';
@@ -57,12 +54,9 @@ export interface Env extends PostHogEnv, PromptEnv {
   // Backup model tried when the primary MODEL errors or times out. Unset falls
   // back to DEFAULT_BACKUP_MODEL; set equal to MODEL to disable failover.
   BACKUP_MODEL?: string;
-  // Tried last, when BACKUP_MODEL fails too. Optional; skipped when unset or
-  // equal to a model before it.
+  // Alternate backup when Claude cannot read the image or serve the country.
   SECOND_BACKUP_MODEL?: string;
-  // Tried after every OpenRouter model has failed, on Cloudflare's own Workers
-  // AI (the `AI` binding), so an OpenRouter outage or refusal does not end the
-  // scan. Skipped when either is unset. See ./workersAi.ts.
+  // Independent route in countries where OpenRouter can refuse all models.
   WORKERS_AI_MODEL?: string;
   AI?: WorkersAiBinding;
   // Comma-separated ISO country codes whose requests skip Anthropic models:
@@ -89,7 +83,8 @@ export interface Env extends PostHogEnv, PromptEnv {
 }
 
 // Fallback for an unset MODEL / BACKUP_MODEL.
-const DEFAULT_BACKUP_MODEL = 'google/gemma-3-4b-it';
+const EMBER = 'meta/muse-ember-1.1';
+const DEFAULT_BACKUP_MODEL = 'anthropic/claude-haiku-5.5';
 const INFERENCE_TIMEOUT_MS = 45000;
 // The removed in-app Assistant's routes (see fetch below).
 const RETIRED_ASSISTANT_PATHS = new Set(['/assistant', '/assistant/credits', '/assistant/cancel']);
@@ -487,16 +482,10 @@ async function handleNotifications(
         trace,
         promptRef: { name: NOTIFICATION_PROMPT_NAME, version: null, source: 'bundled' },
         denyDataCollection: true,
+        notificationCount: batch.notifications.length,
       },
       '',
       requestCountry(request),
-      // An answer without a results array (prose, truncated JSON) moves on to
-      // the backup model; if every model fails, nothing is charged.
-      (answer) => {
-        if (!isNotificationAnswer(extractParsedObject(answer))) {
-          throw new Error('answer held no results');
-        }
-      },
     );
   } catch (err) {
     ctx.waitUntil(trace.flush(env));
@@ -755,18 +744,14 @@ function claudeBlockedIn(env: Env, country: string | null): boolean {
     .some((code) => code.trim().toUpperCase() === country.toUpperCase());
 }
 
-// Models to try in order: primary MODEL, then BACKUP_MODEL, then
-// SECOND_BACKUP_MODEL (each skipped when unset or already in the chain), all
-// through OpenRouter, then WORKERS_AI_MODEL on Cloudflare when it and the `AI`
-// binding are set and the image is one it reads.
-// Skip Claude for users in CLAUDE_BLOCKED_COUNTRIES
-// and for an image whose bytes are not a type Claude reads (`imageType` null):
-// HEIC, labelled as it is or as a JPEG, is refused every time with a 400.
+// Keep Ember first even where Claude is blocked. The alternate routes only
+// serve requests which cannot use the normal Haiku backup.
 function resolveModels(env: Env, imageType: string | null, country: string | null): ModelChoice[] {
-  const primary = env.MODEL?.trim() || DEFAULT_BACKUP_MODEL;
+  const primary = env.MODEL?.trim() || EMBER;
   const backup = env.BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
-  const second = env.SECOND_BACKUP_MODEL?.trim();
-  const skipClaude = !imageType || claudeBlockedIn(env, country);
+  const blocked = claudeBlockedIn(env, country);
+  const skipClaude = !imageType || blocked;
+  const second = skipClaude ? env.SECOND_BACKUP_MODEL?.trim() : undefined;
   const chain = [primary, backup, second]
     .filter((model, i, all): model is string => !!model && all.indexOf(model) === i)
     .map(
@@ -780,7 +765,7 @@ function resolveModels(env: Env, imageType: string | null, country: string | nul
     .filter((choice) => !(choice.anthropic && skipClaude));
   if (!chain.length) {
     chain.push({
-      model: DEFAULT_BACKUP_MODEL,
+      model: EMBER,
       anthropic: false,
       isBackup: true,
       provider: 'openrouter',
@@ -789,7 +774,7 @@ function resolveModels(env: Env, imageType: string | null, country: string | nul
   // Workers AI refuses an image it cannot decode (HEIC: "8006: Invalid data
   // for image"), so like Claude it only gets a JPEG, PNG or WebP.
   const workersAiModel = env.WORKERS_AI_MODEL?.trim();
-  if (env.AI && workersAiModel && imageType) {
+  if (blocked && env.AI && workersAiModel && imageType) {
     chain.push({ model: workersAiModel, anthropic: false, isBackup: true, provider: 'workers-ai' });
   }
   return chain;
@@ -810,10 +795,11 @@ export interface AttemptOptions {
   /** The hosted prompt this attempt used, linked on its generation. */
   promptRef: Pick<ResolvedPrompt, 'version' | 'source'> & { name: string };
   /**
-   * Personal text (notifications): non-Anthropic models may only run on
+   * Personal text (notifications): only run on
    * providers that do not store or train on prompts.
    */
   denyDataCollection?: boolean;
+  notificationCount?: number;
 }
 
 /** What follows the prompt in the user message: the receipt image, or notification text. */
@@ -854,6 +840,10 @@ async function completeScan(
   tail: ContentTail,
 ): Promise<string> {
   const { model } = choice;
+  const ember = model === EMBER;
+  // Ember requires reasoning. Keep it minimal and leave the entire original
+  // budget available for the answer, even for a single notification.
+  const maxTokens = opts.maxTokens + (ember ? 1024 : 0);
   // Claude takes no temperature: the empty-result retry resamples it anyway.
   const temperature = choice.anthropic ? undefined : opts.temperature;
 
@@ -887,18 +877,17 @@ async function completeScan(
         opts.temperature,
         Math.min(INFERENCE_TIMEOUT_MS, remaining),
       ).catch((err: unknown) => {
-        // Same rule as OpenRouter's error bodies: notification text never
-        // reaches the logs, PostHog or the client.
-        throw new Error(
-          opts.spanName === 'notification_review'
-            ? 'workers-ai failed'
-            : `workers-ai: ${(err instanceof Error ? err.message : String(err)).slice(0, 200)}`,
-        );
+        // The binding can quote the prompt. Keep only a safe failure category.
+        const message = err instanceof Error ? err.message : String(err);
+        if (/429|overloaded|capacity|concurren/i.test(message))
+          throw new Error('workers-ai capacity');
+        if (message === 'workers-ai timed out') throw new Error(message);
+        throw new Error('workers-ai failed');
       });
       httpStatus = 200;
       usage = result.usage;
       log('workers_ai_response', { reqId, model, ms: Date.now() - calledAt });
-      return result.content;
+      return checkedAnswer(result.content, opts);
     }
     const res = await fetch(OPENROUTER_URL, {
       method: 'POST',
@@ -912,8 +901,6 @@ async function completeScan(
       },
       signal: controller.signal,
       body: JSON.stringify({
-        // No response_format/structured outputs: not every provider accepts it.
-        // The prompt pins JSON-only output and the parsers tolerate fences/prose.
         model,
         temperature,
         provider: opts.denyDataCollection
@@ -921,12 +908,9 @@ async function completeScan(
           : choice.anthropic
             ? ANTHROPIC_FIRST
             : undefined,
-        max_tokens: opts.maxTokens,
-        // Receipt parsing is a mechanical OCR/extraction task, so disable
-        // reasoning: on reasoning-capable models the chain-of-thought would
-        // otherwise be billed as output tokens and add latency for no accuracy
-        // gain. OpenRouter normalizes this across model families.
-        reasoning: { enabled: false },
+        max_tokens: maxTokens,
+        ...(ember ? { response_format: { type: 'json_object' } } : {}),
+        reasoning: ember ? { effort: 'minimal', exclude: true } : { enabled: false },
         // Usage accounting adds the real USD cost to `usage`, which the
         // PostHog generation records instead of re-pricing from tokens.
         usage: { include: true },
@@ -944,18 +928,19 @@ async function completeScan(
     });
 
     if (!res.ok) {
+      // Neither the error body nor a JSON parse exception is safe to log.
+      // A provider can quote the receipt or bank alert in either one.
       const text = await res.text().catch(() => '');
-      // A provider error body can echo the input (moderation errors quote it),
-      // so notification text never reaches the logs, PostHog or the client.
-      throw new Error(
-        opts.spanName === 'notification_review'
-          ? `openrouter ${res.status}`
-          : `openrouter ${res.status}: ${text.slice(0, 200)}`,
-      );
+      const capacity = /overloaded|capacity|concurren/i.test(text);
+      throw new Error(`openrouter ${res.status}${capacity ? ' capacity' : ''}`);
     }
 
-    const completion = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
+    const completion = (await res.json().catch(() => {
+      throw new Error(
+        controller.signal.aborted ? 'openrouter timed out' : 'invalid openrouter response',
+      );
+    })) as {
+      choices?: { message?: { content?: string }; finish_reason?: string }[];
       usage?: OpenRouterUsage;
     };
     usage = completion?.usage;
@@ -963,14 +948,10 @@ async function completeScan(
       // Nothing to check against: who paid for this call is unknown.
       logError('byok_unverified', { reqId, model });
     }
-    const content = completion?.choices?.[0]?.message?.content ?? '';
-    // An answer with no JSON in it parses as no transactions, which is the
-    // empty result rather than a failure, and would stop at Claude. From Claude
-    // it is a failure, so the backup model gets the receipt.
-    if (choice.anthropic && extractParsedObject(content) === null) {
-      throw new Error('answer held no JSON object');
-    }
-    return content;
+    const first = completion?.choices?.[0];
+    if (first?.finish_reason && first.finish_reason !== 'stop')
+      throw new Error('incomplete answer');
+    return checkedAnswer(first?.message?.content ?? '', opts);
   } catch (err) {
     failure = err instanceof Error ? err.message : String(err);
     throw err;
@@ -985,7 +966,7 @@ async function completeScan(
       httpStatus,
       usage,
       temperature,
-      maxTokens: opts.maxTokens,
+      maxTokens,
       isBackupModel: choice.isBackup,
       attempt: opts.attempt,
       prompt: opts.promptRef,
@@ -995,6 +976,24 @@ async function completeScan(
   }
 }
 
+// An empty screenshot is a valid answer. Rows that all fail normalization
+// are a model failure, as is a review that answered none of the batch.
+function checkedAnswer(content: string, opts: AttemptOptions): string {
+  if (typeof content !== 'string') throw new Error('missing answer text');
+  const parsed = extractParsedObject(content);
+  if (opts.spanName === 'notification_review') {
+    if (!isNotificationAnswer(parsed, opts.notificationCount))
+      throw new Error('answer held no results');
+  } else {
+    const rows = (parsed as { transactions?: unknown } | null)?.transactions;
+    if (!Array.isArray(rows)) throw new Error('answer held no transactions array');
+    if (rows.length && !rows.some((row) => coerceAmount(row?.amount) !== null)) {
+      throw new Error('answer held no usable amounts');
+    }
+  }
+  return content;
+}
+
 // Tries each model in order, retrying on any error; rethrows the last failure.
 async function completeWithFailover(
   body: ScanRequest,
@@ -1002,7 +1001,6 @@ async function completeWithFailover(
   reqId: string,
   opts: AttemptOptions,
   country: string | null,
-  validateContent?: (content: string) => void,
 ): Promise<string> {
   const imageType = sniffImageMime(body.image ?? '');
   const mime = imageType ?? (body.mime?.trim().toLowerCase() || 'image/jpeg');
@@ -1012,7 +1010,6 @@ async function completeWithFailover(
     opts,
     resolveModels(env, imageType, country),
     imageTail(body, env, mime),
-    validateContent,
   );
 }
 
@@ -1023,7 +1020,6 @@ export function completeTextWithFailover(
   opts: AttemptOptions,
   text: string,
   country: string | null,
-  validateContent?: (content: string) => void,
 ): Promise<string> {
   // An empty text block is refused by Anthropic, so the prompt alone is sent.
   return completeTailWithFailover(
@@ -1032,7 +1028,6 @@ export function completeTextWithFailover(
     opts,
     resolveModels(env, 'text/plain', country),
     text ? [{ type: 'text', text }] : [],
-    validateContent,
   );
 }
 
@@ -1042,7 +1037,6 @@ async function completeTailWithFailover(
   opts: AttemptOptions,
   models: ModelChoice[],
   tail: ContentTail,
-  validateContent?: (content: string) => void,
 ): Promise<string> {
   let lastError: unknown;
   for (let i = 0; i < models.length; i += 1) {
@@ -1056,9 +1050,7 @@ async function completeTailWithFailover(
         ? opts.deadline - Math.min(BACKUP_RESERVE_MS, Math.max(0, remaining / 2))
         : opts.deadline;
     try {
-      const content = await completeScan(env, reqId, { ...opts, deadline }, choice, tail);
-      validateContent?.(content);
-      return content;
+      return await completeScan(env, reqId, { ...opts, deadline }, choice, tail);
     } catch (err) {
       const failure = err;
       lastError = failure;
@@ -1179,6 +1171,7 @@ async function runInference(
 
 /** A line amount as a positive finite number, or null when unusable. */
 function coerceAmount(value: unknown): number | null {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
   const amount = Number(value);
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
