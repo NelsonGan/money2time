@@ -41,7 +41,7 @@ import {
   trialReminderPermissionStep,
 } from '~/features/settings/lib/trialTimeline';
 import { markPaywallShown } from '~/features/settings/paywallReprompt';
-import { rememberTrialPrice, syncTrialReminder } from '~/features/settings/trialReminder';
+import { refreshTrialReminder, rememberTrialPrice } from '~/features/settings/trialReminder';
 import { ensureTrialReminderPermission } from '~/features/settings/trialReminderPermission';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -1464,7 +1464,9 @@ async function setUpTrialReminder(
       await rememberTrialPrice(customerState.activeProductIdentifier, priceLabel);
     }
     await ensureTrialReminderPermission();
-    await syncTrialReminder(customerState);
+    // ProProvider syncs the purchase even if it settles after the prompt.
+    // Recheck its latest state in case the user cancelled while in Settings.
+    await refreshTrialReminder();
   } catch (error) {
     reportError(error, { scope: 'trial_reminder' });
   }
