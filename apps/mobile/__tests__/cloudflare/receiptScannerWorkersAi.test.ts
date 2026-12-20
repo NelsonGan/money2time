@@ -65,8 +65,8 @@ describe('receipt scanner falling back to Workers AI', () => {
   const ctx = { waitUntil: (promise: Promise<unknown>) => waits.push(promise) };
 
   const env = () => ({
-    MODEL: 'anthropic/claude-haiku-5.5',
-    BACKUP_MODEL: 'qwen/qwen3.7-flash',
+    MODEL: 'meta/muse-ember-1.1',
+    BACKUP_MODEL: 'anthropic/claude-haiku-5.5',
     SECOND_BACKUP_MODEL: 'deepseek/deepseek-v4.1-flash-1017',
     CLAUDE_BLOCKED_COUNTRIES: 'CN,HK,MO',
     WORKERS_AI_MODEL,
@@ -128,7 +128,10 @@ describe('receipt scanner falling back to Workers AI', () => {
     const { transactions } = await response.json();
     expect(transactions).toHaveLength(1);
     expect(transactions[0]).toMatchObject({ amount: 38, note: '茶语时光' });
-    expect(openRouterModels()).toEqual(['qwen/qwen3.7-flash', 'deepseek/deepseek-v4.1-flash-1017']);
+    expect(openRouterModels()).toEqual([
+      'meta/muse-ember-1.1',
+      'deepseek/deepseek-v4.1-flash-1017',
+    ]);
 
     expect(ai.run).toHaveBeenCalledTimes(1);
     const [model, inputs] = ai.run.mock.calls[0];
@@ -144,7 +147,7 @@ describe('receipt scanner falling back to Workers AI', () => {
     await Promise.all(waits);
     const events = generations();
     expect(events.map((event) => event.properties.$ai_model)).toEqual([
-      'qwen/qwen3.7-flash',
+      'meta/muse-ember-1.1',
       'deepseek/deepseek-v4.1-flash-1017',
       WORKERS_AI_MODEL,
     ]);

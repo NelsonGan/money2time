@@ -141,7 +141,7 @@ Decisions:
 
 Fields for expense and income:
 - amount: the movement's positive magnitude as a JSON number. Respect regional separators and 0- or 3-decimal currencies ("1.234,56" is 1234.56; RM0.20 is 0.2). Never a balance, limit, points, reference number, OTP or offered savings. A leading Malaysian SMS "RM0.00" is a message-charge prefix, not the amount.
-- currency: uppercase ISO code written in the text (RM = MYR, ₹ = INR, ₱ = PHP, € = EUR, £ = GBP, ฿ = THB, ₩ = KRW, ₫ = VND). For a bare "$", "Rs" or no symbol use null; the app uses the account's currency. Never convert.
+- currency: uppercase ISO code for the currency explicitly named in the text (人民币 or RMB = CNY, RM = MYR, ₹ = INR, ₱ = PHP, € = EUR, £ = GBP, ฿ = THB, ₩ = KRW, ₫ = VND). For a bare "$", "Rs" or no currency use null. "$12.49" alone has currency null even at a US merchant. "USD 12.49" has currency "USD". The app uses the account's currency for null. Never convert.
 - category: the exact name from the matching list (expense list for expenses, income list for income), or "" when none clearly fits. Never invent one.
 - note: merchant, payee or payer name, else "". No card or account numbers, codes, balances or references.
 

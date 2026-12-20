@@ -14,6 +14,7 @@ const { getEntitlement } = require('../../../cloudflare/workers/receipt-scanner/
 const prompts = require('../../../cloudflare/workers/receipt-scanner/src/prompts');
 
 const SECRET = 'receipt-test-secret';
+const EMBER = 'meta/muse-ember-1.1';
 const CLAUDE = 'anthropic/claude-haiku-5.5';
 const env = {
   MODEL: CLAUDE,
@@ -69,7 +70,7 @@ const completion = (content: string, usage?: unknown) => () =>
   new Response(JSON.stringify({ choices: [{ message: { content } }], usage }));
 const failure = (status: number) => () => new Response('nope', { status });
 
-describe('receipt scanner with Claude as MODEL', () => {
+describe('receipt scanner with Ember and Claude', () => {
   const originalFetch = global.fetch;
   const originalCrypto = globalThis.crypto;
   let answers: (() => Response)[];
@@ -109,6 +110,67 @@ describe('receipt scanner with Claude as MODEL', () => {
     global.fetch = originalFetch;
     Object.defineProperty(globalThis, 'crypto', { value: originalCrypto, configurable: true });
     jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['refusal', failure(403)],
+    ['rate limit', failure(429)],
+    ['unreadable JSON', completion('{"transactions":[')],
+    ['missing transactions', completion('{"other":[]}')],
+    [
+      'truncated answer',
+      () => Response.json({ choices: [{ message: { content: ANSWER }, finish_reason: 'length' }] }),
+    ],
+  ] as const)('tries Haiku after Ember returns %s', async (_, first) => {
+    answers.push(first, completion(ANSWER, BYOK_USAGE));
+    const response = await worker.fetch(
+      request(),
+      { ...env, MODEL: '', BACKUP_MODEL: undefined },
+      ctx,
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).transactions).toHaveLength(1);
+    const [ember, haiku] = sent();
+    expect(ember).toMatchObject({
+      model: EMBER,
+      temperature: 0,
+      max_tokens: 2224,
+      reasoning: { effort: 'minimal', exclude: true },
+      response_format: { type: 'json_object' },
+    });
+    expect(ember).not.toHaveProperty('provider');
+    expect(ember.messages[0].content[0]).not.toHaveProperty('cache_control');
+    expect(haiku).toMatchObject({
+      model: CLAUDE,
+      max_tokens: 1200,
+      reasoning: { enabled: false },
+      provider: { order: ['anthropic'], allow_fallbacks: true },
+    });
+    expect(haiku).not.toHaveProperty('temperature');
+    expect(haiku.messages[0].content.at(-1)).toEqual(ember.messages[0].content.at(-1));
+    await Promise.all(waits);
+    expect(
+      generations().map(({ properties: p }) => [
+        p.$ai_model,
+        p.$ai_max_tokens,
+        p.$ai_is_error,
+        p.is_backup_model,
+      ]),
+    ).toEqual([
+      [EMBER, 2224, true, false],
+      [CLAUDE, 1200, false, true],
+    ]);
+  });
+
+  it('accepts an empty screenshot from Ember without retrying it on Haiku', async () => {
+    answers.push(completion('{"transactions":[]}'));
+    const response = await worker.fetch(
+      request(),
+      { ...env, MODEL: EMBER, BACKUP_MODEL: CLAUDE },
+      ctx,
+    );
+    expect((await response.json()).transactions).toEqual([]);
+    expect(sent().map((s) => s.model)).toEqual([EMBER]);
   });
 
   it('prefers Anthropic and allows other Claude providers, with no temperature, tagged as the app', async () => {

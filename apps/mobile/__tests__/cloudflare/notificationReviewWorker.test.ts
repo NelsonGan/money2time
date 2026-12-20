@@ -181,6 +181,27 @@ describe('POST /notifications', () => {
     expect(rest).toHaveLength(0);
   });
 
+  it('keeps data collection off on Ember and Haiku and bills the batch just once', async () => {
+    answers.push(completion('{"transactions":[]}'), completion(ANSWER));
+    const response = await worker.fetch(
+      request('/notifications'),
+      {
+        ...env,
+        MODEL: 'meta/muse-ember-1.1',
+        BACKUP_MODEL: CLAUDE,
+      },
+      ctx,
+    );
+    expect(response.status).toBe(200);
+    const [ember, haiku] = sent();
+    expect(ember.provider).toEqual({ data_collection: 'deny' });
+    expect(ember.reasoning).toEqual({ effort: 'minimal', exclude: true });
+    expect(haiku.model).toBe(CLAUDE);
+    expect(haiku.provider).toMatchObject({ order: ['anthropic'], data_collection: 'deny' });
+    expect(haiku.reasoning).toEqual({ enabled: false });
+    expect(batches).toHaveLength(1);
+  });
+
   it('reviews only what a free allowance has left and returns the rest as skipped', async () => {
     jest.mocked(checkQuota).mockResolvedValue(quota(38));
     answers.push(
