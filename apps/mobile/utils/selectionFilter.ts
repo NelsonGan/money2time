@@ -1,5 +1,5 @@
 import type { Transaction } from '~/types';
-import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
+import { countsAsExpenseRow, countsAsIncomeRow, isCountedTransfer } from '~/utils/spending';
 
 /**
  * How a filter reads the ids picked for it.
@@ -54,7 +54,19 @@ export interface TransactionSelectionFilters {
 type FilterableTransaction = Pick<
   Transaction,
   'type' | 'accountId' | 'fromAccountId' | 'toAccountId' | 'categoryId'
->;
+> &
+  Partial<Pick<Transaction, 'countsAsExpense' | 'countsAsIncome'>>;
+
+/**
+ * The account a row is reported on: its own, or for a counted transfer the side
+ * `asSpendingRow` gives it (spending on the sending account, income on the
+ * receiving one), so an exclusion here matches the Review page, which filters
+ * the reshaped rows.
+ */
+function reportedAccountId(transaction: FilterableTransaction): string | null {
+  if (!isCountedTransfer(transaction)) return transaction.accountId;
+  return countsAsIncomeRow(transaction) ? transaction.toAccountId : transaction.fromAccountId;
+}
 
 /**
  * Applies the account filter and the per-type category filters.
@@ -63,8 +75,8 @@ type FilterableTransaction = Pick<
  * a parent covers everything under it, and each list applies to its own type
  * only, so an expense pick never touches income. An account inclusion keeps a
  * transfer when either side of it was picked ("only my card" still shows the
- * card being paid off); an exclusion matches the row's own account only, as it
- * always has.
+ * card being paid off); an exclusion matches the row's own account only, which
+ * for a counted transfer is the account it is reported on.
  *
  * Returns the input array untouched when nothing is picked, the common case,
  * so a memo downstream does not see a new array every render.
@@ -89,7 +101,7 @@ export function applyTransactionSelectionFilters<T extends FilterableTransaction
   return transactions.filter((transaction) => {
     const accountIds = includeAccounts
       ? [transaction.accountId, transaction.fromAccountId, transaction.toAccountId]
-      : [transaction.accountId];
+      : [reportedAccountId(transaction)];
     if (!passesSelectionFilter(filters.accountMode, accounts, accountIds)) return false;
     if (!countsAsExpenseRow(transaction) && !countsAsIncomeRow(transaction)) return true;
     const categoryIds = transaction.categoryId
