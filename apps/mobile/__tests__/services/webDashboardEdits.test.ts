@@ -297,6 +297,43 @@ describe('transactions', () => {
     });
   });
 
+  it('keeps the frozen reporting figure when a counted transfer only changes destination', () => {
+    const counted = tx('t', {
+      type: 'transfer',
+      accountId: null,
+      currency: 'USD',
+      amount: 100,
+      fromAccountId: 'usd',
+      toAccountId: 'myr',
+      categoryId: 'salary',
+      countsAsIncome: true,
+      reportingAmount: 470,
+      reportingCurrency: 'MYR',
+      fxRate: 4.7,
+    });
+    const [step] = steps([update('t', { toAccountId: 'card' })], { transactions: [counted] });
+    expect(step).toMatchObject({
+      updates: [{ input: { reportingAmount: 470, reportingCurrency: 'MYR', fxRate: 4.7 } }],
+    });
+  });
+
+  it('leaves the flags out when a plain transfer changes destination', () => {
+    const plain = tx('t', {
+      type: 'transfer',
+      accountId: null,
+      fromAccountId: 'myr',
+      toAccountId: 'card',
+      categoryId: null,
+      countsAsIncome: false,
+    });
+    const [step] = steps([update('t', { toAccountId: 'usd' })], { transactions: [plain] });
+    const { input } = (step as Extract<EditStep, { kind: 'tx.update' }>).updates[0];
+    expect(input.toAccountId).toBe('usd');
+    for (const key of ['countsAsIncome', 'countsAsExpense', 'reportingAmount']) {
+      expect(input).not.toHaveProperty(key);
+    }
+  });
+
   it('refuses an expense without a category, and a new adjustment', () => {
     expect(
       refusal([

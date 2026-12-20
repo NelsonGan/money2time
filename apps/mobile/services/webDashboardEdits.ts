@@ -750,10 +750,23 @@ function planTransaction(
     const input = changedFields(payload.value, current);
     // `updateTransactionsBulk` drops a counted transfer's choice when its
     // destination changes and the edit names neither flag. The page shows the
-    // choice beside the destination, so a new destination keeps it.
-    if (payload.value.type === 'transfer' && 'toAccountId' in input) {
+    // choice beside the destination, so a new destination keeps it. Naming the
+    // flags also re-freezes the reporting figure, so an edit that leaves the
+    // amount and currency alone carries the frozen one and keeps past totals.
+    if (
+      payload.value.type === 'transfer' &&
+      'toAccountId' in input &&
+      !('countsAsExpense' in input) &&
+      !('countsAsIncome' in input) &&
+      (current.countsAsExpense || current.countsAsIncome)
+    ) {
       input.countsAsExpense = payload.value.countsAsExpense;
       input.countsAsIncome = payload.value.countsAsIncome;
+      if (!('amount' in input) && !('currency' in input) && current.reportingAmount != null) {
+        input.reportingAmount = current.reportingAmount;
+        input.reportingCurrency = current.reportingCurrency;
+        input.fxRate = current.fxRate;
+      }
     }
     if (Object.keys(input).length) updates.push({ id: current.id, input });
   }
