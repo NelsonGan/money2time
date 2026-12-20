@@ -748,6 +748,13 @@ function planTransaction(
     const payload = transactionPayload(ctx, set, current);
     if (!payload.ok) return payload;
     const input = changedFields(payload.value, current);
+    // `updateTransactionsBulk` drops a counted transfer's choice when its
+    // destination changes and the edit names neither flag. The page shows the
+    // choice beside the destination, so a new destination keeps it.
+    if (payload.value.type === 'transfer' && 'toAccountId' in input) {
+      input.countsAsExpense = payload.value.countsAsExpense;
+      input.countsAsIncome = payload.value.countsAsIncome;
+    }
     if (Object.keys(input).length) updates.push({ id: current.id, input });
   }
   if (updates.length) steps.push({ kind: 'tx.update', updates });

@@ -1501,6 +1501,62 @@ test('balances in another currency use a manual rate, else the day’s live rate
   assert.equal(loan.net_worth, 400 - 12 - 100 - 900);
 });
 
+test('a transfer counted as income is income of the receiving account, as the app reports it', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'savings', {
+    ledger_id: 'default',
+    currency: 'MYR',
+    type: 'debit',
+    name: 'Savings',
+  });
+  f.seed('categories', 'salary', { ledger_id: 'default', name: 'Salary', type: 'income' });
+  const tx = (id: string, data: object) =>
+    f.seed('transactions', id, {
+      ledger_id: 'default',
+      currency: 'MYR',
+      type: 'transfer',
+      ...data,
+    });
+  tx('in', {
+    from_account_id: 'cash',
+    to_account_id: 'savings',
+    amount: 250,
+    counts_as_income: 1,
+    category_id: 'salary',
+    date: '2026-12-10',
+  });
+  // Written by a phone from before migration 112: no counts_as_income at all.
+  tx('old', {
+    from_account_id: 'savings',
+    to_account_id: 'cash',
+    amount: 3,
+    counts_as_expense: 0,
+    date: '2026-12-11',
+  });
+  tx('pay', { type: 'income', account_id: 'cash', amount: 1000, date: '2026-12-01' });
+  const range = { fromDate: '2026-12-01', toDate: '2026-12-31' };
+  const income = await call('summarize_transactions', {
+    ...range,
+    kind: 'income',
+    groupBy: 'account',
+    top: 2,
+  });
+  assert.equal(income.total, 1250);
+  assert.deepEqual(
+    income.groups.map((g: { account: string; total: number }) => [g.account, g.total]),
+    [
+      ['Cash', 1000],
+      ['Savings', 250],
+    ],
+  );
+  assert.equal(income.largest[1].counts_as_income, true);
+  assert.match(income.notes, /transfers marked as income/);
+  const spending = await call('summarize_transactions', { ...range, kind: 'spending' });
+  assert.equal(spending.total, 12);
+});
+
 test('question tools follow the app on runs, shared trips, deleted categories, fees, interest and ledger months', async (t) => {
   const f = fixture();
   t.after(f.close);

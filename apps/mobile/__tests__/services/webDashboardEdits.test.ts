@@ -281,6 +281,22 @@ describe('transactions', () => {
     ).toEqual({ error: 'invalid' });
   });
 
+  it('keeps a counted transfer counted when only its destination changes', () => {
+    const counted = tx('t', {
+      type: 'transfer',
+      accountId: null,
+      fromAccountId: 'myr',
+      toAccountId: 'card',
+      categoryId: 'salary',
+      countsAsIncome: true,
+    });
+    expect(
+      steps([update('t', { toAccountId: 'usd' })], { transactions: [counted] })[0],
+    ).toMatchObject({
+      updates: [{ input: { toAccountId: 'usd', countsAsIncome: true, countsAsExpense: false } }],
+    });
+  });
+
   it('refuses an expense without a category, and a new adjustment', () => {
     expect(
       refusal([

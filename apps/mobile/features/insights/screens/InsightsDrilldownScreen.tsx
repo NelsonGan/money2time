@@ -48,6 +48,7 @@ import {
   BREAKDOWN_PIE_MIN_RADIUS,
   layoutBreakdownPieLabels,
 } from '~/features/insights/breakdownPieLayout';
+import { matchesDrilldownType } from '~/features/insights/lib/drilldownType';
 import { useSharedAlbum } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import {
   ActivityTransactionList,
@@ -610,7 +611,7 @@ export function InsightsDrilldownScreen({
     const targetType = drilldownTypeFilter === 'income' ? 'income' : 'expense';
     const filtered: TransactionWithRelations[] = [];
     scopedTransactions.forEach((transaction) => {
-      if (transaction.type === targetType) {
+      if (matchesDrilldownType(transaction, targetType)) {
         filtered.push(transaction);
       }
     });

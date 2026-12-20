@@ -397,6 +397,7 @@ function view(book: Book, tx: Tx) {
     ...(album ? { trip: album.name } : {}),
     ...(tx.reimbursable ? { reimbursable: true, reimbursed: tx.reimbursed } : {}),
     ...(tx.type === 'transfer' && tx.spending ? { counts_as_spending: true } : {}),
+    ...(tx.type === 'transfer' && tx.earning ? { counts_as_income: true } : {}),
   };
 }
 
@@ -466,7 +467,10 @@ function keyOf(book: Book, tx: Tx, group: Group): [string, string] {
           (tx.type === 'transfer' ? 'Transfers' : 'Uncategorized'),
       ];
     case 'account': {
-      const id = tx.type === 'transfer' ? tx.fromAccountId : tx.accountId;
+      // As the app attributes them: income to the receiving account, spending
+      // (and a plain transfer) to the sending one.
+      const id =
+        tx.type !== 'transfer' ? tx.accountId : tx.earning ? tx.toAccountId : tx.fromAccountId;
       return [id ?? 'none', (id && book.accountById.get(id)?.name) || 'No account'];
     }
     case 'trip': {
@@ -619,7 +623,7 @@ export async function summarizeTransactions(db: GroupDb, input: Input, clock: Cl
       kind === 'spending'
         ? 'Spending counts expenses and transfers marked as spending, as the app does; a refund logged as a negative expense lowers it.'
         : kind === 'income'
-          ? 'Income counts income entries, as the app does.'
+          ? 'Income counts income entries and transfers marked as income, as the app does.'
           : ''
     } Months are the user's financial months. A category includes its subcategories.${withHours ? ' hours_of_work divides each amount by the hourly wage set for its month.' : ''}`,
   };
