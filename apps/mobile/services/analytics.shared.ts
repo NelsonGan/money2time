@@ -78,6 +78,7 @@ export const POSTHOG_EVENTS = {
   PRO_PLANS_UNAVAILABLE: 'Pro Plans Unavailable',
   PRO_PURCHASE_STARTED: 'Pro Purchase Started',
   PRO_PURCHASE_COMPLETED: 'Pro Purchase Completed',
+  PRO_TRIAL_REMINDER: 'Pro Trial Reminder',
   PRO_PURCHASE_PENDING: 'Pro Purchase Pending',
   PRO_PURCHASE_CANCELLED: 'Pro Purchase Cancelled',
   PRO_PURCHASE_FAILED: 'Pro Purchase Failed',

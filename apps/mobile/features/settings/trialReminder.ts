@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import {
   cancelTrialReminder,
   getPermissionStatus,
+  isTransientNotificationServiceError,
   PRO_MANAGEMENT_URL,
   scheduleTrialReminder,
 } from '~/services/notifications';
@@ -54,36 +56,61 @@ async function readTrialPrice(productIdentifier: string | null): Promise<string 
   }
 }
 
-/** What was last scheduled, so an unchanged state does not reschedule. */
-let scheduledKey: string | null = null;
+// Serialize the paywall and store callbacks. A newer state supersedes a
+// pending retry, and its write must run after any write already in progress.
+let pendingSync = Promise.resolve();
+let revision = 0;
+let latestTrial: RevenueCatCustomerState | null = null;
+let cancelled = false;
+let lastBlockedPermission: string | null = null;
 
 /**
  * Forget what was scheduled, for a caller that cancelled every notification
  * (a full data reset), so the next sync schedules the reminder again.
  */
 export function forgetScheduledTrialReminder(): void {
-  scheduledKey = null;
+  revision += 1;
+  latestTrial = null;
+  cancelled = false;
+  lastBlockedPermission = null;
 }
 
-export async function syncTrialReminder(
+/** Permission can take long enough for the store to have cancelled the trial. */
+export async function refreshTrialReminder(): Promise<void> {
+  if (latestTrial) await syncTrialReminder(latestTrial);
+}
+
+export function syncTrialReminder(
   state: RevenueCatCustomerState | null,
-  now = new Date(),
+  now?: Date,
 ): Promise<void> {
-  const remindAt = trialReminderDateForCustomer(state, now);
+  latestTrial = state?.periodType === 'trial' && state.hasRenewingSubscription ? state : null;
+  const current = ++revision;
+  const run = pendingSync.then(() => reconcile(state, current, now));
+  pendingSync = run.catch(() => undefined);
+  return run;
+}
+
+async function reconcile(
+  state: RevenueCatCustomerState | null,
+  current: number,
+  now?: Date,
+): Promise<void> {
+  if (current !== revision) return;
+  const remindAt = trialReminderDateForCustomer(state, now ?? new Date());
   if (!remindAt || !state?.expirationDate) {
-    if (scheduledKey !== 'none') {
+    lastBlockedPermission = null;
+    if (!cancelled) {
       await cancelTrialReminder();
-      scheduledKey = 'none';
+      cancelled = true;
     }
     return;
   }
-  if ((await getPermissionStatus()) !== 'granted') return;
+  cancelled = false;
 
   const price = await readTrialPrice(state.activeProductIdentifier);
   const date = formatWeekdayMonthDay(new Date(state.expirationDate));
-  const key = `${remindAt.getTime()}|${state.expirationDate}|${price ?? ''}|${I18n.locale}`;
-  if (key === scheduledKey) return;
-  await scheduleTrialReminder(remindAt, {
+  const content = {
     title: I18n.t('notifications.content.trial_ending_title', { count: TRIAL_REMINDER_LEAD_DAYS }),
     body: withoutDoubledStop(
       price
@@ -92,6 +119,39 @@ export async function syncTrialReminder(
       date,
     ),
     url: PRO_MANAGEMENT_URL,
-  });
-  scheduledKey = key;
+  };
+
+  // Try once more while the app is still open. A later foreground always
+  // checks the phone's queue again, including after a failed retry.
+  for (const attempt of [1, 2]) {
+    if (current !== revision || remindAt.getTime() <= (now?.getTime() ?? Date.now())) return;
+    let missing = false;
+    try {
+      const permission = await getPermissionStatus();
+      if (current !== revision) return;
+      if (permission !== 'granted') {
+        if (permission !== lastBlockedPermission) {
+          void trackEvent(AnalyticsEvents.PRO_TRIAL_REMINDER, { outcome: 'blocked', permission });
+          lastBlockedPermission = permission;
+        }
+        return;
+      }
+      lastBlockedPermission = null;
+      const result = await scheduleTrialReminder(remindAt, content);
+      if (result === 'unchanged' && attempt === 1) return;
+      missing = result === 'missing';
+      if (missing) throw new Error('Trial reminder missing from pending notifications');
+      void trackEvent(AnalyticsEvents.PRO_TRIAL_REMINDER, { outcome: 'scheduled', attempt });
+      return;
+    } catch (error) {
+      const reason = missing
+        ? 'missing'
+        : isTransientNotificationServiceError(error)
+          ? 'transient'
+          : 'error';
+      void trackEvent(AnalyticsEvents.PRO_TRIAL_REMINDER, { outcome: 'failed', attempt, reason });
+      if (attempt === 2 || reason === 'error') throw error;
+      await new Promise<void>((resolve) => setTimeout(resolve, 500));
+    }
+  }
 }

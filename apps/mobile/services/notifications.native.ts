@@ -10,6 +10,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import type { LiveEarningsSchedule, NotificationPreferences, WeekStartsOn } from '~/types';
 
 import {
@@ -165,23 +166,23 @@ function responseKey(response: Notifications.NotificationResponse): string {
 }
 
 export function subscribeNotificationResponses(onDeepLink: (url: string) => void): () => void {
-  // A live tap is always genuine, so it is acted on unconditionally — but still
-  // recorded, so the replay below does not fire it a second time.
-  const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+  const handle = (response: Notifications.NotificationResponse) => {
     const url = urlFromResponse(response);
     if (!url) return;
-    handledResponseKey = responseKey(response);
-    onDeepLink(url);
-  });
-
-  void Notifications.getLastNotificationResponseAsync().then((response) => {
-    if (!response) return;
     const key = responseKey(response);
-    if (handledResponseKey === key) return;
-    const url = urlFromResponse(response);
-    if (!url) return;
+    if (
+      response.notification.request.identifier === TRIAL_REMINDER_ID &&
+      key !== handledResponseKey
+    ) {
+      void trackEvent(AnalyticsEvents.PRO_TRIAL_REMINDER, { outcome: 'opened' });
+    }
     handledResponseKey = key;
     onDeepLink(url);
+  };
+  const subscription = Notifications.addNotificationResponseReceivedListener(handle);
+
+  void Notifications.getLastNotificationResponseAsync().then((response) => {
+    if (response && responseKey(response) !== handledResponseKey) handle(response);
   });
 
   return () => subscription.remove();
@@ -196,8 +197,8 @@ export function subscribeNotificationResponses(onDeepLink: (url: string) => void
  * daemon call `syncScheduledNotifications` makes is a cancel (clearing the
  * legacy weekly-summary identifier), so when the XPC connection is already
  * dead that is the call that fails, before any schedule is even attempted.
- * The one exception is `cancelLiveEarningsStart`, which guards an invariant
- * rather than a re-runnable sync - see the comment there.
+ * Trial reminders and `cancelLiveEarningsStart` call Expo directly because
+ * their callers need to know when a write fails.
  */
 async function scheduleNotification(
   request: Parameters<typeof Notifications.scheduleNotificationAsync>[0],
@@ -468,23 +469,36 @@ export async function cancelLiveEarningsStart(): Promise<void> {
 // Free-trial reminder
 
 /**
- * The one notification before a free trial's first charge. It does not check
- * permission: `syncTrialReminder` does, and cancels when the trial ends.
+ * Replace by identifier so a failed price or language update leaves the
+ * previous reminder intact. iOS returns an interval for a DATE trigger, so
+ * keep the intended fire time in the request for comparisons across launches.
  */
 export async function scheduleTrialReminder(
   date: Date,
   content: { title: string; body: string; url: string },
-): Promise<void> {
-  await cancelTrialReminder();
-  await scheduleNotification({
+): Promise<'unchanged' | 'scheduled' | 'missing'> {
+  const remindAt = date.toISOString();
+  const matches = async () =>
+    (await Notifications.getAllScheduledNotificationsAsync()).some(
+      (request) =>
+        request.identifier === TRIAL_REMINDER_ID &&
+        request.content.data?.remindAt === remindAt &&
+        request.content.title === content.title &&
+        request.content.body === content.body &&
+        request.content.data.url === content.url,
+    );
+  // A failed preflight read must never prevent the write.
+  if (await matches().catch(() => false)) return 'unchanged';
+  await Notifications.scheduleNotificationAsync({
     identifier: TRIAL_REMINDER_ID,
-    content: { title: content.title, body: content.body, data: { url: content.url } },
+    content: { title: content.title, body: content.body, data: { url: content.url, remindAt } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
   });
+  return (await matches()) ? 'scheduled' : 'missing';
 }
 
 export async function cancelTrialReminder(): Promise<void> {
-  await cancelNotification(TRIAL_REMINDER_ID);
+  await Notifications.cancelScheduledNotificationAsync(TRIAL_REMINDER_ID);
 }
 
 // Credit card bill reminders
