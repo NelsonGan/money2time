@@ -15,6 +15,8 @@
  * Versions 1 to 5 were plain JSON with one object per row and photos embedded
  * as base64. They are read exactly as before.
  */
+import { strFromU8 } from 'fflate';
+
 import type { BackupData } from '~/services/dataManagementService';
 import { gunzipText, gzipText, isGzip } from '~/utils/gzipSlices';
 
@@ -52,7 +54,7 @@ export function isBackupPhotoName(name: string): boolean {
  * what the row held. A table whose rows differ (or hold `undefined`, which JSON
  * would turn into null) stays one object per row, which the reader also takes.
  */
-function packTable(rows: Row[]): PackedTable | Row[] {
+async function packTable(rows: Row[]): Promise<PackedTable | Row[]> {
   if (rows.length === 0) return rows;
   const columns = Object.keys(rows[0]);
   const known = new Set(columns);
@@ -63,6 +65,8 @@ function packTable(rows: Row[]): PackedTable | Row[] {
     const values = columns.map((column) => row[column]);
     if (values.includes(undefined)) return rows;
     packed.push(values);
+    // A wide transaction table takes several frames to pack on Hermes.
+    if (packed.length % 1000 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
   return { columns, rows: packed };
 }
@@ -97,10 +101,10 @@ function unpackTable(value: unknown): Row[] {
  * backups instead of `data.userAssets`; without it the photos are embedded,
  * as an exported file that leaves the app on its own needs.
  */
-export function backupFileJson(data: BackupData, photos?: BackupPhotoRef[]): string {
+export async function backupFileJson(data: BackupData, photos?: BackupPhotoRef[]): Promise<string> {
   const tables: Record<string, PackedTable | Row[]> = {};
   for (const [name, rows] of Object.entries(data.tables)) {
-    if (rows) tables[name] = packTable(rows);
+    if (rows) tables[name] = await packTable(rows);
   }
   return JSON.stringify({
     version: BACKUP_FILE_VERSION,
@@ -117,7 +121,7 @@ export async function encodeBackupFile(
   data: BackupData,
   photos?: BackupPhotoRef[],
 ): Promise<Uint8Array> {
-  return gzipText(backupFileJson(data, photos));
+  return gzipText(await backupFileJson(data, photos));
 }
 
 function validPhotoRefs(value: unknown): BackupPhotoRef[] | undefined {
@@ -207,7 +211,6 @@ export async function decodeBackupFile(payload: string | Uint8Array): Promise<Ba
     if (isGzip(payload)) {
       text = await gunzipText(payload);
     } else {
-      const { strFromU8 } = await import('fflate');
       text = strFromU8(payload);
     }
   } catch {

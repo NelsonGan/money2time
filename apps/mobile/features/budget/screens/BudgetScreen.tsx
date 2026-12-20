@@ -35,12 +35,7 @@ import {
   budgetSpendValue,
   withBudgetCurrency,
 } from '~/features/budget/lib/budgetCurrency';
-import {
-  type BudgetMonthPage,
-  buildBudgetMonthPage,
-  buildBudgetSummary,
-  computeBudgetPagerMonths,
-} from '~/features/budget/lib/budgetMath';
+import { createBudgetPager } from '~/features/budget/lib/budgetPager';
 import {
   budgetDaysLeft,
   budgetPeriodKeyForDate,
@@ -60,7 +55,6 @@ import {
   usagePercentLabel,
 } from '~/features/budget/lib/format';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens/InsightsDrilldownScreen';
-import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
 import { type PersonScope, usePersonScope } from '~/features/sharedLedgers/hooks/usePersonScope';
 import { type PersonAmount, splitByPerson } from '~/features/sharedLedgers/lib/personScope';
@@ -78,7 +72,6 @@ import type {
   AlbumBudgetSpend,
   BudgetCategoryProgress,
   BudgetPeriod,
-  BudgetSummary,
   Category,
   PeriodBudget,
   TransactionWithRelations,
@@ -87,8 +80,7 @@ import type {
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { monthCycleOf } from '~/utils/financialMonth';
-import { dateFromDayKeyLocal, dayKeyFromDateLocal, dayKeyFromIsoLocal } from '~/utils/formatters';
-import { asSpendingRow } from '~/utils/spending';
+import { dateFromDayKeyLocal, dayKeyFromDateLocal } from '~/utils/formatters';
 
 /** "RM180 left" / "RM40 over". */
 function leftLabel(remaining: number, settings: UserSettings): string {
@@ -532,9 +524,31 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
 
     // The months with a budget or spending (the pager keeps the same array
     // while they are unchanged, and stays on the viewed month as they change).
-    const pagerMonths = useMemo(
-      () => computeBudgetPagerMonths({ budgets: periodBudgets, transactions, clock }),
-      [clock, periodBudgets, transactions],
+    const {
+      months: pagerMonths,
+      pageForMonth,
+      summaryFor,
+      expensesInRange,
+    } = useMemo(
+      () =>
+        createBudgetPager({
+          budgets: periodBudgets,
+          transactions,
+          clock,
+          categories,
+          rateTable,
+          albumIdOf,
+          reimbursementsCountAsExpense: settings.reimbursementsCountAsExpense,
+        }),
+      [
+        albumIdOf,
+        categories,
+        clock,
+        periodBudgets,
+        rateTable,
+        settings.reimbursementsCountAsExpense,
+        transactions,
+      ],
     );
     const currentMonthIndex = useMemo(() => {
       const index = pagerMonths.indexOf(budgetPeriodKeyForDate('month', new Date(), clock));
@@ -548,74 +562,6 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       ref,
       onEdgesChange,
     });
-
-    // One O(N) pass bucketing expenses by day, so each budget below collects
-    // only its own days instead of rescanning the full transaction list.
-    const expensesByDay = useMemo(() => {
-      const map = new Map<string, TransactionWithRelations[]>();
-      for (const raw of transactions) {
-        // A counted loan repayment depletes its budget line like any other
-        // expense: reshaped here so `buildBudgetSummary` needs no notion of
-        // transfers at all.
-        const transaction = asSpendingRow(raw);
-        if (transaction.deletedAt || transaction.type !== 'expense') continue;
-        // A reimbursable expense does not deplete a budget when the user has
-        // set reimbursements not to count as spending.
-        if (!countsTowardSpending(transaction, settings.reimbursementsCountAsExpense)) continue;
-        const key = dayKeyFromIsoLocal(transaction.date);
-        const list = map.get(key);
-        if (list) list.push(transaction);
-        else map.set(key, [transaction]);
-      }
-      return map;
-    }, [transactions, settings.reimbursementsCountAsExpense]);
-
-    const expensesInRange = useCallback(
-      (range: BudgetPeriodRange) => {
-        const out: TransactionWithRelations[] = [];
-        const end = dateFromDayKeyLocal(range.end);
-        for (
-          let day = dateFromDayKeyLocal(range.start);
-          day <= end;
-          day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)
-        ) {
-          const list = expensesByDay.get(dayKeyFromDateLocal(day));
-          if (list) out.push(...list);
-        }
-        return out;
-      },
-      [expensesByDay],
-    );
-
-    // Every budget's summary, by budget id, computed once per data change (a
-    // budget can appear on several pages, a year on twelve).
-    const summaries = useMemo(() => {
-      const map = new Map<string, { summary: BudgetSummary; range: BudgetPeriodRange }>();
-      for (const budget of periodBudgets) {
-        const range = budgetPeriodRange(budget.period, budget.periodKey, monthCycle);
-        const summary = buildBudgetSummary({
-          budget,
-          transactions: expensesInRange(range),
-          categories,
-          monthCycle,
-          rateTable,
-          albumIdOf,
-        });
-        if (summary) map.set(budget.id, { summary, range });
-      }
-      return map;
-    }, [albumIdOf, categories, expensesInRange, monthCycle, periodBudgets, rateTable]);
-
-    const pageByMonth = useMemo(
-      () =>
-        new Map<string, BudgetMonthPage>(
-          months.map((month) => [
-            month,
-            buildBudgetMonthPage({ monthKey: month, budgets: periodBudgets, clock }),
-          ]),
-        ),
-      [clock, months, periodBudgets],
-    );
 
     // The running week's key, for the "No budget for this week" row.
     const todayWeekKey = budgetPeriodKeyForDate('week', dateFromDayKeyLocal(todayKey), clock);
@@ -755,13 +701,14 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
     const renderMonthPage = useCallback(
       ({ item: slotIndex }: { item: number }) => {
         const month = months[slotIndex];
-        const model = pageByMonth.get(month);
-        if (!model) return <View style={{ width: pageWidth }} />;
+        if (!month) return <View style={{ width: pageWidth }} />;
+        const model = pageForMonth(month);
 
         const weekBudget = (key: string | undefined) =>
           (key && model.weeks.find((week) => week.key === key)?.budget) || null;
         const thisWeek = model.weeks.find((week) => {
-          const range = week.budget && summaries.get(week.budget.id)?.range;
+          const range =
+            week.budget && budgetPeriodRange(week.budget.period, week.budget.periodKey, monthCycle);
           return range && range.start <= todayKey && todayKey <= range.end;
         });
         // The week the inner ring shows when none is picked: the running one,
@@ -783,7 +730,7 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         const focusBudget = focusPeriod ? budgetOf(focusPeriod) : null;
         const focus: FocusTarget | null =
           focusPeriod && focusBudget ? { period: focusPeriod, key: focusBudget.periodKey } : null;
-        const focusModel = focusBudget ? summaries.get(focusBudget.id) : undefined;
+        const focusModel = focusBudget ? summaryFor(focusBudget) : undefined;
 
         const showWeekCreate =
           templatesByPeriod.week.length > 0 && !model.weeks.some((week) => week.budget);
@@ -792,9 +739,9 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         const createWeekKey = model.weeks.some((week) => week.key === todayWeekKey)
           ? todayWeekKey
           : model.weeks[0]?.key;
-        const yearModel = model.year ? summaries.get(model.year.id) : undefined;
-        const monthModel = model.month ? summaries.get(model.month.id) : undefined;
-        const weekModel = ringWeek ? summaries.get(ringWeek.id) : undefined;
+        const yearModel = model.year ? summaryFor(model.year) : undefined;
+        const monthModel = model.month ? summaryFor(model.month) : undefined;
+        const weekModel = ringWeek ? summaryFor(ringWeek) : undefined;
         const showMonthCreate = !model.month && templatesByPeriod.month.length > 0;
         const showYearCreate = !model.year && templatesByPeriod.year.length > 0;
 
@@ -1191,13 +1138,13 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         months,
         onOpenBudgetEditor,
         openCategoryDrilldown,
-        pageByMonth,
+        pageForMonth,
         pageWidth,
         rateTable,
         updateView,
         viewByMonth,
         settings,
-        summaries,
+        summaryFor,
         templatesByPeriod,
         themeColors,
         todayKey,

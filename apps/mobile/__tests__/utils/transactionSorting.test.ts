@@ -114,6 +114,55 @@ describe('compareTransactionsByDateAsc', () => {
 });
 
 describe('sortTransactions', () => {
+  it('agrees with the full comparator across stored dates and exceptional neighbours', () => {
+    const rows = [
+      '2026-06-15',
+      '2026-06-15T00:00:00.000',
+      '2026-06-15T00:00:00.001',
+      '2026-06-15T23:59:59.999',
+      '2026-06-15T23:59:59.999Z',
+      '2026-06-15T17:00:00+02:00',
+      '2026-06-15T02:15',
+      '2026-06-15 02:30:00.000',
+      '2026-06-16',
+    ].map((date, index) => makeTx({ id: String(index), date }));
+    rows.push(
+      makeTx({ id: 'drag', date: '2026-06-15', dayOrder: 100 }),
+      makeTx({ id: 'tie', date: '2026-06-15', dayOrder: Date.UTC(2026, 5, 15) }),
+      makeTx({ id: 'later', date: '2026-06-15', createdAt: '2026-06-16T14:00:00.000Z' }),
+    );
+    for (const a of rows) {
+      for (const b of rows) {
+        const expected = compareTransactionsByDateDesc(a, b) <= 0 ? [a, b] : [b, a];
+        expect(sortTransactions([a, b], 'date_desc')).toEqual(expected);
+        expect(sortTransactions(expected, 'date_desc')).toBe(expected);
+      }
+    }
+  });
+
+  it('repairs several dragged days without mutating the ledger and falls back across days', () => {
+    const rows = Array.from({ length: 120 }, (_, index) => {
+      const createdAt = new Date(Date.UTC(2026, 7, 15) - index * 3600000).toISOString();
+      return makeTx({
+        id: String(index),
+        date: createdAt.slice(0, 23),
+        createdAt,
+        dayOrder: index % 11 === 2 ? -1 : null,
+      });
+    });
+    const original = rows.slice();
+    expect(sortTransactions(rows, 'date_desc')).toEqual(
+      rows.slice().sort(compareTransactionsByDateDesc),
+    );
+    expect(rows).toEqual(original);
+    // A day out of place after an earlier local repair needs a full sort.
+    const mixed = rows.slice();
+    mixed.push(...mixed.splice(25, 1));
+    expect(sortTransactions(mixed, 'date_desc')).toEqual(
+      mixed.slice().sort(compareTransactionsByDateDesc),
+    );
+  });
+
   const t1 = makeTx({ id: 't1', amount: 10, date: '2026-05-10T00:00:00.000Z' });
   const t2 = makeTx({ id: 't2', amount: 50, date: '2026-05-12T00:00:00.000Z' });
   const t3 = makeTx({ id: 't3', amount: 25, date: '2026-05-15T00:00:00.000Z' });

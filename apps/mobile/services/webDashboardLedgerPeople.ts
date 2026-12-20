@@ -19,8 +19,12 @@ import type { BackupData } from '~/services/dataManagementService';
  */
 export function withWebDashboardLedgerPeople(
   data: BackupData,
-  people: LedgerPeople | null,
+  peopleFor: (ledgerId: string) => LedgerPeople | null,
 ): BackupData {
+  // The phone may have switched ledgers since the export read its rows.
+  const ledgerId = data.tables.ledgers?.[0]?.id;
+  if (typeof ledgerId !== 'string') return data;
+  const people = peopleFor(ledgerId);
   if (!people) return data;
   const entryKeys = new Set<string>();
   for (const row of data.tables.transactions) {

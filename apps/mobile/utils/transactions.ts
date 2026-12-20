@@ -1,7 +1,32 @@
-import type { MonthCycleInput, TransactionSplit, TransactionWithRelations } from '~/types';
+import type { MonthCycleInput, TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso } from '~/utils/financialMonth';
+import { sameData } from '~/utils/sameData';
 import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
-import { insertTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
+import {
+  insertTransactionsByDateDesc,
+  mergeTransactionsByDateDesc,
+  sortTransactions,
+} from '~/utils/transactionSorting';
+
+/**
+ * Calculate hours only for rows a screen reads. The ledger replaces edited
+ * objects, so a new amount or date gets a fresh value even with the same id.
+ * Removed rows and temporary copies can be collected with their cache entries.
+ */
+export function createTransactionDisplayValue(
+  isTimeMode: boolean,
+  toHours: (amount: number, date: string) => number,
+): (tx: TransactionWithRelations) => number {
+  if (!isTimeMode) return (tx) => tx.amount;
+  const hours = new WeakMap<TransactionWithRelations, number>();
+  return (tx) => {
+    const cached = hours.get(tx);
+    if (cached !== undefined) return cached;
+    const value = toHours(tx.reportingAmount ?? tx.amount, tx.date);
+    hours.set(tx, value);
+    return value;
+  };
+}
 
 export interface MonthSummary {
   count: number;
@@ -59,53 +84,111 @@ export function bucketTransactionsByMonth(
 }
 
 /**
- * Swaps each group in `next` for its counterpart in `previous` when the two
- * hold the same rows in the same order. Regrouping after one transaction
- * changed then hands every untouched group back by its old reference, so
- * memoized consumers (a month page, a month grid) skip re-rendering for the
- * months the change did not touch. Mutates and returns `next`.
+ * The ledger is newest first and financial months never overlap. Probe
+ * exponentially farther into a month, then bisect the last gap. A sparse
+ * month needs only a few reads and a busy one avoids converting every date.
  */
-export function reuseUnchangedGroups<K, T>(
-  previous: ReadonlyMap<K, readonly T[]> | null | undefined,
-  next: Map<K, T[]>,
-): Map<K, T[]> {
-  if (!previous) return next;
-  next.forEach((rows, key) => {
-    const old = previous.get(key);
-    if (!old || old === rows || old.length !== rows.length) return;
-    for (let index = 0; index < rows.length; index += 1) {
-      if (old[index] !== rows[index]) return;
+export function groupLedgerMonths(
+  rows: readonly TransactionWithRelations[],
+  cycle: MonthCycleInput,
+  previous?: ReadonlyMap<string, TransactionWithRelations[]> | null,
+): Map<string, TransactionWithRelations[]> {
+  const groups = new Map<string, TransactionWithRelations[]>();
+  const keyAt = (index: number) => financialMonthKeyForIso(rows[index].date, cycle);
+  let start = 0;
+  while (start < rows.length) {
+    const key = keyAt(start);
+    let low = start + 1;
+    let high = low;
+    while (high < rows.length && keyAt(high) === key) {
+      low = high + 1;
+      high = start + 2 * (high - start);
     }
-    next.set(key, old as T[]);
-  });
-  return next;
+    high = Math.min(high, rows.length);
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (keyAt(middle) === key) low = middle + 1;
+      else high = middle;
+    }
+
+    // A save in another month should leave this page's array untouched.
+    const old = previous?.get(key);
+    const unchanged =
+      old && old.length === low - start && old.every((row, index) => row === rows[start + index]);
+    groups.set(key, unchanged ? old : rows.slice(start, low));
+    start = low;
+  }
+  return groups;
 }
 
-function sameShallow<T extends object>(a: T, b: T): boolean {
-  const aKeys = Object.keys(a) as (keyof T)[];
-  if (aKeys.length !== Object.keys(b).length) return false;
-  return aKeys.every((key) => a[key] === b[key]);
-}
-
-function sameSplits(a: TransactionSplit[] | undefined, b: TransactionSplit[] | undefined): boolean {
-  if (a === b) return true;
-  if (!a || !b || a.length !== b.length) return false;
-  return a.every((split, index) => sameShallow(split, b[index] as TransactionSplit));
-}
-
-/** Field-for-field equality; a re-read row carries new split arrays, so those compare by content. */
+/**
+ * On a reload this runs for every row. Named reads avoid enumerating two
+ * objects and looking up 59 properties by string per transaction on Hermes.
+ * The exhaustive fixture in transactions.test.ts checks every field.
+ */
 function sameTransactionFields(a: TransactionWithRelations, b: TransactionWithRelations): boolean {
-  const aKeys = Object.keys(a) as (keyof TransactionWithRelations)[];
-  if (aKeys.length !== Object.keys(b).length) return false;
-  return aKeys.every((key) => {
-    if (key === 'splits') return sameSplits(a.splits, b.splits);
-    if (key === 'splitsSummary') {
-      return a.splitsSummary && b.splitsSummary
-        ? sameShallow(a.splitsSummary, b.splitsSummary)
-        : a.splitsSummary === b.splitsSummary;
-    }
-    return a[key] === b[key];
-  });
+  if (a === b) return true;
+  return (
+    a.id === b.id &&
+    a.type === b.type &&
+    a.amount === b.amount &&
+    a.currency === b.currency &&
+    a.reportingCurrency === b.reportingCurrency &&
+    a.reportingAmount === b.reportingAmount &&
+    a.fxRate === b.fxRate &&
+    a.toAmount === b.toAmount &&
+    a.accountAmount === b.accountAmount &&
+    a.date === b.date &&
+    a.accountId === b.accountId &&
+    a.fromAccountId === b.fromAccountId &&
+    a.toAccountId === b.toAccountId &&
+    a.categoryId === b.categoryId &&
+    a.note === b.note &&
+    a.details === b.details &&
+    a.receiptUri === b.receiptUri &&
+    a.recurrencePattern === b.recurrencePattern &&
+    a.recurrenceInterval === b.recurrenceInterval &&
+    a.recurrenceEndDate === b.recurrenceEndDate &&
+    a.recurrenceParentId === b.recurrenceParentId &&
+    a.sentiment === b.sentiment &&
+    a.reimbursable === b.reimbursable &&
+    a.reimbursedAt === b.reimbursedAt &&
+    a.reimbursementAccountId === b.reimbursementAccountId &&
+    a.reimbursementTransactionId === b.reimbursementTransactionId &&
+    a.reimbursementOfId === b.reimbursementOfId &&
+    a.countsAsExpense === b.countsAsExpense &&
+    a.countsAsIncome === b.countsAsIncome &&
+    a.feeOfId === b.feeOfId &&
+    a.dayOrder === b.dayOrder &&
+    a.instalmentRuleId === b.instalmentRuleId &&
+    a.instalmentNumber === b.instalmentNumber &&
+    a.createdBy === b.createdBy &&
+    a.memberId === b.memberId &&
+    a.albumGroupId === b.albumGroupId &&
+    a.albumCategory === b.albumCategory &&
+    a.albumCategoryName === b.albumCategoryName &&
+    a.albumCategoryIcon === b.albumCategoryIcon &&
+    a.latitude === b.latitude &&
+    a.longitude === b.longitude &&
+    a.placeName === b.placeName &&
+    a.placeAddress === b.placeAddress &&
+    a.placeId === b.placeId &&
+    a.placeCategory === b.placeCategory &&
+    a.createdAt === b.createdAt &&
+    a.updatedAt === b.updatedAt &&
+    a.deletedAt === b.deletedAt &&
+    a.instalmentCount === b.instalmentCount &&
+    a.accountName === b.accountName &&
+    a.fromAccountName === b.fromAccountName &&
+    a.toAccountName === b.toAccountName &&
+    a.categoryName === b.categoryName &&
+    a.categoryParentId === b.categoryParentId &&
+    a.categoryParentName === b.categoryParentName &&
+    a.categoryIcon === b.categoryIcon &&
+    sameData(a.extraReceiptUris, b.extraReceiptUris) &&
+    sameData(a.splits, b.splits) &&
+    sameData(a.splitsSummary, b.splitsSummary)
+  );
 }
 
 /**
@@ -119,18 +202,63 @@ export function reuseUnchangedTransactions(
   next: TransactionWithRelations[],
 ): TransactionWithRelations[] {
   if (prev.length === 0) return next;
-  const prevById = new Map(prev.map((tx) => [tx.id, tx]));
-  let changed = prev.length !== next.length;
-  const merged = next.map((tx, index) => {
-    const old = prevById.get(tx.id);
-    if (old && sameTransactionFields(old, tx)) {
-      if (prev[index] !== old) changed = true;
-      return old;
+  let prevById: Map<string, TransactionWithRelations> | undefined;
+  let merged: TransactionWithRelations[] | undefined;
+  for (let index = 0; index < next.length; index += 1) {
+    const tx = next[index];
+    let old: TransactionWithRelations | undefined = prev[index];
+    if (old?.id !== tx.id) {
+      // Most reloads have exactly the same order. Only index the remaining
+      // rows if an insertion, deletion or move shifted their positions.
+      if (!prevById) {
+        prevById = new Map();
+        for (let i = index; i < prev.length; i += 1) prevById.set(prev[i].id, prev[i]);
+      }
+      old = prevById.get(tx.id);
     }
-    changed = true;
-    return tx;
-  });
-  return changed ? merged : prev;
+    const row = old && sameTransactionFields(old, tx) ? old : tx;
+    if (!merged && row !== prev[index]) merged = prev.slice(0, index);
+    merged?.push(row);
+  }
+  return merged ?? (prev.length === next.length ? prev : prev.slice(0, next.length));
+}
+
+/** Look up just the requested rows, keeping the order of the ledger. */
+export function transactionsForIds(
+  transactions: readonly TransactionWithRelations[],
+  ids: ReadonlySet<string>,
+): Map<string, TransactionWithRelations> {
+  const selected = new Map<string, TransactionWithRelations>();
+  if (ids.size === 0) return selected;
+  for (const tx of transactions) {
+    if (ids.has(tx.id)) selected.set(tx.id, tx);
+    if (selected.size === ids.size) break;
+  }
+  return selected;
+}
+
+function positionChanged(a: TransactionWithRelations, b: TransactionWithRelations): boolean {
+  return a.date !== b.date || a.createdAt !== b.createdAt || a.dayOrder !== b.dayOrder;
+}
+
+/** Replace or drop rows in a newest-first ledger. Only moved rows need sorting. */
+export function updateTransactionsByDateDesc(
+  prev: TransactionWithRelations[],
+  update: (transaction: TransactionWithRelations) => TransactionWithRelations | null,
+): TransactionWithRelations[] {
+  let next: TransactionWithRelations[] | undefined;
+  const moved: TransactionWithRelations[] = [];
+  for (let index = 0; index < prev.length; index += 1) {
+    const current = prev[index];
+    const row = update(current);
+    if (!next && row !== current) next = prev.slice(0, index);
+    if (!next || !row) continue;
+    if (row !== current && positionChanged(current, row)) moved.push(row);
+    else next.push(row);
+  }
+  if (!next || moved.length === 0) return next ?? prev;
+  if (moved.length === 1) return insertTransactionsByDateDesc(next, moved);
+  return mergeTransactionsByDateDesc(next, sortTransactions(moved, 'date_desc'));
 }
 
 /**
@@ -157,8 +285,12 @@ export function reconcileTransactionRow(
   }
   if (!persisted) return prev.filter((tx) => tx.id !== id);
   const current = prev[index];
-  if (current && sameTransactionFields(current, persisted)) return prev;
+  if (sameTransactionFields(current, persisted)) return prev;
   const next = prev.slice();
+  if (positionChanged(current, persisted)) {
+    next.splice(index, 1);
+    return insertTransactionsByDateDesc(next, [persisted]);
+  }
   next[index] = persisted;
   return next;
 }
@@ -180,44 +312,26 @@ export function reconcileTransactionRows(
   stored: readonly TransactionWithRelations[],
 ): TransactionWithRelations[] {
   if (ids.length === 0) return prev;
+  if (ids.length === 1 && stored.length <= 1) {
+    const id = ids[0];
+    return reconcileTransactionRow(prev, id, stored[0]?.id === id ? stored[0] : null, true);
+  }
   const touched = new Set(ids);
   const storedById = new Map<string, TransactionWithRelations>();
   for (const tx of stored) {
     if (touched.has(tx.id)) storedById.set(tx.id, tx);
   }
-  const next: TransactionWithRelations[] = [];
-  let changed = false;
-  let reorder = false;
-  for (const current of prev) {
-    if (!touched.has(current.id)) {
-      next.push(current);
-      continue;
-    }
+  const next = updateTransactionsByDateDesc(prev, (current) => {
+    if (!touched.has(current.id)) return current;
     const persisted = storedById.get(current.id);
     storedById.delete(current.id);
-    if (!persisted) {
-      changed = true;
-      continue;
-    }
-    if (sameTransactionFields(current, persisted)) {
-      next.push(current);
-      continue;
-    }
-    changed = true;
-    if (
-      current.date !== persisted.date ||
-      current.createdAt !== persisted.createdAt ||
-      (current.dayOrder ?? null) !== (persisted.dayOrder ?? null)
-    ) {
-      reorder = true;
-    }
-    next.push(persisted);
-  }
-  if (!changed && storedById.size === 0) return prev;
-  const ordered = reorder ? sortTransactions(next, 'date_desc') : next;
-  return storedById.size > 0
-    ? insertTransactionsByDateDesc(ordered, [...storedById.values()])
-    : ordered;
+    if (!persisted) return null;
+    return sameTransactionFields(current, persisted) ? current : persisted;
+  });
+  if (storedById.size === 0) return next;
+  const added = [...storedById.values()];
+  if (added.length === 1) return insertTransactionsByDateDesc(next, added);
+  return mergeTransactionsByDateDesc(next, sortTransactions(added, 'date_desc'));
 }
 
 /**

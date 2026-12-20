@@ -13,11 +13,12 @@ import * as sharedLedgersApi from '~/features/cloudSync/services/sharedLedgersAp
 import {
   clearDeferredLedgerDeletes,
   deferLedgerDelete,
+  listSharedLedgers,
   removeSharedLedger,
   saveSharedLedger,
 } from '~/features/cloudSync/services/sharedLedgerStore';
 import { sharedLedgerSync } from '~/features/cloudSync/services/sharedLedgerSync';
-import { getSQLite } from '~/lib/db/client';
+import { getSQLite, withReadSnapshot } from '~/lib/db/client';
 import { copyLedgerRows, ledgerPartsCopySpecs } from '~/lib/db/ledgerCopy';
 import {
   DEFAULT_LEDGER_ID,
@@ -42,7 +43,7 @@ import { applyBackupData, buildBackupData } from '~/services/dataManagementServi
 // raw statements. Drizzle is mocked in this suite, so the Drizzle-built
 // repository queries are covered on the device instead.
 
-jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
+jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), withReadSnapshot: jest.fn() }));
 jest.mock('~/services/resetAutomationCaptureData', () => ({
   resetAutomationCaptureData: jest.fn(),
 }));
@@ -50,6 +51,10 @@ jest.mock('expo-document-picker', () => ({}));
 jest.mock('expo-file-system/next', () => ({ File: class {}, Paths: {} }));
 jest.mock('expo-sharing', () => ({}));
 jest.mock('~/services/userAssets', () => ({
+  listUserAssetFilesForBackup: () => [
+    { path: 'receipts/taxi.jpg', uri: 'file:///receipts/taxi.jpg' },
+    { path: 'receipts/lunch.jpg', uri: 'file:///receipts/lunch.jpg' },
+  ],
   collectUserAssetsForBackup: jest.fn(async () => [
     { path: 'receipts/taxi.jpg', base64: 'taxi' },
     { path: 'receipts/lunch.jpg', base64: 'lunch' },
@@ -83,6 +88,7 @@ function openDatabase() {
   const db = {
     execSync: (sql: string) => connection.exec(sql),
     getAllSync: (sql: string, ...params: unknown[]) => connection.prepare(sql).all(...flat(params)),
+    getEachSync: (sql: string) => connection.prepare(sql).iterate(),
     getFirstSync: (sql: string, ...params: unknown[]) =>
       connection.prepare(sql).get(...flat(params)) ?? null,
     runSync: (sql: string, ...params: unknown[]) => connection.prepare(sql).run(...flat(params)),
@@ -694,6 +700,19 @@ describe('backup and restore across ledgers', () => {
     });
   });
 
+  it('keeps the dashboard on the ledger open when its tables were read', async () => {
+    addWorkLedger();
+    setActiveLedgerId('work');
+    const pending = buildBackupData({ openLedgerOnly: true });
+    // The asset read resolves immediately. Switch as soon as the table read yields.
+    await Promise.resolve();
+    setActiveLedgerId(DEFAULT_LEDGER_ID);
+    const backup = await pending;
+    expect(backup.tables.ledgers?.map((row) => row.id)).toEqual(['work']);
+    expect(backup.tables.transactions.map((row) => row.id)).toEqual(['taxi']);
+    expect(backup.userAssets?.map((asset) => asset.path)).toEqual(['receipts/taxi.jpg']);
+  });
+
   it('restores every ledger and opens the default one', async () => {
     addWorkLedger();
     const backup = await buildBackupData();
@@ -822,6 +841,27 @@ describe('backup and restore across ledgers', () => {
     } finally {
       removeSharedLedger('work');
     }
+  });
+
+  it('uses the automatic backup snapshot for membership even when the app cache is stale', async () => {
+    addWorkLedger();
+    expect(listSharedLedgers()).toEqual([]);
+    // A write outside the cached store made this a member ledger before the snapshot.
+    harness.connection.exec(`
+      INSERT INTO shared_ledgers (ledger_id, share_id, role) VALUES ('work', 'share-1', 'member');
+    `);
+    jest.mocked(withReadSnapshot).mockImplementationOnce((read) => read(harness.db));
+    const backup = await buildBackupData({ assetFiles: true });
+    expect(backup.tables.ledgers?.map((row) => row.id)).toEqual(['default']);
+    expect(backup.tables.transactions.map((row) => row.id)).toEqual(['lunch']);
+    expect(backup.tables.transaction_splits).toEqual([]);
+    expect(backup.assetFiles?.map((file) => file.path)).toEqual(['receipts/lunch.jpg']);
+  });
+
+  it('stops a backup if membership cannot be verified', async () => {
+    addWorkLedger();
+    harness.connection.exec('DROP TABLE shared_ledgers');
+    await expect(buildBackupData()).rejects.toThrow(/shared_ledgers/);
   });
 
   it('retains member data in the open-ledger Web Dashboard snapshot', async () => {

@@ -11,7 +11,7 @@ import {
 import { SYNC_TABLES, type SyncTable } from '~/features/cloudSync/lib/syncTables';
 import { sharedLedgerIds } from '~/features/cloudSync/services/ledgerChannels';
 import { listSharedLedgers } from '~/features/cloudSync/services/sharedLedgerStore';
-import { getSQLite } from '~/lib/db/client';
+import { getSQLite, withReadSnapshot } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { rewriteLegacyDates } from '~/lib/db/legacyDates';
 import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
@@ -167,20 +167,68 @@ export async function buildBackupData(opts?: {
   /** Keep only the open ledger's rows (the Web Dashboard shows one ledger). */
   openLedgerOnly?: boolean;
 }): Promise<BackupData> {
-  const sqlite = getSQLite();
   const assetFiles = opts?.assetFiles ? listUserAssetFilesForBackup(opts.includeAsset) : undefined;
   const userAssets = assetFiles
     ? undefined
     : await collectUserAssetsForBackup(opts?.includeAsset, opts?.assetCache);
-  // Keep ledger metadata and table rows in the same synchronous read after asset I/O.
-  const now = nowIso();
-  const ledgers = tryReadTable(sqlite, 'ledgers');
-  const liveLedgerCount = ledgers.filter((row) => row.deleted_at == null).length;
+  // Pin the dashboard's ledger when reading the tables, after asset I/O.
+  // A switch while the read resolves must not change which rows we send.
+  const openLedgerId = opts?.openLedgerOnly ? getActiveLedgerId() : null;
+  const read = (sqlite: ReturnType<typeof getSQLite>) =>
+    readBackupTables(sqlite, !!assetFiles, openLedgerId === null);
+  const { data, shared } = assetFiles ? await withReadSnapshot(read) : await read(getSQLite());
+  if (assetFiles) data.assetFiles = assetFiles;
+  else data.userAssets = userAssets;
+  if (openLedgerId !== null) return onlyOpenLedger(data, openLedgerId);
+  const excluded = shared
+    .filter((ledger) => ledger.role !== 'owner')
+    .map((ledger) => ledger.ledgerId);
+  data.tables = filterBackupLedgers(data.tables, excluded);
+  const owned = shared.filter(
+    (ledger) =>
+      ledger.role === 'owner' && data.tables.ledgers?.some((row) => row.id === ledger.ledgerId),
+  );
+  if (owned.length) {
+    data.sharedLedgers = owned.map(({ ledgerId, shareId }) => ({ ledgerId, shareId }));
+    data.version = 5;
+  } else {
+    data.version =
+      (data.tables.ledgers ?? []).filter((row) => row.deleted_at == null).length > 1
+        ? MULTI_LEDGER_BACKUP_VERSION
+        : BACKUP_VERSION;
+  }
+  if (excluded.length && (data.userAssets?.length || data.assetFiles?.length)) {
+    const paths = backupAssetPaths(data.tables);
+    if (data.userAssets) data.userAssets = data.userAssets.filter((asset) => paths.has(asset.path));
+    if (data.assetFiles) data.assetFiles = data.assetFiles.filter((file) => paths.has(file.path));
+  }
+  return data;
+}
 
+async function readTransactionsInBatches(sqlite: ReturnType<typeof getSQLite>) {
+  const rows: Record<string, unknown>[] = [];
+  for (const row of sqlite.getEachSync<Record<string, unknown>>('SELECT * FROM transactions')) {
+    rows.push(row);
+    if (rows.length % 400 === 0) await yieldToEventLoop();
+  }
+  return rows;
+}
+
+async function readBackupTables(
+  sqlite: ReturnType<typeof getSQLite>,
+  batched: boolean,
+  includeMembership: boolean,
+) {
+  // Read membership from the same snapshot as the rows. A stale cache or a
+  // failed lookup must never turn a member's ledger into a personal backup.
+  const shared = includeMembership
+    ? sqlite.getAllSync<BackupSharedLedger & { role: string }>(
+        'SELECT ledger_id AS ledgerId, share_id AS shareId, role FROM shared_ledgers ORDER BY updated_at',
+      )
+    : [];
   const data: BackupData = {
-    version: liveLedgerCount > 1 ? MULTI_LEDGER_BACKUP_VERSION : BACKUP_VERSION,
-    exportedAt: now,
-    ...(assetFiles ? { assetFiles } : { userAssets }),
+    version: BACKUP_VERSION,
+    exportedAt: nowIso(),
     tables: {
       accounts: sqlite.getAllSync('SELECT * FROM accounts') as Record<string, unknown>[],
       account_groups: sqlite.getAllSync('SELECT * FROM account_groups') as Record<
@@ -188,7 +236,9 @@ export async function buildBackupData(opts?: {
         unknown
       >[],
       categories: sqlite.getAllSync('SELECT * FROM categories') as Record<string, unknown>[],
-      transactions: sqlite.getAllSync('SELECT * FROM transactions') as Record<string, unknown>[],
+      transactions: batched
+        ? await readTransactionsInBatches(sqlite)
+        : sqlite.getAllSync<Record<string, unknown>>('SELECT * FROM transactions'),
       transaction_splits: tryReadTable(sqlite, 'transaction_splits'),
       exchange_rates: tryReadTable(sqlite, 'exchange_rates'),
       recurring_rules: sqlite.getAllSync('SELECT * FROM recurring_rules') as Record<
@@ -220,50 +270,26 @@ export async function buildBackupData(opts?: {
       ledger_profiles: tryReadTable(sqlite, 'ledger_profiles'),
       tax_profiles: tryReadTable(sqlite, 'tax_profiles'),
       tax_claims: tryReadTable(sqlite, 'tax_claims'),
-      ledgers,
+      ledgers: tryReadTable(sqlite, 'ledgers'),
     },
   };
-  if (opts?.openLedgerOnly) return onlyOpenLedger(data);
-  const shared = listSharedLedgers();
-  const excluded = shared
-    .filter((ledger) => ledger.role === 'member')
-    .map((ledger) => ledger.ledgerId);
-  data.tables = filterBackupLedgers(data.tables, excluded);
-  const owned = shared.filter(
-    (ledger) =>
-      ledger.role === 'owner' && data.tables.ledgers?.some((row) => row.id === ledger.ledgerId),
-  );
-  if (owned.length) {
-    data.sharedLedgers = owned.map(({ ledgerId, shareId }) => ({ ledgerId, shareId }));
-    data.version = 5;
-  } else {
-    data.version =
-      (data.tables.ledgers ?? []).filter((row) => row.deleted_at == null).length > 1
-        ? MULTI_LEDGER_BACKUP_VERSION
-        : BACKUP_VERSION;
-  }
-  if (excluded.length) {
-    const paths = backupAssetPaths(data.tables);
-    if (data.userAssets) data.userAssets = data.userAssets.filter((asset) => paths.has(asset.path));
-    if (data.assetFiles) data.assetFiles = data.assetFiles.filter((file) => paths.has(file.path));
-  }
-  return data;
+  return { data, shared };
 }
 
 /**
  * The image paths a column value names: one ref, or each of a JSON list of
  * them (an entry's or a tax claim's receipts after the first).
  */
-function assetPathsInValue(value: unknown): string[] {
-  return assetRefsInColumnValue(value).flatMap((ref) => assetRelativePathFromRef(ref) ?? []);
-}
-
 export function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | undefined>) {
   const paths = new Set<string>();
   for (const rows of Object.values(tables)) {
     for (const row of rows ?? [])
       for (const value of Object.values(row)) {
-        for (const path of assetPathsInValue(value)) paths.add(path);
+        if (typeof value !== 'string' || !value) continue;
+        for (const ref of assetRefsInColumnValue(value)) {
+          const path = assetRelativePathFromRef(ref);
+          if (path) paths.add(path);
+        }
       }
   }
   return paths;
@@ -274,8 +300,7 @@ export function backupAssetPaths(tables: Record<string, Record<string, unknown>[
  * settings row as that ledger reads it. Root rows match on `ledger_id`; child
  * rows follow their parents.
  */
-function onlyOpenLedger(data: BackupData): BackupData {
-  const ledgerId = getActiveLedgerId();
+function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
   const tables = data.tables;
   const inLedger = (rows: Record<string, unknown>[] | undefined) =>
     (rows ?? []).filter((row) => (row.ledger_id ?? DEFAULT_LEDGER_ID) === ledgerId);
@@ -341,16 +366,10 @@ function onlyOpenLedger(data: BackupData): BackupData {
     ledgers: ledger ? [ledger] : [],
   };
 
-  // Only the images the kept rows name. Every string value is offered: one
-  // that is not an image path matches no file, which is harmless.
-  const referenced = new Set<string>();
-  for (const rows of Object.values(filtered)) {
-    for (const row of rows ?? []) {
-      for (const value of Object.values(row)) {
-        for (const path of assetPathsInValue(value)) referenced.add(path);
-      }
-    }
-  }
+  const referenced =
+    data.userAssets?.length || data.assetFiles?.length
+      ? backupAssetPaths(filtered)
+      : new Set<string>();
 
   return {
     ...data,

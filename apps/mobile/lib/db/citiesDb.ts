@@ -125,7 +125,7 @@ async function copyAssetIfNeeded(force = false): Promise<void> {
     dest.exists && marker.exists && marker.textSync().trim() === String(CITIES_DB_VERSION);
   if (upToDate && !force) return;
 
-  // The app ships the database gzipped (2.3 MB instead of 5.3 MB) and unpacks
+  // The app ships the database gzipped (2.2 MB instead of 5.3 MB) and unpacks
   // it here once, so the uncompressed bytes exist on the device only once.
   // eslint-config-expo allows asset requires by extension and does not list gz.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -201,17 +201,21 @@ function getCitiesDb(): Promise<SQLiteDatabase | null> {
  * Results are tiered by where the match landed (city name > state > country) and
  * then ordered by population. Returns empty on failure or empty query.
  */
-export async function searchCities(query: string, limit = 30): Promise<City[]> {
+export async function searchCities(
+  query: string,
+  { limit = 30, signal }: { limit?: number; signal?: AbortSignal } = {},
+): Promise<City[]> {
   const match = buildFtsMatch(query);
   const normalized = normalizeCityQuery(query);
-  if (!match || !normalized) return [];
+  if (!match || !normalized || signal?.aborted) return [];
   const db = await getCitiesDb();
-  if (!db) return [];
+  // Concurrent searches share the initial copy. Only query for a still-live request.
+  if (!db || signal?.aborted) return [];
   const escaped = escapeLike(normalized);
   const prefix = `${escaped}%`;
   const contains = `%${escaped}%`;
   try {
-    const rows = db.getAllSync<CityJoinRow>(
+    const rows = await db.getAllAsync<CityJoinRow>(
       `${CITY_SELECT}
        JOIN cities_fts f ON f.rowid = c.rowid
        WHERE cities_fts MATCH ?
@@ -219,7 +223,7 @@ export async function searchCities(query: string, limit = 30): Promise<City[]> {
        LIMIT ?`,
       [match, prefix, prefix, prefix, contains, limit],
     );
-    return rows.map(toCity);
+    return signal?.aborted ? [] : rows.map(toCity);
   } catch (error) {
     console.warn('citiesDb: search failed', error);
     return [];
