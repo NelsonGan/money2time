@@ -47,7 +47,7 @@ const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
 /** How long after the first render the first check waits. */
 export const FIRST_CHECK_DELAY_MS = 15_000;
-/** The least time between two checks started by coming back to the app. */
+/** Usual interval for foreground checks, except for one network retry. */
 export const FOREGROUND_CHECK_INTERVAL_MS = 30 * 60_000;
 const DOWNLOAD_RETRY_MS = 30_000;
 
@@ -179,7 +179,8 @@ export function updateChannel(instance: HotUpdaterInstance): string | undefined 
 let checking: Promise<void> | null = null;
 /** No check starts before this: startOtaUpdates() sets it to the first check. */
 let nextCheckAt = Number.POSITIVE_INFINITY;
-let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let nextIsRetry = false;
+let checkTimer: ReturnType<typeof setTimeout> | null = null;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
 let started = false;
@@ -187,17 +188,25 @@ let started = false;
 // iOS can suspend the app between the catalog request and the download.
 // Recheck on return rather than keeping a stale selection or spending the
 // normal half-hour interval on a transfer we never started.
-function deferIfInactive(): boolean {
+function deferIfInactive(isRetry: boolean): boolean {
   if (AppState.currentState === 'active') return false;
   nextCheckAt = 0;
+  nextIsRetry = isRetry;
   return true;
 }
 
-function checkWhenDue(): void {
-  if (Date.now() >= nextCheckAt) void checkForOtaUpdate();
+// The timer measures elapsed time. A wall-clock change must not swallow
+// the check. If inactive when it fires, the check stays due on return.
+function scheduleCheck(delay: number): void {
+  nextCheckAt = Date.now() + delay;
+  checkTimer = setTimeout(() => {
+    checkTimer = null;
+    nextCheckAt = 0;
+    void checkForOtaUpdate();
+  }, delay);
 }
 
-async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
+async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
   const channel = updateChannel(instance);
   // HotUpdater refuses to check another channel while the install is switched
@@ -206,14 +215,14 @@ async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
   // check below replaces with the production update, if there is one.
   if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
     await instance.resetChannel();
-    if (deferIfInactive()) return;
+    if (deferIfInactive(isRetry)) return;
   }
   const update = await instance.checkForUpdate({
     updateStrategy: OTA_UPDATE_STRATEGY,
     ...(channel ? { channel } : {}),
   });
   // null: nothing to do, or a failure onError already reported.
-  if (!update || deferIfInactive()) return;
+  if (deferIfInactive(isRetry) || !update) return;
   let staged: boolean;
   try {
     staged = await update.updateBundle();
@@ -221,9 +230,9 @@ async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
     // The SDK also uses DOWNLOAD_FAILED for storage and protocol errors.
     // Only its native network classification earns a single early retry.
     const info = (error as { userInfo?: { stage?: string; reason?: string } } | null)?.userInfo;
-    if (retryTimer === null && info?.stage === 'download' && info.reason === 'network') {
-      nextCheckAt = Date.now() + DOWNLOAD_RETRY_MS;
-      retryTimer = setTimeout(checkWhenDue, DOWNLOAD_RETRY_MS);
+    if (!isRetry && info?.stage === 'download' && info.reason === 'network') {
+      nextIsRetry = true;
+      scheduleCheck(DOWNLOAD_RETRY_MS);
     }
     report(error, { stage: 'download', bundle_id: update.id });
     return;
@@ -248,14 +257,13 @@ export function checkForOtaUpdate(): Promise<void> {
   if (IS_DEVELOPMENT || !API_KEY || !hotUpdater || AppState.currentState !== 'active') {
     return Promise.resolve();
   }
-  // Keep the retry marked until it finishes, including a deferral between
-  // check and download. A second interruption gets the usual interval.
-  const retry = retryTimer;
-  if (retry !== null) clearTimeout(retry);
-  checking = checkAndStage(hotUpdater)
+  if (checkTimer !== null) clearTimeout(checkTimer);
+  checkTimer = null;
+  const isRetry = nextIsRetry;
+  nextIsRetry = false;
+  checking = checkAndStage(hotUpdater, isRetry)
     .catch((error: unknown) => report(error, { stage: 'check' }))
     .finally(() => {
-      if (retry !== null && nextCheckAt !== 0) retryTimer = null;
       checking = null;
     });
   return checking;
@@ -274,7 +282,7 @@ function handleAppStateChange(next: AppStateStatus): void {
     hotUpdater.reload().catch((error: unknown) => report(error, { stage: 'reload' }));
     return;
   }
-  checkWhenDue();
+  if (Date.now() >= nextCheckAt) void checkForOtaUpdate();
 }
 
 /**
@@ -290,9 +298,6 @@ export function startOtaUpdates(): void {
     });
     return;
   }
-  // The first check, and the earliest one coming back to the app may start.
-  // A check that ran since (from a foreground) pushes nextCheckAt on.
-  nextCheckAt = Date.now() + FIRST_CHECK_DELAY_MS;
-  setTimeout(checkWhenDue, FIRST_CHECK_DELAY_MS);
+  scheduleCheck(FIRST_CHECK_DELAY_MS);
   AppState.addEventListener('change', handleAppStateChange);
 }

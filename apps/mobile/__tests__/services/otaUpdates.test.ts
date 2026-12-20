@@ -187,6 +187,45 @@ it('keeps the retry due in the background and starts only once on return', async
   expect(mockInstance.reload).not.toHaveBeenCalled();
 });
 
+it('checks again when a catalog request returns null while the app is suspended', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const check = ota.checkForOtaUpdate();
+  setAppState('background');
+  await check;
+  setAppState('active');
+  await flush();
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
+});
+
+it('keeps one retry across a second trip to the background during the catalog check', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const download = jest.fn().mockRejectedValue(interrupted);
+  mockInstance.checkForUpdate.mockResolvedValue({ updateBundle: download });
+  await ota.checkForOtaUpdate();
+  jest.advanceTimersByTime(30_000);
+  setAppState('background');
+  await ota.checkForOtaUpdate();
+  expect(download).toHaveBeenCalledTimes(1);
+  setAppState('active');
+  await flush();
+  expect(download).toHaveBeenCalledTimes(2);
+  await jest.advanceTimersByTimeAsync(60_000);
+  expect(download).toHaveBeenCalledTimes(2);
+});
+
+it('does not lose the retry when the wall clock moves back before the timer fires', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const download = jest.fn().mockRejectedValue(interrupted);
+  mockInstance.checkForUpdate.mockResolvedValue({ updateBundle: download });
+  await ota.checkForOtaUpdate();
+  jest.setSystemTime(Date.now() - 1000);
+  await jest.advanceTimersByTimeAsync(30_000);
+  expect(download).toHaveBeenCalledTimes(2);
+});
+
 it.each(['signature', 'storage', 'http'])('does not fast retry a %s failure', async (reason) => {
   const ota = load();
   const download = jest

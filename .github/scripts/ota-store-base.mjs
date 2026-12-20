@@ -35,10 +35,10 @@ registerHooks({
         source: replaceOnce(
           source,
           check,
-          `const check = checkNativeArtifact({
+          `const check = checkNativeArtifact(info.platform === "android" ? {
           ...info,
           fingerprintCandidates: info.fingerprintCandidates.filter(hash => hash === "${expected}")
-        }, {`,
+        } : info, {`,
         ),
       };
     }
