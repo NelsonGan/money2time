@@ -76,6 +76,7 @@ function load({ apiKey = 'client-key', dev = false, native = true } = {}): OtaMo
 }
 
 function setAppState(state: string) {
+  mockAppState.currentState = state;
   for (const listener of mockAppState.listeners) listener(state);
 }
 
@@ -111,6 +112,90 @@ it('sends the client key and checks only after the app has been up a while', asy
     updateStrategy: 'fingerprint',
     channel: 'production',
   });
+});
+
+it('waits through a background launch and inactive transition before checking', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  setAppState('background');
+  jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS);
+  setAppState('inactive');
+  expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
+  setAppState('active');
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+});
+
+it('refreshes the selection on return if the app left during the check', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const stale = jest.fn();
+  const fresh = jest.fn().mockResolvedValue(true);
+  mockInstance.checkForUpdate
+    .mockResolvedValueOnce({ updateBundle: stale })
+    .mockResolvedValueOnce({ updateBundle: fresh });
+  const check = ota.checkForOtaUpdate();
+  setAppState('background');
+  await check;
+  expect(stale).not.toHaveBeenCalled();
+  setAppState('inactive');
+  setAppState('active');
+  await flush();
+  expect(fresh).toHaveBeenCalledTimes(1);
+});
+
+const interrupted = Object.assign(new Error('Failed to download bundle from server'), {
+  code: 'DOWNLOAD_FAILED',
+  userInfo: { stage: 'download', reason: 'network', transport: 'cancelled' },
+});
+
+it('retries an interrupted download once while active, then respects the normal interval', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const download = jest.fn().mockRejectedValue(interrupted);
+  mockInstance.checkForUpdate.mockResolvedValue({ id: 'b2', updateBundle: download });
+  await ota.checkForOtaUpdate();
+  jest.advanceTimersByTime(29_999);
+  expect(download).toHaveBeenCalledTimes(1);
+  jest.advanceTimersByTime(1);
+  await flush();
+  expect(download).toHaveBeenCalledTimes(2);
+  jest.advanceTimersByTime(60_000);
+  setAppState('background');
+  setAppState('active');
+  await flush();
+  expect(download).toHaveBeenCalledTimes(2);
+  expect(mockReportError).toHaveBeenCalledWith(interrupted, {
+    scope: 'ota_updates',
+    stage: 'download',
+    bundle_id: 'b2',
+  });
+});
+
+it('keeps the retry due in the background and starts only once on return', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const download = jest.fn().mockRejectedValueOnce(interrupted).mockResolvedValue(true);
+  mockInstance.checkForUpdate.mockResolvedValue({ updateBundle: download });
+  await ota.checkForOtaUpdate();
+  setAppState('background');
+  jest.advanceTimersByTime(60_000);
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+  setAppState('active');
+  setAppState('active');
+  await flush();
+  expect(download).toHaveBeenCalledTimes(2);
+  expect(mockInstance.reload).not.toHaveBeenCalled();
+});
+
+it.each(['signature', 'storage', 'http'])('does not fast retry a %s failure', async (reason) => {
+  const ota = load();
+  const download = jest
+    .fn()
+    .mockRejectedValue({ code: 'DOWNLOAD_FAILED', userInfo: { stage: 'download', reason } });
+  mockInstance.checkForUpdate.mockResolvedValue({ updateBundle: download });
+  await ota.checkForOtaUpdate();
+  jest.advanceTimersByTime(60_000);
+  expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
 });
 
 describe('update channel', () => {
@@ -217,6 +302,7 @@ it('reloads a forced update only when the user comes back to the app', async () 
   setAppState('active');
   expect(mockInstance.reload).not.toHaveBeenCalled();
   setAppState('background');
+  setAppState('inactive');
   setAppState('active');
   expect(mockInstance.reload).toHaveBeenCalledTimes(1);
 });
