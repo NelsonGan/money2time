@@ -9,11 +9,9 @@
 #   ota-store-builds.sh record <ios|android> <fingerprint> <app version> <build number> <commit>
 #   ota-store-builds.sh latest
 #       one line per platform with a recorded build, "<platform> <app version>
-#       <commit>" of its newest one, for the weekly store build (what changed
-#       since); exit 2 when the database could not be asked.
+#       <commit>" of its newest one.
 #   ota-store-builds.sh versions
-#       every recorded store version, one a line, for the next version
-#       (store-version.sh takes the highest); exit 2 as above.
+#       every recorded store version, one per line.
 #
 # Needs HOT_UPDATER_CLOUDFLARE_API_TOKEN (D1 edit). Talks to the D1 HTTP API with
 # curl, so it needs neither wrangler nor the app's node_modules.

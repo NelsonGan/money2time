@@ -1,6 +1,6 @@
 ---
 name: expo-eas-release
-description: "Release the money2time app via the GitHub Actions pipeline, where every app merge sends an OTA update through HotUpdater to beta (TestFlight) and an hour later to production, and store builds go out every Monday or on dispatch. Use when cutting a release, triggering or debugging the deploy workflow, submitting to TestFlight / App Store / Play, bumping the version, deciding between an update and a store build, or rolling back, promoting, changing the rollout of or disabling an OTA bundle. Releases run only through CI."
+description: "Release the money2time app via the GitHub Actions pipeline, where every app merge sends an OTA update through HotUpdater to beta (TestFlight) and an hour later to production, and store builds go out on every push to main or on dispatch. Use when cutting a release, triggering or debugging the deploy workflow, submitting to TestFlight / App Store / Play, bumping the version, deciding between an update and a store build, or rolling back, promoting, changing the rollout of or disabling an OTA bundle. Releases run only through CI."
 ---
 
 # Expo EAS release (money2time)
@@ -18,15 +18,15 @@ description: "Release the money2time app via the GitHub Actions pipeline, where 
 
 Every step is safe to re-run.
 
-**Store builds** run every Monday 01:00 UTC when the app changed since the last one, or on `gh workflow run deploy.yml -f profile=production -f platform=<ios|android|all>`. `plan` picks the version (`.github/scripts/store-version.sh`: the higher of `version.json` and the last recorded store version with its patch raised) and passes it as `APP_VERSION`. `deploy` uploads iOS to TestFlight and Android to Play's production track, which sends it for review (`releaseStatus: completed`); the user submits iOS for review and publishes both (Play's managed publishing holds an approved build). `register` records each build's fingerprint and version (`ota-store-builds.sh`) and imports it into HotUpdater.
+**Store builds** run on every push to `main`, or on `gh workflow run deploy.yml -f profile=production -f platform=<ios|android|all>`. `store_plan` reads `apps/mobile/version.json` and passes it as `APP_VERSION`. `deploy` uploads iOS to TestFlight and Android to Play's production track, which sends it for review (`releaseStatus: completed`); the user submits iOS for review and publishes both (Play's managed publishing holds an approved build). `register` records each build's fingerprint and version (`ota-store-builds.sh`) and imports it into HotUpdater.
 
 ## What needs a store build
 
-The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any native package, patch, local module in `modules/`, and every file `hot-updater.config.ts` lists in `fingerprint.extraSources`: `app.json`, `app.config.ts`, `eas.json`, `plugins/`, the Firebase files and the icons. The version is not in it: it lives in `version.json`. After such a change run `pnpm exec hot-updater fingerprint create` in `apps/mobile` and commit the file. For a native change the fingerprint can't see, bump `fingerprint.nativeVersion`. A native change stops updates of `main` reaching current store installs until the next store build is released, so suggest merging native pull requests just before Monday, or a store build dispatch right after.
+The fingerprint (`apps/mobile/fingerprint.json`, checked in CI) changes with any native package, patch, local module in `modules/`, and every file `hot-updater.config.ts` lists in `fingerprint.extraSources`: `app.json`, `app.config.ts`, `eas.json`, `plugins/`, the Firebase files and the icons. The version is not in it: it lives in `version.json`. After such a change run `pnpm exec hot-updater fingerprint create` in `apps/mobile` and commit the file. For a native change the fingerprint can't see, bump `fingerprint.nativeVersion`. A native change stops updates of `main` reaching current store installs until the next store build is released, so plan the manual release accordingly.
 
 ## Version
 
-Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncrement`). The patch rises with every store build by itself. For a minor or major release, raise `apps/mobile/version.json` in a pull request; never put `version` back in `app.json` (a fingerprint input).
+Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncrement`). For any release version change, raise `apps/mobile/version.json` in a pull request; never put `version` back in `app.json` (a fingerprint input).
 
 ## OTA bundles (only when asked)
 
@@ -39,7 +39,7 @@ Never touch build numbers: EAS owns them (`appVersionSource: remote` + `autoIncr
 ## When it fails
 
 - `deploy` build fails: read the EAS log in the job output; signing and credentials are managed by EAS (`eas credentials`).
-- Upload rejected: the version or build number is already used on the store, or the `ascAppId` / Play track in `eas.json` is wrong. `register` fails when the binary's version is not the one `plan` chose: check that `APP_VERSION` reaches `app.config.ts`.
+- Upload rejected: the version or build number is already used on the store, or the `ascAppId` / Play track in `eas.json` is wrong. `register` fails when the binary's version is not the one in `version.json`: check that `APP_VERSION` reaches `app.config.ts`.
 - A store rejects an uploaded build: `register` already recorded its fingerprint, so updates target a build nobody has. Fix it and dispatch `profile: production`.
 - `plan` says "no update" on a merge: no uploaded store build has the commit's fingerprint (a native change), so it ships with the next store build. On a dispatch the same fails the run. `fingerprint.json` stale: run `fingerprint create`.
 - `beta` or `promote` fails in `ota-pending.sh`: its error says what phones already have and what to do. `promote` notices that it skipped are expected (see above).

@@ -680,17 +680,17 @@ The app's JavaScript updates over the air through [HotUpdater](https://hot-updat
 
 ### How a release ships
 
-Every merge ships as an update; store builds go out weekly. RiceCal releases the same way.
+Every push to `main` builds both platforms. App changes also follow the independent update process below.
 
-| When                                    | What ships                                                                                                                    | Who it reaches                                          |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)                                                             | TestFlight installs                                     |
-| An hour later                           | The same bundle, promoted to `production` at 100% (`soak`, then `promote`)                                                    | Every App Store and Play install                        |
-| Monday 09:00 (MYT), if the app changed  | Store builds of both platforms with the next version, uploaded: TestFlight, and Play's production track for review (`deploy`) | Nobody until you submit iOS for review and publish them |
-| `deploy.yml` with `profile: production` | The same store builds, now                                                                                                    | Same                                                    |
+| When                                    | What ships                                                                 | Who it reaches                        |
+| --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
+| A merge to `main` that changes the app  | An update on the `beta` channel, minutes after the merge (`beta`)          | TestFlight installs                   |
+| An hour later                           | The same bundle, promoted to `production` at 100% (`soak`, then `promote`) | Every App Store and Play install      |
+| Every push to `main`                    | Upload iOS to TestFlight and Android to Google Play production review      | TestFlight testers and Play reviewers |
+| `deploy.yml` with `profile: production` | Build the selected platforms                                               | Same                                  |
 
 ```sh
-gh workflow run deploy.yml -f profile=production -f platform=all   # store builds now instead of Monday
+gh workflow run deploy.yml -f profile=production -f platform=all   # request both store builds
 gh workflow run deploy.yml -f profile=ota                          # send main as an update again, as a merge does
 ```
 
@@ -718,13 +718,15 @@ gh workflow run deploy.yml -f profile=ota                          # send main a
 
 HotUpdater creates a channel with its first deploy, so before the first update `beta` does not exist; the scripts read a channel the server has not got as empty. A disabled bundle does not count, so dispatching `profile: ota` for a rolled-back commit sends it to beta again (its promotion still sees production had it, and skips). Beta uploads, native imports and pruning share a queue. Promotions have a separate queue and recheck eligibility when they start. Every step is safe to re-run.
 
-**A store build** (Monday's `schedule`, or a dispatch with `profile: production`): `plan` skips a platform whose app has not changed since its last recorded store build (Monday only) and works out the version: the higher of `apps/mobile/version.json` and the newest recorded store build's with its patch raised by one (`.github/scripts/store-version.sh`; 1.10.4 → 1.10.5). For a minor or major release, raise `version.json` in a pull request. The version is passed to the build as `APP_VERSION` and is deliberately not in `app.json`: `app.json` is a fingerprint input, and a weekly version bump there would leave every older version without updates. `deploy` builds, waits for `Checks` and `Lint` and for the Workers, and uploads: iOS to TestFlight, Android to Play's production track, which sends it for review (`releaseStatus: completed` in `eas.json`). Submitting iOS for review and publishing both are yours, in App Store Connect and the Play Console; Play's managed publishing holds an approved build until you publish it. A newer store build of a platform replaces one still building.
+**Store builds** queue per platform on every push to `main`, even when no OTA is possible. A manual `production` run can select one platform or both. Checks and backend deployment must pass before upload. Set the release version manually in `apps/mobile/version.json` before a new release. EAS increments only the internal iOS build number and Android version code. Keep the version out of `app.json` so it stays outside the native fingerprint.
 
-`register` then records each uploaded build for step 1, and fails if the binary's version is not the one `plan` chose. It opens the binary (`deploy` seals it with `.github/keys/store-build-handoff.pem`, since run artifacts of a public repository are downloadable), records its fingerprint and version in the OTA database (`.github/scripts/ota-store-builds.sh`), and imports it into HotUpdater (`native-build import`), which makes its JavaScript the patch base for the first update after a fresh install. If a newer build cuts an older one off during its upload, `register` fails rather than guess whether the store got it, and it fails too when it cannot find the build job at all. HotUpdater 1.2.5 refuses to import this app's Android builds (`AMBIGUOUS_FINGERPRINT`: their dex holds other SHA-256 strings), so an Android install's first update downloads the whole Hermes bundle rather than a patch; assets are still reused.
+Create the iOS release in App Store Connect. Android goes to Google Play's production track for review (`releaseStatus: completed`). Keep managed publishing enabled in Play Console to hold approved changes until you click Publish.
+
+`register` then records each uploaded build for step 1, and fails if the binary's version is not the one in `version.json`. It opens the binary (`deploy` seals it with `.github/keys/store-build-handoff.pem`, since run artifacts of a public repository are downloadable), records its fingerprint and version in the OTA database (`.github/scripts/ota-store-builds.sh`), and imports it into HotUpdater (`native-build import`), which makes its JavaScript the patch base for the first update after a fresh install. If a build is cancelled during its upload, `register` fails rather than guess whether the store got it, and it fails too when it cannot find the build job at all. HotUpdater 1.2.5 refuses to import this app's Android builds (`AMBIGUOUS_FINGERPRINT`: their dex holds other SHA-256 strings), so an Android install's first update downloads the whole Hermes bundle rather than a patch; assets are still reused.
 
 A build counts once it is uploaded, not once it is released: until you release it nobody runs it, and updates to its fingerprint wait for it. If a store rejects it, cut a new one (`profile: production`).
 
-**Planning merges.** JavaScript-only changes can merge any time. A native change (anything that changes `fingerprint.json`) stops updates of `main` from reaching current store installs until the next store build is released, so merge native pull requests just before Monday's build, or dispatch a store build after merging one. To pull something already in production, disable its bundle with `ota.yml` (served within a minute) and merge the revert; once the revert is on beta, promote it with `ota.yml`, which also resumes automatic promotion. If a newer merge's run fails, re-run it: an older merge's promotion steps aside for it, so production waits until it goes through.
+**Planning merges.** JavaScript-only changes can merge any time. A native change (anything that changes `fingerprint.json`) stops updates of `main` from reaching current store installs until the next store build is released. To pull something already in production, disable its bundle with `ota.yml` (served within a minute) and merge the revert; once the revert is on beta, promote it with `ota.yml`, which also resumes automatic promotion. If a newer merge's run fails, re-run it: an older merge's promotion steps aside for it, so production waits until it goes through.
 
 ### What needs a store build
 
