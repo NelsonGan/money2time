@@ -26,12 +26,12 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added the ability to connect AI assistants to Money2Time
-- Added support for multiple receipts and PDFs per transaction
-- Added the option to export all receipts as one ZIP file
-- Added the ability to move transactions to an album in bulk
+    whatsNew: `- Added the option to count transfers as income or expense
+- Added support for live earnings sessions up to 24 hours
+- Reduced stutter when opening Money2Time
+- Fixed slowness on large ledgers and during backups
 
-Time saved is time earned.`,
+Spend your hours as wisely as you spend your money.`,
   },
 
   zh: {
@@ -48,12 +48,12 @@ Time saved is time earned.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增了将 AI 助手连接到 Money2Time 的功能
-- 新增了为每笔交易附加多张收据和多个 PDF 文件的功能
-- 新增了将所有收据导出为一个 ZIP 文件的功能
-- 新增了将交易批量移至相册的功能
+    whatsNew: `- 新增了将转账计入收入或支出的选项
+- 新增了最长 24 小时的实时收入计时支持
+- 减少了打开 Money2Time 时的卡顿
+- 修复了大账本和备份时的卡顿问题
 
-省下的时间就是赚到的时间。`,
+像花钱一样明智地花掉你的时间。`,
   },
 
   de: {
@@ -70,12 +70,12 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Verbindung von KI-Assistenten mit Money2Time hinzugefügt
-- Unterstützung für mehrere Belege und PDFs pro Transaktion hinzugefügt
-- Export aller Belege als eine ZIP-Datei hinzugefügt
-- Möglichkeit hinzugefügt, mehrere Transaktionen auf einmal in ein Album zu verschieben
+    whatsNew: `- Option hinzugefügt, Umbuchungen als Einnahme oder Ausgabe zu zählen
+- Unterstützung für Live-Verdienstsitzungen bis zu 24 Stunden hinzugefügt
+- Ruckeln beim Öffnen von Money2Time verringert
+- Langsamkeit bei großen Büchern und Backups behoben
 
-Gesparte Zeit ist gewonnene Zeit.`,
+Geh mit deinen Stunden so klug um wie mit deinem Geld.`,
   },
 
   fr: {
@@ -92,12 +92,12 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout de la possibilité de connecter des assistants IA à Money2Time
-- Ajout de la prise en charge de plusieurs reçus et PDF par transaction
-- Ajout de l’export de tous les reçus dans un seul fichier ZIP
-- Ajout de la possibilité de déplacer plusieurs transactions à la fois vers un album
+    whatsNew: `- Ajout de l'option permettant de compter les transferts comme revenus ou dépenses
+- Ajout de la prise en charge des sessions de gains en direct jusqu'à 24 heures
+- Réduction des saccades à l'ouverture de Money2Time
+- Correction de la lenteur sur les grands journaux et lors des sauvegardes
 
-Le temps économisé est du temps gagné.`,
+Dépensez vos heures aussi sagement que votre argent.`,
   },
 
   es: {
@@ -114,12 +114,12 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió la opción de conectar asistentes de IA a Money2Time
-- Se añadió la opción de adjuntar varios recibos y PDF por transacción
-- Se añadió la opción de exportar todos los recibos en un solo archivo ZIP
-- Se añadió la opción de mover varias transacciones a un álbum a la vez
+    whatsNew: `- Se añadió la opción de contar las transferencias como ingreso o gasto
+- Se añadió soporte para sesiones de ganancias en vivo de hasta 24 horas
+- Se redujeron los tirones al abrir Money2Time
+- Se corrigió la lentitud en registros grandes y durante las copias de seguridad
 
-El tiempo ahorrado es tiempo ganado.`,
+Invierte tus horas con la misma sabiduría con la que gastas tu dinero.`,
   },
 
   pt: {
@@ -136,12 +136,12 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionada a opção de conectar assistentes de IA ao Money2Time
-- Adicionada a opção de anexar vários recibos e PDFs por transação
-- Adicionada a opção de exportar todos os recibos em um único arquivo ZIP
-- Adicionada a opção de mover várias transações de uma só vez para um álbum
+    whatsNew: `- Adicionada a opção de contar transferências como receita ou despesa
+- Adicionado suporte para sessões de ganhos ao vivo de até 24 horas
+- Reduzidos os engasgos ao abrir o Money2Time
+- Corrigida a lentidão em registros grandes e durante os backups
 
-Tempo poupado é tempo ganho.`,
+Use suas horas com a mesma sabedoria com que gasta seu dinheiro.`,
   },
 
   it: {
@@ -158,12 +158,12 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunta la possibilità di collegare gli assistenti IA a Money2Time
-- Aggiunto il supporto per più ricevute e PDF per transazione
-- Aggiunta l’esportazione di tutte le ricevute in un unico file ZIP
-- Aggiunta la possibilità di spostare più transazioni insieme in un album
+    whatsNew: `- Aggiunta l'opzione per contare i trasferimenti come entrate o spese
+- Aggiunto il supporto per sessioni di guadagno dal vivo fino a 24 ore
+- Ridotti gli scatti all'apertura di Money2Time
+- Risolta la lentezza nei registri grandi e durante i backup
 
-Il tempo risparmiato è tempo guadagnato.`,
+Spendi le tue ore con la stessa saggezza con cui spendi il tuo denaro.`,
   },
 
   nl: {
@@ -180,12 +180,12 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Mogelijkheid toegevoegd om AI-assistenten aan Money2Time te koppelen
-- Ondersteuning voor meerdere bonnen en pdf’s per transactie toegevoegd
-- Optie toegevoegd om alle bonnen als één zipbestand te exporteren
-- Mogelijkheid toegevoegd om meerdere transacties tegelijk naar een album te verplaatsen
+    whatsNew: `- Optie toegevoegd om overboekingen als inkomen of uitgave mee te tellen
+- Ondersteuning voor live-inkomstensessies tot 24 uur toegevoegd
+- Haperingen bij het openen van Money2Time verminderd
+- Traagheid bij grote overzichten en tijdens back-ups opgelost
 
-Bespaarde tijd is gewonnen tijd.`,
+Besteed je uren even verstandig als je geld.`,
   },
 
   ru: {
@@ -202,12 +202,12 @@ Bespaarde tijd is gewonnen tijd.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлена возможность подключать ИИ-ассистентов к Money2Time
-- Добавлена возможность прикреплять к одной операции несколько чеков и PDF-файлов
-- Добавлен экспорт всех чеков в один ZIP-архив
-- Добавлена возможность переносить сразу несколько операций в альбом
+    whatsNew: `- Добавлена возможность учитывать переводы как доход или расход
+- Добавлена поддержка сеансов заработка в реальном времени до 24 часов
+- Уменьшены подтормаживания при открытии Money2Time
+- Исправлена медленная работа с большими журналами и при резервном копировании
 
-Экономя время, мы выигрываем время.`,
+Тратьте свои часы так же разумно, как и свои деньги.`,
   },
 
   ja: {
@@ -224,12 +224,12 @@ Bespaarde tijd is gewonnen tijd.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- AIアシスタントをMoney2Timeに接続できるようにしました
-- 1件の取引に複数のレシートやPDFを添付できるようにしました
-- すべてのレシートを1つのZIPファイルに書き出せるようにしました
-- 複数の取引をまとめてアルバムに移動できるようにしました
+    whatsNew: `- 振替を収入または支出として集計できるオプションを追加しました
+- ライブ収入セッションの最大時間を24時間まで対応しました
+- Money2Timeの起動時のかくつきを軽減しました
+- データ量が多い家計簿やバックアップ時の動作の重さを修正しました
 
-節約した時間は、自分のために使える時間です。`,
+お金を使うのと同じくらい賢く時間を使いましょう。`,
   },
 
   ko: {
@@ -246,12 +246,12 @@ Bespaarde tijd is gewonnen tijd.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- AI 어시스턴트를 Money2Time에 연결하는 기능을 추가했습니다
-- 거래 한 건에 여러 영수증과 PDF를 첨부할 수 있도록 했습니다
-- 모든 영수증을 ZIP 파일 하나로 내보내는 기능을 추가했습니다
-- 여러 거래를 한 번에 앨범으로 옮기는 기능을 추가했습니다
+    whatsNew: `- 이체를 수입이나 지출로 집계하는 옵션을 추가했습니다
+- 실시간 수입 세션을 최대 24시간까지 지원하도록 했습니다
+- Money2Time을 열 때의 버벅임을 줄였습니다
+- 거래가 많은 가계부와 백업 중 느려짐 현상을 수정했습니다
 
-아낀 시간만큼 내 시간이 늘어납니다.`,
+돈을 쓰듯 시간도 현명하게 쓰세요.`,
   },
 
   hi: {
@@ -268,12 +268,12 @@ Bespaarde tijd is gewonnen tijd.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- AI असिस्टेंट को Money2Time से जोड़ने की सुविधा जोड़ी गई
-- एक लेन-देन में कई रसीदें और PDF जोड़ने की सुविधा जोड़ी गई
-- सभी रसीदों को एक ZIP फ़ाइल में एक्सपोर्ट करने की सुविधा जोड़ी गई
-- कई लेन-देन एक साथ किसी एल्बम में ले जाने की सुविधा जोड़ी गई
+    whatsNew: `- ट्रांसफ़र को आय या खर्च के रूप में गिनने का विकल्प जोड़ा गया
+- 24 घंटे तक के लाइव कमाई सेशन के लिए समर्थन जोड़ा गया
+- Money2Time खोलते समय होने वाली अटकन कम की गई
+- बड़े खाते और बैकअप के दौरान धीमेपन की समस्या ठीक की गई
 
-बचाया हुआ समय ही कमाया हुआ समय है।`,
+अपने घंटे भी उतनी ही समझदारी से खर्च करें जितना अपना पैसा।`,
   },
 
   id: {
@@ -290,12 +290,12 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan opsi untuk menghubungkan asisten AI ke Money2Time
-- Menambahkan dukungan untuk beberapa struk dan PDF per transaksi
-- Menambahkan opsi untuk mengekspor semua struk dalam satu file ZIP
-- Menambahkan opsi untuk memindahkan beberapa transaksi sekaligus ke album
+    whatsNew: `- Menambahkan opsi untuk menghitung transfer sebagai pemasukan atau pengeluaran
+- Menambahkan dukungan sesi penghasilan langsung hingga 24 jam
+- Mengurangi tersendat saat membuka Money2Time
+- Memperbaiki kelambatan pada catatan besar dan saat pencadangan
 
-Waktu yang dihemat adalah waktu yang kita peroleh.`,
+Gunakan waktu Anda sebijak Anda membelanjakan uang.`,
   },
 
   tr: {
@@ -312,12 +312,12 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Yapay zekâ asistanlarını Money2Time’a bağlama özelliği eklendi
-- Bir işleme birden fazla fiş ve PDF ekleme özelliği eklendi
-- Tüm fişleri tek bir ZIP dosyası olarak dışa aktarma seçeneği eklendi
-- İşlemleri toplu olarak bir albüme taşıma özelliği eklendi
+    whatsNew: `- Transferleri gelir veya gider olarak sayma seçeneği eklendi
+- 24 saate kadar canlı kazanç oturumu desteği eklendi
+- Money2Time açılırken yaşanan takılmalar azaltıldı
+- Büyük defterlerde ve yedekleme sırasındaki yavaşlık giderildi
 
-Tasarruf edilen zaman kazanılan zamandır.`,
+Saatlerini de paran kadar akıllıca harca.`,
   },
 
   vi: {
@@ -334,12 +334,12 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm khả năng kết nối trợ lý AI với Money2Time
-- Thêm khả năng đính kèm nhiều hóa đơn và tệp PDF cho mỗi giao dịch
-- Thêm tùy chọn xuất tất cả hóa đơn thành một tệp ZIP
-- Thêm khả năng chuyển nhiều giao dịch cùng lúc vào một album
+    whatsNew: `- Thêm tùy chọn tính chuyển khoản là thu nhập hoặc chi tiêu
+- Thêm hỗ trợ phiên thu nhập trực tiếp lên đến 24 giờ
+- Giảm giật lag khi mở Money2Time
+- Khắc phục tình trạng chậm với sổ lớn và khi sao lưu
 
-Thời gian tiết kiệm được là thời gian ta có thêm.`,
+Hãy dùng từng giờ của bạn khôn ngoan như cách bạn tiêu tiền.`,
   },
 
   th: {
@@ -356,12 +356,12 @@ Thời gian tiết kiệm được là thời gian ta có thêm.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มความสามารถในการเชื่อมต่อผู้ช่วย AI กับ Money2Time
-- เพิ่มความสามารถในการแนบใบเสร็จและไฟล์ PDF หลายไฟล์ต่อรายการ
-- เพิ่มตัวเลือกส่งออกใบเสร็จทั้งหมดเป็นไฟล์ ZIP ไฟล์เดียว
-- เพิ่มความสามารถในการย้ายหลายรายการไปยังอัลบั้มพร้อมกัน
+    whatsNew: `- เพิ่มตัวเลือกให้นับการโอนเป็นรายรับหรือรายจ่ายได้
+- เพิ่มการรองรับเซสชันรายได้แบบสดได้นานสูงสุด 24 ชั่วโมง
+- ลดอาการกระตุกเมื่อเปิด Money2Time
+- แก้ไขปัญหาความช้าในสมุดบัญชีขนาดใหญ่และระหว่างการสำรองข้อมูล
 
-เวลาที่ประหยัดได้คือเวลาที่เราได้คืนมา`,
+ใช้เวลาของคุณอย่างชาญฉลาดพอ ๆ กับที่คุณใช้เงิน`,
   },
 
   pl: {
@@ -378,12 +378,12 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano możliwość łączenia asystentów AI z Money2Time
-- Dodano możliwość dołączania wielu paragonów i plików PDF do jednej transakcji
-- Dodano eksport wszystkich paragonów do jednego pliku ZIP
-- Dodano możliwość przenoszenia wielu transakcji naraz do albumu
+    whatsNew: `- Dodano opcję wliczania przelewów jako przychód lub wydatek
+- Dodano obsługę sesji zarobków na żywo do 24 godzin
+- Zmniejszono przycinanie przy otwieraniu Money2Time
+- Naprawiono spowolnienia przy dużych księgach i podczas kopii zapasowych
 
-Zaoszczędzony czas to zyskany czas.`,
+Wydawaj swoje godziny równie mądrze jak pieniądze.`,
   },
 
   uk: {
@@ -400,12 +400,12 @@ Zaoszczędzony czas to zyskany czas.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано можливість підключати ШІ-асистентів до Money2Time
-- Додано можливість прикріплювати кілька чеків і PDF-файлів до однієї операції
-- Додано експорт усіх чеків в один ZIP-архів
-- Додано можливість переносити кілька операцій до альбому одночасно
+    whatsNew: `- Додано можливість враховувати перекази як дохід або витрату
+- Додано підтримку сеансів заробітку наживо до 24 годин
+- Зменшено підгальмовування під час відкриття Money2Time
+- Виправлено сповільнення у великих журналах та під час резервного копіювання
 
-Заощаджений час дає нам більше часу для себе.`,
+Витрачай свої години так само розумно, як і свої гроші.`,
   },
 
   sv: {
@@ -422,12 +422,12 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till möjligheten att ansluta AI-assistenter till Money2Time
-- Lade till stöd för flera kvitton och PDF-filer per transaktion
-- Lade till möjligheten att exportera alla kvitton som en enda zip-fil
-- Lade till möjligheten att flytta flera transaktioner samtidigt till ett album
+    whatsNew: `- Lade till valet att räkna överföringar som inkomst eller utgift
+- Lade till stöd för direktsända intäktspass på upp till 24 timmar
+- Minskade hackighet när Money2Time öppnas
+- Åtgärdade långsamhet i stora kassaböcker och vid säkerhetskopiering
 
-Sparad tid är vunnen tid.`,
+Använd dina timmar lika klokt som du använder dina pengar.`,
   },
 
   nb: {
@@ -444,12 +444,12 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til muligheten for å koble KI-assistenter til Money2Time
-- La til støtte for flere kvitteringer og PDF-filer per transaksjon
-- La til muligheten for å eksportere alle kvitteringer som én ZIP-fil
-- La til muligheten for å flytte flere transaksjoner til et album samtidig
+    whatsNew: `- La til valget om å telle overføringer som inntekt eller utgift
+- La til støtte for økter med sanntidsinntekt opptil 24 timer
+- Reduserte hakking når Money2Time åpnes
+- Rettet treghet i store regnskap og under sikkerhetskopiering
 
-Spart tid er vunnet tid.`,
+Bruk timene dine like klokt som du bruker pengene dine.`,
   },
 
   da: {
@@ -466,12 +466,12 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede mulighed for at forbinde AI-assistenter med Money2Time
-- Tilføjede understøttelse af flere kvitteringer og PDF-filer pr. transaktion
-- Tilføjede mulighed for at eksportere alle kvitteringer som én ZIP-fil
-- Tilføjede mulighed for at flytte flere transaktioner til et album på én gang
+    whatsNew: `- Tilføjede muligheden for at tælle overførsler som indtægt eller udgift
+- Tilføjede understøttelse af live-indtjeningssessioner op til 24 timer
+- Reducerede hakken ved åbning af Money2Time
+- Rettede langsommelighed i store regnskaber og under sikkerhedskopiering
 
-Sparet tid er vundet tid.`,
+Brug dine timer lige så klogt, som du bruger dine penge.`,
   },
 
   ms: {
@@ -488,12 +488,12 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah pilihan untuk menyambungkan pembantu AI ke Money2Time
-- Menambah sokongan untuk beberapa resit dan fail PDF bagi setiap transaksi
-- Menambah pilihan untuk mengeksport semua resit dalam satu fail ZIP
-- Menambah keupayaan untuk memindahkan beberapa transaksi serentak ke album
+    whatsNew: `- Menambah pilihan untuk mengira pemindahan sebagai pendapatan atau perbelanjaan
+- Menambah sokongan untuk sesi pendapatan langsung sehingga 24 jam
+- Mengurangkan tersangkut semasa membuka Money2Time
+- Membaiki masalah perlahan pada lejar besar dan semasa sandaran
 
-Masa yang dijimatkan ialah masa yang kita peroleh kembali.`,
+Belanjakan jam anda sebijak anda membelanjakan wang anda.`,
   },
 
   fil: {
@@ -510,12 +510,12 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng opsyong ikonekta ang mga AI assistant sa Money2Time
-- Nagdagdag ng suporta para sa maraming resibo at PDF sa bawat transaksyon
-- Nagdagdag ng opsyong i-export ang lahat ng resibo sa isang ZIP file
-- Nagdagdag ng opsyong ilipat ang maraming transaksyon sa isang album nang sabay-sabay
+    whatsNew: `- Nagdagdag ng opsyong bilangin ang mga transfer bilang kita o gastos
+- Nagdagdag ng suporta para sa live earnings session hanggang 24 na oras
+- Binawasan ang pagka-lag kapag binubuksan ang Money2Time
+- Inayos ang kabagalan sa malalaking ledger at habang nagba-backup
 
-Ang oras na natipid ay oras na nadagdag sa iyo.`,
+Gamitin ang iyong oras nang kasing-talino ng paggastos mo ng pera.`,
   },
 
 };
