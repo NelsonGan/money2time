@@ -10,9 +10,9 @@
  *
  * - the first check waits until the app has been up a while
  *   (FIRST_CHECK_DELAY_MS), so it never competes with startup;
- * - later checks run when the app returns to the foreground, at most once per
- *   FOREGROUND_CHECK_INTERVAL_MS;
- * - a found update downloads in the background and runs at the next cold
+ * - later checks run on return to the foreground, plus one early retry
+ *   for an interrupted download. Checks and downloads start only while active;
+ * - a found update downloads without blocking and runs at the next cold
  *   start. Only a bundle deployed with force update reloads sooner, and then
  *   only when the user comes back to the app, never in the middle of a task.
  *
@@ -47,8 +47,9 @@ const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
 /** How long after the first render the first check waits. */
 export const FIRST_CHECK_DELAY_MS = 15_000;
-/** The least time between two checks started by coming back to the app. */
+/** Usual interval for foreground checks, except for one network retry. */
 export const FOREGROUND_CHECK_INTERVAL_MS = 30 * 60_000;
+const DOWNLOAD_RETRY_MS = 30_000;
 
 const API_KEY = process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY?.trim() ?? '';
 
@@ -178,11 +179,34 @@ export function updateChannel(instance: HotUpdaterInstance): string | undefined 
 let checking: Promise<void> | null = null;
 /** No check starts before this: startOtaUpdates() sets it to the first check. */
 let nextCheckAt = Number.POSITIVE_INFINITY;
+let nextIsRetry = false;
+let checkTimer: ReturnType<typeof setTimeout> | null = null;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
 let started = false;
 
-async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
+// iOS can suspend the app between the catalog request and the download.
+// Recheck on return rather than keeping a stale selection or spending the
+// normal half-hour interval on a transfer we never started.
+function deferIfInactive(isRetry: boolean): boolean {
+  if (AppState.currentState === 'active') return false;
+  nextCheckAt = 0;
+  nextIsRetry = isRetry;
+  return true;
+}
+
+// The timer measures elapsed time. A wall-clock change must not swallow
+// the check. If inactive when it fires, the check stays due on return.
+function scheduleCheck(delay: number): void {
+  nextCheckAt = Date.now() + delay;
+  checkTimer = setTimeout(() => {
+    checkTimer = null;
+    nextCheckAt = 0;
+    void checkForOtaUpdate();
+  }, delay);
+}
+
+async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
   const channel = updateChannel(instance);
   // HotUpdater refuses to check another channel while the install is switched
@@ -191,14 +215,28 @@ async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
   // check below replaces with the production update, if there is one.
   if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
     await instance.resetChannel();
+    if (deferIfInactive(isRetry)) return;
   }
   const update = await instance.checkForUpdate({
     updateStrategy: OTA_UPDATE_STRATEGY,
     ...(channel ? { channel } : {}),
   });
   // null: nothing to do, or a failure onError already reported.
-  if (!update) return;
-  const staged = await update.updateBundle();
+  if (deferIfInactive(isRetry) || !update) return;
+  let staged: boolean;
+  try {
+    staged = await update.updateBundle();
+  } catch (error) {
+    // The SDK also uses DOWNLOAD_FAILED for storage and protocol errors.
+    // Only its native network classification earns a single early retry.
+    const info = (error as { userInfo?: { stage?: string; reason?: string } } | null)?.userInfo;
+    if (!isRetry && info?.stage === 'download' && info.reason === 'network') {
+      nextIsRetry = true;
+      scheduleCheck(DOWNLOAD_RETRY_MS);
+    }
+    report(error, { stage: 'download', bundle_id: update.id });
+    return;
+  }
   if (!staged) {
     report(new Error('OTA update could not be prepared'), {
       stage: 'download',
@@ -215,8 +253,15 @@ async function checkAndStage(instance: HotUpdaterInstance): Promise<void> {
 
 /** Starts a check unless one is running; never throws. */
 export function checkForOtaUpdate(): Promise<void> {
-  if (IS_DEVELOPMENT || !API_KEY || !hotUpdater) return Promise.resolve();
-  checking ??= checkAndStage(hotUpdater)
+  if (checking) return checking;
+  if (IS_DEVELOPMENT || !API_KEY || !hotUpdater || AppState.currentState !== 'active') {
+    return Promise.resolve();
+  }
+  if (checkTimer !== null) clearTimeout(checkTimer);
+  checkTimer = null;
+  const isRetry = nextIsRetry;
+  nextIsRetry = false;
+  checking = checkAndStage(hotUpdater, isRetry)
     .catch((error: unknown) => report(error, { stage: 'check' }))
     .finally(() => {
       checking = null;
@@ -224,13 +269,15 @@ export function checkForOtaUpdate(): Promise<void> {
   return checking;
 }
 
-let previousAppState: string | null = AppState.currentState ?? null;
+let wasBackgrounded = AppState.currentState === 'background';
 
 function handleAppStateChange(next: AppStateStatus): void {
-  const returned = previousAppState === 'background' && next === 'active';
-  previousAppState = next;
-  if (!returned) return;
-  if (reloadOnReturn && hotUpdater) {
+  if (next === 'background') wasBackgrounded = true;
+  if (next !== 'active') return;
+  // iOS can pass through inactive on its way back from the background.
+  const returned = wasBackgrounded;
+  wasBackgrounded = false;
+  if (returned && reloadOnReturn && hotUpdater) {
     reloadOnReturn = false;
     hotUpdater.reload().catch((error: unknown) => report(error, { stage: 'reload' }));
     return;
@@ -251,11 +298,6 @@ export function startOtaUpdates(): void {
     });
     return;
   }
-  // The first check, and the earliest one coming back to the app may start.
-  // A check that ran since (from a foreground) pushes nextCheckAt on.
-  nextCheckAt = Date.now() + FIRST_CHECK_DELAY_MS;
-  setTimeout(() => {
-    if (Date.now() >= nextCheckAt) void checkForOtaUpdate();
-  }, FIRST_CHECK_DELAY_MS);
+  scheduleCheck(FIRST_CHECK_DELAY_MS);
   AppState.addEventListener('change', handleAppStateChange);
 }

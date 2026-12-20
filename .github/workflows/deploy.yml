@@ -1044,9 +1044,9 @@ jobs:
       # errors before reporting. The row is written only when the binary
       # carries fingerprint.json's fingerprint.
       # The registry import only adds the patch base for the first OTA after
-      # a fresh install, so its failure (always on Android: the dex holds other
-      # SHA-256 strings beside the fingerprint; on iOS a network or R2 error)
-      # only warns.
+      # a fresh install, so a failed import only warns. The dry run keeps
+      # every fingerprint candidate. The import selects the one verified
+      # below, even when the Android dex also holds other SHA-256 strings.
       - name: Register the store build
         if: steps.artifact.outputs.found == 'true'
         env:
@@ -1080,7 +1080,8 @@ jobs:
           fi
           ../../.github/scripts/ota-store-builds.sh record "$PLATFORM" "$fingerprint" \
             "$(jq -r '.appVersion // ""' <<<"$artifact")" "$(jq -r '.buildNumber // ""' <<<"$artifact")" "$GITHUB_SHA" || exit 1
-          if ! pnpm exec hot-updater native-build import "$file" --channel production --json > import.json; then
+          if ! HOT_UPDATER_IMPORT_FINGERPRINT="$fingerprint" node --import ../../.github/scripts/ota-store-base.mjs \
+            ./node_modules/hot-updater/dist/index.mjs native-build import "$file" --channel production --json > import.json; then
             problems=$(sed -n '/^{/,$p' import.json | tail -n 1 | jq -r '[.problems[]?.code] | join(", ")' 2>/dev/null)
             echo "::warning::HotUpdater did not import the $PLATFORM build (${problems:-see the log}); its first OTA downloads the whole bundle instead of a patch."
             tail -n 5 import.json

@@ -37,8 +37,8 @@ fi
 current=$(jq -r ".${platform}.hash // empty" fingerprint.json)
 
 # The record of submitted store builds (ota-store-builds.sh). Only it counts:
-# HotUpdater's own registry also holds imported test and QA builds, and cannot
-# import this app's Android builds at all.
+# HotUpdater's own registry also holds imported test and QA builds, and a
+# failed patch-base import does not undo a successful store submission.
 "$(dirname "$0")/ota-store-builds.sh" has "$platform" "$current"
 case $? in
   0) echo "Fingerprint $current shipped in that store build: OTA." >&2; echo ota ;;
