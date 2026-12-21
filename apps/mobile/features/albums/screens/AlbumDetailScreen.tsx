@@ -163,6 +163,7 @@ const HEADER_FADE_DISTANCE = 56;
 const FAB_BOTTOM_GAP = 12;
 /** "Everyone" in the Insights tab's member filter. */
 const EVERYONE = 'everyone';
+const SELF: BreakdownMember = { kind: 'self' };
 
 interface AlbumDetailScreenProps {
   albumId: string;
@@ -250,13 +251,13 @@ export function AlbumDetailScreen({
   const showActivity = group.share !== null;
   // A shared album's entries are filed under its own categories.
   const groupCategories = useAlbumCategories(group.share ? albumId : null);
-  const albumEntryIds = useMemo(
-    () => new Set(albumTransactions.map((t) => t.id)),
+  const transactionById = useMemo(
+    () => new Map(albumTransactions.map((t) => [t.id, t])),
     [albumTransactions],
   );
   // A shared album's bills, for its Transactions tab's rows (who paid each
   // and what it is to the user) and its Breakdown.
-  const albumBills = useSharedAlbumBills(album, group, albumEntryIds, groupCategories);
+  const albumBills = useSharedAlbumBills(album, group, transactionById, groupCategories);
   const {
     bills: sharedBills,
     allBills: allSharedBills,
@@ -268,6 +269,7 @@ export function AlbumDetailScreen({
     othersBillsCounted,
     breakdownRow,
     breakdownValue,
+    comparisonValue,
     ownShareOf,
     subtotalNet,
     rateTable: albumRateTable,
@@ -495,8 +497,8 @@ export function AlbumDetailScreen({
   // The entries the Insights tab counts: expenses, as spending (those with no
   // category on a row of their own), as the album's line in Insights. A
   // shared album instead counts every bill by the group's shares, the ones
-  // the user is not on too, so it reads the same on every phone (Insights
-  // keeps the user's own entries); what a payment on a bill moved is already
+  // the user is not on too. Personal amounts use the ledger when it covers
+  // the share exactly. What a payment on a bill moved is already
   // in its shares. A group bill counts whatever the user's own reimbursement
   // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
@@ -522,7 +524,10 @@ export function AlbumDetailScreen({
     [billShares, breakdownCandidates, group.available, group.people, me.name],
   );
   const breakdownMember =
-    memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null;
+    // A shared trip with only my bills has no member picker yet.
+    breakdownMemberKey === 'self' && billShares
+      ? SELF
+      : (memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null);
   // Whose spending the Insights tab shows, once a bill in it is split: one line
   // that opens a sheet of the choices, however many people the album has.
   const memberChoices = useMemo<BreakdownMemberChoice[]>(
@@ -619,6 +624,14 @@ export function AlbumDetailScreen({
         : albumTransactions,
     [albumTransactions, group.share, othersBills, paymentRows],
   );
+  // The ledger entry may hold just the unpaid part. Display the same full
+  // share as Insights without changing the entry used for edits or debts.
+  const visibleTransactions = useMemo(() => {
+    if (!billShares || billView !== 'share') return listedTransactions;
+    return listedTransactions.map((entry) =>
+      billShares.has(entry.id) ? (breakdownRow(entry, SELF) ?? entry) : entry,
+    );
+  }, [billShares, billView, breakdownRow, listedTransactions]);
   // Where each payment the user is part of reached or left their accounts,
   // which its row names (and the sheet starts on when it is changed).
   const paymentSideById = useMemo(() => {
@@ -791,7 +804,7 @@ export function AlbumDetailScreen({
               }
               return null;
             },
-            entryValueFor,
+            comparisonValue,
             // Someone who left and is no option (no share of any bill, or a
             // current member has their name) gets a row of their own.
             (memberId) => albumBills.names.get(memberId) || I18n.t('transactions.settleUp.someone'),
@@ -806,6 +819,7 @@ export function AlbumDetailScreen({
   }, [
     albumBills.names,
     breakdownCandidates,
+    comparisonValue,
     entryValueFor,
     group.self,
     group.share,
@@ -938,10 +952,6 @@ export function AlbumDetailScreen({
 
   const isSelectionMode = selectedTransactionIds.length > 0;
   const selectedTransactionCount = selectedTransactionIds.length;
-  const transactionById = useMemo(
-    () => new Map(albumTransactions.map((t) => [t.id, t])),
-    [albumTransactions],
-  );
   const clearSelection = useCallback(() => setSelectedTransactionIds([]), []);
   // A shared album takes no entries made elsewhere: only bills made in it,
   // split with its members. So no picking existing transactions, and no
@@ -1012,9 +1022,10 @@ export function AlbumDetailScreen({
         toggleSelection(transaction.id);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(transactionById.get(transaction.id) ?? transaction);
     },
     [
+      transactionById,
       isFrozen,
       isSelectionMode,
       onOpenTransaction,
@@ -1055,10 +1066,14 @@ export function AlbumDetailScreen({
     let total = 0;
     selectedTransactionIds.forEach((id) => {
       const t = transactionById.get(id);
-      if (t) total += displayValue(t);
+      if (!t) return;
+      total +=
+        billView === 'share' && billShares?.has(id)
+          ? (entryValueFor(t, SELF) ?? 0)
+          : displayValue(t);
     });
     return total;
-  }, [displayValue, selectedTransactionIds, transactionById]);
+  }, [billShares, billView, displayValue, entryValueFor, selectedTransactionIds, transactionById]);
   // The album the bulk edit can move the selection into (none of a group's).
   const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, transactionById);
   const applyBulkAlbum = bulkAlbum.apply;
@@ -1424,7 +1439,7 @@ export function AlbumDetailScreen({
       <GroupPaymentSidesContext.Provider value={paymentSides}>
         <AlbumBillViewContext.Provider value={billView}>
           <ActivityTransactionList
-            transactions={listedTransactions}
+            transactions={visibleTransactions}
             {...(billSides && billView === 'share'
               ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
               : { subtotalNet })}

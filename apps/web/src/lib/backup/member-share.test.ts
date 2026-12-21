@@ -127,3 +127,23 @@ test("a group uses the album quote for half-sen rounding and never assumes an un
   assert.equal(convert(100, "JPY"), null);
   assert.equal(groupBillConverter("MYR", null)(10170, "VND"), null);
 });
+
+test("my share keeps the ledger conversion, including separately priced part payments", () => {
+  const saved = (id: string, originalAmount: number, amount: number) =>
+    ({ id, originalAmount, amount, savedReportingAmount: amount, currency: "VND", type: "expense", hours: amount / 20, spending: true });
+  const bills = new Map([["bill", { amount: 120000, shares: [{ memberId: "me", amount: 60000 }, { memberId: "friend", amount: 60000 }], deleted: false }]]);
+  const splits = new Map([["bill", [{ id: "part", transaction_id: "bill", amount: 0, share_amount: 20000, part_of_split_id: "payer", paid_transaction_id: "bill:x:p", paid_at: "2026-12-13" }]]]);
+  const rows = (entries: ReturnType<typeof saved>[], member: string | null = "me") =>
+    groupBreakdownTransactions(entries, [], bills, splits, member, "me", (share) => share / 6000, (amount) => amount / 20);
+  const mine = saved("bill", 60000, 9.68);
+  assert.deepEqual(rows([mine]), [mine]);
+  assert.equal(rows([mine], "friend")[0].amount, 10);
+  assert.equal(rows([mine], null)[0].amount, 20);
+  assert.equal(rows([saved("bill", 120000, 19.36)])[0].amount, 10);
+  const remaining = saved("bill", 40000, 6.45);
+  assert.equal(rows([remaining])[0].amount, 10);
+  const paid = rows([remaining, saved("bill:x:p", 20000, 3.25)]);
+  assert.equal(paid.length, 1);
+  assert.equal(paid[0].amount, 9.7);
+  assert.equal(paid[0].hours, 9.7 / 20);
+});

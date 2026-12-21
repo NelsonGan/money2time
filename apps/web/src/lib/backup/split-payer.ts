@@ -19,6 +19,7 @@ export type PayerSplit = {
   amount: number;
   is_self?: number | boolean | null;
   paid_at?: string | null;
+  paid_transaction_id?: string | null;
   part_of_split_id?: string | null;
   is_payer?: number | boolean | null;
   share_amount?: number | null;
