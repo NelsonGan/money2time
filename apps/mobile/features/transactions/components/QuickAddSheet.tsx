@@ -60,7 +60,8 @@ import {
 import { perfInteraction } from '~/utils/perfTrace';
 
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
-import { activeTag, extractTags, suggestedTags } from '../lib/tags';
+import { activeTag, extractTags } from '../lib/tags';
+import { applyTagSuggestion, entryTagSuggestions } from '../lib/tagSuggestions';
 import { matchCategoryByKeywords } from '../utils/categoryKeywords';
 import { categorizeFromHistory } from '../utils/historyCategorizer';
 import { parseTaggedQuickInput, replaceNoteInQuickInput } from '../utils/parseQuickInput';
@@ -525,16 +526,6 @@ export function QuickAddSheet({
   const parsedLive = useMemo(() => parseTaggedQuickInput(text), [text]);
   const fragment = activeTag(text);
   const typingTag = fragment !== null;
-  const tagChoices = useMemo(
-    () => (typingTag ? suggestedTags(transactions) : []),
-    [transactions, typingTag],
-  );
-  const suggestions = useMemo(() => {
-    if (!fragment) return noteSuggestions;
-    const prefix = fragment.normalize().toLowerCase();
-    const selected = new Set(parsedLive.tags?.split(' '));
-    return tagChoices.filter((tag) => tag.startsWith(prefix) && !selected.has(tag)).slice(0, 8);
-  }, [fragment, noteSuggestions, parsedLive.tags, tagChoices]);
   const parsedSettled = useMemo(() => parseTaggedQuickInput(settledText), [settledText]);
 
   // Clear manual category override once the user types over the description
@@ -639,6 +630,34 @@ export function QuickAddSheet({
   const effectiveAccountId = accountId ?? inferredAccountId ?? defaultAccountId;
 
   const manualCategoryId = manualCategoryByType[type] ?? null;
+  // Wait for the same pause as category inference before scanning the ledger.
+  // Typing # requests immediate completion, even without a note or price.
+  const suggestionNote =
+    typingTag || (parsedLive.amount && parsedLive.note && parsedLive.note === parsedSettled.note)
+      ? parsedLive.note
+      : null;
+  const suggestionCategoryId = typingTag ? (manualCategoryId ?? inferredCategoryId) : null;
+  const tagChoices = useMemo(
+    () =>
+      isClosing || suggestionNote === null
+        ? []
+        : entryTagSuggestions(
+            transactions,
+            { type, note: suggestionNote, categoryId: suggestionCategoryId },
+            typingTag ? 'all' : 'titles',
+          ),
+    [isClosing, suggestionNote, suggestionCategoryId, transactions, type, typingTag],
+  );
+  const suggestions = useMemo(() => {
+    const prefix = fragment?.normalize().toLowerCase() ?? '';
+    const selected = new Set(parsedLive.tags?.split(' '));
+    const tags = tagChoices
+      .filter((tag) => tag.startsWith(prefix) && !selected.has(tag))
+      .slice(0, fragment ? 8 : 2);
+    const chips = tags.map((label) => ({ label, isTag: true }));
+    if (!fragment) chips.push(...noteSuggestions.map((label) => ({ label, isTag: false })));
+    return chips;
+  }, [fragment, noteSuggestions, parsedLive.tags, tagChoices]);
   const activeCategoryId = manualCategoryId ?? inferredCategoryId ?? fallbackCategory?.id ?? null;
   const activeCategory = useMemo(
     () => categories.find((category) => category.id === activeCategoryId) ?? null,
@@ -745,10 +764,10 @@ export function QuickAddSheet({
   );
 
   const handleSuggestionPress = useCallback(
-    (suggestion: string) => {
+    (suggestion: string, isTag: boolean) => {
       void triggerHaptic('selection');
-      if (fragment) {
-        setText(text.slice(0, -fragment.length) + suggestion + ' ');
+      if (isTag) {
+        setText(applyTagSuggestion(text, suggestion));
         return;
       }
       const nextText = replaceNoteInQuickInput(text, suggestion);
@@ -771,7 +790,7 @@ export function QuickAddSheet({
         }
       }
     },
-    [text, type, fragment],
+    [text, type],
   );
 
   const refocusInput = useCallback(() => {
@@ -1047,10 +1066,10 @@ export function QuickAddSheet({
                       contentContainerStyle={styles.suggestionStrip}
                       style={styles.suggestionInline}
                     >
-                      {suggestions.map((suggestion) => (
+                      {suggestions.map(({ label, isTag }) => (
                         <Pressable
-                          key={suggestion}
-                          onPress={() => handleSuggestionPress(suggestion)}
+                          key={label}
+                          onPress={() => handleSuggestionPress(label, isTag)}
                           style={[
                             styles.suggestionChip,
                             {
@@ -1060,12 +1079,12 @@ export function QuickAddSheet({
                           ]}
                           hitSlop={4}
                         >
-                          {!typingTag ? <History size={10} color={themeColors.primary} /> : null}
+                          {!isTag ? <History size={10} color={themeColors.primary} /> : null}
                           <Text
                             style={[styles.suggestionChipText, { color: themeColors.text }]}
                             numberOfLines={1}
                           >
-                            {suggestion}
+                            {label}
                           </Text>
                         </Pressable>
                       ))}

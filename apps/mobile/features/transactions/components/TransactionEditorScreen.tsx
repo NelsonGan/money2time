@@ -441,6 +441,7 @@ function selfSplitRow(
 /** How long a sheet takes to fade out before the next modal can open over it. */
 const MODAL_HANDOFF_MS = 320;
 interface TransactionEditorInitialValues {
+  id?: string;
   albumGroupId?: string | null;
   type: TransactionType;
   amount: string;
@@ -5787,7 +5788,22 @@ export function TransactionEditorScreen({
                       { color: themeColors.text },
                     ]}
                   />
-                  <TagPicker value={tags} onChange={setTags} />
+                  <TagPicker
+                    value={tags}
+                    onChange={setTags}
+                    type={type}
+                    note={note}
+                    categoryId={
+                      isTransferType
+                        ? transferCounted
+                          ? transferCategoryId
+                          : null
+                        : isBalanceAdjustmentType
+                          ? null
+                          : categoryId
+                    }
+                    editingId={initialValues?.id}
+                  />
                 </View>
                 {albumNote ? (
                   <>

@@ -691,6 +691,7 @@ function TransactionEditor({
             : undefined
         }
         initialValues={{
+          id: transaction.id,
           albumGroupId: transaction.albumGroupId,
           type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
           // A bill a friend paid is edited whole; the expense is the user's share.

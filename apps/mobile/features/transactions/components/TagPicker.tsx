@@ -9,9 +9,11 @@ import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
 import { useTransactions } from '~/context/AppContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import type { TransactionType } from '~/types';
 import { FONT } from '~/utils/fonts';
 
-import { suggestedTags, tagsFromInput, toggleTag } from '../lib/tags';
+import { tagsFromInput, toggleTag } from '../lib/tags';
+import { entryTagSuggestions } from '../lib/tagSuggestions';
 
 export function TagChip({
   tag,
@@ -44,9 +46,17 @@ export function TagChip({
 }
 
 export function TagPicker({
+  type,
+  note,
+  categoryId,
+  editingId,
   value,
   onChange,
 }: {
+  type: TransactionType;
+  note: string;
+  categoryId: string | null;
+  editingId?: string;
   value: string | null;
   onChange: (tags: string | null) => void;
 }) {
@@ -57,8 +67,8 @@ export function TagPicker({
   const insets = useSafeAreaInsets();
   const selected = value?.split(' ') ?? [];
   const choices = useMemo(
-    () => (visible ? suggestedTags(transactions) : []),
-    [visible, transactions],
+    () => (visible ? entryTagSuggestions(transactions, { type, note, categoryId, editingId }) : []),
+    [visible, transactions, type, note, categoryId, editingId],
   );
   const candidates = tagsFromInput(query);
   const invalid = !!query.trim() && !candidates.length;
