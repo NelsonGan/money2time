@@ -46,6 +46,9 @@ export function suggestedTags(rows: readonly Tagged[]) {
   return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
 }
 
+/** Maximum unselected suggested tag chips shown inline before the "+N" All Tags pill. */
+export const TOP_SUGGESTED_TAGS = 6;
+
 /**
  * Order tag filter chips: selected tags stay pinned first. When `strictQuery`
  * is true (or the query starts with `#`), unselected tags are narrowed to
@@ -68,6 +71,23 @@ export function filterTagOptions(
   }
   const others = rest.filter((tag) => !tag.includes(needle));
   return [...selectedTags, ...matches, ...others];
+}
+
+/** Cap inline unselected suggestions to the top N, returning how many remain for the "All" sheet. */
+export function visibleTagOptions(
+  orderedTags: readonly string[],
+  selectedTags: readonly string[],
+  limit = TOP_SUGGESTED_TAGS,
+) {
+  const selectedCount = selectedTags.length;
+  const maxVisible = selectedCount + limit;
+  if (orderedTags.length <= maxVisible) {
+    return { visible: [...orderedTags], hiddenCount: 0 };
+  }
+  return {
+    visible: orderedTags.slice(0, maxVisible),
+    hiddenCount: orderedTags.length - maxVisible,
+  };
 }
 
 export function taggedTransactions<T extends Tagged>(

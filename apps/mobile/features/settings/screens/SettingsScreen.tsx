@@ -5,7 +5,6 @@ import {
   Camera,
   Code2,
   Crown,
-  Hash,
   Pencil,
   ReceiptText,
   RefreshCcw,
@@ -663,15 +662,7 @@ export function SettingsScreen({
                   onPress={onOpenCategories}
                 />
                 <SettingsGridTile
-                  icon={
-                    isFlatIcons ? (
-                      <Hash size={20} color={themeColors.primary} />
-                    ) : (
-                      <View className="h-9 w-9 items-center justify-center rounded-2xl bg-primary/15">
-                        <Hash size={20} color={themeColors.primary} strokeWidth={2.4} />
-                      </View>
-                    )
-                  }
+                  icon={<ClayIcon name="settings/tags" size={34} flatSize={20} />}
                   label={I18n.t('transactions.tags.title')}
                   onPress={onOpenTags}
                 />

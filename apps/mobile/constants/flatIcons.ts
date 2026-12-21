@@ -68,6 +68,7 @@ import {
   Smile,
   SplitSquareHorizontal,
   SquarePlus,
+  Tag,
   Target,
   TrendingUp,
   UserRound,
@@ -210,13 +211,14 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/quick-entry': { icon: Zap, tone: 'primary' },
   'settings/rate': { icon: Heart, tone: 'primary' },
   'settings/receipts': { icon: ReceiptText, tone: 'primary' },
-  'settings/tax-relief': { icon: Percent, tone: 'primary' },
   'settings/recurring': { icon: Repeat2, tone: 'primary' },
   // Not RefreshCcw: that read as the same tile as Cloud Sync beside it.
   'settings/replay': { icon: CirclePlay, tone: 'primary' },
   'settings/settle-up': { icon: HandCoins, tone: 'primary' },
   'settings/share-earn': { icon: Gift, tone: 'primary' },
   'settings/statement-import': { icon: FileText, tone: 'primary' },
+  'settings/tags': { icon: Tag, tone: 'primary' },
+  'settings/tax-relief': { icon: Percent, tone: 'primary' },
 
   // status/ — empty-state and warning art
   'status/auto-review': { icon: BellRing, tone: 'primary' },

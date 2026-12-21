@@ -1,3 +1,4 @@
+import { createCalendarSearch } from '~/features/calendar/lib/calendarSearch';
 import {
   activeTag,
   filterTagOptions,
@@ -7,11 +8,13 @@ import {
   taggedTransactions,
   tagsFromInput,
   toggleTag,
+  visibleTagOptions,
 } from '~/features/transactions/lib/tags';
 import {
   parseTaggedQuickInput,
   replaceNoteInQuickInput,
 } from '~/features/transactions/utils/parseQuickInput';
+import type { TransactionWithRelations } from '~/types';
 import { transactionSearchText } from '~/utils/transactions';
 
 describe('transaction tags', () => {
@@ -129,5 +132,52 @@ describe('transaction tags', () => {
     ]);
     // Empty query preserves selected tags first followed by remaining tags.
     expect(filterTagOptions(all, ['#travel'], '')).toEqual(['#travel', '#work', '#family']);
+
+    const many = ['#a', '#b', '#c', '#d', '#e', '#f', '#g', '#h', '#i'];
+    expect(visibleTagOptions(many, [], 6)).toEqual({
+      visible: ['#a', '#b', '#c', '#d', '#e', '#f'],
+      hiddenCount: 3,
+    });
+    expect(visibleTagOptions(many, ['#a', '#b'], 6)).toEqual({
+      visible: ['#a', '#b', '#c', '#d', '#e', '#f', '#g', '#h'],
+      hiddenCount: 1,
+    });
+  });
+
+  it('matches #tag, multi-tag, and note + #tag queries in calendar search', () => {
+    const tx = (
+      id: string,
+      note: string,
+      tags: string | null,
+      amount = 10,
+    ): TransactionWithRelations =>
+      ({
+        id,
+        type: 'expense',
+        amount,
+        currency: 'USD',
+        date: '2026-12-21T10:00:00.000Z',
+        note,
+        details: null,
+        tags,
+        categoryName: 'Food',
+        categoryParentName: null,
+      }) as TransactionWithRelations;
+
+    const rows = [
+      tx('1', 'Client lunch', '#work', 28),
+      tx('2', 'Airport taxi', '#work #travel', 42),
+      tx('3', 'Hotel stay', '#travel', 180),
+      tx('4', 'C# course', null, 50),
+    ];
+    const search = createCalendarSearch(rows);
+
+    expect(search('#work').map((r) => r.id)).toEqual(['1', '2']);
+    expect(search('#Work').map((r) => r.id)).toEqual(['1', '2']);
+    expect(search('#wo').map((r) => r.id)).toEqual(['1', '2']);
+    expect(search('#travel #work').map((r) => r.id)).toEqual(['2']);
+    expect(search('taxi #work').map((r) => r.id)).toEqual(['2']);
+    expect(search('C#').map((r) => r.id)).toEqual(['4']);
+    expect(search('').map((r) => r.id)).toEqual(['1', '2', '3', '4']);
   });
 });

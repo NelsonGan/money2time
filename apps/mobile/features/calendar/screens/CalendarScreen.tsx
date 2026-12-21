@@ -47,7 +47,7 @@ import {
   DuplicateTransactionsDatePicker,
   MonthPagerPage,
 } from '~/features/transactions/components';
-import { TagChip } from '~/features/transactions/components/TagPicker';
+import { AllTagsSheet, TagChip } from '~/features/transactions/components/TagPicker';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
 import {
   MONTH_PAGER_CENTER_INDEX,
@@ -58,8 +58,10 @@ import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTr
 import {
   filterTagOptions,
   suggestedTags,
+  tagCounts,
   taggedTransactions,
   toggleTag,
+  visibleTagOptions,
 } from '~/features/transactions/lib/tags';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import {
@@ -304,6 +306,7 @@ export function CalendarScreen({
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [allTagsSheetOpen, setAllTagsSheetOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Debounced copy that actually drives the (potentially expensive) filtering,
   // so typing stays responsive instead of re-filtering on every keystroke.
@@ -676,9 +679,17 @@ export function CalendarScreen({
     () => (isSearchOpen ? suggestedTags(filteredTransactions) : []),
     [isSearchOpen, filteredTransactions],
   );
-  const tagOptions = useMemo(
+  const allTagCounts = useMemo(
+    () => (isSearchOpen ? tagCounts(filteredTransactions) : undefined),
+    [isSearchOpen, filteredTransactions],
+  );
+  const orderedTagOptions = useMemo(
     () => filterTagOptions(allTags, selectedTags, searchQuery),
     [allTags, selectedTags, searchQuery],
+  );
+  const { visible: tagOptions, hiddenCount: hiddenTagCount } = useMemo(
+    () => visibleTagOptions(orderedTagOptions, selectedTags),
+    [orderedTagOptions, selectedTags],
   );
   const textResults = useMemo(() => search?.(debouncedSearchQuery), [search, debouncedSearchQuery]);
   const searchResults = useMemo(
@@ -1158,6 +1169,7 @@ export function CalendarScreen({
     setSearchQuery('');
     searchInputRef.current?.blur();
     setSelectedTags([]);
+    setAllTagsSheetOpen(false);
     setIsSearchOpen(false);
   }, []);
 
@@ -1779,6 +1791,23 @@ export function CalendarScreen({
                     }}
                   />
                 )}
+                ListFooterComponent={
+                  hiddenTagCount > 0 ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('transactions.tags.title')}
+                      onPress={() => {
+                        searchInputRef.current?.blur();
+                        setAllTagsSheetOpen(true);
+                      }}
+                      className="min-h-10 flex-row items-center justify-center rounded-full border border-border/50 bg-card px-3 active:opacity-70"
+                    >
+                      <Text variant="caption" tone="primary">
+                        +{hiddenTagCount}
+                      </Text>
+                    </Pressable>
+                  ) : undefined
+                }
               />
             ) : null}
             {!isSearchOpen ? (
@@ -1995,6 +2024,15 @@ export function CalendarScreen({
           </View>
         ) : null}
       </View>
+
+      <AllTagsSheet
+        visible={allTagsSheetOpen}
+        tags={allTags}
+        counts={allTagCounts}
+        selected={selectedTags}
+        onToggle={(tag) => setSelectedTags((current) => toggleTag(current, tag))}
+        onClose={() => setAllTagsSheetOpen(false)}
+      />
 
       <MonthYearWheelPicker
         visible={isMonthPickerOpen}

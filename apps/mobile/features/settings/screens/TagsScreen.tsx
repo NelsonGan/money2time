@@ -13,13 +13,14 @@ import { AlbumDateRangeFields } from '~/features/albums/components/AlbumDateRang
 import { createCalendarSearch } from '~/features/calendar/lib/calendarSearch';
 import { ActivitySearchRow, ActivityTransactionList } from '~/features/transactions/components';
 import type { TransactionDisplaySettings } from '~/features/transactions/components/ActivityTransactionList';
-import { TagChip } from '~/features/transactions/components/TagPicker';
+import { AllTagsSheet, TagChip } from '~/features/transactions/components/TagPicker';
 import {
   filterTagOptions,
   suggestedTags,
   tagCounts,
   taggedTransactions,
   toggleTag,
+  visibleTagOptions,
 } from '~/features/transactions/lib/tags';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -44,6 +45,7 @@ export function TagsScreen({ onBack, onOpenEditTransaction }: TagsScreenProps) {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [allTagsSheetOpen, setAllTagsSheetOpen] = useState(false);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
 
@@ -71,9 +73,13 @@ export function TagsScreen({ onBack, onOpenEditTransaction }: TagsScreenProps) {
 
   const counts = useMemo(() => tagCounts(dateFiltered), [dateFiltered]);
   const allTags = useMemo(() => suggestedTags(dateFiltered), [dateFiltered]);
-  const tagOptions = useMemo(
+  const orderedTagOptions = useMemo(
     () => filterTagOptions(allTags, selectedTags, searchInput, { strictQuery: true }),
     [allTags, selectedTags, searchInput],
+  );
+  const { visible: tagOptions, hiddenCount: hiddenTagCount } = useMemo(
+    () => visibleTagOptions(orderedTagOptions, selectedTags),
+    [orderedTagOptions, selectedTags],
   );
 
   const search = useMemo(() => createCalendarSearch(dateFiltered), [dateFiltered]);
@@ -166,6 +172,23 @@ export function TagsScreen({ onBack, onOpenEditTransaction }: TagsScreenProps) {
                 onPress={() => handleToggleTag(tag)}
               />
             )}
+            ListFooterComponent={
+              hiddenTagCount > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('transactions.tags.title')}
+                  onPress={() => {
+                    searchInputRef.current?.blur();
+                    setAllTagsSheetOpen(true);
+                  }}
+                  className="min-h-10 flex-row items-center justify-center rounded-full border border-border/50 bg-card px-3 active:opacity-70"
+                >
+                  <Text variant="caption" tone="primary">
+                    +{hiddenTagCount}
+                  </Text>
+                </Pressable>
+              ) : undefined
+            }
           />
         ) : null}
         <View className="flex-row items-center justify-between pt-0.5">
@@ -214,6 +237,14 @@ export function TagsScreen({ onBack, onOpenEditTransaction }: TagsScreenProps) {
           contentPaddingBottom={bottomNavInset?.paddingBottom}
         />
       </View>
+      <AllTagsSheet
+        visible={allTagsSheetOpen}
+        tags={allTags}
+        counts={counts}
+        selected={selectedTags}
+        onToggle={handleToggleTag}
+        onClose={() => setAllTagsSheetOpen(false)}
+      />
     </SettingsPageLayout>
   );
 }

@@ -348,5 +348,5 @@ export function transactionSearchText(transaction: {
 }): string {
   const { note, details, tags } = transaction;
   const text = details ? `${note ?? ''}\n${details}` : (note ?? '');
-  return (tags ? `${text}\n${tags}` : text).toLowerCase();
+  return (tags ? `${text}\n${tags}` : text).normalize().toLowerCase();
 }

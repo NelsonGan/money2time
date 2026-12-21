@@ -52,6 +52,103 @@ export function TagChip({
   );
 }
 
+export function AllTagsSheet({
+  visible,
+  tags,
+  counts,
+  selected,
+  onToggle,
+  onClose,
+}: {
+  visible: boolean;
+  tags: readonly string[];
+  counts?: ReadonlyMap<string, number>;
+  selected: readonly string[];
+  onToggle: (tag: string) => void;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const needle = query.trim().normalize().toLowerCase().replace(/^#/, '');
+  const matching = useMemo(
+    () => tags.filter((tag) => !selected.includes(tag) && (!needle || tag.includes(needle))),
+    [tags, selected, needle],
+  );
+  const close = () => {
+    setQuery('');
+    onClose();
+  };
+  return (
+    <BottomSheetModal
+      visible={visible}
+      onClose={close}
+      avoidKeyboard
+      maxHeight="90%"
+      className="bg-card px-5"
+      style={{ paddingBottom: Math.max(insets.bottom, 20) }}
+    >
+      <View className="mt-2 mb-3 h-1 w-10 self-center rounded-full bg-border" />
+      <View className="mb-3 flex-row items-center justify-between">
+        <Text variant="headingSm">{I18n.t('transactions.tags.title')}</Text>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={close}>
+          <Text variant="bodyStrong" tone="primary">
+            {I18n.t('common.done')}
+          </Text>
+        </Pressable>
+      </View>
+      <View className="h-12 flex-row items-center gap-2 rounded-2xl bg-secondary px-3">
+        <Search size={17} color={colors.textMuted} />
+        <TextInput
+          style={[
+            SINGLE_LINE_TEXT_INPUT_STYLE,
+            { flex: 1, fontFamily: FONT.medium, fontSize: 16, color: colors.text },
+          ]}
+          placeholder={I18n.t('transactions.tags.search')}
+          placeholderTextColor={colors.textMuted}
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+        />
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        className="shrink"
+        contentContainerClassName="gap-4 pb-3 pt-4"
+      >
+        {selected.length > 0 ? (
+          <View className="flex-row flex-wrap gap-2">
+            {selected.map((tag) => (
+              <TagChip
+                key={tag}
+                tag={tag}
+                count={counts?.get(tag)}
+                selected
+                onPress={() => onToggle(tag)}
+              />
+            ))}
+          </View>
+        ) : null}
+        {matching.length > 0 ? (
+          <View className="flex-row flex-wrap gap-2">
+            {matching.map((tag) => (
+              <TagChip
+                key={tag}
+                tag={tag}
+                count={counts?.get(tag)}
+                selected={false}
+                onPress={() => onToggle(tag)}
+              />
+            ))}
+          </View>
+        ) : null}
+      </ScrollView>
+    </BottomSheetModal>
+  );
+}
+
 export function TagPicker({
   type,
   note,
