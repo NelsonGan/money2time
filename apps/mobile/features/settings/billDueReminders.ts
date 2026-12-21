@@ -23,16 +23,19 @@ import {
  * reminders are kept apart, so opening another ledger leaves them scheduled.
  *
  * The setting is the phone's, so it applies to every ledger: each ledger's
- * cards are remembered as they were last seen, and every remembered ledger's
- * reminders follow a change of days, time or language, or the setting turned
- * back on, at once. A ledger not opened since the app started is caught up
- * when it is opened.
+ * cards are remembered as they were last seen, and when the days, time or
+ * language change, or the setting is turned back on, every remembered
+ * ledger's reminders are scheduled again from them. Otherwise only the open
+ * ledger's are. A ledger not opened since the app started is caught up when it
+ * is opened.
  */
 
 /** Each ledger's cards as last seen, to work its reminders out again. */
 const ledgerCards = new Map<string, readonly BillDueCard[]>();
 /** What was last scheduled for each ledger, so an unchanged set does not reschedule. */
 const scheduledKeys = new Map<string, string>();
+/** The days, time and language every remembered ledger was last scheduled with. */
+let scheduledWith: string | null = null;
 /** Every ledger's reminders were cancelled for the setting being off. */
 let cancelledAll = false;
 
@@ -43,12 +46,13 @@ let cancelledAll = false;
 export function forgetScheduledBillDueReminders(): void {
   ledgerCards.clear();
   scheduledKeys.clear();
+  scheduledWith = null;
   cancelledAll = false;
 }
 
 /**
- * At most this many of a ledger's reminders are scheduled at once, the
- * soonest: iOS keeps only 64 scheduled notifications per app, shared with
+ * At most this many reminders, the soonest of every ledger's, are scheduled
+ * at once: iOS keeps only 64 scheduled notifications per app, shared with
  * every other reminder. The rest are scheduled by a later sync (each return
  * to the app runs one) as these fire.
  */
@@ -132,26 +136,45 @@ async function runBillDueReminderSync(
     cancelledAll = true;
     return;
   }
+
+  const signature = JSON.stringify([prefs.daysBefore, prefs.hour, prefs.minute, I18n.locale]);
+  const everyLedger = cancelledAll || signature !== scheduledWith;
   const now = new Date();
-  const changed: [string, BillDueReminderRequest[], string][] = [];
-  for (const [id, list] of ledgerCards) {
-    const requests = billDueRemindersForCards(list, now, prefs)
-      .slice(0, MAX_BILL_DUE_REMINDERS)
-      .map(billDueReminderRequest);
+  const byLedger = new Map<string, BillDueReminder[]>(
+    [...ledgerCards.keys()].map((id) => [id, []]),
+  );
+  [...ledgerCards]
+    .flatMap(([id, list]) =>
+      billDueRemindersForCards(list, now, prefs).map((reminder) => ({ id, reminder })),
+    )
+    .sort((a, b) => a.reminder.remindAt.getTime() - b.reminder.remindAt.getTime())
+    .slice(0, MAX_BILL_DUE_REMINDERS)
+    .forEach(({ id, reminder }) => byLedger.get(id)?.push(reminder));
+
+  const changed: { id: string; requests: BillDueReminderRequest[]; key: string }[] = [];
+  for (const [id, reminders] of byLedger) {
+    if (!everyLedger && id !== ledgerId) continue;
+    const requests = reminders.map(billDueReminderRequest);
     const key = requestKey(requests);
-    if (key !== scheduledKeys.get(id)) changed.push([id, requests, key]);
+    if (key !== scheduledKeys.get(id)) changed.push({ id, requests, key });
   }
+
   // Cancelling needs no permission; scheduling does, and is retried on the
   // next sync once it is granted.
-  if (
-    changed.some(([, requests]) => requests.length > 0) &&
-    (await getPermissionStatus()) !== 'granted'
-  ) {
-    return;
+  const granted =
+    !changed.some(({ requests }) => requests.length > 0) ||
+    (await getPermissionStatus()) === 'granted';
+  const wasCancelled = cancelledAll;
+  if (granted) {
+    // Set before scheduling: once any reminder is back, turning the setting
+    // off must cancel again.
+    cancelledAll = false;
+    scheduledWith = signature;
   }
-  for (const [id, requests, key] of changed) {
-    await scheduleBillDueReminders(id, requests);
+  for (const { id, requests, key } of changed) {
+    if (requests.length > 0 && !granted) continue;
+    // Turning the setting off already cancelled it.
+    if (requests.length > 0 || !wasCancelled) await scheduleBillDueReminders(id, requests);
     scheduledKeys.set(id, key);
   }
-  cancelledAll = false;
 }

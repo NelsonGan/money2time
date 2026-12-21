@@ -2,6 +2,7 @@ import type { Account, BillDueDaysBefore, NotificationPreferences } from '~/type
 import { isAccountArchived } from '~/utils/accountArchive';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import {
+  clampStatementDate,
   type CreditSummary,
   earlierStatement,
   getCreditCycleDates,
@@ -25,10 +26,12 @@ export type BillDueAccount = Pick<
   | 'archivedAt'
 >;
 
-/** A credit card and where its bills stand, all a card's reminders are worked out from. */
+/** A credit card and where its bills stood at `asOf`, all a card's reminders are worked out from. */
 export interface BillDueCard {
   account: BillDueAccount;
   summary: CreditSummary;
+  /** When `summary` was worked out: which bill it owes depends on the date. */
+  asOf: Date;
 }
 
 /** One reminder about a card's next bill, and what that bill asks for. */
@@ -54,12 +57,18 @@ export interface BillDueReminder {
  * date set, nothing owed on that bill, or every reminder time has passed. The
  * caller schedules again whenever the card's balance changes, so paying the
  * bill moves the reminders on to the next one.
+ *
+ * `asOf` is when `summary` was worked out, if earlier than `now`: the bill is
+ * found as of then (a statement closing since would otherwise read the amount
+ * still unbilled then as the next bill's), and only the reminders still ahead
+ * of `now` are kept.
  */
 export function billDueRemindersFor(
   account: BillDueAccount,
   summary: CreditSummary,
   now: Date,
   schedule: BillDueReminderSchedule,
+  asOf: Date = now,
 ): BillDueReminder[] {
   if (account.type !== 'credit' || isAccountArchived(account)) return [];
   const payable = normalizeMoneyAmount(summary.payable);
@@ -101,7 +110,7 @@ export function billDueRemindersFor(
     dueDaysAfterStatement != null &&
     account.creditStatementDay != null
   ) {
-    const earlier = earlierStatement(account.creditStatementDay, dueDaysAfterStatement, now);
+    const earlier = earlierStatement(account.creditStatementDay, dueDaysAfterStatement, asOf);
     const earlierReminders = earlier ? reminders(earlierPayable, earlier.dueDate) : [];
     if (earlierReminders.length > 0) return earlierReminders;
   }
@@ -109,23 +118,20 @@ export function billDueRemindersFor(
   const amount = payable > 0 ? payable : normalizeMoneyAmount(summary.outstanding);
   // A fixed due day with no statement day to count from: the next one after
   // now is next month's from the due date's first moment, so a reminder on the
-  // due date itself would never come. Today's bill comes first while one of
-  // its reminders is still ahead.
+  // due date itself would never come. This month's bill comes first while one
+  // of its reminders is still ahead.
   if (account.creditStatementDay == null && account.creditDueDay != null) {
-    const today = getCreditCycleDates(
-      null,
-      account.creditDueDay,
-      new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999),
-      false,
-    ).dueDate;
-    const todays = today ? reminders(amount, today) : [];
-    if (todays.length > 0) return todays;
+    const thisMonths = reminders(
+      amount,
+      clampStatementDate(asOf.getFullYear(), asOf.getMonth(), account.creditDueDay),
+    );
+    if (thisMonths.length > 0) return thisMonths;
   }
 
   const { dueDate } = getCreditCycleDates(
     account.creditStatementDay,
     account.creditDueDay,
-    now,
+    asOf,
     payable > 0,
     dueDaysAfterStatement,
   );
@@ -133,13 +139,15 @@ export function billDueRemindersFor(
   return reminders(amount, dueDate);
 }
 
-/** Every card's reminders as of `now`, soonest first. */
+/** Every card's reminders still ahead of `now`, soonest first. */
 export function billDueRemindersForCards(
   cards: readonly BillDueCard[],
   now: Date,
   schedule: BillDueReminderSchedule,
 ): BillDueReminder[] {
   return cards
-    .flatMap(({ account, summary }) => billDueRemindersFor(account, summary, now, schedule))
+    .flatMap(({ account, summary, asOf }) =>
+      billDueRemindersFor(account, summary, now, schedule, asOf),
+    )
     .sort((a, b) => a.remindAt.getTime() - b.remindAt.getTime());
 }

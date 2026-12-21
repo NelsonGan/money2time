@@ -34,6 +34,7 @@ export function useBillDueCards(): BillDueCard[] {
       .filter((account) => account.type === 'credit')
       .map((account) => ({
         account,
+        asOf: now,
         summary: computeCreditCycleSummary(
           account,
           getTransactionsByAccount(account.id),

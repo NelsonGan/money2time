@@ -15,9 +15,9 @@ import {
 } from '~/features/settings/lib/billDueReminders';
 import { I18n } from '~/lib/i18n';
 import type { Account, NotificationPreferences } from '~/types';
+import type { CreditSummary } from '~/utils/statementPeriods';
 
 type BillDuePrefs = NotificationPreferences['billDue'];
-import type { CreditSummary } from '~/utils/statementPeriods';
 
 const NOW = new Date(2026, 11, 4, 10, 0);
 /** The schedule cards had before the days could be chosen: the morning before. */
@@ -222,6 +222,7 @@ describe('syncBillDueReminders', () => {
   const owed = (overrides: Partial<Account> = {}): BillDueCard => ({
     account: card(overrides),
     summary: summary({ payable: 500 }),
+    asOf: NOW,
   });
   const visa = [owed()];
   // Due 15 Dec; on NOW (4 Dec) a week before has not passed yet.
@@ -281,16 +282,65 @@ describe('syncBillDueReminders', () => {
 
   it('schedules only the soonest reminders past the cap', async () => {
     const { MAX_BILL_DUE_REMINDERS, syncBillDueReminders } = load();
-    // A card per due day, 1st to 28th. On 4 Dec after 9:00 the 6th's reminder
-    // is the soonest; the 5th's has passed, so its next is in January, past the cap.
+    // A card per due day, 1st to 28th, split across two ledgers: the cap
+    // counts them together. On 4 Dec after 9:00 the 6th's to the 28th's come
+    // in December (23), then the 1st's on 31 Dec; the 2nd's to the 4th's are
+    // past the cap. (The 5th's reminder passed this morning.)
     const many = Array.from({ length: 28 }, (_, index) =>
       owed({ id: `card-${index + 1}`, creditStatementDay: null, creditDueDay: index + 1 }),
     );
-    await syncBillDueReminders('main', many, prefs);
-    const requests = scheduledFor('main');
-    expect(requests).toHaveLength(MAX_BILL_DUE_REMINDERS);
-    expect(requests[0].accountId).toBe('card-6');
-    expect(requests.map((request) => request.accountId)).not.toContain('card-5');
+    await syncBillDueReminders('trip', many.slice(14), prefs);
+    await syncBillDueReminders('main', many.slice(0, 14), prefs);
+    const ids = [...scheduledFor('main'), ...scheduledFor('trip')].map(
+      (request) => request.accountId,
+    );
+    expect(ids).toHaveLength(MAX_BILL_DUE_REMINDERS);
+    expect(scheduledFor('main')[0].accountId).toBe('card-6');
+    expect(ids).toContain('card-1');
+    expect(ids).not.toContain('card-2');
+    expect(ids).not.toContain('card-4');
+  });
+
+  it("leaves another ledger's reminders alone when only the open ledger's cards change", async () => {
+    const { syncBillDueReminders } = load();
+    await syncBillDueReminders('main', visa, prefs);
+    await syncBillDueReminders('shared', [], prefs);
+    mockSchedule.mockClear();
+    // A day later, after "main"'s reminder: a save in "shared" does not touch it.
+    jest.setSystemTime(new Date(2026, 11, 14, 12));
+    await syncBillDueReminders('shared', [owed({ id: 'amex', creditDueDay: 20 })], prefs);
+    expect(mockSchedule.mock.calls.map(([ledgerId]) => ledgerId)).toEqual(['shared']);
+  });
+
+  it("finds an unopened ledger's bill as of when its cards were read", async () => {
+    const { syncBillDueReminders } = load();
+    // Read on 10 Dec: RM200 spent since the 25 Nov statement, billed 25 Dec
+    // and due 15 Jan.
+    const unbilled: BillDueCard = {
+      account: card(),
+      summary: summary({ outstanding: 200 }),
+      asOf: new Date(2026, 11, 10, 10),
+    };
+    await syncBillDueReminders('main', [unbilled], prefs);
+    await syncBillDueReminders('shared', [], prefs);
+    // 26 Dec, after that statement closed, the time changes: "main" keeps the 15 Jan bill.
+    jest.setSystemTime(new Date(2026, 11, 26, 10));
+    await syncBillDueReminders('shared', [], { ...prefs, hour: 20 });
+    expect(scheduledFor('main')).toEqual([
+      expect.objectContaining({ date: new Date(2027, 0, 14, 20) }),
+    ]);
+  });
+
+  it("cancels a paid ledger's reminders while another waits for permission", async () => {
+    const { syncBillDueReminders } = load();
+    await syncBillDueReminders('main', visa, prefs);
+    mockPermission = 'denied';
+    // The time changes, so both ledgers are due again: "trip" cannot be
+    // scheduled, but "main", now paid, is cancelled.
+    await syncBillDueReminders('trip', visa, prefs);
+    await syncBillDueReminders('main', [], { ...prefs, hour: 20 });
+    expect(mockSchedule).toHaveBeenLastCalledWith('main', []);
+    expect(mockSchedule.mock.calls.map(([ledgerId]) => ledgerId)).not.toContain('trip');
   });
 
   it('does not schedule the same set twice', async () => {
