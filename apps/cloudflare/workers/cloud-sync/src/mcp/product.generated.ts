@@ -254,11 +254,11 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Choose what reaches you",
-        "A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Turn each one on or off with its switch."
+        "A daily nudge to log, an alert when a recurring entry is created for you, reminders before a credit card bill is due, and a recap of the week and month. Turn each one on or off with its switch."
       ],
       [
         "Set the time",
-        "Customize on the daily, weekly, and monthly rows picks the time. Put the daily reminder where your day actually ends, not where you wish it did."
+        "Customize on the daily, card bill, weekly, and monthly rows picks the time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did."
       ]
     ]
   },
@@ -968,7 +968,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "They show up on the card",
-        "The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you the day before."
+        "The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you 3 days and 1 day before, or on the days you pick."
       ],
       [
         "Tap Pay when you settle it",
