@@ -17,10 +17,12 @@ import { entryTagSuggestions } from '../lib/tagSuggestions';
 
 export function TagChip({
   tag,
+  count,
   selected,
   onPress,
 }: {
   tag: string;
+  count?: number;
   selected: boolean;
   onPress: () => void;
 }) {
@@ -30,7 +32,7 @@ export function TagChip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={`max-w-64 min-h-10 flex-row items-center gap-1 rounded-full px-3 active:opacity-70 ${selected ? 'bg-primary/10' : 'bg-secondary'}`}
+      className={`max-w-64 min-h-10 flex-row items-center gap-1.5 rounded-full px-3 active:opacity-70 ${selected ? 'bg-primary/10' : 'bg-secondary'}`}
     >
       <Text
         variant="caption"
@@ -40,6 +42,11 @@ export function TagChip({
       >
         {tag}
       </Text>
+      {count != null ? (
+        <Text variant="caption" tone={selected ? 'primary' : 'muted'}>
+          {count}
+        </Text>
+      ) : null}
       {selected ? <X size={14} color={colors.primary} /> : null}
     </Pressable>
   );

@@ -1,7 +1,9 @@
 import {
   activeTag,
+  filterTagOptions,
   storedTags,
   suggestedTags,
+  tagCounts,
   taggedTransactions,
   tagsFromInput,
   toggleTag,
@@ -100,5 +102,32 @@ describe('transaction tags', () => {
     expect(
       transactionSearchText({ note: 'Hotel', details: null, tags: '#work #travel' }),
     ).toContain('#travel');
+  });
+
+  it('counts tag usage and orders tag filter options for search and the Tags page', () => {
+    const rows = [
+      { tags: '#work #travel' },
+      { tags: '#work' },
+      { tags: '#family' },
+      { tags: null },
+    ];
+    expect(Object.fromEntries(tagCounts(rows))).toEqual({
+      '#work': 2,
+      '#travel': 1,
+      '#family': 1,
+    });
+
+    const all = ['#work', '#travel', '#family'];
+    // Calendar search keeps selected tags first, promotes matching tags, and leaves other tags clickable.
+    expect(filterTagOptions(all, ['#family'], 'trav')).toEqual(['#family', '#travel', '#work']);
+    // Starting with # narrows unselected chips to matching tags.
+    expect(filterTagOptions(all, ['#family'], '#tr')).toEqual(['#family', '#travel']);
+    // Tags page strictQuery narrows unselected chips even without a leading #.
+    expect(filterTagOptions(all, ['#family'], 'tr', { strictQuery: true })).toEqual([
+      '#family',
+      '#travel',
+    ]);
+    // Empty query preserves selected tags first followed by remaining tags.
+    expect(filterTagOptions(all, ['#travel'], '')).toEqual(['#travel', '#work', '#family']);
   });
 });

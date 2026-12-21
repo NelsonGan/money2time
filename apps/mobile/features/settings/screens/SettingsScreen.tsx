@@ -5,6 +5,7 @@ import {
   Camera,
   Code2,
   Crown,
+  Hash,
   Pencil,
   ReceiptText,
   RefreshCcw,
@@ -93,6 +94,7 @@ interface SettingsScreenProps {
   onOpenSpendingMap: () => void;
   onOpenExchangeRates: () => void;
   onOpenCategories: () => void;
+  onOpenTags: () => void;
   onOpenRecurring: () => void;
   onOpenInstalments: () => void;
   onOpenNotifications: () => void;
@@ -134,6 +136,7 @@ export function SettingsScreen({
   onOpenSpendingMap,
   onOpenExchangeRates,
   onOpenCategories,
+  onOpenTags,
   onOpenRecurring,
   onOpenInstalments,
   onOpenNotifications,
@@ -658,6 +661,19 @@ export function SettingsScreen({
                   icon={<ClayIcon name="settings/categories" size={34} flatSize={20} />}
                   label={I18n.t('settings.categories')}
                   onPress={onOpenCategories}
+                />
+                <SettingsGridTile
+                  icon={
+                    isFlatIcons ? (
+                      <Hash size={20} color={themeColors.primary} />
+                    ) : (
+                      <View className="h-9 w-9 items-center justify-center rounded-2xl bg-primary/15">
+                        <Hash size={20} color={themeColors.primary} strokeWidth={2.4} />
+                      </View>
+                    )
+                  }
+                  label={I18n.t('transactions.tags.title')}
+                  onPress={onOpenTags}
                 />
                 <SettingsGridTile
                   icon={<ClayIcon name="settings/recurring" size={34} flatSize={20} />}
