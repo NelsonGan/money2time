@@ -43,7 +43,7 @@ import {
 } from '~/constants/ota';
 import { getInstallSourceModule } from '~/modules/install-source';
 
-import { getOtaStatus, setOtaStatus } from './otaStatus';
+import { type OtaStatus, setOtaStatus } from './otaStatus';
 
 const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
@@ -138,7 +138,7 @@ export function getRunningOtaRelease(): number | null {
  * the Version page. Never called on its own: that waits for the next launch.
  */
 export function restartToApplyOtaUpdate(): void {
-  if (!hotUpdater || getOtaStatus().phase !== 'ready') return;
+  if (!hotUpdater || !staged) return;
   hotUpdater.reload().catch((error: unknown) => report(error, { stage: 'reload' }));
 }
 
@@ -199,6 +199,19 @@ let nextIsRetry = false;
 let checkTimer: ReturnType<typeof setTimeout> | null = null;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
+/**
+ * A newer bundle this session downloaded, which a restart would run (its `v`
+ * label, if it has one); null when the next launch runs what runs now. It
+ * outlives a later check that finds nothing or fails: that bundle is still
+ * staged.
+ */
+let staged: { release: number | null } | null = null;
+
+/** Where the Version page rests between checks. */
+function showSettled(phase: 'idle' | 'up_to_date' | 'failed'): void {
+  const status: OtaStatus = staged ? { phase: 'ready', release: staged.release } : { phase };
+  setOtaStatus(status);
+}
 let started = false;
 
 // iOS can suspend the app between the catalog request and the download.
@@ -208,7 +221,7 @@ function deferIfInactive(isRetry: boolean): boolean {
   if (AppState.currentState === 'active') return false;
   nextCheckAt = 0;
   nextIsRetry = isRetry;
-  setOtaStatus({ phase: 'idle' });
+  showSettled('idle');
   return true;
 }
 
@@ -225,14 +238,20 @@ function scheduleCheck(delay: number): void {
 
 async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
-  setOtaStatus({ phase: 'checking' });
+  // A staged update stays on the page while the next check runs.
+  if (!staged) setOtaStatus({ phase: 'checking' });
   const channel = updateChannel(instance);
   // HotUpdater refuses to check another channel while the install is switched
   // to one (an App Store install that kept a TestFlight install's `beta`), so
   // the switch is undone first. That stages the built-in bundle, which the
   // check below replaces with the production update, if there is one.
   if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
-    await instance.resetChannel();
+    // A successful reset drops whatever was staged.
+    if (await instance.resetChannel()) {
+      staged = null;
+      reloadOnReturn = false;
+      setOtaStatus({ phase: 'checking' });
+    }
     if (deferIfInactive(isRetry)) return;
   }
   let checkFailed = false;
@@ -247,19 +266,30 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
   // null: nothing to do, or a failure onError already reported.
   if (deferIfInactive(isRetry)) return;
   if (!update) {
-    setOtaStatus({ phase: checkFailed ? 'failed' : 'up_to_date' });
+    showSettled(checkFailed ? 'failed' : 'up_to_date');
     return;
   }
-  setOtaStatus({ phase: 'downloading', progress: 0 });
+  // What the Version page shows for this one. A rollback (a disabled bundle,
+  // back to an older or the built-in one) stages quietly for the next launch,
+  // and so does a newer Release of a bundle already selected
+  // (`ADOPT_RELEASE`): it downloads nothing, and when that bundle is the one
+  // running there is nothing new to restart into.
+  const isRollback = update.status === 'ROLLBACK';
+  const adopts = update.transitionKind === 'ADOPT_RELEASE';
+  const showsDownload = !isRollback && !adopts;
   // Whole percents, so the Version page redraws at most a hundred times.
-  const stopProgress = instance.addListener('onProgress', ({ progress }) => {
-    setOtaStatus({ phase: 'downloading', progress: Math.floor(progress * 100) / 100 });
-  });
-  let staged: boolean;
+  const stopProgress = showsDownload
+    ? instance.addListener('onProgress', ({ progress }) => {
+        setOtaStatus({ phase: 'downloading', progress: Math.floor(progress * 100) / 100 });
+      })
+    : () => {};
+  if (showsDownload) setOtaStatus({ phase: 'downloading', progress: 0 });
+  let didStage: boolean;
   try {
-    staged = await update.updateBundle();
+    didStage = await update.updateBundle();
   } catch (error) {
-    setOtaStatus({ phase: 'failed' });
+    // Native keeps any bundle staged earlier, so the page goes back to it.
+    showSettled('failed');
     // The SDK also uses DOWNLOAD_FAILED for storage and protocol errors.
     // Only its native network classification earns a single early retry.
     const info = (error as { userInfo?: { stage?: string; reason?: string } } | null)?.userInfo;
@@ -272,20 +302,30 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
   } finally {
     stopProgress();
   }
-  if (!staged) {
-    setOtaStatus({ phase: 'failed' });
+  if (!didStage) {
+    showSettled('failed');
     report(new Error('OTA update could not be prepared'), {
       stage: 'download',
       bundle_id: update.id,
     });
     return;
   }
+  const release = update.label ?? null;
+  if (isRollback) {
+    // It replaced anything staged before, and waits for the next launch.
+    staged = null;
+    reloadOnReturn = false;
+  } else if (!adopts) {
+    staged = { release };
+  } else if (staged) {
+    // The staged bundle's newer Release: same code, new label.
+    staged = { release };
+  }
+  showSettled('up_to_date');
   // Only a new bundle deployed with force update reloads early. HotUpdater marks
-  // a rollback (a disabled bundle, back to an older or the built-in one) as
-  // forced too, but a rollback waits for the next launch like any update: the
-  // bundle being left already rendered, so nothing is urgent.
-  setOtaStatus({ phase: 'ready', release: update.label ?? null });
-  if (update.status === 'UPDATE' && update.shouldForceUpdate) reloadOnReturn = true;
+  // a rollback as forced too, but a rollback waits for the next launch like any
+  // update: the bundle being left already rendered, so nothing is urgent.
+  if (!isRollback && !adopts && update.shouldForceUpdate) reloadOnReturn = true;
 }
 
 /** Starts a check unless one is running; never throws. */
@@ -300,7 +340,7 @@ export function checkForOtaUpdate(): Promise<void> {
   nextIsRetry = false;
   checking = checkAndStage(hotUpdater, isRetry)
     .catch((error: unknown) => {
-      setOtaStatus({ phase: 'failed' });
+      showSettled('failed');
       report(error, { stage: 'check' });
     })
     .finally(() => {

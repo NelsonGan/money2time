@@ -30,10 +30,8 @@ export function getOtaStatus(): OtaStatus {
   return status;
 }
 
+/** The update service decides what stays on screen; this only stores it. */
 export function setOtaStatus(next: OtaStatus): void {
-  // A staged bundle stays ready: a later check finds nothing newer than it,
-  // and only another download replaces it.
-  if (status.phase === 'ready' && next.phase !== 'downloading' && next.phase !== 'ready') return;
   if (sameStatus(status, next)) return;
   status = next;
   for (const listener of listeners) listener();

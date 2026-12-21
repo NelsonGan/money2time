@@ -156,7 +156,14 @@ function UpdateStatus({ status }: { status: OtaStatus }) {
           <ActivityIndicator size="small" color={themeColors.textMuted} />
         ) : null}
         {percent !== null ? (
-          <Text variant="body" tone="muted" className="font-semibold">
+          <Text
+            variant="body"
+            tone="muted"
+            className="font-semibold"
+            // The progress bar below reads the same value out.
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
             {`${percent}%`}
           </Text>
         ) : null}
@@ -185,7 +192,9 @@ function UpdateStatus({ status }: { status: OtaStatus }) {
         <View
           className="mt-4"
           style={[styles.track, { backgroundColor: withColorAlpha(themeColors.primary, 0.14) }]}
+          accessible
           accessibilityRole="progressbar"
+          accessibilityLabel={title}
           accessibilityValue={{ min: 0, max: 100, now: percent }}
         >
           <View
