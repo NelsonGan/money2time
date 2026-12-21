@@ -113,10 +113,14 @@ export function BillDueRemindersScreen({
                 <View className="overflow-hidden rounded-2xl border border-border/30 bg-card">
                   {cards.map((account, index) => {
                     const value = cardValue(account);
+                    // Without a due date there is nothing to remind about, so
+                    // there is nothing to set either: the row only says so.
+                    const settable = hasDueDate(account);
                     return (
                       <Pressable
                         key={account.id}
-                        accessibilityRole="button"
+                        disabled={!settable}
+                        accessibilityRole={settable ? 'button' : undefined}
                         accessibilityLabel={`${account.name}, ${value}`}
                         onPress={() => {
                           void triggerHaptic('selection');
@@ -127,13 +131,15 @@ export function BillDueRemindersScreen({
                         }`}
                       >
                         <AccountLogo logoId={account.logoId} type={account.type} size={28} />
-                        <Text variant="body" numberOfLines={1} className="flex-1">
-                          {account.name}
-                        </Text>
-                        <Text variant="body" tone="muted" numberOfLines={1}>
-                          {value}
-                        </Text>
-                        <ChevronRight size={16} color={themeColors.muted} />
+                        <View className="flex-1">
+                          <Text variant="body" numberOfLines={1}>
+                            {account.name}
+                          </Text>
+                          <Text variant="caption" tone="muted" numberOfLines={1}>
+                            {value}
+                          </Text>
+                        </View>
+                        {settable ? <ChevronRight size={16} color={themeColors.muted} /> : null}
                       </Pressable>
                     );
                   })}
@@ -171,8 +177,8 @@ export function BillDueCardScreen({
     update({ cards: next ? { ...others, [accountId]: next } : others });
   };
 
+  // The toggle gives its own haptic.
   const setMode = (next: CardMode) => {
-    void triggerHaptic('selection');
     const kept: BillDueSchedule = pref?.custom ?? {
       daysBefore: billDue.daysBefore,
       hour: billDue.hour,

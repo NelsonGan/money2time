@@ -133,8 +133,8 @@ export function BillDueScheduleFields({ schedule, onChange }: BillDueScheduleFie
         <View className="gap-4 px-5 pt-2">
           <TimeOfDayWheels value={draftTime} onChange={(change) => setDraftTime(change)} />
           <Button
+            haptic="selection"
             onPress={() => {
-              void triggerHaptic('selection');
               update({ hour: Math.floor(draftTime / 60), minute: draftTime % 60 });
               setPicking(false);
             }}
