@@ -1071,11 +1071,18 @@ const ko = {
       set_hourly_for_time: '시간 환산을 보려면 시급을 설정하세요',
       enter: '입력',
     },
+    tags: {
+      examples: '#업무 #여행 #가족',
+      title: '태그',
+      search: '태그 검색',
+      create: '태그 검색 또는 만들기',
+      suggested: '추천',
+    },
     quick_add: {
       expand: '상세 편집기 열기',
       time_sentence: '{{amount}} ≈ {{hours}} 근무',
-      placeholder_expense: '"우버 30", "커피 5", "도미노 25" 형식으로 입력해 보세요.',
-      placeholder_income: '"월급 3000", "보너스 500", "환불 50" 형식으로 입력해 보세요.',
+      placeholder_expense: '커피 5000 #업무',
+      placeholder_income: '보너스 50000 #업무',
     },
     editor: {
       details: {

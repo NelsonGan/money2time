@@ -1078,11 +1078,18 @@ const ru = {
       set_hourly_for_time: 'Установите ставку, чтобы видеть эквивалент в часах',
       enter: 'Ввести',
     },
+    tags: {
+      examples: '#работа #поездки #семья',
+      title: 'Теги',
+      search: 'Поиск тегов',
+      create: 'Найти или создать тег',
+      suggested: 'Предложения',
+    },
     quick_add: {
       expand: 'Открыть подробный редактор',
       time_sentence: '{{amount}} ≈ {{hours}} работы',
-      placeholder_expense: 'Попробуйте «Uber 30», «Кофе 5», «Пицца 25».',
-      placeholder_income: 'Попробуйте «Зарплата 3000», «Бонус 500», «Возврат 50».',
+      placeholder_expense: 'Кофе 150 #работа',
+      placeholder_income: 'Бонус 5000 #работа',
     },
     editor: {
       details: {

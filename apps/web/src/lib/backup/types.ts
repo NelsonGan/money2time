@@ -95,6 +95,7 @@ export type TransactionRow = Row & {
   reimbursement_of_id?: string | null;
   reimbursement_transaction_id?: string | null;
   details?: string | null;
+  tags?: string | null;
   reimbursed_at?: string | null;
   counts_as_expense?: number | null;
   counts_as_income?: number | null;

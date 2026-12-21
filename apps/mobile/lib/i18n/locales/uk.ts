@@ -1079,11 +1079,18 @@ const uk = {
       set_hourly_for_time: 'Встановіть погодинну ставку, щоб побачити еквівалент у часі',
       enter: 'Ввести',
     },
+    tags: {
+      examples: '#робота #подорожі #родина',
+      title: 'Теги',
+      search: 'Пошук тегів',
+      create: 'Знайти або створити тег',
+      suggested: 'Пропозиції',
+    },
     quick_add: {
       expand: 'Відкрити детальний редактор',
       time_sentence: '{{amount}} ≈ {{hours}} роботи',
-      placeholder_expense: 'Наприклад: «Uber 300», «Кава 50», «Піца 250».',
-      placeholder_income: 'Наприклад: «Зарплата 30000», «Бонус 5000», «Повернення 500».',
+      placeholder_expense: 'Кава 50 #робота',
+      placeholder_income: 'Бонус 5000 #робота',
     },
     editor: {
       details: {

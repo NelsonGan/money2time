@@ -1078,11 +1078,18 @@ const pt = {
       set_hourly_for_time: 'Configure o valor/hora para ver o equivalente em tempo',
       enter: 'Confirmar',
     },
+    tags: {
+      examples: '#trabalho #viagem #família',
+      title: 'Tags',
+      search: 'Buscar tags',
+      create: 'Buscar ou criar uma tag',
+      suggested: 'Sugestões',
+    },
     quick_add: {
       expand: 'Abrir editor detalhado',
       time_sentence: '{{amount}} ≈ {{hours}} de trabalho',
-      placeholder_expense: 'Tente "Uber 30", "Café 5", "Pizza 25".',
-      placeholder_income: 'Tente "Salário 3000", "Bônus 500", "Reembolso 50".',
+      placeholder_expense: 'Café 5 #trabalho',
+      placeholder_income: 'Bônus 500 #trabalho',
     },
     editor: {
       details: {

@@ -145,6 +145,7 @@ function sameTransactionFields(a: TransactionWithRelations, b: TransactionWithRe
     a.categoryId === b.categoryId &&
     a.note === b.note &&
     a.details === b.details &&
+    a.tags === b.tags &&
     a.receiptUri === b.receiptUri &&
     a.recurrencePattern === b.recurrencePattern &&
     a.recurrenceInterval === b.recurrenceInterval &&
@@ -343,8 +344,9 @@ export function reconcileTransactionRows(
 export function transactionSearchText(transaction: {
   note: string | null;
   details: string | null;
+  tags?: string | null;
 }): string {
-  const { note, details } = transaction;
-  if (!details) return (note ?? '').toLowerCase();
-  return `${note ?? ''}\n${details}`.toLowerCase();
+  const { note, details, tags } = transaction;
+  const text = details ? `${note ?? ''}\n${details}` : (note ?? '');
+  return (tags ? `${text}\n${tags}` : text).toLowerCase();
 }

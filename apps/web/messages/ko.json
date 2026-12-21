@@ -1314,6 +1314,7 @@
       "account": "계좌",
       "allAccounts": "모든 계좌",
       "feeling": "기분",
+      "allTags": "모든 태그",
       "allFeelings": "모든 기분",
       "feelings": {
         "happy": "만족스러웠어요",

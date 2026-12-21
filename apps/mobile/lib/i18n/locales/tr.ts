@@ -1077,11 +1077,18 @@ const tr = {
       set_hourly_for_time: 'Zaman karşılığını görmek için saatlik değer ayarlayın',
       enter: 'Gir',
     },
+    tags: {
+      examples: '#iş #seyahat #aile',
+      title: 'Etiketler',
+      search: 'Etiket ara',
+      create: 'Etiket ara veya oluştur',
+      suggested: 'Öneriler',
+    },
     quick_add: {
       expand: 'Ayrıntılı düzenleyiciyi aç',
       time_sentence: '{{amount}} ≈ {{hours}} çalışma',
-      placeholder_expense: '"Uber 30", "Kahve 5", "Yemek 25" gibi yazın.',
-      placeholder_income: '"Maaş 3000", "Prim 500", "İade 50" gibi yazın.',
+      placeholder_expense: 'Kahve 50 #iş',
+      placeholder_income: 'Prim 500 #iş',
     },
     editor: {
       details: {

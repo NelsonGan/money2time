@@ -786,7 +786,13 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
     transactionId: string,
     fields: Pick<
       CreateTransactionInput,
-      'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable' | 'accountId'
+      | 'details'
+      | 'tags'
+      | 'receiptUri'
+      | 'extraReceiptUris'
+      | 'sentiment'
+      | 'reimbursable'
+      | 'accountId'
     > &
       Partial<TransactionLocationInput>,
   ) => void;
@@ -3860,6 +3866,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
         extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
@@ -5015,6 +5022,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const entry = {
           accountId: input.accountId ?? null,
           details: input.details ?? null,
+          tags: input.tags,
           receiptUri: input.receiptUri ?? null,
           extraReceiptUris: input.extraReceiptUris ?? [],
           sentiment: input.sentiment ?? 'neutral',
@@ -5029,6 +5037,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           existingId &&
           (!current ||
             (current.details ?? null) !== entry.details ||
+            (entry.tags !== undefined && current.tags !== entry.tags) ||
             (current.receiptUri ?? null) !== entry.receiptUri ||
             receiptListColumnValue(current.extraReceiptUris) !==
               receiptListColumnValue(entry.extraReceiptUris) ||
@@ -5041,6 +5050,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Its account comes from the projection below, which works out its
           // account amount for it.
           transactionsRepository.update(existingId, {
+            tags: entry.tags,
             details: entry.details,
             receiptUri: entry.receiptUri,
             extraReceiptUris: entry.extraReceiptUris,
@@ -5125,7 +5135,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactionId: string,
       fields: Pick<
         CreateTransactionInput,
-        'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable' | 'accountId'
+        | 'details'
+        | 'tags'
+        | 'receiptUri'
+        | 'extraReceiptUris'
+        | 'sentiment'
+        | 'reimbursable'
+        | 'accountId'
       > &
         Partial<TransactionLocationInput>,
     ) => {
@@ -5133,6 +5149,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!tx?.albumGroupId) return;
       try {
         transactionsRepository.update(transactionId, {
+          tags: fields.tags,
           details: fields.details ?? null,
           receiptUri: fields.receiptUri ?? null,
           extraReceiptUris: fields.extraReceiptUris ?? [],
@@ -6204,6 +6221,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
         extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',

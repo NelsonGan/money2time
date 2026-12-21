@@ -1,5 +1,12 @@
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
 
+import { extractTags } from '../lib/tags';
+
+export function parseTaggedQuickInput(raw: string) {
+  const { text, tags } = extractTags(raw);
+  return { ...parseQuickInput(text), tags: tags || null };
+}
+
 export interface ParsedQuickInput {
   amount: number | null;
   note: string;
@@ -91,7 +98,12 @@ export function stripCurrencyTokens(note: string): string {
  * the user's amount position. Returns `newNote` if no amount is present.
  */
 export function replaceNoteInQuickInput(originalText: string, newNote: string): string {
-  const trimmed = originalText.trim();
+  const { text, tags } = extractTags(originalText);
+  const replaced = replaceNote(text, newNote);
+  return tags ? `${replaced} ${tags}` : replaced;
+}
+
+function replaceNote(trimmed: string, newNote: string) {
   if (!trimmed) return newNote;
 
   let amountToken: string | null = null;

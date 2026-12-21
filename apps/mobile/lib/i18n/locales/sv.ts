@@ -1078,11 +1078,18 @@ const sv = {
       set_hourly_for_time: 'Ange timvärde för att se tidsekvivalent',
       enter: 'Ange',
     },
+    tags: {
+      examples: '#jobb #resa #familj',
+      title: 'Taggar',
+      search: 'Sök taggar',
+      create: 'Sök eller skapa en tagg',
+      suggested: 'Förslag',
+    },
     quick_add: {
       expand: 'Öppna detaljredigerare',
       time_sentence: '{{amount}} ≈ {{hours}} arbetstid',
-      placeholder_expense: 'Prova "Uber 30", "Kaffe 5", "Pizza 25".',
-      placeholder_income: 'Prova "Lön 3000", "Bonus 500", "Återbetalning 50".',
+      placeholder_expense: 'Kaffe 50 #jobb',
+      placeholder_income: 'Bonus 5000 #jobb',
     },
     editor: {
       details: {

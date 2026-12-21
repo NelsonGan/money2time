@@ -1075,11 +1075,18 @@ const vi = {
       set_hourly_for_time: 'Thiết lập giá trị giờ để xem quy đổi thời gian',
       enter: 'Nhập',
     },
+    tags: {
+      examples: '#công_việc #du_lịch #gia_đình',
+      title: 'Thẻ',
+      search: 'Tìm thẻ',
+      create: 'Tìm hoặc tạo thẻ',
+      suggested: 'Gợi ý',
+    },
     quick_add: {
       expand: 'Mở trình soạn thảo chi tiết',
       time_sentence: '{{amount}} ≈ {{hours}} làm việc',
-      placeholder_expense: 'Thử "Grab 30", "Cà phê 50", "Pizza 150".',
-      placeholder_income: 'Thử "Lương 5000", "Thưởng 500", "Hoàn tiền 50".',
+      placeholder_expense: 'Cà phê 50 #công_việc',
+      placeholder_income: 'Thưởng 500 #công_việc',
     },
     editor: {
       details: {

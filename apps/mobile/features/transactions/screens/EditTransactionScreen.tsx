@@ -551,6 +551,7 @@ function TransactionEditor({
         // mood): saved here alone, with nothing sent or logged.
         if (transaction.albumGroupId && billSignature(input, splits) === openedBillRef.current) {
           saveAlbumBillOwnFields(transaction.id, {
+            tags: input.tags,
             details: input.details ?? null,
             receiptUri: input.receiptUri ?? null,
             extraReceiptUris: input.extraReceiptUris ?? [],
@@ -710,6 +711,7 @@ function TransactionEditor({
           fxRate: transaction.fxRate,
           categoryId: initialCategoryId,
           note: transaction.note ?? '',
+          tags: transaction.tags ?? null,
           details: transaction.details ?? '',
           receiptUri: transaction.receiptUri ?? null,
           extraReceiptUris: transaction.extraReceiptUris ?? [],

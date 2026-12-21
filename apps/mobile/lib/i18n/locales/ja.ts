@@ -1075,11 +1075,18 @@ const ja = {
       set_hourly_for_time: '時間換算を見るには時給を設定してください',
       enter: '確定',
     },
+    tags: {
+      examples: '#仕事 #旅行 #家族',
+      title: 'タグ',
+      search: 'タグを検索',
+      create: 'タグを検索または作成',
+      suggested: 'おすすめ',
+    },
     quick_add: {
       expand: '詳細エディターを開く',
       time_sentence: '{{amount}} ≈ {{hours}} の労働',
-      placeholder_expense: '例：「Uber 30」「コーヒー 5」「ピザ 25」',
-      placeholder_income: '例：「給与 3000」「ボーナス 500」「返金 50」',
+      placeholder_expense: 'コーヒー 500 #仕事',
+      placeholder_income: 'ボーナス 50000 #仕事',
     },
     editor: {
       details: {

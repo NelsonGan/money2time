@@ -1086,11 +1086,18 @@ const de = {
       set_hourly_for_time: 'Stundenwert einrichten, um Zeitäquivalent zu sehen',
       enter: 'Eingeben',
     },
+    tags: {
+      examples: '#arbeit #reisen #familie',
+      title: 'Tags',
+      search: 'Tags suchen',
+      create: 'Tag suchen oder erstellen',
+      suggested: 'Vorschläge',
+    },
     quick_add: {
       expand: 'Detailformular öffnen',
       time_sentence: '{{amount}} ≈ {{hours}} Arbeitszeit',
-      placeholder_expense: 'Versuche „Uber 30“, „Kaffee 5“, „Dominos 25“.',
-      placeholder_income: 'Versuche „Gehalt 3000“, „Bonus 500“, „Rückerstattung 50“.',
+      placeholder_expense: 'Kaffee 5 #arbeit',
+      placeholder_income: 'Bonus 500 #arbeit',
     },
     editor: {
       details: {

@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Hash } from 'lucide-react-native';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LayoutChangeEvent, TextInputInstance } from 'react-native';
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -47,6 +47,7 @@ import {
   DuplicateTransactionsDatePicker,
   MonthPagerPage,
 } from '~/features/transactions/components';
+import { TagChip } from '~/features/transactions/components/TagPicker';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
 import {
   MONTH_PAGER_CENTER_INDEX,
@@ -54,6 +55,7 @@ import {
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
 import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
+import { suggestedTags, taggedTransactions, toggleTag } from '~/features/transactions/lib/tags';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import {
   useIndexedNotifyingHandlerRefs,
@@ -295,7 +297,10 @@ export function CalendarScreen({
   const selectedDayKeyRef = useRef(selectedDayKey);
   selectedDayKeyRef.current = selectedDayKey;
 
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchMode, setSearchMode] = useState<'search' | 'tags' | null>(null);
+  const isSearchOpen = searchMode !== null;
+  const browsingTags = searchMode === 'tags';
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   // Debounced copy that actually drives the (potentially expensive) filtering,
   // so typing stays responsive instead of re-filtering on every keystroke.
@@ -666,13 +671,28 @@ export function CalendarScreen({
     excludedExpenseCategoryIds.length;
 
   const search = useMemo(
-    () => (isSearchOpen ? createCalendarSearch(filteredTransactions) : null),
-    [isSearchOpen, filteredTransactions],
+    () => (searchMode === 'search' ? createCalendarSearch(filteredTransactions) : null),
+    [searchMode, filteredTransactions],
   );
-  const searchResults = useMemo(
-    () => search?.(debouncedSearchQuery) ?? [],
-    [search, debouncedSearchQuery],
+  const allTags = useMemo(
+    () => (browsingTags ? suggestedTags(filteredTransactions) : []),
+    [browsingTags, filteredTransactions],
   );
+  const tagQuery = browsingTags
+    ? searchQuery.trim().normalize().toLowerCase().replace(/^#/, '')
+    : '';
+  const tagOptions = useMemo(
+    () => [
+      ...selectedTags,
+      ...allTags.filter((tag) => !selectedTags.includes(tag) && tag.includes(tagQuery)),
+    ],
+    [allTags, selectedTags, tagQuery],
+  );
+  const searchResults = useMemo(() => {
+    if (!browsingTags) return search?.(debouncedSearchQuery) ?? [];
+    const tagged = taggedTransactions(filteredTransactions, selectedTags);
+    return tagQuery ? tagged.filter((tx) => tx.tags?.includes(tagQuery)) : tagged;
+  }, [search, debouncedSearchQuery, browsingTags, filteredTransactions, selectedTags, tagQuery]);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -1115,18 +1135,21 @@ export function CalendarScreen({
 
   const handleOpenSearch = useCallback(() => {
     void triggerHaptic('light');
-    if (isSearchOpen) {
+    if (searchMode === 'search') {
       searchInputRef.current?.focus();
       return;
     }
-    setIsSearchOpen(true);
-  }, [isSearchOpen]);
+    setSearchQuery('');
+    setSelectedTags([]);
+    setSearchMode('search');
+  }, [searchMode]);
 
   const handleCloseSearch = useCallback(() => {
     void triggerHaptic('light');
     setSearchQuery('');
     searchInputRef.current?.blur();
-    setIsSearchOpen(false);
+    setSelectedTags([]);
+    setSearchMode(null);
   }, []);
 
   const handleResetFilters = useCallback(() => {
@@ -1564,8 +1587,8 @@ export function CalendarScreen({
 
   // The button names where it zooms out to: the month, or with two panes
   // (month already beside the list) the year.
-  // The spending map's button takes the header room a long month name needs,
-  // so with it the month reads short ("Nov 2026").
+  // The tags and spending map buttons take the header room a long month name needs,
+  // so the phone header uses a short date ("Nov 2026").
   const showSpendingMapButton = settings.transactionLocationsEnabled || hasLocatedTransaction;
   const shortMonthLabel = useMemo(() => {
     const date = headerFollowsList ? activeListMonthDate : activeMonthDate;
@@ -1581,9 +1604,7 @@ export function CalendarScreen({
     viewMode === 'day'
       ? twoPane
         ? String(activeListMonthDate.getFullYear())
-        : showSpendingMapButton
-          ? shortMonthLabel
-          : displayedMonthLabel
+        : shortMonthLabel
       : String(activeMonthDate.getFullYear());
 
   const BackButton = useMemo(
@@ -1658,8 +1679,44 @@ export function CalendarScreen({
                 />
               ) : (
                 <>
-                  <View className="flex-row items-center gap-2 flex-1">{BackButton}</View>
+                  <View className="flex-row items-center gap-2 flex-1">
+                    {browsingTags ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={I18n.t('common.back')}
+                        onPress={handleCloseSearch}
+                        className="flex-row items-center gap-1"
+                        hitSlop={6}
+                      >
+                        <ChevronLeft size={22} color={themeColors.primary} />
+                        <Text
+                          variant="bodyStrong"
+                          tone="primary"
+                          numberOfLines={1}
+                          className="shrink"
+                        >
+                          {I18n.t('transactions.tags.title')}
+                        </Text>
+                      </Pressable>
+                    ) : (
+                      BackButton
+                    )}
+                  </View>
                   <View className="flex-row items-center gap-2">
+                    {!browsingTags ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={I18n.t('transactions.tags.title')}
+                        onPress={() => {
+                          searchInputRef.current?.blur();
+                          setSearchQuery('');
+                          setSearchMode('tags');
+                        }}
+                        className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card active:opacity-85"
+                      >
+                        <Hash size={18} color={themeColors.primary} />
+                      </Pressable>
+                    ) : null}
                     {showSpendingMapButton ? (
                       <Pressable
                         accessibilityRole="button"
@@ -1715,6 +1772,9 @@ export function CalendarScreen({
 
             {/* Search row */}
             <ActivitySearchRow
+              key={searchMode}
+              autoFocus={!browsingTags}
+              placeholder={browsingTags ? I18n.t('transactions.tags.search') : undefined}
               inputRef={searchInputRef}
               visible={isSearchOpen}
               value={searchQuery}
@@ -1722,6 +1782,34 @@ export function CalendarScreen({
               onClose={handleCloseSearch}
             />
 
+            {browsingTags ? (
+              <>
+                {tagOptions.length ? (
+                  <ScrollView
+                    horizontal
+                    keyboardShouldPersistTaps="handled"
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerClassName="gap-2"
+                  >
+                    {tagOptions.map((tag) => (
+                      <TagChip
+                        key={tag}
+                        tag={tag}
+                        selected={selectedTags.includes(tag)}
+                        onPress={() => {
+                          searchInputRef.current?.blur();
+                          setSelectedTags((current) => toggleTag(current, tag));
+                          setSearchQuery('');
+                        }}
+                      />
+                    ))}
+                  </ScrollView>
+                ) : null}
+                <Text variant="caption" tone="muted">
+                  {I18n.t('albums.transaction_count', { count: searchResults.length })}
+                </Text>
+              </>
+            ) : null}
             {!isSearchOpen ? (
               <Reanimated.View
                 style={[styles.monthHeaderChrome, !twoPane && monthHeaderChromeStyle]}
@@ -1927,7 +2015,11 @@ export function CalendarScreen({
               reorderActive={false}
               onToggleDaySelection={toggleDaySelection}
               emptyTitle={I18n.t('transactions.empty_search_title')}
-              emptyMessage={I18n.t('transactions.empty_search_message')}
+              emptyMessage={
+                browsingTags && !allTags.length
+                  ? I18n.t('transactions.quick_add.placeholder_expense')
+                  : I18n.t('transactions.empty_search_message')
+              }
               locale={activeLocale}
               compactItems
               disableItemAnimations

@@ -1017,6 +1017,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       categoryId: 'c-lunch',
       note: 'noodles',
       details: 'Team lunch after the quarterly review',
+      tags: '#work #travel',
       receiptUri: 'receipts/1.jpg',
       extraReceiptUris: ['receipts/2.pdf', 'receipts/3.jpg'],
       recurrencePattern: 'monthly',
@@ -1076,6 +1077,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       categoryId: null,
       note: null,
       details: null,
+      tags: null,
       receiptUri: null,
       extraReceiptUris: null,
       recurrencePattern: null,
@@ -1277,6 +1279,7 @@ describe('createTransactionAssembler', () => {
       place_category: null,
       extra_receipt_uris: '["receipts/2.pdf"]',
       counts_as_income: 1,
+      tags: '#work #travel',
     };
     expect(Object.keys(sparse)).toEqual(sparseColumns);
     const sparseById = new Map([['t1', ['t1', ...sparseColumns.map((column) => sparse[column])]]]);
@@ -1293,6 +1296,7 @@ describe('createTransactionAssembler', () => {
       categoryIcon: 'meal',
       categoryParentId: null,
     });
+    expect(built.tags).toBe('#work #travel');
     expect(built.sentiment).toBe('happy');
     expect(built).toMatchObject({ latitude: 3.15, longitude: 101.71, placeName: 'Suria KLCC' });
     // The row after a sparse one starts clean.

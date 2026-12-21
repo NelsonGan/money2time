@@ -1078,11 +1078,18 @@ const nb = {
       set_hourly_for_time: 'Sett timeverdi for å se tidsekvivalent',
       enter: 'Legg inn',
     },
+    tags: {
+      examples: '#jobb #reise #familie',
+      title: 'Tagger',
+      search: 'Søk i tagger',
+      create: 'Søk eller opprett en tagg',
+      suggested: 'Forslag',
+    },
     quick_add: {
       expand: 'Åpne detaljert redigering',
       time_sentence: '{{amount}} ≈ {{hours}} arbeid',
-      placeholder_expense: 'Prøv "Uber 30", "Kaffe 5", "Pizza 25".',
-      placeholder_income: 'Prøv "Lønn 3000", "Bonus 500", "Refusjon 50".',
+      placeholder_expense: 'Kaffe 50 #jobb',
+      placeholder_income: 'Bonus 5000 #jobb',
     },
     editor: {
       details: {

@@ -87,6 +87,7 @@ export interface CreateTransactionInput {
   note?: string | null;
   /** Longer free-text note kept beside `note`. */
   details?: string | null;
+  tags?: string | null;
   /** Relative path of an attached receipt image, e.g. `receipts/9f3c.jpg`. */
   receiptUri?: string | null;
   /** The entry's receipts after the first, in order (photos or PDFs). */
@@ -466,6 +467,7 @@ function buildSqlPredicates(normalized: TransactionFilters) {
       or(
         sql`lower(coalesce(${transactionsTable.note}, '')) like ${term}`,
         sql`lower(coalesce(${transactionsTable.details}, '')) like ${term}`,
+        sql`coalesce(${transactionsTable.tags}, '') like ${term}`,
       ),
     );
   }
@@ -770,6 +772,7 @@ class TransactionsRepository {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
         extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',

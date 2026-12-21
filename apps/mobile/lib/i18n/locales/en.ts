@@ -1058,11 +1058,18 @@ const en = {
       set_hourly_for_time: 'Set hourly value to see time equivalent',
       enter: 'Enter',
     },
+    tags: {
+      examples: '#work #travel #family',
+      title: 'Tags',
+      search: 'Search tags',
+      create: 'Search or create a tag',
+      suggested: 'Suggested',
+    },
     quick_add: {
       expand: 'Open detailed editor',
       time_sentence: '{{amount}} ≈ {{hours}} of work',
-      placeholder_expense: 'Try "Uber 30", "Coffee 5", "Dominos 25".',
-      placeholder_income: 'Try "Salary 3000", "Bonus 500", "Refund 50".',
+      placeholder_expense: 'Coffee 5 #work',
+      placeholder_income: 'Bonus 500 #work',
     },
     editor: {
       details: {
@@ -2079,7 +2086,7 @@ const en = {
     last_short: 'Last',
     amount_too_large: 'Too large: the payments would add up to more than the total.',
     extras_need_today:
-      'To keep a receipt, details or reimbursement, the first payment has to be today or earlier.',
+      'To keep tags, a receipt, details or reimbursement, the first payment has to be today or earlier.',
     remove: 'Remove instalments',
     add_payments: 'Add {{count}} payments',
     convert_payments: 'Turn into {{count}} payments',

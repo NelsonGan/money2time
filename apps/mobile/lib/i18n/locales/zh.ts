@@ -1045,11 +1045,18 @@ const zh = {
       set_hourly_for_time: '设置时薪以查看时间换算',
       enter: '确认',
     },
+    tags: {
+      examples: '#工作 #旅行 #家庭',
+      title: '标签',
+      search: '搜索标签',
+      create: '搜索或创建标签',
+      suggested: '推荐',
+    },
     quick_add: {
       expand: '打开详细编辑器',
       time_sentence: '{{amount}} ≈ {{hours}} 工时',
-      placeholder_expense: '试试“星巴克 30”“咖啡 18”“麦当劳 25”。',
-      placeholder_income: '试试“工资 5000”“奖金 1000”“退款 30”。',
+      placeholder_expense: '咖啡 18 #工作',
+      placeholder_income: '奖金 1000 #工作',
     },
     editor: {
       details: {

@@ -1081,11 +1081,18 @@ const pl = {
       set_hourly_for_time: 'Ustaw stawkę godzinową, by zobaczyć odpowiednik czasowy',
       enter: 'Wprowadź',
     },
+    tags: {
+      examples: '#praca #podróże #rodzina',
+      title: 'Tagi',
+      search: 'Szukaj tagów',
+      create: 'Znajdź lub utwórz tag',
+      suggested: 'Propozycje',
+    },
     quick_add: {
       expand: 'Otwórz szczegółowy edytor',
       time_sentence: '{{amount}} ≈ {{hours}} pracy',
-      placeholder_expense: 'Spróbuj „Uber 30”, „Kawa 5”, „Pizza 25”.',
-      placeholder_income: 'Spróbuj „Pensja 3000”, „Premia 500”, „Zwrot 50”.',
+      placeholder_expense: 'Kawa 15 #praca',
+      placeholder_income: 'Premia 500 #praca',
     },
     editor: {
       details: {

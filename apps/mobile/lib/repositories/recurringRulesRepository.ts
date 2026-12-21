@@ -126,6 +126,7 @@ export interface CreateInstalmentPlanInput {
    */
   firstPayment?: {
     details?: string | null;
+    tags?: string | null;
     receiptUri?: string | null;
     extraReceiptUris?: string[];
     sentiment?: TransactionSentiment;
@@ -522,6 +523,7 @@ class RecurringRulesRepository {
           const wrote = writeRunOnce(id, {
             ...categorizedRunInput(rule, buildRunContext(), firstDate, amounts[0] ?? 0),
             details: input.firstPayment?.details ?? null,
+            tags: input.firstPayment?.tags ?? null,
             receiptUri: input.firstPayment?.receiptUri ?? null,
             extraReceiptUris: input.firstPayment?.extraReceiptUris ?? [],
             sentiment: input.firstPayment?.sentiment,

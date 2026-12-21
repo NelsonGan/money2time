@@ -1072,11 +1072,18 @@ const th = {
       set_hourly_for_time: 'ตั้งค่ามูลค่าต่อชั่วโมงเพื่อดูค่าเทียบเวลา',
       enter: 'ยืนยัน',
     },
+    tags: {
+      examples: '#งาน #ท่องเที่ยว #ครอบครัว',
+      title: 'แท็ก',
+      search: 'ค้นหาแท็ก',
+      create: 'ค้นหาหรือสร้างแท็ก',
+      suggested: 'แนะนำ',
+    },
     quick_add: {
       expand: 'เปิดตัวแก้ไขแบบละเอียด',
       time_sentence: '{{amount}} ≈ ทำงาน {{hours}}',
-      placeholder_expense: 'ลอง "Grab 150", "กาแฟ 60", "ข้าวกลางวัน 80"',
-      placeholder_income: 'ลอง "เงินเดือน 30000", "โบนัส 5000", "คืนเงิน 500"',
+      placeholder_expense: 'กาแฟ 60 #งาน',
+      placeholder_income: 'โบนัส 5000 #งาน',
     },
     editor: {
       details: {

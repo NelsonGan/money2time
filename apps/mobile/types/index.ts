@@ -1147,6 +1147,8 @@ export interface Transaction {
    * title). Searched alongside it. Null when empty.
    */
   details: string | null;
+  /** Space-separated, normalized hashtags, e.g. "#work #travel". */
+  tags?: string | null;
   /**
    * Relative path (within the user-assets store) of an optional receipt image,
    * e.g. `receipts/9f3c.jpg`. Resolve to a file uri with `getReceiptUri`. Null
