@@ -777,7 +777,7 @@ A disable is served within about a minute (the catalog's edge lifetime). An app 
 
 Measured from Kuala Lumpur on 2026-12-17 (KUL colo, a new TLS connection per request): an update check answered from the edge took p50 29 ms / p95 36 ms (`cf-cache-status: HIT`); one that ran the Worker and D1 p50 70 ms / p95 220 ms (`MISS`). The first OTA after a fresh install downloaded the manifest (2.3 MB compressed) and a 1.7 MB bsdiff patch against the registered store build's bundle, about 0.3 s from the edge, and reused every one of the ~3,900 built-in assets; the full archive (66 MB, never needed while a patch applies) took 5.3 s on a cache miss and 1.7–2.1 s on a hit.
 
-Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 monthly devices make roughly 1–2 M Worker requests a month (cache hits count) and up to about 15 M D1 row writes from Insights (it updates several counter rows per report), inside the plan's 10 M requests and 50 M writes; R2 egress is free and storage grows by about 70 MB per platform per deploy (mostly `bundle.tar.br`).
+Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 monthly devices make roughly 1–2 M Worker requests a month (cache hits count) and up to about 15 M D1 row writes from Insights (it updates several counter rows per report), inside the plan's 10 M requests and 50 M writes; R2 egress is free and storage grows by about 70 MB per platform per deploy (mostly `bundle.tar.br`), retired after 30 days, plus about 7 MB per registered store build: its JS bundle, as the binary is deleted after registering (OTA storage and retention).
 
 #### OTA storage and retention
 
@@ -794,21 +794,55 @@ missing entry or failed listing falls back to checking the object directly.
 The index dies with the deploy. Never run a local upload during pruning.
 
 `ota-storage.yml` runs Thursdays at 03:17 Kuala Lumpur time. A manual run
-on main only previews both steps. The schedule does the following.
+on main only previews every step. The schedule does the following.
 
 1. Retire beta and production OTAs unchanged for 30 days only when five
    newer enabled, untargeted, 100% releases cover the same channel, platform,
    fingerprint and native compatibility key. Disable and delete by revision.
    A changed revision stops cleanup. An old device can still update, but
    may download a full file instead of a patch from a retired release.
-2. Run Hot Updater's [reference-aware prune](https://hot-updater.dev/docs/guides/storage-cleanup)
+2. Mark the store builds and delete their binaries, as `register` also
+   does after each one (below).
+3. Run Hot Updater's [reference-aware prune](https://hot-updater.dev/docs/guides/storage-cleanup)
    with seven days of object protection. This measures object age, not time
    since deletion. Promoted copies share files. Disabling alone frees no space.
    Uploads and pruning queue together so an unpublished asset cannot disappear.
 
-Never expire the entire bucket by age. Registered native binaries and their
-built-in patch bases are separate from OTAs and remain until explicitly
-retired. Storage can still grow with new fingerprints and store builds.
+Never expire the entire bucket by age. Registered native builds and their
+built-in patch bases are separate from OTAs.
+
+`register` imports every store build it submits (`native-build import`). That
+stores two things: the build's own JS bundle, as a bundle with a one-file
+manifest, and the whole .ipa (about 150 MB) or .aab (about 270 MB) under
+`native-builds/`. OTAs reach phones without either. The JS bundle only lets a
+deploy send a phone that has not taken an OTA since its store install a patch
+against it (about 1.7 MB instead of about 6.7 MB). A deploy makes that patch from one build per channel,
+platform and fingerprint: the one marked as the store build, or else the
+newest. It reads only the JS bundle. Only `native-build download`, `install`
+and the build cache of `native-build ios|android` read the binary, and CI uses
+none of them; TestFlight and Play Console keep every binary anyway.
+
+`ota-native-builds.mjs` keeps this in step without anyone running it:
+
+- **Marking.** Right before each OTA deploy, after each registration and
+  weekly, it marks the build most production installs ran in the last 14
+  days, by each install's latest update report, once at least 10 did (testers
+  and Play's test devices stay below that). That is the build the App Store or
+  Play sells, so patches fit the phones that have it. When a new store release
+  has more installs than the old one, it takes the mark; on a tie, the newer
+  build does. `pnpm exec hot-updater native-build mark <id>` picks a build by hand only
+  until the next run, which marks the most installed build again.
+- **Binaries.** After each registration and weekly, it deletes every binary
+  under `native-builds/` except a sandbox build's, and one no build points at
+  once it is a day old. Every registered build and its JS bundle stay, so a
+  build released weeks after its upload can still be marked and patched from.
+  A deleted binary can't be downloaded with `native-build download` any more,
+  and the download URL `native-build find --json` prints for it returns 404.
+
+Either step stops at the first unexpected row or object, and a failure only
+warns, in the deploy, in `register` and in the weekly job, which then still
+prunes: a deploy then patches from the build marked before, or the newest.
+RiceCal runs the same script.
 
 ### Credentials
 

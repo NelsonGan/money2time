@@ -59,6 +59,19 @@ jobs:
       - *pnpm
       - *node
       - *install
+      - run: node --test .github/scripts/ota-native-builds.test.mjs
+      # `register` does this after each store build; this catches a run that
+      # failed, and a store build that took the mark since.
+      - name: Review or mark the store builds and delete the binaries
+        working-directory: apps/mobile
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        # A failure only warns, so the prune below still runs.
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs ${{ github.event_name == 'schedule' && '--apply' || '' }} \
+            || echo "::warning::Could not mark the store builds or delete the binaries; register tries again after the next store build."
       - name: Check all manifests and reclaim orphaned files
         working-directory: apps/mobile
         env:
