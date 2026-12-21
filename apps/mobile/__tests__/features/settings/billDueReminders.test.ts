@@ -280,25 +280,77 @@ describe('syncBillDueReminders', () => {
     expect(mockSchedule).toHaveBeenCalledTimes(3);
   });
 
-  it('schedules only the soonest reminders past the cap', async () => {
-    const { MAX_BILL_DUE_REMINDERS, syncBillDueReminders } = load();
-    // A card per due day, 1st to 28th, split across two ledgers: the cap
-    // counts them together. On 4 Dec after 9:00 the 6th's to the 28th's come
-    // in December (23), then the 1st's on 31 Dec; the 2nd's to the 4th's are
-    // past the cap. (The 5th's reminder passed this morning.)
+  describe('the cap, counted across ledgers', () => {
+    // A card per due day, 1st to 28th, split across two ledgers. On 4 Dec
+    // after 9:00 the 6th's to the 28th's come in December (23), then the 1st's
+    // on 31 Dec; the 2nd's to the 4th's are past the cap. (The 5th's reminder
+    // passed this morning.)
     const many = Array.from({ length: 28 }, (_, index) =>
       owed({ id: `card-${index + 1}`, creditStatementDay: null, creditDueDay: index + 1 }),
     );
-    await syncBillDueReminders('trip', many.slice(14), prefs);
-    await syncBillDueReminders('main', many.slice(0, 14), prefs);
-    const ids = [...scheduledFor('main'), ...scheduledFor('trip')].map(
-      (request) => request.accountId,
+    const scheduledIds = () =>
+      [...scheduledFor('main'), ...scheduledFor('trip')].map((request) => request.accountId);
+
+    it.each([
+      ['main', 'trip'],
+      ['trip', 'main'],
+    ])('keeps the soonest of both, %s opened first', async (first, second) => {
+      const { MAX_BILL_DUE_REMINDERS, syncBillDueReminders } = load();
+      const cards: Record<string, BillDueCard[]> = {
+        main: many.slice(0, 14),
+        trip: many.slice(14),
+      };
+      await syncBillDueReminders(first, cards[first], prefs);
+      await syncBillDueReminders(second, cards[second], prefs);
+      const ids = scheduledIds();
+      expect(ids).toHaveLength(MAX_BILL_DUE_REMINDERS);
+      expect(scheduledFor('main')[0].accountId).toBe('card-6');
+      expect(ids).toContain('card-1');
+      expect(ids).not.toContain('card-2');
+      expect(ids).not.toContain('card-4');
+    });
+
+    it('gives the room back to the other ledger once one is paid', async () => {
+      const { syncBillDueReminders } = load();
+      await syncBillDueReminders('main', many.slice(0, 14), prefs);
+      await syncBillDueReminders('trip', many.slice(14), prefs);
+      // "trip" paid off: "main"'s held-back reminders come in.
+      await syncBillDueReminders('trip', [], prefs);
+      expect(scheduledFor('trip')).toEqual([]);
+      expect(scheduledFor('main').map((request) => request.accountId)).toEqual(
+        expect.arrayContaining(['card-1', 'card-2', 'card-4']),
+      );
+    });
+  });
+
+  it('schedules a ledger skipped for permission once it is granted, from any ledger', async () => {
+    const { syncBillDueReminders } = load();
+    mockPermission = 'undetermined';
+    await syncBillDueReminders('main', [], prefs);
+    await syncBillDueReminders('trip', visa, prefs);
+    expect(scheduledFor('trip')).toEqual([]);
+    mockPermission = 'granted';
+    await syncBillDueReminders('main', [], prefs);
+    expect(scheduledFor('trip')).toEqual([expect.objectContaining({ accountId: 'visa' })]);
+  });
+
+  it('tries a ledger again after its scheduling failed', async () => {
+    const { syncBillDueReminders } = load();
+    await syncBillDueReminders('main', visa, prefs);
+    await syncBillDueReminders('trip', visa, prefs);
+    mockSchedule.mockImplementation(async (ledgerId: string) => {
+      if (ledgerId === 'trip') throw new Error('transient');
+    });
+    await expect(syncBillDueReminders('main', visa, { ...prefs, hour: 20 })).rejects.toThrow(
+      'transient',
     );
-    expect(ids).toHaveLength(MAX_BILL_DUE_REMINDERS);
-    expect(scheduledFor('main')[0].accountId).toBe('card-6');
-    expect(ids).toContain('card-1');
-    expect(ids).not.toContain('card-2');
-    expect(ids).not.toContain('card-4');
+    mockSchedule.mockImplementation(async () => undefined);
+    mockSchedule.mockClear();
+    await syncBillDueReminders('main', visa, { ...prefs, hour: 20 });
+    expect(mockSchedule.mock.calls.map(([ledgerId]) => ledgerId)).toEqual(['trip']);
+    expect(scheduledFor('trip')).toEqual([
+      expect.objectContaining({ date: new Date(2026, 11, 14, 20) }),
+    ]);
   });
 
   it("leaves another ledger's reminders alone when only the open ledger's cards change", async () => {
