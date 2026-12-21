@@ -1090,11 +1090,12 @@ jobs:
           exit "${mismatch:-0}"
 
       # Each registration adds a 150 to 270 MB binary to R2, and deploys
-      # patch from only one build per fingerprint. This deletes this platform's
-      # builds no deploy will patch from (README: OTA storage and retention).
+      # patch from only one build per fingerprint. This marks the store build
+      # and deletes this platform's builds no deploy will patch from (README:
+      # OTA storage and retention).
       # The registration above already succeeded, so a failure here only warns;
       # the weekly OTA storage run tries the builds that are still registered.
-      - name: Delete superseded store builds
+      - name: Mark store builds and delete superseded ones
         if: steps.artifact.outputs.found == 'true'
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -1225,6 +1226,21 @@ jobs:
             grep -q "^$name=.." "$RUNNER_TEMP/production.env" || {
               echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
           done
+
+      # A deploy patches a fresh install's first update from the scope's marked
+      # store build. Marks the build most production installs run, so the
+      # patch fits the phones that have it (README: OTA storage and retention).
+      # A failure only warns: the deploy then patches from the build marked
+      # before, or the newest.
+      - name: Mark the store builds
+        if: steps.pending.outputs.platforms != ''
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs --mark-only --apply \
+            || echo "::warning::Could not mark the store builds; this update patches from the build marked before, or the newest."
 
       # Only Metro transforms, never .env files, signed bundles or source maps.
       - name: Restore OTA Metro cache

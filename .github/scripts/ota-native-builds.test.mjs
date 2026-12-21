@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deleteBuild, listSql, recheckSql, superseded } from './ota-native-builds.mjs';
+import {
+  deleteBuild,
+  listSql,
+  markBuild,
+  recheckSql,
+  superseded,
+  toMark,
+} from './ota-native-builds.mjs';
 
 const now = Date.now();
 const old = now - 10 * 86400000;
@@ -106,12 +113,59 @@ test('a deletion counts only when the build and its binary are both gone', () =>
     calls.push(args);
     return { id: b.id, deleted: true, artifactDeleted: true };
   });
-  assert.deepEqual(calls, [['delete', b.id]]);
+  assert.deepEqual(calls, [['delete', b.id, '--yes']]);
   assert.throws(
     () => deleteBuild(b, () => ({ id: b.id, deleted: true, artifactDeleted: false })),
     new RegExp(`not its binary ${b.artifact_storage_uri}`),
   );
   for (const result of [{ id: b.id, deleted: false }, { id: 'other', deleted: true }, null]) {
     assert.throws(() => deleteBuild(b, () => result), /Could not verify/);
+  }
+});
+
+test('mark the build most production installs run, once at least 10 do', () => {
+  const store = build(2, { installs: 551 });
+  assert.deepEqual(
+    ids(toMark([build(1, { installs: 6 }), store, build(3, { installs: 3 })])),
+    ids([store]),
+  );
+  // Testers and Play's test devices alone never move the mark.
+  assert.deepEqual(toMark([build(1, { installs: 9 }), build(2)]), []);
+  // Already marked: nothing to do. A tie marks the newer build.
+  assert.deepEqual(toMark([build(1, { installs: 40, is_store_build: 1 }), build(2)]), []);
+  assert.deepEqual(
+    ids(toMark([build(1, { installs: 40, is_store_build: 1 }), build(2, { installs: 40 })])),
+    ids([build(2)]),
+  );
+  // Each scope gets its own mark; sandbox builds never do.
+  const other = { scope_key: 'v1:fingerprint:ios:production:older' };
+  assert.deepEqual(
+    ids(
+      toMark([
+        build(1, { installs: 20 }),
+        build(2, { ...other, installs: 30 }),
+        build(3, { is_sandbox: 1, installs: 99 }),
+      ]),
+    ),
+    ids([build(1), build(2)]),
+  );
+  assert.throws(() => toMark([build(1, { installs: null })]), /metadata/);
+});
+
+test('a mark counts only when Hot Updater reports the build as the store build', () => {
+  const b = build(1);
+  const calls = [];
+  markBuild(b, (...args) => {
+    calls.push(args);
+    return { nativeBuild: { id: b.id, is_store_build: true }, previous: null, missingPatch: null };
+  });
+  assert.deepEqual(calls, [['mark', b.id]]);
+  for (const result of [
+    { nativeBuild: { id: b.id, is_store_build: false } },
+    { nativeBuild: { id: 'other', is_store_build: true } },
+    { id: b.id, marked: false, reason: 'not_found' },
+    null,
+  ]) {
+    assert.throws(() => markBuild(b, () => result), /Could not verify/);
   }
 });

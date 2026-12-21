@@ -799,8 +799,8 @@ on main only previews every step. The schedule does the following.
    fingerprint and native compatibility key. Disable and delete by revision.
    A changed revision stops cleanup. An old device can still update, but
    may download a full file instead of a patch from a retired release.
-2. Delete superseded store builds, as `register` also does after each one
-   (below).
+2. Mark the store builds and delete superseded ones, as `register` also
+   does after each one (below).
 3. Run Hot Updater's [reference-aware prune](https://hot-updater.dev/docs/guides/storage-cleanup)
    with seven days of object protection. This measures object age, not time
    since deletion. Promoted copies share files. Disabling alone frees no space.
@@ -810,27 +810,32 @@ Never expire the entire bucket by age. Registered native binaries and their
 built-in patch bases are separate from OTAs.
 
 Every store build `register` imports puts its .ipa (about 150 MB) or .aab
-(about 270 MB) in `native-builds/`. A deploy patches a fresh install's first
-OTA from only one build per channel, platform and fingerprint: the one marked
-with `pnpm exec hot-updater native-build mark <id>`, or else the newest. So
-after each registration, and weekly, `ota-native-builds.mjs` keeps per
-fingerprint:
+(about 270 MB) in `native-builds/`. OTAs reach phones without it: it only lets
+a deploy send a phone that has not updated yet a patch against the bundle its
+binary shipped with (about 1.7 MB) instead of the whole bundle (about 6.7 MB).
+A deploy patches from only one build per channel, platform and fingerprint:
+the one marked as the store build, or else the newest.
 
-- the marked build and the newest;
-- the build most production installs ran in the last 14 days, by each
-  install's latest update report (the build the store sells);
-- any build a patch to the fingerprint's current beta or production release
-  starts from, because deleting a build also deletes the patches made from it;
-- any build registered in the last day;
+`ota-native-builds.mjs` keeps that in step without anyone running it:
 
-plus each platform's highest app version. It deletes the rest with
-`native-build delete`, rechecking each build just before, and stops at the
-first unexpected row. Phones still running a deleted build's own bundle
-download whole files for their next update instead of a patch; a patch to an
-older release is never offered again anyway. A build deleted while it waited
-for release only costs its users a whole first download, as an unmarked store
-build does today. When a store release goes live, mark its build so OTAs patch
-from it, and not while an `ota-storage` job runs.
+- **Marking.** Right before each OTA deploy, after each registration and
+  weekly, it marks the build most production installs ran in the last 14 days,
+  by each install's latest update report, once at least 10 did (testers and
+  Play's test devices stay below that). That is the build the App Store or Play
+  sells, so patches fit the phones that have it. A new store release takes the
+  mark once more installs run it than the old one.
+- **Cleanup.** After each registration and weekly, it keeps per fingerprint
+  the marked build, the newest, the most installed, any build a patch to the
+  fingerprint's current beta or production release starts from (deleting a
+  build also deletes the patches made from it), any registered in the last
+  day, and each platform's highest app version. It deletes the rest with
+  `native-build delete`, rechecking each build just before, and stops at the
+  first unexpected row.
+
+Phones still running a deleted build's own bundle download whole files for
+their next update instead of a patch; a patch to an older release is never
+offered again anyway. With several merges a day, each fingerprint keeps about
+the last day's builds plus the store build.
 
 `native-build delete` removes the registry row before the binary, so if R2
 fails, nothing lists that binary any more. The step's log then names the

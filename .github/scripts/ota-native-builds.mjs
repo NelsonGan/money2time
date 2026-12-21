@@ -1,17 +1,19 @@
-// Deletes the registered store builds no OTA deploy will patch from again
-// (README: OTA storage and retention). Run from apps/mobile with pnpm exec
-// node, so `hot-updater` is on the PATH. Only main applies; anything else
-// prints what it would delete.
+// Marks the store build OTAs patch from, and deletes the registered store
+// builds no OTA deploy will patch from again (README: OTA storage and
+// retention). Run from apps/mobile with pnpm exec node, so `hot-updater` is
+// on the PATH. Only main applies; anything else prints what it would do.
 //
-//   ota-native-builds.mjs [--platform ios|android] [--apply]
+//   ota-native-builds.mjs [--platform ios|android] [--mark-only] [--apply]
 //
 // `register` imports every submitted .ipa and .aab into R2 as a patch base,
 // 150 to 270 MB each. Hot Updater 1.2.5 patches a deploy from one build per
 // scope (channel, platform and fingerprint): the one marked with
-// `native-build mark`, or else the newest. So per scope this keeps
+// `native-build mark`, or else the newest. Nothing says which build the store
+// sells, so this marks the one most production installs ran in the last 14
+// days, by each install's latest report, once at least 10 did: testers and
+// Play's test devices stay below that. Then per scope it keeps
 //   - the marked build and the newest, which deploys patch from;
-//   - the build most production installs ran in the last 14 days, by each
-//     install's latest report: the one the store sells, which can be marked;
+//   - the build most production installs ran in the last 14 days;
 //   - every build a patch to a scope's current release starts from, since
 //     deleting a build also deletes the patches made from it;
 //   - every build registered in the last day, which may still be in review;
@@ -26,6 +28,7 @@ const DATABASE_ID = 'c3611d82-06dc-4cfb-a8ca-4b25fca940e3';
 const DAY = 86_400_000;
 export const INSTALL_DAYS = 14;
 export const RECENT_DAYS = 1;
+export const MARK_MIN_INSTALLS = 10;
 const UUID7 = /^[a-f0-9]{8}-[a-f0-9]{4}-7[a-f0-9]{3}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 const flag = (v) => {
@@ -43,7 +46,7 @@ const newerVersion = (a, b) => {
   return false;
 };
 
-export function superseded(rows, now) {
+function scopesOf(rows) {
   const scopes = new Map();
   const seen = new Set();
   for (const r of rows) {
@@ -71,11 +74,29 @@ export function superseded(rows, now) {
     scope.push({ ...r, marked, serving });
     scopes.set(r.scope_key, scope);
   }
+  // Hot Updater's newest is the highest ID; IDs are UUIDv7, so registration order.
+  for (const builds of scopes.values()) builds.sort((a, b) => b.id.localeCompare(a.id));
+  return scopes;
+}
+
+// Each scope's most installed build (the newer one on a tie), unless too few
+// installs ran it or it is marked already.
+export function toMark(rows) {
+  const mark = [];
+  for (const builds of scopesOf(rows).values()) {
+    let installed = null;
+    for (const b of builds) if (b.installs > (installed?.installs ?? 0)) installed = b;
+    if (installed && installed.installs >= MARK_MIN_INSTALLS && !installed.marked)
+      mark.push(installed);
+  }
+  return mark;
+}
+
+export function superseded(rows, now) {
+  const scopes = scopesOf(rows);
   const keep = new Set();
   const highest = new Map();
   for (const builds of scopes.values()) {
-    // Hot Updater's newest is the highest ID; IDs are UUIDv7, so registration order.
-    builds.sort((a, b) => b.id.localeCompare(a.id));
     keep.add(builds[0]);
     let installed = null;
     for (const b of builds) {
@@ -143,7 +164,7 @@ export function recheckSql(id) {
 function hu(...args) {
   try {
     return JSON.parse(
-      execFileSync('hot-updater', ['native-build', ...args, '--yes', '--json'], {
+      execFileSync('hot-updater', ['native-build', ...args, '--json'], {
         encoding: 'utf8',
         maxBuffer: 16 * 1024 * 1024,
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -162,7 +183,7 @@ function hu(...args) {
 // The CLI deletes the build's row first, so a binary it could not delete is in
 // no list any more: name it for whoever deletes it by hand.
 export function deleteBuild(b, run = hu) {
-  const result = run('delete', b.id);
+  const result = run('delete', b.id, '--yes');
   if (result?.id === b.id && result.deleted === true && result.artifactDeleted !== true) {
     throw new Error(
       `Deleted native build ${b.id}, but not its binary ${b.artifact_storage_uri}. Delete that object from R2 by hand.`,
@@ -173,20 +194,45 @@ export function deleteBuild(b, run = hu) {
   }
 }
 
+// Marking moves the mark off the scope's previous store build.
+export function markBuild(b, run = hu) {
+  const result = run('mark', b.id);
+  if (result?.nativeBuild?.id !== b.id || result.nativeBuild.is_store_build !== true) {
+    throw new Error(`Could not verify that native build ${b.id} was marked`);
+  }
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const apply = args.includes('--apply');
+  const markOnly = args.includes('--mark-only');
   const at = args.indexOf('--platform');
   const platform = at === -1 ? null : args[at + 1];
   if (platform !== null && !['ios', 'android'].includes(platform)) {
     throw new Error('--platform takes ios or android');
   }
   if (apply && process.env.GITHUB_REF !== 'refs/heads/main') {
-    throw new Error('Only main can delete native builds');
+    throw new Error('Only main can change native builds');
   }
   const now = Date.now();
-  const rows = await query(listSql(now - INSTALL_DAYS * DAY));
-  const plan = superseded(rows, now).filter((b) => platform === null || b.platform === platform);
+  const ofPlatform = (b) => platform === null || b.platform === platform;
+  let rows = await query(listSql(now - INSTALL_DAYS * DAY));
+  const marks = toMark(rows).filter(ofPlatform);
+  for (const b of marks) {
+    console.log(apply ? 'Marking' : 'Would mark', b.platform, b.id, `(${b.installs} installs)`);
+    if (apply) markBuild(b);
+    rows = rows.map((r) =>
+      r.scope_key === b.scope_key ? { ...r, is_store_build: r.id === b.id ? 1 : 0 } : r,
+    );
+  }
+  const marked = `${marks.length} store build${marks.length === 1 ? '' : 's'} ${apply ? 'marked' : 'to mark'}`;
+  if (markOnly) {
+    console.log(`${marked}.`);
+    if (process.env.GITHUB_STEP_SUMMARY)
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${marked}.\n`);
+    process.exit(0);
+  }
+  const plan = superseded(rows, now).filter(ofPlatform);
   let count = 0;
   let bytes = 0;
   for (const b of plan) {
@@ -208,7 +254,7 @@ if (import.meta.main) {
     count += 1;
     bytes += size;
   }
-  const summary = `${rows.length} native builds checked, ${count} ${apply ? 'deleted' : 'superseded'} (${(bytes / 1e9).toFixed(2)} GB).`;
+  const summary = `${rows.length} native builds checked, ${marked}, ${count} ${apply ? 'deleted' : 'superseded'} (${(bytes / 1e9).toFixed(2)} GB).`;
   console.log(summary);
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
