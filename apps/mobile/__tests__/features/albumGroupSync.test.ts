@@ -1,3 +1,4 @@
+import { billShareFraction, billShareValue } from '~/features/albums/lib/albumBillSides';
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '~/features/albums/lib/albumCategories';
 import { albumRemovalPrompts, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
 import {
@@ -34,6 +35,7 @@ import {
   saveSharedLedger,
 } from '~/features/cloudSync/services/sharedLedgerStore';
 import { periodTransactions } from '~/features/insights/lib/periodTransactions';
+import { daySubtotals } from '~/features/transactions/lib/activityDays';
 import { buildPaybackRows, indexPaybacks } from '~/features/transactions/lib/paybackGroups';
 import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp';
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
@@ -289,6 +291,25 @@ describe('a bill another member paid', () => {
       new Map(entries.map((entry) => [entry.id, entry])),
     );
     expect(row).toMatchObject({ amount: 60000, reportingAmount: 9.7 });
+    expect(billShareValue(row!, 60000, row!.fxRate!)).toBe(9.7);
+    const subtotal = daySubtotals([row!], {
+      isTimeMode: false,
+      getDisplayValueForTransaction: (entry) => entry.amount,
+      reimbursementsCountAsExpense: true,
+      subtotalShareOf: (entry) => billShareFraction(entry, 60000, 'MYR'),
+    });
+    expect(subtotal.expenseSubtotal).toBe(9.7);
+    // With the payment outside this album the saved cost is incomplete.
+    expect(
+      albumBreakdownRow(
+        counted[0],
+        shares,
+        { kind: 'self' },
+        'MYR',
+        rated(6000).rateTable,
+        new Map(),
+      )?.reportingAmount,
+    ).toBe(10);
   });
 
   it('paid back in parts: each part is its own expense, the last puts the bill on its account', () => {

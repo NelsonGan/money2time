@@ -7,7 +7,13 @@ import type { Album, TransactionWithRelations } from '~/types';
 import { amountToHoursByRate } from '~/utils/formatters';
 
 import type { AlbumBillPreview } from '../components/AlbumBillPreviewSheet';
-import { albumBillSides, billToMain, isBillPaymentEntry, openByBill } from '../lib/albumBillSides';
+import {
+  albumBillSides,
+  billShareFraction,
+  billToMain,
+  isBillPaymentEntry,
+  openByBill,
+} from '../lib/albumBillSides';
 import type { AlbumCategoryDef } from '../lib/albumCategories';
 import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { openShares } from '../lib/groupDebts';
@@ -93,8 +99,7 @@ export function useSharedAlbumBills(
     () => new Map(othersBills.map((row) => [row.id, row])),
     [othersBills],
   );
-  // Every bill's shares as the group keeps them: the Breakdown reads each
-  // bill by these, so it is the same on every phone.
+  // All phones use the same shares in the bill's original currency.
   const billShares = useMemo(
     () =>
       groupId && selfId
@@ -134,7 +139,7 @@ export function useSharedAlbumBills(
       albumBreakdownRow(entry, billShares?.get(entry.id), member, base, table, entries),
     [base, billShares, entries, table],
   );
-  // The app's usual time lookup caches the viewer's amount by transaction id.
+  // Convert the selected share using the wage on the bill's date.
   const breakdownValue = useCallback(
     (row: TransactionWithRelations) => {
       const money = row.reportingAmount ?? row.amount;
@@ -163,12 +168,12 @@ export function useSharedAlbumBills(
   const ownShareOf = useCallback(
     (t: TransactionWithRelations) => {
       if (isBillPaymentEntry(t.id)) return 0;
-      if (t.amount === 0) return 1;
       const side = billSides?.(t.id);
-      if (side) return side.share === null ? 0 : side.share / t.amount;
+      if (side) return billShareFraction(t, side.share, base);
+      if (t.amount === 0) return 1;
       return memberShare(t, { kind: 'self' }) / t.amount;
     },
-    [billSides],
+    [base, billSides],
   );
   // The default view: each day nets what is still owed on its bills, in the
   // main currency by each entry's rate as its row shows it.

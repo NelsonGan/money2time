@@ -17,6 +17,7 @@ import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
   type AlbumBillSide,
+  billShareValue,
   billToMain,
   openLabel,
   useAlbumBillSide,
@@ -534,10 +535,7 @@ const TransactionItemBody = memo(
         ? formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency))
         : null;
     const shownAmount = billShare !== null ? billShare : transaction.amount;
-    const reportingAmount =
-      billShare !== null && billView !== 'breakdown'
-        ? billShare * toMain
-        : (transaction.reportingAmount ?? transaction.amount);
+    const reportingAmount = billShareValue(transaction, billShare, toMain);
     const nativeSymbol = currencySymbolForCode(transaction.currency);
     // A transaction is "foreign" when it was recorded in a subcurrency — its
     // frozen snapshot currency differs from the amount's own currency.
@@ -591,10 +589,8 @@ const TransactionItemBody = memo(
         : billSide
           ? billOwed
             ? billOwed.inMain
-            : billShowsShare && !isTimeMode && billShare !== null
-              ? billView === 'breakdown' && mainCurrency !== transaction.currency
-                ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
-                : billInMain(billShare)
+            : billShowsShare && !isTimeMode && mainCurrency !== transaction.currency
+              ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
               : null
           : isTimeMode
             ? rate > 0

@@ -497,8 +497,8 @@ export function AlbumDetailScreen({
   // The entries the Insights tab counts: expenses, as spending (those with no
   // category on a row of their own), as the album's line in Insights. A
   // shared album instead counts every bill by the group's shares, the ones
-  // the user is not on too, so it reads the same on every phone (Insights
-  // keeps the user's own entries); what a payment on a bill moved is already
+  // the user is not on too. Personal amounts use the ledger when it covers
+  // the share exactly. What a payment on a bill moved is already
   // in its shares. A group bill counts whatever the user's own reimbursement
   // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
@@ -624,6 +624,14 @@ export function AlbumDetailScreen({
         : albumTransactions,
     [albumTransactions, group.share, othersBills, paymentRows],
   );
+  // The ledger entry may hold just the unpaid part. Display the same full
+  // share as Insights without changing the entry used for edits or debts.
+  const visibleTransactions = useMemo(() => {
+    if (!billShares || billView !== 'share') return listedTransactions;
+    return listedTransactions.map((entry) =>
+      billShares.has(entry.id) ? (breakdownRow(entry, SELF) ?? entry) : entry,
+    );
+  }, [billShares, billView, breakdownRow, listedTransactions]);
   // Where each payment the user is part of reached or left their accounts,
   // which its row names (and the sheet starts on when it is changed).
   const paymentSideById = useMemo(() => {
@@ -1014,9 +1022,10 @@ export function AlbumDetailScreen({
         toggleSelection(transaction.id);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(transactionById.get(transaction.id) ?? transaction);
     },
     [
+      transactionById,
       isFrozen,
       isSelectionMode,
       onOpenTransaction,
@@ -1057,10 +1066,14 @@ export function AlbumDetailScreen({
     let total = 0;
     selectedTransactionIds.forEach((id) => {
       const t = transactionById.get(id);
-      if (t) total += displayValue(t);
+      if (!t) return;
+      total +=
+        billView === 'share' && billShares?.has(id)
+          ? (entryValueFor(t, SELF) ?? 0)
+          : displayValue(t);
     });
     return total;
-  }, [displayValue, selectedTransactionIds, transactionById]);
+  }, [billShares, billView, displayValue, entryValueFor, selectedTransactionIds, transactionById]);
   // The album the bulk edit can move the selection into (none of a group's).
   const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, transactionById);
   const applyBulkAlbum = bulkAlbum.apply;
@@ -1426,7 +1439,7 @@ export function AlbumDetailScreen({
       <GroupPaymentSidesContext.Provider value={paymentSides}>
         <AlbumBillViewContext.Provider value={billView}>
           <ActivityTransactionList
-            transactions={listedTransactions}
+            transactions={visibleTransactions}
             {...(billSides && billView === 'share'
               ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
               : { subtotalNet })}

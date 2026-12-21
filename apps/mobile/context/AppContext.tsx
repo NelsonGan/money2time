@@ -1239,7 +1239,17 @@ function computeAlbumStats(
     let transactionCount = 0;
     let startDate: string | null = null;
     let endDate: string | null = null;
-    for (const id of transactionIdsByAlbum.get(album.id) ?? []) {
+    const ids = transactionIdsByAlbum.get(album.id) ?? [];
+    // A payment may sync before its album link. Until both arrive, the
+    // card and the album page must use the same set of entries.
+    const albumEntries = new Map<string, TransactionWithRelations>();
+    if (bills) {
+      for (const id of ids) {
+        const entry = transactionById.get(id);
+        if (entry) albumEntries.set(id, entry);
+      }
+    }
+    for (const id of ids) {
       // A deleted transaction is gone from the loaded list, which is exactly
       // the join on live rows the stats used to be read with.
       const row = transactionById.get(id);
@@ -1256,14 +1266,7 @@ function computeAlbumStats(
         )
       ) {
         const own = share
-          ? albumBreakdownRow(
-              row,
-              bills?.get(row.id),
-              { kind: 'self' },
-              base,
-              table,
-              transactionById,
-            )
+          ? albumBreakdownRow(row, bills?.get(row.id), { kind: 'self' }, base, table, albumEntries)
           : row;
         if (own) totalSpent += valueForDisplay(own.reportingAmount ?? own.amount, own.date);
       }

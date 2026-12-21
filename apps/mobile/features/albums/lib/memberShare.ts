@@ -90,8 +90,7 @@ export function memberShare(entry: ShareEntry, member: BreakdownMember): number 
 
 /**
  * A shared album's bill as its Breakdown reads it: every member's share as
- * the group keeps it, so the Breakdown is the same on every phone, whoever
- * looks and whether or not they are on the bill.
+ * the group keeps it in the original currency, whoever is viewing the bill.
  */
 export function groupBillShareEntry(
   bill: Pick<AlbumExpense, 'amount' | 'shares'>,
