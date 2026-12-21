@@ -1093,7 +1093,7 @@ jobs:
       # patch from only one build per fingerprint. This deletes this platform's
       # builds no deploy will patch from (README: OTA storage and retention).
       # The registration above already succeeded, so a failure here only warns;
-      # the weekly OTA storage run tries again.
+      # the weekly OTA storage run tries the builds that are still registered.
       - name: Delete superseded store builds
         if: steps.artifact.outputs.found == 'true'
         env:
@@ -1103,7 +1103,7 @@ jobs:
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
           pnpm exec node ../../.github/scripts/ota-native-builds.mjs --platform "$PLATFORM" --apply \
-            || echo "::warning::Could not delete the superseded $PLATFORM store builds; the weekly OTA storage run tries again."
+            || echo "::warning::Could not delete every superseded $PLATFORM store build; the weekly OTA storage run tries again. A binary this step's log names as left in R2 must be deleted by hand."
 
   # Deploys main's JavaScript to the `beta` channel as a signed HotUpdater
   # bundle, on every merge that changes the app (and on an `ota` dispatch), on
