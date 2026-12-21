@@ -31,13 +31,67 @@ export function activeTag(input: string) {
 type Tagged = { tags?: string | null };
 
 /** Most used first, with ties in ledger order (newest first). */
-export function suggestedTags(rows: readonly Tagged[]) {
+export function tagCounts(rows: readonly Tagged[]) {
   const counts = new Map<string, number>();
   for (const row of rows) {
     if (!row.tags) continue;
     for (const tag of row.tags.split(' ')) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
+  return counts;
+}
+
+/** Most used first, with ties in ledger order (newest first). */
+export function tagsFromCounts(counts: ReadonlyMap<string, number>) {
   return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
+}
+
+/** Most used first, with ties in ledger order (newest first). */
+export function suggestedTags(rows: readonly Tagged[]) {
+  return tagsFromCounts(tagCounts(rows));
+}
+
+/** Maximum unselected suggested tag chips shown inline before the "+N" All Tags pill. */
+export const TOP_SUGGESTED_TAGS = 6;
+
+/**
+ * Order tag filter chips: selected tags stay pinned first. When `strictQuery`
+ * is true (or the query starts with `#`), unselected tags are narrowed to
+ * substring matches; otherwise matches are promoted ahead of the rest so the
+ * user can combine a text query with any tag.
+ */
+export function filterTagOptions(
+  allTags: readonly string[],
+  selectedTags: readonly string[],
+  query = '',
+  options?: { strictQuery?: boolean },
+) {
+  const trimmed = query.trim();
+  const needle = trimmed.normalize().toLowerCase().replace(/^#/, '');
+  const rest = allTags.filter((tag) => !selectedTags.includes(tag));
+  if (!needle) return [...selectedTags, ...rest];
+  const matches = rest.filter((tag) => tag.includes(needle));
+  if (options?.strictQuery || trimmed.startsWith('#')) {
+    return [...selectedTags, ...matches];
+  }
+  const others = rest.filter((tag) => !tag.includes(needle));
+  return [...selectedTags, ...matches, ...others];
+}
+
+/** Cap inline unselected suggestions to the top N, returning how many remain for the "All" sheet. */
+export function visibleTagOptions(
+  orderedTags: readonly string[],
+  selectedTags: readonly string[],
+  limit = TOP_SUGGESTED_TAGS,
+) {
+  const selectedCount = selectedTags.length;
+  const maxVisible = selectedCount + limit;
+  if (orderedTags.length <= maxVisible) {
+    return { visible: [...orderedTags], hiddenCount: 0 };
+  }
+  return {
+    visible: orderedTags.slice(0, maxVisible),
+    hiddenCount: orderedTags.length - maxVisible,
+  };
 }
 
 export function taggedTransactions<T extends Tagged>(

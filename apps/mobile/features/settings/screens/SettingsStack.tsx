@@ -59,6 +59,7 @@ import { RecurringSettingsScreen } from './RecurringSettingsScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { ShareAndEarnScreen } from './ShareAndEarnScreen';
 import { StatementImportListScreen, StatementImportScreen } from './StatementImportScreen';
+import { TagsScreen } from './TagsScreen';
 import { WebDashboardScreen } from './WebDashboardScreen';
 import { WidgetPreviewsScreen } from './WidgetPreviewsScreen';
 
@@ -129,6 +130,7 @@ function SettingsHomeRoute({
       onOpenSpendingMap={onOpenSpendingMap}
       onOpenExchangeRates={() => navigation.navigate('ExchangeRates')}
       onOpenCategories={() => navigation.navigate('Categories')}
+      onOpenTags={() => navigation.navigate('Tags')}
       onOpenRecurring={() => navigation.navigate('Recurring')}
       onOpenInstalments={onOpenInstalments}
       onOpenNotifications={() => navigation.navigate('Notifications')}
@@ -681,6 +683,17 @@ export function SettingsStack({
               onBack={() => props.navigation.goBack()}
               onOpenEditTransaction={onOpenEditTransaction}
               onOpenSettings={() => props.navigation.navigate('ReceiptSettings')}
+            />
+          );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Tags">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return (
+            <TagsScreen
+              onBack={() => props.navigation.goBack()}
+              onOpenEditTransaction={onOpenEditTransaction}
             />
           );
         }}

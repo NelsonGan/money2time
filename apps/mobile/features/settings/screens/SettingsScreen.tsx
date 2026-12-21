@@ -93,6 +93,7 @@ interface SettingsScreenProps {
   onOpenSpendingMap: () => void;
   onOpenExchangeRates: () => void;
   onOpenCategories: () => void;
+  onOpenTags: () => void;
   onOpenRecurring: () => void;
   onOpenInstalments: () => void;
   onOpenNotifications: () => void;
@@ -134,6 +135,7 @@ export function SettingsScreen({
   onOpenSpendingMap,
   onOpenExchangeRates,
   onOpenCategories,
+  onOpenTags,
   onOpenRecurring,
   onOpenInstalments,
   onOpenNotifications,
@@ -658,6 +660,11 @@ export function SettingsScreen({
                   icon={<ClayIcon name="settings/categories" size={34} flatSize={20} />}
                   label={I18n.t('settings.categories')}
                   onPress={onOpenCategories}
+                />
+                <SettingsGridTile
+                  icon={<ClayIcon name="settings/tags" size={34} flatSize={20} />}
+                  label={I18n.t('transactions.tags.title')}
+                  onPress={onOpenTags}
                 />
                 <SettingsGridTile
                   icon={<ClayIcon name="settings/recurring" size={34} flatSize={20} />}
