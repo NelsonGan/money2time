@@ -59,6 +59,16 @@ jobs:
       - *pnpm
       - *node
       - *install
+      - run: node --test .github/scripts/ota-native-builds.test.mjs
+      # `register` does this after each store build; this catches the ones
+      # that only became superseded later, or whose run failed.
+      - name: Review or delete superseded store builds
+        working-directory: apps/mobile
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: pnpm exec node ../../.github/scripts/ota-native-builds.mjs ${{ github.event_name == 'schedule' && '--apply' || '' }}
       - name: Check all manifests and reclaim orphaned files
         working-directory: apps/mobile
         env:
