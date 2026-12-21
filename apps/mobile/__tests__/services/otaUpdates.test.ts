@@ -22,6 +22,9 @@ const mockInstance = {
   getDefaultChannel: jest.fn(() => 'production'),
   isChannelSwitched: jest.fn(() => false),
   resetChannel: jest.fn(() => Promise.resolve(true)),
+  addListener: jest.fn((_event: string, _listener: (event: { progress: number }) => void) =>
+    jest.fn(),
+  ),
 };
 let mockInitOptions: {
   requestHeaders: Record<string, string>;
@@ -111,6 +114,7 @@ it('sends the client key and checks only after the app has been up a while', asy
   expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({
     updateStrategy: 'fingerprint',
     channel: 'production',
+    onError: expect.any(Function),
   });
 });
 
@@ -146,6 +150,22 @@ it('refreshes the selection on return if the app left during the check', async (
 const interrupted = Object.assign(new Error('Failed to download bundle from server'), {
   code: 'DOWNLOAD_FAILED',
   userInfo: { stage: 'download', reason: 'network', transport: 'cancelled' },
+});
+
+it('gives a manual check its own retry instead of using up the pending one', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const download = jest.fn().mockRejectedValue(interrupted);
+  mockInstance.checkForUpdate.mockResolvedValue({ id: 'b2', updateBundle: download });
+  await ota.checkForOtaUpdate();
+  // Try again while still offline, before the automatic retry is due.
+  jest.advanceTimersByTime(5_000);
+  await ota.checkForOtaUpdate({ manual: true });
+  expect(download).toHaveBeenCalledTimes(2);
+  // The early retry is still coming, 30 seconds after the tap.
+  jest.advanceTimersByTime(30_000);
+  await flush();
+  expect(download).toHaveBeenCalledTimes(3);
 });
 
 it('retries an interrupted download once while active, then respects the normal interval', async () => {
@@ -286,6 +306,7 @@ describe('update channel', () => {
     expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({
       updateStrategy: 'fingerprint',
       channel: 'production',
+      onError: expect.any(Function),
     });
   });
 
@@ -306,6 +327,7 @@ describe('update channel', () => {
     expect(mockInstance.checkForUpdate).toHaveBeenCalledWith({
       updateStrategy: 'fingerprint',
       channel: 'beta',
+      onError: expect.any(Function),
     });
   });
 });
@@ -485,4 +507,167 @@ it('reports an applied update to GA4 and a rollback to PostHog and error trackin
     expect.objectContaining({ stage: 'recovered', from_bundle_id: 'release-b' }),
   );
   await flush();
+});
+
+describe('status for the Version page', () => {
+  type StatusModule = typeof import('~/services/otaStatus');
+  const status = (): ReturnType<StatusModule['getOtaStatus']> =>
+    (require('~/services/otaStatus') as StatusModule).getOtaStatus();
+
+  function update(overrides: Record<string, unknown> = {}) {
+    return {
+      id: 'b13',
+      status: 'UPDATE',
+      shouldForceUpdate: false,
+      label: 13,
+      updateBundle: () => Promise.resolve(true),
+      ...overrides,
+    };
+  }
+
+  it('says updates are off where checks never run', () => {
+    load({ dev: true });
+    expect(status()).toEqual({ phase: 'unavailable' });
+    load({ native: false });
+    expect(status()).toEqual({ phase: 'unavailable' });
+    load({ apiKey: '' });
+    expect(status()).toEqual({ phase: 'unavailable' });
+    load();
+    expect(status()).toEqual({ phase: 'idle' });
+  });
+
+  it('goes from checking to up to date, or to failed when the check errors', async () => {
+    const ota = load();
+    let finish: (value: null) => void = () => {};
+    mockInstance.checkForUpdate.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const check = ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'checking' });
+    finish(null);
+    await check;
+    expect(status()).toEqual({ phase: 'up_to_date' });
+
+    // HotUpdater reports a failed check through onError and returns null.
+    mockInstance.checkForUpdate.mockImplementationOnce(
+      (options: { onError: (error: Error) => void }) => {
+        options.onError(new Error('offline'));
+        return Promise.resolve(null);
+      },
+    );
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'failed' });
+    expect(mockReportError).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ stage: 'lifecycle' }),
+    );
+  });
+
+  it('shows download progress in whole percents, then ready with the release', async () => {
+    let finish: (value: boolean) => void = () => {};
+    const unsubscribe = jest.fn();
+    mockInstance.addListener.mockReturnValueOnce(unsubscribe);
+    mockInstance.checkForUpdate.mockResolvedValueOnce(
+      update({ updateBundle: () => new Promise((resolve) => (finish = resolve)) }),
+    );
+    const ota = load();
+    const check = ota.checkForOtaUpdate();
+    await flush();
+    expect(status()).toEqual({ phase: 'downloading', progress: 0 });
+    const onProgress = mockInstance.addListener.mock.calls[0]?.[1];
+    onProgress?.({ progress: 0.426 });
+    expect(status()).toEqual({ phase: 'downloading', progress: 0.42 });
+    finish(true);
+    await check;
+    expect(status()).toEqual({ phase: 'ready' });
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+
+    // A later check finds nothing newer than the staged bundle; it stays ready.
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'ready' });
+  });
+
+  it('fails a download that throws or cannot be prepared', async () => {
+    mockInstance.checkForUpdate.mockResolvedValueOnce(
+      update({ updateBundle: () => Promise.reject(new Error('disk full')) }),
+    );
+    const ota = load();
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'failed' });
+    mockInstance.checkForUpdate.mockResolvedValueOnce(
+      update({ updateBundle: () => Promise.resolve(false) }),
+    );
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'failed' });
+  });
+
+  it('stages a rollback quietly: no download shown, nothing to restart into', async () => {
+    const ota = load();
+    mockInstance.checkForUpdate.mockResolvedValueOnce(update());
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'ready' });
+    mockInstance.addListener.mockClear();
+    // v13 disabled: back to the running v12 at the next launch.
+    mockInstance.checkForUpdate.mockResolvedValueOnce(
+      update({ id: 'b12', status: 'ROLLBACK', shouldForceUpdate: true, label: 12 }),
+    );
+    await ota.checkForOtaUpdate();
+    expect(mockInstance.addListener).not.toHaveBeenCalled();
+    expect(status()).toEqual({ phase: 'up_to_date' });
+    ota.restartToApplyOtaUpdate();
+    setAppState('background');
+    setAppState('active');
+    expect(mockInstance.reload).not.toHaveBeenCalled();
+  });
+
+  it('shows a newer Release of the running bundle as up to date', async () => {
+    const ota = load();
+    mockInstance.checkForUpdate.mockResolvedValueOnce(
+      update({ id: 'r12b', transitionKind: 'ADOPT_RELEASE', label: 12 }),
+    );
+    await ota.checkForOtaUpdate();
+    expect(mockInstance.addListener).not.toHaveBeenCalled();
+    expect(status()).toEqual({ phase: 'up_to_date' });
+    ota.restartToApplyOtaUpdate();
+    expect(mockInstance.reload).not.toHaveBeenCalled();
+  });
+
+  it('keeps an earlier staged update when a newer download fails', async () => {
+    const ota = load();
+    mockInstance.checkForUpdate.mockResolvedValueOnce(update());
+    await ota.checkForOtaUpdate();
+    mockInstance.checkForUpdate.mockResolvedValueOnce(
+      update({ id: 'b14', label: 14, updateBundle: () => Promise.reject(new Error('offline')) }),
+    );
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'ready' });
+    ota.restartToApplyOtaUpdate();
+    expect(mockInstance.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a staged update when the channel is reset', async () => {
+    mockInstallSource = { isTestFlight: () => false };
+    const ota = load();
+    mockInstance.checkForUpdate.mockResolvedValueOnce(update({ shouldForceUpdate: true }));
+    await ota.checkForOtaUpdate();
+    expect(status()).toEqual({ phase: 'ready' });
+    // An App Store install that kept TestFlight's beta: the reset unstages it.
+    mockInstance.isChannelSwitched.mockReturnValue(true);
+    mockInstance.getChannel.mockReturnValue('beta');
+    await ota.checkForOtaUpdate();
+    expect(mockInstance.resetChannel).toHaveBeenCalled();
+    expect(status()).toEqual({ phase: 'up_to_date' });
+    setAppState('background');
+    setAppState('active');
+    expect(mockInstance.reload).not.toHaveBeenCalled();
+  });
+
+  it('restarts into a staged update only when the user asks and it is ready', async () => {
+    const ota = load();
+    ota.restartToApplyOtaUpdate();
+    expect(mockInstance.reload).not.toHaveBeenCalled();
+    mockInstance.checkForUpdate.mockResolvedValueOnce(update());
+    await ota.checkForOtaUpdate();
+    expect(mockInstance.reload).not.toHaveBeenCalled();
+    ota.restartToApplyOtaUpdate();
+    expect(mockInstance.reload).toHaveBeenCalledTimes(1);
+  });
 });

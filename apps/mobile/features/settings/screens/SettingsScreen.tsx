@@ -1,8 +1,8 @@
-import * as Application from 'expo-application';
 import { Image } from 'expo-image';
 import {
   CalendarDays,
   Camera,
+  ChevronRight,
   Code2,
   Crown,
   Pencil,
@@ -63,6 +63,7 @@ import { ReimbursementTileBadge } from '~/features/reimbursements/components/Rei
 import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import { DisplayModeToggle } from '~/features/transactions/components';
 import { SettleUpTileBadge } from '~/features/transactions/components/SettleUpTileBadge';
+import { useAppVersionLabel } from '~/hooks/useAppVersionLabel';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -71,11 +72,10 @@ import { resetCloudBackupPromptState } from '~/services/cloudBackupPrompt';
 import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
 import { isLiveActivityAvailable } from '~/services/liveActivity';
-import { getRunningOtaRelease } from '~/services/otaUpdates';
+import { useOtaStatus } from '~/services/otaStatus';
 import { openStoreReviewManually } from '~/services/reviewPrompt';
 import { deleteProfileAvatar, getProfileAvatarUri, saveProfileAvatar } from '~/services/userAssets';
 import { cn } from '~/utils';
-import { formatAppVersion } from '~/utils/appVersionLabel';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
 
@@ -94,6 +94,7 @@ interface SettingsScreenProps {
   onOpenExchangeRates: () => void;
   onOpenCategories: () => void;
   onOpenTags: () => void;
+  onOpenVersion: () => void;
   onOpenRecurring: () => void;
   onOpenInstalments: () => void;
   onOpenNotifications: () => void;
@@ -136,6 +137,7 @@ export function SettingsScreen({
   onOpenExchangeRates,
   onOpenCategories,
   onOpenTags,
+  onOpenVersion,
   onOpenRecurring,
   onOpenInstalments,
   onOpenNotifications,
@@ -164,16 +166,8 @@ export function SettingsScreen({
   onManageLedgers,
 }: SettingsScreenProps) {
   const { settings, updateSettings, getLedgerEntryCounts } = useApp();
-  // Fixed for the whole launch: a downloaded OTA runs only after a restart.
-  const appVersion = useMemo(
-    () =>
-      formatAppVersion({
-        version: Application.nativeApplicationVersion,
-        build: Application.nativeBuildVersion,
-        otaRelease: getRunningOtaRelease(),
-      }),
-    [],
-  );
+  const appVersion = useAppVersionLabel();
+  const updateReady = useOtaStatus().phase === 'ready';
 
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
@@ -863,12 +857,29 @@ export function SettingsScreen({
           </View>
         </View>
         {appVersion ? (
-          <View className="mx-5 mt-6 flex-row items-center self-center gap-2 rounded-full border border-border bg-card px-4 py-2">
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onOpenVersion();
+            }}
+            accessibilityRole="button"
+            accessibilityHint={I18n.t('settings.version_page.open_hint')}
+            className="mx-5 mt-6 flex-row items-center self-center gap-2 rounded-full border border-border bg-card px-4 py-2 active:opacity-70"
+          >
             <Tag size={15} color={themeColors.primary} />
-            <Text variant="caption" tone="muted" className="shrink text-center" selectable>
+            <Text variant="caption" tone="muted" className="shrink text-center">
               {I18n.t('settings.app_version', { version: appVersion })}
             </Text>
-          </View>
+            {/* A staged update waits for a restart: the dot says there is
+                something on the Version page. */}
+            {updateReady ? (
+              <View
+                className="h-2 w-2 rounded-full bg-primary"
+                accessibilityLabel={I18n.t('settings.version_page.status_ready')}
+              />
+            ) : null}
+            <ChevronRight size={14} color={themeColors.textMuted} />
+          </Pressable>
         ) : null}
       </ScrollView>
 

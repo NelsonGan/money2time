@@ -43,6 +43,8 @@ import {
 } from '~/constants/ota';
 import { getInstallSourceModule } from '~/modules/install-source';
 
+import { type OtaStatus, setOtaStatus } from './otaStatus';
+
 const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
 /** How long after the first render the first check waits. */
@@ -62,6 +64,11 @@ function report(error: unknown, context: Record<string, unknown> = {}): void {
 
 let launchResult: NotifyAppReadyResult | null = null;
 
+// A failed check is retried at the next foreground; the Version page shows it.
+function reportLifecycleError(error: unknown): void {
+  if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
+}
+
 function initHotUpdater(): HotUpdaterInstance | null {
   if (TurboModuleRegistry.get('HotUpdater') == null) return null;
   const { HotUpdater, insights } =
@@ -71,10 +78,7 @@ function initHotUpdater(): HotUpdaterInstance | null {
     baseURL: OTA_BASE_URL,
     requestHeaders: API_KEY ? { 'x-api-key': API_KEY } : {},
     plugins: [insights()],
-    onError: (error) => {
-      // A failed check is retried at the next foreground; nothing to show.
-      if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
-    },
+    onError: reportLifecycleError,
     onNotifyAppReady: (result) => {
       launchResult = result;
       reportLaunch(result);
@@ -84,6 +88,9 @@ function initHotUpdater(): HotUpdaterInstance | null {
 
 /** The app's HotUpdater instance; null without the native module. */
 export const hotUpdater = initHotUpdater();
+
+// Checks never run in these builds (checkForOtaUpdate), so say so up front.
+if (IS_DEVELOPMENT || !hotUpdater || !API_KEY) setOtaStatus({ phase: 'unavailable' });
 
 /**
  * What this launch runs, read once at startup: a download staged later in the
@@ -124,6 +131,15 @@ export function getOtaContext(): Record<string, string> {
  */
 export function getRunningOtaRelease(): number | null {
   return runningBundle.release;
+}
+
+/**
+ * Restarts into the bundle a download staged, when the user asks for it on
+ * the Version page. Never called on its own: that waits for the next launch.
+ */
+export function restartToApplyOtaUpdate(): void {
+  if (!hotUpdater || !staged) return;
+  hotUpdater.reload().catch((error: unknown) => report(error, { stage: 'reload' }));
 }
 
 /** The launch result HotUpdater reported for this launch, once it has. */
@@ -183,6 +199,18 @@ let nextIsRetry = false;
 let checkTimer: ReturnType<typeof setTimeout> | null = null;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
+/**
+ * Whether this session downloaded a newer bundle, which a restart would run.
+ * It outlives a later check that finds nothing or fails: that bundle is still
+ * staged.
+ */
+let staged = false;
+
+/** Where the Version page rests between checks. */
+function showSettled(phase: 'idle' | 'up_to_date' | 'failed'): void {
+  const status: OtaStatus = staged ? { phase: 'ready' } : { phase };
+  setOtaStatus(status);
+}
 let started = false;
 
 // iOS can suspend the app between the catalog request and the download.
@@ -192,6 +220,7 @@ function deferIfInactive(isRetry: boolean): boolean {
   if (AppState.currentState === 'active') return false;
   nextCheckAt = 0;
   nextIsRetry = isRetry;
+  showSettled('idle');
   return true;
 }
 
@@ -208,25 +237,58 @@ function scheduleCheck(delay: number): void {
 
 async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
+  // A staged update stays on the page while the next check runs.
+  if (!staged) setOtaStatus({ phase: 'checking' });
   const channel = updateChannel(instance);
   // HotUpdater refuses to check another channel while the install is switched
   // to one (an App Store install that kept a TestFlight install's `beta`), so
   // the switch is undone first. That stages the built-in bundle, which the
   // check below replaces with the production update, if there is one.
   if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
-    await instance.resetChannel();
+    // A successful reset drops whatever was staged.
+    if (await instance.resetChannel()) {
+      staged = false;
+      reloadOnReturn = false;
+      setOtaStatus({ phase: 'checking' });
+    }
     if (deferIfInactive(isRetry)) return;
   }
+  let checkFailed = false;
   const update = await instance.checkForUpdate({
     updateStrategy: OTA_UPDATE_STRATEGY,
     ...(channel ? { channel } : {}),
+    onError: (error) => {
+      checkFailed = true;
+      reportLifecycleError(error);
+    },
   });
   // null: nothing to do, or a failure onError already reported.
-  if (deferIfInactive(isRetry) || !update) return;
-  let staged: boolean;
+  if (deferIfInactive(isRetry)) return;
+  if (!update) {
+    showSettled(checkFailed ? 'failed' : 'up_to_date');
+    return;
+  }
+  // What the Version page shows for this one. A rollback (a disabled bundle,
+  // back to an older or the built-in one) stages quietly for the next launch,
+  // and so does a newer Release of a bundle already selected
+  // (`ADOPT_RELEASE`): it downloads nothing, and when that bundle is the one
+  // running there is nothing new to restart into.
+  const isRollback = update.status === 'ROLLBACK';
+  const adopts = update.transitionKind === 'ADOPT_RELEASE';
+  const showsDownload = !isRollback && !adopts;
+  // Whole percents, so the Version page redraws at most a hundred times.
+  const stopProgress = showsDownload
+    ? instance.addListener('onProgress', ({ progress }) => {
+        setOtaStatus({ phase: 'downloading', progress: Math.floor(progress * 100) / 100 });
+      })
+    : () => {};
+  if (showsDownload) setOtaStatus({ phase: 'downloading', progress: 0 });
+  let didStage: boolean;
   try {
-    staged = await update.updateBundle();
+    didStage = await update.updateBundle();
   } catch (error) {
+    // Native keeps any bundle staged earlier, so the page goes back to it.
+    showSettled('failed');
     // The SDK also uses DOWNLOAD_FAILED for storage and protocol errors.
     // Only its native network classification earns a single early retry.
     const info = (error as { userInfo?: { stage?: string; reason?: string } } | null)?.userInfo;
@@ -236,33 +298,52 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
     }
     report(error, { stage: 'download', bundle_id: update.id });
     return;
+  } finally {
+    stopProgress();
   }
-  if (!staged) {
+  if (!didStage) {
+    showSettled('failed');
     report(new Error('OTA update could not be prepared'), {
       stage: 'download',
       bundle_id: update.id,
     });
     return;
   }
+  if (isRollback) {
+    // It replaced anything staged before, and waits for the next launch.
+    staged = false;
+    reloadOnReturn = false;
+  } else if (!adopts) {
+    staged = true;
+  }
+  // A newer Release of the staged bundle leaves it staged; of the running
+  // one, there is still nothing new to restart into.
+  showSettled('up_to_date');
   // Only a new bundle deployed with force update reloads early. HotUpdater marks
-  // a rollback (a disabled bundle, back to an older or the built-in one) as
-  // forced too, but a rollback waits for the next launch like any update: the
-  // bundle being left already rendered, so nothing is urgent.
-  if (update.status === 'UPDATE' && update.shouldForceUpdate) reloadOnReturn = true;
+  // a rollback as forced too, but a rollback waits for the next launch like any
+  // update: the bundle being left already rendered, so nothing is urgent.
+  if (!isRollback && !adopts && update.shouldForceUpdate) reloadOnReturn = true;
 }
 
-/** Starts a check unless one is running; never throws. */
-export function checkForOtaUpdate(): Promise<void> {
+/**
+ * Starts a check unless one is running; never throws. `manual` is a tap on
+ * the Version page: it gets its own early retry rather than using up one an
+ * interrupted download is waiting on.
+ */
+export function checkForOtaUpdate({ manual = false }: { manual?: boolean } = {}): Promise<void> {
   if (checking) return checking;
   if (IS_DEVELOPMENT || !API_KEY || !hotUpdater || AppState.currentState !== 'active') {
     return Promise.resolve();
   }
   if (checkTimer !== null) clearTimeout(checkTimer);
   checkTimer = null;
-  const isRetry = nextIsRetry;
+  const isRetry = manual ? false : nextIsRetry;
   nextIsRetry = false;
   checking = checkAndStage(hotUpdater, isRetry)
-    .catch((error: unknown) => report(error, { stage: 'check' }))
+    .catch((error: unknown) => {
+      showSettled('failed');
+      report(error, { stage: 'check' });
+    })
     .finally(() => {
       checking = null;
     });
