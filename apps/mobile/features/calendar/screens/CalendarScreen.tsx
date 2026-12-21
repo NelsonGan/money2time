@@ -1806,7 +1806,12 @@ export function CalendarScreen({
                   </ScrollView>
                 ) : null}
                 <Text variant="caption" tone="muted">
-                  {I18n.t('albums.transaction_count', { count: searchResults.length })}
+                  {I18n.t(
+                    searchResults.length === 1 ? 'ledgers.entries_one' : 'ledgers.entries_other',
+                    {
+                      count: searchResults.length,
+                    },
+                  )}
                 </Text>
               </>
             ) : null}
