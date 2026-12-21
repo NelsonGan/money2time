@@ -268,7 +268,7 @@ type Repayment = { type: string; date: Date; toAccountId: string | null; origina
 export function loanAdvance(row: AccountRow, repayments: Repayment[], now: Date): number | null {
   const day = row.loan_payment_day;
   const instalment = row.loan_monthly_payment ?? 0;
-  if (day == null || !(instalment > 0)) return null;
+  if (day == null || !(instalment > 0) || Number.isNaN(now.getTime())) return null;
   const start = parseLocalDate(row.loan_start_date ?? null);
   const firstDue = start ? clampDate(start.getFullYear(), start.getMonth() + 1, start.getDate()) : null;
   const createdAt = parseLocalDate(row.created_at ?? null);
@@ -277,22 +277,27 @@ export function loanAdvance(row: AccountRow, repayments: Repayment[], now: Date)
   const from = firstDue != null && (created == null || firstDue.getTime() > created.getTime()) ? firstDue : created!;
   const year = from.getFullYear();
   let month = from.getMonth();
-  let due = clampDate(year, month, day);
   const watched = (date: Date) => (firstDue == null || date.getTime() >= firstDue.getTime()) && (created == null || date.getTime() > created.getTime());
-  while (!watched(due)) due = clampDate(year, ++month, day);
-  const grace = new Date(due.getFullYear(), due.getMonth(), due.getDate() - 7);
+  // The first watched due date falls in the month of the later anchor or the one after.
+  if (!watched(clampDate(year, month, day))) month += 1;
+  const dueAt = (offset: number) => clampDate(year, month + offset, day);
+  const first = dueAt(0);
+  const grace = new Date(first.getFullYear(), first.getMonth(), first.getDate() - 7);
   const windowStart = dayKeyOf(created != null && created.getTime() < grace.getTime() ? created : grace);
+  // Nothing dated after today: a scheduled repayment has not reached the lender yet.
+  const today = dayKeyOf(now);
   let advance = 0;
   for (const tx of repayments) {
-    if (tx.type !== "transfer" || tx.toAccountId !== row.id || dayKeyOf(tx.date) < windowStart) continue;
+    if (tx.type !== "transfer" || tx.toAccountId !== row.id) continue;
+    const txDay = dayKeyOf(tx.date);
+    if (txDay < windowStart || txDay > today) continue;
     const credited = tx.toAmount ?? tx.originalAmount ?? 0;
     if (Number.isFinite(credited) && credited > 0) advance += credited;
   }
-  for (let cycle = 0; cycle < MAX_LOAN_TERM_MONTHS && due.getTime() <= now.getTime(); cycle += 1) {
-    advance -= instalment;
-    due = clampDate(year, ++month, day);
-  }
-  return money(advance);
+  // Due dates on or before `now`, counted rather than walked, so a decades-old loan is charged every one.
+  let elapsed = (now.getFullYear() - year) * 12 + (now.getMonth() - month) + 1;
+  if (elapsed > 0 && dueAt(elapsed - 1).getTime() > now.getTime()) elapsed -= 1;
+  return money(advance - instalment * Math.max(0, elapsed));
 }
 
 /**

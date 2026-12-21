@@ -645,8 +645,15 @@ function StackCard({
       }),
     );
   }, [isLoan, loanSummary, settings.locale]);
+  // Rounded, but never to 100 while anything is owed: the last instalment of a
+  // 30 year loan is under 0.5% of it, and "100% repaid" beside a balance owed
+  // reads as a bug.
   const loanRepaidPercent =
-    loanSummary == null ? 0 : Math.round(loanSummary.progress.progressRatio * 100);
+    loanSummary == null
+      ? 0
+      : loanSummary.progress.isPaidOff
+        ? 100
+        : Math.min(99, Math.round(loanSummary.progress.progressRatio * 100));
 
   const billingChips = useMemo(() => {
     if (!isCredit) return null;

@@ -70,6 +70,44 @@ describe('loanAdvanceCover', () => {
     expect(cover?.advance).toBe(-2876);
   });
 
+  it('leaves out repayments dated after today', () => {
+    // A transfer scheduled for December has not reached the bank in August.
+    const cover = loanAdvanceCover(
+      { ...loan, loanMonthlyPayment: 1000 },
+      [advance('2025-12-01', 12000)],
+      new Date(2025, 7, 2, 12),
+    );
+    expect(cover?.advance).toBe(-1000);
+    expect(cover?.paidUpTo).toBeNull();
+  });
+
+  it('charges every instalment of a loan decades old', () => {
+    // First due January 1980, evaluated in December 2026: 564 instalments,
+    // more than the longest term the form takes.
+    const old = {
+      id: 'house',
+      loanPaymentDay: 1,
+      loanStartDate: '1979-12-01',
+      createdAt: null,
+      loanMonthlyPayment: 100,
+    };
+    const cover = loanAdvanceCover(old, [advance('1979-12-26', 48100)], new Date(2026, 11, 21));
+    expect(cover?.advance).toBe(48100 - 564 * 100);
+    expect(cover?.paidUpTo).toBeNull();
+  });
+
+  it('gives up on dates it cannot read instead of hanging', () => {
+    const broken = { ...loan, createdAt: 'not a date', loanStartDate: 'also not' };
+    expect(loanAdvanceCover(broken, STATEMENT, new Date(2026, 2, 3))).toBeNull();
+    expect(overdueSince(broken, STATEMENT, new Date(2026, 2, 3, 12))).toBe('2026-03-01');
+    // Without the day it was added, counting starts at the first cycle's grace
+    // window (25 Jul), so the 24 Jul payment is left out.
+    const halfBroken = { ...loan, createdAt: 'not a date' };
+    expect(loanAdvanceCover(halfBroken, STATEMENT, new Date(2025, 11, 31, 12))?.advance).toBe(
+      64900 - 5000 - 5 * 2876,
+    );
+  });
+
   it('has nothing to say without an instalment', () => {
     expect(
       loanAdvanceCover({ ...loan, loanMonthlyPayment: null }, STATEMENT, new Date(2025, 11, 31)),

@@ -105,6 +105,15 @@ describe("loanAdvance", () => {
     assert.equal(loanAdvance(row, statement, new Date(2025, 11, 31, 12)), 64900 - 5 * 2876);
   });
 
+  it("leaves out repayments dated after today", () => {
+    assert.equal(loanAdvance(row, [paid("2025-12-01", 12000)], new Date(2025, 7, 2, 12)), -2876);
+  });
+
+  it("charges every instalment of a loan decades old", () => {
+    const old = { id: "house", loan_payment_day: 1, loan_start_date: "1979-12-01", created_at: null, loan_monthly_payment: 100 } as unknown as AccountRow;
+    assert.equal(loanAdvance(old, [paid("1979-12-26", 48100)], new Date(2026, 11, 21)), 48100 - 564 * 100);
+  });
+
   it("is not overdue while the advance pays the instalment, and is once it runs out", () => {
     assert.equal(unpaidDueDate(row, statement, new Date(2026, 2, 3, 12)), null);
     assert.equal(unpaidDueDate(row, [paid("2025-07-28", 5000)], new Date(2025, 8, 3, 12)), "2025-09-01");
