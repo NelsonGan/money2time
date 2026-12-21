@@ -2131,7 +2131,7 @@ const fr = {
     last_short: 'Dernière',
     amount_too_large: 'Trop élevé : les échéances dépasseraient le total.',
     extras_need_today:
-      "Pour garder un reçu, des détails ou un remboursement, la première échéance doit être aujourd'hui ou avant.",
+      "Pour garder des tags, un reçu, des détails ou un remboursement, la première échéance doit être aujourd'hui ou avant.",
     remove: 'Retirer les échéances',
     add_payments: 'Ajouter {{count}} échéances',
     convert_payments: 'Transformer en {{count}} échéances',

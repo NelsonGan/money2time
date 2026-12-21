@@ -118,6 +118,7 @@ export function QuickAddScreen({
       initialDate={initialDate}
       initialAmount={initialValues?.amount}
       initialNote={initialValues?.note}
+      initialTags={initialValues?.tags}
       initialCategoryId={initialValues?.categoryId ?? null}
       trueHourlyRate={trueHourlyRate}
       quickEntryPrefs={quickEntryPrefs}

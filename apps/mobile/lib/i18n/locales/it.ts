@@ -2120,7 +2120,7 @@ const it = {
     last_short: 'Ultima',
     amount_too_large: 'Troppo alto: le rate supererebbero il totale.',
     extras_need_today:
-      'Per tenere una ricevuta, i dettagli o un rimborso, la prima rata deve essere oggi o prima.',
+      'Per tenere i tag, una ricevuta, i dettagli o un rimborso, la prima rata deve essere oggi o prima.',
     remove: 'Rimuovi rate',
     add_payments: 'Aggiungi {{count}} rate',
     convert_payments: 'Trasforma in {{count}} rate',

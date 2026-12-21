@@ -2126,7 +2126,7 @@ const tr = {
     last_short: 'Son',
     amount_too_large: 'Çok yüksek: taksitler toplamı aşar.',
     extras_need_today:
-      'Fişi, ayrıntıları veya geri ödemeyi korumak için ilk taksit bugün ya da daha önce olmalı.',
+      'Etiketleri, fişi, ayrıntıları veya geri ödemeyi korumak için ilk taksit bugün ya da daha önce olmalı.',
     remove: 'Taksitleri kaldır',
     add_payments: '{{count}} taksit ekle',
     convert_payments: '{{count}} taksite dönüştür',

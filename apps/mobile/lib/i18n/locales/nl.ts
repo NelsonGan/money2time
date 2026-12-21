@@ -2132,7 +2132,7 @@ const nl = {
     last_short: 'Laatste',
     amount_too_large: 'Te hoog: de termijnen zouden meer zijn dan het totaal.',
     extras_need_today:
-      'Om een bon, details of vergoeding te houden, moet de eerste termijn vandaag of eerder zijn.',
+      'Om tags, een bon, details of vergoeding te houden, moet de eerste termijn vandaag of eerder zijn.',
     remove: 'Termijnen verwijderen',
     add_payments: '{{count}} termijnen toevoegen',
     convert_payments: 'Omzetten in {{count}} termijnen',

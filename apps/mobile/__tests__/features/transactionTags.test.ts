@@ -1,5 +1,6 @@
 import {
   activeTag,
+  storedTags,
   suggestedTags,
   taggedTransactions,
   tagsFromInput,
@@ -36,6 +37,33 @@ describe('transaction tags', () => {
     });
   });
 
+  it('keeps the category anchor stable from the first # to a completed tag', () => {
+    for (const suffix of ['', ' #', ' #w', ' #work #', ' #work #travel']) {
+      expect(parseTaggedQuickInput('Coffee 12' + suffix).note).toBe('Coffee');
+    }
+  });
+
+  it('leaves invalid tokens intact without charging their digits as amounts', () => {
+    expect(parseTaggedQuickInput('Train #trip.2026')).toEqual({
+      note: 'Train #trip.2026',
+      tags: null,
+      amount: null,
+    });
+    expect(parseTaggedQuickInput('#123.45 Train12 #work')).toEqual({
+      note: '#123.45 Train',
+      tags: '#work',
+      amount: 12,
+    });
+    expect(replaceNoteInQuickInput('#trip.2026 Train12 #work', 'Taxi')).toBe('Taxi 12 #work');
+    expect(tagsFromInput('#trip.2026')).toEqual([]);
+  });
+
+  it('normalizes restored tags and skips malformed values', () => {
+    expect(storedTags('  #Work #bad! #work   #客户 ')).toBe('#work #客户');
+    expect(storedTags(42)).toBeNull();
+    expect(storedTags('not hashtags')).toBeNull();
+  });
+
   it('keeps selected tags through note completion and recognizes unfinished hashtags', () => {
     expect(replaceNoteInQuickInput('10 Cof #trip2', 'Coffee')).toBe('10 Coffee #trip2');
     expect(activeTag('Coffee #wo')).toBe('#wo');
@@ -65,6 +93,8 @@ describe('transaction tags', () => {
     ];
     expect(suggestedTags(rows)).toEqual(['#work', '#workout', '#travel']);
     expect(taggedTransactions(rows, [])).toHaveLength(3);
+    expect(taggedTransactions(rows, ['#work'], 'trav')).toEqual([rows[1]]);
+    expect(taggedTransactions(rows, [], 'vel #wo')).toEqual([]);
     expect(taggedTransactions(rows, ['#work'])).toEqual([rows[1], rows[3]]);
     expect(taggedTransactions(rows, ['#work', '#travel'])).toEqual([rows[1]]);
     expect(

@@ -2115,7 +2115,7 @@ const sv = {
     last_short: 'Sista',
     amount_too_large: 'För stort: betalningarna skulle bli mer än totalen.',
     extras_need_today:
-      'För att behålla ett kvitto, detaljer eller en ersättning måste första betalningen vara i dag eller tidigare.',
+      'För att behålla taggar, ett kvitto, detaljer eller en ersättning måste första betalningen vara i dag eller tidigare.',
     remove: 'Ta bort delbetalning',
     add_payments: 'Lägg till {{count}} betalningar',
     convert_payments: 'Gör om till {{count}} betalningar',

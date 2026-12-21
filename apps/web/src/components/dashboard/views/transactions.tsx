@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
-import { hasTags } from "@/lib/backup/tags";
+import { hasTags, transactionSearchText } from "@/lib/backup/tags";
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
 import { dayPageStarts, foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
@@ -48,7 +48,7 @@ export function TransactionsView() {
   const deferred = useDeferredValue(query);
 
   const filtered = useMemo(() => {
-    const needle = deferred.trim().toLocaleLowerCase();
+    const needle = deferred.trim().normalize().toLocaleLowerCase();
     return current.filter((tx) => {
       if (type === "expense" && tx.type !== "expense") return false;
       if (type === "income" && tx.type !== "income") return false;
@@ -59,8 +59,7 @@ export function TransactionsView() {
       if (!hasTags(tx.tags, tags)) return false;
       if (needle) {
         const cat = tx.categoryId ? model.categories.get(tx.categoryId)?.name : "";
-        const hay = `${tx.note} ${tx.tags?.join(" ") ?? ""} ${cat ?? ""} ${tx.originalAmount}`.toLocaleLowerCase();
-        if (!hay.includes(needle)) return false;
+        if (!transactionSearchText(tx, cat).includes(needle)) return false;
       }
       return true;
     });
@@ -179,9 +178,9 @@ export function TransactionsView() {
             {tagChoices.length > 5 ? (
               <Dropdown
                 label={t("allTags")}
-                value=""
+                value={tags.length ? tags : [""]}
                 onChange={(tag) => tag ? toggleTag(tag) : setTags([])}
-                options={[{ value: "", label: t("allTags") }, ...tagChoices.map((tag) => ({ value: tag, label: tag, hint: tags.includes(tag) ? "✓" : undefined }))]}
+                options={[{ value: "", label: t("allTags") }, ...tagChoices.map((tag) => ({ value: tag, label: tag }))]}
                 searchable
                 width={240}
               />

@@ -2124,7 +2124,7 @@ const pt = {
     last_short: 'Última',
     amount_too_large: 'Alto demais: as parcelas passariam do total.',
     extras_need_today:
-      'Para manter um recibo, detalhes ou reembolso, a primeira parcela precisa ser hoje ou antes.',
+      'Para manter tags, um recibo, detalhes ou reembolso, a primeira parcela precisa ser hoje ou antes.',
     remove: 'Remover parcelamento',
     add_payments: 'Adicionar {{count}} parcelas',
     convert_payments: 'Transformar em {{count}} parcelas',

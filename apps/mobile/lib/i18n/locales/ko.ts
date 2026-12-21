@@ -2089,7 +2089,7 @@ const ko = {
     last_short: '마지막',
     amount_too_large: '너무 커요: 납부액 합계가 총액을 넘어요.',
     extras_need_today:
-      '영수증, 세부 정보 또는 환급을 유지하려면 첫 납부일이 오늘 또는 그 이전이어야 합니다.',
+      '태그, 영수증, 세부 정보 또는 환급을 유지하려면 첫 납부일이 오늘 또는 그 이전이어야 합니다.',
     remove: '할부 해제',
     add_payments: '{{count}}회 추가',
     convert_payments: '{{count}}회 납부로 바꾸기',

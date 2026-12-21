@@ -352,14 +352,9 @@ export function CalendarScreen({
   const centerYear = useMemo(() => new Date().getFullYear(), []);
   const yearViewListRef = useRef<FlatList<number> | null>(null);
 
-  const [selectedTransactionIds, setSelectedTransactionIds] = useState<string[]>([]);
+  const [pickedTransactionIds, setPickedTransactionIds] = useState<string[]>([]);
   const [showDuplicatePicker, setShowDuplicatePicker] = useState(false);
   const [showBulkUpdate, setShowBulkUpdate] = useState(false);
-  const isSelectionMode = selectedTransactionIds.length > 0;
-  const isSelectionModeRef = useRef(isSelectionMode);
-  isSelectionModeRef.current = isSelectionMode;
-  const selectedTransactionCount = selectedTransactionIds.length;
-
   const closeFilterPicker = useCallback(() => setActiveFilterPicker(null), []);
   useEffect(() => {
     if (!showFilters) setActiveFilterPicker(null);
@@ -688,11 +683,15 @@ export function CalendarScreen({
     ],
     [allTags, selectedTags, tagQuery],
   );
-  const searchResults = useMemo(() => {
-    if (!browsingTags) return search?.(debouncedSearchQuery) ?? [];
-    const tagged = taggedTransactions(filteredTransactions, selectedTags);
-    return tagQuery ? tagged.filter((tx) => tx.tags?.includes(tagQuery)) : tagged;
-  }, [search, debouncedSearchQuery, browsingTags, filteredTransactions, selectedTags, tagQuery]);
+  const textResults = useMemo(() => search?.(debouncedSearchQuery), [search, debouncedSearchQuery]);
+  const searchResults = useMemo(
+    () =>
+      browsingTags
+        ? taggedTransactions(filteredTransactions, selectedTags, tagQuery)
+        : (textResults ?? []),
+    [browsingTags, filteredTransactions, selectedTags, tagQuery, textResults],
+  );
+  const tagList = useRef<FlatList<string>>(null);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -876,10 +875,25 @@ export function CalendarScreen({
     ],
   );
 
+  // Bulk actions must use the same rows as the list, even on the render
+  // before the effect below prunes picks hidden by a new tag or search.
+  const selectionRows = isSearchOpen ? searchResults : filteredTransactions;
   const selectedTransactionById = useMemo(
-    () => transactionsForIds(filteredTransactions, new Set(selectedTransactionIds)),
-    [filteredTransactions, selectedTransactionIds],
+    () => transactionsForIds(selectionRows, new Set(pickedTransactionIds)),
+    [selectionRows, pickedTransactionIds],
   );
+  const selectedTransactionIds = useMemo(
+    () =>
+      pickedTransactionIds.length === selectedTransactionById.size
+        ? pickedTransactionIds
+        : pickedTransactionIds.filter((id) => selectedTransactionById.has(id)),
+    [pickedTransactionIds, selectedTransactionById],
+  );
+  const isSelectionMode = selectedTransactionIds.length > 0;
+  const isSelectionModeRef = useRef(isSelectionMode);
+  isSelectionModeRef.current = isSelectionMode;
+  const selectedTransactionCount = selectedTransactionIds.length;
+
   const selectedTransactions = useMemo(
     () => [...selectedTransactionById.values()],
     [selectedTransactionById],
@@ -904,14 +918,12 @@ export function CalendarScreen({
   const selectionCanChangeAccount = selectedTransactions.some(canBulkChangeAccount);
 
   useEffect(() => {
-    if (selectedTransactionIds.every((id) => selectedTransactionById.has(id))) return;
+    if (pickedTransactionIds === selectedTransactionIds) return;
     // A reload or a filter removed a selected row. Leave newer taps alone.
-    setSelectedTransactionIds((previous) =>
-      previous === selectedTransactionIds
-        ? previous.filter((id) => selectedTransactionById.has(id))
-        : previous,
+    setPickedTransactionIds((previous) =>
+      previous === pickedTransactionIds ? selectedTransactionIds : previous,
     );
-  }, [selectedTransactionById, selectedTransactionIds]);
+  }, [pickedTransactionIds, selectedTransactionIds]);
 
   useEffect(() => {
     if (!isSelectionMode) {
@@ -1348,11 +1360,11 @@ export function CalendarScreen({
   );
 
   // The selection bar's Cancel plays its own haptic.
-  const clearSelection = useCallback(() => setSelectedTransactionIds([]), []);
+  const clearSelection = useCallback(() => setPickedTransactionIds([]), []);
 
   const toggleDaySelection = useCallback((transactionIds: string[]) => {
     if (transactionIds.length === 0) return;
-    setSelectedTransactionIds((previous) => {
+    setPickedTransactionIds((previous) => {
       const allSelected = transactionIds.every((id) => previous.includes(id));
       if (allSelected) {
         const toRemove = new Set(transactionIds);
@@ -1365,7 +1377,7 @@ export function CalendarScreen({
   }, []);
 
   const toggleTransactionSelection = useCallback((transactionId: string) => {
-    setSelectedTransactionIds((previous) => {
+    setPickedTransactionIds((previous) => {
       const index = previous.indexOf(transactionId);
       if (index === -1) return [...previous, transactionId];
       if (previous.length === 1) return [];
@@ -1403,7 +1415,7 @@ export function CalendarScreen({
         toggleTransactionSelection(transaction.id);
         return;
       }
-      setSelectedTransactionIds([transaction.id]);
+      setPickedTransactionIds([transaction.id]);
     },
     [toggleTransactionSelection],
   );
@@ -1414,7 +1426,7 @@ export function CalendarScreen({
   }, [duplicableSelectedTransactions.length]);
 
   const handleDuplicated = useCallback(() => {
-    setSelectedTransactionIds([]);
+    setPickedTransactionIds([]);
   }, []);
 
   const handleOpenBulkUpdate = useCallback(() => {
@@ -1440,7 +1452,7 @@ export function CalendarScreen({
       if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
       void triggerHaptic('success');
       setShowBulkUpdate(false);
-      setSelectedTransactionIds([]);
+      setPickedTransactionIds([]);
     },
     [applyBulkAlbum, selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
@@ -1448,9 +1460,14 @@ export function CalendarScreen({
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
     const idsToDelete = [...selectedTransactionIds];
+    const single = idsToDelete.length === 1;
     Alert.alert(
-      I18n.t('transactions.selection.delete_title'),
-      I18n.t('transactions.selection.delete_message', { count: idsToDelete.length }),
+      I18n.t(
+        single ? 'transactions.editor.delete_transaction' : 'transactions.selection.delete_title',
+      ),
+      single
+        ? I18n.t('transactions.editor.delete_confirm')
+        : I18n.t('transactions.selection.delete_message', { count: idsToDelete.length }),
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
@@ -1459,7 +1476,7 @@ export function CalendarScreen({
           onPress: () => {
             deleteTransactionsBulk(idsToDelete);
             setShowBulkUpdate(false);
-            setSelectedTransactionIds([]);
+            setPickedTransactionIds([]);
           },
         },
       ],
@@ -1785,25 +1802,27 @@ export function CalendarScreen({
             {browsingTags ? (
               <>
                 {tagOptions.length ? (
-                  <ScrollView
+                  <FlatList
+                    ref={tagList}
                     horizontal
+                    data={tagOptions}
+                    keyExtractor={(tag) => tag}
                     keyboardShouldPersistTaps="handled"
                     showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-2"
-                  >
-                    {tagOptions.map((tag) => (
+                    contentContainerStyle={{ gap: 8 }}
+                    renderItem={({ item: tag }) => (
                       <TagChip
-                        key={tag}
                         tag={tag}
                         selected={selectedTags.includes(tag)}
                         onPress={() => {
                           searchInputRef.current?.blur();
+                          tagList.current?.scrollToOffset({ offset: 0, animated: false });
                           setSelectedTags((current) => toggleTag(current, tag));
                           setSearchQuery('');
                         }}
                       />
-                    ))}
-                  </ScrollView>
+                    )}
+                  />
                 ) : null}
                 <Text variant="caption" tone="muted">
                   {I18n.t(

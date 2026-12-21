@@ -2099,7 +2099,7 @@ const vi = {
     last_short: 'Kỳ cuối',
     amount_too_large: 'Quá lớn: các kỳ cộng lại sẽ vượt tổng.',
     extras_need_today:
-      'Để giữ biên lai, chi tiết hoặc hoàn tiền, kỳ đầu tiên phải là hôm nay hoặc trước đó.',
+      'Để giữ thẻ, biên lai, chi tiết hoặc hoàn tiền, kỳ đầu tiên phải là hôm nay hoặc trước đó.',
     remove: 'Bỏ trả góp',
     add_payments: 'Thêm {{count}} kỳ',
     convert_payments: 'Chuyển thành {{count}} kỳ thanh toán',

@@ -3,8 +3,10 @@ import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
 import { extractTags } from '../lib/tags';
 
 export function parseTaggedQuickInput(raw: string) {
-  const { text, tags } = extractTags(raw);
-  return { ...parseQuickInput(text), tags: tags || null };
+  // A pending # opens suggestions. It must not change the note and clear
+  // a category the user chose before typing the hashtag.
+  const { text, tags } = extractTags(raw.replace(/(?:^|\s)#$/, ''));
+  return { ...parseAmountAndNote(text, true), tags: tags || null };
 }
 
 export interface ParsedQuickInput {
@@ -23,6 +25,20 @@ function toNumber(token: string): number | null {
 }
 
 export function parseQuickInput(raw: string): ParsedQuickInput {
+  return parseAmountAndNote(raw, false);
+}
+
+// Never read an amount out of a rejected hashtag such as #trip.2026.
+// Voice entry still uses the original number-anywhere fallback.
+function fallbackNumber(text: string, typed: boolean) {
+  if (!typed) return text.match(NUMBER_ANYWHERE_PATTERN);
+  for (const match of text.matchAll(/(?:^|\s)#\S*|([+\-]?\d{1,12}(?:[.,]\d{1,4})?)/g)) {
+    if (match[1]) return match;
+  }
+  return null;
+}
+
+function parseAmountAndNote(raw: string, typed: boolean): ParsedQuickInput {
   const trimmed = raw.trim();
   if (!trimmed) return { amount: null, note: '' };
 
@@ -44,7 +60,7 @@ export function parseQuickInput(raw: string): ParsedQuickInput {
     return { amount, note };
   }
 
-  const fallback = trimmed.match(NUMBER_ANYWHERE_PATTERN);
+  const fallback = fallbackNumber(trimmed, typed);
   if (fallback) {
     const token = fallback[1];
     const start = fallback.index ?? 0;
@@ -119,7 +135,7 @@ function replaceNote(trimmed: string, newNote: string) {
     amountStart = (lastMatch.index ?? 0) + leadOffset;
     amountEnd = amountStart + amountToken.length;
   } else {
-    const fallback = trimmed.match(NUMBER_ANYWHERE_PATTERN);
+    const fallback = fallbackNumber(trimmed, true);
     if (fallback) {
       amountToken = fallback[1];
       amountStart = fallback.index ?? 0;

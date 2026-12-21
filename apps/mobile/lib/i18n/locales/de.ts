@@ -2138,7 +2138,7 @@ const de = {
     last_short: 'Letzte',
     amount_too_large: 'Zu hoch: Die Raten ergäben mehr als den Gesamtbetrag.',
     extras_need_today:
-      'Um einen Beleg, Details oder eine Erstattung zu behalten, muss die erste Rate heute oder früher sein.',
+      'Um Tags, einen Beleg, Details oder eine Erstattung zu behalten, muss die erste Rate heute oder früher sein.',
     remove: 'Raten entfernen',
     add_payments: '{{count}} Raten hinzufügen',
     convert_payments: 'In {{count}} Raten aufteilen',

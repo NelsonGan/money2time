@@ -2123,7 +2123,7 @@ const pl = {
     last_short: 'Ostatnia',
     amount_too_large: 'Za dużo: raty przekroczyłyby sumę.',
     extras_need_today:
-      'Aby zachować paragon, szczegóły lub zwrot kosztów, pierwsza rata musi przypadać na dziś lub wcześniej.',
+      'Aby zachować tagi, paragon, szczegóły lub zwrot kosztów, pierwsza rata musi przypadać na dziś lub wcześniej.',
     remove: 'Usuń raty',
     add_payments: 'Dodaj raty ({{count}})',
     convert_payments: 'Zamień na {{count}} płatności',

@@ -2102,7 +2102,8 @@ const ja = {
     fee_total: '合計 {{total}}',
     last_short: '最終回',
     amount_too_large: '金額が大きすぎます: 支払いの合計が総額を超えます。',
-    extras_need_today: 'レシート、詳細、立て替えを残すには、初回の支払いを今日以前にしてください。',
+    extras_need_today:
+      'タグ、レシート、詳細、立て替えを残すには、初回の支払いを今日以前にしてください。',
     remove: '分割払いを解除',
     add_payments: '{{count}} 回分を追加',
     convert_payments: '{{count}}回払いにする',

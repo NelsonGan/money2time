@@ -2117,7 +2117,7 @@ const da = {
     last_short: 'Sidste',
     amount_too_large: 'For stort: afdragene ville blive mere end totalen.',
     extras_need_today:
-      'For at beholde en kvittering, detaljer eller refusion skal første afdrag være i dag eller tidligere.',
+      'For at beholde tags, en kvittering, detaljer eller refusion skal første afdrag være i dag eller tidligere.',
     remove: 'Fjern afdrag',
     add_payments: 'Tilføj {{count}} afdrag',
     convert_payments: 'Del op i {{count}} afdrag',

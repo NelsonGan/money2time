@@ -11,6 +11,7 @@ import {
   GROUP_SETTLEMENT_ID,
   isAlbumCategoryKey,
 } from '~/features/albums/lib/groupPlan';
+import { storedTags } from '~/features/transactions/lib/tags';
 import { DEFAULT_LEDGER_ID } from '~/lib/db/ledgerScope';
 import type {
   AccountGroupRow,
@@ -732,7 +733,7 @@ export function toTransaction(row: TransactionRow): Transaction {
     categoryId: row.categoryId,
     note: row.note,
     details: row.details ?? null,
-    tags: row.tags ?? null,
+    tags: storedTags(row.tags),
     receiptUri: row.receiptUri ?? null,
     extraReceiptUris: row.extraReceiptUris ?? [],
     recurrencePattern: asRecurrencePattern(row.recurrencePattern),
@@ -885,7 +886,7 @@ export function toTransactionWithRelationsFromRaw(
     updatedAt: values[29] as string,
     deletedAt: values[30] as string | null,
     details: (values[31] as string | null) ?? null,
-    tags: (values[49] as string | null) ?? null,
+    tags: storedTags(values[49]),
     instalmentRuleId: (values[32] as string | null) ?? null,
     instalmentNumber: (values[33] as number | null) ?? null,
     createdBy: (values[34] as string | null) ?? null,

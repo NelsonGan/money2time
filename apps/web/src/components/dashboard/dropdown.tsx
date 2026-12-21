@@ -96,7 +96,7 @@ export function OptionMenu({
   label,
 }: {
   options: MenuOption[];
-  value?: string | null;
+  value?: string | string[] | null;
   onSelect: (value: string) => void;
   searchable?: boolean;
   label: string;
@@ -117,14 +117,15 @@ export function OptionMenu({
   }, [options, query]);
   const choosable = shown.filter((option) => !option.disabled);
   const [active, setActive] = useState<string | null>(null);
-  const activeValue = active && choosable.some((option) => option.value === active) ? active : (choosable.find((option) => option.value === value)?.value ?? choosable[0]?.value ?? null);
+  const isSelected = (option: MenuOption) => Array.isArray(value) ? value.includes(option.value) : option.value === value;
+  const activeValue = active !== null && choosable.some((option) => option.value === active) ? active : (choosable.find(isSelected)?.value ?? choosable[0]?.value ?? null);
 
   useEffect(() => {
     if (searchable) inputRef.current?.focus();
     else listRef.current?.focus();
   }, [searchable]);
   useEffect(() => {
-    if (!activeValue) return;
+    if (activeValue === null) return;
     listRef.current?.querySelector(`[data-value="${CSS.escape(activeValue)}"]`)?.scrollIntoView({ block: "nearest" });
   }, [activeValue]);
 
@@ -139,7 +140,7 @@ export function OptionMenu({
     else if (event.key === "ArrowUp") go(index - 1);
     else if (event.key === "Home" && !searchable) go(0);
     else if (event.key === "End" && !searchable) go(choosable.length - 1);
-    else if (event.key === "Enter" && activeValue) {
+    else if (event.key === "Enter" && activeValue !== null) {
       event.preventDefault();
       onSelect(activeValue);
     }
@@ -157,7 +158,7 @@ export function OptionMenu({
               role="combobox"
               aria-expanded="true"
               aria-controls={`${id}-list`}
-              aria-activedescendant={activeValue ? optionId(activeValue) : undefined}
+              aria-activedescendant={activeValue !== null ? optionId(activeValue) : undefined}
               aria-label={label}
               value={query}
               onChange={(event) => {
@@ -175,16 +176,17 @@ export function OptionMenu({
         ref={listRef}
         id={`${id}-list`}
         role="listbox"
+        aria-multiselectable={Array.isArray(value) || undefined}
         aria-label={label}
         tabIndex={searchable ? -1 : 0}
-        aria-activedescendant={!searchable && activeValue ? optionId(activeValue) : undefined}
+        aria-activedescendant={!searchable && activeValue !== null ? optionId(activeValue) : undefined}
         onKeyDown={searchable ? undefined : onKeyDown}
         className="min-h-0 flex-1 overflow-y-auto p-1.5 outline-none"
       >
         {shown.length ? (
           sections(shown).map(({ section, items }, index) => {
             const rows = items.map((option) => {
-              const selected = option.value === value;
+              const selected = isSelected(option);
               const isActive = option.value === activeValue;
               return (
                 <div
@@ -276,7 +278,7 @@ export function Dropdown({
   className = "",
 }: {
   label: string;
-  value: string;
+  value: string | string[];
   options: MenuOption[];
   onChange: (value: string) => void;
   searchable?: boolean;
@@ -289,7 +291,7 @@ export function Dropdown({
   const [open, setOpen] = useState(false);
   useDismiss(ref, open, () => setOpen(false));
   const current = options.find((option) => option.value === value) ?? options[0];
-  const filtered = value !== options[0]?.value;
+  const filtered = Array.isArray(value) ? value.some(Boolean) : value !== options[0]?.value;
   return (
     <div ref={ref} className={`relative inline-flex max-w-full ${className}`}>
       <button

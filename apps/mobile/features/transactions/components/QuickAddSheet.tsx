@@ -60,7 +60,7 @@ import {
 import { perfInteraction } from '~/utils/perfTrace';
 
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
-import { activeTag, suggestedTags } from '../lib/tags';
+import { activeTag, extractTags, suggestedTags } from '../lib/tags';
 import { matchCategoryByKeywords } from '../utils/categoryKeywords';
 import { categorizeFromHistory } from '../utils/historyCategorizer';
 import { parseTaggedQuickInput, replaceNoteInQuickInput } from '../utils/parseQuickInput';
@@ -76,6 +76,7 @@ interface QuickAddSheetProps {
   initialDate?: string;
   initialAmount?: string;
   initialNote?: string;
+  initialTags?: string | null;
   initialCategoryId?: string | null;
   trueHourlyRate: number;
   quickEntryPrefs: QuickEntryPrefs;
@@ -354,6 +355,7 @@ export function QuickAddSheet({
   initialDate,
   initialAmount,
   initialNote,
+  initialTags,
   initialCategoryId,
   trueHourlyRate,
   quickEntryPrefs,
@@ -378,9 +380,8 @@ export function QuickAddSheet({
   const seedText = useMemo(() => {
     const amountPart = initialAmount?.trim() ?? '';
     const notePart = initialNote?.trim() ?? '';
-    if (amountPart && notePart) return `${amountPart} ${notePart}`;
-    return amountPart || notePart;
-  }, [initialAmount, initialNote]);
+    return [amountPart, notePart, initialTags].filter(Boolean).join(' ');
+  }, [initialAmount, initialNote, initialTags]);
 
   const [type, setType] = useState<SheetType>(defaultType);
   const [text, setText] = useState(seedText);
@@ -528,15 +529,12 @@ export function QuickAddSheet({
     () => (typingTag ? suggestedTags(transactions) : []),
     [transactions, typingTag],
   );
-  const suggestions = fragment
-    ? tagChoices
-        .filter(
-          (tag) =>
-            tag.startsWith(fragment.normalize().toLowerCase()) &&
-            !parsedLive.tags?.split(' ').includes(tag),
-        )
-        .slice(0, 8)
-    : noteSuggestions;
+  const suggestions = useMemo(() => {
+    if (!fragment) return noteSuggestions;
+    const prefix = fragment.normalize().toLowerCase();
+    const selected = new Set(parsedLive.tags?.split(' '));
+    return tagChoices.filter((tag) => tag.startsWith(prefix) && !selected.has(tag)).slice(0, 8);
+  }, [fragment, noteSuggestions, parsedLive.tags, tagChoices]);
   const parsedSettled = useMemo(() => parseTaggedQuickInput(settledText), [settledText]);
 
   // Clear manual category override once the user types over the description
@@ -563,7 +561,9 @@ export function QuickAddSheet({
     suggestionsTimerRef.current = setTimeout(() => {
       try {
         const next = getDistinctNotesSuggestions(prefix).filter(
-          (note) => note.toLowerCase() !== prefix.toLowerCase(),
+          // Replaying a literal title like "Order #123" here would turn
+          // part of it into a tag. Full Entry can still suggest those titles.
+          (note) => note.toLowerCase() !== prefix.toLowerCase() && !extractTags(note).tags,
         );
         setNoteSuggestions(next);
       } catch {

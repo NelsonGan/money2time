@@ -462,12 +462,12 @@ function buildSqlPredicates(normalized: TransactionFilters) {
   ];
 
   if (normalized.search.trim()) {
-    const term = `%${normalized.search.trim().toLowerCase()}%`;
+    const term = normalized.search.trim().toLowerCase();
     predicates.push(
       or(
-        sql`lower(coalesce(${transactionsTable.note}, '')) like ${term}`,
-        sql`lower(coalesce(${transactionsTable.details}, '')) like ${term}`,
-        sql`coalesce(${transactionsTable.tags}, '') like ${term}`,
+        sql`instr(lower(coalesce(${transactionsTable.note}, '')), ${term}) > 0`,
+        sql`instr(lower(coalesce(${transactionsTable.details}, '')), ${term}) > 0`,
+        sql`instr(coalesce(${transactionsTable.tags}, ''), ${term}) > 0`,
       ),
     );
   }

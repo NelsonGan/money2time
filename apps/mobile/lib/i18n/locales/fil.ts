@@ -2137,7 +2137,7 @@ const fil = {
     last_short: 'Huli',
     amount_too_large: 'Masyadong malaki: lalampas sa kabuuan ang mga hulog.',
     extras_need_today:
-      'Para mapanatili ang resibo, detalye o reimbursement, dapat ngayong araw o mas maaga ang unang hulog.',
+      'Para mapanatili ang mga tag, resibo, detalye o reimbursement, dapat ngayong araw o mas maaga ang unang hulog.',
     remove: 'Alisin ang hulugan',
     add_payments: 'Idagdag ang {{count}} hulog',
     convert_payments: 'Gawing {{count}} hulog',

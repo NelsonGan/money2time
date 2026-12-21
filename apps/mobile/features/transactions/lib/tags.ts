@@ -1,6 +1,6 @@
 // Store complete tokens, separated by a single space. Notes and older titles
 // containing '#' stay untouched unless the user typed them in Quick Entry.
-const HASHTAG = /(^|\s)(#[\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*)/gu;
+const HASHTAG = /(^|\s)(#[\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*)(?=\s|$)/gu;
 
 export function extractTags(input: string) {
   const tags = new Set<string>();
@@ -9,6 +9,13 @@ export function extractTags(input: string) {
     return space;
   });
   return { text: text.trim(), tags: [...tags].join(' ') };
+}
+
+// Backups and sync can contain older or malformed rows. Accept only complete
+// tokens, the same as the dashboard, and keep one spelling per tag.
+export function storedTags(value: unknown) {
+  if (typeof value !== 'string' || !value) return null;
+  return extractTags(value).tags || null;
 }
 
 /** Accept a name with or without its #, or a pasted list of hashtags. */
@@ -33,12 +40,19 @@ export function suggestedTags(rows: readonly Tagged[]) {
   return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
 }
 
-export function taggedTransactions<T extends Tagged>(rows: readonly T[], selected: string[]) {
+export function taggedTransactions<T extends Tagged>(
+  rows: readonly T[],
+  selected: string[],
+  query = '',
+) {
   return rows.filter(({ tags }) => {
     if (!tags) return false;
-    if (!selected.length) return true;
+    if (!selected.length && !query) return true;
     const tokens = tags.split(' ');
-    return selected.every((tag) => tokens.includes(tag));
+    return (
+      (!query || tokens.some((tag) => tag.includes(query))) &&
+      selected.every((tag) => tokens.includes(tag))
+    );
   });
 }
 

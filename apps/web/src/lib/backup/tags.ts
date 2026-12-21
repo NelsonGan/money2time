@@ -8,3 +8,9 @@ export function tagsOf(value: unknown): string[] {
 export function hasTags(tags: string[] | undefined, selected: string[]) {
   return selected.every((tag) => tags?.includes(tag));
 }
+
+// Keep the title, category and amount adjacent for existing phrase searches.
+export function transactionSearchText(tx: { note: string; originalAmount: number; tags?: string[] }, category?: string) {
+  const text = `${tx.note} ${category ?? ""} ${tx.originalAmount}`;
+  return (tx.tags?.length ? `${text}\n${tx.tags.join(" ")}` : text).normalize().toLocaleLowerCase();
+}

@@ -2121,7 +2121,7 @@ const id = {
     last_short: 'Terakhir',
     amount_too_large: 'Terlalu besar: total pembayaran akan melebihi total.',
     extras_need_today:
-      'Agar struk, detail, atau penggantian tetap tersimpan, pembayaran pertama harus hari ini atau sebelumnya.',
+      'Agar tag, struk, detail, atau penggantian tetap tersimpan, pembayaran pertama harus hari ini atau sebelumnya.',
     remove: 'Hapus cicilan',
     add_payments: 'Tambahkan {{count}} pembayaran',
     convert_payments: 'Jadikan {{count}} pembayaran',

@@ -2123,7 +2123,7 @@ const ms = {
     last_short: 'Terakhir',
     amount_too_large: 'Terlalu besar: bayaran akan melebihi jumlah keseluruhan.',
     extras_need_today:
-      'Untuk menyimpan resit, butiran atau bayaran balik, bayaran pertama mesti hari ini atau lebih awal.',
+      'Untuk menyimpan tag, resit, butiran atau bayaran balik, bayaran pertama mesti hari ini atau lebih awal.',
     remove: 'Buang ansuran',
     add_payments: 'Tambah {{count}} bayaran',
     convert_payments: 'Jadikan {{count}} bayaran',

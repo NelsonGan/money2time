@@ -2124,7 +2124,7 @@ const es = {
     last_short: 'Última',
     amount_too_large: 'Demasiado alto: las cuotas sumarían más que el total.',
     extras_need_today:
-      'Para conservar un recibo, los detalles o un reembolso, la primera cuota tiene que ser hoy o antes.',
+      'Para conservar las etiquetas, un recibo, los detalles o un reembolso, la primera cuota tiene que ser hoy o antes.',
     remove: 'Quitar cuotas',
     add_payments: 'Añadir {{count}} cuotas',
     convert_payments: 'Convertir en {{count}} cuotas',

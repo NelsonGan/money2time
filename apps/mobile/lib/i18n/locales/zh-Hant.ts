@@ -2031,7 +2031,7 @@ const zhHant = {
     fee_total: '總計 {{total}}',
     last_short: '末期',
     amount_too_large: '金額太大：各期合計會超過總額。',
-    extras_need_today: '要保留收據、詳情或報銷，首期還款須在今天或更早。',
+    extras_need_today: '要保留標籤、收據、詳情或報銷，首期還款須在今天或更早。',
     remove: '取消分期',
     add_payments: '新增 {{count}} 期',
     convert_payments: '分成 {{count}} 期',

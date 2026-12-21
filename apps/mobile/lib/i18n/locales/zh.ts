@@ -2032,7 +2032,7 @@ const zh = {
     fee_total: '总计 {{total}}',
     last_short: '末期',
     amount_too_large: '金额太大：各期合计会超过总额。',
-    extras_need_today: '要保留收据、详情或报销，首期还款须在今天或更早。',
+    extras_need_today: '要保留标签、收据、详情或报销，首期还款须在今天或更早。',
     remove: '取消分期',
     add_payments: '添加 {{count}} 期',
     convert_payments: '分成 {{count}} 期',

@@ -2114,7 +2114,7 @@ const nb = {
     last_short: 'Siste',
     amount_too_large: 'For stort: avdragene ville blitt mer enn totalen.',
     extras_need_today:
-      'For å beholde en kvittering, detaljer eller refusjon må første avdrag være i dag eller tidligere.',
+      'For å beholde tagger, en kvittering, detaljer eller refusjon må første avdrag være i dag eller tidligere.',
     remove: 'Fjern delbetaling',
     add_payments: 'Legg til {{count}} avdrag',
     convert_payments: 'Gjør om til {{count}} betalinger',
