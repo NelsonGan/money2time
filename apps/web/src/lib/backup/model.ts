@@ -73,6 +73,8 @@ export type Tx = {
   originalAmount: number;
   /** Saved conversion into the current main currency, when available. */
   reportingRate?: number;
+  /** The saved value of a foreign expense, excluding missing-rate fallbacks. */
+  savedReportingAmount?: number;
   currency: string;
   accountId: string | null;
   fromAccountId: string | null;
@@ -596,6 +598,9 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       hours: hoursFor(amount, month),
       originalAmount: row.amount,
       ...(row.reporting_currency === currency && row.fx_rate ? { reportingRate: row.fx_rate } : {}),
+      ...(row.currency !== currency && row.reporting_currency === currency && row.fx_rate != null && row.fx_rate > 0 &&
+        Number.isFinite(row.fx_rate) && row.reporting_amount != null && Number.isFinite(row.reporting_amount)
+        ? { savedReportingAmount: row.reporting_amount } : {}),
       currency: row.currency || currency,
       accountId: incomeTransfer ? (row.to_account_id ?? null) : countsTransfer ? (row.from_account_id ?? null) : (row.account_id ?? null),
       fromAccountId: row.from_account_id ?? null,

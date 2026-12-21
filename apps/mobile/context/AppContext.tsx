@@ -1219,9 +1219,7 @@ function computeAlbumStats(
 
   const shareById = new Map(shares.map((share) => [share.ledgerId, share]));
   albums.forEach((album) => {
-    // A shared album's card is the user's share, counted as its Breakdown
-    // counts it for them: each group bill by the group's shares at the
-    // album's (else the app's) rate, so the two show the same total.
+    // Count the same saved shares and part payments as personal album Insights.
     const share = shareById.get(album.id);
     const selfId = share
       ? (selfMember(listGroupMembers(share.ledgerId), share.userId)?.id ?? null)
@@ -1258,7 +1256,14 @@ function computeAlbumStats(
         )
       ) {
         const own = share
-          ? albumBreakdownRow(row, bills?.get(row.id), { kind: 'self' }, base, table)
+          ? albumBreakdownRow(
+              row,
+              bills?.get(row.id),
+              { kind: 'self' },
+              base,
+              table,
+              transactionById,
+            )
           : row;
         if (own) totalSpent += valueForDisplay(own.reportingAmount ?? own.amount, own.date);
       }

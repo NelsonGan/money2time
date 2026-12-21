@@ -81,7 +81,7 @@ type DrilldownTransactionFilter = 'income' | 'expense';
 
 const DRILLDOWN_DIRECT_PARENT_ROW_ID = '__direct-parent__';
 const EMPTY_DRILLDOWN_TRANSACTIONS: TransactionWithRelations[] = [];
-const NO_ENTRY_IDS: ReadonlySet<string> = new Set();
+const NO_ENTRIES: ReadonlyMap<string, TransactionWithRelations> = new Map();
 
 const BREAKDOWN_TINT_EXPENSE = '#D24B36';
 const BREAKDOWN_TINT_INCOME = '#1D9B63';
@@ -238,7 +238,7 @@ export function InsightsDrilldownScreen({
     settings,
     updateTransactionsBulk,
     deleteTransactionsBulk,
-    getAlbumTransactionIds,
+    getAlbumTransactions,
     getDisplayValueForTransaction: entryDisplayValue,
     getTrueHourlyRateForDate,
   } = useApp();
@@ -313,12 +313,15 @@ export function InsightsDrilldownScreen({
 
   // In album mode, restrict to transactions still in the album so removals
   // disappear immediately (membership edits trigger a full reload of `albums`).
-  // `albums` is included so membership edits (which trigger a full reload)
-  // recompute this immediately.
-  const albumMemberIds = useMemo(
-    () => (payload.albumId ? new Set(getAlbumTransactionIds(payload.albumId)) : null),
+  // Keep paid parts alongside the requested bills. A payment can change
+  // an entry without changing its album membership.
+  const albumEntries = useMemo(
+    () =>
+      payload.albumId
+        ? new Map(getAlbumTransactions(payload.albumId).map((row) => [row.id, row]))
+        : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-    [payload.albumId, getAlbumTransactionIds, albums],
+    [payload.albumId, getAlbumTransactions, albums, transactions],
   );
   // A shared album, or one the user is no longer in, by its own categories.
   const album = payload.albumId ? albums.find((item) => item.id === payload.albumId) : undefined;
@@ -332,7 +335,7 @@ export function InsightsDrilldownScreen({
   const groupBills = useSharedAlbumBills(
     album,
     albumGroup,
-    albumMemberIds ?? NO_ENTRY_IDS,
+    albumEntries ?? NO_ENTRIES,
     groupCategories,
   );
   const { billSides, othersBillById, othersBillsCounted, ownShareOf, subtotalNet } = groupBills;
@@ -405,7 +408,7 @@ export function InsightsDrilldownScreen({
     const nextTransactionById = new Map<string, TransactionWithRelations>();
     transactions.forEach((transaction) => {
       if (!requestedTransactionIds.has(transaction.id)) return;
-      if (albumMemberIds && !albumMemberIds.has(transaction.id)) return;
+      if (albumEntries && !albumEntries.has(transaction.id)) return;
       // When scoped to a category, drop transactions whose category was changed
       // away from this root (e.g. via bulk edit) so they disappear immediately
       // instead of lingering until the next reload.
@@ -436,7 +439,7 @@ export function InsightsDrilldownScreen({
       payloadTransactionById: nextTransactionById,
     };
   }, [
-    albumMemberIds,
+    albumEntries,
     breakdownRow,
     showingBreakdown,
     member,

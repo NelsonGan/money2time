@@ -9,6 +9,11 @@ import {
 import { categoryRowId } from '~/features/albums/lib/groupPlan';
 import { deletedBillRow, undonePaymentRows } from '~/features/albums/lib/groupRows';
 import {
+  albumBreakdownRow,
+  countsInAlbumBreakdown,
+  groupBillShareEntry,
+} from '~/features/albums/lib/memberShare';
+import {
   albumLedgerId,
   ensureLocalAlbum,
   isAlbumDeleted,
@@ -28,6 +33,7 @@ import {
   removeSharedLedger,
   saveSharedLedger,
 } from '~/features/cloudSync/services/sharedLedgerStore';
+import { periodTransactions } from '~/features/insights/lib/periodTransactions';
 import { buildPaybackRows, indexPaybacks } from '~/features/transactions/lib/paybackGroups';
 import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp';
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
@@ -227,6 +233,62 @@ describe('a bill another member paid', () => {
       app.all('SELECT transaction_id FROM album_transactions WHERE album_id = ?', GROUP),
     ).toEqual([{ transaction_id: 'dinner' }]);
     expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('matches monthly spending when a VND share was paid in parts at different rates', () => {
+    const rated = (VND: number) => ({
+      ...env,
+      rateTable: { ...env.rateTable, rates: { MYR: 1, VND } },
+    });
+    groupRows.upsertExpense({
+      id: 'pho',
+      groupId: GROUP,
+      date: '2026-12-10',
+      note: 'Pho',
+      amount: 120000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'aisha',
+      shares: ['me', 'aisha'].map((memberId) => ({ memberId, amount: 60000 })),
+      createdBy: 'u-aisha',
+    });
+    projectGroup(GROUP, rated(6200));
+    groupRows.createSettlement({
+      id: 'part',
+      groupId: GROUP,
+      expenseId: 'pho',
+      fromMember: 'me',
+      toMember: 'aisha',
+      amount: 20000,
+      currency: 'VND',
+      date: '2026-12-12',
+      createdBy: 'u-me',
+    });
+    projectGroup(GROUP, rated(6150));
+    // The remaining 40,000 kept its original rate. The paid 20,000 was priced separately.
+    const entries = transactionsRepository.list();
+    const month = periodTransactions(
+      entries,
+      { start: '2026-12-01', end: '2026-12-31' },
+      new Set(),
+      true,
+    );
+    expect(month.map((row) => row.reportingAmount).sort()).toEqual([3.25, 6.45]);
+    const [bill] = albumGroupsRepository.listExpenses(GROUP);
+    const shares = groupBillShareEntry(bill, 'me', (id) => id);
+    const counted = entries.filter((row) =>
+      countsInAlbumBreakdown(row, { isBill: row.id === bill.id }, true),
+    );
+    expect(counted.map((row) => row.id)).toEqual(['pho']);
+    const row = albumBreakdownRow(
+      counted[0],
+      shares,
+      { kind: 'self' },
+      'MYR',
+      rated(6000).rateTable,
+      new Map(entries.map((entry) => [entry.id, entry])),
+    );
+    expect(row).toMatchObject({ amount: 60000, reportingAmount: 9.7 });
   });
 
   it('paid back in parts: each part is its own expense, the last puts the bill on its account', () => {

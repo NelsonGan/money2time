@@ -13,6 +13,7 @@ import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { openShares } from '../lib/groupDebts';
 import {
   albumBreakdownRow,
+  breakdownBillRow,
   type BreakdownMember,
   groupBillShareEntry,
   memberShare,
@@ -37,7 +38,7 @@ import type { AlbumGroup } from './useAlbumGroup';
 export function useSharedAlbumBills(
   album: Album | null | undefined,
   group: AlbumGroup,
-  entryIds: ReadonlySet<string>,
+  entries: ReadonlyMap<string, TransactionWithRelations>,
   groupCategories: readonly AlbumCategoryDef[],
 ) {
   const { rateTable, settings, getTrueHourlyRateForDate } = useApp();
@@ -85,8 +86,8 @@ export function useSharedAlbumBills(
   // trip shows.
   const othersBills = useMemo(
     () =>
-      groupId && selfId ? othersBillRows(bills, entryIds, selfId, groupId, groupCategories) : [],
-    [bills, entryIds, groupCategories, groupId, selfId],
+      groupId && selfId ? othersBillRows(bills, entries, selfId, groupId, groupCategories) : [],
+    [bills, entries, groupCategories, groupId, selfId],
   );
   const othersBillById = useMemo(
     () => new Map(othersBills.map((row) => [row.id, row])),
@@ -130,8 +131,8 @@ export function useSharedAlbumBills(
   );
   const breakdownRow = useCallback(
     (entry: TransactionWithRelations, member: BreakdownMember | null) =>
-      albumBreakdownRow(entry, billShares?.get(entry.id), member, base, table),
-    [base, billShares, table],
+      albumBreakdownRow(entry, billShares?.get(entry.id), member, base, table, entries),
+    [base, billShares, entries, table],
   );
   // The app's usual time lookup caches the viewer's amount by transaction id.
   const breakdownValue = useCallback(
@@ -142,6 +143,17 @@ export function useSharedAlbumBills(
         : money;
     },
     [getTrueHourlyRateForDate, settings.displayMode],
+  );
+
+  // Paid versus share compares every member on the same basis. A private
+  // exchange-rate difference must never look like money owed to the group.
+  const comparisonValue = useCallback(
+    (entry: TransactionWithRelations, member: BreakdownMember | null) => {
+      const bill = billShares?.get(entry.id);
+      const row = bill && breakdownBillRow(entry, bill, member, base, table);
+      return row ? breakdownValue(row) : null;
+    },
+    [base, billShares, breakdownValue, table],
   );
 
   // In the "Your share" view each day adds up the user's share of its bills
@@ -190,6 +202,7 @@ export function useSharedAlbumBills(
     othersBillsCounted,
     breakdownRow,
     breakdownValue,
+    comparisonValue,
     ownShareOf,
     subtotalNet,
     /** The app's rates with the album's own over them, as its entries are priced. */

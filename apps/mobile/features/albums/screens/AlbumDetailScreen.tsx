@@ -163,6 +163,7 @@ const HEADER_FADE_DISTANCE = 56;
 const FAB_BOTTOM_GAP = 12;
 /** "Everyone" in the Insights tab's member filter. */
 const EVERYONE = 'everyone';
+const SELF: BreakdownMember = { kind: 'self' };
 
 interface AlbumDetailScreenProps {
   albumId: string;
@@ -250,13 +251,13 @@ export function AlbumDetailScreen({
   const showActivity = group.share !== null;
   // A shared album's entries are filed under its own categories.
   const groupCategories = useAlbumCategories(group.share ? albumId : null);
-  const albumEntryIds = useMemo(
-    () => new Set(albumTransactions.map((t) => t.id)),
+  const transactionById = useMemo(
+    () => new Map(albumTransactions.map((t) => [t.id, t])),
     [albumTransactions],
   );
   // A shared album's bills, for its Transactions tab's rows (who paid each
   // and what it is to the user) and its Breakdown.
-  const albumBills = useSharedAlbumBills(album, group, albumEntryIds, groupCategories);
+  const albumBills = useSharedAlbumBills(album, group, transactionById, groupCategories);
   const {
     bills: sharedBills,
     allBills: allSharedBills,
@@ -268,6 +269,7 @@ export function AlbumDetailScreen({
     othersBillsCounted,
     breakdownRow,
     breakdownValue,
+    comparisonValue,
     ownShareOf,
     subtotalNet,
     rateTable: albumRateTable,
@@ -522,7 +524,10 @@ export function AlbumDetailScreen({
     [billShares, breakdownCandidates, group.available, group.people, me.name],
   );
   const breakdownMember =
-    memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null;
+    // A shared trip with only my bills has no member picker yet.
+    breakdownMemberKey === 'self' && billShares
+      ? SELF
+      : (memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null);
   // Whose spending the Insights tab shows, once a bill in it is split: one line
   // that opens a sheet of the choices, however many people the album has.
   const memberChoices = useMemo<BreakdownMemberChoice[]>(
@@ -791,7 +796,7 @@ export function AlbumDetailScreen({
               }
               return null;
             },
-            entryValueFor,
+            comparisonValue,
             // Someone who left and is no option (no share of any bill, or a
             // current member has their name) gets a row of their own.
             (memberId) => albumBills.names.get(memberId) || I18n.t('transactions.settleUp.someone'),
@@ -806,6 +811,7 @@ export function AlbumDetailScreen({
   }, [
     albumBills.names,
     breakdownCandidates,
+    comparisonValue,
     entryValueFor,
     group.self,
     group.share,
@@ -938,10 +944,6 @@ export function AlbumDetailScreen({
 
   const isSelectionMode = selectedTransactionIds.length > 0;
   const selectedTransactionCount = selectedTransactionIds.length;
-  const transactionById = useMemo(
-    () => new Map(albumTransactions.map((t) => [t.id, t])),
-    [albumTransactions],
-  );
   const clearSelection = useCallback(() => setSelectedTransactionIds([]), []);
   // A shared album takes no entries made elsewhere: only bills made in it,
   // split with its members. So no picking existing transactions, and no
