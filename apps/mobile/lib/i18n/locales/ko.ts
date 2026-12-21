@@ -1722,7 +1722,6 @@ const ko = {
       status_downloading: '업데이트 다운로드 중',
       status_ready: '업데이트 준비됨',
       status_failed: '업데이트 실패',
-      downloading_hint: '다음에 앱을 열 때 설치돼요.',
       ready_hint: '앱을 다시 시작하면 설치돼요.',
       ready_hint_release: '앱을 다시 시작하면 {{release}}이(가) 설치돼요.',
       restart: '지금 다시 시작',

@@ -1737,7 +1737,6 @@ const hi = {
       status_downloading: 'अपडेट डाउनलोड हो रहा है',
       status_ready: 'अपडेट तैयार है',
       status_failed: 'अपडेट विफल रहा',
-      downloading_hint: 'अगली बार ऐप खोलने पर यह इंस्टॉल होगा।',
       ready_hint: 'ऐप रीस्टार्ट होने पर यह इंस्टॉल होगा।',
       ready_hint_release: 'ऐप रीस्टार्ट होने पर {{release}} इंस्टॉल होगा।',
       restart: 'अभी रीस्टार्ट करें',

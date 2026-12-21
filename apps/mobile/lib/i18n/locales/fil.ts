@@ -1767,7 +1767,6 @@ const fil = {
       status_downloading: 'Dina-download ang update',
       status_ready: 'Handa na ang update',
       status_failed: 'Nabigo ang update',
-      downloading_hint: 'Mai-install ito sa susunod mong pagbukas ng app.',
       ready_hint: 'Mai-install ito kapag nag-restart ang app.',
       ready_hint_release: 'Mai-install ang {{release}} kapag nag-restart ang app.',
       restart: 'I-restart ngayon',

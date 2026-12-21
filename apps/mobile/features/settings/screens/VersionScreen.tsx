@@ -130,13 +130,12 @@ function UpdateStatus({ status }: { status: OtaStatus }) {
   const percent = phase === 'downloading' ? Math.round(status.progress * 100) : null;
 
   const title = I18n.t(`settings.version_page.status_${phase}`);
+  // Downloaded or not, an update runs only after a restart.
   const hint =
-    phase === 'downloading'
-      ? I18n.t('settings.version_page.downloading_hint')
-      : phase === 'ready'
-        ? status.release === null
-          ? I18n.t('settings.version_page.ready_hint')
-          : I18n.t('settings.version_page.ready_hint_release', { release: `v${status.release}` })
+    phase === 'ready' && status.release !== null
+      ? I18n.t('settings.version_page.ready_hint_release', { release: `v${status.release}` })
+      : phase === 'downloading' || phase === 'ready'
+        ? I18n.t('settings.version_page.ready_hint')
         : null;
 
   return (
@@ -171,10 +170,10 @@ function UpdateStatus({ status }: { status: OtaStatus }) {
           <Pressable
             onPress={() => {
               void triggerHaptic('selection');
-              void checkForOtaUpdate();
+              void checkForOtaUpdate({ manual: true });
             }}
             accessibilityRole="button"
-            hitSlop={8}
+            hitSlop={12}
             className="active:opacity-60"
           >
             <Text variant="body" tone="primary" className="font-semibold">

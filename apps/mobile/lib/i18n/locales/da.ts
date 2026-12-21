@@ -1750,7 +1750,6 @@ const da = {
       status_downloading: 'Henter opdatering',
       status_ready: 'Opdatering klar',
       status_failed: 'Opdatering mislykkedes',
-      downloading_hint: 'Den installeres, næste gang du åbner appen.',
       ready_hint: 'Den installeres, når appen genstarter.',
       ready_hint_release: '{{release}} installeres, når appen genstarter.',
       restart: 'Genstart nu',

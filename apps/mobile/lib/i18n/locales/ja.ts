@@ -1737,7 +1737,6 @@ const ja = {
       status_downloading: 'アップデートをダウンロード中',
       status_ready: 'アップデートの準備完了',
       status_failed: 'アップデートに失敗しました',
-      downloading_hint: '次にアプリを開いたときにインストールされます。',
       ready_hint: 'アプリの再起動時にインストールされます。',
       ready_hint_release: '{{release}} はアプリの再起動時にインストールされます。',
       restart: '今すぐ再起動',

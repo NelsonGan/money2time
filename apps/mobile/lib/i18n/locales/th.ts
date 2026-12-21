@@ -1722,7 +1722,6 @@ const th = {
       status_downloading: 'กำลังดาวน์โหลดอัปเดต',
       status_ready: 'อัปเดตพร้อมแล้ว',
       status_failed: 'อัปเดตไม่สำเร็จ',
-      downloading_hint: 'จะติดตั้งเมื่อคุณเปิดแอปครั้งถัดไป',
       ready_hint: 'จะติดตั้งเมื่อแอปรีสตาร์ต',
       ready_hint_release: '{{release}} จะติดตั้งเมื่อแอปรีสตาร์ต',
       restart: 'รีสตาร์ตเลย',

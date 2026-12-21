@@ -24,7 +24,7 @@ export function getLaunchResult(): null {
   return null;
 }
 
-export function checkForOtaUpdate(): Promise<void> {
+export function checkForOtaUpdate(_options: { manual?: boolean } = {}): Promise<void> {
   return Promise.resolve();
 }
 

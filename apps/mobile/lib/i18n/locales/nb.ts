@@ -1747,7 +1747,6 @@ const nb = {
       status_downloading: 'Laster ned oppdatering',
       status_ready: 'Oppdatering klar',
       status_failed: 'Oppdateringen mislyktes',
-      downloading_hint: 'Den installeres neste gang du åpner appen.',
       ready_hint: 'Den installeres når appen starter på nytt.',
       ready_hint_release: '{{release}} installeres når appen starter på nytt.',
       restart: 'Start på nytt',

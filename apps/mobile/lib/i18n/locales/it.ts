@@ -1750,7 +1750,6 @@ const it = {
       status_downloading: 'Download aggiornamento',
       status_ready: 'Aggiornamento pronto',
       status_failed: 'Aggiornamento non riuscito',
-      downloading_hint: "Si installa alla prossima apertura dell'app.",
       ready_hint: "Si installa al riavvio dell'app.",
       ready_hint_release: "{{release}} si installa al riavvio dell'app.",
       restart: 'Riavvia ora',

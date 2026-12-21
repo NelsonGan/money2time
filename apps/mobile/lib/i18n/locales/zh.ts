@@ -1674,7 +1674,6 @@ const zh = {
       status_downloading: '正在下载更新',
       status_ready: '更新已就绪',
       status_failed: '更新失败',
-      downloading_hint: '下次打开 App 时安装。',
       ready_hint: 'App 重启时安装。',
       ready_hint_release: '{{release}} 会在 App 重启时安装。',
       restart: '立即重启',

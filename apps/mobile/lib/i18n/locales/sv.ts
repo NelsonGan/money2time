@@ -1748,7 +1748,6 @@ const sv = {
       status_downloading: 'Laddar ner uppdatering',
       status_ready: 'Uppdatering klar',
       status_failed: 'Uppdateringen misslyckades',
-      downloading_hint: 'Den installeras nästa gång du öppnar appen.',
       ready_hint: 'Den installeras när appen startas om.',
       ready_hint_release: '{{release}} installeras när appen startas om.',
       restart: 'Starta om nu',

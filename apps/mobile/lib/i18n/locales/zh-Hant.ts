@@ -1674,7 +1674,6 @@ const zhHant = {
       status_downloading: '正在下載更新',
       status_ready: '更新已就緒',
       status_failed: '更新失敗',
-      downloading_hint: '下次開啟 App 時安裝。',
       ready_hint: 'App 重新啟動時安裝。',
       ready_hint_release: '{{release}} 會在 App 重新啟動時安裝。',
       restart: '立即重新啟動',

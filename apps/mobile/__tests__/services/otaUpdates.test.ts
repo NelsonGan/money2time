@@ -152,6 +152,22 @@ const interrupted = Object.assign(new Error('Failed to download bundle from serv
   userInfo: { stage: 'download', reason: 'network', transport: 'cancelled' },
 });
 
+it('gives a manual check its own retry instead of using up the pending one', async () => {
+  const ota = load();
+  ota.startOtaUpdates();
+  const download = jest.fn().mockRejectedValue(interrupted);
+  mockInstance.checkForUpdate.mockResolvedValue({ id: 'b2', updateBundle: download });
+  await ota.checkForOtaUpdate();
+  // Try again while still offline, before the automatic retry is due.
+  jest.advanceTimersByTime(5_000);
+  await ota.checkForOtaUpdate({ manual: true });
+  expect(download).toHaveBeenCalledTimes(2);
+  // The early retry is still coming, 30 seconds after the tap.
+  jest.advanceTimersByTime(30_000);
+  await flush();
+  expect(download).toHaveBeenCalledTimes(3);
+});
+
 it('retries an interrupted download once while active, then respects the normal interval', async () => {
   const ota = load();
   ota.startOtaUpdates();

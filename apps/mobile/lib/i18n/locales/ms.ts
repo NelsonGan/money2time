@@ -1754,7 +1754,6 @@ const ms = {
       status_downloading: 'Memuat turun kemas kini',
       status_ready: 'Kemas kini sedia',
       status_failed: 'Kemas kini gagal',
-      downloading_hint: 'Ia dipasang apabila anda membuka apl lagi.',
       ready_hint: 'Ia dipasang apabila apl dimulakan semula.',
       ready_hint_release: '{{release}} dipasang apabila apl dimulakan semula.',
       restart: 'Mula semula',

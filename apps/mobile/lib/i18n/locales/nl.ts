@@ -1762,7 +1762,6 @@ const nl = {
       status_downloading: 'Update downloaden',
       status_ready: 'Update klaar',
       status_failed: 'Update mislukt',
-      downloading_hint: 'Hij wordt geïnstalleerd als je de app weer opent.',
       ready_hint: 'Hij wordt geïnstalleerd als de app opnieuw start.',
       ready_hint_release: '{{release}} wordt geïnstalleerd als de app opnieuw start.',
       restart: 'Nu herstarten',

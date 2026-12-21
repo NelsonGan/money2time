@@ -1767,7 +1767,6 @@ const de = {
       status_downloading: 'Update wird geladen',
       status_ready: 'Update bereit',
       status_failed: 'Update fehlgeschlagen',
-      downloading_hint: 'Es wird beim nächsten Öffnen der App installiert.',
       ready_hint: 'Es wird beim Neustart der App installiert.',
       ready_hint_release: '{{release}} wird beim Neustart der App installiert.',
       restart: 'Jetzt neu starten',

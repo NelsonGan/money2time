@@ -1733,7 +1733,6 @@ const vi = {
       status_downloading: 'Đang tải bản cập nhật',
       status_ready: 'Bản cập nhật đã sẵn sàng',
       status_failed: 'Cập nhật thất bại',
-      downloading_hint: 'Bản này sẽ được cài khi bạn mở lại ứng dụng.',
       ready_hint: 'Bản này sẽ được cài khi ứng dụng khởi động lại.',
       ready_hint_release: '{{release}} sẽ được cài khi ứng dụng khởi động lại.',
       restart: 'Khởi động lại',

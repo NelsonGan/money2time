@@ -1753,7 +1753,6 @@ const pl = {
       status_downloading: 'Pobieranie aktualizacji',
       status_ready: 'Aktualizacja gotowa',
       status_failed: 'Aktualizacja nie powiodła się',
-      downloading_hint: 'Zainstaluje się przy następnym otwarciu aplikacji.',
       ready_hint: 'Zainstaluje się po ponownym uruchomieniu aplikacji.',
       ready_hint_release: '{{release}} zainstaluje się po ponownym uruchomieniu aplikacji.',
       restart: 'Uruchom ponownie',

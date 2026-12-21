@@ -1755,7 +1755,6 @@ const pt = {
       status_downloading: 'Baixando atualização',
       status_ready: 'Atualização pronta',
       status_failed: 'A atualização falhou',
-      downloading_hint: 'Ela será instalada na próxima vez que você abrir o app.',
       ready_hint: 'Ela será instalada quando o app reiniciar.',
       ready_hint_release: '{{release}} será instalada quando o app reiniciar.',
       restart: 'Reiniciar agora',

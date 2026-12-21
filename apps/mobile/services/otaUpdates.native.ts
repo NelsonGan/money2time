@@ -328,15 +328,19 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
   if (!isRollback && !adopts && update.shouldForceUpdate) reloadOnReturn = true;
 }
 
-/** Starts a check unless one is running; never throws. */
-export function checkForOtaUpdate(): Promise<void> {
+/**
+ * Starts a check unless one is running; never throws. `manual` is a tap on
+ * the Version page: it gets its own early retry rather than using up one an
+ * interrupted download is waiting on.
+ */
+export function checkForOtaUpdate({ manual = false }: { manual?: boolean } = {}): Promise<void> {
   if (checking) return checking;
   if (IS_DEVELOPMENT || !API_KEY || !hotUpdater || AppState.currentState !== 'active') {
     return Promise.resolve();
   }
   if (checkTimer !== null) clearTimeout(checkTimer);
   checkTimer = null;
-  const isRetry = nextIsRetry;
+  const isRetry = manual ? false : nextIsRetry;
   nextIsRetry = false;
   checking = checkAndStage(hotUpdater, isRetry)
     .catch((error: unknown) => {

@@ -1756,7 +1756,6 @@ const tr = {
       status_downloading: 'Güncelleme indiriliyor',
       status_ready: 'Güncelleme hazır',
       status_failed: 'Güncelleme başarısız',
-      downloading_hint: 'Uygulamayı bir sonraki açışında yüklenir.',
       ready_hint: 'Uygulama yeniden başlayınca yüklenir.',
       ready_hint_release: '{{release}}, uygulama yeniden başlayınca yüklenir.',
       restart: 'Şimdi yeniden başlat',

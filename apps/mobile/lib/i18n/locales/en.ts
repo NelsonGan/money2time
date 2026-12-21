@@ -1722,7 +1722,6 @@ const en = {
       status_downloading: 'Downloading update',
       status_ready: 'Update ready',
       status_failed: 'Update failed',
-      downloading_hint: 'It installs the next time you open the app.',
       ready_hint: 'It installs when the app restarts.',
       ready_hint_release: '{{release}} installs when the app restarts.',
       restart: 'Restart now',

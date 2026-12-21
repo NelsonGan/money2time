@@ -1755,7 +1755,6 @@ const es = {
       status_downloading: 'Descargando actualización',
       status_ready: 'Actualización lista',
       status_failed: 'La actualización falló',
-      downloading_hint: 'Se instala la próxima vez que abras la app.',
       ready_hint: 'Se instala cuando la app se reinicie.',
       ready_hint_release: '{{release}} se instala cuando la app se reinicie.',
       restart: 'Reiniciar ahora',
