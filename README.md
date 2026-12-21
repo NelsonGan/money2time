@@ -816,9 +816,9 @@ manifest, and the whole .ipa (about 150 MB) or .aab (about 270 MB) under
 deploy send a phone that has not taken an OTA since its store install a patch
 against it (about 1.7 MB instead of about 6.7 MB). A deploy makes that patch from one build per channel,
 platform and fingerprint: the one marked as the store build, or else the
-newest. It reads only the JS bundle; only `native-build download` and
-`install` read the binary, and TestFlight and Play Console keep every binary
-anyway.
+newest. It reads only the JS bundle. Only `native-build download`, `install`
+and the build cache of `native-build ios|android` read the binary, and CI uses
+none of them; TestFlight and Play Console keep every binary anyway.
 
 `ota-native-builds.mjs` keeps this in step without anyone running it:
 
@@ -827,17 +827,19 @@ anyway.
   days, by each install's latest update report, once at least 10 did (testers
   and Play's test devices stay below that). That is the build the App Store or
   Play sells, so patches fit the phones that have it. When a new store release
-  has more installs than the old one, it takes the mark. To pin a build by
-  hand, `pnpm exec hot-updater native-build mark <id>`; the next run moves the mark only
-  if another build has more installs.
+  has more installs than the old one, it takes the mark; on a tie, the newer
+  build does. `pnpm exec hot-updater native-build mark <id>` picks a build by hand only
+  until the next run, which marks the most installed build again.
 - **Binaries.** After each registration and weekly, it deletes every binary
   under `native-builds/` except a sandbox build's, and one no build points at
   once it is a day old. Every registered build and its JS bundle stay, so a
   build released weeks after its upload can still be marked and patched from.
-  A deleted binary can't be downloaded with `native-build download` any more.
+  A deleted binary can't be downloaded with `native-build download` any more,
+  and the download URL `native-build find --json` prints for it returns 404.
 
 Either step stops at the first unexpected row or object, and a failure only
-warns: a deploy then patches from the build marked before, or the newest.
+warns, in the deploy, in `register` and in the weekly job, which then still
+prunes: a deploy then patches from the build marked before, or the newest.
 RiceCal runs the same script.
 
 ### Credentials

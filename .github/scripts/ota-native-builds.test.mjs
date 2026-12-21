@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import {
   binariesToDelete,
@@ -151,4 +153,90 @@ test('a deletion counts only when the binary is gone from R2', async () => {
     ['exists', o.storageUri],
   ]);
   await assert.rejects(() => deleteBinary(o, storage(true)), /still in R2/);
+});
+
+// The query against Hot Updater's real schema, from this repo's D1 migrations.
+test('count each install once by its latest report, per channel and platform, from the window start', () => {
+  const db = new DatabaseSync(':memory:');
+  const migrations = new URL('../../apps/cloudflare/d1/ota/migrations/', import.meta.url);
+  for (const file of readdirSync(migrations)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()) {
+    db.exec(readFileSync(new URL(file, migrations), 'utf8'));
+  }
+  const production = 'channel:cHJvZHVjdGlvbg';
+  db.exec(
+    `INSERT INTO channels (id, name) VALUES ('${production}', 'production'), ('channel:YmV0YQ', 'beta')`,
+  );
+  const addBuild =
+    db.prepare(`INSERT INTO native_builds (id, scope_key, platform, channel_id, min_bundle_id,
+    artifact_kind, artifact_storage_uri, byte_size, created_at_ms, is_store_build, is_sandbox, store_build_scope_key)
+    VALUES (?, ?, ?, ?, ?, 'ipa', ?, 1, 1, 0, 0, ?)`);
+  const shipped = '01a2935e-3916-7000-8000-000000000000';
+  const androidShipped = '01a2935c-826c-7000-8000-000000000000';
+  addBuild.run(
+    id(1),
+    'ios-scope',
+    'ios',
+    production,
+    shipped,
+    'r2://b/native-builds/ios/1/a.ipa',
+    null,
+  );
+  addBuild.run(
+    id(2),
+    'ios-scope',
+    'ios',
+    production,
+    '01a29757-7a8a-7000-8000-000000000000',
+    'r2://b/native-builds/ios/2/a.ipa',
+    'ios-scope',
+  );
+  addBuild.run(
+    id(3),
+    'android-scope',
+    'android',
+    production,
+    androidShipped,
+    'r2://b/native-builds/android/3/a.aab',
+    null,
+  );
+  const since = 1_000_000;
+  const addHead =
+    db.prepare(`INSERT INTO bundle_event_heads (install_id, id, type, to_bundle_id, platform,
+    app_version, channel, metadata, received_at_ms) VALUES (?, ?, 'UNCHANGED', ?, ?, '1.0.0', ?, ?, ?)`);
+  const head = (install, platform, channel, minBundleId, at, toBundle = shipped) =>
+    addHead.run(
+      install,
+      install,
+      toBundle,
+      platform,
+      channel,
+      JSON.stringify(minBundleId === null ? {} : { min_bundle_id: minBundleId }),
+      at,
+    );
+  head('still-on-the-store-bundle', 'ios', 'production', shipped, since + 5);
+  head(
+    'already-took-an-ota',
+    'ios',
+    'production',
+    shipped,
+    since + 5,
+    '01a2970c-0cdf-7aba-99cf-8adca0ce0d0b',
+  );
+  head('at-the-window-start', 'ios', 'production', shipped, since);
+  head('before-the-window', 'ios', 'production', shipped, since - 1);
+  head('a-testflight-phone', 'ios', 'beta', shipped, since + 5);
+  head('an-android-phone', 'android', 'production', androidShipped, since + 5, androidShipped);
+  // An iOS phone never counts towards an Android build.
+  head('an-ios-phone-on-that-id', 'ios', 'production', androidShipped, since + 5);
+  head('a-report-without-it', 'ios', 'production', null, since + 5);
+
+  const rows = db
+    .prepare(listSql(since))
+    .all()
+    .map((r) => ({ ...r }));
+  const byId = Object.fromEntries(rows.map((r) => [r.id, [r.installs, r.is_store_build]]));
+  assert.deepEqual(byId, { [id(1)]: [3, 0], [id(2)]: [0, 1], [id(3)]: [1, 0] });
+  assert.deepEqual(toMark(rows), []);
 });

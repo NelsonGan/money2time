@@ -11,7 +11,8 @@
 // patches a fresh install's first OTA from one build per scope (channel,
 // platform and fingerprint): the one marked as the store build, or else the
 // newest. It makes that patch from the stored JS bundle and never reads the
-// binary again; only `native-build download` and `install` do. So this
+// binary again: only `native-build download`, `install` and the build cache
+// of `native-build ios|android`, none of which CI uses, read it. So this
 //   - marks the build most production installs ran in the last 14 days, by
 //     each install's latest update report, once at least 10 did (testers and
 //     Play's test devices stay below that): the build the store sells, so
@@ -125,12 +126,18 @@ async function query(sql) {
 // min_bundle_id), and bundle_event_heads keeps each install's latest report.
 export function listSql(since) {
   if (!Number.isSafeInteger(since)) throw new Error('Invalid install window');
-  return `SELECT n.id, n.scope_key, n.platform, n.artifact_storage_uri, n.is_sandbox,
-    (n.is_store_build = 1 OR n.store_build_scope_key IS NOT NULL) AS is_store_build,
-    (SELECT COUNT(*) FROM bundle_event_heads h JOIN channels c ON c.name = h.channel
-      WHERE c.id = n.channel_id AND h.platform = n.platform AND h.received_at_ms >= ${since}
-        AND json_extract(h.metadata, '$.min_bundle_id') = n.min_bundle_id) AS installs
-    FROM native_builds n`;
+  // Grouped once, so the cost follows the reports, not the reports times the builds.
+  return `WITH recent AS (
+      SELECT c.id AS channel_id, h.platform,
+        json_extract(h.metadata, '$.min_bundle_id') AS min_bundle_id, COUNT(*) AS installs
+      FROM bundle_event_heads h JOIN channels c ON c.name = h.channel
+      WHERE h.received_at_ms >= ${since}
+      GROUP BY 1, 2, 3)
+    SELECT n.id, n.scope_key, n.platform, n.artifact_storage_uri, n.is_sandbox,
+      (n.is_store_build = 1 OR n.store_build_scope_key IS NOT NULL) AS is_store_build,
+      COALESCE(r.installs, 0) AS installs
+    FROM native_builds n LEFT JOIN recent r ON r.channel_id = n.channel_id
+      AND r.platform = n.platform AND r.min_bundle_id = n.min_bundle_id`;
 }
 
 function hu(...args) {

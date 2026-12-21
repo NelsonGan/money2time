@@ -68,7 +68,10 @@ jobs:
           HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
           HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
-        run: pnpm exec node ../../.github/scripts/ota-native-builds.mjs ${{ github.event_name == 'schedule' && '--apply' || '' }}
+        # A failure only warns, so the prune below still runs.
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs ${{ github.event_name == 'schedule' && '--apply' || '' }} \
+            || echo "::warning::Could not mark the store builds or delete the binaries; register tries again after the next store build."
       - name: Check all manifests and reclaim orphaned files
         working-directory: apps/mobile
         env:
