@@ -2796,7 +2796,7 @@ const zhHant = {
       recurring_body_with_hours: '已自動記錄。相當於你 {{hours}} 的工作。',
       bill_due_title: '{{name}}明天到期繳款',
       bill_due_title_today: '{{name}}今天到期繳款',
-      bill_due_title_3_days: '{{name}}3 天後到期繳款',
+      bill_due_title_3_days: '{{name}} 3 天後到期繳款',
       bill_due_title_week: '{{name}}一週後到期繳款',
       bill_due_body: '請在{{date}}前繳款 {{amount}}。',
       live_earnings_title: '準備開始上班了嗎？',

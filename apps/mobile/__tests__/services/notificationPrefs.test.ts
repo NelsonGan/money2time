@@ -51,6 +51,16 @@ describe('card bill reminders', () => {
     expect(normalizeNotificationPrefs({ billDue: stored }).billDue).toEqual(stored);
   });
 
+  it('fall back to the default time for an hour or minute out of range, keeping the rest', () => {
+    const read = (hour: unknown, minute: unknown) =>
+      normalizeNotificationPrefs({ billDue: { enabled: false, daysBefore: [7], hour, minute } })
+        .billDue;
+    expect(read(25, 30)).toEqual({ enabled: false, daysBefore: [7], hour: 9, minute: 30 });
+    expect(read(-1, 30).hour).toBe(9);
+    expect(read('20', 30).hour).toBe(9);
+    expect(read(20, 60)).toEqual({ enabled: false, daysBefore: [7], hour: 20, minute: 0 });
+  });
+
   it('keep only the offered days, longest first, and never none', () => {
     const read = (daysBefore: unknown) =>
       normalizeNotificationPrefs({ billDue: { enabled: true, daysBefore } }).billDue.daysBefore;

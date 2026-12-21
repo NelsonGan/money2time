@@ -5,26 +5,34 @@ import {
   getPermissionStatus,
   scheduleBillDueReminders,
 } from '~/services/notifications';
-import type { BillDueDaysBefore } from '~/types';
+import type { BillDueDaysBefore, NotificationPreferences } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency, formatWeekdayMonthDay } from '~/utils/formatters';
 
-import type { BillDueReminder } from './lib/billDueReminders';
+import {
+  type BillDueCard,
+  type BillDueReminder,
+  billDueRemindersForCards,
+} from './lib/billDueReminders';
 
 /**
  * Keeps each credit card's reminders for its next bill (one per chosen day
- * before it is due) in step with the cards. `BillDueReminderSync` calls it for the open ledger
- * whenever a card, a balance or the setting changes, so a paid bill drops its
- * reminder and a new statement gets one. Each ledger's reminders are kept
- * apart, so opening another ledger leaves them scheduled. The setting is the
- * phone's, so turning it off cancels every ledger's reminders, and turning it
- * back on restores the other ledgers' last ones until each is opened again.
+ * before it is due) in step with the cards. `BillDueReminderSync` calls it for
+ * the open ledger whenever a card, a balance or the setting changes, so a paid
+ * bill drops its reminders and a new statement gets them. Each ledger's
+ * reminders are kept apart, so opening another ledger leaves them scheduled.
+ *
+ * The setting is the phone's, so it applies to every ledger: each ledger's
+ * cards are remembered as they were last seen, and every remembered ledger's
+ * reminders follow a change of days, time or language, or the setting turned
+ * back on, at once. A ledger not opened since the app started is caught up
+ * when it is opened.
  */
 
+/** Each ledger's cards as last seen, to work its reminders out again. */
+const ledgerCards = new Map<string, readonly BillDueCard[]>();
 /** What was last scheduled for each ledger, so an unchanged set does not reschedule. */
 const scheduledKeys = new Map<string, string>();
-/** What was last scheduled for each ledger, to restore after the setting is back on. */
-const scheduledRequests = new Map<string, readonly BillDueReminderRequest[]>();
 /** Every ledger's reminders were cancelled for the setting being off. */
 let cancelledAll = false;
 
@@ -33,8 +41,8 @@ let cancelledAll = false;
  * (a full data reset), so the next sync schedules the reminders again.
  */
 export function forgetScheduledBillDueReminders(): void {
+  ledgerCards.clear();
   scheduledKeys.clear();
-  scheduledRequests.clear();
   cancelledAll = false;
 }
 
@@ -76,17 +84,17 @@ let pendingSync: Promise<void> = Promise.resolve();
 
 export function syncBillDueReminders(
   ledgerId: string,
-  reminders: readonly BillDueReminder[],
-  enabled: boolean,
+  cards: readonly BillDueCard[],
+  prefs: NotificationPreferences['billDue'],
 ): Promise<void> {
-  return queue(() => runBillDueReminderSync(ledgerId, reminders, enabled));
+  return queue(() => runBillDueReminderSync(ledgerId, cards, prefs));
 }
 
 /** Cancels one deleted ledger's reminders, leaving every other ledger's. */
 export function cancelLedgerBillDueReminders(ledgerId: string): Promise<void> {
   return queue(async () => {
+    ledgerCards.delete(ledgerId);
     scheduledKeys.delete(ledgerId);
-    scheduledRequests.delete(ledgerId);
     await scheduleBillDueReminders(ledgerId, []);
   });
 }
@@ -111,10 +119,11 @@ function requestKey(requests: readonly BillDueReminderRequest[]): string {
 
 async function runBillDueReminderSync(
   ledgerId: string,
-  reminders: readonly BillDueReminder[],
-  enabled: boolean,
+  cards: readonly BillDueCard[],
+  prefs: NotificationPreferences['billDue'],
 ): Promise<void> {
-  if (!enabled) {
+  ledgerCards.set(ledgerId, cards);
+  if (!prefs.enabled) {
     // The open ledger's sync is the only one running, so the other ledgers'
     // reminders are cancelled here too, or they would still fire.
     if (cancelledAll) return;
@@ -123,32 +132,26 @@ async function runBillDueReminderSync(
     cancelledAll = true;
     return;
   }
-  const requests = [...reminders]
-    .sort((a, b) => a.remindAt.getTime() - b.remindAt.getTime())
-    .slice(0, MAX_BILL_DUE_REMINDERS)
-    .map(billDueReminderRequest);
-  const restore = cancelledAll
-    ? [...scheduledRequests].filter(([id, list]) => id !== ledgerId && list.length > 0)
-    : [];
+  const now = new Date();
+  const changed: [string, BillDueReminderRequest[], string][] = [];
+  for (const [id, list] of ledgerCards) {
+    const requests = billDueRemindersForCards(list, now, prefs)
+      .slice(0, MAX_BILL_DUE_REMINDERS)
+      .map(billDueReminderRequest);
+    const key = requestKey(requests);
+    if (key !== scheduledKeys.get(id)) changed.push([id, requests, key]);
+  }
   // Cancelling needs no permission; scheduling does, and is retried on the
   // next sync once it is granted.
-  if ((requests.length > 0 || restore.length > 0) && (await getPermissionStatus()) !== 'granted') {
+  if (
+    changed.some(([, requests]) => requests.length > 0) &&
+    (await getPermissionStatus()) !== 'granted'
+  ) {
     return;
   }
-  if (cancelledAll) {
-    // Back on: the other ledgers get their last reminders back (those still
-    // ahead) until each is opened and syncs its own cards again.
-    const now = Date.now();
-    for (const [id, list] of restore) {
-      const ahead = list.filter((request) => request.date.getTime() > now);
-      await scheduleBillDueReminders(id, ahead);
-      scheduledKeys.set(id, requestKey(ahead));
-    }
-    cancelledAll = false;
+  for (const [id, requests, key] of changed) {
+    await scheduleBillDueReminders(id, requests);
+    scheduledKeys.set(id, key);
   }
-  const key = requestKey(requests);
-  if (key === scheduledKeys.get(ledgerId)) return;
-  await scheduleBillDueReminders(ledgerId, requests);
-  scheduledKeys.set(ledgerId, key);
-  scheduledRequests.set(ledgerId, requests);
+  cancelledAll = false;
 }

@@ -2795,7 +2795,7 @@ const zh = {
       recurring_body_with_hours: '已自动记录。相当于你 {{hours}} 的工作。',
       bill_due_title: '{{name}}明天到期还款',
       bill_due_title_today: '{{name}}今天到期还款',
-      bill_due_title_3_days: '{{name}}3 天后到期还款',
+      bill_due_title_3_days: '{{name}} 3 天后到期还款',
       bill_due_title_week: '{{name}}一周后到期还款',
       bill_due_body: '请在{{date}}前还款 {{amount}}。',
       live_earnings_title: '准备开始上班了吗？',

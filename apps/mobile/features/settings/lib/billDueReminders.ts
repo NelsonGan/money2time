@@ -13,7 +13,7 @@ export type BillDueReminderSchedule = Pick<
   'daysBefore' | 'hour' | 'minute'
 >;
 
-type BillDueAccount = Pick<
+export type BillDueAccount = Pick<
   Account,
   | 'id'
   | 'name'
@@ -24,6 +24,12 @@ type BillDueAccount = Pick<
   | 'creditDueDaysAfterStatement'
   | 'archivedAt'
 >;
+
+/** A credit card and where its bills stand, all a card's reminders are worked out from. */
+export interface BillDueCard {
+  account: BillDueAccount;
+  summary: CreditSummary;
+}
 
 /** One reminder about a card's next bill, and what that bill asks for. */
 export interface BillDueReminder {
@@ -39,7 +45,7 @@ export interface BillDueReminder {
 
 /**
  * The reminders for a credit card's next bill: one for each of the schedule's
- * days before it is due, at its time of day, soonest last. The due date is
+ * days before it is due, at its time of day, soonest first. The due date is
  * the one the card's chips show (`getCreditCycleDates`): an issued statement
  * still unpaid, or else the next one, which will bill what has been spent
  * since.
@@ -100,6 +106,22 @@ export function billDueRemindersFor(
     if (earlierReminders.length > 0) return earlierReminders;
   }
 
+  const amount = payable > 0 ? payable : normalizeMoneyAmount(summary.outstanding);
+  // A fixed due day with no statement day to count from: the next one after
+  // now is next month's from the due date's first moment, so a reminder on the
+  // due date itself would never come. Today's bill comes first while one of
+  // its reminders is still ahead.
+  if (account.creditStatementDay == null && account.creditDueDay != null) {
+    const today = getCreditCycleDates(
+      null,
+      account.creditDueDay,
+      new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999),
+      false,
+    ).dueDate;
+    const todays = today ? reminders(amount, today) : [];
+    if (todays.length > 0) return todays;
+  }
+
   const { dueDate } = getCreditCycleDates(
     account.creditStatementDay,
     account.creditDueDay,
@@ -108,5 +130,16 @@ export function billDueRemindersFor(
     dueDaysAfterStatement,
   );
   if (!dueDate) return [];
-  return reminders(payable > 0 ? payable : normalizeMoneyAmount(summary.outstanding), dueDate);
+  return reminders(amount, dueDate);
+}
+
+/** Every card's reminders as of `now`, soonest first. */
+export function billDueRemindersForCards(
+  cards: readonly BillDueCard[],
+  now: Date,
+  schedule: BillDueReminderSchedule,
+): BillDueReminder[] {
+  return cards
+    .flatMap(({ account, summary }) => billDueRemindersFor(account, summary, now, schedule))
+    .sort((a, b) => a.remindAt.getTime() - b.remindAt.getTime());
 }

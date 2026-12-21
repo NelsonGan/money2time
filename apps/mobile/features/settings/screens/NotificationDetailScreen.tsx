@@ -1,5 +1,5 @@
 import { Bell, CalendarDays } from 'lucide-react-native';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
@@ -22,8 +22,8 @@ import type { BillDueDaysBefore } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { formatTimeOfDay, formatWeekdayMonthDay } from '~/utils/formatters';
 
-import { useBillDueReminders } from '../hooks/useBillDueReminders';
-import type { BillDueReminder } from '../lib/billDueReminders';
+import { useBillDueCards } from '../hooks/useBillDueCards';
+import { billDueRemindersForCards } from '../lib/billDueReminders';
 import {
   billDueDaysBeforeLabel,
   billDueTileUnit,
@@ -152,53 +152,65 @@ function ReminderTimeDetailScreen({
  * make spelled out so the choice can be checked against a real bill.
  */
 function BillDueDetailScreen({ onBack }: { onBack: () => void }) {
-  const { notificationPrefs, updateNotificationPrefs, accounts } = useApp();
+  const { notificationPrefs, updateNotificationPrefs } = useApp();
   const bottomNavInset = useSettingsBottomNavInset();
   const themeColors = useThemeColors();
   const timeOptions = useMemo(buildTimeOptions, []);
   const billDue = notificationPrefs.billDue;
-  const reminders = useBillDueReminders(billDue);
+  const cards = useBillDueCards();
+  // What the last tap asked for: two taps a render apart would otherwise
+  // both start from the same days and the second would undo the first.
+  const latest = useRef(billDue);
+  latest.current = billDue;
+
+  const update = useCallback(
+    (changes: Partial<typeof billDue>) => {
+      latest.current = { ...latest.current, ...changes };
+      updateNotificationPrefs({ billDue: latest.current });
+    },
+    [updateNotificationPrefs],
+  );
 
   const toggleDay = useCallback(
     (day: BillDueDaysBefore) => {
-      const chosen = billDue.daysBefore.includes(day);
+      const { daysBefore } = latest.current;
+      const chosen = daysBefore.includes(day);
       // The switch on the list turns reminders off; here one day always stays.
-      if (chosen && billDue.daysBefore.length === 1) {
+      if (chosen && daysBefore.length === 1) {
         void triggerHaptic('warning');
         return;
       }
       void triggerHaptic('selection');
-      updateNotificationPrefs({
-        billDue: {
-          ...billDue,
-          daysBefore: BILL_DUE_DAYS_BEFORE_OPTIONS.filter((option) =>
-            option === day ? !chosen : billDue.daysBefore.includes(option),
-          ),
-        },
+      update({
+        daysBefore: BILL_DUE_DAYS_BEFORE_OPTIONS.filter((option) =>
+          option === day ? !chosen : daysBefore.includes(option),
+        ),
       });
     },
-    [billDue, updateNotificationPrefs],
+    [update],
   );
 
   const handleTimeChange = useCallback(
     (val: string) => {
       void triggerHaptic('selection');
       const [hour, minute] = val.split(':').map(Number);
-      updateNotificationPrefs({ billDue: { ...billDue, hour, minute } });
+      update({ hour, minute });
     },
-    [billDue, updateNotificationPrefs],
+    [update],
   );
 
-  const next = reminders.reduce<BillDueReminder | null>(
-    (soonest, reminder) =>
-      !soonest || reminder.remindAt.getTime() < soonest.remindAt.getTime() ? reminder : soonest,
-    null,
+  // Off, there is nothing to preview.
+  const next = useMemo(
+    () => (billDue.enabled ? billDueRemindersForCards(cards, new Date(), billDue)[0] : undefined),
+    [billDue, cards],
   );
-  const hasDueDate = accounts.some(
-    (account) =>
-      account.type === 'credit' &&
+  // A card has a due date to count to: a fixed day, or days after a statement
+  // day (without one, the rule has nothing to count from).
+  const hasDueDate = cards.some(
+    ({ account }) =>
       !isAccountArchived(account) &&
-      (account.creditDueDay != null || account.creditDueDaysAfterStatement != null),
+      (account.creditDueDay != null ||
+        (account.creditDueDaysAfterStatement != null && account.creditStatementDay != null)),
   );
   const status = next
     ? I18n.t('notifications.bill_due.next', {
@@ -227,18 +239,20 @@ function BillDueDetailScreen({ onBack }: { onBack: () => void }) {
               <View className="flex-row gap-2">
                 {BILL_DUE_DAYS_BEFORE_OPTIONS.map((day) => {
                   const selected = billDue.daysBefore.includes(day);
+                  // The last day chosen cannot be turned off here.
+                  const locked = selected && billDue.daysBefore.length === 1;
                   const tone = selected ? 'text-primary-foreground' : 'text-foreground';
                   return (
                     <Pressable
                       key={day}
                       accessibilityRole="checkbox"
                       accessibilityLabel={billDueDaysBeforeLabel(day)}
-                      accessibilityState={{ checked: selected }}
+                      accessibilityState={{ checked: selected, disabled: locked }}
                       onPress={() => toggleDay(day)}
                       className={
                         selected
-                          ? 'h-20 flex-1 items-center justify-center rounded-2xl bg-primary px-1'
-                          : 'h-20 flex-1 items-center justify-center rounded-2xl border border-border/50 bg-card px-1'
+                          ? 'min-h-20 flex-1 items-center justify-center rounded-2xl bg-primary px-1 py-2'
+                          : 'min-h-20 flex-1 items-center justify-center rounded-2xl border border-border/50 bg-card px-1 py-2'
                       }
                     >
                       {day === 0 ? (
@@ -274,8 +288,7 @@ function BillDueDetailScreen({ onBack }: { onBack: () => void }) {
               onChange={handleTimeChange}
             />
 
-            {/* What the choice means for a real bill. Off, there is nothing to
-                preview. */}
+            {/* What the choice means for a real bill. */}
             {billDue.enabled ? (
               <View className="flex-row items-start gap-2 px-1">
                 <Bell size={14} color={themeColors.muted} style={styles.statusIcon} />
