@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import type { AccountRow } from "../../../lib/backup/types.ts";
 
-import { instalmentAfterRateChange, pendingRateChange, totalRepayableFor, unpaidDueDate } from "./loan-math.ts";
+import { instalmentAfterRateChange, loanAdvance, pendingRateChange, totalRepayableFor, unpaidDueDate } from "./loan-math.ts";
 
 // The app's own figures for these loans (apps/mobile __tests__/features/loanRateChange*.test.ts):
 // the web previews what the phone saves, so the two have to agree.
@@ -87,5 +87,26 @@ describe("instalmentAfterRateChange with an instalment set below the schedule", 
       today: "2026-12-16",
     })!;
     assert.equal(next.instalment, 2496.57);
+  });
+});
+
+// The app's own case (apps/mobile __tests__/features/loanAdvancePayment.test.ts),
+// from a real semi-flexi home loan statement.
+describe("loanAdvance", () => {
+  const row = { id: "house", loan_payment_day: 1, loan_start_date: "2025-07-01", created_at: "2025-07-09T10:00:00.000Z", loan_monthly_payment: 2876 } as unknown as AccountRow;
+  const paid = (date: string, amount: number) => ({ type: "transfer", date: new Date(`${date}T12:00:00`), toAccountId: "house", originalAmount: amount, toAmount: null });
+  const statement = [
+    paid("2025-07-24", 5000), paid("2025-07-25", 5000), paid("2025-07-26", 5000), paid("2025-07-27", 5000), paid("2025-07-28", 20000),
+    paid("2025-08-10", 3500), paid("2025-08-25", 3500), paid("2025-09-25", 3500), paid("2025-10-26", 3500),
+    paid("2025-11-05", 3500), paid("2025-11-25", 3500), paid("2025-12-10", 400), paid("2025-12-26", 3500),
+  ];
+
+  it("takes each instalment out of the advance", () => {
+    assert.equal(loanAdvance(row, statement, new Date(2025, 11, 31, 12)), 64900 - 5 * 2876);
+  });
+
+  it("is not overdue while the advance pays the instalment, and is once it runs out", () => {
+    assert.equal(unpaidDueDate(row, statement, new Date(2026, 2, 3, 12)), null);
+    assert.equal(unpaidDueDate(row, [paid("2025-07-28", 5000)], new Date(2025, 8, 3, 12)), "2025-09-01");
   });
 });

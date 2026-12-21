@@ -257,13 +257,51 @@ export function instalmentAfterRateChange(input: {
 }
 
 
+type Repayment = { type: string; date: Date; toAccountId: string | null; originalAmount?: number; toAmount?: number | null };
+
+/**
+ * The app's `loanAdvanceCover`: what has been repaid since the app started
+ * watching the loan, less every instalment due since, as a semi-flexi home
+ * loan's advance payment ("Cr Advance Pymt" in, "Dr Advance Pymt" out on each
+ * due date). Negative is arrears; null without an instalment or payment day.
+ */
+export function loanAdvance(row: AccountRow, repayments: Repayment[], now: Date): number | null {
+  const day = row.loan_payment_day;
+  const instalment = row.loan_monthly_payment ?? 0;
+  if (day == null || !(instalment > 0)) return null;
+  const start = parseLocalDate(row.loan_start_date ?? null);
+  const firstDue = start ? clampDate(start.getFullYear(), start.getMonth() + 1, start.getDate()) : null;
+  const createdAt = parseLocalDate(row.created_at ?? null);
+  const created = createdAt ? new Date(createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()) : null;
+  if (firstDue == null && created == null) return null;
+  const from = firstDue != null && (created == null || firstDue.getTime() > created.getTime()) ? firstDue : created!;
+  const year = from.getFullYear();
+  let month = from.getMonth();
+  let due = clampDate(year, month, day);
+  const watched = (date: Date) => (firstDue == null || date.getTime() >= firstDue.getTime()) && (created == null || date.getTime() > created.getTime());
+  while (!watched(due)) due = clampDate(year, ++month, day);
+  const grace = new Date(due.getFullYear(), due.getMonth(), due.getDate() - 7);
+  const windowStart = dayKeyOf(created != null && created.getTime() < grace.getTime() ? created : grace);
+  let advance = 0;
+  for (const tx of repayments) {
+    if (tx.type !== "transfer" || tx.toAccountId !== row.id || dayKeyOf(tx.date) < windowStart) continue;
+    const credited = tx.toAmount ?? tx.originalAmount ?? 0;
+    if (Number.isFinite(credited) && credited > 0) advance += credited;
+  }
+  for (let cycle = 0; cycle < MAX_LOAN_TERM_MONTHS && due.getTime() <= now.getTime(); cycle += 1) {
+    advance -= instalment;
+    due = clampDate(year, ++month, day);
+  }
+  return money(advance);
+}
+
 /**
  * The app's `overdueSince`: the most recent due date, on or before `now`, with
- * no repayment into the loan from a week before it, or null when it is paid or
- * not one the app was watching (before the first instalment, or on or before
- * the day the loan was added).
+ * no repayment into the loan from a week before it and no advance payment to
+ * take it from, or null when it is paid or not one the app was watching
+ * (before the first instalment, or on or before the day the loan was added).
  */
-export function unpaidDueDate(row: AccountRow, repayments: { type: string; date: Date; toAccountId: string | null }[], now: Date): string | null {
+export function unpaidDueDate(row: AccountRow, repayments: Repayment[], now: Date): string | null {
   const day = row.loan_payment_day;
   if (day == null) return null;
   const thisMonth = clampDate(now.getFullYear(), now.getMonth(), day);
@@ -281,5 +319,7 @@ export function unpaidDueDate(row: AccountRow, repayments: { type: string; date:
   }
   const windowStart = dayKeyOf(new Date(lastDue.getFullYear(), lastDue.getMonth(), lastDue.getDate() - 7));
   const paid = repayments.some((tx) => tx.type === "transfer" && tx.toAccountId === row.id && dayKeyOf(tx.date) >= windowStart);
-  return paid ? null : dayKeyOf(lastDue);
+  if (paid) return null;
+  const advance = loanAdvance(row, repayments, now);
+  return advance != null && advance >= -0.005 ? null : dayKeyOf(lastDue);
 }
