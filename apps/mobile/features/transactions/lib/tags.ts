@@ -41,9 +41,13 @@ export function tagCounts(rows: readonly Tagged[]) {
 }
 
 /** Most used first, with ties in ledger order (newest first). */
-export function suggestedTags(rows: readonly Tagged[]) {
-  const counts = tagCounts(rows);
+export function tagsFromCounts(counts: ReadonlyMap<string, number>) {
   return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
+}
+
+/** Most used first, with ties in ledger order (newest first). */
+export function suggestedTags(rows: readonly Tagged[]) {
+  return tagsFromCounts(tagCounts(rows));
 }
 
 /** Maximum unselected suggested tag chips shown inline before the "+N" All Tags pill. */

@@ -16,9 +16,9 @@ import type { TransactionDisplaySettings } from '~/features/transactions/compone
 import { AllTagsSheet, TagChip } from '~/features/transactions/components/TagPicker';
 import {
   filterTagOptions,
-  suggestedTags,
   tagCounts,
   taggedTransactions,
+  tagsFromCounts,
   toggleTag,
   visibleTagOptions,
 } from '~/features/transactions/lib/tags';
@@ -72,7 +72,7 @@ export function TagsScreen({ onBack, onOpenEditTransaction }: TagsScreenProps) {
   }, [allTagged, startDate, endDate]);
 
   const counts = useMemo(() => tagCounts(dateFiltered), [dateFiltered]);
-  const allTags = useMemo(() => suggestedTags(dateFiltered), [dateFiltered]);
+  const allTags = useMemo(() => tagsFromCounts(counts), [counts]);
   const orderedTagOptions = useMemo(
     () => filterTagOptions(allTags, selectedTags, searchInput, { strictQuery: true }),
     [allTags, selectedTags, searchInput],
@@ -178,6 +178,7 @@ export function TagsScreen({ onBack, onOpenEditTransaction }: TagsScreenProps) {
                   accessibilityRole="button"
                   accessibilityLabel={I18n.t('transactions.tags.title')}
                   onPress={() => {
+                    void triggerHaptic('selection');
                     searchInputRef.current?.blur();
                     setAllTagsSheetOpen(true);
                   }}

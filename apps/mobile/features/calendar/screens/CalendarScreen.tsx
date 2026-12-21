@@ -57,9 +57,9 @@ import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/month
 import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
 import {
   filterTagOptions,
-  suggestedTags,
   tagCounts,
   taggedTransactions,
+  tagsFromCounts,
   toggleTag,
   visibleTagOptions,
 } from '~/features/transactions/lib/tags';
@@ -675,14 +675,11 @@ export function CalendarScreen({
     () => (isSearchOpen ? createCalendarSearch(filteredTransactions) : null),
     [isSearchOpen, filteredTransactions],
   );
-  const allTags = useMemo(
-    () => (isSearchOpen ? suggestedTags(filteredTransactions) : []),
-    [isSearchOpen, filteredTransactions],
-  );
   const allTagCounts = useMemo(
     () => (isSearchOpen ? tagCounts(filteredTransactions) : undefined),
     [isSearchOpen, filteredTransactions],
   );
+  const allTags = useMemo(() => (allTagCounts ? tagsFromCounts(allTagCounts) : []), [allTagCounts]);
   const orderedTagOptions = useMemo(
     () => filterTagOptions(allTags, selectedTags, searchQuery),
     [allTags, selectedTags, searchQuery],
@@ -1783,6 +1780,7 @@ export function CalendarScreen({
                     tag={tag}
                     selected={selectedTags.includes(tag)}
                     onPress={() => {
+                      void triggerHaptic('selection');
                       tagList.current?.scrollToOffset({ offset: 0, animated: false });
                       setSelectedTags((current) => toggleTag(current, tag));
                       if (searchQuery.trim().startsWith('#')) {
@@ -1797,6 +1795,7 @@ export function CalendarScreen({
                       accessibilityRole="button"
                       accessibilityLabel={I18n.t('transactions.tags.title')}
                       onPress={() => {
+                        void triggerHaptic('selection');
                         searchInputRef.current?.blur();
                         setAllTagsSheetOpen(true);
                       }}
@@ -2030,7 +2029,10 @@ export function CalendarScreen({
         tags={allTags}
         counts={allTagCounts}
         selected={selectedTags}
-        onToggle={(tag) => setSelectedTags((current) => toggleTag(current, tag))}
+        onToggle={(tag) => {
+          void triggerHaptic('selection');
+          setSelectedTags((current) => toggleTag(current, tag));
+        }}
         onClose={() => setAllTagsSheetOpen(false)}
       />
 

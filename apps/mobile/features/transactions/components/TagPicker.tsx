@@ -124,7 +124,7 @@ export function AllTagsSheet({
               <TagChip
                 key={tag}
                 tag={tag}
-                count={counts?.get(tag)}
+                count={counts ? (counts.get(tag) ?? 0) : undefined}
                 selected
                 onPress={() => onToggle(tag)}
               />
@@ -137,12 +137,16 @@ export function AllTagsSheet({
               <TagChip
                 key={tag}
                 tag={tag}
-                count={counts?.get(tag)}
+                count={counts ? (counts.get(tag) ?? 0) : undefined}
                 selected={false}
                 onPress={() => onToggle(tag)}
               />
             ))}
           </View>
+        ) : needle.length > 0 ? (
+          <Text variant="caption" tone="muted">
+            {I18n.t('transactions.empty_search_title')}
+          </Text>
         ) : null}
       </ScrollView>
     </BottomSheetModal>
