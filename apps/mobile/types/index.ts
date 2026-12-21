@@ -122,6 +122,25 @@ export interface LiveEarningsSchedule {
   shiftHours: number;
 }
 
+/** When a card bill reminder can fire, in days before the due date (0: on it). */
+export type BillDueDaysBefore = 7 | 3 | 1 | 0;
+
+/** Which days before a bill, and at what time of day (local), to remind about it. */
+export interface BillDueSchedule {
+  /** Days before the due date, longest first; 0 is the due date itself. */
+  daysBefore: BillDueDaysBefore[];
+  hour: number;
+  minute: number;
+}
+
+/** One credit card set apart from the default card bill reminders. */
+export interface BillDueCardPref {
+  /** False: no reminders for this card. */
+  enabled: boolean;
+  /** Its own days and time; null follows the default. */
+  custom: BillDueSchedule | null;
+}
+
 export interface NotificationPreferences {
   dailyCheckin: {
     enabled: boolean;
@@ -132,11 +151,15 @@ export interface NotificationPreferences {
     enabled: boolean;
   };
   /**
-   * A reminder the day before a credit card's bill is due, for every card
-   * with a due date that still owes something (see `billDueReminderFor`).
+   * Reminders before a credit card's bill is due, for every card with a due
+   * date that still owes something (see `billDueRemindersFor`): one for each
+   * of `daysBefore`, at `hour`:`minute` that day, unless the card is set
+   * apart in `cards`. The phone's own, like the rest of these settings.
    */
-  billDue: {
+  billDue: BillDueSchedule & {
     enabled: boolean;
+    /** Cards set apart from the default, by account id; a card not here follows it. */
+    cards: Record<string, BillDueCardPref>;
   };
   /**
    * Push notifications from the user's groups (shared albums): someone else

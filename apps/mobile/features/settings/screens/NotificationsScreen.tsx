@@ -115,9 +115,9 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
         const granted = await ensurePermissions();
         if (!granted) return;
       }
-      updateNotificationPrefs({ billDue: { enabled: value } });
+      updateNotificationPrefs({ billDue: { ...notificationPrefs.billDue, enabled: value } });
     },
-    [ensurePermissions, updateNotificationPrefs],
+    [ensurePermissions, notificationPrefs.billDue, updateNotificationPrefs],
   );
 
   const toggleGroupActivity = useCallback(
@@ -259,8 +259,16 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
               icon={<CreditCard size={18} color={themeColors.primary} />}
               title={I18n.t('notifications.bill_due.label')}
               description={I18n.t('notifications.bill_due.description')}
+              status={formatTimeOfDay(
+                notificationPrefs.billDue.hour,
+                notificationPrefs.billDue.minute,
+              )}
               enabled={notificationPrefs.billDue.enabled}
               onToggle={(val) => void toggleBillDue(val)}
+              onPress={() => {
+                void triggerHaptic('selection');
+                onOpenDetail('billDue');
+              }}
               onTest={() => {
                 fireTestNotificationSafe(
                   I18n.t('notifications.content.bill_due_title', { name: 'Maybank Visa' }),

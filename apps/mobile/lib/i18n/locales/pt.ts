@@ -2862,7 +2862,17 @@ const pt = {
     },
     bill_due: {
       label: 'Vencimento do cartão',
-      description: 'Um lembrete na véspera do vencimento da fatura do cartão de crédito.',
+      description: 'Lembretes antes do vencimento de cada fatura do cartão de crédito.',
+      remind_me: 'Lembrar-me',
+      day_7: '1 semana antes',
+      day_3: '3 dias antes',
+      day_1: '1 dia antes',
+      day_0: 'No dia do vencimento',
+      cards: 'Cartões',
+      card_default: 'Padrão',
+      card_custom: 'Personalizado',
+      card_off: 'Desativado',
+      card_no_due_date: 'Sem vencimento',
     },
     group_activity: {
       label: 'Grupos',
@@ -2933,6 +2943,9 @@ const pt = {
       recurring_body_with_hours:
         'Registrado automaticamente. Isso equivale a {{hours}} do seu trabalho.',
       bill_due_title: 'A fatura de {{name}} vence amanhã',
+      bill_due_title_today: 'A fatura de {{name}} vence hoje',
+      bill_due_title_3_days: 'A fatura de {{name}} vence em 3 dias',
+      bill_due_title_week: 'A fatura de {{name}} vence em uma semana',
       bill_due_body: 'Pague {{amount}} até {{date}}.',
       live_earnings_title: 'Pronto para começar?',
       live_earnings_body: 'Toque para iniciar seu relógio de ganhos ao vivo.',

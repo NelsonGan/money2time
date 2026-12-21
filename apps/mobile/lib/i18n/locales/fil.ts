@@ -2879,7 +2879,17 @@ const fil = {
     },
     bill_due: {
       label: 'Bayarin sa card',
-      description: 'Paalala isang araw bago ang takdang bayad ng credit card.',
+      description: 'Mga paalala bago ang takdang bayad ng bawat credit card.',
+      remind_me: 'Paalalahanan ako',
+      day_7: '1 linggo bago',
+      day_3: '3 araw bago',
+      day_1: '1 araw bago',
+      day_0: 'Sa mismong takdang araw',
+      cards: 'Mga card',
+      card_default: 'Default',
+      card_custom: 'Custom',
+      card_off: 'Naka-off',
+      card_no_due_date: 'Walang takdang petsa',
     },
     group_activity: {
       label: 'Mga Grupo',
@@ -2950,6 +2960,9 @@ const fil = {
       recurring_body_with_hours:
         'Awtomatikong na-log. Katumbas iyan ng {{hours}} ng iyong trabaho.',
       bill_due_title: 'Bukas ang takdang bayad ng {{name}}',
+      bill_due_title_today: 'Ngayon ang takdang bayad ng {{name}}',
+      bill_due_title_3_days: 'Takdang bayad ng {{name}} sa loob ng 3 araw',
+      bill_due_title_week: 'Takdang bayad ng {{name}} sa loob ng isang linggo',
       bill_due_body: '{{amount}} na babayaran bago mag-{{date}}.',
       live_earnings_title: 'Handa nang mag-clock in?',
       live_earnings_body: 'I-tap para simulan ang live na orasan ng kita mo.',

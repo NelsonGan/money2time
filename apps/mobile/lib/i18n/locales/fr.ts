@@ -2876,7 +2876,17 @@ const fr = {
     },
     bill_due: {
       label: 'Échéance de carte',
-      description: "Un rappel la veille de l'échéance d'une carte de crédit.",
+      description: 'Des rappels avant chaque échéance de carte de crédit.',
+      remind_me: 'Me rappeler',
+      day_7: '1 semaine avant',
+      day_3: '3 jours avant',
+      day_1: '1 jour avant',
+      day_0: "Le jour de l'échéance",
+      cards: 'Cartes',
+      card_default: 'Par défaut',
+      card_custom: 'Personnalisé',
+      card_off: 'Désactivé',
+      card_no_due_date: 'Sans échéance',
     },
     group_activity: {
       label: 'Groupes',
@@ -2950,6 +2960,9 @@ const fr = {
       recurring_body_with_hours:
         'Enregistré automatiquement. Cela représente {{hours}} de votre travail.',
       bill_due_title: 'Échéance {{name}} demain',
+      bill_due_title_today: "Échéance {{name}} aujourd'hui",
+      bill_due_title_3_days: 'Échéance {{name}} dans 3 jours',
+      bill_due_title_week: 'Échéance {{name}} dans une semaine',
       bill_due_body: '{{amount}} à régler avant le {{date}}.',
       live_earnings_title: 'Prêt à pointer ?',
       live_earnings_body: 'Touchez pour lancer votre compteur de gains en direct.',

@@ -20,7 +20,8 @@ import { formatTimeOfDay } from '~/utils/formatters';
 import { reviewReminderDayLabel } from './notificationCopy';
 
 interface NotificationDetailScreenProps {
-  type: NotificationDetailType;
+  /** Card bill reminders have their own screens (BillDueReminderScreens). */
+  type: Exclude<NotificationDetailType, 'billDue'>;
   onBack: () => void;
 }
 

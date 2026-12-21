@@ -335,7 +335,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'credit-cards-3',
         title: 'They show up on the card',
-        body: 'The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you the day before.',
+        body: 'The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you 3 days and 1 day before, or on the days you pick.',
       },
       {
         image: 'credit-cards-4',

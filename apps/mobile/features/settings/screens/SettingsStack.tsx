@@ -38,6 +38,7 @@ import { AppLockScreen } from './AppLockScreen';
 import { AutoBackupScreen } from './AutoBackupScreen';
 import { AutoLogSettingsScreen } from './AutoLogSettingsScreen';
 import { AutoLogTutorialScreen } from './AutoLogTutorialScreen';
+import { BillDueCardScreen, BillDueRemindersScreen } from './BillDueReminderScreens';
 import { BottomBarScreen } from './BottomBarScreen';
 import { CategoriesScreen } from './CategoriesScreen';
 import { DataManagementScreen } from './DataManagementScreen';
@@ -390,9 +391,23 @@ export function SettingsStack({
       <SettingsStackNavigator.Screen name="NotificationDetail">
         {(props) => {
           stackNavigationRef.current = props.navigation;
+          const { type } = props.route.params;
+          return type === 'billDue' ? (
+            <BillDueRemindersScreen
+              onBack={() => props.navigation.goBack()}
+              onOpenCard={(accountId) => props.navigation.navigate('BillDueCard', { accountId })}
+            />
+          ) : (
+            <NotificationDetailScreen type={type} onBack={() => props.navigation.goBack()} />
+          );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="BillDueCard">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
           return (
-            <NotificationDetailScreen
-              type={props.route.params.type}
+            <BillDueCardScreen
+              accountId={props.route.params.accountId}
               onBack={() => props.navigation.goBack()}
             />
           );
