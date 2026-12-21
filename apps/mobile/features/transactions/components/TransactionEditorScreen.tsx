@@ -134,6 +134,7 @@ import {
 } from '~/features/transactions/components/editor/TransactionOptionsCard';
 import { TransferFeeSheet } from '~/features/transactions/components/editor/TransferFeeSheet';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
+import { TagPicker } from '~/features/transactions/components/TagPicker';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import {
   pickDefaultAccountId,
@@ -440,6 +441,7 @@ function selfSplitRow(
 /** How long a sheet takes to fade out before the next modal can open over it. */
 const MODAL_HANDOFF_MS = 320;
 interface TransactionEditorInitialValues {
+  id?: string;
   albumGroupId?: string | null;
   type: TransactionType;
   amount: string;
@@ -461,6 +463,7 @@ interface TransactionEditorInitialValues {
   note: string;
   /** The longer free-text note kept beside `note`. */
   details: string;
+  tags: string | null;
   /** Stored receipt relative path (e.g. `receipts/9f3c.jpg`), or null: the first receipt. */
   receiptUri: string | null;
   /** The entry's receipts after the first, in order. */
@@ -1014,6 +1017,7 @@ export function TransactionEditorScreen({
   const [note, setNote] = useState(initialValues?.note ?? '');
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
+  const [tags, setTags] = useState(initialValues?.tags ?? null);
   const [details, setDetails] = useState(initialValues?.details ?? '');
   const [detailsEditing, setDetailsEditing] = useState(false);
   // Bottom edge of the details box inside the options panel, so the drawer can
@@ -2769,6 +2773,7 @@ export function TransactionEditorScreen({
           fromAccountId: null,
           toAccountId: null,
           note: resolvedNote,
+          tags,
           // An adjustment has no options panel, so there is no details row to
           // show what was typed before switching to it. Keep what the row
           // already had rather than saving text nobody can see.
@@ -2832,6 +2837,7 @@ export function TransactionEditorScreen({
           countsAsExpense: transferReporting === 'expense',
           countsAsIncome: transferReporting === 'income',
           note: resolvedNote,
+          tags,
           details: resolvedDetails,
           sentiment: 'neutral',
           reimbursable: false,
@@ -2885,6 +2891,7 @@ export function TransactionEditorScreen({
           fromAccountId: null,
           toAccountId: null,
           note: resolvedNote,
+          tags,
           details: resolvedDetails,
           ...splitReceipts(receipts),
           sentiment,
@@ -2988,6 +2995,7 @@ export function TransactionEditorScreen({
           firstPaymentLater &&
           (capturedPayload.receiptUri ||
             capturedPayload.reimbursable ||
+            capturedPayload.tags ||
             capturedPayload.details?.trim())
         ) {
           showToast(I18n.t('instalments.extras_need_today'));
@@ -3203,6 +3211,7 @@ export function TransactionEditorScreen({
         setAmountExpression('');
         setNote('');
         setDetails('');
+        setTags(null);
         setNoteSuggestions([]);
         setError(null);
         setFieldErrors({});
@@ -5758,7 +5767,7 @@ export function TransactionEditorScreen({
                   setNoteRowHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
                 }}
               >
-                <View className="flex-row items-center gap-2.5 px-4 py-3.5">
+                <View className="flex-row items-center gap-2.5 px-4 py-2.5">
                   <FileText size={16} color={themeColors.textMuted} />
                   <TextInput
                     ref={noteInputRef}
@@ -5778,6 +5787,22 @@ export function TransactionEditorScreen({
                       styles.noteInput,
                       { color: themeColors.text },
                     ]}
+                  />
+                  <TagPicker
+                    value={tags}
+                    onChange={setTags}
+                    type={type}
+                    note={note}
+                    categoryId={
+                      isTransferType
+                        ? transferCounted
+                          ? transferCategoryId
+                          : null
+                        : isBalanceAdjustmentType
+                          ? null
+                          : categoryId
+                    }
+                    editingId={initialValues?.id}
                   />
                 </View>
                 {albumNote ? (

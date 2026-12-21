@@ -49,6 +49,7 @@ export function buildDuplicateInput(
     toAccountId: transaction.toAccountId ?? null,
     categoryId: transaction.categoryId ?? null,
     note: transaction.note ?? null,
+    tags: transaction.tags ?? null,
     details: transaction.details ?? null,
     sentiment: transaction.sentiment,
     reimbursable: transaction.reimbursable ?? false,

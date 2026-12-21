@@ -1077,11 +1077,18 @@ const da = {
       set_hourly_for_time: 'Opsæt timeværdi for at se tidsækvivalenten',
       enter: 'Bekræft',
     },
+    tags: {
+      examples: '#arbejde #rejser #familie',
+      title: 'Tags',
+      search: 'Søg i tags',
+      create: 'Find eller opret et tag',
+      suggested: 'Forslag',
+    },
     quick_add: {
       expand: 'Åbn detaljeret editor',
       time_sentence: '{{amount}} ≈ {{hours}} arbejde',
-      placeholder_expense: 'Prøv "Uber 30", "Kaffe 25", "Pizza 80".',
-      placeholder_income: 'Prøv "Løn 20000", "Bonus 5000", "Refusion 200".',
+      placeholder_expense: 'Kaffe 25 #arbejde',
+      placeholder_income: 'Bonus 5000 #arbejde',
     },
     editor: {
       details: {
@@ -2110,7 +2117,7 @@ const da = {
     last_short: 'Sidste',
     amount_too_large: 'For stort: afdragene ville blive mere end totalen.',
     extras_need_today:
-      'For at beholde en kvittering, detaljer eller refusion skal første afdrag være i dag eller tidligere.',
+      'For at beholde tags, en kvittering, detaljer eller refusion skal første afdrag være i dag eller tidligere.',
     remove: 'Fjern afdrag',
     add_payments: 'Tilføj {{count}} afdrag',
     convert_payments: 'Del op i {{count}} afdrag',

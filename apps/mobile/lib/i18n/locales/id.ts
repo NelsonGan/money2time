@@ -1078,11 +1078,18 @@ const id = {
       set_hourly_for_time: 'Atur nilai per jam untuk melihat setara waktu',
       enter: 'Masukkan',
     },
+    tags: {
+      examples: '#kerja #perjalanan #keluarga',
+      title: 'Tag',
+      search: 'Cari tag',
+      create: 'Cari atau buat tag',
+      suggested: 'Saran',
+    },
     quick_add: {
       expand: 'Buka editor lengkap',
       time_sentence: '{{amount}} ≈ {{hours}} kerja',
-      placeholder_expense: 'Coba "Grab 30", "Kopi 15", "Makan siang 25".',
-      placeholder_income: 'Coba "Gaji 3000", "Bonus 500", "Refund 50".',
+      placeholder_expense: 'Kopi 15 #kerja',
+      placeholder_income: 'Bonus 500 #kerja',
     },
     editor: {
       details: {
@@ -2114,7 +2121,7 @@ const id = {
     last_short: 'Terakhir',
     amount_too_large: 'Terlalu besar: total pembayaran akan melebihi total.',
     extras_need_today:
-      'Agar struk, detail, atau penggantian tetap tersimpan, pembayaran pertama harus hari ini atau sebelumnya.',
+      'Agar tag, struk, detail, atau penggantian tetap tersimpan, pembayaran pertama harus hari ini atau sebelumnya.',
     remove: 'Hapus cicilan',
     add_payments: 'Tambahkan {{count}} pembayaran',
     convert_payments: 'Jadikan {{count}} pembayaran',

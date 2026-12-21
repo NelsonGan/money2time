@@ -91,6 +91,7 @@ export function QuickAddScreen({
         toAccountId: values.toAccountId,
         categoryId: values.categoryId,
         note: values.note,
+        tags: values.tags,
       };
       const accountForRoute =
         values.accountId ?? values.fromAccountId ?? initialAccountId ?? undefined;
@@ -117,6 +118,7 @@ export function QuickAddScreen({
       initialDate={initialDate}
       initialAmount={initialValues?.amount}
       initialNote={initialValues?.note}
+      initialTags={initialValues?.tags}
       initialCategoryId={initialValues?.categoryId ?? null}
       trueHourlyRate={trueHourlyRate}
       quickEntryPrefs={quickEntryPrefs}

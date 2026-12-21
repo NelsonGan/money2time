@@ -1081,11 +1081,18 @@ const nl = {
       set_hourly_for_time: 'Stel uurtarief in om tijdsequivalent te zien',
       enter: 'Invoeren',
     },
+    tags: {
+      examples: '#werk #reizen #familie',
+      title: 'Tags',
+      search: 'Tags zoeken',
+      create: 'Tag zoeken of maken',
+      suggested: 'Suggesties',
+    },
     quick_add: {
       expand: 'Uitgebreide editor openen',
       time_sentence: '{{amount}} ≈ {{hours}} werktijd',
-      placeholder_expense: 'Probeer "Uber 30", "Koffie 5", "Dominos 25".',
-      placeholder_income: 'Probeer "Salaris 3000", "Bonus 500", "Terugbetaling 50".',
+      placeholder_expense: 'Koffie 5 #werk',
+      placeholder_income: 'Bonus 500 #werk',
     },
     editor: {
       details: {
@@ -2125,7 +2132,7 @@ const nl = {
     last_short: 'Laatste',
     amount_too_large: 'Te hoog: de termijnen zouden meer zijn dan het totaal.',
     extras_need_today:
-      'Om een bon, details of vergoeding te houden, moet de eerste termijn vandaag of eerder zijn.',
+      'Om tags, een bon, details of vergoeding te houden, moet de eerste termijn vandaag of eerder zijn.',
     remove: 'Termijnen verwijderen',
     add_payments: '{{count}} termijnen toevoegen',
     convert_payments: 'Omzetten in {{count}} termijnen',

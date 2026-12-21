@@ -1086,11 +1086,18 @@ const de = {
       set_hourly_for_time: 'Stundenwert einrichten, um Zeitäquivalent zu sehen',
       enter: 'Eingeben',
     },
+    tags: {
+      examples: '#arbeit #reisen #familie',
+      title: 'Tags',
+      search: 'Tags suchen',
+      create: 'Tag suchen oder erstellen',
+      suggested: 'Vorschläge',
+    },
     quick_add: {
       expand: 'Detailformular öffnen',
       time_sentence: '{{amount}} ≈ {{hours}} Arbeitszeit',
-      placeholder_expense: 'Versuche „Uber 30“, „Kaffee 5“, „Dominos 25“.',
-      placeholder_income: 'Versuche „Gehalt 3000“, „Bonus 500“, „Rückerstattung 50“.',
+      placeholder_expense: 'Kaffee 5 #arbeit',
+      placeholder_income: 'Bonus 500 #arbeit',
     },
     editor: {
       details: {
@@ -2131,7 +2138,7 @@ const de = {
     last_short: 'Letzte',
     amount_too_large: 'Zu hoch: Die Raten ergäben mehr als den Gesamtbetrag.',
     extras_need_today:
-      'Um einen Beleg, Details oder eine Erstattung zu behalten, muss die erste Rate heute oder früher sein.',
+      'Um Tags, einen Beleg, Details oder eine Erstattung zu behalten, muss die erste Rate heute oder früher sein.',
     remove: 'Raten entfernen',
     add_payments: '{{count}} Raten hinzufügen',
     convert_payments: 'In {{count}} Raten aufteilen',

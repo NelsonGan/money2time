@@ -1080,11 +1080,18 @@ const ms = {
       set_hourly_for_time: 'Tetapkan nilai jam untuk lihat padanan masa',
       enter: 'Masukkan',
     },
+    tags: {
+      examples: '#kerja #perjalanan #keluarga',
+      title: 'Tag',
+      search: 'Cari tag',
+      create: 'Cari atau cipta tag',
+      suggested: 'Cadangan',
+    },
     quick_add: {
       expand: 'Buka editor terperinci',
       time_sentence: '{{amount}} ≈ {{hours}} kerja',
-      placeholder_expense: 'Cuba "Grab 30", "Kopi 5", "Mamak 25".',
-      placeholder_income: 'Cuba "Gaji 3000", "Bonus 500", "Bayaran balik 50".',
+      placeholder_expense: 'Kopi 5 #kerja',
+      placeholder_income: 'Bonus 500 #kerja',
     },
     editor: {
       details: {
@@ -2116,7 +2123,7 @@ const ms = {
     last_short: 'Terakhir',
     amount_too_large: 'Terlalu besar: bayaran akan melebihi jumlah keseluruhan.',
     extras_need_today:
-      'Untuk menyimpan resit, butiran atau bayaran balik, bayaran pertama mesti hari ini atau lebih awal.',
+      'Untuk menyimpan tag, resit, butiran atau bayaran balik, bayaran pertama mesti hari ini atau lebih awal.',
     remove: 'Buang ansuran',
     add_payments: 'Tambah {{count}} bayaran',
     convert_payments: 'Jadikan {{count}} bayaran',

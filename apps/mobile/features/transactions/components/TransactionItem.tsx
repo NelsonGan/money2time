@@ -794,7 +794,7 @@ const TransactionItemBody = memo(
                 {billSide.paid}
               </Text>
             </View>
-          ) : subtitlePrimary ? (
+          ) : subtitlePrimary || transaction.tags ? (
             <Text
               variant="caption"
               tone="muted"
@@ -802,6 +802,12 @@ const TransactionItemBody = memo(
               numberOfLines={1}
             >
               {subtitlePrimary}
+              {transaction.tags ? (
+                <Text variant="caption" className="text-primary">
+                  {subtitlePrimary ? ' · ' : ''}
+                  {transaction.tags}
+                </Text>
+              ) : null}
             </Text>
           ) : null}
           {paybackRow ? (
@@ -1428,6 +1434,7 @@ export const TransactionItem = memo(
     prev.transaction.reportingAmount === next.transaction.reportingAmount &&
     prev.transaction.fxRate === next.transaction.fxRate &&
     prev.transaction.note === next.transaction.note &&
+    prev.transaction.tags === next.transaction.tags &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&
     prev.transaction.instalmentCount === next.transaction.instalmentCount &&

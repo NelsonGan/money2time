@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
+import { hasTags, transactionSearchText } from "@/lib/backup/tags";
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
 import { dayPageStarts, foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
@@ -41,10 +42,13 @@ export function TransactionsView() {
   const [category, setCategory] = useState("");
   const [account, setAccount] = useState("");
   const [sentiment, setSentiment] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const tagChoices = useMemo(() => [...new Set(current.flatMap((tx) => tx.tags ?? []))].sort(), [current]);
+  const toggleTag = (tag: string) => setTags((selected) => selected.includes(tag) ? selected.filter((value) => value !== tag) : [...selected, tag]);
   const deferred = useDeferredValue(query);
 
   const filtered = useMemo(() => {
-    const needle = deferred.trim().toLocaleLowerCase();
+    const needle = deferred.trim().normalize().toLocaleLowerCase();
     return current.filter((tx) => {
       if (type === "expense" && tx.type !== "expense") return false;
       if (type === "income" && tx.type !== "income") return false;
@@ -52,14 +56,14 @@ export function TransactionsView() {
       if (category && tx.categoryId !== category && tx.parentId !== category) return false;
       if (account && tx.accountId !== account && tx.fromAccountId !== account && tx.toAccountId !== account) return false;
       if (sentiment && tx.sentiment !== sentiment) return false;
+      if (!hasTags(tx.tags, tags)) return false;
       if (needle) {
         const cat = tx.categoryId ? model.categories.get(tx.categoryId)?.name : "";
-        const hay = `${tx.note} ${cat ?? ""} ${tx.originalAmount}`.toLocaleLowerCase();
-        if (!hay.includes(needle)) return false;
+        if (!transactionSearchText(tx, cat).includes(needle)) return false;
       }
       return true;
     });
-  }, [current, deferred, type, category, account, sentiment, model]);
+  }, [current, deferred, type, category, account, sentiment, tags, model]);
 
   const sum = useMemo(() => {
     let spend = { money: 0, hours: 0 };
@@ -169,6 +173,31 @@ export function TransactionsView() {
           <Dropdown label={t("account")} value={account} onChange={setAccount} options={accountChoices} searchable className="max-w-[220px]" width={280} />
           <Dropdown label={t("feeling")} value={sentiment} onChange={setSentiment} options={feelingOptions} align="right" width={220} />
         </div>
+        {tagChoices.length || tags.length ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {tagChoices.length > 5 ? (
+              <Dropdown
+                label={t("allTags")}
+                value={tags.length ? tags : [""]}
+                onChange={(tag) => tag ? toggleTag(tag) : setTags([])}
+                options={[{ value: "", label: t("allTags") }, ...tagChoices.map((tag) => ({ value: tag, label: tag }))]}
+                searchable
+                width={240}
+              />
+            ) : null}
+            {[...tags, ...tagChoices.filter((tag) => !tags.includes(tag)).slice(0, 5)].map((tag) => (
+              <button
+                type="button"
+                key={tag}
+                aria-pressed={tags.includes(tag)}
+                onClick={() => toggleTag(tag)}
+                className="max-w-full truncate rounded-full bg-surface-muted px-3 py-1.5 text-[13px] font-bold text-foreground-soft hover:bg-primary-soft aria-pressed:bg-primary aria-pressed:text-white"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13.5px] text-foreground-soft">
           <span>{tc("transactions", { count: filtered.filter((tx) => tx.payback !== "row").length })}</span>
           <span>
@@ -349,6 +378,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14px] font-bold text-foreground">{title}</p>
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-foreground-soft">
+            {tx.tags?.length ? <span className="truncate font-semibold text-primary">{tx.tags.join(" ")}</span> : null}
             {/* Said once: an untitled payback row is already titled "Paid back". */}
             {paybackRow && tx.note ? <Pill tone="good">{te("split.paidTitle")}</Pill> : null}
             {/* A split bill a friend paid: the row is the user's own share, owed to them until it has an account. */}

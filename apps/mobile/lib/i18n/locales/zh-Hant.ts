@@ -1045,11 +1045,18 @@ const zhHant = {
       set_hourly_for_time: '設定時薪以檢視時間換算',
       enter: '確認',
     },
+    tags: {
+      examples: '#工作 #旅行 #家庭',
+      title: '標籤',
+      search: '搜尋標籤',
+      create: '搜尋或建立標籤',
+      suggested: '建議',
+    },
     quick_add: {
       expand: '開啟詳細編輯器',
       time_sentence: '{{amount}} ≈ {{hours}} 工時',
-      placeholder_expense: '試試「星巴克 30」、「咖啡 18」、「麥當勞 25」。',
-      placeholder_income: '試試「薪資 5000」、「獎金 1000」、「退款 30」。',
+      placeholder_expense: '咖啡 18 #工作',
+      placeholder_income: '獎金 1000 #工作',
     },
     editor: {
       details: {
@@ -2024,7 +2031,7 @@ const zhHant = {
     fee_total: '總計 {{total}}',
     last_short: '末期',
     amount_too_large: '金額太大：各期合計會超過總額。',
-    extras_need_today: '要保留收據、詳情或報銷，首期還款須在今天或更早。',
+    extras_need_today: '要保留標籤、收據、詳情或報銷，首期還款須在今天或更早。',
     remove: '取消分期',
     add_payments: '新增 {{count}} 期',
     convert_payments: '分成 {{count}} 期',

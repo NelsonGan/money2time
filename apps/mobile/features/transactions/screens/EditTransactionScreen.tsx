@@ -551,6 +551,7 @@ function TransactionEditor({
         // mood): saved here alone, with nothing sent or logged.
         if (transaction.albumGroupId && billSignature(input, splits) === openedBillRef.current) {
           saveAlbumBillOwnFields(transaction.id, {
+            tags: input.tags,
             details: input.details ?? null,
             receiptUri: input.receiptUri ?? null,
             extraReceiptUris: input.extraReceiptUris ?? [],
@@ -690,6 +691,7 @@ function TransactionEditor({
             : undefined
         }
         initialValues={{
+          id: transaction.id,
           albumGroupId: transaction.albumGroupId,
           type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
           // A bill a friend paid is edited whole; the expense is the user's share.
@@ -710,6 +712,7 @@ function TransactionEditor({
           fxRate: transaction.fxRate,
           categoryId: initialCategoryId,
           note: transaction.note ?? '',
+          tags: transaction.tags ?? null,
           details: transaction.details ?? '',
           receiptUri: transaction.receiptUri ?? null,
           extraReceiptUris: transaction.extraReceiptUris ?? [],

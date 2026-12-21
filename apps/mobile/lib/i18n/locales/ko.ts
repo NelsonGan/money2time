@@ -1071,11 +1071,18 @@ const ko = {
       set_hourly_for_time: '시간 환산을 보려면 시급을 설정하세요',
       enter: '입력',
     },
+    tags: {
+      examples: '#업무 #여행 #가족',
+      title: '태그',
+      search: '태그 검색',
+      create: '태그 검색 또는 만들기',
+      suggested: '추천',
+    },
     quick_add: {
       expand: '상세 편집기 열기',
       time_sentence: '{{amount}} ≈ {{hours}} 근무',
-      placeholder_expense: '"우버 30", "커피 5", "도미노 25" 형식으로 입력해 보세요.',
-      placeholder_income: '"월급 3000", "보너스 500", "환불 50" 형식으로 입력해 보세요.',
+      placeholder_expense: '커피 5000 #업무',
+      placeholder_income: '보너스 50000 #업무',
     },
     editor: {
       details: {
@@ -2082,7 +2089,7 @@ const ko = {
     last_short: '마지막',
     amount_too_large: '너무 커요: 납부액 합계가 총액을 넘어요.',
     extras_need_today:
-      '영수증, 세부 정보 또는 환급을 유지하려면 첫 납부일이 오늘 또는 그 이전이어야 합니다.',
+      '태그, 영수증, 세부 정보 또는 환급을 유지하려면 첫 납부일이 오늘 또는 그 이전이어야 합니다.',
     remove: '할부 해제',
     add_payments: '{{count}}회 추가',
     convert_payments: '{{count}}회 납부로 바꾸기',

@@ -1075,11 +1075,18 @@ const ja = {
       set_hourly_for_time: '時間換算を見るには時給を設定してください',
       enter: '確定',
     },
+    tags: {
+      examples: '#仕事 #旅行 #家族',
+      title: 'タグ',
+      search: 'タグを検索',
+      create: 'タグを検索または作成',
+      suggested: 'おすすめ',
+    },
     quick_add: {
       expand: '詳細エディターを開く',
       time_sentence: '{{amount}} ≈ {{hours}} の労働',
-      placeholder_expense: '例：「Uber 30」「コーヒー 5」「ピザ 25」',
-      placeholder_income: '例：「給与 3000」「ボーナス 500」「返金 50」',
+      placeholder_expense: 'コーヒー 500 #仕事',
+      placeholder_income: 'ボーナス 50000 #仕事',
     },
     editor: {
       details: {
@@ -2095,7 +2102,8 @@ const ja = {
     fee_total: '合計 {{total}}',
     last_short: '最終回',
     amount_too_large: '金額が大きすぎます: 支払いの合計が総額を超えます。',
-    extras_need_today: 'レシート、詳細、立て替えを残すには、初回の支払いを今日以前にしてください。',
+    extras_need_today:
+      'タグ、レシート、詳細、立て替えを残すには、初回の支払いを今日以前にしてください。',
     remove: '分割払いを解除',
     add_payments: '{{count}} 回分を追加',
     convert_payments: '{{count}}回払いにする',

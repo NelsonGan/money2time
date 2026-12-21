@@ -144,6 +144,7 @@ export const transactionsTable = sqliteTable('transactions', {
   note: text('note'),
   // Longer free-text note kept beside `note` (which doubles as the title).
   details: text('details'),
+  tags: text('tags'),
   // Relative path (within the user-assets store) of an optional receipt image,
   // e.g. `receipts/9f3c.jpg`. Null when no receipt is attached.
   receiptUri: text('receipt_uri'),

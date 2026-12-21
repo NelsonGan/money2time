@@ -1075,11 +1075,18 @@ const vi = {
       set_hourly_for_time: 'Thiết lập giá trị giờ để xem quy đổi thời gian',
       enter: 'Nhập',
     },
+    tags: {
+      examples: '#công_việc #du_lịch #gia_đình',
+      title: 'Thẻ',
+      search: 'Tìm thẻ',
+      create: 'Tìm hoặc tạo thẻ',
+      suggested: 'Gợi ý',
+    },
     quick_add: {
       expand: 'Mở trình soạn thảo chi tiết',
       time_sentence: '{{amount}} ≈ {{hours}} làm việc',
-      placeholder_expense: 'Thử "Grab 30", "Cà phê 50", "Pizza 150".',
-      placeholder_income: 'Thử "Lương 5000", "Thưởng 500", "Hoàn tiền 50".',
+      placeholder_expense: 'Cà phê 50 #công_việc',
+      placeholder_income: 'Thưởng 500 #công_việc',
     },
     editor: {
       details: {
@@ -2092,7 +2099,7 @@ const vi = {
     last_short: 'Kỳ cuối',
     amount_too_large: 'Quá lớn: các kỳ cộng lại sẽ vượt tổng.',
     extras_need_today:
-      'Để giữ biên lai, chi tiết hoặc hoàn tiền, kỳ đầu tiên phải là hôm nay hoặc trước đó.',
+      'Để giữ thẻ, biên lai, chi tiết hoặc hoàn tiền, kỳ đầu tiên phải là hôm nay hoặc trước đó.',
     remove: 'Bỏ trả góp',
     add_payments: 'Thêm {{count}} kỳ',
     convert_payments: 'Chuyển thành {{count}} kỳ thanh toán',

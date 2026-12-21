@@ -1080,11 +1080,18 @@ const es = {
       set_hourly_for_time: 'Configura el valor por hora para ver el equivalente en tiempo',
       enter: 'Listo',
     },
+    tags: {
+      examples: '#trabajo #viajes #familia',
+      title: 'Etiquetas',
+      search: 'Buscar etiquetas',
+      create: 'Buscar o crear una etiqueta',
+      suggested: 'Sugerencias',
+    },
     quick_add: {
       expand: 'Abrir editor detallado',
       time_sentence: '{{amount}} ≈ {{hours}} de trabajo',
-      placeholder_expense: 'Prueba "Uber 30", "Café 5", "Dominos 25".',
-      placeholder_income: 'Prueba "Sueldo 3000", "Bono 500", "Reembolso 50".',
+      placeholder_expense: 'Café 5 #trabajo',
+      placeholder_income: 'Bono 500 #trabajo',
     },
     editor: {
       details: {
@@ -2117,7 +2124,7 @@ const es = {
     last_short: 'Última',
     amount_too_large: 'Demasiado alto: las cuotas sumarían más que el total.',
     extras_need_today:
-      'Para conservar un recibo, los detalles o un reembolso, la primera cuota tiene que ser hoy o antes.',
+      'Para conservar las etiquetas, un recibo, los detalles o un reembolso, la primera cuota tiene que ser hoy o antes.',
     remove: 'Quitar cuotas',
     add_payments: 'Añadir {{count}} cuotas',
     convert_payments: 'Convertir en {{count}} cuotas',

@@ -1080,11 +1080,18 @@ const fil = {
       set_hourly_for_time: 'I-set ang hourly value para makita ang katumbas na oras',
       enter: 'Ipasok',
     },
+    tags: {
+      examples: '#trabaho #biyahe #pamilya',
+      title: 'Mga tag',
+      search: 'Maghanap ng tag',
+      create: 'Maghanap o gumawa ng tag',
+      suggested: 'Mga mungkahi',
+    },
     quick_add: {
       expand: 'Buksan ang detalyadong editor',
       time_sentence: '{{amount}} ≈ {{hours}} ng trabaho',
-      placeholder_expense: 'Subukan ang "Grab 30", "Kape 5", "Jollibee 25".',
-      placeholder_income: 'Subukan ang "Sahod 3000", "Bonus 500", "Refund 50".',
+      placeholder_expense: 'Kape 5 #trabaho',
+      placeholder_income: 'Bonus 500 #trabaho',
     },
     editor: {
       details: {
@@ -2130,7 +2137,7 @@ const fil = {
     last_short: 'Huli',
     amount_too_large: 'Masyadong malaki: lalampas sa kabuuan ang mga hulog.',
     extras_need_today:
-      'Para mapanatili ang resibo, detalye o reimbursement, dapat ngayong araw o mas maaga ang unang hulog.',
+      'Para mapanatili ang mga tag, resibo, detalye o reimbursement, dapat ngayong araw o mas maaga ang unang hulog.',
     remove: 'Alisin ang hulugan',
     add_payments: 'Idagdag ang {{count}} hulog',
     convert_payments: 'Gawing {{count}} hulog',

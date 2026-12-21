@@ -1076,11 +1076,18 @@ const hi = {
       set_hourly_for_time: 'समय समतुल्य देखने के लिए प्रति घंटा मूल्य सेट करें',
       enter: 'दर्ज करें',
     },
+    tags: {
+      examples: '#काम #यात्रा #परिवार',
+      title: 'टैग',
+      search: 'टैग खोजें',
+      create: 'टैग खोजें या बनाएँ',
+      suggested: 'सुझाव',
+    },
     quick_add: {
       expand: 'विस्तृत संपादक खोलें',
       time_sentence: '{{amount}} ≈ {{hours}} काम का समय',
-      placeholder_expense: 'जैसे "Uber 300", "Coffee 50", "Pizza 250"।',
-      placeholder_income: 'जैसे "Salary 30000", "Bonus 5000", "Refund 500"।',
+      placeholder_expense: 'कॉफ़ी 50 #काम',
+      placeholder_income: 'बोनस 5000 #काम',
     },
     editor: {
       details: {
@@ -2097,7 +2104,7 @@ const hi = {
     last_short: 'आखिरी',
     amount_too_large: 'बहुत ज़्यादा: किस्तें कुल से ज़्यादा हो जाएँगी।',
     extras_need_today:
-      'रसीद, विवरण या प्रतिपूर्ति रखने के लिए पहली किस्त आज या उससे पहले की होनी चाहिए।',
+      'टैग, रसीद, विवरण या प्रतिपूर्ति रखने के लिए पहली किस्त आज या उससे पहले की होनी चाहिए।',
     remove: 'किस्तें हटाएँ',
     add_payments: '{{count}} किस्तें जोड़ें',
     convert_payments: '{{count}} किस्तों में बदलें',

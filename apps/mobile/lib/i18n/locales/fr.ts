@@ -1080,11 +1080,18 @@ const fr = {
       set_hourly_for_time: "Définissez un taux horaire pour voir l'équivalent temps",
       enter: 'Valider',
     },
+    tags: {
+      examples: '#travail #voyage #famille',
+      title: 'Tags',
+      search: 'Rechercher des tags',
+      create: 'Rechercher ou créer un tag',
+      suggested: 'Suggestions',
+    },
     quick_add: {
       expand: "Ouvrir l'éditeur détaillé",
       time_sentence: '{{amount}} ≈ {{hours}} de travail',
-      placeholder_expense: 'Essayez « Uber 30 », « Café 5 », « Pizza 25 ».',
-      placeholder_income: 'Essayez « Salaire 3000 », « Prime 500 », « Remboursement 50 ».',
+      placeholder_expense: 'Café 5 #travail',
+      placeholder_income: 'Prime 500 #travail',
     },
     editor: {
       details: {
@@ -2124,7 +2131,7 @@ const fr = {
     last_short: 'Dernière',
     amount_too_large: 'Trop élevé : les échéances dépasseraient le total.',
     extras_need_today:
-      "Pour garder un reçu, des détails ou un remboursement, la première échéance doit être aujourd'hui ou avant.",
+      "Pour garder des tags, un reçu, des détails ou un remboursement, la première échéance doit être aujourd'hui ou avant.",
     remove: 'Retirer les échéances',
     add_payments: 'Ajouter {{count}} échéances',
     convert_payments: 'Transformer en {{count}} échéances',

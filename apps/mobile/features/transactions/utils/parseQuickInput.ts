@@ -1,5 +1,14 @@
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
 
+import { extractTags } from '../lib/tags';
+
+export function parseTaggedQuickInput(raw: string) {
+  // A pending # opens suggestions. It must not change the note and clear
+  // a category the user chose before typing the hashtag.
+  const { text, tags } = extractTags(raw.replace(/(?:^|\s)#$/, ''));
+  return { ...parseAmountAndNote(text, true), tags: tags || null };
+}
+
 export interface ParsedQuickInput {
   amount: number | null;
   note: string;
@@ -16,6 +25,20 @@ function toNumber(token: string): number | null {
 }
 
 export function parseQuickInput(raw: string): ParsedQuickInput {
+  return parseAmountAndNote(raw, false);
+}
+
+// Never read an amount out of a rejected hashtag such as #trip.2026.
+// Voice entry still uses the original number-anywhere fallback.
+function fallbackNumber(text: string, typed: boolean) {
+  if (!typed) return text.match(NUMBER_ANYWHERE_PATTERN);
+  for (const match of text.matchAll(/(?:^|\s)#\S*|([+\-]?\d{1,12}(?:[.,]\d{1,4})?)/g)) {
+    if (match[1]) return match;
+  }
+  return null;
+}
+
+function parseAmountAndNote(raw: string, typed: boolean): ParsedQuickInput {
   const trimmed = raw.trim();
   if (!trimmed) return { amount: null, note: '' };
 
@@ -37,7 +60,7 @@ export function parseQuickInput(raw: string): ParsedQuickInput {
     return { amount, note };
   }
 
-  const fallback = trimmed.match(NUMBER_ANYWHERE_PATTERN);
+  const fallback = fallbackNumber(trimmed, typed);
   if (fallback) {
     const token = fallback[1];
     const start = fallback.index ?? 0;
@@ -91,7 +114,12 @@ export function stripCurrencyTokens(note: string): string {
  * the user's amount position. Returns `newNote` if no amount is present.
  */
 export function replaceNoteInQuickInput(originalText: string, newNote: string): string {
-  const trimmed = originalText.trim();
+  const { text, tags } = extractTags(originalText);
+  const replaced = replaceNote(text, newNote);
+  return tags ? `${replaced} ${tags}` : replaced;
+}
+
+function replaceNote(trimmed: string, newNote: string) {
   if (!trimmed) return newNote;
 
   let amountToken: string | null = null;
@@ -107,7 +135,7 @@ export function replaceNoteInQuickInput(originalText: string, newNote: string): 
     amountStart = (lastMatch.index ?? 0) + leadOffset;
     amountEnd = amountStart + amountToken.length;
   } else {
-    const fallback = trimmed.match(NUMBER_ANYWHERE_PATTERN);
+    const fallback = fallbackNumber(trimmed, true);
     if (fallback) {
       amountToken = fallback[1];
       amountStart = fallback.index ?? 0;

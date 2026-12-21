@@ -28,6 +28,7 @@ import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
 import { paidWithoutTransfer, setOffSettlements, type PaybackMeta, paybackNote, paybackPersonKey, settlementBatchOf } from "./paybacks";
+import { tagsOf } from "./tags";
 import { placeOf, type TxPlace } from "./place";
 import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
@@ -94,6 +95,7 @@ export type Tx = {
   dayOrder?: number | null;
   /** The row as stored, for the editor: the longer note, flags and a transfer's received amount. */
   details: string;
+  tags?: string[];
   reimbursable: boolean;
   reimbursed: boolean;
   countsAsExpense: boolean;
@@ -611,6 +613,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       dayOrder: typeof row.day_order === "number" ? row.day_order : null,
       amountLocked: !!row.reimbursement_of_id,
       details: String(row.details ?? "").trim(),
+      tags: tagsOf(row.tags),
       reimbursable: row.reimbursable === 1,
       reimbursed: !!row.reimbursed_at,
       countsAsExpense: row.counts_as_expense === 1,
