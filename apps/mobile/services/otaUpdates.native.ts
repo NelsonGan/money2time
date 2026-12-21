@@ -43,6 +43,8 @@ import {
 } from '~/constants/ota';
 import { getInstallSourceModule } from '~/modules/install-source';
 
+import { getOtaStatus, setOtaStatus } from './otaStatus';
+
 const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 
 /** How long after the first render the first check waits. */
@@ -62,6 +64,11 @@ function report(error: unknown, context: Record<string, unknown> = {}): void {
 
 let launchResult: NotifyAppReadyResult | null = null;
 
+// A failed check is retried at the next foreground; the Version page shows it.
+function reportLifecycleError(error: unknown): void {
+  if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
+}
+
 function initHotUpdater(): HotUpdaterInstance | null {
   if (TurboModuleRegistry.get('HotUpdater') == null) return null;
   const { HotUpdater, insights } =
@@ -71,10 +78,7 @@ function initHotUpdater(): HotUpdaterInstance | null {
     baseURL: OTA_BASE_URL,
     requestHeaders: API_KEY ? { 'x-api-key': API_KEY } : {},
     plugins: [insights()],
-    onError: (error) => {
-      // A failed check is retried at the next foreground; nothing to show.
-      if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
-    },
+    onError: reportLifecycleError,
     onNotifyAppReady: (result) => {
       launchResult = result;
       reportLaunch(result);
@@ -84,6 +88,9 @@ function initHotUpdater(): HotUpdaterInstance | null {
 
 /** The app's HotUpdater instance; null without the native module. */
 export const hotUpdater = initHotUpdater();
+
+// Checks never run in these builds (checkForOtaUpdate), so say so up front.
+if (IS_DEVELOPMENT || !hotUpdater || !API_KEY) setOtaStatus({ phase: 'unavailable' });
 
 /**
  * What this launch runs, read once at startup: a download staged later in the
@@ -124,6 +131,15 @@ export function getOtaContext(): Record<string, string> {
  */
 export function getRunningOtaRelease(): number | null {
   return runningBundle.release;
+}
+
+/**
+ * Restarts into the bundle a download staged, when the user asks for it on
+ * the Version page. Never called on its own: that waits for the next launch.
+ */
+export function restartToApplyOtaUpdate(): void {
+  if (!hotUpdater || getOtaStatus().phase !== 'ready') return;
+  hotUpdater.reload().catch((error: unknown) => report(error, { stage: 'reload' }));
 }
 
 /** The launch result HotUpdater reported for this launch, once it has. */
@@ -192,6 +208,7 @@ function deferIfInactive(isRetry: boolean): boolean {
   if (AppState.currentState === 'active') return false;
   nextCheckAt = 0;
   nextIsRetry = isRetry;
+  setOtaStatus({ phase: 'idle' });
   return true;
 }
 
@@ -208,6 +225,7 @@ function scheduleCheck(delay: number): void {
 
 async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
+  setOtaStatus({ phase: 'checking' });
   const channel = updateChannel(instance);
   // HotUpdater refuses to check another channel while the install is switched
   // to one (an App Store install that kept a TestFlight install's `beta`), so
@@ -217,16 +235,31 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
     await instance.resetChannel();
     if (deferIfInactive(isRetry)) return;
   }
+  let checkFailed = false;
   const update = await instance.checkForUpdate({
     updateStrategy: OTA_UPDATE_STRATEGY,
     ...(channel ? { channel } : {}),
+    onError: (error) => {
+      checkFailed = true;
+      reportLifecycleError(error);
+    },
   });
   // null: nothing to do, or a failure onError already reported.
-  if (deferIfInactive(isRetry) || !update) return;
+  if (deferIfInactive(isRetry)) return;
+  if (!update) {
+    setOtaStatus({ phase: checkFailed ? 'failed' : 'up_to_date' });
+    return;
+  }
+  setOtaStatus({ phase: 'downloading', progress: 0 });
+  // Whole percents, so the Version page redraws at most a hundred times.
+  const stopProgress = instance.addListener('onProgress', ({ progress }) => {
+    setOtaStatus({ phase: 'downloading', progress: Math.floor(progress * 100) / 100 });
+  });
   let staged: boolean;
   try {
     staged = await update.updateBundle();
   } catch (error) {
+    setOtaStatus({ phase: 'failed' });
     // The SDK also uses DOWNLOAD_FAILED for storage and protocol errors.
     // Only its native network classification earns a single early retry.
     const info = (error as { userInfo?: { stage?: string; reason?: string } } | null)?.userInfo;
@@ -236,8 +269,11 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
     }
     report(error, { stage: 'download', bundle_id: update.id });
     return;
+  } finally {
+    stopProgress();
   }
   if (!staged) {
+    setOtaStatus({ phase: 'failed' });
     report(new Error('OTA update could not be prepared'), {
       stage: 'download',
       bundle_id: update.id,
@@ -248,6 +284,7 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
   // a rollback (a disabled bundle, back to an older or the built-in one) as
   // forced too, but a rollback waits for the next launch like any update: the
   // bundle being left already rendered, so nothing is urgent.
+  setOtaStatus({ phase: 'ready', release: update.label ?? null });
   if (update.status === 'UPDATE' && update.shouldForceUpdate) reloadOnReturn = true;
 }
 
@@ -262,7 +299,10 @@ export function checkForOtaUpdate(): Promise<void> {
   const isRetry = nextIsRetry;
   nextIsRetry = false;
   checking = checkAndStage(hotUpdater, isRetry)
-    .catch((error: unknown) => report(error, { stage: 'check' }))
+    .catch((error: unknown) => {
+      setOtaStatus({ phase: 'failed' });
+      report(error, { stage: 'check' });
+    })
     .finally(() => {
       checking = null;
     });

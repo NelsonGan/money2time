@@ -36,6 +36,7 @@ export type SettingsStackParamList = {
   ExchangeRates: undefined;
   Categories: undefined;
   Tags: undefined;
+  Version: undefined;
   Recurring: undefined;
   RecurringSettings: undefined;
   Notifications: undefined;

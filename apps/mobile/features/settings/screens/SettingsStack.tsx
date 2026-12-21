@@ -60,6 +60,7 @@ import { SettingsScreen } from './SettingsScreen';
 import { ShareAndEarnScreen } from './ShareAndEarnScreen';
 import { StatementImportListScreen, StatementImportScreen } from './StatementImportScreen';
 import { TagsScreen } from './TagsScreen';
+import { VersionScreen } from './VersionScreen';
 import { WebDashboardScreen } from './WebDashboardScreen';
 import { WidgetPreviewsScreen } from './WidgetPreviewsScreen';
 
@@ -131,6 +132,7 @@ function SettingsHomeRoute({
       onOpenExchangeRates={() => navigation.navigate('ExchangeRates')}
       onOpenCategories={() => navigation.navigate('Categories')}
       onOpenTags={() => navigation.navigate('Tags')}
+      onOpenVersion={() => navigation.navigate('Version')}
       onOpenRecurring={() => navigation.navigate('Recurring')}
       onOpenInstalments={onOpenInstalments}
       onOpenNotifications={() => navigation.navigate('Notifications')}
@@ -685,6 +687,12 @@ export function SettingsStack({
               onOpenSettings={() => props.navigation.navigate('ReceiptSettings')}
             />
           );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Version">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return <VersionScreen onBack={() => props.navigation.goBack()} />;
         }}
       </SettingsStackNavigator.Screen>
       <SettingsStackNavigator.Screen name="Tags">
