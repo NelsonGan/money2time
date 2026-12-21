@@ -122,6 +122,9 @@ export interface LiveEarningsSchedule {
   shiftHours: number;
 }
 
+/** When a card bill reminder can fire, in days before the due date (0: on it). */
+export type BillDueDaysBefore = 7 | 3 | 1 | 0;
+
 export interface NotificationPreferences {
   dailyCheckin: {
     enabled: boolean;
@@ -132,11 +135,16 @@ export interface NotificationPreferences {
     enabled: boolean;
   };
   /**
-   * A reminder the day before a credit card's bill is due, for every card
-   * with a due date that still owes something (see `billDueReminderFor`).
+   * Reminders before a credit card's bill is due, for every card with a due
+   * date that still owes something (see `billDueRemindersFor`): one for each
+   * of `daysBefore`, at `hour`:`minute` that day.
    */
   billDue: {
     enabled: boolean;
+    /** Days before the due date, longest first; 0 is the due date itself. */
+    daysBefore: BillDueDaysBefore[];
+    hour: number;
+    minute: number;
   };
   /**
    * Push notifications from the user's groups (shared albums): someone else

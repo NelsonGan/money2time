@@ -6,7 +6,7 @@ import {
 
 import type { PaymentAlertChannel } from '~/types';
 
-export type NotificationDetailType = 'dailyCheckin' | 'weeklyReview' | 'monthlyReview';
+export type NotificationDetailType = 'dailyCheckin' | 'billDue' | 'weeklyReview' | 'monthlyReview';
 
 /**
  * Named after the Shortcuts action each iOS auto-log walkthrough sets up;

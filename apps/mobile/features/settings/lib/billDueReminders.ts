@@ -1,4 +1,4 @@
-import type { Account } from '~/types';
+import type { Account, BillDueDaysBefore, NotificationPreferences } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import {
@@ -7,8 +7,11 @@ import {
   getCreditCycleDates,
 } from '~/utils/statementPeriods';
 
-/** Hour of the day (local time) a card's bill reminder fires, the day before it is due. */
-export const BILL_DUE_REMINDER_HOUR = 9;
+/** Which days before a bill, and at what time of day (local), to remind about it. */
+export type BillDueReminderSchedule = Pick<
+  NotificationPreferences['billDue'],
+  'daysBefore' | 'hour' | 'minute'
+>;
 
 type BillDueAccount = Pick<
   Account,
@@ -22,7 +25,7 @@ type BillDueAccount = Pick<
   | 'archivedAt'
 >;
 
-/** When to remind about one card's next bill, and what that bill asks for. */
+/** One reminder about a card's next bill, and what that bill asks for. */
 export interface BillDueReminder {
   accountId: string;
   accountName: string;
@@ -30,51 +33,60 @@ export interface BillDueReminder {
   amount: number;
   currency: string;
   dueDate: Date;
+  daysBefore: BillDueDaysBefore;
   remindAt: Date;
 }
 
 /**
- * The reminder for a credit card's next bill: the day before it is due, at
- * `BILL_DUE_REMINDER_HOUR`. The due date is the one the card's chips show
- * (`getCreditCycleDates`): an issued statement still unpaid, or else the next
- * one, which will bill what has been spent since.
+ * The reminders for a credit card's next bill: one for each of the schedule's
+ * days before it is due, at its time of day, soonest last. The due date is
+ * the one the card's chips show (`getCreditCycleDates`): an issued statement
+ * still unpaid, or else the next one, which will bill what has been spent
+ * since.
  *
- * Null when there is nothing to remind about: not a live credit card, no due
- * date set, nothing owed on that bill, or the reminder time has passed. The
+ * Empty when there is nothing to remind about: not a live credit card, no due
+ * date set, nothing owed on that bill, or every reminder time has passed. The
  * caller schedules again whenever the card's balance changes, so paying the
- * bill moves the reminder on to the next one.
+ * bill moves the reminders on to the next one.
  */
-export function billDueReminderFor(
+export function billDueRemindersFor(
   account: BillDueAccount,
   summary: CreditSummary,
   now: Date,
-): BillDueReminder | null {
-  if (account.type !== 'credit' || isAccountArchived(account)) return null;
+  schedule: BillDueReminderSchedule,
+): BillDueReminder[] {
+  if (account.type !== 'credit' || isAccountArchived(account)) return [];
   const payable = normalizeMoneyAmount(summary.payable);
   const earlierPayable = normalizeMoneyAmount(summary.earlierPayable);
   const dueDaysAfterStatement = account.creditDueDaysAfterStatement ?? null;
-  const reminder = (amount: number, dueDate: Date): BillDueReminder | null => {
-    if (amount <= 0) return null;
-    const remindAt = new Date(
-      dueDate.getFullYear(),
-      dueDate.getMonth(),
-      dueDate.getDate() - 1,
-      BILL_DUE_REMINDER_HOUR,
-    );
-    if (remindAt.getTime() <= now.getTime()) return null;
-    return {
-      accountId: account.id,
-      accountName: account.name,
-      amount,
-      currency: account.currency,
-      dueDate,
-      remindAt,
-    };
+  const reminders = (amount: number, dueDate: Date): BillDueReminder[] => {
+    if (amount <= 0) return [];
+    return schedule.daysBefore.flatMap((daysBefore) => {
+      const remindAt = new Date(
+        dueDate.getFullYear(),
+        dueDate.getMonth(),
+        dueDate.getDate() - daysBefore,
+        schedule.hour,
+        schedule.minute,
+      );
+      if (remindAt.getTime() <= now.getTime()) return [];
+      return [
+        {
+          accountId: account.id,
+          accountName: account.name,
+          amount,
+          currency: account.currency,
+          dueDate,
+          daysBefore,
+          remindAt,
+        },
+      ];
+    });
   };
 
   // An earlier statement still owed comes first under a days-after rule, for
   // what is left on it, while its due date falls after the latest statement
-  // (`earlierStatement`, as the card's chips show it). Once its reminder time
+  // (`earlierStatement`, as the card's chips show it). Once its last reminder
   // has passed (the bill is late), the latest statement's bill, which the late
   // amount is part of, is the one still ahead to remind about.
   if (
@@ -84,8 +96,8 @@ export function billDueReminderFor(
     account.creditStatementDay != null
   ) {
     const earlier = earlierStatement(account.creditStatementDay, dueDaysAfterStatement, now);
-    const earlierReminder = earlier ? reminder(earlierPayable, earlier.dueDate) : null;
-    if (earlierReminder) return earlierReminder;
+    const earlierReminders = earlier ? reminders(earlierPayable, earlier.dueDate) : [];
+    if (earlierReminders.length > 0) return earlierReminders;
   }
 
   const { dueDate } = getCreditCycleDates(
@@ -95,6 +107,6 @@ export function billDueReminderFor(
     payable > 0,
     dueDaysAfterStatement,
   );
-  if (!dueDate) return null;
-  return reminder(payable > 0 ? payable : normalizeMoneyAmount(summary.outstanding), dueDate);
+  if (!dueDate) return [];
+  return reminders(payable > 0 ? payable : normalizeMoneyAmount(summary.outstanding), dueDate);
 }

@@ -21,16 +21,43 @@ describe('DEFAULT_NOTIFICATION_PREFS', () => {
 });
 
 describe('card bill reminders', () => {
-  it('are on by default, including for prefs stored before they existed', () => {
-    expect(DEFAULT_NOTIFICATION_PREFS.billDue.enabled).toBe(true);
-    expect(normalizeNotificationPrefs({ recurringAlert: { enabled: false } }).billDue).toEqual({
+  it('are on by default, 3 days and 1 day before at 9:00, including for prefs stored before they existed', () => {
+    expect(DEFAULT_NOTIFICATION_PREFS.billDue).toEqual({
       enabled: true,
+      daysBefore: [3, 1],
+      hour: 9,
+      minute: 0,
+    });
+    expect(normalizeNotificationPrefs({ recurringAlert: { enabled: false } }).billDue).toEqual(
+      DEFAULT_NOTIFICATION_PREFS.billDue,
+    );
+  });
+
+  it('take the default days and time on prefs stored before those could be chosen', () => {
+    // Every blob from the first release of card bill reminders.
+    expect(normalizeNotificationPrefs({ billDue: { enabled: true } }).billDue).toEqual(
+      DEFAULT_NOTIFICATION_PREFS.billDue,
+    );
+    expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue).toEqual({
+      ...DEFAULT_NOTIFICATION_PREFS.billDue,
+      enabled: false,
     });
   });
 
   it('keep a stored choice', () => {
     expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue.enabled).toBe(false);
     expect(normalizeNotificationPrefs({ billDue: { enabled: 'no' } }).billDue.enabled).toBe(true);
+    const stored = { enabled: true, daysBefore: [7, 0], hour: 20, minute: 30 };
+    expect(normalizeNotificationPrefs({ billDue: stored }).billDue).toEqual(stored);
+  });
+
+  it('keep only the offered days, longest first, and never none', () => {
+    const read = (daysBefore: unknown) =>
+      normalizeNotificationPrefs({ billDue: { enabled: true, daysBefore } }).billDue.daysBefore;
+    expect(read([0, 1, 1, 5, '3', 7])).toEqual([7, 1, 0]);
+    expect(read([])).toEqual(DEFAULT_NOTIFICATION_PREFS.billDue.daysBefore);
+    expect(read([2, 'x'])).toEqual(DEFAULT_NOTIFICATION_PREFS.billDue.daysBefore);
+    expect(read('3')).toEqual(DEFAULT_NOTIFICATION_PREFS.billDue.daysBefore);
   });
 });
 

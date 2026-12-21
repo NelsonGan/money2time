@@ -5,14 +5,15 @@ import {
   getPermissionStatus,
   scheduleBillDueReminders,
 } from '~/services/notifications';
+import type { BillDueDaysBefore } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency, formatWeekdayMonthDay } from '~/utils/formatters';
 
 import type { BillDueReminder } from './lib/billDueReminders';
 
 /**
- * Keeps one reminder per credit card, the day before its next bill is due, in
- * step with the cards. `BillDueReminderSync` calls it for the open ledger
+ * Keeps each credit card's reminders for its next bill (one per chosen day
+ * before it is due) in step with the cards. `BillDueReminderSync` calls it for the open ledger
  * whenever a card, a balance or the setting changes, so a paid bill drops its
  * reminder and a new statement gets one. Each ledger's reminders are kept
  * apart, so opening another ledger leaves them scheduled. The setting is the
@@ -37,11 +38,27 @@ export function forgetScheduledBillDueReminders(): void {
   cancelledAll = false;
 }
 
+/**
+ * At most this many of a ledger's reminders are scheduled at once, the
+ * soonest: iOS keeps only 64 scheduled notifications per app, shared with
+ * every other reminder. The rest are scheduled by a later sync (each return
+ * to the app runs one) as these fire.
+ */
+export const MAX_BILL_DUE_REMINDERS = 24;
+
+const TITLE_KEYS: Record<BillDueDaysBefore, string> = {
+  0: 'notifications.content.bill_due_title_today',
+  1: 'notifications.content.bill_due_title',
+  3: 'notifications.content.bill_due_title_3_days',
+  7: 'notifications.content.bill_due_title_week',
+};
+
 function billDueReminderRequest(reminder: BillDueReminder): BillDueReminderRequest {
   return {
     accountId: reminder.accountId,
+    daysBefore: reminder.daysBefore,
     date: reminder.remindAt,
-    title: I18n.t('notifications.content.bill_due_title', { name: reminder.accountName }),
+    title: I18n.t(TITLE_KEYS[reminder.daysBefore], { name: reminder.accountName }),
     body: I18n.t('notifications.content.bill_due_body', {
       amount: formatCurrency(reminder.amount, currencySymbolForCode(reminder.currency)),
       date: formatWeekdayMonthDay(reminder.dueDate),
@@ -84,6 +101,7 @@ function requestKey(requests: readonly BillDueReminderRequest[]): string {
   return JSON.stringify(
     requests.map((request) => [
       request.accountId,
+      request.daysBefore,
       request.date.getTime(),
       request.title,
       request.body,
@@ -105,7 +123,10 @@ async function runBillDueReminderSync(
     cancelledAll = true;
     return;
   }
-  const requests = reminders.map(billDueReminderRequest);
+  const requests = [...reminders]
+    .sort((a, b) => a.remindAt.getTime() - b.remindAt.getTime())
+    .slice(0, MAX_BILL_DUE_REMINDERS)
+    .map(billDueReminderRequest);
   const restore = cancelledAll
     ? [...scheduledRequests].filter(([id, list]) => id !== ledgerId && list.length > 0)
     : [];

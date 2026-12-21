@@ -507,8 +507,10 @@ export async function cancelTrialReminder(): Promise<void> {
  * Makes a ledger's scheduled card bill reminders exactly `reminders`:
  * schedules each one (a request under an identifier already scheduled replaces
  * it) and cancels the ledger's others, such as a card that was paid off,
- * deleted or lost its due date. Other ledgers' reminders are left alone. Does
- * not check permission: `syncBillDueReminders` does.
+ * deleted or lost its due date, a reminder day no longer chosen, or one under
+ * the identifier used before reminder days could be chosen. Other ledgers'
+ * reminders are left alone. Does not check permission: `syncBillDueReminders`
+ * does.
  */
 export async function scheduleBillDueReminders(
   ledgerId: string,
@@ -516,7 +518,9 @@ export async function scheduleBillDueReminders(
 ): Promise<void> {
   const prefix = billDueLedgerPrefix(ledgerId);
   const wanted = new Set(
-    reminders.map((reminder) => billDueReminderId(ledgerId, reminder.accountId)),
+    reminders.map((reminder) =>
+      billDueReminderId(ledgerId, reminder.accountId, reminder.daysBefore),
+    ),
   );
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   for (const request of scheduled) {
@@ -526,7 +530,7 @@ export async function scheduleBillDueReminders(
   }
   for (const reminder of reminders) {
     await scheduleNotification({
-      identifier: billDueReminderId(ledgerId, reminder.accountId),
+      identifier: billDueReminderId(ledgerId, reminder.accountId, reminder.daysBefore),
       content: { title: reminder.title, body: reminder.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
     });

@@ -1,5 +1,6 @@
+import { Bell, CalendarDays } from 'lucide-react-native';
 import React, { useCallback, useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   SelectField,
@@ -12,12 +13,22 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { NotificationDetailType } from '~/navigation/settingsStack';
 import { triggerHaptic } from '~/services/haptics';
-import { formatTimeOfDay } from '~/utils/formatters';
+import { BILL_DUE_DAYS_BEFORE_OPTIONS } from '~/services/notifications.shared';
+import type { BillDueDaysBefore } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
+import { formatTimeOfDay, formatWeekdayMonthDay } from '~/utils/formatters';
 
-import { reviewReminderDayLabel } from './notificationCopy';
+import { useBillDueReminders } from '../hooks/useBillDueReminders';
+import type { BillDueReminder } from '../lib/billDueReminders';
+import {
+  billDueDaysBeforeLabel,
+  billDueTileUnit,
+  reviewReminderDayLabel,
+} from './notificationCopy';
 
 interface NotificationDetailScreenProps {
   type: NotificationDetailType;
@@ -35,6 +46,18 @@ function buildTimeOptions(): { value: string; label: string }[] {
 }
 
 export function NotificationDetailScreen({ type, onBack }: NotificationDetailScreenProps) {
+  if (type === 'billDue') return <BillDueDetailScreen onBack={onBack} />;
+  return <ReminderTimeDetailScreen type={type} onBack={onBack} />;
+}
+
+/** The daily check-in and the reviews: a time of day, and for a review the day it comes. */
+function ReminderTimeDetailScreen({
+  type,
+  onBack,
+}: {
+  type: Exclude<NotificationDetailType, 'billDue'>;
+  onBack: () => void;
+}) {
   const { notificationPrefs, updateNotificationPrefs, settings } = useApp();
   const bottomNavInset = useSettingsBottomNavInset();
 
@@ -123,6 +146,151 @@ export function NotificationDetailScreen({ type, onBack }: NotificationDetailScr
   );
 }
 
+/**
+ * Card bill reminders: which days before a bill to be reminded (any of the
+ * offered ones, at least one) and at what time, with the next reminder those
+ * make spelled out so the choice can be checked against a real bill.
+ */
+function BillDueDetailScreen({ onBack }: { onBack: () => void }) {
+  const { notificationPrefs, updateNotificationPrefs, accounts } = useApp();
+  const bottomNavInset = useSettingsBottomNavInset();
+  const themeColors = useThemeColors();
+  const timeOptions = useMemo(buildTimeOptions, []);
+  const billDue = notificationPrefs.billDue;
+  const reminders = useBillDueReminders(billDue);
+
+  const toggleDay = useCallback(
+    (day: BillDueDaysBefore) => {
+      const chosen = billDue.daysBefore.includes(day);
+      // The switch on the list turns reminders off; here one day always stays.
+      if (chosen && billDue.daysBefore.length === 1) {
+        void triggerHaptic('warning');
+        return;
+      }
+      void triggerHaptic('selection');
+      updateNotificationPrefs({
+        billDue: {
+          ...billDue,
+          daysBefore: BILL_DUE_DAYS_BEFORE_OPTIONS.filter((option) =>
+            option === day ? !chosen : billDue.daysBefore.includes(option),
+          ),
+        },
+      });
+    },
+    [billDue, updateNotificationPrefs],
+  );
+
+  const handleTimeChange = useCallback(
+    (val: string) => {
+      void triggerHaptic('selection');
+      const [hour, minute] = val.split(':').map(Number);
+      updateNotificationPrefs({ billDue: { ...billDue, hour, minute } });
+    },
+    [billDue, updateNotificationPrefs],
+  );
+
+  const next = reminders.reduce<BillDueReminder | null>(
+    (soonest, reminder) =>
+      !soonest || reminder.remindAt.getTime() < soonest.remindAt.getTime() ? reminder : soonest,
+    null,
+  );
+  const hasDueDate = accounts.some(
+    (account) =>
+      account.type === 'credit' &&
+      !isAccountArchived(account) &&
+      (account.creditDueDay != null || account.creditDueDaysAfterStatement != null),
+  );
+  const status = next
+    ? I18n.t('notifications.bill_due.next', {
+        name: next.accountName,
+        date: formatWeekdayMonthDay(next.remindAt),
+      })
+    : I18n.t(
+        hasDueDate ? 'notifications.bill_due.none_ahead' : 'notifications.bill_due.no_due_date',
+      );
+
+  return (
+    <SettingsPageLayout>
+      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
+        <View style={styles.contentBody}>
+          <SettingsHeader
+            className="px-0 pt-5 pb-3"
+            onBack={onBack}
+            title={I18n.t('notifications.bill_due.label')}
+          />
+
+          <View style={styles.fieldGroup}>
+            <View>
+              <Text variant="caption" tone="muted" className="mb-2.5 px-1">
+                {I18n.t('notifications.bill_due.remind_me')}
+              </Text>
+              <View className="flex-row gap-2">
+                {BILL_DUE_DAYS_BEFORE_OPTIONS.map((day) => {
+                  const selected = billDue.daysBefore.includes(day);
+                  const tone = selected ? 'text-primary-foreground' : 'text-foreground';
+                  return (
+                    <Pressable
+                      key={day}
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={billDueDaysBeforeLabel(day)}
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => toggleDay(day)}
+                      className={
+                        selected
+                          ? 'h-20 flex-1 items-center justify-center rounded-2xl bg-primary px-1'
+                          : 'h-20 flex-1 items-center justify-center rounded-2xl border border-border/50 bg-card px-1'
+                      }
+                    >
+                      {day === 0 ? (
+                        // The card colour on a chosen tile: it follows
+                        // primary-foreground, light on light themes and dark on dark.
+                        <CalendarDays
+                          size={24}
+                          color={selected ? themeColors.card : themeColors.text}
+                        />
+                      ) : (
+                        <Text variant="headingSm" className={tone}>
+                          {day}
+                        </Text>
+                      )}
+                      <Text
+                        variant="caption"
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        className={selected ? tone : 'text-muted-foreground'}
+                      >
+                        {billDueTileUnit(day)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            <SelectField
+              label={I18n.t('notifications.review.time')}
+              value={`${billDue.hour}:${billDue.minute}`}
+              options={timeOptions}
+              onChange={handleTimeChange}
+            />
+
+            {/* What the choice means for a real bill. Off, there is nothing to
+                preview. */}
+            {billDue.enabled ? (
+              <View className="flex-row items-start gap-2 px-1">
+                <Bell size={14} color={themeColors.muted} style={styles.statusIcon} />
+                <Text variant="caption" tone="muted" className="flex-1">
+                  {status}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </ScrollView>
+    </SettingsPageLayout>
+  );
+}
+
 const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
@@ -132,5 +300,8 @@ const styles = StyleSheet.create({
   },
   fieldGroup: {
     gap: spacing.md,
+  },
+  statusIcon: {
+    marginTop: 2,
   },
 });
