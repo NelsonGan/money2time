@@ -81,6 +81,7 @@ import {
   instalmentAfterRateChange,
   isContractTrackingRule,
   isRepaymentRule,
+  loanAdvanceCover,
   loanInterestModelOf,
   loanRateChangesOf,
   loanRateHistoryIsStale,
@@ -4107,11 +4108,21 @@ export function AccountsScreen({
         rateChanges: account.loanRateChanges ?? null,
         todayIso,
       });
+      const loanTransactions = getTransactionsByAccount(account.id);
+      const paidUpTo = progress.isPaidOff
+        ? null
+        : (loanAdvanceCover(account, loanTransactions, now)?.paidUpTo ?? null);
       next.set(account.id, {
         progress,
-        overdueSince: progress.isPaidOff
-          ? null
-          : overdueSince(account, getTransactionsByAccount(account.id), now),
+        overdueSince: progress.isPaidOff ? null : overdueSince(account, loanTransactions, now),
+        // Never past the last instalment: an advance bigger than what is left
+        // clears the loan sooner than it covers instalments.
+        paidUpTo:
+          paidUpTo != null &&
+          progress.projectedPayoffDate != null &&
+          paidUpTo > progress.projectedPayoffDate
+            ? progress.projectedPayoffDate
+            : paidUpTo,
       });
     });
     return next;

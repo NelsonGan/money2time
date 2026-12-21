@@ -40,7 +40,12 @@ import { triggerHaptic } from '~/services/haptics';
 import type { Account, AccountGroup, LoanProgress, UserSettings } from '~/types';
 import { getNetAssetContribution } from '~/utils/accountBalances';
 import { FONT } from '~/utils/fonts';
-import { formatAmount, formatShortDate, normalizeMoneyAmount } from '~/utils/formatters';
+import {
+  formatAmount,
+  formatShortDate,
+  formatShortMonthYearLabel,
+  normalizeMoneyAmount,
+} from '~/utils/formatters';
 import {
   type CreditSummary,
   formatStatementDateLabel,
@@ -58,6 +63,11 @@ export interface LoanCardSummary {
   progress: LoanProgress;
   /** The due date the loan has missed (YYYY-MM-DD), or null when up to date. */
   overdueSince: string | null;
+  /**
+   * The last upcoming due date the loan's advance payment already pays
+   * (YYYY-MM-DD), or null when the next instalment is still to pay.
+   */
+  paidUpTo: string | null;
 }
 
 interface AccountCardStackProps {
@@ -97,18 +107,35 @@ interface AccountCardStackProps {
 }
 
 const PEEK_HEIGHT = 54;
+/**
+ * A loan's peek row is taller: its money column carries three lines, what is
+ * left to pay, the label saying so, and the monthly instalment.
+ */
+const LOAN_PEEK_HEIGHT = 66;
 const CARD_BODY_HEIGHT = 80;
 const EXPANDED_DEBIT_HEIGHT = 195;
 const EXPANDED_CREDIT_HEIGHT = 302;
 const EXPANDED_LOAN_HEIGHT = 340;
 const CARD_BORDER_RADIUS = 18;
+const CARD_BORDER_WIDTH = 1.5;
 /** A closed card's height: the part of its artwork a closed card shows. */
 export const COLLAPSED_CARD_HEIGHT = PEEK_HEIGHT + CARD_BODY_HEIGHT;
 const MASKED_BALANCE_VALUE = '••••';
 
+function peekHeightOf(account: Account) {
+  return account.type === 'loan' ? LOAN_PEEK_HEIGHT : PEEK_HEIGHT;
+}
+
+/**
+ * An open card's height before its body has been measured: close to what it
+ * lays out at, so the first frame of the spring heads the right way. The
+ * measured height replaces it as soon as the body lays out (see
+ * `onExpandedLayout`), since what a card shows varies with its data, the
+ * locale and the text size.
+ */
 function getExpandedHeight(account: Account) {
   if (account.type === 'credit') return EXPANDED_CREDIT_HEIGHT;
-  if (account.type === 'loan') return EXPANDED_LOAN_HEIGHT;
+  if (account.type === 'loan') return EXPANDED_LOAN_HEIGHT + LOAN_PEEK_HEIGHT - PEEK_HEIGHT;
   return EXPANDED_DEBIT_HEIGHT;
 }
 
@@ -411,6 +438,10 @@ interface StackCardProps {
   settings: UserSettings;
   trueHourlyRate: number;
   accountGroupLabel: string;
+  /** The open card's height: measured, or an estimate until it is. */
+  expandedHeight: number;
+  /** Reports the open card's height once its body has laid out. */
+  onExpandedLayout: (height: number) => void;
 }
 
 function StackCard({
@@ -433,6 +464,8 @@ function StackCard({
   settings,
   trueHourlyRate,
   accountGroupLabel,
+  expandedHeight,
+  onExpandedLayout,
 }: StackCardProps) {
   const themeColors = useThemeColors();
   const design = useCardDesignAppearance(account.cardDesign);
@@ -451,8 +484,8 @@ function StackCard({
   const normalizedBalance = normalizeMoneyAmount(balance);
   const isCredit = account.type === 'credit';
   const isLoan = account.type === 'loan';
-  const expandedHeight = getExpandedHeight(account);
-  const collapsedHeight = PEEK_HEIGHT + CARD_BODY_HEIGHT;
+  const peekHeight = peekHeightOf(account);
+  const collapsedHeight = peekHeight + CARD_BODY_HEIGHT;
   const targetHeight = isExpanded ? expandedHeight : collapsedHeight;
 
   const topAnim = useSharedValue(targetTop);
@@ -521,6 +554,19 @@ function StackCard({
       chips.push(String(I18n.t('accounts.loan.paid_off_badge')));
       return chips;
     }
+    // Paid ahead: the lender takes the next instalments out of the advance,
+    // so the date worth showing is how far that reaches. With the year, as it
+    // can be years out.
+    if (!isRepaymentLate && loanSummary.paidUpTo) {
+      chips.push(
+        String(
+          I18n.t('accounts.loan.paid_up_to_chip', {
+            date: formatShortDate(`${loanSummary.paidUpTo}T00:00:00`, settings.locale),
+          }),
+        ),
+      );
+      return chips;
+    }
     // "Overdue since X" has to name the due date that was missed, while
     // "Next due X" names the one coming up; they are different dates.
     const chipDayKey = overdueDayKey ?? loanSummary.progress.nextDueDate;
@@ -555,22 +601,21 @@ function StackCard({
   }, [account.loanMonthlyPayment, formatBalance, isLoan, loanSummary]);
 
   /**
-   * The pair of figures the two tiles carry, and the one rule they follow:
-   * both are cash, interest included, so they add up to what the loan costs
-   * and both match the borrower's own statement.
-   *
-   * They used to be a principal figure beside a cash one, which added up to
-   * nothing and is what sent borrowers looking for a bug. Where the loan has
-   * no term recorded there is no instalment count to build the cash figure
-   * from, so that case falls back to the principal repaid: still a true
-   * number, just a less useful one.
+   * What has been handed over, in instalments, and what is still to hand over,
+   * interest included: both cash, so they add up to what the loan costs. Where
+   * the loan has no term recorded there is no instalment count to build the
+   * first from, so it falls back to the principal repaid.
    */
   const loanPaidSoFar =
     loanSummary == null ? 0 : (loanSummary.progress.paidSoFar ?? loanSummary.progress.paid);
   const loanRemainingToPay = loanSummary == null ? 0 : loanSummary.progress.leftToPay;
   const loanInterestSaved = loanSummary?.progress.interestSaved ?? null;
 
-  const loanPayoffLabel = useMemo(() => {
+  /**
+   * The line under the figures: how many instalments are left, or why there
+   * is no count to give.
+   */
+  const loanStatusLabel = useMemo(() => {
     if (!isLoan || !loanSummary) return '';
     const { progress } = loanSummary;
     if (progress.isPaidOff) return String(I18n.t('accounts.loan.paid_off_message'));
@@ -578,31 +623,37 @@ function StackCard({
       return String(I18n.t('accounts.loan.payment_below_interest_short'));
     }
     if (progress.paymentsRemaining == null) return String(I18n.t('accounts.loan.no_projection'));
-    const isSingle = progress.paymentsRemaining === 1;
-    if (!progress.projectedPayoffDate) {
-      return String(
-        I18n.t(
-          isSingle
-            ? 'accounts.loan.projection_payments_only_one'
-            : 'accounts.loan.projection_payments_only_other',
-          { count: progress.paymentsRemaining },
-        ),
-      );
-    }
     return String(
       I18n.t(
-        isSingle
-          ? 'accounts.loan.projection_with_date_one'
-          : 'accounts.loan.projection_with_date_other',
-        {
-          // The `T00:00:00` suffix is load-bearing: a bare `YYYY-MM-DD` parses
-          // as UTC midnight and renders a day early west of UTC.
-          date: formatShortDate(`${progress.projectedPayoffDate}T00:00:00`, settings.locale),
-          count: progress.paymentsRemaining,
-        },
+        progress.paymentsRemaining === 1
+          ? 'accounts.loan.projection_payments_only_one'
+          : 'accounts.loan.projection_payments_only_other',
+        { count: progress.paymentsRemaining },
       ),
     );
+  }, [isLoan, loanSummary]);
+
+  /** "Paid off by Nov 2057", beside the progress bar; month and year is enough decades out. */
+  const loanPayoffLabel = useMemo(() => {
+    const date = loanSummary?.progress.projectedPayoffDate;
+    if (!isLoan || !date || loanSummary?.progress.isPaidOff) return null;
+    return String(
+      I18n.t('accounts.loan.paid_off_by_date', {
+        // The `T00:00:00` suffix is load-bearing: a bare `YYYY-MM-DD` parses
+        // as UTC midnight and renders a day early west of UTC.
+        date: formatShortMonthYearLabel(new Date(`${date}T00:00:00`), settings.locale),
+      }),
+    );
   }, [isLoan, loanSummary, settings.locale]);
+  // Rounded, but never to 100 while anything is owed: the last instalment of a
+  // 30 year loan is under 0.5% of it, and "100% repaid" beside a balance owed
+  // reads as a bug.
+  const loanRepaidPercent =
+    loanSummary == null
+      ? 0
+      : loanSummary.progress.isPaidOff
+        ? 100
+        : Math.min(99, Math.round(loanSummary.progress.progressRatio * 100));
 
   const billingChips = useMemo(() => {
     if (!isCredit) return null;
@@ -680,7 +731,7 @@ function StackCard({
         style={styles.cardPressable}
       >
         {/* Peek row */}
-        <View style={styles.peekRow}>
+        <View style={[styles.peekRow, { height: peekHeight }]}>
           <View style={styles.iconBadge}>
             <AccountLogo
               logoId={account.logoId}
@@ -774,10 +825,13 @@ function StackCard({
                     palette.textShadow,
                   ]}
                 >
-                  {/* Everything still to hand over, matching the "Left to pay"
-                      tile below and the debt total above, so the whole page is
-                      in the units a borrower's statement uses. */}
+                  {/* Everything still to hand over, interest included. The
+                      balance owed, the figure the debt total above and the
+                      bank statement use, is in the tile below. */}
                   {formatBalance(loanRemainingToPay)}
+                </Text>
+                <Text style={[styles.peekSubValue, { color: palette.meta }, palette.textShadow]}>
+                  {I18n.t('accounts.loan.left_to_pay_label')}
                 </Text>
                 {loanMonthlyLabel ? (
                   <Text
@@ -819,42 +873,51 @@ function StackCard({
 
         {/* Expanded content */}
         {isExpanded ? (
-          <Animated.View entering={FadeIn.duration(220).delay(60)}>
+          <Animated.View
+            entering={FadeIn.duration(220).delay(60)}
+            onLayout={(event) =>
+              onExpandedLayout(peekHeight + event.nativeEvent.layout.height + CARD_BORDER_WIDTH * 2)
+            }
+          >
             <View style={[styles.divider, { backgroundColor: palette.divider }]} />
 
             <View style={styles.expandedBody}>
-              <View style={styles.metaRow}>
-                <View style={styles.metaItem}>
-                  <Text style={[styles.metaLabel, { color: palette.meta }]}>
-                    {I18n.t('accounts.account_group')}
-                  </Text>
-                  <Text variant="caption" style={{ color: palette.metaValue }} numberOfLines={1}>
-                    {accountGroupLabel}
-                  </Text>
-                </View>
-                <View style={[styles.metaItem, { alignItems: 'flex-end' }]}>
-                  <Text style={[styles.metaLabel, { color: palette.meta }]}>
-                    {I18n.t('accounts.type')}
-                  </Text>
-                  <View style={[styles.typeBadge, { backgroundColor: palette.badge }]}>
-                    <Text
-                      variant="label"
-                      style={{
-                        color: palette.badgeText,
-                        fontSize: 9,
-                        textTransform: 'uppercase',
-                        letterSpacing: 0.8,
-                      }}
-                    >
-                      {isCredit
-                        ? I18n.t('accounts.type_credit')
-                        : isLoan
-                          ? I18n.t('accounts.type_loan')
-                          : I18n.t('accounts.type_debit')}
+              {/* A loan has no row here: its group heads the section, and the
+                  card's own figures already say it is a loan. */}
+              {isLoan ? null : (
+                <View style={styles.metaRow}>
+                  <View style={styles.metaItem}>
+                    <Text style={[styles.metaLabel, { color: palette.meta }]}>
+                      {I18n.t('accounts.account_group')}
+                    </Text>
+                    <Text variant="caption" style={{ color: palette.metaValue }} numberOfLines={1}>
+                      {accountGroupLabel}
                     </Text>
                   </View>
+                  <View style={[styles.metaItem, { alignItems: 'flex-end' }]}>
+                    <Text style={[styles.metaLabel, { color: palette.meta }]}>
+                      {I18n.t('accounts.type')}
+                    </Text>
+                    <View style={[styles.typeBadge, { backgroundColor: palette.badge }]}>
+                      <Text
+                        variant="label"
+                        style={{
+                          color: palette.badgeText,
+                          fontSize: 9,
+                          textTransform: 'uppercase',
+                          letterSpacing: 0.8,
+                        }}
+                      >
+                        {isCredit
+                          ? I18n.t('accounts.type_credit')
+                          : isLoan
+                            ? I18n.t('accounts.type_loan')
+                            : I18n.t('accounts.type_debit')}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
-              </View>
+              )}
 
               {isCredit && creditSummary ? (
                 <>
@@ -905,16 +968,28 @@ function StackCard({
 
               {isLoan && loanSummary ? (
                 <View style={[styles.loanBlock, styles.loanBlockSpacing]}>
-                  <View style={styles.loanTrack}>
-                    <View
-                      style={[
-                        styles.loanFill,
-                        {
-                          backgroundColor: palette.accent,
-                          width: `${Math.round(loanSummary.progress.progressRatio * 100)}%`,
-                        },
-                      ]}
-                    />
+                  <View style={styles.loanProgress}>
+                    <View style={styles.loanTrack}>
+                      <View
+                        style={[
+                          styles.loanFill,
+                          { backgroundColor: palette.accent, width: `${loanRepaidPercent}%` },
+                        ]}
+                      />
+                    </View>
+                    <View style={styles.loanLine}>
+                      <Text style={[styles.loanLineText, { color: palette.accent }]}>
+                        {I18n.t('accounts.loan.percent_repaid', { percent: loanRepaidPercent })}
+                      </Text>
+                      {loanPayoffLabel ? (
+                        <Text
+                          style={[styles.loanLineText, { color: palette.metaValue }]}
+                          numberOfLines={1}
+                        >
+                          {loanPayoffLabel}
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
                   <View style={styles.loanRow}>
                     <View
@@ -945,49 +1020,55 @@ function StackCard({
                       ]}
                     >
                       <Text style={[styles.creditLabel, { color: palette.meta }]}>
-                        {I18n.t('accounts.loan.left_to_pay_label')}
+                        {I18n.t('accounts.loan.balance_owed_label')}
                       </Text>
-                      {/* What is left to pay, interest included: the balance
-                          owed is already in the peek row above, so repeating it
-                          here would say nothing the borrower cannot see. */}
-                      {onRenderBalanceNode(loanRemainingToPay, {
+                      {/* Owed today, without the interest still to come: the
+                          figure the debt total above and the bank statement
+                          show. What is left to pay with interest heads the
+                          card. */}
+                      {onRenderBalanceNode(loanSummary.progress.remaining, {
                         variant: 'caption',
                         currencyCode: account.currency,
                         color: design ? palette.balance : undefined,
                       })}
                     </View>
                   </View>
-                  <Text
-                    variant="caption"
-                    style={{ color: palette.metaValue, fontSize: 11 }}
-                    numberOfLines={1}
-                  >
-                    {loanPayoffLabel}
-                  </Text>
-                  {/* Only once there is something worth reading. A loan run
-                      to the letter still drifts a fraction ahead of its own
-                      schedule, because the instalment is rounded up to whole
-                      cents; across a 30 year mortgage that is worth well under
-                      one unit of currency, so a whole unit is the floor that
-                      separates rounding from an actual overpayment. */}
-                  {loanInterestSaved != null && loanInterestSaved >= 1 ? (
-                    <Text
-                      variant="caption"
-                      style={{ color: palette.accent, fontSize: 11 }}
-                      numberOfLines={1}
-                    >
-                      {/* Through formatBalance like every other figure on the
-                          card, so it masks with the rest when balances are
-                          hidden and reads as hours in time display mode. */}
-                      {`${I18n.t('accounts.loan.interest_saved_label')} ${formatBalance(
-                        loanInterestSaved,
-                      )}`}
+                  <View style={styles.loanFooter}>
+                    {/* Only once there is something worth reading. A loan run
+                        to the letter still drifts a fraction ahead of its own
+                        schedule, because the instalment is rounded up to whole
+                        cents; across a 30 year mortgage that is worth well
+                        under one unit of currency, so a whole unit is the floor
+                        that separates rounding from an actual overpayment. */}
+                    {loanInterestSaved != null && loanInterestSaved >= 1 ? (
+                      <View style={styles.loanLine}>
+                        <Text style={[styles.loanLineText, { color: palette.metaValue }]}>
+                          {I18n.t('accounts.loan.interest_saved_label')}
+                        </Text>
+                        {/* Through formatBalance like every other figure on
+                            the card, so it masks with the rest when balances
+                            are hidden and reads as hours in time display
+                            mode. */}
+                        <Text
+                          style={[
+                            styles.loanLineText,
+                            styles.loanLineValue,
+                            { color: palette.accent },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {formatBalance(loanInterestSaved)}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Text style={[styles.loanLineText, { color: palette.meta }]} numberOfLines={1}>
+                      {loanStatusLabel}
                     </Text>
-                  ) : null}
+                  </View>
                 </View>
               ) : null}
 
-              <View style={[styles.ctaRow, (isCredit || isLoan) && styles.ctaRowCredit]}>
+              <View style={styles.ctaRow}>
                 <Pressable
                   onPress={(event) => {
                     event.stopPropagation();
@@ -1088,6 +1169,21 @@ function SectionStack({
   isDark,
 }: SectionStackProps) {
   const expandedLocalIndex = section.accounts.findIndex((a) => a.id === expandedAccountId);
+  // Open heights as laid out, by account. Kept after a card closes so it
+  // reopens at its size straight away.
+  const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({});
+  const handleExpandedLayout = useCallback((accountId: string, height: number) => {
+    setMeasuredHeights((current) =>
+      // Sub-pixel jitter between layouts is not a new height.
+      current[accountId] != null && Math.abs(current[accountId] - height) < 0.5
+        ? current
+        : { ...current, [accountId]: height },
+    );
+  }, []);
+  const expandedHeightOf = useCallback(
+    (account: Account) => measuredHeights[account.id] ?? getExpandedHeight(account),
+    [measuredHeights],
+  );
 
   const { positions, containerHeight } = useMemo(() => {
     const pos: number[] = [];
@@ -1095,9 +1191,9 @@ function SectionStack({
     for (let i = 0; i < section.accounts.length; i++) {
       pos.push(y);
       if (expandedLocalIndex === i) {
-        y += getExpandedHeight(section.accounts[i]!);
+        y += expandedHeightOf(section.accounts[i]!);
       } else {
-        y += PEEK_HEIGHT;
+        y += peekHeightOf(section.accounts[i]!);
       }
     }
     const lastIsExpanded = expandedLocalIndex === section.accounts.length - 1;
@@ -1105,7 +1201,7 @@ function SectionStack({
       y += CARD_BODY_HEIGHT;
     }
     return { positions: pos, containerHeight: y };
-  }, [section.accounts, expandedLocalIndex]);
+  }, [section.accounts, expandedLocalIndex, expandedHeightOf]);
 
   return (
     <AnimatedContainer targetHeight={containerHeight}>
@@ -1140,6 +1236,8 @@ function SectionStack({
             settings={settings}
             trueHourlyRate={trueHourlyRate}
             accountGroupLabel={groupLabel}
+            expandedHeight={expandedHeightOf(account)}
+            onExpandedLayout={(height) => handleExpandedLayout(account.id, height)}
           />
         );
       })}
@@ -1505,7 +1603,7 @@ const LOAN_TRACK_HEIGHT = 6;
 
 const styles = StyleSheet.create({
   loanBlock: {
-    gap: 10,
+    gap: 12,
   },
   loanBox: {
     flex: 1,
@@ -1519,7 +1617,30 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   loanBlockSpacing: {
-    marginBottom: 16,
+    marginBottom: 14,
+  },
+  loanProgress: {
+    gap: 8,
+  },
+  loanLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  loanLineText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: FONT.medium,
+    fontWeight: '500',
+    flexShrink: 1,
+  },
+  loanLineValue: {
+    fontFamily: FONT.semibold,
+    fontWeight: '600',
+  },
+  loanFooter: {
+    gap: 4,
   },
   loanTrack: {
     height: LOAN_TRACK_HEIGHT,
@@ -1573,7 +1694,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     borderRadius: CARD_BORDER_RADIUS,
-    borderWidth: 1.5,
+    borderWidth: CARD_BORDER_WIDTH,
     overflow: 'hidden',
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -1635,7 +1756,7 @@ const styles = StyleSheet.create({
   },
   expandedBody: {
     paddingTop: 14,
-    paddingBottom: 4,
+    paddingBottom: 16,
   },
   metaRow: {
     flexDirection: 'row',
@@ -1684,9 +1805,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     marginTop: 4,
-  },
-  ctaRowCredit: {
-    marginBottom: 12,
   },
   ctaButton: {
     flexDirection: 'row',

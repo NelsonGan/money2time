@@ -12,7 +12,7 @@ import {
   MAX_DAY_KEY_YEAR,
   normalizeMoneyAmount,
 } from '~/utils/formatters';
-import { clampStatementDate, DAY_IN_MS, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
+import { clampStatementDate, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
 
 export interface LoanMathInput {
   /** Current account balance in the loan's currency: what is still owed. */
@@ -1498,6 +1498,18 @@ interface RepaymentTransaction {
   accountId?: string | null;
   fromAccountId?: string | null;
   toAccountId?: string | null;
+  /** As entered, in the paying account's currency. */
+  amount?: number | null;
+  /** What reached the loan, in its own currency, on a cross-currency transfer. */
+  toAmount?: number | null;
+}
+
+interface RepaymentCycleAccount {
+  id: string;
+  loanPaymentDay?: number | null;
+  loanStartDate?: string | null;
+  createdAt?: string | null;
+  loanMonthlyPayment?: number | null;
 }
 
 /**
@@ -1507,6 +1519,37 @@ interface RepaymentTransaction {
  * edge case. A false "overdue" alarm costs more trust than a late nudge.
  */
 export const REPAYMENT_GRACE_DAYS = 7;
+
+/** Local midnight `days` calendar days earlier, so a clock change cannot move it a day. */
+function daysBefore(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - days);
+}
+
+/**
+ * The two dates that bound the cycles the app can judge, as local midnights:
+ * the first instalment (a month after the start date) and the day the loan
+ * was added, on the phone's own calendar. Either is null when missing or
+ * unreadable, as a hand-edited backup can leave them.
+ */
+function watchedCycleAnchors(account: RepaymentCycleAccount): {
+  firstDue: Date | null;
+  created: Date | null;
+} {
+  let firstDue: Date | null = null;
+  if (account.loanStartDate) {
+    const start = toLocalDate(account.loanStartDate);
+    if (!Number.isNaN(start.getTime())) {
+      firstDue = clampStatementDate(start.getFullYear(), start.getMonth() + 1, start.getDate());
+    }
+  }
+  let created: Date | null = null;
+  if (account.createdAt) {
+    // `createdAt` is an instant: the day it fell on here, not its UTC date.
+    const day = toLocalDate(dayKeyFromIsoLocal(account.createdAt));
+    if (!Number.isNaN(day.getTime())) created = day;
+  }
+  return { firstDue, created };
+}
 
 /**
  * The due date a loan has missed, or null when it is up to date.
@@ -1525,12 +1568,7 @@ export const REPAYMENT_GRACE_DAYS = 7;
  * flashing chip for payments it was never in a position to see.
  */
 export function overdueSince(
-  account: {
-    id: string;
-    loanPaymentDay?: number | null;
-    loanStartDate?: string | null;
-    createdAt?: string | null;
-  },
+  account: RepaymentCycleAccount,
   transactions: RepaymentTransaction[],
   now: Date,
 ): string | null {
@@ -1545,30 +1583,123 @@ export function overdueSince(
       : clampStatementDate(now.getFullYear(), now.getMonth() - 1, account.loanPaymentDay);
   if (lastDue.getTime() > now.getTime()) return null;
 
-  if (account.loanStartDate) {
-    // Instalments run from one month after the loan was taken out.
-    const start = toLocalDate(account.loanStartDate);
-    const firstDue = clampStatementDate(start.getFullYear(), start.getMonth() + 1, start.getDate());
-    if (lastDue.getTime() < firstDue.getTime()) return null;
-  }
+  const { firstDue, created } = watchedCycleAnchors(account);
+  // Instalments run from one month after the loan was taken out.
+  if (firstDue != null && lastDue.getTime() < firstDue.getTime()) return null;
   // Up to and including the day the loan was added. A cycle closing that very
   // day was not one the app was in a position to watch either: a borrower who
   // enters their loan on its own payment day has already paid the lender, and
   // greeting them with a red overdue chip on a loan they set up minutes ago is
   // the false alarm this guard exists to prevent.
-  if (account.createdAt && lastDue.getTime() <= toLocalDate(account.createdAt).getTime()) {
-    return null;
-  }
+  if (created != null && lastDue.getTime() <= created.getTime()) return null;
 
   // Compared by day: a transaction's stored day never moves with the phone's
   // time zone (see `utils/transactionDate`).
-  const windowStart = new Date(lastDue.getTime() - REPAYMENT_GRACE_DAYS * DAY_IN_MS);
-  const windowStartDay = dayKeyFromDateLocal(windowStart);
+  const windowStartDay = dayKeyFromDateLocal(daysBefore(lastDue, REPAYMENT_GRACE_DAYS));
   const paid = transactions.some(
     (tx) =>
       tx.type === 'transfer' &&
       tx.toAccountId === account.id &&
       dayKeyFromIsoLocal(tx.date) >= windowStartDay,
   );
-  return paid ? null : dayKeyFromDateLocal(lastDue);
+  if (paid) return null;
+  // Paid ahead: the lender takes the instalment out of the advance instead.
+  const cover = loanAdvanceCover(account, transactions, now);
+  if (cover != null && cover.advance >= -INSTALMENT_EPSILON) return null;
+  return dayKeyFromDateLocal(lastDue);
+}
+
+/** What a loan has repaid beyond the instalments due so far. */
+export interface LoanAdvanceCover {
+  /**
+   * Repaid since the app started watching, less every instalment that has
+   * fallen due since, in the loan's currency. Negative is arrears.
+   */
+  advance: number;
+  /** The last upcoming due date the advance pays in full, or null if none. */
+  paidUpTo: string | null;
+}
+
+/** Most upcoming instalments an advance is said to cover: the longest loan the form takes. */
+const MAX_COVER_CYCLES = MAX_LOAN_TERM_MONTHS;
+
+/**
+ * The loan's advance payment, worked out the way a Malaysian flexi or
+ * semi-flexi home loan statement shows it.
+ *
+ * Every repayment goes in as an advance ("Cr Advance Pymt"). It comes off what
+ * is owed that day, so it stops earning interest at once, and the balance walk
+ * ({@link accrueReducingBalance}) already counts it that way. On each due date
+ * the lender pays the instalment out of the advance ("Dr Advance Pymt") and
+ * splits it into interest and principal, so the balance owed does not move.
+ * A borrower who has paid ahead is therefore not in arrears until the advance
+ * runs out, which is what this measures.
+ *
+ * Only cycles the app was watching count, the ones {@link overdueSince} judges:
+ * from the first instalment due after the loan was added (and after its first
+ * instalment), with the repayments from the day it was added, or from the
+ * grace window before that instalment if it opens earlier.
+ * Every cycle is charged today's instalment, as the app does not keep the old
+ * ones a rate change replaced.
+ */
+export function loanAdvanceCover(
+  account: RepaymentCycleAccount,
+  transactions: readonly RepaymentTransaction[],
+  now: Date,
+): LoanAdvanceCover | null {
+  const day = account.loanPaymentDay;
+  const instalment = account.loanMonthlyPayment ?? 0;
+  if (day == null || !(instalment > 0) || Number.isNaN(now.getTime())) return null;
+
+  const { firstDue, created } = watchedCycleAnchors(account);
+  if (firstDue == null && created == null) return null;
+
+  // The first due date the app was watching: on or after the first
+  // instalment, and after the day the loan was added. It falls in the month of
+  // the later of the two or the one after.
+  const from =
+    firstDue != null && (created == null || firstDue.getTime() > created.getTime())
+      ? firstDue
+      : created!;
+  const year = from.getFullYear();
+  let month = from.getMonth();
+  const isWatched = (date: Date) =>
+    (firstDue == null || date.getTime() >= firstDue.getTime()) &&
+    (created == null || date.getTime() > created.getTime());
+  if (!isWatched(clampStatementDate(year, month, day))) month += 1;
+  const dueAt = (offset: number) => clampStatementDate(year, month + offset, day);
+
+  // From the first cycle's grace window, or from the day the loan was added
+  // when that is earlier: a repayment the app saw recorded is an advance even
+  // with the first instalment weeks away. Nothing dated after today: a
+  // repayment scheduled for later has not reached the lender yet.
+  const graceWindowStart = daysBefore(dueAt(0), REPAYMENT_GRACE_DAYS);
+  const windowStartDay = dayKeyFromDateLocal(
+    created != null && created.getTime() < graceWindowStart.getTime() ? created : graceWindowStart,
+  );
+  const todayDay = dayKeyFromDateLocal(now);
+  let advance = 0;
+  for (const tx of transactions) {
+    if (tx.type !== 'transfer' || tx.toAccountId !== account.id) continue;
+    const txDay = dayKeyFromIsoLocal(tx.date);
+    if (txDay < windowStartDay || txDay > todayDay) continue;
+    const credited = tx.toAmount ?? tx.amount ?? 0;
+    if (Number.isFinite(credited) && credited > 0) advance += credited;
+  }
+
+  // Due dates on or before `now`, counted rather than walked, so a decades-old
+  // loan is charged every one of its instalments.
+  let elapsed = (now.getFullYear() - year) * 12 + (now.getMonth() - month) + 1;
+  if (elapsed > 0 && dueAt(elapsed - 1).getTime() > now.getTime()) elapsed -= 1;
+  elapsed = Math.max(0, elapsed);
+  advance -= instalment * elapsed;
+
+  // The upcoming instalments the advance pays whole.
+  const covered = Math.min(
+    MAX_COVER_CYCLES,
+    Math.max(0, Math.floor((advance + INSTALMENT_EPSILON) / instalment)),
+  );
+  const paidUpTo = covered > 0 ? dayKeyFromDateLocal(dueAt(elapsed + covered - 1)) : null;
+
+  return { advance: normalizeMoneyAmount(advance), paidUpTo };
 }
