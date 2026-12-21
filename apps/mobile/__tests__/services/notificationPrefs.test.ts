@@ -27,6 +27,7 @@ describe('card bill reminders', () => {
       daysBefore: [3, 1],
       hour: 9,
       minute: 0,
+      cards: {},
     });
     expect(normalizeNotificationPrefs({ recurringAlert: { enabled: false } }).billDue).toEqual(
       DEFAULT_NOTIFICATION_PREFS.billDue,
@@ -47,7 +48,7 @@ describe('card bill reminders', () => {
   it('keep a stored choice', () => {
     expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue.enabled).toBe(false);
     expect(normalizeNotificationPrefs({ billDue: { enabled: 'no' } }).billDue.enabled).toBe(true);
-    const stored = { enabled: true, daysBefore: [7, 0], hour: 20, minute: 30 };
+    const stored = { enabled: true, daysBefore: [7, 0], hour: 20, minute: 30, cards: {} };
     expect(normalizeNotificationPrefs({ billDue: stored }).billDue).toEqual(stored);
   });
 
@@ -55,10 +56,45 @@ describe('card bill reminders', () => {
     const read = (hour: unknown, minute: unknown) =>
       normalizeNotificationPrefs({ billDue: { enabled: false, daysBefore: [7], hour, minute } })
         .billDue;
-    expect(read(25, 30)).toEqual({ enabled: false, daysBefore: [7], hour: 9, minute: 30 });
+    expect(read(25, 30)).toEqual({
+      enabled: false,
+      daysBefore: [7],
+      hour: 9,
+      minute: 30,
+      cards: {},
+    });
     expect(read(-1, 30).hour).toBe(9);
     expect(read('20', 30).hour).toBe(9);
-    expect(read(20, 60)).toEqual({ enabled: false, daysBefore: [7], hour: 20, minute: 0 });
+    expect(read(20, 60)).toEqual({
+      enabled: false,
+      daysBefore: [7],
+      hour: 20,
+      minute: 0,
+      cards: {},
+    });
+  });
+
+  it("keep each card's own choice, and drop entries that say nothing", () => {
+    const read = (cards: unknown) =>
+      normalizeNotificationPrefs({ billDue: { enabled: true, daysBefore: [3], hour: 8, cards } })
+        .billDue.cards;
+    expect(
+      read({
+        amex: { enabled: true, custom: { daysBefore: [7, 0], hour: 20, minute: 30 } },
+        cimb: { enabled: false, custom: null },
+        // On with nothing of its own: the default, so not kept.
+        visa: { enabled: true, custom: null },
+        junk: 'x',
+      }),
+    ).toEqual({
+      amex: { enabled: true, custom: { daysBefore: [7, 0], hour: 20, minute: 30 } },
+      cimb: { enabled: false, custom: null },
+    });
+    // A custom field that does not read takes the default's.
+    expect(read({ amex: { enabled: true, custom: { daysBefore: [], hour: 99 } } })).toEqual({
+      amex: { enabled: true, custom: { daysBefore: [3], hour: 8, minute: 0 } },
+    });
+    expect(read('nope')).toEqual({});
   });
 
   it('keep only the offered days, longest first, and never none', () => {

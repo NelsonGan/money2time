@@ -73,19 +73,3 @@ const BILL_DUE_DAY_KEYS: Record<BillDueDaysBefore, string> = {
 export function billDueDaysBeforeLabel(day: BillDueDaysBefore): string {
   return I18n.t(BILL_DUE_DAY_KEYS[day]);
 }
-
-const BILL_DUE_TILE_KEYS: Record<BillDueDaysBefore, string> = {
-  7: 'notifications.bill_due.unit_7',
-  3: 'notifications.bill_due.unit_3',
-  1: 'notifications.bill_due.unit_1',
-  0: 'notifications.bill_due.due_day',
-};
-
-/**
- * The word under a reminder day's number on its tile ("days", "day"), its own
- * per number since languages count differently; the due date's tile has no
- * number, so this is all its text.
- */
-export function billDueTileUnit(day: BillDueDaysBefore): string {
-  return I18n.t(BILL_DUE_TILE_KEYS[day]);
-}

@@ -12,6 +12,7 @@ import {
   type BillDueCard,
   type BillDueReminderSchedule,
   billDueRemindersFor,
+  billDueRemindersForCards,
 } from '~/features/settings/lib/billDueReminders';
 import { I18n } from '~/lib/i18n';
 import type { Account, NotificationPreferences } from '~/types';
@@ -208,6 +209,40 @@ describe('billDueRemindersFor', () => {
   });
 });
 
+describe('billDueRemindersForCards', () => {
+  const owed = (id: string): BillDueCard => ({
+    account: card({ id, name: id }),
+    summary: summary({ payable: 500 }),
+    asOf: NOW,
+  });
+  const defaults = { daysBefore: [3, 1], hour: 9, minute: 0 } as BillDueReminderSchedule;
+
+  it("puts each card on its own schedule, the default's, or none", () => {
+    const reminders = billDueRemindersForCards([owed('visa'), owed('amex'), owed('cimb')], NOW, {
+      ...defaults,
+      cards: {
+        amex: { enabled: true, custom: { daysBefore: [7], hour: 20, minute: 15 } },
+        cimb: { enabled: false, custom: null },
+      },
+    });
+    // Due 15 Dec; soonest first.
+    expect(reminders.map((reminder) => [reminder.accountId, reminder.remindAt])).toEqual([
+      ['amex', new Date(2026, 11, 8, 20, 15)],
+      ['visa', new Date(2026, 11, 12, 9)],
+      ['visa', new Date(2026, 11, 14, 9)],
+    ]);
+  });
+
+  it('keeps a card off even with days of its own saved', () => {
+    expect(
+      billDueRemindersForCards([owed('amex')], NOW, {
+        ...defaults,
+        cards: { amex: { enabled: false, custom: { daysBefore: [7], hour: 20, minute: 0 } } },
+      }),
+    ).toEqual([]);
+  });
+});
+
 // A fresh module per test: it remembers what it scheduled.
 function load() {
   let mod!: typeof import('~/features/settings/billDueReminders');
@@ -226,7 +261,7 @@ describe('syncBillDueReminders', () => {
   });
   const visa = [owed()];
   // Due 15 Dec; on NOW (4 Dec) a week before has not passed yet.
-  const prefs = { enabled: true, daysBefore: [1], hour: 9, minute: 0 } as BillDuePrefs;
+  const prefs = { enabled: true, daysBefore: [1], hour: 9, minute: 0, cards: {} } as BillDuePrefs;
   const off = { ...prefs, enabled: false };
   const scheduledFor = (ledgerId: string): Request[] => {
     const calls = mockSchedule.mock.calls.filter(([id]) => id === ledgerId);

@@ -39,6 +39,8 @@ export type SettingsStackParamList = {
   RecurringSettings: undefined;
   Notifications: undefined;
   NotificationDetail: { type: NotificationDetailType };
+  /** One credit card's bill reminders. */
+  BillDueCard: { accountId: string };
   DataManagement: undefined;
   News: undefined;
   AutoBackupSettings: undefined;

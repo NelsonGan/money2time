@@ -1,4 +1,4 @@
-import type { Account, BillDueDaysBefore, NotificationPreferences } from '~/types';
+import type { Account, BillDueDaysBefore, BillDueSchedule, NotificationPreferences } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import {
@@ -9,10 +9,24 @@ import {
 } from '~/utils/statementPeriods';
 
 /** Which days before a bill, and at what time of day (local), to remind about it. */
-export type BillDueReminderSchedule = Pick<
+export type BillDueReminderSchedule = BillDueSchedule;
+
+/** The default schedule and the cards set apart from it. */
+export type BillDueSchedules = Pick<
   NotificationPreferences['billDue'],
-  'daysBefore' | 'hour' | 'minute'
+  'daysBefore' | 'hour' | 'minute' | 'cards'
 >;
+
+/** The schedule one card follows: its own, the default, or null when it is off. */
+export function billDueScheduleFor(
+  schedules: BillDueSchedules,
+  accountId: string,
+): BillDueReminderSchedule | null {
+  const card = schedules.cards[accountId];
+  if (!card) return schedules;
+  if (!card.enabled) return null;
+  return card.custom ?? schedules;
+}
 
 export type BillDueAccount = Pick<
   Account,
@@ -139,15 +153,16 @@ export function billDueRemindersFor(
   return reminders(amount, dueDate);
 }
 
-/** Every card's reminders still ahead of `now`, soonest first. */
+/** Every card's reminders still ahead of `now`, each on its own schedule, soonest first. */
 export function billDueRemindersForCards(
   cards: readonly BillDueCard[],
   now: Date,
-  schedule: BillDueReminderSchedule,
+  schedules: BillDueSchedules,
 ): BillDueReminder[] {
   return cards
-    .flatMap(({ account, summary, asOf }) =>
-      billDueRemindersFor(account, summary, now, schedule, asOf),
-    )
+    .flatMap(({ account, summary, asOf }) => {
+      const schedule = billDueScheduleFor(schedules, account.id);
+      return schedule ? billDueRemindersFor(account, summary, now, schedule, asOf) : [];
+    })
     .sort((a, b) => a.remindAt.getTime() - b.remindAt.getTime());
 }
