@@ -5,7 +5,9 @@ import {
   type LucideIcon,
   RefreshCw,
 } from 'lucide-react-native';
+import type React from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import { FatButton, Text } from '~/components/ui';
 import {
@@ -42,11 +44,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  track: {
-    height: 8,
-    borderRadius: 999,
-    overflow: 'hidden',
   },
 });
 
@@ -95,7 +92,7 @@ export function VersionScreen({ onBack }: VersionScreenProps) {
             ) : null}
           </View>
 
-          <SettingsLedgeCard className="mt-8 py-4">
+          <SettingsLedgeCard className="mt-8 py-3">
             <UpdateStatus status={status} />
           </SettingsLedgeCard>
         </View>
@@ -104,16 +101,21 @@ export function VersionScreen({ onBack }: VersionScreenProps) {
   );
 }
 
-const STATUS_ICON: Record<OtaStatus['phase'], LucideIcon> = {
+const STATUS_ICON: Record<Exclude<OtaStatus['phase'], 'downloading'>, LucideIcon> = {
   unavailable: CloudOff,
   idle: RefreshCw,
   checking: RefreshCw,
   up_to_date: CircleCheck,
-  downloading: RefreshCw,
   ready: CircleCheck,
   failed: CircleAlert,
 };
 
+const RING = 36;
+const RING_STROKE = 3.5;
+const RING_RADIUS = (RING - RING_STROKE) / 2;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+/** One row: what the update is doing, and the one thing to do about it. */
 function UpdateStatus({ status }: { status: OtaStatus }) {
   const themeColors = useThemeColors();
   const { phase } = status;
@@ -125,97 +127,101 @@ function UpdateStatus({ status }: { status: OtaStatus }) {
         : phase === 'unavailable'
           ? themeColors.textMuted
           : themeColors.primary;
-  const Icon = STATUS_ICON[phase];
   const canCheck = phase === 'idle' || phase === 'up_to_date' || phase === 'failed';
-  const percent = phase === 'downloading' ? Math.round(status.progress * 100) : null;
-
   const title = I18n.t(`settings.version_page.status_${phase}`);
-  // Downloaded or not, an update runs only after a restart.
-  const hint =
-    phase === 'ready' && status.release !== null
-      ? I18n.t('settings.version_page.ready_hint_release', { release: `v${status.release}` })
-      : phase === 'downloading' || phase === 'ready'
-        ? I18n.t('settings.version_page.ready_hint')
-        : null;
+
+  let leading: React.ReactNode;
+  if (phase === 'downloading') {
+    const percent = Math.round(status.progress * 100);
+    leading = (
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={title}
+        accessibilityValue={{ min: 0, max: 100, now: percent }}
+      >
+        <Svg width={RING} height={RING}>
+          <Circle
+            cx={RING / 2}
+            cy={RING / 2}
+            r={RING_RADIUS}
+            stroke={withColorAlpha(tint, 0.16)}
+            strokeWidth={RING_STROKE}
+            fill="none"
+          />
+          <Circle
+            cx={RING / 2}
+            cy={RING / 2}
+            r={RING_RADIUS}
+            stroke={tint}
+            strokeWidth={RING_STROKE}
+            strokeLinecap="round"
+            strokeDasharray={`${RING_LENGTH} ${RING_LENGTH}`}
+            strokeDashoffset={RING_LENGTH * (1 - status.progress)}
+            fill="none"
+            transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+          />
+        </Svg>
+      </View>
+    );
+  } else {
+    const Icon = STATUS_ICON[phase];
+    leading = (
+      <View style={[styles.statusIcon, { backgroundColor: withColorAlpha(tint, 0.14) }]}>
+        <Icon size={18} color={tint} />
+      </View>
+    );
+  }
 
   return (
-    <View>
-      <View className="flex-row items-center gap-3">
-        <View style={[styles.statusIcon, { backgroundColor: withColorAlpha(tint, 0.14) }]}>
-          <Icon size={18} color={tint} />
-        </View>
+    <View className="min-h-11 flex-row items-center gap-3">
+      {leading}
+      <Text
+        variant="body"
+        tone={phase === 'unavailable' ? 'muted' : 'default'}
+        numberOfLines={1}
+        className="min-w-0 flex-1 font-semibold"
+      >
+        {title}
+      </Text>
+      {phase === 'checking' ? (
+        <ActivityIndicator size="small" color={themeColors.textMuted} />
+      ) : null}
+      {phase === 'downloading' ? (
         <Text
           variant="body"
-          tone={phase === 'unavailable' ? 'muted' : 'default'}
-          className="min-w-0 flex-1 font-semibold"
+          tone="muted"
+          className="font-semibold"
+          // The ring reads the same value out.
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
         >
-          {title}
+          {`${Math.round(status.progress * 100)}%`}
         </Text>
-        {phase === 'checking' ? (
-          <ActivityIndicator size="small" color={themeColors.textMuted} />
-        ) : null}
-        {percent !== null ? (
-          <Text
-            variant="body"
-            tone="muted"
-            className="font-semibold"
-            // The progress bar below reads the same value out.
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {`${percent}%`}
+      ) : null}
+      {canCheck ? (
+        <Pressable
+          onPress={() => {
+            void triggerHaptic('selection');
+            void checkForOtaUpdate({ manual: true });
+          }}
+          accessibilityRole="button"
+          hitSlop={12}
+          className="active:opacity-60"
+        >
+          <Text variant="body" tone="primary" className="font-semibold">
+            {I18n.t(
+              phase === 'failed'
+                ? 'settings.version_page.try_again'
+                : 'settings.version_page.check_now',
+            )}
           </Text>
-        ) : null}
-        {canCheck ? (
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              void checkForOtaUpdate({ manual: true });
-            }}
-            accessibilityRole="button"
-            hitSlop={12}
-            className="active:opacity-60"
-          >
-            <Text variant="body" tone="primary" className="font-semibold">
-              {I18n.t(
-                phase === 'failed'
-                  ? 'settings.version_page.try_again'
-                  : 'settings.version_page.check_now',
-              )}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-
-      {percent !== null ? (
-        <View
-          className="mt-4"
-          style={[styles.track, { backgroundColor: withColorAlpha(themeColors.primary, 0.14) }]}
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={title}
-          accessibilityValue={{ min: 0, max: 100, now: percent }}
-        >
-          <View
-            style={{
-              width: `${percent}%`,
-              height: '100%',
-              borderRadius: 999,
-              backgroundColor: themeColors.primary,
-            }}
-          />
-        </View>
+        </Pressable>
       ) : null}
-
-      {hint ? (
-        <Text variant="caption" tone="muted" className="mt-3">
-          {hint}
-        </Text>
-      ) : null}
-
       {phase === 'ready' ? (
         <FatButton
-          className="mt-4"
+          fit
+          height={40}
           label={I18n.t('settings.version_page.restart')}
           onPress={restartToApplyOtaUpdate}
         />

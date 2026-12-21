@@ -1749,8 +1749,6 @@ const uk = {
       status_downloading: 'Завантаження оновлення',
       status_ready: 'Оновлення готове',
       status_failed: 'Не вдалося оновити',
-      ready_hint: 'Воно встановиться після перезапуску застосунку.',
-      ready_hint_release: '{{release}} встановиться після перезапуску застосунку.',
       restart: 'Перезапустити',
       check_now: 'Перевірити',
       try_again: 'Спробувати ще',

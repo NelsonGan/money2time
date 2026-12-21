@@ -200,16 +200,15 @@ let checkTimer: ReturnType<typeof setTimeout> | null = null;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
 /**
- * A newer bundle this session downloaded, which a restart would run (its `v`
- * label, if it has one); null when the next launch runs what runs now. It
- * outlives a later check that finds nothing or fails: that bundle is still
+ * Whether this session downloaded a newer bundle, which a restart would run.
+ * It outlives a later check that finds nothing or fails: that bundle is still
  * staged.
  */
-let staged: { release: number | null } | null = null;
+let staged = false;
 
 /** Where the Version page rests between checks. */
 function showSettled(phase: 'idle' | 'up_to_date' | 'failed'): void {
-  const status: OtaStatus = staged ? { phase: 'ready', release: staged.release } : { phase };
+  const status: OtaStatus = staged ? { phase: 'ready' } : { phase };
   setOtaStatus(status);
 }
 let started = false;
@@ -248,7 +247,7 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
   if (channel && instance.isChannelSwitched() && instance.getChannel() !== channel) {
     // A successful reset drops whatever was staged.
     if (await instance.resetChannel()) {
-      staged = null;
+      staged = false;
       reloadOnReturn = false;
       setOtaStatus({ phase: 'checking' });
     }
@@ -310,17 +309,15 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
     });
     return;
   }
-  const release = update.label ?? null;
   if (isRollback) {
     // It replaced anything staged before, and waits for the next launch.
-    staged = null;
+    staged = false;
     reloadOnReturn = false;
   } else if (!adopts) {
-    staged = { release };
-  } else if (staged) {
-    // The staged bundle's newer Release: same code, new label.
-    staged = { release };
+    staged = true;
   }
+  // A newer Release of the staged bundle leaves it staged; of the running
+  // one, there is still nothing new to restart into.
   showSettled('up_to_date');
   // Only a new bundle deployed with force update reloads early. HotUpdater marks
   // a rollback as forced too, but a rollback waits for the next launch like any

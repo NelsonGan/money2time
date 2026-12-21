@@ -1752,8 +1752,6 @@ const id = {
       status_downloading: 'Mengunduh pembaruan',
       status_ready: 'Pembaruan siap',
       status_failed: 'Pembaruan gagal',
-      ready_hint: 'Akan dipasang saat aplikasi dimulai ulang.',
-      ready_hint_release: '{{release}} dipasang saat aplikasi dimulai ulang.',
       restart: 'Mulai ulang',
       check_now: 'Periksa',
       try_again: 'Coba lagi',

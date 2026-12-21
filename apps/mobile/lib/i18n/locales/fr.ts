@@ -1761,8 +1761,6 @@ const fr = {
       status_downloading: 'Téléchargement de la mise à jour',
       status_ready: 'Mise à jour prête',
       status_failed: 'Échec de la mise à jour',
-      ready_hint: "Elle s'installera au redémarrage de l'app.",
-      ready_hint_release: "{{release}} s'installera au redémarrage de l'app.",
       restart: 'Redémarrer',
       check_now: 'Vérifier',
       try_again: 'Réessayer',

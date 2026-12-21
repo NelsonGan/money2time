@@ -577,12 +577,12 @@ describe('status for the Version page', () => {
     expect(status()).toEqual({ phase: 'downloading', progress: 0.42 });
     finish(true);
     await check;
-    expect(status()).toEqual({ phase: 'ready', release: 13 });
+    expect(status()).toEqual({ phase: 'ready' });
     expect(unsubscribe).toHaveBeenCalledTimes(1);
 
     // A later check finds nothing newer than the staged bundle; it stays ready.
     await ota.checkForOtaUpdate();
-    expect(status()).toEqual({ phase: 'ready', release: 13 });
+    expect(status()).toEqual({ phase: 'ready' });
   });
 
   it('fails a download that throws or cannot be prepared', async () => {
@@ -603,7 +603,7 @@ describe('status for the Version page', () => {
     const ota = load();
     mockInstance.checkForUpdate.mockResolvedValueOnce(update());
     await ota.checkForOtaUpdate();
-    expect(status()).toEqual({ phase: 'ready', release: 13 });
+    expect(status()).toEqual({ phase: 'ready' });
     mockInstance.addListener.mockClear();
     // v13 disabled: back to the running v12 at the next launch.
     mockInstance.checkForUpdate.mockResolvedValueOnce(
@@ -638,7 +638,7 @@ describe('status for the Version page', () => {
       update({ id: 'b14', label: 14, updateBundle: () => Promise.reject(new Error('offline')) }),
     );
     await ota.checkForOtaUpdate();
-    expect(status()).toEqual({ phase: 'ready', release: 13 });
+    expect(status()).toEqual({ phase: 'ready' });
     ota.restartToApplyOtaUpdate();
     expect(mockInstance.reload).toHaveBeenCalledTimes(1);
   });
@@ -648,7 +648,7 @@ describe('status for the Version page', () => {
     const ota = load();
     mockInstance.checkForUpdate.mockResolvedValueOnce(update({ shouldForceUpdate: true }));
     await ota.checkForOtaUpdate();
-    expect(status()).toEqual({ phase: 'ready', release: 13 });
+    expect(status()).toEqual({ phase: 'ready' });
     // An App Store install that kept TestFlight's beta: the reset unstages it.
     mockInstance.isChannelSwitched.mockReturnValue(true);
     mockInstance.getChannel.mockReturnValue('beta');

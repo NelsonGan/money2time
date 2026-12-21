@@ -1750,8 +1750,6 @@ const ru = {
       status_downloading: 'Загрузка обновления',
       status_ready: 'Обновление готово',
       status_failed: 'Не удалось обновить',
-      ready_hint: 'Оно установится после перезапуска приложения.',
-      ready_hint_release: '{{release}} установится после перезапуска приложения.',
       restart: 'Перезапустить',
       check_now: 'Проверить',
       try_again: 'Повторить',

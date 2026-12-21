@@ -32,6 +32,8 @@ interface FatButtonProps {
   height?: number;
   /** Applied to the layout wrapper — use for flex sizing (e.g. "flex-1"). */
   className?: string;
+  /** As wide as its label rather than its container, for a button inside a row. */
+  fit?: boolean;
   testID?: string;
 }
 
@@ -53,6 +55,7 @@ export function FatButton({
   loading = false,
   height = 52,
   className,
+  fit = false,
   testID,
 }: FatButtonProps) {
   const themeColors = useThemeColors();
@@ -64,7 +67,7 @@ export function FatButton({
 
   const faceStyle: ViewStyle = {
     height: isPressed ? height - (LEDGE - 1) : height,
-    width: '100%',
+    width: fit ? undefined : '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
