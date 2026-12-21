@@ -1,6 +1,8 @@
 import { getRequestConfig } from "next-intl/server";
 import { notFound } from "next/navigation";
 
+import { settledCache } from "@/lib/isolate-cache";
+
 import { isLocale, type Locale } from "./routing";
 
 type Messages = Record<string, unknown>;
@@ -72,22 +74,25 @@ function withFallback(messages: Messages, fallback: Messages): Messages {
   return merged;
 }
 
-const mergedMessages = new Map<Locale, Promise<Messages>>();
+/**
+ * Each locale's merged messages, kept for the isolate once they are ready: a
+ * request canceled mid-merge must not leave a dead promise for every later
+ * page in its locale (see `settledCache`).
+ */
+const mergedMessages = settledCache<Messages>();
 
-function localeMessages(locale: Locale) {
+function localeMessages(locale: Locale): Promise<Messages> {
   if (locale === "en") {
     return messageLoaders.en();
   }
 
-  let messages = mergedMessages.get(locale);
-  if (!messages) {
-    messages = Promise.all([messageLoaders[locale](), messageLoaders.en()]).then(
-      ([translated, english]) => withFallback(translated, english),
-    );
-    mergedMessages.set(locale, messages);
-  }
-
-  return messages;
+  return mergedMessages(locale, async () => {
+    const [translated, english] = await Promise.all([
+      messageLoaders[locale](),
+      messageLoaders.en(),
+    ]);
+    return withFallback(translated, english);
+  });
 }
 
 export default getRequestConfig(async ({ requestLocale }) => {
