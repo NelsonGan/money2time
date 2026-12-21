@@ -1089,13 +1089,13 @@ jobs:
           rm -rf "$RUNNER_TEMP/store-build" "$RUNNER_TEMP/sealed"
           exit "${mismatch:-0}"
 
-      # Each registration adds a 150 to 270 MB binary to R2, and deploys
-      # patch from only one build per fingerprint. This marks the store build
-      # and deletes this platform's builds no deploy will patch from (README:
-      # OTA storage and retention).
-      # The registration above already succeeded, so a failure here only warns;
-      # the weekly OTA storage run tries the builds that are still registered.
-      - name: Mark store builds and delete superseded ones
+      # `native-build import` stores the whole binary (150 to 270 MB) in R2 as
+      # well as the JS bundle it shipped with, and patches only ever read the
+      # JS bundle. This marks the store build and deletes the binaries,
+      # keeping every registered build (README: OTA storage and retention).
+      # The registration above already succeeded, so a failure here only
+      # warns; the weekly OTA storage run deletes what is left.
+      - name: Mark the store build and delete the binaries
         if: steps.artifact.outputs.found == 'true'
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -1104,7 +1104,7 @@ jobs:
           HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
         run: |
           pnpm exec node ../../.github/scripts/ota-native-builds.mjs --platform "$PLATFORM" --apply \
-            || echo "::warning::Could not delete every superseded $PLATFORM store build; the weekly OTA storage run tries again. A binary this step's log names as left in R2 must be deleted by hand."
+            || echo "::warning::Could not mark the $PLATFORM store build or delete its binaries; the weekly OTA storage run tries again."
 
   # Deploys main's JavaScript to the `beta` channel as a signed HotUpdater
   # bundle, on every merge that changes the app (and on an `ota` dispatch), on

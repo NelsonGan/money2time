@@ -775,7 +775,7 @@ A disable is served within about a minute (the catalog's edge lifetime). An app 
 
 Measured from Kuala Lumpur on 2026-12-17 (KUL colo, a new TLS connection per request): an update check answered from the edge took p50 29 ms / p95 36 ms (`cf-cache-status: HIT`); one that ran the Worker and D1 p50 70 ms / p95 220 ms (`MISS`). The first OTA after a fresh install downloaded the manifest (2.3 MB compressed) and a 1.7 MB bsdiff patch against the registered store build's bundle, about 0.3 s from the edge, and reused every one of the ~3,900 built-in assets; the full archive (66 MB, never needed while a patch applies) took 5.3 s on a cache miss and 1.7–2.1 s on a hit.
 
-Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 monthly devices make roughly 1–2 M Worker requests a month (cache hits count) and up to about 15 M D1 row writes from Insights (it updates several counter rows per report), inside the plan's 10 M requests and 50 M writes; R2 egress is free and storage grows by about 70 MB per platform per deploy (mostly `bundle.tar.br`), retired after 30 days, plus 150–270 MB per registered store build until it is superseded (OTA storage and retention).
+Cost: the account is on Workers Paid ($5 a month, already paid). About 21,700 monthly devices make roughly 1–2 M Worker requests a month (cache hits count) and up to about 15 M D1 row writes from Insights (it updates several counter rows per report), inside the plan's 10 M requests and 50 M writes; R2 egress is free and storage grows by about 70 MB per platform per deploy (mostly `bundle.tar.br`), retired after 30 days, plus about 7 MB per registered store build: its JS bundle, as the binary is deleted after registering (OTA storage and retention).
 
 #### OTA storage and retention
 
@@ -799,47 +799,45 @@ on main only previews every step. The schedule does the following.
    fingerprint and native compatibility key. Disable and delete by revision.
    A changed revision stops cleanup. An old device can still update, but
    may download a full file instead of a patch from a retired release.
-2. Mark the store builds and delete superseded ones, as `register` also
+2. Mark the store builds and delete their binaries, as `register` also
    does after each one (below).
 3. Run Hot Updater's [reference-aware prune](https://hot-updater.dev/docs/guides/storage-cleanup)
    with seven days of object protection. This measures object age, not time
    since deletion. Promoted copies share files. Disabling alone frees no space.
    Uploads and pruning queue together so an unpublished asset cannot disappear.
 
-Never expire the entire bucket by age. Registered native binaries and their
+Never expire the entire bucket by age. Registered native builds and their
 built-in patch bases are separate from OTAs.
 
-Every store build `register` imports puts its .ipa (about 150 MB) or .aab
-(about 270 MB) in `native-builds/`. OTAs reach phones without it: it only lets
-a deploy send a phone that has not updated yet a patch against the bundle its
-binary shipped with (about 1.7 MB) instead of the whole bundle (about 6.7 MB).
-A deploy patches from only one build per channel, platform and fingerprint:
-the one marked as the store build, or else the newest.
+`register` imports every store build it submits (`native-build import`). That
+stores two things: the build's own JS bundle, as a bundle with a one-file
+manifest, and the whole .ipa (about 150 MB) or .aab (about 270 MB) under
+`native-builds/`. OTAs reach phones without either. The JS bundle only lets a
+deploy send a phone that has not taken an OTA since its store install a patch
+against it (about 1.7 MB instead of about 6.7 MB). A deploy makes that patch from one build per channel,
+platform and fingerprint: the one marked as the store build, or else the
+newest. It reads only the JS bundle; only `native-build download` and
+`install` read the binary, and TestFlight and Play Console keep every binary
+anyway.
 
-`ota-native-builds.mjs` keeps that in step without anyone running it:
+`ota-native-builds.mjs` keeps this in step without anyone running it:
 
 - **Marking.** Right before each OTA deploy, after each registration and
-  weekly, it marks the build most production installs ran in the last 14 days,
-  by each install's latest update report, once at least 10 did (testers and
-  Play's test devices stay below that). That is the build the App Store or Play
-  sells, so patches fit the phones that have it. A new store release takes the
-  mark once more installs run it than the old one.
-- **Cleanup.** After each registration and weekly, it keeps per fingerprint
-  the marked build, the newest, the most installed, any build a patch to the
-  fingerprint's current beta or production release starts from (deleting a
-  build also deletes the patches made from it), any registered in the last
-  day, and each platform's highest app version. It deletes the rest with
-  `native-build delete`, rechecking each build just before, and stops at the
-  first unexpected row.
+  weekly, it marks the build most production installs ran in the last 14
+  days, by each install's latest update report, once at least 10 did (testers
+  and Play's test devices stay below that). That is the build the App Store or
+  Play sells, so patches fit the phones that have it. When a new store release
+  has more installs than the old one, it takes the mark. To pin a build by
+  hand, `pnpm exec hot-updater native-build mark <id>`; the next run moves the mark only
+  if another build has more installs.
+- **Binaries.** After each registration and weekly, it deletes every binary
+  under `native-builds/` except a sandbox build's, and one no build points at
+  once it is a day old. Every registered build and its JS bundle stay, so a
+  build released weeks after its upload can still be marked and patched from.
+  A deleted binary can't be downloaded with `native-build download` any more.
 
-Phones still running a deleted build's own bundle download whole files for
-their next update instead of a patch; a patch to an older release is never
-offered again anyway. With several merges a day, each fingerprint keeps about
-the last day's builds plus the store build.
-
-`native-build delete` removes the registry row before the binary, so if R2
-fails, nothing lists that binary any more. The step's log then names the
-object: delete it with `wrangler r2 object delete <bucket>/<key> --remote`.
+Either step stops at the first unexpected row or object, and a failure only
+warns: a deploy then patches from the build marked before, or the newest.
 RiceCal runs the same script.
 
 ### Credentials
