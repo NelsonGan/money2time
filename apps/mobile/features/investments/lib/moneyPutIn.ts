@@ -2,14 +2,8 @@ import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~
 import { balanceDelta, balanceMovements } from '~/utils/accountBalances';
 import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
-import {
-  type ConvertAmount,
-  holdingPosition,
-  investmentTotals,
-  positionBefore,
-  tradeTotal,
-} from './investmentMath';
-import { soloHoldingOf } from './soloInvestments';
+import { isJoinedPrice } from './autoPrice';
+import { type ConvertAmount, investmentTotals, positionBefore, tradeTotal } from './investmentMath';
 
 /**
  * What a portfolio gained is what it is worth, cash and all, less the money put
@@ -20,6 +14,9 @@ import { soloHoldingOf } from './soloInvestments';
  * Units crossing the edge count at what they were worth that day, as brokers
  * count a stock transfer: the account they leave keeps what they had gained
  * there, and the one they reach starts from nothing gained.
+ *
+ * A single investment's own page keeps what its units cost. Added to others it
+ * counts like a portfolio, or a gain that moved with units would be there twice.
  *
  * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the
  * assistant's tools (cloud-sync/src/mcp/investments.ts) count it the same way,
@@ -54,31 +51,28 @@ export type PortfolioTransaction = Pick<
   | 'toAccountId'
   | 'toAmount'
   | 'accountAmount'
+  | 'reportingAmount'
+  | 'reportingCurrency'
 >;
 
-/** What the units of a move were worth, in their currency, and the account they left. */
-export interface MovedUnits {
-  worth: number;
-  fromAccountId: string;
-}
-
-/** Every move of the ledger by its id, from the history the units left. */
+/** What the units of every move were worth when they left, in their currency, by the move's id. */
 export function movedUnits(
   holdings: readonly Holding[],
   entriesByHolding: EntriesByHolding,
-): ReadonlyMap<string, MovedUnits> {
-  const moves = new Map<string, MovedUnits>();
+): ReadonlyMap<string, number> {
+  const moves = new Map<string, number>();
   for (const holding of holdings) {
     const entries = entriesByHolding.get(holding.id) ?? [];
     for (const entry of entries) {
       if (entry.type !== 'move' || !entry.moveId || entry.quantity >= 0) continue;
+      // The market's price of a day is put after everything on it, but it is what
+      // the units were worth. One typed counts only when it was there by then.
+      const quoted = entries.find((other) => isJoinedPrice(other) && other.date === entry.date);
       const { price, priceDate } = positionBefore(holding, entries, entry.date, entry);
-      // Without the history it left, what it cost is all there is to go by.
-      const each = priceDate === null ? entry.price : price;
-      moves.set(entry.moveId, {
-        worth: -entry.quantity * each,
-        fromAccountId: holding.accountId,
-      });
+      // Without the history they left, what they cost is all there is to go by.
+      const each = quoted?.price ?? (priceDate === null ? entry.price : price);
+      // To the cent first, as the holding's own worth is.
+      moves.set(entry.moveId, normalizeMoneyAmount(-entry.quantity * each));
     }
   }
   return moves;
@@ -86,52 +80,52 @@ export function movedUnits(
 
 /** What a move's units were worth when the account they left is gone: the price that came along. */
 function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[]): number {
-  const along = entries.find(({ type, moveId }) => type === 'price' && moveId === entry.moveId);
+  const along = entries.find(
+    ({ type, moveId }) => type === 'price' && moveId !== null && moveId === entry.moveId,
+  );
   const each = holding.unit === 'value' ? 1 : (along?.price ?? entry.price);
-  return Math.abs(entry.quantity) * each;
+  return normalizeMoneyAmount(Math.abs(entry.quantity) * each);
 }
 
-/** Everything a portfolio's money put in is worked out from. */
-export interface PortfolioSource {
+/** Everything an account's cash and money put in are worked out from. */
+export interface MoneySource {
   account: Pick<Account, 'id' | 'type' | 'currency' | 'startingBalance'>;
-  /** At least the ones that touch the account, and the income its dividends were recorded as. */
+  /** The ones that touch the account. */
   transactions: readonly PortfolioTransaction[];
+  /** The income dividends were recorded as, by id, wherever it was paid. */
+  incomes: ReadonlyMap<string, PortfolioTransaction>;
   /** The account's own, or more. */
   holdings: readonly Holding[];
   entriesByHolding: EntriesByHolding;
-  moves: ReadonlyMap<string, MovedUnits>;
+  /** `movedUnits` of the whole ledger. */
+  moves: ReadonlyMap<string, number>;
   currencyOf: (accountId: string) => string | undefined;
   convert: ConvertAmount;
 }
 
-/** What a dividend took out of the portfolio: nothing when it was paid into its cash. */
-function paidOutside(
-  { account, currencyOf, convert }: PortfolioSource,
-  holding: Holding,
-  entry: Entry,
-  income: PortfolioTransaction | undefined,
-): number {
+/** What a dividend took out of the account: nothing when it was paid into its cash. */
+function paidOutside(source: MoneySource, holding: Holding, entry: Entry): number {
+  const { account, incomes, currencyOf, convert } = source;
+  const income = incomes.get(entry.transactionId ?? '');
   if (income?.accountId === account.id) return 0;
+  // What was saved of it in this currency then, before today's rate.
   if (income?.accountId && currencyOf(income.accountId) === account.currency) {
     return income.accountAmount ?? income.amount;
   }
   if (income?.currency === account.currency) return income.amount;
+  if (income?.reportingCurrency === account.currency && income.reportingAmount !== null) {
+    return income.reportingAmount;
+  }
   return convert(entry.price, holding.currency, account.currency);
 }
 
-/** The money put into a portfolio by the end of `untilDay` (all of it when left out). */
-export function moneyPutIn(source: PortfolioSource, untilDay?: string): number {
-  const { account, transactions, holdings, entriesByHolding, moves, convert } = source;
-  let putIn = account.startingBalance;
-  const byId = new Map<string, PortfolioTransaction>();
-  for (const transaction of transactions) {
-    byId.set(transaction.id, transaction);
-    if (transaction.type !== 'transfer') continue;
-    if (untilDay !== undefined && dayKeyFromIsoLocal(transaction.date) > untilDay) continue;
-    for (const { accountId, bucket, amount } of balanceMovements(transaction)) {
-      if (accountId === account.id) putIn += balanceDelta(account.type, bucket, amount);
-    }
-  }
+/**
+ * The money put into an account by the end of `untilDay` (all of it when left
+ * out). `transferred` is its starting balance and transfers, in less out, by then.
+ */
+export function moneyPutIn(source: MoneySource, transferred: number, untilDay?: string): number {
+  const { account, holdings, entriesByHolding, moves, convert } = source;
+  let putIn = transferred;
   for (const holding of holdings) {
     if (holding.accountId !== account.id) continue;
     const here = (amount: number) => convert(amount, holding.currency, account.currency);
@@ -143,10 +137,9 @@ export function moneyPutIn(source: PortfolioSource, untilDay?: string): number {
         const total = here(tradeTotal({ ...entry, type }));
         putIn += type === 'buy' ? total : -total;
       } else if (type === 'dividend') {
-        putIn -= paidOutside(source, holding, entry, byId.get(entry.transactionId ?? ''));
+        putIn -= paidOutside(source, holding, entry);
       } else if (type === 'move') {
-        const worth =
-          moves.get(entry.moveId ?? '')?.worth ?? worthOnArrival(holding, entry, entries);
+        const worth = moves.get(entry.moveId ?? '') ?? worthOnArrival(holding, entry, entries);
         putIn += Math.sign(entry.quantity) * here(worth);
       }
     }
@@ -154,31 +147,29 @@ export function moneyPutIn(source: PortfolioSource, untilDay?: string): number {
   return normalizeMoneyAmount(putIn);
 }
 
-/** A portfolio on a day: its cash and the money put in, in its currency. */
-export function portfolioOn(
-  source: PortfolioSource,
-  untilDay?: string,
+/** An account at the end of a day: its cash, all it is worth and the money put in. */
+export function moneyOn(
+  source: MoneySource,
+  day: string,
 ): { cash: number; balance: number; putIn: number } {
   const { account, transactions, holdings, entriesByHolding, convert } = source;
   let cash = account.startingBalance;
+  let transferred = account.startingBalance;
   for (const transaction of transactions) {
-    if (untilDay !== undefined && dayKeyFromIsoLocal(transaction.date) > untilDay) continue;
+    if (dayKeyFromIsoLocal(transaction.date) > day) continue;
     for (const { accountId, bucket, amount } of balanceMovements(transaction)) {
-      if (accountId === account.id) cash += balanceDelta(account.type, bucket, amount);
+      if (accountId !== account.id) continue;
+      const delta = balanceDelta(account.type, bucket, amount);
+      cash += delta;
+      if (transaction.type === 'transfer') transferred += delta;
     }
   }
-  const { value, cashDelta } = investmentTotals(
-    account,
-    holdings,
-    entriesByHolding,
-    convert,
-    untilDay,
-  );
-  cash = normalizeMoneyAmount(cash + cashDelta);
+  const totals = investmentTotals(account, holdings, entriesByHolding, convert, day);
+  cash = normalizeMoneyAmount(cash + totals.cashDelta);
   return {
     cash,
-    balance: normalizeMoneyAmount(cash + value),
-    putIn: moneyPutIn(source, untilDay),
+    balance: normalizeMoneyAmount(cash + totals.value),
+    putIn: moneyPutIn(source, transferred, day),
   };
 }
 
@@ -186,45 +177,4 @@ export function portfolioOn(
 export function gainOver(putIn: number, balance: number) {
   const gain = normalizeMoneyAmount(balance - putIn);
   return { invested: putIn, gain, gainRatio: putIn > 0 ? gain / putIn : null };
-}
-
-/**
- * A single investment's history as it counts beside portfolios. On its own it
- * keeps what its units first cost. But a portfolio they came from keeps the gain
- * they made there, so added to that one they count from what they were worth when
- * they arrived, or the same gain would be there twice.
- */
-export function entriesBesidePortfolios<T extends Entry>(
-  entries: readonly T[],
-  holdings: readonly InvestmentHolding[],
-  moves: ReadonlyMap<string, MovedUnits>,
-): readonly T[] {
-  const fromPortfolio = (entry: T) => {
-    if (entry.type !== 'move' || entry.quantity <= 0) return null;
-    const move = moves.get(entry.moveId ?? '');
-    return move && soloHoldingOf(move.fromAccountId, holdings) === null ? move : null;
-  };
-  // The same list when nothing changes: positions are remembered by it.
-  if (!entries.some(fromPortfolio)) return entries;
-  return entries.map((entry) => {
-    const move = fromPortfolio(entry);
-    return move ? { ...entry, price: move.worth / entry.quantity, moveIncome: null } : entry;
-  });
-}
-
-/** The position of one, in its account's currency: `invested` and `gain`. */
-export function besidePortfolios(
-  holding: Holding,
-  entries: readonly Entry[],
-  accountCurrency: string,
-  convert: ConvertAmount,
-  untilDay?: string,
-) {
-  const position = holdingPosition(holding, entries, untilDay);
-  const here = (amount: number) => convert(amount, holding.currency, accountCurrency);
-  const invested = here(position.invested);
-  return {
-    invested,
-    gain: normalizeMoneyAmount(here(position.value) - invested + here(position.incomeHeld)),
-  };
 }

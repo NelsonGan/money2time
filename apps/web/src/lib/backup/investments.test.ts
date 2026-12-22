@@ -128,7 +128,7 @@ test("money put in is what came from outside, as in the app", () => {
   const rows = (table: keyof typeof shared.tables) => (shared.tables[table] as unknown as Row[]).filter((row) => !row.deleted_at);
   for (const { ringgitPerDollar, accounts } of shared.expected) {
     const convert = (amount: number, from: string, to: string) => (from === to ? amount : from === "USD" ? amount * ringgitPerDollar : amount / ringgitPerDollar);
-    const owned = holdingsByAccount(rows("investment_holdings") as never, rows("investment_entries") as never);
+    const owned = holdingsByAccount(rows("investment_holdings") as never, rows("investment_entries") as never, shared.tables.market_prices, (from, to) => convert(1, from, to));
     const moves = movedUnits([...owned.values()].flat());
     const byId = new Map(rows("transactions").map((row) => [row.id as string, row]));
     const currencyOf = (id: string) => rows("accounts").find((row) => row.id === id)?.currency;

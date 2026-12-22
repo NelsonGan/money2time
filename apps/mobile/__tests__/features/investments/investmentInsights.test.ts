@@ -24,13 +24,24 @@ const entry = (type: string, date: string, quantity: number, price: number, fee 
   moveIncome: null,
   createdAt: `${date}T0${seq % 10}:00:00Z`,
 });
-const view = (name: string, kind: string, currency: string, entries: object[]) =>
-  ({
-    account: { id: name, currency: 'MYR' },
-    holdings: [
-      { holding: { id: name, name, kind, unit: 'share', currency, accountId: name }, entries },
-    ],
-  }) as unknown as InvestmentAccountView;
+const view = (name: string, kind: string, currency: string, entries: object[]) => {
+  const account = { id: name, type: 'investment', currency: 'MYR', startingBalance: 0 };
+  const holding = { id: name, name, kind, unit: 'share', currency, accountId: name };
+  return {
+    account,
+    holdings: [{ holding, entries }],
+    source: {
+      account,
+      transactions: [],
+      incomes: new Map(),
+      holdings: [holding],
+      entriesByHolding: new Map([[name, entries]]),
+      moves: new Map(),
+      currencyOf: () => undefined,
+      convert,
+    },
+  } as unknown as InvestmentAccountView;
+};
 
 const apple = view('apple', 'stock', 'USD', [
   entry('buy', '2026-01-10', 10, 100),
@@ -61,11 +72,22 @@ describe('investment insights', () => {
     expect(daysOf({ from: '2026-12-22', to: '2026-12-22' })).toEqual(['2026-12-22']);
   });
 
-  it('knows what was held on a day, by kind and against its cost', () => {
+  it('knows what was held on a day, by kind and against the money put in', () => {
     expect(worthOnDays(both, ['2026-01-09', '2026-06-02', '2026-12-22'], 'MYR', convert)).toEqual([
-      { day: '2026-01-09', worth: 0, invested: 0, byKind: { stock: 0, metal: 0 } },
-      { day: '2026-06-02', worth: 9800, invested: 9000, byKind: { stock: 4800, metal: 5000 } },
-      { day: '2026-12-22', worth: 12000, invested: 9240, byKind: { stock: 12000, metal: 0 } },
+      { day: '2026-01-09', worth: 0, invested: 0, byKind: { stock: 0, metal: 0, cash: 0 } },
+      {
+        day: '2026-06-02',
+        worth: 9800,
+        invested: 9000,
+        byKind: { stock: 4800, metal: 5000, cash: 0 },
+      },
+      // 9,240 and 5,000 in, less a 20 dividend and the 4,500 gold sold for.
+      {
+        day: '2026-12-22',
+        worth: 12000,
+        invested: 9720,
+        byKind: { stock: 12000, metal: 0, cash: 0 },
+      },
     ]);
   });
 

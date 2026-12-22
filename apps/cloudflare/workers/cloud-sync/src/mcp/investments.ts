@@ -68,7 +68,7 @@ export function joinMarketPrices(
     const at = rate(quote.currency, holding.currency);
     if (at === null) return [];
     const price = Number(((quote.price * at) / units).toPrecision(10));
-    return [{ type: 'price', date: quote.day, quantity: 0, price }];
+    return [{ type: 'price', date: quote.day, quantity: 0, price, market: true }];
   });
   if (joined.length === 0) return holding;
   return {
@@ -266,7 +266,10 @@ export function movedUnits(holdings: readonly InvestmentHolding[]): Map<string, 
         ...holding,
         entries: holding.entries.slice(0, index),
       });
-      moves.set(String(entry.move_id), units * (priceDay === null ? num(entry.price) : price));
+      // The market's price of a day comes after everything on it, but it is what the units were worth.
+      const quoted = holding.entries.find((other) => other.market && day(other) === day(entry));
+      const each = quoted ? num(quoted.price) : priceDay === null ? num(entry.price) : price;
+      moves.set(String(entry.move_id), money(units * each));
     });
   return moves;
 }
@@ -299,7 +302,8 @@ export function putInByLines(
         (other) => other.type === 'price' && other.move_id && other.move_id === entry.move_id,
       );
       const each = holding.unit === 'value' ? 1 : num((along ?? entry).price);
-      putIn += Math.sign(units) * here(moves.get(String(entry.move_id)) ?? Math.abs(units) * each);
+      putIn +=
+        Math.sign(units) * here(moves.get(String(entry.move_id)) ?? money(Math.abs(units) * each));
     }
   }
   return putIn;

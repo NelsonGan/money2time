@@ -72,6 +72,8 @@ export interface Tx {
    * and no rate it is the amount as entered, as the app counts it then.
    */
   value: number;
+  /** What was saved of it in the ledger's currency then, and that currency. */
+  reported: { amount: number; currency: string } | null;
   /** False when `value` is the entered amount for want of a rate. */
   converted: boolean;
   /** The rate saved with the entry into the ledger currency, if any. */
@@ -119,6 +121,8 @@ export interface Book {
   toBase: (amount: number, currency: string) => number | null;
   /** What the investment accounts own. */
   holdings: InvestmentHolding[];
+  /** What the units of each move between accounts were worth, by its id. */
+  moves: ReadonlyMap<string, number>;
 }
 
 /** The user's month cycle, as apps/web backup/dates.ts: a month starts on its first day (1 to 31). */
@@ -466,6 +470,10 @@ export async function loadBook(
       amount,
       currency: code,
       value,
+      reported:
+        row.reporting_amount != null && row.reporting_currency
+          ? { amount: num(row.reporting_amount), currency: String(row.reporting_currency) }
+          : null,
       converted: reported != null,
       fxRate: row.reporting_currency === currency && num(row.fx_rate) > 0 ? num(row.fx_rate) : null,
       shared: row.album_group_id != null,
@@ -530,6 +538,7 @@ export async function loadBook(
     rates,
     toBase,
     holdings,
+    moves: movedUnits(holdings),
   };
 }
 
@@ -578,22 +587,25 @@ export function investmentsOf(book: Book, account: Account, until?: string) {
  */
 export function moneyPutIn(book: Book, account: Account): number {
   let putIn = num(account.raw.starting_balance);
-  for (const tx of book.txs)
-    if (tx.type === 'transfer')
-      for (const [id, delta] of movements(tx, book)) if (id === account.id) putIn += delta;
-  const moves = movedUnits(book.holdings);
+  const incomes = new Map<unknown, Tx>();
+  for (const tx of book.txs) {
+    if (tx.type === 'income') incomes.set(tx.id, tx);
+    if (tx.type !== 'transfer') continue;
+    for (const [id, delta] of movements(tx, book)) if (id === account.id) putIn += delta;
+  }
   const paidOut = (transactionId: unknown) => {
-    const income = transactionId ? book.txs.find(({ id }) => id === transactionId) : undefined;
+    const income = incomes.get(transactionId);
     if (!income?.accountId) return null;
     if (income.accountId === account.id) return 0;
     if (book.accountById.get(income.accountId)?.currency === account.currency) return income.own;
-    return income.currency === account.currency ? income.amount : null;
+    if (income.currency === account.currency) return income.amount;
+    return income.reported?.currency === account.currency ? income.reported.amount : null;
   };
   for (const holding of book.holdings)
     if (holding.accountId === account.id)
       putIn += putInByLines(
         holding,
-        moves,
+        book.moves,
         (amount) => convert(book, amount, holding.currency, account.currency),
         paidOut,
       );

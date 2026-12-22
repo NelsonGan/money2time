@@ -113,6 +113,8 @@ export type InvestmentHolding = {
 };
 
 const GRAMS_PER_OUNCE = 31.1034768;
+/** What the id of a line joined from the market starts with. */
+const MARKET_ID = "market:";
 
 /** An asset's id starts with its kind; one that is another kind now follows nothing. */
 function followedAsset({ price_source, asset_id, kind, unit }: InvestmentHoldingRow): string | null {
@@ -139,7 +141,7 @@ function marketEntries(row: InvestmentHoldingRow, own: readonly InvestmentEntryR
     const at = quote.day >= since ? rate(quote.currency, row.currency) : null;
     if (at === null) return [];
     const price = Number(((quote.price * at) / units).toPrecision(10));
-    const entry: InvestmentEntryRow = { id: `market:${row.id}:${quote.day}`, holding_id: row.id, type: "price", date: quote.day, quantity: 0, price, created_at: "9999-12-31T23:59:59.999Z" };
+    const entry: InvestmentEntryRow = { id: `${MARKET_ID}${row.id}:${quote.day}`, holding_id: row.id, type: "price", date: quote.day, quantity: 0, price, created_at: "9999-12-31T23:59:59.999Z" };
     return [entry];
   });
 }
@@ -226,14 +228,16 @@ export function movedUnits(holdings: Iterable<InvestmentHolding>): MovedUnits {
     ordered.forEach((entry, index) => {
       const units = -(entry.quantity ?? 0);
       if (entry.type !== "move" || !entry.move_id || units <= 0) return;
+      // The market's price of a day comes after everything on it, but it is what the units were worth.
+      const quoted = ordered.find(({ id, date }) => id.startsWith(MARKET_ID) && date === entry.date);
       const { price, priceDate } = holdingPosition(holding, ordered.slice(0, index));
-      moves.set(entry.move_id, units * (priceDate === null ? entry.price : price));
+      moves.set(entry.move_id, money(units * (quoted?.price ?? (priceDate === null ? entry.price : price))));
     });
   }
   return moves;
 }
 
-type IncomeRow = { account_id?: string | null; amount?: number | null; account_amount?: number | null; currency?: string | null };
+type IncomeRow = { account_id?: string | null; amount?: number | null; account_amount?: number | null; currency?: string | null; reporting_amount?: number | null; reporting_currency?: string | null };
 
 /**
  * The money put into a portfolio, as the app counts it (its lib/moneyPutIn.ts):
@@ -265,12 +269,13 @@ export function moneyPutIn(
         if (income?.account_id === account.id) continue;
         if (income?.account_id && currencyOf(income.account_id) === account.currency) putIn -= income.account_amount ?? income.amount ?? 0;
         else if (income?.currency === account.currency) putIn -= income.amount ?? 0;
+        else if (income?.reporting_currency === account.currency && income.reporting_amount != null) putIn -= income.reporting_amount;
         else putIn -= here(entry.price);
       } else if (entry.type === "move") {
         // The account they left can be gone: the price that came along stands in.
         const along = holding.entries.find((other) => other.type === "price" && !!other.move_id && other.move_id === entry.move_id);
         const each = holding.unit === "value" ? 1 : (along?.price ?? entry.price);
-        putIn += Math.sign(units) * here(moves.get(entry.move_id ?? "") ?? Math.abs(units) * each);
+        putIn += Math.sign(units) * here(moves.get(entry.move_id ?? "") ?? money(Math.abs(units) * each));
       }
     }
   }

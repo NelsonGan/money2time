@@ -28,7 +28,7 @@ export function InvestmentSummary({
 }) {
   const investmentMoney = useInvestmentMoney();
   const themeColors = useThemeColors();
-  const opens = overview.slices.some(({ kind }) => kind !== 'cash');
+  const opens = overview.hasHistory;
   const { currency, balance, invested, gain, gainRatio, slices } = overview;
   const money = (amount: number, showSign = false) =>
     hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
@@ -39,7 +39,7 @@ export function InvestmentSummary({
           void triggerHaptic('selection');
           onOpenInsights();
         }}
-        // With nothing bought yet there is nothing to look into.
+        // With nothing ever bought there is nothing to look into.
         disabled={!opens}
         accessibilityRole={opens ? 'button' : undefined}
         accessibilityHint={opens ? String(I18n.t('nav.tab_insights')) : undefined}

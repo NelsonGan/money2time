@@ -126,8 +126,8 @@ export function InvestmentInsightsScreen({
 
   const compact = (amount: number) => money(amount, currency, false, true);
   const made = useMemo(
-    () => (drawn ? madeOver(views, drawn, currency, toCurrency, moved) : 0),
-    [currency, drawn, moved, toCurrency, views],
+    () => (drawn ? madeOver(views, drawn, currency, toCurrency) : 0),
+    [currency, drawn, toCurrency, views],
   );
   const signed = (amount: number) => money(normalizeMoneyAmount(amount), currency, true);
 
@@ -196,7 +196,7 @@ export function InvestmentInsightsScreen({
           </View>
         ) : null}
 
-        {results.length === 0 ? (
+        {results.length === 0 && points.length < 2 ? (
           <Text variant="body" tone="muted" className="py-10 text-center">
             {I18n.t('investments.empty_title')}
           </Text>

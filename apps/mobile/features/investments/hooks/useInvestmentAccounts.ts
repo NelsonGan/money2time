@@ -10,12 +10,11 @@ import {
   investmentTotals,
 } from '~/features/investments/lib/investmentMath';
 import {
-  besidePortfolios,
-  entriesBesidePortfolios,
   gainOver,
   moneyPutIn,
+  type MoneySource,
   movedUnits,
-  type PortfolioSource,
+  type PortfolioTransaction,
 } from '~/features/investments/lib/moneyPutIn';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import type { Account, InvestmentEntry, InvestmentHolding } from '~/types';
@@ -45,10 +44,10 @@ export interface InvestmentAccountView {
    * the gain is its whole balance over that; a single investment keeps its cost.
    */
   totals: InvestmentTotals;
-  /** What a portfolio's cash and money put in are worked out from, for any day; null for a single investment. */
-  portfolio: PortfolioSource | null;
-  /** How a single investment brought from a portfolio counts when added to others; null when as it is. */
-  beside: { entries: readonly InvestmentEntry[]; invested: number; gain: number } | null;
+  /** The money put in, for adding accounts up: a single investment's too. */
+  putIn: number;
+  /** What its cash and money put in are worked out from, for any day. */
+  source: MoneySource;
   cash: number;
   /** Cash and holdings together. */
   balance: number;
@@ -71,11 +70,19 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
     const currencies = new Map(accounts.map(({ id, currency }) => [id, currency]));
     const ids = new Set(accounts.flatMap(({ id, type }) => (type === 'investment' ? [id] : [])));
     const incomes = new Set(investmentEntries.map(({ transactionId }) => transactionId));
-    const has = (id: string | null) => id !== null && ids.has(id);
-    const touching = transactions.filter(
-      ({ id, accountId, fromAccountId, toAccountId }) =>
-        has(accountId) || has(fromAccountId) || has(toAccountId) || incomes.has(id),
-    );
+    // Each account gets only its own, and the ledger is gone through once.
+    const byAccount = new Map<string, PortfolioTransaction[]>();
+    const incomeById = new Map<string, PortfolioTransaction>();
+    for (const transaction of transactions) {
+      const { id, accountId, fromAccountId, toAccountId } = transaction;
+      if (incomes.has(id)) incomeById.set(id, transaction);
+      for (const touched of new Set([accountId, fromAccountId, toAccountId])) {
+        if (touched === null || !ids.has(touched)) continue;
+        const own = byAccount.get(touched);
+        if (own) own.push(transaction);
+        else byAccount.set(touched, [transaction]);
+      }
+    }
     for (const account of accounts) {
       if (account.type !== 'investment') continue;
       const holdings = investmentHoldings
@@ -104,36 +111,32 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
       const priceDates = holdings.flatMap(({ live, position }) =>
         !live && position.quantity > 0 && position.priceDate ? [position.priceDate] : [],
       );
-      const single = soloHoldingOf(account.id, investmentHoldings);
-      const portfolio: PortfolioSource | null = single
-        ? null
-        : {
-            account,
-            transactions: touching,
-            holdings: investmentHoldings,
-            entriesByHolding,
-            moves,
-            currencyOf: (id) => currencies.get(id),
-            convert: toCurrency,
-          };
-      const own = (single && entriesByHolding.get(single.id)) ?? [];
-      const counted = entriesBesidePortfolios(own, investmentHoldings, moves);
+      const solo = soloHoldingOf(account.id, investmentHoldings) !== null;
+      const source: MoneySource = {
+        account,
+        transactions: byAccount.get(account.id) ?? [],
+        incomes: incomeById,
+        holdings: investmentHoldings,
+        entriesByHolding,
+        moves,
+        currencyOf: (id) => currencies.get(id),
+        convert: toCurrency,
+      };
+      // The transfers its balance was added up from: right after one is saved the
+      // list has it and the balance does not, which would pass for a loss.
+      const putIn = moneyPutIn(
+        source,
+        account.startingBalance + (balance ? balance.transfersIn - balance.transfersOut : 0),
+      );
       const totals = investmentTotals(account, investmentHoldings, entriesByHolding, toCurrency);
       views.set(account.id, {
         account,
         holdings,
-        solo: single !== null,
-        totals: portfolio
-          ? { ...totals, ...gainOver(moneyPutIn(portfolio), balance?.balance ?? 0) }
-          : totals,
-        portfolio,
-        beside:
-          single && counted !== own
-            ? {
-                entries: counted,
-                ...besidePortfolios(single, counted, account.currency, toCurrency),
-              }
-            : null,
+        solo,
+        // With no balance yet there is no gain to tell.
+        totals: solo ? totals : { ...totals, ...gainOver(putIn, balance?.balance ?? putIn) },
+        putIn,
+        source,
         cash: balance?.cash ?? 0,
         balance: balance?.balance ?? 0,
         oldestPriceDate: priceDates.length > 0 ? priceDates.sort()[0]! : null,

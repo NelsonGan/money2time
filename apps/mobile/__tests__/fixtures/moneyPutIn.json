@@ -100,6 +100,42 @@
         "currency": "MYR",
         "starting_balance": 0,
         "include_in_totals": 1
+      },
+      {
+        "id": "quotedLeft",
+        "ledger_id": "default",
+        "name": "quotedLeft",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "quotedReached",
+        "ledger_id": "default",
+        "name": "quotedReached",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "fractionLeft",
+        "ledger_id": "default",
+        "name": "fractionLeft",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "fractionReached",
+        "ledger_id": "default",
+        "name": "fractionReached",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
       }
     ],
     "transactions": [
@@ -107,7 +143,7 @@
         "id": "t1",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2026-01-02T04:00:00.000Z",
+        "date": "2026-01-02T12:00:00",
         "amount": 20000,
         "currency": "MYR",
         "from_account_id": "bank",
@@ -117,7 +153,7 @@
         "id": "t2",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2026-02-02T04:00:00.000Z",
+        "date": "2026-02-02T12:00:00",
         "amount": 15000,
         "currency": "MYR",
         "from_account_id": "bank",
@@ -127,7 +163,7 @@
         "id": "t3",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2026-03-02T04:00:00.000Z",
+        "date": "2026-03-02T12:00:00",
         "amount": 3500,
         "currency": "USD",
         "to_amount": 15000,
@@ -138,7 +174,7 @@
         "id": "in",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2026-01-05T04:00:00.000Z",
+        "date": "2026-01-05T12:00:00",
         "amount": 500,
         "currency": "MYR",
         "from_account_id": "bank",
@@ -148,7 +184,7 @@
         "id": "planned",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2027-06-01T04:00:00.000Z",
+        "date": "2027-06-01T12:00:00",
         "amount": 100,
         "currency": "MYR",
         "from_account_id": "bank",
@@ -158,7 +194,7 @@
         "id": "out",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2026-02-05T04:00:00.000Z",
+        "date": "2026-02-05T12:00:00",
         "amount": 200,
         "currency": "MYR",
         "from_account_id": "everything",
@@ -168,7 +204,7 @@
         "id": "fee",
         "ledger_id": "default",
         "type": "expense",
-        "date": "2026-02-05T04:00:00.000Z",
+        "date": "2026-02-05T12:00:00",
         "amount": 5,
         "currency": "MYR",
         "account_id": "everything",
@@ -178,7 +214,7 @@
         "id": "interest",
         "ledger_id": "default",
         "type": "income",
-        "date": "2026-02-06T04:00:00.000Z",
+        "date": "2026-02-06T12:00:00",
         "amount": 30,
         "currency": "MYR",
         "account_id": "everything"
@@ -187,7 +223,7 @@
         "id": "fix",
         "ledger_id": "default",
         "type": "balance_adjustment",
-        "date": "2026-02-07T04:00:00.000Z",
+        "date": "2026-02-07T12:00:00",
         "amount": -10,
         "currency": "MYR",
         "account_id": "everything"
@@ -196,7 +232,7 @@
         "id": "gone",
         "ledger_id": "default",
         "type": "transfer",
-        "date": "2026-02-08T04:00:00.000Z",
+        "date": "2026-02-08T12:00:00",
         "amount": 999,
         "currency": "MYR",
         "from_account_id": "bank",
@@ -207,7 +243,7 @@
         "id": "kept",
         "ledger_id": "default",
         "type": "income",
-        "date": "2026-03-10T04:00:00.000Z",
+        "date": "2026-03-10T12:00:00",
         "amount": 25,
         "currency": "MYR",
         "account_id": "everything"
@@ -216,7 +252,7 @@
         "id": "banked",
         "ledger_id": "default",
         "type": "income",
-        "date": "2026-03-11T04:00:00.000Z",
+        "date": "2026-03-11T12:00:00",
         "amount": 35,
         "currency": "MYR",
         "account_id": "bank"
@@ -225,10 +261,13 @@
         "id": "paid",
         "ledger_id": "default",
         "type": "income",
-        "date": "2026-03-15T04:00:00.000Z",
+        "date": "2026-03-15T12:00:00",
         "amount": 8,
         "currency": "USD",
-        "account_id": "dollars"
+        "account_id": "dollars",
+        "reporting_currency": "MYR",
+        "reporting_amount": 32,
+        "fx_rate": 4
       }
     ],
     "investment_holdings": [
@@ -331,6 +370,50 @@
         "unit": "gram",
         "currency": "MYR",
         "solo": 1
+      },
+      {
+        "id": "quoted",
+        "ledger_id": "default",
+        "account_id": "quotedLeft",
+        "name": "quoted",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0,
+        "asset_id": "stock/apple",
+        "price_source": "auto"
+      },
+      {
+        "id": "quoted2",
+        "ledger_id": "default",
+        "account_id": "quotedReached",
+        "name": "quoted2",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0,
+        "asset_id": "stock/apple",
+        "price_source": "auto"
+      },
+      {
+        "id": "fraction",
+        "ledger_id": "default",
+        "account_id": "fractionLeft",
+        "name": "fraction",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0
+      },
+      {
+        "id": "fraction2",
+        "ledger_id": "default",
+        "account_id": "fractionReached",
+        "name": "fraction2",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0
       }
     ],
     "investment_entries": [
@@ -697,6 +780,122 @@
         "fee": 0,
         "cash_amount": null,
         "created_at": "2026-01-01T00:00:32.000Z"
+      },
+      {
+        "id": "e33",
+        "holding_id": "quoted",
+        "type": "buy",
+        "date": "2026-03-01",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:33.000Z"
+      },
+      {
+        "id": "e34",
+        "holding_id": "quoted",
+        "type": "move",
+        "date": "2026-03-10",
+        "quantity": -10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:34.000Z",
+        "move_id": "quote"
+      },
+      {
+        "id": "e35",
+        "holding_id": "quoted2",
+        "type": "move",
+        "date": "2026-03-10",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:35.000Z",
+        "move_id": "quote"
+      },
+      {
+        "id": "e36",
+        "holding_id": "fraction",
+        "type": "buy",
+        "date": "2026-01-06",
+        "quantity": 1,
+        "price": 1,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:36.000Z"
+      },
+      {
+        "id": "e37",
+        "holding_id": "fraction",
+        "type": "price",
+        "date": "2026-02-01",
+        "quantity": 0,
+        "price": 1.125,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:37.000Z"
+      },
+      {
+        "id": "e38",
+        "holding_id": "fraction",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": -1,
+        "price": 1,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:38.000Z",
+        "move_id": "cents"
+      },
+      {
+        "id": "e39",
+        "holding_id": "fraction2",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": 1,
+        "price": 1,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:39.000Z",
+        "move_id": "cents"
+      },
+      {
+        "id": "e40",
+        "holding_id": "fraction2",
+        "type": "price",
+        "date": "2026-03-01",
+        "quantity": 0,
+        "price": 1.125,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:40.000Z",
+        "move_id": "cents"
+      }
+    ],
+    "market_prices": [
+      {
+        "asset_id": "stock/apple",
+        "day": "2026-03-01",
+        "price": 100,
+        "currency": "USD",
+        "as_of": "2026-03-01T00:00:00.000Z"
+      },
+      {
+        "asset_id": "stock/apple",
+        "day": "2026-03-10",
+        "price": 150,
+        "currency": "USD",
+        "as_of": "2026-03-10T00:00:00.000Z"
+      },
+      {
+        "asset_id": "stock/apple",
+        "day": "2026-04-01",
+        "price": 160,
+        "currency": "USD",
+        "as_of": "2026-04-01T00:00:00.000Z"
       }
     ]
   },
@@ -713,6 +912,26 @@
           "balance": 480,
           "invested": 368,
           "gain": 112
+        },
+        "quotedLeft": {
+          "balance": 0,
+          "invested": -2000,
+          "gain": 2000
+        },
+        "quotedReached": {
+          "balance": 6400,
+          "invested": 6000,
+          "gain": 400
+        },
+        "fractionLeft": {
+          "balance": 0,
+          "invested": -0.52,
+          "gain": 0.52
+        },
+        "fractionReached": {
+          "balance": 4.52,
+          "invested": 4.52,
+          "gain": 0
         },
         "everything": {
           "balance": 2720,
@@ -761,8 +980,28 @@
         },
         "abroad": {
           "balance": 600,
-          "invested": 460,
-          "gain": 140
+          "invested": 468,
+          "gain": 132
+        },
+        "quotedLeft": {
+          "balance": 0,
+          "invested": -2500,
+          "gain": 2500
+        },
+        "quotedReached": {
+          "balance": 8000,
+          "invested": 7500,
+          "gain": 500
+        },
+        "fractionLeft": {
+          "balance": 0,
+          "invested": -0.65,
+          "gain": 0.65
+        },
+        "fractionReached": {
+          "balance": 5.65,
+          "invested": 5.65,
+          "gain": 0
         },
         "everything": {
           "balance": 2720,

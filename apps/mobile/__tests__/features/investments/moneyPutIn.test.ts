@@ -2,17 +2,20 @@ import {
   type InvestmentAccountView,
   useInvestmentAccounts,
 } from '~/features/investments/hooks/useInvestmentAccounts';
-import {
-  firstOwned,
-  madeOver,
-  moveGains,
-  worthOnDays,
-} from '~/features/investments/lib/investmentInsights';
+import { withMarketPrices } from '~/features/investments/lib/autoPrice';
+import { firstOwned, madeOver, worthOnDays } from '~/features/investments/lib/investmentInsights';
 import { groupEntriesByHolding, investmentTotals } from '~/features/investments/lib/investmentMath';
 import { overviewOf } from '~/features/investments/lib/investmentOverview';
-import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~/types';
+import type {
+  Account,
+  InvestmentEntry,
+  InvestmentHolding,
+  MarketPrice,
+  Transaction,
+} from '~/types';
 import { balanceDelta, balanceMovements } from '~/utils/accountBalances';
 import { convert } from '~/utils/currency';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import fixture from '../../fixtures/moneyPutIn.json';
 
@@ -33,6 +36,7 @@ interface Tables {
   transactions: Row[];
   investment_holdings: Row[];
   investment_entries: Row[];
+  market_prices: Row[];
 }
 const NULLS = {
   accountId: null,
@@ -43,6 +47,8 @@ const NULLS = {
   transactionId: null,
   moveId: null,
   moveIncome: null,
+  reportingAmount: null,
+  reportingCurrency: null,
 };
 /** Live rows in the app's shape, as its repositories list them. */
 const read = <T>(rows: Row[]) =>
@@ -68,12 +74,17 @@ function useLedger(tables: Tables, ringgitPerDollar = 4) {
     ...holding,
     solo: Boolean(holding.solo),
   }));
-  const entries = read<InvestmentEntry>(tables.investment_entries);
   const rateTable = {
     base: 'MYR',
     rates: { MYR: 1, USD: 1 / ringgitPerDollar },
     asOfDate: null,
   };
+  const entries = withMarketPrices(
+    holdings,
+    read<InvestmentEntry>(tables.investment_entries),
+    read<MarketPrice>(tables.market_prices),
+    rateTable,
+  );
   const toCurrency = (amount: number, from: string, to: string) =>
     convert(amount, from, to, rateTable).value;
   // As AppContext adds a balance up.
@@ -85,10 +96,13 @@ function useLedger(tables: Tables, ringgitPerDollar = 4) {
       toCurrency,
     );
     let cash = account.startingBalance + cashDelta;
+    const moved = { transfersIn: 0, transfersOut: 0 };
     for (const { accountId, bucket, amount } of transactions.flatMap(balanceMovements)) {
-      if (accountId === account.id) cash += balanceDelta(account.type, bucket, amount);
+      if (accountId !== account.id) continue;
+      cash += balanceDelta(account.type, bucket, amount);
+      if (bucket === 'transfersIn' || bucket === 'transfersOut') moved[bucket] += amount;
     }
-    return { accountId: account.id, cash, balance: cash + value };
+    return { accountId: account.id, cash, balance: normalizeMoneyAmount(cash + value), ...moved };
   });
   mockApp.current = {
     accounts,
@@ -99,7 +113,7 @@ function useLedger(tables: Tables, ringgitPerDollar = 4) {
     rateTable,
   };
   const views = useInvestmentAccounts();
-  return { views, toCurrency, all: [...views.values()] };
+  return { views, toCurrency };
 }
 const tables = fixture.tables as Tables;
 const figures = ({ balance, totals: { invested, gain } }: InvestmentAccountView) => ({
@@ -147,11 +161,11 @@ describe('money put in', () => {
   });
 
   it('makes what the card says over all there is', () => {
-    const { views, toCurrency, all } = useLedger(tables);
+    const { views, toCurrency } = useLedger(tables);
     for (const id of ['reinvested', 'abroad', 'leftAhead', 'reachedBehind']) {
       const own = [views.get(id)!];
       const period = { from: firstOwned(own)!, to: '2026-12-22' };
-      expect(madeOver(own, period, 'MYR', toCurrency, moveGains(all))).toBe(own[0]!.totals.gain);
+      expect(madeOver(own, period, 'MYR', toCurrency)).toBe(own[0]!.totals.gain);
     }
     expect(firstOwned([views.get('reinvested')!])).toBe('2026-01-02');
   });
@@ -167,7 +181,7 @@ describe('money put in', () => {
   });
 
   it('counts a gain once when units leave a portfolio for an account of their own', () => {
-    const { views, toCurrency, all } = useLedger({
+    const { views, toCurrency } = useLedger({
       ...tables,
       investment_holdings: tables.investment_holdings.map((row) =>
         row.id === 'tesla2' ? { ...row, solo: 1 } : row,
@@ -185,6 +199,69 @@ describe('money put in', () => {
     const [last] = worthOnDays([left, single], ['2026-12-22'], 'MYR', toCurrency);
     expect(last).toMatchObject({ worth: 1600, invested: 1000 });
     const period = { from: '2026-01-01', to: '2026-12-22' };
-    expect(madeOver([left, single], period, 'MYR', toCurrency, moveGains(all))).toBe(600);
+    expect(madeOver([left, single], period, 'MYR', toCurrency)).toBe(600);
+  });
+
+  const fordAlone = {
+    ...tables,
+    investment_holdings: tables.investment_holdings.map((row) =>
+      row.id === 'ford' ? { ...row, solo: 1 } : row,
+    ),
+  };
+
+  it('counts units from what they were worth though the account they left is gone', () => {
+    const { views, toCurrency } = useLedger(fordAlone);
+    const single = views.get('orphan')!;
+    expect(single.totals).toMatchObject({ invested: 60, gain: 40 });
+    expect(overviewOf([single], 'MYR', toCurrency)).toMatchObject({ invested: 100, gain: 0 });
+  });
+
+  it('draws what a single investment pays out as a gain, as the figure above says', () => {
+    const paid = {
+      ...tables.investment_entries.find((row) => row.type === 'dividend')!,
+      id: 'coupon',
+      holding_id: 'bars',
+      date: '2026-06-01',
+      price: 10,
+      transaction_id: null,
+    };
+    const { views, toCurrency } = useLedger({
+      ...tables,
+      investment_entries: [...tables.investment_entries, paid],
+    });
+    const own = [views.get('single')!];
+    const [before, after] = worthOnDays(own, ['2026-05-31', '2026-06-01'], 'MYR', toCurrency);
+    expect([before!.worth, before!.invested]).toEqual([600, 500]);
+    expect([after!.worth, after!.invested]).toEqual([600, 490]);
+    const june = { from: '2026-06-01', to: '2026-06-30' };
+    expect(madeOver(own, june, 'MYR', toCurrency)).toBe(10);
+  });
+
+  it('tells no loss while a new transfer waits for its balance', () => {
+    const { views } = useLedger(tables);
+    const { transactions, accountBalances } = mockApp.current as {
+      transactions: Transaction[];
+      accountBalances: { accountId: string }[];
+    };
+    const added = { ...transactions.find(({ id }) => id === 't1')!, id: 'new', amount: 10000 };
+    mockApp.current = { ...mockApp.current, transactions: [...transactions, added] };
+    expect(useInvestmentAccounts().get('reinvested')!.totals).toEqual(
+      views.get('reinvested')!.totals,
+    );
+    mockApp.current = {
+      ...mockApp.current,
+      accountBalances: accountBalances.filter(({ accountId }) => accountId !== 'reinvested'),
+    };
+    expect(useInvestmentAccounts().get('reinvested')!.totals.gain).toBe(0);
+  });
+
+  it('subtracts in the currency shown, so the three figures add up', () => {
+    const view = { ...useLedger(tables).views.get('single')!, putIn: 100.01, balance: 100.02 };
+    const quarter = (amount: number) => normalizeMoneyAmount(amount / 4);
+    expect(overviewOf([view], 'USD', quarter)).toMatchObject({
+      balance: 25.01,
+      invested: 25,
+      gain: 0.01,
+    });
   });
 });

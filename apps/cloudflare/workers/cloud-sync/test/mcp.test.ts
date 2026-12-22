@@ -3121,7 +3121,14 @@ test('the gain of a portfolio is what it is worth over the money put in, as in t
       source: 'manual',
       as_of_date: '2026-12-01',
     });
-    for (const [table, rows] of Object.entries(shared.tables))
+    const { market_prices: quotes, ...tables } = shared.tables;
+    Object.assign(f.env, {
+      MARKET: {
+        daily: async () =>
+          quotes.map(({ asset_id: assetId, ...quote }: any) => ({ assetId, ...quote })),
+      },
+    });
+    for (const [table, rows] of Object.entries(tables))
       for (const { id, ...row } of rows as { id: string }[]) f.seed(table, id, row);
     const found = (await call('account_balances')).accounts.filter(
       (account: { type: string }) => account.type === 'investment',
