@@ -73,13 +73,15 @@ function loanInfo(account: Account, balance: number, book: Book) {
 
 /** What an investment account owns, for its line in the balances. */
 function investmentInfo(book: Book, account: Account, balance: number) {
-  const { items, value, invested, income, incomeHeld } = investmentsOf(book, account);
+  const { items, value, invested, income, incomeHeld, realised } = investmentsOf(book, account);
+  const sold = items.filter(({ own }) => own.quantity === 0 && own.realised !== 0);
   return {
     cash: cents(balance - value),
     holdings_value: value,
     invested,
     income,
     gain: cents(value - invested + incomeHeld),
+    gain_from_sales: realised,
     holdings: items
       .filter(({ own }) => own.quantity > 0)
       .sort((a, b) => b.value - a.value)
@@ -93,13 +95,28 @@ function investmentInfo(book: Book, account: Account, balance: number) {
         ...(holding.unit === 'value'
           ? {}
           : { units: own.quantity, unit: holding.unit, last_price: own.price }),
-        ...(holding.live ? { automatic_price: true } : {}),
+        ...(holding.follows ? { automatic_price: holding.live === true } : {}),
         price_date: own.priceDay,
         value: own.value,
         invested: own.invested,
         income: own.income,
         gain: own.gain,
+        gain_from_sales: own.realised,
       })),
+    // Nothing is left of these, only what selling them made.
+    ...(sold.length > 0
+      ? {
+          sold: sold.map(({ holding, own }) => ({
+            id: holding.id,
+            name: holding.name,
+            symbol: holding.symbol,
+            kind: holding.kind,
+            currency: holding.currency,
+            income: own.income,
+            gain_from_sales: own.realised,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -309,7 +326,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     liabilities: cents(liabilities),
     rates: rateNotes(book, book.accounts),
     accounts,
-    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price, and otherwise what the user recorded; each holding is in its own currency. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
+    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price true, and otherwise what the user recorded; automatic_price false means the market had no price to give and the last recorded one is used. Each holding is in its own currency. gain is on what is still held, with what it paid out; gain_from_sales is what selling made, after fees, and is not part of gain. sold lists what was sold entirely. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
   };
 }
 

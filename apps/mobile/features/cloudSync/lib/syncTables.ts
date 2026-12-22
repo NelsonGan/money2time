@@ -194,6 +194,7 @@ export const ASSET_COLUMNS: Readonly<Partial<Record<SyncTable, readonly string[]
   albums: ['cover_photo_uri', 'icon'],
   accounts: ['logo_id', 'card_design', 'goal_cover_uri', 'goal_emoji'],
   categories: ['icon'],
+  ledgers: ['emoji'],
   budget_templates: ['emoji'],
   monthly_budgets: ['template_emoji'],
   items: ['icon_id'],

@@ -1285,8 +1285,8 @@ client to review edits. Choose read-only access to prevent writes entirely.
 | Tool                     | What it does                                                                                                                                                                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `get_profile`            | Identifies the connected account by its stable ID and name.                                                                                                                                                                              |
-| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations and rules.                                     |
-| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, card due days, loan details and goals.                                                                                                     |
+| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations, rules and the assets with a market price.     |
+| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, card due days, loan details, investments with their gain and what selling made, and goals.                                                 |
 | `balance_history`        | Every account's month-end balance and net worth for each month since the first transaction, in one call.                                                                                                                                 |
 | `summarize_transactions` | Spending, income or any kind of entry totalled as the app counts it, grouped by up to two of category, account, trip, note, period or weekday, with hours of work and the largest entries.                                               |
 | `find_transactions`      | Searches transactions by date, text, category, account, trip, amount and more, sorted newest, oldest or by size, with names resolved and each row's `rev`.                                                                               |
@@ -1295,8 +1295,10 @@ client to review edits. Choose read-only access to prevent writes entirely.
 | `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                                                         |
 | `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data. |
 | `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                      |
+| `find_icons`             | Finds the app's logos, icons and card designs by brand or by what they show, and the pictures you added before, to set with `write_changes`.                                                                                             |
 | `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                            |
 | `upload_receipts`        | Shows an upload box in the chat and returns a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each), to attach to transactions or tax claims with `write_changes`.                                      |
+| `upload_images`          | The same upload for your own picture (jpg, png, webp) as a logo, an icon, or the cover of a trip or goal.                                                                                                                                |
 | `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                                                           |
 | `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                                                                   |
 
@@ -1325,6 +1327,19 @@ match, one conversion is enough. For a transfer, use the source currency and
 supply `to_amount` if the destination currency differs. The preview includes
 these converted values. Changing an account currency requires converting its
 history in the same batch. Use the phone for larger conversions.
+
+Logos and icons are checked too: a field that draws one (`icon_kind` in
+`describe_data`) takes an ID the app has, an emoji where the app takes one, or
+an uploaded picture. The IDs, and the investments the app lists, are copied from
+the app to `src/mcp/icons.generated.ts` by `test/mcpProduct.mjs`. Run it after
+adding a logo, an icon or an investment; the app's jest fails when the copy is
+stale.
+
+Investments follow the app's rules. A batch that would sell or move more of an
+investment than is held on that day is refused, also when it does so by
+deleting or changing an earlier purchase, and it is checked again when it is
+approved. `price_source` `auto` takes only an asset with a market price
+(`market_assets` in `describe_data`); a wrong name is answered with close ones.
 
 Receipt files go through `upload_receipts`, since tool calls carry text, not
 files (a file you attach to the chat included). An agent that runs commands

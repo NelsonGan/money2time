@@ -1,6 +1,7 @@
-// Receipt files an assistant attaches. MCP tool calls carry text, not file
-// bytes, so upload_receipts reserves a `receipts/<uuid>.<ext>` path for each
-// file and returns a link that works for an hour. An agent that can run
+// Receipt files, and pictures for logos, icons and covers, an assistant adds.
+// MCP tool calls carry text, not file bytes, so upload_receipts and
+// upload_images reserve a `<folder>/<uuid>.<ext>` path for each file and
+// return a link that works for an hour. An agent that can run
 // commands PUTs each file to its URL. In a chat app that shows MCP Apps the
 // user picks the files in the upload box under the tool call (uploadBox.ts),
 // which PUTs them from its sandboxed frame; anyone else opens the link in a
@@ -24,7 +25,8 @@ import {
 import { uploadPageHtml } from '../pages';
 import { open } from '../secretBox';
 import { digest, existingCloud, random } from './access';
-import { check, type Change, type Plan } from './input';
+import { customPath, iconKindOf, refOf, UPLOAD_FOLDERS } from './icons';
+import { check, type Change, type Plan, type Table } from './input';
 import type { Grant } from './reviews';
 
 const lifetime = 60 * 60 * 1000;
@@ -48,6 +50,8 @@ const kinds: Record<string, { ext: string; matches: (head: Uint8Array) => boolea
     matches: (b) => ascii(b, 4, 8) === 'ftyp' && heifBrands.has(ascii(b, 8, 12)),
   },
 };
+/** What the phone, the widgets and a browser all draw. */
+const pictures = new Set(['jpg', 'png', 'webp']);
 const ascii = (bytes: Uint8Array, from: number, to: number) =>
   String.fromCharCode(...bytes.subarray(from, to));
 const extensionOf = (name: string) => /\.([a-z]+)$/i.exec(name)?.[1].toLowerCase() ?? '';
@@ -56,8 +60,19 @@ const kindOf = (name: string) => {
   return Object.hasOwn(kinds, ext) ? kinds[ext] : undefined;
 };
 
-/** The upload_receipts tool: one link for the files named in `files`. */
-export async function reserveUploads(env: Env, grant: Grant, files: unknown) {
+/** The part of a path its upload link ends with. */
+const fileOf = (path: string) => path.slice(path.indexOf('/') + 1);
+
+/**
+ * The upload_receipts and upload_images tools: one link for the files named in
+ * `files`. `use` is what the pictures are for; left out, the files are receipts.
+ */
+export async function reserveUploads(env: Env, grant: Grant, files: unknown, use?: unknown) {
+  check(
+    use === undefined || (typeof use === 'string' && Object.hasOwn(UPLOAD_FOLDERS, use)),
+    'use is one of ' + Object.keys(UPLOAD_FOLDERS).join(', '),
+  );
+  const folder = use === undefined ? 'receipts' : UPLOAD_FOLDERS[use as string];
   check(
     Array.isArray(files) && files.length > 0 && files.length <= MAX_FILES,
     `List between 1 and ${MAX_FILES} file names`,
@@ -68,8 +83,11 @@ export async function reserveUploads(env: Env, grant: Grant, files: unknown) {
       'Each file needs a name, e.g. invoice-51378.pdf',
     );
     const kind = kindOf(name.trim());
-    check(kind, `Unsupported file: ${name}. Use pdf, jpg, jpeg, png, webp or heic.`);
-    return { name: name.trim(), path: `receipts/${crypto.randomUUID()}.${kind.ext}` };
+    check(
+      kind && (use === undefined || pictures.has(kind.ext)),
+      `Unsupported file: ${name}. Use ${use === undefined ? 'pdf, jpg, jpeg, png, webp or heic' : 'jpg, jpeg, png or webp'}.`,
+    );
+    return { name: name.trim(), path: `${folder}/${crypto.randomUUID()}.${kind.ext}` };
   });
   const now = Date.now();
   const live = await env.AUTH_DB.prepare(
@@ -98,20 +116,22 @@ export async function reserveUploads(env: Env, grant: Grant, files: unknown) {
     expiresAt: new Date(expires).toISOString(),
     files: reserved.map(({ name, path }) => ({
       name,
-      path,
-      uploadUrl: `${page}/${path.slice('receipts/'.length)}`,
+      path: refOf(path),
+      uploadUrl: `${page}/${fileOf(path)}`,
     })),
     instructions:
       "If you can run commands with network access, upload each file with curl --fail-with-body -sS -T '<file>' '<uploadUrl>'; an error explains itself. " +
       'Otherwise ask the user to choose the files in the Money2Time upload box shown with this result. A file they attached to this chat cannot be passed on, so they pick it again there. ' +
       'If no box appears, give them the link to open in a browser instead. Wait until they say the files are uploaded. ' +
-      'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, ' +
-      'on a transaction or a tax claim. A write naming a file that is not uploaded yet is refused.',
+      (use === undefined
+        ? 'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, on a transaction or a tax claim. '
+        : 'Then set each path with write_changes exactly as given, in the field it is for. ') +
+      'A write naming a file that is not uploaded yet is refused.',
   };
 }
 
 /** The image and receipt paths a row names. */
-function pathsOf(row: Change['after']) {
+function pathsOf(table: Table, row: Change['after']) {
   const paths = new Set<string>();
   for (const [field, value] of Object.entries(row ?? {})) {
     if (typeof value !== 'string') continue;
@@ -123,6 +143,10 @@ function pathsOf(row: Change['after']) {
         // plan() refuses a list that is not JSON; an older stored row may hold anything.
       }
     } else if (field.endsWith('_uri')) paths.add(value);
+    else if (iconKindOf(table, field)) {
+      const path = customPath(value);
+      if (path) paths.add(path);
+    }
   }
   return paths;
 }
@@ -136,9 +160,9 @@ function pathsOf(row: Change['after']) {
  */
 export async function requireStored(env: Env, user: string, changes: Change[]) {
   const added = new Set<string>();
-  for (const { before, after } of changes) {
-    const held = pathsOf(before);
-    for (const path of pathsOf(after)) if (!held.has(path)) added.add(path);
+  for (const { table, before, after } of changes) {
+    const held = pathsOf(table, before);
+    for (const path of pathsOf(table, after)) if (!held.has(path)) added.add(path);
   }
   if (!added.size) return undefined;
   const space = userSpace(user);
@@ -153,7 +177,7 @@ export async function requireStored(env: Env, user: string, changes: Change[]) {
   }
   check(
     !missing.length,
-    `Not uploaded: ${missing.join(', ')}. Upload each file to its uploadUrl from upload_receipts, or ask the user to open the link and pick it, then send the changes again. After the link expires, call upload_receipts for a new one.`,
+    `Not uploaded: ${missing.join(', ')}. Upload each file to its uploadUrl from upload_receipts or upload_images, or ask the user to open the link and pick it, then send the changes again. After the link expires, ask for a new one with the same tool.`,
   );
   const now = Date.now();
   await env.AUTH_DB.batch(
@@ -289,13 +313,15 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
   if (list) {
     if (!slots.length)
       return refuse(404, 'expired', 'This upload link no longer works. Ask for a new one.');
-    return json({ files: slots.map((s) => ({ name: s.name, path: s.path, state: stateOf(s) })) });
+    return json({
+      files: slots.map((s) => ({ name: s.name, path: refOf(s.path), state: stateOf(s) })),
+    });
   }
   if (page) {
     const { html, headers } = uploadPageHtml(
       slots.map((s) => ({
         name: s.name,
-        url: `${url.pathname}/${s.path.slice('receipts/'.length)}`,
+        url: `${url.pathname}/${fileOf(s.path)}`,
         state: stateOf(s),
         accept: s.path.endsWith('.jpg') ? '.jpg,.jpeg' : '.' + extensionOf(s.path),
       })),
@@ -303,12 +329,12 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
     );
     return new Response(html, { status: slots.length ? 200 : 404, headers });
   }
-  const slot = slots.find((s) => s.path === 'receipts/' + match[2]);
+  const slot = slots.find((s) => fileOf(s.path) === match[2]);
   if (!slot)
     return refuse(
       404,
       'expired',
-      'This upload link no longer works. Call upload_receipts for a new one.',
+      'This upload link no longer works. Ask your assistant for a new one.',
     );
   // The assistant has proposed this file: replacing it now would change
   // what the user approved.

@@ -1,6 +1,15 @@
 // Only user rows cross the MCP boundary. Sync metadata, device preferences,
 // other people's databases, media storage and credentials stay private.
-import { followedAsset } from './investments';
+import { iconKindOf, iconValue } from './icons';
+import {
+  assetLogo,
+  followedAsset,
+  hasMarketPrice,
+  marketAssets,
+  position,
+  readHoldings,
+  similarAssets,
+} from './investments';
 import type { GroupDb } from '../albumGroups';
 import { affectsAmounts, prepareAmounts } from './amounts';
 import {
@@ -185,17 +194,22 @@ function options(table: Table, field: string) {
 }
 const guidance: Partial<Record<Table, string>> = {
   accounts:
-    'When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor.',
+    'When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, upload_images gives a path for goal_cover_uri.',
+  categories:
+    'icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from upload_images. Choose one that fits the name; an empty text is no icon.',
+  albums:
+    'A trip. icon takes what a category icon does, and cover_photo_uri a picture from upload_images (use trip_cover).',
+  items: 'icon_id is an id from find_icons (kind item_icon) or a picture from upload_images.',
   transactions:
     'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns.',
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   investment_holdings:
-    'One thing an account of type investment owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account. To take it to another account, record a move instead of changing account_id. price_source auto has its price follow the market: asset_id then names an asset of the list in the app, its kind and name, such as stock/apple, etf/vanguard-s-and-p-500-etf, crypto/bitcoin or metal/gold, with the same kind, and a unit other than value. An asset with no market price keeps the last price recorded. For auto, do not record price rows; when changing it to manual, also create a price row with its current price.',
+    'One thing an account of type investment owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account and set logo_id on it too. logo_id is filled in for an asset_id of the list in the app; for anything else find one with find_icons (kind investment_logo), or leave it out for the icon of its kind. To take it to another account, record a move instead of changing account_id. price_source auto has its price follow the market: asset_id is then one of market_assets below, such as stock/apple (the ticker beside it is not part of the id), with the same kind, and a unit other than value. Anything not listed there has no market price: use manual and record price rows. The market price is converted to the currency of the holding. For auto, do not record price rows; when changing it to manual, also create a price row with its current price.',
   investment_entries:
-    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money, into this account for a negative cash_amount and out of it for a positive one: change the two together, and use a transaction for one entry only. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any, which needs a category_id. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, which has the same unit and currency, on the same date, both with the cost per unit as price, what those units had paid out as move_income, and one new move_id of your own. A price row for the units that arrived can carry the move_id too. Create, change or delete them together, and when you correct what was bought or paid out before a move, correct its price and move_income too.',
+    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy (quantity times price, plus the fee), positive for a sell (less the fee), null when the money is not tracked. A sell or move cannot take more than is held on its day, and a purchase cannot be deleted, reduced or dated later while a later sell or move needs its units: change those in the same batch. transaction_id is the transfer that moved the money, into this account for a negative cash_amount and out of it for a positive one: change the two together, and use a transaction for one entry only. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any, which needs a category_id. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, which has the same unit and currency, on the same date, both with the cost per unit as price, what those units had paid out as move_income, and one new move_id of your own. A price row for the units that arrived can carry the move_id too. Create, change or delete them together, and when you correct what was bought or paid out before a move, correct its price and move_income too.',
   recurring_rules:
-    'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
+    'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date. logo_id is the logo of a subscription such as Netflix, from find_icons (kind subscription_logo) or upload_images.',
   monthly_budgets:
     'Use month for the period key: YYYY-MM-DD for a week start, YYYY-MM for a month, YYYY for a year.',
   monthly_wage_settings: 'Use YYYY-MM for month. Provide both base and true hourly rates.',
@@ -220,10 +234,13 @@ export function describe(table: Table) {
           managed: reserved.has(name),
           choices: options(table, name),
           references: references[name],
+          // What to ask find_icons for.
+          icon_kind: iconKindOf(table, name),
         },
       ]),
     ),
     unique: schema[table].unique,
+    ...(table === 'investment_holdings' ? { market_assets: marketAssets() } : {}),
   };
 }
 
@@ -499,13 +516,20 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
           value === before[field],
         'An investment keeps its unit and currency, which its whole history is in: add it again with the right ones',
       );
-      after[field] = value as Value;
+      const drawn = iconKindOf(table, field);
+      after[field] =
+        drawn && typeof value === 'string' && value !== before?.[field]
+          ? iconValue(table, drawn, value)
+          : (value as Value);
     }
     if (op === 'delete') {
       if (columns.deleted_at) after.deleted_at = 'on approval';
       else after = null;
     } else {
       if (op === 'restore') after.deleted_at = null;
+      // Picked from the app's list, it comes with its logo.
+      if (table === 'investment_holdings' && !before && !Object.hasOwn(values, 'logo_id'))
+        after.logo_id = assetLogo(after.asset_id);
       if (table === 'accounts' && before && after.currency !== before.currency) {
         for (const field of [
           'starting_balance',
@@ -519,9 +543,28 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
         }
       }
       validateRow(table, after);
+      // One that already follows an asset the list has since lost can still be edited.
+      if (
+        table === 'investment_holdings' &&
+        after.price_source === 'auto' &&
+        !hasMarketPrice(after.asset_id) &&
+        (before?.asset_id !== after.asset_id || before?.price_source !== 'auto')
+      ) {
+        const similar = similarAssets(after);
+        throw new InputError(
+          `No market price for ${String(after.asset_id)}. ` +
+            (similar.length > 0 ? `Did you mean ${similar.join(', ')}? ` : '') +
+            'Choose from market_assets in describe_data for investment_holdings, or use price_source manual',
+        );
+      }
     }
     return { table, id, op, rev, before, after };
   });
+  const short = await takesMoreThanHeld(db, changes);
+  check(
+    !short,
+    `This leaves a sell or move of ${short} taking out more than is held on its day. Read its investment_entries and check the quantity and date, or change the later entries in the same batch`,
+  );
   return {
     changes,
     dependencies: await prepareAmounts(
@@ -530,6 +573,55 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
       items.map((item) => item.values),
     ),
   };
+}
+
+/**
+ * The name of an investment these changes leave selling or moving out more than
+ * there is by then, as the app refuses to; null when there is none. A line that
+ * was short before (its history has yet to arrive from a phone) is let be.
+ */
+async function takesMoreThanHeld(db: GroupDb, changes: Change[]): Promise<string | null> {
+  const lines = changes.filter(({ table }) => table === 'investment_entries');
+  const ids = [
+    ...new Set(
+      lines.flatMap(({ before, after }) =>
+        [before?.holding_id, after?.holding_id].filter((id) => typeof id === 'string'),
+      ),
+    ),
+  ];
+  if (ids.length === 0) return null;
+  const marks = ids.map(() => '?').join(',');
+  const [holdingRows, entryRows] = await db.queryAll([
+    {
+      sql: `SELECT data FROM sync_rows WHERE table_name='investment_holdings' AND row_id IN (${marks})`,
+      args: ids,
+    },
+    {
+      sql: `SELECT data FROM sync_rows WHERE table_name='investment_entries' AND ${live}
+        AND json_extract(data,'$.holding_id') IN (${marks})`,
+      args: ids,
+    },
+  ]);
+  const parse = (rows: Record<string, unknown>[]) =>
+    rows.map((row) => JSON.parse(String(row.data)) as Row);
+  const holdings = new Map(parse(holdingRows).map((row) => [row.id, row]));
+  for (const { table, id, after } of changes)
+    if (table === 'investment_holdings' && after) holdings.set(id, after);
+  const before = parse(entryRows);
+  const changed = new Set<Value>(lines.map(({ id }) => id));
+  // A new line is saved after everything already there.
+  const after = [
+    ...before.filter(({ id }) => !changed.has(id)),
+    ...lines.flatMap(({ op, after: row }) =>
+      op === 'delete' || !row ? [] : [{ ...row, created_at: row.created_at ?? '9999' }],
+    ),
+  ];
+  const read = (entries: Row[]) => readHoldings([...holdings.values()], entries, new Map());
+  const known = new Set(read(before).flatMap((holding) => position(holding).short));
+  const broken = read(after).find((holding) =>
+    position(holding).short.some((id) => !known.has(id)),
+  );
+  return broken ? JSON.stringify(broken.name) : null;
 }
 
 export function preview(changes: Change[]) {
@@ -806,6 +898,8 @@ function guard({ sql, args }: Statement): Statement {
 }
 
 export async function apply(db: GroupDb, { changes, dependencies }: Plan) {
+  // Its history can have changed on a phone since this was proposed.
+  if (await takesMoreThanHeld(db, changes)) return false;
   const now = Date.now(),
     stamp = new Date(now).toISOString();
   const statements: Statement[] = [];
