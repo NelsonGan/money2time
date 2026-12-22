@@ -77,7 +77,7 @@ const fr = {
     voice_unavailable_title: 'Saisie vocale indisponible',
     voice_unavailable_message: 'Cet appareil ne prend pas en charge la saisie vocale.',
     over_account_limit_message:
-      'Vous avez {{active}} comptes actifs. Pour ajouter des transactions gratuitement, gardez au plus {{count}} comptes actifs. Supprimez les comptes en trop, ou abonnez-vous à Pro. Les autres actions restent disponibles.',
+      'Vous avez {{active}} comptes actifs. Pour ajouter des transactions gratuitement, gardez au plus {{count}} comptes actifs. Supprimez les comptes en trop, ou abonnez-vous à Pro. Les autres actions restent disponibles. Les placements et les objectifs ne comptent pas.',
     quick_title: 'Saisie rapide',
     quick_subtitle: 'Ajout rapide avec le clavier',
     full_title: 'Saisie complète',
@@ -865,6 +865,12 @@ const fr = {
       add_other: 'Ajouter {{count}} comptes',
       add_typed: 'Ajouter « {{name}} »',
       skip: 'Passer, utiliser les comptes de départ',
+    },
+    investments: {
+      title: 'Où investissez-vous ?',
+      search_placeholder: 'Rechercher courtiers et plateformes',
+      section_brokers: 'Courtiers',
+      section_funds: 'Fonds et retraite',
     },
     automations: {
       title: 'Laissez-le noter pour vous',
@@ -2806,6 +2812,7 @@ const fr = {
     free_title: 'Gratuit',
     pro_title: 'Pro',
     accounts_label: 'Comptes',
+    investment_accounts_label: 'Comptes de placement',
     categories_label: 'Catégories',
     recurring_label: 'Récurrents',
     instalments_label: 'Paiements échelonnés',
@@ -2897,6 +2904,8 @@ const fr = {
     cancel_subscription_note:
       "Pour annuler votre abonnement, vous serez redirigé vers les paramètres d'abonnement de votre appareil.",
     limit_reached_title: "Limite de l'offre gratuite atteinte",
+    limit_investment_accounts:
+      "Vous pouvez avoir jusqu'à {{count}} comptes de placement avec l'offre gratuite. Passez à Pro pour un accès illimité.",
     limit_accounts:
       "Vous pouvez avoir jusqu'à {{count}} comptes avec l'offre gratuite. Passez à Pro pour un accès illimité.",
     limit_categories:

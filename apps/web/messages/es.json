@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Términos de uso",
-    "lastUpdated": "Última actualización: 15 de noviembre de 2026",
+    "lastUpdated": "Última actualización: 22 de diciembre de 2026",
     "privacyPolicyLabel": "Política de privacidad",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Plan Gratis",
             "lists": [
               [
-                "Hasta 5 cuentas",
+                "Hasta 6 cuentas",
+                "Hasta 3 cuentas de inversión",
                 "Hasta 9 categorías de gastos/ingresos",
                 "Hasta 5 reglas de transacciones recurrentes",
                 "Hasta 5 entradas de tarifa por hora",

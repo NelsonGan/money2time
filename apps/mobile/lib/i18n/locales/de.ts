@@ -78,7 +78,7 @@ const de = {
     voice_unavailable_title: 'Spracheingabe nicht verfügbar',
     voice_unavailable_message: 'Dieses Gerät unterstützt keine Spracheingabe.',
     over_account_limit_message:
-      'Du hast {{active}} aktive Konten. Um kostenlos Transaktionen hinzuzufügen, darfst du höchstens {{count}} aktive Konten haben. Entferne zusätzliche Konten oder abonniere Pro. Andere Aktionen bleiben verfügbar.',
+      'Du hast {{active}} aktive Konten. Um kostenlos Transaktionen hinzuzufügen, darfst du höchstens {{count}} aktive Konten haben. Entferne zusätzliche Konten oder abonniere Pro. Andere Aktionen bleiben verfügbar. Anlagekonten und Ziele zählen nicht mit.',
     quick_title: 'Schnelleingabe',
     quick_subtitle: 'Schnell mit dem Ziffernblock hinzufügen',
     full_title: 'Vollständige Eingabe',
@@ -866,6 +866,12 @@ const de = {
       add_other: '{{count}} Konten hinzufügen',
       add_typed: '„{{name}}“ hinzufügen',
       skip: 'Überspringen, Startkonten verwenden',
+    },
+    investments: {
+      title: 'Wo investierst du?',
+      search_placeholder: 'Broker und Börsen suchen',
+      section_brokers: 'Broker',
+      section_funds: 'Fonds und Altersvorsorge',
     },
     automations: {
       title: 'Lass es für dich erfassen',
@@ -2814,6 +2820,7 @@ const de = {
     free_title: 'Kostenlos',
     pro_title: 'Pro',
     accounts_label: 'Konten',
+    investment_accounts_label: 'Anlagekonten',
     categories_label: 'Kategorien',
     recurring_label: 'Wiederkehrend',
     instalments_label: 'Ratenpläne',
@@ -2903,6 +2910,8 @@ const de = {
     cancel_subscription_note:
       'Um dein Abonnement zu kündigen, wirst du zu den Abonnementeinstellungen deines Geräts weitergeleitet.',
     limit_reached_title: 'Limit des kostenlosen Plans erreicht',
+    limit_investment_accounts:
+      'Im kostenlosen Plan sind bis zu {{count}} Anlagekonten möglich. Upgrade auf Pro für unbegrenzte Anlagekonten.',
     limit_accounts:
       'Im kostenlosen Plan sind bis zu {{count}} Konten möglich. Upgrade auf Pro für unbegrenzte Konten.',
     limit_categories:

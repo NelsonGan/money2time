@@ -76,7 +76,7 @@ const fil = {
     voice_unavailable_title: 'Hindi available ang voice entry',
     voice_unavailable_message: 'Hindi sinusuportahan ng device na ito ang voice input.',
     over_account_limit_message:
-      'May {{active}} kang aktibong account. Para makapagdagdag ng transaksyon nang libre, panatilihin ang {{count}} o mas kaunting aktibong account. Alisin ang sobra, o mag-subscribe sa Pro. Magagamit pa rin ang iba pang gawain.',
+      'May {{active}} kang aktibong account. Para makapagdagdag ng transaksyon nang libre, panatilihin ang {{count}} o mas kaunting aktibong account. Alisin ang sobra, o mag-subscribe sa Pro. Magagamit pa rin ang iba pang gawain. Hindi kasama ang mga investment at goal.',
     quick_title: 'Mabilis na paglagay',
     quick_subtitle: 'Mabilis magdagdag gamit ang keypad',
     full_title: 'Kumpletong paglagay',
@@ -863,6 +863,12 @@ const fil = {
       add_other: 'Idagdag ang {{count}} account',
       add_typed: 'Idagdag ang "{{name}}"',
       skip: 'Laktawan, gamitin ang panimulang account',
+    },
+    investments: {
+      title: 'Saan ka nag-iinvest?',
+      search_placeholder: 'Maghanap ng broker at exchange',
+      section_brokers: 'Mga broker',
+      section_funds: 'Pondo at pagreretiro',
     },
     automations: {
       title: 'Hayaan itong mag-log para sa iyo',
@@ -2811,6 +2817,7 @@ const fil = {
     free_title: 'Libre',
     pro_title: 'Pro',
     accounts_label: 'Mga Account',
+    investment_accounts_label: 'Mga investment account',
     categories_label: 'Mga Kategorya',
     recurring_label: 'Paulit-ulit',
     instalments_label: 'Mga hulugan',
@@ -2902,6 +2909,8 @@ const fil = {
     cancel_subscription_note:
       'Para kanselahin ang iyong subscription, ire-redirect ka sa mga setting ng subscription sa iyong device.',
     limit_reached_title: 'Naabot na ang limitasyon ng libreng plano',
+    limit_investment_accounts:
+      'Maaari kang magkaroon ng hanggang {{count}} investment account sa libreng plano. Mag-upgrade sa Pro para walang limitasyon.',
     limit_accounts:
       'Maaari kang magkaroon ng hanggang {{count}} account sa libreng plano. Mag-upgrade sa Pro para walang limitasyon.',
     limit_categories:

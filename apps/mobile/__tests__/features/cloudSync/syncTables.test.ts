@@ -95,7 +95,7 @@ describe('what counts as recorded data', () => {
     expect(
       hasMeaningfulRows(
         side({
-          accounts: [starter],
+          accounts: [starter, { id: 'broker', type: 'investment', starting_balance: 0 }],
           categories: [{ id: 'food' }],
           ledgers: [{ id: 'default', name: 'Home' }],
           monthly_wage_settings: [{ id: 'wage' }],
@@ -109,6 +109,7 @@ describe('what counts as recorded data', () => {
     ['an account balance', { accounts: [starter, { ...starter, starting_balance: 20000 }] }],
     ['a savings goal', { accounts: [{ id: 'trip', type: 'goal', starting_balance: 0 }] }],
     ['a loan', { accounts: [{ id: 'car', type: 'loan', starting_balance: 0 }] }],
+    ['an investment', { investment_holdings: [{ id: 'gold' }] }],
     ['a ledger of its own', { ledgers: [{ id: 'default' }, { id: 'work' }] }],
   ])('counts %s', (_label, rows) => {
     expect(hasMeaningfulRows(side(rows))).toBe(true);

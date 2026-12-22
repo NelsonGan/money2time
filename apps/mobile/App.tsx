@@ -209,7 +209,6 @@ import {
   VoiceQuickAddOverlay,
 } from '~/features/transactions/components/VoiceQuickAddOverlay';
 import { useNewTransactionGate } from '~/features/transactions/hooks/useNewTransactionGate';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import {
   resolveAutoLogEntry,
   selectDrainableAutoLogEntries,
@@ -240,6 +239,7 @@ import { TutorialDetailScreen, TutorialsScreen } from '~/features/tutorials';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { useLiveEarningsSync } from '~/features/widgets/useLiveEarningsSync';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useProGate } from '~/hooks/useProGate';
 import { useRootScreenSettled } from '~/hooks/useRootScreenSettled';
 import { useThemeVars } from '~/hooks/useThemeVars';
@@ -561,6 +561,7 @@ function MainShellScreen({
     settings,
   } = useApp();
   const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
   const newTransactionGate = useNewTransactionGate();
   const { startScan } = useReceiptScans();
   const navTabs = useMemo(() => parseNavTabs(settings.navTabsJson), [settings.navTabsJson]);
@@ -1108,12 +1109,10 @@ function MainShellScreen({
 
   const openAccountEditor = useCallback(
     (params?: { accountId?: string; presetGroupName?: string; presetType?: AccountType }) => {
-      if (!params?.accountId && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) {
-        return;
-      }
+      if (!params?.accountId && !canAddAccount(params?.presetType)) return;
       navigation.navigate('AccountEditor', params);
     },
-    [accounts, checkLimit, navigation],
+    [canAddAccount, navigation],
   );
   const openNewAccount = useCallback(() => {
     openAccountEditor();

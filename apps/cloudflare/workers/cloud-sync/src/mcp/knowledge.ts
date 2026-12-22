@@ -852,7 +852,7 @@ export const topics: Topic[] = [
       'save expense pro',
     ],
     facts: [
-      `On the free plan, new entries are blocked while you have more than ${limits.FREE_MAX_ACCOUNTS} accounts. Savings goals do not count.`,
+      `On the free plan, new entries are blocked while you have more than ${limits.FREE_MAX_ACCOUNTS} accounts. Savings goals and investment accounts do not count.`,
       'The app explains this when you tap the plus. Remove extra accounts or upgrade to Pro. Everything else keeps working.',
       'Automations and notification logging do not add entries in this state either.',
       'In a shared ledger that is active (anyone in it has Pro, owner or member), free members can still add entries.',
@@ -1084,7 +1084,7 @@ export const topics: Topic[] = [
       'Prices from before a split are shown in today units on the chart. A past price is typed as it was on that day.',
       'The Investments tab beside Accounts lists only investments, with their total value, gain, split and Update prices for all of them at once. Its gear, and Investments in Settings, has Show in Accounts: turned off, investments show only on their own tab and still count in Net Assets.',
       'Tap the total card, on the Investments tab or in a portfolio, for Insights: worth over time, cash included, against the money put in or by type, a heatmap where a tile is as big as the investment is worth and green or red by its gain, the gain of each investment, and dividends and interest. It covers the last 365 days; choose 3M, 6M or All, or tap the calendar for your own dates.',
-      'Investment accounts count as Assets in Net Assets and in Asset history, at the last price known in each month. They count toward the free account limit.',
+      `Investment accounts count as Assets in Net Assets and in Asset history, at the last price known in each month. The free plan includes ${limits.FREE_MAX_INVESTMENT_ACCOUNTS} of them, a portfolio or a single investment each, on top of its other accounts. Pro removes the limit.`,
     ],
   },
   {
@@ -1115,7 +1115,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       `The free plan includes ${limits.FREE_MAX_ACCOUNTS} accounts. Pro removes the limit.`,
-      'Debit, credit, loan and investment accounts all count toward the 6. Savings goals do not; they have their own limit of 2 active goals.',
+      `Debit, credit and loan accounts count toward the ${limits.FREE_MAX_ACCOUNTS}. Investment accounts have their own limit of ${limits.FREE_MAX_INVESTMENT_ACCOUNTS}, and savings goals their own limit of ${limits.FREE_MAX_SAVINGS_GOALS} active goals.`,
       'Archived accounts still count. Only deleting an account frees a slot.',
       `Loans also have their own free limit: ${limits.FREE_MAX_LOANS} loan that is not archived.`,
       `If you have more than ${limits.FREE_MAX_ACCOUNTS} accounts on the free plan (for example after Pro ends), new transactions are blocked until you are back to ${limits.FREE_MAX_ACCOUNTS} or fewer, or subscribe. Everything else stays available.`,
@@ -3895,7 +3895,7 @@ export const topics: Topic[] = [
       'upgrade',
     ],
     facts: [
-      'Pro removes the free limits: unlimited accounts, categories, recurring rules, instalment plans, hourly rate entries, albums, items, budget templates, savings goals, loans, receipts, receipt scans, voice entries, split bills, friend groups, currencies and ledgers.',
+      'Pro removes the free limits: unlimited accounts, investment accounts, categories, recurring rules, instalment plans, hourly rate entries, albums, items, budget templates, savings goals, loans, receipts, receipt scans, voice entries, split bills, friend groups, currencies and ledgers.',
       'Pro-only features: Cloud Sync, sharing a ledger (joining is free), App Lock, long-term Trends in Insights, icon packs and custom icons, custom subscription logos, your own card designs, extra app icons, reimbursement tracking, and the tax relief refund estimate and filing summary.',
       'Home screen widgets: 2 on Free, 8 with Pro.',
       'On iPhone, Pro also gives unlimited Apple Pay and screenshot automations, and starting live earnings on a schedule.',
@@ -3919,7 +3919,7 @@ export const topics: Topic[] = [
       'entries per month',
     ],
     facts: [
-      `Free plan: ${limits.FREE_MAX_ACCOUNTS} accounts, ${limits.FREE_MAX_CATEGORIES} categories, ${limits.FREE_MAX_RECURRING_RULES} recurring rules, ${limits.FREE_MAX_WAGE_ENTRIES} hourly rate entries, ${limits.FREE_MAX_INSTALMENT_PLANS} instalment plans being paid at once, 1 ledger.`,
+      `Free plan: ${limits.FREE_MAX_ACCOUNTS} accounts, ${limits.FREE_MAX_INVESTMENT_ACCOUNTS} investment accounts, ${limits.FREE_MAX_CATEGORIES} categories, ${limits.FREE_MAX_RECURRING_RULES} recurring rules, ${limits.FREE_MAX_WAGE_ENTRIES} hourly rate entries, ${limits.FREE_MAX_INSTALMENT_PLANS} instalment plans being paid at once, 1 ledger.`,
       `Free plan: ${limits.FREE_MAX_ALBUMS} albums, ${limits.FREE_MAX_ITEMS} items, ${limits.FREE_MAX_BUDGET_TEMPLATES} budget template, ${limits.FREE_MAX_SAVINGS_GOALS} savings goals, ${limits.FREE_MAX_LOANS} loan, ${limits.FREE_MAX_UNSETTLED_SPLIT_BILLS} unsettled split bills at once, ${limits.FREE_MAX_FRIEND_GROUPS} friend groups.`,
       `Free plan: 2 currencies (your main currency plus ${limits.FREE_MAX_SUBCURRENCIES} sub-currency), ${limits.FREE_MAX_CUSTOM_LOGOS} custom account logos, ${limits.FREE_MAX_CUSTOM_LOGOS} custom item images, ${limits.FREE_MAX_RECEIPTS} receipt images attached in total.`,
       `Free plan lifetime totals: ${limits.FREE_MAX_RECEIPT_SCANS} receipt scans, ${limits.FREE_VOICE_TOTAL_USES} voice entries, ${limits.FREE_MAX_NOTIFICATION_AI_REVIEWS} AI reviews of bank notifications, and on iPhone ${limits.FREE_MAX_AUTO_LOGS} transactions logged by the Apple Pay automation.`,
@@ -4559,7 +4559,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Money2Time is not tied to a country. It works with about 160 currencies and in 24 languages, and needs no bank connection.',
-      'During onboarding, Where does your money live? suggests popular local banks, e-wallets and cards with their logos, and you can switch country there or search for others.',
+      'During onboarding, Where does your money live? suggests popular local banks, e-wallets and cards with their logos, and you can switch country there or search for others. The step after it, Where do you invest?, does the same for brokers, crypto exchanges and funds.',
       'Tax Relief is the only country-specific feature, and covers Malaysia and Singapore only.',
     ],
     tutorials: ['getting-started', 'accounts'],

@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Conditions d'utilisation",
-    "lastUpdated": "Dernière mise à jour : 15 novembre 2026",
+    "lastUpdated": "Dernière mise à jour : 22 décembre 2026",
     "privacyPolicyLabel": "Politique de confidentialité",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Formule gratuite",
             "lists": [
               [
-                "Jusqu'à 5 comptes",
+                "Jusqu'à 6 comptes",
+                "Jusqu'à 3 comptes de placement",
                 "Jusqu'à 9 catégories de dépenses/revenus",
                 "Jusqu'à 5 règles de transactions récurrentes",
                 "Jusqu'à 5 entrées de taux horaire",

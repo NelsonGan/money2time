@@ -16,8 +16,7 @@ import {
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
 import { roundingSlack } from '~/features/investments/lib/investmentMath';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
-import { useProGate } from '~/hooks/useProGate';
+import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
@@ -55,8 +54,8 @@ function MoveForm({
   onClose: () => void;
   onMoved: (all: boolean) => void;
 }) {
-  const { accounts, settings, moveInvestment } = useApp();
-  const { checkLimit } = useProGate();
+  const { settings, moveInvestment } = useApp();
+  const canAddAccount = useNewAccountGate();
   const form = useFormValidation();
   const { portfolios, canBeSingle } = useMoveTargets(view, holding);
   const byValue = holding.unit === 'value';
@@ -85,7 +84,7 @@ function MoveForm({
   const handleSave = () => {
     if (!form.validate(errors) || typed === null) return;
     const single = target === SINGLE;
-    if (single && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
+    if (single && !canAddAccount('investment')) return;
     const all = typed >= position.quantity - slack;
     moveInvestment(holding.id, {
       quantity: Math.min(typed, position.quantity),

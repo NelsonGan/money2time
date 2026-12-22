@@ -178,7 +178,10 @@ import {
 } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { syncTaxReminders } from '~/features/taxRelief/services/taxReminders';
 import type { TaxClaim, TaxProfile } from '~/features/taxRelief/types';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
+import {
+  countAccountsTowardFreeLimit,
+  countInvestmentAccounts,
+} from '~/features/transactions/lib/accountEntryGate';
 import { accountAmountAfterMove } from '~/features/transactions/lib/bulkEdit';
 import {
   pickDefaultAccountId,
@@ -1198,7 +1201,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   /**
    * Finish onboarding. `starterAccounts`, the accounts step's picks, are
    * created when there are any; otherwise `seedDefaultAccounts` adds the
-   * starter set.
+   * starter set. `starterInvestments`, the investments step's picks, come on
+   * top of either.
    */
   completeOnboarding: (options?: CompleteOnboardingOptions) => {
     createdAccounts: number;
@@ -1752,24 +1756,29 @@ function seedMinimalCategoriesIfMissing() {
 interface CompleteOnboardingOptions {
   seedDefaultAccounts?: boolean;
   starterAccounts?: StarterAccountSeed[];
+  starterInvestments?: StarterAccountSeed[];
 }
 
 /**
  * Create the accounts picked in onboarding, in the default set's groups. Like
  * the default set it skips a name that exists and stays inside the free plan.
+ * Investment accounts have a limit and names of their own: Revolut can be both
+ * a wallet and a broker.
  */
 function createStarterAccounts(seeds: StarterAccountSeed[], currency: string) {
-  const groupOrder: string[] = [...ONBOARDING_DEFAULT_GROUPS];
+  const groupOrder: string[] = [...ONBOARDING_DEFAULT_GROUPS, 'Investments'];
+  const seedKey = ({ name, type }: Pick<Account, 'name' | 'type'>) =>
+    `${type === 'investment'}:${accountNameSeedKey(name)}`;
   const existingAccounts = accountsRepository.list();
-  const existing = new Set(existingAccounts.map((account) => accountNameSeedKey(account.name)));
-  let remainingSlots = Math.max(
-    PRO_LIMITS.FREE_MAX_ACCOUNTS - countAccountsTowardFreeLimit(existingAccounts),
-    0,
-  );
+  const existing = new Set(existingAccounts.map(seedKey));
+  let accountSlots = PRO_LIMITS.FREE_MAX_ACCOUNTS - countAccountsTowardFreeLimit(existingAccounts);
+  let investmentSlots =
+    PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS - countInvestmentAccounts(existingAccounts);
   let createdAccounts = 0;
   seeds.forEach((seed) => {
-    if (remainingSlots <= 0) return;
-    const key = accountNameSeedKey(seed.name);
+    const investing = seed.type === 'investment';
+    if ((investing ? investmentSlots : accountSlots) <= 0) return;
+    const key = seedKey(seed);
     if (existing.has(key)) return;
     // A group only when an account goes in it (create() reuses an existing
     // one), at the default set's position.
@@ -1787,7 +1796,8 @@ function createStarterAccounts(seeds: StarterAccountSeed[], currency: string) {
     });
     existing.add(key);
     createdAccounts += 1;
-    remainingSlots -= 1;
+    if (investing) investmentSlots -= 1;
+    else accountSlots -= 1;
   });
   return createdAccounts;
 }
@@ -9423,6 +9433,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } else if (options?.seedDefaultAccounts) {
         const accountCurrency = accountsRepository.list()[0]?.currency ?? preferredCurrency;
         createdAccounts = seedDefaultAccountsIfMissing(accountCurrency);
+        shouldRefreshAccounts = true;
+      }
+
+      if (options?.starterInvestments && options.starterInvestments.length > 0) {
+        createdAccounts += createStarterAccounts(options.starterInvestments, preferredCurrency);
         shouldRefreshAccounts = true;
       }
 

@@ -76,7 +76,7 @@ const en = {
     voice_unavailable_title: 'Voice entry unavailable',
     voice_unavailable_message: "This device doesn't support voice input.",
     over_account_limit_message:
-      'You have {{active}} active accounts. To add transactions for free, keep {{count}} or fewer active accounts. Remove extras, or subscribe to Pro. Other actions remain available.',
+      "You have {{active}} active accounts. To add transactions for free, keep {{count}} or fewer active accounts. Remove extras, or subscribe to Pro. Other actions remain available. Investments and goals don't count.",
     quick_title: 'Quick entry',
     quick_subtitle: 'Fast keypad entry',
     full_title: 'Full entry',
@@ -843,6 +843,12 @@ const en = {
       add_other: 'Add {{count}} accounts',
       add_typed: 'Add "{{name}}"',
       skip: 'Skip, use starter accounts',
+    },
+    investments: {
+      title: 'Where do you invest?',
+      search_placeholder: 'Search brokers and exchanges',
+      section_brokers: 'Brokers',
+      section_funds: 'Funds and retirement',
     },
     automations: {
       title: 'Let it log for you',
@@ -2751,6 +2757,7 @@ const en = {
     free_title: 'Free',
     pro_title: 'Pro',
     accounts_label: 'Accounts',
+    investment_accounts_label: 'Investment accounts',
     categories_label: 'Categories',
     recurring_label: 'Recurring',
     instalments_label: 'Instalment plans',
@@ -2840,6 +2847,8 @@ const en = {
     cancel_subscription_note:
       'To cancel your subscription, you will be redirected to your device subscription settings.',
     limit_reached_title: 'Free plan limit reached',
+    limit_investment_accounts:
+      'You can have up to {{count}} investment accounts on the free plan. Upgrade to Pro for unlimited.',
     limit_accounts:
       'You can have up to {{count}} accounts on the free plan. Upgrade to Pro for unlimited.',
     limit_categories:

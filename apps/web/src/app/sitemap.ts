@@ -33,7 +33,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "find-a-transaction": "2026-12-06",
   "find-your-way-around": "2026-12-22",
   "fix-a-balance": "2026-12-06",
-  "getting-started": "2026-12-06",
+  "getting-started": "2026-12-22",
   "import-data": "2026-12-06",
   insights: "2026-12-06",
   "instalment-plans": "2026-12-06",
@@ -115,7 +115,7 @@ const routes: Route[] = [
   {
     path: "/terms",
     changeFrequency: "yearly",
-    lastModified: "2026-11-15",
+    lastModified: "2026-12-22",
     priority: 0.3,
   },
   {

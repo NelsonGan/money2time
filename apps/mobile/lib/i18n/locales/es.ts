@@ -77,7 +77,7 @@ const es = {
     voice_unavailable_title: 'Entrada de voz no disponible',
     voice_unavailable_message: 'Este dispositivo no admite entrada de voz.',
     over_account_limit_message:
-      'Tienes {{active}} cuentas activas. Para añadir transacciones gratis, mantén {{count}} cuentas activas o menos. Elimina las demás, o suscríbete a Pro. Las demás acciones siguen disponibles.',
+      'Tienes {{active}} cuentas activas. Para añadir transacciones gratis, mantén {{count}} cuentas activas o menos. Elimina las demás, o suscríbete a Pro. Las demás acciones siguen disponibles. Las inversiones y las metas no cuentan.',
     quick_title: 'Entrada rápida',
     quick_subtitle: 'Añade rápido con el teclado',
     full_title: 'Entrada completa',
@@ -864,6 +864,12 @@ const es = {
       add_other: 'Añadir {{count}} cuentas',
       add_typed: 'Añadir "{{name}}"',
       skip: 'Omitir, usar cuentas iniciales',
+    },
+    investments: {
+      title: '¿Dónde inviertes?',
+      search_placeholder: 'Buscar brókeres y exchanges',
+      section_brokers: 'Brókeres',
+      section_funds: 'Fondos y jubilación',
     },
     automations: {
       title: 'Deja que registre por ti',
@@ -2794,6 +2800,7 @@ const es = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Cuentas',
+    investment_accounts_label: 'Cuentas de inversión',
     categories_label: 'Categorías',
     recurring_label: 'Recurrentes',
     instalments_label: 'Planes de cuotas',
@@ -2884,6 +2891,8 @@ const es = {
     cancel_subscription_note:
       'Para cancelar tu suscripción, serás redirigido a los ajustes de suscripción de tu dispositivo.',
     limit_reached_title: 'Límite del plan gratuito alcanzado',
+    limit_investment_accounts:
+      'Puedes tener hasta {{count}} cuentas de inversión en el plan gratuito. Actualiza a Pro para acceso ilimitado.',
     limit_accounts:
       'Puedes tener hasta {{count}} cuentas en el plan gratuito. Actualiza a Pro para acceso ilimitado.',
     limit_categories:

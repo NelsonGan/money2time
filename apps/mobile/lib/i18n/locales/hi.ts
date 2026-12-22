@@ -75,7 +75,7 @@ const hi = {
     voice_unavailable_title: 'आवाज़ से प्रविष्टि उपलब्ध नहीं',
     voice_unavailable_message: 'यह डिवाइस वॉइस इनपुट का समर्थन नहीं करता।',
     over_account_limit_message:
-      'आपके पास {{active}} सक्रिय खाते हैं। मुफ़्त में लेन-देन जोड़ने के लिए अधिकतम {{count}} सक्रिय खाते रखें। अतिरिक्त खाते हटाएँ, या Pro की सदस्यता लें। अन्य काम उपलब्ध रहेंगे।',
+      'आपके पास {{active}} सक्रिय खाते हैं। मुफ़्त में लेन-देन जोड़ने के लिए अधिकतम {{count}} सक्रिय खाते रखें। अतिरिक्त खाते हटाएँ, या Pro की सदस्यता लें। अन्य काम उपलब्ध रहेंगे। निवेश और लक्ष्य इसमें नहीं गिने जाते।',
     quick_title: 'त्वरित प्रविष्टि',
     quick_subtitle: 'कीपैड से तेज़ी से जोड़ें',
     full_title: 'पूर्ण प्रविष्टि',
@@ -861,6 +861,12 @@ const hi = {
       add_other: '{{count}} खाते जोड़ें',
       add_typed: '"{{name}}" जोड़ें',
       skip: 'छोड़ें, शुरुआती खाते इस्तेमाल करें',
+    },
+    investments: {
+      title: 'आप कहाँ निवेश करते हैं?',
+      search_placeholder: 'ब्रोकर और एक्सचेंज खोजें',
+      section_brokers: 'ब्रोकर',
+      section_funds: 'फ़ंड और रिटायरमेंट',
     },
     automations: {
       title: 'इसे आपके लिए दर्ज करने दें',
@@ -2769,6 +2775,7 @@ const hi = {
     free_title: 'मुफ़्त',
     pro_title: 'Pro',
     accounts_label: 'खाते',
+    investment_accounts_label: 'निवेश खाते',
     categories_label: 'श्रेणियां',
     recurring_label: 'आवर्ती',
     instalments_label: 'किस्त प्लान',
@@ -2858,6 +2865,8 @@ const hi = {
     cancel_subscription_note:
       'सदस्यता रद्द करने के लिए आपको डिवाइस सदस्यता सेटिंग्स पर भेजा जाएगा।',
     limit_reached_title: 'मुफ़्त प्लान की सीमा पूरी हो गई',
+    limit_investment_accounts:
+      'मुफ़्त प्लान में अधिकतम {{count}} निवेश खाते हो सकते हैं। असीमित के लिए Pro में अपग्रेड करें।',
     limit_accounts:
       'मुफ़्त प्लान में अधिकतम {{count}} खाते हो सकते हैं। असीमित के लिए Pro में अपग्रेड करें।',
     limit_categories:

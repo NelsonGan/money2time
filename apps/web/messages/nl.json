@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Gebruiksvoorwaarden",
-    "lastUpdated": "Laatst bijgewerkt: 15 november 2026",
+    "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
     "privacyPolicyLabel": "Privacybeleid",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gratis abonnement",
             "lists": [
               [
-                "Maximaal 5 rekeningen",
+                "Maximaal 6 rekeningen",
+                "Maximaal 3 beleggingsrekeningen",
                 "Maximaal 9 uitgaven-/inkomstencategorieën",
                 "Maximaal 5 regels voor terugkerende transacties",
                 "Maximaal 5 uurtariefvermeldingen",

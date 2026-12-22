@@ -74,7 +74,7 @@ const id = {
     voice_unavailable_title: 'Entri suara tidak tersedia',
     voice_unavailable_message: 'Perangkat ini tidak mendukung input suara.',
     over_account_limit_message:
-      'Anda memiliki {{active}} akun aktif. Untuk menambahkan transaksi secara gratis, pertahankan maksimal {{count}} akun aktif. Hapus yang berlebih, atau berlangganan Pro. Tindakan lain tetap tersedia.',
+      'Anda memiliki {{active}} akun aktif. Untuk menambahkan transaksi secara gratis, pertahankan maksimal {{count}} akun aktif. Hapus yang berlebih, atau berlangganan Pro. Tindakan lain tetap tersedia. Investasi dan target tidak dihitung.',
     quick_title: 'Entri cepat',
     quick_subtitle: 'Tambah cepat dengan keypad',
     full_title: 'Entri lengkap',
@@ -862,6 +862,12 @@ const id = {
       add_other: 'Tambah {{count}} akun',
       add_typed: 'Tambah "{{name}}"',
       skip: 'Lewati, pakai akun awal',
+    },
+    investments: {
+      title: 'Di mana kamu berinvestasi?',
+      search_placeholder: 'Cari broker dan bursa kripto',
+      section_brokers: 'Broker',
+      section_funds: 'Reksa dana dan pensiun',
     },
     automations: {
       title: 'Biar tercatat otomatis',
@@ -2793,6 +2799,7 @@ const id = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Akun',
+    investment_accounts_label: 'Akun investasi',
     categories_label: 'Kategori',
     recurring_label: 'Berulang',
     instalments_label: 'Rencana cicilan',
@@ -2883,6 +2890,8 @@ const id = {
     cancel_subscription_note:
       'Untuk membatalkan langganan, kamu akan diarahkan ke pengaturan langganan perangkatmu.',
     limit_reached_title: 'Batas paket gratis tercapai',
+    limit_investment_accounts:
+      'Kamu bisa memiliki hingga {{count}} akun investasi di paket gratis. Upgrade ke Pro untuk tanpa batas.',
     limit_accounts:
       'Kamu bisa memiliki hingga {{count}} akun di paket gratis. Upgrade ke Pro untuk tanpa batas.',
     limit_categories:

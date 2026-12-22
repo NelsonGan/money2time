@@ -76,7 +76,7 @@ const nb = {
     voice_unavailable_title: 'Taleregistrering utilgjengelig',
     voice_unavailable_message: 'Denne enheten støtter ikke taleinndata.',
     over_account_limit_message:
-      'Du har {{active}} aktive kontoer. For å legge til transaksjoner gratis må du ha høyst {{count}} aktive kontoer. Fjern de ekstra, eller abonner på Pro. Andre handlinger er fortsatt tilgjengelige.',
+      'Du har {{active}} aktive kontoer. For å legge til transaksjoner gratis må du ha høyst {{count}} aktive kontoer. Fjern de ekstra, eller abonner på Pro. Andre handlinger er fortsatt tilgjengelige. Investeringer og mål teller ikke med.',
     quick_title: 'Hurtigregistrering',
     quick_subtitle: 'Legg til raskt med tastaturet',
     full_title: 'Full registrering',
@@ -863,6 +863,12 @@ const nb = {
       add_other: 'Legg til {{count}} kontoer',
       add_typed: 'Legg til «{{name}}»',
       skip: 'Hopp over, bruk startkontoer',
+    },
+    investments: {
+      title: 'Hvor investerer du?',
+      search_placeholder: 'Søk etter meglere og børser',
+      section_brokers: 'Meglere',
+      section_funds: 'Fond og pensjon',
     },
     automations: {
       title: 'La den føre for deg',
@@ -2782,6 +2788,7 @@ const nb = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Kontoer',
+    investment_accounts_label: 'Investeringskontoer',
     categories_label: 'Kategorier',
     recurring_label: 'Gjentakende',
     instalments_label: 'Avdragsplaner',
@@ -2871,6 +2878,8 @@ const nb = {
     cancel_subscription_note:
       'For å avslutte abonnementet ditt, videresendes du til enhetens abonnementsinnstillinger.',
     limit_reached_title: 'Grensen i gratisplanen er nådd',
+    limit_investment_accounts:
+      'Du kan ha opptil {{count}} investeringskontoer på gratisplanen. Oppgrader til Pro for ubegrenset.',
     limit_accounts:
       'Du kan ha opptil {{count}} kontoer på gratisplanen. Oppgrader til Pro for ubegrenset.',
     limit_categories:

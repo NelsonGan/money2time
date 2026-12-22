@@ -76,7 +76,7 @@ const ja = {
     voice_unavailable_title: '音声入力を利用できません',
     voice_unavailable_message: 'このデバイスは音声入力に対応していません。',
     over_account_limit_message:
-      'アクティブな口座が{{active}}件あります。無料で取引を追加するには、アクティブな口座を{{count}}件以下にしてください。余分な口座を削除するか、Proに登録してください。その他の操作は引き続き利用できます。',
+      'アクティブな口座が{{active}}件あります。無料で取引を追加するには、アクティブな口座を{{count}}件以下にしてください。余分な口座を削除するか、Proに登録してください。その他の操作は引き続き利用できます。投資口座と目標は数に含まれません。',
     quick_title: 'クイック入力',
     quick_subtitle: 'キーパッドで手早く追加',
     full_title: 'フル入力',
@@ -863,6 +863,12 @@ const ja = {
       add_other: '{{count}}件の口座を追加',
       add_typed: '「{{name}}」を追加',
       skip: 'スキップして標準の口座を使う',
+    },
+    investments: {
+      title: 'どこで投資していますか？',
+      search_placeholder: '証券会社・取引所を検索',
+      section_brokers: '証券会社',
+      section_funds: '投資信託・年金',
     },
     automations: {
       title: '自動で記録',
@@ -2767,6 +2773,7 @@ const ja = {
     free_title: '無料',
     pro_title: 'Pro',
     accounts_label: '口座',
+    investment_accounts_label: '投資口座',
     categories_label: 'カテゴリ',
     recurring_label: '定期取引',
     instalments_label: '分割払い',
@@ -2855,6 +2862,8 @@ const ja = {
     cancel_subscription_note:
       'サブスクリプションをキャンセルするには、端末のサブスクリプション設定に移動します。',
     limit_reached_title: '無料プランの上限に達しました',
+    limit_investment_accounts:
+      '無料プランでは投資口座は最大 {{count}} 口座まで。無制限は Pro にアップグレードしてください。',
     limit_accounts:
       '無料プランでは最大 {{count}} 口座まで。無制限は Pro にアップグレードしてください。',
     limit_categories:

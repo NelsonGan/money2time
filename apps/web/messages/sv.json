@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Användarvillkor",
-    "lastUpdated": "Senast uppdaterad: 15 november 2026",
+    "lastUpdated": "Senast uppdaterad: 22 december 2026",
     "privacyPolicyLabel": "Integritetspolicy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gratisplan",
             "lists": [
               [
-                "Upp till 5 konton",
+                "Upp till 6 konton",
+                "Upp till 3 investeringskonton",
                 "Upp till 9 utgifts-/inkomstkategorier",
                 "Upp till 5 regler för återkommande transaktioner",
                 "Upp till 5 poster för timlön",

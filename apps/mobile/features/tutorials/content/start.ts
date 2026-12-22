@@ -26,7 +26,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'getting-started-4',
         title: 'Pick your accounts',
-        body: 'Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead.',
+        body: 'Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead. The next page does the same for where you invest.',
       },
       {
         image: 'getting-started-5',

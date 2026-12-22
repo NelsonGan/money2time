@@ -38,9 +38,8 @@ import {
 import { priceCurrencies } from '~/features/investments/lib/priceCurrency';
 import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
-import { useProGate } from '~/hooks/useProGate';
+import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -107,7 +106,7 @@ function EditorForm({
     updateInvestment,
     deleteInvestment,
   } = useApp();
-  const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
   const themeColors = useThemeColors();
   const form = useFormValidation();
   const asset = useMemo(() => INVESTMENT_ASSETS.find((item) => item.id === assetId), [assetId]);
@@ -216,7 +215,7 @@ function EditorForm({
       return;
     }
     if (typedWorth === null || typedCost === null) return;
-    if (!account && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
+    if (!account && !canAddAccount('investment')) return;
     // Tracked by its worth, it holds the money put in, then what that came to.
     const trade = byValue
       ? { quantity: typedCost, price: 1 }

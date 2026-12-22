@@ -1,5 +1,6 @@
 import {
   countAccountsTowardFreeLimit,
+  countInvestmentAccounts,
   isNewTransactionBlockedByAccounts,
 } from '~/features/transactions/lib/accountEntryGate';
 import type { Account } from '~/types';
@@ -49,6 +50,23 @@ describe('new transaction account gate', () => {
     expect(countAccountsTowardFreeLimit(accounts)).toBe(4);
     expect(countAccountsTowardFreeLimit([...accounts, account('fifth')])).toBe(5);
     expect(countAccountsTowardFreeLimit([...accounts, account('fifth'), account('sixth')])).toBe(6);
+  });
+
+  it('counts investment accounts apart from the others', () => {
+    const accounts = [
+      ...Array.from({ length: 6 }, (_, index) => account(`bank-${index}`)),
+      ...Array.from({ length: 4 }, (_, index) =>
+        account(`broker-${index}`, { type: 'investment' }),
+      ),
+      account('sold', { type: 'investment', deletedAt: '2026-09-01T00:00:00.000Z' }),
+    ];
+
+    expect(countAccountsTowardFreeLimit(accounts)).toBe(6);
+    expect(countInvestmentAccounts(accounts)).toBe(4);
+    // Over the investment limit, transactions stay open.
+    expect(isNewTransactionBlockedByAccounts(false, countAccountsTowardFreeLimit(accounts))).toBe(
+      false,
+    );
   });
 
   it('does not block a new transaction when goals sit beside six regular accounts', () => {

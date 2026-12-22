@@ -77,7 +77,7 @@ const it = {
     voice_unavailable_title: 'Inserimento vocale non disponibile',
     voice_unavailable_message: 'Questo dispositivo non supporta l’input vocale.',
     over_account_limit_message:
-      'Hai {{active}} conti attivi. Per aggiungere transazioni gratis, mantieni al massimo {{count}} conti attivi. Rimuovi quelli in eccesso, oppure abbonati a Pro. Le altre azioni restano disponibili.',
+      'Hai {{active}} conti attivi. Per aggiungere transazioni gratis, mantieni al massimo {{count}} conti attivi. Rimuovi quelli in eccesso, oppure abbonati a Pro. Le altre azioni restano disponibili. Investimenti e obiettivi non contano.',
     quick_title: 'Inserimento rapido',
     quick_subtitle: 'Aggiungi al volo col tastierino',
     full_title: 'Inserimento completo',
@@ -864,6 +864,12 @@ const it = {
       add_other: 'Aggiungi {{count}} conti',
       add_typed: 'Aggiungi "{{name}}"',
       skip: 'Salta, usa i conti iniziali',
+    },
+    investments: {
+      title: 'Dove investi?',
+      search_placeholder: 'Cerca broker ed exchange',
+      section_brokers: 'Broker',
+      section_funds: 'Fondi e pensione',
     },
     automations: {
       title: 'Lascia che registri per te',
@@ -2790,6 +2796,7 @@ const it = {
     free_title: 'Gratuito',
     pro_title: 'Pro',
     accounts_label: 'Conti',
+    investment_accounts_label: 'Conti di investimento',
     categories_label: 'Categorie',
     recurring_label: 'Ricorrenti',
     instalments_label: 'Piani a rate',
@@ -2879,6 +2886,8 @@ const it = {
     cancel_subscription_note:
       "Per annullare l'abbonamento, verrai reindirizzato alle impostazioni abbonamento del dispositivo.",
     limit_reached_title: 'Limite piano gratuito raggiunto',
+    limit_investment_accounts:
+      'Puoi avere fino a {{count}} conti di investimento nel piano gratuito. Passa a Pro per averne illimitati.',
     limit_accounts:
       'Puoi avere fino a {{count}} conti nel piano gratuito. Passa a Pro per averne illimitati.',
     limit_categories:

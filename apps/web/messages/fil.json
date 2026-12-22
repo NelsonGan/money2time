@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Mga Tuntunin ng Paggamit",
-    "lastUpdated": "Huling na-update: Nobyembre 15, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 22, 2026",
     "privacyPolicyLabel": "Patakaran sa Privacy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Free na Plano",
             "lists": [
               [
-                "Hanggang 5 account",
+                "Hanggang 6 account",
+                "Hanggang 3 investment account",
                 "Hanggang 9 na expense/income categories",
                 "Hanggang 5 recurring transaction rules",
                 "Hanggang 5 hourly rate entries",

@@ -77,7 +77,7 @@ const sv = {
     voice_unavailable_title: 'Röstinmatning ej tillgänglig',
     voice_unavailable_message: 'Den här enheten stöder inte röstinmatning.',
     over_account_limit_message:
-      'Du har {{active}} aktiva konton. För att lägga till transaktioner gratis behöver du högst {{count}} aktiva konton. Ta bort de extra, eller prenumerera på Pro. Andra åtgärder är fortfarande tillgängliga.',
+      'Du har {{active}} aktiva konton. För att lägga till transaktioner gratis behöver du högst {{count}} aktiva konton. Ta bort de extra, eller prenumerera på Pro. Andra åtgärder är fortfarande tillgängliga. Investeringar och mål räknas inte.',
     quick_title: 'Snabb inmatning',
     quick_subtitle: 'Lägg till snabbt med knappsatsen',
     full_title: 'Fullständig inmatning',
@@ -863,6 +863,12 @@ const sv = {
       add_other: 'Lägg till {{count}} konton',
       add_typed: 'Lägg till "{{name}}"',
       skip: 'Hoppa över, använd startkonton',
+    },
+    investments: {
+      title: 'Var investerar du?',
+      search_placeholder: 'Sök mäklare och börser',
+      section_brokers: 'Mäklare',
+      section_funds: 'Fonder och pension',
     },
     automations: {
       title: 'Låt den logga åt dig',
@@ -2784,6 +2790,7 @@ const sv = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Konton',
+    investment_accounts_label: 'Investeringskonton',
     categories_label: 'Kategorier',
     recurring_label: 'Återkommande',
     instalments_label: 'Avbetalningsplaner',
@@ -2873,6 +2880,8 @@ const sv = {
     cancel_subscription_note:
       'För att avsluta din prenumeration omdirigeras du till enhetens prenumerationsinställningar.',
     limit_reached_title: 'Gratisplanens gräns nådd',
+    limit_investment_accounts:
+      'Du kan ha upp till {{count}} investeringskonton på gratisplanen. Uppgradera till Pro för obegränsat.',
     limit_accounts:
       'Du kan ha upp till {{count}} konton på gratisplanen. Uppgradera till Pro för obegränsat.',
     limit_categories:

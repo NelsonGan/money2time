@@ -76,7 +76,7 @@ const tr = {
     voice_unavailable_title: 'Sesli giriş kullanılamıyor',
     voice_unavailable_message: 'Bu cihaz sesli girişi desteklemiyor.',
     over_account_limit_message:
-      '{{active}} etkin hesabınız var. Ücretsiz işlem eklemek için en fazla {{count}} etkin hesap tutun. Fazla hesapları kaldırın ya da Pro aboneliği alın. Diğer işlemler kullanılabilir.',
+      '{{active}} etkin hesabınız var. Ücretsiz işlem eklemek için en fazla {{count}} etkin hesap tutun. Fazla hesapları kaldırın ya da Pro aboneliği alın. Diğer işlemler kullanılabilir. Yatırımlar ve hedefler sayılmaz.',
     quick_title: 'Hızlı giriş',
     quick_subtitle: 'Tuş takımıyla hızlıca ekle',
     full_title: 'Tam giriş',
@@ -862,6 +862,12 @@ const tr = {
       add_other: '{{count}} hesap ekle',
       add_typed: '"{{name}}" ekle',
       skip: 'Atla, başlangıç hesaplarını kullan',
+    },
+    investments: {
+      title: 'Nerede yatırım yapıyorsun?',
+      search_placeholder: 'Aracı kurum ve borsa ara',
+      section_brokers: 'Aracı kurumlar',
+      section_funds: 'Fonlar ve emeklilik',
     },
     automations: {
       title: 'Sizin yerinize kaydetsin',
@@ -2791,6 +2797,7 @@ const tr = {
     free_title: 'Ücretsiz',
     pro_title: 'Pro',
     accounts_label: 'Hesaplar',
+    investment_accounts_label: 'Yatırım hesapları',
     categories_label: 'Kategoriler',
     recurring_label: 'Tekrarlayan',
     instalments_label: 'Taksit planları',
@@ -2880,6 +2887,8 @@ const tr = {
     cancel_subscription_note:
       'Aboneliğinizi iptal etmek için cihazınızın abonelik ayarlarına yönlendirileceksiniz.',
     limit_reached_title: 'Ücretsiz plan sınırına ulaşıldı',
+    limit_investment_accounts:
+      "Ücretsiz planda en fazla {{count}} yatırım hesabı oluşturabilirsiniz. Sınırsız için Pro'ya yükseltin.",
     limit_accounts:
       "Ücretsiz planda en fazla {{count}} hesap oluşturabilirsiniz. Sınırsız için Pro'ya yükseltin.",
     limit_categories:

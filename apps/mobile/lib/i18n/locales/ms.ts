@@ -75,7 +75,7 @@ const ms = {
     voice_unavailable_title: 'Kemasukan suara tidak tersedia',
     voice_unavailable_message: 'Peranti ini tidak menyokong input suara.',
     over_account_limit_message:
-      'Anda mempunyai {{active}} akaun aktif. Untuk menambah transaksi secara percuma, kekalkan paling banyak {{count}} akaun aktif. Buang yang berlebihan, atau langgan Pro. Tindakan lain masih tersedia.',
+      'Anda mempunyai {{active}} akaun aktif. Untuk menambah transaksi secara percuma, kekalkan paling banyak {{count}} akaun aktif. Buang yang berlebihan, atau langgan Pro. Tindakan lain masih tersedia. Pelaburan dan matlamat tidak dikira.',
     quick_title: 'Kemasukan pantas',
     quick_subtitle: 'Tambah cepat dengan pad kekunci',
     full_title: 'Kemasukan penuh',
@@ -864,6 +864,12 @@ const ms = {
       add_other: 'Tambah {{count}} akaun',
       add_typed: 'Tambah "{{name}}"',
       skip: 'Langkau, guna akaun permulaan',
+    },
+    investments: {
+      title: 'Di mana anda melabur?',
+      search_placeholder: 'Cari broker dan bursa kripto',
+      section_brokers: 'Broker',
+      section_funds: 'Dana dan persaraan',
     },
     automations: {
       title: 'Biar ia merekod untuk anda',
@@ -2796,6 +2802,7 @@ const ms = {
     free_title: 'Percuma',
     pro_title: 'Pro',
     accounts_label: 'Akaun',
+    investment_accounts_label: 'Akaun pelaburan',
     categories_label: 'Kategori',
     recurring_label: 'Berulang',
     instalments_label: 'Pelan ansuran',
@@ -2887,6 +2894,8 @@ const ms = {
     cancel_subscription_note:
       'Untuk batal langganan, anda akan diarahkan ke tetapan langganan peranti anda.',
     limit_reached_title: 'Had pelan percuma dicapai',
+    limit_investment_accounts:
+      'Anda boleh mempunyai sehingga {{count}} akaun pelaburan dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
     limit_accounts:
       'Anda boleh mempunyai sehingga {{count}} akaun dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
     limit_categories:

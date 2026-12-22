@@ -74,7 +74,7 @@ const zh = {
     voice_unavailable_title: '语音输入不可用',
     voice_unavailable_message: '此设备不支持语音输入。',
     over_account_limit_message:
-      '你有 {{active}} 个活跃账户。免费添加交易时，活跃账户不能超过 {{count}} 个。移除多余账户，或订阅 Pro。其他操作仍可使用。',
+      '你有 {{active}} 个活跃账户。免费添加交易时，活跃账户不能超过 {{count}} 个。移除多余账户，或订阅 Pro。其他操作仍可使用。投资账户和目标不计入。',
     quick_title: '快速录入',
     quick_subtitle: '用数字键盘快速添加',
     full_title: '完整录入',
@@ -835,6 +835,12 @@ const zh = {
       add_other: '添加 {{count}} 个账户',
       add_typed: '添加“{{name}}”',
       skip: '跳过，使用默认账户',
+    },
+    investments: {
+      title: '你在哪里投资？',
+      search_placeholder: '搜索券商和交易所',
+      section_brokers: '券商',
+      section_funds: '基金与养老金',
     },
     automations: {
       title: '让它替你记账',
@@ -2672,6 +2678,7 @@ const zh = {
     free_title: '免费版',
     pro_title: 'Pro',
     accounts_label: '账户',
+    investment_accounts_label: '投资账户',
     categories_label: '分类',
     recurring_label: '定期交易',
     instalments_label: '分期付款',
@@ -2755,6 +2762,7 @@ const zh = {
     not_now: '暂不',
     cancel_subscription_note: '如需取消订阅，你将跳转到设备的订阅设置。',
     limit_reached_title: '已达到免费版上限',
+    limit_investment_accounts: '免费版最多可创建 {{count}} 个投资账户。升级到 Pro 即可不限数量。',
     limit_accounts: '免费版最多可创建 {{count}} 个账户。升级到 Pro 即可不限数量。',
     limit_categories: '免费版最多可创建 {{count}} 个分类。升级到 Pro 即可不限数量。',
     limit_recurring: '免费版最多可创建 {{count}} 条定期规则。升级到 Pro 即可不限数量。',

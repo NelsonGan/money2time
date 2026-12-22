@@ -440,6 +440,11 @@ function useCompareRows(voiceSupported: boolean): CompareRow[] {
         pro: UNLIMITED,
       },
       {
+        label: I18n.t('pro.investment_accounts_label'),
+        free: String(PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS),
+        pro: UNLIMITED,
+      },
+      {
         label: I18n.t('pro.categories_label'),
         free: String(PRO_LIMITS.FREE_MAX_CATEGORIES),
         pro: UNLIMITED,

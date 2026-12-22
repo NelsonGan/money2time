@@ -20,7 +20,7 @@ export const MAX_STARTER_ACCOUNTS = 5;
 /** The slug of the bucket of international brands (PayPal, Wise, Visa...). */
 export const GLOBAL_COUNTRY = 'global';
 
-export type StarterKind = 'cash' | 'wallet' | 'bank' | 'card';
+export type StarterKind = 'cash' | 'wallet' | 'bank' | 'card' | 'investment';
 
 interface CountryStarters {
   wallets: readonly string[];
@@ -604,7 +604,7 @@ export function resolveStarterCountry({
   return GLOBAL_COUNTRY;
 }
 
-function resolveLogos(country: string, entries: readonly string[]): AccountLogoMeta[] {
+export function resolveLogos(country: string, entries: readonly string[]): AccountLogoMeta[] {
   const logos: AccountLogoMeta[] = [];
   const seen = new Set<string>();
   for (const entry of entries) {
@@ -618,7 +618,7 @@ function resolveLogos(country: string, entries: readonly string[]): AccountLogoM
 }
 
 export interface StarterSection {
-  kind: Exclude<StarterKind, 'cash'>;
+  kind: Exclude<StarterKind, 'cash' | 'investment'>;
   logos: AccountLogoMeta[];
 }
 
@@ -655,7 +655,7 @@ const CARD_LOGO_IDS = listedIds((starters) => starters.cards);
  * What a logo found by search becomes: a wallet when it is one on some list,
  * a card when it is only ever a card (JCB, Visa, Nexi), else a bank.
  */
-export function starterKindForLogo(logoId: string): Exclude<StarterKind, 'cash'> {
+export function starterKindForLogo(logoId: string): StarterSection['kind'] {
   if (WALLET_LOGO_IDS.has(logoId)) return 'wallet';
   if (CARD_LOGO_IDS.has(logoId) && !BANK_LOGO_IDS.has(logoId)) return 'card';
   return 'bank';
@@ -663,7 +663,7 @@ export function starterKindForLogo(logoId: string): Exclude<StarterKind, 'cash'>
 
 export interface StarterSelection {
   kind: StarterKind;
-  /** Null for cash and for a bank typed by name that has no logo. */
+  /** Null for cash and for one typed by name that has no logo. */
   logoId: string | null;
   /** The brand's name, or what the user typed. */
   name: string;
@@ -682,30 +682,40 @@ export function starterSelectionKey(selection: StarterSelection) {
   return selection.kind === 'card' ? `card:${name}` : `account:${name}`;
 }
 
-/** The account groups the starter accounts go in; the same ones the default set uses. */
-const STARTER_GROUP_BY_KIND: Record<StarterKind, 'Cash' | 'Bank Accounts' | 'Credit Cards'> = {
+/** The account groups the starter accounts go in; all but the last are the default set's. */
+const STARTER_GROUP_BY_KIND = {
   cash: 'Cash',
   wallet: 'Cash',
   bank: 'Bank Accounts',
   card: 'Credit Cards',
-};
+  investment: 'Investments',
+} as const satisfies Record<StarterKind, string>;
+
+const STARTER_TYPE_BY_KIND = {
+  cash: 'debit',
+  wallet: 'debit',
+  bank: 'debit',
+  card: 'credit',
+  investment: 'investment',
+} as const satisfies Record<StarterKind, AccountType>;
 
 export interface StarterAccountSeed {
   name: string;
-  type: Extract<AccountType, 'debit' | 'credit'>;
+  type: Extract<AccountType, 'debit' | 'credit' | 'investment'>;
   accountGroup: string;
   logoId: string | null;
 }
 
 /**
- * The accounts to create for what was picked, in the order picked, at most
- * MAX_STARTER_ACCOUNTS. Cash takes `names.cash`, in the language the user
+ * The accounts to create for what one step picked, in the order picked, at
+ * most `max`. Cash takes `names.cash`, in the language the user
  * finished in, and a card is named "<brand> Card" through `names.card`, so a
  * bank and its card can both be picked without clashing.
  */
 export function starterAccountSeeds(
   selections: readonly StarterSelection[],
   names: { cash: string; card: (brand: string) => string },
+  max: number = MAX_STARTER_ACCOUNTS,
 ): StarterAccountSeed[] {
   const seen = new Set<string>();
   const seeds: StarterAccountSeed[] = [];
@@ -717,11 +727,11 @@ export function starterAccountSeeds(
     if (!brand) continue;
     seeds.push({
       name: selection.kind === 'card' ? names.card(brand) : brand,
-      type: selection.kind === 'card' ? 'credit' : 'debit',
+      type: STARTER_TYPE_BY_KIND[selection.kind],
       accountGroup: STARTER_GROUP_BY_KIND[selection.kind],
       logoId: selection.logoId,
     });
-    if (seeds.length >= MAX_STARTER_ACCOUNTS) break;
+    if (seeds.length >= max) break;
   }
   return seeds;
 }

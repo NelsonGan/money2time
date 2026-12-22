@@ -120,12 +120,12 @@ import {
   MONTH_PAGER_TOTAL_SLOTS,
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { AddTransactionScreen, EditTransactionScreen } from '~/features/transactions/screens';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useIndexedScrollToTopRefs } from '~/hooks/useIndexedScrollToTopRefs';
 import { useMonthPager } from '~/hooks/useMonthPager';
+import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
@@ -2324,6 +2324,7 @@ export function AccountEditorScreen({
   } = useApp();
   const { accountBalances } = useTransactions();
   const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
 
   const account = accountId ? (accounts.find((a) => a.id === accountId) ?? null) : null;
   const accountBalance = accountBalances.find((b) => b.accountId === account?.id);
@@ -2337,7 +2338,7 @@ export function AccountEditorScreen({
         // Gate at save time rather than at the "add" tap, because the type is
         // chosen inside this editor and the editor is now reachable directly
         // from the accounts header as well as from a group card.
-        if (!checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
+        if (!canAddAccount(input.type)) return;
         if (input.type === 'loan') {
           const activeLoanCount = accounts.filter(
             (a) => a.type === 'loan' && a.loanArchivedAt == null,
@@ -2662,6 +2663,7 @@ export function AccountEditorScreen({
       account,
       accounts,
       changeAccountCurrency,
+      canAddAccount,
       checkLimit,
       setAccountArchived,
       setLoanArchived,
@@ -2692,14 +2694,16 @@ export function AccountEditorScreen({
       account={account}
       onAddSoloInvestment={
         onAddSoloInvestment &&
-        ((group) =>
+        ((group) => {
+          if (!canAddAccount('investment')) return;
           onAddSoloInvestment(
             // Its own form has no group to pick, so it joins the other investments.
             group ??
               accounts.find((item) => item.type === 'investment' && item.accountGroup)
                 ?.accountGroup ??
               null,
-          ))
+          );
+        })
       }
       isSoloInvestment={account !== null && soloHoldingOf(account.id, investmentHoldings) !== null}
       presetGroupName={presetGroupName}
@@ -3504,7 +3508,7 @@ export function AccountsScreen({
   } = useApp();
   const monthCycle = monthCycleOf(settings);
   const { accountBalances, transactions } = useTransactions();
-  const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
   const investmentMoney = useInvestmentMoney();
 
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(accountId);
@@ -4359,13 +4363,19 @@ export function AccountsScreen({
   );
   const handleAddAccountToGroup = useCallback(
     (card: GroupCard) => {
-      if (!checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
+      // A group of investments takes another one.
+      const presetType =
+        card.accounts.length > 0 && card.accounts.every(({ type }) => type === 'investment')
+          ? 'investment'
+          : undefined;
+      if (!canAddAccount(presetType)) return;
       void triggerHaptic('selection');
       onOpenAccountEditor?.({
         presetGroupName: card.kind === 'ungrouped' ? undefined : card.label,
+        presetType,
       });
     },
-    [accounts, checkLimit, onOpenAccountEditor],
+    [canAddAccount, onOpenAccountEditor],
   );
   const handleAddTransactionForAccount = useCallback(
     (targetAccountId: string) => {

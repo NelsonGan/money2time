@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Brugsvilkår",
-    "lastUpdated": "Sidst opdateret: 15. november 2026",
+    "lastUpdated": "Sidst opdateret: 22. december 2026",
     "privacyPolicyLabel": "Privatlivspolitik",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gratisplan",
             "lists": [
               [
-                "Op til 5 konti",
+                "Op til 6 konti",
+                "Op til 3 investeringskonti",
                 "Op til 9 udgifts-/indtægtskategorier",
                 "Op til 5 regler for tilbagevendende transaktioner",
                 "Op til 5 timelønsposter",

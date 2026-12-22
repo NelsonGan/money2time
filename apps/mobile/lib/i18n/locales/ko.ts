@@ -75,7 +75,7 @@ const ko = {
     voice_unavailable_title: '음성 입력을 사용할 수 없음',
     voice_unavailable_message: '이 기기는 음성 입력을 지원하지 않습니다.',
     over_account_limit_message:
-      '활성 계좌이 {{active}}개 있습니다. 무료로 거래를 추가하려면 활성 계좌을 {{count}}개 이하로 유지하세요. 초과 계좌을 삭제하거나 Pro를 구독하세요. 다른 작업은 계속 사용할 수 있습니다.',
+      '활성 계좌이 {{active}}개 있습니다. 무료로 거래를 추가하려면 활성 계좌을 {{count}}개 이하로 유지하세요. 초과 계좌을 삭제하거나 Pro를 구독하세요. 다른 작업은 계속 사용할 수 있습니다. 투자 계좌와 목표는 포함되지 않습니다.',
     quick_title: '빠른 입력',
     quick_subtitle: '키패드로 빠르게 추가',
     full_title: '전체 입력',
@@ -860,6 +860,12 @@ const ko = {
       add_other: '계좌 {{count}}개 추가',
       add_typed: '"{{name}}" 추가',
       skip: '건너뛰고 기본 계좌 사용',
+    },
+    investments: {
+      title: '어디에 투자하세요?',
+      search_placeholder: '증권사와 거래소 검색',
+      section_brokers: '증권사',
+      section_funds: '펀드와 연금',
     },
     automations: {
       title: '알아서 기록하게 하세요',
@@ -2750,6 +2756,7 @@ const ko = {
     free_title: '무료',
     pro_title: 'Pro',
     accounts_label: '계좌',
+    investment_accounts_label: '투자 계좌',
     categories_label: '카테고리',
     recurring_label: '반복',
     instalments_label: '할부 플랜',
@@ -2837,6 +2844,8 @@ const ko = {
     not_now: '나중에',
     cancel_subscription_note: '구독을 취소하려면 기기의 구독 설정으로 이동합니다.',
     limit_reached_title: '무료 플랜 한도 초과',
+    limit_investment_accounts:
+      '무료 플랜에서는 투자 계좌를 최대 {{count}}개 만들 수 있습니다. Pro로 업그레이드하면 무제한입니다.',
     limit_accounts:
       '무료 플랜에서는 계좌를 최대 {{count}}개 만들 수 있습니다. Pro로 업그레이드하면 무제한입니다.',
     limit_categories:
