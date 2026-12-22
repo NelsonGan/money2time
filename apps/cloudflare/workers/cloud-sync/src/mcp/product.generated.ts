@@ -4,6 +4,7 @@ import type { Tutorial } from './help';
 
 export const limits = {
   "FREE_MAX_ACCOUNTS": 6,
+  "FREE_MAX_INVESTMENT_ACCOUNTS": 3,
   "FREE_MAX_CATEGORIES": 9,
   "FREE_MAX_RECURRING_RULES": 5,
   "FREE_MAX_WAGE_ENTRIES": 5,
@@ -56,7 +57,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Pick your accounts",
-        "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead."
+        "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead. The next page does the same for where you invest."
       ],
       [
         "See what can log for you",
@@ -685,7 +686,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Add one",
-        "The plus on a group adds an account straight into it. The free plan includes 6 accounts."
+        "The plus on a group adds an account straight into it. The free plan includes 6 accounts, plus 3 investment accounts."
       ],
       [
         "Fill in the details",

@@ -867,6 +867,12 @@ const de = {
       add_typed: '„{{name}}“ hinzufügen',
       skip: 'Überspringen, Startkonten verwenden',
     },
+    investments: {
+      title: 'Wo investierst du?',
+      search_placeholder: 'Broker und Börsen suchen',
+      section_brokers: 'Broker',
+      section_funds: 'Fonds und Altersvorsorge',
+    },
     automations: {
       title: 'Lass es für dich erfassen',
       subtitle: 'Jederzeit in den Einstellungen einrichtbar.',
@@ -2814,6 +2820,7 @@ const de = {
     free_title: 'Kostenlos',
     pro_title: 'Pro',
     accounts_label: 'Konten',
+    investment_accounts_label: 'Anlagekonten',
     categories_label: 'Kategorien',
     recurring_label: 'Wiederkehrend',
     instalments_label: 'Ratenpläne',
@@ -2903,6 +2910,8 @@ const de = {
     cancel_subscription_note:
       'Um dein Abonnement zu kündigen, wirst du zu den Abonnementeinstellungen deines Geräts weitergeleitet.',
     limit_reached_title: 'Limit des kostenlosen Plans erreicht',
+    limit_investment_accounts:
+      'Im kostenlosen Plan sind bis zu {{count}} Anlagekonten möglich. Upgrade auf Pro für unbegrenzte Anlagekonten.',
     limit_accounts:
       'Im kostenlosen Plan sind bis zu {{count}} Konten möglich. Upgrade auf Pro für unbegrenzte Konten.',
     limit_categories:

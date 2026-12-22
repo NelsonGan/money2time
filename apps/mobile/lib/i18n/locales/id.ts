@@ -863,6 +863,12 @@ const id = {
       add_typed: 'Tambah "{{name}}"',
       skip: 'Lewati, pakai akun awal',
     },
+    investments: {
+      title: 'Di mana kamu berinvestasi?',
+      search_placeholder: 'Cari broker dan bursa kripto',
+      section_brokers: 'Broker',
+      section_funds: 'Reksa dana dan pensiun',
+    },
     automations: {
       title: 'Biar tercatat otomatis',
       subtitle: 'Atur kapan saja di Pengaturan.',
@@ -2793,6 +2799,7 @@ const id = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Akun',
+    investment_accounts_label: 'Akun investasi',
     categories_label: 'Kategori',
     recurring_label: 'Berulang',
     instalments_label: 'Rencana cicilan',
@@ -2883,6 +2890,8 @@ const id = {
     cancel_subscription_note:
       'Untuk membatalkan langganan, kamu akan diarahkan ke pengaturan langganan perangkatmu.',
     limit_reached_title: 'Batas paket gratis tercapai',
+    limit_investment_accounts:
+      'Kamu bisa memiliki hingga {{count}} akun investasi di paket gratis. Upgrade ke Pro untuk tanpa batas.',
     limit_accounts:
       'Kamu bisa memiliki hingga {{count}} akun di paket gratis. Upgrade ke Pro untuk tanpa batas.',
     limit_categories:

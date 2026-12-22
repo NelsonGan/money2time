@@ -836,6 +836,12 @@ const zhHant = {
       add_typed: '新增「{{name}}」',
       skip: '略過，使用預設帳戶',
     },
+    investments: {
+      title: '你在哪裡投資？',
+      search_placeholder: '搜尋券商和交易所',
+      section_brokers: '券商',
+      section_funds: '基金與退休金',
+    },
     automations: {
       title: '讓它替你記帳',
       subtitle: '隨時可在設定中開啟。',
@@ -2672,6 +2678,7 @@ const zhHant = {
     free_title: '免費版',
     pro_title: 'Pro',
     accounts_label: '帳戶',
+    investment_accounts_label: '投資帳戶',
     categories_label: '分類',
     recurring_label: '定期交易',
     instalments_label: '分期付款',
@@ -2755,6 +2762,7 @@ const zhHant = {
     not_now: '暫不',
     cancel_subscription_note: '如需取消訂閱，你將前往裝置的訂閱設定。',
     limit_reached_title: '已達到免費版上限',
+    limit_investment_accounts: '免費版最多可建立 {{count}} 個投資帳戶。升級到 Pro 即可不限數量。',
     limit_accounts: '免費版最多可建立 {{count}} 個帳戶。升級到 Pro 即可不限數量。',
     limit_categories: '免費版最多可建立 {{count}} 個分類。升級到 Pro 即可不限數量。',
     limit_recurring: '免費版最多可建立 {{count}} 項定期交易規則。升級到 Pro 即可不限數量。',

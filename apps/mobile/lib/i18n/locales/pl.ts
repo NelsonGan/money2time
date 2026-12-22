@@ -864,6 +864,12 @@ const pl = {
       add_typed: 'Dodaj „{{name}}”',
       skip: 'Pomiń, użyj kont startowych',
     },
+    investments: {
+      title: 'Gdzie inwestujesz?',
+      search_placeholder: 'Szukaj brokerów i giełd',
+      section_brokers: 'Brokerzy',
+      section_funds: 'Fundusze i emerytura',
+    },
     automations: {
       title: 'Niech zapisuje za Ciebie',
       subtitle: 'Ustawisz je w każdej chwili w Ustawieniach.',
@@ -2791,6 +2797,7 @@ const pl = {
     free_title: 'Darmowy',
     pro_title: 'Pro',
     accounts_label: 'Konta',
+    investment_accounts_label: 'Konta inwestycyjne',
     categories_label: 'Kategorie',
     recurring_label: 'Cykliczne',
     instalments_label: 'Plany ratalne',
@@ -2880,6 +2887,8 @@ const pl = {
     cancel_subscription_note:
       'Aby anulować subskrypcję, zostaniesz przekierowany do ustawień subskrypcji urządzenia.',
     limit_reached_title: 'Osiągnięto limit planu darmowego',
+    limit_investment_accounts:
+      'W planie darmowym możesz mieć do {{count}} kont inwestycyjnych. Przejdź na Pro, by uzyskać nieograniczony dostęp.',
     limit_accounts:
       'W planie darmowym możesz mieć do {{count}} kont. Przejdź na Pro, by uzyskać nieograniczony dostęp.',
     limit_categories:

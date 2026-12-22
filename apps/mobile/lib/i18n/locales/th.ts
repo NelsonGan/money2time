@@ -860,6 +860,12 @@ const th = {
       add_typed: 'เพิ่ม "{{name}}"',
       skip: 'ข้าม ใช้บัญชีเริ่มต้น',
     },
+    investments: {
+      title: 'คุณลงทุนที่ไหนบ้าง?',
+      search_placeholder: 'ค้นหาโบรกเกอร์และกระดานเทรด',
+      section_brokers: 'โบรกเกอร์',
+      section_funds: 'กองทุนและเงินเกษียณ',
+    },
     automations: {
       title: 'ให้แอปบันทึกให้คุณ',
       subtitle: 'ตั้งค่าได้ทุกเมื่อในการตั้งค่า',
@@ -2744,6 +2750,7 @@ const th = {
     free_title: 'ฟรี',
     pro_title: 'Pro',
     accounts_label: 'บัญชี',
+    investment_accounts_label: 'บัญชีลงทุน',
     categories_label: 'หมวดหมู่',
     recurring_label: 'รายการประจำ',
     instalments_label: 'แผนผ่อนชำระ',
@@ -2832,6 +2839,8 @@ const th = {
     not_now: 'ไว้ทีหลัง',
     cancel_subscription_note: 'หากต้องการยกเลิก คุณจะถูกนำไปยังการตั้งค่าการสมัครสมาชิกบนอุปกรณ์',
     limit_reached_title: 'ถึงขีดจำกัดแผนฟรีแล้ว',
+    limit_investment_accounts:
+      'แผนฟรีมีบัญชีลงทุนได้สูงสุด {{count}} บัญชี อัปเกรดเป็น Pro เพื่อไม่จำกัด',
     limit_accounts: 'แผนฟรีมีได้สูงสุด {{count}} บัญชี อัปเกรดเป็น Pro เพื่อไม่จำกัด',
     limit_categories: 'แผนฟรีมีได้สูงสุด {{count}} หมวดหมู่ อัปเกรดเป็น Pro เพื่อไม่จำกัด',
     limit_recurring: 'แผนฟรีมีกฎรายการประจำได้สูงสุด {{count}} กฎ อัปเกรดเป็น Pro เพื่อไม่จำกัด',

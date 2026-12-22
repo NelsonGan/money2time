@@ -13,6 +13,7 @@ import { Sparkline } from "../charts/calendar-heatmap";
 import { EXPENSE_COLOR, INCOME_COLOR, NET_COLOR, seriesColor } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
 import { AccountEditor, GroupEditor, PaySheet } from "../edit/account-editor";
+import { accountsTowardFreeLimit } from "../edit/kit";
 import { LoanEditor } from "../edit/loan-editor";
 import { CurrenciesSheet } from "../edit/currency-editor";
 import { AccountsReorderSheet } from "../edit/reorder";
@@ -70,7 +71,7 @@ export function AccountsView() {
   const [paying, setPaying] = useState<Account | null>(null);
   // The free plan's limit, checked before the editor opens as the app does.
   const newAccount = (group?: string | null) => {
-    if (!link.pro && fullModel.accounts.filter((a) => a.type !== "goal").length >= FREE_MAX_ACCOUNTS) {
+    if (!link.pro && accountsTowardFreeLimit(fullModel) >= FREE_MAX_ACCOUNTS) {
       paywall("accounts");
       return;
     }

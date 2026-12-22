@@ -866,6 +866,12 @@ const fr = {
       add_typed: 'Ajouter « {{name}} »',
       skip: 'Passer, utiliser les comptes de départ',
     },
+    investments: {
+      title: 'Où investissez-vous ?',
+      search_placeholder: 'Rechercher courtiers et plateformes',
+      section_brokers: 'Courtiers',
+      section_funds: 'Fonds et retraite',
+    },
     automations: {
       title: 'Laissez-le noter pour vous',
       subtitle: 'À configurer quand vous voulez dans Réglages.',
@@ -2806,6 +2812,7 @@ const fr = {
     free_title: 'Gratuit',
     pro_title: 'Pro',
     accounts_label: 'Comptes',
+    investment_accounts_label: 'Comptes de placement',
     categories_label: 'Catégories',
     recurring_label: 'Récurrents',
     instalments_label: 'Paiements échelonnés',
@@ -2897,6 +2904,8 @@ const fr = {
     cancel_subscription_note:
       "Pour annuler votre abonnement, vous serez redirigé vers les paramètres d'abonnement de votre appareil.",
     limit_reached_title: "Limite de l'offre gratuite atteinte",
+    limit_investment_accounts:
+      "Vous pouvez avoir jusqu'à {{count}} comptes de placement avec l'offre gratuite. Passez à Pro pour un accès illimité.",
     limit_accounts:
       "Vous pouvez avoir jusqu'à {{count}} comptes avec l'offre gratuite. Passez à Pro pour un accès illimité.",
     limit_categories:

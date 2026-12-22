@@ -844,6 +844,12 @@ const en = {
       add_typed: 'Add "{{name}}"',
       skip: 'Skip, use starter accounts',
     },
+    investments: {
+      title: 'Where do you invest?',
+      search_placeholder: 'Search brokers and exchanges',
+      section_brokers: 'Brokers',
+      section_funds: 'Funds and retirement',
+    },
     automations: {
       title: 'Let it log for you',
       subtitle: 'Set these up any time in Settings.',
@@ -2751,6 +2757,7 @@ const en = {
     free_title: 'Free',
     pro_title: 'Pro',
     accounts_label: 'Accounts',
+    investment_accounts_label: 'Investment accounts',
     categories_label: 'Categories',
     recurring_label: 'Recurring',
     instalments_label: 'Instalment plans',
@@ -2840,6 +2847,8 @@ const en = {
     cancel_subscription_note:
       'To cancel your subscription, you will be redirected to your device subscription settings.',
     limit_reached_title: 'Free plan limit reached',
+    limit_investment_accounts:
+      'You can have up to {{count}} investment accounts on the free plan. Upgrade to Pro for unlimited.',
     limit_accounts:
       'You can have up to {{count}} accounts on the free plan. Upgrade to Pro for unlimited.',
     limit_categories:

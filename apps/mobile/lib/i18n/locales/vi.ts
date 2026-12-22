@@ -862,6 +862,12 @@ const vi = {
       add_typed: 'Thêm "{{name}}"',
       skip: 'Bỏ qua, dùng tài khoản mặc định',
     },
+    investments: {
+      title: 'Bạn đầu tư ở đâu?',
+      search_placeholder: 'Tìm công ty chứng khoán và sàn',
+      section_brokers: 'Công ty chứng khoán',
+      section_funds: 'Quỹ và hưu trí',
+    },
     automations: {
       title: 'Để app ghi giúp bạn',
       subtitle: 'Thiết lập bất cứ lúc nào trong Cài đặt.',
@@ -2765,6 +2771,7 @@ const vi = {
     free_title: 'Miễn phí',
     pro_title: 'Pro',
     accounts_label: 'Tài khoản',
+    investment_accounts_label: 'Tài khoản đầu tư',
     categories_label: 'Danh mục',
     recurring_label: 'Định kỳ',
     instalments_label: 'Kế hoạch trả góp',
@@ -2855,6 +2862,8 @@ const vi = {
     cancel_subscription_note:
       'Để hủy đăng ký, bạn sẽ được chuyển đến cài đặt đăng ký trên thiết bị.',
     limit_reached_title: 'Đã đạt giới hạn gói miễn phí',
+    limit_investment_accounts:
+      'Gói miễn phí tối đa {{count}} tài khoản đầu tư. Nâng cấp lên Pro để không giới hạn.',
     limit_accounts: 'Gói miễn phí tối đa {{count}} tài khoản. Nâng cấp lên Pro để không giới hạn.',
     limit_categories: 'Gói miễn phí tối đa {{count}} danh mục. Nâng cấp lên Pro để không giới hạn.',
     limit_recurring:

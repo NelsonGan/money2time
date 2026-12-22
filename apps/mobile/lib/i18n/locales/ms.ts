@@ -865,6 +865,12 @@ const ms = {
       add_typed: 'Tambah "{{name}}"',
       skip: 'Langkau, guna akaun permulaan',
     },
+    investments: {
+      title: 'Di mana anda melabur?',
+      search_placeholder: 'Cari broker dan bursa kripto',
+      section_brokers: 'Broker',
+      section_funds: 'Dana dan persaraan',
+    },
     automations: {
       title: 'Biar ia merekod untuk anda',
       subtitle: 'Tetapkan bila-bila masa dalam Tetapan.',
@@ -2796,6 +2802,7 @@ const ms = {
     free_title: 'Percuma',
     pro_title: 'Pro',
     accounts_label: 'Akaun',
+    investment_accounts_label: 'Akaun pelaburan',
     categories_label: 'Kategori',
     recurring_label: 'Berulang',
     instalments_label: 'Pelan ansuran',
@@ -2887,6 +2894,8 @@ const ms = {
     cancel_subscription_note:
       'Untuk batal langganan, anda akan diarahkan ke tetapan langganan peranti anda.',
     limit_reached_title: 'Had pelan percuma dicapai',
+    limit_investment_accounts:
+      'Anda boleh mempunyai sehingga {{count}} akaun pelaburan dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
     limit_accounts:
       'Anda boleh mempunyai sehingga {{count}} akaun dalam pelan percuma. Naik taraf ke Pro untuk tanpa had.',
     limit_categories:

@@ -863,6 +863,12 @@ const da = {
       add_typed: 'Tilføj "{{name}}"',
       skip: 'Spring over, brug startkonti',
     },
+    investments: {
+      title: 'Hvor investerer du?',
+      search_placeholder: 'Søg efter mæglere og børser',
+      section_brokers: 'Mæglere',
+      section_funds: 'Fonde og pension',
+    },
     automations: {
       title: 'Lad den registrere for dig',
       subtitle: 'Sæt dem op når som helst i Indstillinger.',
@@ -2786,6 +2792,7 @@ const da = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Konti',
+    investment_accounts_label: 'Investeringskonti',
     categories_label: 'Kategorier',
     recurring_label: 'Tilbagevendende',
     instalments_label: 'Afdragsplaner',
@@ -2876,6 +2883,8 @@ const da = {
     cancel_subscription_note:
       'For at annullere dit abonnement omdirigeres du til enhedens abonnementsindstillinger.',
     limit_reached_title: 'Gratisplanens grænse er nået',
+    limit_investment_accounts:
+      'Du kan have op til {{count}} investeringskonti på den gratis plan. Opgrader til Pro for ubegrænset.',
     limit_accounts:
       'Du kan have op til {{count}} konti på den gratis plan. Opgrader til Pro for ubegrænset.',
     limit_categories:

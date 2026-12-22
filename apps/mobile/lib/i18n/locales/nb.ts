@@ -864,6 +864,12 @@ const nb = {
       add_typed: 'Legg til «{{name}}»',
       skip: 'Hopp over, bruk startkontoer',
     },
+    investments: {
+      title: 'Hvor investerer du?',
+      search_placeholder: 'Søk etter meglere og børser',
+      section_brokers: 'Meglere',
+      section_funds: 'Fond og pensjon',
+    },
     automations: {
       title: 'La den føre for deg',
       subtitle: 'Sett dem opp når som helst i Innstillinger.',
@@ -2782,6 +2788,7 @@ const nb = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Kontoer',
+    investment_accounts_label: 'Investeringskontoer',
     categories_label: 'Kategorier',
     recurring_label: 'Gjentakende',
     instalments_label: 'Avdragsplaner',
@@ -2871,6 +2878,8 @@ const nb = {
     cancel_subscription_note:
       'For å avslutte abonnementet ditt, videresendes du til enhetens abonnementsinnstillinger.',
     limit_reached_title: 'Grensen i gratisplanen er nådd',
+    limit_investment_accounts:
+      'Du kan ha opptil {{count}} investeringskontoer på gratisplanen. Oppgrader til Pro for ubegrenset.',
     limit_accounts:
       'Du kan ha opptil {{count}} kontoer på gratisplanen. Oppgrader til Pro for ubegrenset.',
     limit_categories:

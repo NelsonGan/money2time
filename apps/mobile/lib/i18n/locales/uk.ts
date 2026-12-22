@@ -865,6 +865,12 @@ const uk = {
       add_typed: 'Додати «{{name}}»',
       skip: 'Пропустити, взяти стартові рахунки',
     },
+    investments: {
+      title: 'Де ви інвестуєте?',
+      search_placeholder: 'Пошук брокерів і бірж',
+      section_brokers: 'Брокери',
+      section_funds: 'Фонди та пенсія',
+    },
     automations: {
       title: 'Нехай записує саме',
       subtitle: 'Налаштуйте будь-коли в Налаштуваннях.',
@@ -2785,6 +2791,7 @@ const uk = {
     free_title: 'Безкоштовно',
     pro_title: 'Pro',
     accounts_label: 'Рахунки',
+    investment_accounts_label: 'Інвестиційні рахунки',
     categories_label: 'Категорії',
     recurring_label: 'Регулярні',
     instalments_label: 'Розстрочки',
@@ -2874,6 +2881,8 @@ const uk = {
     cancel_subscription_note:
       'Для скасування підписки вас буде перенаправлено до налаштувань підписок на пристрої.',
     limit_reached_title: 'Досягнуто ліміт безкоштовного плану',
+    limit_investment_accounts:
+      'У безкоштовному плані можна мати до {{count}} інвестиційних рахунків. Перейдіть на Pro для необмеженої кількості.',
     limit_accounts:
       'У безкоштовному плані можна мати до {{count}} рахунків. Перейдіть на Pro для необмеженої кількості.',
     limit_categories:

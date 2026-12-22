@@ -34,7 +34,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'accounts-6',
         title: 'Add one',
-        body: `The plus on a group adds an account straight into it. The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts.`,
+        body: `The plus on a group adds an account straight into it. The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts, plus ${PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS} investment accounts.`,
       },
       {
         image: 'accounts-4',

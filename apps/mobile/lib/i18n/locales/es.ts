@@ -865,6 +865,12 @@ const es = {
       add_typed: 'Añadir "{{name}}"',
       skip: 'Omitir, usar cuentas iniciales',
     },
+    investments: {
+      title: '¿Dónde inviertes?',
+      search_placeholder: 'Buscar brókeres y exchanges',
+      section_brokers: 'Brókeres',
+      section_funds: 'Fondos y jubilación',
+    },
     automations: {
       title: 'Deja que registre por ti',
       subtitle: 'Configúralos cuando quieras en Ajustes.',
@@ -2794,6 +2800,7 @@ const es = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Cuentas',
+    investment_accounts_label: 'Cuentas de inversión',
     categories_label: 'Categorías',
     recurring_label: 'Recurrentes',
     instalments_label: 'Planes de cuotas',
@@ -2884,6 +2891,8 @@ const es = {
     cancel_subscription_note:
       'Para cancelar tu suscripción, serás redirigido a los ajustes de suscripción de tu dispositivo.',
     limit_reached_title: 'Límite del plan gratuito alcanzado',
+    limit_investment_accounts:
+      'Puedes tener hasta {{count}} cuentas de inversión en el plan gratuito. Actualiza a Pro para acceso ilimitado.',
     limit_accounts:
       'Puedes tener hasta {{count}} cuentas en el plan gratuito. Actualiza a Pro para acceso ilimitado.',
     limit_categories:

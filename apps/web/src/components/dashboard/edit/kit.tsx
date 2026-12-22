@@ -673,17 +673,22 @@ export function transfersInto(model: Model, accountId: string): RuleRow[] {
   );
 }
 
+/** The accounts that use the free limit; goals and investment accounts have their own in the app. */
+export function accountsTowardFreeLimit(model: Model): number {
+  return model.accounts.filter((item) => item.type !== "goal" && item.type !== "investment").length;
+}
+
 /**
  * The limit a free plan has reached for a new (or restored) goal or loan, as
- * the app's Save checks it: active goals; for a loan, accounts (goals aside)
- * then active loans.
+ * the app's Save checks it: active goals; for a loan, accounts then active
+ * loans.
  */
 export function newGoalOrLoanLimit(model: Model, kind: "goal" | "loan"): "goals" | "loans" | "accounts" | null {
   if (kind === "goal") {
     const active = model.accounts.filter((item) => item.type === "goal" && !item.goal?.archived).length;
     return active >= FREE_MAX_SAVINGS_GOALS ? "goals" : null;
   }
-  if (model.accounts.filter((item) => item.type !== "goal").length >= FREE_MAX_ACCOUNTS) return "accounts";
+  if (accountsTowardFreeLimit(model) >= FREE_MAX_ACCOUNTS) return "accounts";
   const loans = model.accounts.filter((item) => item.type === "loan" && !item.loan?.archived).length;
   return loans >= FREE_MAX_LOANS ? "loans" : null;
 }

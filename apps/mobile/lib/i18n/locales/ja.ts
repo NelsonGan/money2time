@@ -864,6 +864,12 @@ const ja = {
       add_typed: '「{{name}}」を追加',
       skip: 'スキップして標準の口座を使う',
     },
+    investments: {
+      title: 'どこで投資していますか？',
+      search_placeholder: '証券会社・取引所を検索',
+      section_brokers: '証券会社',
+      section_funds: '投資信託・年金',
+    },
     automations: {
       title: '自動で記録',
       subtitle: 'いつでも設定から変更できます。',
@@ -2767,6 +2773,7 @@ const ja = {
     free_title: '無料',
     pro_title: 'Pro',
     accounts_label: '口座',
+    investment_accounts_label: '投資口座',
     categories_label: 'カテゴリ',
     recurring_label: '定期取引',
     instalments_label: '分割払い',
@@ -2855,6 +2862,8 @@ const ja = {
     cancel_subscription_note:
       'サブスクリプションをキャンセルするには、端末のサブスクリプション設定に移動します。',
     limit_reached_title: '無料プランの上限に達しました',
+    limit_investment_accounts:
+      '無料プランでは投資口座は最大 {{count}} 口座まで。無制限は Pro にアップグレードしてください。',
     limit_accounts:
       '無料プランでは最大 {{count}} 口座まで。無制限は Pro にアップグレードしてください。',
     limit_categories:

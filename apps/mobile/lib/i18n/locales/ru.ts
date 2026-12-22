@@ -863,6 +863,12 @@ const ru = {
       add_typed: 'Добавить «{{name}}»',
       skip: 'Пропустить, взять стартовые счета',
     },
+    investments: {
+      title: 'Где вы инвестируете?',
+      search_placeholder: 'Поиск брокеров и бирж',
+      section_brokers: 'Брокеры',
+      section_funds: 'Фонды и пенсия',
+    },
     automations: {
       title: 'Пусть записывает само',
       subtitle: 'Настройте в любой момент в Настройках.',
@@ -2787,6 +2793,7 @@ const ru = {
     free_title: 'Бесплатно',
     pro_title: 'Pro',
     accounts_label: 'Счета',
+    investment_accounts_label: 'Инвестиционные счета',
     categories_label: 'Категории',
     recurring_label: 'Регулярные',
     instalments_label: 'Рассрочки',
@@ -2876,6 +2883,8 @@ const ru = {
     cancel_subscription_note:
       'Для отмены подписки вы будете перенаправлены в настройки подписок устройства.',
     limit_reached_title: 'Достигнут лимит бесплатного плана',
+    limit_investment_accounts:
+      'В бесплатном плане доступно до {{count}} инвестиционных счетов. Обновитесь до Pro для безлимита.',
     limit_accounts:
       'В бесплатном плане доступно до {{count}} счетов. Обновитесь до Pro для безлимита.',
     limit_categories:

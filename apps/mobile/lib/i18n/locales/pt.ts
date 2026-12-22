@@ -863,6 +863,12 @@ const pt = {
       add_typed: 'Adicionar "{{name}}"',
       skip: 'Pular, usar contas iniciais',
     },
+    investments: {
+      title: 'Onde você investe?',
+      search_placeholder: 'Buscar corretoras e exchanges',
+      section_brokers: 'Corretoras',
+      section_funds: 'Fundos e aposentadoria',
+    },
     automations: {
       title: 'Deixe que ele registre por você',
       subtitle: 'Configure quando quiser em Configurações.',
@@ -2792,6 +2798,7 @@ const pt = {
     free_title: 'Gratuito',
     pro_title: 'Pro',
     accounts_label: 'Contas',
+    investment_accounts_label: 'Contas de investimento',
     categories_label: 'Categorias',
     recurring_label: 'Recorrentes',
     instalments_label: 'Parcelamentos',
@@ -2881,6 +2888,8 @@ const pt = {
     cancel_subscription_note:
       'Para cancelar sua assinatura, você será redirecionado para as configurações de assinatura do dispositivo.',
     limit_reached_title: 'Limite do plano gratuito atingido',
+    limit_investment_accounts:
+      'Você pode ter até {{count}} contas de investimento no plano gratuito. Assine o Pro para ilimitado.',
     limit_accounts:
       'Você pode ter até {{count}} contas no plano gratuito. Assine o Pro para ilimitado.',
     limit_categories:

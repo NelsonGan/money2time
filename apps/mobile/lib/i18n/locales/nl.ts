@@ -865,6 +865,12 @@ const nl = {
       add_typed: '"{{name}}" toevoegen',
       skip: 'Overslaan, standaardrekeningen gebruiken',
     },
+    investments: {
+      title: 'Waar beleg je?',
+      search_placeholder: 'Zoek brokers en beurzen',
+      section_brokers: 'Brokers',
+      section_funds: 'Fondsen en pensioen',
+    },
     automations: {
       title: 'Laat het voor je loggen',
       subtitle: 'Stel ze altijd in via Instellingen.',
@@ -2805,6 +2811,7 @@ const nl = {
     free_title: 'Gratis',
     pro_title: 'Pro',
     accounts_label: 'Rekeningen',
+    investment_accounts_label: 'Beleggingsrekeningen',
     categories_label: 'Categorieën',
     recurring_label: 'Terugkerend',
     instalments_label: 'Termijnbetalingen',
@@ -2896,6 +2903,8 @@ const nl = {
     cancel_subscription_note:
       'Om je abonnement op te zeggen, word je doorgestuurd naar de abonnementsinstellingen van je apparaat.',
     limit_reached_title: 'Limiet gratis abonnement bereikt',
+    limit_investment_accounts:
+      'Je kunt maximaal {{count}} beleggingsrekeningen hebben in het gratis abonnement. Upgrade naar Pro voor onbeperkt.',
     limit_accounts:
       'Je kunt maximaal {{count}} rekeningen hebben in het gratis abonnement. Upgrade naar Pro voor onbeperkt.',
     limit_categories:
