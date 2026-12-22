@@ -6,12 +6,15 @@ import { formatAxisPrice, formatUnitPrice } from '~/features/investments/lib/inv
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { withColorAlpha } from '~/utils/color';
+import { currencySymbolForCode } from '~/utils/currency';
 import { dateFromDayKeyLocal, formatShortDate } from '~/utils/formatters';
 
 const HEIGHT = 230;
-const AXIS_WIDTH = 54;
-/** A coin worth a fraction of a cent has a long price: $0.0000072. */
-const TINY_AXIS_WIDTH = 74;
+/** Digits an axis label can take: `102.5K`, or `0.00000725` for a coin worth a fraction of a cent. */
+const AXIS_DIGITS = 6;
+const TINY_AXIS_DIGITS = 10;
+const AXIS_CHAR_WIDTH = 6;
+const AXIS_PADDING = 12;
 /** Past this many days the same date comes round again, so labels need the year. */
 const LONG_SPAN_DAYS = 370;
 
@@ -33,6 +36,8 @@ export function PriceChart({
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const last = points[points.length - 1]!;
+  const axisChars =
+    currencySymbolForCode(currency).length + (last.price < 0.01 ? TINY_AXIS_DIGITS : AXIS_DIGITS);
 
   const buckets = useMemo(() => {
     const span = (Date.parse(last.date) - Date.parse(points[0]!.date)) / 86_400_000;
@@ -77,7 +82,7 @@ export function PriceChart({
           series={series}
           width={width}
           height={HEIGHT}
-          axisWidth={last.price < 0.01 ? TINY_AXIS_WIDTH : AXIS_WIDTH}
+          axisWidth={AXIS_PADDING + axisChars * AXIS_CHAR_WIDTH}
           selectedKey={picked ?? last.date}
           onSelectKey={setPicked}
           onScrubStart={() => onScrub(true)}

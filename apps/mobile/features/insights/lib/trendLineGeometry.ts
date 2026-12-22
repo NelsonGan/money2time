@@ -100,9 +100,11 @@ export function buildTrendLineScale(
     high = Math.max(0, high);
   }
   // Float noise (1500 vs 1500.0000000000002) still counts as a flat line.
-  if (high - low <= 1e-9 * Math.max(1, Math.abs(high))) {
+  // A tight range can be of prices far below 1, so there it is all relative.
+  const least = snapToTicks ? 1 : 0;
+  if (high - low <= 1e-9 * Math.max(least, Math.abs(high))) {
     // A flat line sits in the middle rather than hard against an edge.
-    const pad = Math.max(1, Math.abs(high) * 0.1);
+    const pad = Math.max(least, Math.abs(high) * 0.1) || 1;
     low = zeroBased && low >= 0 ? 0 : low - pad;
     high += pad;
   } else if (!zeroBased) {

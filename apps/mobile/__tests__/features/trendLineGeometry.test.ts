@@ -51,6 +51,17 @@ describe('buildTrendLineScale', () => {
     expect(scale.ticks).toEqual([60_000, 80_000, 100_000]);
   });
 
+  it('keeps a tiny price that never moved to its own size', () => {
+    const scale = buildTrendLineScale([[0.0000067, 0.0000067]], {
+      zeroBased: false,
+      snapToTicks: false,
+      floor: 0,
+    });
+    expect(scale.min).toBeCloseTo(0.00000603, 10);
+    expect(scale.max).toBeCloseTo(0.00000737, 10);
+    expect(scale.ticks.length).toBeGreaterThan(1);
+  });
+
   it('gives a flat or empty series a usable range', () => {
     const flat = buildTrendLineScale([[500, 500]], { zeroBased: true });
     expect(flat.max).toBeGreaterThan(flat.min);
