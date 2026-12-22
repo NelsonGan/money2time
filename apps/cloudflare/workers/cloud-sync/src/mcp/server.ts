@@ -22,7 +22,13 @@ import { protocol } from './protocol';
 import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
 import { schema } from './schema.generated';
 import { UPLOAD_BOX_URI, uploadBoxContents, uploadBoxListing } from './uploadBox';
-import { fileReceiptPictures, releaseUploads, requireStored, reserveUploads } from './uploads';
+import {
+  copyPictures,
+  receiptPictures,
+  releaseUploads,
+  requireStored,
+  reserveUploads,
+} from './uploads';
 
 const text = { type: 'string' };
 const table = { ...text, enum: Object.keys(schema) };
@@ -639,7 +645,9 @@ export async function mcp(request: Request, env: Env) {
             'Full allow requires a stable unique id for each create. Reuse that id on retries.',
           );
         }
-        const batch = await plan(cloud, await fileReceiptPictures(env, grant, args.changes));
+        const named = await receiptPictures(env, grant.user_id, args.changes);
+        const batch = await plan(cloud, named.changes);
+        await copyPictures(env, grant, named.copies);
         const { changes } = batch;
         batch.locked = await requireStored(env, grant.user_id, changes);
         const pending = await stage(env, grant, batch, channel, args).catch(async (error) => {

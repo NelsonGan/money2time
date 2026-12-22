@@ -64,7 +64,7 @@ export function pictureFolder(table: Table, field: string): string | undefined {
   return NO_PICTURES.has(table) ? undefined : UPLOAD_FOLDERS[kind];
 }
 /** For a chat that connected before upload_images existed and still lists the older tools. */
-const ADD_PICTURE =
+export const ADD_PICTURE =
   'upload_images (if you do not have that tool, upload_receipts takes a jpg, png or webp for this too)';
 const CUSTOM = 'custom:';
 const iconFolders = new Set(Object.values(FOLDERS));

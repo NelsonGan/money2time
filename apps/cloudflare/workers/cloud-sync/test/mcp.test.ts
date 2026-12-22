@@ -3146,21 +3146,46 @@ test('a chat without upload_images can set a logo, icon or cover from an upload_
   const first = await setLogo(logo.path);
   const path = first.changes[0].after.logo_id;
   assert.match(path, /^custom:account-logos\/[0-9a-f-]{36}\.png$/);
-  assert.equal((await setLogo('custom:' + logo.path)).changes[0].after.logo_id, path);
+  const second = await setLogo('custom:' + logo.path);
+  assert.equal(second.changes[0].after.logo_id, path);
   const stored = 'u/lee/' + path.slice('custom:'.length);
   assert.equal(f.media.get(stored)!.contentType, 'image/png');
   // The link still lists only the files it was made for.
   const listed = await (await f.send(new URL(link).pathname + '/files')).json();
   assert.equal(listed.files.length, 2);
 
-  // A replaced picture is a new copy: what the first proposal showed stays.
+  // While a write holds the copy, replacing the picture would change nothing.
+  assert.equal((await put(logo.uploadUrl, png(2))).status, 409);
+  assert.equal(listed.files[0].state, 'attached');
+  assert.equal(await decide(first.id, 'decline'), 'declined');
+  assert.equal(await decide(second.id, 'decline'), 'declined');
   await new Promise((resolve) => setTimeout(resolve, 2));
   assert.equal((await put(logo.uploadUrl, png(2))).status, 200);
-  const other = await setLogo(logo.path);
-  const unused = 'u/lee/' + other.changes[0].after.logo_id.slice('custom:'.length);
-  assert.notEqual(unused, stored);
-  assert.equal(await decide(other.id, 'decline'), 'declined');
-  assert.equal(await decide(first.id), 'applied');
+
+  // A refused write stores nothing.
+  const before = f.media.size;
+  await assert.rejects(
+    call('write_changes', {
+      changes: [
+        {
+          table: 'investment_holdings',
+          op: 'update',
+          id: 'pendle',
+          rev: 'stale',
+          values: { logo_id: logo.path },
+        },
+      ],
+    }),
+    /Stale revision/,
+  );
+  assert.equal(f.media.size, before);
+
+  // The replacement gets a copy of its own.
+  const third = await setLogo(logo.path);
+  const saved = 'u/lee/' + third.changes[0].after.logo_id.slice('custom:'.length);
+  assert.notEqual(saved, stored);
+  assert.equal(f.media.get(saved)!.bytes.at(-1), 2);
+  assert.equal(await decide(third.id), 'applied');
 
   const trip = await propose('albums', 'bali', { icon: logo.path, cover_photo_uri: logo.path });
   assert.match(trip.changes[0].after.icon, /^custom:category-icons\//);
@@ -3170,8 +3195,28 @@ test('a chat without upload_images can set a logo, icon or cover from an upload_
   // The sweep keeps what was saved and drops the receipt and the declined copy.
   f.auth.prepare('UPDATE mcp_uploads SET expires_at=1').run();
   await worker.scheduled({} as ScheduledController, f.env);
-  assert.ok(f.media.has(stored));
+  assert.ok(f.media.has(saved));
   assert.ok(f.media.has('u/lee/' + trip.changes[0].after.cover_photo_uri));
-  assert.ok(!f.media.has(unused));
+  assert.ok(!f.media.has(stored));
   assert.ok(!f.media.has('u/lee/' + logo.path));
+
+  // A receipt kept from before, which no link knows, is copied too.
+  f.media.set('u/lee/receipts/old.jpg', { bytes: png(3) });
+  const old = await propose('albums', 'bali', { cover_photo_uri: 'receipts/old.jpg' });
+  assert.match(old.changes[0].after.cover_photo_uri, /^album-covers\//);
+
+  // Copies count towards the open uploads of a connection.
+  await decide(old.id, 'decline');
+  for (let i = 0; i < 4; i++) await call('upload_receipts', { files: Array(20).fill('x.png') });
+  await call('upload_receipts', { files: Array(19).fill('x.png') });
+  const full = f.media.size;
+  await assert.rejects(
+    propose('albums', 'bali', { icon: 'receipts/old.jpg' }),
+    /Too many open uploads/,
+  );
+  assert.equal(f.media.size, full);
+  assert.match(
+    (await call('describe_data', { table: 'albums' })).guidance,
+    /if you do not have that tool, upload_receipts/,
+  );
 });
