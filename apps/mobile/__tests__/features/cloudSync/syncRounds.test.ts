@@ -800,6 +800,53 @@ describe('images', () => {
     expect(apiUploadMedia).toHaveBeenCalledTimes(1);
   });
 
+  // Ledger icons were not synced before: phones that already have the rows
+  // still have to send, or get, the pictures.
+  it('of a column an update starts syncing are sent and fetched once, on the channel of their row', async () => {
+    const { ledgerCloud } = shareFamily({ attached: true, detached: true });
+    await engine.syncNow();
+    const { CURRENT_SYNCED_SHAPE } = jest.requireActual<
+      typeof import('~/features/cloudSync/lib/syncTables')
+    >('~/features/cloudSync/lib/syncTables');
+    const { ledgers: _added, ...assets } = CURRENT_SYNCED_SHAPE.assets;
+    const icon = (id: string, file: string) =>
+      app
+        .prepare(
+          `INSERT INTO ledgers (id, emoji, sort_order, created_at, updated_at) VALUES (?, ?, 1, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET emoji = excluded.emoji`,
+        )
+        .run(id, `category-icons/${file}`, now, now);
+    icon('here', 'here.png');
+    icon('elsewhere', 'elsewhere.png');
+    icon('family', 'family.png');
+    app.exec('DELETE FROM sync_outbox; DELETE FROM sync_media_pending');
+    files.add('user-assets/category-icons/here.png');
+    files.add('user-assets/category-icons/family.png');
+    app
+      .prepare("UPDATE sync_state SET value = ? WHERE key = 'synced_shape'")
+      .run(JSON.stringify({ ...CURRENT_SYNCED_SHAPE, assets }));
+    (apiUploadMedia as jest.Mock).mockReset().mockResolvedValue(undefined);
+    (apiDownloadMedia as jest.Mock).mockReset().mockRejectedValue(new Error('404'));
+    await engine.syncNow();
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'category-icons/here.png',
+    ]);
+    const queued = (table: string) =>
+      app
+        .prepare(`SELECT path, channel FROM ${table}`)
+        .all()
+        .map((row) => ({ ...row }));
+    expect(queued('sync_media_missing')).toEqual([
+      { path: 'category-icons/elsewhere.png', channel: 'personal' },
+    ]);
+    // The shared ledger's own waits for that ledger's sync.
+    const [shared, ...others] = queued('sync_media_pending');
+    expect(shared).toMatchObject({ path: 'category-icons/family.png' });
+    expect(shared.channel).not.toBe('personal');
+    expect(others).toEqual([]);
+    ledgerCloud.close();
+  });
+
   it('download one a pulled row names at once, while failed ones wait', async () => {
     (apiDownloadMedia as jest.Mock).mockRejectedValue(new Error('404'));
     app.exec(

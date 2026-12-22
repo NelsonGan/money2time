@@ -63,6 +63,10 @@ const EXPECTED: [string, string][] = [
   ['who owes me money', 'balances-overview'],
   ['how do I track a work expense to claim back from my employer', 'claim-back-pro-and-flow'],
   ['does it support investments or stock portfolio tracking', 'can-track-investments'],
+  ['can my AI assistant record a stock purchase', 'mcp-investments'],
+  ['ask Claude how my investments are doing', 'mcp-investments'],
+  ['can Claude change the icon of a category', 'mcp-icons'],
+  ['how do I track my stocks and crypto', 'investment-accounts'],
   ['make the text bigger', 'can-change-text-size'],
   ['how do I record income', 'log-income'],
   ['cash withdrawal from ATM', 'atm-cash-withdrawal'],
@@ -88,6 +92,8 @@ const EXPECTED: [string, string][] = [
   ['can I track my EPF or CPF contributions', 'retirement-funds-epf-cpf'],
   // Other forms of a word find the same entry.
   ['splitting a bill', 'split-a-bill'],
+  ['cannot split', 'split-bill-free-limit'],
+  ['cannot add another category', 'delete-or-merge-category'],
   ['how do I delete expenses', 'delete-an-entry'],
 ];
 

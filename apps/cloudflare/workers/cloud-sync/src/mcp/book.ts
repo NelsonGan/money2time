@@ -551,7 +551,7 @@ export function investmentsOf(book: Book, account: Account, until?: string) {
       const own = position(holding, until);
       return { holding, own, value: convert(book, own.value, holding.currency, account.currency) };
     });
-  const total = (figure: 'invested' | 'income' | 'incomeHeld') =>
+  const total = (figure: 'invested' | 'income' | 'incomeHeld' | 'realised') =>
     cents(
       items.reduce(
         (sum, { own, holding }) =>
@@ -566,6 +566,7 @@ export function investmentsOf(book: Book, account: Account, until?: string) {
     invested: total('invested'),
     income: total('income'),
     incomeHeld: total('incomeHeld'),
+    realised: total('realised'),
   };
 }
 

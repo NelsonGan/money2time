@@ -3,6 +3,8 @@
 // Dashboard ports it (apps/web/src/lib/backup/investments.ts): units and cost
 // by the average-cost method, valued at the last price known by a day.
 import type { DailyPrice } from '../../../market-data/src/types';
+import { ASSETS } from './icons.generated';
+import { wordsOf as words } from './icons';
 import { money } from './loans';
 
 /** What the market-data Worker answers over its service binding (its src/index.ts). */
@@ -77,6 +79,35 @@ export function joinMarketPrices(
   };
 }
 
+const tracked = ASSETS.filter(([, , , priced]) => priced);
+/** The assets with a market price, as an assistant is shown them: `stock/apple (AAPL)`. */
+export const marketAssets = () =>
+  tracked.map(([id, , symbol]) => (symbol ? `${id} (${symbol})` : id));
+export const hasMarketPrice = (assetId: unknown) => tracked.some(([id]) => id === assetId);
+/** The logo the app gives a listed asset when it is picked. */
+export const assetLogo = (assetId: unknown) => ASSETS.find(([id]) => id === assetId)?.[4] ?? null;
+
+/** Assets a wrong id could have meant: by ticker first, then with all the words of a name. */
+export function similarAssets({ asset_id, symbol, name }: Raw): string[] {
+  const terms = [
+    String(asset_id ?? '')
+      .split('/')
+      .pop(),
+    symbol,
+    name,
+  ]
+    .map((value) => words(value))
+    .filter((term) => term.length > 0);
+  const byTicker = tracked.filter(([, , ticker]) =>
+    terms.some((term) => term.join('') === words(ticker).join('')),
+  );
+  const byName = tracked.filter(([id, title, , , , aka]) => {
+    const known = new Set(words(id.split('/')[1], title, aka));
+    return terms.some((term) => term.every((word) => known.has(word)));
+  });
+  return [...new Set([...byTicker, ...byName].map(([id]) => id))].slice(0, 5);
+}
+
 export const dayBefore = (of: string) =>
   new Date(Date.parse(of) - 86_400_000).toISOString().slice(0, 10);
 const day = (entry: Raw) => String(entry.date ?? '').slice(0, 10);
@@ -133,7 +164,8 @@ export function readHoldings(
  * move amounts at a price of 1, and a price is the whole of what it was worth.
  * What it pays out (`dividend`, all of it in `price`) counts in the gain; a
  * `split` turns every `price` units into `quantity`; units that `move` take
- * their cost and what they had paid out (`move_income`) with them.
+ * their cost and what they had paid out (`move_income`) with them. `realised` is
+ * what sales made, and `short` how much more than there was a line takes out, by its id.
  */
 export function position(holding: InvestmentHolding, until?: string) {
   const byWorth = holding.unit === 'value';
@@ -144,17 +176,25 @@ export function position(holding: InvestmentHolding, until?: string) {
   let income = 0;
   let incomeHeld = 0;
   let cash = 0;
+  let realised = 0;
+  const short = new Map<string, number>();
   // Units that leave take their share of the cost, and of what they paid out.
-  const release = (units: number) => {
-    const share = quantity > 0 ? Math.min(units, quantity) / quantity : 0;
-    quantity -= Math.min(units, quantity);
-    invested -= invested * share;
+  const release = (units: number, id: unknown) => {
+    // A figure typed back from a rounded one can be off by this and still be all of it.
+    const slack = byWorth ? 0.005 : quantity * 1e-6 + UNIT_EPSILON;
+    if (units > quantity + slack) short.set(String(id), units - quantity);
+    const gone = Math.min(units, quantity);
+    const share = quantity > 0 ? gone / quantity : 0;
+    const cost = invested * share;
+    quantity -= gone;
+    invested -= cost;
     incomeHeld -= incomeHeld * share;
     if (quantity < UNIT_EPSILON) {
       quantity = 0;
       invested = 0;
       incomeHeld = 0;
     }
+    return { gone, cost };
   };
   for (const entry of holding.entries) {
     if (until !== undefined && day(entry) > until) break;
@@ -165,7 +205,8 @@ export function position(holding: InvestmentHolding, until?: string) {
       quantity += units;
       invested += units * at + num(entry.fee);
     } else if (entry.type === 'sell') {
-      release(units);
+      const { gone, cost } = release(units, entry.id);
+      realised += gone * at - num(entry.fee) - cost;
     } else if (entry.type === 'dividend') {
       income += at;
       if (quantity > 0) incomeHeld += at;
@@ -175,7 +216,7 @@ export function position(holding: InvestmentHolding, until?: string) {
         price = (price * at) / units;
       }
     } else if (entry.type === 'move') {
-      if (units < 0) release(-units);
+      if (units < 0) release(-units, entry.id);
       else {
         quantity += units;
         invested += units * at;
@@ -206,5 +247,7 @@ export function position(holding: InvestmentHolding, until?: string) {
     income: money(income),
     incomeHeld,
     gain: money(value - invested + incomeHeld),
+    realised: money(realised),
+    short,
   };
 }
