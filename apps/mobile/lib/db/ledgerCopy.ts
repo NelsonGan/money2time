@@ -19,8 +19,10 @@
  * keeps a file while any row still names it.
  */
 
+import { contributionFrom } from '~/features/investments/lib/contributions';
 import { lastLoanRestOnOrBefore, loanLedgerAnchor } from '~/features/loans/lib/loanMath';
-import type { RecurrencePattern } from '~/types';
+import type { InvestmentContribution, RecurrencePattern } from '~/types';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { isAfterRecurringEndDate, nextRunAfter, runDayKeyOf } from '~/utils/recurringRules';
 import { toStoredDate } from '~/utils/transactionDate';
 
@@ -100,6 +102,34 @@ function keepPartPaymentsTogether(copies: Row[], sources: Row[]): void {
     if (first === undefined) continue;
     for (const index of rest) copies[index]!.part_of_split_id = copies[first]!.id;
   }
+}
+
+const REPEAT_COLUMNS = ['amount', 'account_id', 'pattern', 'interval', 'anchor_day', 'start_date'];
+
+/**
+ * Money added to an investment by itself goes on in the copy from its next day,
+ * so none the source already has is added again. Without the account that pays
+ * it stops, as a recurring rule does: it would become money from nowhere.
+ */
+function copyContribution(copy: Row, source: Row): void {
+  if (source.repeat_amount == null) return;
+  if (source.repeat_account_id != null && copy.repeat_account_id == null) {
+    for (const column of REPEAT_COLUMNS) copy[`repeat_${column}`] = null;
+    return;
+  }
+  const { startDate, anchorDay } = contributionFrom(
+    {
+      amount: Number(source.repeat_amount),
+      moneyAccountId: null,
+      pattern: source.repeat_pattern as InvestmentContribution['pattern'],
+      interval: Number(source.repeat_interval) || 1,
+      anchorDay: source.repeat_anchor_day == null ? null : Number(source.repeat_anchor_day),
+      startDate: String(source.repeat_start_date),
+    },
+    dayKeyFromDateLocal(new Date()),
+  );
+  copy.repeat_start_date = startDate;
+  copy.repeat_anchor_day = anchorDay;
 }
 
 /** Parents before children, so a child's parent is already planned. */
@@ -213,6 +243,7 @@ export const LEDGER_COPY_TABLES: readonly TableSpec[] = [
     owner: { ledger: true },
     refs: { account_id: 'accounts', repeat_account_id: 'accounts' },
     required: ['account_id'],
+    adjust: copyContribution,
   },
   {
     table: 'investment_entries',

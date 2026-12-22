@@ -327,7 +327,7 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
     repeatPattern,
     repeatInterval,
     repeatAnchorDay,
-    repeatNextDate: nextDate,
+    repeatStartDate: startDate,
     ...holding
   } = row;
   const pattern = REPEATING_PATTERNS.find((known) => known === repeatPattern);
@@ -335,14 +335,14 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
     ...holding,
     // One that repeats in a way only a newer app knows is left to that one.
     contribution:
-      amount !== null && amount > 0 && pattern && nextDate && row.unit === 'value'
+      amount !== null && amount > 0 && pattern && startDate && row.unit === 'value'
         ? {
             amount,
             moneyAccountId: repeatAccountId,
             pattern,
             interval: Math.max(1, repeatInterval ?? 1),
             anchorDay: repeatAnchorDay,
-            nextDate,
+            startDate,
           }
         : null,
     // A kind or unit from a newer app version still lists and counts.

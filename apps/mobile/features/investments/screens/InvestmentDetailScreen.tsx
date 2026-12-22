@@ -41,6 +41,7 @@ import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import { isJoinedPrice, marketPriceHistory } from '~/features/investments/lib/autoPrice';
+import { dueContributions } from '~/features/investments/lib/contributions';
 import type { EntryTone } from '~/features/investments/lib/entryTone';
 import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
@@ -56,7 +57,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry, InvestmentEntryType } from '~/types';
-import { formatShortDate } from '~/utils/formatters';
+import { dayKeyFromDateLocal, formatShortDate } from '~/utils/formatters';
 
 interface InvestmentDetailScreenProps {
   holdingId: string;
@@ -405,7 +406,10 @@ export function InvestmentDetailScreen({
         {holding.contribution ? (
           <ContributionRow
             amount={money(holding.contribution.amount, holding.currency, true)}
-            when={formatShortDate(holding.contribution.nextDate, settings.locale)}
+            when={formatShortDate(
+              dueContributions(holding.contribution, dayKeyFromDateLocal(new Date())).nextDate,
+              settings.locale,
+            )}
             onPress={onOpenContribution}
           />
         ) : null}

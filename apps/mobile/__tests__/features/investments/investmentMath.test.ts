@@ -659,6 +659,24 @@ describe('a payout kept in something tracked by its worth', () => {
     expect(holdingPosition(epf, late)).toMatchObject({ value: 10500, gain: 500 });
   });
 
+  it('is in a worth typed the same day when recorded with it, and adds to it after', () => {
+    const typed = price('2026-03-01', 10500);
+    const inIt = { ...keptIn('2026-03-01', 500), createdAt: typed.createdAt };
+    expect(holdingPosition(epf, [start(), typed, inIt])).toMatchObject({ value: 10500, gain: 500 });
+    const after = { ...inIt, createdAt: '2026-12-01T01:00:00.000Z' };
+    expect(holdingPosition(epf, [start(), typed, after])).toMatchObject({
+      value: 11000,
+      gain: 1000,
+    });
+  });
+
+  it('goes by its price and its income entry when an older app corrected it', () => {
+    const corrected = dividend('2026-03-01', 80, { quantity: 50 });
+    expect(holdingPosition(epf, [start(), corrected])).toMatchObject({ value: 10080, gain: 80 });
+    const paidOut = dividend('2026-03-01', 50, { quantity: 50, transactionId: 'income' });
+    expect(holdingPosition(epf, [start(), paidOut])).toMatchObject({ value: 10000, gain: 50 });
+  });
+
   it('shows in its worth over time, and leaves with what is taken out', () => {
     const entries = [start(), keptIn('2026-03-01', 500), sell('2026-04-01', 5250, 1)];
     expect(priceHistory(epf, entries)).toEqual([

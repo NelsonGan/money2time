@@ -1,5 +1,6 @@
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 
+import { contributionFrom } from '~/features/investments/lib/contributions';
 import { holdingPosition, leavingWith } from '~/features/investments/lib/investmentMath';
 import {
   accrueReducingBalance,
@@ -199,6 +200,7 @@ class AccountsRepository {
       if (!source || !along || !found) throw new Error(I18n.t('errors.generic_operation_failed'));
 
       const recordedAt = nowIso();
+      const today = dayKeyFromDateLocal(new Date());
       const { date, quantity } = from;
       const moveId = newId();
       const line = {
@@ -243,7 +245,10 @@ class AccountsRepository {
         investmentsRepository.setContribution(source.id, null);
         // One already there keeps its own.
         if (!holdings.find(({ id }) => id === reached)?.contribution) {
-          investmentsRepository.setContribution(reached, source.contribution);
+          investmentsRepository.setContribution(
+            reached,
+            contributionFrom(source.contribution, today),
+          );
         }
       }
       if (from.emptied) this.update(from.emptied, { archivedAt: recordedAt });
@@ -258,6 +263,7 @@ class AccountsRepository {
   undoInvestmentMove(moveId: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
+      const today = dayKeyFromDateLocal(new Date());
       const sqlite = getSQLite();
       const lines = investmentsRepository.moveLines(moveId);
       const holdings = investmentsRepository.listHoldings();
@@ -286,7 +292,7 @@ class AccountsRepository {
         } else if (holding.lines === 0) {
           const contribution = holdings.find(({ id }) => id === line.holdingId)?.contribution;
           if (left && !left.contribution && contribution) {
-            investmentsRepository.setContribution(left.id, contribution);
+            investmentsRepository.setContribution(left.id, contributionFrom(contribution, today));
           }
           if (holding.solo) this.softDelete(holding.account_id);
           else investmentsRepository.retireHolding(line.holdingId, now);

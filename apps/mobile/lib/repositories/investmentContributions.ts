@@ -1,8 +1,9 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt } from 'drizzle-orm';
 
 import { contributionTrade, dueContributions } from '~/features/investments/lib/contributions';
 import { withAccountNames } from '~/features/investments/lib/soloInvestments';
 import { getDb, getSQLite } from '~/lib/db/client';
+import { inActiveLedger } from '~/lib/db/ledgerScope';
 import { accountsTable, investmentEntriesTable, transactionsTable } from '~/lib/db/schema';
 import type { Account, InvestmentHolding } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
@@ -24,13 +25,13 @@ export function contributionEntryId(holdingId: string, day: string): string {
   return `ic:${holdingId}:${day}`;
 }
 
-/** Accounts by id, deleted ones too: one missing altogether may be yet to arrive from another phone. */
+/** The open ledger's accounts by id, deleted ones too: one missing may be yet to arrive from another phone. */
 function accountsById(ids: string[]): Map<string, Account> {
   return new Map(
     getDb()
       .select()
       .from(accountsTable)
-      .where(inArray(accountsTable.id, ids))
+      .where(and(inArray(accountsTable.id, ids), inActiveLedger(accountsTable)))
       .all()
       .map((row) => [row.id, toAccount(row)]),
   );
@@ -42,7 +43,8 @@ const isClosed = (account: Account | null) =>
 /**
  * Adds every contribution that has fallen due in the open ledger, each on its
  * own day. One whose accounts are closed stops; one with an account or an
- * exchange rate missing waits for it. Returns whether anything changed.
+ * exchange rate missing waits for it. The holding is only written to when it
+ * stops, so a phone that was offline takes back no change made on another. Returns whether anything changed.
  * `noteFor` titles the transfer that pays for one.
  */
 export function runDueContributions(
@@ -73,7 +75,8 @@ export function runDueContributions(
       continue;
     }
     if (!account || (contribution.moneyAccountId && !payer)) continue;
-    const { days, nextDate } = dueContributions(contribution, today);
+    const added = daysAdded(holding.id);
+    const days = dueContributions(contribution, today).days.filter((day) => !added.has(day));
     if (days.length === 0) continue;
     const trades = days.flatMap((day) => {
       const trade = contributionTrade(holding, account, payer, contribution.amount, day, rateTable);
@@ -83,9 +86,8 @@ export function runDueContributions(
 
     getSQLite().withTransactionSync(() => {
       for (const { currency: _currency, moneyAccountId: _payer, transfer, ...trade } of trades) {
-        addOnce(holding.id, trade, transfer && { ...transfer, note: noteFor(holding) });
+        add(holding.id, trade, transfer && { ...transfer, note: noteFor(holding) });
       }
-      investmentsRepository.setContribution(holding.id, { ...contribution, nextDate });
       investmentsRepository.settleMoves(holding.id, nowIso());
     });
     changed = true;
@@ -95,20 +97,33 @@ export function runDueContributions(
 
 type Contributed = NonNullable<ReturnType<typeof contributionTrade>>;
 
-/** Writes one contribution and its transfer, unless that day's was ever there. */
-function addOnce(
+/** The days one was ever added on, those deleted since too. */
+function daysAdded(holdingId: string): ReadonlySet<string> {
+  const prefix = contributionEntryId(holdingId, '');
+  return new Set(
+    getDb()
+      .select({ id: investmentEntriesTable.id })
+      .from(investmentEntriesTable)
+      // `;` comes right after `:`, so this is every id that starts with it.
+      .where(
+        and(
+          gte(investmentEntriesTable.id, prefix),
+          lt(investmentEntriesTable.id, `${prefix.slice(0, -1)};`),
+        ),
+      )
+      .all()
+      .map(({ id }) => id.slice(prefix.length)),
+  );
+}
+
+/** Writes one contribution, with the transfer that pays for it. */
+function add(
   holdingId: string,
   trade: Omit<Contributed, 'currency' | 'moneyAccountId' | 'transfer'>,
   transfer: (NonNullable<Contributed['transfer']> & { note: string }) | null,
 ) {
   const db = getDb();
   const id = contributionEntryId(holdingId, trade.date);
-  const there = db
-    .select({ id: investmentEntriesTable.id })
-    .from(investmentEntriesTable)
-    .where(eq(investmentEntriesTable.id, id))
-    .get();
-  if (there) return;
   const transactionId = transfer ? `${id}:transfer` : null;
   if (transfer && transactionId) {
     // Its other half can have arrived from another phone first.

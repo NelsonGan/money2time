@@ -22,7 +22,8 @@ import { usePaywall } from "../paywall";
 import { FREE_MAX_ACCOUNTS } from "../pro-limits";
 import { offersEdits, useDashboard, useFormat, useMonthLabels, hoursAt } from "../state";
 import { AccountLogo, Card, ClayImg, Delta, Empty, InvestmentLogo, Kpi, Pill, RankRow, useAccountTypeLabel } from "../ui";
-import { holdingPosition, type InvestmentHolding } from "@/lib/backup/investments";
+import { dayKeyOf } from "@/lib/backup/dates";
+import { holdingPosition, nextContribution, type InvestmentHolding } from "@/lib/backup/investments";
 import { treemap } from "../../../../../mobile/features/investments/lib/treemap.ts";
 import { withPaybackRows } from "@/lib/backup/paybacks";
 
@@ -332,7 +333,7 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
       const position = holdingPosition(holding, holding.entries);
       return { holding, position, value: model.convert(position.value, holding.currency, account.currency) };
     })
-    .filter(({ position }) => position.quantity > 0)
+    .filter(({ holding, position }) => position.quantity > 0 || holding.contribution)
     .sort((a, b) => b.value - a.value);
   const plus = (gain: number) => (gain > 0 && !hidden ? "+" : "");
   const change = (gain: number, invested: number) => (invested > 0 ? f.percent(gain / invested) : null);
@@ -382,7 +383,7 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                   </p>
                   {holding.contribution ? (
                     <p className="text-[12px] text-foreground-soft">
-                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(holding.contribution.nextDate, "short") })}
+                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(new Date())), "short") })}
                     </p>
                   ) : null}
                 </div>

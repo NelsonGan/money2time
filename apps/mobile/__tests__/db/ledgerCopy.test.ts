@@ -7,6 +7,7 @@ import {
   planLedgerCopy,
   withCopyNeeds,
 } from '~/lib/db/ledgerCopy';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 type Row = Record<string, unknown>;
 
@@ -436,5 +437,44 @@ describe('planLedgerCopy part payments', () => {
     expect(copies.get('p1')!.part_of_split_id).toBeNull();
     expect(copies.get('p2')!.part_of_split_id).toBe(copies.get('p1')!.id);
     expect(copies.get('q1')!.part_of_split_id).toBeNull();
+  });
+});
+
+describe('money an investment is given by itself', () => {
+  const copyOf = (payer: string | null) => {
+    const rows: Record<string, Row[]> = {
+      accounts: [{ id: 'epf', ledger_id: 'src' }, ...(payer === 'bank' ? [{ id: 'bank' }] : [])],
+      investment_holdings: [
+        {
+          id: 'h1',
+          account_id: 'epf',
+          repeat_amount: 100,
+          repeat_account_id: payer,
+          repeat_pattern: 'monthly',
+          repeat_interval: 1,
+          repeat_anchor_day: null,
+          repeat_start_date: '2020-01-31',
+        },
+      ],
+    };
+    let made = 0;
+    return planLedgerCopy(
+      (spec) => rows[spec.table] ?? [],
+      'copy',
+      () => `new${(made += 1)}`,
+      'now',
+    ).find(({ table }) => table === 'investment_holdings')!.rows[0]!;
+  };
+
+  it('goes on from its next day, so nothing already there is added again', () => {
+    const { repeat_start_date: start, ...copy } = copyOf('bank');
+    expect(String(start) > dayKeyFromDateLocal(new Date())).toBe(true);
+    expect(copy).toMatchObject({ repeat_amount: 100, repeat_anchor_day: 31 });
+    expect(copy.repeat_account_id).toMatch(/^new/);
+    expect(copyOf(null)).toMatchObject({ repeat_amount: 100, repeat_account_id: null });
+  });
+
+  it('stops when the account that pays is not copied', () => {
+    expect(copyOf('gone')).toMatchObject({ repeat_amount: null, repeat_start_date: null });
   });
 });

@@ -1,5 +1,6 @@
 import {
   contributionAfter,
+  contributionFrom,
   contributionTrade,
   dueContributions,
 } from '~/features/investments/lib/contributions';
@@ -28,11 +29,34 @@ describe('money an investment is given by itself', () => {
 
   it('goes on from the first, keeping its day after a shorter month', () => {
     const contribution = contributionAfter('2026-01-31', monthly, money)!;
-    expect(contribution).toEqual({ ...money, ...monthly, anchorDay: 31, nextDate: '2026-02-28' });
+    expect(contribution).toEqual({ ...money, ...monthly, anchorDay: 31, startDate: '2026-02-28' });
     expect(dueContributions(contribution, '2026-04-30')).toEqual({
       days: ['2026-02-28', '2026-03-31', '2026-04-30'],
       nextDate: '2026-05-31',
     });
+  });
+
+  it('takes its day from the start when none is given, as an assistant can leave it', () => {
+    const contribution = { ...money, ...monthly, anchorDay: null, startDate: '2026-01-31' };
+    expect(dueContributions(contribution, '2026-03-31').days).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+    ]);
+    expect(contributionFrom(contribution, '2026-02-28')).toMatchObject({
+      anchorDay: 31,
+      startDate: '2026-03-31',
+    });
+  });
+
+  it('goes on for years of daily ones', () => {
+    const daily = { ...money, pattern: 'daily', interval: 1, anchorDay: 1 } as const;
+    const { days, nextDate } = dueContributions(
+      { ...daily, startDate: '2020-01-01' },
+      '2026-12-22',
+    );
+    expect(days).toHaveLength(2548);
+    expect(nextDate).toBe('2026-12-23');
   });
 
   it('has none due before its day', () => {

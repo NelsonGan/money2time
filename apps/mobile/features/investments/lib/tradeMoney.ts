@@ -53,6 +53,8 @@ export interface InvestmentPayoutDraft {
   categoryId: string | null;
   /** It stayed in the investment, as EPF credits its dividend: no income, and worth more. */
   keptIn: boolean;
+  /** When it counts as recorded: a worth typed for its day already has it. Now, when left out. */
+  recordedAt?: string;
   /** Units bought with it at once, from the investment account's own cash; null when it was paid out. */
   reinvestedUnits: number | null;
 }

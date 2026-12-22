@@ -31,8 +31,8 @@ function inOrder(entries: readonly InvestmentEntryRow[]) {
   return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));
 }
 
-/** Money paid out that stayed where it was, as EPF credits its dividend: the line has it as its quantity too. */
-const keptIn = ({ type, quantity }: InvestmentEntryRow) => type === "dividend" && (quantity ?? 0) > 0;
+/** Money paid out that stayed where it was, as EPF credits its dividend: the line has a quantity too, and no income entry. `price` is the amount. */
+const keptIn = ({ type, quantity, transaction_id }: InvestmentEntryRow) => type === "dividend" && (quantity ?? 0) > 0 && !transaction_id;
 
 /**
  * With no unit to count (`unit: "value"`), a holding is money: trades move
@@ -73,7 +73,7 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
       release(units);
     } else if (entry.type === "dividend") {
       income += entry.price;
-      if (byWorth && keptIn(entry)) quantity += units;
+      if (byWorth && keptIn(entry)) quantity += entry.price;
       else if (quantity > 0) incomeHeld += entry.price;
     } else if (entry.type === "split") {
       if (units > 0 && entry.price > 0) {
@@ -105,6 +105,31 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
   return { quantity, invested, price, priceDate, value, income: money(income), incomeHeld, gain: money(value - invested + incomeHeld), cashDelta };
 }
 
+type Contribution = { amount: number; startDate: string; pattern: string; interval: number; anchorDay: number };
+
+function contributionOf(row: InvestmentHoldingRow): Contribution | null {
+  const { repeat_amount: amount, repeat_start_date: startDate, repeat_pattern: pattern } = row;
+  if (row.unit !== "value" || !amount || !startDate || !pattern) return null;
+  return { amount, startDate, pattern, interval: Math.max(1, row.repeat_interval ?? 1), anchorDay: row.repeat_anchor_day ?? Number(startDate.slice(8, 10)) };
+}
+
+/** The first day after `today` it falls due, as the app steps it (its lib/contributions.ts). */
+export function nextContribution({ startDate, pattern, interval, anchorDay }: Contribution, today: string): string {
+  const [year, month, day] = startDate.split("-").map(Number);
+  const key = (at: number) => new Date(at).toISOString().slice(0, 10);
+  for (let step = 0; ; step += interval) {
+    let next: string;
+    if (pattern === "daily" || pattern === "weekly") {
+      next = key(Date.UTC(year, month - 1, day + step * (pattern === "weekly" ? 7 : 1)));
+    } else {
+      const months = month - 1 + step * (pattern === "yearly" ? 12 : 1);
+      const last = new Date(Date.UTC(year, months + 1, 0)).getUTCDate();
+      next = key(Date.UTC(year, months, step === 0 ? day : Math.min(anchorDay, last)));
+    }
+    if (next > today) return next;
+  }
+}
+
 export type InvestmentHolding = {
   id: string;
   name: string;
@@ -114,8 +139,8 @@ export type InvestmentHolding = {
   logoId: string | null;
   currency: string;
   solo: boolean;
-  /** Money put in by itself, in the holding's currency, and the day of the next. */
-  contribution: { amount: number; nextDate: string } | null;
+  /** Money put in by itself, in the holding's currency. */
+  contribution: Contribution | null;
   entries: InvestmentEntryRow[];
 };
 
@@ -182,7 +207,7 @@ export function holdingsByAccount(
       logoId: row.logo_id ?? null,
       currency: row.currency,
       solo: !!row.solo,
-      contribution: row.unit === "value" && row.repeat_amount && row.repeat_next_date ? { amount: row.repeat_amount, nextDate: row.repeat_next_date } : null,
+      contribution: contributionOf(row),
       entries: market.length > 0 ? [...own, ...market] : own,
     };
     const list = byAccount.get(row.account_id);

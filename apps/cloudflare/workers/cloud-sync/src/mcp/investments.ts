@@ -161,8 +161,9 @@ export function readHoldings(
   }));
 }
 
-/** Money paid out that stayed where it was, as EPF credits its dividend: the row has it as its quantity too. */
-const keptIn = (entry: Raw) => entry.type === 'dividend' && num(entry.quantity) > 0;
+/** Money paid out that stayed where it was, as EPF credits its dividend: the row has a quantity too, and no income entry. `price` is the amount. */
+const keptIn = (entry: Raw) =>
+  entry.type === 'dividend' && num(entry.quantity) > 0 && !entry.transaction_id;
 
 /**
  * A holding on a day, in its own currency; `cash` is what its trades did to
@@ -216,7 +217,7 @@ export function position(holding: InvestmentHolding, until?: string) {
       realised += gone * at - num(entry.fee) - cost;
     } else if (entry.type === 'dividend') {
       income += at;
-      if (byWorth && keptIn(entry)) quantity += units;
+      if (byWorth && keptIn(entry)) quantity += at;
       else if (quantity > 0) incomeHeld += at;
     } else if (entry.type === 'split') {
       if (units > 0 && at > 0) {

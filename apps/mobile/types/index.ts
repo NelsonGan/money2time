@@ -664,8 +664,8 @@ export interface InvestmentContribution {
   interval: number;
   /** The day of the month it returns to after a shorter one, as a recurring rule's. */
   anchorDay: number | null;
-  /** Local day, YYYY-MM-DD. */
-  nextDate: string;
+  /** Local day of the first, YYYY-MM-DD. The rest follow from it (`dueContributions`). */
+  startDate: string;
 }
 
 /** One thing an investment account owns. Its units and worth come from its entries. */

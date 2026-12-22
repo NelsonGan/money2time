@@ -12,13 +12,14 @@ import {
   type InvestmentAccountView,
   useHolding,
 } from '~/features/investments/hooks/useInvestmentAccounts';
+import { contributionFrom } from '~/features/investments/lib/contributions';
 import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentContribution } from '~/types';
-import { normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { recurrenceFrequencyOf, runDayOf, storedRecurrenceOf } from '~/utils/recurringRules';
 
 interface InvestmentContributionScreenProps {
@@ -58,7 +59,11 @@ function ContributionForm({
   const [every, setEvery] = useState(() =>
     recurrenceFrequencyOf(contribution.pattern, contribution.interval),
   );
-  const [nextDate, setNextDate] = useState(contribution.nextDate);
+  // From its next day on: what was added already stays as it was.
+  const [upcoming] = useState(() =>
+    contributionFrom(contribution, dayKeyFromDateLocal(new Date())),
+  );
+  const [nextDate, setNextDate] = useState(upcoming.startDate);
   const [moneyAccountId, setMoneyAccountId] = useState(contribution.moneyAccountId);
 
   const typed = parseDecimal(amount);
@@ -80,10 +85,8 @@ function ContributionForm({
       ...storedRecurrenceOf(every.frequency, every.interval),
       // Left where it was, the 31st stays the 31st after a February.
       anchorDay:
-        nextDate === contribution.nextDate
-          ? contribution.anchorDay
-          : (runDayOf(nextDate)?.day ?? null),
-      nextDate,
+        nextDate === upcoming.startDate ? upcoming.anchorDay : (runDayOf(nextDate)?.day ?? null),
+      startDate: nextDate,
     });
     void triggerHaptic('success');
     onClose();

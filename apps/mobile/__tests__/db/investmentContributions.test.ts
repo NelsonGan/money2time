@@ -1,3 +1,4 @@
+import { dueContributions } from '~/features/investments/lib/contributions';
 import { holdingPosition } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { setActiveLedgerId } from '~/lib/db/ledgerScope';
@@ -9,6 +10,7 @@ import {
 import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 import type { InvestmentContribution } from '~/types';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
@@ -74,14 +76,17 @@ beforeEach(() => {
 
 afterEach(() => app.close());
 
+const schedule = {
+  amount: 100,
+  moneyAccountId: null,
+  pattern: 'monthly',
+  interval: 1,
+  anchorDay: 25,
+} as const;
 const repeat = (overrides: Partial<InvestmentContribution> = {}) =>
   investmentsRepository.setContribution(epf, {
-    amount: 100,
-    moneyAccountId: null,
-    pattern: 'monthly',
-    interval: 1,
-    anchorDay: 25,
-    nextDate: '2026-10-25',
+    ...schedule,
+    startDate: '2026-10-25',
     ...overrides,
   });
 const run = (today: string) => runDueContributions(({ name }) => `Bought ${name}`, today);
@@ -103,8 +108,9 @@ it('adds every one that fell due, each on its day, and only once', () => {
     invested: 1200,
     gain: 0,
   });
-  expect(saved()?.nextDate).toBe('2026-12-25');
   expect(run('2026-12-22')).toBe(false);
+  expect(run('2026-12-25')).toBe(true);
+  expect(entries()).toHaveLength(4);
 });
 
 it('writes the row another phone would, and never one deleted since', () => {
@@ -113,11 +119,24 @@ it('writes the row another phone would, and never one deleted since', () => {
   const id = contributionEntryId(epf, '2026-10-25');
   expect(entries().some((entry) => entry.id === id)).toBe(true);
   investmentsRepository.deleteEntry(id);
-  // This phone's copy of the holding came back as it was before the run.
-  repeat();
   run('2026-10-25');
   expect(entries().map(({ date }) => date)).toEqual(['2026-09-25']);
-  expect(saved()?.nextDate).toBe('2026-11-25');
+});
+
+it('leaves the investment as it was, so an offline phone undoes no change of another', () => {
+  repeat();
+  const row = () => app.db.getFirstSync('SELECT * FROM investment_holdings WHERE id = ?', [epf]);
+  const before = row();
+  run('2026-12-22');
+  expect(entries()).toHaveLength(3);
+  expect(row()).toEqual(before);
+});
+
+it('takes no money from an account of another ledger', () => {
+  repeat({ moneyAccountId: bank });
+  app.db.runSync("UPDATE accounts SET ledger_id = 'other' WHERE id = ?", [bank]);
+  expect(run('2026-12-22')).toBe(false);
+  expect(entries()).toHaveLength(1);
 });
 
 it('is paid by a transfer from the bank it names, undone with it', () => {
@@ -196,14 +215,24 @@ describe('moved to another account', () => {
     return { from: () => at(savings), to: () => at(account) };
   };
 
+  // From its next day, so what was added before the move is not added again.
+  const goesOn = {
+    amount: 100,
+    anchorDay: 25,
+    startDate: dueContributions(
+      { ...schedule, startDate: '2026-10-25' },
+      dayKeyFromDateLocal(new Date()),
+    ).nextDate,
+  };
+
   it('goes on where all of it went, and back when the move is undone', () => {
     repeat();
     const { from, to } = move(1000);
     expect(from()?.contribution).toBeNull();
-    expect(to()?.contribution).toMatchObject({ amount: 100, nextDate: '2026-10-25' });
+    expect(to()?.contribution).toMatchObject(goesOn);
     accountsRepository.undoInvestmentMove(entries().find(({ type }) => type === 'move')!.moveId!);
     expect(to()).toBeUndefined();
-    expect(from()?.contribution).toMatchObject({ amount: 100, nextDate: '2026-10-25' });
+    expect(from()?.contribution).toMatchObject(goesOn);
   });
 
   it('stays while some of it does', () => {
@@ -217,7 +246,7 @@ describe('moved to another account', () => {
 it('waits, still due, for an account that has not arrived and for a rate', () => {
   repeat({ moneyAccountId: 'on-another-phone' });
   expect(run('2026-12-22')).toBe(false);
-  expect(saved()?.nextDate).toBe('2026-10-25');
+  expect(entries()).toHaveLength(1);
 
   const abroad = accountsRepository.create({
     name: 'Abroad',

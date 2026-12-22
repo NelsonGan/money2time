@@ -2431,7 +2431,7 @@ test('a payout kept in needs something tracked by its worth, and a contribution 
     repeat_amount: 1200,
     repeat_pattern: 'monthly',
     repeat_interval: 1,
-    repeat_next_date: '2027-01-25',
+    repeat_start_date: '2027-01-25',
   };
   assert.equal(await refused(await repeat('epf', { repeat_amount: 1200 })), true);
   assert.equal(await refused(await repeat('fund', monthly)), true);
@@ -2439,7 +2439,24 @@ test('a payout kept in needs something tracked by its worth, and a contribution 
     await apply(await repeat('epf', { ...monthly, repeat_account_id: 'nobody' })),
     'conflict',
   );
+  f.seed('accounts', 'closed', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Closed',
+    archived_at: '2026-01-01T00:00:00.000Z',
+  });
+  assert.equal(
+    await apply(await repeat('epf', { ...monthly, repeat_account_id: 'closed' })),
+    'conflict',
+  );
   assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  // From the old start, weekly ones would be added for days long past.
+  assert.equal(await refused(await repeat('epf', { repeat_pattern: 'weekly' })), true);
+  assert.equal(
+    await apply(await repeat('epf', { repeat_pattern: 'weekly', repeat_start_date: '2027-02-01' })),
+    'applied',
+  );
 });
 
 test('units got for nothing keep the last price of a holding', () => {

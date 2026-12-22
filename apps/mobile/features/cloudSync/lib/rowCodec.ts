@@ -126,7 +126,10 @@ export function deletedElsewhere(
   stored: { data: string; rev: string } | undefined,
   local: Row,
 ): boolean {
-  if (!seenRev || !stored || stored.rev === seenRev || local.deleted_at != null) return false;
+  if (!stored || stored.rev === seenRev || local.deleted_at != null) return false;
+  // Every phone names an investment's contribution alike, so one this phone made
+  // while another made and deleted it is that same one, never seen here before.
+  if (!seenRev && !String(local.id).startsWith('ic:')) return false;
   return parseStored(stored.data).deleted_at != null;
 }
 

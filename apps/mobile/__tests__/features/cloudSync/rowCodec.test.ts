@@ -175,6 +175,13 @@ describe('deletedElsewhere', () => {
     expect(deletedElsewhere('a', tombstone, live)).toBe(true);
   });
 
+  it('wins over a contribution this phone made too, before it ever saw it', () => {
+    const id = 'ic:epf:2026-10-25';
+    const gone = { ...tombstone, data: JSON.stringify({ id, deleted_at: '2026-10-29' }) };
+    expect(deletedElsewhere(null, gone, { id, deleted_at: null })).toBe(true);
+    expect(deletedElsewhere(null, tombstone, live)).toBe(false);
+  });
+
   it('keeps a row missing from the cloud copy (its ledger was shared meanwhile)', () => {
     expect(deletedElsewhere('a', undefined, live)).toBe(false);
   });

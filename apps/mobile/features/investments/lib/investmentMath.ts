@@ -8,7 +8,7 @@ type PositionEntry = Pick<
   InvestmentEntry,
   'type' | 'date' | 'quantity' | 'price' | 'fee' | 'cashAmount' | 'createdAt'
 > &
-  Partial<Pick<InvestmentEntry, 'moveIncome'>>;
+  Partial<Pick<InvestmentEntry, 'moveIncome' | 'transactionId'>>;
 
 /** What a holding amounts to on a day, in the holding's own currency. */
 export interface HoldingPosition {
@@ -72,16 +72,22 @@ export function isFreeUnits(
 /**
  * Money paid out that stayed where it was, as EPF credits its dividend: the
  * line has it as `quantity` too. Only something tracked by its worth keeps any.
+ * An older app corrects `price` alone, or gives the line an income entry and
+ * leaves the quantity: `price` is the amount, and money with an entry went out.
  */
-export function isKeptIn(entry: Pick<PositionEntry, 'type' | 'quantity'>): boolean {
-  return entry.type === 'dividend' && entry.quantity > 0;
+export function isKeptIn(
+  entry: Pick<PositionEntry, 'type' | 'quantity' | 'transactionId'>,
+): boolean {
+  return entry.type === 'dividend' && entry.quantity > 0 && !entry.transactionId;
 }
 
 /**
  * Whether a line says what a unit is worth. Units got for nothing (a bonus
  * share) do not, and neither does money paid out, unless it was kept in.
  */
-function saysPrice(entry: Pick<PositionEntry, 'type' | 'price' | 'quantity'>): boolean {
+function saysPrice(
+  entry: Pick<PositionEntry, 'type' | 'price' | 'quantity' | 'transactionId'>,
+): boolean {
   return (
     entry.type === 'price' ||
     entry.type === 'sell' ||
@@ -182,7 +188,7 @@ function replay<T extends PositionEntry>(
     } else if (entry.type === 'dividend') {
       income += entry.price;
       if (byWorth && isKeptIn(entry)) {
-        quantity += entry.quantity;
+        quantity += entry.price;
       } else {
         paidOut += entry.price;
         if (quantity > 0) incomeHeld += entry.price;
@@ -586,7 +592,10 @@ export function worthAtPrice(
  * with no price recorded in them. Never one in `skip` (already on the form).
  */
 export function monthEndsWithoutPrice(
-  entries: readonly Pick<InvestmentEntry, 'date' | 'type' | 'price' | 'quantity'>[],
+  entries: readonly Pick<
+    InvestmentEntry,
+    'date' | 'type' | 'price' | 'quantity' | 'transactionId'
+  >[],
   today: string,
   count: number,
   skip: readonly string[] = [],

@@ -566,7 +566,7 @@ export const schema = {
       "repeat_pattern": [ "text", false ],
       "repeat_interval": [ "integer", false ],
       "repeat_anchor_day": [ "integer", false ],
-      "repeat_next_date": [ "text", false ]
+      "repeat_start_date": [ "text", false ]
     },
     "unique": []
   },

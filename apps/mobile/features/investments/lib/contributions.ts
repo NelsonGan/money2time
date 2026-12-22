@@ -10,8 +10,8 @@ import { nextRunAfter, type RepeatingPattern, runDayOf } from '~/utils/recurring
 
 import { convertToday, type InvestmentTradeDraft, planTradeMoney } from './tradeMoney';
 
-/** As far as one look goes to catch up: nine years of weekly ones. */
-const MOST_AT_ONCE = 500;
+/** More days than any schedule has: fifty years of daily ones. */
+const MOST_DAYS = 20_000;
 
 /** One that follows money added on `date`, which is the first of them. */
 export function contributionAfter(
@@ -20,24 +20,40 @@ export function contributionAfter(
   money: Pick<InvestmentContribution, 'amount' | 'moneyAccountId'>,
 ): InvestmentContribution | null {
   const anchorDay = runDayOf(date)?.day ?? null;
-  const nextDate = nextRunAfter(date, every.pattern, every.interval, anchorDay);
-  return nextDate === null ? null : { ...money, ...every, anchorDay, nextDate };
+  const startDate = nextRunAfter(date, every.pattern, every.interval, anchorDay);
+  return startDate === null ? null : { ...money, ...every, anchorDay, startDate };
 }
 
-/** The days it fell due up to `today`, and the next one after them. */
+/** Every day it has fallen due up to `today`, added already or not, and the next one. */
 export function dueContributions(
-  { pattern, interval, anchorDay, nextDate }: InvestmentContribution,
+  { pattern, interval, anchorDay, startDate }: InvestmentContribution,
   today: string,
 ): { days: string[]; nextDate: string } {
+  const anchor = anchorDay ?? runDayOf(startDate)?.day ?? null;
   const days: string[] = [];
-  let next = nextDate;
-  while (next <= today && days.length < MOST_AT_ONCE) {
-    const after = nextRunAfter(next, pattern, interval, anchorDay);
+  let next = startDate;
+  while (next <= today && days.length < MOST_DAYS) {
+    const after = nextRunAfter(next, pattern, interval, anchor);
     if (after === null) break;
     days.push(next);
     next = after;
   }
   return { days, nextDate: next };
+}
+
+/**
+ * The same one from its next day on: for a holding with another id, whose
+ * entries do not say which days were added already.
+ */
+export function contributionFrom(
+  contribution: InvestmentContribution,
+  today: string,
+): InvestmentContribution {
+  return {
+    ...contribution,
+    anchorDay: contribution.anchorDay ?? runDayOf(contribution.startDate)?.day ?? null,
+    startDate: dueContributions(contribution, today).nextDate,
+  };
 }
 
 /** What counts toward the free limit on recurring entries: the rules, and these. */

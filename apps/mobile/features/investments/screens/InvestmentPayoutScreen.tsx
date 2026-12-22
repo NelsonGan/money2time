@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { Input, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
@@ -17,6 +18,8 @@ import type {
   HoldingView,
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
 import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import {
   breaksHistory,
@@ -25,6 +28,7 @@ import {
 } from '~/features/investments/lib/investmentMath';
 import { keepsPayouts, paidOutName } from '~/features/investments/lib/payouts';
 import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryKeywords';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -61,6 +65,7 @@ function PayoutForm({
 }) {
   const { categories, rateTable, getTransactionsByAccount, accounts, saveInvestmentPayout } =
     useApp();
+  const { money } = useInvestmentMoney();
   const form = useFormValidation();
   const confirmDelete = useDeleteEntry();
   const { account, cash, solo } = view;
@@ -151,8 +156,8 @@ function PayoutForm({
       I18n.t('transactions.editor.choose_category'),
   };
 
-  const handleSave = () => {
-    if (!form.validate(errors) || typedAmount === null) return;
+  const save = (recordedAt?: string) => {
+    if (typedAmount === null) return;
     saveInvestmentPayout(
       holding.id,
       {
@@ -162,12 +167,40 @@ function PayoutForm({
         moneyAccountId: reinvests || keptIn ? null : paidTo,
         categoryId,
         keptIn,
+        recordedAt,
         reinvestedUnits: reinvests ? typedUnits : null,
       },
       entry?.id,
     );
     void triggerHaptic('success');
     onClose();
+  };
+
+  const handleSave = () => {
+    if (!form.validate(errors)) return;
+    // A worth typed that day, before this, may have it already.
+    const typed = sortInvestmentEntries(entries)
+      .filter((line) => line.type === 'price' && line.date === date && !isJoinedPrice(line))
+      .at(-1);
+    const added = entry !== null && isKeptIn(entry) && entry.date === date;
+    const asks = keptIn && !added && typed && (!entry || entry.createdAt > typed.createdAt);
+    if (!asks) {
+      save();
+      return;
+    }
+    Alert.alert(
+      I18n.t('investments.in_value_title', { amount: money(typed.price, holding.currency) }),
+      undefined,
+      [
+        // Recorded with the worth, it comes before it.
+        {
+          text: I18n.t('investments.in_value'),
+          onPress: () => saveOrExplain(() => save(typed.createdAt)),
+        },
+        { text: I18n.t('investments.not_in_value'), onPress: () => saveOrExplain(() => save()) },
+      ],
+      { cancelable: true },
+    );
   };
 
   return (

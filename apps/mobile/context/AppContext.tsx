@@ -3477,6 +3477,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               date: draft.date,
               amount,
               keptIn: draft.keptIn,
+              recordedAt: draft.recordedAt,
               income: receiver && {
                 type: 'income',
                 amount: received,

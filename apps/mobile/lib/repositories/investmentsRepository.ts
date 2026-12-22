@@ -62,6 +62,8 @@ interface InvestmentPayoutInput {
   amount: number;
   /** It stayed in the holding, which is worth that much more. */
   keptIn?: boolean;
+  /** Stands in for now in the order of its day. */
+  recordedAt?: string;
   income: CreateTransactionInput | null;
   /** The purchase it was put back into at once. */
   reinvest: InvestmentTradeInput | null;
@@ -154,7 +156,7 @@ class InvestmentsRepository {
         repeatPattern: contribution?.pattern ?? null,
         repeatInterval: contribution?.interval ?? null,
         repeatAnchorDay: contribution?.anchorDay ?? null,
-        repeatNextDate: contribution?.nextDate ?? null,
+        repeatStartDate: contribution?.startDate ?? null,
         updatedAt: nowIso(),
       })
       .where(and(eq(investmentHoldingsTable.id, id), isNull(investmentHoldingsTable.deletedAt)))
@@ -238,7 +240,7 @@ class InvestmentsRepository {
   savePayout(holdingId: string, payout: InvestmentPayoutInput, entryId?: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
-      const { date, amount, keptIn, income, reinvest } = payout;
+      const { date, amount, keptIn, recordedAt, income, reinvest } = payout;
       const current = entryId ? this.getEntry(entryId) : null;
       const linked = current?.transactionId
         ? transactionsRepository.getById(current.transactionId)
@@ -262,6 +264,7 @@ class InvestmentsRepository {
         quantity: keptIn ? amount : 0,
         price: amount,
         transactionId,
+        ...(recordedAt ? { createdAt: recordedAt } : {}),
       };
       if (current) this.updateEntry(current.id, columns, now);
       else this.insertEntry(holdingId, columns, now);
@@ -559,6 +562,7 @@ class InvestmentsRepository {
         Pick<
           InvestmentEntry,
           | 'id'
+          | 'createdAt'
           | 'quantity'
           | 'fee'
           | 'cashAmount'
@@ -581,9 +585,9 @@ class InvestmentsRepository {
         moveIncome: null,
         source: 'manual',
         id: newId(),
+        createdAt: now,
         ...columns,
         holdingId,
-        createdAt: now,
         updatedAt: now,
         deletedAt: null,
       })

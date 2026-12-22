@@ -1035,7 +1035,7 @@ describe('recurring rules', () => {
                 pattern: 'monthly',
                 interval: 1,
                 anchorDay: 1,
-                nextDate: '2027-01-01',
+                startDate: '2027-01-01',
               },
             },
             { contribution: null },

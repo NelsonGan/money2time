@@ -882,7 +882,7 @@ export const investmentHoldingsTable = sqliteTable('investment_holdings', {
   repeatPattern: text('repeat_pattern'),
   repeatInterval: integer('repeat_interval'),
   repeatAnchorDay: integer('repeat_anchor_day'),
-  repeatNextDate: text('repeat_next_date'),
+  repeatStartDate: text('repeat_start_date'),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

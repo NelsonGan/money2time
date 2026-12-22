@@ -6,8 +6,11 @@ import type { DbMigration } from './types';
 // The phone adds each as it falls due (lib/repositories/investmentContributions.ts).
 // - `repeat_amount`: how much, in the holding's currency.
 // - `repeat_account_id`: the account that pays; null when that is not tracked.
-// - `repeat_pattern`, `repeat_interval`, `repeat_anchor_day`: as on recurring_rules.
-// - `repeat_next_date`: the local day of the next one, YYYY-MM-DD.
+// - `repeat_pattern`, `repeat_interval`, `repeat_anchor_day`: as on recurring_rules; without an
+//   anchor day, the start's own.
+// - `repeat_start_date`: the local day of the first one, YYYY-MM-DD. Adding one never
+//   writes here: what is due is worked out from the entries already there, so a
+//   phone that was offline cannot undo a change made on another.
 //
 // Nothing changes for a payout kept in an investment: it is a 'dividend' whose
 // `quantity`, always 0 until now, is the amount that stayed.
@@ -20,7 +23,7 @@ const migration: DbMigration = {
     addColumnIfMissing(db, 'investment_holdings', 'repeat_pattern', 'TEXT');
     addColumnIfMissing(db, 'investment_holdings', 'repeat_interval', 'INTEGER');
     addColumnIfMissing(db, 'investment_holdings', 'repeat_anchor_day', 'INTEGER');
-    addColumnIfMissing(db, 'investment_holdings', 'repeat_next_date', 'TEXT');
+    addColumnIfMissing(db, 'investment_holdings', 'repeat_start_date', 'TEXT');
   },
 };
 
