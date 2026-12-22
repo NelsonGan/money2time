@@ -1377,6 +1377,7 @@
         "nextContribution": "अगला योगदान: {amount}, {date}",
         "interestRate": "{rate} सालाना",
         "matures": "{date} को परिपक्व",
+        "matured": "{date} को परिपक्व हुआ",
         "kinds": {
           "stock": "शेयर",
           "etf": "ETF",

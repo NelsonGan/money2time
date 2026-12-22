@@ -1377,6 +1377,7 @@
         "nextContribution": "Próximo aporte: {amount}, {date}",
         "interestRate": "{rate} ao ano",
         "matures": "Vence em {date}",
+        "matured": "Venceu em {date}",
         "kinds": {
           "stock": "Ações",
           "etf": "ETFs",

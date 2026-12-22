@@ -1377,6 +1377,7 @@
         "nextContribution": "เงินสมทบครั้งถัดไป: {amount}, {date}",
         "interestRate": "{rate} ต่อปี",
         "matures": "ครบกำหนด {date}",
+        "matured": "ครบกำหนดแล้ว {date}",
         "kinds": {
           "stock": "หุ้น",
           "etf": "ETF",

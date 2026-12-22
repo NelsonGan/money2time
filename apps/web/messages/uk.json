@@ -1377,6 +1377,7 @@
         "nextContribution": "Наступний внесок: {amount}, {date}",
         "interestRate": "{rate} річних",
         "matures": "Строк до {date}",
+        "matured": "Строк минув {date}",
         "kinds": {
           "stock": "Акції",
           "etf": "ETF",

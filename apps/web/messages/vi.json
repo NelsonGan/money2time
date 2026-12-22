@@ -1377,6 +1377,7 @@
         "nextContribution": "Lần góp tiếp theo: {amount}, {date}",
         "interestRate": "{rate} mỗi năm",
         "matures": "Đáo hạn {date}",
+        "matured": "Đã đáo hạn {date}",
         "kinds": {
           "stock": "Cổ phiếu",
           "etf": "ETF",

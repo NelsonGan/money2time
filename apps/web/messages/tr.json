@@ -1377,6 +1377,7 @@
         "nextContribution": "Sonraki katkı: {amount}, {date}",
         "interestRate": "Yıllık {rate}",
         "matures": "Vade sonu {date}",
+        "matured": "Vadesi doldu: {date}",
         "kinds": {
           "stock": "Hisseler",
           "etf": "ETF'ler",

@@ -1377,6 +1377,7 @@
         "nextContribution": "次回の積立: {amount}, {date}",
         "interestRate": "年{rate}",
         "matures": "{date}に満期",
+        "matured": "{date}に満期済み",
         "kinds": {
           "stock": "株式",
           "etf": "ETF",

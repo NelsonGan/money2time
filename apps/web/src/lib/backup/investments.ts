@@ -145,8 +145,8 @@ export type InvestmentHolding = {
   solo: boolean;
   /** Money put in by itself, in the holding's currency. */
   contribution: Contribution | null;
-  /** What it earns by itself today: its yearly rate in percent, and the day its term ends, still to come. */
-  interest: { rate: number; maturesOn: string | null } | null;
+  /** What it earns by itself: its yearly rate in percent, the day its term ends or ended, and whether it earns no more since. */
+  interest: { rate: number; maturesOn: string | null; matured: boolean } | null;
   entries: InvestmentEntryRow[];
 };
 
@@ -194,7 +194,7 @@ function interestOf(row: InvestmentHoldingRow, own: readonly InvestmentEntryRow[
   if (!terms || !own.some(({ type }) => type === "rate")) return null;
   const { payments, rate } = accrueSaved(terms, inOrder(own), today);
   return {
-    now: { rate, maturesOn: hasMatured(terms, today) ? null : (termOn(terms, today)?.end ?? null) },
+    now: { rate, maturesOn: termOn(terms, today)?.end ?? null, matured: hasMatured(terms, today) },
     entries: payments.map(
       ({ date, amount }): InvestmentEntryRow => ({ id: `interest:${row.id}:${date}`, holding_id: row.id, type: "dividend", date, quantity: terms.paidOut ? 0 : amount, price: amount, created_at: "" }),
     ),

@@ -1377,6 +1377,7 @@
         "nextContribution": "Næste indbetaling: {amount}, {date}",
         "interestRate": "{rate} om året",
         "matures": "Udløber {date}",
+        "matured": "Udløb {date}",
         "kinds": {
           "stock": "Aktier",
           "etf": "ETF'er",

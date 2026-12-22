@@ -165,12 +165,18 @@ test("interest is worked out to the day of the backup, as in the app", () => {
   const position = holdingPosition(pocket!, pocket!.entries);
   assert.deepEqual([position.value, position.gain, position.income], [10_010, 10, 10]);
   assert.equal(holdingPosition(pocket!, pocket!.entries, "2026-01-08").value, 10_002);
-  assert.deepEqual(pocket!.interest, { rate: 3.65, maturesOn: null });
+  assert.deepEqual(pocket!.interest, { rate: 3.65, maturesOn: null, matured: false });
 
   const deposit = { ...row, interest_every: "maturity", interest_start_date: "2026-01-06", interest_matures_on: "2026-07-06", interest_renews: 1 };
   const [held] = holdingsByAccount([deposit], lines, [], undefined, "2026-07-06").get("a")!;
   assert.equal(holdingPosition(held!, held!.entries).value, 10_181);
   assert.equal(held!.interest?.maturesOn, "2027-01-06");
+
+  // One that does not renew says when it ended, or it would look as if it went on earning.
+  const ends = { ...deposit, interest_renews: 0 };
+  const termOf = (today: string) => holdingsByAccount([ends], lines, [], undefined, today).get("a")![0]!.interest;
+  assert.deepEqual(termOf("2026-07-05"), { rate: 3.65, maturesOn: "2026-07-06", matured: false });
+  assert.deepEqual(termOf("2026-12-23"), { rate: 3.65, maturesOn: "2026-07-06", matured: true });
 
   // From an older app, or in a way only a newer one knows, it is money that earns nothing.
   for (const other of [{ ...row, interest_every: null }, { ...row, interest_every: "hourly" }]) {
