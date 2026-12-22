@@ -5,6 +5,7 @@ import {
   followsMarket,
   hasLivePrice,
   marketPriceFor,
+  marketPriceHistory,
   pricesToKeep,
   withMarketPrices,
 } from '~/features/investments/lib/autoPrice';
@@ -143,6 +144,18 @@ describe('the market joined to a holding’s history', () => {
       '2026-01-31',
       '2026-02-01',
     ]);
+  });
+
+  it('charts the market’s days only, in today’s units', () => {
+    const early = entry('price', '2026-01-20', 0, 90);
+    const split = entry('split', '2026-02-02', 10, 1);
+    const joined = withMarketPrices([holding()], [bought, early, typed, split], prices, rates);
+    expect(marketPriceHistory(holding(), joined)).toEqual([
+      { date: '2026-01-31', price: 11 },
+      { date: '2026-02-01', price: 12 },
+    ]);
+    // Typed by hand: nothing to chart.
+    expect(marketPriceHistory(holding(), [bought, early, typed])).toEqual([]);
   });
 
   it('has the day before stand in for a first day the market has not started', () => {

@@ -39,14 +39,13 @@ import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
-import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
+import { isJoinedPrice, marketPriceHistory } from '~/features/investments/lib/autoPrice';
 import type { EntryTone } from '~/features/investments/lib/entryTone';
 import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
   gainByLine,
   isFreeUnits,
   priceChangeByLine,
-  priceHistory,
   sortInvestmentEntries,
   tradeTotal,
 } from '~/features/investments/lib/investmentMath';
@@ -73,7 +72,7 @@ interface InvestmentDetailScreenProps {
   onOpenCash: (accountId: string) => void;
 }
 
-/** One holding: its worth, how its price moved, and every buy, sale and price. */
+/** One holding: its worth, how the market moved it, and every buy, sale and price. */
 export function InvestmentDetailScreen({
   holdingId,
   onClose,
@@ -93,6 +92,7 @@ export function InvestmentDetailScreen({
 
   useDismissWhenMissing(found == null && !isLoading, onClose);
 
+  const [scrubbing, setScrubbing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const confirmDelete = useDeleteEntry();
   const { portfolios, canBeSingle } = useMoveTargets(
@@ -114,7 +114,7 @@ export function InvestmentDetailScreen({
     [found, history],
   );
   const prices = useMemo(
-    () => (found ? priceHistory(found.item.holding, found.item.entries) : []),
+    () => (found ? marketPriceHistory(found.item.holding, found.item.entries) : []),
     [found],
   );
   if (!found) return <SettingsPageLayout>{null}</SettingsPageLayout>;
@@ -328,6 +328,7 @@ export function InvestmentDetailScreen({
           paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
           paddingBottom: insets.bottom + spacing.xl,
         }}
+        scrollEnabled={!scrubbing}
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center">
@@ -353,8 +354,13 @@ export function InvestmentDetailScreen({
         <ActionCircles actions={actions} />
 
         {prices.length > 1 ? (
-          <View className="mt-5">
-            <PriceChart points={prices} locale={settings.locale} />
+          <View>
+            <PriceChart
+              points={prices}
+              currency={holding.currency}
+              locale={settings.locale}
+              onScrub={setScrubbing}
+            />
           </View>
         ) : null}
 

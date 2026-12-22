@@ -328,7 +328,7 @@ export function priceChangeByLine<T extends PositionEntry & { id: string }>(
 }
 
 /**
- * The prices a chart joins, oldest first and the last of each day: or, for
+ * Its prices by day, oldest first and the last of each day: or, for
  * something with no unit, its worth. Prices from before a split are brought to
  * today's units, or the split would look like a crash.
  */
