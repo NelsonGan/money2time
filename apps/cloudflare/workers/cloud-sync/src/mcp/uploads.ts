@@ -25,8 +25,8 @@ import {
 import { uploadPageHtml } from '../pages';
 import { open } from '../secretBox';
 import { digest, existingCloud, random } from './access';
-import { customPath, iconKindOf, refOf, UPLOAD_FOLDERS } from './icons';
-import { check, type Change, type Plan, type Table } from './input';
+import { customPath, iconKindOf, pictureFolder, refOf, UPLOAD_FOLDERS } from './icons';
+import { check, object, type Change, type Plan, type Table } from './input';
 import type { Grant } from './reviews';
 
 const lifetime = 60 * 60 * 1000;
@@ -124,10 +124,89 @@ export async function reserveUploads(env: Env, grant: Grant, files: unknown, use
       'Otherwise ask the user to choose the files in the Money2Time upload box shown with this result. A file they attached to this chat cannot be passed on, so they pick it again there. ' +
       'If no box appears, give them the link to open in a browser instead. Wait until they say the files are uploaded. ' +
       (use === undefined
-        ? 'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, on a transaction or a tax claim. '
+        ? 'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, on a transaction or a tax claim. A jpg, png or webp can also be set as a logo, icon or cover: write its path in that field. '
         : 'Then set each path with write_changes exactly as given, in the field it is for. ') +
       'A write naming a file that is not uploaded yet is refused.',
   };
+}
+
+/**
+ * Chat apps keep the tool list a chat connected with, so one from before
+ * upload_images sends a logo through upload_receipts. A write that names such
+ * an upload where a logo, icon or cover goes gets a copy of it in that
+ * column's folder, where the phone looks for it. The copy is an upload like
+ * any other: a write naming it locks it, and the daily sweep deletes it, or
+ * the receipt nothing attached, otherwise. Returns the changes with the
+ * copies' paths; anything else is left for plan() to judge.
+ */
+export async function fileReceiptPictures(env: Env, grant: Grant, changes: unknown) {
+  if (!Array.isArray(changes)) return changes;
+  const filed: unknown[] = [];
+  for (const change of changes) {
+    if (!object(change) || !object(change.values)) {
+      filed.push(change);
+      continue;
+    }
+    const values = { ...change.values };
+    for (const [field, value] of Object.entries(values)) {
+      const folder = pictureFolder(change.table as Table, field);
+      if (!folder || typeof value !== 'string') continue;
+      const path = customPath(value) ?? value;
+      if (path.startsWith('receipts/'))
+        values[field] = (await copyReceipt(env, grant, path, folder)) ?? value;
+    }
+    filed.push({ ...change, values });
+  }
+  return filed;
+}
+
+/** The copy of an uploaded receipt picture in `folder`, made once; null when it is no upload. */
+async function copyReceipt(env: Env, grant: Grant, receipt: string, folder: string) {
+  const source = await env.AUTH_DB.prepare(
+    'SELECT name,uploaded_at FROM mcp_uploads WHERE user_id=? AND path=?',
+  )
+    .bind(grant.user_id, receipt)
+    .first<{ name: string; uploaded_at: number | null }>();
+  if (!source) return null;
+  const ext = extensionOf(receipt);
+  check(pictures.has(ext), `${source.name} cannot be drawn there. Use a jpg, png or webp.`);
+  const space = userSpace(grant.user_id);
+  const file =
+    source.uploaded_at === null
+      ? null
+      : await withR2Retry(() => env.MEDIA.get(mediaKey(space, receipt)));
+  check(
+    file,
+    `Not uploaded: ${receipt}. Upload the file to its uploadUrl, or ask the user to pick it in the upload box or at the link, then send the changes again.`,
+  );
+  // Not a link's digest, so no upload page lists the copy or can replace it.
+  const link = 'copy:' + receipt;
+  // A receipt replaced since has a new time, and gets a new copy.
+  const made = await env.AUTH_DB.prepare(
+    'SELECT path FROM mcp_uploads WHERE link=? AND user_id=? AND uploaded_at=? AND path LIKE ?',
+  )
+    .bind(link, grant.user_id, source.uploaded_at, folder + '/%')
+    .first<{ path: string }>();
+  if (made) return refOf(made.path);
+  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
+  check(
+    await storeMedia(env, space, path, await file.arrayBuffer()),
+    'Cloud storage for this account is full.',
+  );
+  await env.AUTH_DB.prepare(
+    'INSERT INTO mcp_uploads (link,path,user_id,grant_id,name,sort_order,uploaded_at,expires_at) VALUES (?,?,?,?,?,0,?,?)',
+  )
+    .bind(
+      link,
+      path,
+      grant.user_id,
+      grant.id,
+      source.name,
+      source.uploaded_at,
+      Date.now() + lifetime,
+    )
+    .run();
+  return refOf(path);
 }
 
 /** The image and receipt paths a row names. */

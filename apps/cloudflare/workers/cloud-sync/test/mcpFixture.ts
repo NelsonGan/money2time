@@ -51,6 +51,10 @@ export function fixture() {
       async head(key: string) {
         return media.has(key) ? { key } : null;
       },
+      async get(key: string) {
+        const held = media.get(key);
+        return held ? { key, arrayBuffer: async () => new Uint8Array(held.bytes).buffer } : null;
+      },
       async put(key: string, value: ArrayBuffer | ReadableStream, options?: any) {
         const bytes = new Uint8Array(await new Response(value).arrayBuffer());
         media.set(key, { bytes, contentType: options?.httpMetadata?.contentType });

@@ -3101,3 +3101,77 @@ test('upload_images adds the user’s own picture as a logo, icon or cover, and 
   ]);
   assert.deepEqual((await call('find_icons', { kind: 'item_icon' })).uploaded, []);
 });
+
+test('a chat without upload_images can set a logo, icon or cover from an upload_receipts picture', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const put = (url: string, body: Uint8Array) =>
+    f.send(new URL(url).pathname, {
+      method: 'PUT',
+      body,
+      headers: { 'content-length': String(body.byteLength) },
+    });
+  const png = (last: number) =>
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, last]);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  f.seed('investment_holdings', 'pendle', {
+    ...own,
+    account_id: 'broker',
+    kind: 'crypto',
+    name: 'Pendle',
+    unit: 'coin',
+  });
+  f.seed('albums', 'bali', { ledger_id: 'default', name: 'Bali' });
+  const propose = async (table: string, id: string, values: object) => {
+    const { rev } = (await call('read_rows', { table, where: { id } })).rows[0];
+    return call('write_changes', { changes: [{ table, op: 'update', id, rev, values }] });
+  };
+  const decide = async (id: string, decision = 'approve') =>
+    (await call('confirm_changes', { id, decision })).status;
+  const setLogo = (logo_id: string) => propose('investment_holdings', 'pendle', { logo_id });
+
+  const { files, link, instructions } = await call('upload_receipts', {
+    files: ['pendle.png', 'scan.pdf'],
+  });
+  assert.match(instructions, /logo, icon or cover/);
+  const [logo, pdf] = files;
+  await assert.rejects(setLogo(logo.path), /Not uploaded: receipts\//);
+  await assert.rejects(setLogo(pdf.path), /scan\.pdf cannot be drawn there/);
+  await assert.rejects(setLogo('receipts/made-up.png'), /upload_receipts takes a jpg/);
+  assert.equal((await put(logo.uploadUrl, png(1))).status, 200);
+
+  // Proposed twice it is copied once, to where the phone looks for a logo.
+  const first = await setLogo(logo.path);
+  const path = first.changes[0].after.logo_id;
+  assert.match(path, /^custom:account-logos\/[0-9a-f-]{36}\.png$/);
+  assert.equal((await setLogo('custom:' + logo.path)).changes[0].after.logo_id, path);
+  const stored = 'u/lee/' + path.slice('custom:'.length);
+  assert.equal(f.media.get(stored)!.contentType, 'image/png');
+  // The link still lists only the files it was made for.
+  const listed = await (await f.send(new URL(link).pathname + '/files')).json();
+  assert.equal(listed.files.length, 2);
+
+  // A replaced picture is a new copy: what the first proposal showed stays.
+  await new Promise((resolve) => setTimeout(resolve, 2));
+  assert.equal((await put(logo.uploadUrl, png(2))).status, 200);
+  const other = await setLogo(logo.path);
+  const unused = 'u/lee/' + other.changes[0].after.logo_id.slice('custom:'.length);
+  assert.notEqual(unused, stored);
+  assert.equal(await decide(other.id, 'decline'), 'declined');
+  assert.equal(await decide(first.id), 'applied');
+
+  const trip = await propose('albums', 'bali', { icon: logo.path, cover_photo_uri: logo.path });
+  assert.match(trip.changes[0].after.icon, /^custom:category-icons\//);
+  assert.match(trip.changes[0].after.cover_photo_uri, /^album-covers\//);
+  assert.equal(await decide(trip.id), 'applied');
+
+  // The sweep keeps what was saved and drops the receipt and the declined copy.
+  f.auth.prepare('UPDATE mcp_uploads SET expires_at=1').run();
+  await worker.scheduled({} as ScheduledController, f.env);
+  assert.ok(f.media.has(stored));
+  assert.ok(f.media.has('u/lee/' + trip.changes[0].after.cover_photo_uri));
+  assert.ok(!f.media.has(unused));
+  assert.ok(!f.media.has('u/lee/' + logo.path));
+});

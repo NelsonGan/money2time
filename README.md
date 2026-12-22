@@ -1356,6 +1356,12 @@ read only, or when you disconnect the assistant; the next day, files uploaded
 but never named in a write are deleted. A connection can hold up to 100 open
 uploads.
 
+A chat keeps the tool list it connected with, so one from before
+`upload_images` sends a logo through `upload_receipts`. `write_changes` takes
+that too: a jpg, png or webp receipt upload named in a logo, icon or cover
+field is copied to where the app keeps those. A new tool should never be the
+only way out of an error an older chat can get.
+
 Transaction dates are local. Recurring income and expenses need both an account
 and a category. Use the first day of the week, month key or year for the budget
 period (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`). Settings are update-only, the default ledger stays in place
