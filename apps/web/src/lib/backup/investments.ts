@@ -25,7 +25,7 @@ export type HoldingPosition = {
 
 /** Oldest first; in the same instant a dividend, what comes in, what leaves, then a price. */
 function inOrder(entries: readonly InvestmentEntryRow[]) {
-  const leaves = ({ type, quantity }: InvestmentEntryRow) => type === "sell" || (type === "move" && (quantity ?? 0) < 0);
+  const leaves = ({ type, quantity }: InvestmentEntryRow) => (type === "sell" ? (quantity ?? 0) : type === "move" ? -(quantity ?? 0) : 0) > 0;
   const rank = (entry: InvestmentEntryRow) => (entry.type === "dividend" ? 0 : entry.type === "price" ? 3 : leaves(entry) ? 2 : 1);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));

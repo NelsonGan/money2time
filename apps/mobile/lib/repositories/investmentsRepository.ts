@@ -112,12 +112,29 @@ class InvestmentsRepository {
     return id;
   }
 
-  updateHolding(id: string, input: Partial<Omit<InvestmentHoldingInput, 'accountId'>>) {
-    getDb()
-      .update(investmentHoldingsTable)
-      .set({ ...input, updatedAt: nowIso() })
-      .where(and(eq(investmentHoldingsTable.id, id), isNull(investmentHoldingsTable.deletedAt)))
-      .run();
+  /** Changes a holding, with the prices it keeps (`keep`) when it stops following the market. */
+  updateHolding(
+    id: string,
+    input: Partial<Omit<InvestmentHoldingInput, 'accountId'>>,
+    keep: readonly { date: string; price: number }[] = [],
+  ) {
+    getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      getDb()
+        .update(investmentHoldingsTable)
+        .set({ ...input, updatedAt: now })
+        .where(and(eq(investmentHoldingsTable.id, id), isNull(investmentHoldingsTable.deletedAt)))
+        .run();
+      if (keep.length === 0) return;
+      const kept = this.entriesOf(id).filter((entry) => entry.source === MARKET_SOURCE);
+      for (const { date, price } of keep) {
+        // Switched off and on again in a day, there is still one of it.
+        const same = kept.find((entry) => entry.date === date);
+        if (same) this.updateEntry(same.id, { price, createdAt: now }, now);
+        else this.insertEntry(id, { type: 'price', date, price, source: MARKET_SOURCE }, now);
+      }
+      this.settleMoves(id, now);
+    });
   }
 
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
@@ -312,30 +329,6 @@ class InvestmentsRepository {
         else this.insertPrice(input, now);
         this.settleMoves(input.holdingId, now);
       }
-    });
-  }
-
-  /** Has a holding follow the market price of `assetId`. What was typed stays in its history. */
-  followMarket(id: string, assetId: string) {
-    this.updateHolding(id, { assetId, priceSource: 'auto' });
-  }
-
-  /**
-   * Has a holding's price typed again, keeping what it last followed (`keep`) as
-   * lines of its own, so neither its worth nor its past changes with the switch.
-   */
-  stopFollowingMarket(id: string, keep: readonly { date: string; price: number }[]) {
-    getSQLite().withTransactionSync(() => {
-      const now = nowIso();
-      this.updateHolding(id, { priceSource: 'manual' });
-      const kept = this.entriesOf(id).filter((entry) => entry.source === MARKET_SOURCE);
-      for (const { date, price } of keep) {
-        // Switched off and on again in a day, there is still one of it.
-        const same = kept.find((entry) => entry.date === date);
-        if (same) this.updateEntry(same.id, { price, createdAt: now }, now);
-        else this.insertEntry(id, { type: 'price', date, price, source: MARKET_SOURCE }, now);
-      }
-      this.settleMoves(id, now);
     });
   }
 

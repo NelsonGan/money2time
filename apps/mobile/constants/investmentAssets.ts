@@ -46,18 +46,6 @@ export function resolveInvestmentLogoSource(logoId?: string | null): ImageSource
   return INVESTMENT_LOGO_SOURCES[logoId] ?? resolveAccountLogoSource(logoId);
 }
 
-/** Whether a holding is one the picker offered, kept as it came. */
-export function isInvestmentAsset(holding: {
-  kind: InvestmentKind;
-  name: string;
-  symbol: string | null;
-}): boolean {
-  return INVESTMENT_ASSETS.some(
-    (asset) =>
-      asset.kind === holding.kind && asset.name === holding.name && asset.symbol === holding.symbol,
-  );
-}
-
 /** As people type a name: "hermes" for Hermès, "loreal" for L'Oréal. */
 function plain(text: string): string {
   return text

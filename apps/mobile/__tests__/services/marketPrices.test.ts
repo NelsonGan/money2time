@@ -7,7 +7,7 @@ import {
   resetMarketPricesForTests,
 } from '~/services/marketPrices';
 
-const kept: { assetId: string; day: string; price: number }[] = [];
+const kept: { assetId: string; day: string; price: number; asOf: string }[] = [];
 jest.mock('~/lib/repositories/marketPricesRepository', () => ({
   marketPricesRepository: { list: jest.fn(), save: jest.fn() },
 }));
@@ -97,26 +97,32 @@ it('fills in the days it missed once, and goes on when one asset fails', async (
   expect(fetchMock).toHaveBeenCalledTimes(calls);
 });
 
+it('asks for the last price of a day it only saw part of', async () => {
+  fetchMock.mockResolvedValue(answer(latest));
+  const snapshot = await keepLatestPrices(apple);
+  const seen = { assetId: 'stock/apple', price: 1 };
+  kept.push(
+    { ...seen, day: '2026-12-20', asOf: '2026-12-20T23:59:59.000Z' },
+    { ...seen, day: '2026-12-21', asOf: '2026-12-21T01:00:00.000Z' },
+    { ...seen, day: '2026-12-01', asOf: '2026-12-01T23:59:59.000Z' },
+  );
+  await fillMissingDays(apple, snapshot);
+  expect(fetchMock.mock.calls.at(-1)[0]).toContain('&from=2026-12-21&to=2026-12-21');
+});
+
 it('knows which days are missing', () => {
-  const weeks = ['2026-12-09', '2026-12-13', '2026-12-17'];
   const span = { since: '2026-06-01', firstDay: '2026-12-01', today: '2026-12-22' };
   expect(missingDays([], span)).toEqual({ from: '2026-12-01', to: '2026-12-21' });
-  expect(missingDays(['2026-12-03', '2026-12-20', ...weeks, '2026-12-06'], span)).toEqual({
-    from: '2026-12-21',
+  expect(missingDays(['2026-12-01', '2026-12-03'], span)).toEqual({
+    from: '2026-12-04',
     to: '2026-12-21',
   });
-  // A download that failed left a hole, though later days were kept.
-  expect(missingDays(['2026-12-01', '2026-12-02', '2026-12-20', '2026-12-21'], span)).toEqual({
-    from: '2026-12-03',
-    to: '2026-12-21',
-  });
-  // A long weekend without a price is no hole.
-  expect(missingDays(['2026-12-01', '2026-12-05', '2026-12-21'].concat(weeks), span)).toBeNull();
-  // The Worker was filled in with older prices since.
-  expect(missingDays(['2026-12-01', '2026-12-21'], { ...span, firstDay: '2025-12-22' })).toEqual({
-    from: '2026-06-01',
-    to: '2026-12-21',
-  });
+  expect(missingDays(['2026-12-21', '2026-12-01'], span)).toBeNull();
+  // The Worker has older ones since, or some were bought earlier than was known.
+  const older = { from: '2026-06-01', to: '2026-12-21' };
+  expect(missingDays(['2026-12-01', '2026-12-21'], { ...span, firstDay: '2025-12-22' })).toEqual(
+    older,
+  );
   // Bought today, there is no past to ask for.
   expect(missingDays([], { ...span, since: '2026-12-22' })).toBeNull();
 });

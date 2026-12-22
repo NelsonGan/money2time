@@ -25,7 +25,6 @@ import {
   ONBOARDING_MINIMAL_EXPENSE_CATEGORIES,
   ONBOARDING_MINIMAL_INCOME_CATEGORIES,
 } from '~/constants/appDefaults';
-import { isInvestmentAsset } from '~/constants/investmentAssets';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import {
   albumCategoryForCategory,
@@ -136,12 +135,7 @@ import {
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
 import { useMarketPrices } from '~/features/investments/hooks/useMarketPrices';
-import {
-  assetAfterEdit,
-  followsMarket,
-  isJoinedPrice,
-  pricesToKeep,
-} from '~/features/investments/lib/autoPrice';
+import { followsMarket, isJoinedPrice, pricesToKeep } from '~/features/investments/lib/autoPrice';
 import {
   groupEntriesByHolding,
   holdingPosition,
@@ -928,8 +922,6 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   marketPrices: MarketPrice[];
   /** Fetches automatic prices now. */
   refreshMarketPrices: () => Promise<void>;
-  /** Have a holding follow an asset's market price, or (null) have it typed again. */
-  followMarketPrice: (holdingId: string, assetId: string | null) => void;
   /** Correct a recorded price, or move it to another day. */
   correctInvestmentPrice: (entryId: string, price: number, date: string) => void;
 
@@ -3287,7 +3279,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         solo,
         kind: holding.kind,
         trackedBy: holding.unit === 'value' ? 'value' : 'units',
-        fromCatalog: isInvestmentAsset(holding),
+        fromCatalog: holding.assetId !== null,
         pricing: holding.priceSource,
         moneyFrom: !draft.moneyAccountId
           ? 'none'
@@ -3313,23 +3305,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const solo = before && soloHoldingOf(before.accountId, investmentHoldings);
       // The name and logo of one on its own are its account's (`withAccountNames`).
       const { name, logoId, ...own } = updates;
-      // Edited into something else, it no longer goes by the asset's price.
-      const assetId = before ? assetAfterEdit(before, updates) : null;
-      const stops =
-        before && followsMarket(before) && !followsMarket({ ...before, ...updates, assetId });
-      runMutation(
-        () => {
-          if (stops) {
-            const entries = investmentEntries.filter((entry) => entry.holdingId === id);
-            investmentsRepository.stopFollowingMarket(id, pricesToKeep(entries));
-          }
-          investmentsRepository.updateHolding(id, {
-            ...(solo ? own : updates),
-            ...(before ? { assetId } : {}),
-          });
-        },
-        { refresh: refreshInvestments },
-      );
+      const followed = before !== undefined && followsMarket(before);
+      const follows = before !== undefined && followsMarket({ ...before, ...updates });
+      // Let go, it keeps what it last followed.
+      const keep =
+        followed && !follows
+          ? pricesToKeep(investmentEntries.filter((entry) => entry.holdingId === id))
+          : [];
+      runMutation(() => investmentsRepository.updateHolding(id, solo ? own : updates, keep), {
+        refresh: refreshInvestments,
+      });
+      if (followed !== follows) {
+        void trackEvent(AnalyticsEvents.INVESTMENT_PRICING_CHANGED, {
+          pricing: follows ? 'auto' : 'manual',
+          kind: updates.kind ?? before!.kind,
+        });
+      }
       if (solo) {
         if (name !== undefined || logoId !== undefined) {
           updateAccount(solo.accountId, {
@@ -3648,29 +3639,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void trackEvent(AnalyticsEvents.INVESTMENT_PRICES_UPDATED, { count: prices.length });
     },
     [refreshInvestments, runMutation],
-  );
-
-  const followMarketPrice = useCallback<AppContextValue['followMarketPrice']>(
-    (holdingId, assetId) => {
-      const kind = investmentHoldings.find((item) => item.id === holdingId)?.kind;
-      if (!kind) return;
-      runMutation(
-        () => {
-          if (assetId !== null) {
-            investmentsRepository.followMarket(holdingId, assetId);
-            return;
-          }
-          const entries = investmentEntries.filter((entry) => entry.holdingId === holdingId);
-          investmentsRepository.stopFollowingMarket(holdingId, pricesToKeep(entries));
-        },
-        { refresh: refreshInvestments },
-      );
-      void trackEvent(AnalyticsEvents.INVESTMENT_PRICING_CHANGED, {
-        pricing: assetId === null ? 'manual' : 'auto',
-        kind,
-      });
-    },
-    [investmentEntries, investmentHoldings, refreshInvestments, runMutation],
   );
 
   const correctInvestmentPrice = useCallback<AppContextValue['correctInvestmentPrice']>(
@@ -9696,7 +9664,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setInvestmentPrices,
             marketPrices,
             refreshMarketPrices,
-            followMarketPrice,
             correctInvestmentPrice,
             taxProfiles,
             taxClaims,
@@ -9879,7 +9846,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setInvestmentPrices,
       marketPrices,
       refreshMarketPrices,
-      followMarketPrice,
       correctInvestmentPrice,
       taxProfiles,
       taxClaims,

@@ -711,9 +711,10 @@ describe('investments storage', () => {
   });
 
   describe('an automatic price', () => {
+    const follow = { assetId: 'metal/gold', priceSource: 'auto' } as const;
     it('is switched on for an asset, and what was typed stays', () => {
       const id = addGold(trade(), 560);
-      investmentsRepository.followMarket(id, 'metal/gold');
+      investmentsRepository.updateHolding(id, follow);
       expect(investmentsRepository.listHoldings()).toEqual([
         expect.objectContaining({ assetId: 'metal/gold', priceSource: 'auto' }),
       ]);
@@ -722,13 +723,15 @@ describe('investments storage', () => {
 
     it('is switched off with its last prices kept, once however often it is', () => {
       const id = addGold();
-      investmentsRepository.followMarket(id, 'metal/gold');
-      investmentsRepository.stopFollowingMarket(id, [
+      investmentsRepository.updateHolding(id, follow);
+      investmentsRepository.updateHolding(id, { priceSource: 'manual' }, [
         { date: '2026-12-31', price: 600 },
         { date: '2027-01-05', price: 610 },
       ]);
-      investmentsRepository.followMarket(id, 'metal/gold');
-      investmentsRepository.stopFollowingMarket(id, [{ date: '2027-01-05', price: 615 }]);
+      investmentsRepository.updateHolding(id, follow);
+      investmentsRepository.updateHolding(id, { priceSource: 'manual' }, [
+        { date: '2027-01-05', price: 615 },
+      ]);
       expect(investmentsRepository.listHoldings()[0]).toMatchObject({
         assetId: 'metal/gold',
         priceSource: 'manual',
@@ -746,10 +749,14 @@ describe('investments storage', () => {
       const at = '2026-12-21T10:00:00.000Z';
       marketPricesRepository.save([
         { ...gold, day: '2026-12-21', price: 4000, asOf: at },
-        { ...gold, day: '2026-12-20', price: 3990, asOf: at },
+        { ...gold, day: '2026-12-20', price: 3990, asOf: '2026-12-20T23:59:59.000Z' },
         { ...gold, assetId: 'metal/silver', day: '2026-12-21', price: 50, asOf: at },
       ]);
-      marketPricesRepository.save([{ ...gold, day: '2026-12-21', price: 4010, asOf: at }]);
+      marketPricesRepository.save([
+        { ...gold, day: '2026-12-21', price: 4010, asOf: at },
+        // Seen before the one that is there: it is not the day's last.
+        { ...gold, day: '2026-12-20', price: 1, asOf: '2026-12-20T09:00:00.000Z' },
+      ]);
       expect(
         marketPricesRepository.list(['metal/gold']).map(({ day, price }) => [day, price]),
       ).toEqual([

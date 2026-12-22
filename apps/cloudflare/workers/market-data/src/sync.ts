@@ -110,6 +110,8 @@ export async function syncLatest(
     }
   }
 
+  // Before anything is stored: what was asked for is spent, whatever comes of it.
+  await close();
   // One no newer than what is stored would only be written again.
   const fresh = [...good.values()].filter(
     ({ assetId, quote }) => quote.asOf > (last.get(assetId)?.asOf ?? 0),
@@ -121,7 +123,6 @@ export async function syncLatest(
     const moved = before !== undefined && Math.abs(price / before.price - 1) > 0.15;
     await holdPrice(env.DB, assetId, price, moved, now);
   }
-  await close();
   const waiting = [...holds.keys()].filter((id) => !good.has(id)).length;
   const report: RunReport = {
     job: 'latest',
@@ -164,19 +165,26 @@ export async function syncHistory(
   const jobs = await dueHistory(env.DB, limit);
   let stored = 0;
   const errors: string[] = [];
-  for (const job of jobs) {
-    try {
-      const days = await historyOf(providers.get(job.provider), job, last.get(job.assetId)?.price);
-      await storeHistory(env.DB, job, days, now);
-      await finishHistory(env.DB, job, { status: 'done', error: null }, now);
-      stored += days.length;
-    } catch (error) {
-      errors.push(`${job.assetId}: ${message(error)}`);
-      const status = job.attempts + 1 >= HISTORY_ATTEMPTS ? 'failed' : 'pending';
-      await finishHistory(env.DB, job, { status, error: message(error).slice(0, 300) }, now);
+  try {
+    for (const job of jobs) {
+      try {
+        const days = await historyOf(
+          providers.get(job.provider),
+          job,
+          last.get(job.assetId)?.price,
+        );
+        await storeHistory(env.DB, job, days, now);
+        await finishHistory(env.DB, job, { status: 'done', error: null }, now);
+        stored += days.length;
+      } catch (error) {
+        errors.push(`${job.assetId}: ${message(error)}`);
+        const status = job.attempts + 1 >= HISTORY_ATTEMPTS ? 'failed' : 'pending';
+        await finishHistory(env.DB, job, { status, error: message(error).slice(0, 300) }, now);
+      }
     }
+  } finally {
+    await close();
   }
-  await close();
   const report: RunReport = {
     job: 'history',
     startedAt: now,

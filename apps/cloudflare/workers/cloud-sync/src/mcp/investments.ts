@@ -92,7 +92,7 @@ export function readHoldings(
   accountNames: ReadonlyMap<string, string>,
 ): InvestmentHolding[] {
   const leaves = ({ type, quantity }: Raw) =>
-    type === 'sell' || (type === 'move' && num(quantity) < 0);
+    (type === 'sell' ? num(quantity) : type === 'move' ? -num(quantity) : 0) > 0;
   const rank = (entry: Raw) =>
     entry.type === 'dividend' ? 0 : entry.type === 'price' ? 3 : leaves(entry) ? 2 : 1;
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

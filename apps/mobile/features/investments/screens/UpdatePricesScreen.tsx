@@ -90,6 +90,8 @@ export function UpdatePricesScreen({
 
   const totalCurrency = view?.account.currency ?? settings.currencyCode;
   const updates = held.flatMap((item) => {
+    // One that got a market price while this was open is not typed any more.
+    if (item.live) return [];
     const text = typed[item.holding.id]?.trim();
     if (!text) return [];
     const { id, currency } = item.holding;

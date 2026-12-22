@@ -34,6 +34,7 @@ class MarketPricesRepository {
               currency: sql`excluded.currency`,
               asOf: sql`excluded.as_of`,
             },
+            setWhere: sql`excluded.as_of >= market_prices.as_of`,
           })
           .run();
       }

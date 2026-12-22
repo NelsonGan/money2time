@@ -58,6 +58,9 @@ import { cn } from '~/utils';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
+/** Shares, coins and units differ in name only; a gram, an ounce or a whole worth do not. */
+const isCount = (unit: InvestmentUnit) => unit === 'share' || unit === 'coin' || unit === 'unit';
+
 const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
 
 interface InvestmentEditorScreenProps {
@@ -105,7 +108,6 @@ function EditorForm({
     rateTable,
     addInvestment,
     updateInvestment,
-    followMarketPrice,
     deleteInvestment,
   } = useApp();
   const { checkLimit } = useProGate();
@@ -146,24 +148,19 @@ function EditorForm({
 
   // Its price can come from the market: on for one picked from the list, offered
   // for one typed in with a ticker that is on it.
-  const followable = assetToFollow({
-    kind,
-    unit,
-    symbol,
-    assetId: holding ? assetAfterEdit(holding, { kind, symbol }) : (asset?.id ?? null),
-  });
-  const followed = holding && followsMarket(holding) ? holding.assetId : null;
+  const ownAssetId = holding ? assetAfterEdit(holding, { kind, symbol }) : (asset?.id ?? null);
+  const followable = assetToFollow({ kind, unit, symbol, assetId: ownAssetId });
+  const followed = holding ? followsMarket(holding) : asset !== undefined;
+  // It can follow an asset only a newer app lists: that is left alone.
+  const followsUnlisted = !followed && !followable && holding?.priceSource === 'auto';
   const quote = useMarketSnapshot(!byValue)?.prices[followable?.id ?? ''];
   const marketPrice = quote ? marketPriceFor({ kind, unit, currency }, quote, rateTable) : null;
   const wantsAuto =
-    followable !== null &&
-    (autoPrice ?? (holding ? followable.id === followed : followable.id === asset?.id));
+    followable !== null && (autoPrice ?? (followed && followable.id === ownAssetId));
   const follows = marketPrice !== null && wantsAuto;
 
   const typedQuantity = parseDecimal(quantity);
-  // To the cent, as it is shown: left alone, it is what this cost.
-  const priceNow = (marketPrice ?? 0) >= 1 ? normalizeMoneyAmount(marketPrice!) : marketPrice;
-  const typedWorth = follows ? priceNow : parseDecimal(worth);
+  const typedWorth = follows ? marketPrice : parseDecimal(worth);
   // Left out, what it cost is what it is worth: a purchase made today.
   const typedCost = cost.trim() ? parseDecimal(cost) : typedWorth;
   const amountError = (value: number | null, text: string) =>
@@ -185,9 +182,19 @@ function EditorForm({
         }),
   };
 
+  // Its history is in its unit, so it can only become what is counted the same way.
+  const kinds = INVESTMENT_KINDS.filter(
+    (option) =>
+      !holding ||
+      INVESTMENT_KIND_UNITS[option].some(
+        (other) => other === unit || (isCount(other) && isCount(unit)),
+      ),
+  );
   const handleKindChange = (next: InvestmentKind) => {
     setKind(next);
-    if (!INVESTMENT_KIND_UNITS[next].includes(unit)) setUnit(INVESTMENT_KIND_UNITS[next][0]!);
+    if (!holding && !INVESTMENT_KIND_UNITS[next].includes(unit)) {
+      setUnit(INVESTMENT_KIND_UNITS[next][0]!);
+    }
   };
 
   const handleSave = () => {
@@ -198,11 +205,15 @@ function EditorForm({
       // Gold's code is not asked for, but it stays while the kind does.
       symbol: hasSymbol || kind === start?.kind ? symbol.trim() || null : null,
       logoId,
+      // A ticker's asset is a guess until it is followed.
+      assetId: wantsAuto ? followable.id : ownAssetId,
+      priceSource:
+        wantsAuto || (followsUnlisted && ownAssetId !== null)
+          ? ('auto' as const)
+          : ('manual' as const),
     };
     if (holding) {
       updateInvestment(holding.id, details);
-      if (wantsAuto && followable.id !== followed) followMarketPrice(holding.id, followable.id);
-      if (!wantsAuto && followable && followed) followMarketPrice(holding.id, null);
       onClose();
       return;
     }
@@ -217,9 +228,6 @@ function EditorForm({
         ...details,
         unit,
         currency,
-        assetId: followable?.id ?? asset?.id ?? null,
-        // Offline there is no price yet: it is typed now, and followed from the next one.
-        priceSource: wantsAuto ? 'auto' : 'manual',
       },
       account ? { accountId: account.id } : { accountId: null, accountGroup },
       { ...trade, type: 'buy', date, fee: 0, currency, moneyAccountId },
@@ -252,7 +260,7 @@ function EditorForm({
   const currencySymbol = currencySymbolForCode(currency);
   // Adding, it waits for a price to show; one already followed can always be let go.
   const autoRow =
-    followable && (marketPrice !== null || followed === followable.id) ? (
+    followable && (marketPrice !== null || (holding && followed)) ? (
       <AutoPriceRow
         value={wantsAuto}
         onChange={setAutoPrice}
@@ -318,18 +326,20 @@ function EditorForm({
                 value={name}
                 onChangeText={setName}
               />
-              <SelectField
-                label={String(I18n.t('investments.type'))}
-                value={kind}
-                onChange={(next) => handleKindChange(next as InvestmentKind)}
-                options={INVESTMENT_KINDS.map((option) => ({
-                  value: option,
-                  label: String(I18n.t(`investments.kind.${option}`)),
-                  icon: <InvestmentLogo logoId={null} kind={option} size={26} />,
-                }))}
-                optionsLayout="list"
-                listItemAlignment="center"
-              />
+              {kinds.length > 1 ? (
+                <SelectField
+                  label={String(I18n.t('investments.type'))}
+                  value={kind}
+                  onChange={(next) => handleKindChange(next as InvestmentKind)}
+                  options={kinds.map((option) => ({
+                    value: option,
+                    label: String(I18n.t(`investments.kind.${option}`)),
+                    icon: <InvestmentLogo logoId={null} kind={option} size={26} />,
+                  }))}
+                  optionsLayout="list"
+                  listItemAlignment="center"
+                />
+              ) : null}
               {hasSymbol ? (
                 <Input
                   label={I18n.t('investments.symbol')}
@@ -444,7 +454,13 @@ function EditorForm({
                 currencySymbol={currencySymbol}
                 value={cost}
                 onChangeText={setCost}
-                placeholder={(follows ? decimalInputValue(priceNow!) : worth.trim()) || '0.00'}
+                placeholder={
+                  (follows
+                    ? decimalInputValue(
+                        marketPrice >= 1 ? normalizeMoneyAmount(marketPrice) : marketPrice,
+                      )
+                    : worth.trim()) || '0.00'
+                }
               />
               <PastDateField value={date} onChange={setDate} />
               <MoneyAccountField

@@ -4,7 +4,6 @@ import path from 'node:path';
 import { getInvestingLogos, INVESTING_LOGO_IDS } from '~/constants/accountLogos';
 import {
   INVESTMENT_ASSETS,
-  isInvestmentAsset,
   resolveInvestmentLogoSource,
   searchInvestmentAssets,
 } from '~/constants/investmentAssets';
@@ -89,11 +88,6 @@ describe('investment asset catalogue', () => {
     expect(ids.slice(0, 2)).toEqual(['crypto/bitcoin', 'stock/apple']);
     expect(ids[popular]).toBe('stock/maybank');
     expect(ids).toHaveLength(INVESTMENT_ASSETS.length);
-  });
-
-  it('knows its own assets from typed ones', () => {
-    expect(isInvestmentAsset({ kind: 'crypto', name: 'Bitcoin', symbol: 'BTC' })).toBe(true);
-    expect(isInvestmentAsset({ kind: 'property', name: 'Condo', symbol: null })).toBe(false);
   });
 });
 

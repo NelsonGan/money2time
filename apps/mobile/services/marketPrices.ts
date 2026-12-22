@@ -16,8 +16,6 @@ const DEFAULT_BASE_URL = 'https://workers-market-data.money2time.com';
 const TIMEOUT_MS = 15_000;
 /** The Worker's prices change once an hour. */
 const FRESH_MS = 30 * 60_000;
-/** A stock can go without a price for a long weekend; only a longer gap was missed. */
-const GAP_DAYS = 3;
 
 interface MarketQuote {
   price: number;
@@ -104,24 +102,24 @@ export async function loadMarketSnapshot({ force = false } = {}): Promise<Market
   return running;
 }
 
+/** When a day's price is its last: what `/v1/daily` gives, and a live one is only until then. */
+const closeOf = (day: string) => `${day}T23:59:59.000Z`;
+
 /**
- * The days to ask for so an asset is known from `since` to yesterday: from the
- * first gap among the ones kept, be it before them (the Worker has more by now),
- * between them (a download that failed) or after. Null when nothing is missing.
+ * The days to ask for so an asset is known from `since` to yesterday: after the
+ * last one kept (`closed`), or all of them when there are earlier ones to have.
+ * Each answer runs to yesterday, so what is between two kept days was not there
+ * to get. Null when nothing is missing.
  */
 export function missingDays(
-  kept: readonly string[],
+  closed: readonly string[],
   { since, firstDay, today }: { since: string; firstDay: string; today: string },
 ): { from: string; to: string } | null {
   const start = since > firstDay ? since : firstDay;
-  const yesterday = addDaysToDayKey(today, -1);
-  if (start > yesterday) return null;
-  let next = start;
-  for (const day of kept.filter((it) => it >= start && it < today).sort()) {
-    if (day > addDaysToDayKey(next, GAP_DAYS)) break;
-    next = addDaysToDayKey(day, 1);
-  }
-  return next <= yesterday ? { from: next, to: yesterday } : null;
+  const to = addDaysToDayKey(today, -1);
+  const kept = [...closed].sort();
+  const from = kept[0] !== undefined && kept[0] <= start ? addDaysToDayKey(kept.at(-1)!, 1) : start;
+  return from <= to ? { from, to } : null;
 }
 
 /** Assets whose missing days were asked for, and on which day, so an empty answer is not asked again. */
@@ -154,19 +152,24 @@ export async function fillMissingDays(
   followed: readonly FollowedAsset[],
   latest: MarketSnapshot,
 ): Promise<boolean> {
-  const today = dayKeyFromDateLocal(new Date());
-  const kept = new Map<string, string[]>();
-  for (const { assetId, day } of marketPricesRepository.list(followed.map((it) => it.assetId))) {
-    const days = kept.get(assetId);
+  // The Worker's days are UTC: one is over when it is over there and here.
+  const now = new Date();
+  const today = [dayKeyFromDateLocal(now), now.toISOString().slice(0, 10)].sort()[0]!;
+  const closed = new Map<string, string[]>();
+  for (const { assetId, day, asOf } of marketPricesRepository.list(
+    followed.map((it) => it.assetId),
+  )) {
+    if (asOf < closeOf(day)) continue;
+    const days = closed.get(assetId);
     if (days) days.push(day);
-    else kept.set(assetId, [day]);
+    else closed.set(assetId, [day]);
   }
   let found = false;
   for (const { assetId, since } of followed) {
     const quote = latest.prices[assetId];
     if (!quote) continue;
     const { firstDay } = quote;
-    const range = missingDays(kept.get(assetId) ?? [], { since, firstDay, today });
+    const range = missingDays(closed.get(assetId) ?? [], { since, firstDay, today });
     const asked = `${today} ${since} ${firstDay}`;
     if (!range || filled.get(assetId) === asked) continue;
     const query = `?asset=${encodeURIComponent(assetId)}&from=${range.from}&to=${range.to}`;
@@ -178,7 +181,7 @@ export async function fillMissingDays(
     const days = Object.entries((body.days ?? {}) as Record<string, unknown>).flatMap(
       ([day, price]) =>
         DAY.test(day) && day < today && isPrice(price)
-          ? [{ assetId, day, price, currency, asOf: `${day}T23:59:59.000Z` }]
+          ? [{ assetId, day, price, currency, asOf: closeOf(day) }]
           : [],
     );
     marketPricesRepository.save(days);

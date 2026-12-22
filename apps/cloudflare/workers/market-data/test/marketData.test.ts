@@ -329,7 +329,6 @@ test('the app reads prices with a signed request, and nobody else does', async (
   });
   const daily = await ask('/v1/daily?asset=stock/apple&from=2026-12-01&to=2026-12-31');
   assert.deepEqual(await daily.json(), {
-    asset: 'stock/apple',
     currency: 'USD',
     days: { '2026-12-22': 343 },
   });
@@ -350,4 +349,22 @@ test('the real catalogue fits CoinGecko’s two requests', () => {
   for (const kind of ['coin:', 'rwa:']) {
     assert.ok(refs.filter((ref) => ref.startsWith(kind)).length <= 250);
   }
+});
+
+test('credits spent are counted even when the prices cannot be stored', async () => {
+  const { env, db } = envWith({ COINGECKO_API_KEY: 'CG-test' });
+  const { fetcher } = gecko(
+    { bitcoin: 87000, apple: 340 },
+    { refuse: (withKey) => (withKey ? null : 429) },
+  );
+  db.exec('DROP VIEW tracked_assets; DROP TABLE latest_prices');
+  db.exec('CREATE TABLE latest_prices (asset_id, price, currency, as_of)');
+  await assert.rejects(syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL }));
+  assert.deepEqual(
+    { ...db.prepare('SELECT free, credits FROM provider_usage').get() },
+    {
+      free: 2,
+      credits: 2,
+    },
+  );
 });

@@ -90,7 +90,6 @@ async function daily(url: URL, env: Env): Promise<Response> {
   const days = await readDaily(env.DB, [asset], from, to);
   return json(
     {
-      asset,
       currency: days[0]?.currency ?? 'USD',
       days: Object.fromEntries(days.map(({ day, price }) => [day, price])),
     },
