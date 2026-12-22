@@ -19,7 +19,12 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { BILL_DUE_DAYS_BEFORE_OPTIONS } from '~/services/notifications.shared';
 import { withColorAlpha } from '~/utils/color';
-import { dayKeyFromDateLocal, formatShortDate, formatTimeOfDay } from '~/utils/formatters';
+import {
+  dayKeyFromDateLocal,
+  formatShortDate,
+  formatShortMonthYearLabel,
+  formatTimeOfDay,
+} from '~/utils/formatters';
 
 import { homeMoney } from './GroupsTimesReceiptsShowcases';
 
@@ -240,15 +245,6 @@ export function BankDesignsShowcase({ width }: ShowcaseProps) {
   );
 }
 
-/** A day some months from today, on the first, written the app's way. */
-function firstOfMonth(monthsAhead: number, locale: string) {
-  const now = new Date();
-  return formatShortDate(
-    dayKeyFromDateLocal(new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1)),
-    locale,
-  );
-}
-
 /** One card's reminder as it arrives, over the days and time it was set to. */
 export function BillRemindersShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
@@ -311,6 +307,8 @@ const LOAN = { paid: 18400, owed: 28950, left: 30020 };
 export function LoansAheadShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
   const { settings } = useApp();
+  const now = new Date();
+  const firstOfMonth = (ahead: number) => new Date(now.getFullYear(), now.getMonth() + ahead, 1);
   const percent = Math.round((LOAN.paid / (LOAN.paid + LOAN.left)) * 100);
 
   return (
@@ -335,7 +333,9 @@ export function LoansAheadShowcase({ width }: ShowcaseProps) {
       <View className="flex-row items-center gap-1.5 self-start rounded-full bg-success/15 px-2.5 py-1">
         <Check size={13} color={colors.success} strokeWidth={3} />
         <Text className="text-[12px] font-bold leading-[16px] text-success" numberOfLines={1}>
-          {I18n.t('accounts.loan.paid_up_to_chip', { date: firstOfMonth(5, settings.locale) })}
+          {I18n.t('accounts.loan.paid_up_to_chip', {
+            date: formatShortDate(dayKeyFromDateLocal(firstOfMonth(5)), settings.locale),
+          })}
         </Text>
       </View>
       <View className="gap-1.5">
@@ -353,7 +353,9 @@ export function LoansAheadShowcase({ width }: ShowcaseProps) {
             {I18n.t('accounts.loan.percent_repaid', { percent })}
           </Text>
           <Text className="text-[12px] leading-[16px] text-muted-foreground">
-            {I18n.t('accounts.loan.paid_off_by_date', { date: firstOfMonth(41, settings.locale) })}
+            {I18n.t('accounts.loan.paid_off_by_date', {
+              date: formatShortMonthYearLabel(firstOfMonth(41), settings.locale),
+            })}
           </Text>
         </View>
       </View>
