@@ -93,6 +93,24 @@
         "include_in_totals": 1
       },
       {
+        "id": "orphanQuoted",
+        "ledger_id": "default",
+        "name": "orphanQuoted",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "orphanJoined",
+        "ledger_id": "default",
+        "name": "orphanJoined",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
         "id": "single",
         "ledger_id": "default",
         "name": "single",
@@ -374,6 +392,28 @@
         "ledger_id": "default",
         "account_id": "orphan",
         "name": "ford",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "quoted3",
+        "ledger_id": "default",
+        "account_id": "orphanQuoted",
+        "name": "quoted3",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0,
+        "asset_id": "stock/apple",
+        "price_source": "auto"
+      },
+      {
+        "id": "ford2",
+        "ledger_id": "default",
+        "account_id": "orphanJoined",
+        "name": "ford2",
         "kind": "stock",
         "unit": "share",
         "currency": "MYR",
@@ -968,6 +1008,41 @@
         "price": 70,
         "created_at": "2026-01-02T00:00:06.000Z",
         "transaction_id": "epfPaid"
+      },
+      {
+        "id": "lost1",
+        "holding_id": "quoted3",
+        "type": "move",
+        "date": "2026-03-10",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-03T00:00:01.000Z",
+        "move_id": "lostQuoted"
+      },
+      {
+        "id": "lost2",
+        "holding_id": "ford2",
+        "type": "buy",
+        "date": "2026-02-01",
+        "quantity": 1,
+        "price": 150,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-03T00:00:02.000Z"
+      },
+      {
+        "id": "lost3",
+        "holding_id": "ford2",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-03T00:00:03.000Z",
+        "move_id": "lostJoined"
       }
     ],
     "market_prices": [
@@ -1058,6 +1133,16 @@
           "invested": 100,
           "gain": 0
         },
+        "orphanQuoted": {
+          "balance": 6400,
+          "invested": 6000,
+          "gain": 400
+        },
+        "orphanJoined": {
+          "balance": 1650,
+          "invested": 1650,
+          "gain": 0
+        },
         "single": {
           "balance": 600,
           "invested": 500,
@@ -1131,6 +1216,16 @@
         "orphan": {
           "balance": 100,
           "invested": 100,
+          "gain": 0
+        },
+        "orphanQuoted": {
+          "balance": 8000,
+          "invested": 7500,
+          "gain": 500
+        },
+        "orphanJoined": {
+          "balance": 1650,
+          "invested": 1650,
           "gain": 0
         },
         "single": {

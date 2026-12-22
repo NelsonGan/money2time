@@ -88,13 +88,22 @@ export function movedUnits(
   return moves;
 }
 
-/** What a move's units were worth when the account they left is gone: the price that came along. */
-function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[]): number {
-  const along = entries.find(
-    ({ type, moveId }) => type === 'price' && moveId !== null && moveId === entry.moveId,
-  );
-  const each = holding.unit === 'value' ? 1 : (along?.price ?? entry.price);
-  return normalizeMoneyAmount(Math.abs(entry.quantity) * each);
+/**
+ * What a move's units were worth when the account they left is gone: the market's
+ * price that day, or the one that came along. With neither they joined more of the
+ * same, whose own price was the fresher one. What they cost is the last resort.
+ */
+export function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[]): number {
+  const units = Math.abs(entry.quantity);
+  if (holding.unit === 'value') return normalizeMoneyAmount(units);
+  const known =
+    entries.find((other) => isJoinedPrice(other) && other.date === entry.date) ??
+    entries.find(
+      ({ type, moveId }) => type === 'price' && moveId !== null && moveId === entry.moveId,
+    );
+  const { price, priceDate } = positionBefore(holding, entries, entry.date, entry);
+  const each = known?.price ?? (priceDate === null ? entry.price : price);
+  return normalizeMoneyAmount(units * each);
 }
 
 /** Everything an account's cash and money put in are worked out from. */

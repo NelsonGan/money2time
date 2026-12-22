@@ -22,7 +22,13 @@ export function PayoutBars({
     <View className="flex-row items-end gap-1.5">
       {bars.map((bar) => (
         <View key={bar.key} className="flex-1 items-center">
-          <Text variant="caption" className="mb-1 text-[11px]" numberOfLines={1}>
+          <Text
+            variant="caption"
+            className="mb-1 text-[11px]"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
             {bar.amount > 0 ? amount(bar.amount) : ''}
           </Text>
           <View className="w-full justify-end" style={{ height: HEIGHT }}>

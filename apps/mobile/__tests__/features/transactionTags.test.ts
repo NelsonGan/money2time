@@ -180,4 +180,32 @@ describe('transaction tags', () => {
     expect(search('C#').map((r) => r.id)).toEqual(['4']);
     expect(search('').map((r) => r.id)).toEqual(['1', '2', '3', '4']);
   });
+
+  it('finds a # written in a title or note, not only a tag', () => {
+    const row = (id: string, note: string, tags: string | null, details: string | null = null) =>
+      ({ id, type: 'expense', amount: 10, note, details, tags }) as TransactionWithRelations;
+    const search = createCalendarSearch([
+      row('title', 'Hotel #Trip', null),
+      row('tagged', 'Hotel', '#trip'),
+      row('room', 'Room #5', null),
+      row('details', 'Taxi', '#work', 'for #trip2025'),
+      row('plain', 'trip', null),
+    ]);
+    const ids = (query: string) => search(query).map(({ id }) => id);
+    expect(ids('#trip')).toEqual(['title', 'tagged', 'details']);
+    expect(ids('#trip #work')).toEqual(['details']);
+    expect(ids('#5')).toEqual(['room']);
+    expect(ids('room #5')).toEqual(['room']);
+
+    // The # can sit in the middle, letter by letter as well as pasted.
+    const titles = [row('bali', 'Hotel #Trip Bali', null), row('other', 'Hotel Bali', '#trip')];
+    const typing = createCalendarSearch(titles);
+    const typed = 'hotel #trip bali';
+    for (let end = 1; end <= typed.length; end += 1) {
+      const query = typed.slice(0, end);
+      expect(typing(query)).toEqual(createCalendarSearch(titles)(query));
+    }
+    expect(typing(typed).map(({ id }) => id)).toEqual(['bali', 'other']);
+    expect(typing('trip bali').map(({ id }) => id)).toEqual(['bali']);
+  });
 });
