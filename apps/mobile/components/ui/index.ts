@@ -1,6 +1,10 @@
 export { AccountLogo } from './AccountLogo';
 export { AccountLogoPickerSheet } from './AccountLogoPickerSheet';
-export { AccountPickerSheet } from './AccountPickerSheet';
+export {
+  ACCOUNT_PICKER_ICON_SIZE,
+  type AccountPickerChoice,
+  AccountPickerSheet,
+} from './AccountPickerSheet';
 export { AddIconButton } from './AddIconButton';
 export { Button } from './button';
 export { Card, CardContent } from './card';
