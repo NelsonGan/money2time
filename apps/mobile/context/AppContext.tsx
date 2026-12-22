@@ -143,6 +143,7 @@ import {
   cancelLedgerBillDueReminders,
   forgetScheduledBillDueReminders,
 } from '~/features/settings/billDueReminders';
+import { wageForMonth } from '~/features/settings/lib/wageMonths';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -1892,19 +1893,13 @@ function autoCreateCurrentBudgets(
   return created;
 }
 
-/** The wage row that applies right now: the current month's entry, else the
- *  first listed one. Shared by refreshAll and refreshWages so the two paths
+/** The wage row that applies right now. Shared by refreshAll and refreshWages so the two paths
  *  can't drift. */
 function selectEffectiveCurrentWage(
   allWages: MonthlyWageSettings[],
   monthCycle: MonthCycleInput = 1,
 ): MonthlyWageSettings | null {
-  const currentMonthKey = financialMonthKeyForDate(new Date(), monthCycle);
-  return (
-    allWages.find((item) => normalizeMonthKey(item.month) === currentMonthKey) ??
-    allWages[0] ??
-    null
-  );
+  return wageForMonth(allWages, financialMonthKeyForDate(new Date(), monthCycle));
 }
 
 function buildNormalizedRateHistory(history: MonthlyWageSettings[]) {

@@ -60,7 +60,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'see-prices-in-hours-2',
         title: 'Read your true hourly rate',
-        body: 'The big number at the top is what you actually earn per hour. Show as reads it per week, month, or year instead, and the timeline below tracks how it has moved month to month.',
+        body: 'The big number at the top is what you actually earn per hour. Under it is the same income per week, month, and year, then the pay and hours it comes from. Tap the pay or the hours to change them.',
       },
       {
         image: 'see-prices-in-hours-3',
@@ -258,12 +258,12 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'update-your-pay-2',
         title: 'Add the month it changed',
-        body: 'The timeline holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year\u2019s pay.',
+        body: 'History holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year\u2019s pay.',
       },
       {
         image: 'update-your-pay-3',
         title: 'Enter the new figure',
-        body: 'One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and the timeline shows the jump.',
+        body: 'One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and History shows the jump.',
       },
     ],
   },
