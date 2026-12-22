@@ -2,6 +2,7 @@ import {
   Canvas,
   Circle,
   DashPathEffect,
+  Group,
   LinearGradient,
   Path,
   Skia,
@@ -53,8 +54,6 @@ interface TrendLineChartProps {
   series: readonly TrendLineChartSeries[];
   width: number;
   height: number;
-  /** The gutter on the right that holds the value labels; wider for long ones. */
-  axisWidth?: number;
   selectedKey: string | null;
   onSelectKey: (key: string) => void;
   onGestureStart?: () => void;
@@ -62,14 +61,13 @@ interface TrendLineChartProps {
   /** Once a touch turns into a sideways scrub (not on every touch, unlike onGestureStart). */
   onScrubStart?: () => void;
   formatValue: (value: number) => string;
-  formatAxisValue: (value: number) => string;
+  /** Left out, there is no value axis: the line spans the whole width and height. */
+  formatAxisValue?: (value: number) => string;
   /** Draws a dashed reference line, labelled `averageLabel`. */
   averageValue?: number | null;
   averageLabel?: string;
   /** Amounts that never go negative read from zero; balances keep their own range. */
   zeroBased?: boolean;
-  /** Off, the line fills the plot instead of the range growing to round values. */
-  snapToTicks?: boolean;
   /** Smallest gap between value ticks; set it when axis labels are rounded. */
   minTickStep?: number;
   /**
@@ -87,7 +85,10 @@ interface TrendLineChartProps {
   accessibilityLabel?: string;
 }
 
+/** The gutter on the right that holds the value labels. */
 const AXIS_WIDTH = 50;
+/** Room past both ends of the plot, or the dot of a point there is cut in half. */
+const CANVAS_BLEED = 10;
 const X_AXIS_HEIGHT = 20;
 const TOOLTIP_ROW_HEIGHT = 17;
 const TOOLTIP_VERTICAL_PADDING = 6;
@@ -109,6 +110,7 @@ const TOOLTIP_MAX_WIDTH = 240;
 const TOOLTIP_PADDING = 9;
 const X_LABEL_WIDTH = 40;
 const AVERAGE_PILL_HEIGHT = 16;
+const CANVAS_SHIFT = [{ translateX: CANVAS_BLEED }];
 const GRID_DASH = [2, 4];
 /** Wide (Thai, CJK) characters take about a full em, Latin ones about 0.62. */
 function isLonePoint(
@@ -173,7 +175,6 @@ export const TrendLineChart = React.memo(
     series,
     width,
     height,
-    axisWidth = AXIS_WIDTH,
     selectedKey,
     onSelectKey,
     onGestureStart,
@@ -184,7 +185,6 @@ export const TrendLineChart = React.memo(
     averageValue,
     averageLabel,
     zeroBased = true,
-    snapToTicks = true,
     minTickStep = 0,
     valueFloor,
     valueCeiling,
@@ -195,13 +195,14 @@ export const TrendLineChart = React.memo(
     tooltipTextColor,
     accessibilityLabel,
   }: TrendLineChartProps) {
+    const hasValueAxis = formatAxisValue !== undefined;
     const isComparison = series.length > 1;
     // The card (a title row and one row per line) plus half its pointer.
     const tooltipHeight =
       TOOLTIP_VERTICAL_PADDING * 2 +
       TOOLTIP_ROW_HEIGHT * (series.length + 1) +
       TOOLTIP_POINTER_SIZE / 2;
-    const plotWidth = Math.max(0, width - axisWidth);
+    const plotWidth = Math.max(0, width - (hasValueAxis ? AXIS_WIDTH : 0));
     const plotTop = tooltipHeight + TOOLTIP_GAP + SELECTED_RING_RADIUS;
     const plotBottom = height - X_AXIS_HEIGHT - SELECTED_RING_RADIUS;
     const plotHeight = Math.max(1, plotBottom - plotTop);
@@ -218,7 +219,7 @@ export const TrendLineChart = React.memo(
         minStep: minTickStep,
         floor: valueFloor,
         ceiling: valueCeiling,
-        snapToTicks,
+        snapToTicks: hasValueAxis,
       });
       const lines = series.map((entry) => {
         const points = buildPlotPoints(entry.values, scale, plotWidth, plotTop, plotHeight);
@@ -264,13 +265,13 @@ export const TrendLineChart = React.memo(
     }, [
       averageValue,
       buckets,
+      hasValueAxis,
       isComparison,
       minTickStep,
       plotHeight,
       plotTop,
       plotWidth,
       series,
-      snapToTicks,
       valueCeiling,
       valueFloor,
       zeroBased,
@@ -419,118 +420,122 @@ export const TrendLineChart = React.memo(
         {/* box-only: the axis labels never become the touch target, so
             locationX is always measured from the chart's left edge. */}
         <View style={{ width, height }} pointerEvents="box-only" {...panResponder.panHandlers}>
-          {/* Over the gutter too, or the last point's dot is cut in half. */}
-          <Canvas style={{ width, height }} pointerEvents="none">
-            {geometry.grid ? (
-              <Path path={geometry.grid} style="stroke" strokeWidth={1} color={gridColor}>
-                <DashPathEffect intervals={GRID_DASH} />
-              </Path>
-            ) : null}
-            {geometry.zeroLine ? (
-              <Path
-                path={geometry.zeroLine}
-                style="stroke"
-                strokeWidth={1}
-                color={withColorAlpha(labelColor, 0.45)}
-              />
-            ) : null}
-            {geometry.area ? (
-              <Path path={geometry.area} style="fill">
-                <LinearGradient
-                  start={vec(0, plotTop)}
-                  end={vec(0, plotTop + plotHeight)}
-                  colors={[withColorAlpha(primaryColor, 0.24), withColorAlpha(primaryColor, 0)]}
-                />
-              </Path>
-            ) : null}
-            {geometry.averageLine ? (
-              <Path
-                path={geometry.averageLine}
-                style="stroke"
-                strokeWidth={1.2}
-                color={withColorAlpha(primaryColor, 0.6)}
-              >
-                <DashPathEffect intervals={AVERAGE_DASH} />
-              </Path>
-            ) : null}
-            {guide ? (
-              <Path
-                path={guide}
-                style="stroke"
-                strokeWidth={1.2}
-                color={withColorAlpha(labelColor, 0.7)}
-              >
-                <DashPathEffect intervals={GUIDE_DASH} />
-              </Path>
-            ) : null}
-            {geometry.lines.map((line) =>
-              line.line ? (
+          <Canvas
+            style={{ width: plotWidth + CANVAS_BLEED * 2, height, marginLeft: -CANVAS_BLEED }}
+            pointerEvents="none"
+          >
+            <Group transform={CANVAS_SHIFT}>
+              {geometry.grid ? (
+                <Path path={geometry.grid} style="stroke" strokeWidth={1} color={gridColor}>
+                  <DashPathEffect intervals={GRID_DASH} />
+                </Path>
+              ) : null}
+              {geometry.zeroLine ? (
                 <Path
-                  key={line.key}
-                  path={line.line}
+                  path={geometry.zeroLine}
                   style="stroke"
-                  strokeWidth={STROKE_WIDTH}
-                  strokeCap="round"
-                  strokeJoin="round"
-                  color={line.color}
+                  strokeWidth={1}
+                  color={withColorAlpha(labelColor, 0.45)}
                 />
-              ) : null,
-            )}
-            {geometry.lines.map((line) =>
-              line.points
-                // Past the dotted limit, only a point with no line on either
-                // side gets a dot, or it would not show at all.
-                .filter(
-                  (point: TrendLinePlotPoint, index, points) =>
-                    !point.clipped && (showAllDots || isLonePoint(point, index, points)),
-                )
-                .map((point: TrendLinePlotPoint) => (
-                  <React.Fragment key={`${line.key}-${point.index}`}>
-                    <Circle cx={point.x} cy={point.y} r={DOT_RING_RADIUS} color={surfaceColor} />
-                    <Circle cx={point.x} cy={point.y} r={DOT_RADIUS} color={line.color} />
-                  </React.Fragment>
-                )),
-            )}
-            {/* A point past a cap always shows, as an arrowhead off the chart. */}
-            {geometry.lines.map((line) =>
-              line.clipMarkers ? (
-                <ClipMarker
-                  key={`${line.key}-clipped`}
-                  path={line.clipMarkers}
-                  color={line.color}
-                  surfaceColor={surfaceColor}
-                  outlineWidth={3}
-                />
-              ) : null,
-            )}
-            {selectedPoints.map((entry) =>
-              entry.point?.clipped ? (
-                entry.clipMarker ? (
+              ) : null}
+              {geometry.area ? (
+                <Path path={geometry.area} style="fill">
+                  <LinearGradient
+                    start={vec(0, plotTop)}
+                    end={vec(0, plotTop + plotHeight)}
+                    colors={[withColorAlpha(primaryColor, 0.24), withColorAlpha(primaryColor, 0)]}
+                  />
+                </Path>
+              ) : null}
+              {geometry.averageLine ? (
+                <Path
+                  path={geometry.averageLine}
+                  style="stroke"
+                  strokeWidth={1.2}
+                  color={withColorAlpha(primaryColor, 0.6)}
+                >
+                  <DashPathEffect intervals={AVERAGE_DASH} />
+                </Path>
+              ) : null}
+              {guide ? (
+                <Path
+                  path={guide}
+                  style="stroke"
+                  strokeWidth={1.2}
+                  color={withColorAlpha(labelColor, 0.7)}
+                >
+                  <DashPathEffect intervals={GUIDE_DASH} />
+                </Path>
+              ) : null}
+              {geometry.lines.map((line) =>
+                line.line ? (
+                  <Path
+                    key={line.key}
+                    path={line.line}
+                    style="stroke"
+                    strokeWidth={STROKE_WIDTH}
+                    strokeCap="round"
+                    strokeJoin="round"
+                    color={line.color}
+                  />
+                ) : null,
+              )}
+              {geometry.lines.map((line) =>
+                line.points
+                  // Past the dotted limit, only a point with no line on either
+                  // side gets a dot, or it would not show at all.
+                  .filter(
+                    (point: TrendLinePlotPoint, index, points) =>
+                      !point.clipped && (showAllDots || isLonePoint(point, index, points)),
+                  )
+                  .map((point: TrendLinePlotPoint) => (
+                    <React.Fragment key={`${line.key}-${point.index}`}>
+                      <Circle cx={point.x} cy={point.y} r={DOT_RING_RADIUS} color={surfaceColor} />
+                      <Circle cx={point.x} cy={point.y} r={DOT_RADIUS} color={line.color} />
+                    </React.Fragment>
+                  )),
+              )}
+              {/* A point past a cap always shows, as an arrowhead off the chart. */}
+              {geometry.lines.map((line) =>
+                line.clipMarkers ? (
                   <ClipMarker
-                    key={`selected-${entry.key}`}
-                    path={entry.clipMarker}
-                    color={entry.color}
+                    key={`${line.key}-clipped`}
+                    path={line.clipMarkers}
+                    color={line.color}
                     surfaceColor={surfaceColor}
-                    outlineWidth={3.5}
+                    outlineWidth={3}
                   />
-                ) : null
-              ) : entry.point ? (
-                <React.Fragment key={`selected-${entry.key}`}>
-                  <Circle
-                    cx={entry.point.x}
-                    cy={entry.point.y}
-                    r={SELECTED_RING_RADIUS}
-                    color={surfaceColor}
-                  />
-                  <Circle
-                    cx={entry.point.x}
-                    cy={entry.point.y}
-                    r={SELECTED_DOT_RADIUS}
-                    color={entry.color}
-                  />
-                </React.Fragment>
-              ) : null,
-            )}
+                ) : null,
+              )}
+              {selectedPoints.map((entry) =>
+                entry.point?.clipped ? (
+                  entry.clipMarker ? (
+                    <ClipMarker
+                      key={`selected-${entry.key}`}
+                      path={entry.clipMarker}
+                      color={entry.color}
+                      surfaceColor={surfaceColor}
+                      outlineWidth={3.5}
+                    />
+                  ) : null
+                ) : entry.point ? (
+                  <React.Fragment key={`selected-${entry.key}`}>
+                    <Circle
+                      cx={entry.point.x}
+                      cy={entry.point.y}
+                      r={SELECTED_RING_RADIUS}
+                      color={surfaceColor}
+                    />
+                    <Circle
+                      cx={entry.point.x}
+                      cy={entry.point.y}
+                      r={SELECTED_DOT_RADIUS}
+                      color={entry.color}
+                    />
+                  </React.Fragment>
+                ) : null,
+              )}
+            </Group>
           </Canvas>
 
           {geometry.ticks.map((tick) => (
@@ -539,11 +544,12 @@ export const TrendLineChart = React.memo(
               numberOfLines={1}
               style={[
                 styles.axisText,
+                styles.tickText,
                 axisTextStyle,
-                { left: plotWidth + 6, top: tick.y - 7, width: axisWidth - 6 },
+                { left: plotWidth + 6, top: tick.y - 7 },
               ]}
             >
-              {formatAxisValue(tick.value)}
+              {formatAxisValue?.(tick.value)}
             </RNText>
           ))}
 
@@ -668,14 +674,12 @@ export const TrendLineChart = React.memo(
     previous.series === next.series &&
     previous.width === next.width &&
     previous.height === next.height &&
-    previous.axisWidth === next.axisWidth &&
     previous.selectedKey === next.selectedKey &&
     previous.formatValue === next.formatValue &&
     previous.formatAxisValue === next.formatAxisValue &&
     previous.averageValue === next.averageValue &&
     previous.averageLabel === next.averageLabel &&
     previous.zeroBased === next.zeroBased &&
-    previous.snapToTicks === next.snapToTicks &&
     previous.minTickStep === next.minTickStep &&
     previous.valueFloor === next.valueFloor &&
     previous.valueCeiling === next.valueCeiling &&
@@ -693,6 +697,9 @@ const styles = StyleSheet.create({
     fontSize: AXIS_FONT_SIZE,
     lineHeight: 14,
     fontFamily: FONT.medium,
+  },
+  tickText: {
+    width: AXIS_WIDTH - 6,
   },
   xLabel: {
     width: X_LABEL_WIDTH,

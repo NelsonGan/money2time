@@ -354,7 +354,7 @@ export function InvestmentDetailScreen({
         <ActionCircles actions={actions} />
 
         {prices.length > 1 ? (
-          <View className="mt-5">
+          <View>
             <PriceChart
               points={prices}
               currency={holding.currency}
