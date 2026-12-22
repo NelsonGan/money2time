@@ -71,7 +71,7 @@ import { InvestmentShapeCards } from '~/features/investments/components/Investme
 import { InvestmentSummary } from '~/features/investments/components/InvestmentSummary';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
-import { formatGain } from '~/features/investments/lib/investmentFormat';
+import { formatGainRatio } from '~/features/investments/lib/investmentFormat';
 import { overviewOf } from '~/features/investments/lib/investmentOverview';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import { AssetsHeader } from '~/features/items/components/AssetsHeader';
@@ -4775,7 +4775,7 @@ export function AccountsScreen({
 
   const summaryValue = (amount: number) =>
     hideTotals ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount);
-  const { gain, gainRatio } = investmentsOverview;
+  const { gainRatio } = investmentsOverview;
   const overviewHeader = investmentsOnly ? (
     <AssetsHeader
       label={String(I18n.t('investments.total_value'))}
@@ -4785,24 +4785,17 @@ export function AccountsScreen({
           : investmentMoney.money(investmentsOverview.balance, investmentsOverview.currency)
       }
       timeValue={investmentMoney.inHours && !hideTotals}
-      // With nothing bought yet there is nothing to look into.
-      onPress={
-        investmentsOverview.slices.some(({ kind }) => kind !== 'cash')
-          ? onOpenInvestmentInsights
-          : undefined
-      }
+      // With nothing ever bought there is nothing to look into.
+      onPress={investmentsOverview.hasHistory ? onOpenInvestmentInsights : undefined}
       // Hidden totals hide whether they are up or down, too.
       stats={
-        hideTotals || (gain === 0 && gainRatio === null)
+        hideTotals || gainRatio === null
           ? []
           : [
               {
-                icon: gain < 0 ? ArrowDownRight : ArrowUpRight,
-                text: formatGain(
-                  investmentMoney.money(gain, investmentsOverview.currency, true),
-                  gainRatio,
-                ),
-                tone: gain === 0 ? 'muted' : gain < 0 ? 'error' : 'success',
+                icon: gainRatio < 0 ? ArrowDownRight : ArrowUpRight,
+                text: formatGainRatio(gainRatio),
+                tone: gainRatio === 0 ? 'muted' : gainRatio < 0 ? 'error' : 'success',
               },
             ]
       }
@@ -4847,6 +4840,7 @@ export function AccountsScreen({
         <InvestmentSummary
           overview={investmentsOverview}
           hideTotal
+          hideBalances={hideAccountBalances}
           onUpdatePrices={() => onUpdatePrices?.()}
           onOpenInsights={() => onOpenInvestmentInsights?.()}
         />
