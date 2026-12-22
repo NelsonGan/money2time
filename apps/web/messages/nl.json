@@ -1366,7 +1366,24 @@
       "statementDays": "Afschrift op dag {statement}, betaling op dag {due}",
       "statementDaysAfter": "Afschrift op dag {statement}, te betalen {days} dagen later",
       "activity": "Activiteit",
-      "empty": "Nog geen rekeningen"
+      "empty": "Nog geen rekeningen",
+      "investment": {
+        "holdings": "Posities",
+        "invested": "Geïnvesteerd",
+        "gain": "Winst",
+        "cash": "Contant",
+        "kinds": {
+          "stock": "Aandelen",
+          "etf": "ETF's",
+          "crypto": "Crypto",
+          "metal": "Goud & zilver",
+          "fund": "Fondsen",
+          "retirement": "Pensioen",
+          "bond": "Obligaties & deposito's",
+          "property": "Vastgoed",
+          "other": "Overig"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettovermogen",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Abstracte kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Schattig"
+        "genre_cute": "Schattig",
+        "investmentNote": "Contant geld, posities en prijzen beheer je in de app. De rest kun je hier wijzigen."
       },
       "album": {
         "createTitle": "Nieuw album",

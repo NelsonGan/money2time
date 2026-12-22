@@ -1366,7 +1366,24 @@
       "statementDays": "Виписка {statement}-го числа, платіж до {due}-го числа",
       "statementDaysAfter": "Виписка {statement}-го числа, оплата через {days} дн.",
       "activity": "Активність",
-      "empty": "Рахунків поки немає"
+      "empty": "Рахунків поки немає",
+      "investment": {
+        "holdings": "Активи",
+        "invested": "Вкладено",
+        "gain": "Прибуток",
+        "cash": "Гроші",
+        "kinds": {
+          "stock": "Акції",
+          "etf": "ETF",
+          "crypto": "Криптовалюта",
+          "metal": "Золото та срібло",
+          "fund": "Фонди",
+          "retirement": "Пенсія",
+          "bond": "Облігації та вклади",
+          "property": "Нерухомість",
+          "other": "Інше"
+        }
+      }
     },
     "netWorth": {
       "now": "Чистий капітал",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Абстракція",
         "genre_anime": "Аніме",
         "genre_retro": "Ретро",
-        "genre_cute": "Миле"
+        "genre_cute": "Миле",
+        "investmentNote": "Гроші, активи та ціни ведуться в застосунку. Решту можна змінити тут."
       },
       "album": {
         "createTitle": "Новий альбом",

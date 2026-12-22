@@ -5,7 +5,13 @@ import {
 } from '@react-navigation/native-stack';
 
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
-import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
+import type {
+  BudgetPeriod,
+  CategoryType,
+  InvestmentEntryType,
+  TransactionSentiment,
+  TransactionType,
+} from '~/types';
 
 export interface AddTransactionInitialValues {
   type?: TransactionType;
@@ -79,6 +85,18 @@ export type RootStackParamList = {
   // Savings-goal create/edit form and full-page goal view.
   GoalEditor: { accountId?: string } | undefined;
   GoalDetail: { accountId: string };
+  /** An investment account: its holdings. Its cash movements stay on AccountDetail. */
+  InvestmentAccount: { accountId: string };
+  /** Pick what to add; InvestmentEditor then asks how much of it. */
+  AddInvestment: { accountId: string };
+  /** Add a holding to `accountId` (from the list, or typed), or edit one (`holdingId`). */
+  InvestmentEditor: { accountId: string; assetId?: string; name?: string } | { holdingId: string };
+  InvestmentDetail: { holdingId: string };
+  /** Record a buy, sale or price, or correct one (`entryId`). */
+  InvestmentEntry: { holdingId: string; type: InvestmentEntryType; entryId?: string };
+  UpdatePrices: { accountId: string };
+  /** Fill in a holding's prices on several earlier days at once. */
+  PastPrices: { holdingId: string };
   // Full-page account logo picker. Its selected id + onSelect callback ride a
   // module bridge (accountLogoPickerBridge) rather than params, so the route
   // stays serializable.

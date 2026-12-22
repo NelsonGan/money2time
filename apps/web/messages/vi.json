@@ -1366,7 +1366,24 @@
       "statementDays": "Sao kê ngày {statement}, đến hạn ngày {due}",
       "statementDaysAfter": "Sao kê ngày {statement}, đến hạn sau {days} ngày",
       "activity": "Hoạt động",
-      "empty": "Chưa có tài khoản nào"
+      "empty": "Chưa có tài khoản nào",
+      "investment": {
+        "holdings": "Danh mục nắm giữ",
+        "invested": "Đã đầu tư",
+        "gain": "Lãi",
+        "cash": "Tiền mặt",
+        "kinds": {
+          "stock": "Cổ phiếu",
+          "etf": "ETF",
+          "crypto": "Tiền mã hóa",
+          "metal": "Vàng & bạc",
+          "fund": "Quỹ",
+          "retirement": "Hưu trí",
+          "bond": "Trái phiếu & tiền gửi",
+          "property": "Bất động sản",
+          "other": "Khác"
+        }
+      }
     },
     "netWorth": {
       "now": "Tài sản ròng",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Nghệ thuật trừu tượng",
         "genre_anime": "Anime",
         "genre_retro": "Cổ điển",
-        "genre_cute": "Dễ thương"
+        "genre_cute": "Dễ thương",
+        "investmentNote": "Tiền mặt, danh mục và giá được quản lý trong ứng dụng. Phần còn lại bạn có thể đổi ở đây."
       },
       "album": {
         "createTitle": "Album mới",

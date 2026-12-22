@@ -17,9 +17,17 @@ interface AccountLogoProps {
   size?: number;
 }
 
+const FALLBACK_ICONS: Record<AccountType, string> = {
+  debit: 'bank',
+  credit: 'credit-card',
+  loan: 'bill-calendar',
+  investment: 'investment-chart',
+  goal: 'target',
+};
+
 /**
  * Renders an account's bank/institution logo as-is (no tile, border, or padding).
- * Falls back to the bank/credit-card category icon when no logo is assigned.
+ * Falls back to its type's category icon when no logo is assigned.
  *
  * Memoized since it renders in long lists and grids with stable primitive props.
  */
@@ -81,10 +89,7 @@ export const AccountLogo = React.memo(function AccountLogoImpl({
 
   return (
     <View style={[styles.fallback, { width: size, height: size }]}>
-      <CategoryEmoji
-        icon={type === 'credit' ? 'credit-card' : type === 'loan' ? 'bill-calendar' : 'bank'}
-        size={Math.round(size * 0.78)}
-      />
+      <CategoryEmoji icon={FALLBACK_ICONS[type]} size={Math.round(size * 0.78)} />
     </View>
   );
 });

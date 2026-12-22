@@ -137,7 +137,7 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
   assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 15);
-  assert.equal((await call('describe_data')).tables.length, 23);
+  assert.equal((await call('describe_data')).tables.length, 25);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
     undefined,
@@ -401,7 +401,14 @@ test('the MCP origin isolates discovery and transport from sign-in, session and 
   const f = fixture();
   t.after(f.close);
   // Without the website's binding, its pages are simply not found here.
-  for (const path of ['/', '/connect/' + 'a'.repeat(64), '/api/auth/ok', '/v1/account', '/v1/mcp', '/v1/sync/credentials']) {
+  for (const path of [
+    '/',
+    '/connect/' + 'a'.repeat(64),
+    '/api/auth/ok',
+    '/v1/account',
+    '/v1/mcp',
+    '/v1/sync/credentials',
+  ]) {
     assert.equal((await worker.fetch(new Request(origin + path), f.env)).status, 404);
   }
   // With it, every path that is not MCP or OAuth goes to the website as it
@@ -772,6 +779,22 @@ test(
         relief_key: 'example',
         amount: 4,
       },
+      investment_holdings: {
+        ledger_id: 'default',
+        account_id: 'accounts',
+        kind: 'stock',
+        name: 'Apple',
+        unit: 'share',
+        currency: 'USD',
+      },
+      investment_entries: {
+        holding_id: 'investment_holdings',
+        type: 'buy',
+        date: '2026-12-16',
+        quantity: 2,
+        price: 100,
+        cash_amount: -800,
+      },
     };
     const tables = (await call('describe_data')).tables;
     assert.deepEqual(Object.keys(values), tables);
@@ -838,6 +861,8 @@ test(
       ledger_profiles: { name: 'Me' },
       tax_profiles: { name: 'Tax return' },
       tax_claims: { note: 'Lunch receipt' },
+      investment_holdings: { symbol: 'AAPL' },
+      investment_entries: { price: 110 },
     };
     for (const op of ['update', 'delete', 'restore']) {
       const requests = [];
@@ -854,7 +879,7 @@ test(
           values: op === 'update' ? edits[table] : undefined,
         });
       }
-      assert.equal(requests.length, op === 'update' ? 23 : op === 'delete' ? 22 : 21);
+      assert.equal(requests.length, op === 'update' ? 25 : op === 'delete' ? 24 : 23);
       if (op === 'delete') requests.reverse();
       for (const batch of [requests.slice(0, 20), requests.slice(20)]) {
         const { id } = await call('write_changes', { changes: batch });
@@ -2066,5 +2091,80 @@ test('uploads stay honest after the link: sweeps, locks, caps, big files and fil
       ).json()
     ).result.content[0].text,
     /Too many open uploads/,
+  );
+});
+
+test('an investment account counts its cash and its holdings at the last recorded price', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('exchange_rates', 'fx', {
+    base_currency: 'MYR',
+    quote_currency: 'USD',
+    rate: 0.25,
+    source: 'manual',
+    as_of_date: '2026-12-01',
+  });
+  f.seed('accounts', 'broker', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Broker',
+  });
+  // 1,000 comes in, 800 of it buys two Apple shares.
+  f.seed('transactions', 'fund', {
+    ledger_id: 'default',
+    type: 'transfer',
+    currency: 'MYR',
+    amount: 1000,
+    from_account_id: 'cash',
+    to_account_id: 'broker',
+    date: '2026-10-05',
+  });
+  f.seed('investment_holdings', 'apple', {
+    ledger_id: 'default',
+    account_id: 'broker',
+    kind: 'stock',
+    name: 'Apple',
+    symbol: 'AAPL',
+    unit: 'share',
+    currency: 'USD',
+  });
+  const entry = (id: string, data: object) =>
+    f.seed('investment_entries', id, { holding_id: 'apple', quantity: 0, fee: 0, ...data });
+  entry('buy', { type: 'buy', date: '2026-10-05', quantity: 2, price: 100, cash_amount: -800 });
+  entry('nov', { type: 'price', date: '2026-11-20', price: 150 });
+  entry('gone', { type: 'price', date: '2026-11-25', price: 9, deleted_at: '2026-11-26' });
+
+  const now = await call('account_balances');
+  const broker = now.accounts.find((a: { id: string }) => a.id === 'broker');
+  // 200 left in cash, and two shares at 150 USD, four ringgit to the dollar.
+  assert.equal(broker.balance, 1400);
+  assert.deepEqual(broker.investment, {
+    cash: 200,
+    holdings_value: 1200,
+    invested: 800,
+    gain: 400,
+    holdings: [
+      {
+        id: 'apple',
+        name: 'Apple',
+        symbol: 'AAPL',
+        kind: 'stock',
+        currency: 'USD',
+        units: 2,
+        unit: 'share',
+        last_price: 150,
+        price_date: '2026-11-20',
+        value: 300,
+        invested: 200,
+        gain: 100,
+      },
+    ],
+  });
+  const history = await call('balance_history', { toMonth: '2026-12' });
+  assert.deepEqual(
+    history.accounts.find((a: { id: string }) => a.id === 'broker').balances,
+    [1000, 1400, 1400],
   );
 });

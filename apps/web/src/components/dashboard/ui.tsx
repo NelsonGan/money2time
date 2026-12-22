@@ -6,7 +6,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from "react";
 
-import { ACCOUNT_LOGOS, CATEGORY_ICON_IDS, ITEM_ICONS, SUBSCRIPTION_LOGOS } from "@/lib/backup/assets.generated";
+import { ACCOUNT_LOGOS, INVESTMENT_LOGOS, CATEGORY_ICON_IDS, ITEM_ICONS, SUBSCRIPTION_LOGOS } from "@/lib/backup/assets.generated";
 import { isDefaultAlbumCategoryKey } from "@/lib/album/categories";
 import type { Trip } from "@/lib/backup/model";
 
@@ -349,6 +349,28 @@ export function AccountLogo({ logoId, name, size = 32 }: { logoId: string | null
     return <img src={`/dashboard-assets/accounts/${logoId}.webp`} alt="" width={size} height={size} className="shrink-0 rounded-[28%] object-cover" style={{ width: size, height: size }} draggable={false} />;
   }
   return <Lettermark text={name} size={size} color="#6B7A77" />;
+}
+
+/** The app's icon for each kind of investment, for a holding with no logo of its own. */
+const INVESTMENT_KIND_ICONS: Record<string, string> = {
+  stock: "stocks",
+  etf: "investment-chart",
+  crypto: "crypto-coin",
+  metal: "coins",
+  fund: "savings-jar",
+  retirement: "retirement",
+  bond: "bonds",
+  property: "house",
+  other: "briefcase",
+};
+
+/** What an investment account owns: its own logo, an account's (a bank's shares), or its kind's icon. */
+export function InvestmentLogo({ logoId, kind, name, size = 36 }: { logoId: string | null; kind: string; name: string; size?: number }) {
+  if (logoId && INVESTMENT_LOGOS.has(logoId)) {
+    return <img src={`/dashboard-assets/investments/${logoId}.webp`} alt="" width={size} height={size} className="shrink-0 rounded-[24%] border border-border/60 object-cover" style={{ width: size, height: size }} draggable={false} />;
+  }
+  if (logoId && (logoId.startsWith("custom:") || ACCOUNT_LOGOS.has(logoId))) return <AccountLogo logoId={logoId} name={name} size={size} />;
+  return <CategoryGlyph icon={INVESTMENT_KIND_ICONS[kind] ?? "briefcase"} name={name} size={size} />;
 }
 
 /**

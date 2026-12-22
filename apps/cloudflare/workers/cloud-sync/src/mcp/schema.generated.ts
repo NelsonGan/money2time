@@ -541,5 +541,41 @@ export const schema = {
         ]
       }
     ]
+  },
+  "investment_holdings": {
+    "fields": {
+      "id": [ "text", true ],
+      "ledger_id": [ "text", true ],
+      "account_id": [ "text", true ],
+      "kind": [ "text", true ],
+      "name": [ "text", true ],
+      "symbol": [ "text", false ],
+      "logo_id": [ "text", false ],
+      "unit": [ "text", true ],
+      "currency": [ "text", true ],
+      "sort_order": [ "integer", true, 0 ],
+      "created_at": [ "text", true ],
+      "updated_at": [ "text", true ],
+      "deleted_at": [ "text", false ]
+    },
+    "unique": []
+  },
+  "investment_entries": {
+    "fields": {
+      "id": [ "text", true ],
+      "holding_id": [ "text", true ],
+      "type": [ "text", true ],
+      "date": [ "text", true ],
+      "quantity": [ "real", true, 0 ],
+      "price": [ "real", true ],
+      "fee": [ "real", true, 0 ],
+      "cash_amount": [ "real", false ],
+      "transaction_id": [ "text", false ],
+      "source": [ "text", true, "manual" ],
+      "created_at": [ "text", true ],
+      "updated_at": [ "text", true ],
+      "deleted_at": [ "text", false ]
+    },
+    "unique": []
   }
 } as const;

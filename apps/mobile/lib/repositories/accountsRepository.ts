@@ -17,7 +17,9 @@ import { computeAccountBalance } from '~/utils/accountBalances';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
+import { investmentsRepository } from './investmentsRepository';
 import { serializeLoanRateChanges, toAccount } from './mappers';
+import { forgetDeletedTradeTransfers } from './tradeTransfers';
 
 interface CreateAccountInput {
   name: string;
@@ -187,6 +189,7 @@ class AccountsRepository {
       .set({ deletedAt: now, updatedAt: now })
       .where(and(eq(accountsTable.id, id), isNull(accountsTable.deletedAt)))
       .run();
+    investmentsRepository.softDeleteByAccountId(id);
 
     // A live transfer to or from this account takes its fee with it, even
     // when the fee was charged to the transfer's other account
@@ -216,6 +219,8 @@ class AccountsRepository {
         ),
       )
       .run();
+
+    forgetDeletedTradeTransfers(now);
 
     db.update(recurringRulesTable)
       .set({ deletedAt: now, updatedAt: now })

@@ -121,7 +121,21 @@ const reserved = new Set([
 const operations = ['create', 'update', 'delete', 'restore'];
 // Keep the values advertised to clients and accepted on writes together.
 const choices: Record<string, readonly Value[]> = {
-  'accounts.type': ['debit', 'credit', 'goal', 'loan'],
+  'accounts.type': ['debit', 'credit', 'goal', 'loan', 'investment'],
+  'investment_holdings.kind': [
+    'stock',
+    'etf',
+    'crypto',
+    'metal',
+    'fund',
+    'retirement',
+    'bond',
+    'property',
+    'other',
+  ],
+  'investment_holdings.unit': ['share', 'coin', 'gram', 'ounce', 'unit', 'value'],
+  'investment_entries.type': ['buy', 'sell', 'price'],
+  'investment_entries.source': ['manual'],
   'categories.type': ['expense', 'income'],
   'transactions.type': ['income', 'expense', 'transfer', 'balance_adjustment'],
   'recurring_rules.type': ['income', 'expense', 'transfer'],
@@ -172,6 +186,10 @@ const guidance: Partial<Record<Table, string>> = {
     'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns.',
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
+  investment_holdings:
+    'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries.',
+  investment_entries:
+    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked.',
   recurring_rules:
     'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
   monthly_budgets:
@@ -310,6 +328,14 @@ function validateRow(table: Table, row: Row) {
       'Use the period key in month: YYYY-MM-DD for a week, YYYY-MM for a month, YYYY for a year',
     );
   }
+  if (table === 'investment_entries') {
+    check(validDay(row.date), 'Use YYYY-MM-DD for date');
+    check(Number(row.price) >= 0 && Number(row.fee ?? 0) >= 0, 'Invalid price or fee');
+    check(
+      row.type === 'price' ? !Number(row.quantity) : Number(row.quantity) > 0,
+      'A buy or sell needs a quantity above zero, a price row a quantity of 0',
+    );
+  }
   if (table === 'exchange_rates')
     check(row.source === 'manual' && Number(row.rate) > 0, 'Only positive manual rates sync');
   if (table === 'transactions' || table === 'recurring_rules') {
@@ -317,7 +343,10 @@ function validateRow(table: Table, row: Row) {
       Number(row.amount) > 0 || (row.type === 'balance_adjustment' && table === 'transactions'),
       'Invalid amount',
     );
-    check(!row.counts_as_income || (row.type === 'transfer' && !row.counts_as_expense), 'Choose one transfer reporting type');
+    check(
+      !row.counts_as_income || (row.type === 'transfer' && !row.counts_as_expense),
+      'Choose one transfer reporting type',
+    );
     if (row.type === 'transfer') {
       check(
         row.account_id == null && row.account_amount == null,
@@ -498,6 +527,7 @@ const references: Record<string, Table> = {
   receipt_split_id: 'receipt_splits',
   item_id: 'receipt_split_items',
   profile_id: 'tax_profiles',
+  holding_id: 'investment_holdings',
 };
 const live = "json_extract(data,'$.deleted_at') IS NULL";
 
@@ -586,11 +616,17 @@ function constraints({ table, id, after, op, before }: Change): Statement[] {
   if (
     (table === 'transactions' || table === 'recurring_rules') &&
     after.category_id &&
-    (op !== 'update' || before?.type !== after.type || before?.category_id !== after.category_id || before?.counts_as_income !== after.counts_as_income)
+    (op !== 'update' ||
+      before?.type !== after.type ||
+      before?.category_id !== after.category_id ||
+      before?.counts_as_income !== after.counts_as_income)
   ) {
     checks.push({
       sql: "EXISTS (SELECT 1 FROM sync_rows WHERE table_name='categories' AND row_id=? AND json_extract(data,'$.type')=?)",
-      args: [after.category_id, after.type === 'income' || after.counts_as_income ? 'income' : 'expense'],
+      args: [
+        after.category_id,
+        after.type === 'income' || after.counts_as_income ? 'income' : 'expense',
+      ],
     });
   }
   for (const index of schema[table].unique) {

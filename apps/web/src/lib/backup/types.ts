@@ -62,6 +62,30 @@ export type AccountRow = Row & {
   archived_at?: string | null;
 };
 
+/** One thing an investment account owns (app migration 115). */
+export type InvestmentHoldingRow = Row & {
+  account_id: string;
+  kind: string;
+  name: string;
+  symbol?: string | null;
+  logo_id?: string | null;
+  /** `value` when it is tracked by what it is worth rather than by units. */
+  unit: string;
+  currency: string;
+};
+
+/** A dated buy, sale or price of a holding. */
+export type InvestmentEntryRow = Row & {
+  holding_id: string;
+  type: "buy" | "sell" | "price" | (string & {});
+  date: string;
+  quantity?: number | null;
+  price: number;
+  fee?: number | null;
+  /** Signed change to the account's cash, in the account's currency. */
+  cash_amount?: number | null;
+};
+
 export type AccountGroupRow = Row & { name: string; sort_order?: number | null };
 
 export type CategoryRow = Row & {
@@ -368,6 +392,9 @@ export type BackupTables = {
   /** Tax Relief (the app's migration 102); absent from an older app, which reads as none. */
   tax_profiles?: TaxProfileRow[];
   tax_claims?: TaxClaimRow[];
+  /** What investment accounts own (the app's migration 115); absent from an older app. */
+  investment_holdings?: InvestmentHoldingRow[];
+  investment_entries?: InvestmentEntryRow[];
   /**
    * Shared albums' groups, sent only to a page that names `shared-albums`
    * (the app's `webDashboardAlbumGroups.ts`); never in a backup, and absent

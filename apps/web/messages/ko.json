@@ -1366,7 +1366,24 @@
       "statementDays": "명세서 발행일 {statement}일, 납부일 {due}일",
       "statementDaysAfter": "명세서 {statement}일, {days}일 후 결제",
       "activity": "거래 내역",
-      "empty": "아직 계좌가 없어요"
+      "empty": "아직 계좌가 없어요",
+      "investment": {
+        "holdings": "보유 자산",
+        "invested": "투자 원금",
+        "gain": "수익",
+        "cash": "현금",
+        "kinds": {
+          "stock": "주식",
+          "etf": "ETF",
+          "crypto": "암호화폐",
+          "metal": "금·은",
+          "fund": "펀드",
+          "retirement": "연금",
+          "bond": "채권·예금",
+          "property": "부동산",
+          "other": "기타"
+        }
+      }
     },
     "netWorth": {
       "now": "순자산",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "추상 미술",
         "genre_anime": "애니메",
         "genre_retro": "레트로",
-        "genre_cute": "귀여운"
+        "genre_cute": "귀여운",
+        "investmentNote": "현금, 보유 자산, 가격은 앱에서 관리합니다. 나머지는 여기서 바꿀 수 있어요."
       },
       "album": {
         "createTitle": "새 앨범",

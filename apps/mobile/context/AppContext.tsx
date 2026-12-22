@@ -25,6 +25,7 @@ import {
   ONBOARDING_MINIMAL_EXPENSE_CATEGORIES,
   ONBOARDING_MINIMAL_INCOME_CATEGORIES,
 } from '~/constants/appDefaults';
+import { isInvestmentAsset } from '~/constants/investmentAssets';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import {
   albumCategoryForCategory,
@@ -134,6 +135,9 @@ import {
   type InstalmentProgress,
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
+import { groupEntriesByHolding, investmentTotals } from '~/features/investments/lib/investmentMath';
+import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { type InvestmentTradeDraft, planTradeMoney } from '~/features/investments/lib/tradeMoney';
 import { computeItemStats } from '~/features/items/utils';
 import { type StarterAccountSeed } from '~/features/onboarding/lib/starterAccounts';
 import { requestAutomationTag } from '~/features/places/lib/automationTag';
@@ -253,6 +257,12 @@ import {
 } from '~/lib/repositories/budgetTemplatesRepository';
 import { categoriesRepository } from '~/lib/repositories/categoriesRepository';
 import { exchangeRatesRepository } from '~/lib/repositories/exchangeRatesRepository';
+import {
+  type InvestmentHoldingInput,
+  type InvestmentPriceInput,
+  investmentsRepository,
+  type InvestmentTradeInput,
+} from '~/lib/repositories/investmentsRepository';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
 import { type LedgerInput, ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { transactionLocationFields } from '~/lib/repositories/mappers';
@@ -345,6 +355,8 @@ import {
   type Category,
   DEFAULT_QUICK_ENTRY_PREFS,
   type ExchangeRate,
+  type InvestmentEntry,
+  type InvestmentHolding,
   isLocatedAlbum,
   type Item,
   type ItemWithStats,
@@ -845,6 +857,31 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   getAlbumIdByTransaction: () => ReadonlyMap<string, string>;
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
   getAlbumStats: (albumId: string) => AlbumStats;
+
+  /** What the open ledger's investment accounts own, and each holding's dated history. */
+  investmentHoldings: InvestmentHolding[];
+  investmentEntries: InvestmentEntry[];
+  /**
+   * Add a holding with what is owned of it. `priceNow` is what a unit is worth
+   * today, null when that is what it cost.
+   */
+  addInvestment: (
+    holding: InvestmentHoldingInput,
+    trade: InvestmentTradeDraft,
+    priceNow: number | null,
+  ) => string;
+  updateInvestment: (
+    id: string,
+    updates: Partial<Omit<InvestmentHoldingInput, 'accountId'>>,
+  ) => void;
+  deleteInvestment: (id: string) => void;
+  /** Record a buy or a sale, or rewrite one (`entryId`), with the transfer that moves its money. */
+  saveInvestmentTrade: (holdingId: string, trade: InvestmentTradeDraft, entryId?: string) => void;
+  /** Removes a buy, sale or price, and the transfer made with it. */
+  deleteInvestmentEntry: (id: string) => void;
+  setInvestmentPrices: (prices: readonly InvestmentPriceInput[]) => void;
+  /** Correct a recorded price, or move it to another day. */
+  correctInvestmentPrice: (entryId: string, price: number, date: string) => void;
 
   /** Tax Relief: the open ledger's tax profiles and their claims. */
   taxProfiles: TaxProfile[];
@@ -1972,6 +2009,7 @@ function purgeDataForImport() {
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
   db.delete(categoriesTable).where(inActiveLedger(categoriesTable)).run();
   db.delete(accountsTable).where(inActiveLedger(accountsTable)).run();
+  investmentsRepository.purgeOpenLedger();
   db.delete(recurringRulesTable).where(inActiveLedger(recurringRulesTable)).run();
   db.delete(accountGroupsTable).where(inActiveLedger(accountGroupsTable)).run();
   db.delete(budgetTemplatesTable).where(inActiveLedger(budgetTemplatesTable)).run();
@@ -1987,6 +2025,7 @@ function purgeDataForImport() {
 function purgeTransactionsOnly() {
   const db = getDb();
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
+  investmentsRepository.forgetTradeMoney();
   // Capture links cannot survive deletion of the entire ledger.
   db.delete(autoLogCapturesTable).where(inActiveLedger(autoLogCapturesTable)).run();
 }
@@ -2110,6 +2149,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const taxProfiles = useStableData(taxProfilesState);
   const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
   const taxClaims = useStableData(taxClaimsState);
+  const [investmentHoldingsState, setInvestmentHoldings] = useState<InvestmentHolding[]>([]);
+  const investmentHoldings = useStableData(investmentHoldingsState);
+  const [investmentEntriesState, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
+  const investmentEntries = useStableData(investmentEntriesState);
+  const investmentEntriesRef = useRef<InvestmentEntry[]>(investmentEntries);
+  investmentEntriesRef.current = investmentEntries;
   const taxClaimsRef = useRef<TaxClaim[]>(taxClaims);
   taxClaimsRef.current = taxClaims;
   const [itemsState, setItems] = useState<Item[]>([]);
@@ -2513,6 +2558,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextAlbums = albumsRepository.list();
       const nextTaxProfiles = taxReliefRepository.listProfiles();
       const nextTaxClaims = taxReliefRepository.listClaims();
+      const nextInvestmentHoldings = investmentsRepository.listHoldings();
+      const nextInvestmentEntries = investmentsRepository.listEntries(nextInvestmentHoldings);
       void syncTaxReminders();
       const nextItems = itemsRepository.list();
 
@@ -2581,6 +2628,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAlbums(nextAlbums);
       setTaxProfiles(nextTaxProfiles);
       setTaxClaims(nextTaxClaims);
+      setInvestmentHoldings(nextInvestmentHoldings);
+      setInvestmentEntries(nextInvestmentEntries);
       setItems(nextItems);
       setBudgetTemplates(nextBudgetTemplates);
       setPeriodBudgets(nextPeriodBudgets);
@@ -2664,6 +2713,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAlbums = useCallback(() => {
     setAlbums(albumsRepository.list());
+  }, []);
+
+  const refreshInvestments = useCallback(() => {
+    const holdings = investmentsRepository.listHoldings();
+    setInvestmentHoldings(holdings);
+    setInvestmentEntries(investmentsRepository.listEntries(holdings));
   }, []);
 
   const refreshTaxRelief = useCallback(() => {
@@ -2900,8 +2955,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ): number | null => {
       const acct = accounts.find((a) => a.id === accountId);
       if (!acct) return null;
-      const balanceNow = () =>
-        accountsRepository.getBalances().find((b) => b.accountId === accountId)?.balance ?? null;
+      const balanceNow = () => {
+        const raw = accountsRepository.getBalances().find((b) => b.accountId === accountId);
+        if (!raw) return null;
+        // The editor types an investment account's cash, trades included.
+        return acct.type === 'investment'
+          ? raw.balance + investmentsRepository.cashDelta(accountId)
+          : raw.balance;
+      };
       if (acct.currency === toCurrency) {
         updateAccount(accountId, { ...otherUpdates, currency: toCurrency });
         return balanceNow();
@@ -2949,12 +3010,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             startingBalance: normalizeMoneyAmount(acct.startingBalance * rate),
           });
           transactionsRepository.redenominateAccount(accountId, toCurrency, rate);
+          investmentsRepository.redenominateAccount(accountId, rate);
         },
         {
           refresh: () => {
             // refreshTransactions also re-reads balances — skip the duplicate.
             refreshAccountsAndGroups({ withBalances: false });
             refreshTransactions();
+            refreshInvestments();
           },
         },
       );
@@ -2973,7 +3036,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // cannot report a saved change as failed.
       return balanceNow();
     },
-    [accounts, refreshAccountsAndGroups, refreshTransactions, runMutation, updateAccount],
+    [
+      accounts,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+      updateAccount,
+    ],
   );
 
   const deleteAccount = useCallback(
@@ -2988,7 +3058,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const hadCustomLogo =
         isCustomLogoId(account?.logoId) ||
         isCustomLogoId(account?.goalEmoji) ||
-        isCustomLogoId(account?.cardDesign);
+        isCustomLogoId(account?.cardDesign) ||
+        // What it holds can wear uploaded logos too.
+        investmentHoldings.some(
+          (holding) => holding.accountId === id && isCustomLogoId(holding.logoId),
+        );
       // A goal's cover photo is not shared, but it is reclaimed through the same
       // sweep rather than unlinked here: the soft-delete has already run by the
       // time this fires, so the row no longer counts as a live reference.
@@ -3009,13 +3083,183 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             // on listing a deleted loan's repayment and counting it in the
             // monthly commitment until something forced a full reload.
             refreshRecurringRules();
+            refreshInvestments();
           },
         },
       );
       if (hadCustomLogo || hadGoalCover) runDeferredWrite(() => runUserAssetGc());
       void trackEvent(AnalyticsEvents.ACCOUNT_DELETED);
     },
-    [refreshAccountsAndGroups, refreshRecurringRules, refreshTransactions, runMutation],
+    [
+      investmentHoldings,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshRecurringRules,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  /**
+   * A trade as the repository stores it: what it does to the account's cash,
+   * and the transfer when another account pays or is paid.
+   */
+  const buildInvestmentTrade = useCallback(
+    (
+      holding: Pick<InvestmentHolding, 'accountId' | 'name' | 'currency'>,
+      draft: InvestmentTradeDraft,
+    ): InvestmentTradeInput => {
+      const account = accounts.find((a) => a.id === holding.accountId);
+      if (!account) throw new Error('Investment account not found');
+      const { moneyAccountId, currency, ...trade } = draft;
+      const price = priceInCurrency(draft.price, currency, holding.currency, rateTableRef.current);
+      const fee = priceInCurrency(draft.fee, currency, holding.currency, rateTableRef.current);
+      if (price === null || fee === null) throw new Error('No rate for the typed currency');
+      const { cashAmount, transfer } = planTradeMoney(
+        draft,
+        account,
+        accounts.find((a) => a.id === moneyAccountId) ?? null,
+        (amount, from, to) => convert(amount, from, to, rateTableRef.current).value,
+      );
+      return {
+        ...trade,
+        price,
+        fee: normalizeMoneyAmount(fee),
+        cashAmount,
+        transfer: transfer && {
+          ...transfer,
+          type: 'transfer',
+          date: dateForNewTransaction(draft.date),
+          note: String(
+            I18n.t(draft.type === 'buy' ? 'investments.bought_note' : 'investments.sold_note', {
+              name: holding.name,
+            }),
+          ),
+        },
+      };
+    },
+    [accounts],
+  );
+
+  const addInvestment = useCallback<AppContextValue['addInvestment']>(
+    (holding, draft, priceNow) => {
+      const trade = buildInvestmentTrade(holding, draft);
+      const id = runMutation(
+        () =>
+          investmentsRepository.createHolding(holding, {
+            trade,
+            price: priceNow,
+            priceDate: dayKeyFromDateLocal(new Date()),
+          }),
+        {
+          refresh: () => {
+            refreshInvestments();
+            if (trade.transfer) refreshTransactions();
+          },
+        },
+      );
+      void trackEvent(AnalyticsEvents.INVESTMENT_ADDED, {
+        kind: holding.kind,
+        trackedBy: holding.unit === 'value' ? 'value' : 'units',
+        fromCatalog: isInvestmentAsset(holding),
+        moneyFrom: !draft.moneyAccountId
+          ? 'none'
+          : draft.moneyAccountId === holding.accountId
+            ? 'account_cash'
+            : 'other_account',
+      });
+      return id;
+    },
+    [buildInvestmentTrade, refreshInvestments, refreshTransactions, runMutation],
+  );
+
+  const updateInvestment = useCallback<AppContextValue['updateInvestment']>(
+    (id, updates) => {
+      const before = investmentHoldings.find((holding) => holding.id === id);
+      runMutation(() => investmentsRepository.updateHolding(id, updates), {
+        refresh: refreshInvestments,
+      });
+      if (before && 'logoId' in updates) sweepIfCustomAssetDropped(before.logoId, updates.logoId);
+    },
+    [investmentHoldings, refreshInvestments, runMutation],
+  );
+
+  const deleteInvestment = useCallback<AppContextValue['deleteInvestment']>(
+    (id) => {
+      const before = investmentHoldings.find((holding) => holding.id === id);
+      const movedMoney = investmentEntries.some(
+        (entry) => entry.holdingId === id && entry.transactionId,
+      );
+      runMutation(() => investmentsRepository.deleteHolding(id), {
+        refresh: () => {
+          refreshInvestments();
+          if (movedMoney) refreshTransactions();
+        },
+      });
+      if (before) sweepIfCustomAssetDropped(before.logoId, null);
+    },
+    [investmentEntries, investmentHoldings, refreshInvestments, refreshTransactions, runMutation],
+  );
+
+  const saveInvestmentTrade = useCallback<AppContextValue['saveInvestmentTrade']>(
+    (holdingId, draft, entryId) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      if (!holding) return;
+      const trade = buildInvestmentTrade(holding, draft);
+      const hadTransfer = investmentEntries.some(
+        (entry) => entry.id === entryId && entry.transactionId,
+      );
+      runMutation(() => investmentsRepository.saveTrade(holdingId, trade, entryId), {
+        refresh: () => {
+          refreshInvestments();
+          if (trade.transfer || hadTransfer) refreshTransactions();
+        },
+      });
+      if (!entryId) {
+        void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, {
+          type: draft.type,
+          kind: holding.kind,
+        });
+      }
+    },
+    [
+      buildInvestmentTrade,
+      investmentEntries,
+      investmentHoldings,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  const deleteInvestmentEntry = useCallback<AppContextValue['deleteInvestmentEntry']>(
+    (id) => {
+      const movedMoney = investmentEntries.some((entry) => entry.id === id && entry.transactionId);
+      runMutation(() => investmentsRepository.deleteEntry(id), {
+        refresh: () => {
+          refreshInvestments();
+          if (movedMoney) refreshTransactions();
+        },
+      });
+    },
+    [investmentEntries, refreshInvestments, refreshTransactions, runMutation],
+  );
+
+  const setInvestmentPrices = useCallback<AppContextValue['setInvestmentPrices']>(
+    (prices) => {
+      if (prices.length === 0) return;
+      runMutation(() => investmentsRepository.setPrices(prices), { refresh: refreshInvestments });
+      void trackEvent(AnalyticsEvents.INVESTMENT_PRICES_UPDATED, { count: prices.length });
+    },
+    [refreshInvestments, runMutation],
+  );
+
+  const correctInvestmentPrice = useCallback<AppContextValue['correctInvestmentPrice']>(
+    (entryId, price, date) =>
+      runMutation(() => investmentsRepository.correctPrice(entryId, price, date), {
+        refresh: refreshInvestments,
+      }),
+    [refreshInvestments, runMutation],
   );
 
   const reorderAccounts = useCallback(
@@ -5690,6 +5934,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         let reload = !removedRowsOnly;
         try {
           transactionsRepository.softDeleteMany(uniqueIds);
+          // A trade it paid for is not paid for from anywhere any more.
+          if (investmentEntriesRef.current.some((entry) => idSet.has(entry.transactionId ?? ''))) {
+            refreshInvestments();
+          }
           if (parentTxIdsWithSplits.size > 0) {
             transactionSplitsRepository.softDeleteByTransactionIds(
               Array.from(parentTxIdsWithSplits),
@@ -5769,7 +6017,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         else refreshAccountBalances();
       });
     },
-    [accountCurrencyOf, deleteGroupEntries, refreshAccountBalances, scheduleRefreshTransactions],
+    [
+      accountCurrencyOf,
+      deleteGroupEntries,
+      refreshAccountBalances,
+      refreshInvestments,
+      scheduleRefreshTransactions,
+    ],
   );
 
   const updateTransaction = useCallback(
@@ -8778,11 +9032,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return [];
     }
     const reporting = settings?.currencyCode ?? rateTable.base;
-    return rawAccountBalances.map((b) => {
+    const investmentAccountIds = new Set(
+      accounts.filter((a) => a.type === 'investment').map((a) => a.id),
+    );
+    const entriesByHolding = groupEntriesByHolding(investmentEntries);
+    return rawAccountBalances.map((raw) => {
+      let b = raw;
+      if (investmentAccountIds.has(raw.accountId)) {
+        // Transactions only know this account's cash; what it owns is on top.
+        const totals = investmentTotals(
+          { id: raw.accountId, currency: raw.currency },
+          investmentHoldings,
+          entriesByHolding,
+          (amount, from, to) => convert(amount, from, to, rateTable).value,
+        );
+        const cash = normalizeMoneyAmount(raw.balance + totals.cashDelta);
+        b = { ...raw, cash, balance: normalizeMoneyAmount(cash + totals.value) };
+      }
       const { value, rateUsed } = convert(b.balance, b.currency, reporting, rateTable);
       return { ...b, convertedBalance: rateUsed === null ? null : value };
     });
-  }, [rawAccountBalances, hasSettings, isLoading, rateTable, settings?.currencyCode]);
+  }, [
+    accounts,
+    rawAccountBalances,
+    hasSettings,
+    investmentEntries,
+    investmentHoldings,
+    isLoading,
+    rateTable,
+    settings?.currencyCode,
+  ]);
 
   // Savings-goal achievement detection. Lives here (not on any button) so
   // organic transfers, income, recurring auto-saves, and target edits all
@@ -8973,6 +9252,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             getAlbumIdByTransaction,
             getAlbumTransactions,
             getAlbumStats,
+            investmentHoldings,
+            investmentEntries,
+            addInvestment,
+            updateInvestment,
+            deleteInvestment,
+            saveInvestmentTrade,
+            deleteInvestmentEntry,
+            setInvestmentPrices,
+            correctInvestmentPrice,
             taxProfiles,
             taxClaims,
             createTaxProfile,
@@ -9141,6 +9429,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       getAlbumIdByTransaction,
       getAlbumTransactions,
       getAlbumStats,
+      investmentHoldings,
+      investmentEntries,
+      addInvestment,
+      updateInvestment,
+      deleteInvestment,
+      saveInvestmentTrade,
+      deleteInvestmentEntry,
+      setInvestmentPrices,
+      correctInvestmentPrice,
       taxProfiles,
       taxClaims,
       createTaxProfile,

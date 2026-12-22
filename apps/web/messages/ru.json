@@ -1366,7 +1366,24 @@
       "statementDays": "Выписка {statement}-го числа, платёж до {due}-го числа",
       "statementDaysAfter": "Выписка {statement}-го числа, оплата через {days} дн.",
       "activity": "Активность",
-      "empty": "Счетов пока нет"
+      "empty": "Счетов пока нет",
+      "investment": {
+        "holdings": "Активы",
+        "invested": "Вложено",
+        "gain": "Прибыль",
+        "cash": "Деньги",
+        "kinds": {
+          "stock": "Акции",
+          "etf": "ETF",
+          "crypto": "Криптовалюта",
+          "metal": "Золото и серебро",
+          "fund": "Фонды",
+          "retirement": "Пенсия",
+          "bond": "Облигации и вклады",
+          "property": "Недвижимость",
+          "other": "Другое"
+        }
+      }
     },
     "netWorth": {
       "now": "Чистый капитал",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Абстракция",
         "genre_anime": "Аниме",
         "genre_retro": "Ретро",
-        "genre_cute": "Милое"
+        "genre_cute": "Милое",
+        "investmentNote": "Деньги, активы и цены ведутся в приложении. Остальное можно изменить здесь."
       },
       "album": {
         "createTitle": "Новый альбом",

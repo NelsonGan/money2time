@@ -281,7 +281,7 @@ const tools = [
   ),
   tool(
     'account_balances',
-    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, and goals. Use it for "how much do I have or owe" questions.',
+    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, investment holdings with their gain, and goals. Use it for "how much do I have or owe" questions.',
     {
       includeArchived: {
         type: 'boolean',

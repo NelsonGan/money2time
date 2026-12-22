@@ -380,7 +380,10 @@ const INSIGHTS_FILTER_MODAL_CONTENT_STYLE = {
   paddingBottom: LIST_BOTTOM_PADDING + spacing.xs,
   gap: spacing.sm,
 } as const;
-const EMPTY_ASSET_HISTORY_LEDGER: AssetHistoryLedger = { accounts: [] };
+const EMPTY_ASSET_HISTORY_LEDGER: AssetHistoryLedger = {
+  accounts: [],
+  investments: { holdings: [], entriesByHolding: new Map() },
+};
 const YEAR_MONTH_LABELS_CACHE = new Map<string, string[]>();
 const MONTH_LABEL_BY_KEY_CACHE = new Map<string, string>();
 const MONTH_SHORT_YEAR_LABEL_CACHE = new Map<string, string>();
@@ -2455,6 +2458,8 @@ export function InsightsScreen({
     updateInsightsPreferencesJson,
     updateTransactionsBulk,
     deleteTransactionsBulk,
+    investmentHoldings,
+    investmentEntries,
     rateTable,
   } = useApp();
   const { transactions: rawTransactions } = useTransactions();
@@ -3247,18 +3252,24 @@ export function InsightsScreen({
     return buildAssetHistoryLedger({
       accounts: includedAssetHistoryAccounts,
       transactions: rawTransactions,
+      investmentHoldings,
+      investmentEntries,
       monthKeyOf: (transaction) => financialMonthKeyForIso(transaction.date, monthCycle),
     });
-  }, [rawTransactions, includedAssetHistoryAccounts, selectedInsightType, monthCycle]);
+  }, [
+    rawTransactions,
+    includedAssetHistoryAccounts,
+    investmentEntries,
+    investmentHoldings,
+    selectedInsightType,
+    monthCycle,
+  ]);
   const reportingCurrency = settings.currencyCode ?? rateTable.base;
-  const toAssetHistoryReportingCurrency = useCallback(
-    (amount: number, currency: string) => {
-      // Same fallback as AppContext's converted balances: without a rate the
-      // native figure is used rather than dropping the account.
-      const { value, rateUsed } = convert(amount, currency, reportingCurrency, rateTable);
-      return rateUsed === null ? amount : value;
-    },
-    [rateTable, reportingCurrency],
+  // Same fallback as AppContext's converted balances: without a rate the
+  // native figure is used rather than dropping the account.
+  const convertAssetHistoryAmount = useCallback(
+    (amount: number, from: string, to: string) => convert(amount, from, to, rateTable).value,
+    [rateTable],
   );
   const hasPeriodFilter = activeInsightFilterConfig.fixedPeriodPreset === null;
   const hasAccountFilter = activeInsightFilterConfig.allowAccountFilter;
@@ -3827,7 +3838,8 @@ export function InsightsScreen({
               financialMonthRange(seedRow.monthKey, monthCycle).endInclusive,
             ),
             todayDayKey,
-            toReportingCurrency: toAssetHistoryReportingCurrency,
+            reportingCurrency,
+            convert: convertAssetHistoryAmount,
           }),
         }));
 
@@ -4059,7 +4071,8 @@ export function InsightsScreen({
       insightsFilterModes,
       getDisplayValueForTransaction,
       includedAssetHistoryAccounts,
-      toAssetHistoryReportingCurrency,
+      convertAssetHistoryAmount,
+      reportingCurrency,
       activeLocale,
       settings.displayMode,
       weekStartsOn,

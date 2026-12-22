@@ -1,0 +1,113 @@
+import { ChevronRight } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { DatePickerModal } from '~/components/datePicker';
+import { SelectField, Text } from '~/components/ui';
+import { useApp } from '~/context/AppContext';
+import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
+import type { Account } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
+import { dayKeyFromDateLocal, formatRelativeDate, formatShortDate } from '~/utils/formatters';
+
+/** A day up to today: nothing here can have happened later. */
+export function PastDateField({
+  value,
+  onChange,
+  label = String(I18n.t('investments.date')),
+  labelled = true,
+}: {
+  value: string;
+  onChange: (day: string) => void;
+  label?: string;
+  /** Whether the label shows over the field, or is only read out. */
+  labelled?: boolean;
+}) {
+  const { settings } = useApp();
+  const themeColors = useThemeColors();
+  const [open, setOpen] = useState(false);
+  return (
+    <View>
+      {labelled ? (
+        <Text variant="label" tone="muted" className="mb-2.5 px-1">
+          {label}
+        </Text>
+      ) : null}
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${formatRelativeDate(value, settings.locale)}`}
+        className="h-[54px] flex-row items-center justify-between rounded-[22px] border border-border/30 bg-card px-4"
+      >
+        <Text variant="body" numberOfLines={1}>
+          {/* A day this year reads as "Oct 31"; an older one needs its year. */}
+          {value.slice(0, 4) === dayKeyFromDateLocal(new Date()).slice(0, 4)
+            ? formatRelativeDate(value, settings.locale)
+            : formatShortDate(value, settings.locale)}
+        </Text>
+        <ChevronRight size={16} color={themeColors.textMuted} />
+      </Pressable>
+      <DatePickerModal
+        visible={open}
+        value={value}
+        title={label}
+        onSelect={(day) => {
+          const today = dayKeyFromDateLocal(new Date());
+          onChange(day > today ? today : day);
+          setOpen(false);
+        }}
+        onClose={() => setOpen(false)}
+      />
+    </View>
+  );
+}
+
+const NOT_TRACKED = 'none';
+
+/**
+ * Where a purchase was paid from, or a sale paid to: the investment account's
+ * own cash, another account, or nowhere the app should touch.
+ */
+export function MoneyAccountField({
+  account,
+  type,
+  value,
+  onChange,
+}: {
+  account: Account;
+  type: 'buy' | 'sell';
+  value: string | null;
+  onChange: (accountId: string | null) => void;
+}) {
+  const { accounts } = useApp();
+  const options = useMemo(
+    () => [
+      { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
+      {
+        value: account.id,
+        label: String(I18n.t('investments.account_cash', { name: account.name })),
+      },
+      ...accounts
+        .filter(
+          (other) =>
+            other.id !== account.id &&
+            // The one already picked stays, even archived since.
+            (other.id === value ||
+              ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&
+                !isAccountArchived(other))),
+        )
+        .map((other) => ({ value: other.id, label: other.name })),
+    ],
+    [account, accounts, value],
+  );
+  return (
+    <SelectField
+      label={String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'))}
+      value={value ?? NOT_TRACKED}
+      onChange={(next) => onChange(next === NOT_TRACKED ? null : next)}
+      options={options}
+      optionsLayout="list"
+    />
+  );
+}

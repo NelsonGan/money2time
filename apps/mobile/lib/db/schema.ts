@@ -849,3 +849,46 @@ export const taxClaimsTable = sqliteTable('tax_claims', {
   deletedAt: text('deleted_at'),
 });
 export type TaxClaimRow = typeof taxClaimsTable.$inferSelect;
+
+// Investment accounts (migration 115): what an account of type 'investment'
+// owns, and each holding's dated buys, sells and prices. Units, cost and worth
+// are derived from the entries (features/investments/lib/investmentMath.ts).
+export const investmentHoldingsTable = sqliteTable('investment_holdings', {
+  id: text('id').primaryKey(),
+  // The ledger this row belongs to. No default, as for every root table.
+  ledgerId: text('ledger_id').notNull(),
+  accountId: text('account_id').notNull(),
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  symbol: text('symbol'),
+  logoId: text('logo_id'),
+  unit: text('unit').notNull(),
+  // The currency it is priced in, which need not be the account's.
+  currency: text('currency').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type InvestmentHoldingRow = typeof investmentHoldingsTable.$inferSelect;
+
+export const investmentEntriesTable = sqliteTable('investment_entries', {
+  id: text('id').primaryKey(),
+  holdingId: text('holding_id').notNull(),
+  type: text('type').notNull(),
+  date: text('date').notNull(),
+  quantity: real('quantity').notNull().default(0),
+  price: real('price').notNull(),
+  fee: real('fee').notNull().default(0),
+  // Signed change to the account's cash, in the account's currency; null when
+  // the money is not tracked.
+  cashAmount: real('cash_amount'),
+  // The transfer that funded a buy, or paid out a sale.
+  transactionId: text('transaction_id'),
+  // 'manual', or the price feed that wrote it.
+  source: text('source').notNull().default('manual'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type InvestmentEntryRow = typeof investmentEntriesTable.$inferSelect;

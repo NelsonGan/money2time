@@ -27,6 +27,7 @@ const BACKFILL_DONE_KEY = 'userAssetGc.backfillDone.v1';
  *   - `budget_templates.emoji`            → `custom:category-icons/…`
  *   - `monthly_budgets.template_emoji`    → `custom:category-icons/…`
  *   - `items.icon_id`                     → `custom:item-icons/…`
+ *   - `investment_holdings.logo_id`       → `custom:account-logos/…`
  *   - `settings.profile_avatar_uri`       → `avatars/…`
  *   - `settings.payment_qr_uri`           → `payment-qr/…`
  *   - `ledger_profiles.avatar_uri`        → `avatars/…` (shared ledgers' people)
@@ -96,6 +97,9 @@ export function collectReferencedAssetPaths(): Set<string> {
   collect(`SELECT icon_id AS v FROM items WHERE deleted_at IS NULL AND icon_id IS NOT NULL`);
   collect(
     `SELECT logo_id AS v FROM recurring_rules WHERE deleted_at IS NULL AND logo_id IS NOT NULL`,
+  );
+  collect(
+    `SELECT logo_id AS v FROM investment_holdings WHERE deleted_at IS NULL AND logo_id IS NOT NULL`,
   );
   collect(
     `SELECT profile_avatar_uri AS v FROM settings WHERE deleted_at IS NULL AND profile_avatar_uri IS NOT NULL`,

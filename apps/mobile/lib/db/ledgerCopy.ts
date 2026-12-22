@@ -37,7 +37,8 @@ type Target =
   | 'monthly_budgets'
   | 'receipt_splits'
   | 'receipt_split_items'
-  | 'recurring_rules';
+  | 'recurring_rules'
+  | 'investment_holdings';
 
 interface TableSpec {
   table: string;
@@ -207,6 +208,18 @@ export const LEDGER_COPY_TABLES: readonly TableSpec[] = [
     refs: { receipt_split_id: 'receipt_splits', item_id: 'receipt_split_items' },
     required: ['receipt_split_id', 'item_id'],
   },
+  {
+    table: 'investment_holdings',
+    owner: { ledger: true },
+    refs: { account_id: 'accounts' },
+    required: ['account_id'],
+  },
+  {
+    table: 'investment_entries',
+    owner: { parent: 'holding_id', via: 'investment_holdings' },
+    refs: { holding_id: 'investment_holdings', transaction_id: 'transactions' },
+    required: ['holding_id'],
+  },
 ];
 
 /** Which id space a table's own ids belong to, when other rows point at them. */
@@ -221,6 +234,7 @@ const ID_SPACE: Record<string, Target | undefined> = {
   receipt_splits: 'receipt_splits',
   receipt_split_items: 'receipt_split_items',
   recurring_rules: 'recurring_rules',
+  investment_holdings: 'investment_holdings',
 };
 
 /** The rows of one table that a plan may copy (the plan filters further). */
@@ -396,7 +410,7 @@ export function withCopyNeeds(parts: Iterable<LedgerCopyPart>): Set<LedgerCopyPa
 
 /** The part an account of this type is copied with. */
 export function copyPartOfAccountType(type: unknown): LedgerCopyPart | null {
-  if (type === 'debit' || type === 'credit') return 'accounts';
+  if (type === 'debit' || type === 'credit' || type === 'investment') return 'accounts';
   if (type === 'goal') return 'goals';
   if (type === 'loan') return 'loans';
   return null;

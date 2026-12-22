@@ -6,6 +6,7 @@ import {
   cents,
   categoryName,
   hourlyRate,
+  investmentsOf,
   isDay,
   loadBook,
   MONTH,
@@ -63,6 +64,35 @@ function loanInfo(account: Account, balance: number, book: Book) {
     term_months: raw.loan_term_months ?? null,
     start_date: raw.loan_start_date ?? null,
     ...loanProgress(raw, balance, book.today),
+  };
+}
+
+/** What an investment account owns, for its line in the balances. */
+function investmentInfo(book: Book, account: Account, balance: number) {
+  const { items, value, invested } = investmentsOf(book, account);
+  return {
+    cash: cents(balance - value),
+    holdings_value: value,
+    invested,
+    gain: cents(value - invested),
+    holdings: items
+      .filter(({ own }) => own.quantity > 0)
+      .sort((a, b) => b.value - a.value)
+      .map(({ holding, own }) => ({
+        id: holding.id,
+        name: holding.name,
+        symbol: holding.symbol,
+        kind: holding.kind,
+        currency: holding.currency,
+        // Tracked by what it is worth, its units mean nothing to the user.
+        ...(holding.unit === 'value'
+          ? {}
+          : { units: own.quantity, unit: holding.unit, last_price: own.price }),
+        price_date: own.priceDay,
+        value: own.value,
+        invested: own.invested,
+        gain: own.gain,
+      })),
   };
 }
 
@@ -125,7 +155,13 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
             until,
           );
         })
-      : changes.get(account.id)!.map((delta) => cents((running += delta)));
+      : changes.get(account.id)!.map((delta, i) => {
+          running += delta;
+          if (account.type !== 'investment') return cents(running);
+          // Its entries only know its cash; what it owned that day is on top.
+          const { cash, value } = investmentsOf(book, account, ends[i]);
+          return cents(running + cash + value);
+        });
     if (account.counted) {
       balances.forEach((balance, i) => {
         // With no rate the app counts the account's own balance.
@@ -185,10 +221,13 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
   let liabilities = 0;
   const unconverted: string[] = [];
   // A loan the lender charges interest on is walked as the app does.
-  const ownOf = (account: Account) =>
-    loanAccruesInterest(account.raw)
-      ? accrueLoan(account.raw, loanMoves(book, account.id), book.today)
-      : cents(balance.get(account.id)!);
+  const ownOf = (account: Account) => {
+    if (loanAccruesInterest(account.raw))
+      return accrueLoan(account.raw, loanMoves(book, account.id), book.today);
+    if (account.type !== 'investment') return cents(balance.get(account.id)!);
+    const { cash, value } = investmentsOf(book, account);
+    return cents(balance.get(account.id)! + cash + value);
+  };
   const accounts = book.accounts
     .map((account) => ({ account, own: ownOf(account) }))
     .filter(({ account, own }) => includeArchived || !account.archived || Math.abs(own) >= 0.005)
@@ -227,6 +266,9 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
             }
           : {}),
         ...(loan ? { loan } : {}),
+        ...(account.type === 'investment'
+          ? { investment: investmentInfo(book, account, own) }
+          : {}),
         ...(raw.goal_target_amount != null
           ? {
               goal: {
@@ -254,7 +296,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     liabilities: cents(liabilities),
     rates: rateNotes(book, book.accounts),
     accounts,
-    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
+    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at the last price the user recorded (price_date), not a live price; each holding is in its own currency. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
   };
 }
 
@@ -1040,7 +1082,8 @@ export async function listRecurring(db: GroupDb, input: Input, clock: Clock = {}
           : 0;
       const active = r.is_active !== 0;
       if (active) {
-        if (r.type === 'income' || (r.type === 'transfer' && r.counts_as_income === 1)) income += monthly;
+        if (r.type === 'income' || (r.type === 'transfer' && r.counts_as_income === 1))
+          income += monthly;
         else if (r.type === 'expense' || (r.type === 'transfer' && r.counts_as_expense === 1))
           spending += monthly;
         spending += fee * perMonth;

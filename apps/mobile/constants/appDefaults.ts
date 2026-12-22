@@ -15,6 +15,7 @@ export const ACCOUNT_TYPE_OPTIONS: { value: AccountType; label: string; icon: st
   { value: 'debit', label: 'Debit', icon: '🏦' },
   { value: 'credit', label: 'Credit', icon: '💳' },
   { value: 'loan', label: 'Loan', icon: '🧾' },
+  { value: 'investment', label: 'Investment', icon: '📈' },
 ];
 
 /**

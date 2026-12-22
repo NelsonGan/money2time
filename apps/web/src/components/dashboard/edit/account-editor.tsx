@@ -127,7 +127,7 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
   // The balance the editor opened on; a correction is worked out from it.
   const [openedBalance, setOpenedBalance] = useState(() => account?.balance ?? 0);
 
-  const special = account?.type === "loan" || account?.type === "goal";
+  const special = account?.type === "loan" || account?.type === "goal" || account?.type === "investment";
   const groupNames = useMemo(() => model.groups.map((group) => group.name), [model.groups]);
 
   const initial = useMemo<Draft>(() => {
@@ -368,10 +368,12 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
 
         {special ? (
           <p role="note" className="rounded-2xl bg-background-subtle px-3.5 py-2.5 text-[12.5px] leading-snug text-foreground-soft">
-            {t("specialNote")}
-            <button type="button" onClick={() => setOwnEditor(true)} disabled={busy} className="mt-2 flex h-9 items-center rounded-full border border-border bg-card px-3.5 text-[13px] font-bold text-foreground hover:bg-background-subtle disabled:opacity-50">
-              {account?.type === "loan" ? tl("editInLoans") : tg("editInGoals")}
-            </button>
+            {account?.type === "investment" ? t("investmentNote") : t("specialNote")}
+            {account?.type === "investment" ? null : (
+              <button type="button" onClick={() => setOwnEditor(true)} disabled={busy} className="mt-2 flex h-9 items-center rounded-full border border-border bg-card px-3.5 text-[13px] font-bold text-foreground hover:bg-background-subtle disabled:opacity-50">
+                {account?.type === "loan" ? tl("editInLoans") : tg("editInGoals")}
+              </button>
+            )}
           </p>
         ) : null}
 
@@ -900,8 +902,8 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
   const formId = useId();
   const isLoan = account.type === "loan";
 
-  // From a bank account or another card; never a loan, a goal, or anything archived.
-  const fromOk = (other: Account) => other.id !== account.id && (!other.liability || other.type === "credit") && other.type !== "goal" && !other.archived;
+  // From a bank account or another card; never a loan, a goal, an investment, or anything archived.
+  const fromOk = (other: Account) => other.id !== account.id && (!other.liability || other.type === "credit") && other.type !== "goal" && other.type !== "investment" && !other.archived;
   const payable = useMemo(() => {
     if (isLoan) {
       const remaining = Math.max(0, account.balance);

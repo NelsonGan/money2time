@@ -1,0 +1,62 @@
+import type { DbMigration } from './types';
+
+// Investment accounts (accounts.type = 'investment'). The account row and its
+// ordinary transactions keep the uninvested cash; what it owns is here:
+// - investment_holdings: one thing owned (a stock, a coin, gold), a ledger's
+//   root row, priced in its own currency.
+// - investment_entries: a holding's dated history. 'buy' and 'sell' move units,
+//   'price' records what one unit was worth that day (or the whole holding,
+//   for one tracked by its worth: unit 'value'). Units, cost, gain and
+//   every month's value are worked out from these, never stored
+//   (features/investments/lib/investmentMath.ts).
+//   `cash_amount` is what a trade did to the account's cash, in the account's
+//   currency (null when the money is not tracked), and `transaction_id` the
+//   transfer that paid for it from, or paid it out to, another account.
+//   `source` says who wrote the row: 'manual' today. A price feed can add
+//   'price' rows of its own beside the typed ones without a schema change.
+const migration115Investments: DbMigration = {
+  version: 115,
+  name: '115_investments',
+  up(db) {
+    db.execSync(`
+      CREATE TABLE IF NOT EXISTS investment_holdings (
+        id TEXT PRIMARY KEY NOT NULL,
+        ledger_id TEXT NOT NULL,
+        account_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        symbol TEXT,
+        logo_id TEXT,
+        unit TEXT NOT NULL,
+        currency TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_investment_holdings_active_ledger
+        ON investment_holdings(ledger_id, account_id)
+        WHERE deleted_at IS NULL;
+      CREATE TABLE IF NOT EXISTS investment_entries (
+        id TEXT PRIMARY KEY NOT NULL,
+        holding_id TEXT NOT NULL,
+        type TEXT NOT NULL,
+        date TEXT NOT NULL,
+        quantity REAL NOT NULL DEFAULT 0,
+        price REAL NOT NULL,
+        fee REAL NOT NULL DEFAULT 0,
+        cash_amount REAL,
+        transaction_id TEXT,
+        source TEXT NOT NULL DEFAULT 'manual',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_investment_entries_active_holding
+        ON investment_entries(holding_id, date)
+        WHERE deleted_at IS NULL;
+    `);
+  },
+};
+
+export default migration115Investments;

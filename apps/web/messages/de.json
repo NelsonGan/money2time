@@ -1366,7 +1366,24 @@
       "statementDays": "Abrechnung an Tag {statement}, fällig an Tag {due}",
       "statementDaysAfter": "Abrechnung am {statement}., fällig {days} Tage später",
       "activity": "Aktivität",
-      "empty": "Noch keine Konten"
+      "empty": "Noch keine Konten",
+      "investment": {
+        "holdings": "Bestände",
+        "invested": "Investiert",
+        "gain": "Gewinn",
+        "cash": "Guthaben",
+        "kinds": {
+          "stock": "Aktien",
+          "etf": "ETFs",
+          "crypto": "Krypto",
+          "metal": "Gold & Silber",
+          "fund": "Fonds",
+          "retirement": "Altersvorsorge",
+          "bond": "Anleihen & Einlagen",
+          "property": "Immobilien",
+          "other": "Sonstiges"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettovermögen",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Abstrakte Kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Niedlich"
+        "genre_cute": "Niedlich",
+        "investmentNote": "Guthaben, Bestände und Preise werden in der App gepflegt. Den Rest kannst du hier ändern."
       },
       "album": {
         "createTitle": "Neues Album",

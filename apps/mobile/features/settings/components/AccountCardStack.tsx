@@ -29,6 +29,11 @@ import { AccountLogo, Text, useSettingsBottomNavInset } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { springPresets } from '~/constants/motion';
 import { useResolvedTheme } from '~/context/ThemeContext';
+import { AllocationBar } from '~/features/investments/components/AllocationBar';
+import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
+import type { InvestmentAccountView } from '~/features/investments/hooks/useInvestmentAccounts';
+import { formatGainRatio } from '~/features/investments/lib/investmentFormat';
+import { allocationOf } from '~/features/investments/lib/investmentMath';
 import {
   CardDesignBackground,
   cardDesignInk,
@@ -80,6 +85,7 @@ interface AccountCardStackProps {
   convertedBalanceMap: Map<string, number>;
   creditSummaryByAccountId: Map<string, CreditSummary>;
   loanSummaryByAccountId: Map<string, LoanCardSummary>;
+  investmentByAccountId: ReadonlyMap<string, InvestmentAccountView>;
   scrollViewRef?: React.RefObject<ScrollViewInstance | null>;
   settings: UserSettings;
   trueHourlyRate: number;
@@ -116,6 +122,9 @@ const CARD_BODY_HEIGHT = 80;
 const EXPANDED_DEBIT_HEIGHT = 195;
 const EXPANDED_CREDIT_HEIGHT = 302;
 const EXPANDED_LOAN_HEIGHT = 340;
+const EXPANDED_INVESTMENT_HEIGHT = 230;
+/** Logos an investment card shows of what it holds, before it counts the rest. */
+const CARD_HOLDING_LOGOS = 5;
 const CARD_BORDER_RADIUS = 18;
 const CARD_BORDER_WIDTH = 1.5;
 /** A closed card's height: the part of its artwork a closed card shows. */
@@ -136,6 +145,7 @@ function peekHeightOf(account: Account) {
 function getExpandedHeight(account: Account) {
   if (account.type === 'credit') return EXPANDED_CREDIT_HEIGHT;
   if (account.type === 'loan') return EXPANDED_LOAN_HEIGHT + LOAN_PEEK_HEIGHT - PEEK_HEIGHT;
+  if (account.type === 'investment') return EXPANDED_INVESTMENT_HEIGHT;
   return EXPANDED_DEBIT_HEIGHT;
 }
 
@@ -422,6 +432,7 @@ interface StackCardProps {
   balance: number;
   creditSummary: CreditSummary | null;
   loanSummary: LoanCardSummary | null;
+  investment: InvestmentAccountView | null;
   /** The account's colour palette, used when it has no artwork. */
   basePalette: CardPalette;
   isDark: boolean;
@@ -449,6 +460,7 @@ function StackCard({
   balance,
   creditSummary,
   loanSummary,
+  investment,
   basePalette,
   isDark,
   isExpanded,
@@ -687,6 +699,17 @@ function StackCard({
     settings.locale,
   ]);
 
+  const heldInvestments = (investment?.holdings ?? []).filter(
+    ({ position }) => position.quantity > 0,
+  );
+  const investmentGain = investment && heldInvestments.length > 0 ? investment.totals : null;
+  const gainColor =
+    investmentGain && investmentGain.gain < 0
+      ? negativeColor
+      : design
+        ? palette.balance
+        : themeColors.success;
+
   const flashAnim = useSharedValue(1);
   useEffect(() => {
     if (isUrgent) {
@@ -814,6 +837,24 @@ function StackCard({
                 ))}
               </Animated.View>
             ) : null}
+            {/* One holding is usually what the account is named after. */}
+            {heldInvestments.length > 1 ? (
+              <View style={styles.holdingLogoRow}>
+                {heldInvestments.slice(0, CARD_HOLDING_LOGOS).map(({ holding }) => (
+                  <InvestmentLogo
+                    key={holding.id}
+                    logoId={holding.logoId}
+                    kind={holding.kind}
+                    size={16}
+                  />
+                ))}
+                {heldInvestments.length > CARD_HOLDING_LOGOS ? (
+                  <Text style={[styles.billingChipText, { color: palette.metaValue }]}>
+                    +{heldInvestments.length - CARD_HOLDING_LOGOS}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
           </View>
           <View style={styles.peekBalanceCol}>
             {isLoan && loanSummary ? (
@@ -868,6 +909,11 @@ function StackCard({
                 {formatBalance(normalizedBalance)}
               </Text>
             )}
+            {investmentGain?.gainRatio != null && !hideBalances ? (
+              <Text style={[styles.peekSubValue, { color: gainColor }, palette.textShadow]}>
+                {formatGainRatio(investmentGain.gainRatio)}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -882,9 +928,9 @@ function StackCard({
             <View style={[styles.divider, { backgroundColor: palette.divider }]} />
 
             <View style={styles.expandedBody}>
-              {/* A loan has no row here: its group heads the section, and the
-                  card's own figures already say it is a loan. */}
-              {isLoan ? null : (
+              {/* A loan or an investment has no row here: its group heads the
+                  section, and the card's own figures already say what it is. */}
+              {isLoan || investment ? null : (
                 <View style={styles.metaRow}>
                   <View style={styles.metaItem}>
                     <Text style={[styles.metaLabel, { color: palette.meta }]}>
@@ -1068,6 +1114,50 @@ function StackCard({
                 </View>
               ) : null}
 
+              {investment && investmentGain ? (
+                <View style={[styles.loanBlock, styles.loanBlockSpacing]}>
+                  <AllocationBar
+                    slices={allocationOf(
+                      heldInvestments.map(({ holding, value }) => ({ kind: holding.kind, value })),
+                      investment.cash,
+                    )}
+                    legend={false}
+                  />
+                  <View style={styles.loanRow}>
+                    {(
+                      [
+                        ['investments.invested', investmentGain.invested, undefined],
+                        ['investments.gain', investmentGain.gain, gainColor],
+                      ] as const
+                    ).map(([label, amount, color]) => (
+                      <View
+                        key={label}
+                        style={[
+                          styles.loanBox,
+                          {
+                            borderColor: `${palette.accent}30`,
+                            backgroundColor: palette.panel ?? `${palette.accent}0F`,
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.creditLabel, { color: palette.meta }]}>
+                          {I18n.t(label)}
+                        </Text>
+                        {onRenderBalanceNode(amount, {
+                          variant: 'caption',
+                          currencyCode: account.currency,
+                          // Hidden balances keep the usual colour, so the mask
+                          // does not tell a gain from a loss.
+                          color: hideBalances
+                            ? palette.balance
+                            : (color ?? (design ? palette.balance : undefined)),
+                        })}
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+
               <View style={styles.ctaRow}>
                 <Pressable
                   onPress={(event) => {
@@ -1084,7 +1174,9 @@ function StackCard({
                   ]}
                 >
                   <Text variant="bodyStrong" style={{ color: palette.accent, fontSize: 13 }}>
-                    {I18n.t('accounts.view_transactions')}
+                    {I18n.t(
+                      investment ? 'investments.view_holdings' : 'accounts.view_transactions',
+                    )}
                   </Text>
                 </Pressable>
                 {isCredit || (isLoan && !loanSummary?.progress.isPaidOff) ? (
@@ -1146,6 +1238,7 @@ interface SectionStackProps {
   balanceMap: Map<string, number>;
   creditSummaryByAccountId: Map<string, CreditSummary>;
   loanSummaryByAccountId: Map<string, LoanCardSummary>;
+  investmentByAccountId: ReadonlyMap<string, InvestmentAccountView>;
   hideBalances: boolean;
   settings: UserSettings;
   trueHourlyRate: number;
@@ -1163,6 +1256,7 @@ function SectionStack({
   balanceMap,
   creditSummaryByAccountId,
   loanSummaryByAccountId,
+  investmentByAccountId,
   hideBalances,
   settings,
   trueHourlyRate,
@@ -1221,6 +1315,7 @@ function SectionStack({
             balance={bal}
             creditSummary={creditSummary}
             loanSummary={loanSummary}
+            investment={investmentByAccountId.get(account.id) ?? null}
             basePalette={palette}
             isDark={isDark}
             isExpanded={expandedAccountId === account.id}
@@ -1332,6 +1427,7 @@ export function AccountCardStack({
   convertedBalanceMap,
   creditSummaryByAccountId,
   loanSummaryByAccountId,
+  investmentByAccountId,
   scrollViewRef,
   settings,
   trueHourlyRate,
@@ -1475,6 +1571,7 @@ export function AccountCardStack({
           balanceMap={balanceMap}
           creditSummaryByAccountId={creditSummaryByAccountId}
           loanSummaryByAccountId={loanSummaryByAccountId}
+          investmentByAccountId={investmentByAccountId}
           hideBalances={hideBalances}
           settings={settings}
           trueHourlyRate={trueHourlyRate}
@@ -1719,6 +1816,12 @@ const styles = StyleSheet.create({
   },
   peekNameCol: {
     flex: 1,
+  },
+  holdingLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 3,
   },
   billingChipRow: {
     flexDirection: 'row',

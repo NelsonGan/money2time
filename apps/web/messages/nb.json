@@ -1366,7 +1366,24 @@
       "statementDays": "Kontoutskrift dag {statement}, forfall dag {due}",
       "statementDaysAfter": "Faktura på dag {statement}, forfaller {days} dager senere",
       "activity": "Aktivitet",
-      "empty": "Ingen kontoer ennå"
+      "empty": "Ingen kontoer ennå",
+      "investment": {
+        "holdings": "Beholdning",
+        "invested": "Investert",
+        "gain": "Gevinst",
+        "cash": "Kontanter",
+        "kinds": {
+          "stock": "Aksjer",
+          "etf": "ETF-er",
+          "crypto": "Krypto",
+          "metal": "Gull og sølv",
+          "fund": "Fond",
+          "retirement": "Pensjon",
+          "bond": "Obligasjoner og innskudd",
+          "property": "Eiendom",
+          "other": "Annet"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettoformue",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Abstrakt kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Søtt"
+        "genre_cute": "Søtt",
+        "investmentNote": "Kontanter, beholdning og priser styres i appen. Resten kan du endre her."
       },
       "album": {
         "createTitle": "Nytt album",

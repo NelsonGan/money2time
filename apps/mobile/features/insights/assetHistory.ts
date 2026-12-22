@@ -1,4 +1,9 @@
 import {
+  type ConvertAmount,
+  groupEntriesByHolding,
+  investmentTotals,
+} from '~/features/investments/lib/investmentMath';
+import {
   accrueReducingBalance,
   loanAccrualRatePercent,
   loanAccruesInterest,
@@ -6,7 +11,7 @@ import {
   type LoanLedgerMovement,
   loanRateChangesOf,
 } from '~/features/loans/lib/loanMath';
-import type { Account, Transaction } from '~/types';
+import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~/types';
 import { computeAccountBalance, getNetAssetContribution } from '~/utils/accountBalances';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 
@@ -164,6 +169,10 @@ interface AccountLedger {
 
 export interface AssetHistoryLedger {
   accounts: AccountLedger[];
+  investments: {
+    holdings: readonly InvestmentHolding[];
+    entriesByHolding: ReadonlyMap<string, readonly InvestmentEntry[]>;
+  };
 }
 
 /**
@@ -176,6 +185,8 @@ export interface AssetHistoryLedger {
 export function buildAssetHistoryLedger(input: {
   accounts: readonly LedgerAccount[];
   transactions: readonly LedgerTransaction[];
+  investmentHoldings: readonly InvestmentHolding[];
+  investmentEntries: readonly InvestmentEntry[];
   monthKeyOf: (transaction: LedgerTransaction) => string;
 }): AssetHistoryLedger {
   const ledgerById = new Map<string, AccountLedger>();
@@ -236,7 +247,13 @@ export function buildAssetHistoryLedger(input: {
     }
   });
 
-  return { accounts: Array.from(ledgerById.values()) };
+  return {
+    accounts: Array.from(ledgerById.values()),
+    investments: {
+      holdings: input.investmentHoldings,
+      entriesByHolding: groupEntriesByHolding(input.investmentEntries),
+    },
+  };
 }
 
 /**
@@ -245,8 +262,9 @@ export function buildAssetHistoryLedger(input: {
  * `monthEndDayKey` is the last day of that financial month; a loan's interest
  * is charged at its rests up to that day, or up to today for a month still
  * running or yet to come, since interest not charged yet is not owed. Each
- * balance is converted with `toReportingCurrency`, which the caller backs with
- * the same rate table the Accounts tab converts with.
+ * balance is converted with `convert`, which the caller backs with the same
+ * rate table the Accounts tab converts with. An investment account adds what
+ * its holdings were worth on that day, at the last price known by then.
  */
 export function assetHistoryTotalForMonth(
   ledger: AssetHistoryLedger,
@@ -254,7 +272,8 @@ export function assetHistoryTotalForMonth(
     monthKey: string;
     monthEndDayKey: string;
     todayDayKey: string;
-    toReportingCurrency: (amount: number, currency: string) => number;
+    reportingCurrency: string;
+    convert: ConvertAmount;
   },
 ): number {
   const accrueUntil =
@@ -277,9 +296,20 @@ export function assetHistoryTotalForMonth(
         if (monthKey <= input.monthKey) balance += delta;
       });
     }
+    if (account.type === 'investment') {
+      const { holdings, entriesByHolding } = ledger.investments;
+      const { value, cashDelta } = investmentTotals(
+        account,
+        holdings,
+        entriesByHolding,
+        input.convert,
+        input.monthEndDayKey,
+      );
+      balance = normalizeMoneyAmount(balance + cashDelta) + value;
+    }
     total += getNetAssetContribution(
       account.type,
-      input.toReportingCurrency(normalizeMoneyAmount(balance), account.currency),
+      input.convert(normalizeMoneyAmount(balance), account.currency, input.reportingCurrency),
     );
   });
   return normalizeMoneyAmount(total);

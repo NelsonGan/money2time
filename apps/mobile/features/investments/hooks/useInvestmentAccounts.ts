@@ -1,0 +1,91 @@
+import { useMemo } from 'react';
+
+import { useApp, useTransactions } from '~/context/AppContext';
+import {
+  groupEntriesByHolding,
+  type HoldingPosition,
+  holdingPosition,
+  type InvestmentTotals,
+  investmentTotals,
+} from '~/features/investments/lib/investmentMath';
+import type { Account, InvestmentEntry, InvestmentHolding } from '~/types';
+import { convert } from '~/utils/currency';
+
+export interface HoldingView {
+  holding: InvestmentHolding;
+  entries: InvestmentEntry[];
+  /** In the holding's own currency. */
+  position: HoldingPosition;
+  /** `position.value` and `position.gain` in the account's currency. */
+  value: number;
+  gain: number;
+}
+
+export interface InvestmentAccountView {
+  account: Account;
+  /** Most valuable first. */
+  holdings: HoldingView[];
+  totals: InvestmentTotals;
+  cash: number;
+  /** Cash and holdings together. */
+  balance: number;
+  /** The day of the most out-of-date price among what is still held. */
+  oldestPriceDate: string | null;
+}
+
+/** Every investment account of the open ledger with what it owns, by account id. */
+export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountView> {
+  const { accounts, investmentHoldings, investmentEntries, rateTable } = useApp();
+  const { accountBalances } = useTransactions();
+
+  return useMemo(() => {
+    const views = new Map<string, InvestmentAccountView>();
+    const toCurrency = (amount: number, from: string, to: string) =>
+      convert(amount, from, to, rateTable).value;
+    const entriesByHolding = groupEntriesByHolding(investmentEntries);
+    for (const account of accounts) {
+      if (account.type !== 'investment') continue;
+      const holdings = investmentHoldings
+        .filter((holding) => holding.accountId === account.id)
+        .map((holding): HoldingView => {
+          const entries = entriesByHolding.get(holding.id) ?? [];
+          const position = holdingPosition(holding, entries);
+          return {
+            holding,
+            entries,
+            position,
+            value: toCurrency(position.value, holding.currency, account.currency),
+            gain: toCurrency(position.gain, holding.currency, account.currency),
+          };
+        })
+        .sort((a, b) => b.value - a.value);
+      const balance = accountBalances.find((item) => item.accountId === account.id);
+      const priceDates = holdings.flatMap(({ position }) =>
+        position.quantity > 0 && position.priceDate ? [position.priceDate] : [],
+      );
+      views.set(account.id, {
+        account,
+        holdings,
+        totals: investmentTotals(account, investmentHoldings, entriesByHolding, toCurrency),
+        cash: balance?.cash ?? 0,
+        balance: balance?.balance ?? 0,
+        oldestPriceDate: priceDates.length > 0 ? priceDates.sort()[0]! : null,
+      });
+    }
+    return views;
+  }, [accountBalances, accounts, investmentEntries, investmentHoldings, rateTable]);
+}
+
+/** One holding and the account it is in; null once it is gone. */
+export function useHolding(
+  holdingId: string,
+): { view: InvestmentAccountView; item: HoldingView } | null {
+  const accounts = useInvestmentAccounts();
+  return useMemo(() => {
+    for (const view of accounts.values()) {
+      const item = view.holdings.find(({ holding }) => holding.id === holdingId);
+      if (item) return { view, item };
+    }
+    return null;
+  }, [accounts, holdingId]);
+}

@@ -871,8 +871,9 @@ function planAccount(
   const { set } = op;
   // A type never changes once made, as in the app's editor.
   if (set.type && set.type !== current.type) return refuse('invalid');
-  // A loan's or a goal's money is edited in its own editor in the app.
-  const special = current.type === 'loan' || current.type === 'goal';
+  // A loan's, a goal's or an investment's money is edited in its own editor in the app.
+  const special =
+    current.type === 'loan' || current.type === 'goal' || current.type === 'investment';
   const money = 'balance' in set || 'currency' in set;
   if (special && money) return refuse('invalid');
   const credit =

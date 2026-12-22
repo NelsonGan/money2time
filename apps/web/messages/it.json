@@ -1366,7 +1366,24 @@
       "statementDays": "Estratto conto il giorno {statement}, scadenza il giorno {due}",
       "statementDaysAfter": "Estratto il giorno {statement}, scadenza {days} giorni dopo",
       "activity": "Attività",
-      "empty": "Ancora nessun conto"
+      "empty": "Ancora nessun conto",
+      "investment": {
+        "holdings": "Posizioni",
+        "invested": "Investito",
+        "gain": "Guadagno",
+        "cash": "Liquidità",
+        "kinds": {
+          "stock": "Azioni",
+          "etf": "ETF",
+          "crypto": "Cripto",
+          "metal": "Oro e argento",
+          "fund": "Fondi",
+          "retirement": "Pensione",
+          "bond": "Obbligazioni e depositi",
+          "property": "Immobili",
+          "other": "Altro"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimonio netto",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Arte astratta",
         "genre_anime": "Anime",
         "genre_retro": "Retrò",
-        "genre_cute": "Carino"
+        "genre_cute": "Carino",
+        "investmentNote": "Liquidità, posizioni e prezzi si gestiscono nell’app. Qui puoi modificare il resto."
       },
       "album": {
         "createTitle": "Nuovo album",

@@ -116,6 +116,15 @@ import { InsightsDrilldownScreen, InsightsScreen } from '~/features/insights/scr
 import { useCanStartInstalmentPlan } from '~/features/instalments/hooks/useCanStartInstalmentPlan';
 import { InstalmentPlanScreen } from '~/features/instalments/screens/InstalmentPlanScreen';
 import { InstalmentPlansScreen } from '~/features/instalments/screens/InstalmentPlansScreen';
+import {
+  AddInvestmentScreen,
+  InvestmentAccountScreen,
+  InvestmentDetailScreen,
+  InvestmentEditorScreen,
+  InvestmentEntryScreen,
+  PastPricesScreen,
+  UpdatePricesScreen,
+} from '~/features/investments/screens';
 import { AssetsTab } from '~/features/items/components';
 import {
   consumePendingItemIconPicker,
@@ -912,9 +921,12 @@ function MainShellScreen({
   );
   const openAccountDetail = useCallback(
     (accountId: string) => {
-      navigation.navigate('AccountDetail', { accountId });
+      const account = accounts.find((item) => item.id === accountId);
+      navigation.navigate(account?.type === 'investment' ? 'InvestmentAccount' : 'AccountDetail', {
+        accountId,
+      });
     },
-    [navigation],
+    [accounts, navigation],
   );
   const openGoalDetail = useCallback(
     (accountId: string) => {
@@ -2205,6 +2217,86 @@ function GoalEditorRouteScreen({ route, navigation }: RootStackRouteProps<'GoalE
   );
 }
 
+function InvestmentAccountRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentAccount'>) {
+  const { accountId } = route.params;
+  return (
+    <InvestmentAccountScreen
+      accountId={accountId}
+      onClose={() => navigation.goBack()}
+      onEditAccount={() => navigation.navigate('AccountEditor', { accountId })}
+      onAddInvestment={() => navigation.navigate('AddInvestment', { accountId })}
+      onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
+      onUpdatePrices={() => navigation.navigate('UpdatePrices', { accountId })}
+      onOpenCash={() => navigation.navigate('AccountDetail', { accountId })}
+    />
+  );
+}
+
+function AddInvestmentRouteScreen({ route, navigation }: RootStackRouteProps<'AddInvestment'>) {
+  const { accountId } = route.params;
+  return (
+    <AddInvestmentScreen
+      accountId={accountId}
+      onClose={() => navigation.goBack()}
+      // Replaces the list, so saving lands back on the account.
+      onPick={(choice) => navigation.replace('InvestmentEditor', { accountId, ...choice })}
+    />
+  );
+}
+
+function InvestmentEditorRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentEditor'>) {
+  return (
+    <InvestmentEditorScreen
+      {...route.params}
+      onClose={() => navigation.goBack()}
+      onOpenLogoPicker={(session) => {
+        setPendingAccountLogoPicker(session);
+        navigation.navigate('AccountLogoPicker');
+      }}
+    />
+  );
+}
+
+function InvestmentDetailRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentDetail'>) {
+  const { holdingId } = route.params;
+  return (
+    <InvestmentDetailScreen
+      holdingId={holdingId}
+      onClose={() => navigation.goBack()}
+      onEdit={() => navigation.navigate('InvestmentEditor', { holdingId })}
+      onOpenEntry={(type, entryId) =>
+        navigation.navigate('InvestmentEntry', { holdingId, type, entryId })
+      }
+      onAddPastPrices={() => navigation.navigate('PastPrices', { holdingId })}
+    />
+  );
+}
+
+function InvestmentEntryRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentEntry'>) {
+  return <InvestmentEntryScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function UpdatePricesRouteScreen({ route, navigation }: RootStackRouteProps<'UpdatePrices'>) {
+  return (
+    <UpdatePricesScreen accountId={route.params.accountId} onClose={() => navigation.goBack()} />
+  );
+}
+
+function PastPricesRouteScreen({ route, navigation }: RootStackRouteProps<'PastPrices'>) {
+  return (
+    <PastPricesScreen holdingId={route.params.holdingId} onClose={() => navigation.goBack()} />
+  );
+}
+
 function AccountDetailRouteScreen({ route, navigation }: RootStackRouteProps<'AccountDetail'>) {
   const { accounts } = useApp();
   return (
@@ -2420,6 +2512,11 @@ function AccountEditorRouteScreen({ route, navigation }: RootStackRouteProps<'Ac
       accountId={route.params?.accountId}
       presetGroupName={route.params?.presetGroupName}
       onClose={() => navigation.goBack()}
+      // A new investment account is empty until something is added to it.
+      onCreated={(accountId, type) => {
+        if (type === 'investment') navigation.replace('InvestmentAccount', { accountId });
+        else navigation.goBack();
+      }}
       onOpenMultiCurrency={() => navigation.navigate('SettingsMultiCurrency')}
       onOpenLogoPicker={(session) => {
         setPendingAccountLogoPicker(session);
@@ -2447,6 +2544,7 @@ function AccountLogoPickerRouteScreen({ navigation }: RootStackRouteProps<'Accou
     <AccountLogoPickerSheet
       selectedLogoId={session.selectedLogoId}
       onSelect={session.onSelect}
+      investing={session.investing}
       onClose={() => navigation.goBack()}
     />
   );
@@ -3512,6 +3610,13 @@ function AppContent() {
             <RootStack.Screen name="AccountEditor" component={AccountEditorRouteScreen} />
             <RootStack.Screen name="GoalDetail" component={GoalDetailRouteScreen} />
             <RootStack.Screen name="GoalEditor" component={GoalEditorRouteScreen} />
+            <RootStack.Screen name="InvestmentAccount" component={InvestmentAccountRouteScreen} />
+            <RootStack.Screen name="AddInvestment" component={AddInvestmentRouteScreen} />
+            <RootStack.Screen name="InvestmentEditor" component={InvestmentEditorRouteScreen} />
+            <RootStack.Screen name="InvestmentDetail" component={InvestmentDetailRouteScreen} />
+            <RootStack.Screen name="InvestmentEntry" component={InvestmentEntryRouteScreen} />
+            <RootStack.Screen name="UpdatePrices" component={UpdatePricesRouteScreen} />
+            <RootStack.Screen name="PastPrices" component={PastPricesRouteScreen} />
             <RootStack.Screen name="AccountLogoPicker" component={AccountLogoPickerRouteScreen} />
             <RootStack.Screen name="CardDesignPicker" component={CardDesignPickerRouteScreen} />
             <RootStack.Screen

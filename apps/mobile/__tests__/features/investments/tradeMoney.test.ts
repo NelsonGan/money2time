@@ -1,0 +1,107 @@
+import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { type InvestmentTradeDraft, planTradeMoney } from '~/features/investments/lib/tradeMoney';
+
+const convert = (amount: number, from: string, to: string) =>
+  from === to ? amount : from === 'USD' ? amount * 4 : amount / 4;
+const broker = { id: 'broker', currency: 'MYR' };
+const bank = { id: 'bank', currency: 'MYR' };
+const usdBank = { id: 'usd', currency: 'USD' };
+const trade = (overrides: Partial<InvestmentTradeDraft> = {}): InvestmentTradeDraft => ({
+  type: 'buy',
+  date: '2026-12-01',
+  quantity: 2,
+  price: 100,
+  fee: 10,
+  currency: 'USD',
+  moneyAccountId: null,
+  ...overrides,
+});
+
+describe('planTradeMoney', () => {
+  it('touches no money when it is not tracked', () => {
+    expect(planTradeMoney(trade(), broker, null, convert)).toEqual({
+      cashAmount: null,
+      transfer: null,
+    });
+  });
+
+  it('spends the account’s own cash, fee included, in the account’s currency', () => {
+    expect(planTradeMoney(trade(), broker, broker, convert)).toEqual({
+      cashAmount: -840,
+      transfer: null,
+    });
+  });
+
+  it('brings the money in from another account and spends it at once', () => {
+    expect(planTradeMoney(trade(), broker, bank, convert)).toEqual({
+      cashAmount: -840,
+      transfer: {
+        fromAccountId: 'bank',
+        toAccountId: 'broker',
+        amount: 840,
+        currency: 'MYR',
+        toAmount: null,
+      },
+    });
+  });
+
+  it('sends each side its own currency', () => {
+    expect(planTradeMoney(trade(), broker, usdBank, convert).transfer).toMatchObject({
+      amount: 210,
+      currency: 'USD',
+      toAmount: 840,
+    });
+    // A sale pays out what is left after the fee.
+    expect(planTradeMoney(trade({ type: 'sell' }), broker, usdBank, convert)).toEqual({
+      cashAmount: 760,
+      transfer: {
+        fromAccountId: 'broker',
+        toAccountId: 'usd',
+        amount: 760,
+        currency: 'MYR',
+        toAmount: 190,
+      },
+    });
+  });
+
+  it('moves nothing for a free share', () => {
+    const free = trade({ price: 0, fee: 0 });
+    expect(planTradeMoney(free, broker, bank, convert)).toEqual({
+      cashAmount: null,
+      transfer: null,
+    });
+  });
+
+  it('takes a fee bigger than the sale from the account it was to be paid to', () => {
+    const delisted = trade({ type: 'sell', price: 0, fee: 10 });
+    expect(planTradeMoney(delisted, broker, bank, convert)).toEqual({
+      cashAmount: -40,
+      transfer: {
+        fromAccountId: 'bank',
+        toAccountId: 'broker',
+        amount: 40,
+        currency: 'MYR',
+        toAmount: null,
+      },
+    });
+  });
+
+  it('moves exactly what was typed when a dollar share is paid for in ringgit', () => {
+    const inRinggit = trade({ price: 971.33, quantity: 1, fee: 0, currency: 'MYR' });
+    expect(planTradeMoney(inRinggit, broker, bank, convert)).toMatchObject({
+      cashAmount: -971.33,
+      transfer: { amount: 971.33, currency: 'MYR' },
+    });
+  });
+});
+
+describe('priceInCurrency', () => {
+  const rateTable = { base: 'MYR', rates: { MYR: 1, USD: 0.25 }, asOfDate: null };
+
+  it('brings a typed price into the holding’s currency, keeping small ones', () => {
+    expect(priceInCurrency(960, 'MYR', 'USD', rateTable)).toBe(240);
+    expect(priceInCurrency(240, 'USD', 'USD', rateTable)).toBe(240);
+    expect(priceInCurrency(0.00004, 'MYR', 'USD', rateTable)).toBe(0.00001);
+    expect(priceInCurrency(1, 'JPY', 'USD', rateTable)).toBeNull();
+  });
+});

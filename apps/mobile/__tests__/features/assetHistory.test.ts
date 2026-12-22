@@ -9,7 +9,13 @@ import {
   toggleAssetHistoryAccount,
 } from '~/features/insights/assetHistory';
 import { accrueReducingBalance } from '~/features/loans/lib/loanMath';
-import type { Account, AccountType, Transaction } from '~/types';
+import type {
+  Account,
+  AccountType,
+  InvestmentEntry,
+  InvestmentHolding,
+  Transaction,
+} from '~/types';
 
 function account(id: string, overrides: Partial<Account> = {}): Account {
   return {
@@ -59,14 +65,24 @@ function totalFor(
     monthEndDayKey?: string;
     todayDayKey?: string;
     toReportingCurrency?: (amount: number, currency: string) => number;
+    investmentHoldings?: InvestmentHolding[];
+    investmentEntries?: InvestmentEntry[];
   } = {},
 ) {
-  const ledger = buildAssetHistoryLedger({ accounts, transactions, monthKeyOf });
+  const { investmentHoldings = [], investmentEntries = [] } = options;
+  const ledger = buildAssetHistoryLedger({
+    accounts,
+    transactions,
+    investmentHoldings,
+    investmentEntries,
+    monthKeyOf,
+  });
   return assetHistoryTotalForMonth(ledger, {
     monthKey,
     monthEndDayKey: options.monthEndDayKey ?? `${monthKey}-28`,
     todayDayKey: options.todayDayKey ?? '2026-12-31',
-    toReportingCurrency: options.toReportingCurrency ?? identity,
+    reportingCurrency: 'MYR',
+    convert: options.toReportingCurrency ?? identity,
   });
 }
 
@@ -216,5 +232,41 @@ describe('asset history balances', () => {
         todayDayKey: '2026-09-30',
       }),
     ).toBeLessThan(-8500);
+  });
+});
+
+describe('asset history of an investment account', () => {
+  const broker = account('broker', { type: 'investment' as AccountType });
+  const bank = account('bank', { startingBalance: 1000 });
+  const investmentHoldings = [
+    { id: 'gold', accountId: 'broker', currency: 'MYR' } as InvestmentHolding,
+  ];
+  const entry = (overrides: Partial<InvestmentEntry>) =>
+    ({
+      holdingId: 'gold',
+      quantity: 0,
+      fee: 0,
+      cashAmount: null,
+      createdAt: overrides.date,
+      ...overrides,
+    }) as InvestmentEntry;
+  const investmentEntries = [
+    entry({ type: 'buy', date: '2026-02-10', quantity: 1, price: 400, cashAmount: -400 }),
+    entry({ type: 'price', date: '2026-03-05', price: 450 }),
+  ];
+  const paid = tx({
+    type: 'transfer',
+    amount: 400,
+    fromAccountId: 'bank',
+    toAccountId: 'broker',
+    date: '2026-02-10',
+  });
+
+  it('shows what it was worth each month, and buying moves money without making any', () => {
+    const at = (month: string) =>
+      totalFor([bank, broker], [paid], month, { investmentHoldings, investmentEntries });
+    expect(at('2026-01')).toBe(1000);
+    expect(at('2026-02')).toBe(1000);
+    expect(at('2026-03')).toBe(1050);
   });
 });

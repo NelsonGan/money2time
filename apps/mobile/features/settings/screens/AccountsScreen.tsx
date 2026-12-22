@@ -71,6 +71,7 @@ import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults'
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
+import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -1708,7 +1709,11 @@ function AccountEditorSheet({
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  onOpenLogoPicker({ selectedLogoId: logoId, onSelect: setLogoId });
+                  onOpenLogoPicker({
+                    selectedLogoId: logoId,
+                    onSelect: setLogoId,
+                    investing: editedType === 'investment',
+                  });
                 }}
                 className="flex-row items-center gap-3 rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3"
                 accessibilityRole="button"
@@ -2210,9 +2215,11 @@ function AccountEditorSheet({
                 label={
                   editedType === 'loan'
                     ? I18n.t('accounts.loan.balance_owed_label')
-                    : isEdit
-                      ? I18n.t('accounts.current_balance')
-                      : I18n.t('accounts.starting_balance')
+                    : editedType === 'investment'
+                      ? I18n.t('investments.cash_label')
+                      : isEdit
+                        ? I18n.t('accounts.current_balance')
+                        : I18n.t('accounts.starting_balance')
                 }
                 labelAccessory={
                   editedType === 'loan' ? (
@@ -2411,6 +2418,7 @@ export function AccountEditorScreen({
   accountId,
   presetGroupName = null,
   onClose,
+  onCreated,
   onOpenMultiCurrency,
   onOpenLogoPicker,
   onOpenCardDesignPicker,
@@ -2418,6 +2426,8 @@ export function AccountEditorScreen({
   accountId?: string;
   presetGroupName?: string | null;
   onClose: () => void;
+  /** Leaves the editor once an account has been made; `onClose` when left out. */
+  onCreated?: (accountId: string, type: AccountType) => void;
   onOpenMultiCurrency?: () => void;
   onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
   onOpenCardDesignPicker: (session: CardDesignPickerSession) => void;
@@ -2444,9 +2454,10 @@ export function AccountEditorScreen({
   const { checkLimit } = useProGate();
 
   const account = accountId ? (accounts.find((a) => a.id === accountId) ?? null) : null;
-  const currentBalance = account
-    ? (accountBalances.find((b) => b.accountId === account.id)?.balance ?? account.startingBalance)
-    : 0;
+  const accountBalance = accountBalances.find((b) => b.accountId === account?.id);
+  // What an investment account owns is not typed here, only its cash.
+  const currentBalance =
+    accountBalance?.cash ?? accountBalance?.balance ?? account?.startingBalance ?? 0;
 
   const handleSave = useCallback(
     (input: AccountEditorInput) => {
@@ -2501,7 +2512,8 @@ export function AccountEditorScreen({
             currency: input.currency || DEFAULT_CURRENCY,
           });
         }
-        onClose();
+        if (onCreated) onCreated(newAccountId, input.type);
+        else onClose();
         return;
       }
 
@@ -2790,6 +2802,7 @@ export function AccountEditorScreen({
       currentBalance,
       currentMonthWage?.trueHourlyRate,
       onClose,
+      onCreated,
       rateTable,
       settings,
       updateAccount,
@@ -2823,6 +2836,7 @@ export function AccountEditorScreen({
 function accountTypeChipIcon(type: AccountType): string {
   if (type === 'credit') return 'credit-card';
   if (type === 'loan') return 'bill-calendar';
+  if (type === 'investment') return 'investment-chart';
   return 'bank';
 }
 
@@ -2835,6 +2849,7 @@ function accountTypeLabel(type: AccountType): string {
   if (type === 'credit') return String(I18n.t('accounts.type_credit'));
   if (type === 'loan') return String(I18n.t('accounts.type_loan'));
   if (type === 'debit') return String(I18n.t('accounts.type_debit'));
+  if (type === 'investment') return String(I18n.t('accounts.type_investment'));
   return ACCOUNT_TYPE_OPTIONS.find((option) => option.value === type)?.label ?? type;
 }
 
@@ -4190,6 +4205,8 @@ export function AccountsScreen({
     return next;
   }, [balanceMap, convertedBalanceMap, grossLoanIds, loanSummaryByAccountId]);
 
+  const investmentByAccountId = useInvestmentAccounts();
+
   const { total, assetsTotal, debtTotal } = useMemo(() => {
     if (managementOnly) return { total: 0, assetsTotal: 0, debtTotal: 0 };
     let assets = 0;
@@ -5004,6 +5021,7 @@ export function AccountsScreen({
             convertedBalanceMap={pageConvertedBalanceMap}
             creditSummaryByAccountId={creditSummaryByAccountId}
             loanSummaryByAccountId={loanSummaryByAccountId}
+            investmentByAccountId={investmentByAccountId}
             scrollViewRef={accountsOverviewScrollRef}
             settings={settings}
             trueHourlyRate={trueHourlyRate}

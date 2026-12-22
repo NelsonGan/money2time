@@ -1,0 +1,298 @@
+import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, TrendingUp } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  Button,
+  SETTINGS_HORIZONTAL_PADDING,
+  SettingsHeader,
+  SettingsPageLayout,
+  Text,
+} from '~/components/ui';
+import { spacing } from '~/constants/designSystem';
+import { useApp } from '~/context/AppContext';
+import { GainPill } from '~/features/investments/components/GainPill';
+import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
+import { PriceChart } from '~/features/investments/components/PriceChart';
+import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
+import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
+import {
+  holdingPosition,
+  sortInvestmentEntries,
+  tradeTotal,
+} from '~/features/investments/lib/investmentMath';
+import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
+import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
+import type { InvestmentEntry, InvestmentEntryType } from '~/types';
+import { formatAmount, formatShortDate } from '~/utils/formatters';
+
+interface InvestmentDetailScreenProps {
+  holdingId: string;
+  onClose: () => void;
+  onEdit: () => void;
+  /** Record a new entry, or open one from the history (`entryId`). */
+  onOpenEntry: (type: InvestmentEntryType, entryId?: string) => void;
+  /** Fill in what it was worth on earlier days. */
+  onAddPastPrices: () => void;
+}
+
+/** One holding: its worth, how its price moved, and every buy, sale and price. */
+export function InvestmentDetailScreen({
+  holdingId,
+  onClose,
+  onEdit,
+  onOpenEntry,
+  onAddPastPrices,
+}: InvestmentDetailScreenProps) {
+  const { settings, currentMonthWage, isLoading } = useApp();
+  const themeColors = useThemeColors();
+  const insets = useSafeAreaInsets();
+
+  const found = useHolding(holdingId);
+
+  useDismissWhenMissing(found == null && !isLoading, onClose);
+
+  const history = useMemo(() => (found ? sortInvestmentEntries(found.item.entries) : []), [found]);
+  // The last price of each day, or the worth of something with no price.
+  const prices = useMemo(() => {
+    if (!found) return [];
+    const { holding, entries } = found.item;
+    return [...new Set(history.map((entry) => entry.date))].map((date) => {
+      const { price, value } = holdingPosition(holding, entries, date);
+      return { date, price: holding.unit === 'value' ? value : price };
+    });
+  }, [found, history]);
+  if (!found) return <SettingsPageLayout>{null}</SettingsPageLayout>;
+
+  const {
+    view: { account },
+    item,
+  } = found;
+  const { holding, position } = item;
+  const byValue = holding.unit === 'value';
+  const money = (amount: number, currencyCode: string, showSign = false) =>
+    formatAmount(amount, settings, {
+      showSign,
+      currencyCode,
+      trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
+    });
+
+  const figures: { label: string; value: string }[] = byValue
+    ? [
+        { label: 'investments.invested', value: money(position.invested, holding.currency) },
+        {
+          label: 'investments.last_updated',
+          value: position.priceDate ? formatShortDate(position.priceDate, settings.locale) : '-',
+        },
+      ]
+    : [
+        { label: 'investments.units', value: formatQuantity(position.quantity, holding) },
+        {
+          label: 'investments.last_price',
+          value: formatUnitPrice(position.price, holding.currency),
+        },
+        {
+          label: 'investments.average_cost',
+          value: formatUnitPrice(position.averageCost, holding.currency),
+        },
+        { label: 'investments.invested', value: money(position.invested, holding.currency) },
+      ];
+  if (position.realisedGain !== 0) {
+    figures.push({
+      label: 'investments.realised',
+      value: money(position.realisedGain, holding.currency, true),
+    });
+  }
+
+  const describe = (entry: InvestmentEntry): { title: string; amount: string } => {
+    if (entry.type === 'price') {
+      return {
+        title: String(I18n.t(byValue ? 'investments.value_updated' : 'investments.price_updated')),
+        amount: byValue
+          ? money(entry.price, holding.currency)
+          : formatUnitPrice(entry.price, holding.currency),
+      };
+    }
+    const bought = entry.type === 'buy';
+    const total = money(tradeTotal({ ...entry, type: bought ? 'buy' : 'sell' }), holding.currency);
+    if (byValue) {
+      return {
+        title: String(I18n.t(bought ? 'investments.money_added' : 'investments.money_taken')),
+        amount: total,
+      };
+    }
+    return {
+      title: String(
+        I18n.t(bought ? 'investments.bought_units' : 'investments.sold_units', {
+          quantity: formatQuantity(entry.quantity, holding),
+        }),
+      ),
+      amount: total,
+    };
+  };
+
+  const act = (type: InvestmentEntryType, entryId?: string) => {
+    void triggerHaptic('selection');
+    onOpenEntry(type, entryId);
+  };
+
+  return (
+    <SettingsPageLayout>
+      <SettingsHeader
+        className="px-5 pt-5 pb-3"
+        onBack={onClose}
+        title={holding.name}
+        rightAccessory={
+          <Pressable
+            onPress={onEdit}
+            hitSlop={8}
+            className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('investments.edit')}
+          >
+            <Pencil size={18} color={themeColors.textMuted} />
+          </Pressable>
+        }
+      />
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
+          paddingBottom: insets.bottom + spacing.xl,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="items-center">
+          <InvestmentLogo logoId={holding.logoId} kind={holding.kind} size={64} />
+          <Text variant="title" className="mt-3" adjustsFontSizeToFit numberOfLines={1}>
+            {money(item.value, account.currency)}
+          </Text>
+          {holding.currency !== account.currency ? (
+            <Text variant="caption" tone="muted" className="mt-0.5">
+              {money(position.value, holding.currency)}
+            </Text>
+          ) : null}
+          {position.quantity > 0 ? (
+            <View className="mt-2.5">
+              <GainPill
+                amount={money(item.gain, account.currency, true)}
+                ratio={position.gainRatio}
+              />
+            </View>
+          ) : null}
+        </View>
+
+        {prices.length > 1 ? (
+          <View className="mt-5">
+            <PriceChart points={prices} locale={settings.locale} />
+          </View>
+        ) : null}
+
+        <View className="mt-5 flex-row flex-wrap rounded-[20px] border border-border/40 bg-card">
+          {figures.map(({ label, value }, index) => (
+            <View
+              key={label}
+              className={`px-4 py-3.5 ${index % 2 === 1 ? 'border-l border-border/30' : ''} ${index > 1 ? 'border-t border-border/30' : ''}`}
+              style={{ width: '50%' }}
+            >
+              <Text variant="label" tone="muted" numberOfLines={1}>
+                {I18n.t(label)}
+              </Text>
+              <Text variant="mono" className="mt-1.5" adjustsFontSizeToFit numberOfLines={1}>
+                {value}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        <View className="mt-5 flex-row gap-2.5">
+          <Button variant="secondary" className="h-[48px] flex-1 px-2" onPress={() => act('buy')}>
+            <Text numberOfLines={1}>
+              {I18n.t(byValue ? 'investments.add_money' : 'investments.buy')}
+            </Text>
+          </Button>
+          <Button
+            variant="secondary"
+            className="h-[48px] flex-1 px-2"
+            onPress={() => act('sell')}
+            disabled={position.quantity <= 0}
+          >
+            <Text numberOfLines={1}>
+              {I18n.t(byValue ? 'investments.take_out' : 'investments.sell')}
+            </Text>
+          </Button>
+        </View>
+        <Button
+          className="mt-2.5 h-[50px]"
+          onPress={() => act('price')}
+          disabled={position.quantity <= 0}
+        >
+          <Text numberOfLines={1}>
+            {I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')}
+          </Text>
+        </Button>
+
+        <View className="mb-2 mt-6 min-h-9 flex-row items-center justify-between gap-3 px-1">
+          <Text variant="label" tone="muted">
+            {I18n.t('investments.history')}
+          </Text>
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onAddPastPrices();
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            className="shrink flex-row items-center gap-1 rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
+          >
+            <Plus size={14} strokeWidth={2.6} color={themeColors.primary} />
+            <Text variant="caption" tone="primary" numberOfLines={1}>
+              {I18n.t('investments.past_prices')}
+            </Text>
+          </Pressable>
+        </View>
+        <View className="overflow-hidden rounded-[20px] border border-border/40 bg-card">
+          {[...history].reverse().map((entry, index) => {
+            const { title, amount } = describe(entry);
+            const Icon =
+              entry.type === 'price'
+                ? TrendingUp
+                : entry.type === 'buy'
+                  ? ArrowDownLeft
+                  : ArrowUpRight;
+            return (
+              <Pressable
+                key={entry.id}
+                onPress={() => act(entry.type, entry.id)}
+                accessibilityRole="button"
+                className={`flex-row items-center gap-3 px-4 py-3 active:bg-secondary/40 ${index > 0 ? 'border-t border-border/30' : ''}`}
+              >
+                <View
+                  className={`h-9 w-9 items-center justify-center rounded-full ${entry.type === 'price' ? 'bg-primary/10' : 'bg-secondary/60'}`}
+                >
+                  <Icon
+                    size={17}
+                    color={entry.type === 'price' ? themeColors.primary : themeColors.textMuted}
+                  />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <Text variant="bodyStrong" className="text-[15px]" numberOfLines={1}>
+                    {title}
+                  </Text>
+                  <Text variant="caption" tone="muted">
+                    {formatShortDate(entry.date, settings.locale)}
+                  </Text>
+                </View>
+                <Text variant="mono" className="text-[15px]">
+                  {amount}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </SettingsPageLayout>
+  );
+}

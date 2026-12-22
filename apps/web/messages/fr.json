@@ -1366,7 +1366,24 @@
       "statementDays": "Relevé le jour {statement}, échéance le jour {due}",
       "statementDaysAfter": "Relevé le {statement} du mois, échéance {days} jours plus tard",
       "activity": "Activité",
-      "empty": "Aucun compte pour l'instant"
+      "empty": "Aucun compte pour l'instant",
+      "investment": {
+        "holdings": "Positions",
+        "invested": "Investi",
+        "gain": "Gain",
+        "cash": "Liquidités",
+        "kinds": {
+          "stock": "Actions",
+          "etf": "ETF",
+          "crypto": "Crypto",
+          "metal": "Or et argent",
+          "fund": "Fonds",
+          "retirement": "Retraite",
+          "bond": "Obligations et dépôts",
+          "property": "Immobilier",
+          "other": "Autre"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimoine net",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Art abstrait",
         "genre_anime": "Anime",
         "genre_retro": "Rétro",
-        "genre_cute": "Mignon"
+        "genre_cute": "Mignon",
+        "investmentNote": "Ses liquidités, positions et prix se gèrent dans l’app. Vous pouvez modifier le reste ici."
       },
       "album": {
         "createTitle": "Nouvel album",

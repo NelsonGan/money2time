@@ -1366,7 +1366,24 @@
       "statementDays": "Penyata pada hari ke-{statement}, perlu dibayar pada hari ke-{due}",
       "statementDaysAfter": "Penyata pada hari {statement}, perlu dibayar {days} hari kemudian",
       "activity": "Aktiviti",
-      "empty": "Belum ada akaun"
+      "empty": "Belum ada akaun",
+      "investment": {
+        "holdings": "Pegangan",
+        "invested": "Dilaburkan",
+        "gain": "Untung",
+        "cash": "Tunai",
+        "kinds": {
+          "stock": "Saham",
+          "etf": "ETF",
+          "crypto": "Kripto",
+          "metal": "Emas & perak",
+          "fund": "Dana",
+          "retirement": "Persaraan",
+          "bond": "Bon & deposit",
+          "property": "Hartanah",
+          "other": "Lain-lain"
+        }
+      }
     },
     "netWorth": {
       "now": "Aset bersih",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Seni abstrak",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Comel"
+        "genre_cute": "Comel",
+        "investmentNote": "Tunai, pegangan dan harganya diurus dalam aplikasi. Yang lain boleh ditukar di sini."
       },
       "album": {
         "createTitle": "Album Baharu",

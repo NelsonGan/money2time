@@ -34,6 +34,7 @@ import {
   type TransactionRelationLookups,
   transactionRelations,
 } from './mappers';
+import { forgetDeletedTradeTransfers } from './tradeTransfers';
 import { transactionSplitsRepository } from './transactionSplitsRepository';
 
 /**
@@ -899,6 +900,7 @@ class TransactionsRepository {
         )
         .run();
     }
+    forgetDeletedTradeTransfers(now);
   }
 
   /** Moves every non-deleted transaction in `fromCategoryIds` to `toCategoryId`. */

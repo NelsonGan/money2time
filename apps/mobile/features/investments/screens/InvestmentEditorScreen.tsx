@@ -1,0 +1,390 @@
+import { ChevronRight, Trash2 } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Alert, Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import {
+  CurrencyPickerSheet,
+  FormScrollView,
+  Input,
+  SelectField,
+  SettingsActionBar,
+  SettingsHeader,
+  Text,
+  useFormValidation,
+} from '~/components/ui';
+import { INVESTMENT_ASSETS, INVESTMENT_KIND_UNITS } from '~/constants/investmentAssets';
+import { useApp } from '~/context/AppContext';
+import {
+  MoneyAccountField,
+  PastDateField,
+} from '~/features/investments/components/InvestmentFields';
+import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
+import {
+  KEYBOARD_FOOTER_OFFSET,
+  KeyboardFooter,
+} from '~/features/investments/components/KeyboardFooter';
+import { parseDecimal } from '~/features/investments/lib/investmentFormat';
+import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
+import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
+import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
+import {
+  type Account,
+  INVESTMENT_KINDS,
+  type InvestmentHolding,
+  type InvestmentKind,
+  type InvestmentUnit,
+} from '~/types';
+import { cn } from '~/utils';
+import { currencySymbolForCode, resolveRate } from '~/utils/currency';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
+
+const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
+
+interface InvestmentEditorScreenProps {
+  /** Adding: the account it goes in, and what was picked or typed. */
+  accountId?: string;
+  assetId?: string;
+  name?: string;
+  /** Editing: the holding whose details change. */
+  holdingId?: string;
+  onClose: () => void;
+  onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
+}
+
+export function InvestmentEditorScreen(props: InvestmentEditorScreenProps) {
+  const { accounts, investmentHoldings, isLoading } = useApp();
+  const holding = investmentHoldings.find((item) => item.id === props.holdingId) ?? null;
+  const account = accounts.find((item) => item.id === (holding?.accountId ?? props.accountId));
+  const missing = !account || (props.holdingId !== undefined && !holding);
+  useDismissWhenMissing(missing && !isLoading, props.onClose);
+  if (!account || missing) return null;
+  return <EditorForm {...props} account={account} holding={holding} />;
+}
+
+/** Adds a holding with what is owned of it, or edits what it is called and looks like. */
+function EditorForm({
+  assetId,
+  name: typedName,
+  account,
+  holding,
+  onClose,
+  onOpenLogoPicker,
+}: InvestmentEditorScreenProps & { account: Account; holding: InvestmentHolding | null }) {
+  const { settings, fxCurrencies, rateTable, addInvestment, updateInvestment, deleteInvestment } =
+    useApp();
+  const themeColors = useThemeColors();
+  const form = useFormValidation();
+  const asset = useMemo(() => INVESTMENT_ASSETS.find((item) => item.id === assetId), [assetId]);
+  const start = holding ?? asset;
+
+  const [name, setName] = useState(start?.name ?? typedName ?? '');
+  const [symbol, setSymbol] = useState(start?.symbol ?? '');
+  const [logoId, setLogoId] = useState<string | null>(start?.logoId ?? null);
+  const [kind, setKind] = useState<InvestmentKind>(start?.kind ?? 'stock');
+  const [unit, setUnit] = useState<InvestmentUnit>(
+    holding?.unit ?? INVESTMENT_KIND_UNITS[kind][0]!,
+  );
+  const [currency, setCurrency] = useState(() => {
+    // The market's own currency, unless there is no rate to bring it home with.
+    const usual = asset?.currency ?? account.currency;
+    return resolveRate(usual, account.currency, rateTable) === null ? account.currency : usual;
+  });
+  const [quantity, setQuantity] = useState('');
+  const [cost, setCost] = useState('');
+  const [worth, setWorth] = useState('');
+  const [date, setDate] = useState(dayKeyFromDateLocal(new Date()));
+  const [moneyAccountId, setMoneyAccountId] = useState<string | null>(null);
+  const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+
+  const byValue = unit === 'value';
+  // Picked from the list, its name and kind are known; there is no need to ask.
+  const asksWhat = holding !== null || !asset;
+  const hasSymbol = kind === 'stock' || kind === 'etf' || kind === 'crypto';
+  const units = INVESTMENT_KIND_UNITS[kind];
+
+  const typedQuantity = parseDecimal(quantity);
+  const typedWorth = parseDecimal(worth);
+  // Left out, what it cost is what it is worth: a purchase made today.
+  const typedCost = cost.trim() ? parseDecimal(cost) : typedWorth;
+  const amountError = (value: number | null, text: string) =>
+    value === null
+      ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
+      : value <= 0 && I18n.t('form_errors.amount_positive');
+  const errors = {
+    name: !name.trim() && I18n.t('form_errors.name_required'),
+    ...(holding
+      ? {}
+      : {
+          quantity: !byValue && amountError(typedQuantity, quantity),
+          worth: amountError(typedWorth, worth),
+          // Free shares cost nothing, so zero is fine for something counted.
+          cost:
+            cost.trim() &&
+            (typedCost === null || typedCost < 0 || (byValue && typedCost === 0)) &&
+            I18n.t('form_errors.amount_invalid'),
+        }),
+  };
+
+  const handleKindChange = (next: InvestmentKind) => {
+    setKind(next);
+    if (!INVESTMENT_KIND_UNITS[next].includes(unit)) setUnit(INVESTMENT_KIND_UNITS[next][0]!);
+  };
+
+  const handleSave = () => {
+    if (!form.validate(errors)) return;
+    const details = {
+      kind,
+      name: name.trim(),
+      symbol: hasSymbol || kind === asset?.kind ? symbol.trim() || null : null,
+      logoId,
+    };
+    if (holding) {
+      updateInvestment(holding.id, details);
+      onClose();
+      return;
+    }
+    if (typedWorth === null || typedCost === null) return;
+    // Tracked by its worth, it holds the money put in, then what that came to.
+    const trade = byValue
+      ? { quantity: typedCost, price: 1 }
+      : { quantity: typedQuantity ?? 0, price: typedCost };
+    addInvestment(
+      { ...details, accountId: account.id, unit, currency },
+      { ...trade, type: 'buy', date, fee: 0, currency, moneyAccountId },
+      // A purchase made today at today's price already says what it is worth.
+      typedWorth === typedCost && date === dayKeyFromDateLocal(new Date()) ? null : typedWorth,
+    );
+    void triggerHaptic('success');
+    onClose();
+  };
+
+  const handleDelete = () => {
+    if (!holding) return;
+    Alert.alert(I18n.t('investments.delete_title'), I18n.t('investments.delete_message'), [
+      { text: I18n.t('common.cancel'), style: 'cancel' },
+      {
+        text: I18n.t('common.delete'),
+        style: 'destructive',
+        onPress: () => {
+          void triggerHaptic('warning');
+          deleteInvestment(holding.id);
+          onClose();
+        },
+      },
+    ]);
+  };
+
+  const currencySymbol = currencySymbolForCode(currency);
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <SettingsHeader
+        className="px-5 pt-5 pb-3"
+        onBack={onClose}
+        title={holding ? I18n.t('investments.edit') : (asset?.name ?? I18n.t('investments.add'))}
+        rightAccessory={
+          holding ? (
+            <Pressable
+              onPress={handleDelete}
+              hitSlop={8}
+              className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('common.delete')}
+            >
+              <Trash2 size={18} color={themeColors.coral} />
+            </Pressable>
+          ) : undefined
+        }
+      />
+      <FormScrollView
+        form={form}
+        bottomOffset={KEYBOARD_FOOTER_OFFSET}
+        contentContainerStyle={SCROLL_CONTENT}
+      >
+        <View className="gap-4">
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onOpenLogoPicker({ selectedLogoId: logoId, onSelect: setLogoId, investing: true });
+            }}
+            className="items-center gap-2"
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('accounts.logo.label')}
+          >
+            <InvestmentLogo logoId={logoId} kind={kind} size={72} />
+            <Text variant="caption" tone="primary">
+              {I18n.t('investments.change_logo')}
+            </Text>
+          </Pressable>
+
+          {asksWhat ? (
+            <>
+              <Input
+                ref={form.field('name')}
+                label={I18n.t('investments.name')}
+                required
+                error={form.errorFor(errors.name)}
+                value={name}
+                onChangeText={setName}
+              />
+              <SelectField
+                label={String(I18n.t('investments.type'))}
+                value={kind}
+                onChange={(next) => handleKindChange(next as InvestmentKind)}
+                options={INVESTMENT_KINDS.map((option) => ({
+                  value: option,
+                  label: String(I18n.t(`investments.kind.${option}`)),
+                  icon: <InvestmentLogo logoId={null} kind={option} size={26} />,
+                }))}
+                optionsLayout="list"
+              />
+              {hasSymbol ? (
+                <Input
+                  label={I18n.t('investments.symbol')}
+                  value={symbol}
+                  onChangeText={setSymbol}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  placeholder={kind === 'crypto' ? 'BTC' : 'AAPL'}
+                />
+              ) : null}
+            </>
+          ) : null}
+
+          {holding ? null : (
+            <>
+              {units.length > 1 ? (
+                <View>
+                  <Text variant="label" tone="muted" className="mb-2.5 px-1">
+                    {I18n.t('investments.track_by')}
+                  </Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {units.map((option) => {
+                      const selected = option === unit;
+                      return (
+                        <Pressable
+                          key={option}
+                          onPress={() => {
+                            void triggerHaptic('selection');
+                            setUnit(option);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected }}
+                          className={cn(
+                            'rounded-full border px-4 py-2.5',
+                            selected
+                              ? 'border-primary/50 bg-primary/15'
+                              : 'border-border/40 bg-card',
+                          )}
+                        >
+                          <Text variant="caption" tone={selected ? 'primary' : 'muted'}>
+                            {I18n.t(`investments.unit.${option}`)}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              ) : null}
+              <View className="flex-row gap-3">
+                <View className="flex-1">
+                  {byValue ? (
+                    <Input
+                      ref={form.field('worth')}
+                      label={I18n.t('investments.worth_now')}
+                      required
+                      error={form.errorFor(errors.worth)}
+                      variant="currency"
+                      currencySymbol={currencySymbol}
+                      value={worth}
+                      onChangeText={setWorth}
+                      placeholder="0.00"
+                    />
+                  ) : (
+                    <Input
+                      ref={form.field('quantity')}
+                      label={I18n.t(`investments.unit.${unit}`)}
+                      required
+                      error={form.errorFor(errors.quantity)}
+                      variant="numeric"
+                      value={quantity}
+                      onChangeText={setQuantity}
+                      placeholder="0"
+                    />
+                  )}
+                </View>
+                <View className="w-[110px]">
+                  <Text variant="label" tone="muted" className="mb-2.5 px-1">
+                    {I18n.t('accounts.currency')}
+                  </Text>
+                  <Pressable
+                    onPress={() => setShowCurrencyPicker(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${I18n.t('accounts.currency')}, ${currency}`}
+                    className="h-[54px] flex-row items-center justify-between rounded-[22px] border border-border/30 bg-card px-4"
+                  >
+                    <Text variant="body">{currency}</Text>
+                    <ChevronRight size={16} color={themeColors.textMuted} />
+                  </Pressable>
+                </View>
+              </View>
+              {byValue ? null : (
+                <Input
+                  ref={form.field('worth')}
+                  label={I18n.t('investments.price_now')}
+                  required
+                  error={form.errorFor(errors.worth)}
+                  variant="currency"
+                  currencySymbol={currencySymbol}
+                  value={worth}
+                  onChangeText={setWorth}
+                  placeholder="0.00"
+                />
+              )}
+              <Input
+                ref={form.field('cost')}
+                label={I18n.t(byValue ? 'investments.money_put_in' : 'investments.average_cost')}
+                error={form.errorFor(errors.cost)}
+                variant="currency"
+                currencySymbol={currencySymbol}
+                value={cost}
+                onChangeText={setCost}
+                placeholder={worth.trim() || '0.00'}
+              />
+              <PastDateField value={date} onChange={setDate} />
+              <MoneyAccountField
+                account={account}
+                type="buy"
+                value={moneyAccountId}
+                onChange={setMoneyAccountId}
+              />
+            </>
+          )}
+        </View>
+      </FormScrollView>
+      <KeyboardFooter>
+        <SettingsActionBar onCancel={onClose} onSave={handleSave} />
+      </KeyboardFooter>
+      <CurrencyPickerSheet
+        visible={showCurrencyPicker}
+        onClose={() => setShowCurrencyPicker(false)}
+        onSelect={(code) => {
+          setCurrency(code);
+          setShowCurrencyPicker(false);
+        }}
+        selectedCode={currency}
+        restrictToCodes={[
+          ...new Set([
+            account.currency,
+            settings.currencyCode,
+            ...(asset?.currency ? [asset.currency] : []),
+            ...fxCurrencies,
+          ]),
+        ]}
+        title={String(I18n.t('accounts.currency'))}
+      />
+    </SafeAreaView>
+  );
+}

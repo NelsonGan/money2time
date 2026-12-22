@@ -26,6 +26,8 @@ import type {
   BudgetTemplateRow,
   CategoryRow,
   ExchangeRateRow,
+  InvestmentEntryRow,
+  InvestmentHoldingRow,
   ItemRow,
   LedgerRow,
   MonthlyBudgetCategoryRow,
@@ -59,6 +61,8 @@ import type {
   ExchangeRate,
   ExchangeRateSource,
   IconStyle,
+  InvestmentEntry,
+  InvestmentHolding,
   Item,
   Ledger,
   LoanRateChange,
@@ -83,7 +87,7 @@ import type {
   UserSettings,
   WeekStartsOn,
 } from '~/types';
-import { NO_TRANSACTION_LOCATION } from '~/types';
+import { INVESTMENT_KINDS, INVESTMENT_UNITS, NO_TRANSACTION_LOCATION } from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
 import { assetRefsInColumnValue } from '~/utils/receiptList';
 import { isAnchorDay } from '~/utils/recurringRules';
@@ -94,6 +98,7 @@ function asAccountType(value: string): Account['type'] {
     case 'credit':
     case 'goal':
     case 'loan':
+    case 'investment':
       return value;
     // Backward compatibility for old persisted values. Note 'savings' is a
     // legacy import string that folds to debit; the savings-goal type uses
@@ -301,6 +306,24 @@ export function toAccount(row: AccountRow): Account {
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
   };
+}
+
+function oneOf<T extends string>(options: readonly T[], value: string, fallback: T): T {
+  return (options as readonly string[]).includes(value) ? (value as T) : fallback;
+}
+
+export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHolding {
+  const { ledgerId: _ledgerId, ...holding } = row;
+  return {
+    ...holding,
+    // A kind or unit from a newer app version still lists and counts.
+    kind: oneOf(INVESTMENT_KINDS, row.kind, 'other'),
+    unit: oneOf(INVESTMENT_UNITS, row.unit, 'unit'),
+  };
+}
+
+export function toInvestmentEntry(row: InvestmentEntryRow): InvestmentEntry {
+  return { ...row, type: oneOf(['buy', 'sell', 'price'], row.type, 'price') };
 }
 
 export function toAlbum(row: AlbumRow): Album {

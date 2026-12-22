@@ -1366,7 +1366,24 @@
       "statementDays": "账单日为 {statement} 日，还款日为 {due} 日",
       "statementDaysAfter": "每月 {statement} 日出账单，{days} 天后到期",
       "activity": "动态",
-      "empty": "还没有账户"
+      "empty": "还没有账户",
+      "investment": {
+        "holdings": "持仓",
+        "invested": "投入",
+        "gain": "收益",
+        "cash": "现金",
+        "kinds": {
+          "stock": "股票",
+          "etf": "ETF",
+          "crypto": "加密货币",
+          "metal": "黄金和白银",
+          "fund": "基金",
+          "retirement": "退休金",
+          "bond": "债券和存款",
+          "property": "房产",
+          "other": "其他"
+        }
+      }
     },
     "netWorth": {
       "now": "净资产",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "抽象艺术",
         "genre_anime": "动漫",
         "genre_retro": "复古",
-        "genre_cute": "可爱"
+        "genre_cute": "可爱",
+        "investmentNote": "现金、持仓和价格在应用中管理。其他内容可在此修改。"
       },
       "album": {
         "createTitle": "新建相册",

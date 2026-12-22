@@ -3,6 +3,7 @@ import {
   type AccountBalanceParts,
   computeAccountBalance,
   getNetAssetContribution,
+  isEverydayAccount,
   isLiabilityAccountType,
 } from '~/utils/accountBalances';
 
@@ -109,5 +110,14 @@ describe('computeAccountBalance', () => {
     // the stored figure is the debt itself.
     expect(computeAccountBalance(parts('debit', { adjustments: 25 }))).toBe(25);
     expect(computeAccountBalance(parts('loan', { adjustments: 25 }))).toBe(25);
+  });
+});
+
+describe('isEverydayAccount', () => {
+  it('leaves out what is fed by transfers', () => {
+    const everyday = (['debit', 'credit', 'goal', 'loan', 'investment'] as const).filter((type) =>
+      isEverydayAccount({ type }),
+    );
+    expect(everyday).toEqual(['debit', 'credit']);
   });
 });

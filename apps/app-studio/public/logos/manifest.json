@@ -537,6 +537,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Hata",
+          "slug": "hata",
+          "domain": "hata.io",
+          "file": "hata.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Hong Leong Bank",
           "slug": "hong-leong-bank",
           "domain": "hongleongbank.com.my",
@@ -584,6 +591,13 @@
           "domain": "pbebank.com",
           "file": "public-bank.png",
           "logoType": "manual"
+        },
+        {
+          "name": "Public Gold",
+          "slug": "public-gold",
+          "domain": "publicgold.com.my",
+          "file": "public-gold.png",
+          "logoType": "icon"
         },
         {
           "name": "Rakuten Trade",
@@ -639,6 +653,20 @@
           "slug": "uob-malaysia",
           "domain": "uobgroup.com",
           "file": "uob-malaysia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Versa",
+          "slug": "versa",
+          "domain": "versa.com.my",
+          "file": "versa.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Wahed",
+          "slug": "wahed",
+          "domain": "wahedinvest.com",
+          "file": "wahed.png",
           "logoType": "icon"
         }
       ]
@@ -3279,6 +3307,13 @@
           "logoType": "icon"
         },
         {
+          "name": "BullionVault",
+          "slug": "bullionvault",
+          "domain": "bullionvault.com",
+          "file": "bullionvault.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Bybit",
           "slug": "bybit",
           "domain": "bybit.com",
@@ -3297,6 +3332,13 @@
           "slug": "cryptocom",
           "domain": "crypto.com",
           "file": "cryptocom.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "DEGIRO",
+          "slug": "degiro",
+          "domain": "degiro.com",
+          "file": "degiro.png",
           "logoType": "icon"
         },
         {
@@ -3356,10 +3398,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Ledger",
+          "slug": "ledger",
+          "domain": "ledger.com",
+          "file": "ledger.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Longbridge",
+          "slug": "longbridge",
+          "domain": "longbridge.com",
+          "file": "longbridge.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Mastercard",
           "slug": "mastercard",
           "domain": "mastercard.com",
           "file": "mastercard.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MetaMask",
+          "slug": "metamask",
+          "domain": "metamask.io",
+          "file": "metamask.png",
           "logoType": "icon"
         },
         {
@@ -3409,6 +3472,13 @@
           "slug": "paypal",
           "domain": "paypal.com",
           "file": "paypal.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Phantom",
+          "slug": "phantom",
+          "domain": "phantom.app",
+          "file": "phantom.png",
           "logoType": "icon"
         },
         {
@@ -3465,6 +3535,20 @@
           "slug": "trading-212",
           "domain": "trading212.com",
           "file": "trading-212.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Trezor",
+          "slug": "trezor",
+          "domain": "trezor.io",
+          "file": "trezor.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Trust Wallet",
+          "slug": "trust-wallet",
+          "domain": "trustwallet.com",
+          "file": "trust-wallet.png",
           "logoType": "icon"
         },
         {
@@ -3541,6 +3625,13 @@
           "slug": "coinhako",
           "domain": "coinhako.com",
           "file": "coinhako.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CPF Board",
+          "slug": "cpf-board",
+          "domain": "cpf.gov.sg",
+          "file": "cpf-board.png",
           "logoType": "icon"
         },
         {

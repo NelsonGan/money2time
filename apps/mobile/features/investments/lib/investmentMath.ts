@@ -1,0 +1,260 @@
+import type { InvestmentEntry, InvestmentHolding, InvestmentKind } from '~/types';
+import { normalizeMoneyAmount } from '~/utils/formatters';
+
+/** Below this many units, what is left is float noise from selling everything. */
+const UNIT_EPSILON = 1e-9;
+
+type PositionEntry = Pick<
+  InvestmentEntry,
+  'type' | 'date' | 'quantity' | 'price' | 'fee' | 'cashAmount' | 'createdAt'
+>;
+
+/** What a holding amounts to on a day, in the holding's own currency. */
+export interface HoldingPosition {
+  quantity: number;
+  /** What the units still held cost, fees included. */
+  invested: number;
+  /** `invested` per unit; 0 with nothing held. */
+  averageCost: number;
+  /** What one unit was last known to be worth, and the day that was. */
+  price: number;
+  priceDate: string | null;
+  value: number;
+  /** `value` over `invested`. */
+  gain: number;
+  /** `gain` as a share of `invested`; null when the units cost nothing. */
+  gainRatio: number | null;
+  /** Gain already taken by selling, after fees. */
+  realisedGain: number;
+  /** What the trades did to the account's cash, in the ACCOUNT's currency. */
+  cashDelta: number;
+}
+
+/**
+ * Oldest first. Entries of one day keep the order they were recorded in, and
+ * a price recorded with a trade (both saved in the same instant when a holding
+ * is added) comes after it.
+ */
+export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly T[]): T[] {
+  const rank = (entry: T) => (entry.type === 'price' ? 1 : 0);
+  return [...entries].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || rank(a) - rank(b),
+  );
+}
+
+/**
+ * Walks a holding's history up to and including `untilDay` (all of it when
+ * left out). Cost is the average-cost method: a sale takes its share of the
+ * cost with it, so what is left keeps the same cost per unit. A trade is also
+ * a price seen that day, so a purchase never shows a gain of its own.
+ *
+ * Something with no unit to count (`unit: 'value'`, a robo-advisor or a house)
+ * holds money instead: trades move amounts at a price of 1, and a `price` is
+ * the whole of what it was worth that day. What the user typed is what is
+ * stored, so correcting or back-dating a deposit never changes a worth typed
+ * for a later day.
+ *
+ * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the assistant's
+ * tools (cloud-sync/src/mcp/investments.ts) keep the same walk.
+ */
+export function holdingPosition(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+  untilDay?: string,
+): HoldingPosition {
+  const byWorth = holding.unit === 'value';
+  let quantity = 0;
+  let invested = 0;
+  let price = 0;
+  let priceDate: string | null = null;
+  let realisedGain = 0;
+  let cashDelta = 0;
+
+  for (const entry of sortInvestmentEntries(entries)) {
+    if (untilDay !== undefined && entry.date > untilDay) break;
+    if (entry.type === 'buy') {
+      quantity += entry.quantity;
+      invested += entry.quantity * entry.price + entry.fee;
+    } else if (entry.type === 'sell') {
+      // More sold than held (a purchase deleted since) sells what there is.
+      const sold = Math.min(entry.quantity, quantity);
+      const cost = quantity > 0 ? (invested * sold) / quantity : 0;
+      realisedGain += sold * entry.price - entry.fee - cost;
+      quantity -= sold;
+      invested -= cost;
+      if (quantity < UNIT_EPSILON) {
+        quantity = 0;
+        invested = 0;
+      }
+    } else if (byWorth) {
+      quantity = entry.price;
+    }
+    price = byWorth ? 1 : entry.price;
+    priceDate = entry.date;
+    cashDelta += entry.cashAmount ?? 0;
+  }
+
+  const averageCost = quantity > 0 ? invested / quantity : 0;
+  const value = normalizeMoneyAmount(quantity * price);
+  invested = normalizeMoneyAmount(invested);
+  const gain = normalizeMoneyAmount(value - invested);
+  return {
+    quantity,
+    invested,
+    averageCost,
+    price,
+    priceDate,
+    value,
+    gain,
+    gainRatio: invested > 0 ? gain / invested : null,
+    realisedGain: normalizeMoneyAmount(realisedGain),
+    cashDelta,
+  };
+}
+
+/**
+ * The holding just before one line of its history: what a purchase, a sale or
+ * a worth is applied to. A new line goes after everything on its day; one
+ * being corrected (`entry`) keeps its place among them, so it is not measured
+ * against what was recorded after it.
+ */
+export function positionBefore<T extends PositionEntry & { id: string }>(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly T[],
+  date: string,
+  entry: T | null,
+): HoldingPosition {
+  if (!entry) return holdingPosition(holding, entries, date);
+  const moved = { ...entry, date };
+  const ordered = sortInvestmentEntries([...entries.filter(({ id }) => id !== entry.id), moved]);
+  return holdingPosition(holding, ordered.slice(0, ordered.indexOf(moved)));
+}
+
+/** Converts between currencies, giving the amount back as it is without a rate. */
+export type ConvertAmount = (amount: number, from: string, to: string) => number;
+
+type AccountHolding = Pick<InvestmentHolding, 'id' | 'accountId' | 'currency' | 'unit'>;
+
+/** An investment account's holdings added up, in the account's currency. */
+export interface InvestmentTotals {
+  /** What the holdings are worth. */
+  value: number;
+  invested: number;
+  gain: number;
+  gainRatio: number | null;
+  /** What the trades did to the cash its transactions add up to. */
+  cashDelta: number;
+}
+
+/**
+ * An investment account's balance is the cash its transactions add up to,
+ * plus `cashDelta`, plus `value`. Foreign holdings convert at today's rates in
+ * every month, as the rest of Asset History does.
+ */
+export function investmentTotals(
+  account: { id: string; currency: string },
+  holdings: readonly AccountHolding[],
+  entriesByHolding: ReadonlyMap<string, readonly PositionEntry[]>,
+  convert: ConvertAmount,
+  untilDay?: string,
+): InvestmentTotals {
+  let value = 0;
+  let invested = 0;
+  let cashDelta = 0;
+  for (const holding of holdings) {
+    if (holding.accountId !== account.id) continue;
+    const position = holdingPosition(holding, entriesByHolding.get(holding.id) ?? [], untilDay);
+    value += convert(position.value, holding.currency, account.currency);
+    invested += convert(position.invested, holding.currency, account.currency);
+    cashDelta += position.cashDelta;
+  }
+  value = normalizeMoneyAmount(value);
+  invested = normalizeMoneyAmount(invested);
+  const gain = normalizeMoneyAmount(value - invested);
+  return { value, invested, gain, gainRatio: invested > 0 ? gain / invested : null, cashDelta };
+}
+
+export function groupEntriesByHolding<T extends { holdingId: string }>(
+  entries: readonly T[],
+): Map<string, T[]> {
+  const byHolding = new Map<string, T[]>();
+  for (const entry of entries) {
+    const list = byHolding.get(entry.holdingId);
+    if (list) list.push(entry);
+    else byHolding.set(entry.holdingId, [entry]);
+  }
+  return byHolding;
+}
+
+/** What a trade moves in money, in the holding's currency: fees add to a purchase and come off a sale. */
+export function tradeTotal(trade: {
+  type: 'buy' | 'sell';
+  quantity: number;
+  price: number;
+  fee: number;
+}): number {
+  const gross = trade.quantity * trade.price;
+  return normalizeMoneyAmount(trade.type === 'buy' ? gross + trade.fee : gross - trade.fee);
+}
+
+/** What a holding comes to at a newly typed price, or at a newly typed worth. */
+export function worthAtPrice(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  position: Pick<HoldingPosition, 'quantity'>,
+  price: number,
+): number {
+  return normalizeMoneyAmount(holding.unit === 'value' ? price : position.quantity * price);
+}
+
+/**
+ * Month-ends worth filling in, newest first: the last days of finished months
+ * with no price recorded in them. Never one in `skip` (already on the form).
+ */
+export function monthEndsWithoutPrice(
+  entries: readonly Pick<InvestmentEntry, 'date'>[],
+  today: string,
+  count: number,
+  skip: readonly string[] = [],
+): string[] {
+  const priced = new Set(entries.map((entry) => entry.date.slice(0, 7)));
+  const taken = new Set(skip.map((day) => day.slice(0, 7)));
+  const days: string[] = [];
+  let year = Number(today.slice(0, 4));
+  let month = Number(today.slice(5, 7));
+  // Far enough back for any gap a person would fill in.
+  for (let back = 0; back < 600 && days.length < count; back += 1) {
+    month -= 1;
+    if (month === 0) {
+      month = 12;
+      year -= 1;
+    }
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+    if (priced.has(key) || taken.has(key)) continue;
+    days.push(`${key}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`);
+  }
+  return days;
+}
+
+export interface AllocationSlice {
+  kind: InvestmentKind | 'cash';
+  value: number;
+  /** Share of the account, 0 to 1. */
+  ratio: number;
+}
+
+/** How an account splits across kinds, biggest first, cash last. Debts and empty kinds are left out. */
+export function allocationOf(
+  parts: readonly { kind: InvestmentKind; value: number }[],
+  cash: number,
+): AllocationSlice[] {
+  const byKind = new Map<InvestmentKind, number>();
+  for (const { kind, value } of parts) byKind.set(kind, (byKind.get(kind) ?? 0) + value);
+  const slices: { kind: AllocationSlice['kind']; value: number }[] = [...byKind]
+    .map(([kind, value]) => ({ kind, value }))
+    .filter((slice) => slice.value > 0)
+    .sort((a, b) => b.value - a.value);
+  if (cash > 0) slices.push({ kind: 'cash', value: cash });
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  return slices.map((slice) => ({ ...slice, ratio: slice.value / total }));
+}

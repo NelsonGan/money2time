@@ -1366,7 +1366,24 @@
       "statementDays": "Ekstre ayın {statement}. günü, son ödeme {due}. gün",
       "statementDaysAfter": "Ekstre ayın {statement}. günü, son ödeme {days} gün sonra",
       "activity": "Hareketler",
-      "empty": "Henüz hesap yok"
+      "empty": "Henüz hesap yok",
+      "investment": {
+        "holdings": "Varlıklar",
+        "invested": "Yatırılan",
+        "gain": "Kazanç",
+        "cash": "Nakit",
+        "kinds": {
+          "stock": "Hisseler",
+          "etf": "ETF'ler",
+          "crypto": "Kripto",
+          "metal": "Altın ve gümüş",
+          "fund": "Fonlar",
+          "retirement": "Emeklilik",
+          "bond": "Tahvil ve mevduat",
+          "property": "Gayrimenkul",
+          "other": "Diğer"
+        }
+      }
     },
     "netWorth": {
       "now": "Net değer",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "Soyut sanat",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Sevimli"
+        "genre_cute": "Sevimli",
+        "investmentNote": "Nakit, varlıklar ve fiyatlar uygulamada tutulur. Gerisini burada değiştirebilirsiniz."
       },
       "album": {
         "createTitle": "Yeni Albüm",

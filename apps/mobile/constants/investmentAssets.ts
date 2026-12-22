@@ -1,0 +1,90 @@
+import type { ImageSourcePropType } from 'react-native';
+
+import type { InvestmentKind, InvestmentUnit } from '~/types';
+
+import { resolveAccountLogoSource } from './accountLogos';
+import {
+  INVESTMENT_ASSETS,
+  INVESTMENT_LOGO_SOURCES,
+  type InvestmentAsset,
+} from './investmentAssets.generated';
+
+export { INVESTMENT_ASSETS, type InvestmentAsset };
+
+/** Each kind's icon, for a holding with no logo of its own. */
+export const INVESTMENT_KIND_ICONS: Record<InvestmentKind, string> = {
+  stock: 'stocks',
+  etf: 'investment-chart',
+  crypto: 'crypto-coin',
+  metal: 'coins',
+  fund: 'savings-jar',
+  retirement: 'retirement',
+  bond: 'bonds',
+  property: 'house',
+  other: 'briefcase',
+};
+
+/** The units each kind can be counted in, its usual one first. */
+export const INVESTMENT_KIND_UNITS: Record<InvestmentKind, readonly InvestmentUnit[]> = {
+  stock: ['share', 'value'],
+  etf: ['unit', 'value'],
+  crypto: ['coin', 'value'],
+  metal: ['gram', 'ounce', 'value'],
+  fund: ['value', 'unit'],
+  retirement: ['value', 'unit'],
+  bond: ['value', 'unit'],
+  property: ['value'],
+  other: ['value', 'unit'],
+};
+
+/**
+ * A holding's bundled logo: one of the assets' own, or an account logo, which
+ * a bank's shares and a fund manager's funds borrow.
+ */
+export function resolveInvestmentLogoSource(logoId?: string | null): ImageSourcePropType | null {
+  if (!logoId) return null;
+  return INVESTMENT_LOGO_SOURCES[logoId] ?? resolveAccountLogoSource(logoId);
+}
+
+/** Whether a holding is one the picker offered, kept as it came. */
+export function isInvestmentAsset(holding: {
+  kind: InvestmentKind;
+  name: string;
+  symbol: string | null;
+}): boolean {
+  return INVESTMENT_ASSETS.some(
+    (asset) =>
+      asset.kind === holding.kind && asset.name === holding.name && asset.symbol === holding.symbol,
+  );
+}
+
+/**
+ * The picker's list. With nothing typed: the popular few, then what is priced
+ * in the account's own currency (its home market), then the rest. Typing
+ * matches a ticker or the name, an exact ticker first ("ma" is Mastercard
+ * before Maybank). `kind` narrows either.
+ */
+export function searchInvestmentAssets(
+  query: string,
+  { kind = null, currency = null }: { kind?: InvestmentKind | null; currency?: string | null } = {},
+): InvestmentAsset[] {
+  const text = query.trim().toLowerCase();
+  const rank = ({ name, symbol, popular, currency: priced }: InvestmentAsset): number | null => {
+    if (!text) return popular ? 0 : currency !== null && priced === currency ? 1 : 2;
+    const ticker = symbol?.toLowerCase() ?? '';
+    const words = name.toLowerCase();
+    if (ticker === text) return 0;
+    if (words.startsWith(text)) return 1;
+    if (ticker.startsWith(text) || words.split(/[\s(]+/).some((word) => word.startsWith(text))) {
+      return 2;
+    }
+    return words.includes(text) ? 3 : null;
+  };
+  return INVESTMENT_ASSETS.filter((asset) => !kind || asset.kind === kind)
+    .flatMap((asset) => {
+      const place = rank(asset);
+      return place === null ? [] : [{ asset, place }];
+    })
+    .sort((a, b) => a.place - b.place)
+    .map(({ asset }) => asset);
+}

@@ -33,6 +33,8 @@ export const SYNC_TABLES = [
   'ledger_profiles',
   'tax_profiles',
   'tax_claims',
+  'investment_holdings',
+  'investment_entries',
   'album_members',
   'album_expenses',
   'album_settlements',
@@ -196,6 +198,7 @@ export const ASSET_COLUMNS: Readonly<Partial<Record<SyncTable, readonly string[]
   monthly_budgets: ['template_emoji'],
   items: ['icon_id'],
   recurring_rules: ['logo_id'],
+  investment_holdings: ['logo_id'],
   settings: ['profile_avatar_uri', 'payment_qr_uri'],
   ledger_profiles: ['avatar_uri'],
   // A shared album's cover, in the group's image space (migration 092).
@@ -216,9 +219,12 @@ export const MEANINGFUL_ROWS: Readonly<Partial<Record<SyncTable, true | ((row: R
     items: true,
     budget_templates: true,
     tax_profiles: true,
-    // A balance, a savings goal or a loan; a starter account at zero is not.
+    investment_holdings: true,
+    // A balance, a savings goal, a loan or an investment account; a starter
+    // account at zero is not.
     accounts: (row) =>
-      row.type === 'goal' || row.type === 'loan' || Number(row.starting_balance ?? 0) !== 0,
+      ['goal', 'loan', 'investment'].includes(String(row.type)) ||
+      Number(row.starting_balance ?? 0) !== 0,
     // Any ledger the user made; the default one is on every install.
     ledgers: (row) => row.id !== DEFAULT_LEDGER_ID,
   };

@@ -10,22 +10,32 @@ import {
   ACCOUNT_LOGO_COUNTRIES,
   DEFAULT_LOGO_COUNTRY,
   getCountryFlag,
+  getInvestingLogos,
   getLogosForCountry,
+  INVESTING_LOGO_GROUP,
   regionToCountrySlug,
   searchAccountLogos,
 } from '~/constants/accountLogos';
 import { useProGate } from '~/hooks/useProGate';
+import { I18n } from '~/lib/i18n';
 import { listCustomAccountLogos, saveCustomAccountLogo } from '~/services/userAssets';
 
-/** Bank logos for an account. */
-export function AccountLogoPickerSheet(props: LogoPickerSheetProps) {
+/** Bank logos for an account; brokers and exchanges first for an investment (`investing`). */
+export function AccountLogoPickerSheet({
+  investing = false,
+  ...props
+}: LogoPickerSheetProps & { investing?: boolean }) {
   const { checkLimit } = useProGate();
   const catalog = useMemo<LogoCatalog>(
     () => ({
-      countries: ACCOUNT_LOGO_COUNTRIES,
+      countries: [
+        { slug: INVESTING_LOGO_GROUP, name: String(I18n.t('accounts.logo.investing')) },
+        ...ACCOUNT_LOGO_COUNTRIES,
+      ],
       defaultCountry: DEFAULT_LOGO_COUNTRY,
       getFlag: getCountryFlag,
-      getLogosForCountry,
+      getLogosForCountry: (slug) =>
+        slug === INVESTING_LOGO_GROUP ? getInvestingLogos() : getLogosForCountry(slug),
       search: searchAccountLogos,
       regionToCountry: regionToCountrySlug,
       countrySetting: 'accountLogoCountry',
@@ -39,5 +49,11 @@ export function AccountLogoPickerSheet(props: LogoPickerSheetProps) {
     }),
     [checkLimit],
   );
-  return <LogoPickerSheet catalog={catalog} {...props} />;
+  return (
+    <LogoPickerSheet
+      catalog={catalog}
+      initialCountry={investing ? INVESTING_LOGO_GROUP : undefined}
+      {...props}
+    />
+  );
 }

@@ -1366,7 +1366,24 @@
       "statementDays": "स्टेटमेंट दिन {statement} को, देय तिथि दिन {due}",
       "statementDaysAfter": "स्टेटमेंट दिन {statement} को, {days} दिन बाद देय",
       "activity": "गतिविधि",
-      "empty": "अभी तक कोई खाता नहीं"
+      "empty": "अभी तक कोई खाता नहीं",
+      "investment": {
+        "holdings": "होल्डिंग्स",
+        "invested": "निवेश की गई राशि",
+        "gain": "लाभ",
+        "cash": "नकद",
+        "kinds": {
+          "stock": "शेयर",
+          "etf": "ETF",
+          "crypto": "क्रिप्टो",
+          "metal": "सोना और चाँदी",
+          "fund": "फंड",
+          "retirement": "रिटायरमेंट",
+          "bond": "बॉन्ड और जमा",
+          "property": "प्रॉपर्टी",
+          "other": "अन्य"
+        }
+      }
     },
     "netWorth": {
       "now": "नेट वर्थ",
@@ -1840,7 +1857,8 @@
         "genre_abstract": "अमूर्त कला",
         "genre_anime": "एनीमे",
         "genre_retro": "रेट्रो",
-        "genre_cute": "क्यूट"
+        "genre_cute": "क्यूट",
+        "investmentNote": "इसका नकद, होल्डिंग्स और कीमतें ऐप में रखी जाती हैं। बाकी आप यहाँ बदल सकते हैं।"
       },
       "album": {
         "createTitle": "नया एल्बम",

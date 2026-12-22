@@ -91,6 +91,10 @@ interface BackupTables extends Record<string, Record<string, unknown>[] | undefi
   // backups still parse; absent on restore means "no tax profiles".
   tax_profiles?: Record<string, unknown>[];
   tax_claims?: Record<string, unknown>[];
+  // What investment accounts own (migration 115). Optional so older backups
+  // still parse; absent on restore means "no holdings".
+  investment_holdings?: Record<string, unknown>[];
+  investment_entries?: Record<string, unknown>[];
   // Ledgers (migration 075). Optional: a backup without it holds only the
   // default ledger, whose rows restore there through the column default.
   ledgers?: Record<string, unknown>[];
@@ -270,6 +274,8 @@ async function readBackupTables(
       ledger_profiles: tryReadTable(sqlite, 'ledger_profiles'),
       tax_profiles: tryReadTable(sqlite, 'tax_profiles'),
       tax_claims: tryReadTable(sqlite, 'tax_claims'),
+      investment_holdings: tryReadTable(sqlite, 'investment_holdings'),
+      investment_entries: tryReadTable(sqlite, 'investment_entries'),
       ledgers: tryReadTable(sqlite, 'ledgers'),
     },
   };
@@ -317,6 +323,7 @@ function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
   const budgetTemplates = inLedger(tables.budget_templates);
   const monthlyBudgets = inLedger(tables.monthly_budgets);
   const taxProfiles = inLedger(tables.tax_profiles);
+  const investmentHoldings = inLedger(tables.investment_holdings);
   const receiptSplits = childrenOf(tables.receipt_splits, 'transaction_id', transactionIds);
   const receiptSplitIds = idsOf(receiptSplits);
   const ledger = (tables.ledgers ?? []).find((row) => row.id === ledgerId);
@@ -363,6 +370,12 @@ function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
     ledger_profiles: inLedger(tables.ledger_profiles),
     tax_profiles: taxProfiles,
     tax_claims: childrenOf(tables.tax_claims, 'profile_id', idsOf(taxProfiles)),
+    investment_holdings: investmentHoldings,
+    investment_entries: childrenOf(
+      tables.investment_entries,
+      'holding_id',
+      idsOf(investmentHoldings),
+    ),
     ledgers: ledger ? [ledger] : [],
   };
 
@@ -751,6 +764,14 @@ export function applyBackupData(
         // Older databases without the table — ignore.
       }
     }
+    // Entries before their holdings, as for claims.
+    for (const investmentTable of ['investment_entries', 'investment_holdings']) {
+      try {
+        sqlite.execSync(`DELETE FROM ${investmentTable}${keepShared(investmentTable)}`);
+      } catch {
+        // Older databases without the table — ignore.
+      }
+    }
     // Captures refer to replaced transactions. Also clear unused legacy category memory.
     for (const alertTable of ['auto_log_captures', 'merchant_categories']) {
       try {
@@ -828,6 +849,8 @@ export function applyBackupData(
     // Tax profiles before their claims, both after transactions.
     insertRows(sqlite, 'tax_profiles', backup.tables.tax_profiles, skip);
     insertRows(sqlite, 'tax_claims', backup.tables.tax_claims, skip);
+    insertRows(sqlite, 'investment_holdings', backup.tables.investment_holdings, skip);
+    insertRows(sqlite, 'investment_entries', backup.tables.investment_entries, skip);
     if (restorePersonal) {
       insertRows(sqlite, 'settings', settingsRows);
       insertRows(sqlite, 'monthly_wage_settings', backup.tables.monthly_wage_settings);

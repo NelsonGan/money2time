@@ -75,7 +75,8 @@ function useAccountBalanceLabel(enabled: boolean) {
   const { accountBalances } = useTransactions();
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
   const balanceById = useMemo(
-    () => new Map(accountBalances.map((entry) => [entry.accountId, entry.balance])),
+    // Money can only come out of an investment account's cash, not its holdings.
+    () => new Map(accountBalances.map((entry) => [entry.accountId, entry.cash ?? entry.balance])),
     [accountBalances],
   );
   return useCallback(
