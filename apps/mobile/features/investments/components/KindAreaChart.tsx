@@ -13,8 +13,8 @@ import {
   valueToY,
 } from '~/features/insights/lib/trendLineGeometry';
 import { ALLOCATION_COLORS } from '~/features/investments/lib/investmentFormat';
-import type { AllocationSlice } from '~/features/investments/lib/investmentMath';
 import type { InsightPoint } from '~/features/investments/lib/investmentInsights';
+import type { AllocationSlice } from '~/features/investments/lib/investmentMath';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
 

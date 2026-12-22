@@ -13,8 +13,8 @@ import {
   besidePortfolios,
   entriesBesidePortfolios,
   gainOver,
-  movedUnits,
   moneyPutIn,
+  movedUnits,
   type PortfolioSource,
 } from '~/features/investments/lib/moneyPutIn';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
