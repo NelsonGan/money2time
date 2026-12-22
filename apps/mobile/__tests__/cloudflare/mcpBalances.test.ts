@@ -8,13 +8,26 @@ import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 import { computeCreditCycleSummary } from '~/utils/statementPeriods';
 
-import { accountBalances } from '../../../cloudflare/workers/cloud-sync/src/mcp/history';
 import { groupRows } from '../helpers/albumGroupRows';
 import { openAppDatabase } from '../helpers/appDatabase';
 
 // What an assistant is told about balances and card bills, against what the
 // app shows, on the same rows: the app's own database, repositories and
 // shared trip sync on one side, the Worker's account_balances on the other.
+// Loaded with require() on a path variable, like the other Worker tests, so
+// the app's typecheck does not pull in the Worker's own types.
+const WORKER_SRC = '../../../cloudflare/workers/cloud-sync/src';
+const { accountBalances } = require(`${WORKER_SRC}/mcp/history`) as {
+  accountBalances: (
+    db: unknown,
+    input: object,
+    clock: { now: Date; live: boolean },
+  ) => Promise<{
+    assets: number;
+    liabilities: number;
+    accounts: { id: string; payable?: number; outstanding?: number }[];
+  }>;
+};
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
@@ -144,11 +157,8 @@ async function toldToAssistants() {
     queryAll: async (statements: { sql: string; args: never[] }[]) =>
       statements.map(({ sql, args }) => cloud.prepare(sql).all(...args)),
   };
-  const told = await accountBalances(db as never, {}, { now, live: false });
-  const card = told.accounts.find(({ id }) => id === 'card') as unknown as {
-    payable: number;
-    outstanding: number;
-  };
+  const told = await accountBalances(db, {}, { now, live: false });
+  const card = told.accounts.find(({ id }) => id === 'card')!;
   return {
     assets: told.assets,
     liabilities: told.liabilities,
