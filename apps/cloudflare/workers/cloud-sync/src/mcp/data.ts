@@ -174,6 +174,7 @@ const flags = new Set([
   'is_self',
   'is_payer',
   'count_unbudgeted',
+  'solo',
 ]);
 function options(table: Table, field: string) {
   if (flags.has(field)) return [0, 1];
@@ -181,7 +182,7 @@ function options(table: Table, field: string) {
 }
 const guidance: Partial<Record<Table, string>> = {
   accounts:
-    'When changing currency, convert the starting balance, goal or loan amounts and every affected transaction in the same batch. For a large history use the app currency editor.',
+    'When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor.',
   transactions:
     'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns.',
   tax_claims:
@@ -189,7 +190,7 @@ const guidance: Partial<Record<Table, string>> = {
   investment_holdings:
     'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account.',
   investment_entries:
-    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked.',
+    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money from or to another account: change the two together.',
   recurring_rules:
     'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
   monthly_budgets:
@@ -680,6 +681,23 @@ export async function apply(db: GroupDb, { changes, dependencies }: Plan) {
         AND ? IN (json_extract(data,'$.account_id'),json_extract(data,'$.from_account_id'),json_extract(data,'$.to_account_id'))
         ${converted.length ? 'AND row_id NOT IN (' + converted.map(() => '?').join(',') + ')' : ''})`,
         args: [change.id, ...converted.map((c) => c.id)],
+      }),
+    );
+    // What trades did to its cash is in its currency too.
+    const cash = changes.filter(
+      (c) =>
+        c.table === 'investment_entries' &&
+        (c.op === 'delete' || c.before?.cash_amount !== c.after?.cash_amount),
+    );
+    statements.push(
+      guard({
+        sql: `NOT EXISTS (SELECT 1 FROM sync_rows e JOIN sync_rows h
+          ON h.table_name='investment_holdings' AND h.row_id=json_extract(e.data,'$.holding_id')
+          WHERE e.table_name='investment_entries' AND json_extract(e.data,'$.deleted_at') IS NULL
+          AND json_extract(h.data,'$.deleted_at') IS NULL AND json_extract(h.data,'$.account_id')=?
+          AND COALESCE(json_extract(e.data,'$.cash_amount'),0)<>0
+          ${cash.length ? 'AND e.row_id NOT IN (' + cash.map(() => '?').join(',') + ')' : ''})`,
+        args: [change.id, ...cash.map((c) => c.id)],
       }),
     );
   }

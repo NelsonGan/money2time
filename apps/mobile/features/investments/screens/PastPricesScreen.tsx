@@ -20,7 +20,7 @@ import { PriceInput } from '~/features/investments/components/PriceInput';
 import { type HoldingView, useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { typedPrice } from '~/features/investments/lib/investmentFormat';
 import { holdingPosition, monthEndsWithoutPrice } from '~/features/investments/lib/investmentMath';
-import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -70,8 +70,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
       const typed = typedPrice(holding, row.text);
       return {
         ...row,
-        price:
-          typed === null ? null : priceInCurrency(typed, currency, holding.currency, rateTable),
+        price: typed === null ? null : figureInHolding(typed, currency, holding, rateTable),
       };
     });
   const errors = Object.fromEntries(

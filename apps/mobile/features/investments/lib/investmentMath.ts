@@ -47,7 +47,8 @@ export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly
  * Walks a holding's history up to and including `untilDay` (all of it when
  * left out). Cost is the average-cost method: a sale takes its share of the
  * cost with it, so what is left keeps the same cost per unit. A trade is also
- * a price seen that day, so a purchase never shows a gain of its own.
+ * a price seen that day, so a purchase never shows a gain of its own; units got
+ * for nothing leave the last price as it was.
  *
  * Something with no unit to count (`unit: 'value'`, a robo-advisor or a house)
  * holds money instead: trades move amounts at a price of 1, and a `price` is
@@ -91,8 +92,11 @@ export function holdingPosition(
       // Once it has all been taken out, there is nothing left to be worth that.
       quantity = entry.price;
     }
-    price = byWorth ? 1 : entry.price;
-    priceDate = entry.date;
+    // Units got for nothing (a bonus share) say nothing about what one is worth.
+    if (byWorth || entry.type !== 'buy' || entry.price > 0 || priceDate === null) {
+      price = byWorth ? 1 : entry.price;
+      priceDate = entry.date;
+    }
     cashDelta += entry.cashAmount ?? 0;
   }
 

@@ -32,7 +32,7 @@ import {
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
 import { positionBefore, tradeTotal } from '~/features/investments/lib/investmentMath';
-import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -125,7 +125,7 @@ function EntryForm({
   // is applied to.
   const before = positionBefore(holding, entries, date, entry);
   const inHolding = (typed: number | null) =>
-    typed === null ? null : priceInCurrency(typed, currency, holding.currency, rateTable);
+    typed === null ? null : figureInHolding(typed, currency, holding, rateTable);
   const typedAmount = parseDecimal(amount);
   // Tracked by its worth, units are money, so they are counted in the holding's.
   const typedQuantity = byValue ? inHolding(typedAmount) : parseDecimal(quantity);

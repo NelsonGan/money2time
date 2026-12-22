@@ -1,17 +1,27 @@
 import { getSQLite } from '~/lib/db/client';
 
 /**
- * An investment trade paid for with a transfer that is now deleted (on its own,
- * or with the other account): the money went back, so the trade is no longer
- * paid for from anywhere. Left as it was, it would go on taking cash that never
- * arrived, and the account would show less than nothing.
+ * An investment trade whose transfer no longer moves its money: deleted (on its
+ * own, or with the other account), made an expense or income, or pointed at
+ * other accounts. The trade is then not paid for from anywhere. Left as it was,
+ * it would go on taking cash that never arrived, and the account would show
+ * less than nothing.
  */
-export function forgetDeletedTradeTransfers(now: string): void {
+export function forgetLostTradeTransfers(now: string): void {
   getSQLite().runSync(
     `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL, updated_at = ?
-     WHERE deleted_at IS NULL AND transaction_id IN (
-       SELECT id FROM transactions WHERE deleted_at IS NOT NULL
-         AND id IN (SELECT transaction_id FROM investment_entries WHERE transaction_id IS NOT NULL)
+     WHERE id IN (
+       SELECT entry.id FROM investment_entries AS entry
+       JOIN investment_holdings AS holding ON holding.id = entry.holding_id
+       JOIN transactions AS tx ON tx.id = entry.transaction_id
+       WHERE entry.deleted_at IS NULL AND (
+         tx.deleted_at IS NOT NULL
+         -- A purchase needs the money brought in, a sale needs it taken out.
+         OR (entry.cash_amount < 0
+           AND (tx.type <> 'transfer' OR tx.to_account_id IS NOT holding.account_id))
+         OR (entry.cash_amount > 0
+           AND (tx.type <> 'transfer' OR tx.from_account_id IS NOT holding.account_id))
+       )
      )`,
     [now],
   );

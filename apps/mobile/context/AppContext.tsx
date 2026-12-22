@@ -142,6 +142,7 @@ import {
   withAccountNames,
 } from '~/features/investments/lib/soloInvestments';
 import {
+  convertAsTraded,
   type InvestmentTradeDraft,
   planTradeMoney,
   tradeInHoldingCurrency,
@@ -300,6 +301,7 @@ import {
   EntryLedgerGoneError,
   locationChanges,
   locationInputOf,
+  movesOtherAccounts,
   summarizeSplits,
   type TransactionLocationInput,
   transactionsRepository,
@@ -3118,22 +3120,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * A trade as the repository stores it: what it does to the account's cash,
-   * and the transfer when another account pays or is paid.
+   * and the transfer when another account pays or is paid. One being corrected
+   * (`current`) keeps the rate its money moved at.
    */
   const buildInvestmentTrade = useCallback(
     (
       holding: Pick<InvestmentHolding, 'name' | 'unit' | 'currency'>,
       account: Pick<Account, 'id' | 'currency'> | undefined,
       draft: InvestmentTradeDraft,
+      current: InvestmentEntry | null = null,
     ): InvestmentTradeInput => {
       if (!account) throw new Error('Investment account not found');
       const figures = tradeInHoldingCurrency(draft, holding, rateTableRef.current);
       if (!figures) throw new Error('No rate for the typed currency');
+      const moneyAccount = accounts.find((a) => a.id === draft.moneyAccountId) ?? null;
+      const atToday = (amount: number, from: string, to: string) =>
+        convert(amount, from, to, rateTableRef.current).value;
       const { cashAmount, transfer } = planTradeMoney(
         draft,
         account,
-        accounts.find((a) => a.id === draft.moneyAccountId) ?? null,
-        (amount, from, to) => convert(amount, from, to, rateTableRef.current).value,
+        moneyAccount,
+        current
+          ? convertAsTraded(
+              current,
+              holding.currency,
+              account,
+              moneyAccount,
+              current.transactionId ? transactionsRepository.getById(current.transactionId) : null,
+              atToday,
+            )
+          : atToday,
       );
       return {
         type: draft.type,
@@ -3278,14 +3294,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (holdingId, draft, entryId) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
       if (!holding) return;
+      const current = investmentEntries.find((entry) => entry.id === entryId) ?? null;
       const trade = buildInvestmentTrade(
         holding,
         accounts.find((a) => a.id === holding.accountId),
         draft,
+        current,
       );
-      const hadTransfer = investmentEntries.some(
-        (entry) => entry.id === entryId && entry.transactionId,
-      );
+      const hadTransfer = current?.transactionId != null;
       runMutation(() => investmentsRepository.saveTrade(holdingId, trade, entryId), {
         refresh: () => {
           refreshInvestments();
@@ -4718,6 +4734,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt);
           stored = true;
+          // A transfer that no longer pays for its trade: the trade let go of it.
+          if (
+            normalizedUpdates.some(
+              ({ id, input }) =>
+                movesOtherAccounts(input) &&
+                investmentEntriesRef.current.some((entry) => entry.transactionId === id),
+            )
+          ) {
+            refreshInvestments();
+          }
           // Shared ledgers: an entry given to someone else takes its refund
           // and its split paybacks with it (those were stamped from it).
           normalizedUpdates.forEach(({ id, input }) => {
@@ -4779,6 +4805,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       accounts,
       buildSnapshot,
       reconcileStoredTransactions,
+      refreshInvestments,
       scheduleRefreshTransactions,
       resolveCategoryDefaultNote,
       resolveRelationNames,

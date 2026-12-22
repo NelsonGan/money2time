@@ -34,7 +34,7 @@ import {
   type TransactionRelationLookups,
   transactionRelations,
 } from './mappers';
-import { forgetDeletedTradeTransfers } from './tradeTransfers';
+import { forgetLostTradeTransfers } from './tradeTransfers';
 import { transactionSplitsRepository } from './transactionSplitsRepository';
 
 /**
@@ -246,6 +246,11 @@ function normalizeTransactionInput<T extends Partial<CreateTransactionInput>>(in
     ...dated,
     amount: normalizeMoneyAmount(dated.amount),
   };
+}
+
+/** Whether an edit can take a transfer away from the accounts it was between. */
+export function movesOtherAccounts(input: Partial<CreateTransactionInput>): boolean {
+  return 'type' in input || 'fromAccountId' in input || 'toAccountId' in input;
 }
 
 /** Who added an entry is fixed at its insert: an update never carries it. */
@@ -814,13 +819,15 @@ class TransactionsRepository {
   update(id: string, updates: Partial<CreateTransactionInput>) {
     const db = getDb();
     const normalizedUpdates = normalizeTransactionInput(withoutCreator(updates));
+    const now = nowIso();
     db.update(transactionsTable)
       .set({
         ...normalizedUpdates,
-        updatedAt: nowIso(),
+        updatedAt: now,
       })
       .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
       .run();
+    if (movesOtherAccounts(updates)) forgetLostTradeTransfers(now);
   }
 
   /**
@@ -851,6 +858,7 @@ class TransactionsRepository {
           .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
           .run();
       }
+      if (updates.some(({ input }) => movesOtherAccounts(input))) forgetLostTradeTransfers(now);
       sqlite.execSync('COMMIT');
     } catch (error) {
       sqlite.execSync('ROLLBACK');
@@ -900,7 +908,7 @@ class TransactionsRepository {
         )
         .run();
     }
-    forgetDeletedTradeTransfers(now);
+    forgetLostTradeTransfers(now);
   }
 
   /** Moves every non-deleted transaction in `fromCategoryIds` to `toCategoryId`. */

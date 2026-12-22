@@ -32,6 +32,11 @@ test("a month reads the last price known by its end", () => {
   assert.equal(holdingPosition(shares, entries).value, 120);
 });
 
+test("units got for nothing keep the last price", () => {
+  const position = holdingPosition(shares, [entry("buy", "2026-01-01", 10, 100), entry("buy", "2026-03-01", 1, 0)]);
+  assert.deepEqual([position.quantity, position.value, position.priceDate], [11, 1100, "2026-01-01"]);
+});
+
 test("a price saved in the same instant as its purchase comes after it", () => {
   const at = { created_at: "2026-12-01T00:00:00Z" };
   assert.equal(holdingPosition(shares, [entry("price", "2026-12-01", 0, 560, at), entry("buy", "2026-12-01", 10, 400, at)]).value, 5600);

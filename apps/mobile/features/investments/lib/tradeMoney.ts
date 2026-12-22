@@ -1,8 +1,8 @@
-import type { Account, InvestmentHolding, RateTable } from '~/types';
+import type { Account, InvestmentEntry, InvestmentHolding, RateTable, Transaction } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import { type ConvertAmount, tradeTotal } from './investmentMath';
-import { priceInCurrency } from './priceCurrency';
+import { figureInHolding } from './priceCurrency';
 
 /** A buy or a sale as the form has it. */
 export interface InvestmentTradeDraft {
@@ -32,8 +32,7 @@ export function tradeInHoldingCurrency(
   holding: Pick<InvestmentHolding, 'unit' | 'currency'>,
   rateTable: RateTable,
 ): { quantity: number; price: number; fee: number } | null {
-  const inHolding = (amount: number) =>
-    priceInCurrency(amount, draft.currency, holding.currency, rateTable);
+  const inHolding = (amount: number) => figureInHolding(amount, draft.currency, holding, rateTable);
   const byValue = holding.unit === 'value';
   const quantity = byValue ? inHolding(draft.quantity) : draft.quantity;
   const price = byValue ? draft.price : inHolding(draft.price);
@@ -54,6 +53,39 @@ export interface TradeTransfer {
 }
 
 type MoneyAccount = Pick<Account, 'id' | 'currency'>;
+
+/**
+ * Converts for a trade being corrected at the rate its money moved at, not
+ * today's: opening an old purchase to fix its date must not change what the
+ * bank paid. `transfer` is the one made with it. A currency its money never
+ * moved in converts with `convert`.
+ */
+export function convertAsTraded(
+  entry: Pick<InvestmentEntry, 'type' | 'quantity' | 'price' | 'fee' | 'cashAmount'>,
+  holdingCurrency: string,
+  account: MoneyAccount,
+  moneyAccount: MoneyAccount | null,
+  transfer: Pick<Transaction, 'fromAccountId' | 'toAccountId' | 'amount' | 'toAmount'> | null,
+  convert: ConvertAmount,
+): ConvertAmount {
+  const total = entry.type === 'price' ? 0 : Math.abs(tradeTotal({ ...entry, type: entry.type }));
+  if (!entry.cashAmount || total === 0) return convert;
+  const moved = new Map<string, number>();
+  if (transfer && moneyAccount) {
+    if (transfer.fromAccountId === moneyAccount.id) {
+      moved.set(moneyAccount.currency, transfer.amount);
+    } else if (transfer.toAccountId === moneyAccount.id) {
+      moved.set(moneyAccount.currency, transfer.toAmount ?? transfer.amount);
+    }
+  }
+  moved.set(account.currency, Math.abs(entry.cashAmount));
+  return (amount, from, to) => {
+    const settled = from === holdingCurrency && from !== to ? moved.get(to) : undefined;
+    return settled === undefined
+      ? convert(amount, from, to)
+      : normalizeMoneyAmount((amount * settled) / total);
+  };
+}
 
 /**
  * What a trade does to money. Paying from another account brings the money in

@@ -56,8 +56,11 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
     } else if (byWorth && (quantity > 0 || invested > 0)) {
       quantity = entry.price;
     }
-    price = byWorth ? 1 : entry.price;
-    priceDate = entry.date;
+    // Units got for nothing (a bonus share) say nothing about what one is worth.
+    if (byWorth || entry.type !== "buy" || entry.price > 0 || priceDate === null) {
+      price = byWorth ? 1 : entry.price;
+      priceDate = entry.date;
+    }
     cashDelta += entry.cash_amount ?? 0;
   }
   const value = cents(quantity * price);

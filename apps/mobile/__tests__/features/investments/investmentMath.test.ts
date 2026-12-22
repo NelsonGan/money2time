@@ -132,6 +132,17 @@ describe('holdingPosition', () => {
       ]),
     ).toMatchObject({ price: 95, value: 190 });
   });
+
+  it('keeps the last price when units are got for nothing', () => {
+    const bonus = [buy('2026-01-01', 10, 100), price('2026-02-01', 120), buy('2026-03-01', 1, 0)];
+    expect(holdingPosition(shares, bonus)).toMatchObject({
+      quantity: 11,
+      price: 120,
+      priceDate: '2026-02-01',
+      value: 1320,
+      invested: 1000,
+    });
+  });
 });
 
 describe('something tracked by its worth', () => {

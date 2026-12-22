@@ -160,7 +160,8 @@ function EditorForm({
     const details = {
       kind,
       name: name.trim(),
-      symbol: hasSymbol || kind === asset?.kind ? symbol.trim() || null : null,
+      // Gold's code is not asked for, but it stays while the kind does.
+      symbol: hasSymbol || kind === start?.kind ? symbol.trim() || null : null,
       logoId,
     };
     if (holding) {

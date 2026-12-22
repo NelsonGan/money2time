@@ -28,7 +28,10 @@ function nextMonth(month: string) {
 }
 
 function rateNotes(book: Book, accounts: Account[]) {
-  const used = new Set(accounts.map((a) => a.currency).filter((c) => c !== book.currency));
+  // An investment can be priced in another currency than its account's.
+  const ids = new Set(accounts.map((a) => a.id));
+  const priced = [...accounts, ...book.holdings.filter((h) => ids.has(h.accountId))];
+  const used = new Set(priced.map((a) => a.currency).filter((c) => c !== book.currency));
   return Object.fromEntries(
     [...used].map((code) => {
       const rate = book.rates.get(code);

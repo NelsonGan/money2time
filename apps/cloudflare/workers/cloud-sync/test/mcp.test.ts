@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
-import { readHoldings } from '../src/mcp/investments.ts';
+import { position, readHoldings } from '../src/mcp/investments.ts';
 import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
 import { fixture, origin } from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
@@ -2215,6 +2215,76 @@ test('an investment account counts its cash and its holdings at the last recorde
     }),
     /moves no money/,
   );
+});
+
+test('a currency change converts what trades did to the cash of the account too', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'broker', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Broker',
+  });
+  f.seed('investment_holdings', 'gold', {
+    ledger_id: 'default',
+    account_id: 'broker',
+    kind: 'metal',
+    name: 'Gold',
+    unit: 'gram',
+    currency: 'MYR',
+  });
+  f.seed('investment_entries', 'bought', {
+    holding_id: 'gold',
+    type: 'buy',
+    date: '2026-10-05',
+    quantity: 2,
+    price: 400,
+    cash_amount: -800,
+  });
+  const revOf = async (table: string, id: string) =>
+    (await call('read_rows', { table, where: { id } })).rows[0].rev;
+  const account = {
+    table: 'accounts',
+    op: 'update',
+    id: 'broker',
+    rev: await revOf('accounts', 'broker'),
+    values: { currency: 'USD' },
+  };
+  const alone = await call('write_changes', { changes: [account] });
+  assert.equal(
+    (await call('confirm_changes', { id: alone.id, decision: 'approve' })).status,
+    'conflict',
+  );
+  const cash = {
+    table: 'investment_entries',
+    op: 'update',
+    id: 'bought',
+    rev: await revOf('investment_entries', 'bought'),
+    values: { cash_amount: -200 },
+  };
+  const both = await call('write_changes', { changes: [account, cash] });
+  assert.equal(
+    (await call('confirm_changes', { id: both.id, decision: 'approve' })).status,
+    'applied',
+  );
+});
+
+test('units got for nothing keep the last price of a holding', () => {
+  const buy = (date: string, quantity: number, price: number) => ({
+    holding_id: 'gold',
+    type: 'buy',
+    date,
+    quantity,
+    price,
+  });
+  const [holding] = readHoldings(
+    [{ id: 'gold', account_id: 'bars', name: 'Gold', unit: 'gram' }],
+    [buy('2026-01-01', 10, 100), buy('2026-03-01', 1, 0)],
+    new Map(),
+  );
+  assert.equal(position(holding).value, 1100);
 });
 
 test('an investment on its own goes by its account until anything else is in there', () => {

@@ -243,6 +243,37 @@ describe('investments storage', () => {
     expect(entries()[0]).toMatchObject({ quantity: 10, cashAmount: null, transactionId: null });
   });
 
+  it('stops counting on a transfer that no longer pays for it', () => {
+    const id = addGold(paidFromBank(1000));
+    const [purchase] = entries();
+    const other = accountsRepository.create({
+      name: 'Savings',
+      type: 'debit',
+      currency: 'MYR',
+      startingBalance: 0,
+      includeInTotals: true,
+    });
+    // Paid from somewhere else, it still pays.
+    transactionsRepository.updateMany([
+      { id: purchase!.transactionId!, input: { type: 'transfer', fromAccountId: other } },
+    ]);
+    expect(entries()[0]).toMatchObject({ cashAmount: -1000 });
+
+    transactionsRepository.updateMany([
+      { id: purchase!.transactionId!, input: { fromAccountId: bank, toAccountId: other } },
+    ]);
+    expect(entries()[0]).toMatchObject({ quantity: 10, cashAmount: null, transactionId: null });
+
+    investmentsRepository.saveTrade(id, paidFromBank(700), purchase!.id);
+    transactionsRepository.update(entries()[0]!.transactionId!, {
+      type: 'expense',
+      accountId: bank,
+      fromAccountId: null,
+      toAccountId: null,
+    });
+    expect(entries()[0]).toMatchObject({ cashAmount: null, transactionId: null });
+  });
+
   it('goes with its account', () => {
     addGold(trade(), 560);
     accountsRepository.softDelete(broker);

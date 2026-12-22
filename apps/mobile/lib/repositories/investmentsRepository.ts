@@ -4,6 +4,7 @@ import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { investmentEntriesTable, investmentHoldingsTable } from '~/lib/db/schema';
 import type { InvestmentEntry, InvestmentHolding } from '~/types';
+import { dateKeepingTimeOfDay } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
 import { toInvestmentEntry, toInvestmentHolding } from './mappers';
@@ -143,7 +144,8 @@ class InvestmentsRepository {
           amount: transfer.amount,
           currency: transfer.currency,
           toAmount: transfer.toAmount,
-          date: transfer.date,
+          // The day as typed, at the time the row already has on it.
+          date: dateKeepingTimeOfDay(trade.date, linked.date),
         });
         transactionId = linked.id;
       } else {

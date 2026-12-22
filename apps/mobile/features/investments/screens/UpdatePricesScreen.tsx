@@ -21,7 +21,7 @@ import { PriceInput } from '~/features/investments/components/PriceInput';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
 import { formatUnitPrice, typedPrice } from '~/features/investments/lib/investmentFormat';
 import { holdingPosition, worthAtPrice } from '~/features/investments/lib/investmentMath';
-import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { convert } from '~/utils/currency';
@@ -73,7 +73,7 @@ export function UpdatePricesScreen({
         price:
           price === null
             ? null
-            : priceInCurrency(price, currencies[id] ?? currency, currency, rateTable),
+            : figureInHolding(price, currencies[id] ?? currency, item.holding, rateTable),
       },
     ];
   });

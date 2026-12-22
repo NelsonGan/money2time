@@ -1,5 +1,6 @@
 import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import {
+  convertAsTraded,
   type InvestmentTradeDraft,
   planTradeMoney,
   tradeInHoldingCurrency,
@@ -99,6 +100,39 @@ describe('planTradeMoney', () => {
   });
 });
 
+describe('convertAsTraded', () => {
+  // Bought at 4.5 ringgit to the dollar; today it is 4.
+  const bought = { type: 'buy' as const, quantity: 2, price: 100, fee: 0, cashAmount: -900 };
+
+  it('keeps what the bank paid when an old purchase is saved again', () => {
+    const paid = { fromAccountId: 'bank', toAccountId: 'broker', amount: 900, toAmount: null };
+    const asTraded = convertAsTraded(bought, 'USD', broker, bank, paid, convert);
+    expect(planTradeMoney(trade({ fee: 0 }), broker, bank, asTraded)).toMatchObject({
+      cashAmount: -900,
+      transfer: { amount: 900 },
+    });
+    // One more share costs what the others did.
+    const more = trade({ fee: 0, quantity: 3 });
+    expect(planTradeMoney(more, broker, bank, asTraded).cashAmount).toBe(-1350);
+  });
+
+  it('keeps each side of a transfer between currencies', () => {
+    const sgd = { id: 'sgd', currency: 'SGD' };
+    const paid = { fromAccountId: 'sgd', toAccountId: 'broker', amount: 270, toAmount: 900 };
+    const asTraded = convertAsTraded(bought, 'USD', broker, sgd, paid, convert);
+    expect(planTradeMoney(trade({ fee: 0 }), broker, sgd, asTraded).transfer).toMatchObject({
+      amount: 270,
+      toAmount: 900,
+    });
+  });
+
+  it('uses today’s rate for money that never moved', () => {
+    const untracked = { ...bought, cashAmount: null };
+    const asTraded = convertAsTraded(untracked, 'USD', broker, bank, null, convert);
+    expect(planTradeMoney(trade({ fee: 0 }), broker, bank, asTraded).cashAmount).toBe(-800);
+  });
+});
+
 const rateTable = { base: 'MYR', rates: { MYR: 1, USD: 0.25 }, asOfDate: null };
 
 describe('tradeInHoldingCurrency', () => {
@@ -115,6 +149,13 @@ describe('tradeInHoldingCurrency', () => {
       price: 1,
       fee: 0,
     });
+  });
+
+  it('keeps an amount that is not counted in units to the cent', () => {
+    const deposit = { quantity: 1000.03, price: 1, fee: 0, currency: 'MYR' };
+    expect(
+      tradeInHoldingCurrency(deposit, { unit: 'value', currency: 'USD' }, rateTable)?.quantity,
+    ).toBe(250.01);
   });
 
   it('gives nothing without a rate', () => {

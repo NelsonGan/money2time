@@ -77,8 +77,11 @@ export function position(holding: InvestmentHolding, until?: string) {
   for (const entry of holding.entries) {
     if (until !== undefined && day(entry) > until) break;
     const units = num(entry.quantity);
-    price = byWorth ? 1 : num(entry.price);
-    priceDay = day(entry);
+    // Units got for nothing (a bonus share) say nothing about what one is worth.
+    if (byWorth || entry.type !== 'buy' || num(entry.price) > 0 || priceDay === null) {
+      price = byWorth ? 1 : num(entry.price);
+      priceDay = day(entry);
+    }
     cash += num(entry.cash_amount);
     if (entry.type === 'buy') {
       quantity += units;

@@ -23,7 +23,7 @@ import {
   investmentsRepository,
 } from './investmentsRepository';
 import { serializeLoanRateChanges, toAccount } from './mappers';
-import { forgetDeletedTradeTransfers } from './tradeTransfers';
+import { forgetLostTradeTransfers } from './tradeTransfers';
 
 interface CreateAccountInput {
   name: string;
@@ -246,7 +246,7 @@ class AccountsRepository {
       )
       .run();
 
-    forgetDeletedTradeTransfers(now);
+    forgetLostTradeTransfers(now);
 
     db.update(recurringRulesTable)
       .set({ deletedAt: now, updatedAt: now })
