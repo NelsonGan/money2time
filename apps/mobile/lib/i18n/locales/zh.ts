@@ -2226,6 +2226,8 @@ const zh = {
       text_light: '浅色文字',
       text_dark: '深色文字',
       save: '保存设计',
+      suggested: '{{name}} 推荐',
+      genre_issuer: '银行与钱包',
       genre_mascot: '吉祥物',
       genre_minimal: '极简',
       genre_gradient: '渐变',

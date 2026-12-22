@@ -138,6 +138,14 @@ export function CardDesignBackground({
   const band = `rgba(${wash},${appearance.scrim})`;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {appearance.colors ? (
+        <LinearGradient
+          colors={appearance.colors}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[StyleSheet.absoluteFill, dimmed ? styles.dimmed : null]}
+        />
+      ) : null}
       <Image
         source={appearance.source}
         style={[StyleSheet.absoluteFill, dimmed ? styles.dimmed : null]}

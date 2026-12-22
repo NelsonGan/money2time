@@ -2307,6 +2307,8 @@ const ja = {
       text_light: '明るい文字',
       text_dark: '暗い文字',
       save: 'デザインを保存',
+      suggested: '{{name}} 向け',
+      genre_issuer: '銀行・ウォレット',
       genre_mascot: 'マスコット',
       genre_minimal: 'ミニマル',
       genre_gradient: 'グラデーション',

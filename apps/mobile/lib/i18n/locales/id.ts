@@ -2330,6 +2330,8 @@ const id = {
       text_light: 'Teks terang',
       text_dark: 'Teks gelap',
       save: 'Simpan desain',
+      suggested: 'Untuk {{name}}',
+      genre_issuer: 'Bank & dompet digital',
       genre_mascot: 'Maskot',
       genre_minimal: 'Minimalis',
       genre_gradient: 'Gradasi',

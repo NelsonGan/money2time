@@ -2226,6 +2226,8 @@ const zhHant = {
       text_light: '淺色文字',
       text_dark: '深色文字',
       save: '儲存設計',
+      suggested: '{{name}} 推薦',
+      genre_issuer: '銀行與錢包',
       genre_mascot: '吉祥物',
       genre_minimal: '極簡',
       genre_gradient: '漸層',

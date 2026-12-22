@@ -1,4 +1,4 @@
-import { Check, ImagePlus, Lock, X } from 'lucide-react-native';
+import { Check, ImagePlus, Lock, Search, Sparkles, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -12,11 +12,18 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useContentFrame } from '~/components/layout/ContentFrame';
-import { AccountLogo, Button, Text } from '~/components/ui';
+import { AccountLogo, Button, Input, Text } from '~/components/ui';
 import { SettingsHeader } from '~/components/ui/settings';
+import {
+  ACCOUNT_LOGOS,
+  getAccountLogoMeta,
+  regionToCountrySlug,
+  searchAccountLogos,
+} from '~/constants/accountLogos';
 import {
   CARD_DESIGN_ASPECT_RATIO,
   CARD_DESIGN_GENRES,
+  cardDesignAnalytics,
   type CardDesignAppearance,
   type CardDesignGenre,
   customCardDesignTextTone,
@@ -25,6 +32,7 @@ import {
   templatesForGenre,
 } from '~/constants/cardDesigns';
 import { spacing } from '~/constants/designSystem';
+import { cardsForLogo, getIssuerCard, initialCardFilter } from '~/constants/issuerCards';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
@@ -39,7 +47,7 @@ import { CardDesignCropModal } from '~/features/settings/components/CardDesignCr
 import type { CardDesignPickerSession } from '~/features/settings/lib/cardDesignPickerBridge';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { I18n } from '~/lib/i18n';
+import { getDeviceRegionCode, I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
@@ -47,7 +55,7 @@ import { deleteCustomLogo, getCustomLogoUri, listCustomCardDesigns } from '~/ser
 import { withColorAlpha } from '~/utils/color';
 import { formatAmount } from '~/utils/formatters';
 
-type Filter = 'all' | 'uploads' | CardDesignGenre;
+type Filter = 'all' | 'uploads' | 'suggested' | 'issuer' | CardDesignGenre;
 
 /** One tile in the grid: the plain card, the upload action, or a design. */
 type Tile =
@@ -56,7 +64,7 @@ type Tile =
   | { kind: 'design'; key: string; value: string; custom: boolean; number: number };
 
 type Row =
-  | { kind: 'header'; key: string; label: string }
+  | { kind: 'header'; key: string; label: string; logoId?: string }
   | { kind: 'tiles'; key: string; tiles: Tile[] };
 
 const COLUMNS = 2;
@@ -72,6 +80,14 @@ function genreLabel(genre: CardDesignGenre): string {
 function templateLabel(id: string): string {
   const template = getCardDesignTemplate(id);
   if (!template) return String(I18n.t('accounts.card_design.label'));
+  if (template.genre === 'issuer') {
+    return String(
+      I18n.t('accounts.card_design.template_label', {
+        genre: getAccountLogoMeta(template.logoId)?.name,
+        number: template.number,
+      }),
+    );
+  }
   const number = templatesForGenre(template.genre).indexOf(template) + 1;
   return String(
     I18n.t('accounts.card_design.template_label', { genre: genreLabel(template.genre), number }),
@@ -107,11 +123,19 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
   const { isPro, requirePro } = useProGate();
 
   const [selected, setSelected] = useState<string | null>(session.selectedDesign);
-  const [filter, setFilter] = useState<Filter>('all');
+  const logo = getAccountLogoMeta(session.logoId);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>(() =>
+    initialCardFilter(session.selectedDesign, session.logoId),
+  );
+  const savedLogo = session.selectedDesign
+    ? getIssuerCard(session.selectedDesign)?.logoId
+    : undefined;
   const [uploads, setUploads] = useState<{ id: string; uri: string }[]>([]);
   const [cropUri, setCropUri] = useState<string | null>(null);
 
   // Chip positions, so a chip tapped at the edge of the row slides into view.
+  const gridRef = useRef<FlatList<Row>>(null);
   const filterScrollRef = useRef<ScrollViewInstance>(null);
   const filterChipX = useRef(new Map<Filter, number>());
 
@@ -146,6 +170,30 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
         number: index + 1,
       }));
 
+    const issuerRows = (logoId: string) =>
+      chunk(
+        cardsForLogo(logoId).map(({ id, number }) => ({
+          kind: 'design',
+          key: id,
+          value: id,
+          custom: false,
+          number,
+        })),
+        'issuer',
+      );
+    if (filter === 'suggested') return logo ? issuerRows(logo.id) : [];
+    if (filter === 'issuer') {
+      const country = logo?.country ?? regionToCountrySlug(getDeviceRegionCode());
+      const rank = (item: (typeof ACCOUNT_LOGOS)[number]) =>
+        item.id === savedLogo ? 0 : item.country === country ? 1 : 2;
+      const matches = query.trim()
+        ? searchAccountLogos(query)
+        : [...ACCOUNT_LOGOS].sort((a, b) => rank(a) - rank(b));
+      return matches.flatMap(({ id, name, countryName }): Row[] => [
+        { kind: 'header', key: id, label: `${name} · ${countryName}`, logoId: id },
+        ...issuerRows(id),
+      ]);
+    }
     if (filter === 'uploads') {
       return chunk([{ kind: 'upload', key: 'upload' }, ...uploadTiles], 'uploads');
     }
@@ -171,7 +219,7 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
       result.push(...chunk(genreTiles(genre), genre));
     }
     return result;
-  }, [filter, uploads]);
+  }, [filter, uploads, logo, query, savedLogo]);
 
   // Resolved every render (a map lookup, or one cached stat for an upload) so
   // deleting the selected upload drops its preview straight away.
@@ -233,12 +281,7 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
   const handleApply = useCallback(() => {
     if (selected !== session.selectedDesign) {
       session.onSelect(selected);
-      const template = getCardDesignTemplate(selected);
-      void trackEvent(AnalyticsEvents.ACCOUNT_CARD_DESIGN_CHOSEN, {
-        designKind: selected == null ? 'plain' : template ? 'template' : 'custom',
-        genre: template?.genre ?? 'none',
-        design: template?.id ?? 'none',
-      });
+      void trackEvent(AnalyticsEvents.ACCOUNT_CARD_DESIGN_CHOSEN, cardDesignAnalytics(selected));
     }
     void triggerHaptic('success');
     onClose();
@@ -371,7 +414,16 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
   };
 
   const filters: { value: Filter; label: string }[] = [
+    ...(logo && cardsForLogo(logo.id).length
+      ? [
+          {
+            value: 'suggested' as const,
+            label: String(I18n.t('accounts.card_design.suggested', { name: logo.name })),
+          },
+        ]
+      : []),
     { value: 'all', label: String(I18n.t('accounts.card_design.filter_all')) },
+    { value: 'issuer', label: String(I18n.t('accounts.card_design.genre_issuer')) },
     ...CARD_DESIGN_GENRES.map((genre) => ({ value: genre, label: genreLabel(genre) })),
     { value: 'uploads', label: String(I18n.t('accounts.card_design.my_uploads')) },
   ];
@@ -445,14 +497,22 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
                 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
+                style={styles.chip}
                 className={
                   active
                     ? 'rounded-full border border-primary/50 bg-primary/15 px-3.5 py-2'
                     : 'rounded-full border border-border/40 bg-card px-3.5 py-2'
                 }
               >
+                {option.value === 'suggested' ? (
+                  <Sparkles size={14} color={themeColors.primary} />
+                ) : null}
                 <Text
                   variant="caption"
+                  numberOfLines={1}
+                  style={
+                    option.value === 'suggested' ? { maxWidth: windowWidth * 0.55 } : undefined
+                  }
                   className={active ? 'font-medium text-primary' : 'text-muted-foreground'}
                 >
                   {option.label}
@@ -463,7 +523,35 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
         </ScrollView>
       </View>
 
+      {filter === 'issuer' ? (
+        <View style={styles.search}>
+          <Input
+            value={query}
+            onChangeText={(text) => {
+              gridRef.current?.scrollToOffset({ offset: 0, animated: false });
+              setQuery(text);
+            }}
+            autoCapitalize="none"
+            autoCorrect={false}
+            clearButtonMode="while-editing"
+            placeholder={I18n.t('accounts.logo.search_placeholder')}
+            accessibilityLabel={I18n.t('accounts.logo.search_placeholder')}
+            leftIcon={<Search size={16} color={themeColors.textMuted} />}
+          />
+        </View>
+      ) : null}
       <FlatList
+        ref={gridRef}
+        key={filter}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        ListEmptyComponent={
+          filter === 'issuer' ? (
+            <Text variant="caption" tone="muted">
+              {I18n.t('accounts.logo.no_results')}
+            </Text>
+          ) : undefined
+        }
         data={rows}
         keyExtractor={(row) => row.key}
         style={styles.flexOne}
@@ -477,9 +565,12 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
         }
         renderItem={({ item }) =>
           item.kind === 'header' ? (
-            <Text variant="label" tone="muted" style={styles.sectionLabel}>
-              {item.label}
-            </Text>
+            <View style={styles.sectionLabel}>
+              {item.logoId ? <AccountLogo logoId={item.logoId} size={20} /> : null}
+              <Text variant="label" tone="muted" style={styles.sectionText}>
+                {item.label}
+              </Text>
+            </View>
           ) : (
             <View style={styles.tileRow}>{item.tiles.map(renderTile)}</View>
           )
@@ -553,9 +644,17 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
     paddingBottom: spacing.xl,
   },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  search: { paddingHorizontal: spacing.lg },
   sectionLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
     marginTop: spacing.md,
     marginBottom: spacing.xs,
+  },
+  sectionText: {
+    flex: 1,
     fontSize: 11,
     letterSpacing: 0.4,
     textTransform: 'uppercase',

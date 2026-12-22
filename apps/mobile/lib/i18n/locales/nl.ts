@@ -2341,6 +2341,8 @@ const nl = {
       text_light: 'Lichte tekst',
       text_dark: 'Donkere tekst',
       save: 'Ontwerp opslaan',
+      suggested: 'Voor {{name}}',
+      genre_issuer: 'Banken en wallets',
       genre_mascot: 'Mascotte',
       genre_minimal: 'Minimalistisch',
       genre_gradient: 'Kleurverloop',

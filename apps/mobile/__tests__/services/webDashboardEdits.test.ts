@@ -538,6 +538,34 @@ describe('transactions', () => {
 });
 
 describe('accounts and groups', () => {
+  it('lets free accounts use bank and wallet designs without changing their logo', () => {
+    const bank = 'issuer/malaysia-maybank-tiger';
+    const wallet = 'issuer/malaysia-touch-n-go-ewallet-skyline';
+    const logoId = 'malaysia/maybank';
+    const data = {
+      isPro: false,
+      accounts: [account('myr', { logoId, cardDesign: bank })],
+    };
+    const create = (cardDesign: string) => [
+      { entity: 'account', op: 'create', account: { name: 'Bank', logoId, cardDesign } },
+    ];
+    const change = (cardDesign: string | null) => [
+      { entity: 'account', op: 'update', id: 'myr', at: AT, set: { cardDesign } },
+    ];
+    expect(steps(create(bank), data)[0]).toMatchObject({
+      kind: 'account.create',
+      input: { logoId, cardDesign: bank },
+    });
+    for (const cardDesign of [wallet, null]) {
+      expect(steps(change(cardDesign), data)).toEqual([
+        { kind: 'account.update', id: 'myr', input: { cardDesign } },
+      ]);
+    }
+    const unknown = 'issuer/malaysia-maybank-unknown';
+    expect(refusal(create(unknown), data)).toEqual({ error: 'invalid' });
+    expect(refusal(change(unknown), data)).toEqual({ error: 'invalid' });
+  });
+
   it('creates a credit account with the editor defaults', () => {
     expect(
       steps([

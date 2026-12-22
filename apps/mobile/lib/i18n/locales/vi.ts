@@ -2304,6 +2304,8 @@ const vi = {
       text_light: 'Chữ sáng',
       text_dark: 'Chữ tối',
       save: 'Lưu thiết kế',
+      suggested: 'Dành cho {{name}}',
+      genre_issuer: 'Ngân hàng và ví',
       genre_mascot: 'Linh vật',
       genre_minimal: 'Tối giản',
       genre_gradient: 'Chuyển màu',

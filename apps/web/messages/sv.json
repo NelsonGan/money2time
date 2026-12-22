@@ -1826,6 +1826,8 @@
         "loanDue": "Belopp att betala",
         "paidNote": "Betalt: {name}",
         "paymentNotePlaceholder": "Betalningsanteckning",
+        "cardDesignSuggested": "För {name}",
+        "genre_issuer": "Banker och plånböcker",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalistiskt",
         "genre_gradient": "Gradient",

@@ -1826,6 +1826,8 @@
         "loanDue": "Fälliger Betrag",
         "paidNote": "Bezahlt: {name}",
         "paymentNotePlaceholder": "Zahlungsnotiz",
+        "cardDesignSuggested": "Für {name}",
+        "genre_issuer": "Banken & Wallets",
         "genre_mascot": "Maskottchen",
         "genre_minimal": "Minimalistisch",
         "genre_gradient": "Verlauf",

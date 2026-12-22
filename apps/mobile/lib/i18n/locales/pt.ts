@@ -2328,6 +2328,8 @@ const pt = {
       text_light: 'Texto claro',
       text_dark: 'Texto escuro',
       save: 'Salvar design',
+      suggested: 'Para {{name}}',
+      genre_issuer: 'Bancos e carteiras',
       genre_mascot: 'Mascote',
       genre_minimal: 'Minimalista',
       genre_gradient: 'Degradê',

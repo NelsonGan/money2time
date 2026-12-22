@@ -1826,6 +1826,8 @@
         "loanDue": "Amount due",
         "paidNote": "Paid: {name}",
         "paymentNotePlaceholder": "Payment note",
+        "cardDesignSuggested": "For {name}",
+        "genre_issuer": "Banks & wallets",
         "genre_mascot": "Mascot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradient",

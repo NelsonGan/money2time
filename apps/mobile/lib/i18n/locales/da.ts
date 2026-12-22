@@ -2323,6 +2323,8 @@ const da = {
       text_light: 'Lys tekst',
       text_dark: 'Mørk tekst',
       save: 'Gem design',
+      suggested: 'Til {{name}}',
+      genre_issuer: 'Banker og tegnebøger',
       genre_mascot: 'Maskot',
       genre_minimal: 'Minimalistisk',
       genre_gradient: 'Gradient',

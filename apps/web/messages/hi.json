@@ -1826,6 +1826,8 @@
         "loanDue": "देय राशि",
         "paidNote": "भुगतान: {name}",
         "paymentNotePlaceholder": "भुगतान नोट",
+        "cardDesignSuggested": "{name} के लिए",
+        "genre_issuer": "बैंक और वॉलेट",
         "genre_mascot": "मैस्कॉट",
         "genre_minimal": "मिनिमल",
         "genre_gradient": "ग्रेडिएंट",

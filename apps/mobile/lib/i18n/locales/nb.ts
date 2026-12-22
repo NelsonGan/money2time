@@ -2319,6 +2319,8 @@ const nb = {
       text_light: 'Lys tekst',
       text_dark: 'Mørk tekst',
       save: 'Lagre design',
+      suggested: 'For {{name}}',
+      genre_issuer: 'Banker og lommebøker',
       genre_mascot: 'Maskot',
       genre_minimal: 'Minimalistisk',
       genre_gradient: 'Gradient',

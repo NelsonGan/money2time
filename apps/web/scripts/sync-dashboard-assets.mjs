@@ -20,6 +20,7 @@
  *                                                (constants/itemIcons.generated.ts)
  *   src/lib/backup/logo-names.generated.ts    <- the names and countries of the account and
  *                                                subscription logos (constants/*Logos.generated.ts)
+ *   public/dashboard-assets/card-motifs/     <- assets/card-motifs/ (layered over issuer colours)
  *   public/dashboard-assets/card-designs/<genre>/<name>.webp
  *                                             <- assets/card-designs/<genre>/<name>.webp
  *   src/lib/backup/card-designs.generated.ts  <- the built-in card designs, their genres in the
@@ -200,17 +201,20 @@ ${patterns.map(({ icon, pattern }) => `  [${JSON.stringify(icon)}, ${pattern.toS
 function logoNames(app) {
   const read = (file, countryName) => {
     const source = readFileSync(join(app, "constants", file), "utf8");
+    // The generator emits JSON strings. Prettier switches most of them to
+    // single quotes but leaves names like "Touch 'n Go eWallet" double quoted.
+    const displayName = (match) => match[3] ? JSON.parse(match[3]) : match[2].replace(/\\(['\\])/g, "$1");
     const names = {};
-    for (const match of source.matchAll(/\{\s*id: '([^']+)',\s*slug: '[^']*',\s*name: '((?:[^'\\]|\\.)*)'/g)) {
-      names[match[1]] = match[2].replace(/\\'/g, "'");
+    for (const match of source.matchAll(/\{\s*id: '([^']+)',\s*slug: '[^']*',\s*name: (?:'((?:[^'\\]|\\.)*)'|("(?:[^"\\]|\\.)*"))/g)) {
+      names[match[1]] = displayName(match);
     }
     must(Object.keys(names).length, `logo names in constants/${file}`);
     const start = source.indexOf(`export const ${countryName}`);
     must(start !== -1, `${countryName} in constants/${file}`);
     const list = source.slice(start);
-    const countries = [...list.slice(0, list.indexOf("];")).matchAll(/\{\s*slug: '([^']+)',\s*name: '((?:[^'\\]|\\.)*)'/g)].map((m) => ({
+    const countries = [...list.slice(0, list.indexOf("];")).matchAll(/\{\s*slug: '([^']+)',\s*name: (?:'((?:[^'\\]|\\.)*)'|("(?:[^"\\]|\\.)*"))/g)].map((m) => ({
       slug: m[1],
-      name: m[2].replace(/\\'/g, "'"),
+      name: displayName(m),
     }));
     must(countries.length, `${countryName} entries in constants/${file}`);
     return { names, countries };
@@ -286,6 +290,13 @@ ${kept.map((entry) => `  ${JSON.stringify(entry)},`).join("\n")}
  * CARD_DESIGN_GENRES order. Uploaded designs stay in the app.
  */
 async function cardDesigns(app) {
+  const motifs = join(app, "assets/card-motifs");
+  const motifDir = join(ROOT, "public/dashboard-assets/card-motifs");
+  rmSync(motifDir, { recursive: true, force: true });
+  mkdirSync(motifDir, { recursive: true });
+  for (const file of readdirSync(motifs).filter((name) => name.endsWith(".webp"))) {
+    await sharp(join(motifs, file)).resize(320, 200).webp({ quality: 80, alphaQuality: 75, effort: 6 }).toFile(join(motifDir, file));
+  }
   const sourceDir = join(app, "assets/card-designs");
   const outDir = join(ROOT, "public/dashboard-assets/card-designs");
   const genresSource = readFileSync(join(app, "constants/cardDesigns.ts"), "utf8");
