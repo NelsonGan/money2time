@@ -3,7 +3,6 @@ import React, { createContext, useContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useContentFrame } from '~/components/layout/ContentFrame';
-import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { headlineFontSize } from '~/features/items/lib/headlineFontSize';
@@ -23,11 +22,6 @@ export interface AssetsPaneChrome {
 const AssetsPaneContext = createContext<AssetsPaneChrome | null>(null);
 
 export const AssetsPaneProvider = AssetsPaneContext.Provider;
-
-/** Null when the page stands on its own, e.g. Goals in the bottom bar. */
-export function useAssetsPane(): AssetsPaneChrome | null {
-  return useContext(AssetsPaneContext);
-}
 
 export interface AssetsHeaderStat {
   icon: LucideIcon;
@@ -71,7 +65,8 @@ export function AssetsHeader({
   onPress?: () => void;
   stats: readonly AssetsHeaderStat[];
 }) {
-  const chrome = useAssetsPane();
+  // None when the page stands on its own, e.g. Goals in the bottom bar.
+  const chrome = useContext(AssetsPaneContext);
   const { settings, cycleAmountMask } = useApp();
   const themeColors = useThemeColors();
   const { width: frameWidth, onFold = false } = useContentFrame();
@@ -79,7 +74,7 @@ export function AssetsHeader({
 
   // The open Duo folds through the middle of the page, so the figure takes
   // the left half and the tabs the right one.
-  const split = onFold && chrome !== null;
+  const split = onFold;
   const contentWidth = Math.min(frameWidth, maxWidth ?? frameWidth) - PAGE_PADDING * 2;
   const figureWidth =
     (split ? contentWidth / 2 - FOLD_INSET : contentWidth) -
@@ -93,41 +88,53 @@ export function AssetsHeader({
   };
   const { icon: EyeIcon, action } = EYE[amountMaskOf(settings)];
 
+  const total = (
+    <>
+      <View className="max-w-full flex-row items-center gap-1">
+        <Text variant="caption" numberOfLines={1} className="shrink" style={{ color }}>
+          {label}
+        </Text>
+        {onPress ? <ChevronRight size={14} color={color} strokeWidth={2.4} /> : null}
+      </View>
+      <View className="max-w-full flex-row items-center gap-1.5">
+        {timeValue ? <Clock size={20} color={color} strokeWidth={2.4} /> : null}
+        <Text
+          variant="title"
+          numberOfLines={1}
+          className="shrink"
+          style={[styles.value, { color, fontSize: headlineFontSize(value, figureWidth) }]}
+        >
+          {value}
+        </Text>
+      </View>
+    </>
+  );
+
   const figure = (
     <View style={split ? [styles.half, styles.beforeFold] : null}>
       <View className="flex-row items-center" style={styles.figureRow}>
         {chrome ? <View style={styles.side}>{chrome.leading}</View> : null}
-        <Pressable
-          onPress={
-            onPress
-              ? () => {
-                  void triggerHaptic('selection');
-                  onPress();
-                }
-              : undefined
-          }
-          disabled={!onPress}
-          accessibilityRole={onPress ? 'button' : undefined}
-          accessibilityLabel={`${label}, ${value}`}
-          className="min-w-0 flex-1 items-center active:opacity-70"
-        >
-          <View className="flex-row items-center gap-1">
-            <Text variant="caption" numberOfLines={1} style={{ color }}>
-              {label}
-            </Text>
-            {onPress ? <ChevronRight size={14} color={color} strokeWidth={2.4} /> : null}
+        {onPress ? (
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onPress();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`${label}, ${value}`}
+            className="min-w-0 flex-1 items-center active:opacity-70"
+          >
+            {total}
+          </Pressable>
+        ) : (
+          <View
+            accessible
+            accessibilityLabel={`${label}, ${value}`}
+            className="min-w-0 flex-1 items-center"
+          >
+            {total}
           </View>
-          <View className="flex-row items-center gap-1.5">
-            {timeValue ? <Clock size={20} color={color} strokeWidth={2.4} /> : null}
-            <Text
-              variant="title"
-              numberOfLines={1}
-              style={[styles.value, { color, fontSize: headlineFontSize(value, figureWidth) }]}
-            >
-              {value}
-            </Text>
-          </View>
-        </Pressable>
+        )}
         {chrome ? <View style={[styles.side, styles.trailing]}>{chrome.trailing}</View> : null}
       </View>
 
@@ -170,14 +177,12 @@ export function AssetsHeader({
 
   return (
     <View className="bg-background pb-1.5 pt-1">
-      <TabletContentContainer maxWidth={maxWidth}>
-        <View className={split ? 'flex-row items-center px-5' : 'gap-1.5 px-5'}>
-          {figure}
-          {chrome ? (
-            <View style={split ? [styles.half, styles.afterFold] : null}>{chrome.tabs}</View>
-          ) : null}
-        </View>
-      </TabletContentContainer>
+      <View className={split ? 'flex-row items-center px-5' : 'gap-1.5 px-5'}>
+        {figure}
+        {chrome ? (
+          <View style={split ? [styles.half, styles.afterFold] : null}>{chrome.tabs}</View>
+        ) : null}
+      </View>
     </View>
   );
 }

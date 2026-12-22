@@ -15,7 +15,7 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { GoalCard } from '~/features/goals/components/GoalCard';
 import { useGoals } from '~/features/goals/useGoals';
-import { AssetsHeader, useAssetsPane } from '~/features/items/components/AssetsHeader';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { useProGate } from '~/hooks/useProGate';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -27,6 +27,8 @@ const GOAL_CARD_GAP = 10;
 const MASKED_VALUE = '••••';
 
 interface GoalsScreenProps {
+  /** Under the assets tab, whose buttons and tabs sit in this page's header. */
+  embedded?: boolean;
   onOpenGoal: (accountId: string) => void;
   onOpenGoalEditor: (params?: { accountId?: string }) => void;
 }
@@ -36,11 +38,10 @@ interface GoalsScreenProps {
  * Items pane's structure — pinned header over an inset scroll of cards,
  * EmptyState when there is nothing yet — so switching sub-tabs lines up.
  */
-export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
+export function GoalsScreen({ embedded = false, onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
   const { settings, currentMonthWage, convertToReporting } = useApp();
   const mask = amountMaskOf(settings);
   const hideBalances = mask === 'all';
-  const inAssetsTab = useAssetsPane() !== null;
   const { active, archived } = useGoals();
   const { checkLimit } = useProGate();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
@@ -72,11 +73,12 @@ export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) 
     onOpenGoalEditor();
   };
 
+  const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
   const totalSavedLabel =
     mask !== 'none'
       ? MASKED_VALUE
       : formatAmount(totalSaved, settings, {
-          trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
+          trueHourlyRate,
         });
 
   const count = (label: string, value: number) => `${label} ${value}`;
@@ -84,7 +86,7 @@ export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) 
     <AssetsHeader
       label={String(I18n.t('goals.summary_total_saved'))}
       value={totalSavedLabel}
-      timeValue={settings.displayMode === 'time' && mask === 'none'}
+      timeValue={settings.displayMode === 'time' && trueHourlyRate > 0 && mask === 'none'}
       stats={[
         { icon: Target, text: count(String(I18n.t('goals.summary_active')), active.length) },
         { icon: CircleCheck, text: count(String(I18n.t('goals.pace_achieved')), achievedCount) },
@@ -95,7 +97,7 @@ export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) 
   if (active.length === 0 && archived.length === 0) {
     return (
       <SettingsPageLayout edges={[]} contentMaxWidth={wideColumns.maxWidth}>
-        {inAssetsTab ? header : null}
+        {embedded ? header : null}
         <EmptyState
           title={I18n.t('goals.empty_title')}
           message={I18n.t('goals.empty_message')}

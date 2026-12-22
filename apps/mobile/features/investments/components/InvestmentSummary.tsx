@@ -3,10 +3,12 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
+import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { PricesRow } from '~/features/investments/components/PricesRow';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { newestPrice } from '~/features/investments/lib/autoPrice';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -23,6 +25,7 @@ export function InvestmentSummary({
   overview,
   hideBalances = false,
   hideTotal = false,
+  className,
   onUpdatePrices,
   onOpenInsights,
 }: {
@@ -30,9 +33,11 @@ export function InvestmentSummary({
   hideBalances?: boolean;
   /** Leaves out the total, for a page that shows it itself. */
   hideTotal?: boolean;
+  className?: string;
   onUpdatePrices: () => void;
   onOpenInsights: () => void;
 }) {
+  const { marketPrices } = useApp();
   const investmentMoney = useInvestmentMoney();
   const themeColors = useThemeColors();
   const opens = overview.hasHistory;
@@ -41,54 +46,62 @@ export function InvestmentSummary({
     hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
   // Hidden balances hide whether they are up or down, too.
   const showFigures = !hideBalances && (gain !== 0 || gainRatio !== null);
-  if (hideTotal && !showFigures && slices.length === 0) return null;
+  const showBreakdown = !hideTotal || showFigures || slices.length > 0;
+  // Accounts left out of the totals still have prices to update.
+  const showPrices =
+    overview.hasPrices || newestPrice(marketPrices, overview.liveAssetIds) !== null;
+  if (!showBreakdown && !showPrices) return null;
   return (
-    <View className="overflow-hidden rounded-[24px] border border-border/40 bg-card">
-      <Pressable
-        onPress={() => {
-          void triggerHaptic('selection');
-          onOpenInsights();
-        }}
-        // With nothing ever bought there is nothing to look into.
-        disabled={!opens}
-        accessibilityRole={opens ? 'button' : undefined}
-        accessibilityHint={opens ? String(I18n.t('nav.tab_insights')) : undefined}
-        className="p-5 active:bg-secondary/30"
-      >
-        {hideTotal ? null : (
-          <>
-            <View className="flex-row items-center justify-between">
-              <Text variant="label" tone="muted">
-                {I18n.t('investments.total_value')}
-              </Text>
-              {opens ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
+    <View
+      className={cn('overflow-hidden rounded-[24px] border border-border/40 bg-card', className)}
+    >
+      {showBreakdown ? (
+        <Pressable
+          onPress={() => {
+            void triggerHaptic('selection');
+            onOpenInsights();
+          }}
+          // With nothing ever bought there is nothing to look into.
+          disabled={!opens}
+          accessibilityRole={opens ? 'button' : undefined}
+          accessibilityHint={opens ? String(I18n.t('nav.tab_insights')) : undefined}
+          className="p-5 active:bg-secondary/30"
+        >
+          {hideTotal ? null : (
+            <>
+              <View className="flex-row items-center justify-between">
+                <Text variant="label" tone="muted">
+                  {I18n.t('investments.total_value')}
+                </Text>
+                {opens ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
+              </View>
+              <View className="mt-1 flex-row items-center gap-2.5">
+                <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
+                  {money(balance)}
+                </Text>
+                {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
+              </View>
+            </>
+          )}
+          {showFigures ? (
+            <View className={cn('flex-row', !hideTotal && 'mt-4 border-t border-border/40 pt-4')}>
+              <Figure label={String(I18n.t('investments.invested'))} value={money(invested)} />
+              <View className="mx-4 w-px bg-border/40" />
+              <Figure
+                label={String(I18n.t('investments.gain'))}
+                value={money(gain, true)}
+                tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
+              />
             </View>
-            <View className="mt-1 flex-row items-center gap-2.5">
-              <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
-                {money(balance)}
-              </Text>
-              {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
+          ) : null}
+          {slices.length > 0 ? (
+            <View className={hideTotal && !showFigures ? undefined : 'mt-5'}>
+              <AllocationBar slices={slices} />
             </View>
-          </>
-        )}
-        {showFigures ? (
-          <View className={cn('flex-row', !hideTotal && 'mt-4 border-t border-border/40 pt-4')}>
-            <Figure label={String(I18n.t('investments.invested'))} value={money(invested)} />
-            <View className="mx-4 w-px bg-border/40" />
-            <Figure
-              label={String(I18n.t('investments.gain'))}
-              value={money(gain, true)}
-              tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
-            />
-          </View>
-        ) : null}
-        {slices.length > 0 ? (
-          <View className={hideTotal && !showFigures ? undefined : 'mt-5'}>
-            <AllocationBar slices={slices} />
-          </View>
-        ) : null}
-      </Pressable>
-      <PricesRow overview={overview} onUpdatePrices={onUpdatePrices} />
+          ) : null}
+        </Pressable>
+      ) : null}
+      <PricesRow overview={overview} divider={showBreakdown} onUpdatePrices={onUpdatePrices} />
     </View>
   );
 }

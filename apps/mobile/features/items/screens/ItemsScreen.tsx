@@ -341,50 +341,48 @@ export function ItemsScreen({
           animateIn={false}
         />
       ) : (
-        <>
-          <Animated.ScrollView
-            ref={listScrollRef}
-            className="flex-1"
-            onScroll={reportBottomNavScroll}
-            scrollEventThrottle={32}
-            contentContainerStyle={[
-              { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-              listNavInset,
-            ]}
-            showsVerticalScrollIndicator={false}
+        <Animated.ScrollView
+          ref={listScrollRef}
+          className="flex-1"
+          onScroll={reportBottomNavScroll}
+          scrollEventThrottle={32}
+          contentContainerStyle={[
+            { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+            listNavInset,
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <Sortable.Flex
+            activeItemScale={1.02}
+            activeItemShadowOpacity={0.08}
+            customHandle
+            dragActivationDelay={0}
+            flexDirection={wideColumns.columns > 1 ? 'row' : 'column'}
+            flexWrap={wideColumns.columns > 1 ? 'wrap' : 'nowrap'}
+            gap={ITEM_CARD_GAP}
+            inactiveItemOpacity={1}
+            onDragEnd={({ fromIndex, order, toIndex }) => {
+              if (fromIndex === toIndex) return;
+              const ordered = order(items);
+              reorderItems(ordered.map((item) => item.id));
+              void triggerHaptic('selection');
+            }}
+            scrollableRef={listScrollRef}
+            width="fill"
           >
-            <Sortable.Flex
-              activeItemScale={1.02}
-              activeItemShadowOpacity={0.08}
-              customHandle
-              dragActivationDelay={0}
-              flexDirection={wideColumns.columns > 1 ? 'row' : 'column'}
-              flexWrap={wideColumns.columns > 1 ? 'wrap' : 'nowrap'}
-              gap={ITEM_CARD_GAP}
-              inactiveItemOpacity={1}
-              onDragEnd={({ fromIndex, order, toIndex }) => {
-                if (fromIndex === toIndex) return;
-                const ordered = order(items);
-                reorderItems(ordered.map((item) => item.id));
-                void triggerHaptic('selection');
-              }}
-              scrollableRef={listScrollRef}
-              width="fill"
-            >
-              {items.map((item) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  settings={settings}
-                  hidden={mask === 'all'}
-                  themeColors={themeColors}
-                  width={cardWidth}
-                  onPress={() => onOpenItem(item.id)}
-                />
-              ))}
-            </Sortable.Flex>
-          </Animated.ScrollView>
-        </>
+            {items.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                settings={settings}
+                hidden={mask === 'all'}
+                themeColors={themeColors}
+                width={cardWidth}
+                onPress={() => onOpenItem(item.id)}
+              />
+            ))}
+          </Sortable.Flex>
+        </Animated.ScrollView>
       )}
     </SettingsPageLayout>
   );

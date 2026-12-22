@@ -169,7 +169,7 @@ export function AssetsTab({
         options={tabs}
         selectedValue={pane}
         onSelect={(next) => {
-          if (next === tab) return;
+          if (next === pane) return;
           void triggerHaptic('selection');
           handleTabChange(next as AssetsTabName);
         }}

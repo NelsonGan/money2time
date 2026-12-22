@@ -4805,7 +4805,7 @@ export function AccountsScreen({
       label={String(I18n.t('accounts.net_assets'))}
       value={summaryValue(total)}
       negative={total < 0 && !hideTotals}
-      timeValue={settings.displayMode === 'time' && !hideTotals}
+      timeValue={settings.displayMode === 'time' && trueHourlyRate > 0 && !hideTotals}
       onPress={onOpenNetAssetsInsight}
       stats={[
         {
@@ -4836,15 +4836,14 @@ export function AccountsScreen({
         }}
       />
     ) : (
-      <View className="mb-6">
-        <InvestmentSummary
-          overview={investmentsOverview}
-          hideTotal
-          hideBalances={hideAccountBalances}
-          onUpdatePrices={() => onUpdatePrices?.()}
-          onOpenInsights={() => onOpenInvestmentInsights?.()}
-        />
-      </View>
+      <InvestmentSummary
+        overview={investmentsOverview}
+        className="mb-6"
+        hideTotal
+        hideBalances={hideAccountBalances}
+        onUpdatePrices={() => onUpdatePrices?.()}
+        onOpenInsights={() => onOpenInvestmentInsights?.()}
+      />
     );
 
   return withBackGesture(

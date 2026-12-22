@@ -1097,7 +1097,7 @@ function MainShellScreen({
     [openItemEditor],
   );
   const renderAssetsGoals = useCallback(
-    () => <GoalsScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
+    () => <GoalsScreen embedded onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
     [openGoalDetail, openGoalEditor],
   );
   const assetsGoalsActions = useMemo(

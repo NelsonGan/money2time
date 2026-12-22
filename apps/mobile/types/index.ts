@@ -374,9 +374,9 @@ export interface UserSettings {
   showInvestmentsInAccounts: boolean;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
-  /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */
+  /** The assets pages' eye, on its second step: every amount is masked (`amountMaskOf`). */
   hideAccountBalances: boolean;
-  /** Whether the Accounts page masks only its Net Assets card (the card's own eye). */
+  /** The same eye on its first step: only the figures at the top of the page are masked. */
   hideNetAssets: boolean;
   /**
    * Whether entries a recurring rule made (`isRecurringRunTransaction`) get a
