@@ -1366,7 +1366,25 @@
       "statementDays": "ตัดรอบบิลวันที่ {statement} ครบกำหนดวันที่ {due}",
       "statementDaysAfter": "สรุปยอดวันที่ {statement} ครบกำหนดอีก {days} วันหลังจากนั้น",
       "activity": "ความเคลื่อนไหว",
-      "empty": "ยังไม่มีบัญชี"
+      "empty": "ยังไม่มีบัญชี",
+      "investment": {
+        "holdings": "สินทรัพย์ที่ถือ",
+        "invested": "เงินลงทุน",
+        "gain": "กำไร",
+        "heatmap": "ฮีตแมป",
+        "cash": "เงินสด",
+        "kinds": {
+          "stock": "หุ้น",
+          "etf": "ETF",
+          "crypto": "คริปโต",
+          "metal": "โลหะมีค่า",
+          "fund": "กองทุน",
+          "retirement": "เกษียณ",
+          "bond": "พันธบัตรและเงินฝาก",
+          "property": "อสังหาริมทรัพย์",
+          "other": "อื่นๆ"
+        }
+      }
     },
     "netWorth": {
       "now": "ความมั่งคั่งสุทธิ",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "ศิลปะนามธรรม",
         "genre_anime": "อนิเมะ",
         "genre_retro": "เรโทร",
-        "genre_cute": "น่ารัก"
+        "genre_cute": "น่ารัก",
+        "investmentNote": "เงินสด สินทรัพย์ที่ถือ และราคาจัดการในแอป ส่วนอื่นแก้ไขได้ที่นี่"
       },
       "album": {
         "createTitle": "อัลบั้มใหม่",

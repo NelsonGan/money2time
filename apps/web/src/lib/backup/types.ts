@@ -62,6 +62,45 @@ export type AccountRow = Row & {
   archived_at?: string | null;
 };
 
+/** One thing an investment account owns (app migration 115). */
+export type InvestmentHoldingRow = Row & {
+  account_id: string;
+  kind: string;
+  name: string;
+  symbol?: string | null;
+  logo_id?: string | null;
+  /** `value` when it is tracked by what it is worth rather than by units. */
+  unit: string;
+  currency: string;
+  /** It is its account (gold kept on its own), not one of several in a broker's. */
+  solo?: number | boolean | null;
+  /** The listed asset it was picked as (`stock/apple`), and `auto` when it follows that asset's market price. */
+  asset_id?: string | null;
+  price_source?: "manual" | "auto" | (string & {}) | null;
+};
+
+/** What a followed asset was worth on a day, as the phone downloaded it. */
+export type MarketPriceRow = {
+  asset_id: string;
+  day: string;
+  price: number;
+  currency: string;
+};
+
+/** A dated line of a holding: see `holdingPosition` for what each type does. */
+export type InvestmentEntryRow = Row & {
+  holding_id: string;
+  type: "buy" | "sell" | "price" | "dividend" | "split" | "move" | (string & {});
+  date: string;
+  quantity?: number | null;
+  price: number;
+  fee?: number | null;
+  /** Signed change to the account's cash, in the account's currency. */
+  cash_amount?: number | null;
+  /** On units brought from another account: what they had paid out there. */
+  move_income?: number | null;
+};
+
 export type AccountGroupRow = Row & { name: string; sort_order?: number | null };
 
 export type CategoryRow = Row & {
@@ -368,6 +407,11 @@ export type BackupTables = {
   /** Tax Relief (the app's migration 102); absent from an older app, which reads as none. */
   tax_profiles?: TaxProfileRow[];
   tax_claims?: TaxClaimRow[];
+  /** What investment accounts own (the app's migration 115); absent from an older app. */
+  investment_holdings?: InvestmentHoldingRow[];
+  investment_entries?: InvestmentEntryRow[];
+  /** The prices of what follows the market; absent from an older app. */
+  market_prices?: MarketPriceRow[];
   /**
    * Shared albums' groups, sent only to a page that names `shared-albums`
    * (the app's `webDashboardAlbumGroups.ts`); never in a backup, and absent

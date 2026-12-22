@@ -1366,7 +1366,25 @@
       "statementDays": "Tagihan tanggal {statement}, jatuh tempo tanggal {due}",
       "statementDaysAfter": "Tagihan tanggal {statement}, jatuh tempo {days} hari kemudian",
       "activity": "Aktivitas",
-      "empty": "Belum ada rekening"
+      "empty": "Belum ada rekening",
+      "investment": {
+        "holdings": "Kepemilikan",
+        "invested": "Diinvestasikan",
+        "gain": "Keuntungan",
+        "heatmap": "Heatmap",
+        "cash": "Kas",
+        "kinds": {
+          "stock": "Saham",
+          "etf": "ETF",
+          "crypto": "Kripto",
+          "metal": "Logam mulia",
+          "fund": "Dana",
+          "retirement": "Pensiun",
+          "bond": "Obligasi & deposito",
+          "property": "Properti",
+          "other": "Lainnya"
+        }
+      }
     },
     "netWorth": {
       "now": "Kekayaan bersih",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "Seni abstrak",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Imut"
+        "genre_cute": "Imut",
+        "investmentNote": "Kas, kepemilikan, dan harganya diatur di aplikasi. Sisanya bisa kamu ubah di sini."
       },
       "album": {
         "createTitle": "Album Baru",

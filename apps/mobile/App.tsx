@@ -3,7 +3,11 @@ import './global.css';
 // OS may invoke it before any React component renders.
 import './services/autoBackupTaskRegistration';
 
-import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import {
+  CommonActions,
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
@@ -116,6 +120,21 @@ import { InsightsDrilldownScreen, InsightsScreen } from '~/features/insights/scr
 import { useCanStartInstalmentPlan } from '~/features/instalments/hooks/useCanStartInstalmentPlan';
 import { InstalmentPlanScreen } from '~/features/instalments/screens/InstalmentPlanScreen';
 import { InstalmentPlansScreen } from '~/features/instalments/screens/InstalmentPlansScreen';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
+import {
+  AddInvestmentScreen,
+  InvestmentAccountScreen,
+  InvestmentDetailScreen,
+  InvestmentEditorScreen,
+  InvestmentEntryScreen,
+  InvestmentInsightsScreen,
+  InvestmentMoveScreen,
+  InvestmentPayoutScreen,
+  InvestmentSettingsScreen,
+  InvestmentSplitScreen,
+  PastPricesScreen,
+  UpdatePricesScreen,
+} from '~/features/investments/screens';
 import { AssetsTab } from '~/features/items/components';
 import {
   consumePendingItemIconPicker,
@@ -293,6 +312,7 @@ import {
   writeMoney2TimeWidgetSnapshot,
 } from '~/services/widgetSnapshot';
 import type {
+  AccountType,
   AddButtonAction,
   BudgetPeriod,
   CategoryType,
@@ -534,6 +554,7 @@ function MainShellScreen({
     items,
     budgetTemplates,
     accounts,
+    investmentHoldings,
     accountGroups,
     updateQuickEntryPrefs,
     toggleHideAccountBalances,
@@ -912,9 +933,15 @@ function MainShellScreen({
   );
   const openAccountDetail = useCallback(
     (accountId: string) => {
-      navigation.navigate('AccountDetail', { accountId });
+      const account = accounts.find((item) => item.id === accountId);
+      // An investment on its own opens as what it is; a broker lists what it holds.
+      const solo = soloHoldingOf(accountId, investmentHoldings);
+      if (solo) navigation.navigate('InvestmentDetail', { holdingId: solo.id });
+      else if (account?.type === 'investment')
+        navigation.navigate('InvestmentAccount', { accountId });
+      else navigation.navigate('AccountDetail', { accountId });
     },
-    [navigation],
+    [accounts, investmentHoldings, navigation],
   );
   const openGoalDetail = useCallback(
     (accountId: string) => {
@@ -1088,7 +1115,7 @@ function MainShellScreen({
   );
 
   const openAccountEditor = useCallback(
-    (params?: { accountId?: string; presetGroupName?: string }) => {
+    (params?: { accountId?: string; presetGroupName?: string; presetType?: AccountType }) => {
       if (!params?.accountId && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) {
         return;
       }
@@ -1099,6 +1126,19 @@ function MainShellScreen({
   const openNewAccount = useCallback(() => {
     openAccountEditor();
   }, [openAccountEditor]);
+  const openNewInvestment = useCallback(
+    () => openAccountEditor({ presetType: 'investment' }),
+    [openAccountEditor],
+  );
+  const openInvestmentSettings = useCallback(
+    () => navigation.navigate('SettingsInvestments'),
+    [navigation],
+  );
+  const openUpdateAllPrices = useCallback(() => navigation.navigate('UpdatePrices'), [navigation]);
+  const openInvestmentInsights = useCallback(
+    () => navigation.navigate('InvestmentInsights'),
+    [navigation],
+  );
   const openPayCreditCard = useCallback(
     (payAccountId: string) => {
       navigation.navigate('PayCreditCard', { accountId: payAccountId });
@@ -1141,6 +1181,27 @@ function MainShellScreen({
       openPayCreditCard,
       openAccountGroupEditor,
       openNetAssetsInsight,
+    ],
+  );
+  const renderAssetsInvestments = useCallback(
+    () => (
+      <MemoAccountsScreen
+        investmentsOnly
+        safeAreaEdges={[]}
+        hideOverviewHeader
+        scrollToTopToken={accountsScrollTopToken}
+        onOpenAccount={openAccountDetail}
+        onOpenAccountEditor={openAccountEditor}
+        onUpdatePrices={openUpdateAllPrices}
+        onOpenInvestmentInsights={openInvestmentInsights}
+      />
+    ),
+    [
+      accountsScrollTopToken,
+      openAccountDetail,
+      openAccountEditor,
+      openInvestmentInsights,
+      openUpdateAllPrices,
     ],
   );
   const openCategoryEditor = useCallback(
@@ -1309,6 +1370,9 @@ function MainShellScreen({
               onOpenAccountSettings={openAccountSettings}
               onAddAccount={openNewAccount}
               renderAccounts={renderAssetsAccounts}
+              renderInvestments={renderAssetsInvestments}
+              onOpenInvestmentSettings={openInvestmentSettings}
+              onAddInvestment={openNewInvestment}
               renderGoals={renderAssetsGoals}
               goalsActions={assetsGoalsActions}
               renderItems={renderAssetsItems}
@@ -2205,6 +2269,143 @@ function GoalEditorRouteScreen({ route, navigation }: RootStackRouteProps<'GoalE
   );
 }
 
+function InvestmentAccountRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentAccount'>) {
+  const { accountId } = route.params;
+  return (
+    <InvestmentAccountScreen
+      accountId={accountId}
+      onClose={() => navigation.goBack()}
+      onEditAccount={() => navigation.navigate('AccountEditor', { accountId })}
+      onAddInvestment={() => navigation.navigate('AddInvestment', { accountId })}
+      onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
+      onUpdatePrices={() => navigation.navigate('UpdatePrices', { accountId })}
+      onOpenInsights={() => navigation.navigate('InvestmentInsights', { accountId })}
+      onOpenCash={() => navigation.navigate('AccountDetail', { accountId })}
+    />
+  );
+}
+
+function InvestmentInsightsRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentInsights'>) {
+  return (
+    <InvestmentInsightsScreen
+      accountId={route.params?.accountId}
+      onClose={() => navigation.goBack()}
+      onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
+    />
+  );
+}
+
+function AddInvestmentRouteScreen({ route, navigation }: RootStackRouteProps<'AddInvestment'>) {
+  const { params } = route;
+  return (
+    <AddInvestmentScreen
+      accountId={'accountId' in params ? params.accountId : undefined}
+      onClose={() => navigation.goBack()}
+      // Replaces the list, so saving lands back on the account.
+      onPick={(choice) => navigation.replace('InvestmentEditor', { ...params, ...choice })}
+    />
+  );
+}
+
+function InvestmentEditorRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentEditor'>) {
+  return (
+    <InvestmentEditorScreen
+      {...route.params}
+      onClose={() => navigation.goBack()}
+      onAdded={(holdingId) => {
+        if (!('accountGroup' in route.params)) {
+          navigation.goBack();
+          return;
+        }
+        // An account of its own opens, in place of the new-account form behind this.
+        navigation.dispatch((state) => {
+          const routes = [
+            ...state.routes.slice(0, -1).filter(({ name }) => name !== 'AccountEditor'),
+            { name: 'InvestmentDetail', params: { holdingId } },
+          ];
+          return CommonActions.reset({ ...state, routes, index: routes.length - 1 });
+        });
+      }}
+      onOpenLogoPicker={(session) => {
+        setPendingAccountLogoPicker(session);
+        navigation.navigate('AccountLogoPicker');
+      }}
+    />
+  );
+}
+
+function InvestmentDetailRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentDetail'>) {
+  const { holdingId } = route.params;
+  return (
+    <InvestmentDetailScreen
+      holdingId={holdingId}
+      onClose={() => navigation.goBack()}
+      onEdit={() => navigation.navigate('InvestmentEditor', { holdingId })}
+      onOpenEntry={(type, entryId) => {
+        if (type === 'dividend') navigation.navigate('InvestmentPayout', { holdingId, entryId });
+        else if (type === 'split') navigation.navigate('InvestmentSplit', { holdingId, entryId });
+        else navigation.navigate('InvestmentEntry', { holdingId, type, entryId });
+      }}
+      onAddFreeUnits={() =>
+        navigation.navigate('InvestmentEntry', { holdingId, type: 'buy', free: true })
+      }
+      onMove={() => navigation.navigate('InvestmentMove', { holdingId })}
+      onAddPastPrices={() => navigation.navigate('PastPrices', { holdingId })}
+      onOpenCash={(accountId) => navigation.navigate('AccountDetail', { accountId })}
+    />
+  );
+}
+
+function InvestmentEntryRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentEntry'>) {
+  return <InvestmentEntryScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentPayoutRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentPayout'>) {
+  return <InvestmentPayoutScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentSplitRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentSplit'>) {
+  return <InvestmentSplitScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentMoveRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentMove'>) {
+  return (
+    <InvestmentMoveScreen
+      {...route.params}
+      onClose={() => navigation.goBack()}
+      // With all of it gone, its own page behind this goes too.
+      onMoved={(all) => navigation.pop(all ? 2 : 1)}
+    />
+  );
+}
+
+function UpdatePricesRouteScreen({ route, navigation }: RootStackRouteProps<'UpdatePrices'>) {
+  return (
+    <UpdatePricesScreen accountId={route.params?.accountId} onClose={() => navigation.goBack()} />
+  );
+}
+
+function PastPricesRouteScreen({ route, navigation }: RootStackRouteProps<'PastPrices'>) {
+  return (
+    <PastPricesScreen holdingId={route.params.holdingId} onClose={() => navigation.goBack()} />
+  );
+}
+
 function AccountDetailRouteScreen({ route, navigation }: RootStackRouteProps<'AccountDetail'>) {
   const { accounts } = useApp();
   return (
@@ -2419,7 +2620,14 @@ function AccountEditorRouteScreen({ route, navigation }: RootStackRouteProps<'Ac
     <AccountEditorScreen
       accountId={route.params?.accountId}
       presetGroupName={route.params?.presetGroupName}
+      presetType={route.params?.presetType}
       onClose={() => navigation.goBack()}
+      // A new investment account is empty until something is added to it.
+      onCreated={(accountId, type) => {
+        if (type === 'investment') navigation.replace('InvestmentAccount', { accountId });
+        else navigation.goBack();
+      }}
+      onAddSoloInvestment={(accountGroup) => navigation.navigate('AddInvestment', { accountGroup })}
       onOpenMultiCurrency={() => navigation.navigate('SettingsMultiCurrency')}
       onOpenLogoPicker={(session) => {
         setPendingAccountLogoPicker(session);
@@ -2447,6 +2655,7 @@ function AccountLogoPickerRouteScreen({ navigation }: RootStackRouteProps<'Accou
     <AccountLogoPickerSheet
       selectedLogoId={session.selectedLogoId}
       onSelect={session.onSelect}
+      investing={session.investing}
       onClose={() => navigation.goBack()}
     />
   );
@@ -2789,6 +2998,12 @@ function SettingsRecurringSettingsRouteScreen({
   navigation,
 }: RootStackRouteProps<'SettingsRecurringSettings'>) {
   return <RecurringSettingsScreen onBack={() => navigation.goBack()} />;
+}
+
+function SettingsInvestmentsRouteScreen({
+  navigation,
+}: RootStackRouteProps<'SettingsInvestments'>) {
+  return <InvestmentSettingsScreen onBack={() => navigation.goBack()} />;
 }
 
 function SettingsHourlyValueRouteScreen({
@@ -3512,6 +3727,17 @@ function AppContent() {
             <RootStack.Screen name="AccountEditor" component={AccountEditorRouteScreen} />
             <RootStack.Screen name="GoalDetail" component={GoalDetailRouteScreen} />
             <RootStack.Screen name="GoalEditor" component={GoalEditorRouteScreen} />
+            <RootStack.Screen name="InvestmentAccount" component={InvestmentAccountRouteScreen} />
+            <RootStack.Screen name="InvestmentInsights" component={InvestmentInsightsRouteScreen} />
+            <RootStack.Screen name="AddInvestment" component={AddInvestmentRouteScreen} />
+            <RootStack.Screen name="InvestmentEditor" component={InvestmentEditorRouteScreen} />
+            <RootStack.Screen name="InvestmentDetail" component={InvestmentDetailRouteScreen} />
+            <RootStack.Screen name="InvestmentEntry" component={InvestmentEntryRouteScreen} />
+            <RootStack.Screen name="InvestmentPayout" component={InvestmentPayoutRouteScreen} />
+            <RootStack.Screen name="InvestmentSplit" component={InvestmentSplitRouteScreen} />
+            <RootStack.Screen name="InvestmentMove" component={InvestmentMoveRouteScreen} />
+            <RootStack.Screen name="UpdatePrices" component={UpdatePricesRouteScreen} />
+            <RootStack.Screen name="PastPrices" component={PastPricesRouteScreen} />
             <RootStack.Screen name="AccountLogoPicker" component={AccountLogoPickerRouteScreen} />
             <RootStack.Screen name="CardDesignPicker" component={CardDesignPickerRouteScreen} />
             <RootStack.Screen
@@ -3523,6 +3749,10 @@ function AppContent() {
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
+            <RootStack.Screen
+              name="SettingsInvestments"
+              component={SettingsInvestmentsRouteScreen}
+            />
             <RootStack.Screen
               name="SettingsRecurringSettings"
               component={SettingsRecurringSettingsRouteScreen}

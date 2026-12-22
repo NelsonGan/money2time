@@ -56,6 +56,7 @@ jobs:
           - ad-conversions
           - notifications
           - ota
+          - market-data
     steps:
       # Only apps/cloudflare, .github (for node-deps), patches (for the root
       # pnpm lockfile), and the root files: nothing a Worker builds or tests
@@ -126,6 +127,10 @@ jobs:
             database: money2time-ota
             schema: ota
             migrations: true
+          # Also a service binding: cloud-sync's MARKET.
+          - worker: market-data
+            database: money2time-d1-market-data
+            schema: market-data
     steps:
       # The comparison below only reads the two commits' file lists, which a
       # sparse checkout has in full, so it still sees a change to this workflow

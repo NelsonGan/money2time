@@ -25,6 +25,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import type { AddButtonAction, Category } from '~/types';
+import { isEverydayAccount } from '~/utils/accountBalances';
 import {
   currencyNameForCode,
   enabledEntryCurrencies,
@@ -132,12 +133,9 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
     quickEntryPrefs,
     updateQuickEntryPrefs,
   } = useApp();
-  // Quick entries are expenses/income; goals and loans are fed by transfers and
-  // make no sense as the default entry account.
-  const accounts = useMemo(
-    () => allAccounts.filter((a) => a.type !== 'goal' && a.type !== 'loan'),
-    [allAccounts],
-  );
+  // Quick entries are expenses/income; goals, loans and investments are fed by
+  // transfers and make no sense as the default entry account.
+  const accounts = useMemo(() => allAccounts.filter(isEverydayAccount), [allAccounts]);
   const expenseCategories = useMemo(
     () => categories.filter((c) => c.type === 'expense'),
     [categories],

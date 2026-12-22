@@ -6,6 +6,7 @@ import {
   loanLedgerAnchor,
   loanRateChanges,
 } from "@/lib/backup/loans";
+import { investmentTotals } from "@/lib/backup/investments";
 import type { Account, Model, Movement } from "@/lib/backup/model";
 
 /**
@@ -13,7 +14,8 @@ import type { Account, Model, Movement } from "@/lib/backup/model";
  * the main currency at today's rates (as the app's asset history does; an
  * account with no rate counts its own balance), and signed for net worth:
  * liabilities are negative. Loans that charge interest are walked to each
- * month end, so their history includes it.
+ * month end, so their history includes it, and an investment account adds what
+ * it owned was worth that day.
  */
 export function balanceHistory(model: Model, months: string[], accounts: Account[]) {
   const ends = months.map((month) => dayKeyOf(financialMonthRange(month, model.cycle).end));
@@ -57,6 +59,10 @@ export function balanceHistory(model: Model, months: string[], accounts: Account
           movements: moves.filter((m) => m.dayKey <= until).map((m) => ({ date: m.date, delta: m.liability })),
           todayKey: until,
         }).balance;
+      }
+      if (account.investment) {
+        const { value, cashDelta } = investmentTotals(account.investment.holdings, account.currency, model.convert, end);
+        balance += cashDelta + value;
       }
       const base = balance * rate;
       values.push(account.liability ? -base : base);

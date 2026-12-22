@@ -5,6 +5,7 @@
  *   media/mascots/<pose>.png                 <- assets/mascots (byte copy)
  *   public/dashboard-assets/accounts/<id>.webp       <- assets/account-logos/<id>.png
  *   public/dashboard-assets/subscriptions/<id>.webp  <- assets/subscription-logos/<id>.png
+ *   public/dashboard-assets/investments/<id>.webp    <- assets/investment-logos/<id>.png
  *   public/dashboard-assets/items/<id>.webp          <- assets/items/<id>.png
  *   public/dashboard-assets/categories/<id>.webp     <- assets/icon-packs/default/<group>/<id>.png
  *   src/lib/backup/category-icon-groups.generated.ts
@@ -88,6 +89,7 @@ async function convert(sourceDir, targetDir, size, { flatten = false } = {}) {
 
 const accounts = await convert("account-logos", "accounts", 64);
 const subscriptions = await convert("subscription-logos", "subscriptions", 64);
+const investments = await convert("investment-logos", "investments", 80);
 const items = await convert("items", "items", 80);
 const categories = await convert("icon-packs/default", "categories", 64, { flatten: true });
 
@@ -104,6 +106,11 @@ ${list(accounts)}
 /** Subscription logos, keyed like \`recurring_rules.logo_id\`. */
 export const SUBSCRIPTION_LOGOS: ReadonlySet<string> = new Set([
 ${list(subscriptions)}
+]);
+
+/** What an investment account can hold, keyed like \`investment_holdings.logo_id\`. */
+export const INVESTMENT_LOGOS: ReadonlySet<string> = new Set([
+${list(investments)}
 ]);
 
 /** Item artwork, keyed like \`items.icon_id\`. */
@@ -125,7 +132,7 @@ writeFileSync(join(ROOT, "src/components/dashboard/edit/item-icons.generated.ts"
 writeFileSync(join(ROOT, "src/lib/backup/card-designs.generated.ts"), await cardDesigns(APP));
 
 console.log(
-  `mascots: ${MASCOTS.length}, accounts: ${accounts.length}, subscriptions: ${subscriptions.length}, items: ${items.length}, categories: ${categories.length}`,
+  `mascots: ${MASCOTS.length}, accounts: ${accounts.length}, subscriptions: ${subscriptions.length}, investments: ${investments.length}, items: ${items.length}, categories: ${categories.length}`,
 );
 
 /** A pattern's match, or a stop naming what the app's source no longer has. */

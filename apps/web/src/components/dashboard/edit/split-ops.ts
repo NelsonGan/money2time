@@ -5,6 +5,7 @@
  */
 
 import type { Model } from "@/lib/backup/model";
+import { firstAccount } from "../../../lib/backup/default-account.ts";
 import { billPayer } from "../../../lib/backup/split-payer.ts";
 import type { TransactionSplitRow } from "@/lib/backup/types";
 import type { TxFields } from "@/lib/cloud/edits";
@@ -34,10 +35,10 @@ export type SplitRecord = TransactionSplitRow & {
   sort_order?: number | null;
 };
 
-/** Settle Up's "Default paid to": the setting, else the first account, as the app shows it. */
+/** Settle Up's "Default paid to": the setting, else the account a new entry starts on, as the app shows it. */
 export function defaultPaybackId(model: Model): string | null {
   const picked = (model.raw.settings?.[0] as { default_payback_account_id?: string | null } | undefined)?.default_payback_account_id;
-  return (picked && model.accountById.has(picked) ? picked : null) ?? model.accounts[0]?.id ?? null;
+  return (picked && model.accountById.has(picked) ? picked : null) ?? firstAccount(model.accounts)?.id ?? null;
 }
 
 /** The most rows (Me and the friends) one bill has, as the phone's split module takes them (its MAX_ROWS). */

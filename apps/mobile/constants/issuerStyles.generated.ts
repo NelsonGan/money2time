@@ -596,6 +596,12 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['aurora', '#061c21', '#0c4439', 'light', 0.36],
     ['feather', '#87a199', '#e7e9e3', 'dark', 0.2],
   ],
+  'global/bullionvault': [
+    ['dots', '#bf8e0e', '#f5bf2f', 'dark', 0.4],
+    ['wave', '#171619', '#735813', 'light', 0.44],
+    ['contour', '#5c4714', '#f5b815', 'dark', 0.32],
+    ['rose', '#f6d888', '#f6f0e1', 'dark', 0.24],
+  ],
   'global/bybit': [
     ['beams', '#3a2d1f', '#655542', 'light', 0.3],
     ['peaks', '#0d0f1a', '#261f1d', 'light', 0.36],
@@ -613,6 +619,12 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['peaks', '#090c1d', '#06082f', 'light', 0.36],
     ['orbit', '#07092a', '#0e1050', 'light', 0.2],
     ['feather', '#8888a4', '#e7e6e5', 'dark', 0.2],
+  ],
+  'global/degiro': [
+    ['dots', '#0374af', '#28a3df', 'dark', 0.42],
+    ['ship', '#091426', '#054971', 'light', 0.36],
+    ['orbit', '#063b5e', '#0d98dd', 'light', 0.26],
+    ['deco', '#88c8e6', '#e7eeee', 'dark', 0.28],
   ],
   'global/etoro': [
     ['beams', '#0c9b2f', '#32cd53', 'dark', 0.2],
@@ -662,11 +674,29 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['infinity', '#06473d', '#0db783', 'dark', 0.36],
     ['feather', '#88d7bc', '#e7f0e8', 'dark', 0.2],
   ],
+  'global/ledger': [
+    ['glass', '#313748', '#5b606e', 'light', 0.28],
+    ['peaks', '#0c0f1e', '#202535', 'light', 0.38],
+    ['contour', '#1b202f', '#464d5e', 'light', 0.28],
+    ['rosette', '#a3a5aa', '#ebe9e6', 'dark', 0.3],
+  ],
+  'global/longbridge': [
+    ['glass', '#06ad94', '#2ce1c1', 'dark', 0.2],
+    ['eclipse', '#091923', '#076a61', 'light', 0.4],
+    ['infinity', '#085551', '#11debb', 'dark', 0.32],
+    ['deco', '#8aead6', '#e8f3ec', 'dark', 0.28],
+  ],
   'global/mastercard': [
     ['silk', '#b6041b', '#ec283d', 'dark', 0.36],
     ['eclipse', '#170b1a', '#6e071a', 'light', 0.34],
     ['vinyl', '#58081a', '#eb0d26', 'light', 0.38],
     ['rose', '#f18790', '#f5e5e2', 'dark', 0.26],
+  ],
+  'global/metamask': [
+    ['beams', '#511407', '#7e3a27', 'light', 0.28],
+    ['wave', '#0f0d18', '#33110f', 'light', 0.48],
+    ['aurora', '#2a1011', '#6e220d', 'light', 0.36],
+    ['deco', '#b69184', '#ede7e1', 'dark', 0.3],
   ],
   'global/mexc': [
     ['beams', '#0437ca', '#2960fc', 'light', 0.34],
@@ -709,6 +739,12 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['wave', '#090e21', '#061a50', 'light', 0.48],
     ['contour', '#071744', '#0e3497', 'light', 0.26],
     ['dots', '#8899c5', '#e7e8e9', 'dark', 0.4],
+  ],
+  'global/phantom': [
+    ['beams', '#423994', '#6d62c1', 'light', 0.34],
+    ['earth', '#0d0f23', '#2a2661', 'light', 0.4],
+    ['contour', '#232051', '#5b4fbb', 'light', 0.3],
+    ['rose', '#ada6d6', '#eceaec', 'dark', 0.26],
   ],
   'global/plus500': [
     ['fold', '#0b2169', '#314893', 'light', 0.38],
@@ -757,6 +793,18 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['peaks', '#0d1526', '#265071', 'light', 0.4],
     ['aurora', '#20415e', '#53a8dd', 'dark', 0.36],
     ['crystal', '#a9d0e6', '#ecefee', 'dark', 0.2],
+  ],
+  'global/trezor': [
+    ['fold', '#313748', '#5b606e', 'dark', 0.38],
+    ['ship', '#0c0f1e', '#202535', 'light', 0.36],
+    ['infinity', '#1b202f', '#464d5e', 'light', 0.42],
+    ['feather', '#a3a5aa', '#ebe9e6', 'dark', 0.2],
+  ],
+  'global/trust-wallet': [
+    ['silk', '#0504ca', '#2b28fc', 'light', 0.42],
+    ['earth', '#090b28', '#070781', 'light', 0.38],
+    ['orbit', '#07086a', '#100dfe', 'light', 0.2],
+    ['rosette', '#8987f6', '#e7e5f0', 'dark', 0.3],
   ],
   'global/visa': [
     ['glass', '#0a20a8', '#3047d7', 'light', 0.24],
@@ -1346,6 +1394,12 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['aurora', '#0a081c', '#180d2b', 'light', 0.32],
     ['glass', '#8d8792', '#e8e5e3', 'dark', 0.2],
   ],
+  'malaysia/hata': [
+    ['silk', '#284cb9', '#5177e9', 'dark', 0.28],
+    ['wave', '#0b1126', '#1b3177', 'light', 0.46],
+    ['vinyl', '#172962', '#3b66e8', 'light', 0.4],
+    ['deco', '#9db1ec', '#eaebef', 'dark', 0.3],
+  ],
   'malaysia/hong-leong-bank': [
     ['glass', '#0c367b', '#71b7ed', 'dark', 0.38],
     ['skyline', '#170e1b', '#6f1b1f', 'light', 0.2],
@@ -1387,6 +1441,12 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['peaks', '#100d12', '#45404b', 'light', 0.38],
     ['infinity', '#141115', '#76141d', 'light', 0.4],
     ['rosette', '#f7ddb0', '#d7986a', 'dark', 0.3],
+  ],
+  'malaysia/public-gold': [
+    ['glass', '#b58f94', '#ebc0c1', 'dark', 0.2],
+    ['earth', '#161623', '#6e5861', 'light', 0.42],
+    ['contour', '#574851', '#eab9bb', 'dark', 0.3],
+    ['rose', '#f0d8d6', '#f5f0ec', 'dark', 0.24],
   ],
   'malaysia/rakuten-trade': [
     ['glass', '#940306', '#c62726', 'light', 0.24],
@@ -1435,6 +1495,18 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['earth', '#081123', '#053161', 'light', 0.4],
     ['rose', '#301477', '#dc4883', 'light', 0.42],
     ['dots', '#87b1d6', '#e7ebec', 'dark', 0.4],
+  ],
+  'malaysia/versa': [
+    ['glass', '#023048', '#27596e', 'light', 0.24],
+    ['ship', '#080f1e', '#052135', 'light', 0.34],
+    ['contour', '#061c2f', '#0c445e', 'light', 0.28],
+    ['crystal', '#87a1aa', '#e7e9e6', 'dark', 0.2],
+  ],
+  'malaysia/wahed': [
+    ['fold', '#c3a630', '#f9d954', 'dark', 0.2],
+    ['peaks', '#17181c', '#756627', 'light', 0.42],
+    ['orbit', '#5d5224', '#fad640', 'dark', 0.28],
+    ['crystal', '#f8e69c', '#f6f2e4', 'dark', 0.2],
   ],
   'mexico/afirme': [
     ['silk', '#035f30', '#288c54', 'dark', 0.3],
@@ -2035,6 +2107,12 @@ export const ISSUER_STYLES: Record<string, Style[]> = {
     ['earth', '#0a0f26', '#0f2076', 'light', 0.38],
     ['aurora', '#0e1b61', '#2241e6', 'light', 0.38],
     ['rosette', '#929feb', '#e9e9ee', 'dark', 0.3],
+  ],
+  'singapore/cpf-board': [
+    ['silk', '#043926', '#296349', 'dark', 0.4],
+    ['earth', '#09101b', '#062721', 'light', 0.38],
+    ['aurora', '#07211f', '#0e5033', 'light', 0.38],
+    ['rose', '#88a696', '#e7eae3', 'dark', 0.26],
   ],
   'singapore/dbs-bank': [
     ['beams', '#980017', '#f32f38', 'light', 0.32],

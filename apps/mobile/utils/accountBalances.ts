@@ -14,6 +14,14 @@ export function isLiabilityAccountType(accountType: AccountType): boolean {
 }
 
 /**
+ * An account money is spent from day to day. Goals, loans and investments are
+ * fed by transfers, so they are never where an entry lands unless picked.
+ */
+export function isEverydayAccount(account: { type: AccountType }): boolean {
+  return account.type !== 'goal' && account.type !== 'loan' && account.type !== 'investment';
+}
+
+/**
  * Whether a balance correction records as income or as spending. On a
  * liability a rising balance is more debt, so it records as spending.
  */

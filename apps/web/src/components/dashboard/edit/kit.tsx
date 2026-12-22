@@ -664,15 +664,6 @@ export function CategoryPickerSheet({ type, value, onChange, onClose }: { type: 
 
 // ----------------------------------------------------------------- accounts --
 
-/**
- * The account a new entry starts on, as the app picks it (`pickDefaultAccountId`):
- * the first everyday account in use. A goal, a loan or an archived account is
- * only ever where an entry goes because someone picked it, so there may be none.
- */
-export function firstAccount(accounts: Account[]): Account | null {
-  return accounts.find((account) => account.type !== "goal" && account.type !== "loan" && !account.archived) ?? null;
-}
-
 type RuleRow = RecurringRuleRow & { to_amount?: number | null };
 
 /** Active transfers paying into an account, as stored. */
@@ -729,7 +720,11 @@ export function accountSections(model: Model, keep?: (string | null | undefined)
   return sections;
 }
 
-/** The app's account picker: grouped tiles with balances, an eye to hide them. */
+/**
+ * The app's account picker: grouped tiles with balances, an eye to hide them.
+ * An investment on its own is left out, as in the app: money goes into it
+ * through its own page there, which says what it bought.
+ */
 export function AccountPickerSheet({
   value,
   onChange,
@@ -752,7 +747,7 @@ export function AccountPickerSheet({
   const sections = useMemo(
     () =>
       accountSections(model, [value])
-        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => !filter || filter(account) || account.id === value) }))
+        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => (!account.investment?.solo && (!filter || filter(account))) || account.id === value) }))
         .filter((section) => section.accounts.length),
     [model, value, filter],
   );
@@ -790,7 +785,9 @@ export function AccountPickerSheet({
                 {section.accounts.map((account) => {
                   const active = account.id === value;
                   const disabled = account.id === disabledId;
-                  const negative = account.netBase < 0;
+                  // Only the cash of an investment account can pay or be paid.
+                  const balance = account.investment?.cash ?? account.balance;
+                  const negative = account.investment ? balance < 0 : account.netBase < 0;
                   return (
                     <button
                       key={account.id}
@@ -809,7 +806,7 @@ export function AccountPickerSheet({
                       <span className="min-w-0 flex-1">
                         <span className={`block truncate text-[14px] font-bold ${active ? "text-primary-dark" : "text-foreground"}`}>{account.name}</span>
                         <span className={`block truncate text-[12px] tabular ${negative ? "text-error" : "text-foreground-muted"}`}>
-                          {hide ? "•••••" : f.foreign(account.balance, account.currency)}
+                          {hide ? "•••••" : f.foreign(balance, account.currency)}
                         </span>
                       </span>
                       {active ? <Check /> : null}

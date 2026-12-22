@@ -188,7 +188,12 @@ export function LogoPickerSheet({
   onClose,
   selectedLogoId,
   onSelect,
-}: LogoPickerSheetProps & { catalog: LogoCatalog }) {
+  initialCountry,
+}: LogoPickerSheetProps & {
+  catalog: LogoCatalog;
+  /** Open on this group instead of the remembered country, without remembering it. */
+  initialCountry?: string;
+}) {
   const { Logo } = catalog;
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -196,6 +201,7 @@ export function LogoPickerSheet({
   const [tab, setTab] = useState<PickerTab>('library');
   const [query, setQuery] = useState('');
   const [showCountryModal, setShowCountryModal] = useState(false);
+  const [openedOn, setOpenedOn] = useState(initialCountry);
   const [customLogos, setCustomLogos] = useState<{ id: string; uri: string }[]>([]);
 
   // The app is edge-to-edge on both platforms, so the keyboard overlays content
@@ -220,7 +226,7 @@ export function LogoPickerSheet({
     [catalog],
   );
   const savedCountry: UserSettings[LogoCatalog['countrySetting']] =
-    settings[catalog.countrySetting];
+    openedOn ?? settings[catalog.countrySetting];
   const activeCountry =
     savedCountry && catalog.countries.some((c) => c.slug === savedCountry)
       ? savedCountry
@@ -243,6 +249,7 @@ export function LogoPickerSheet({
 
   const handleSelectCountry = (slug: string) => {
     void triggerHaptic('selection');
+    setOpenedOn(undefined);
     updateSettings({ [catalog.countrySetting]: slug });
     setShowCountryModal(false);
   };

@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals } from "./investments.ts";
+import type { InvestmentEntryRow } from "./types.ts";
+
+let seq = 0;
+const entry = (type: string, date: string, quantity: number, price: number, more: Partial<InvestmentEntryRow> = {}): InvestmentEntryRow => ({
+  id: `e${(seq += 1)}`,
+  holding_id: "h",
+  type,
+  date,
+  quantity,
+  price,
+  fee: 0,
+  cash_amount: null,
+  created_at: `2026-12-01T00:00:${String(seq % 60).padStart(2, "0")}Z`,
+  ...more,
+});
+
+const shares = { unit: "share" };
+
+test("a sale takes its share of the average cost, as in the app", () => {
+  const position = holdingPosition(shares, [entry("buy", "2026-01-01", 10, 100), entry("buy", "2026-02-01", 10, 200), entry("sell", "2026-03-01", 5, 300, { fee: 10 })]);
+  assert.deepEqual(position, { quantity: 15, invested: 2250, price: 300, priceDate: "2026-03-01", value: 4500, income: 0, incomeHeld: 0, gain: 2250, cashDelta: 0 });
+});
+
+test("a month reads the last price known by its end", () => {
+  const entries = [entry("price", "2026-07-01", 0, 120), entry("buy", "2026-06-10", 1, 100)];
+  assert.equal(holdingPosition(shares, entries, "2026-05-31").value, 0);
+  assert.equal(holdingPosition(shares, entries, "2026-06-30").value, 100);
+  assert.equal(holdingPosition(shares, entries).value, 120);
+});
+
+test("units got for nothing keep the last price", () => {
+  const position = holdingPosition(shares, [entry("buy", "2026-01-01", 10, 100), entry("buy", "2026-03-01", 1, 0)]);
+  assert.deepEqual([position.quantity, position.value, position.priceDate], [11, 1100, "2026-01-01"]);
+});
+
+test("a price saved in the same instant as its purchase comes after it", () => {
+  const at = { created_at: "2026-12-01T00:00:00Z" };
+  assert.equal(holdingPosition(shares, [entry("price", "2026-12-01", 0, 560, at), entry("buy", "2026-12-01", 10, 400, at)]).value, 5600);
+});
+
+test("holdings add up in the account's currency, with what they did to its cash", () => {
+  const holding = (id: string, currency: string) => ({ id, account_id: "a", name: id, kind: "stock", unit: "share", currency });
+  const holdings = holdingsByAccount(
+    [holding("apple", "USD"), holding("gold", "MYR")],
+    [entry("buy", "2026-06-01", 2, 100, { holding_id: "apple", cash_amount: -800 }), entry("buy", "2026-06-15", 10, 400, { holding_id: "gold" }), entry("price", "2026-07-01", 0, 150, { holding_id: "apple" })],
+  ).get("a")!;
+  const convert = (amount: number, from: string, to: string) => (from === to ? amount : amount * 4);
+  assert.deepEqual(investmentTotals(holdings, "MYR", convert), { value: 5200, invested: 4800, income: 0, gain: 400, cashDelta: -800 });
+});
+
+test("something tracked by its worth keeps the worth typed for a day", () => {
+  const entries = [entry("buy", "2026-01-01", 1000, 1), entry("price", "2026-02-01", 0, 1100), entry("buy", "2026-03-01", 500, 1)];
+  assert.deepEqual(
+    [holdingPosition({ unit: "value" }, entries, "2026-02-28").value, holdingPosition({ unit: "value" }, entries).value, holdingPosition({ unit: "value" }, entries).gain],
+    [1100, 1600, 100],
+  );
+  // The deposit behind it deleted since, a worth has nothing left to be of.
+  assert.equal(holdingPosition({ unit: "value" }, entries.slice(1, 2)).value, 0);
+});
+
+test("an investment on its own goes by its account's name; a broker's holdings keep theirs", () => {
+  const row = (id: string, solo: number) => ({ id, account_id: "a", kind: "metal", name: "Gold", unit: "gram", currency: "MYR", solo });
+  const account = { name: "Grandma's bars", logo_id: "metal/gold" };
+  const own = accountHoldings(account, holdingsByAccount([row("g", 1)], []).get("a")!);
+  assert.equal(own.solo, true);
+  assert.deepEqual([own.holdings[0].name, own.holdings[0].logoId], ["Grandma's bars", "metal/gold"]);
+  const broker = accountHoldings(account, holdingsByAccount([row("g", 1), row("s", 0)], []).get("a")!);
+  assert.equal(broker.solo, false);
+  assert.equal(broker.holdings[0].name, "Gold");
+  assert.equal(accountHoldings(account, []).solo, false);
+});
+
+test("what an investment pays out counts in its gain, and a split changes only its units", () => {
+  const paid = [entry("buy", "2026-01-01", 10, 100), entry("dividend", "2026-02-01", 0, 50), entry("split", "2026-03-01", 10, 1)];
+  const position = holdingPosition(shares, paid);
+  assert.deepEqual([position.quantity, position.price, position.value, position.income, position.gain], [100, 10, 1000, 50, 50]);
+  // Nine tenths moved to another account take their cost and their share of what was paid.
+  const moved = holdingPosition(shares, [...paid, entry("move", "2026-04-01", -90, 10)]);
+  assert.deepEqual([moved.quantity, moved.invested, moved.income, moved.gain], [10, 100, 50, 5]);
+});
+
+test("units bring what they had paid out along, and amounts round as the app does", () => {
+  const arrived = holdingPosition(shares, [entry("move", "2026-04-01", 4, 100, { move_income: 20 })]);
+  assert.deepEqual([arrived.income, arrived.incomeHeld, arrived.gain], [0, 20, 20]);
+  assert.equal(holdingPosition(shares, [entry("buy", "2026-01-01", 1, 1.005)]).value, 1);
+  // Saved in the same instant, units arrive before they leave again.
+  const now = { created_at: "2026-12-01T00:00:00Z" };
+  assert.equal(holdingPosition(shares, [entry("move", "2026-04-01", -4, 100, now), entry("move", "2026-04-01", 4, 100, now)]).quantity, 0);
+});
+
+test("a kind of line from a newer app changes nothing", () => {
+  const entries = [entry("buy", "2026-01-01", 10, 100), entry("merger", "2026-02-01", 3, 7)];
+  assert.equal(holdingPosition(shares, entries).value, 1000);
+  assert.equal(holdingPosition({ unit: "value" }, [entry("buy", "2026-01-01", 500, 1), entry("merger", "2026-02-01", 3, 7)]).value, 500);
+});
+
+test("a holding that follows the market is worth its price there, as in the app", () => {
+  const row = { id: "h", account_id: "a", name: "Gold", kind: "metal", unit: "gram", currency: "MYR", asset_id: "metal/gold", price_source: "auto" };
+  const entries = [entry("buy", "2026-06-10", 10, 300), entry("price", "2026-07-01", 0, 9)];
+  const quote = (day: string, price: number) => ({ asset_id: "metal/gold", day, price, currency: "USD" });
+  const prices = [quote("2026-01-01", 1), quote("2026-06-30", 3110.34768), quote("2026-07-01", 6220.69536), { ...quote("2026-07-02", 5), asset_id: "metal/silver" }];
+  const rate = (from: string, to: string) => (from === to ? 1 : 4);
+  const worth = (holding: object, found = prices, at: (from: string, to: string) => number | null = rate) => {
+    const [only] = holdingsByAccount([{ ...row, ...holding }], entries, found, at).get("a")!;
+    return holdingPosition(only!, only!.entries).value;
+  };
+  assert.equal(worth({}), 8000);
+  assert.equal(worth({ unit: "ounce" }), 248827.81);
+  const [gold] = holdingsByAccount([row], entries, prices, rate).get("a")!;
+  assert.equal(holdingPosition(gold!, gold!.entries, "2026-06-30").value, 4000);
+  // The market's day can start later than the user's: the day before stands in, and none older.
+  assert.equal(worth({}, [quote("2026-06-09", 3110.34768)], rate), 90);
+  const first = (day: string) => holdingPosition(gold!, holdingsByAccount([row], entries.slice(0, 1), [quote(day, 3110.34768)], rate).get("a")![0]!.entries).value;
+  assert.deepEqual([first("2026-06-09"), first("2026-06-08")], [4000, 3000]);
+  // Typed, of another kind now, without a rate, or from an app that has none: as typed.
+  for (const typed of [worth({ price_source: "manual" }), worth({ kind: "stock" }), worth({}, prices, () => null), worth({}, [])]) {
+    assert.equal(typed, 90);
+  }
+});

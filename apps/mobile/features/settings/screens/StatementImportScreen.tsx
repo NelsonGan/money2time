@@ -49,6 +49,7 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type { Account, Category, TransactionType } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { isEverydayAccount } from '~/utils/accountBalances';
 import { formatAmount } from '~/utils/formatters';
 
 interface StatementImportScreenProps {
@@ -114,12 +115,11 @@ function getParseErrorMessage(error: unknown): string {
 
 export function StatementImportScreen({ onBack, onOpenList }: StatementImportScreenProps) {
   const { accounts: allAccounts, categories, settings, createTransaction } = useApp();
-  // Bank statements never import into savings goals or loans; money moves into
-  // both by transfer, not by an imported statement line. Archived accounts are
+  // Bank statements never import into savings goals, loans or investments; money
+  // moves into them by transfer, not by an imported statement line. Archived accounts are
   // put away, so they are not offered either.
   const accounts = useMemo(
-    () =>
-      allAccounts.filter((a) => a.type !== 'goal' && a.type !== 'loan' && !isAccountArchived(a)),
+    () => allAccounts.filter((a) => isEverydayAccount(a) && !isAccountArchived(a)),
     [allAccounts],
   );
   const themeColors = useThemeColors();

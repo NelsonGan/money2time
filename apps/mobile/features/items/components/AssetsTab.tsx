@@ -1,27 +1,34 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
+import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import { AddIconButton } from '~/components/ui/AddIconButton';
 import { Button } from '~/components/ui/button';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import {
-  type AssetsTab as AssetsTabName,
-  AssetsTabBar,
-} from '~/features/items/components/AssetsTabBar';
+  type InsightSubTabOption,
+  InsightSubTabs,
+} from '~/features/insights/components/InsightSubTabs';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
+
+type AssetsTabName = 'accounts' | 'investments' | 'goals' | 'items';
 
 interface AssetsTabProps {
   /**
-   * Whether balances are masked on the Accounts and Goals sub-tabs. The host
+   * Whether balances are masked on every sub-tab but Items. The host
    * passes the saved setting, so the eye's choice survives a restart.
    */
   hideBalances: boolean;
   onToggleBalances: () => void;
   renderAccounts: () => React.ReactNode;
+  /** Only the investment accounts, which Accounts can list too. */
+  renderInvestments: () => React.ReactNode;
+  onOpenInvestmentSettings: () => void;
+  onAddInvestment: () => void;
   /** Savings-goals pane; shares the balance-visibility toggle with Accounts. */
   renderGoals: () => React.ReactNode;
   renderItems: () => React.ReactNode;
@@ -67,9 +74,9 @@ function MountedPane({ active, children }: { active: boolean; children: React.Re
 }
 
 /**
- * Host for the assets page. Renders an underline tab bar (Accounts | Goals |
- * Items) and, on its top-right, the actions for the active tab — the accounts
- * settings + eye + add buttons on Accounts, the eye + add-goal buttons on
+ * Host for the assets page. Renders an underline tab bar (Accounts |
+ * Investments | Goals | Items) and, on its top-right, the actions for the
+ * active tab — settings + eye + add on Accounts and Investments, the eye + add-goal buttons on
  * Goals, the add button on Items. Sub-screens stay mounted so
  * their state (month pager, scroll) survives a tab switch. Child screens
  * manage their own content but not the top safe-area inset — this host
@@ -79,6 +86,9 @@ export function AssetsTab({
   hideBalances,
   onToggleBalances,
   renderAccounts,
+  renderInvestments,
+  onOpenInvestmentSettings,
+  onAddInvestment,
   renderGoals,
   renderItems,
   onAddItem,
@@ -106,7 +116,7 @@ export function AssetsTab({
   // The header spans the same wide column as the page under it.
   const { maxWidth: wideMaxWidth } = useWideTabColumns();
 
-  // Shared by the Accounts and Goals sub-tabs, which share the visibility state.
+  // Shared by the sub-tabs with balances, which share the visibility state.
   const balancesToggle = (
     <Button
       size="icon"
@@ -122,50 +132,77 @@ export function AssetsTab({
     </Button>
   );
 
+  const tabs: (InsightSubTabOption & { value: AssetsTabName })[] = [
+    { value: 'accounts', label: String(I18n.t('assets.tab_accounts')), icon: 'settings/accounts' },
+    {
+      value: 'investments',
+      label: String(I18n.t('assets.tab_investments')),
+      icon: 'settings/investments',
+    },
+    {
+      value: 'goals',
+      label: String(I18n.t('assets.tab_goals')),
+      icon: 'insights/piggy-bank-coins',
+    },
+    { value: 'items', label: String(I18n.t('assets.tab_items')), icon: 'settings/items' },
+  ];
+
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: topInset }}>
-      <TabletContentContainer maxWidth={wideMaxWidth}>
-        <View className="flex-row items-center justify-between pr-5 pt-2">
-          <AssetsTabBar
-            active={tab}
-            onChange={handleTabChange}
-            tabs={[
-              { value: 'accounts', label: I18n.t('assets.tab_accounts') },
-              { value: 'goals', label: I18n.t('assets.tab_goals') },
-              { value: 'items', label: I18n.t('assets.tab_items') },
-            ]}
+      <MonthControlsHeader
+        title={tabs.find(({ value }) => value === tab)?.label}
+        monthLabel=""
+        onPrevMonth={() => {}}
+        onNextMonth={() => {}}
+        hideNavigation
+        contentMaxWidth={wideMaxWidth}
+        showAccent={false}
+        subNavigation={
+          <InsightSubTabs
+            options={tabs}
+            selectedValue={tab}
+            onSelect={(next) => {
+              if (next === tab) return;
+              void triggerHaptic('selection');
+              handleTabChange(next as AssetsTabName);
+            }}
           />
-          {tab === 'items' ? (
+        }
+        actions={
+          tab === 'items' ? (
             <AddIconButton onPress={onAddItem} accessibilityLabel={I18n.t('items.add')} />
           ) : tab === 'goals' ? (
-            <View className="flex-row items-center gap-2">
+            <>
               {balancesToggle}
               {goalsActions}
-            </View>
+            </>
           ) : (
-            <View className="flex-row items-center gap-2">
+            <>
               <Button
                 size="icon"
                 variant="secondary"
                 haptic="selection"
                 className="h-10 w-10 rounded-full"
-                accessibilityLabel={I18n.t('settings.account_settings')}
-                onPress={onOpenAccountSettings}
+                accessibilityLabel={I18n.t(
+                  tab === 'investments' ? 'settings.title' : 'settings.account_settings',
+                )}
+                onPress={tab === 'investments' ? onOpenInvestmentSettings : onOpenAccountSettings}
               >
                 <ClayIcon name="ui/settings" size={24} flatSize={18} />
               </Button>
               {balancesToggle}
               <AddIconButton
-                onPress={onAddAccount}
+                onPress={tab === 'investments' ? onAddInvestment : onAddAccount}
                 accessibilityLabel={I18n.t('accounts.new_account')}
               />
-            </View>
-          )}
-        </View>
-      </TabletContentContainer>
+            </>
+          )
+        }
+      />
 
       <View className="flex-1">
         <MountedPane active={tab === 'accounts'}>{renderAccounts()}</MountedPane>
+        <MountedPane active={tab === 'investments'}>{renderInvestments()}</MountedPane>
         <MountedPane active={tab === 'goals'}>{renderGoals()}</MountedPane>
         <MountedPane active={tab === 'items'}>{renderItems()}</MountedPane>
       </View>

@@ -1366,7 +1366,25 @@
       "statementDays": "Statement sa araw {statement}, due sa araw {due}",
       "statementDaysAfter": "Statement sa araw {statement}, due pagkalipas ng {days} araw",
       "activity": "Aktibidad",
-      "empty": "Wala pang account"
+      "empty": "Wala pang account",
+      "investment": {
+        "holdings": "Mga hawak",
+        "invested": "Ipinuhunan",
+        "gain": "Kita",
+        "heatmap": "Heatmap",
+        "cash": "Cash",
+        "kinds": {
+          "stock": "Mga stock",
+          "etf": "Mga ETF",
+          "crypto": "Crypto",
+          "metal": "Mahahalagang metal",
+          "fund": "Mga pondo",
+          "retirement": "Pagreretiro",
+          "bond": "Mga bond at deposito",
+          "property": "Ari-arian",
+          "other": "Iba pa"
+        }
+      }
     },
     "netWorth": {
       "now": "Net worth",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "Abstract na sining",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Cute"
+        "genre_cute": "Cute",
+        "investmentNote": "Nasa app ang cash, mga hawak at presyo nito. Dito mo mababago ang iba pa."
       },
       "album": {
         "createTitle": "Bagong Album",

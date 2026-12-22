@@ -155,6 +155,8 @@ function partsSource(): Record<string, Row[]> {
       account('cash', 'debit', { auto_log_identifiers_json: '["1234"]' }),
       account('usd-card', 'credit', { currency: 'USD' }),
       account('closed-card', 'credit', { archived_at: 'then' }),
+      account('broker', 'investment'),
+      account('gold', 'investment'),
       account('trip', 'goal', { goal_achieved_at: 'then' }),
       account('old-goal', 'goal', { goal_archived_at: 'then' }),
       account('car', 'loan', {
@@ -240,6 +242,7 @@ function planParts(parts: LedgerCopyPart[]) {
         ['car', 12000],
         ['settled', 0],
       ]),
+      soloInvestments: new Set(['gold']),
       nowIso: NOW,
       today: '2026-11-02',
     }),
@@ -275,10 +278,12 @@ describe('ledgerPartsCopySpecs', () => {
   it('starts everyday accounts at zero, in the new currency when they were in the old one', () => {
     const { accounts, account_groups } = planParts(['accounts']);
     expect(account_groups).toHaveLength(1);
-    // The archived card stays behind.
+    // The archived card stays behind, and gold kept on its own: a broker is
+    // somewhere to start again, but gold without what is owned is nothing.
     expect(accounts.map((row) => [row.type, row.currency, row.starting_balance])).toEqual([
       ['debit', 'SGD', 0],
       ['credit', 'USD', 0],
+      ['investment', 'SGD', 0],
     ]);
     expect(accounts[0]).toMatchObject({
       ledger_id: 'dst',

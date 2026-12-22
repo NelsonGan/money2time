@@ -1366,7 +1366,25 @@
       "statementDays": "Corte el día {statement}, vencimiento el día {due}",
       "statementDaysAfter": "Corte el día {statement}, vence {days} días después",
       "activity": "Actividad",
-      "empty": "Aún no hay cuentas"
+      "empty": "Aún no hay cuentas",
+      "investment": {
+        "holdings": "Posiciones",
+        "invested": "Invertido",
+        "gain": "Ganancia",
+        "heatmap": "Mapa de calor",
+        "cash": "Efectivo",
+        "kinds": {
+          "stock": "Acciones",
+          "etf": "ETF",
+          "crypto": "Cripto",
+          "metal": "Metales preciosos",
+          "fund": "Fondos",
+          "retirement": "Jubilación",
+          "bond": "Bonos y depósitos",
+          "property": "Inmuebles",
+          "other": "Otros"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimonio neto",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "Arte abstracto",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Tierno"
+        "genre_cute": "Tierno",
+        "investmentNote": "El efectivo, las posiciones y los precios se gestionan en la app. Aquí puedes cambiar lo demás."
       },
       "album": {
         "createTitle": "Nuevo álbum",

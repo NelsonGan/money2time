@@ -7,6 +7,7 @@ import { AccountLogo } from '~/components/ui/AccountLogo';
 import { Text } from '~/components/ui/text';
 import { ThemeModal } from '~/components/ui/theme-modal';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -75,7 +76,8 @@ function useAccountBalanceLabel(enabled: boolean) {
   const { accountBalances } = useTransactions();
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
   const balanceById = useMemo(
-    () => new Map(accountBalances.map((entry) => [entry.accountId, entry.balance])),
+    // Money can only come out of an investment account's cash, not its holdings.
+    () => new Map(accountBalances.map((entry) => [entry.accountId, entry.cash ?? entry.balance])),
     [accountBalances],
   );
   return useCallback(
@@ -211,7 +213,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
 
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { settings, updateSettings } = useApp();
+  const { settings, updateSettings, investmentHoldings } = useApp();
   const showBalances = settings.showAccountPickerBalances;
   const handleToggleBalances = () => {
     void triggerHaptic('selection');
@@ -237,8 +239,12 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
     const buckets = new Map<string, Account[]>();
     const goals: Account[] = [];
     const archived: Account[] = [];
+    const soloInvestments = soloAccountIds(investmentHoldings);
     for (const account of accounts) {
       const isSelected = account.id === singleSelectedId || selectedIdSet.has(account.id);
+      // An investment on its own takes money through its own Buy or Add money,
+      // which says what it bought; a filter still lists it.
+      if (soloInvestments.has(account.id) && !isMultiSelect && !isSelected) continue;
       if (account.type === 'goal') {
         // Archived goals drop out (a currently selected one stays visible);
         // active goals sit under their own pinned section, never a bank group.
@@ -298,7 +304,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
       });
     }
     return out;
-  }, [accounts, accountGroups, isMultiSelect, selectedIdSet, singleSelectedId]);
+  }, [accounts, accountGroups, investmentHoldings, isMultiSelect, selectedIdSet, singleSelectedId]);
 
   // A hidden overlay renders nothing, so don't build its rows either. Hosts keep
   // the picker mounted and re-render it with their own state (the quick-add

@@ -23,6 +23,7 @@ import {
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
+import { accountHoldings, holdingsByAccount, investmentTotals, type InvestmentHolding } from "./investments";
 import { reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
@@ -212,6 +213,8 @@ export type Account = {
   pageBase: number;
   goal: { target: number; targetDate: string | null; achieved: boolean; archived: boolean; coverUri: string | null; emoji: string | null } | null;
   loan: (LoanProgress & { interestCharged: number; monthlyPayment: number | null; rate: number | null; startDate: string | null; archived: boolean }) | null;
+  /** An investment account: its uninvested cash, what it owns (`solo`: it is that one thing), and how that has done. In its own currency. */
+  investment: { solo: boolean; cash: number; value: number; invested: number; income: number; gain: number; holdings: InvestmentHolding[] } | null;
   /** `dueDaysAfter` set: due that many days after each statement, not on `dueDay`. */
   creditLimitDays: { statementDay: number | null; dueDay: number | null; dueDaysAfter: number | null } | null;
   txCount: number;
@@ -389,6 +392,8 @@ export type Model = {
   firstMonth: string;
   currentMonth: string;
   toBase: (amount: number, currency: string | null | undefined) => number | null;
+  /** Between any two currencies at today's rates; the amount as it is without one. */
+  convert: (amount: number, from: string, to: string) => number;
   movements: Movement[];
   groups: AccountGroup[];
   /** Currencies an entry may be in, as the app offers them: main, added, then account ones. */
@@ -476,6 +481,14 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     if (!from || from === currency || !multiCurrency || !/^[A-Z]{3}$/.test(from)) return amount;
     const rate = rates.get(from);
     return rate ? amount / rate : null;
+  };
+
+  /** Between any two currencies, through the main one; the amount as it is without a rate, as in the app. */
+  const convert = (amount: number, from: string, to: string) => {
+    if (from === to) return amount;
+    const base = toBase(amount, from);
+    const unit = toBase(1, to);
+    return base === null || !unit ? amount : money(base / unit);
   };
 
   // ---------------------------------------------------------------- wages --
@@ -745,6 +758,12 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   }
 
   const todayKey = dayKeyOf(today);
+  const investmentHoldings = holdingsByAccount(live(t.investment_holdings), live(t.investment_entries), t.market_prices, (from, to) => {
+    if (from === to) return 1;
+    // Rates are how much of each a unit of the main currency buys.
+    const [a, b] = [from, to].map((code) => (code === currency ? 1 : rates.get(code)));
+    return a && b ? b / a : null;
+  });
   const accounts: Account[] = accountRows.map((row) => {
     const s = sums.get(row.id) ?? { income: 0, expense: 0, tIn: 0, tOut: 0, adj: 0, count: 0, last: null };
     const start = row.starting_balance ?? 0;
@@ -765,8 +784,17 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       balance = ledger.balance;
       interestCharged = ledger.interestCharged;
     }
-    balance = money(balance);
     const accountCurrency = row.currency || currency;
+    let investment: Account["investment"] = null;
+    if (row.type === "investment") {
+      // Its transactions only know its cash; what it owns is on top.
+      const { solo, holdings } = accountHoldings(row, investmentHoldings.get(row.id) ?? []);
+      const { cashDelta, ...totals } = investmentTotals(holdings, accountCurrency, convert);
+      const cash = money(balance + cashDelta);
+      investment = { solo, cash, holdings, ...totals };
+      balance = cash + totals.value;
+    }
+    balance = money(balance);
     const balanceBase = toBase(balance, accountCurrency);
     // With no rate the app counts the account's own balance in its totals
     // (`convertedBalance ?? balance`), so this does too.
@@ -818,6 +846,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
             archived: !!row.loan_archived_at,
           }
         : null,
+      investment,
       creditLimitDays:
         row.type === "credit"
           ? {
@@ -1112,6 +1141,13 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
 
   const currentMonth = financialMonthKey(today, cycle);
   const months = txs.filter((tx) => tx.date.getTime() <= today.getTime()).map((tx) => tx.month);
+  // Something owned before anything was recorded counts from the day it was bought.
+  for (const { investment } of accounts) {
+    for (const { date } of investment?.holdings.flatMap((holding) => holding.entries) ?? []) {
+      const day = parseLocalDate(date);
+      if (day && day.getTime() <= today.getTime()) months.push(financialMonthKey(day, cycle));
+    }
+  }
   const firstMonth = months.length ? months.reduce((a, b) => (a < b ? a : b)) : currentMonth;
 
   return {
@@ -1142,6 +1178,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     firstMonth,
     currentMonth,
     toBase,
+    convert,
     movements,
     raw: t,
     people,

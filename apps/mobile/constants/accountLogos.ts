@@ -65,6 +65,7 @@ const COUNTRY_FLAG_BY_SLUG: Record<string, string> = Object.fromEntries(
 // Slugs without a single region code (e.g. the "Global" bucket of international brands).
 const SPECIAL_FLAGS: Record<string, string> = {
   global: '🌐',
+  investing: '📈',
 };
 
 /** Flag emoji for a shipped country slug (falls back to a generic flag). */
@@ -84,6 +85,107 @@ export function getAccountLogoMeta(logoId?: string | null): AccountLogoMeta | nu
 
 export function getLogosForCountry(countrySlug: string): AccountLogoMeta[] {
   return LOGOS_BY_COUNTRY.get(countrySlug) ?? [];
+}
+
+/** The logo picker's own group of brokers, exchanges, wallets and funds, beside the countries. */
+export const INVESTING_LOGO_GROUP = 'investing';
+
+/** Where people hold investments, the most widely used first, then by market. */
+export const INVESTING_LOGO_IDS = [
+  'global/moomoo',
+  'global/interactive-brokers',
+  'global/webull',
+  'global/tiger-brokers',
+  'global/etoro',
+  'global/trading-212',
+  'global/binance',
+  'global/coinbase',
+  'global/kraken',
+  'global/okx',
+  'global/bybit',
+  'global/cryptocom',
+  'global/ledger',
+  'global/trezor',
+  'global/metamask',
+  'global/phantom',
+  'global/trust-wallet',
+  'global/longbridge',
+  'global/saxo',
+  'global/degiro',
+  'global/xtb',
+  'global/ig',
+  'global/plus500',
+  'global/revolut',
+  'global/kucoin',
+  'global/bitget',
+  'global/gemini',
+  'global/gateio',
+  'global/mexc',
+  'global/bitstamp',
+  'global/bullionvault',
+  'united-states/robinhood',
+  'united-states/fidelity',
+  'united-states/vanguard',
+  'united-states/charles-schwab',
+  'united-states/e-trade',
+  'united-states/merrill',
+  'united-states/public',
+  'united-states/sofi',
+  'united-states/betterment',
+  'united-states/wealthfront',
+  'united-states/acorns',
+  'malaysia/rakuten-trade',
+  'malaysia/epf-kwsp',
+  'malaysia/stashaway',
+  'malaysia/versa',
+  'malaysia/wahed',
+  'malaysia/public-gold',
+  'malaysia/hata',
+  'malaysia/kenanga',
+  'singapore/syfe',
+  'singapore/endowus',
+  'singapore/cpf-board',
+  'singapore/coinhako',
+  'singapore/independent-reserve',
+  'indonesia/ajaib',
+  'indonesia/bibit',
+  'indonesia/stockbit',
+  'indonesia/pluang',
+  'indonesia/indodax',
+  'india/groww',
+  'india/zerodha',
+  'india/upstox',
+  'india/angel-one',
+  'india/coindcx',
+  'india/wazirx',
+  'brazil/xp-investimentos',
+  'brazil/btg-pactual',
+  'brazil/mercado-bitcoin',
+  'brazil/foxbit',
+  'germany/trade-republic',
+  'germany/scalable-capital',
+  'germany/bitpanda',
+  'spain/myinvestor',
+  'sweden/avanza',
+  'sweden/nordnet',
+  'turkey/midas',
+  'turkey/paribu',
+  'japan/nomura',
+  'japan/bitflyer',
+  'japan/coincheck',
+  'south-korea/toss',
+  'south-korea/mirae-asset',
+  'south-korea/upbit',
+  'south-korea/bithumb',
+  'taiwan/kgi-securities',
+  'taiwan/bitopro',
+  'thailand/bitkub',
+  'philippines/col-financial',
+  'vietnam/finhay',
+];
+
+export function getInvestingLogos(): AccountLogoMeta[] {
+  return INVESTING_LOGO_IDS.flatMap((id) => LOGO_BY_ID.get(id) ?? []);
 }
 
 /** The shipped country slug for a device region code (e.g. "MY"), or null when there is none. */

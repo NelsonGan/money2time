@@ -1366,7 +1366,25 @@
       "statementDays": "Kontoutdrag dag {statement}, förfaller dag {due}",
       "statementDaysAfter": "Faktura dag {statement}, förfaller {days} dagar senare",
       "activity": "Aktivitet",
-      "empty": "Inga konton ännu"
+      "empty": "Inga konton ännu",
+      "investment": {
+        "holdings": "Innehav",
+        "invested": "Investerat",
+        "gain": "Vinst",
+        "heatmap": "Värmekarta",
+        "cash": "Kontanter",
+        "kinds": {
+          "stock": "Aktier",
+          "etf": "ETF:er",
+          "crypto": "Krypto",
+          "metal": "Ädelmetaller",
+          "fund": "Fonder",
+          "retirement": "Pension",
+          "bond": "Obligationer och sparande",
+          "property": "Fastigheter",
+          "other": "Övrigt"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettoförmögenhet",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "Abstrakt konst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Gulligt"
+        "genre_cute": "Gulligt",
+        "investmentNote": "Kontanter, innehav och priser sköts i appen. Resten kan du ändra här."
       },
       "album": {
         "createTitle": "Nytt album",

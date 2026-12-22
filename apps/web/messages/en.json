@@ -1366,7 +1366,25 @@
       "statementDays": "Statement on day {statement}, due on day {due}",
       "statementDaysAfter": "Statement on day {statement}, due {days} days later",
       "activity": "Activity",
-      "empty": "No accounts yet"
+      "empty": "No accounts yet",
+      "investment": {
+        "holdings": "Holdings",
+        "invested": "Invested",
+        "gain": "Gain",
+        "heatmap": "Heatmap",
+        "cash": "Cash",
+        "kinds": {
+          "stock": "Stocks",
+          "etf": "ETFs",
+          "crypto": "Crypto",
+          "metal": "Precious metals",
+          "fund": "Funds",
+          "retirement": "Retirement",
+          "bond": "Bonds & deposits",
+          "property": "Property",
+          "other": "Other"
+        }
+      }
     },
     "netWorth": {
       "now": "Net worth",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "Abstract art",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Cute"
+        "genre_cute": "Cute",
+        "investmentNote": "Its cash, holdings and prices are kept in the app. Here you can change the rest."
       },
       "album": {
         "createTitle": "New Album",

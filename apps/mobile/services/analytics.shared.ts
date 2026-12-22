@@ -264,6 +264,13 @@ export const GA4_ONLY_EVENTS = {
   LOAN_ARCHIVED: 'Loan Archived',
   LOAN_UNARCHIVED: 'Loan Unarchived',
 
+  // Investment accounts
+  INVESTMENT_ADDED: 'Investment Added',
+  INVESTMENT_TRADED: 'Investment Traded',
+  INVESTMENT_PRICES_UPDATED: 'Investment Prices Updated',
+  INVESTMENT_PRICING_CHANGED: 'Investment Pricing Changed',
+  INVESTMENT_INSIGHTS_OPENED: 'Investment Insights Opened',
+
   // Categories
   CATEGORY_CREATED: 'Category Created',
   CATEGORY_DELETED: 'Category Deleted',
@@ -428,6 +435,7 @@ const FEATURE_BY_EVENT = {
   [GA4_ONLY_EVENTS.INSTALMENT_PLAN_CREATED]: 'instalments',
   [GA4_ONLY_EVENTS.GOAL_CREATED]: 'goals',
   [GA4_ONLY_EVENTS.LOAN_CREATED]: 'loans',
+  [GA4_ONLY_EVENTS.INVESTMENT_ADDED]: 'investments',
   [GA4_ONLY_EVENTS.BUDGET_TEMPLATE_CREATED]: 'budgets',
   [GA4_ONLY_EVENTS.ALBUM_CREATED]: 'albums',
   [GA4_ONLY_EVENTS.ITEM_CREATED]: 'items',

@@ -49,7 +49,10 @@ const COUNTRIES = {
     ["Interactive Brokers", "interactivebrokers.com"], ["moomoo", "moomoo.com"],
     ["Webull", "webull.com"], ["eToro", "etoro.com"], ["Trading 212", "trading212.com"],
     ["XTB", "xtb.com"], ["Tiger Brokers", "tigerbrokers.com"], ["Plus500", "plus500.com"],
-    ["IG", "ig.com"], ["Saxo", "home.saxo"],
+    ["IG", "ig.com"], ["Saxo", "home.saxo"], ["DEGIRO", "degiro.com"], ["Longbridge", "longbridge.com"],
+    // crypto wallets & bullion
+    ["Ledger", "ledger.com"], ["Trezor", "trezor.io"], ["MetaMask", "metamask.io"],
+    ["Phantom", "phantom.app"], ["Trust Wallet", "trustwallet.com"], ["BullionVault", "bullionvault.com"],
   ]},
   "united-states": { name: "United States", locale: "en", brands: [
     ["Chase", "chase.com"], ["Bank of America", "bankofamerica.com"],
@@ -106,7 +109,8 @@ const COUNTRIES = {
     ["BigPay", "bigpayme.com"], ["MAE by Maybank", "maybank2u.com.my"],
     ["Atome", "atome.my"],
     ["EPF (KWSP)", "kwsp.gov.my", "KWSP"], ["PNB", "pnb.com.my"], ["Rakuten Trade", "rakutentrade.my"],
-    ["StashAway", "stashaway.my"], ["Kenanga", "kenanga.com.my"], ["Versa", "versa.my"],
+    ["StashAway", "stashaway.my"], ["Kenanga", "kenanga.com.my"], ["Versa", "versa.com.my"],
+    ["Wahed", "wahedinvest.com", "Wahed Invest"], ["Public Gold", "publicgold.com.my"], ["Hata", "hata.io"],
     ["Luno", "luno.com"], ["MoneyLion", "moneylion.my"],
   ]},
   "singapore": { name: "Singapore", locale: "en", brands: [
@@ -120,7 +124,7 @@ const COUNTRIES = {
     ["MariBank", "maribank.sg"], ["ANEXT Bank", "anext.com.sg"],
     ["YouTrip", "you.co"], ["Instarem", "instarem.com"], ["Aspire", "aspireapp.com"],
     ["Singlife", "singlife.com"], ["Endowus", "endowus.com"], ["StashAway", "stashaway.com"],
-    ["Syfe", "syfe.com"], ["Tiger Brokers", "tigerbrokers.com.sg", "Tiger Brokers"],
+    ["Syfe", "syfe.com"], ["CPF Board", "cpf.gov.sg"], ["Tiger Brokers", "tigerbrokers.com.sg", "Tiger Brokers"],
     ["Coinhako", "coinhako.com"], ["Independent Reserve", "independentreserve.com"],
     ["GrabPay", "grab.com", "Grab"], ["ShopeePay", "shopee.sg", "Shopee"],
     ["Apple Pay", "apple.com"], ["Google Pay", "pay.google.com"],

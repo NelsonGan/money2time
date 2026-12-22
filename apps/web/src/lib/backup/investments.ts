@@ -1,0 +1,217 @@
+import { money } from "./loans.ts";
+import type { InvestmentEntryRow, InvestmentHoldingRow, MarketPriceRow } from "./types";
+
+// What an investment account owns (the app's migration 115), worked out as the
+// app does (apps/mobile/features/investments/lib/investmentMath.ts): units and
+// cost by the average-cost method, valued at the last price known by a day.
+
+const UNIT_EPSILON = 1e-9;
+
+export type HoldingPosition = {
+  quantity: number;
+  /** What the units still held cost, fees included. */
+  invested: number;
+  price: number;
+  priceDate: string | null;
+  value: number;
+  /** Everything it has paid out, and the part of it earned by the units still held. */
+  income: number;
+  incomeHeld: number;
+  /** `value` and `incomeHeld` over `invested`. */
+  gain: number;
+  /** What the trades did to the account's cash, in the account's currency. */
+  cashDelta: number;
+};
+
+/** Oldest first; in the same instant a dividend, what comes in, what leaves, then a price. */
+function inOrder(entries: readonly InvestmentEntryRow[]) {
+  const leaves = ({ type, quantity }: InvestmentEntryRow) => (type === "sell" ? (quantity ?? 0) : type === "move" ? -(quantity ?? 0) : 0) > 0;
+  const rank = (entry: InvestmentEntryRow) => (entry.type === "dividend" ? 0 : entry.type === "price" ? 3 : leaves(entry) ? 2 : 1);
+  const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));
+}
+
+/**
+ * With no unit to count (`unit: "value"`), a holding is money: trades move
+ * amounts at a price of 1, and a price is the whole of what it was worth. What
+ * it pays out (`dividend`, all of it in `price`) counts in the gain; a `split`
+ * turns every `price` units into `quantity`; units that `move` take their cost
+ * and what they had paid out (`move_income`) with them. A kind of line from a newer app changes nothing.
+ */
+export function holdingPosition(holding: { unit: string }, entries: readonly InvestmentEntryRow[], untilDay?: string): HoldingPosition {
+  const byWorth = holding.unit === "value";
+  let quantity = 0;
+  let invested = 0;
+  let price = 0;
+  let priceDate: string | null = null;
+  let income = 0;
+  let incomeHeld = 0;
+  let cashDelta = 0;
+  // Units that leave take their share of the cost, and of what they paid out.
+  const release = (units: number) => {
+    const share = quantity > 0 ? Math.min(units, quantity) / quantity : 0;
+    quantity -= Math.min(units, quantity);
+    invested -= invested * share;
+    incomeHeld -= incomeHeld * share;
+    if (quantity < UNIT_EPSILON) {
+      quantity = 0;
+      invested = 0;
+      incomeHeld = 0;
+    }
+  };
+  for (const entry of inOrder(entries)) {
+    if (untilDay !== undefined && entry.date > untilDay) break;
+    const units = entry.quantity ?? 0;
+    if (entry.type === "buy") {
+      quantity += units;
+      invested += units * entry.price + (entry.fee ?? 0);
+    } else if (entry.type === "sell") {
+      release(units);
+    } else if (entry.type === "dividend") {
+      income += entry.price;
+      if (quantity > 0) incomeHeld += entry.price;
+    } else if (entry.type === "split") {
+      if (units > 0 && entry.price > 0) {
+        quantity = (quantity * units) / entry.price;
+        price = (price * entry.price) / units;
+      }
+    } else if (entry.type === "move") {
+      if (units < 0) release(-units);
+      else {
+        quantity += units;
+        invested += units * entry.price;
+        incomeHeld += entry.move_income ?? 0;
+      }
+    } else if (entry.type === "price" && byWorth && (quantity > 0 || invested > 0)) {
+      quantity = entry.price;
+    }
+    // Units got for nothing (a bonus share) say nothing about what one is worth.
+    // Until a price is known, what the units cost stands in for one.
+    const says = entry.type === "price" || entry.type === "sell" || (entry.type === "buy" && entry.price > 0);
+    if (says || (priceDate === null && (entry.type === "buy" || entry.type === "move"))) {
+      price = byWorth ? 1 : entry.price;
+      priceDate = entry.date;
+    }
+    if (entry.type === "buy" || entry.type === "sell") cashDelta += entry.cash_amount ?? 0;
+  }
+  const value = money(quantity * price);
+  invested = money(invested);
+  incomeHeld = money(incomeHeld);
+  return { quantity, invested, price, priceDate, value, income: money(income), incomeHeld, gain: money(value - invested + incomeHeld), cashDelta };
+}
+
+export type InvestmentHolding = {
+  id: string;
+  name: string;
+  symbol: string | null;
+  kind: string;
+  unit: string;
+  logoId: string | null;
+  currency: string;
+  solo: boolean;
+  entries: InvestmentEntryRow[];
+};
+
+const GRAMS_PER_OUNCE = 31.1034768;
+
+/** An asset's id starts with its kind; one that is another kind now follows nothing. */
+function followedAsset({ price_source, asset_id, kind, unit }: InvestmentHoldingRow): string | null {
+  const priced = kind === "metal" ? unit === "ounce" || unit === "gram" : unit !== "value";
+  return price_source === "auto" && asset_id?.startsWith(`${kind}/`) && priced ? asset_id : null;
+}
+
+/**
+ * The market's prices of a holding that follows them, as lines of its history,
+ * as the app joins them (lib/autoPrice.ts): from the day it was first owned,
+ * each the last word on its day, in the holding's currency at today's rate. A
+ * market's day can start later than the user's, so the day before's stands in
+ * for a first day without one.
+ */
+function marketEntries(row: InvestmentHoldingRow, own: readonly InvestmentEntryRow[], prices: readonly MarketPriceRow[], rate: Rate) {
+  const asset = followedAsset(row);
+  if (!asset || own.length === 0) return [];
+  const since = own.reduce((first, { date }) => (date < first ? date : first), own[0]!.date);
+  const units = row.kind === "metal" && row.unit === "gram" ? GRAMS_PER_OUNCE : 1;
+  const quotes = prices.filter((quote) => quote.asset_id === asset);
+  const before = quotes.some(({ day }) => day === since) ? null : new Date(Date.parse(since) - 86_400_000).toISOString().slice(0, 10);
+  return quotes.flatMap((found) => {
+    const quote = found.day === before ? { ...found, day: since } : found;
+    const at = quote.day >= since ? rate(quote.currency, row.currency) : null;
+    if (at === null) return [];
+    const price = Number(((quote.price * at) / units).toPrecision(10));
+    const entry: InvestmentEntryRow = { id: `market:${row.id}:${quote.day}`, holding_id: row.id, type: "price", date: quote.day, quantity: 0, price, created_at: "9999-12-31T23:59:59.999Z" };
+    return [entry];
+  });
+}
+
+/** What one unit of a currency is in another; null when there is no rate. */
+export type Rate = (from: string, to: string) => number | null;
+
+/** Each account's live holdings with their live entries. */
+export function holdingsByAccount(
+  holdings: readonly InvestmentHoldingRow[],
+  entries: readonly InvestmentEntryRow[],
+  prices: readonly MarketPriceRow[] = [],
+  rate: Rate = () => null,
+): Map<string, InvestmentHolding[]> {
+  const entriesOf = new Map<string, InvestmentEntryRow[]>();
+  for (const entry of entries) {
+    const list = entriesOf.get(entry.holding_id);
+    if (list) list.push(entry);
+    else entriesOf.set(entry.holding_id, [entry]);
+  }
+  const byAccount = new Map<string, InvestmentHolding[]>();
+  for (const row of holdings) {
+    const own = entriesOf.get(row.id) ?? [];
+    const market = marketEntries(row, own, prices, rate);
+    const holding: InvestmentHolding = {
+      id: row.id,
+      name: row.name,
+      symbol: row.symbol ?? null,
+      kind: row.kind,
+      unit: row.unit,
+      logoId: row.logo_id ?? null,
+      currency: row.currency,
+      solo: !!row.solo,
+      entries: market.length > 0 ? [...own, ...market] : own,
+    };
+    const list = byAccount.get(row.account_id);
+    if (list) list.push(holding);
+    else byAccount.set(row.account_id, [holding]);
+  }
+  return byAccount;
+}
+
+/**
+ * What an account owns, and whether it is one investment on its own rather than
+ * a broker. That one goes by the account's name and logo, as in the app.
+ */
+export function accountHoldings(account: { name: string; logo_id?: string | null }, holdings: InvestmentHolding[]): { solo: boolean; holdings: InvestmentHolding[] } {
+  const [only] = holdings;
+  if (holdings.length !== 1 || !only?.solo) return { solo: false, holdings };
+  return { solo: true, holdings: [{ ...only, name: account.name, logoId: account.logo_id ?? null }] };
+}
+
+/** Converts between two currencies, giving the amount back as it is without a rate. */
+export type ConvertAmount = (amount: number, from: string, to: string) => number;
+
+/** An account's holdings added up in its own currency, as of `untilDay` (now, when left out). */
+export function investmentTotals(holdings: readonly InvestmentHolding[], currency: string, convert: ConvertAmount, untilDay?: string) {
+  let value = 0;
+  let invested = 0;
+  let income = 0;
+  let incomeHeld = 0;
+  let cashDelta = 0;
+  for (const holding of holdings) {
+    const position = holdingPosition(holding, holding.entries, untilDay);
+    value += convert(position.value, holding.currency, currency);
+    invested += convert(position.invested, holding.currency, currency);
+    income += convert(position.income, holding.currency, currency);
+    incomeHeld += convert(position.incomeHeld, holding.currency, currency);
+    cashDelta += position.cashDelta;
+  }
+  // Rounded first, as in the app, so the three always add up as shown.
+  value = money(value);
+  invested = money(invested);
+  return { value, invested, income: money(income), gain: money(value - invested + incomeHeld), cashDelta };
+}

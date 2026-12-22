@@ -21,7 +21,9 @@ import { balanceHistory } from "../history";
 import { usePaywall } from "../paywall";
 import { FREE_MAX_ACCOUNTS } from "../pro-limits";
 import { offersEdits, useDashboard, useFormat, useMonthLabels, hoursAt } from "../state";
-import { AccountLogo, Card, ClayImg, Delta, Empty, Kpi, Pill, RankRow, useAccountTypeLabel } from "../ui";
+import { AccountLogo, Card, ClayImg, Delta, Empty, InvestmentLogo, Kpi, Pill, RankRow, useAccountTypeLabel } from "../ui";
+import { holdingPosition, type InvestmentHolding } from "@/lib/backup/investments";
+import { treemap } from "../../../../../mobile/features/investments/lib/treemap.ts";
 import { withPaybackRows } from "@/lib/backup/paybacks";
 
 import { TxList } from "./transactions";
@@ -277,6 +279,7 @@ export function AccountsView() {
                 />
               </div>
             </Card>
+            {selected.investment ? <HoldingsCard account={selected} investment={selected.investment} /> : null}
             <Card title={t("activity")} subtitle={tc("transactions", { count: selected.txCount })}>
               <TxList txs={selectedTxs} pageSize={15} />
             </Card>
@@ -297,6 +300,134 @@ export function AccountsView() {
       {accountsPanel === "reorder" ? <AccountsReorderSheet onClose={() => setAccountsPanel(null)} /> : null}
       {accountsPanel === "currencies" ? <CurrenciesSheet onClose={() => setAccountsPanel(null)} /> : null}
     </div>
+  );
+}
+
+/** The heatmap is laid out at this size, then stretched to its card's width. */
+const HEATMAP = { width: 450, height: 240 };
+
+/** What an investment account owns, as the app's own page lists it. Prices are kept in the app. */
+function HoldingsCard({ account, investment }: { account: Account; investment: NonNullable<Account["investment"]> }) {
+  const t = useTranslations("dashboard.accounts.investment");
+  const tc = useTranslations("dashboard.common");
+  const { model, hidden } = useDashboard();
+  const f = useFormat();
+  const money = (value: number) => f.moneyIn(value, account.currency);
+  const number = new Intl.NumberFormat(f.locale, { maximumFractionDigits: 8 });
+  // Counted in a sign everyone reads, as in the app: 15 g, 0.02 BTC, 25.
+  const units = (quantity: number, { unit, symbol }: InvestmentHolding) => {
+    const sign = unit === "gram" ? "g" : unit === "ounce" ? "oz" : unit === "coin" ? symbol : null;
+    return sign ? `${number.format(quantity)} ${sign}` : number.format(quantity);
+  };
+  // A coin worth a fraction of a cent needs the digits that tell it from zero.
+  const unitPrice = (price: number, currency: string) => {
+    if (price <= 0 || price >= 1) return f.moneyIn(price, currency);
+    const digits = { maximumSignificantDigits: 4 };
+    if (currency === model.currency) return `${model.symbol}${new Intl.NumberFormat(f.locale, digits).format(price)}`;
+    const style = /^[A-Z]{3}$/.test(currency) ? ({ style: "currency", currency } as const) : null;
+    return new Intl.NumberFormat(f.locale, { ...style, ...digits }).format(price);
+  };
+  const holdings = investment.holdings
+    .map((holding) => {
+      const position = holdingPosition(holding, holding.entries);
+      return { holding, position, value: model.convert(position.value, holding.currency, account.currency) };
+    })
+    .filter(({ position }) => position.quantity > 0)
+    .sort((a, b) => b.value - a.value);
+  const plus = (gain: number) => (gain > 0 && !hidden ? "+" : "");
+  const change = (gain: number, invested: number) => (invested > 0 ? f.percent(gain / invested) : null);
+  const tone = (gain: number) => (gain > 0 ? "text-success" : gain < 0 ? "text-error" : "text-foreground-muted");
+  const total = change(investment.gain, investment.invested);
+  const valued = holdings.filter(({ value }) => value > 0);
+  const tiles = treemap(
+    valued.map(({ value }) => value),
+    HEATMAP.width,
+    HEATMAP.height,
+  );
+
+  return (
+    <>
+      <Card title={t("holdings")}>
+        <div className="mb-3 grid grid-cols-2 gap-3 text-[13px] text-foreground-soft">
+          <p>
+            {t("invested")}
+            <span className="tabular block text-[17px] font-extrabold text-foreground">{money(investment.invested)}</span>
+          </p>
+          <p>
+            {t("gain")}
+            <span className={`tabular flex flex-wrap items-baseline gap-x-1.5 text-[17px] font-extrabold ${tone(investment.gain)}`}>
+              <span>{plus(investment.gain) + money(investment.gain)}</span>
+              {total ? <span className="text-[13px]">{total}</span> : null}
+            </span>
+          </p>
+          {investment.income > 0 ? (
+            <p>
+              {tc("income")}
+              <span className="tabular block text-[17px] font-extrabold text-foreground">{money(investment.income)}</span>
+            </p>
+          ) : null}
+        </div>
+        <ul className="divide-y divide-border/60">
+          {holdings.map(({ holding, position, value }) => {
+            const kind = t.has(`kinds.${holding.kind}`) ? t(`kinds.${holding.kind}`) : t("kinds.other");
+            const percent = change(position.gain, position.invested);
+            return (
+              <li key={holding.id} className="flex items-center gap-3 py-2.5">
+                <InvestmentLogo logoId={holding.logoId} kind={holding.kind} name={holding.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-bold text-foreground">{holding.name}</p>
+                  <p className="truncate text-[12px] text-foreground-soft">
+                    {/* Units and a public price tell the worth that is hidden. */}
+                    {holding.unit === "value" || hidden ? kind : `${units(position.quantity, holding)} × ${unitPrice(position.price, holding.currency)}`}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="tabular text-[14px] font-extrabold text-foreground">{money(value)}</p>
+                  {percent ? <p className={`tabular text-[12px] font-bold ${tone(position.gain)}`}>
+                      {plus(position.gain)}
+                      {percent}
+                    </p> : null}
+                </div>
+              </li>
+            );
+          })}
+          {investment.solo && investment.cash === 0 ? null : (
+            <li className="flex items-center justify-between gap-3 py-3 text-[14px] font-bold text-foreground">
+              {t("cash")}
+              <span className="tabular font-extrabold">{money(investment.cash)}</span>
+            </li>
+          )}
+        </ul>
+      </Card>
+      {valued.length > 1 ? (
+        <Card title={t("heatmap")}>
+          <div className="relative" style={{ height: HEATMAP.height }}>
+            {valued.map(({ holding, position, value }, index) => {
+              const { x, y, width, height } = tiles[index];
+              const ratio = position.invested > 0 ? position.gain / position.invested : 0;
+              // As deep as in the app: a gain or loss of 30% has all the colour there is.
+              const strength = Math.round(14 + Math.min(1, Math.abs(ratio) / 0.3) * 40);
+              const color = ratio > 0 ? "var(--success)" : ratio < 0 ? "var(--error)" : "var(--foreground-muted)";
+              const percent = change(position.gain, position.invested);
+              return (
+                <div key={holding.id} className="absolute p-0.5" style={{ left: `${(x / HEATMAP.width) * 100}%`, top: y, width: `${(width / HEATMAP.width) * 100}%`, height }}>
+                  <div className="h-full overflow-hidden rounded-[10px] px-2 py-1 text-[12px]" style={{ background: `color-mix(in srgb, ${color} ${strength}%, transparent)` }} title={holding.name}>
+                    {height >= 26 && width >= 44 ? <p className="truncate text-[13px] font-bold text-foreground">{holding.name}</p> : null}
+                    {height >= 46 && width >= 44 && percent ? (
+                      <p className="tabular truncate text-foreground">
+                        {plus(position.gain)}
+                        {percent}
+                      </p>
+                    ) : null}
+                    {height >= 66 && width >= 76 ? <p className="tabular truncate text-foreground-soft">{money(value)}</p> : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      ) : null}
+    </>
   );
 }
 

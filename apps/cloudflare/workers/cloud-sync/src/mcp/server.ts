@@ -281,7 +281,7 @@ const tools = [
   ),
   tool(
     'account_balances',
-    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, and goals. Use it for "how much do I have or owe" questions.',
+    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, investment holdings with their gain, and goals. Use it for "how much do I have or owe" questions.',
     {
       includeArchived: {
         type: 'boolean',
@@ -293,7 +293,7 @@ const tools = [
   ),
   tool(
     'balance_history',
-    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
+    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction or investment to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
     { fromMonth: text, toMonth: text, ledgerId: ledger },
     [],
   ),
@@ -546,10 +546,10 @@ export async function mcp(request: Request, env: Env) {
         value = await readRows(cloud, args);
         break;
       case 'account_balances':
-        value = await accountBalances(cloud, args);
+        value = await accountBalances(cloud, args, { market: env.MARKET });
         break;
       case 'balance_history':
-        value = await balanceHistory(cloud, args);
+        value = await balanceHistory(cloud, args, { market: env.MARKET });
         break;
       case 'summarize_transactions':
         value = await summarizeTransactions(cloud, args);

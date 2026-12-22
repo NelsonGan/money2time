@@ -208,7 +208,7 @@ export interface ProcessedRecurringRule {
   currency: string;
 }
 
-export type AccountType = 'debit' | 'credit' | 'goal' | 'loan';
+export type AccountType = 'debit' | 'credit' | 'goal' | 'loan' | 'investment';
 
 /**
  * How a loan's interest is worked out, and so what an early or extra
@@ -370,6 +370,8 @@ export interface UserSettings {
   showTransactionTime: boolean;
   /** Whether rows in a shared ledger name whose entry it is (the photo on the icon stays). */
   showTransactionPerson: boolean;
+  /** The Accounts page lists investments too, besides their own tab. */
+  showInvestmentsInAccounts: boolean;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */
@@ -611,6 +613,117 @@ export interface Account {
    * three directly.
    */
   archivedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+/** What a holding is, in the order the pickers show them. */
+export const INVESTMENT_KINDS = [
+  'stock',
+  'etf',
+  'crypto',
+  'metal',
+  'fund',
+  'retirement',
+  'bond',
+  'property',
+  'other',
+] as const;
+export type InvestmentKind = (typeof INVESTMENT_KINDS)[number];
+
+/**
+ * What one unit of a holding is. `value` is for things with no unit to count
+ * (a robo-advisor, a house): the user keeps what it is worth instead. See
+ * `holdingPosition`.
+ */
+export const INVESTMENT_UNITS = ['share', 'coin', 'gram', 'ounce', 'unit', 'value'] as const;
+export type InvestmentUnit = (typeof INVESTMENT_UNITS)[number];
+
+export const PRICE_SOURCES = ['manual', 'auto'] as const;
+type PriceSource = (typeof PRICE_SOURCES)[number];
+
+/** What one unit of an asset was worth on a day, as the market-data Worker said. */
+export interface MarketPrice {
+  assetId: string;
+  /** Local day, YYYY-MM-DD. */
+  day: string;
+  price: number;
+  currency: string;
+  /** When the provider saw it. */
+  asOf: string;
+}
+
+/** One thing an investment account owns. Its units and worth come from its entries. */
+export interface InvestmentHolding {
+  id: string;
+  accountId: string;
+  kind: InvestmentKind;
+  name: string;
+  /** Ticker or coin symbol, as an exchange or a price feed knows it. */
+  symbol: string | null;
+  /** A bundled asset logo, an account logo, or a `custom:account-logos/…` upload. */
+  logoId: string | null;
+  unit: InvestmentUnit;
+  /** The currency it is priced in, which need not be the account's. */
+  currency: string;
+  /** It is its account, rather than one of several in it: see `soloHoldingOf`. */
+  solo: boolean;
+  /** The listed asset it was picked as (constants/investmentAssets); null for one typed in. */
+  assetId: string | null;
+  /** Whether its price is typed or follows the asset's on the market (lib/autoPrice). */
+  priceSource: PriceSource;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+/**
+ * What a line of a holding's history can be:
+ * - `buy` and `sell` move units for money (`quantity` at `price` each);
+ * - `price` is what a unit was worth that day;
+ * - `dividend` is money it paid out (interest and rent too): `price` is all of
+ *   it, `quantity` 0, and the income entry it made is `transactionId`;
+ * - `split` turns every `price` units into `quantity` (10 for 1: 10 and 1);
+ * - `move` takes units to another account, or brings them from one: `quantity`
+ *   is below or above zero, and `price` what each had cost.
+ */
+export const INVESTMENT_ENTRY_TYPES = [
+  'buy',
+  'sell',
+  'price',
+  'dividend',
+  'split',
+  'move',
+] as const;
+export type InvestmentEntryType = (typeof INVESTMENT_ENTRY_TYPES)[number];
+
+/** One line of a holding's history. */
+export interface InvestmentEntry {
+  id: string;
+  holdingId: string;
+  type: InvestmentEntryType;
+  /** Local day, YYYY-MM-DD. */
+  date: string;
+  /** Units moved, or the amount of money when tracked by worth; see `INVESTMENT_ENTRY_TYPES`. */
+  quantity: number;
+  /**
+   * Per unit, in the holding's currency. Tracked by worth: 1 on a trade, and
+   * the whole worth on a price.
+   */
+  price: number;
+  fee: number;
+  /** Signed change to the account's cash, in the account's currency; null when the money is not tracked. */
+  cashAmount: number | null;
+  /** The transfer that brought the money from, or took it to, another account; a dividend's income. */
+  transactionId: string | null;
+  /** Shared by both lines of a move, and by the price that came along with it. */
+  moveId: string | null;
+  /** On a move: what the units had paid out by then, which goes with them. */
+  moveIncome: number | null;
+  /** Who wrote the row: `manual`, or a price feed's own name. */
+  source: string;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -1716,6 +1829,11 @@ export interface AccountBalance {
    * null when no rate is available for this currency.
    */
   convertedBalance: number | null;
+  /**
+   * Investment accounts only: the part of `balance` that is uninvested cash.
+   * The rest is what the holdings are worth.
+   */
+  cash?: number;
 }
 
 export interface AppState {

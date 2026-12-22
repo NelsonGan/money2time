@@ -529,3 +529,16 @@ vietnam/viettel-money glass wave contour deco
 vietnam/vnpay beams peaks vinyl rose
 vietnam/vpbank beams wave infinity crystal
 vietnam/zalopay beams ship vinyl rose
+global/bullionvault dots wave contour rose
+global/degiro dots ship orbit deco
+global/ledger glass peaks contour rosette
+global/longbridge glass eclipse infinity deco
+global/metamask beams wave aurora deco
+global/phantom beams earth contour rose
+global/trezor fold ship infinity feather
+global/trust-wallet silk earth orbit rosette
+malaysia/hata silk wave vinyl deco
+malaysia/public-gold glass earth contour rose
+malaysia/versa glass ship contour crystal
+malaysia/wahed fold peaks orbit crystal
+singapore/cpf-board silk earth aurora rose

@@ -65,7 +65,7 @@ export function TimeView() {
   const biggest = useMemo(() => current.filter((tx) => tx.spending).sort((a, b) => b.hours - a.hours).slice(0, 5), [current]);
 
   // How long the money in everyday accounts would last at recent spending.
-  const liquid = model.accounts.filter((a) => a.includeInTotals && !a.liability && a.type !== "goal").reduce((s, a) => s + a.netBase, 0);
+  const liquid = model.accounts.filter((a) => a.includeInTotals && !a.liability && a.type !== "goal" && a.type !== "investment").reduce((s, a) => s + a.netBase, 0);
   const since = new Date(model.today.getTime() - 90 * 86_400_000);
   const recent = model.txs.filter((tx) => tx.spending && tx.date >= since && tx.date <= model.today).reduce((s, tx) => s + tx.amount, 0);
   const runwayDays = recent > 0 ? liquid / (recent / 90) : null;

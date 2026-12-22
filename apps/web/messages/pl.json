@@ -1366,7 +1366,25 @@
       "statementDays": "Wyciąg {statement}. dnia, termin płatności {due}. dnia",
       "statementDaysAfter": "Wyciąg w dniu {statement}, płatność {days} dni później",
       "activity": "Aktywność",
-      "empty": "Nie ma jeszcze kont"
+      "empty": "Nie ma jeszcze kont",
+      "investment": {
+        "holdings": "Pozycje",
+        "invested": "Zainwestowano",
+        "gain": "Zysk",
+        "heatmap": "Mapa cieplna",
+        "cash": "Gotówka",
+        "kinds": {
+          "stock": "Akcje",
+          "etf": "ETF-y",
+          "crypto": "Krypto",
+          "metal": "Metale szlachetne",
+          "fund": "Fundusze",
+          "retirement": "Emerytura",
+          "bond": "Obligacje i lokaty",
+          "property": "Nieruchomości",
+          "other": "Inne"
+        }
+      }
     },
     "netWorth": {
       "now": "Majątek netto",
@@ -1840,7 +1858,8 @@
         "genre_abstract": "Sztuka abstrakcyjna",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Urocze"
+        "genre_cute": "Urocze",
+        "investmentNote": "Gotówką, pozycjami i cenami zarządzasz w aplikacji. Resztę możesz zmienić tutaj."
       },
       "album": {
         "createTitle": "Nowy album",
