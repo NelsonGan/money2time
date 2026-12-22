@@ -74,7 +74,10 @@ function loanInfo(account: Account, balance: number, book: Book) {
 /** What an investment account owns, for its line in the balances. */
 function investmentInfo(book: Book, account: Account, balance: number) {
   const { items, value, invested, income, incomeHeld, realised } = investmentsOf(book, account);
-  const sold = items.filter(({ own }) => own.quantity === 0 && own.realised !== 0);
+  const sold = items.filter(
+    ({ own, holding }) =>
+      own.quantity === 0 && holding.entries.some((entry) => entry.type === 'sell'),
+  );
   return {
     cash: cents(balance - value),
     holdings_value: value,
@@ -103,7 +106,7 @@ function investmentInfo(book: Book, account: Account, balance: number) {
         gain: own.gain,
         gain_from_sales: own.realised,
       })),
-    // Nothing is left of these, only what selling them made.
+    // Nothing is left of these but what they made.
     ...(sold.length > 0
       ? {
           sold: sold.map(({ holding, own }) => ({

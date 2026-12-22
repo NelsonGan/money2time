@@ -165,7 +165,7 @@ export function readHoldings(
  * What it pays out (`dividend`, all of it in `price`) counts in the gain; a
  * `split` turns every `price` units into `quantity`; units that `move` take
  * their cost and what they had paid out (`move_income`) with them. `realised` is
- * what sales made, and `short` the lines that take out more than there was.
+ * what sales made, and `short` how much more than there was a line takes out, by its id.
  */
 export function position(holding: InvestmentHolding, until?: string) {
   const byWorth = holding.unit === 'value';
@@ -177,12 +177,12 @@ export function position(holding: InvestmentHolding, until?: string) {
   let incomeHeld = 0;
   let cash = 0;
   let realised = 0;
-  const short: string[] = [];
+  const short = new Map<string, number>();
   // Units that leave take their share of the cost, and of what they paid out.
   const release = (units: number, id: unknown) => {
     // A figure typed back from a rounded one can be off by this and still be all of it.
     const slack = byWorth ? 0.005 : quantity * 1e-6 + UNIT_EPSILON;
-    if (units > quantity + slack) short.push(String(id));
+    if (units > quantity + slack) short.set(String(id), units - quantity);
     const gone = Math.min(units, quantity);
     const share = quantity > 0 ? gone / quantity : 0;
     const cost = invested * share;

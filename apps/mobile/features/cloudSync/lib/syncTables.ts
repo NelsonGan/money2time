@@ -254,18 +254,20 @@ export const CURRENT_SYNCED_SHAPE: SyncedShape = { tables: SYNC_TABLES, assets: 
 
 /**
  * What an app update added to sync since `saved`: tables whose existing rows
- * must be uploaded, and whether image columns changed (existing images must
+ * must be uploaded, and tables with a new image column (existing images must
  * be queued too). Nothing for a phone that never saved a shape.
  */
 export function shapeAdditions(
   saved: SyncedShape | null,
   current: SyncedShape = CURRENT_SYNCED_SHAPE,
-): { newTables: string[]; assetsChanged: boolean } {
-  if (!saved) return { newTables: [], assetsChanged: false };
+): { newTables: string[]; newAssetTables: string[] } {
+  if (!saved) return { newTables: [], newAssetTables: [] };
   const known = new Set(saved.tables);
   const newTables = current.tables.filter((table) => !known.has(table));
-  const assetsChanged = Object.entries(current.assets).some(([table, columns]) =>
-    columns.some((column) => !(saved.assets[table] ?? []).includes(column)),
-  );
-  return { newTables, assetsChanged };
+  const newAssetTables = Object.entries(current.assets)
+    .filter(([table, columns]) =>
+      columns.some((column) => !(saved.assets[table] ?? []).includes(column)),
+    )
+    .map(([table]) => table);
+  return { newTables, newAssetTables };
 }

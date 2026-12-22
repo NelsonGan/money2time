@@ -2515,7 +2515,8 @@ export const topics: Topic[] = [
     keywords: [
       'split limit',
       'free plan split',
-      'cannot add another',
+      'cannot split',
+      'too many people still owe me',
       'paywall split',
       'unsettled bills',
       'upgrade to split',

@@ -68,6 +68,7 @@ export const generateIcons = () =>
     const { ITEM_ICONS } = await app('constants/itemIcons.generated.ts');
     const { CATEGORY_ICONS } = await app('constants/categoryIcons.ts');
     const { CARD_DESIGN_TEMPLATES } = await app('constants/cardDesigns.generated.ts');
+    const { ISSUER_STYLES } = await app('constants/issuerStyles.generated.ts');
     const { INVESTMENT_ASSETS } = await app('constants/investmentAssets.generated.ts');
     const named = ({ id, name }) => [id, name];
     // Search words the name and id do not have already.
@@ -94,6 +95,15 @@ export const generateIcons = () =>
       '/** Investments the app lists: id, name, ticker, 1 with a market price, logo, other names. */\n' +
       'export const ASSETS: readonly (readonly [string, string, string | null, number, string | null, string?])[] = ' +
       table(assets) +
+      ';\n\n' +
+      '/** The card designs made for a bank or wallet, by its logo: the pattern of each. */\n' +
+      'export const ISSUER_CARDS: readonly (readonly [string, string])[] = ' +
+      table(
+        Object.entries(ISSUER_STYLES).map(([logoId, styles]) => [
+          logoId,
+          styles.map(([motif]) => motif).join(' '),
+        ]),
+      ) +
       ';\n\n' +
       Object.entries(icons)
         .map(([kind, rows]) => `const ${kind}: readonly IconRow[] = ${table(rows)};\n\n`)

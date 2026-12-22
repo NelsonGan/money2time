@@ -92,6 +92,8 @@ const EXPECTED: [string, string][] = [
   ['can I track my EPF or CPF contributions', 'retirement-funds-epf-cpf'],
   // Other forms of a word find the same entry.
   ['splitting a bill', 'split-a-bill'],
+  ['cannot split', 'split-bill-free-limit'],
+  ['cannot add another category', 'delete-or-merge-category'],
   ['how do I delete expenses', 'delete-an-entry'],
 ];
 

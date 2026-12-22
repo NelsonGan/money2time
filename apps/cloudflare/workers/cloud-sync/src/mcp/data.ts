@@ -560,7 +560,7 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
     }
     return { table, id, op, rev, before, after };
   });
-  const short = await takesMoreThanHeld(db, changes);
+  const { short } = await investmentHistory(db, changes);
   check(
     !short,
     `This leaves a sell or move of ${short} taking out more than is held on its day. Read its investment_entries and check the quantity and date, or change the later entries in the same batch`,
@@ -575,12 +575,23 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
   };
 }
 
+const historyOf = (ids: Value[]) => ({
+  sql: `SELECT data,rev FROM sync_rows WHERE table_name='investment_entries' AND ${live}
+    AND json_extract(data,'$.holding_id') IN (${ids.map(() => '?').join(',')}) ORDER BY row_id`,
+  args: ids,
+});
+
 /**
- * The name of an investment these changes leave selling or moving out more than
- * there is by then, as the app refuses to; null when there is none. A line that
- * was short before (its history has yet to arrive from a phone) is let be.
+ * What these changes do to the history of the investments they touch. `short`
+ * names one they leave selling or moving out more than there is by then, as the
+ * app refuses to; one that already was (its history has yet to arrive from a
+ * phone) may stay so, not get worse. `unchanged` holds while that history is
+ * still the one this read.
  */
-async function takesMoreThanHeld(db: GroupDb, changes: Change[]): Promise<string | null> {
+async function investmentHistory(
+  db: GroupDb,
+  changes: Change[],
+): Promise<{ short: string | null; unchanged: Statement | null }> {
   const lines = changes.filter(({ table }) => table === 'investment_entries');
   const ids = [
     ...new Set(
@@ -589,18 +600,14 @@ async function takesMoreThanHeld(db: GroupDb, changes: Change[]): Promise<string
       ),
     ),
   ];
-  if (ids.length === 0) return null;
-  const marks = ids.map(() => '?').join(',');
+  if (ids.length === 0) return { short: null, unchanged: null };
+  const history = historyOf(ids);
   const [holdingRows, entryRows] = await db.queryAll([
     {
-      sql: `SELECT data FROM sync_rows WHERE table_name='investment_holdings' AND row_id IN (${marks})`,
+      sql: `SELECT data FROM sync_rows WHERE table_name='investment_holdings' AND row_id IN (${ids.map(() => '?').join(',')})`,
       args: ids,
     },
-    {
-      sql: `SELECT data FROM sync_rows WHERE table_name='investment_entries' AND ${live}
-        AND json_extract(data,'$.holding_id') IN (${marks})`,
-      args: ids,
-    },
+    history,
   ]);
   const parse = (rows: Record<string, unknown>[]) =>
     rows.map((row) => JSON.parse(String(row.data)) as Row);
@@ -617,11 +624,17 @@ async function takesMoreThanHeld(db: GroupDb, changes: Change[]): Promise<string
     ),
   ];
   const read = (entries: Row[]) => readHoldings([...holdings.values()], entries, new Map());
-  const known = new Set(read(before).flatMap((holding) => position(holding).short));
+  const missing = new Map(read(before).flatMap((holding) => [...position(holding).short]));
   const broken = read(after).find((holding) =>
-    position(holding).short.some((id) => !known.has(id)),
+    [...position(holding).short].some(([id, by]) => by > (missing.get(id) ?? 0) * (1 + 1e-9)),
   );
-  return broken ? JSON.stringify(broken.name) : null;
+  return {
+    short: broken ? JSON.stringify(broken.name) : null,
+    unchanged: {
+      sql: `(SELECT group_concat(rev) FROM (${history.sql})) IS ?`,
+      args: [...ids, entryRows.map(({ rev }) => String(rev)).join(',') || null],
+    },
+  };
 }
 
 export function preview(changes: Change[]) {
@@ -899,10 +912,12 @@ function guard({ sql, args }: Statement): Statement {
 
 export async function apply(db: GroupDb, { changes, dependencies }: Plan) {
   // Its history can have changed on a phone since this was proposed.
-  if (await takesMoreThanHeld(db, changes)) return false;
+  const { short, unchanged } = await investmentHistory(db, changes);
+  if (short) return false;
   const now = Date.now(),
     stamp = new Date(now).toISOString();
-  const statements: Statement[] = [];
+  // Nor may it change between that check and this write.
+  const statements: Statement[] = unchanged ? [guard(unchanged)] : [];
   for (const { table, id, rev } of [...changes, ...dependencies]) {
     statements.push(
       guard({

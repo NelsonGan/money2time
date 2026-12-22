@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
+import { apply as applyChanges } from '../src/mcp/data.ts';
 import { followedAsset, position, readHoldings } from '../src/mcp/investments.ts';
 import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
 import { fixture, origin } from './mcpFixture.ts';
@@ -2740,6 +2742,69 @@ test('nothing sells or moves more of an investment than there is by then', async
   // One that was short already (its purchase has yet to sync) can be corrected.
   seed('early', 'apple', 'sell', '2026-08-01', 1);
   assert.equal((await propose(await change('early', 'update', { price: 2 }))).status, 'pending');
+  // Not made worse.
+  await refused(await change('early', 'update', { quantity: 1000 }));
+});
+
+test('a sale the phone sends while an approved one is being saved is not sold twice', async () => {
+  const cloud = new DatabaseSync(':memory:');
+  cloud.exec(
+    'CREATE TABLE sync_rows (table_name TEXT, row_id TEXT, data TEXT, rev TEXT, origin TEXT, updated_at INTEGER, PRIMARY KEY (table_name, row_id))',
+  );
+  const put = (table: string, id: string, data: object) =>
+    cloud
+      .prepare('INSERT INTO sync_rows VALUES (?,?,?,?,?,0)')
+      .run(table, id, JSON.stringify({ id, ...data }), 'rev-' + id, 'phone');
+  const line = (type: string, date: string) => ({
+    holding_id: 'apple',
+    type,
+    date,
+    quantity: 4,
+    price: 1,
+    fee: 0,
+  });
+  put('investment_holdings', 'apple', { name: 'Apple', unit: 'share', ledger_id: 'default' });
+  put('investment_entries', 'bought', line('buy', '2026-10-01'));
+  let meanwhile = () => {};
+  const db = {
+    queryAll: async (list: { sql: string; args: any[] }[]) => {
+      const rows = list.map(({ sql, args }) => cloud.prepare(sql).all(...args));
+      meanwhile();
+      return rows;
+    },
+    transaction: async (list: { sql: string; args: any[] }[]) => {
+      cloud.exec('BEGIN');
+      try {
+        for (const { sql, args } of list) cloud.prepare(sql).all(...args);
+        cloud.exec('COMMIT');
+        return true;
+      } catch {
+        cloud.exec('ROLLBACK');
+        return false;
+      }
+    },
+  } as unknown as Parameters<typeof applyChanges>[0];
+  const sell = (id: string) => ({
+    changes: [
+      {
+        table: 'investment_entries' as const,
+        id,
+        op: 'create',
+        rev: null,
+        before: null,
+        after: { id, ...line('sell', '2026-12-01') },
+      },
+    ],
+    dependencies: [],
+  });
+  meanwhile = () => {
+    meanwhile = () => {};
+    put('investment_entries', 'phone', line('sell', '2026-11-01'));
+  };
+  assert.equal(await applyChanges(db, sell('assistant')), false);
+  cloud.exec("DELETE FROM sync_rows WHERE row_id='phone'");
+  assert.equal(await applyChanges(db, sell('assistant')), true);
+  cloud.close();
 });
 
 test('an automatic price is only for what has one, and a wrong name is told the right one', async (t) => {
@@ -2817,6 +2882,7 @@ test('what was made by selling is told, also for what was sold entirely', async 
   for (const [id, currency] of [
     ['apple', 'USD'],
     ['tesla', 'MYR'],
+    ['gold', 'MYR'],
   ])
     f.seed('investment_holdings', id, {
       ...own,
@@ -2831,11 +2897,18 @@ test('what was made by selling is told, also for what was sold entirely', async 
   trade('apple', 'sell', 4, 50, 5);
   trade('tesla', 'buy', 2, 100);
   trade('tesla', 'sell', 2, 80);
+  // Sold for what it cost, it was still owned.
+  trade('gold', 'buy', 1, 100);
+  trade('gold', 'sell', 1, 100);
   const { accounts, notes } = await call('account_balances');
   const { investment } = accounts.find((a: { id: string }) => a.id === 'broker');
   assert.equal(investment.holdings.length, 1);
   assert.equal(investment.holdings[0].gain_from_sales, 95);
-  assert.deepEqual(investment.sold, [
+  assert.deepEqual(
+    investment.sold.map((item: { id: string }) => item.id),
+    ['gold', 'tesla'],
+  );
+  assert.deepEqual(investment.sold.slice(1), [
     {
       id: 'tesla',
       name: 'tesla',
@@ -2865,6 +2938,7 @@ test('logos and icons can be found, and only ones the app has are written', asyn
   assert.equal(await first('category_icon', 'meal'), 'meal');
   assert.equal(await first('item_icon', 'acoustic guitar'), 'acoustic-guitar');
   assert.equal(await first('card_design', 'bauhaus'), 'abstract/bauhaus');
+  assert.equal(await first('card_design', 'maybank tiger'), 'issuer/malaysia-maybank-tiger');
   assert.equal(await first('category_icon', 'zzzz'), undefined);
   // Told once, not in every style.
   const { icons } = await call('find_icons', { kind: 'category_icon', query: 'meal' });
@@ -2891,6 +2965,8 @@ test('logos and icons can be found, and only ones the app has are written', asyn
     ['accounts', 'logo_id', 'malaysia/maybank'],
     ['accounts', 'logo_id', 'stock/apple'],
     ['accounts', 'card_design', 'abstract/bauhaus'],
+    ['accounts', 'card_design', 'issuer/malaysia-maybank-tiger'],
+    ['categories', 'icon', 'emoji:ℹ️'],
     ['accounts', 'goal_emoji', 'bold/meal'],
     ['categories', 'icon', 'emoji:🇲🇾'],
     ['albums', 'icon', 'meal'],
@@ -2915,6 +2991,25 @@ test('logos and icons can be found, and only ones the app has are written', asyn
     ['accounts', 'logo_id', 'custom:account-logos/a.png', /Not uploaded: account-logos\/a\.png/],
   ] as const)
     await assert.rejects(saved(table, field, value), reason, `${table}.${field} ${value}`);
+
+  // A trip's category is drawn in the app's own style, whoever looks at it.
+  const { rev: lunch } = (
+    await call('read_rows', { table: 'transactions', where: { id: 'lunch' } })
+  ).rows[0];
+  const tripIcon = (icon: string) =>
+    call('write_changes', {
+      changes: [
+        {
+          table: 'transactions',
+          op: 'update',
+          id: 'lunch',
+          rev: lunch,
+          values: { album_category_icon: icon },
+        },
+      ],
+    });
+  await assert.rejects(tripIcon('bold/meal'), /Did you mean meal[,?]/);
+  assert.equal((await tripIcon('meal')).status, 'pending');
 
   // A logo the app has since dropped does not stop other edits.
   f.seed('accounts', 'old', { ...rows.accounts, logo_id: 'malaysia/gone' });

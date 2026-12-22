@@ -4,7 +4,7 @@
 // services/userAssets.ts). An id the app does not have draws nothing there, so
 // a write may only name one that exists.
 import type { GroupDb } from '../albumGroups';
-import { ASSETS, ICONS, type IconRow } from './icons.generated';
+import { ASSETS, ICONS, type IconRow, ISSUER_CARDS } from './icons.generated';
 import { check, type Input, InputError, type Row, type Table } from './input';
 
 export type IconKind =
@@ -65,10 +65,23 @@ export const customPath = (value: string) =>
 const own = ASSETS.filter(([id, , , , logo]) => id === logo).map(
   ([id, name, symbol, , , aka]): IconRow => [id, name, [symbol, aka].filter(Boolean).join(' ')],
 );
+// Named as the app's constants/issuerCards.ts names them.
+const logoNames = new Map(ICONS.account_logo.map(([id, name]) => [id, name]));
+const issuerCards = ISSUER_CARDS.flatMap(([logo, motifs]) =>
+  motifs
+    .split(' ')
+    .map(
+      (motif): IconRow => [
+        `issuer/${logo.replace('/', '-')}-${motif}`,
+        `${logoNames.get(logo) ?? logo} ${motif}`,
+      ],
+    ),
+);
 const lists: Record<IconKind, readonly IconRow[]> = {
   ...ICONS,
   account_logo: [...ICONS.account_logo, ...own],
   investment_logo: [...own, ...ICONS.account_logo],
+  card_design: [...ICONS.card_design, ...issuerCards],
 };
 export const iconKinds = Object.keys(lists) as IconKind[];
 const known = Object.fromEntries(
@@ -128,11 +141,17 @@ export function searchIcons(kind: IconKind, query: string, limit: number) {
 
 const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\ufe0f?\u20e3/u;
 const isEmoji = (value: string) =>
-  value.length <= 32 && EMOJI.test(value) && !/[\p{L}\s]/u.test(value);
+  value.length <= 24 &&
+  EMOJI.test(value) &&
+  // Some emoji are letters themselves, such as ℹ️.
+  !/[\p{L}\s]/u.test(value.replace(/\p{Extended_Pictographic}/gu, ''));
 
 /** A value for a column that draws an icon, as the app stores it. Refuses one it could not draw. */
 export function iconValue(table: Table, kind: IconKind, value: string): string {
-  if (value === '' || known[kind].has(value)) return value;
+  // A trip's category is drawn for everyone in it, in the app's own style only.
+  const plain = table === 'transactions';
+  const fits = (id: string) => !plain || !id.includes('/');
+  if (value === '' || (known[kind].has(value) && fits(value))) return value;
   const folder = FOLDERS[kind];
   const path = customPath(value) ?? value;
   const pictures = !NO_PICTURES.has(table);
@@ -148,7 +167,10 @@ export function iconValue(table: Table, kind: IconKind, value: string): string {
   }
   const similar = path.startsWith(folder + '/')
     ? []
-    : searchIcons(kind, value.split('/').pop() ?? '', 5).map(({ id }) => id);
+    : searchIcons(kind, value.split('/').pop() ?? '', 50)
+        .map(({ id }) => id)
+        .filter(fits)
+        .slice(0, 5);
   throw new InputError(
     `The app has no ${kind.replace('_', ' ')} ${JSON.stringify(value.slice(0, 80))}. ` +
       (similar.length > 0 ? `Did you mean ${similar.join(', ')}? ` : '') +
