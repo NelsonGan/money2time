@@ -7,9 +7,10 @@ import {
   Path,
   Skia,
   type SkPath,
+  useCanvasRef,
   vec,
 } from '@shopify/react-native-skia';
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { PanResponder, StyleSheet, Text as RNText, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -110,6 +111,12 @@ const TOOLTIP_MAX_WIDTH = 240;
 const TOOLTIP_PADDING = 9;
 const X_LABEL_WIDTH = 40;
 const AVERAGE_PILL_HEIGHT = 16;
+/**
+ * When to ask for the picture again, in ms after it changed. Skia forgets a
+ * redraw asked for while it is drawing, so lines that arrive during the empty
+ * first draw would never show; the second is for a first draw that takes long.
+ */
+const REDRAW_AFTER = [100, 600];
 const CANVAS_SHIFT = [{ translateX: CANVAS_BLEED }];
 const GRID_DASH = [2, 4];
 /** Wide (Thai, CJK) characters take about a full em, Latin ones about 0.62. */
@@ -305,6 +312,14 @@ export const TrendLineChart = React.memo(
       );
     }, [plotHeight, plotTop, selectedX, tooltipHeight]);
 
+    const canvasRef = useCanvasRef();
+    useEffect(() => {
+      const timers = REDRAW_AFTER.map((delay) =>
+        setTimeout(() => canvasRef.current?.redraw(), delay),
+      );
+      return () => timers.forEach(clearTimeout);
+    }, [canvasRef, geometry, gridColor, guide, labelColor, selectedPoints, surfaceColor]);
+
     // The gesture reads the latest data through a ref so the responder is built once.
     const latest = useRef({ buckets, series, plotWidth, selectedKey, onSelectKey });
     latest.current = { buckets, series, plotWidth, selectedKey, onSelectKey };
@@ -421,6 +436,7 @@ export const TrendLineChart = React.memo(
             locationX is always measured from the chart's left edge. */}
         <View style={{ width, height }} pointerEvents="box-only" {...panResponder.panHandlers}>
           <Canvas
+            ref={canvasRef}
             style={{ width: plotWidth + CANVAS_BLEED * 2, height, marginLeft: -CANVAS_BLEED }}
             pointerEvents="none"
           >

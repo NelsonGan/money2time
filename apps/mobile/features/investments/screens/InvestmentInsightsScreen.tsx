@@ -136,6 +136,17 @@ export function InvestmentInsightsScreen({
   );
   const signed = (amount: number) => money(normalizeMoneyAmount(amount), currency, true);
 
+  const rangeLabel = (value: Range) =>
+    String(
+      I18n.t(
+        value === 'all'
+          ? 'investments.all'
+          : value === 'custom'
+            ? 'insights.period.custom'
+            : `investments.range.${value}`,
+      ),
+    );
+
   return (
     <SettingsPageLayout>
       <SettingsHeader
@@ -163,15 +174,7 @@ export function InvestmentInsightsScreen({
           options={RANGES.map((value) => ({
             value,
             ...(value === 'custom' ? { icon: CalendarDays } : {}),
-            label: String(
-              I18n.t(
-                value === 'all'
-                  ? 'investments.all'
-                  : value === 'custom'
-                    ? 'insights.period.custom'
-                    : `investments.range.${value}`,
-              ),
-            ),
+            label: rangeLabel(value),
           }))}
           value={range}
           onChange={(value) => {
@@ -208,7 +211,13 @@ export function InvestmentInsightsScreen({
         ) : null}
 
         {points.length > 1 ? (
-          <WorthCard points={points} made={made} currency={currency} onScrub={setScrubbing} />
+          <WorthCard
+            points={points}
+            made={made}
+            periodLabel={rangeLabel(range)}
+            currency={currency}
+            onScrub={setScrubbing}
+          />
         ) : null}
 
         {held.length > 0 ? (
