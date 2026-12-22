@@ -10,6 +10,7 @@ import {
   investmentTotals,
 } from '~/features/investments/lib/investmentMath';
 import {
+  dividendsPaidIn,
   gainOver,
   moneyPutIn,
   type MoneySource,
@@ -129,7 +130,14 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
       const transferred = !balance
         ? account.startingBalance
         : solo
-          ? (balance.cash ?? 0) - totals.cashDelta
+          ? // Everything but what was spent and its own dividends, as `moneyOn` counts it.
+            (balance.cash ?? 0) -
+            totals.cashDelta +
+            balance.expense -
+            dividendsPaidIn(source).reduce(
+              (sum, { accountAmount, amount }) => sum + (accountAmount ?? amount),
+              0,
+            )
           : account.startingBalance + balance.transfersIn - balance.transfersOut;
       const putIn = moneyPutIn(source, transferred);
       views.set(account.id, {

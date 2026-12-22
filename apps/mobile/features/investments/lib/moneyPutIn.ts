@@ -23,12 +23,13 @@ import {
  *
  * A single investment's own page keeps what its units cost. Added to others it
  * counts like a portfolio, or a gain that moved with units would be there twice.
- * Its account is only what the money passes through, so whatever is recorded
- * there is money put in, however it came: an employer's EPF contribution is
- * income, not a transfer. Only the investment itself gains, as on its page.
+ * Income recorded in its account is money put in as well, as an employer's EPF
+ * contribution is, unless it is a dividend of its own; a balance adjustment
+ * corrects what was put in, and an expense, such as a fee, is a loss. Only the
+ * app adds single investments up this way: the other two show them at cost.
  *
  * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the
- * assistant's tools (cloud-sync/src/mcp/investments.ts) count it the same way,
+ * assistant's tools (cloud-sync/src/mcp/investments.ts) count a portfolio the same way,
  * and all three are tested on apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json.
  */
 
@@ -114,14 +115,27 @@ export interface MoneySource {
   convert: ConvertAmount;
 }
 
-/**
- * What a dividend took out of the account: nothing when it was paid into its
- * cash. A single investment's cash all counts as put in, so there it comes off.
- */
+/** The income an account's own dividends were paid into its cash as. */
+export function dividendsPaidIn({
+  account,
+  holdings,
+  entriesByHolding,
+  incomes,
+}: MoneySource): PortfolioTransaction[] {
+  return holdings
+    .filter(({ accountId }) => accountId === account.id)
+    .flatMap(({ id }) => entriesByHolding.get(id) ?? [])
+    .flatMap(({ type, transactionId }) => {
+      const income = type === 'dividend' ? incomes.get(transactionId ?? '') : undefined;
+      return income?.accountId === account.id ? [income] : [];
+    });
+}
+
+/** What a dividend took out of the account: nothing when it was paid into its cash. */
 function paidOutside(source: MoneySource, holding: Holding, entry: Entry): number {
-  const { account, solo, incomes, currencyOf, convert } = source;
+  const { account, incomes, currencyOf, convert } = source;
   const income = incomes.get(entry.transactionId ?? '');
-  if (income?.accountId === account.id && !solo) return 0;
+  if (income?.accountId === account.id) return 0;
   // What was saved of it in this currency then, before today's rate.
   if (income?.accountId && currencyOf(income.accountId) === account.currency) {
     return income.accountAmount ?? income.amount;
@@ -136,7 +150,7 @@ function paidOutside(source: MoneySource, holding: Holding, entry: Entry): numbe
 /**
  * The money put into an account by the end of `untilDay` (all of it when left
  * out). `transferred` is its starting balance and transfers, in less out, by
- * then; for a single investment, every transaction and not just transfers.
+ * then; for a single investment, its other income and adjustments too.
  */
 export function moneyPutIn(source: MoneySource, transferred: number, untilDay?: string): number {
   const { account, holdings, entriesByHolding, moves, convert } = source;
@@ -171,13 +185,16 @@ export function moneyOn(
   const { account, solo, transactions, holdings, entriesByHolding, convert } = source;
   let cash = account.startingBalance;
   let transferred = account.startingBalance;
+  const paidIn = new Set(solo ? dividendsPaidIn(source).map(({ id }) => id) : []);
   for (const transaction of transactions) {
+    const { id, type } = transaction;
+    const putsIn = type === 'transfer' || (solo && type !== 'expense' && !paidIn.has(id));
     if (dayKeyFromIsoLocal(transaction.date) > day) continue;
     for (const { accountId, bucket, amount } of balanceMovements(transaction)) {
       if (accountId !== account.id) continue;
       const delta = balanceDelta(account.type, bucket, amount);
       cash += delta;
-      if (solo || transaction.type === 'transfer') transferred += delta;
+      if (putsIn) transferred += delta;
     }
   }
   const totals = investmentTotals(account, holdings, entriesByHolding, convert, day);
