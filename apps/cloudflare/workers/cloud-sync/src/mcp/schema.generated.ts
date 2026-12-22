@@ -261,7 +261,8 @@ export const schema = {
       "place_id": [ "text", false ],
       "place_category": [ "text", false ],
       "extra_receipt_uris": [ "text", false ],
-      "counts_as_income": [ "integer", true, 0 ]
+      "counts_as_income": [ "integer", true, 0 ],
+      "tags": [ "text", false ]
     },
     "unique": []
   },

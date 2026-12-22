@@ -47,7 +47,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   reimbursements: "2026-12-06",
   review: "2026-12-17",
   "scan-a-receipt": "2026-12-12",
-  "see-prices-in-hours": "2026-12-12",
+  "see-prices-in-hours": "2026-12-22",
   "settle-up": "2026-12-06",
   "spending-map": "2026-12-06",
   "split-a-bill": "2026-12-06",
@@ -56,7 +56,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "tax-relief": "2026-12-16",
   "the-add-button": "2026-12-06",
   transfers: "2026-12-06",
-  "update-your-pay": "2026-12-06",
+  "update-your-pay": "2026-12-22",
   "web-dashboard": "2026-12-07",
   widgets: "2026-10-02",
 };
