@@ -3,27 +3,39 @@
 // (apps/mobile/features/albums/services/albumGroupSync.ts), so an edit of what
 // it writes would be saved here and then quietly undone.
 import type { GroupDb } from '../albumGroups';
-import { check, type Change, type Value } from './input';
+import { check, type Change, type Row, type Value } from './input';
 
 /** What the app writes again on the entry of a bill or a payment; the rest is the user's own. */
 const REWRITTEN = ['type', 'amount', 'currency', 'date', 'note'];
+const CATEGORY = ['category_id', 'album_category', 'album_category_name', 'album_category_icon'];
 const ACCOUNTS = ['account_id', 'from_account_id', 'to_account_id'];
 
 interface Kept {
   trip: string;
-  payment: boolean;
+  /** The entry a payment made: a transfer for money received, an expense for a part paid. */
+  payment: 'transfer' | 'expense' | null;
   /** Someone else paid the bill, so its account is that of the user's payment. */
   owed: boolean;
 }
+
+/** The bill whose payment has this id (`linkedIdFor` in the app's sync): undone, nothing else names it. */
+const billOfPayment = (id: string) => /^(.+):[tx]:/.exec(id)?.[1] ?? null;
+
+/** Whether the user's pick of an account for a share stays: the app clears it where no money of theirs goes. */
+const keepsAccount = (before: Row | null, after: Row | null, owed: boolean) =>
+  !before?.is_self &&
+  (before?.settlement_id != null || (!owed && after?.payback_account_id != null));
 
 export async function refuseGroupEdits(
   db: GroupDb,
   changes: Change[],
   within: <T>(change: Change, run: () => T) => T,
 ) {
-  const entriesOf = ({ table, id, before, after }: Change): Value[] =>
+  const entriesOf = ({ table, id, op, before, after }: Change): Value[] =>
     table === 'transactions'
-      ? [id]
+      ? op === 'restore'
+        ? [id, billOfPayment(id)]
+        : [id]
       : table === 'transaction_splits' || table === 'album_transactions'
         ? [before?.transaction_id ?? null, after?.transaction_id ?? null]
         : [];
@@ -44,7 +56,9 @@ export async function refuseGroupEdits(
       args: ids,
     },
     {
-      sql: `SELECT json_extract(s.data,'$.paid_transaction_id') AS id,${trip} AS trip
+      sql: `SELECT json_extract(s.data,'$.paid_transaction_id') AS id,${trip} AS trip,
+          (SELECT json_extract(p.data,'$.type') FROM sync_rows p WHERE p.table_name='transactions'
+            AND p.row_id=json_extract(s.data,'$.paid_transaction_id')) AS type
         FROM sync_rows s JOIN sync_rows b ON b.row_id=json_extract(s.data,'$.transaction_id')
         WHERE ${bill} AND s.table_name='transaction_splits' AND json_extract(s.data,'$.deleted_at') IS NULL
           AND json_extract(s.data,'$.paid_transaction_id') IN (${list})`,
@@ -53,11 +67,15 @@ export async function refuseGroupEdits(
   ]);
   const kept = new Map<Value, Kept>();
   for (const row of payments)
-    kept.set(String(row.id), { trip: String(row.trip ?? ''), payment: true, owed: false });
+    kept.set(String(row.id), {
+      trip: String(row.trip ?? ''),
+      payment: row.type === 'expense' ? 'expense' : 'transfer',
+      owed: false,
+    });
   for (const row of bills)
     kept.set(String(row.id), {
       trip: String(row.trip ?? ''),
-      payment: false,
+      payment: null,
       owed: Number(row.owed) === 1,
     });
   for (const change of changes) {
@@ -66,8 +84,9 @@ export async function refuseGroupEdits(
       .map((id) => kept.get(id))
       .find((found) => found !== undefined);
     if (!entry) continue;
-    // A payment's transfer is in no trip itself, and its own shares are the user's.
-    if (entry.payment && table !== 'transactions') continue;
+    // The app only puts the expense of a part paid in the trip, and shares no payment's entry.
+    if (table === 'transaction_splits' && entry.payment) continue;
+    if (table === 'album_transactions' && entry.payment === 'transfer') continue;
     const changed = Object.keys({ ...before, ...after }).filter(
       (field) => (before?.[field] ?? null) !== (after?.[field] ?? null),
     );
@@ -78,10 +97,12 @@ export async function refuseGroupEdits(
           ? changed.filter(
               (field) =>
                 REWRITTEN.includes(field) ||
-                (field === 'category_id' && before?.type === 'expense') ||
+                (CATEGORY.includes(field) && before?.type === 'expense') ||
                 (ACCOUNTS.includes(field) && (entry.payment || entry.owed)),
             )
-          : changed.filter((field) => field !== 'payback_account_id');
+          : changed.filter(
+              (field) => field !== 'payback_account_id' || !keepsAccount(before, after, entry.owed),
+            );
     within(change, () =>
       check(
         lost.length === 0,

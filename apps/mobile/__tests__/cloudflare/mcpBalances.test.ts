@@ -13,7 +13,8 @@ import { openAppDatabase } from '../helpers/appDatabase';
 
 // What an assistant is told about balances and card bills, against what the
 // app shows, on the same rows: the app's own database, repositories and
-// shared trip sync on one side, the Worker's account_balances on the other.
+// shared trip sync on one side, the Worker's account_balances and the Web
+// Dashboard on the other.
 // Loaded with require() on a path variable, like the other Worker tests, so
 // the app's typecheck does not pull in the Worker's own types.
 const WORKER_SRC = '../../../cloudflare/workers/cloud-sync/src';
@@ -27,6 +28,16 @@ const { accountBalances } = require(`${WORKER_SRC}/mcp/history`) as {
     liabilities: number;
     accounts: { id: string; payable?: number; outstanding?: number }[];
   }>;
+};
+const WEB_SRC = '../../../web/src/lib/backup';
+const { buildModel } = require(`${WEB_SRC}/model`) as {
+  buildModel: (backup: object) => {
+    txs: unknown[];
+    accounts: { id: string; balance: number }[];
+  };
+};
+const { creditPayable } = require(`${WEB_SRC}/card-bill`) as {
+  creditPayable: (card: object, txs: unknown[], now: Date) => number;
 };
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
@@ -167,17 +178,33 @@ async function toldToAssistants() {
   };
 }
 
+/** What the Web Dashboard asks to pay, from the same rows as a backup. */
+function shownOnDashboard() {
+  const read = (table: string) => app.all(`SELECT * FROM ${table}`);
+  const tables = Object.fromEntries(
+    ['settings', 'accounts', 'transactions', 'transaction_splits', 'albums'].map((table) => [
+      table,
+      read(table),
+    ]),
+  );
+  const model = buildModel({ tables });
+  const { balance } = model.accounts.find(({ id }) => id === 'card')!;
+  return creditPayable({ id: 'card', balance, statementDay: 19 }, model.txs, now);
+}
+
 it('bills the whole purchase on its own statement before and after a friend pays', async () => {
   spend('statement-day', 'card', 40, '2026-12-19T20:15');
   spend('day-after', 'card', 25, '2026-12-20');
   const before = { assets: 1000, liabilities: 365, payable: 340, outstanding: 25 };
   expect(shownInApp()).toEqual(before);
   expect(await toldToAssistants()).toEqual(before);
+  expect(shownOnDashboard()).toBe(before.payable);
 
   aishaPays();
   const after = { ...before, assets: 1150 };
   expect(shownInApp()).toEqual(after);
   expect(await toldToAssistants()).toEqual(after);
+  expect(shownOnDashboard()).toBe(after.payable);
 });
 
 it('counts entries dated ahead the same', async () => {

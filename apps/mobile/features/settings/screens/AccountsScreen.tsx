@@ -184,6 +184,7 @@ import {
   nextOccurrenceOfMonthDay,
   statementPeriodAnchor,
   statementPeriodFromAnchor,
+  statementPeriodMonth,
 } from '~/utils/statementPeriods';
 import { storedDateNow } from '~/utils/transactionDate';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
@@ -3699,10 +3700,10 @@ export function AccountsScreen({
   // the month it starts in, a financial month by its key.
   const pagerAnchorMonth = useMemo(
     () =>
-      usesStatementPeriods
-        ? { year: pagerAnchorDate.getFullYear(), monthIndex: pagerAnchorDate.getMonth() }
+      selectedAccountStatementDay != null
+        ? statementPeriodMonth(pagerAnchorDate, selectedAccountStatementDay)
         : yearMonthFromKey(financialMonthKeyForDate(pagerAnchorDate, monthCycle)),
-    [pagerAnchorDate, monthCycle, usesStatementPeriods],
+    [pagerAnchorDate, monthCycle, selectedAccountStatementDay],
   );
   const activePagerMonth = useMemo(
     () => shiftYearMonth(pagerAnchorMonth, activePagerOffset),

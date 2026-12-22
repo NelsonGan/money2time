@@ -257,8 +257,8 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     }
   }
   const bills = book.accounts.some((a) => a.type === 'credit' && a.raw.credit_statement_day)
-    ? await paybackBills(db)
-    : new Map<string, string>();
+    ? await paybackBills(db, book)
+    : new Map();
   let assets = 0;
   let liabilities = 0;
   const unconverted: string[] = [];

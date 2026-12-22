@@ -35,6 +35,10 @@ export function affectsAmounts({ table, op, before, after }: Change) {
   );
 }
 
+/** Whether a converted figure goes the way of the amount: the phone can hold a negative one, or 0. */
+const follows = (converted: Value, amount: number) =>
+  Math.sign(Number(converted)) === Math.sign(amount);
+
 export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Input[]) {
   const transactions = changes.filter(affectsAmounts);
   if (!transactions.length) return [];
@@ -90,7 +94,7 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
       check(account(row.from_account_id) === row.currency, 'Use the currency of from_account_id');
       const destination = account(row.to_account_id);
       if (destination !== row.currency)
-        check(Number(row.to_amount) * Math.sign(amount) > 0, 'Supply to_amount in ' + destination);
+        check(follows(row.to_amount, amount), 'Supply to_amount in ' + destination);
       else
         check(row.to_amount == null || row.to_amount === amount, 'Check same-currency to_amount');
       if (!row.counts_as_expense && !row.counts_as_income) return;
@@ -104,10 +108,7 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
       else {
         if (currency === reporting && row.account_amount == null && row.reporting_amount != null)
           row.account_amount = row.reporting_amount;
-        check(
-          Number(row.account_amount) * Math.sign(amount) > 0,
-          'Supply account_amount in ' + currency,
-        );
+        check(follows(row.account_amount, amount), 'Supply account_amount in ' + currency);
       }
     }
     if (row.type === 'balance_adjustment') return;
@@ -129,12 +130,11 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
         );
         row.reporting_amount = row.account_amount;
       }
-      check(
-        Number(row.reporting_amount) * Math.sign(amount) > 0,
-        'Supply reporting_amount in ' + reporting,
-      );
+      check(follows(row.reporting_amount, amount), 'Supply reporting_amount in ' + reporting);
     }
     row.reporting_currency = reporting;
+    // Nothing to work a rate out from: the one it has stays.
+    if (amount === 0) return;
     if (
       row.fx_rate == null ||
       Math.round(Number(row.fx_rate) * amount * 100) / 100 !== row.reporting_amount

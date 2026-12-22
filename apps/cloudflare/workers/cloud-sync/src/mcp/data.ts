@@ -320,7 +320,7 @@ function validateValue(table: Table, field: string, value: unknown, columns: Fie
 
 /**
  * The phone can hold a negative amount (money taken back out of an income, say),
- * so one it already holds can be corrected. A new one is above zero.
+ * or 0 (a bill paid back in full), so one it already holds can be corrected or kept.
  */
 function validAmount(row: Row, before: Row | null) {
   const amount = Number(row.amount);
@@ -328,8 +328,7 @@ function validAmount(row: Row, before: Row | null) {
   return (
     before !== null &&
     before.type === row.type &&
-    Number(before.amount) <= 0 &&
-    (amount < 0 || amount === before.amount)
+    (amount === before.amount || (amount < 0 && Number(before.amount) < 0))
   );
 }
 

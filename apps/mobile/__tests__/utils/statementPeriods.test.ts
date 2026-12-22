@@ -17,6 +17,7 @@ import {
   statementPeriodAnchor,
   statementPeriodFromAnchor,
   statementPeriodKeyForTransactionDate,
+  statementPeriodMonth,
 } from '~/utils/statementPeriods';
 
 function makeTx(id: string, date: string): TransactionWithRelations {
@@ -124,6 +125,15 @@ describe('statementPeriodFromAnchor', () => {
       end: new Date(2026, 2, 31),
       key: '2026-03',
     });
+  });
+
+  it('is picked by the month it starts in', () => {
+    const picked = (day: number, now: Date) =>
+      statementPeriodMonth(statementPeriodAnchor(day, now), day);
+    // Dec 20 to Jan 19, and Mar 1 to Mar 31.
+    expect(picked(19, new Date(2026, 11, 22))).toEqual({ year: 2026, monthIndex: 11 });
+    expect(picked(31, new Date(2026, 2, 15))).toEqual({ year: 2026, monthIndex: 2 });
+    expect(picked(31, new Date(2027, 0, 5))).toEqual({ year: 2027, monthIndex: 0 });
   });
 
   it('shows the period today is in, which on a statement day closes today', () => {

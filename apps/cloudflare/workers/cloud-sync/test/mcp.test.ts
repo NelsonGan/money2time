@@ -3309,7 +3309,41 @@ test('an edit the app would undo from a shared trip is refused, and what is the 
   await assert.rejects(propose('transactions', 'theirs', { account_id: 'cash' }), /account_id/);
   await assert.rejects(propose('transactions', 'dinner:t:s1', undefined, 'delete'), /delete/);
   await assert.rejects(propose('transaction_splits', 'share', { amount: 20 }), /splits share/);
+  // A part the user paid is an expense the app keeps in the trip.
+  f.seed('transactions', 'theirs:x:s2', { ...bill, album_group_id: null, account_id: 'cash' });
+  f.seed('transaction_splits', 'part', {
+    transaction_id: 'theirs',
+    paid_transaction_id: 'theirs:x:s2',
+    settlement_id: 's2',
+    amount: 0,
+  });
+  f.seed('transaction_splits', 'me', { transaction_id: 'dinner', is_self: 1, amount: 30 });
+  f.seed('transaction_splits', 'unpaid', { transaction_id: 'dinner', amount: 30 });
+  for (const [id, transaction_id] of [
+    ['in-trip', 'theirs:x:s2'],
+    ['not-in-trip', 'dinner:t:s1'],
+  ])
+    f.seed('album_transactions', id, { album_id: 'bali', transaction_id });
+  await assert.rejects(propose('album_transactions', 'in-trip', undefined, 'delete'), /delete/);
+  // Undone in the trip: its share no longer names it.
+  f.seed('transactions', 'dinner:t:undone', { ...payback, deleted_at: '2026-12-20' });
+  await assert.rejects(
+    propose('transactions', 'dinner:t:undone', undefined, 'restore'),
+    /Kept by the shared trip/,
+  );
+  await assert.rejects(
+    propose('transactions', 'dinner', { album_category_icon: 'emoji:🍜' }),
+    /album_category_icon/,
+  );
+  // The app only keeps an account where the user's money goes.
+  for (const [id, payback_account_id] of [
+    ['me', 'bank'],
+    ['payer', 'bank'],
+  ])
+    await assert.rejects(propose('transaction_splits', id, { payback_account_id }), /payback/);
   for (const [table, id, values] of [
+    ['transaction_splits', 'unpaid', { payback_account_id: 'bank' }],
+    ['transaction_splits', 'part', { payback_account_id: 'bank' }],
     ['transactions', 'dinner', { account_id: 'bank' }],
     ['transactions', 'dinner:t:s1', { details: 'By transfer' }],
     ['transaction_splits', 'share', { payback_account_id: 'bank' }],
@@ -3342,6 +3376,19 @@ test('a negative amount the phone holds can be corrected, and an error names its
     values,
   });
   const propose = (...changes: object[]) => call('write_changes', { changes });
+  // A bill paid back in full holds 0: it can move account, not turn negative.
+  f.seed('accounts', 'usd', { ledger_id: 'default', type: 'debit', currency: 'USD', name: 'USD' });
+  f.seed('transactions', 'settled', {
+    ledger_id: 'default',
+    type: 'expense',
+    currency: 'MYR',
+    account_id: 'cash',
+    date: '2026-12-10',
+    amount: 0,
+    recurrence_interval: 1,
+  });
+  await propose(change('settled', { account_id: 'usd', account_amount: 0 }));
+  await assert.rejects(propose(change('settled', { amount: -50 })), /Invalid amount -50/);
   const { changes } = await propose(change('refunded', { amount: -425.76 }));
   assert.equal(changes[0].after.amount, -425.76);
   assert.equal(changes[0].after.reporting_amount, -425.76);
