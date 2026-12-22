@@ -11,7 +11,6 @@ import {
   type ScheduleRow,
   START_CONCURRENCY,
   START_GRACE_MS,
-  START_PASS_BUDGET_MS,
 } from '../../../cloudflare/workers/live-earnings/src/starts';
 
 /**
@@ -312,29 +311,24 @@ describe('scheduled start pass', () => {
     warn.mockRestore();
   });
 
-  it('stops a slow pass in time for the running cards, leaving the rest due', async () => {
+  it('gives up on a start that hangs, and leaves it due', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const rows = Array.from({ length: START_CONCURRENCY * 2 }, (_, i) =>
-      scheduleRow({ push_to_start_token: `token-${i}` }),
-    );
-    const { store, statements } = fakeStore(rows);
-    const sent = stubApns();
-    // The first chunk alone outlasts the time the pass is given.
-    let clock = MONDAY_9AM_KL;
-    const answer = global.fetch;
-    global.fetch = jest.fn(async (...args: Parameters<typeof fetch>) => {
-      clock = MONDAY_9AM_KL + START_PASS_BUDGET_MS + 1;
-      return answer(...args);
-    }) as unknown as typeof fetch;
-    await runScheduledStarts({ store, credentials: credentials(), now: () => clock });
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    jest.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(5));
+    const { store, statements } = fakeStore([scheduleRow()]);
+    global.fetch = jest.fn(
+      (_url: unknown, init?: RequestInit) =>
+        // Never answers: only the caller's own time limit ends it.
+        new Promise<Response>((_, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    ) as unknown as typeof fetch;
+    await runScheduledStarts({ store, credentials: credentials(), now: () => MONDAY_9AM_KL });
 
-    expect(sent).toHaveLength(START_CONCURRENCY);
-    expect(statements.filter((s) => s.sql.includes('UPDATE live_activity_schedules'))).toHaveLength(
-      START_CONCURRENCY,
-    );
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('still due'));
+    expect(statements.some((s) => s.sql.includes('UPDATE live_activity_schedules'))).toBe(false);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('scheduled start failed'));
     warn.mockRestore();
-  });
+  }, 2_000);
 
   it('starts nothing, and rearms nothing, when APNs is not configured', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
