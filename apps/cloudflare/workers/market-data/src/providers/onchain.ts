@@ -117,12 +117,10 @@ export function onchain(
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new ProviderError(`onchain ${path}: HTTP ${response.status}`);
-    }
-    const { data, status } = record(await response.json());
+    // A refusal can cost something too, and says so.
+    const { data, status } = record(await response.json().catch(() => null));
     context.spend(amount(record(status).credit_count));
+    if (!response.ok) throw new ProviderError(`onchain ${path}: HTTP ${response.status}`);
     return data;
   }
 
@@ -143,7 +141,7 @@ export function onchain(
 
   /** The tokens a share's past is read from, the same ones that price it now. */
   async function pastTokens(rwaId: string): Promise<Token[]> {
-    const [asset] = await latestOf('rwa', [rwaId]);
+    const asset = (await latestOf('rwa', [rwaId])).find(({ rwa_id: id }) => String(id) === rwaId);
     const tokens = tokensOf(asset ?? {});
     const plain = tokens.filter(({ withDividends }) => !withDividends);
     return telling(tokens).some(({ withDividends }) => withDividends) ? tokens : plain;
@@ -156,8 +154,6 @@ export function onchain(
 
     async latest(refs) {
       const quotes: ProviderQuote[] = [];
-      const failures: unknown[] = [];
-      let answered = 0;
       for (const kind of ['coin', 'rwa'] as const) {
         const ids = refs.flatMap((ref) => {
           const parsed = parseRef(ref);
@@ -168,13 +164,11 @@ export function onchain(
           try {
             const assets = await latestOf(kind, ids.slice(at, at + PER_REQUEST));
             quotes.push(...assets.flatMap((asset) => quoteOf(kind, asset)));
-            answered += 1;
           } catch (error) {
-            failures.push(error);
+            context.failed(error);
           }
         }
       }
-      if (answered === 0 && failures.length > 0) throw failures[0];
       return quotes;
     },
 
@@ -195,8 +189,11 @@ export function onchain(
       const byDay = new Map<string, Token[]>();
       for (const past of Array.isArray(data) ? list(data) : list(Object.values(record(data)))) {
         const token = tokens.find(({ id }) => id === past.id);
+        if (coin ? String(past.id) !== parsed.id : !token) continue;
         for (const point of list(past.quotes)) {
-          const day = new Date(Date.parse(String(point.timestamp)) - 1).toISOString().slice(0, 10);
+          const at = Date.parse(String(point.timestamp));
+          if (Number.isNaN(at)) continue;
+          const day = new Date(at - 1).toISOString().slice(0, 10);
           const { price, volume_24h: volume } = dollars(point);
           if (day < from || day > to || amount(price) === 0) continue;
           const known = byDay.get(day) ?? [];

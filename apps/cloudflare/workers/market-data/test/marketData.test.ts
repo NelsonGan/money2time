@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { CATALOG } from '../src/catalog.generated';
 import worker, { MarketData } from '../src/index';
 import { judge, withoutSpikes } from '../src/quality';
-import { readLatest } from '../src/store';
+import { readDaily, readLatest } from '../src/store';
 import { syncHistory, syncLatest } from '../src/sync';
 import type { CatalogAsset, Env } from '../src/types';
 import { testD1 } from './d1';
@@ -269,6 +269,13 @@ test('the catalogue is taken in when it changes, and what left it is no longer s
   );
   const prices = await readLatest(env.DB);
   assert.deepEqual(Object.keys(prices), ['stock/apple']);
+  const days = await readDaily(
+    env.DB,
+    ['crypto/bitcoin', 'stock/apple'],
+    '2026-01-01',
+    '2026-12-31',
+  );
+  assert.deepEqual([...new Set(days.map(({ assetId }) => assetId))], ['stock/apple']);
   assert.equal(prices['stock/apple']!.price, 2.1);
 });
 
@@ -445,6 +452,44 @@ test('a day whose price was gone again is left out of history, a split is not', 
   const split = [760, 761, 762, 190, 191, 192];
   assert.deepEqual(kept(split), split);
   assert.deepEqual(kept([10, 10, 14, 10, 10], 'crypto'), [10, 10, 14, 10, 10]);
+  // Also next to the last day.
+  assert.deepEqual(kept([100, 100, 100, 1000, 100]), [100, 100, 100, 100]);
   // Even while the price is falling.
   assert.deepEqual(kept([176, 202, 201, 1433, 180, 156, 126]), [176, 202, 201, 180, 156, 126]);
+});
+
+test('one request failing leaves the other’s prices, and is told with what it cost', async () => {
+  const { env, db } = envWith();
+  const good = priceApi({ 3: 343 });
+  const fetcher = (async (input: string, init?: RequestInit) =>
+    input.includes('/cryptocurrency/')
+      ? Response.json({ status: { credit_count: 1 } }, { status: 500 })
+      : good.fetcher(input, init)) as typeof fetch;
+  const report = await syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL });
+  assert.deepEqual([report.stored, report.missing], [1, 1]);
+  assert.match(report.error ?? '', /HTTP 500/);
+  assert.equal(db.prepare('SELECT credits FROM provider_usage').get()!.credits, 2);
+});
+
+test('history takes only the asset’s own days, and asks again when they are cut short', async () => {
+  const { env, db } = envWith({ HISTORY_PER_RUN: '5' });
+  const coin = catalog('v1', SMALL.assets[0]!);
+  await syncLatest(env, { now: NOW, fetch: priceApi({ 1: 87000 }).fetcher, catalog: coin });
+  const on = (day: number, price: number) => ({
+    timestamp: iso(Date.UTC(2026, 11, day)),
+    quote: { USD: { price } },
+  });
+  const run = async (data: object) => {
+    const fetcher = (async () => Response.json({ data })) as unknown as typeof fetch;
+    return (await syncHistory(env, { now: NOW, fetch: fetcher }))!.error;
+  };
+  assert.match((await run({ 2: { id: 2, quotes: [on(22, 87000)] } }))!, /no days came back/);
+  assert.match((await run({ 1: { id: 1, quotes: [on(3, 87000)] } }))!, /ends on 2026-12-02/);
+  const broken = { quote: { USD: { price: 5 } } };
+  assert.equal(await run({ 1: { id: 1, quotes: [on(21, 86000), broken, on(22, 87000)] } }), null);
+  const kept = db.prepare(`SELECT day FROM daily_prices WHERE origin = 'backfill' ORDER BY day`);
+  assert.deepEqual(
+    kept.all().map(({ day }) => day),
+    ['2026-12-20', '2026-12-21'],
+  );
 });

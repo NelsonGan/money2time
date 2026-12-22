@@ -24,7 +24,7 @@ export interface PriceProvider {
   maxAgeMs(ref: string): number;
   /**
    * The current price of each reference, in as few requests as it takes. One it
-   * has no price for is left out; it throws only when it could not ask at all.
+   * has no price for is left out, and what could not be asked is `failed`.
    */
   latest(refs: readonly string[]): Promise<ProviderQuote[]>;
   /** Closing prices from `from` to `to`, both included; left out when it has no history. */
@@ -40,6 +40,8 @@ export interface ProviderContext {
   maySpend(): boolean;
   /** Counts what a request cost against it. */
   spend(credits: number): void;
+  /** Tells of a request that failed, when the others can go on without it. */
+  failed(error: unknown): void;
 }
 
 export class ProviderError extends Error {}

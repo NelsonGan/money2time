@@ -110,11 +110,13 @@ export function InvestmentInsightsScreen({
             drawn,
             currency,
             toCurrency,
-            // Over all there is, it agrees with the total card.
-            drawn.from === first ? undefined : moveGains([...accounts.values()]),
+            // Over all there is until now, it agrees with the total card.
+            drawn.from === first && drawn.to === today
+              ? undefined
+              : moveGains([...accounts.values()]),
           )
         : [],
-    [accounts, currency, drawn, first, toCurrency, views],
+    [accounts, currency, drawn, first, toCurrency, today, views],
   );
   const payouts = useMemo(
     () => (drawn ? payoutsOver(views, drawn, currency, toCurrency) : { total: 0, bars: [] }),

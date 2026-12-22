@@ -21,6 +21,9 @@ const TRACKED = new Map(
   INVESTMENT_ASSETS.filter((asset) => asset.tracked).map((asset) => [asset.id, asset]),
 );
 
+/** Whether an asset has a market price to follow; one can stop having it. */
+export const isTracked = (assetId: unknown): boolean => TRACKED.has(assetId as string);
+
 type Priced = Pick<InvestmentHolding, 'kind' | 'unit'>;
 
 /** How many of a holding's units one market price is for; null when they cannot be told. */

@@ -177,9 +177,11 @@ export async function readDaily(
     const ids = assetIds.slice(at, at + IN_LIST);
     const { results } = await db
       .prepare(
-        `SELECT asset_id AS assetId, day, price, currency FROM daily_prices
-         WHERE asset_id IN (${ids.map(() => '?').join(',')}) AND day BETWEEN ? AND ?
-         ORDER BY asset_id, day`,
+        `SELECT d.asset_id AS assetId, d.day, d.price, d.currency
+         FROM daily_prices d JOIN assets a ON a.id = d.asset_id
+         WHERE d.asset_id IN (${ids.map(() => '?').join(',')}) AND d.day BETWEEN ? AND ?
+           AND a.active = 1
+         ORDER BY d.asset_id, d.day`,
       )
       .bind(...ids, from, to)
       .all<DailyPrice>();

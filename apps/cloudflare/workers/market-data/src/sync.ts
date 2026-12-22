@@ -31,6 +31,8 @@ interface SyncOptions {
 }
 
 const HISTORY_ATTEMPTS = 5;
+/** How long before it was asked to a history can end: a long weekend without trade. */
+const HISTORY_GAP_MS = 5 * 86_400_000;
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** The providers, and what they ended up spending. */
@@ -39,6 +41,7 @@ async function openProviders(env: Env, fetcher: typeof fetch, now: number) {
   const used = new Map<string, number>();
   const allowance = Number(env.MONTHLY_CREDITS ?? Infinity);
   const spent = await creditsUsed(env.DB, month);
+  const failures = new Set<string>();
   const providers = createProviders(env, (id) => {
     return {
       // Called through a function of its own: the runtime's `fetch` refuses to run
@@ -46,10 +49,12 @@ async function openProviders(env: Env, fetcher: typeof fetch, now: number) {
       fetch: (input, init) => fetcher(input, init),
       maySpend: () => (spent.get(id) ?? 0) + (used.get(id) ?? 0) < allowance,
       spend: (credits) => void used.set(id, (used.get(id) ?? 0) + credits),
+      failed: (error) => void failures.add(message(error)),
     };
   });
   return {
     providers,
+    failures,
     async close() {
       for (const [id, credits] of used) await addUsage(env.DB, id, month, credits);
     },
@@ -67,11 +72,10 @@ export async function syncLatest(
     lastPrices(env.DB),
     heldPrices(env.DB),
   ]);
-  const { providers, close } = await openProviders(env, fetcher, now);
+  const { providers, failures, close } = await openProviders(env, fetcher, now);
   const wanted = new Set(sources.map(({ assetId }) => assetId));
   const good = new Map<string, GoodPrice>();
   const holds = new Map<string, number>();
-  const errors: string[] = [];
 
   for (const priority of [...new Set(sources.map((source) => source.priority))].sort(
     (a, b) => a - b,
@@ -84,13 +88,7 @@ export async function syncLatest(
           !good.has(source.assetId),
       );
       if (own.length === 0) continue;
-      let quotes;
-      try {
-        quotes = await provider.latest([...new Set(own.map(({ ref }) => ref))]);
-      } catch (error) {
-        errors.push(message(error));
-        continue;
-      }
+      const quotes = await provider.latest([...new Set(own.map(({ ref }) => ref))]);
       const byRef = new Map(quotes.map((quote) => [quote.ref, quote]));
       for (const { assetId, kind, ref } of own) {
         const quote = byRef.get(ref);
@@ -130,7 +128,7 @@ export async function syncLatest(
     stored: fresh.length,
     held: waiting,
     missing: wanted.size - good.size - waiting,
-    error: errors.length > 0 ? errors.join('; ').slice(0, 500) : null,
+    error: [...failures].join('; ').slice(0, 500) || null,
   };
   await recordRun(env.DB, report);
   return report;
@@ -212,6 +210,10 @@ async function historyOf(
   );
   const end = days.at(-1);
   if (!end) throw new Error('no days came back');
+  // An answer cut short is asked for again, not taken for all there is.
+  if (Date.parse(job.nextDay) - Date.parse(end.day) > HISTORY_GAP_MS) {
+    throw new Error(`ends on ${end.day}, before ${job.nextDay}`);
+  }
   if (current !== undefined && Math.abs(end.price / current - 1) > 0.35) {
     throw new Error(`ends at ${end.price}, but it is worth ${current}`);
   }

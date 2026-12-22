@@ -202,7 +202,7 @@ stock,T,AT&T,USD,rwa:246,,stock/at-and-t,,,,AT&T logo 2016.svg,
 stock,TMUS,T-Mobile US,USD,,,stock/t-mobile-us,,t-mobile.com,,,T-Mobile
 stock,O,Realty Income,USD,,,stock/realty-income,REIT,realtyincome.com,,,
 stock,DAL,Delta Air Lines,USD,,,stock/delta-air-lines,,delta.com,,,
-stock,MAR,Marriott,USD,,,stock/marriott,,marriott.com,,,
+stock,MAR,Marriott,USD,,,stock/marriott,,,,Marriott Logo.svg,
 stock,MELI,MercadoLibre,USD,rwa:142,,stock/mercadolibre,,mercadolibre.com,,,mercadolibre.com
 stock,NU,Nubank,USD,rwa:438,,stock/nubank,,,brazil/nubank,,
 stock,PDD,"PDD (Pinduoduo, Temu)",USD,rwa:175,,stock/pdd,,temu.com,,,Temu
@@ -218,7 +218,7 @@ stock,0992,Lenovo,HKD,,,stock/lenovo,,lenovo.com,,,
 stock,1299,AIA,HKD,,,stock/aia,,aia.com,,,
 stock,0005,HSBC,HKD,,,stock/hsbc,,,united-states/hsbc,,
 stock,0388,Hong Kong Exchanges,HKD,,,stock/hong-kong-exchanges,HKEX,hkex.com.hk,,,HKEX
-stock,0941,China Mobile,HKD,,,stock/china-mobile,,chinamobileltd.com,,,China Mobile
+stock,0941,China Mobile,HKD,,,stock/china-mobile,,10086.cn,,,10086.cn
 stock,1398,ICBC,HKD,,,stock/icbc,,,china/icbc,,
 stock,0939,China Construction Bank,HKD,,,stock/china-construction-bank,,,china/china-construction-bank,,
 stock,2318,Ping An,HKD,,,stock/ping-an,,,china/ping-an-bank,,
@@ -243,8 +243,8 @@ stock,066570,LG Electronics,KRW,,,stock/lg-electronics,,lg.com,,,LG
 stock,000270,Kia,KRW,,,stock/kia,,kia.com,,,
 stock,035420,Naver,KRW,,,stock/naver,,naver.com,,,
 stock,035720,Kakao,KRW,,,stock/kakao,,kakaocorp.com,,,Kakao
-stock,105560,KB Financial,KRW,,,stock/kb-financial,,,south-korea/kb-kookmin-bank,,
-stock,055550,Shinhan Financial,KRW,,,stock/shinhan-financial,,,south-korea/shinhan-bank,,
+stock,105560,KB Financial,KRW,,,stock/kb-financial,,kbstar.com,,,KB Financial Group
+stock,055550,Shinhan Financial,KRW,,,stock/shinhan-financial,,shinhangroup.com,,,Shinhan Financial Group
 stock,5819,Hong Leong Bank,MYR,,,stock/hong-leong-bank,,,malaysia/hong-leong-bank,,
 stock,1066,RHB Bank,MYR,,,stock/rhb-bank,,,malaysia/rhb-bank,,
 stock,1015,AmBank,MYR,,,stock/ambank,,,malaysia/ambank,,
@@ -261,7 +261,7 @@ stock,4707,Nestle (Malaysia),MYR,,,stock/nestle-malaysia,,,stock/nestle,,
 stock,5296,MR DIY,MYR,,,stock/mr-diy,,mrdiy.com,,,MR DIY
 stock,5326,99 Speed Mart,MYR,,,stock/99-speed-mart,,99speedmart.com.my,,,99 Speedmart
 stock,S68,Singapore Exchange,SGD,,,stock/singapore-exchange,,sgx.com,,,SGX
-stock,S63,ST Engineering,SGD,,,stock/st-engineering,,,,,
+stock,S63,ST Engineering,SGD,,,stock/st-engineering,,stengineering.net.au,,,ST Engineering
 stock,BN4,Keppel,SGD,,,stock/keppel,,keppel.com,,,Keppel
 stock,U96,Sembcorp,SGD,,,stock/sembcorp,,sembcorp.com,,,
 stock,9CI,CapitaLand Investment,SGD,,,stock/capitaland-investment,,capitaland.com,,,CapitaLand
@@ -278,7 +278,7 @@ stock,CPALL,CP All (7-Eleven),THB,,,stock/cp-all,,7eleven.co.th,,,7eleven.co.th
 stock,ADVANC,AIS,THB,,,stock/ais,,ais.th,,,AIS Thailand
 stock,AOT,Airports of Thailand,THB,,,stock/airports-of-thailand,,airportthai.co.th,,,Airports of Thailand
 stock,DELTA,Delta Electronics (Thailand),THB,,,stock/delta-electronics-thailand,,delta-electronics.com,,,Delta Electronics
-stock,KBANK,Kasikornbank,THB,,,stock/kasikornbank,,,thailand/kasikornbank,,
+stock,KBANK,Kasikornbank,THB,,,stock/kasikornbank,,,,Kasikornbank Logo.svg,
 stock,BDO,BDO Unibank,PHP,,,stock/bdo-unibank,,,philippines/bdo-unibank,,
 stock,BPI,BPI,PHP,,,stock/bpi,,,philippines/bpi,,
 stock,SM,SM Investments,PHP,,,stock/sm-investments,,sminvestments.com,,,SM Investments
@@ -287,7 +287,7 @@ stock,JFC,Jollibee,PHP,,,stock/jollibee,,jollibee.com,,,Jollibee
 stock,TEL,PLDT,PHP,,,stock/pldt,,pldt.com,,,PLDT
 stock,VIC,Vingroup,VND,,,stock/vingroup,,vingroup.net,,,Vingroup
 stock,VCB,Vietcombank,VND,,,stock/vietcombank,,,vietnam/vietcombank,,
-stock,FPT,FPT,VND,,,stock/fpt,,fpt.vn,,,FPT
+stock,FPT,FPT,VND,,,stock/fpt,,fpt.com,,,FPT Corporation
 stock,VNM,Vinamilk,VND,,,stock/vinamilk,,vinamilk.com.vn,,,Vinamilk
 stock,HPG,Hoa Phat,VND,,,stock/hoa-phat,,hoaphat.com.vn,,,Hoa Phat
 stock,ICICIBANK,ICICI Bank,INR,,,stock/icici-bank,,,india/icici-bank,,
@@ -379,7 +379,7 @@ stock,THYAO,Turkish Airlines,TRY,,,stock/turkish-airlines,,turkishairlines.com,,
 stock,KCHOL,Koç Holding,TRY,,,stock/koc-holding,,koc.com.tr,,,Koc Holding
 stock,ASELS,Aselsan,TRY,,,stock/aselsan,,aselsan.com,,,Aselsan
 stock,GARAN,Garanti BBVA,TRY,,,stock/garanti-bbva,,,turkey/garanti-bbva,,
-stock,AKBNK,Akbank,TRY,,,stock/akbank,,,turkey/akbank,,
+stock,AKBNK,Akbank,TRY,,,stock/akbank,,,,Akbank logo 2025.svg,
 stock,ITUB4,Itaú Unibanco,BRL,,,stock/itau-unibanco,,itau.com.br,,,Itau
 stock,BBAS3,Banco do Brasil,BRL,,,stock/banco-do-brasil,,,brazil/banco-do-brasil,,
 stock,BBDC4,Bradesco,BRL,,,stock/bradesco,,,brazil/bradesco,,
@@ -441,9 +441,9 @@ etf,ES3,SPDR STI ETF,SGD,,,etf/spdr-sti-etf,,,etf/spdr-s-and-p-500-etf,,
 etf,0050,Yuanta Taiwan 50,TWD,,,etf/yuanta-taiwan-50,,,taiwan/yuanta-bank,,
 etf,0056,Yuanta High Dividend,TWD,,,etf/yuanta-high-dividend,,,taiwan/yuanta-bank,,
 etf,00878,Cathay Sustainability High Dividend,TWD,,,etf/cathay-sustainability-high-dividend,,,taiwan/cathay-united-bank,,
-etf,069500,KODEX 200,KRW,,,etf/kodex-200,,,,,
+etf,069500,KODEX 200,KRW,,,etf/kodex-200,,samsungfund.com,,,samsungfund.com
 etf,360750,TIGER US S&P500,KRW,,,etf/tiger-us-s-and-p500,,,south-korea/mirae-asset,,
-etf,NIFTYBEES,Nippon India Nifty 50 BeES,INR,,,etf/nippon-india-nifty-50-bees,,,,,
+etf,NIFTYBEES,Nippon India Nifty 50 BeES,INR,,,etf/nippon-india-nifty-50-bees,,nipponindiaim.in,,,nipponindiamf
 etf,VAS,Vanguard Australian Shares,AUD,,,etf/vanguard-australian-shares,,,united-states/vanguard,,
 etf,VGS,Vanguard MSCI International Shares,AUD,,,etf/vanguard-msci-international-shares,,,united-states/vanguard,,
 etf,NDQ,Betashares Nasdaq 100,AUD,,,etf/betashares-nasdaq-100,,betashares.com.au,,,Betashares
@@ -530,7 +530,7 @@ stock,COP,ConocoPhillips,USD,rwa:223,,stock/conocophillips,,conocophillips.com,,
 stock,FUTU,Futu (Moomoo),USD,rwa:194,,stock/futu,,,global/moomoo,,
 stock,GFS,GlobalFoundries,USD,,,stock/globalfoundries,,gf.com,,,GlobalFoundries
 stock,VST,Vistra,USD,rwa:184,,stock/vistra,,vistra.com,,,Vistra Energy
-stock,MARA,MARA,USD,rwa:123,,stock/mara,,,,,
+stock,MARA,MARA,USD,rwa:123,,stock/mara,,marathondh.com,,,MARA Holdings
 stock,NEM,Newmont,USD,,,stock/newmont,,newmont.com,,,
 stock,FCX,Freeport-McMoRan,USD,,,stock/freeport-mcmoran,,fcx.com,,,Freeport-McMoRan
 stock,ETN,Eaton,USD,,,stock/eaton,,eaton.com,,,
@@ -578,7 +578,7 @@ crypto,ASTER,Aster,USD,coin:36341,,crypto/aster,,asterdex.com,,,asterdex
 crypto,MORPHO,Morpho,USD,coin:34104,,crypto/morpho,,morpho.org,,,Morpho
 crypto,SKY,Sky,USD,coin:33038,,crypto/sky,,sky.money,,,sky.money
 stock,BIDU,Baidu (US),USD,rwa:197,,stock/baidu-us,,,stock/baidu,,
-stock,USAR,USA Rare Earth,USD,rwa:1682,,stock/usa-rare-earth,,usare.com,,,usare
+stock,USAR,USA Rare Earth,USD,rwa:1682,,stock/usa-rare-earth,,serraverde.com,,,USA Rare Earth
 stock,ONDS,Ondas,USD,rwa:235,,stock/ondas,,ondas.com,,,
 stock,SBET,SharpLink,USD,rwa:144,,stock/sharplink,,sharplink.com,,,
 stock,GPRO,GoPro,USD,rwa:4016,,stock/gopro,,gopro.com,,,
@@ -600,7 +600,7 @@ stock,ILMN,Illumina,USD,rwa:777,,stock/illumina,,illumina.com,,,
 stock,ELF,e.l.f. Beauty,USD,rwa:1843,,stock/elf-beauty,,elfbeauty.com,,,
 stock,WULF,TeraWulf,USD,rwa:185,,stock/terawulf,,terawulf.com,,,
 stock,OSCR,Oscar Health,USD,rwa:173,,stock/oscar-health,,hioscar.com,,,
-stock,AAOI,Applied Optoelectronics,USD,rwa:191,,stock/applied-optoelectronics,,ao-inc.com,,,ao-inc
+stock,AAOI,Applied Optoelectronics,USD,rwa:191,,stock/applied-optoelectronics,,ao-inc.com,,,ao-inc.com
 stock,QNT,Quantinuum,USD,rwa:16386,,stock/quantinuum,,quantinuum.com,,,
 stock,OPEN,Opendoor,USD,rwa:210,,stock/opendoor,,opendoor.com,,,
 stock,BILI,Bilibili,USD,rwa:154,,stock/bilibili,,bilibili.com,,,

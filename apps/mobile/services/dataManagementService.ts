@@ -11,6 +11,7 @@ import {
 import { SYNC_TABLES, type SyncTable } from '~/features/cloudSync/lib/syncTables';
 import { sharedLedgerIds } from '~/features/cloudSync/services/ledgerChannels';
 import { listSharedLedgers } from '~/features/cloudSync/services/sharedLedgerStore';
+import { isTracked } from '~/features/investments/lib/autoPrice';
 import { getSQLite, withReadSnapshot } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { rewriteLegacyDates } from '~/lib/db/legacyDates';
@@ -279,7 +280,8 @@ async function readBackupTables(
       tax_claims: tryReadTable(sqlite, 'tax_claims'),
       investment_holdings: tryReadTable(sqlite, 'investment_holdings'),
       investment_entries: tryReadTable(sqlite, 'investment_entries'),
-      market_prices: tryReadTable(sqlite, 'market_prices'),
+      // Only what the app itself still goes by, so the dashboard shows the same worth.
+      market_prices: tryReadTable(sqlite, 'market_prices').filter((row) => isTracked(row.asset_id)),
       ledgers: tryReadTable(sqlite, 'ledgers'),
     },
   };

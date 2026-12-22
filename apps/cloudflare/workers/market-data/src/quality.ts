@@ -60,7 +60,7 @@ export function withoutSpikes(days: readonly ProviderDay[], kind: string): Provi
   return days.filter(({ price }, at) => {
     const before = days.slice(Math.max(0, at - AROUND), at);
     const after = days.slice(at + 1, at + 1 + AROUND);
-    if (before.length < 2 || after.length < 2) return true;
+    if (before.length === 0 || after.length === 0) return true;
     const [was, became] = [middle(before), middle(after)];
     return (
       Math.min(apart(price, was), apart(price, became)) <= Math.max(limit, 2 * apart(was, became))
