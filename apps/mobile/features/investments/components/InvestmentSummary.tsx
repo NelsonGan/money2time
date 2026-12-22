@@ -44,8 +44,10 @@ export function InvestmentSummary({
   const { currency, balance, invested, gain, gainRatio, slices } = overview;
   const money = (amount: number, showSign = false) =>
     hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
+  const showFigures = gain !== 0 || gainRatio !== null;
   // Hidden balances hide whether they are up or down, too.
-  const showFigures = !hideBalances && (gain !== 0 || gainRatio !== null);
+  const gainTone =
+    hideBalances || gain === 0 ? undefined : gain > 0 ? 'text-success' : 'text-destructive';
   const showBreakdown = !hideTotal || showFigures || slices.length > 0;
   // Accounts left out of the totals still have prices to update.
   const showPrices =
@@ -95,7 +97,7 @@ export function InvestmentSummary({
               <Figure
                 label={String(I18n.t('investments.gain'))}
                 value={money(gain, true)}
-                tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
+                tone={gainTone}
               />
             </View>
           ) : null}

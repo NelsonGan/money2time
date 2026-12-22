@@ -11,6 +11,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { cn } from '~/utils';
 import { type AmountMask, amountMaskOf } from '~/utils/amountMask';
 
 /** What the assets tab puts around a page's figure: its buttons and the tabs. */
@@ -25,7 +26,8 @@ const AssetsPaneContext = createContext<AssetsPaneChrome | null>(null);
 export const AssetsPaneProvider = AssetsPaneContext.Provider;
 
 export interface AssetsHeaderStat {
-  icon: LucideIcon;
+  /** Left out when it would give away a hidden figure, e.g. a gain or a loss. */
+  icon?: LucideIcon;
   text: string;
   tone?: 'success' | 'error' | 'muted';
   /** Says what a bare amount is; the text itself is read when left out. */
@@ -156,7 +158,7 @@ export function AssetsHeader({
             accessibilityLabel={accessibilityLabel ?? text}
             className="shrink flex-row items-center gap-1"
           >
-            <Icon size={14} color={statColor[tone]} strokeWidth={2.4} />
+            {Icon ? <Icon size={14} color={statColor[tone]} strokeWidth={2.4} /> : null}
             <Text
               variant="caption"
               numberOfLines={1}
@@ -187,7 +189,8 @@ export function AssetsHeader({
 
   return (
     <View className="bg-background pb-1.5 pt-1">
-      <View className={split ? 'flex-row items-center px-5' : 'gap-1.5 px-5'}>
+      {/* The same space above as the header of every other tab. */}
+      <View className={cn('px-5 pt-1.5', split ? 'flex-row items-center' : 'gap-1.5')}>
         {figure}
         {chrome ? (
           <View style={split ? [styles.half, styles.afterFold] : null}>{chrome.tabs}</View>

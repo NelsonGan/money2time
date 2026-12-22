@@ -926,9 +926,11 @@ function StackCard({
                 variant="bodyStrong"
                 style={[
                   {
-                    color: isNegativeForDisplay(normalizedBalance)
-                      ? negativeColor
-                      : palette.balance,
+                    // Hidden dots do not tell an overdrawn account from the rest.
+                    color:
+                      !hideBalances && isNegativeForDisplay(normalizedBalance)
+                        ? negativeColor
+                        : palette.balance,
                     fontSize: 16,
                     letterSpacing: -0.5,
                   },
@@ -938,9 +940,16 @@ function StackCard({
                 {formatBalance(normalizedBalance)}
               </Text>
             )}
-            {investmentGain?.gainRatio != null && !hideBalances ? (
-              <Text style={[styles.peekSubValue, { color: gainColor }, palette.textShadow]}>
-                {formatGainRatio(investmentGain.gainRatio)}
+            {investmentGain?.gainRatio != null ? (
+              <Text
+                style={[
+                  styles.peekSubValue,
+                  // The mask does not tell a gain from a loss.
+                  { color: hideBalances ? palette.meta : gainColor },
+                  palette.textShadow,
+                ]}
+              >
+                {hideBalances ? MASKED_BALANCE_VALUE : formatGainRatio(investmentGain.gainRatio)}
               </Text>
             ) : null}
           </View>
@@ -1597,7 +1606,10 @@ export function AccountCardStack({
             style={[
               styles.sectionLabel,
               {
-                color: isNegativeForDisplay(sectionTotal) ? themeColors.error : themeColors.success,
+                color:
+                  !hideBalances && isNegativeForDisplay(sectionTotal)
+                    ? themeColors.error
+                    : themeColors.success,
               },
             ]}
           >

@@ -4788,16 +4788,23 @@ export function AccountsScreen({
       onPress={investmentsOverview.hasHistory ? onOpenInvestmentInsights : undefined}
       // Hidden totals hide whether they are up or down, too.
       stats={
-        hideTotals || gainRatio === null
+        gainRatio === null
           ? []
-          : [
-              {
-                icon: gainRatio < 0 ? ArrowDownRight : ArrowUpRight,
-                text: formatGainRatio(gainRatio),
-                tone: gainRatio === 0 ? 'muted' : gainRatio < 0 ? 'error' : 'success',
-                accessibilityLabel: `${I18n.t('investments.gain')}, ${formatGainRatio(gainRatio)}`,
-              },
-            ]
+          : hideTotals
+            ? [
+                {
+                  text: MASKED_BALANCE_VALUE,
+                  accessibilityLabel: `${I18n.t('investments.gain')}, ${MASKED_BALANCE_VALUE}`,
+                },
+              ]
+            : [
+                {
+                  icon: gainRatio < 0 ? ArrowDownRight : ArrowUpRight,
+                  text: formatGainRatio(gainRatio),
+                  tone: gainRatio === 0 ? 'muted' : gainRatio < 0 ? 'error' : 'success',
+                  accessibilityLabel: `${I18n.t('investments.gain')}, ${formatGainRatio(gainRatio)}`,
+                },
+              ]
       }
     />
   ) : (
