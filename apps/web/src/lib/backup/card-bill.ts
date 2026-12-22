@@ -10,6 +10,8 @@ type CardTx = {
   /** The value saved in the account's own currency; absent when the row is already in it. */
   accountAmount?: number | null;
   payback?: "transfer" | "row";
+  /** The day of the bill a friend's payback out of this card is for: when the bank charged it. */
+  billedDate?: Date;
 };
 
 /** What the card's last statement still bills, in the card's currency. */
@@ -18,10 +20,12 @@ export function creditPayable(card: { id: string; balance: number; statementDay:
   if (!statementDay || card.balance <= 0) return 0;
   const clamp = (year: number, month: number) => new Date(year, month, Math.min(statementDay, new Date(year, month + 1, 0).getDate()));
   const thisMonth = clamp(now.getFullYear(), now.getMonth());
-  const cycleStart = thisMonth.getTime() <= now.getTime() ? thisMonth : clamp(now.getFullYear(), now.getMonth() - 1);
+  const statement = thisMonth.getTime() <= now.getTime() ? thisMonth : clamp(now.getFullYear(), now.getMonth() - 1);
+  // A statement has its own day's entries on it, so new spending starts the day after.
+  const cycleStart = new Date(statement.getFullYear(), statement.getMonth(), statement.getDate() + 1);
   let spent = 0;
   for (const tx of txs) {
-    if (tx.date < cycleStart) continue;
+    if ((tx.billedDate ?? tx.date) < cycleStart) continue;
     // Money paid in (a transfer, or a refund or cashback logged as income) settles the statement first, so only what was spent counts.
     if ((tx.type === "expense" || tx.type === "balance_adjustment") && tx.accountId === card.id) spent += tx.accountAmount ?? tx.originalAmount;
     else if (tx.type === "transfer" && tx.fromAccountId === card.id && tx.toAccountId !== card.id) spent += tx.originalAmount;

@@ -1282,25 +1282,25 @@ a password), is under [Listing the connector in directories](#listing-the-connec
 or call tools without asking a person. Disable automatic approvals in the
 client to review edits. Choose read-only access to prevent writes entirely.
 
-| Tool                     | What it does                                                                                                                                                                                                                             |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_profile`            | Identifies the connected account by its stable ID and name.                                                                                                                                                                              |
-| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations, rules and the assets with a market price.     |
-| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, card due days, loan details, investments with their gain and what selling made, and goals.                                                 |
-| `balance_history`        | Every account's month-end balance and net worth for each month since the first transaction, in one call.                                                                                                                                 |
-| `summarize_transactions` | Spending, income or any kind of entry totalled as the app counts it, grouped by up to two of category, account, trip, note, period or weekday, with hours of work and the largest entries.                                               |
-| `find_transactions`      | Searches transactions by date, text, category, account, trip, amount and more, sorted newest, oldest or by size, with names resolved and each row's `rev`.                                                                               |
-| `budget_status`          | A month's budget against spending, line by line, as the Budget screen shows it, with days left and pace.                                                                                                                                 |
-| `list_recurring`         | Subscriptions, bills, salary and repeating transfers, with the next date and the cost per month.                                                                                                                                         |
-| `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                                                         |
-| `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data. |
-| `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                      |
-| `find_icons`             | Finds the app's logos, icons and card designs by brand or by what they show, and the pictures you added before, to set with `write_changes`.                                                                                             |
-| `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                            |
-| `upload_receipts`        | Shows an upload box in the chat and returns a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each), to attach to transactions or tax claims with `write_changes`.                                      |
-| `upload_images`          | The same upload for your own picture (jpg, png, webp) as a logo, an icon, or the cover of a trip or goal.                                                                                                                                |
-| `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                                                           |
-| `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                                                                   |
+| Tool                     | What it does                                                                                                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_profile`            | Identifies the connected account by its stable ID and name.                                                                                                                                                                                  |
+| `describe_data`          | Without a table: the access mode, the tables, and a directory of ledgers, accounts, categories and trips with their IDs. With a table: its fields, allowed values, references, operations, rules and the assets with a market price.         |
+| `account_balances`       | Every account's current balance, with net worth, assets and liabilities in the main currency, what a card's last statement still bills and what was spent since, loan details, investments with their gain and what selling made, and goals. |
+| `balance_history`        | Every account's month-end balance and net worth for each month since the first transaction, in one call.                                                                                                                                     |
+| `summarize_transactions` | Spending, income or any kind of entry totalled as the app counts it, grouped by up to two of category, account, trip, note, period or weekday, with hours of work and the largest entries.                                                   |
+| `find_transactions`      | Searches transactions by date, text, category, account, trip, amount and more, sorted newest, oldest or by size, with names resolved and each row's `rev`.                                                                                   |
+| `budget_status`          | A month's budget against spending, line by line, as the Budget screen shows it, with days left and pace.                                                                                                                                     |
+| `list_recurring`         | Subscriptions, bills, salary and repeating transfers, with the next date and the cost per month.                                                                                                                                             |
+| `split_balances`         | Who owes whom from split bills, per person, with the open bills.                                                                                                                                                                             |
+| `app_help`               | How to use the app: where a screen or setting is, the steps for a task, whether a feature exists, free limits against Pro, and iPhone or Android differences. Answers from the in-app tutorials and a written guide, not from your data.     |
+| `read_rows`              | Returns rows and revisions. Use exact `where` matches, inclusive transaction dates, `includeDeleted`, `after` pagination (up to 100 rows) and `fields` to return only some columns.                                                          |
+| `find_icons`             | Finds the app's logos, icons and card designs by brand or by what they show, and the pictures you added before, to set with `write_changes`.                                                                                                 |
+| `write_changes`          | Creates, updates, deletes or restores up to 20 records together. Supply the current `rev` for existing rows. Full allow requires a stable ID on creates to make retries safe.                                                                |
+| `upload_receipts`        | Shows an upload box in the chat and returns a one-hour upload link for PDF or photo receipts (pdf, jpg, png, webp, heic, 15 MB each), to attach to transactions or tax claims with `write_changes`.                                          |
+| `upload_images`          | The same upload for your own picture (jpg, png, webp) as a logo, an icon, or the cover of a trip or goal.                                                                                                                                    |
+| `confirm_changes`        | Submits an in-chat approval or decline for a pending batch when the client lacks form support.                                                                                                                                               |
+| `change_status`          | Checks the result. Only `applied` confirms success. On conflict, read again. If the result is unknown, verify records before retrying.                                                                                                       |
 
 The question tools (`account_balances` to `split_balances`) read the whole
 history in one call and count it as the app does, so an assistant can answer
@@ -1327,6 +1327,16 @@ match, one conversion is enough. For a transfer, use the source currency and
 supply `to_amount` if the destination currency differs. The preview includes
 these converted values. Changing an account currency requires converting its
 history in the same batch. Use the phone for larger conversions.
+
+An entry the phone already holds with a negative amount can be corrected; a new
+amount is above zero. An error names the record it is about.
+
+Bills and payments of a trip shared with others are kept by its group, and the
+app writes the user's entries for them again after every sync
+(`features/albums/services/albumGroupSync.ts`). `src/mcp/groupRows.ts` refuses
+an edit of what it writes, which would be undone; the account, details and
+receipts of a bill the user paid are their own and can be changed. When that
+sync starts or stops writing a field, change it there too.
 
 Logos and icons are checked too: a field that draws one (`icon_kind` in
 `describe_data`) takes an ID the app has, an emoji where the app takes one, or

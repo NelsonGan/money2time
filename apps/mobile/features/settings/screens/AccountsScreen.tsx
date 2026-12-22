@@ -174,16 +174,15 @@ import {
   creditDeltaForAccountTransaction,
   creditDueColumns,
   type CreditSummary,
-  DAY_IN_MS,
   DEFAULT_DUE_DAYS_AFTER_STATEMENT,
   formatStatementDateLabel,
   formatStatementRangeSublabel,
-  getCurrentStatementCycleStart,
   isDueDaysAfterStatement,
   MAX_DUE_DAYS_AFTER_STATEMENT,
   monthCycleRangeLabel,
   nextDueDateAfterStatement,
   nextOccurrenceOfMonthDay,
+  statementPeriodAnchor,
   statementPeriodFromAnchor,
 } from '~/utils/statementPeriods';
 import { storedDateNow } from '~/utils/transactionDate';
@@ -3605,7 +3604,7 @@ export function AccountsScreen({
   const pagerAnchorDate = useMemo(() => {
     const now = new Date();
     if (usesStatementPeriods && selectedAccountStatementDay != null) {
-      return getCurrentStatementCycleStart(selectedAccountStatementDay, now);
+      return statementPeriodAnchor(selectedAccountStatementDay, now);
     }
     return financialMonthAnchorForToday(monthCycle);
   }, [selectedAccountStatementDay, usesStatementPeriods, monthCycle]);
@@ -3675,10 +3674,9 @@ export function AccountsScreen({
         selectedAccountStatementDay,
         activePagerOffset,
       );
-      const endInclusive = new Date(period.end.getTime() - DAY_IN_MS);
       return {
         key: period.key,
-        label: formatStatementRangeSublabel(period.start, endInclusive, activeLocale),
+        label: formatStatementRangeSublabel(period.start, period.end, activeLocale),
         rangeLabel: null,
       };
     }

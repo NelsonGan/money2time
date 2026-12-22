@@ -1340,7 +1340,9 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Due date can be a Day of month or Days after statement (1 to 45 days). Days after statement needs a statement day to count from.',
-      'The expanded card shows Balance Payable (what the closed statement owes) and Outstanding Balance (spent since), plus the next statement and due dates.',
+      'The expanded card shows Balance Payable (what the closed statement still owes) and Outstanding Balance (spent since), plus the next statement and due dates.',
+      'A statement has the entries of its own date on it: with statement day 19, a period runs from the 20th to the 19th of the next month.',
+      "When a friend pays back their share of a bill charged to the card into another account, the share still counts in the statement of the bill's own date, as the bank charged it.",
       'A refund or cashback logged as income on the card lowers Balance Payable first, like a payment, then Outstanding Balance.',
       'View Transactions on a credit card is browsed by statement period; swipe to see other periods.',
       'The Card bill due reminder in Settings > Preferences > Notifications arrives the day before a card bill is due.',

@@ -120,6 +120,8 @@ export type Tx = {
    * or edited.
    */
   payback?: "transfer" | "row";
+  /** On a payback's transfer out of the bill's account: the bill's day, when a card's bank charged that share. */
+  billedDate?: Date;
   /** Bill/person/group context for folding paybacks in transaction lists. */
   paybackMeta?: PaybackMeta;
   /**
@@ -1087,6 +1089,8 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     const bill = txById.get(split.transaction_id)!;
     // A part the user paid a friend back is an expense of its own, not a payback to them.
     if (isPayBackPart(split)) continue;
+    const paidBy = split.paid_transaction_id ? txById.get(split.paid_transaction_id) : undefined;
+    if (paidBy?.type === "transfer" && bill.accountId && paidBy.fromAccountId === bill.accountId) paidBy.billedDate = bill.date;
     if (split.settlement_id && setOff.has(split.settlement_id)) continue;
     const billTitle = bill.note.trim() || (bill.categoryId ? (categories.get(bill.categoryId)?.name ?? null) : null);
     const albumGroupId = bill.albumGroupId ?? null;

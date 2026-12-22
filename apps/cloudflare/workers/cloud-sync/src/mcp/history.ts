@@ -18,6 +18,7 @@ import {
   type Book,
   type Tx,
 } from './book';
+import { cardBill, paybackBills } from './cards';
 import { check, type Input } from './input';
 import { accrueLoan, loanAccruesInterest, loanProgress, type LoanMovement } from './loans';
 
@@ -255,6 +256,9 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
       if (!last.has(id)) last.set(id, tx.day);
     }
   }
+  const bills = book.accounts.some((a) => a.type === 'credit' && a.raw.credit_statement_day)
+    ? await paybackBills(db)
+    : new Map<string, string>();
   let assets = 0;
   let liabilities = 0;
   const unconverted: string[] = [];
@@ -301,6 +305,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
               ...(raw.credit_due_days_after_statement != null
                 ? { due_days_after_statement: raw.credit_due_days_after_statement }
                 : {}),
+              ...cardBill(book, account, own, bills),
             }
           : {}),
         ...(loan ? { loan } : {}),
@@ -334,7 +339,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     liabilities: cents(liabilities),
     rates: rateNotes(book, book.accounts),
     accounts,
-    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price true, and otherwise what the user recorded; automatic_price false means the market had no price to give and the last recorded one is used. Each holding is in its own currency. For a portfolio (any investment account but one set up as a single investment, however many things it holds), invested is the money put in: what came from outside, less what went back out, each transfer as it arrived; its gain is its whole balance less that, so it has what sales made, dividends, interest and fees in it. For a holding, and a single investment, invested is what is still held cost, gain is on that with what it paid out, and gain_from_sales is what selling made, after fees, and is not part of that gain. So the gains of a portfolio's holdings need not add up to its own. sold lists what was sold entirely. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
+    notes: `balance is in the account currency; cards and loans show what is owed, and every entry counts, future-dated ones too, as in the app. A card's balance is payable plus outstanding, the app's Balance Payable and Outstanding Balance: what is still owed of the statement of last_statement_date, which has that day's entries on it, and what was spent since. Compare a bank statement with these, not with balance. Without a statement_day all of it is outstanding. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price true, and otherwise what the user recorded; automatic_price false means the market had no price to give and the last recorded one is used. Each holding is in its own currency. For a portfolio (any investment account but one set up as a single investment, however many things it holds), invested is the money put in: what came from outside, less what went back out, each transfer as it arrived; its gain is its whole balance less that, so it has what sales made, dividends, interest and fees in it. For a holding, and a single investment, invested is what is still held cost, gain is on that with what it paid out, and gain_from_sales is what selling made, after fees, and is not part of that gain. So the gains of a portfolio's holdings need not add up to its own. sold lists what was sold entirely. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
   };
 }
 

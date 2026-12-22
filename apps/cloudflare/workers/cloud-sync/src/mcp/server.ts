@@ -273,6 +273,15 @@ const filters = {
   },
   ledgerId: ledger,
 };
+const WRITE_CHANGES =
+  'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. Money uses major units. Use local YYYY-MM-DD dates.';
+// How a write is confirmed depends on the connection, so its description only
+// names what that connection has.
+const CONFIRMING = {
+  full: ' This connection has Full allow: changes save immediately, with no confirmation step. For creates supply a stable unique id.',
+  form: ' Nothing is saved until the user approves the changes in the form this agent shows them.',
+  chat: ' Nothing is saved at first: the answer is pending. Present all its changes, ask the user, then call confirm_changes with their decision.',
+};
 const tools = [
   tool(
     'get_profile',
@@ -288,7 +297,7 @@ const tools = [
   ),
   tool(
     'read_rows',
-    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. List only the fields you need in fields to keep pages small. Pass next as after for more. To answer questions, prefer summarize_transactions, find_transactions, account_balances and balance_history over reading every transaction.',
+    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. List only the fields you need in fields to keep pages small: one that was never set then comes as null or its default, while without fields it is left out of the row. Pass next as after for more. To answer questions, prefer summarize_transactions, find_transactions, account_balances and balance_history over reading every transaction.',
     {
       table,
       fields: { type: 'array', items: text, minItems: 1, maxItems: 64 },
@@ -303,7 +312,7 @@ const tools = [
   ),
   tool(
     'account_balances',
-    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, investment holdings with their gain and what was made by selling, and goals. Use it for "how much do I have or owe" and "how are my investments doing" questions.',
+    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days with what the last statement still bills (payable) and what was spent since (outstanding), loan details with what is left to pay, investment holdings with their gain and what was made by selling, and goals. Use it for "how much do I have or owe" and "how are my investments doing" questions.',
     {
       includeArchived: {
         type: 'boolean',
@@ -452,7 +461,7 @@ const tools = [
   ),
   tool(
     'write_changes',
-    'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Full allow saves immediately. Otherwise wait for confirmation in this agent. If pending, present all changes and ask the user before calling confirm_changes. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. For creates supply a stable unique id in Full allow mode. Money uses major units. Use local YYYY-MM-DD dates.',
+    WRITE_CHANGES,
     {
       changes: {
         type: 'array',
@@ -563,14 +572,20 @@ export async function mcp(request: Request, env: Env) {
     if (params.uri !== UPLOAD_BOX_URI) return failure(-32602, 'Resource not found', 200);
     return result({ contents: [uploadBoxContents(env)], ...rpc.cache });
   }
+  const channel = grant.mode === 'full' ? 'full' : rpc.formMode ? 'form' : 'chat';
   if (rpc.method === 'tools/list')
     return result({
-      tools: tools.filter(
-        (t) =>
-          t.annotations.readOnlyHint ||
-          (grant.mode !== 'read' &&
-            (t.name !== 'confirm_changes' || (grant.mode === 'confirm' && !rpc.formMode))),
-      ),
+      tools: tools
+        .filter(
+          (t) =>
+            t.annotations.readOnlyHint ||
+            (grant.mode !== 'read' && (t.name !== 'confirm_changes' || channel === 'chat')),
+        )
+        .map((t) =>
+          t.name === 'write_changes'
+            ? { ...t, description: t.description + CONFIRMING[channel] }
+            : t,
+        ),
       ...rpc.cache,
     });
   const { name, arguments: args = {} } = params;
@@ -638,7 +653,6 @@ export async function mcp(request: Request, env: Env) {
           value = await answerForm(env, cloud, grant, params, args);
           break;
         }
-        const channel = grant.mode === 'full' ? 'full' : rpc.formMode ? 'form' : 'chat';
         if (channel === 'full' && Array.isArray(args.changes)) {
           check(
             args.changes.every((c) => c?.op !== 'create' || typeof c.id === 'string'),
