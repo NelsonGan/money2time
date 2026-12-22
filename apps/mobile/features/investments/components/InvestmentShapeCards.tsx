@@ -9,8 +9,9 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
 /**
- * A new investment account is either a broker, which the form below makes, or
- * one investment on its own, which starts from the list of things to own.
+ * A new investment account is either a portfolio (what a broker, an exchange or
+ * a wallet holds), which the form below makes, or a single investment, which
+ * starts from the list of things to own.
  */
 export function InvestmentShapeCards({ onPickSolo }: { onPickSolo: () => void }) {
   const themeColors = useThemeColors();
@@ -19,8 +20,8 @@ export function InvestmentShapeCards({ onPickSolo }: { onPickSolo: () => void })
       <View
         accessible
         accessibilityState={{ selected: true }}
-        accessibilityLabel={`${I18n.t('investments.broker')}, ${I18n.t('investments.broker_hint')}`}
-        className="flex-1 justify-between gap-3 rounded-[20px] border border-primary/50 bg-primary/15 p-3.5"
+        accessibilityLabel={`${I18n.t('investments.portfolio')}, ${I18n.t('investments.portfolio_hint')}`}
+        className="flex-1 gap-3 rounded-[20px] border border-primary/50 bg-primary/15 p-3.5"
       >
         <View className="flex-row">
           <InvestmentLogo logoId="stock/apple" kind="stock" size={30} />
@@ -33,10 +34,10 @@ export function InvestmentShapeCards({ onPickSolo }: { onPickSolo: () => void })
         </View>
         <View>
           <Text variant="bodyStrong" tone="primary">
-            {I18n.t('investments.broker')}
+            {I18n.t('investments.portfolio')}
           </Text>
           <Text variant="caption" tone="muted">
-            {I18n.t('investments.broker_hint')}
+            {I18n.t('investments.portfolio_hint')}
           </Text>
         </View>
       </View>
@@ -46,17 +47,17 @@ export function InvestmentShapeCards({ onPickSolo }: { onPickSolo: () => void })
           onPickSolo();
         }}
         accessibilityRole="button"
-        accessibilityLabel={`${I18n.t('investments.solo')}, ${I18n.t('investments.solo_hint')}`}
-        className="flex-1 justify-between gap-3 rounded-[20px] border border-border/40 bg-card p-3.5 active:opacity-80"
+        accessibilityLabel={`${I18n.t('investments.single')}, ${I18n.t('investments.single_hint')}`}
+        className="flex-1 gap-3 rounded-[20px] border border-border/40 bg-card p-3.5 active:opacity-80"
       >
         <View className="flex-row items-center justify-between">
           <InvestmentLogo logoId="metal/gold" kind="metal" size={30} />
           <ChevronRight size={16} color={themeColors.textMuted} />
         </View>
         <View>
-          <Text variant="bodyStrong">{I18n.t('investments.solo')}</Text>
+          <Text variant="bodyStrong">{I18n.t('investments.single')}</Text>
           <Text variant="caption" tone="muted">
-            {I18n.t('investments.solo_hint')}
+            {I18n.t('investments.single_hint')}
           </Text>
         </View>
       </Pressable>
