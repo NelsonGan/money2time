@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import shared from "../../../../mobile/__tests__/fixtures/moneyPutIn.json" with { type: "json" };
+import shared from "../../../../cloudflare/workers/cloud-sync/test/moneyPutIn.json" with { type: "json" };
 import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits } from "./investments.ts";
 import type { InvestmentEntryRow } from "./types.ts";
 

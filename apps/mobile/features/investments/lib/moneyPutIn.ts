@@ -20,7 +20,7 @@ import { type ConvertAmount, investmentTotals, positionBefore, tradeTotal } from
  *
  * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the
  * assistant's tools (cloud-sync/src/mcp/investments.ts) count it the same way,
- * and all three are tested on __tests__/fixtures/moneyPutIn.json.
+ * and all three are tested on apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json.
  */
 
 type Entry = Pick<

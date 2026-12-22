@@ -17,7 +17,7 @@ import { balanceDelta, balanceMovements } from '~/utils/accountBalances';
 import { convert } from '~/utils/currency';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 
-import fixture from '../../fixtures/moneyPutIn.json';
+import fixture from '../../../../cloudflare/workers/cloud-sync/test/moneyPutIn.json';
 
 // Nothing renders here: the hook is read as the plain function it wraps.
 jest.mock('react', () => ({

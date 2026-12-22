@@ -3104,12 +3104,7 @@ test('upload_images adds the user’s own picture as a logo, icon or cover, and 
 });
 
 test('the gain of a portfolio is what it is worth over the money put in, as in the app', async (t) => {
-  const shared = JSON.parse(
-    readFileSync(
-      new URL('../../../../mobile/__tests__/fixtures/moneyPutIn.json', import.meta.url),
-      'utf8',
-    ),
-  );
+  const shared = JSON.parse(readFileSync(new URL('./moneyPutIn.json', import.meta.url), 'utf8'));
   for (const { ringgitPerDollar, accounts } of shared.expected) {
     const f = fixture();
     t.after(f.close);
