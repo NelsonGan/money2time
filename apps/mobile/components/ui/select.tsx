@@ -30,6 +30,8 @@ interface SelectOption {
   description?: string;
   icon?: React.ReactNode | string;
   badge?: string;
+  /** Heading shown above the first option of each section (list layout only). */
+  section?: string;
   /**
    * A sample of what the option looks like, drawn in an inset panel above the
    * label (grid layout only). The label's `description` shows under it.
@@ -636,7 +638,23 @@ export function SelectField({
                 <View
                   className={cn(optionsLayout === 'list' ? 'gap-1.5' : 'flex-row flex-wrap gap-2')}
                 >
-                  {options.map((option) => renderOption(option))}
+                  {options.map((option, index) => (
+                    <React.Fragment key={option.value}>
+                      {optionsLayout === 'list' &&
+                      option.section &&
+                      option.section !== options[index - 1]?.section ? (
+                        <Text
+                          variant="label"
+                          tone="muted"
+                          accessibilityRole="header"
+                          className={cn('mb-1 px-1', index > 0 && 'mt-3.5')}
+                        >
+                          {option.section}
+                        </Text>
+                      ) : null}
+                      {renderOption(option)}
+                    </React.Fragment>
+                  ))}
                 </View>
               )}
             </ScrollView>

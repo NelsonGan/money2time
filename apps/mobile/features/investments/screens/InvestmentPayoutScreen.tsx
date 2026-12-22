@@ -249,7 +249,7 @@ function PayoutForm({
         // One already recorded has its purchase as a line of its own.
         // Something with no units has it kept in instead.
         reinvestsIn={entry || byValue ? undefined : account.currency}
-        keptIn={canKeep ? holding.name : undefined}
+        keptIn={canKeep ? holding : undefined}
       />
       {reinvests ? (
         <Input

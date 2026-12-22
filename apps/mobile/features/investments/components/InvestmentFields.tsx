@@ -1,9 +1,10 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, CircleSlash, type LucideIcon, Repeat } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { DatePickerModal } from '~/components/datePicker';
 import {
+  AccountLogo,
   buildCategoryPickerOptions,
   CategoryEmoji,
   CategoryPickerSheet,
@@ -11,12 +12,13 @@ import {
   Text,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import type { Account } from '~/types';
+import type { Account, InvestmentHolding } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
@@ -83,6 +85,26 @@ export const REINVESTED = 'reinvested';
 /** Chosen instead of an account: it was never paid out, as EPF credits its dividend. */
 export const KEPT_IN = 'kept_in';
 
+const OPTION_ICON_SIZE = 28;
+
+/** Stands where an account's logo does, for a choice that is not an account. */
+function ChoiceIcon({ icon: Icon }: { icon: LucideIcon }) {
+  const themeColors = useThemeColors();
+  return (
+    <View
+      className="items-center justify-center bg-secondary"
+      // The corners AccountLogo gives a logo.
+      style={{
+        width: OPTION_ICON_SIZE,
+        height: OPTION_ICON_SIZE,
+        borderRadius: Math.round(OPTION_ICON_SIZE * 0.22),
+      }}
+    >
+      <Icon size={16} color={themeColors.textMuted} />
+    </View>
+  );
+}
+
 /**
  * Where a purchase was paid from, or a sale paid to: the investment account's
  * own cash, another account, or nowhere the app should touch.
@@ -105,29 +127,55 @@ export function MoneyAccountField({
   onChange: (accountId: string | null) => void;
   /** Offers `REINVESTED` too, through the investment account's cash, kept in this currency. */
   reinvestsIn?: string;
-  /** Offers `KEPT_IN` first, in the investment of this name. */
-  keptIn?: string;
+  /** Offers `KEPT_IN` first, in this investment. */
+  keptIn?: Pick<InvestmentHolding, 'name' | 'logoId' | 'kind'>;
 }) {
   const { accounts, investmentHoldings, rateTable } = useApp();
   const options = useMemo(() => {
     const solo = soloAccountIds(investmentHoldings);
     const pays = (other: Account) => resolveRate(currency, other.currency, rateTable) !== null;
     const own = account && (pays(account) || value === account.id) ? account : null;
+    const accountOption = (other: Account, label = other.name) => ({
+      value: other.id,
+      label,
+      section: String(I18n.t('accounts.title')),
+      icon: (
+        <AccountLogo
+          logoId={other.logoId}
+          type={other.type}
+          goalEmoji={other.goalEmoji}
+          size={OPTION_ICON_SIZE}
+        />
+      ),
+    });
     return [
       ...(keptIn
-        ? [{ value: KEPT_IN, label: String(I18n.t('investments.kept_in', { name: keptIn })) }]
-        : []),
-      { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
-      ...(reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null
-        ? [{ value: REINVESTED, label: String(I18n.t('investments.reinvested')) }]
-        : []),
-      ...(own
         ? [
             {
-              value: own.id,
-              label: String(I18n.t('investments.account_cash', { name: own.name })),
+              value: KEPT_IN,
+              label: String(I18n.t('investments.kept_in', { name: keptIn.name })),
+              icon: (
+                <InvestmentLogo logoId={keptIn.logoId} kind={keptIn.kind} size={OPTION_ICON_SIZE} />
+              ),
             },
           ]
+        : []),
+      {
+        value: NOT_TRACKED,
+        label: String(I18n.t('investments.not_tracked')),
+        icon: <ChoiceIcon icon={CircleSlash} />,
+      },
+      ...(reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null
+        ? [
+            {
+              value: REINVESTED,
+              label: String(I18n.t('investments.reinvested')),
+              icon: <ChoiceIcon icon={Repeat} />,
+            },
+          ]
+        : []),
+      ...(own
+        ? [accountOption(own, String(I18n.t('investments.account_cash', { name: own.name })))]
         : []),
       ...accounts
         .filter(
@@ -141,7 +189,7 @@ export function MoneyAccountField({
                 !isAccountArchived(other) &&
                 pays(other))),
         )
-        .map((other) => ({ value: other.id, label: other.name })),
+        .map((other) => accountOption(other)),
     ];
   }, [account, accounts, currency, investmentHoldings, keptIn, rateTable, reinvestsIn, value]);
   return (
