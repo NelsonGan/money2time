@@ -3055,14 +3055,18 @@ export function PayCreditCardScreen({
     [account, accounts, accountId],
   );
   // With no payment to remember yet, a loan opens on the account its recurring
-  // repayment uses, else on the first account that is not a card: a card is
+  // repayment uses, else on the first bank account, else savings: a card is
   // offered, but charging it should be picked, never a default.
   const fallbackFromAccountId = useMemo(() => {
     const ruleSource = isLoan
       ? recurringRules.find((rule) => isRepaymentRule(rule, accountId))?.fromAccountId
       : null;
     if (ruleSource && fromAccounts.some((a) => a.id === ruleSource)) return ruleSource;
-    return (fromAccounts.find((a) => a.type !== 'credit') ?? fromAccounts[0])?.id ?? null;
+    const first =
+      fromAccounts.find((a) => a.type === 'debit') ??
+      fromAccounts.find((a) => a.type !== 'credit') ??
+      fromAccounts[0];
+    return first?.id ?? null;
   }, [accountId, fromAccounts, isLoan, recurringRules]);
 
   // In the liability's own currency, like every other balance on its card.

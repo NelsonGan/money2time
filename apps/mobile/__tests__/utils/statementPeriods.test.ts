@@ -649,12 +649,19 @@ describe('computeCreditCycleSummary', () => {
       });
     });
 
-    it('lowers the bill it was credited before', () => {
-      const txns = [charge(5, 80), refund(10, 20)];
-      expect(computeCreditCycleSummary(account, txns, 60, now)).toEqual({
+    it('settles an earlier unpaid statement first when credited before the latest one', () => {
+      // RM100 from the Apr 14 statement is still owed when RM80 is billed on May 14.
+      const april = makeCardTx({
+        date: new Date(2026, 3, 10).toISOString(),
+        type: 'expense',
+        amount: 100,
+        accountId: CARD_ID,
+      });
+      const txns = [april, charge(5, 80), refund(10, 20)];
+      expect(computeCreditCycleSummary(account, txns, 160, now)).toEqual({
         outstanding: 0,
-        payable: 60,
-        earlierPayable: 0,
+        payable: 160,
+        earlierPayable: 80,
       });
     });
   });

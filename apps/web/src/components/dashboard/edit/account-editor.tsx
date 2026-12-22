@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { ACCOUNT_LOGOS } from "@/lib/backup/assets.generated";
+import { creditPayable, lastPaidFrom } from "@/lib/backup/card-bill";
 import { CARD_DESIGN_GENRES, CARD_DESIGNS } from "@/lib/backup/card-designs.generated";
 import { ACCOUNT_LOGO_COUNTRIES, ACCOUNT_LOGO_NAMES } from "@/lib/backup/logo-names.generated";
 import type { Account, AccountGroup } from "@/lib/backup/model";
@@ -814,30 +815,6 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
 
 // ------------------------------------------------------------------ payments --
 
-/** What a credit card's last statement still bills, in the card's currency, as the app reckons it. */
-function creditPayable(account: Account, txs: { type: string; date: Date; accountId: string | null; fromAccountId: string | null; toAccountId: string | null; originalAmount: number; currency: string; toAmount: number | null }[], convert: (amount: number, from: string) => number): number {
-  const statementDay = account.creditLimitDays?.statementDay;
-  const balance = Math.max(0, account.balance);
-  if (!statementDay) return 0;
-  const now = phoneNow();
-  const clamp = (year: number, month: number) => new Date(year, month, Math.min(statementDay, new Date(year, month + 1, 0).getDate()));
-  const thisMonth = clamp(now.getFullYear(), now.getMonth());
-  const cycleStart = thisMonth.getTime() <= now.getTime() ? thisMonth : clamp(now.getFullYear(), now.getMonth() - 1);
-  let delta = 0;
-  for (const tx of txs) {
-    if (tx.date < cycleStart) continue;
-    // Payments, and refunds or cashback logged on the card, settle the statement first.
-    if (tx.type === "transfer" && tx.toAccountId === account.id) continue;
-    if (tx.type === "income" && tx.accountId === account.id) continue;
-    const own = convert(Math.abs(tx.originalAmount), tx.currency);
-    if (tx.type === "expense" && tx.accountId === account.id) delta += own;
-    else if (tx.type === "transfer" && tx.fromAccountId === account.id) delta += Math.abs(tx.originalAmount);
-    else if (tx.type === "balance_adjustment" && tx.accountId === account.id) delta += convert(tx.originalAmount, tx.currency);
-  }
-  const outstanding = Math.min(Math.max(0, delta), balance);
-  return Math.max(0, balance - outstanding);
-}
-
 /**
  * The app's "Pay credit card" and loan "Make a payment" sheet: a transfer from
  * an everyday account into the liability, reported as the loan's own
@@ -853,24 +830,19 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
   const isLoan = account.type === "loan";
 
   // From a bank account or another card; never a loan, a goal, or anything archived.
-  const fromOk = (other: Account) => other.id !== account.id && (!other.liability || other.type === "credit") && other.type !== "goal" && !other.goal?.archived && !other.loan?.archived;
+  const fromOk = (other: Account) => other.id !== account.id && (!other.liability || other.type === "credit") && other.type !== "goal" && !other.archived;
   const payable = useMemo(() => {
     if (isLoan) {
       const remaining = Math.max(0, account.balance);
       const monthly = account.loan?.monthlyPayment ?? 0;
       return monthly > 0 ? Math.min(monthly, remaining) : remaining;
     }
-    return creditPayable(
-      account,
-      model.txs,
-      (amount, from) => convertAmount(model, amount, from, account.currency) ?? amount,
-    );
+    return creditPayable({ id: account.id, balance: account.balance, statementDay: account.creditLimitDays?.statementDay ?? null }, model.txs, phoneNow());
   }, [account, isLoan, model]);
   // The account it was last paid from, as the app remembers it.
   const lastFrom = useMemo(() => {
-    // The model's entries run newest first.
-    const last = model.txs.find((tx) => tx.type === "transfer" && tx.toAccountId === account.id && tx.fromAccountId);
-    const from = last?.fromAccountId ? model.accountById.get(last.fromAccountId) : undefined;
+    const last = lastPaidFrom(account.id, model.txs);
+    const from = last ? model.accountById.get(last) : undefined;
     return from && fromOk(from) ? from.id : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, account.id]);
@@ -889,7 +861,9 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
   const [picker, setPicker] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const from = fromId ? (model.accountById.get(fromId) ?? null) : null;
+  // One archived while the sheet is open can no longer pay.
+  const picked = fromId ? model.accountById.get(fromId) : undefined;
+  const from = picked && fromOk(picked) ? picked : null;
   const value = evaluateAmount(amount, f.locale);
   const fromCurrency = from?.currency ?? account.currency;
   const cross = fromCurrency !== account.currency;

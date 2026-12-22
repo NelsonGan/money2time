@@ -664,9 +664,9 @@ export function CategoryPickerSheet({ type, value, onChange, onClose }: { type: 
 
 // ----------------------------------------------------------------- accounts --
 
-/** The account a new entry starts on, as the app's editors pick it: the first that is not a goal or an archived loan. */
+/** The account a new entry starts on, as the app's editors pick it: the first that is not a goal or archived. */
 export function firstAccount(accounts: Account[]): Account | null {
-  return accounts.find((account) => account.type !== "goal" && !account.loan?.archived) ?? accounts[0] ?? null;
+  return accounts.find((account) => account.type !== "goal" && !account.archived) ?? accounts[0] ?? null;
 }
 
 type RuleRow = RecurringRuleRow & { to_amount?: number | null };
@@ -706,9 +706,7 @@ export function movedBalance(model: Model, account: Account, opened: number): nu
 
 /** Accounts in the app's picker order: each group in turn, then ungrouped, then goals. */
 export function accountSections(model: Model, keep?: (string | null | undefined)[]) {
-  const visible = model.accounts.filter(
-    (account) => keep?.includes(account.id) || !((account.goal?.archived ?? false) || (account.loan?.archived ?? false)),
-  );
+  const visible = model.accounts.filter((account) => keep?.includes(account.id) || !account.archived);
   const goals = visible.filter((account) => account.type === "goal");
   const rest = visible.filter((account) => account.type !== "goal");
   const sections: { title: string | null; accounts: Account[] }[] = [];
