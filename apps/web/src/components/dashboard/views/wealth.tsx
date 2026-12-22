@@ -385,7 +385,8 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                   {holding.interest ? (
                     <p className="text-[12px] text-foreground-soft">
                       {t("interestRate", { rate: f.rate(holding.interest.rate) })}
-                      {holding.interest.maturesOn ? ` · ${t("matures", { date: f.day(holding.interest.maturesOn, "short") })}` : null}
+                      {/* With its year, as in the app: a term of a year or more ends on a day that looks like today's. */}
+                      {holding.interest.maturesOn ? ` · ${t("matures", { date: f.day(holding.interest.maturesOn) })}` : null}
                     </p>
                   ) : null}
                   {holding.contribution ? (
