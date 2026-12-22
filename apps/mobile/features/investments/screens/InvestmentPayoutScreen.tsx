@@ -20,6 +20,7 @@ import type {
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
+import { INTEREST_SOURCE } from '~/features/investments/lib/interest';
 import { canDeleteEntry, isJoinedInterest } from '~/features/investments/lib/interestLines';
 import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import {
@@ -98,6 +99,7 @@ function PayoutForm({
     [categories],
   );
 
+  const standsIn = due !== undefined || entry?.source === INTEREST_SOURCE;
   // One whose money already bought more has that as a line of its own.
   const boughtMore =
     entry !== null &&
@@ -193,7 +195,7 @@ function PayoutForm({
         categoryId,
         keptIn,
         recordedAt,
-        standsIn: due !== undefined,
+        standsIn,
         reinvestedUnits: reinvests ? typedUnits : null,
       },
       entry?.id,
@@ -249,7 +251,8 @@ function PayoutForm({
         known={0}
         autoFocus={!entry && !due}
       />
-      <DayField value={date} onChange={setDate} />
+      {/* On another day it would come on top of the interest it stands in for. */}
+      <DayField value={date} onChange={setDate} disabled={standsIn} />
       <MoneyAccountField
         // On its own it keeps no cash, unless some was moved into it.
         account={solo && cash === 0 && paidTo !== account.id ? null : account}

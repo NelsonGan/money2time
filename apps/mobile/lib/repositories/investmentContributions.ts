@@ -104,7 +104,7 @@ export function runDueContributions(
           transfer && { ...transfer, note: noteFor(holding) },
         );
       }
-      investmentsRepository.settleMoves(holding.id, nowIso());
+      investmentsRepository.settleMoves([holding.id], nowIso());
     });
     changed = true;
   }
@@ -114,8 +114,8 @@ export function runDueContributions(
 /**
  * Two phones can add the same one differently, one paid by a bank and one not
  * tracked since the schedule was changed. Cloud Sync keeps one of the two rows,
- * and a transfer it does not name moved no money. One the user has touched is
- * theirs.
+ * and a transfer it does not name moved no money, unless another purchase has it
+ * now. One the user has touched is theirs.
  */
 function dropUnclaimedTransfers(): boolean {
   const unclaimed = getSQLite().getAllSync<{ id: string }>(
@@ -123,7 +123,10 @@ function dropUnclaimedTransfers(): boolean {
      JOIN investment_entries AS entry ON tx.id = entry.id || '${TRANSFER_SUFFIX}'
      WHERE tx.id >= '${GENERATED_ID}' AND tx.id < '${GENERATED_ID.replace(':', ';')}'
        AND tx.deleted_at IS NULL AND tx.ledger_id = ? AND tx.type = 'transfer'
-       AND tx.updated_at = tx.created_at AND entry.transaction_id IS NOT tx.id`,
+       AND tx.updated_at = tx.created_at AND NOT EXISTS (
+         SELECT 1 FROM investment_entries AS claim
+         WHERE claim.transaction_id = tx.id AND claim.deleted_at IS NULL
+       ) AND entry.transaction_id IS NOT tx.id`,
     [getActiveLedgerId()],
   );
   transactionsRepository.softDeleteMany(unclaimed.map(({ id }) => id));

@@ -205,6 +205,30 @@ describe('savings and money market funds', () => {
     expect(bonus.balance).toBe(10_010.25);
   });
 
+  it('gives way to it on a day that is no longer one it is due on', () => {
+    const paid = { ...line('dividend', '2026-01-31', 98, true), standsIn: true };
+    const { payments } = accrue(
+      terms({ every: 'quarterly' }),
+      [put('2026-01-01', 10_000), rate('2026-01-01', 12), paid],
+      '2026-03-31',
+    );
+    // January's is what was recorded; only what came after it is still to be added.
+    expect(payments).toEqual([{ date: '2026-03-31', amount: 195.87 }]);
+  });
+
+  it('earns again once something worth nothing for a while is worth something', () => {
+    const entries = [
+      put('2026-01-01', 10_000),
+      rate('2026-01-01', 3.65),
+      line('price', '2026-01-10', 0),
+      line('price', '2026-01-20', 10_000),
+    ];
+    expect(accrue(terms(), entries, '2026-01-21').payments.at(-1)).toEqual({
+      date: '2026-01-21',
+      amount: 1,
+    });
+  });
+
   it('goes on with what had built up in the account it came from', () => {
     const arrived = { ...rate('2026-01-11', 3.65), quantity: 10 };
     const { payments } = accrue(

@@ -36,9 +36,10 @@ export function judge(
   const ratio = quote.price / last.price;
   const jump = JUMP[kind] ?? USUAL_JUMP;
   if (ratio < jump && ratio > 1 / jump) return 'use';
+  // By the provider's clock: the same quote given again proves nothing.
   const proven =
     held !== undefined &&
-    now - held.firstSeen >= PROOF_MS &&
+    quote.asOf - held.firstSeen >= PROOF_MS &&
     Math.abs(quote.price / held.price - 1) <= SAME_WITHIN;
   return proven ? 'use' : 'hold';
 }

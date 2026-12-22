@@ -297,6 +297,64 @@ describe('investments storage', () => {
     expect(entries()[0]).toMatchObject({ cashAmount: null, transactionId: null });
   });
 
+  describe('changed apart on two phones', () => {
+    const sync = (sql: string) => app.connection.exec(sql);
+    const cash = () => ledgerBalance(broker)! + investmentsRepository.cashDelta(broker);
+
+    it('is no longer paid for by a transfer the other one deleted', () => {
+      addGold(paidFromBank(4000));
+      sync(`UPDATE transactions SET deleted_at = '2026-12-02'`);
+      investmentsRepository.reconcile();
+      expect(entries()[0]).toMatchObject({ cashAmount: null, transactionId: null });
+      expect([ledgerBalance(bank), cash()]).toEqual([5000, 0]);
+    });
+
+    it('takes along what was bought of an investment the other one deleted', () => {
+      const id = addGold(paidFromBank(4000));
+      sync(`UPDATE investment_holdings SET deleted_at = '2026-12-02' WHERE id = '${id}'`);
+      investmentsRepository.reconcile();
+      expect(ledgerBalance(bank)).toBe(5000);
+      expect(ledgerBalance(broker)).toBe(0);
+      expect(
+        app.connection.prepare('SELECT 1 FROM investment_entries WHERE deleted_at IS NULL').all(),
+      ).toEqual([]);
+    });
+
+    it('leaves money of another ledger where it is', () => {
+      const id = addGold(paidFromBank(4000));
+      sync(`UPDATE transactions SET ledger_id = 'private'`);
+      sync(`UPDATE investment_holdings SET deleted_at = '2026-12-02' WHERE id = '${id}'`);
+      investmentsRepository.reconcile();
+      expect(app.connection.prepare('SELECT deleted_at FROM transactions').get()).toEqual({
+        deleted_at: null,
+      });
+    });
+
+    it('moves units at the cost the other one corrected', () => {
+      const id = addGold();
+      const there = accountsRepository.create({
+        name: 'There',
+        type: 'investment',
+        currency: 'MYR',
+        startingBalance: 0,
+        includeInTotals: true,
+      });
+      const holding = investmentsRepository.listHoldings()[0]!;
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 10, date: '2026-12-10' },
+        { account: there, holding, price: null },
+      );
+      sync(`UPDATE investment_entries SET price = 300 WHERE type = 'buy'`);
+      investmentsRepository.reconcile();
+      expect(entries().map(({ price }) => price)).toEqual([300, 300, 300]);
+      const changes = () => app.connection.prepare('SELECT total_changes() AS n').get()!.n;
+      const before = changes();
+      investmentsRepository.reconcile();
+      // Nothing is left to put right, so phones do not answer each other for ever.
+      expect(changes()).toBe(before);
+    });
+  });
+
   it('goes with its account', () => {
     addGold(trade(), 560);
     accountsRepository.softDelete(broker);

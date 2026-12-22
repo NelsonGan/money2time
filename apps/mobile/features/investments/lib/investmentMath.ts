@@ -8,7 +8,7 @@ type PositionEntry = Pick<
   InvestmentEntry,
   'type' | 'date' | 'quantity' | 'price' | 'fee' | 'cashAmount' | 'createdAt'
 > &
-  Partial<Pick<InvestmentEntry, 'moveIncome' | 'transactionId'>>;
+  Partial<Pick<InvestmentEntry, 'id' | 'moveIncome' | 'transactionId'>>;
 
 /** What a holding amounts to on a day, in the holding's own currency. */
 export interface HoldingPosition {
@@ -42,7 +42,8 @@ export interface HoldingPosition {
 /**
  * Oldest first. Entries of one day keep the order they were recorded in. Of
  * those saved in the same instant, a dividend comes before the purchase it was
- * put back into, units arrive before any leave, and a price is last.
+ * put back into, units arrive before any leave, and a price is last. Any others
+ * go by their id, so every phone has them in one order.
  */
 export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly T[]): T[] {
   const rank = (entry: T) =>
@@ -50,7 +51,11 @@ export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly
   // Days and moments compare as they are written; a locale's order is much slower.
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...entries].sort(
-    (a, b) => by(a.date, b.date) || by(a.createdAt, b.createdAt) || rank(a) - rank(b),
+    (a, b) =>
+      by(a.date, b.date) ||
+      by(a.createdAt, b.createdAt) ||
+      rank(a) - rank(b) ||
+      by(a.id ?? '', b.id ?? ''),
   );
 }
 
@@ -403,6 +408,14 @@ export function positionBefore<T extends PositionEntry & { id: string }>(
 /** A figure typed back from a rounded one can be off by this and still be all of it. */
 export function roundingSlack(holding: Pick<InvestmentHolding, 'unit'>, held: number): number {
   return holding.unit === 'value' ? 0.005 : held * 1e-6 + UNIT_EPSILON;
+}
+
+/**
+ * The units to take out for a figure typed: all of them when it is all a field
+ * can show of them, or a speck would stay behind and count as still held.
+ */
+export function unitsToTake(held: number, typed: number): number {
+  return typed > held - (held * 1e-11 + 6e-9) ? held : typed;
 }
 
 /**

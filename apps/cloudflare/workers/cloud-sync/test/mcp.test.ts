@@ -2761,6 +2761,13 @@ test('an investment and the money it moved are changed together or not at all', 
   assert.equal(await outcome(line('buy', { ...bought, transaction_id: 'out' })), 'conflict');
   assert.equal(await outcome(line('buy', { ...bought, transaction_id: 'in' })), 'applied');
   assert.equal(await outcome(line('twice', { ...bought, transaction_id: 'in' })), 'conflict');
+  // Undone alone, the bank would stay paid for nothing.
+  assert.equal(await outcome(await change('investment_entries', 'buy', 'delete')), 'conflict');
+  const untracked = { cash_amount: null, transaction_id: null };
+  assert.equal(
+    await outcome(await change('investment_entries', 'buy', 'update', untracked)),
+    'conflict',
+  );
   assert.equal(
     await outcome(line('paid', { type: 'dividend', quantity: 0, transaction_id: 'out' })),
     'conflict',
@@ -2857,6 +2864,13 @@ test('an investment and the money it moved are changed together or not at all', 
     ),
     'conflict',
   );
+  assert.equal(
+    await outcome(
+      await change('investment_entries', 'buy', 'delete'),
+      await change('transactions', 'in', 'delete'),
+    ),
+    'applied',
+  );
   // What an account holds is only counted in an investment account.
   assert.equal(
     await outcome(await change('accounts', 'broker', 'update', { type: 'debit' })),
@@ -2868,6 +2882,55 @@ test('an investment and the money it moved are changed together or not at all', 
     'conflict',
   );
   assert.equal(await outcome({ ...holding, values: { ...abroad, account_id: 'bars' } }), 'applied');
+});
+
+test('entries of one batch count in the order they were checked in', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  f.seed('investment_holdings', 'apple', {
+    ...own,
+    account_id: 'broker',
+    kind: 'stock',
+    name: 'Apple',
+    unit: 'share',
+  });
+  const line = (id: string, type: string, quantity: number, price: number, more = {}) => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id: 'apple', date: '2026-12-01', type, quantity, price, ...more },
+  });
+  // Named so that reading them back by id would split before buying.
+  const { id } = await call('write_changes', {
+    changes: [
+      line('worth', 'price', 0, 12),
+      line('z_buy', 'buy', 1, 100),
+      line('a_split', 'split', 10, 1),
+      line('x_sell', 'sell', 10, 10, { cash_amount: 100 }),
+    ],
+  });
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'applied');
+  const { rows } = await call('read_rows', { table: 'investment_entries' });
+  const [apple] = readHoldings(
+    [{ id: 'apple', account_id: 'broker', unit: 'share' }],
+    rows.map(({ data }: { data: object }) => data),
+    new Map(),
+  );
+  const { quantity, realised, short, price } = position(apple);
+  assert.deepEqual([quantity, realised, short.size, price], [0, 0, 0, 12]);
+
+  // A sale brings its money in, unless the fee was more than it made.
+  const sell = (cash_amount: number, fee = 0) =>
+    call('write_changes', {
+      changes: [line('more', 'buy', 1, 100), line('sale', 'sell', 1, 100, { cash_amount, fee })],
+    });
+  await assert.rejects(sell(-100), /brings cash in/);
+  await assert.rejects(sell(20, 120), /brings cash in/);
+  await assert.rejects(sell(-5000, 100), /brings cash in/);
+  assert.equal((await sell(-20, 120)).status, 'pending');
 });
 
 test('nothing sells or moves more of an investment than there is by then', async (t) => {

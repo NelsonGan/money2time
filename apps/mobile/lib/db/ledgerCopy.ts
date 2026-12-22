@@ -118,6 +118,20 @@ function copyContribution(copy: Row, source: Row): void {
   for (const column of REPEAT_COLUMNS) copy[`repeat_${column}`] = null;
 }
 
+/** A holding whose contribution left with a move still names it, by the id it has in the copy. */
+function keepContributionsNamed(copies: Row[], sources: Row[]): void {
+  const goesOn = new Map(
+    sources.flatMap((source, index) =>
+      source.repeat_amount == null
+        ? []
+        : [[source.repeat_id ?? source.id, copies[index]!.id] as const],
+    ),
+  );
+  sources.forEach(({ repeat_amount: amount, repeat_id: id }, index) => {
+    if (amount == null) copies[index]!.repeat_id = goesOn.get(id) ?? id;
+  });
+}
+
 /** A holding to copy, its contribution starting on the first day the source has yet to add. */
 function contributionGoesOn(row: Row, sqlite: SqliteLike): Row {
   if (row.repeat_amount == null || row.repeat_start_date == null) return row;
@@ -256,6 +270,7 @@ export const LEDGER_COPY_TABLES: readonly TableSpec[] = [
     refs: { account_id: 'accounts', repeat_account_id: 'accounts' },
     required: ['account_id'],
     adjust: copyContribution,
+    finish: keepContributionsNamed,
   },
   {
     table: 'investment_entries',

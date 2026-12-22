@@ -23,7 +23,7 @@ import type {
   LoanRateChange,
 } from '~/types';
 import { computeAccountBalance } from '~/utils/accountBalances';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
 import {
@@ -180,8 +180,8 @@ class AccountsRepository {
   /**
    * Takes units from one holding to another, with what they cost and had paid
    * out: into a holding already there, a new one in an account, or an account
-   * made for them. A single investment left with nothing (`emptied`) is
-   * archived, and money added by itself goes on where everything went. `price` is what a unit is worth, when the other side needs it.
+   * made for them. A single investment left with nothing (`emptied`), cash
+   * included, is archived, and money added by itself goes on where everything went. `price` is what a unit is worth, when the other side needs it.
    */
   moveInvestment(
     from: { holdingId: string; quantity: number; date: string; emptied?: string },
@@ -251,15 +251,24 @@ class AccountsRepository {
         const rate = { type: 'rate' as const, date, price: rateOn(history, date), moveId };
         investmentsRepository.insertEntry(reached, rate, recordedAt);
       }
-      investmentsRepository.settleMoves(source.id, recordedAt);
+      investmentsRepository.settleMoves([source.id], recordedAt);
       if (source.contribution && left <= 0) {
         if (holdings.find(({ id }) => id === reached)?.contribution) {
           throw new Error(I18n.t('investments.both_repeat'));
         }
-        investmentsRepository.setContribution(source.id, null, moveId);
+        investmentsRepository.setContribution(source.id, null, {
+          id: source.contribution.id,
+          moveId,
+        });
         investmentsRepository.setContribution(reached, source.contribution);
       }
-      if (from.emptied) this.update(from.emptied, { archivedAt: recordedAt });
+      const emptied = from.emptied ? this.getById(from.emptied) : null;
+      if (emptied) {
+        // Cash left in it would go out of sight with it.
+        const [{ balance = 0 } = {}] = this.getBalances([emptied]);
+        const cash = balance + investmentsRepository.cashDelta(emptied.id);
+        if (normalizeMoneyAmount(cash) === 0) this.update(emptied.id, { archivedAt: recordedAt });
+      }
     });
   }
 
@@ -298,16 +307,16 @@ class AccountsRepository {
           else investmentsRepository.retireHolding(line.holdingId, now);
           continue;
         }
-        investmentsRepository.settleMoves(line.holdingId, now);
+        investmentsRepository.settleMoves([line.holdingId], now);
       }
     };
     getSQLite().withTransactionSync(() => investmentsRepository.refuseShortfalls(undo));
   }
 
-  /** Gives a contribution back to the holding it left with this move. */
+  /** Gives a contribution back to the holding it left with this move, unless another took its place. */
   private returnContribution(moveId: string, lines: readonly InvestmentEntry[]) {
-    const left = getSQLite().getFirstSync<{ id: string }>(
-      `SELECT id FROM investment_holdings
+    const left = getSQLite().getFirstSync<{ id: string; contribution: string | null }>(
+      `SELECT id, repeat_id AS contribution FROM investment_holdings
        WHERE repeat_move_id = ? AND repeat_amount IS NULL AND deleted_at IS NULL AND ledger_id = ?`,
       [moveId, getActiveLedgerId()],
     );
@@ -317,6 +326,8 @@ class AccountsRepository {
         lines.some((line) => line.type === 'move' && line.quantity > 0 && line.holdingId === id),
       );
     if (!left || !reached?.contribution) return;
+    // Null in one moved before its name was kept.
+    if (left.contribution !== null && left.contribution !== reached.contribution.id) return;
     investmentsRepository.setContribution(left.id, reached.contribution);
     investmentsRepository.setContribution(reached.id, null);
   }

@@ -184,7 +184,7 @@ function nightly(rate: number, effective: boolean): number {
  * - Cents are rounded on each payment and what that left out is carried on, so
  *   small balances earn too.
  * - Interest recorded as the bank paid it (`standsIn`) takes the place of what is
- *   worked out for its day; any other, such as a bonus, comes on top.
+ *   worked out up to its day; any other, such as a bonus, comes on top.
  * - Taking everything out ends it: what had not been added yet is lost, as it is
  *   when a deposit is broken.
  */
@@ -201,6 +201,8 @@ export function accrue(
   const first =
     rated !== undefined && hasTerm(terms) && terms.startDate > rated ? terms.startDate : rated;
   let balance = 0;
+  // Money put in and not taken out: worth nothing for a while, it can be worth something again.
+  let funded = false;
   let rate: number | null = null;
   let pending = 0;
   let index = 0;
@@ -211,13 +213,17 @@ export function accrue(
       if (!entry.moved || rate === null) rate = Math.max(0, price);
       // What had built up in the account it was moved from.
       if (quantity > 0 && kept > 0) pending += quantity / kept;
-    } else if (type === 'buy') balance += quantity;
-    else if (type === 'sell') balance -= quantity;
-    else if (type === 'move') balance += quantity;
+    } else if (type === 'buy' || type === 'move') {
+      balance += quantity;
+      funded ||= quantity * price > 0;
+    } else if (type === 'sell') balance -= quantity;
     else if (type === 'dividend' && entry.keptIn) balance += price;
-    else if (type === 'price' && balance > 0) balance = price;
+    else if (type === 'price' && (balance > 0 || funded)) balance = price;
+    // Its day need not be one interest is due on: the terms can have changed since.
+    if (entry.standsIn) pending = 0;
     if (balance < 0.005 && (type === 'sell' || type === 'move')) {
       balance = 0;
+      funded = false;
       pending = 0;
     }
   };
