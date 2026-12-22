@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { ClayIcon, type ClayIconName, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -27,11 +27,14 @@ export const InsightSubTabs = React.memo(function InsightSubTabsImpl({
   selectedValue,
   onSelect,
   accessibilityLabel,
+  selectedTabRef,
 }: {
   options: readonly InsightSubTabOption[];
   selectedValue: string;
   onSelect: (value: string) => void;
   accessibilityLabel?: string;
+  /** The selected tab, for a page that moves screen reader focus to it. */
+  selectedTabRef?: React.Ref<ViewInstance>;
 }) {
   const themeColors = useThemeColors();
   return (
@@ -48,6 +51,7 @@ export const InsightSubTabs = React.memo(function InsightSubTabsImpl({
         return (
           <Pressable
             key={option.value}
+            ref={isSelected ? selectedTabRef : undefined}
             onPress={() => onSelect(option.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}

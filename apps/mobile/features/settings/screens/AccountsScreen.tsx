@@ -4796,6 +4796,7 @@ export function AccountsScreen({
                 icon: gainRatio < 0 ? ArrowDownRight : ArrowUpRight,
                 text: formatGainRatio(gainRatio),
                 tone: gainRatio === 0 ? 'muted' : gainRatio < 0 ? 'error' : 'success',
+                accessibilityLabel: `${I18n.t('investments.gain')}, ${formatGainRatio(gainRatio)}`,
               },
             ]
       }

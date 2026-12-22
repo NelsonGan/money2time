@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
 import { AddIconButton } from '~/components/ui/AddIconButton';
@@ -113,6 +113,8 @@ export function AssetsTab({
   const insets = useStableSafeAreaInsets();
   const [tab, setTab] = useState<AssetsTabName>('accounts');
   const { resetMinimize } = useBottomNavMinimize();
+  const selectedTabRefs = useRef<Partial<Record<AssetsTabName, ViewInstance | null>>>({});
+  const tabPressedRef = useRef(false);
   const handleTabChange = useCallback(
     (nextTab: AssetsTabName) => {
       resetMinimize();
@@ -127,6 +129,17 @@ export function AssetsTab({
       handleTabChange(consumeInvestmentsRequest() ? 'investments' : 'accounts');
     }
   }, [handleTabChange, resetToAccountsToken]);
+
+  useEffect(() => {
+    // The tab just pressed is in the pane that is now hidden, so a screen
+    // reader is moved to the same tab on the page that took its place.
+    if (!tabPressedRef.current) return;
+    tabPressedRef.current = false;
+    void AccessibilityInfo.isScreenReaderEnabled().then((enabled) => {
+      const selectedTab = selectedTabRefs.current[tab];
+      if (enabled && selectedTab) AccessibilityInfo.sendAccessibilityEvent(selectedTab, 'focus');
+    });
+  }, [tab]);
 
   const topInset = insets.top;
   const tabs: (InsightSubTabOption & { value: AssetsTabName })[] = [
@@ -175,9 +188,13 @@ export function AssetsTab({
       <InsightSubTabs
         options={tabs}
         selectedValue={pane}
+        selectedTabRef={(node) => {
+          selectedTabRefs.current[pane] = node;
+        }}
         onSelect={(next) => {
           if (next === pane) return;
           void triggerHaptic('selection');
+          tabPressedRef.current = true;
           handleTabChange(next as AssetsTabName);
         }}
       />

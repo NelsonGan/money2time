@@ -6,6 +6,7 @@ import { useContentFrame } from '~/components/layout/ContentFrame';
 import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { fitFontSize } from '~/features/items/lib/fitFontSize';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -71,12 +72,15 @@ export function AssetsHeader({
   const { settings, cycleAmountMask } = useApp();
   const themeColors = useThemeColors();
   const { width: frameWidth, onFold = false } = useContentFrame();
+  const { contentWidth: pageWidth } = useDeviceLayout();
   const { maxWidth } = useWideTabColumns();
 
   // The open Duo folds through the middle of the page, so the figure takes
   // the left half and the tabs the right one.
   const split = onFold;
-  const contentWidth = Math.min(frameWidth, maxWidth ?? frameWidth) - PAGE_PADDING * 2;
+  // With no wide layout, a tablet still keeps the page to its readable column.
+  const contentWidth =
+    (maxWidth != null ? Math.min(frameWidth, maxWidth) : pageWidth) - PAGE_PADDING * 2;
   const rowWidth = split ? contentWidth / 2 - FOLD_INSET : contentWidth;
   const figureWidth = rowWidth - (chrome ? (SIDE_WIDTH + SIDE_GAP) * 2 : 0) - (timeValue ? 26 : 0);
   // What the eye, the glyphs and the gaps leave for the line of detail.
