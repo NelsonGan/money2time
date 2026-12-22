@@ -29,6 +29,7 @@ describe('overviewOf', () => {
     expect(overviewOf(both, 'MYR', convert)).toEqual({
       currency: 'MYR',
       balance: 1500,
+      invested: 1000,
       gain: 400,
       gainRatio: 0.4,
       slices: [

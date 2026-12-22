@@ -29,7 +29,7 @@ export function InvestmentSummary({
   const investmentMoney = useInvestmentMoney();
   const themeColors = useThemeColors();
   const opens = overview.slices.some(({ kind }) => kind !== 'cash');
-  const { currency, balance, gain, gainRatio, slices } = overview;
+  const { currency, balance, invested, gain, gainRatio, slices } = overview;
   const money = (amount: number, showSign = false) =>
     hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
   return (
@@ -56,8 +56,11 @@ export function InvestmentSummary({
         </Text>
         {/* Hidden balances hide whether they are up or down, too. */}
         {hideBalances || (gain === 0 && gainRatio === null) ? null : (
-          <View className="mt-2.5">
+          <View className="mt-2.5 flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
             <GainPill amount={money(gain, true)} ratio={gainRatio} />
+            <Text variant="caption" tone="muted">
+              {I18n.t('investments.invested')} {money(invested)}
+            </Text>
           </View>
         )}
         {slices.length > 0 ? (
