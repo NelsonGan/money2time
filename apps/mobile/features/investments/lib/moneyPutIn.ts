@@ -93,7 +93,7 @@ export function movedUnits(
  * price that day, or the one that came along. With neither they joined more of the
  * same, whose own price was the fresher one. What they cost is the last resort.
  */
-function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[]): number {
+export function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[]): number {
   const units = Math.abs(entry.quantity);
   if (holding.unit === 'value') return normalizeMoneyAmount(units);
   const known =

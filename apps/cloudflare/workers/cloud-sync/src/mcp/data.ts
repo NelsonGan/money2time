@@ -729,16 +729,17 @@ async function investmentHistory(
   const broken = read(after).find((holding) =>
     [...position(holding).short].some(([id, by]) => by > (missing.get(id) ?? 0) * (1 + 1e-9)),
   );
-  // Its trades are amounts at a price of 1, or 0 for money it was given.
+  // Its trades are amounts at a price of 1, or 0 for money it was given, which cost nothing.
+  const given = (row: Row) => row.price === 0 && row.cash_amount == null && !row.fee;
   const wrong = lines.find(
     (line) =>
       line.op !== 'delete' &&
       line.after &&
       holdings.get(line.after.holding_id)?.unit === 'value' &&
-      touches(line, 'type', 'price', 'quantity', 'holding_id') &&
+      touches(line, 'type', 'price', 'quantity', 'holding_id', 'cash_amount', 'fee') &&
       (line.after.type === 'split' ||
         (line.after.type === 'sell' && line.after.price !== 1) ||
-        (line.after.type === 'buy' && line.after.price !== 1 && line.after.price !== 0)),
+        (line.after.type === 'buy' && line.after.price !== 1 && !given(line.after))),
   );
   return {
     short: broken ? JSON.stringify(broken.name) : null,

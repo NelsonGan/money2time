@@ -3617,6 +3617,8 @@ test('something tracked by its worth is bought and sold in money, not units', as
   await refused(line('one', { quantity: 1, price: 5000 }));
   assert.equal(await save(line('in', {})), 'applied');
   assert.equal(await save(line('gift', { quantity: 10, price: 0 })), 'applied');
+  // Money that was paid is not a gift.
+  await refused(line('paid', { price: 0, cash_amount: -5000 }));
   await refused(line('out', { type: 'sell', quantity: 1, price: 100 }));
   await refused(line('split', { type: 'split', quantity: 10, price: 1 }));
   const { rev } = (await call('read_rows', { table: 'investment_entries', where: { id: 'in' } }))

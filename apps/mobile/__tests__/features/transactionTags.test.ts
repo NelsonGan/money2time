@@ -196,5 +196,16 @@ describe('transaction tags', () => {
     expect(ids('#trip #work')).toEqual(['details']);
     expect(ids('#5')).toEqual(['room']);
     expect(ids('room #5')).toEqual(['room']);
+
+    // The # can sit in the middle, letter by letter as well as pasted.
+    const titles = [row('bali', 'Hotel #Trip Bali', null), row('other', 'Hotel Bali', '#trip')];
+    const typing = createCalendarSearch(titles);
+    const typed = 'hotel #trip bali';
+    for (let end = 1; end <= typed.length; end += 1) {
+      const query = typed.slice(0, end);
+      expect(typing(query)).toEqual(createCalendarSearch(titles)(query));
+    }
+    expect(typing(typed).map(({ id }) => id)).toEqual(['bali', 'other']);
+    expect(typing('trip bali').map(({ id }) => id)).toEqual(['bali']);
   });
 });
