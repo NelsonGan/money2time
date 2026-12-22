@@ -1371,6 +1371,7 @@
         "holdings": "持仓",
         "invested": "投入",
         "gain": "收益",
+        "heatmap": "热力图",
         "cash": "现金",
         "kinds": {
           "stock": "股票",

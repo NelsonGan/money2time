@@ -76,7 +76,7 @@ export function AddInvestmentScreen({
         {/* As wide where there is none, so the tickers line up. */}
         <View
           accessible={item.tracked}
-          accessibilityLabel={item.tracked ? String(I18n.t('investments.auto_price')) : undefined}
+          accessibilityLabel={item.tracked ? String(I18n.t('investments.market_price')) : undefined}
           className={cn(
             'h-6 w-6 items-center justify-center rounded-full',
             item.tracked && 'bg-primary/10',

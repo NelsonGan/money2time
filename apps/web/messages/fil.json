@@ -1371,6 +1371,7 @@
         "holdings": "Mga hawak",
         "invested": "Ipinuhunan",
         "gain": "Kita",
+        "heatmap": "Heatmap",
         "cash": "Cash",
         "kinds": {
           "stock": "Mga stock",

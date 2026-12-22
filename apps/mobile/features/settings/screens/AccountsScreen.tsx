@@ -3594,6 +3594,7 @@ interface AccountsScreenProps {
   /** The Investments tab: only those accounts, under what they come to. */
   investmentsOnly?: boolean;
   onUpdatePrices?: () => void;
+  onOpenInvestmentInsights?: () => void;
 }
 
 export function AccountsScreen({
@@ -3616,6 +3617,7 @@ export function AccountsScreen({
   hideOverviewHeader = false,
   investmentsOnly = false,
   onUpdatePrices,
+  onOpenInvestmentInsights,
 }: AccountsScreenProps = {}) {
   const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
@@ -5001,6 +5003,7 @@ export function AccountsScreen({
           overview={investmentsOverview}
           hideBalances={hideAccountBalances}
           onUpdatePrices={() => onUpdatePrices?.()}
+          onOpenInsights={() => onOpenInvestmentInsights?.()}
         />
       </View>
     );

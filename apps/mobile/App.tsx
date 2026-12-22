@@ -127,6 +127,7 @@ import {
   InvestmentDetailScreen,
   InvestmentEditorScreen,
   InvestmentEntryScreen,
+  InvestmentInsightsScreen,
   InvestmentMoveScreen,
   InvestmentPayoutScreen,
   InvestmentSettingsScreen,
@@ -1134,6 +1135,10 @@ function MainShellScreen({
     [navigation],
   );
   const openUpdateAllPrices = useCallback(() => navigation.navigate('UpdatePrices'), [navigation]);
+  const openInvestmentInsights = useCallback(
+    () => navigation.navigate('InvestmentInsights'),
+    [navigation],
+  );
   const openPayCreditCard = useCallback(
     (payAccountId: string) => {
       navigation.navigate('PayCreditCard', { accountId: payAccountId });
@@ -1188,9 +1193,16 @@ function MainShellScreen({
         onOpenAccount={openAccountDetail}
         onOpenAccountEditor={openAccountEditor}
         onUpdatePrices={openUpdateAllPrices}
+        onOpenInvestmentInsights={openInvestmentInsights}
       />
     ),
-    [accountsScrollTopToken, openAccountDetail, openAccountEditor, openUpdateAllPrices],
+    [
+      accountsScrollTopToken,
+      openAccountDetail,
+      openAccountEditor,
+      openInvestmentInsights,
+      openUpdateAllPrices,
+    ],
   );
   const openCategoryEditor = useCallback(
     (params?: { categoryId?: string; parentId?: string; type?: CategoryType }) => {
@@ -2270,7 +2282,21 @@ function InvestmentAccountRouteScreen({
       onAddInvestment={() => navigation.navigate('AddInvestment', { accountId })}
       onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
       onUpdatePrices={() => navigation.navigate('UpdatePrices', { accountId })}
+      onOpenInsights={() => navigation.navigate('InvestmentInsights', { accountId })}
       onOpenCash={() => navigation.navigate('AccountDetail', { accountId })}
+    />
+  );
+}
+
+function InvestmentInsightsRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentInsights'>) {
+  return (
+    <InvestmentInsightsScreen
+      accountId={route.params?.accountId}
+      onClose={() => navigation.goBack()}
+      onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
     />
   );
 }
@@ -3702,6 +3728,7 @@ function AppContent() {
             <RootStack.Screen name="GoalDetail" component={GoalDetailRouteScreen} />
             <RootStack.Screen name="GoalEditor" component={GoalEditorRouteScreen} />
             <RootStack.Screen name="InvestmentAccount" component={InvestmentAccountRouteScreen} />
+            <RootStack.Screen name="InvestmentInsights" component={InvestmentInsightsRouteScreen} />
             <RootStack.Screen name="AddInvestment" component={AddInvestmentRouteScreen} />
             <RootStack.Screen name="InvestmentEditor" component={InvestmentEditorRouteScreen} />
             <RootStack.Screen name="InvestmentDetail" component={InvestmentDetailRouteScreen} />

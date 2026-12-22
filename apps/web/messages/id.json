@@ -1371,6 +1371,7 @@
         "holdings": "Kepemilikan",
         "invested": "Diinvestasikan",
         "gain": "Keuntungan",
+        "heatmap": "Heatmap",
         "cash": "Kas",
         "kinds": {
           "stock": "Saham",

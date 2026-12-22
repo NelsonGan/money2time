@@ -370,7 +370,7 @@ export function InvestmentDetailScreen({
                   {I18n.t(label)}
                 </Text>
                 {fetched ? (
-                  <View accessible accessibilityLabel={String(I18n.t('investments.auto_price'))}>
+                  <View accessible accessibilityLabel={String(I18n.t('investments.market_price'))}>
                     <RefreshCw size={11} strokeWidth={2.5} color={themeColors.textMuted} />
                   </View>
                 ) : null}
@@ -383,6 +383,7 @@ export function InvestmentDetailScreen({
         </View>
 
         <EarnedRows
+          holding={holding}
           income={position.income}
           realisedGain={position.realisedGain}
           money={(amount) => money(amount, holding.currency, true)}

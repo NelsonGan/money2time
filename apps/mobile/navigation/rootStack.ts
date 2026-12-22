@@ -89,6 +89,8 @@ export type RootStackParamList = {
   GoalDetail: { accountId: string };
   /** An investment account: its holdings. Its cash movements stay on AccountDetail. */
   InvestmentAccount: { accountId: string };
+  /** How investments have done: one portfolio's, or all of them. */
+  InvestmentInsights: { accountId?: string } | undefined;
   /**
    * Pick what to add; InvestmentEditor then asks how much of it. With no
    * `accountId` it becomes an account of its own, in `accountGroup`.

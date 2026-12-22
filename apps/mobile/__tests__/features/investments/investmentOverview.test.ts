@@ -17,7 +17,7 @@ const view = (
     holdings: [
       { holding: { kind: 'stock', assetId: 'stock/apple' }, live, position: { quantity }, value },
     ],
-    totals: { gain: value - invested, invested, income: 10, realisedGain: 5 },
+    totals: { gain: value - invested, invested },
     cash,
     balance: value + cash,
     oldestPriceDate,
@@ -31,8 +31,6 @@ describe('overviewOf', () => {
       balance: 1500,
       gain: 400,
       gainRatio: 0.4,
-      income: 50,
-      realisedGain: 25,
       slices: [
         { kind: 'stock', value: 1400, ratio: 1400 / 1500 },
         { kind: 'cash', value: 100, ratio: 100 / 1500 },

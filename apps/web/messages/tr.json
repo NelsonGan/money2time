@@ -1371,6 +1371,7 @@
         "holdings": "Varlıklar",
         "invested": "Yatırılan",
         "gain": "Kazanç",
+        "heatmap": "Isı haritası",
         "cash": "Nakit",
         "kinds": {
           "stock": "Hisseler",

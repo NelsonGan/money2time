@@ -1371,6 +1371,7 @@
         "holdings": "보유 자산",
         "invested": "투자 원금",
         "gain": "수익",
+        "heatmap": "히트맵",
         "cash": "현금",
         "kinds": {
           "stock": "주식",

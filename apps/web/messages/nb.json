@@ -1371,6 +1371,7 @@
         "holdings": "Beholdning",
         "invested": "Investert",
         "gain": "Gevinst",
+        "heatmap": "Varmekart",
         "cash": "Kontanter",
         "kinds": {
           "stock": "Aksjer",

@@ -227,7 +227,7 @@ export function UpdatePricesScreen({
           {automatic.length > 0 ? (
             <View>
               <Text variant="label" tone="muted" className="mb-2 px-1">
-                {I18n.t('investments.auto_prices')}
+                {I18n.t('investments.market_prices')}
               </Text>
               <View className="rounded-[20px] border border-border/40 bg-card">
                 {automatic.map(({ holding, position }, index) => (

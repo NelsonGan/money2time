@@ -1371,6 +1371,7 @@
         "holdings": "Innehav",
         "invested": "Investerat",
         "gain": "Vinst",
+        "heatmap": "Värmekarta",
         "cash": "Kontanter",
         "kinds": {
           "stock": "Aktier",

@@ -1371,6 +1371,7 @@
         "holdings": "Positions",
         "invested": "Investi",
         "gain": "Gain",
+        "heatmap": "Carte thermique",
         "cash": "Liquidités",
         "kinds": {
           "stock": "Actions",

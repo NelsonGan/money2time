@@ -2,24 +2,25 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { CategoryEmoji, Text } from '~/components/ui';
+import { paidOutName } from '~/features/investments/lib/payouts';
 import { I18n } from '~/lib/i18n';
+import type { InvestmentHolding } from '~/types';
 
-/** What investments paid out, and what was gained by selling: shown only once there is any. */
+/** What an investment paid out, and what was gained by selling it: shown only once there is any. */
 export function EarnedRows({
+  holding,
   income,
   realisedGain,
   money,
-  hidden = false,
 }: {
+  holding: Pick<InvestmentHolding, 'kind' | 'unit'>;
   income: number;
   realisedGain: number;
-  /** An amount with its sign, or masked. */
+  /** An amount with its sign. */
   money: (amount: number) => string;
-  /** Hidden amounts hide whether they are up or down, too. */
-  hidden?: boolean;
 }) {
   const rows = [
-    { label: 'insights.filters.income', icon: 'coins', amount: income },
+    { label: `investments.payout.${paidOutName(holding)}`, icon: 'coins', amount: income },
     { label: 'investments.realised', icon: 'investment-chart', amount: realisedGain },
   ].filter(({ amount }) => amount !== 0);
   if (rows.length === 0) return null;
@@ -36,10 +37,7 @@ export function EarnedRows({
           <Text variant="bodyStrong" className="flex-1" numberOfLines={1}>
             {I18n.t(label)}
           </Text>
-          <Text
-            variant="mono"
-            className={hidden ? undefined : amount > 0 ? 'text-success' : 'text-destructive'}
-          >
+          <Text variant="mono" className={amount > 0 ? 'text-success' : 'text-destructive'}>
             {money(amount)}
           </Text>
         </View>

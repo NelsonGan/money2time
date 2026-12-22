@@ -18,7 +18,7 @@ export function AutoPriceRow({
   onChange: (value: boolean) => void;
 }) {
   const themeColors = useThemeColors();
-  const label = String(I18n.t('investments.auto_price'));
+  const label = String(I18n.t('investments.market_price'));
   return (
     <View className="flex-row items-center gap-3 rounded-[20px] border border-border/40 bg-card px-4 py-3">
       <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">

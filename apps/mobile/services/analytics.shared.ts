@@ -269,6 +269,7 @@ export const GA4_ONLY_EVENTS = {
   INVESTMENT_TRADED: 'Investment Traded',
   INVESTMENT_PRICES_UPDATED: 'Investment Prices Updated',
   INVESTMENT_PRICING_CHANGED: 'Investment Pricing Changed',
+  INVESTMENT_INSIGHTS_OPENED: 'Investment Insights Opened',
 
   // Categories
   CATEGORY_CREATED: 'Category Created',

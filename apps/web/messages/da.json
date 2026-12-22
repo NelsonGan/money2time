@@ -1371,6 +1371,7 @@
         "holdings": "Beholdning",
         "invested": "Investeret",
         "gain": "Gevinst",
+        "heatmap": "Heatmap",
         "cash": "Kontanter",
         "kinds": {
           "stock": "Aktier",

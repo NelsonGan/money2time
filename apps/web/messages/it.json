@@ -1371,6 +1371,7 @@
         "holdings": "Posizioni",
         "invested": "Investito",
         "gain": "Guadagno",
+        "heatmap": "Mappa termica",
         "cash": "Liquidità",
         "kinds": {
           "stock": "Azioni",

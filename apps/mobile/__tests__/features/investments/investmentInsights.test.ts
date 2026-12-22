@@ -1,0 +1,137 @@
+import type { InvestmentAccountView } from '~/features/investments/hooks/useInvestmentAccounts';
+import {
+  daysOf,
+  firstOwned,
+  payoutsOver,
+  resultsOver,
+  worthOnDays,
+} from '~/features/investments/lib/investmentInsights';
+import { treemap } from '~/features/investments/lib/treemap';
+
+const convert = (amount: number, from: string, to: string) =>
+  Math.round((from === to ? amount : from === 'USD' ? amount * 4 : amount / 4) * 100) / 100;
+
+let seq = 0;
+const entry = (type: string, date: string, quantity: number, price: number, fee = 0) => ({
+  id: `e${(seq += 1)}`,
+  type,
+  date,
+  quantity,
+  price,
+  fee,
+  cashAmount: null,
+  moveIncome: null,
+  createdAt: `${date}T0${seq % 10}:00:00Z`,
+});
+const view = (name: string, kind: string, currency: string, entries: object[]) =>
+  ({
+    account: { id: name, currency: 'MYR' },
+    holdings: [
+      { holding: { id: name, name, kind, unit: 'share', currency, accountId: name }, entries },
+    ],
+  }) as unknown as InvestmentAccountView;
+
+const apple = view('apple', 'stock', 'USD', [
+  entry('buy', '2026-01-10', 10, 100),
+  entry('price', '2026-06-01', 0, 120),
+  entry('dividend', '2026-08-14', 0, 5),
+  entry('buy', '2026-09-01', 10, 130, 10),
+  entry('price', '2026-12-01', 0, 150),
+]);
+const gold = view('gold', 'metal', 'MYR', [
+  entry('buy', '2026-03-01', 10, 500),
+  entry('sell', '2026-10-01', 10, 450),
+]);
+const both = [apple, gold];
+const year = { from: '2026-01-10', to: '2026-12-22' };
+
+describe('investment insights', () => {
+  it('draws from the first day to the last, evenly', () => {
+    expect(firstOwned(both)).toBe('2026-01-10');
+    expect(firstOwned([])).toBeNull();
+    const days = daysOf(year);
+    expect(days).toHaveLength(13);
+    expect([days[0], days.at(-1)]).toEqual([year.from, year.to]);
+    expect(daysOf({ from: '2026-12-20', to: '2026-12-22' })).toEqual([
+      '2026-12-20',
+      '2026-12-21',
+      '2026-12-22',
+    ]);
+    expect(daysOf({ from: '2026-12-22', to: '2026-12-22' })).toEqual(['2026-12-22']);
+  });
+
+  it('knows what was held on a day, by kind and against its cost', () => {
+    expect(worthOnDays(both, ['2026-01-09', '2026-06-02', '2026-12-22'], 'MYR', convert)).toEqual([
+      { day: '2026-01-09', worth: 0, invested: 0, byKind: { stock: 0, metal: 0 } },
+      { day: '2026-06-02', worth: 9800, invested: 9000, byKind: { stock: 4800, metal: 5000 } },
+      { day: '2026-12-22', worth: 12000, invested: 9240, byKind: { stock: 12000, metal: 0 } },
+    ]);
+  });
+
+  it('counts price, payouts and sales, over all the money put in', () => {
+    const results = resultsOver(both, year, 'MYR', convert);
+    expect(results.map(({ holding, worth, made }) => [holding.id, worth, made])).toEqual([
+      ['apple', 12000, 2780],
+      ['gold', 0, -500],
+    ]);
+    expect(results[0]!.ratio).toBeCloseTo(2780 / 9240, 6);
+    expect(results[1]!.ratio).toBeCloseTo(-0.1, 6);
+  });
+
+  it('measures only what happened in the period', () => {
+    const [first, ...rest] = resultsOver(
+      both,
+      { from: '2026-06-30', to: '2026-12-22' },
+      'MYR',
+      convert,
+    );
+    // 4,800 at the start and 5,240 put in came to 12,000 and a 20 dividend.
+    expect(first!.made).toBe(1980);
+    expect(first!.ratio).toBeCloseTo(1980 / 10040, 6);
+    expect(rest.map(({ made }) => made)).toEqual([-500]);
+    // Sold by then, gold is no part of November.
+    const november = { from: '2026-11-01', to: '2026-11-30' };
+    expect(resultsOver(both, november, 'MYR', convert).map(({ holding }) => holding.id)).toEqual([
+      'apple',
+    ]);
+    // Bought later than the period ends.
+    expect(resultsOver([gold], { from: '2026-01-01', to: '2026-02-01' }, 'MYR', convert)).toEqual(
+      [],
+    );
+  });
+
+  it('tells payouts by month, and by year when there are more', () => {
+    const recent = payoutsOver(both, { from: '2026-07-01', to: '2026-09-30' }, 'MYR', convert);
+    expect(recent).toEqual({
+      total: 20,
+      bars: [
+        { key: '2026-07', amount: 0 },
+        { key: '2026-08', amount: 20 },
+        { key: '2026-09', amount: 0 },
+      ],
+    });
+    const long = payoutsOver(both, { from: '2024-11-01', to: '2026-12-22' }, 'MYR', convert);
+    expect(long.bars.map(({ key }) => key)).toEqual(['2024', '2025', '2026']);
+    expect(payoutsOver([gold], year, 'MYR', convert)).toEqual({ total: 0, bars: [] });
+  });
+});
+
+describe('the heatmap', () => {
+  it('fills its rectangle, each tile as big as its share', () => {
+    const values = [64.6, 36, 9.8, 8.3, 7.3, 3.3];
+    const rects = treemap(values, 340, 260);
+    const total = values.reduce((sum, value) => sum + value, 0);
+    rects.forEach(({ x, y, width, height }, index) => {
+      expect(width * height).toBeCloseTo((values[index]! / total) * 340 * 260, 4);
+      expect(x + width).toBeLessThanOrEqual(340.0001);
+      expect(y + height).toBeLessThanOrEqual(260.0001);
+      expect(Math.max(width / height, height / width)).toBeLessThan(6);
+    });
+  });
+
+  it('has nothing to draw without worth or room', () => {
+    expect(treemap([], 100, 100)).toEqual([]);
+    expect(treemap([1], 0, 100)).toEqual([]);
+    expect(treemap([5], 100, 50)).toEqual([{ x: 0, y: 0, width: 100, height: 50 }]);
+  });
+});

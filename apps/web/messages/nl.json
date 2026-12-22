@@ -1371,6 +1371,7 @@
         "holdings": "Posities",
         "invested": "Geïnvesteerd",
         "gain": "Winst",
+        "heatmap": "Heatmap",
         "cash": "Contant",
         "kinds": {
           "stock": "Aandelen",

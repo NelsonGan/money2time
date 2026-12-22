@@ -1371,6 +1371,7 @@
         "holdings": "Bestände",
         "invested": "Investiert",
         "gain": "Gewinn",
+        "heatmap": "Heatmap",
         "cash": "Guthaben",
         "kinds": {
           "stock": "Aktien",

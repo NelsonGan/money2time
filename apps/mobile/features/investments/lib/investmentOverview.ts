@@ -10,8 +10,6 @@ export interface InvestmentOverview {
   balance: number;
   gain: number;
   gainRatio: number | null;
-  income: number;
-  realisedGain: number;
   slices: AllocationSlice[];
   /** Whether there are prices to type, and the most out of date of them. */
   hasPrices: boolean;
@@ -44,8 +42,6 @@ export function overviewOf(
     balance: sum(({ balance }) => balance),
     gain,
     gainRatio: invested > 0 ? gain / invested : null,
-    income: sum(({ totals }) => totals.income),
-    realisedGain: sum(({ totals }) => totals.realisedGain),
     slices: allocationOf(
       views.flatMap(({ account, holdings }) =>
         holdings.map(({ holding, value }) => ({

@@ -38,6 +38,7 @@ interface InvestmentAccountScreenProps {
   onAddInvestment: () => void;
   onOpenHolding: (holdingId: string) => void;
   onUpdatePrices: () => void;
+  onOpenInsights: () => void;
   /** The account's own transactions: what moved its cash. */
   onOpenCash: () => void;
 }
@@ -50,6 +51,7 @@ export function InvestmentAccountScreen({
   onAddInvestment,
   onOpenHolding,
   onUpdatePrices,
+  onOpenInsights,
   onOpenCash,
 }: InvestmentAccountScreenProps) {
   const { isLoading } = useApp();
@@ -110,7 +112,11 @@ export function InvestmentAccountScreen({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <InvestmentSummary overview={overview} onUpdatePrices={onUpdatePrices} />
+        <InvestmentSummary
+          overview={overview}
+          onUpdatePrices={onUpdatePrices}
+          onOpenInsights={onOpenInsights}
+        />
 
         {holdings.length === 0 ? (
           <EmptyState

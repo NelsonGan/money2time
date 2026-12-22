@@ -468,9 +468,6 @@ export interface InvestmentTotals {
   /** What is still held is worth, and has paid out, over what it cost. */
   gain: number;
   gainRatio: number | null;
-  /** Everything paid out, and every gain taken by selling, whether still held or not. */
-  income: number;
-  realisedGain: number;
   /** What the trades did to the cash its transactions add up to. */
   cashDelta: number;
 }
@@ -490,8 +487,6 @@ export function investmentTotals(
   let value = 0;
   let invested = 0;
   let incomeHeld = 0;
-  let income = 0;
-  let realisedGain = 0;
   let cashDelta = 0;
   for (const holding of holdings) {
     if (holding.accountId !== account.id) continue;
@@ -504,8 +499,6 @@ export function investmentTotals(
     value += here(position.value);
     invested += here(position.invested);
     incomeHeld += here(position.incomeHeld);
-    income += here(position.income);
-    realisedGain += here(position.realisedGain);
     cashDelta += position.cashDelta;
   }
   value = normalizeMoneyAmount(value);
@@ -516,8 +509,6 @@ export function investmentTotals(
     invested,
     gain,
     gainRatio: invested > 0 ? gain / invested : null,
-    income: normalizeMoneyAmount(income),
-    realisedGain: normalizeMoneyAmount(realisedGain),
     cashDelta,
   };
 }

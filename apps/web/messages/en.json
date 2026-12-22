@@ -1371,6 +1371,7 @@
         "holdings": "Holdings",
         "invested": "Invested",
         "gain": "Gain",
+        "heatmap": "Heatmap",
         "cash": "Cash",
         "kinds": {
           "stock": "Stocks",

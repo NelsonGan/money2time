@@ -544,8 +544,6 @@ describe('investmentTotals', () => {
     expect(investmentTotals(account, holdings, entries, convert)).toEqual({
       value: 5200,
       invested: 4800,
-      income: 0,
-      realisedGain: 0,
       gain: 400,
       gainRatio: 400 / 4800,
       cashDelta: -800,

@@ -1371,6 +1371,7 @@
         "holdings": "保有資産",
         "invested": "投資額",
         "gain": "損益",
+        "heatmap": "ヒートマップ",
         "cash": "現金",
         "kinds": {
           "stock": "株式",

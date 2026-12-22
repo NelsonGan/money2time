@@ -59,7 +59,7 @@ export function PricesRow({
         </Pressable>
       ) : (
         <Text variant="bodyStrong" className="min-w-0 flex-1" numberOfLines={1}>
-          {I18n.t('investments.auto_prices')}
+          {I18n.t('investments.market_prices')}
         </Text>
       )}
       {newest ? (
@@ -80,7 +80,7 @@ export function PricesRow({
             <RefreshCw size={12} strokeWidth={2.5} color={themeColors.textMuted} />
           )}
           <Text variant="caption" tone="muted" numberOfLines={1}>
-            {hasPrices ? I18n.t('investments.auto_at', { when }) : when}
+            {when}
           </Text>
         </Pressable>
       ) : null}
