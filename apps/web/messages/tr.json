@@ -1373,6 +1373,7 @@
         "gain": "Kazanç",
         "heatmap": "Isı haritası",
         "cash": "Nakit",
+        "nextContribution": "Sonraki katkı: {amount}, {date}",
         "kinds": {
           "stock": "Hisseler",
           "etf": "ETF'ler",

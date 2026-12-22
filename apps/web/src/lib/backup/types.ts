@@ -77,6 +77,9 @@ export type InvestmentHoldingRow = Row & {
   /** The listed asset it was picked as (`stock/apple`), and `auto` when it follows that asset's market price. */
   asset_id?: string | null;
   price_source?: "manual" | "auto" | (string & {}) | null;
+  /** Money put in by itself: how much, and the day of the next. Null for none, absent from an older app. */
+  repeat_amount?: number | null;
+  repeat_next_date?: string | null;
 };
 
 /** What a followed asset was worth on a day, as the phone downloaded it. */

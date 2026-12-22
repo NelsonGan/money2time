@@ -51,6 +51,8 @@ export interface InvestmentPayoutDraft {
   /** The account that received it, as income; null when it is not tracked. */
   moneyAccountId: string | null;
   categoryId: string | null;
+  /** It stayed in the investment, as EPF credits its dividend: no income, and worth more. */
+  keptIn: boolean;
   /** Units bought with it at once, from the investment account's own cash; null when it was paid out. */
   reinvestedUnits: number | null;
 }

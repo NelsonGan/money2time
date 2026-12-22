@@ -1373,6 +1373,7 @@
         "gain": "收益",
         "heatmap": "热力图",
         "cash": "现金",
+        "nextContribution": "下次投入: {amount}, {date}",
         "kinds": {
           "stock": "股票",
           "etf": "ETF",

@@ -16,10 +16,7 @@ import {
 import { INVESTMENT_ASSETS, INVESTMENT_KIND_UNITS } from '~/constants/investmentAssets';
 import { useApp } from '~/context/AppContext';
 import { AutoPriceRow } from '~/features/investments/components/AutoPriceRow';
-import {
-  MoneyAccountField,
-  PastDateField,
-} from '~/features/investments/components/InvestmentFields';
+import { MoneyAccountField, DayField } from '~/features/investments/components/InvestmentFields';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import {
   KEYBOARD_FOOTER_OFFSET,
@@ -462,7 +459,7 @@ function EditorForm({
                     : worth.trim()) || '0.00'
                 }
               />
-              <PastDateField value={date} onChange={setDate} />
+              <DayField value={date} onChange={setDate} />
               <MoneyAccountField
                 account={account}
                 currency={currency}

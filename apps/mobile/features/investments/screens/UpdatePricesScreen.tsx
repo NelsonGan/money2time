@@ -12,7 +12,7 @@ import {
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { GainPill } from '~/features/investments/components/GainPill';
-import { PastDateField } from '~/features/investments/components/InvestmentFields';
+import { DayField } from '~/features/investments/components/InvestmentFields';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import {
   KEYBOARD_FOOTER_OFFSET,
@@ -169,7 +169,7 @@ export function UpdatePricesScreen({
         contentContainerStyle={SCROLL_CONTENT}
       >
         <View className="gap-5">
-          <PastDateField value={date} onChange={setDate} />
+          <DayField value={date} onChange={setDate} />
           {held
             .filter(({ live }) => !live)
             .map((item) => {

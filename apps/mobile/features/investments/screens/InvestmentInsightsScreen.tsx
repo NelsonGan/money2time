@@ -14,7 +14,7 @@ import { useApp } from '~/context/AppContext';
 import { InsightCard } from '~/features/insights/components/InsightCard';
 import { GainBars } from '~/features/investments/components/GainBars';
 import { HoldingsHeatmap } from '~/features/investments/components/HoldingsHeatmap';
-import { PastDateField } from '~/features/investments/components/InvestmentFields';
+import { DayField } from '~/features/investments/components/InvestmentFields';
 import { PayoutBars } from '~/features/investments/components/PayoutBars';
 import { Segments } from '~/features/investments/components/Segments';
 import { WorthCard } from '~/features/investments/components/WorthCard';
@@ -179,7 +179,7 @@ export function InvestmentInsightsScreen({
           <View className="flex-row gap-3">
             {(['from', 'to'] as const).map((end) => (
               <View key={end} className="flex-1">
-                <PastDateField
+                <DayField
                   label={String(I18n.t(end === 'from' ? 'albums.start_date' : 'albums.end_date'))}
                   value={period[end]}
                   onChange={(day) => {

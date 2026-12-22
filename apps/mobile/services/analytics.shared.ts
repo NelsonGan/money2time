@@ -267,6 +267,7 @@ export const GA4_ONLY_EVENTS = {
   // Investment accounts
   INVESTMENT_ADDED: 'Investment Added',
   INVESTMENT_TRADED: 'Investment Traded',
+  INVESTMENT_CONTRIBUTION_SAVED: 'Investment Contribution Saved',
   INVESTMENT_PRICES_UPDATED: 'Investment Prices Updated',
   INVESTMENT_PRICING_CHANGED: 'Investment Pricing Changed',
   INVESTMENT_INSIGHTS_OPENED: 'Investment Insights Opened',

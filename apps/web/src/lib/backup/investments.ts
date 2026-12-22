@@ -31,10 +31,14 @@ function inOrder(entries: readonly InvestmentEntryRow[]) {
   return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));
 }
 
+/** Money paid out that stayed where it was, as EPF credits its dividend: the line has it as its quantity too. */
+const keptIn = ({ type, quantity }: InvestmentEntryRow) => type === "dividend" && (quantity ?? 0) > 0;
+
 /**
  * With no unit to count (`unit: "value"`), a holding is money: trades move
  * amounts at a price of 1, and a price is the whole of what it was worth. What
- * it pays out (`dividend`, all of it in `price`) counts in the gain; a `split`
+ * it pays out (`dividend`, all of it in `price`) counts in the gain, as part of
+ * the worth when it is kept in (`keptIn`); a `split`
  * turns every `price` units into `quantity`; units that `move` take their cost
  * and what they had paid out (`move_income`) with them. A kind of line from a newer app changes nothing.
  */
@@ -69,7 +73,8 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
       release(units);
     } else if (entry.type === "dividend") {
       income += entry.price;
-      if (quantity > 0) incomeHeld += entry.price;
+      if (byWorth && keptIn(entry)) quantity += units;
+      else if (quantity > 0) incomeHeld += entry.price;
     } else if (entry.type === "split") {
       if (units > 0 && entry.price > 0) {
         quantity = (quantity * units) / entry.price;
@@ -87,7 +92,7 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
     }
     // Units got for nothing (a bonus share) say nothing about what one is worth.
     // Until a price is known, what the units cost stands in for one.
-    const says = entry.type === "price" || entry.type === "sell" || (entry.type === "buy" && entry.price > 0);
+    const says = entry.type === "price" || entry.type === "sell" || (entry.type === "buy" && entry.price > 0) || keptIn(entry);
     if (says || (priceDate === null && (entry.type === "buy" || entry.type === "move"))) {
       price = byWorth ? 1 : entry.price;
       priceDate = entry.date;
@@ -109,6 +114,8 @@ export type InvestmentHolding = {
   logoId: string | null;
   currency: string;
   solo: boolean;
+  /** Money put in by itself, in the holding's currency, and the day of the next. */
+  contribution: { amount: number; nextDate: string } | null;
   entries: InvestmentEntryRow[];
 };
 
@@ -175,6 +182,7 @@ export function holdingsByAccount(
       logoId: row.logo_id ?? null,
       currency: row.currency,
       solo: !!row.solo,
+      contribution: row.unit === "value" && row.repeat_amount && row.repeat_next_date ? { amount: row.repeat_amount, nextDate: row.repeat_next_date } : null,
       entries: market.length > 0 ? [...own, ...market] : own,
     };
     const list = byAccount.get(row.account_id);
@@ -265,6 +273,8 @@ export function moneyPutIn(
       } else if (entry.type === "sell" && entry.cash_amount == null) {
         putIn -= here(money(units * entry.price - (entry.fee ?? 0)));
       } else if (entry.type === "dividend") {
+        // Kept in, it never left.
+        if (keptIn(entry)) continue;
         const income = entry.transaction_id ? incomeOf(entry.transaction_id) : undefined;
         if (income?.account_id === account.id) continue;
         if (income?.account_id && currencyOf(income.account_id) === account.currency) putIn -= income.account_amount ?? income.amount ?? 0;

@@ -136,6 +136,15 @@
         "currency": "MYR",
         "starting_balance": 0,
         "include_in_totals": 1
+      },
+      {
+        "id": "keptIn",
+        "ledger_id": "default",
+        "name": "keptIn",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
       }
     ],
     "transactions": [
@@ -413,6 +422,16 @@
         "kind": "stock",
         "unit": "share",
         "currency": "USD",
+        "solo": 0
+      },
+      {
+        "id": "epf",
+        "ledger_id": "default",
+        "account_id": "keptIn",
+        "name": "epf",
+        "kind": "retirement",
+        "unit": "value",
+        "currency": "MYR",
         "solo": 0
       }
     ],
@@ -873,6 +892,50 @@
         "cash_amount": null,
         "created_at": "2026-01-01T00:00:40.000Z",
         "move_id": "cents"
+      },
+      {
+        "id": "kept1",
+        "holding_id": "epf",
+        "type": "buy",
+        "date": "2026-01-05",
+        "quantity": 10000,
+        "price": 1,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:01.000Z"
+      },
+      {
+        "id": "kept2",
+        "holding_id": "epf",
+        "type": "dividend",
+        "date": "2026-03-01",
+        "quantity": 500,
+        "price": 500,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:02.000Z"
+      },
+      {
+        "id": "kept3",
+        "holding_id": "epf",
+        "type": "price",
+        "date": "2026-04-01",
+        "quantity": 0,
+        "price": 10700,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:03.000Z"
+      },
+      {
+        "id": "kept4",
+        "holding_id": "epf",
+        "type": "dividend",
+        "date": "2026-05-01",
+        "quantity": 300,
+        "price": 300,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:04.000Z"
       }
     ],
     "market_prices": [
@@ -967,6 +1030,11 @@
           "balance": 600,
           "invested": 500,
           "gain": 100
+        },
+        "keptIn": {
+          "balance": 11000,
+          "invested": 10000,
+          "gain": 1000
         }
       }
     },
@@ -1037,6 +1105,11 @@
           "balance": 600,
           "invested": 500,
           "gain": 100
+        },
+        "keptIn": {
+          "balance": 11000,
+          "invested": 10000,
+          "gain": 1000
         }
       }
     }

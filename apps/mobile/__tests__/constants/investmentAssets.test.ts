@@ -42,6 +42,9 @@ describe('investment asset catalogue', () => {
     expect(names('google')).toEqual(['Alphabet']);
     expect(names('shopee')).toEqual(['Sea']);
     expect(names('oil')[0]).toBe('United States Oil Fund');
+    expect(names('asb')[0]).toBe('Amanah Saham Bumiputera (ASB)');
+    expect(names('kwsp')).toEqual(['EPF (KWSP)']);
+    expect(names('fd')[0]).toBe('Fixed deposit');
     expect(names('no such thing')).toEqual([]);
     expect(searchInvestmentAssets('gold', { kind: 'metal' }).map((asset) => asset.id)).toEqual([
       'metal/gold',

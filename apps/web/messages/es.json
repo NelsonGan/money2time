@@ -1373,6 +1373,7 @@
         "gain": "Ganancia",
         "heatmap": "Mapa de calor",
         "cash": "Efectivo",
+        "nextContribution": "Próxima aportación: {amount}, {date}",
         "kinds": {
           "stock": "Acciones",
           "etf": "ETF",

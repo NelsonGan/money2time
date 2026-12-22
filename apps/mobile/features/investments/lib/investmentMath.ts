@@ -68,12 +68,23 @@ export function isFreeUnits(
 }
 
 /**
- * Whether a line says what a unit is worth. Units got for nothing (a bonus
- * share) do not, and neither does money paid out.
+ * Money paid out that stayed where it was, as EPF credits its dividend: the
+ * line has it as `quantity` too. Only something tracked by its worth keeps any.
  */
-function saysPrice(entry: Pick<PositionEntry, 'type' | 'price'>): boolean {
+export function isKeptIn(entry: Pick<PositionEntry, 'type' | 'quantity'>): boolean {
+  return entry.type === 'dividend' && entry.quantity > 0;
+}
+
+/**
+ * Whether a line says what a unit is worth. Units got for nothing (a bonus
+ * share) do not, and neither does money paid out, unless it was kept in.
+ */
+function saysPrice(entry: Pick<PositionEntry, 'type' | 'price' | 'quantity'>): boolean {
   return (
-    entry.type === 'price' || entry.type === 'sell' || (entry.type === 'buy' && entry.price > 0)
+    entry.type === 'price' ||
+    entry.type === 'sell' ||
+    (entry.type === 'buy' && entry.price > 0) ||
+    isKeptIn(entry)
   );
 }
 
@@ -92,7 +103,8 @@ function saysPrice(entry: Pick<PositionEntry, 'type' | 'price'>): boolean {
  * holds money instead: trades move amounts at a price of 1, and a `price` is
  * the whole of what it was worth that day. What the user typed is what is
  * stored, so correcting or back-dating a deposit never changes a worth typed
- * for a later day.
+ * for a later day. A payout kept in it (`isKeptIn`) makes it worth that much
+ * more: the gain is in the worth then, and none of it is money put in.
  *
  * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the assistant's
  * tools (cloud-sync/src/mcp/investments.ts) keep the same walk.
@@ -166,7 +178,8 @@ function replay<T extends PositionEntry>(
       realisedGain += gone * entry.price - entry.fee - cost;
     } else if (entry.type === 'dividend') {
       income += entry.price;
-      if (quantity > 0) incomeHeld += entry.price;
+      if (byWorth && isKeptIn(entry)) quantity += entry.quantity;
+      else if (quantity > 0) incomeHeld += entry.price;
     } else if (entry.type === 'split') {
       if (entry.quantity > 0 && entry.price > 0) {
         quantity = (quantity * entry.quantity) / entry.price;
@@ -341,7 +354,7 @@ export function priceHistory(
   replay(holding, sortInvestmentEntries(entries), undefined, (entry, _before, worthAfter) => {
     if (entry.type === 'split' && entry.quantity > 0 && entry.price > 0) {
       for (const [day, price] of byDay) byDay.set(day, (price * entry.price) / entry.quantity);
-    } else if (byWorth && entry.type !== 'dividend') {
+    } else if (byWorth && (entry.type !== 'dividend' || isKeptIn(entry))) {
       byDay.set(entry.date, normalizeMoneyAmount(worthAfter));
     } else if (!byWorth && saysPrice(entry)) {
       byDay.set(entry.date, entry.price);
@@ -565,7 +578,7 @@ export function worthAtPrice(
  * with no price recorded in them. Never one in `skip` (already on the form).
  */
 export function monthEndsWithoutPrice(
-  entries: readonly Pick<InvestmentEntry, 'date' | 'type' | 'price'>[],
+  entries: readonly Pick<InvestmentEntry, 'date' | 'type' | 'price' | 'quantity'>[],
   today: string,
   count: number,
   skip: readonly string[] = [],

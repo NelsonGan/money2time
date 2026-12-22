@@ -277,6 +277,7 @@ import {
 } from '~/lib/repositories/budgetTemplatesRepository';
 import { categoriesRepository } from '~/lib/repositories/categoriesRepository';
 import { exchangeRatesRepository } from '~/lib/repositories/exchangeRatesRepository';
+import { runDueContributions } from '~/lib/repositories/investmentContributions';
 import {
   type InvestmentHoldingInput,
   type InvestmentPriceInput,
@@ -376,6 +377,7 @@ import {
   type Category,
   DEFAULT_QUICK_ENTRY_PREFS,
   type ExchangeRate,
+  type InvestmentContribution,
   type InvestmentEntry,
   type InvestmentHolding,
   isLocatedAlbum,
@@ -907,6 +909,11 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
     holdingId: string,
     payout: InvestmentPayoutDraft,
     entryId?: string,
+  ) => void;
+  /** Sets what is put into a holding by itself, or stops it (null). Those already due are added. */
+  saveInvestmentContribution: (
+    holdingId: string,
+    contribution: InvestmentContribution | null,
   ) => void;
   /** Record every `from` units becoming `to`, or correct it (`entryId`). */
   saveInvestmentSplit: (
@@ -2588,6 +2595,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
         feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
       });
+      try {
+        runDueContributions(({ name }) => String(I18n.t('investments.bought_note', { name })));
+      } catch (error) {
+        // They stay due, and the rest of the app still loads.
+        reportError(error, { scope: 'investment_contributions' });
+      }
       perfMark('recurring_run');
       const trueHourlyRate = effectiveCurrentWage?.trueHourlyRate ?? 0;
 
@@ -3400,6 +3413,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
+  const saveInvestmentContribution = useCallback<AppContextValue['saveInvestmentContribution']>(
+    (holdingId, contribution) => {
+      // The default refreshAll adds what is due, as it does for a recurring rule.
+      runMutation(() => investmentsRepository.setContribution(holdingId, contribution));
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      void trackEvent(AnalyticsEvents.INVESTMENT_CONTRIBUTION_SAVED, {
+        action: !contribution ? 'stopped' : holding?.contribution ? 'changed' : 'started',
+        ...(holding ? { kind: holding.kind } : {}),
+        ...(contribution ? { pattern: contribution.pattern } : {}),
+      });
+    },
+    [investmentHoldings, runMutation],
+  );
+
   const saveInvestmentPayout = useCallback<AppContextValue['saveInvestmentPayout']>(
     (holdingId, draft, entryId) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
@@ -3449,6 +3476,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             {
               date: draft.date,
               amount,
+              keptIn: draft.keptIn,
               income: receiver && {
                 type: 'income',
                 amount: received,
@@ -3466,8 +3494,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   : {
                       type: 'buy',
                       date: draft.date,
-                      quantity: holding.unit === 'value' ? amount : reinvested,
-                      price: holding.unit === 'value' ? 1 : amount / reinvested,
+                      quantity: reinvested,
+                      price: amount / reinvested,
                       fee: 0,
                       cashAmount: -received,
                       transfer: null,
@@ -3484,7 +3512,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       );
       if (!entryId) {
         void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, {
-          type: reinvested === null ? 'dividend' : 'reinvested_dividend',
+          type:
+            reinvested !== null
+              ? 'reinvested_dividend'
+              : draft.keptIn
+                ? 'kept_dividend'
+                : 'dividend',
           kind: holding.kind,
         });
       }
@@ -9647,6 +9680,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             deleteInvestment,
             saveInvestmentTrade,
             saveInvestmentPayout,
+            saveInvestmentContribution,
             saveInvestmentSplit,
             moveInvestment,
             deleteInvestmentEntry,
@@ -9828,6 +9862,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteInvestment,
       saveInvestmentTrade,
       saveInvestmentPayout,
+      saveInvestmentContribution,
       saveInvestmentSplit,
       moveInvestment,
       deleteInvestmentEntry,

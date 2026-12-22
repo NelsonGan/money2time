@@ -211,7 +211,7 @@ export const LEDGER_COPY_TABLES: readonly TableSpec[] = [
   {
     table: 'investment_holdings',
     owner: { ledger: true },
-    refs: { account_id: 'accounts' },
+    refs: { account_id: 'accounts', repeat_account_id: 'accounts' },
     required: ['account_id'],
   },
   {

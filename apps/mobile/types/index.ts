@@ -654,6 +654,20 @@ export interface MarketPrice {
   asOf: string;
 }
 
+/** Money put into a holding by itself, such as EPF from a salary (lib/contributions). */
+export interface InvestmentContribution {
+  /** In the holding's currency. */
+  amount: number;
+  /** The account that pays; null when that is not tracked. */
+  moneyAccountId: string | null;
+  pattern: Exclude<RecurrencePattern, 'none'>;
+  interval: number;
+  /** The day of the month it returns to after a shorter one, as a recurring rule's. */
+  anchorDay: number | null;
+  /** Local day, YYYY-MM-DD. */
+  nextDate: string;
+}
+
 /** One thing an investment account owns. Its units and worth come from its entries. */
 export interface InvestmentHolding {
   id: string;
@@ -673,6 +687,8 @@ export interface InvestmentHolding {
   assetId: string | null;
   /** Whether its price is typed or follows the asset's on the market (lib/autoPrice). */
   priceSource: PriceSource;
+  /** Only something tracked by its worth has one. */
+  contribution?: InvestmentContribution | null;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
@@ -684,7 +700,8 @@ export interface InvestmentHolding {
  * - `buy` and `sell` move units for money (`quantity` at `price` each);
  * - `price` is what a unit was worth that day;
  * - `dividend` is money it paid out (interest and rent too): `price` is all of
- *   it, `quantity` 0, and the income entry it made is `transactionId`;
+ *   it, and the income entry it made is `transactionId`. `quantity` is 0, or the
+ *   same amount when it stayed in something tracked by its worth;
  * - `split` turns every `price` units into `quantity` (10 for 1: 10 and 1);
  * - `move` takes units to another account, or brings them from one: `quantity`
  *   is below or above zero, and `price` what each had cost.

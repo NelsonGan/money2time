@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Input, Text, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
-import { PastDateField } from '~/features/investments/components/InvestmentFields';
+import { DayField } from '~/features/investments/components/InvestmentFields';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
 import type { HoldingView } from '~/features/investments/hooks/useInvestmentAccounts';
@@ -127,7 +127,7 @@ function SplitForm({
           />
         </View>
       </View>
-      <PastDateField value={date} onChange={setDate} />
+      <DayField value={date} onChange={setDate} />
       {after !== null ? (
         <View className="mt-1 flex-row items-center justify-between px-1">
           <Text variant="label" tone="muted">

@@ -1373,6 +1373,7 @@
         "gain": "Vinst",
         "heatmap": "Värmekarta",
         "cash": "Kontanter",
+        "nextContribution": "Nästa insättning: {amount}, {date}",
         "kinds": {
           "stock": "Aktier",
           "etf": "ETF:er",

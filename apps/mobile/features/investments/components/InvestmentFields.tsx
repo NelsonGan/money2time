@@ -20,18 +20,20 @@ import { isAccountArchived } from '~/utils/accountArchive';
 import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
-/** A day up to today: nothing here can have happened later. */
-export function PastDateField({
+/** A day: up to today for what happened, or from today on (`from`) for what is still to come. */
+export function DayField({
   value,
   onChange,
   label = String(I18n.t('investments.date')),
   labelled = true,
+  from,
 }: {
   value: string;
   onChange: (day: string) => void;
   label?: string;
   /** Whether the label shows over the field, or is only read out. */
   labelled?: boolean;
+  from?: 'today';
 }) {
   const { settings } = useApp();
   const themeColors = useThemeColors();
@@ -61,7 +63,8 @@ export function PastDateField({
         title={label}
         onSelect={(day) => {
           const today = dayKeyFromDateLocal(new Date());
-          onChange(day > today ? today : day);
+          const outside = from === 'today' ? day < today : day > today;
+          onChange(outside ? today : day);
           setOpen(false);
         }}
         onClose={() => setOpen(false)}
@@ -73,6 +76,8 @@ export function PastDateField({
 const NOT_TRACKED = 'none';
 /** Chosen instead of an account: what was paid out bought more at once. */
 export const REINVESTED = 'reinvested';
+/** Chosen instead of an account: it was never paid out, as EPF credits its dividend. */
+export const KEPT_IN = 'kept_in';
 
 /**
  * Where a purchase was paid from, or a sale paid to: the investment account's
@@ -85,6 +90,7 @@ export function MoneyAccountField({
   value,
   onChange,
   reinvestsIn,
+  keptIn,
 }: {
   /** The account it is in, whose cash can pay; null for one that has none of its own. */
   account: Account | null;
@@ -95,6 +101,8 @@ export function MoneyAccountField({
   onChange: (accountId: string | null) => void;
   /** Offers `REINVESTED` too, through the investment account's cash, kept in this currency. */
   reinvestsIn?: string;
+  /** Offers `KEPT_IN` first, in the investment of this name. */
+  keptIn?: string;
 }) {
   const { accounts, investmentHoldings, rateTable } = useApp();
   const options = useMemo(() => {
@@ -102,6 +110,9 @@ export function MoneyAccountField({
     const pays = (other: Account) => resolveRate(currency, other.currency, rateTable) !== null;
     const own = account && (pays(account) || value === account.id) ? account : null;
     return [
+      ...(keptIn
+        ? [{ value: KEPT_IN, label: String(I18n.t('investments.kept_in', { name: keptIn })) }]
+        : []),
       { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
       ...(reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null
         ? [{ value: REINVESTED, label: String(I18n.t('investments.reinvested')) }]
@@ -128,7 +139,7 @@ export function MoneyAccountField({
         )
         .map((other) => ({ value: other.id, label: other.name })),
     ];
-  }, [account, accounts, currency, investmentHoldings, rateTable, reinvestsIn, value]);
+  }, [account, accounts, currency, investmentHoldings, keptIn, rateTable, reinvestsIn, value]);
   return (
     <SelectField
       label={String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'))}

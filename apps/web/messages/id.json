@@ -1373,6 +1373,7 @@
         "gain": "Keuntungan",
         "heatmap": "Heatmap",
         "cash": "Kas",
+        "nextContribution": "Setoran berikutnya: {amount}, {date}",
         "kinds": {
           "stock": "Saham",
           "etf": "ETF",

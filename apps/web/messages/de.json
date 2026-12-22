@@ -1373,6 +1373,7 @@
         "gain": "Gewinn",
         "heatmap": "Heatmap",
         "cash": "Guthaben",
+        "nextContribution": "Nächste Einzahlung: {amount}, {date}",
         "kinds": {
           "stock": "Aktien",
           "etf": "ETFs",

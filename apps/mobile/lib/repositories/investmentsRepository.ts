@@ -5,7 +5,12 @@ import { leavingWith, sortInvestmentEntries } from '~/features/investments/lib/i
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { investmentEntriesTable, investmentHoldingsTable } from '~/lib/db/schema';
-import { INVESTMENT_ENTRY_TYPES, type InvestmentEntry, type InvestmentHolding } from '~/types';
+import {
+  INVESTMENT_ENTRY_TYPES,
+  type InvestmentContribution,
+  type InvestmentEntry,
+  type InvestmentHolding,
+} from '~/types';
 import { dateKeepingTimeOfDay, normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
@@ -55,6 +60,8 @@ export interface InvestmentOpening {
 interface InvestmentPayoutInput {
   date: string;
   amount: number;
+  /** It stayed in the holding, which is worth that much more. */
+  keptIn?: boolean;
   income: CreateTransactionInput | null;
   /** The purchase it was put back into at once. */
   reinvest: InvestmentTradeInput | null;
@@ -137,6 +144,23 @@ class InvestmentsRepository {
     });
   }
 
+  /** Sets what is put into a holding by itself, or stops it (null). */
+  setContribution(id: string, contribution: InvestmentContribution | null) {
+    getDb()
+      .update(investmentHoldingsTable)
+      .set({
+        repeatAmount: contribution?.amount ?? null,
+        repeatAccountId: contribution?.moneyAccountId ?? null,
+        repeatPattern: contribution?.pattern ?? null,
+        repeatInterval: contribution?.interval ?? null,
+        repeatAnchorDay: contribution?.anchorDay ?? null,
+        repeatNextDate: contribution?.nextDate ?? null,
+        updatedAt: nowIso(),
+      })
+      .where(and(eq(investmentHoldingsTable.id, id), isNull(investmentHoldingsTable.deletedAt)))
+      .run();
+  }
+
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
   deleteHolding(id: string) {
     getSQLite().withTransactionSync(() => {
@@ -205,7 +229,7 @@ class InvestmentsRepository {
   savePayout(holdingId: string, payout: InvestmentPayoutInput, entryId?: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
-      const { date, amount, income, reinvest } = payout;
+      const { date, amount, keptIn, income, reinvest } = payout;
       const current = entryId ? this.getEntry(entryId) : null;
       const linked = current?.transactionId
         ? transactionsRepository.getById(current.transactionId)
@@ -223,7 +247,13 @@ class InvestmentsRepository {
         if (linked) transactionsRepository.softDelete(linked.id);
         if (income) transactionId = transactionsRepository.create(income);
       }
-      const columns = { type: 'dividend' as const, date, price: amount, transactionId };
+      const columns = {
+        type: 'dividend' as const,
+        date,
+        quantity: keptIn ? amount : 0,
+        price: amount,
+        transactionId,
+      };
       if (current) this.updateEntry(current.id, columns, now);
       else this.insertEntry(holdingId, columns, now);
       if (reinvest) this.insertTrade(holdingId, reinvest, now);
@@ -519,7 +549,14 @@ class InvestmentsRepository {
       Partial<
         Pick<
           InvestmentEntry,
-          'quantity' | 'fee' | 'cashAmount' | 'transactionId' | 'moveId' | 'moveIncome' | 'source'
+          | 'id'
+          | 'quantity'
+          | 'fee'
+          | 'cashAmount'
+          | 'transactionId'
+          | 'moveId'
+          | 'moveIncome'
+          | 'source'
         >
       >,
     now: string,
@@ -534,8 +571,8 @@ class InvestmentsRepository {
         moveId: null,
         moveIncome: null,
         source: 'manual',
-        ...columns,
         id: newId(),
+        ...columns,
         holdingId,
         createdAt: now,
         updatedAt: now,

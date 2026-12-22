@@ -380,6 +380,11 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                     {/* Units and a public price tell the worth that is hidden. */}
                     {holding.unit === "value" || hidden ? kind : `${units(position.quantity, holding)} × ${unitPrice(position.price, holding.currency)}`}
                   </p>
+                  {holding.contribution ? (
+                    <p className="text-[12px] text-foreground-soft">
+                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(holding.contribution.nextDate, "short") })}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="tabular text-[14px] font-extrabold text-foreground">{money(value)}</p>

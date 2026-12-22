@@ -317,10 +317,34 @@ function oneOf<T extends string>(options: readonly T[], value: string, fallback:
   return (options as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
+const REPEATING_PATTERNS = ['daily', 'weekly', 'monthly', 'yearly'] as const;
+
 export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHolding {
-  const { ledgerId: _ledgerId, ...holding } = row;
+  const {
+    ledgerId: _ledgerId,
+    repeatAmount: amount,
+    repeatAccountId,
+    repeatPattern,
+    repeatInterval,
+    repeatAnchorDay,
+    repeatNextDate: nextDate,
+    ...holding
+  } = row;
+  const pattern = REPEATING_PATTERNS.find((known) => known === repeatPattern);
   return {
     ...holding,
+    // One that repeats in a way only a newer app knows is left to that one.
+    contribution:
+      amount !== null && amount > 0 && pattern && nextDate && row.unit === 'value'
+        ? {
+            amount,
+            moneyAccountId: repeatAccountId,
+            pattern,
+            interval: Math.max(1, repeatInterval ?? 1),
+            anchorDay: repeatAnchorDay,
+            nextDate,
+          }
+        : null,
     // A kind or unit from a newer app version still lists and counts.
     kind: oneOf(INVESTMENT_KINDS, row.kind, 'other'),
     unit: oneOf(INVESTMENT_UNITS, row.unit, 'unit'),

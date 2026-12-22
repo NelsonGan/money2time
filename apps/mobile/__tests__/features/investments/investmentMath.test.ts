@@ -53,6 +53,9 @@ const split = (date: string, to: number, from: number) =>
 const move = (date: string, quantity: number, cost: number, income = 0) =>
   entry({ type: 'move', date, quantity, price: cost, moveIncome: income });
 
+/** Paid, and left where it was. */
+const keptIn = (date: string, amount: number) => dividend(date, amount, { quantity: amount });
+
 beforeEach(() => {
   seq = 0;
 });
@@ -630,5 +633,62 @@ describe('positionBefore', () => {
   it('puts a price moved to another day after everything on it', () => {
     const early = price('2026-01-01', 105, { createdAt: '2026-01-01T00:00:00.000Z' });
     expect(positionBefore(shares, [early, ...day], '2026-01-10', early).quantity).toBe(11);
+  });
+});
+
+describe('a payout kept in something tracked by its worth', () => {
+  const epf = { unit: 'value' as const };
+  const start = () => buy('2026-01-01', 10000, 1);
+
+  it('makes it worth more, with none of it money put in', () => {
+    expect(holdingPosition(epf, [start(), keptIn('2026-03-01', 500)])).toMatchObject({
+      value: 10500,
+      invested: 10000,
+      income: 500,
+      incomeHeld: 0,
+      gain: 500,
+      priceDate: '2026-03-01',
+    });
+  });
+
+  it('is counted once when the worth typed later has it too, before or after', () => {
+    const typed = [start(), keptIn('2026-03-01', 500), price('2026-03-02', 10500)];
+    expect(holdingPosition(epf, typed)).toMatchObject({ value: 10500, gain: 500 });
+    // Recorded late, for a day before the worth it is already part of.
+    const late = [start(), price('2026-03-02', 10500), keptIn('2026-03-01', 500)];
+    expect(holdingPosition(epf, late)).toMatchObject({ value: 10500, gain: 500 });
+  });
+
+  it('shows in its worth over time, and leaves with what is taken out', () => {
+    const entries = [start(), keptIn('2026-03-01', 500), sell('2026-04-01', 5250, 1)];
+    expect(priceHistory(epf, entries)).toEqual([
+      { date: '2026-01-01', price: 10000 },
+      { date: '2026-03-01', price: 10500 },
+      { date: '2026-04-01', price: 5250 },
+    ]);
+    expect(holdingPosition(epf, entries)).toMatchObject({
+      invested: 5000,
+      gain: 250,
+      realisedGain: 250,
+    });
+  });
+
+  it('cannot go while a later withdrawal needs it', () => {
+    const [bought, paid, taken] = [
+      start(),
+      keptIn('2026-03-01', 500),
+      sell('2026-04-01', 10500, 1),
+    ];
+    expect(breaksHistory(epf, [bought, paid, taken], [bought, taken])).toBe(true);
+    expect(holdingPosition(epf, [bought, paid, taken])).toMatchObject({ value: 0, invested: 0 });
+  });
+
+  it('still counts beside the worth when it was paid to somewhere else', () => {
+    const paidOut = [start(), dividend('2026-03-01', 500)];
+    expect(holdingPosition(epf, paidOut)).toMatchObject({
+      value: 10000,
+      incomeHeld: 500,
+      gain: 500,
+    });
   });
 });

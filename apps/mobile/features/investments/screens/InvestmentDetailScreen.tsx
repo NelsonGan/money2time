@@ -26,6 +26,7 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { ActionCircles, type CircleAction } from '~/features/investments/components/ActionCircles';
 import { CashRow } from '~/features/investments/components/CashRow';
+import { ContributionRow } from '~/features/investments/components/ContributionRow';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { HistoryRow } from '~/features/investments/components/HistoryRow';
@@ -65,6 +66,8 @@ interface InvestmentDetailScreenProps {
   onOpenEntry: (type: Exclude<InvestmentEntryType, 'move'>, entryId?: string) => void;
   /** Record units got for nothing. */
   onAddFreeUnits: () => void;
+  /** Change or stop the money it is given by itself. */
+  onOpenContribution: () => void;
   onMove: () => void;
   /** Fill in what it was worth on earlier days. */
   onAddPastPrices: () => void;
@@ -79,6 +82,7 @@ export function InvestmentDetailScreen({
   onEdit,
   onOpenEntry,
   onAddFreeUnits,
+  onOpenContribution,
   onMove,
   onAddPastPrices,
   onOpenCash,
@@ -394,6 +398,14 @@ export function InvestmentDetailScreen({
           realisedGain={position.realisedGain}
           money={(amount) => money(amount, holding.currency, true)}
         />
+
+        {holding.contribution ? (
+          <ContributionRow
+            amount={money(holding.contribution.amount, holding.currency, true)}
+            when={formatShortDate(holding.contribution.nextDate, settings.locale)}
+            onPress={onOpenContribution}
+          />
+        ) : null}
 
         {/* Its account's balance counts this money, so it has to show here. */}
         {solo && cash !== 0 ? (

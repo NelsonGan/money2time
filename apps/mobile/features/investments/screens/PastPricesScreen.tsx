@@ -11,7 +11,7 @@ import {
   useFormValidation,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
-import { PastDateField } from '~/features/investments/components/InvestmentFields';
+import { DayField } from '~/features/investments/components/InvestmentFields';
 import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
@@ -132,7 +132,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
             return (
               <View key={row.id} className="flex-row items-start gap-2.5">
                 <View className="w-[142px]">
-                  <PastDateField
+                  <DayField
                     value={row.date}
                     onChange={(date) => change(row.id, { date })}
                     labelled={false}

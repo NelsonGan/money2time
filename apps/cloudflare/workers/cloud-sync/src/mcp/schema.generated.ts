@@ -560,7 +560,13 @@ export const schema = {
       "sort_order": [ "integer", true, 0 ],
       "created_at": [ "text", true ],
       "updated_at": [ "text", true ],
-      "deleted_at": [ "text", false ]
+      "deleted_at": [ "text", false ],
+      "repeat_amount": [ "real", false ],
+      "repeat_account_id": [ "text", false ],
+      "repeat_pattern": [ "text", false ],
+      "repeat_interval": [ "integer", false ],
+      "repeat_anchor_day": [ "integer", false ],
+      "repeat_next_date": [ "text", false ]
     },
     "unique": []
   },

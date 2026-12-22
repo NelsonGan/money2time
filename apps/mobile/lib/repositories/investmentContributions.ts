@@ -1,0 +1,129 @@
+import { eq, inArray } from 'drizzle-orm';
+
+import { contributionTrade, dueContributions } from '~/features/investments/lib/contributions';
+import { withAccountNames } from '~/features/investments/lib/soloInvestments';
+import { getDb, getSQLite } from '~/lib/db/client';
+import { accountsTable, investmentEntriesTable, transactionsTable } from '~/lib/db/schema';
+import type { Account, InvestmentHolding } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
+import { buildRateTable } from '~/utils/currency';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { nowIso } from '~/utils/id';
+
+import { exchangeRatesRepository } from './exchangeRatesRepository';
+import { investmentsRepository } from './investmentsRepository';
+import { ledgersRepository } from './ledgersRepository';
+import { toAccount } from './mappers';
+import { transactionsRepository } from './transactionsRepository';
+
+/**
+ * Named after its holding and day, so two phones that both add one (Cloud Sync)
+ * write the same row, and one deleted since is not added again.
+ */
+export function contributionEntryId(holdingId: string, day: string): string {
+  return `ic:${holdingId}:${day}`;
+}
+
+/** Accounts by id, deleted ones too: one missing altogether may be yet to arrive from another phone. */
+function accountsById(ids: string[]): Map<string, Account> {
+  return new Map(
+    getDb()
+      .select()
+      .from(accountsTable)
+      .where(inArray(accountsTable.id, ids))
+      .all()
+      .map((row) => [row.id, toAccount(row)]),
+  );
+}
+
+const isClosed = (account: Account | null) =>
+  account !== null && (account.deletedAt !== null || isAccountArchived(account));
+
+/**
+ * Adds every contribution that has fallen due in the open ledger, each on its
+ * own day. One whose accounts are closed stops; one with an account or an
+ * exchange rate missing waits for it. Returns whether anything changed.
+ * `noteFor` titles the transfer that pays for one.
+ */
+export function runDueContributions(
+  noteFor: (holding: InvestmentHolding) => string,
+  today: string = dayKeyFromDateLocal(new Date()),
+): boolean {
+  const holdings = investmentsRepository.listHoldings().filter(({ contribution }) => contribution);
+  if (holdings.length === 0) return false;
+  const reporting = ledgersRepository.activeReportingCurrency().code;
+  const rateTable = buildRateTable(reporting, exchangeRatesRepository.listByBase(reporting));
+  const accounts = accountsById(
+    holdings.flatMap(({ accountId, contribution }) => [
+      accountId,
+      ...(contribution?.moneyAccountId ? [contribution.moneyAccountId] : []),
+    ]),
+  );
+  let changed = false;
+
+  for (const holding of withAccountNames(holdings, [...accounts.values()])) {
+    const contribution = holding.contribution!;
+    const account = accounts.get(holding.accountId) ?? null;
+    const payer = contribution.moneyAccountId
+      ? (accounts.get(contribution.moneyAccountId) ?? null)
+      : null;
+    if (isClosed(account) || isClosed(payer)) {
+      investmentsRepository.setContribution(holding.id, null);
+      changed = true;
+      continue;
+    }
+    if (!account || (contribution.moneyAccountId && !payer)) continue;
+    const { days, nextDate } = dueContributions(contribution, today);
+    if (days.length === 0) continue;
+    const trades = days.flatMap((day) => {
+      const trade = contributionTrade(holding, account, payer, contribution.amount, day, rateTable);
+      return trade ? [trade] : [];
+    });
+    if (trades.length < days.length) continue;
+
+    getSQLite().withTransactionSync(() => {
+      for (const { currency: _currency, moneyAccountId: _payer, transfer, ...trade } of trades) {
+        addOnce(holding.id, trade, transfer && { ...transfer, note: noteFor(holding) });
+      }
+      investmentsRepository.setContribution(holding.id, { ...contribution, nextDate });
+      investmentsRepository.settleMoves(holding.id, nowIso());
+    });
+    changed = true;
+  }
+  return changed;
+}
+
+type Contributed = NonNullable<ReturnType<typeof contributionTrade>>;
+
+/** Writes one contribution and its transfer, unless that day's was ever there. */
+function addOnce(
+  holdingId: string,
+  trade: Omit<Contributed, 'currency' | 'moneyAccountId' | 'transfer'>,
+  transfer: (NonNullable<Contributed['transfer']> & { note: string }) | null,
+) {
+  const db = getDb();
+  const id = contributionEntryId(holdingId, trade.date);
+  const there = db
+    .select({ id: investmentEntriesTable.id })
+    .from(investmentEntriesTable)
+    .where(eq(investmentEntriesTable.id, id))
+    .get();
+  if (there) return;
+  const transactionId = transfer ? `${id}:transfer` : null;
+  if (transfer && transactionId) {
+    // Its other half can have arrived from another phone first.
+    const paid = db
+      .select({ id: transactionsTable.id })
+      .from(transactionsTable)
+      .where(eq(transactionsTable.id, transactionId))
+      .get();
+    if (!paid) {
+      transactionsRepository.createWithId(transactionId, {
+        ...transfer,
+        type: 'transfer',
+        date: trade.date,
+      });
+    }
+  }
+  investmentsRepository.insertEntry(holdingId, { ...trade, id, transactionId }, nowIso());
+}

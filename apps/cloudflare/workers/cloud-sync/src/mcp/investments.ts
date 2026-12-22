@@ -161,11 +161,15 @@ export function readHoldings(
   }));
 }
 
+/** Money paid out that stayed where it was, as EPF credits its dividend: the row has it as its quantity too. */
+const keptIn = (entry: Raw) => entry.type === 'dividend' && num(entry.quantity) > 0;
+
 /**
  * A holding on a day, in its own currency; `cash` is what its trades did to
  * the account's. With no unit to count (`unit: 'value'`), it is money: trades
  * move amounts at a price of 1, and a price is the whole of what it was worth.
- * What it pays out (`dividend`, all of it in `price`) counts in the gain; a
+ * What it pays out (`dividend`, all of it in `price`) counts in the gain, as part
+ * of the worth when it is kept in (`keptIn`); a
  * `split` turns every `price` units into `quantity`; units that `move` take
  * their cost and what they had paid out (`move_income`) with them. `realised` is
  * what sales made, and `short` how much more than there was a line takes out, by its id.
@@ -212,7 +216,8 @@ export function position(holding: InvestmentHolding, until?: string) {
       realised += gone * at - num(entry.fee) - cost;
     } else if (entry.type === 'dividend') {
       income += at;
-      if (quantity > 0) incomeHeld += at;
+      if (byWorth && keptIn(entry)) quantity += units;
+      else if (quantity > 0) incomeHeld += at;
     } else if (entry.type === 'split') {
       if (units > 0 && at > 0) {
         quantity = (quantity * units) / at;
@@ -231,7 +236,10 @@ export function position(holding: InvestmentHolding, until?: string) {
     // Units got for nothing (a bonus share) say nothing about what one is worth.
     // Until a price is known, what the units cost stands in for one.
     const says =
-      entry.type === 'price' || entry.type === 'sell' || (entry.type === 'buy' && at > 0);
+      entry.type === 'price' ||
+      entry.type === 'sell' ||
+      (entry.type === 'buy' && at > 0) ||
+      keptIn(entry);
     if (says || (priceDay === null && (entry.type === 'buy' || entry.type === 'move'))) {
       price = byWorth ? 1 : at;
       priceDay = day(entry);
@@ -295,6 +303,8 @@ export function putInByLines(
       putIn += here(money(units * at + num(entry.fee)));
     else if (entry.type === 'sell' && entry.cash_amount == null)
       putIn -= here(money(units * at - num(entry.fee)));
+    // Kept in, it never left.
+    else if (keptIn(entry)) continue;
     else if (entry.type === 'dividend') putIn -= paidOut(entry.transaction_id) ?? here(at);
     else if (entry.type === 'move') {
       // The account they left can be gone: the price that came along stands in.

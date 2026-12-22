@@ -126,6 +126,7 @@ import {
   InvestmentAccountScreen,
   InvestmentDetailScreen,
   InvestmentEditorScreen,
+  InvestmentContributionScreen,
   InvestmentEntryScreen,
   InvestmentInsightsScreen,
   InvestmentMoveScreen,
@@ -2346,6 +2347,7 @@ function InvestmentDetailRouteScreen({
       onAddFreeUnits={() =>
         navigation.navigate('InvestmentEntry', { holdingId, type: 'buy', free: true })
       }
+      onOpenContribution={() => navigation.navigate('InvestmentContribution', { holdingId })}
       onMove={() => navigation.navigate('InvestmentMove', { holdingId })}
       onAddPastPrices={() => navigation.navigate('PastPrices', { holdingId })}
       onOpenCash={(accountId) => navigation.navigate('AccountDetail', { accountId })}
@@ -2362,6 +2364,13 @@ function InvestmentPayoutRouteScreen({
   navigation,
 }: RootStackRouteProps<'InvestmentPayout'>) {
   return <InvestmentPayoutScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentContributionRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentContribution'>) {
+  return <InvestmentContributionScreen {...route.params} onClose={() => navigation.goBack()} />;
 }
 
 function InvestmentSplitRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentSplit'>) {
@@ -3719,6 +3728,10 @@ function AppContent() {
             <RootStack.Screen name="InvestmentDetail" component={InvestmentDetailRouteScreen} />
             <RootStack.Screen name="InvestmentEntry" component={InvestmentEntryRouteScreen} />
             <RootStack.Screen name="InvestmentPayout" component={InvestmentPayoutRouteScreen} />
+            <RootStack.Screen
+              name="InvestmentContribution"
+              component={InvestmentContributionRouteScreen}
+            />
             <RootStack.Screen name="InvestmentSplit" component={InvestmentSplitRouteScreen} />
             <RootStack.Screen name="InvestmentMove" component={InvestmentMoveRouteScreen} />
             <RootStack.Screen name="UpdatePrices" component={UpdatePricesRouteScreen} />

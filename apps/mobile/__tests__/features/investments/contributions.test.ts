@@ -1,0 +1,47 @@
+import {
+  contributionAfter,
+  contributionTrade,
+  dueContributions,
+} from '~/features/investments/lib/contributions';
+import { buildRateTable } from '~/utils/currency';
+
+const money = { amount: 500, moneyAccountId: null };
+const monthly = { pattern: 'monthly', interval: 1 } as const;
+
+describe('money an investment is given by itself', () => {
+  it('goes on from the first, keeping its day after a shorter month', () => {
+    const contribution = contributionAfter('2026-01-31', monthly, money)!;
+    expect(contribution).toEqual({ ...money, ...monthly, anchorDay: 31, nextDate: '2026-02-28' });
+    expect(dueContributions(contribution, '2026-04-30')).toEqual({
+      days: ['2026-02-28', '2026-03-31', '2026-04-30'],
+      nextDate: '2026-05-31',
+    });
+  });
+
+  it('has none due before its day', () => {
+    const contribution = contributionAfter('2026-12-01', monthly, money)!;
+    expect(dueContributions(contribution, '2026-12-31').days).toEqual([]);
+    expect(dueContributions(contribution, '2027-01-01').days).toEqual(['2027-01-01']);
+  });
+
+  it('is paid from a bank in its own currency, and waits for a rate', () => {
+    const epf = { currency: 'MYR' };
+    const account = { id: 'epf', currency: 'MYR' };
+    const bank = { id: 'bank', currency: 'SGD' };
+    const none = buildRateTable('MYR', []);
+    expect(contributionTrade(epf, account, bank, 330, '2026-12-01', none)).toBeNull();
+    // Not tracked, no money moves, so no rate is needed.
+    expect(contributionTrade(epf, account, null, 330, '2026-12-01', none)).toMatchObject({
+      quantity: 330,
+      price: 1,
+      cashAmount: null,
+      transfer: null,
+    });
+    expect(
+      contributionTrade(epf, account, { ...bank, currency: 'MYR' }, 330, '2026-12-01', none),
+    ).toMatchObject({
+      cashAmount: -330,
+      transfer: { fromAccountId: 'bank', toAccountId: 'epf', amount: 330, toAmount: null },
+    });
+  });
+});

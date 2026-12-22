@@ -1373,6 +1373,7 @@
         "gain": "लाभ",
         "heatmap": "हीटमैप",
         "cash": "नकद",
+        "nextContribution": "अगला योगदान: {amount}, {date}",
         "kinds": {
           "stock": "शेयर",
           "etf": "ETF",

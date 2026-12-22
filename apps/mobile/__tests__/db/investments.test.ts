@@ -390,6 +390,21 @@ describe('investments storage', () => {
       expect(ledgerBalance(bank)).toBe(5000);
     });
 
+    it('stays in when it is kept there, and leaves for a bank when corrected', () => {
+      const id = addGold();
+      const kept = { date: '2026-12-10', amount: 40, keptIn: true, income: null, reinvest: null };
+      investmentsRepository.savePayout(id, kept);
+      const paid = () => entries().find((entry) => entry.type === 'dividend')!;
+      expect(paid()).toMatchObject({ price: 40, quantity: 40, transactionId: null });
+      investmentsRepository.savePayout(
+        id,
+        { ...kept, keptIn: false, income: income(40) },
+        paid().id,
+      );
+      expect(paid()).toMatchObject({ price: 40, quantity: 0 });
+      expect(ledgerBalance(bank)).toBe(5040);
+    });
+
     it('passes through the investment account’s cash when it buys more', () => {
       const id = addGold();
       investmentsRepository.savePayout(id, {
