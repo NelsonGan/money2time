@@ -15,6 +15,7 @@ import {
 } from '~/components/ui';
 import { INVESTMENT_ASSETS, INVESTMENT_KIND_UNITS } from '~/constants/investmentAssets';
 import { useApp } from '~/context/AppContext';
+import { AutoPriceRow } from '~/features/investments/components/AutoPriceRow';
 import {
   MoneyAccountField,
   PastDateField,
@@ -24,7 +25,14 @@ import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
-import { parseDecimal } from '~/features/investments/lib/investmentFormat';
+import { useMarketSnapshot } from '~/features/investments/hooks/useMarketPrices';
+import { assetToFollow, marketPriceFor } from '~/features/investments/lib/autoPrice';
+import {
+  decimalInputValue,
+  formatPriceTime,
+  formatUnitPrice,
+  parseDecimal,
+} from '~/features/investments/lib/investmentFormat';
 import { priceCurrencies } from '~/features/investments/lib/priceCurrency';
 import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
@@ -43,7 +51,7 @@ import {
 } from '~/types';
 import { cn } from '~/utils';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
 
@@ -118,6 +126,7 @@ function EditorForm({
   const [quantity, setQuantity] = useState('');
   const [cost, setCost] = useState('');
   const [worth, setWorth] = useState('');
+  const [autoPrice, setAutoPrice] = useState<boolean | null>(null);
   const [date, setDate] = useState(dayKeyFromDateLocal(new Date()));
   const [moneyAccountId, setMoneyAccountId] = useState<string | null>(null);
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
@@ -128,8 +137,19 @@ function EditorForm({
   const hasSymbol = kind === 'stock' || kind === 'etf' || kind === 'crypto';
   const units = INVESTMENT_KIND_UNITS[kind];
 
+  // Its price can come from the market: on for one picked from the list, offered
+  // for one typed in with a ticker that is on it.
+  const followable = holding
+    ? null
+    : assetToFollow({ kind, unit, symbol, assetId: asset?.id ?? null });
+  const quote = useMarketSnapshot(!holding && !byValue)?.prices[followable?.id ?? ''];
+  const marketPrice = quote ? marketPriceFor({ kind, unit, currency }, quote, rateTable) : null;
+  const follows = marketPrice !== null && (autoPrice ?? !!asset);
+
   const typedQuantity = parseDecimal(quantity);
-  const typedWorth = parseDecimal(worth);
+  // To the cent, as it is shown: left alone, it is what this cost.
+  const priceNow = (marketPrice ?? 0) >= 1 ? normalizeMoneyAmount(marketPrice!) : marketPrice;
+  const typedWorth = follows ? priceNow : parseDecimal(worth);
   // Left out, what it cost is what it is worth: a purchase made today.
   const typedCost = cost.trim() ? parseDecimal(cost) : typedWorth;
   const amountError = (value: number | null, text: string) =>
@@ -142,7 +162,7 @@ function EditorForm({
       ? {}
       : {
           quantity: !byValue && amountError(typedQuantity, quantity),
-          worth: amountError(typedWorth, worth),
+          worth: !follows && amountError(typedWorth, worth),
           // Free shares cost nothing, so zero is fine for something counted.
           cost:
             cost.trim() &&
@@ -177,11 +197,20 @@ function EditorForm({
       ? { quantity: typedCost, price: 1 }
       : { quantity: typedQuantity ?? 0, price: typedCost };
     const id = addInvestment(
-      { ...details, unit, currency },
+      {
+        ...details,
+        unit,
+        currency,
+        assetId: followable?.id ?? asset?.id ?? null,
+        // Offline there is no price yet: it is typed now, and followed from the next one.
+        priceSource: (autoPrice ?? !!asset) && followable ? 'auto' : 'manual',
+      },
       account ? { accountId: account.id } : { accountId: null, accountGroup },
       { ...trade, type: 'buy', date, fee: 0, currency, moneyAccountId },
       // A purchase made today at today's price already says what it is worth.
-      typedWorth === typedCost && date === dayKeyFromDateLocal(new Date()) ? null : typedWorth,
+      follows || (typedWorth === typedCost && date === dayKeyFromDateLocal(new Date()))
+        ? null
+        : typedWorth,
     );
     void triggerHaptic('success');
     if (onAdded) onAdded(id);
@@ -358,7 +387,18 @@ function EditorForm({
                   </Pressable>
                 </View>
               </View>
-              {byValue ? null : (
+              {followable && quote && marketPrice !== null ? (
+                <AutoPriceRow
+                  value={follows}
+                  onChange={setAutoPrice}
+                  detail={[
+                    ...(asset ? [] : [followable.name]),
+                    formatUnitPrice(marketPrice, currency),
+                    formatPriceTime(new Date(quote.asOf).toISOString(), settings.locale),
+                  ].join(' · ')}
+                />
+              ) : null}
+              {byValue || follows ? null : (
                 <Input
                   ref={form.field('worth')}
                   label={I18n.t('investments.price_now')}
@@ -379,7 +419,9 @@ function EditorForm({
                 currencySymbol={currencySymbol}
                 value={cost}
                 onChangeText={setCost}
-                placeholder={worth.trim() || '0.00'}
+                placeholder={
+                  (follows ? decimalInputValue(priceNow!) : worth.trim()) || '0.00'
+                }
               />
               <PastDateField value={date} onChange={setDate} />
               <MoneyAccountField

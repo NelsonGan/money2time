@@ -758,7 +758,12 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   }
 
   const todayKey = dayKeyOf(today);
-  const investmentHoldings = holdingsByAccount(live(t.investment_holdings), live(t.investment_entries));
+  const investmentHoldings = holdingsByAccount(live(t.investment_holdings), live(t.investment_entries), t.market_prices, (from, to) => {
+    if (from === to) return 1;
+    // Rates are how much of each a unit of the main currency buys.
+    const [a, b] = [from, to].map((code) => (code === currency ? 1 : rates.get(code)));
+    return a && b ? b / a : null;
+  });
   const accounts: Account[] = accountRows.map((row) => {
     const s = sums.get(row.id) ?? { income: 0, expense: 0, tIn: 0, tOut: 0, adj: 0, count: 0, last: null };
     const start = row.starting_balance ?? 0;

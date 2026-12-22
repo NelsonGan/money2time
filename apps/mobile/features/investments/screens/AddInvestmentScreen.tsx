@@ -1,4 +1,4 @@
-import { Plus, Search, X } from 'lucide-react-native';
+import { Plus, RefreshCw, Search, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -73,6 +73,19 @@ export function AddInvestmentScreen({
             {item.symbol}
           </Text>
         ) : null}
+        {/* As wide where there is none, so the tickers line up. */}
+        <View
+          accessible={item.tracked}
+          accessibilityLabel={item.tracked ? String(I18n.t('investments.auto_price')) : undefined}
+          className={cn(
+            'h-6 w-6 items-center justify-center rounded-full',
+            item.tracked && 'bg-primary/10',
+          )}
+        >
+          {item.tracked ? (
+            <RefreshCw size={12} strokeWidth={2.6} color={themeColors.primary} />
+          ) : null}
+        </View>
       </View>
     </Pressable>
   );

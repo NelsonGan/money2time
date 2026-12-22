@@ -25,6 +25,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { ActionCircles, type CircleAction } from '~/features/investments/components/ActionCircles';
+import { AutoPriceChip, AutoPriceSheet } from '~/features/investments/components/AutoPriceSheet';
 import { CashRow } from '~/features/investments/components/CashRow';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
@@ -39,6 +40,7 @@ import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
+import { assetToFollow, isJoinedPrice } from '~/features/investments/lib/autoPrice';
 import type { EntryTone } from '~/features/investments/lib/entryTone';
 import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
@@ -93,19 +95,26 @@ export function InvestmentDetailScreen({
   useDismissWhenMissing(found == null && !isLoading, onClose);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pricingOpen, setPricingOpen] = useState(false);
   const confirmDelete = useDeleteEntry();
   const { portfolios, canBeSingle } = useMoveTargets(
     found?.view ?? null,
     found?.item.holding ?? null,
   );
-  const history = useMemo(() => (found ? sortInvestmentEntries(found.item.entries) : []), [found]);
+  // The market's prices are in the chart; a line each would bury what the user did.
+  const history = useMemo(
+    () =>
+      sortInvestmentEntries(found?.item.entries ?? []).filter((entry) => !isJoinedPrice(entry)),
+    [found],
+  );
   const gains = useMemo(
     () => gainByLine(found?.item.holding ?? { unit: 'unit' }, found?.item.entries ?? []),
     [found],
   );
   const changes = useMemo(
-    () => priceChangeByLine(found?.item.holding ?? { unit: 'unit' }, found?.item.entries ?? []),
-    [found],
+    // Typed prices against each other: the market's between them are not listed.
+    () => priceChangeByLine(found?.item.holding ?? { unit: 'unit' }, history),
+    [found, history],
   );
   const prices = useMemo(
     () => (found ? priceHistory(found.item.holding, found.item.entries) : []),
@@ -117,7 +126,7 @@ export function InvestmentDetailScreen({
     view: { account, solo, cash },
     item,
   } = found;
-  const { holding, position } = item;
+  const { holding, live, position } = item;
   const byValue = holding.unit === 'value';
 
   const figures: { label: string; value: string }[] = byValue
@@ -231,6 +240,7 @@ export function InvestmentDetailScreen({
     else onOpenEntry(entry.type, entry.id);
   };
   const holds = position.quantity > 0;
+  const followable = assetToFollow(holding);
   const actions: CircleAction[] = [
     {
       key: 'buy',
@@ -258,13 +268,19 @@ export function InvestmentDetailScreen({
           },
         ]
       : []),
-    {
-      key: 'price',
-      label: String(I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')),
-      icon: RefreshCw,
-      disabled: !holds,
-      onPress: () => onOpenEntry('price'),
-    },
+    ...(live
+      ? []
+      : [
+          {
+            key: 'price',
+            label: String(
+              I18n.t(byValue ? 'investments.update_value' : 'investments.update_price'),
+            ),
+            icon: RefreshCw,
+            disabled: !holds,
+            onPress: () => onOpenEntry('price'),
+          },
+        ]),
   ];
   const menu: HoldingMenuItem[] = [];
   if (!byValue && payout !== 'rewards') {
@@ -334,6 +350,9 @@ export function InvestmentDetailScreen({
                 ratio={position.gainRatio}
               />
             </View>
+          ) : null}
+          {followable ? (
+            <AutoPriceChip holding={holding} onPress={() => setPricingOpen(true)} />
           ) : null}
         </View>
 
@@ -434,6 +453,14 @@ export function InvestmentDetailScreen({
           })}
         </View>
       </ScrollView>
+      {followable ? (
+        <AutoPriceSheet
+          visible={pricingOpen}
+          holding={holding}
+          asset={followable}
+          onClose={() => setPricingOpen(false)}
+        />
+      ) : null}
       <HoldingMenuSheet
         visible={menuOpen}
         title={holding.name}

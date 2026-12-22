@@ -1,3 +1,4 @@
+import { SYNC_TABLES } from '~/features/cloudSync/lib/syncTables';
 import { holdingPosition } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { setActiveLedgerId } from '~/lib/db/ledgerScope';
@@ -6,6 +7,7 @@ import {
   investmentsRepository,
   type InvestmentTradeInput,
 } from '~/lib/repositories/investmentsRepository';
+import { marketPricesRepository } from '~/lib/repositories/marketPricesRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 
 import { openAppDatabase } from '../helpers/appDatabase';
@@ -78,6 +80,8 @@ const addGold = (opening = trade(), price: number | null = null) =>
       logoId: 'metal/gold',
       unit: 'gram',
       currency: 'MYR',
+      assetId: null,
+      priceSource: 'manual',
     },
     { trade: opening, price, priceDate: '2026-12-20' },
   );
@@ -118,6 +122,8 @@ describe('investments storage', () => {
         logoId: 'custom:account-logos/bars.png',
         unit: 'gram',
         currency: 'MYR',
+        assetId: null,
+        priceSource: 'manual',
       },
       (accountId) => {
         const { transfer, ...paid } = paidFromBank(4000);
@@ -440,6 +446,8 @@ describe('investments storage', () => {
       logoId: 'metal/gold',
       unit: 'gram' as const,
       currency: 'MYR',
+      assetId: null,
+      priceSource: 'manual' as const,
     };
     const own = {
       name: 'Gold',
@@ -699,6 +707,57 @@ describe('investments storage', () => {
         ).toThrow();
       }
       expect(entries()).toHaveLength(1);
+    });
+  });
+
+  describe('an automatic price', () => {
+    it('is switched on for an asset, and what was typed stays', () => {
+      const id = addGold(trade(), 560);
+      investmentsRepository.followMarket(id, 'metal/gold');
+      expect(investmentsRepository.listHoldings()).toEqual([
+        expect.objectContaining({ assetId: 'metal/gold', priceSource: 'auto' }),
+      ]);
+      expect(entries()).toHaveLength(2);
+    });
+
+    it('is switched off with its last prices kept, once however often it is', () => {
+      const id = addGold();
+      investmentsRepository.followMarket(id, 'metal/gold');
+      investmentsRepository.stopFollowingMarket(id, [
+        { date: '2026-12-31', price: 600 },
+        { date: '2027-01-05', price: 610 },
+      ]);
+      investmentsRepository.followMarket(id, 'metal/gold');
+      investmentsRepository.stopFollowingMarket(id, [{ date: '2027-01-05', price: 615 }]);
+      expect(investmentsRepository.listHoldings()[0]).toMatchObject({
+        assetId: 'metal/gold',
+        priceSource: 'manual',
+      });
+      const kept = entries().filter(({ source }) => source === 'market');
+      expect(kept.map(({ date, price }) => [date, price]).sort()).toEqual([
+        ['2026-12-31', 600],
+        ['2027-01-05', 615],
+      ]);
+      expect(holdingPosition({ unit: 'gram' }, entries()).value).toBe(6150);
+    });
+
+    it('is kept a day at a time, the last one fetched counting, and never synced', () => {
+      const gold = { assetId: 'metal/gold', currency: 'USD', provider: 'coingecko' };
+      const at = '2026-12-21T10:00:00.000Z';
+      marketPricesRepository.save([
+        { ...gold, day: '2026-12-21', price: 4000, asOf: at },
+        { ...gold, day: '2026-12-20', price: 3990, asOf: at },
+        { ...gold, assetId: 'metal/silver', day: '2026-12-21', price: 50, asOf: at },
+      ]);
+      marketPricesRepository.save([{ ...gold, day: '2026-12-21', price: 4010, asOf: at }]);
+      expect(
+        marketPricesRepository.list(['metal/gold']).map(({ day, price }) => [day, price]),
+      ).toEqual([
+        ['2026-12-20', 3990],
+        ['2026-12-21', 4010],
+      ]);
+      expect(marketPricesRepository.list([])).toEqual([]);
+      expect(SYNC_TABLES).not.toContain('market_prices');
     });
   });
 

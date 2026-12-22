@@ -2,7 +2,13 @@
 // (apps/mobile/features/investments/lib/investmentMath.ts) and the Web
 // Dashboard ports it (apps/web/src/lib/backup/investments.ts): units and cost
 // by the average-cost method, valued at the last price known by a day.
+import type { DailyPrice } from '../../../market-data/src/types';
 import { money } from './loans';
+
+/** What the market-data Worker answers over its service binding (its src/index.ts). */
+export interface MarketRpc {
+  daily(assetIds: string[], from: string, to: string): Promise<DailyPrice[]>;
+}
 
 type Raw = Record<string, unknown>;
 export interface InvestmentHolding {
@@ -13,11 +19,59 @@ export interface InvestmentHolding {
   kind: string;
   unit: string;
   currency: string;
+  /** The listed asset whose market price it follows; null when prices are typed. */
+  follows: string | null;
+  /** Who the market's prices in `entries` came from, once there are any. */
+  credit?: string;
   entries: Raw[];
 }
 
 const UNIT_EPSILON = 1e-9;
 const num = (value: unknown) => Number(value) || 0;
+const GRAMS_PER_OUNCE = 31.1034768;
+
+/** An asset's id starts with its kind; one that is another kind now follows nothing. */
+export function followedAsset({ price_source, asset_id, kind, unit }: Raw): string | null {
+  return price_source === 'auto' &&
+    typeof asset_id === 'string' &&
+    asset_id.startsWith(`${kind}/`) &&
+    (kind === 'metal' ? unit === 'ounce' || unit === 'gram' : unit !== 'value')
+    ? asset_id
+    : null;
+}
+
+/**
+ * Joins the market's prices to a holding that follows them, as the app does
+ * (lib/autoPrice.ts): from the day it was first owned, each the last word on its
+ * day, in the holding's currency at today's rate. Without a rate it keeps the
+ * prices it has.
+ */
+export function joinMarketPrices(
+  holding: InvestmentHolding,
+  prices: readonly DailyPrice[],
+  rate: (from: string, to: string) => number | null,
+): InvestmentHolding {
+  const since = holding.entries[0] && day(holding.entries[0]);
+  if (!holding.follows || !since) return holding;
+  const units = holding.kind === 'metal' && holding.unit === 'gram' ? GRAMS_PER_OUNCE : 1;
+  const own = prices.filter((price) => price.assetId === holding.follows && price.day >= since);
+  const joined = own.flatMap((quote): Raw[] => {
+    const at = rate(quote.currency, holding.currency);
+    if (at === null) return [];
+    const price = Number(((quote.price * at) / units).toPrecision(10));
+    return [{ type: 'price', date: quote.day, quantity: 0, price }];
+  });
+  if (joined.length === 0) return holding;
+  return {
+    ...holding,
+    credit: own[0]!.provider,
+    // Stable, and they come last: after everything recorded on their day.
+    entries: [...holding.entries, ...joined].sort((a, b) =>
+      day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0,
+    ),
+  };
+}
+
 const day = (entry: Raw) => String(entry.date ?? '').slice(0, 10);
 
 /**
@@ -61,6 +115,7 @@ export function readHoldings(
     kind: String(row.kind ?? 'other'),
     unit: String(row.unit ?? 'unit'),
     currency: String(row.currency ?? ''),
+    follows: followedAsset(row),
     entries: entriesOf.get(String(row.id)) ?? [],
   }));
 }

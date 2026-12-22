@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
+import { hasLivePrice } from '~/features/investments/lib/autoPrice';
 import {
   currentPosition,
   groupEntriesByHolding,
@@ -16,6 +17,8 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 export interface HoldingView {
   holding: InvestmentHolding;
   entries: InvestmentEntry[];
+  /** Its price is the market's now, so there is none to type. */
+  live: boolean;
   /** In the holding's own currency. */
   position: HoldingPosition;
   /** `position.value` and `position.gain` in the account's currency. */
@@ -33,7 +36,7 @@ export interface InvestmentAccountView {
   cash: number;
   /** Cash and holdings together. */
   balance: number;
-  /** The day of the most out-of-date price among what is still held. */
+  /** The day of the most out-of-date price typed for what is still held. */
   oldestPriceDate: string | null;
 }
 
@@ -59,6 +62,7 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
           return {
             holding,
             entries,
+            live: hasLivePrice(entries),
             position,
             value,
             // As `investmentTotals` does, so a page and its card agree to the cent.
@@ -71,8 +75,8 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
         })
         .sort((a, b) => b.value - a.value);
       const balance = accountBalances.find((item) => item.accountId === account.id);
-      const priceDates = holdings.flatMap(({ position }) =>
-        position.quantity > 0 && position.priceDate ? [position.priceDate] : [],
+      const priceDates = holdings.flatMap(({ live, position }) =>
+        !live && position.quantity > 0 && position.priceDate ? [position.priceDate] : [],
       );
       views.set(account.id, {
         account,

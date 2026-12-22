@@ -6,7 +6,9 @@ import type { DbMigration } from './types';
 // - investment_holdings: one thing owned (a stock, a coin, gold), a ledger's
 //   root row, priced in its own currency. `solo` marks one that is its account
 //   rather than one of several in it: gold or EPF kept as an account of its own.
-//   It goes by the account's name and logo.
+//   It goes by the account's name and logo. `asset_id` is the listed asset it was
+//   picked as (constants/investmentAssets), and `price_source` whether its price is
+//   typed ('manual') or follows that asset's on the market ('auto').
 // - investment_entries: a holding's dated history. 'buy' and 'sell' move units,
 //   'price' records what one unit was worth that day (or the whole holding,
 //   for one tracked by its worth: unit 'value'), 'dividend' what it paid out,
@@ -22,6 +24,9 @@ import type { DbMigration } from './types';
 //   along with it; `move_income` is what the moved units had paid out.
 //   `source` says who wrote the row: 'manual' today. A price feed can add
 //   'price' rows of its own beside the typed ones without a schema change.
+// - market_prices: what followed assets were worth, a row an asset and day, as
+//   the market-data Worker said. The phone's own copy, like downloaded exchange
+//   rates: it never syncs, and serves every holding of an asset.
 // - settings.show_investments_in_accounts: whether the Accounts page lists them
 //   too, or only the Investments tab beside it does. On by default.
 const migration115Investments: DbMigration = {
@@ -40,6 +45,8 @@ const migration115Investments: DbMigration = {
         unit TEXT NOT NULL,
         currency TEXT NOT NULL,
         solo INTEGER NOT NULL DEFAULT 0,
+        asset_id TEXT,
+        price_source TEXT NOT NULL DEFAULT 'manual',
         sort_order INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -68,6 +75,16 @@ const migration115Investments: DbMigration = {
       CREATE INDEX IF NOT EXISTS idx_investment_entries_active_holding
         ON investment_entries(holding_id, date)
         WHERE deleted_at IS NULL;
+      CREATE TABLE IF NOT EXISTS market_prices (
+        asset_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        price REAL NOT NULL,
+        currency TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        as_of TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (asset_id, day)
+      );
     `);
     addColumnIfMissing(
       db,

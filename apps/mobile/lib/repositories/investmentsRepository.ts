@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 
+import { MARKET_SOURCE } from '~/features/investments/lib/autoPrice';
 import { leavingWith, sortInvestmentEntries } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
@@ -14,7 +15,15 @@ import { type CreateTransactionInput, transactionsRepository } from './transacti
 
 export type InvestmentHoldingInput = Pick<
   InvestmentHolding,
-  'accountId' | 'kind' | 'name' | 'symbol' | 'logoId' | 'unit' | 'currency'
+  | 'accountId'
+  | 'kind'
+  | 'name'
+  | 'symbol'
+  | 'logoId'
+  | 'unit'
+  | 'currency'
+  | 'assetId'
+  | 'priceSource'
 >;
 
 /**
@@ -306,6 +315,30 @@ class InvestmentsRepository {
     });
   }
 
+  /** Has a holding follow the market price of `assetId`. What was typed stays in its history. */
+  followMarket(id: string, assetId: string) {
+    this.updateHolding(id, { assetId, priceSource: 'auto' });
+  }
+
+  /**
+   * Has a holding's price typed again, keeping what it last followed (`keep`) as
+   * lines of its own, so neither its worth nor its past changes with the switch.
+   */
+  stopFollowingMarket(id: string, keep: readonly { date: string; price: number }[]) {
+    getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      this.updateHolding(id, { priceSource: 'manual' });
+      const kept = this.entriesOf(id).filter((entry) => entry.source === MARKET_SOURCE);
+      for (const { date, price } of keep) {
+        // Switched off and on again in a day, there is still one of it.
+        const same = kept.find((entry) => entry.date === date);
+        if (same) this.updateEntry(same.id, { price, createdAt: now }, now);
+        else this.insertEntry(id, { type: 'price', date, price, source: MARKET_SOURCE }, now);
+      }
+      this.settleMoves(id, now);
+    });
+  }
+
   /**
    * Corrects a price where it stands, so it stays before anything recorded
    * after it that day. Moved to another day, it is the last word on that one,
@@ -493,7 +526,7 @@ class InvestmentsRepository {
       Partial<
         Pick<
           InvestmentEntry,
-          'quantity' | 'fee' | 'cashAmount' | 'transactionId' | 'moveId' | 'moveIncome'
+          'quantity' | 'fee' | 'cashAmount' | 'transactionId' | 'moveId' | 'moveIncome' | 'source'
         >
       >,
     now: string,
@@ -507,10 +540,10 @@ class InvestmentsRepository {
         transactionId: null,
         moveId: null,
         moveIncome: null,
+        source: 'manual',
         ...columns,
         id: newId(),
         holdingId,
-        source: 'manual',
         createdAt: now,
         updatedAt: now,
         deletedAt: null,

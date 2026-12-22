@@ -555,6 +555,8 @@ export const schema = {
       "unit": [ "text", true ],
       "currency": [ "text", true ],
       "solo": [ "integer", true, 0 ],
+      "asset_id": [ "text", false ],
+      "price_source": [ "text", true, "manual" ],
       "sort_order": [ "integer", true, 0 ],
       "created_at": [ "text", true ],
       "updated_at": [ "text", true ],

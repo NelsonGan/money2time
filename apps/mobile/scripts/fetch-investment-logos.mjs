@@ -1,4 +1,4 @@
-// Downloads the logos of the assets in scripts/data/investment-assets.json
+// Downloads the logos of the assets in scripts/data/investment-assets.csv
 // (the "Add investment" picker) into assets/investment-logos/<kind>/<slug>.png,
 // every one a 192x192 tile like the subscription logos.
 //
@@ -26,8 +26,9 @@ import { fileURLToPath } from 'node:url';
 
 import sharp from 'sharp';
 
+import { readAssets } from './lib/investment-assets.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CATALOG = path.join(ROOT, 'scripts/data/investment-assets.json');
 const OUT = path.join(ROOT, 'assets/investment-logos');
 const SIZE = 192;
 
@@ -53,7 +54,7 @@ async function searchBrand(query) {
 
 /** The brand's icon, resized to the tile by Brandfetch's own CDN. */
 async function companyLogo(asset) {
-  const hits = await searchBrand(asset.search ?? asset.name);
+  const hits = await searchBrand(asset.search || asset.name);
   const hit = hits.find((candidate) => candidate.domain === asset.domain);
   if (!hit?.icon) {
     throw new Error(
@@ -96,7 +97,7 @@ async function coinLogo(asset) {
   return Buffer.from(svg.replace(/\\n/g, '\n').replace(/\\'/g, "'"));
 }
 
-const { assets } = JSON.parse(await fs.readFile(CATALOG, 'utf8'));
+const assets = await readAssets();
 const failed = [];
 for (const asset of assets) {
   if (asset.logo || (only && asset.id !== only)) continue;

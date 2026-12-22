@@ -14,6 +14,8 @@ export interface InvestmentAsset {
   logoId: string | null;
   /** Heads the list, before what is priced in the account's own currency. */
   popular: boolean;
+  /** Its price can be followed automatically (the market-data Worker has it). */
+  tracked?: true;
   /** Other names it is searched by: Google for Alphabet. */
   aka?: string;
 }
@@ -377,6 +379,60 @@ export const INVESTMENT_LOGO_SOURCES: Record<string, ImageSourcePropType> = {
   'metal/platinum': require('../assets/investment-logos/metal/platinum.png'),
   'metal/palladium': require('../assets/investment-logos/metal/palladium.png'),
   'fund/tabung-haji': require('../assets/investment-logos/fund/tabung-haji.png'),
+  'stock/take-two': require('../assets/investment-logos/stock/take-two.png'),
+  'stock/nebius': require('../assets/investment-logos/stock/nebius.png'),
+  'stock/hims-and-hers': require('../assets/investment-logos/stock/hims-and-hers.png'),
+  'stock/bitmine': require('../assets/investment-logos/stock/bitmine.png'),
+  'stock/bloom-energy': require('../assets/investment-logos/stock/bloom-energy.png'),
+  'stock/ast-spacemobile': require('../assets/investment-logos/stock/ast-spacemobile.png'),
+  'stock/amc-entertainment': require('../assets/investment-logos/stock/amc-entertainment.png'),
+  'stock/lumentum': require('../assets/investment-logos/stock/lumentum.png'),
+  'stock/cerebras': require('../assets/investment-logos/stock/cerebras.png'),
+  'stock/iren': require('../assets/investment-logos/stock/iren.png'),
+  'stock/trump-media': require('../assets/investment-logos/stock/trump-media.png'),
+  'stock/coherent': require('../assets/investment-logos/stock/coherent.png'),
+  'stock/astera-labs': require('../assets/investment-logos/stock/astera-labs.png'),
+  'stock/seagate': require('../assets/investment-logos/stock/seagate.png'),
+  'stock/accenture': require('../assets/investment-logos/stock/accenture.png'),
+  'stock/vertiv': require('../assets/investment-logos/stock/vertiv.png'),
+  'stock/applied-digital': require('../assets/investment-logos/stock/applied-digital.png'),
+  'stock/mp-materials': require('../assets/investment-logos/stock/mp-materials.png'),
+  'stock/credo': require('../assets/investment-logos/stock/credo.png'),
+  'stock/oklo': require('../assets/investment-logos/stock/oklo.png'),
+  'stock/rigetti': require('../assets/investment-logos/stock/rigetti.png'),
+  'stock/riot-platforms': require('../assets/investment-logos/stock/riot-platforms.png'),
+  'stock/arista': require('../assets/investment-logos/stock/arista.png'),
+  'stock/western-digital': require('../assets/investment-logos/stock/western-digital.png'),
+  'stock/d-wave-quantum': require('../assets/investment-logos/stock/d-wave-quantum.png'),
+  'stock/corning': require('../assets/investment-logos/stock/corning.png'),
+  'stock/conocophillips': require('../assets/investment-logos/stock/conocophillips.png'),
+  'stock/globalfoundries': require('../assets/investment-logos/stock/globalfoundries.png'),
+  'stock/vistra': require('../assets/investment-logos/stock/vistra.png'),
+  'stock/newmont': require('../assets/investment-logos/stock/newmont.png'),
+  'stock/freeport-mcmoran': require('../assets/investment-logos/stock/freeport-mcmoran.png'),
+  'stock/eaton': require('../assets/investment-logos/stock/eaton.png'),
+  'stock/regeneron': require('../assets/investment-logos/stock/regeneron.png'),
+  'stock/soundhound-ai': require('../assets/investment-logos/stock/soundhound-ai.png'),
+  'stock/coupang': require('../assets/investment-logos/stock/coupang.png'),
+  'stock/intuitive-surgical': require('../assets/investment-logos/stock/intuitive-surgical.png'),
+  'stock/analog-devices': require('../assets/investment-logos/stock/analog-devices.png'),
+  'stock/american-airlines': require('../assets/investment-logos/stock/american-airlines.png'),
+  'stock/nuscale-power': require('../assets/investment-logos/stock/nuscale-power.png'),
+  'stock/plug-power': require('../assets/investment-logos/stock/plug-power.png'),
+  'stock/archer-aviation': require('../assets/investment-logos/stock/archer-aviation.png'),
+  'stock/amgen': require('../assets/investment-logos/stock/amgen.png'),
+  'stock/constellation-energy': require('../assets/investment-logos/stock/constellation-energy.png'),
+  'stock/abbott': require('../assets/investment-logos/stock/abbott.png'),
+  'stock/joby-aviation': require('../assets/investment-logos/stock/joby-aviation.png'),
+  'stock/blackberry': require('../assets/investment-logos/stock/blackberry.png'),
+  'stock/fortinet': require('../assets/investment-logos/stock/fortinet.png'),
+  'stock/hewlett-packard-enterprise': require('../assets/investment-logos/stock/hewlett-packard-enterprise.png'),
+  'stock/mongodb': require('../assets/investment-logos/stock/mongodb.png'),
+  'stock/honeywell': require('../assets/investment-logos/stock/honeywell.png'),
+  'stock/synopsys': require('../assets/investment-logos/stock/synopsys.png'),
+  'etf/direxion-semiconductor-bull-3x': require('../assets/investment-logos/etf/direxion-semiconductor-bull-3x.png'),
+  'etf/global-x-copper-miners': require('../assets/investment-logos/etf/global-x-copper-miners.png'),
+  'etf/first-trust-nasdaq-cybersecurity': require('../assets/investment-logos/etf/first-trust-nasdaq-cybersecurity.png'),
 };
 
 export const INVESTMENT_ASSETS: InvestmentAsset[] = [
@@ -388,6 +444,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/bitcoin',
     popular: true,
+    tracked: true,
   },
   {
     id: 'stock/apple',
@@ -397,6 +454,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/apple',
     popular: true,
+    tracked: true,
   },
   {
     id: 'metal/gold',
@@ -406,6 +464,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: null,
     logoId: 'metal/gold',
     popular: true,
+    tracked: true,
   },
   {
     id: 'stock/nvidia',
@@ -415,6 +474,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/nvidia',
     popular: true,
+    tracked: true,
   },
   {
     id: 'crypto/ethereum',
@@ -424,6 +484,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/ethereum',
     popular: true,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-s-and-p-500-etf',
@@ -433,6 +494,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: true,
+    tracked: true,
   },
   {
     id: 'stock/tesla',
@@ -442,6 +504,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/tesla',
     popular: true,
+    tracked: true,
   },
   {
     id: 'metal/silver',
@@ -451,6 +514,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: null,
     logoId: 'metal/silver',
     popular: true,
+    tracked: true,
   },
   {
     id: 'stock/microsoft',
@@ -460,6 +524,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/microsoft',
     popular: true,
+    tracked: true,
   },
   {
     id: 'crypto/solana',
@@ -469,6 +534,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/solana',
     popular: true,
+    tracked: true,
   },
   {
     id: 'stock/amazon',
@@ -478,6 +544,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/amazon',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/alphabet',
@@ -487,6 +554,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/alphabet',
     popular: false,
+    tracked: true,
     aka: 'Google YouTube',
   },
   {
@@ -497,6 +565,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/meta',
     popular: false,
+    tracked: true,
     aka: 'Facebook Instagram WhatsApp',
   },
   {
@@ -507,6 +576,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/berkshire-hathaway',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/broadcom',
@@ -516,6 +586,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/broadcom',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/netflix',
@@ -525,6 +596,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/netflix',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/amd',
@@ -534,6 +606,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/amd',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/intel',
@@ -543,6 +616,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/intel',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/palantir',
@@ -552,6 +626,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/palantir',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/oracle',
@@ -561,6 +636,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/oracle',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/salesforce',
@@ -570,6 +646,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/salesforce',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/adobe',
@@ -579,6 +656,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/adobe',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/coinbase',
@@ -588,6 +666,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/coinbase',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/robinhood',
@@ -597,6 +676,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/robinhood',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/paypal',
@@ -606,6 +686,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/paypal',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/visa',
@@ -615,6 +696,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/visa',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/mastercard',
@@ -624,6 +706,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/mastercard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/jpmorgan-chase',
@@ -633,6 +716,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/jpmorgan-chase',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/costco',
@@ -642,6 +726,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/costco',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/walmart',
@@ -651,6 +736,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/walmart',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/coca-cola',
@@ -660,6 +746,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/coca-cola',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/pepsico',
@@ -669,6 +756,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/pepsico',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/mcdonalds',
@@ -678,6 +766,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/mcdonalds',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/starbucks',
@@ -687,6 +776,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/starbucks',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/nike',
@@ -696,6 +786,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/nike',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/disney',
@@ -705,6 +796,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/disney',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/eli-lilly',
@@ -714,6 +806,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/eli-lilly',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/johnson-and-johnson',
@@ -723,6 +816,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/johnson-and-johnson',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/exxonmobil',
@@ -732,6 +826,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/exxonmobil',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/boeing',
@@ -741,6 +836,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/boeing',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/uber',
@@ -750,6 +846,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/uber',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/spotify',
@@ -759,6 +856,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/spotify',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/shopify',
@@ -768,6 +866,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/shopify',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/airbnb',
@@ -777,6 +876,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/airbnb',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/alibaba',
@@ -786,6 +886,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/alibaba',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/tencent',
@@ -795,6 +896,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'HKD',
     logoId: 'china/tencent',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/xiaomi',
@@ -804,6 +906,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'HKD',
     logoId: 'stock/xiaomi',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/byd',
@@ -813,6 +916,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'HKD',
     logoId: 'stock/byd',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/tsmc',
@@ -822,6 +926,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/tsmc',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/samsung-electronics',
@@ -867,6 +972,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'JPY',
     logoId: 'stock/sony',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/nintendo',
@@ -894,6 +1000,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/grab',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/sea',
@@ -1111,6 +1218,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'EUR',
     logoId: 'stock/asml',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/sap',
@@ -1139,6 +1247,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'DKK',
     logoId: 'stock/novo-nordisk',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/shell',
@@ -1184,6 +1293,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-total-world-stock',
@@ -1193,6 +1303,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-ftse-all-world-acc',
@@ -1211,6 +1322,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/spdr-s-and-p-500-etf',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/spdr-gold-shares',
@@ -1220,6 +1332,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/spdr-s-and-p-500-etf',
     popular: false,
+    tracked: true,
     aka: 'commodity',
   },
   {
@@ -1230,6 +1343,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/invesco-qqq',
     popular: false,
+    tracked: true,
     aka: 'NASDAQ 100',
   },
   {
@@ -1240,6 +1354,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-core-s-and-p-500-acc',
@@ -1258,6 +1373,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-msci-world',
@@ -1276,6 +1392,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/charles-schwab',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ark-innovation',
@@ -1285,6 +1402,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ark-innovation',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/nikko-am-sti-etf',
@@ -1303,6 +1421,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/tether',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/usd-coin',
@@ -1312,6 +1431,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/usd-coin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/bnb',
@@ -1321,6 +1441,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/bnb',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/xrp',
@@ -1330,6 +1451,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/xrp',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/cardano',
@@ -1339,6 +1461,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/cardano',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/dogecoin',
@@ -1348,6 +1471,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/dogecoin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/tron',
@@ -1357,6 +1481,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/tron',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/avalanche',
@@ -1366,6 +1491,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/avalanche',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/polkadot',
@@ -1375,6 +1501,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/polkadot',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/chainlink',
@@ -1384,6 +1511,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/chainlink',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/litecoin',
@@ -1393,6 +1521,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/litecoin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/bitcoin-cash',
@@ -1402,6 +1531,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/bitcoin-cash',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/stellar',
@@ -1411,6 +1541,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/stellar',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/shiba-inu',
@@ -1420,6 +1551,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/shiba-inu',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/polygon',
@@ -1429,6 +1561,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/polygon',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/toncoin',
@@ -1438,6 +1571,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/toncoin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/sui',
@@ -1447,6 +1581,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/sui',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/near-protocol',
@@ -1456,6 +1591,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/near-protocol',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/uniswap',
@@ -1465,6 +1601,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/uniswap',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/cosmos',
@@ -1474,6 +1611,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/cosmos',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/hedera',
@@ -1483,6 +1621,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/hedera',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/monero',
@@ -1492,6 +1631,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/monero',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/aptos',
@@ -1501,6 +1641,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/aptos',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/arbitrum',
@@ -1510,6 +1651,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/arbitrum',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/pepe',
@@ -1519,6 +1661,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/pepe',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/aave',
@@ -1528,6 +1671,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/aave',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/algorand',
@@ -1537,6 +1681,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/algorand',
     popular: false,
+    tracked: true,
   },
   {
     id: 'fund/stashaway',
@@ -1628,6 +1773,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/spacex',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/anthropic',
@@ -1637,6 +1783,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/anthropic',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/micron',
@@ -1646,6 +1793,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/micron',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/cisco',
@@ -1655,6 +1803,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/cisco',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/ibm',
@@ -1664,6 +1813,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/ibm',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/qualcomm',
@@ -1673,6 +1823,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/qualcomm',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/arm',
@@ -1682,6 +1833,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/arm',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/texas-instruments',
@@ -1691,6 +1843,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/texas-instruments',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/applied-materials',
@@ -1700,6 +1853,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/applied-materials',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/lam-research',
@@ -1709,6 +1863,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/lam-research',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/marvell',
@@ -1718,6 +1873,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/marvell',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/super-micro',
@@ -1727,6 +1883,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/super-micro',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/dell',
@@ -1736,6 +1893,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/dell',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/sandisk',
@@ -1745,6 +1903,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/sandisk',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/palo-alto-networks',
@@ -1754,6 +1913,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/palo-alto-networks',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/crowdstrike',
@@ -1763,6 +1923,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/crowdstrike',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/cloudflare',
@@ -1772,6 +1933,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/cloudflare',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/snowflake',
@@ -1781,6 +1943,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/snowflake',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/servicenow',
@@ -1790,6 +1953,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/servicenow',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/intuit',
@@ -1799,6 +1963,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/intuit',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/applovin',
@@ -1808,6 +1973,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/applovin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/coreweave',
@@ -1817,6 +1983,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/coreweave',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/strategy',
@@ -1826,6 +1993,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/strategy',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/circle',
@@ -1835,6 +2003,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/circle',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/sofi',
@@ -1844,6 +2013,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/sofi',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/block',
@@ -1863,6 +2033,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/rocket-lab',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/ionq',
@@ -1872,6 +2043,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/ionq',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/reddit',
@@ -1881,6 +2053,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/reddit',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/roblox',
@@ -1890,6 +2063,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/roblox',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/pinterest',
@@ -1908,6 +2082,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/snap',
     popular: false,
+    tracked: true,
     aka: 'Snapchat',
   },
   {
@@ -1918,6 +2093,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/zoom',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/doordash',
@@ -1927,6 +2103,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/doordash',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/booking-holdings',
@@ -1936,6 +2113,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/booking-holdings',
     popular: false,
+    tracked: true,
     aka: 'Agoda Priceline',
   },
   {
@@ -1946,6 +2124,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/ebay',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/gamestop',
@@ -1955,6 +2134,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/gamestop',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/rivian',
@@ -1964,6 +2144,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/rivian',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/ford',
@@ -1973,6 +2154,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/ford',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/general-motors',
@@ -1982,6 +2164,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/general-motors',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/bank-of-america',
@@ -1991,6 +2174,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/bank-of-america',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/wells-fargo',
@@ -2000,6 +2184,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/wells-fargo',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/goldman-sachs',
@@ -2009,6 +2194,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/goldman-sachs',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/morgan-stanley',
@@ -2018,6 +2204,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/morgan-stanley',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/citigroup',
@@ -2027,6 +2214,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/citigroup',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/charles-schwab',
@@ -2045,6 +2233,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/american-express',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/blackrock',
@@ -2054,6 +2243,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/blackrock',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/procter-and-gamble',
@@ -2063,6 +2253,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/procter-and-gamble',
     popular: false,
+    tracked: true,
     aka: 'P&G',
   },
   {
@@ -2073,6 +2264,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/home-depot',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/lowes',
@@ -2091,6 +2283,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/target',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/chipotle',
@@ -2100,6 +2293,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/chipotle',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/philip-morris',
@@ -2109,6 +2303,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/philip-morris',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/unitedhealth',
@@ -2118,6 +2313,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/unitedhealth',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/abbvie',
@@ -2127,6 +2323,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/abbvie',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/merck',
@@ -2136,6 +2333,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/merck',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/pfizer',
@@ -2145,6 +2343,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/pfizer',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/moderna',
@@ -2154,6 +2353,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/moderna',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/chevron',
@@ -2163,6 +2363,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/chevron',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/caterpillar',
@@ -2172,6 +2373,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/caterpillar',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/ge-aerospace',
@@ -2181,6 +2383,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/ge-aerospace',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/ge-vernova',
@@ -2190,6 +2393,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/ge-vernova',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/rtx',
@@ -2199,6 +2403,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/rtx',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/lockheed-martin',
@@ -2208,6 +2413,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/lockheed-martin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/verizon',
@@ -2217,6 +2423,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/verizon',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/at-and-t',
@@ -2226,6 +2433,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/at-and-t',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/t-mobile-us',
@@ -2244,6 +2452,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/realty-income',
     popular: false,
+    tracked: true,
     aka: 'REIT',
   },
   {
@@ -2254,6 +2463,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/delta-air-lines',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/marriott',
@@ -2263,6 +2473,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/marriott',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/mercadolibre',
@@ -2272,6 +2483,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/mercadolibre',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/nubank',
@@ -2281,6 +2493,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'brazil/nubank',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/pdd',
@@ -2290,6 +2503,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/pdd',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/jd-com',
@@ -2335,6 +2549,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/nio',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/li-auto',
@@ -2362,6 +2577,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'HKD',
     logoId: 'stock/pop-mart',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/lenovo',
@@ -3647,6 +3863,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'EUR',
     logoId: 'stock/nokia',
     popular: false,
+    tracked: true,
   },
   {
     id: 'stock/nestle',
@@ -3953,6 +4170,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-information-technology',
@@ -3962,6 +4180,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-dividend-appreciation',
@@ -3971,6 +4190,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-high-dividend-yield',
@@ -3980,6 +4200,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-developed-markets',
@@ -3998,6 +4219,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-total-international-stock',
@@ -4007,6 +4229,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-total-bond-market',
@@ -4025,6 +4248,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'united-states/vanguard',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/invesco-nasdaq-100',
@@ -4034,6 +4258,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/invesco-qqq',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/invesco-s-and-p-500-equal-weight',
@@ -4052,6 +4277,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/spdr-s-and-p-500-etf',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/spdr-dow-jones-industrial-average',
@@ -4061,6 +4287,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/spdr-s-and-p-500-etf',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/technology-select-sector-spdr',
@@ -4070,6 +4297,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/spdr-s-and-p-500-etf',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/financial-select-sector-spdr',
@@ -4088,6 +4316,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/spdr-s-and-p-500-etf',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-russell-2000',
@@ -4097,6 +4326,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-core-msci-emerging-markets',
@@ -4106,6 +4336,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-core-us-aggregate-bond',
@@ -4115,6 +4346,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-20-year-treasury-bond',
@@ -4124,6 +4356,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-0-3-month-treasury-bond',
@@ -4133,6 +4366,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-semiconductor',
@@ -4142,6 +4376,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-ethereum-trust',
@@ -4151,6 +4386,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-msci-japan',
@@ -4160,6 +4396,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/fidelity-wise-origin-bitcoin',
@@ -4187,6 +4424,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/vaneck-semiconductor',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/jpmorgan-equity-premium-income',
@@ -4196,6 +4434,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/jpmorgan-chase',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/jpmorgan-nasdaq-equity-premium-income',
@@ -4205,6 +4444,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'stock/jpmorgan-chase',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/proshares-ultrapro-qqq',
@@ -4214,6 +4454,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/proshares-ultrapro-qqq',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/kraneshares-csi-china-internet',
@@ -4223,6 +4464,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/kraneshares-csi-china-internet',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-gold-trust',
@@ -4232,6 +4474,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/ishares-silver-trust',
@@ -4241,6 +4484,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/ishares-core-s-and-p-500',
     popular: false,
+    tracked: true,
     aka: 'commodity',
   },
   {
@@ -4251,6 +4495,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/vaneck-semiconductor',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/united-states-oil-fund',
@@ -4260,6 +4505,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/united-states-oil-fund',
     popular: false,
+    tracked: true,
     aka: 'crude commodity',
   },
   {
@@ -4289,6 +4535,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'etf/abrdn-physical-platinum',
     popular: false,
+    tracked: true,
   },
   {
     id: 'etf/vanguard-ftse-all-world-acc-xetra',
@@ -4523,6 +4770,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/hyperliquid',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/zcash',
@@ -4532,6 +4780,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/zcash',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/dai',
@@ -4541,6 +4790,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/dai',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/unus-sed-leo',
@@ -4550,6 +4800,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/unus-sed-leo',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/bittensor',
@@ -4559,6 +4810,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/bittensor',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/cronos',
@@ -4568,6 +4820,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/cronos',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/quant',
@@ -4577,6 +4830,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/quant',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/okb',
@@ -4586,6 +4840,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/okx',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/bitget-token',
@@ -4595,6 +4850,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/bitget',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/kucoin-token',
@@ -4604,6 +4860,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'global/kucoin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/ethena',
@@ -4613,6 +4870,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/ethena',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/worldcoin',
@@ -4622,6 +4880,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/worldcoin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/internet-computer',
@@ -4631,6 +4890,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/internet-computer',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/ethereum-classic',
@@ -4640,6 +4900,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/ethereum-classic',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/ondo',
@@ -4649,6 +4910,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/ondo',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/mantle',
@@ -4658,6 +4920,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/mantle',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/jupiter',
@@ -4667,6 +4930,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/jupiter',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/pi-network',
@@ -4676,6 +4940,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/pi-network',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/kaspa',
@@ -4685,6 +4950,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/kaspa',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/render',
@@ -4694,6 +4960,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/render',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/injective',
@@ -4703,6 +4970,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/injective',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/xdc-network',
@@ -4712,6 +4980,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/xdc-network',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/pancakeswap',
@@ -4721,6 +4990,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/pancakeswap',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/filecoin',
@@ -4730,6 +5000,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/filecoin',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/vechain',
@@ -4739,6 +5010,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/vechain',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/dash',
@@ -4748,6 +5020,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/dash',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/stacks',
@@ -4757,6 +5030,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/stacks',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/optimism',
@@ -4766,6 +5040,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/optimism',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/artificial-superintelligence-alliance',
@@ -4775,6 +5050,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/artificial-superintelligence-alliance',
     popular: false,
+    tracked: true,
     aka: 'Fetch.ai ASI',
   },
   {
@@ -4785,6 +5061,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/the-graph',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/tezos',
@@ -4794,6 +5071,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/tezos',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/lido-dao',
@@ -4803,6 +5081,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/lido-dao',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/celestia',
@@ -4812,6 +5091,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/celestia',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/sei',
@@ -4821,6 +5101,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/sei',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/starknet',
@@ -4830,6 +5111,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/starknet',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/the-sandbox',
@@ -4839,6 +5121,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/the-sandbox',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/decentraland',
@@ -4848,6 +5131,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/decentraland',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/axie-infinity',
@@ -4857,6 +5141,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/axie-infinity',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/chiliz',
@@ -4866,6 +5151,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/chiliz',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/bonk',
@@ -4875,6 +5161,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/bonk',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/pump-fun',
@@ -4884,6 +5171,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/pump-fun',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/tether-gold',
@@ -4893,6 +5181,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/tether-gold',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/pax-gold',
@@ -4902,6 +5191,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/pax-gold',
     popular: false,
+    tracked: true,
   },
   {
     id: 'crypto/paypal-usd',
@@ -4911,6 +5201,7 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'USD',
     logoId: 'crypto/paypal-usd',
     popular: false,
+    tracked: true,
   },
   {
     id: 'metal/platinum',
@@ -5189,5 +5480,719 @@ export const INVESTMENT_ASSETS: InvestmentAsset[] = [
     currency: 'PHP',
     logoId: null,
     popular: false,
+  },
+  {
+    id: 'stock/take-two',
+    name: 'Take-Two',
+    symbol: 'TTWO',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/take-two',
+    popular: false,
+    tracked: true,
+    aka: 'GTA Rockstar',
+  },
+  {
+    id: 'stock/nebius',
+    name: 'Nebius',
+    symbol: 'NBIS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/nebius',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/hims-and-hers',
+    name: 'Hims & Hers',
+    symbol: 'HIMS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/hims-and-hers',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/bitmine',
+    name: 'BitMine',
+    symbol: 'BMNR',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/bitmine',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/bloom-energy',
+    name: 'Bloom Energy',
+    symbol: 'BE',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/bloom-energy',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/ast-spacemobile',
+    name: 'AST SpaceMobile',
+    symbol: 'ASTS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/ast-spacemobile',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/amc-entertainment',
+    name: 'AMC Entertainment',
+    symbol: 'AMC',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/amc-entertainment',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/lumentum',
+    name: 'Lumentum',
+    symbol: 'LITE',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/lumentum',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/cerebras',
+    name: 'Cerebras',
+    symbol: 'CBRS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/cerebras',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/iren',
+    name: 'IREN',
+    symbol: 'IREN',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/iren',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/trump-media',
+    name: 'Trump Media',
+    symbol: 'DJT',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/trump-media',
+    popular: false,
+    tracked: true,
+    aka: 'Truth Social',
+  },
+  {
+    id: 'stock/coherent',
+    name: 'Coherent',
+    symbol: 'COHR',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/coherent',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/astera-labs',
+    name: 'Astera Labs',
+    symbol: 'ALAB',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/astera-labs',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/seagate',
+    name: 'Seagate',
+    symbol: 'STX',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/seagate',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/accenture',
+    name: 'Accenture',
+    symbol: 'ACN',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/accenture',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/vertiv',
+    name: 'Vertiv',
+    symbol: 'VRT',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/vertiv',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/applied-digital',
+    name: 'Applied Digital',
+    symbol: 'APLD',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/applied-digital',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/mp-materials',
+    name: 'MP Materials',
+    symbol: 'MP',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/mp-materials',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/credo',
+    name: 'Credo',
+    symbol: 'CRDO',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/credo',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/oklo',
+    name: 'Oklo',
+    symbol: 'OKLO',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/oklo',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/rigetti',
+    name: 'Rigetti',
+    symbol: 'RGTI',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/rigetti',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/riot-platforms',
+    name: 'Riot Platforms',
+    symbol: 'RIOT',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/riot-platforms',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/arista',
+    name: 'Arista',
+    symbol: 'ANET',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/arista',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/western-digital',
+    name: 'Western Digital',
+    symbol: 'WDC',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/western-digital',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/d-wave-quantum',
+    name: 'D-Wave Quantum',
+    symbol: 'QBTS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/d-wave-quantum',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/corning',
+    name: 'Corning',
+    symbol: 'GLW',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/corning',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/conocophillips',
+    name: 'ConocoPhillips',
+    symbol: 'COP',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/conocophillips',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/futu',
+    name: 'Futu (Moomoo)',
+    symbol: 'FUTU',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'global/moomoo',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/globalfoundries',
+    name: 'GlobalFoundries',
+    symbol: 'GFS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/globalfoundries',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/vistra',
+    name: 'Vistra',
+    symbol: 'VST',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/vistra',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/mara',
+    name: 'MARA',
+    symbol: 'MARA',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: null,
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/newmont',
+    name: 'Newmont',
+    symbol: 'NEM',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/newmont',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/freeport-mcmoran',
+    name: 'Freeport-McMoRan',
+    symbol: 'FCX',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/freeport-mcmoran',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/eaton',
+    name: 'Eaton',
+    symbol: 'ETN',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/eaton',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/regeneron',
+    name: 'Regeneron',
+    symbol: 'REGN',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/regeneron',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/soundhound-ai',
+    name: 'SoundHound AI',
+    symbol: 'SOUN',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/soundhound-ai',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/coupang',
+    name: 'Coupang',
+    symbol: 'CPNG',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/coupang',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/intuitive-surgical',
+    name: 'Intuitive Surgical',
+    symbol: 'ISRG',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/intuitive-surgical',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/analog-devices',
+    name: 'Analog Devices',
+    symbol: 'ADI',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/analog-devices',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/american-airlines',
+    name: 'American Airlines',
+    symbol: 'AAL',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/american-airlines',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/nuscale-power',
+    name: 'NuScale Power',
+    symbol: 'SMR',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/nuscale-power',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/plug-power',
+    name: 'Plug Power',
+    symbol: 'PLUG',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/plug-power',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/archer-aviation',
+    name: 'Archer Aviation',
+    symbol: 'ACHR',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/archer-aviation',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/amgen',
+    name: 'Amgen',
+    symbol: 'AMGN',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/amgen',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/constellation-energy',
+    name: 'Constellation Energy',
+    symbol: 'CEG',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/constellation-energy',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/abbott',
+    name: 'Abbott',
+    symbol: 'ABT',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/abbott',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/joby-aviation',
+    name: 'Joby Aviation',
+    symbol: 'JOBY',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/joby-aviation',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/blackberry',
+    name: 'BlackBerry',
+    symbol: 'BB',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/blackberry',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/fortinet',
+    name: 'Fortinet',
+    symbol: 'FTNT',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/fortinet',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/draftkings',
+    name: 'DraftKings',
+    symbol: 'DKNG',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: null,
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/hewlett-packard-enterprise',
+    name: 'Hewlett Packard Enterprise',
+    symbol: 'HPE',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/hewlett-packard-enterprise',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/interactive-brokers',
+    name: 'Interactive Brokers',
+    symbol: 'IBKR',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'global/interactive-brokers',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/mongodb',
+    name: 'MongoDB',
+    symbol: 'MDB',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/mongodb',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/honeywell',
+    name: 'Honeywell',
+    symbol: 'HON',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/honeywell',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'stock/synopsys',
+    name: 'Synopsys',
+    symbol: 'SNPS',
+    kind: 'stock',
+    currency: 'USD',
+    logoId: 'stock/synopsys',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/direxion-semiconductor-bull-3x',
+    name: 'Direxion Semiconductor Bull 3X',
+    symbol: 'SOXL',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/direxion-semiconductor-bull-3x',
+    popular: false,
+  },
+  {
+    id: 'etf/proshares-ultrapro-short-qqq',
+    name: 'ProShares UltraPro Short QQQ',
+    symbol: 'SQQQ',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/proshares-ultrapro-qqq',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-china-large-cap',
+    name: 'iShares China Large-Cap',
+    symbol: 'FXI',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-msci-south-korea',
+    name: 'iShares MSCI South Korea',
+    symbol: 'EWY',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-msci-taiwan',
+    name: 'iShares MSCI Taiwan',
+    symbol: 'EWT',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-msci-india',
+    name: 'iShares MSCI India',
+    symbol: 'INDA',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-msci-brazil',
+    name: 'iShares MSCI Brazil',
+    symbol: 'EWZ',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-core-msci-eafe',
+    name: 'iShares Core MSCI EAFE',
+    symbol: 'IEFA',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/ishares-7-10-year-treasury-bond',
+    name: 'iShares 7-10 Year Treasury Bond',
+    symbol: 'IEF',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/ishares-core-s-and-p-500',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/spdr-1-3-month-t-bill',
+    name: 'SPDR 1-3 Month T-Bill',
+    symbol: 'BIL',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/spdr-s-and-p-500-etf',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/utilities-select-sector-spdr',
+    name: 'Utilities Select Sector SPDR',
+    symbol: 'XLU',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/spdr-s-and-p-500-etf',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/invesco-s-and-p-500-momentum',
+    name: 'Invesco S&P 500 Momentum',
+    symbol: 'SPMO',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/invesco-qqq',
+    popular: false,
+    tracked: true,
+  },
+  {
+    id: 'etf/global-x-copper-miners',
+    name: 'Global X Copper Miners',
+    symbol: 'COPX',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/global-x-copper-miners',
+    popular: false,
+    tracked: true,
+    aka: 'commodity',
+  },
+  {
+    id: 'etf/global-x-uranium',
+    name: 'Global X Uranium',
+    symbol: 'URA',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/global-x-copper-miners',
+    popular: false,
+    tracked: true,
+    aka: 'commodity',
+  },
+  {
+    id: 'etf/united-states-natural-gas-fund',
+    name: 'United States Natural Gas Fund',
+    symbol: 'UNG',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/united-states-oil-fund',
+    popular: false,
+    tracked: true,
+    aka: 'commodity',
+  },
+  {
+    id: 'etf/first-trust-nasdaq-cybersecurity',
+    name: 'First Trust NASDAQ Cybersecurity',
+    symbol: 'CIBR',
+    kind: 'etf',
+    currency: 'USD',
+    logoId: 'etf/first-trust-nasdaq-cybersecurity',
+    popular: false,
+    tracked: true,
   },
 ];

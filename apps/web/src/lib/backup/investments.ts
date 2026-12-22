@@ -1,5 +1,5 @@
 import { money } from "./loans.ts";
-import type { InvestmentEntryRow, InvestmentHoldingRow } from "./types";
+import type { InvestmentEntryRow, InvestmentHoldingRow, MarketPriceRow } from "./types";
 
 // What an investment account owns (the app's migration 115), worked out as the
 // app does (apps/mobile/features/investments/lib/investmentMath.ts): units and
@@ -110,10 +110,47 @@ export type InvestmentHolding = {
   currency: string;
   solo: boolean;
   entries: InvestmentEntryRow[];
+  /** Who its price comes from (`coingecko`), for one that follows the market. */
+  provider: string | null;
 };
 
+const GRAMS_PER_OUNCE = 31.1034768;
+
+/** An asset's id starts with its kind; one that is another kind now follows nothing. */
+function followedAsset({ price_source, asset_id, kind, unit }: InvestmentHoldingRow): string | null {
+  const priced = kind === "metal" ? unit === "ounce" || unit === "gram" : unit !== "value";
+  return price_source === "auto" && asset_id?.startsWith(`${kind}/`) && priced ? asset_id : null;
+}
+
+/**
+ * The market's prices of a holding that follows them, as lines of its history,
+ * as the app joins them (lib/autoPrice.ts): from the day it was first owned,
+ * each the last word on its day, in the holding's currency at today's rate.
+ */
+function marketEntries(row: InvestmentHoldingRow, own: readonly InvestmentEntryRow[], prices: readonly MarketPriceRow[], rate: Rate) {
+  const asset = followedAsset(row);
+  if (!asset || own.length === 0) return [];
+  const since = own.reduce((first, { date }) => (date < first ? date : first), own[0]!.date);
+  const units = row.kind === "metal" && row.unit === "gram" ? GRAMS_PER_OUNCE : 1;
+  return prices.flatMap((quote) => {
+    const at = quote.asset_id === asset && quote.day >= since ? rate(quote.currency, row.currency) : null;
+    if (at === null) return [];
+    const price = Number(((quote.price * at) / units).toPrecision(10));
+    const entry: InvestmentEntryRow = { id: `market:${row.id}:${quote.day}`, holding_id: row.id, type: "price", date: quote.day, quantity: 0, price, created_at: "9999-12-31T23:59:59.999Z" };
+    return [{ entry, provider: quote.provider ?? null }];
+  });
+}
+
+/** What one unit of a currency is in another; null when there is no rate. */
+export type Rate = (from: string, to: string) => number | null;
+
 /** Each account's live holdings with their live entries. */
-export function holdingsByAccount(holdings: readonly InvestmentHoldingRow[], entries: readonly InvestmentEntryRow[]): Map<string, InvestmentHolding[]> {
+export function holdingsByAccount(
+  holdings: readonly InvestmentHoldingRow[],
+  entries: readonly InvestmentEntryRow[],
+  prices: readonly MarketPriceRow[] = [],
+  rate: Rate = () => null,
+): Map<string, InvestmentHolding[]> {
   const entriesOf = new Map<string, InvestmentEntryRow[]>();
   for (const entry of entries) {
     const list = entriesOf.get(entry.holding_id);
@@ -122,6 +159,8 @@ export function holdingsByAccount(holdings: readonly InvestmentHoldingRow[], ent
   }
   const byAccount = new Map<string, InvestmentHolding[]>();
   for (const row of holdings) {
+    const own = entriesOf.get(row.id) ?? [];
+    const market = marketEntries(row, own, prices, rate);
     const holding: InvestmentHolding = {
       id: row.id,
       name: row.name,
@@ -131,7 +170,8 @@ export function holdingsByAccount(holdings: readonly InvestmentHoldingRow[], ent
       logoId: row.logo_id ?? null,
       currency: row.currency,
       solo: !!row.solo,
-      entries: entriesOf.get(row.id) ?? [],
+      entries: market.length > 0 ? [...own, ...market.map(({ entry }) => entry)] : own,
+      provider: market.at(-1)?.provider ?? null,
     };
     const list = byAccount.get(row.account_id);
     if (list) list.push(holding);

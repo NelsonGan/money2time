@@ -95,6 +95,9 @@ interface BackupTables extends Record<string, Record<string, unknown>[] | undefi
   // still parse; absent on restore means "no holdings".
   investment_holdings?: Record<string, unknown>[];
   investment_entries?: Record<string, unknown>[];
+  // The market prices of what follows one, for the Web Dashboard to value it
+  // with. Not restored: a phone downloads its own.
+  market_prices?: Record<string, unknown>[];
   // Ledgers (migration 075). Optional: a backup without it holds only the
   // default ledger, whose rows restore there through the column default.
   ledgers?: Record<string, unknown>[];
@@ -276,6 +279,7 @@ async function readBackupTables(
       tax_claims: tryReadTable(sqlite, 'tax_claims'),
       investment_holdings: tryReadTable(sqlite, 'investment_holdings'),
       investment_entries: tryReadTable(sqlite, 'investment_entries'),
+      market_prices: tryReadTable(sqlite, 'market_prices'),
       ledgers: tryReadTable(sqlite, 'ledgers'),
     },
   };
@@ -375,6 +379,15 @@ function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
       tables.investment_entries,
       'holding_id',
       idsOf(investmentHoldings),
+    ),
+    market_prices: childrenOf(
+      tables.market_prices,
+      'asset_id',
+      new Set(
+        investmentHoldings
+          .filter((row) => row.price_source === 'auto')
+          .map((row) => row.asset_id),
+      ),
     ),
     ledgers: ledger ? [ledger] : [],
   };

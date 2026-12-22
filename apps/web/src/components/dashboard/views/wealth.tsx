@@ -302,6 +302,9 @@ export function AccountsView() {
   );
 }
 
+/** Named as their terms ask, in no other language. */
+const PRICE_CREDITS: Record<string, { name: string; url: string }> = { coingecko: { name: "CoinGecko", url: "https://www.coingecko.com" } };
+
 /** What an investment account owns, as the app's own page lists it. Prices are kept in the app. */
 function HoldingsCard({ account, investment }: { account: Account; investment: NonNullable<Account["investment"]> }) {
   const t = useTranslations("dashboard.accounts.investment");
@@ -323,6 +326,7 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
   const change = (gain: number, invested: number) => (invested > 0 ? f.percent(gain / invested) : null);
   const tone = (gain: number) => (gain > 0 ? "text-success" : gain < 0 ? "text-error" : "text-foreground-muted");
   const total = change(investment.gain, investment.invested);
+  const credits = [...new Set(holdings.flatMap(({ holding }) => (holding.provider && PRICE_CREDITS[holding.provider]) || []))];
 
   return (
     <Card title={t("holdings")}>
@@ -373,6 +377,11 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
           </li>
         )}
       </ul>
+      {credits.map(({ name, url }) => (
+        <p key={name} className="mt-3 text-[13px] text-foreground-soft">
+          <a href={url} target="_blank" rel="noreferrer" className="hover:underline">{`Powered by ${name}`}</a>
+        </p>
+      ))}
     </Card>
   );
 }

@@ -1,6 +1,11 @@
 import type { InvestmentHolding, InvestmentKind } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
-import { dayKeyFromDateLocal, formatRelativeDate, formatShortDate } from '~/utils/formatters';
+import {
+  dayKeyFromDateLocal,
+  formatRelativeDate,
+  formatShortDate,
+  formatTimeOfDay,
+} from '~/utils/formatters';
 
 const QUANTITY = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
 
@@ -66,6 +71,15 @@ export function formatPastDay(day: string, locale: string): string {
   return day.slice(0, 4) === dayKeyFromDateLocal(new Date()).slice(0, 4)
     ? formatRelativeDate(day, locale)
     : formatShortDate(day, locale);
+}
+
+/** When a price is from: the time today, else the day. */
+export function formatPriceTime(iso: string, locale: string): string {
+  const at = new Date(iso);
+  const day = dayKeyFromDateLocal(at);
+  return day === dayKeyFromDateLocal(new Date())
+    ? formatTimeOfDay(at.getHours(), at.getMinutes())
+    : formatPastDay(day, locale);
 }
 
 /** A number back into a field, without float noise or an exponent. */

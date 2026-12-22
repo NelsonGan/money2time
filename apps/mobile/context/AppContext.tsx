@@ -135,6 +135,13 @@ import {
   type InstalmentProgress,
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
+import { useMarketPrices } from '~/features/investments/hooks/useMarketPrices';
+import {
+  assetAfterEdit,
+  followsMarket,
+  hasLivePrice,
+  pricesToKeep,
+} from '~/features/investments/lib/autoPrice';
 import {
   groupEntriesByHolding,
   holdingPosition,
@@ -382,6 +389,7 @@ import {
   type ItemWithStats,
   type Ledger,
   type LocatedAlbum,
+  type MarketPrice,
   type MonthCycleInput,
   type MonthlyWageSettings,
   NO_TRANSACTION_LOCATION,
@@ -916,6 +924,12 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   /** Removes a line of a holding's history with the transfer or income made with it; a move, both its lines. */
   deleteInvestmentEntry: (id: string) => void;
   setInvestmentPrices: (prices: readonly InvestmentPriceInput[]) => void;
+  /** What followed assets were worth each day; already part of `investmentEntries`. */
+  marketPrices: MarketPrice[];
+  /** Fetches automatic prices now. Resolves to whether it could. */
+  refreshMarketPrices: () => Promise<boolean>;
+  /** Have a holding follow an asset's market price, or (null) have it typed again. */
+  followMarketPrice: (holdingId: string, assetId: string | null) => void;
   /** Correct a recorded price, or move it to another day. */
   correctInvestmentPrice: (entryId: string, price: number, date: string) => void;
 
@@ -2195,9 +2209,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [accounts, holdingRows],
   );
   const [investmentEntriesState, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
-  const investmentEntries = useStableData(investmentEntriesState);
-  const investmentEntriesRef = useRef<InvestmentEntry[]>(investmentEntries);
-  investmentEntriesRef.current = investmentEntries;
+  const investmentEntryRows = useStableData(investmentEntriesState);
+  const investmentEntriesRef = useRef<InvestmentEntry[]>(investmentEntryRows);
+  investmentEntriesRef.current = investmentEntryRows;
   const taxClaimsRef = useRef<TaxClaim[]>(taxClaims);
   taxClaimsRef.current = taxClaims;
   const [itemsState, setItems] = useState<Item[]>([]);
@@ -2293,6 +2307,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [rateTableState, setRateTable] = useState<RateTable>(() => emptyRateTable());
   const rateTable = useStableData(rateTableState);
+  const {
+    entries: investmentEntries,
+    prices: marketPrices,
+    refresh: refreshMarketPricesIfDue,
+  } = useMarketPrices(investmentHoldings, investmentEntryRows, rateTable);
+  const refreshMarketPrices = useCallback(
+    () => refreshMarketPricesIfDue({ force: true }),
+    [refreshMarketPricesIfDue],
+  );
 
   // Refs let the create/update callbacks read the latest rate table + reporting
   // currency without being recreated (and re-subscribing consumers) on every FX
@@ -3265,6 +3288,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         kind: holding.kind,
         trackedBy: holding.unit === 'value' ? 'value' : 'units',
         fromCatalog: isInvestmentAsset(holding),
+        pricing: holding.priceSource,
         moneyFrom: !draft.moneyAccountId
           ? 'none'
           : draft.moneyAccountId === into.accountId
@@ -3289,9 +3313,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const solo = before && soloHoldingOf(before.accountId, investmentHoldings);
       // The name and logo of one on its own are its account's (`withAccountNames`).
       const { name, logoId, ...own } = updates;
-      runMutation(() => investmentsRepository.updateHolding(id, solo ? own : updates), {
-        refresh: refreshInvestments,
-      });
+      // Edited into something else, it no longer goes by the asset's price.
+      const assetId = before ? assetAfterEdit(before, updates) : null;
+      const stops =
+        before && followsMarket(before) && !followsMarket({ ...before, ...updates, assetId });
+      runMutation(
+        () => {
+          if (stops) {
+            const entries = investmentEntries.filter((entry) => entry.holdingId === id);
+            investmentsRepository.stopFollowingMarket(id, pricesToKeep(entries));
+          }
+          investmentsRepository.updateHolding(id, {
+            ...(solo ? own : updates),
+            ...(before ? { assetId } : {}),
+          });
+        },
+        { refresh: refreshInvestments },
+      );
       if (solo) {
         if (name !== undefined || logoId !== undefined) {
           updateAccount(solo.accountId, {
@@ -3303,7 +3341,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       if (before && 'logoId' in updates) sweepIfCustomAssetDropped(before.logoId, updates.logoId);
     },
-    [investmentHoldings, refreshInvestments, runMutation, updateAccount],
+    [investmentEntries, investmentHoldings, refreshInvestments, runMutation, updateAccount],
   );
 
   const deleteInvestment = useCallback<AppContextValue['deleteInvestment']>(
@@ -3514,8 +3552,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         investmentHoldings.find(
           (other) => other.accountId === accountId && isSameInvestment(other, holding),
         );
-      const { kind, name, symbol, logoId, unit, currency } = holding;
-      const details = { kind, name, symbol, logoId, unit, currency };
+      const { kind, name, symbol, logoId, unit, currency, assetId, priceSource } = holding;
+      const details = { kind, name, symbol, logoId, unit, currency, assetId, priceSource };
       const source = accounts.find((item) => item.id === holding.accountId);
       runMutation(
         () => {
@@ -3525,7 +3563,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const fresher = (before.priceDate ?? '') > (there.priceDate ?? '');
             accountsRepository.moveInvestment(from, {
               holdingId: same.id,
-              price: fresher ? price : null,
+              // One that follows the market has its own.
+              price: fresher && !followsMarket(same) ? price : null,
             });
             return;
           }
@@ -3540,7 +3579,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               includeInTotals: true,
             },
             holding: details,
-            price,
+            price: hasLivePrice(entriesOf(holdingId)) ? null : price,
           });
         },
         {
@@ -3607,6 +3646,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void trackEvent(AnalyticsEvents.INVESTMENT_PRICES_UPDATED, { count: prices.length });
     },
     [refreshInvestments, runMutation],
+  );
+
+  const followMarketPrice = useCallback<AppContextValue['followMarketPrice']>(
+    (holdingId, assetId) => {
+      const kind = investmentHoldings.find((item) => item.id === holdingId)?.kind;
+      if (!kind) return;
+      runMutation(
+        () => {
+          if (assetId !== null) {
+            investmentsRepository.followMarket(holdingId, assetId);
+            return;
+          }
+          const entries = investmentEntries.filter((entry) => entry.holdingId === holdingId);
+          investmentsRepository.stopFollowingMarket(holdingId, pricesToKeep(entries));
+        },
+        { refresh: refreshInvestments },
+      );
+      void trackEvent(AnalyticsEvents.INVESTMENT_PRICING_CHANGED, {
+        pricing: assetId === null ? 'manual' : 'auto',
+        kind,
+      });
+    },
+    [investmentEntries, investmentHoldings, refreshInvestments, runMutation],
   );
 
   const correctInvestmentPrice = useCallback<AppContextValue['correctInvestmentPrice']>(
@@ -9630,6 +9692,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             moveInvestment,
             deleteInvestmentEntry,
             setInvestmentPrices,
+            marketPrices,
+            refreshMarketPrices,
+            followMarketPrice,
             correctInvestmentPrice,
             taxProfiles,
             taxClaims,
@@ -9810,6 +9875,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       moveInvestment,
       deleteInvestmentEntry,
       setInvestmentPrices,
+      marketPrices,
+      refreshMarketPrices,
+      followMarketPrice,
       correctInvestmentPrice,
       taxProfiles,
       taxClaims,

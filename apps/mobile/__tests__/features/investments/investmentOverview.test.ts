@@ -10,10 +10,11 @@ const view = (
   cash: number,
   oldestPriceDate: string | null,
   quantity = 1,
+  live = false,
 ) =>
   ({
     account: { id: currency, currency },
-    holdings: [{ holding: { kind: 'stock' }, position: { quantity }, value }],
+    holdings: [{ holding: { kind: 'stock', assetId: 'stock/apple' }, live, position: { quantity }, value }],
     totals: { gain: value - invested, invested, income: 10, realisedGain: 5 },
     cash,
     balance: value + cash,
@@ -36,6 +37,20 @@ describe('overviewOf', () => {
       ],
       hasPrices: true,
       oldestPriceDate: '2026-12-12',
+      liveAssetIds: [],
+    });
+  });
+
+  it('asks for no price that comes by itself', () => {
+    const live = view('USD', 100, 50, 0, null, 1, true);
+    expect(overviewOf([live], 'USD', convert)).toMatchObject({
+      hasPrices: false,
+      liveAssetIds: ['stock/apple'],
+    });
+    expect(overviewOf([live, view('MYR', 1, 1, 0, '2026-12-19')], 'USD', convert)).toMatchObject({
+      hasPrices: true,
+      oldestPriceDate: '2026-12-19',
+      liveAssetIds: ['stock/apple'],
     });
   });
 

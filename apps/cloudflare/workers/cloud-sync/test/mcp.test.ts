@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
-import { position, readHoldings } from '../src/mcp/investments.ts';
+import { followedAsset, position, readHoldings } from '../src/mcp/investments.ts';
 import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
 import { fixture, origin } from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
@@ -2094,6 +2094,96 @@ test('uploads stay honest after the link: sweeps, locks, caps, big files and fil
     ).result.content[0].text,
     /Too many open uploads/,
   );
+});
+
+test('an investment with an automatic price is worth what the market says', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const asked: unknown[] = [];
+  let down = false;
+  const gold = { assetId: 'metal/gold', currency: 'USD', provider: 'CoinGecko' };
+  Object.assign(f.env, {
+    MARKET: {
+      daily: async (...args: unknown[]) => {
+        asked.push(args);
+        if (down) throw new Error('unreachable');
+        return [
+          { ...gold, day: '2026-09-30', price: 1 },
+          { ...gold, day: '2026-11-30', price: 3110.34768 },
+          { ...gold, day: '2026-12-01', price: 6220.69536 },
+        ];
+      },
+    },
+  });
+  const { call } = await connected(f);
+  f.seed('exchange_rates', 'fx', {
+    base_currency: 'MYR',
+    quote_currency: 'USD',
+    rate: 0.25,
+    source: 'manual',
+    as_of_date: '2026-12-01',
+  });
+  f.seed('accounts', 'bars', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Gold',
+  });
+  const holding = {
+    ledger_id: 'default',
+    account_id: 'bars',
+    kind: 'metal',
+    name: 'Gold',
+    unit: 'gram',
+    currency: 'MYR',
+    solo: 1,
+    asset_id: 'metal/gold',
+  };
+  f.seed('investment_holdings', 'gold', { ...holding, price_source: 'auto' });
+  const entry = { holding_id: 'gold', quantity: 0, fee: 0 };
+  f.seed('investment_entries', 'b', {
+    ...entry,
+    type: 'buy',
+    date: '2026-10-05',
+    quantity: 10,
+    price: 300,
+  });
+  // Typed on a day the market has too: the market's counts.
+  f.seed('investment_entries', 'p', { ...entry, type: 'price', date: '2026-12-01', price: 9 });
+
+  const owned = async () =>
+    (await call('account_balances')).accounts.find((a: { id: string }) => a.id === 'bars')
+      .investment;
+  assert.deepEqual((await owned()).holdings[0], {
+    id: 'gold',
+    name: 'Gold',
+    symbol: null,
+    kind: 'metal',
+    currency: 'MYR',
+    units: 10,
+    unit: 'gram',
+    // Dollars an ounce, in ringgit a gram.
+    last_price: 800,
+    price_from: 'Powered by CoinGecko',
+    price_date: '2026-12-01',
+    value: 8000,
+    invested: 3000,
+    income: 0,
+    gain: 5000,
+  });
+  assert.deepEqual(asked[0], [['metal/gold'], '2026-10-05', '9999-12-31']);
+  const history = await call('balance_history', { fromMonth: '2026-10', toMonth: '2026-12' });
+  assert.deepEqual(
+    history.accounts.find((a: { id: string }) => a.id === 'bars').balances,
+    [3000, 4000, 8000],
+  );
+  // Without the market it is worth what was typed last.
+  down = true;
+  assert.equal((await owned()).holdings_value, 90);
+  // So is one whose price is typed, or that is another thing than its asset by now.
+  assert.equal(followedAsset({ ...holding, price_source: 'manual' }), null);
+  assert.equal(followedAsset({ ...holding, price_source: 'auto', kind: 'stock' }), null);
+  assert.equal(followedAsset({ ...holding, price_source: 'auto', unit: 'value' }), null);
 });
 
 test('an investment account counts its cash and its holdings at the last recorded price', async (t) => {

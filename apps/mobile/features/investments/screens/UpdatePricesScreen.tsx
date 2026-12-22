@@ -58,7 +58,7 @@ export function UpdatePricesScreen({
   const form = useFormValidation();
   const today = dayKeyFromDateLocal(new Date());
   const [date, setDate] = useState(today);
-  // As it stood on that day, prices included, so an old day compares with itself.
+  // What the market prices is not typed. As it stood on that day, prices included, so an old day compares with itself.
   const held = useMemo(
     () =>
       (view ? [view] : [...accounts.values()].filter(({ account }) => !isAccountArchived(account)))
@@ -70,7 +70,7 @@ export function UpdatePricesScreen({
               ...item,
               position: holdingPosition(item.holding, item.entries, date),
             }))
-            .filter(({ position }) => position.quantity > 0)
+            .filter(({ live, position }) => !live && position.quantity > 0)
             .map((item, index) => ({
               ...item,
               heading: !view && !solo && index === 0 ? account.name : null,

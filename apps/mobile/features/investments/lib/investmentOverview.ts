@@ -13,9 +13,11 @@ export interface InvestmentOverview {
   income: number;
   realisedGain: number;
   slices: AllocationSlice[];
-  /** Whether there are prices to update, and the most out of date of them. */
+  /** Whether there are prices to type, and the most out of date of them. */
   hasPrices: boolean;
   oldestPriceDate: string | null;
+  /** The assets whose prices come by themselves. */
+  liveAssetIds: string[];
 }
 
 /**
@@ -54,7 +56,12 @@ export function overviewOf(
       sum(({ cash }) => cash),
     ),
     hasPrices: priced.some(({ holdings }) =>
-      holdings.some(({ position }) => position.quantity > 0),
+      holdings.some(({ live, position }) => !live && position.quantity > 0),
+    ),
+    liveAssetIds: priced.flatMap(({ holdings }) =>
+      holdings.flatMap(({ holding, live, position }) =>
+        live && position.quantity > 0 && holding.assetId ? [holding.assetId] : [],
+      ),
     ),
     oldestPriceDate:
       priced

@@ -97,3 +97,23 @@ test("a kind of line from a newer app changes nothing", () => {
   assert.equal(holdingPosition(shares, entries).value, 1000);
   assert.equal(holdingPosition({ unit: "value" }, [entry("buy", "2026-01-01", 500, 1), entry("merger", "2026-02-01", 3, 7)]).value, 500);
 });
+
+test("a holding that follows the market is worth its price there, as in the app", () => {
+  const row = { id: "h", account_id: "a", name: "Gold", kind: "metal", unit: "gram", currency: "MYR", asset_id: "metal/gold", price_source: "auto" };
+  const entries = [entry("buy", "2026-06-10", 10, 300), entry("price", "2026-07-01", 0, 9)];
+  const quote = (day: string, price: number) => ({ asset_id: "metal/gold", day, price, currency: "USD", provider: "coingecko" });
+  const prices = [quote("2026-01-01", 1), quote("2026-06-30", 3110.34768), quote("2026-07-01", 6220.69536), { ...quote("2026-07-02", 5), asset_id: "metal/silver" }];
+  const rate = (from: string, to: string) => (from === to ? 1 : 4);
+  const worth = (holding: object, found = prices, at: (from: string, to: string) => number | null = rate) => {
+    const [only] = holdingsByAccount([{ ...row, ...holding }], entries, found, at).get("a")!;
+    return [holdingPosition(only!, only!.entries).value, only!.provider];
+  };
+  assert.deepEqual(worth({}), [8000, "coingecko"]);
+  assert.deepEqual(worth({ unit: "ounce" }), [248827.81, "coingecko"]);
+  const [gold] = holdingsByAccount([row], entries, prices, rate).get("a")!;
+  assert.equal(holdingPosition(gold!, gold!.entries, "2026-06-30").value, 4000);
+  // Typed, of another kind now, without a rate, or from an app that has none: as typed.
+  for (const typed of [worth({ price_source: "manual" }), worth({ kind: "stock" }), worth({}, prices, () => null), worth({}, [])]) {
+    assert.deepEqual(typed, [90, null]);
+  }
+});

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { getInvestingLogos, INVESTING_LOGO_IDS } from '~/constants/accountLogos';
@@ -68,6 +68,22 @@ describe('investment asset catalogue', () => {
     expect(count('crypto')).toBeGreaterThan(60);
     expect(count('etf')).toBeGreaterThan(60);
     expect(count('metal')).toBe(4);
+  });
+
+  it('follows the market for what the market-data Worker prices, in a unit with a price', () => {
+    const tracked = INVESTMENT_ASSETS.filter((asset) => asset.tracked);
+    const priced = readFileSync(
+      path.resolve(
+        __dirname,
+        '../../../cloudflare/workers/market-data/src/catalog.generated.ts',
+      ),
+      'utf8',
+    ).matchAll(/^ {6}id: '(.+)',$/gm);
+    expect(tracked.map(({ id }) => id).sort()).toEqual([...priced].map(([, id]) => id).sort());
+    for (const { id, kind } of tracked) expect(id.startsWith(`${kind}/`)).toBe(true);
+    expect(tracked.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(['stock/apple', 'crypto/bitcoin', 'metal/gold', 'metal/silver']),
+    );
   });
 
   it('opens on the popular few, then the account’s own market', () => {

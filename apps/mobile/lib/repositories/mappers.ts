@@ -87,7 +87,8 @@ import type {
   UserSettings,
   WeekStartsOn,
 } from '~/types';
-import { INVESTMENT_KINDS, INVESTMENT_UNITS, NO_TRANSACTION_LOCATION } from '~/types';
+import { INVESTMENT_KINDS, INVESTMENT_UNITS,
+NO_TRANSACTION_LOCATION,  PRICE_SOURCES } from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
 import { assetRefsInColumnValue } from '~/utils/receiptList';
 import { isAnchorDay } from '~/utils/recurringRules';
@@ -319,6 +320,7 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
     // A kind or unit from a newer app version still lists and counts.
     kind: oneOf(INVESTMENT_KINDS, row.kind, 'other'),
     unit: oneOf(INVESTMENT_UNITS, row.unit, 'unit'),
+    priceSource: oneOf(PRICE_SOURCES, row.priceSource, 'manual'),
   };
 }
 

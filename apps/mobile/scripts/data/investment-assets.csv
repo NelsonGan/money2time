@@ -1,0 +1,603 @@
+kind,symbol,name,currency,coingecko,popular,id,aka,domain,logo,commons,search
+crypto,BTC,Bitcoin,USD,coin:bitcoin,yes,crypto/bitcoin,,,,,
+stock,AAPL,Apple,USD,rwa:apple,yes,stock/apple,,apple.com,,,
+metal,XAU,Gold,,rwa:gold,yes,metal/gold,,,,,
+stock,NVDA,NVIDIA,USD,rwa:nvidia,yes,stock/nvidia,,nvidia.com,,,
+crypto,ETH,Ethereum,USD,coin:ethereum,yes,crypto/ethereum,,,,,
+etf,VOO,Vanguard S&P 500 ETF,USD,rwa:vanguard-s-p-500-etf,yes,etf/vanguard-s-and-p-500-etf,,,united-states/vanguard,,
+stock,TSLA,Tesla,USD,rwa:tesla,yes,stock/tesla,,tesla.com,,,
+metal,XAG,Silver,,rwa:silver,yes,metal/silver,,,,,
+stock,MSFT,Microsoft,USD,rwa:microsoft,yes,stock/microsoft,,microsoft.com,,,
+crypto,SOL,Solana,USD,coin:solana,yes,crypto/solana,,,,,
+stock,AMZN,Amazon,USD,rwa:amazon,,stock/amazon,,amazon.com,,,
+stock,GOOGL,Alphabet,USD,rwa:alphabet-class-a,,stock/alphabet,Google YouTube,google.com,,,Google
+stock,META,Meta,USD,rwa:meta-platforms,,stock/meta,Facebook Instagram WhatsApp,meta.com,,,
+stock,BRK.B,Berkshire Hathaway,USD,rwa:berkshire-hathaway,,stock/berkshire-hathaway,,berkshirehathaway.com,,,
+stock,AVGO,Broadcom,USD,rwa:broadcom,,stock/broadcom,,broadcom.com,,,
+stock,NFLX,Netflix,USD,rwa:netflix,,stock/netflix,,netflix.com,,,
+stock,AMD,AMD,USD,rwa:amd,,stock/amd,,amd.com,,,
+stock,INTC,Intel,USD,rwa:intel,,stock/intel,,intel.com,,,
+stock,PLTR,Palantir,USD,rwa:palantir-technologies,,stock/palantir,,palantir.com,,,
+stock,ORCL,Oracle,USD,rwa:oracle,,stock/oracle,,oracle.com,,,
+stock,CRM,Salesforce,USD,rwa:salesforce,,stock/salesforce,,salesforce.com,,,
+stock,ADBE,Adobe,USD,rwa:adobe,,stock/adobe,,adobe.com,,,
+stock,COIN,Coinbase,USD,rwa:coinbase,,stock/coinbase,,,global/coinbase,,
+stock,HOOD,Robinhood,USD,rwa:robinhood-markets,,stock/robinhood,,,united-states/robinhood,,
+stock,PYPL,PayPal,USD,rwa:paypal,,stock/paypal,,,global/paypal,,
+stock,V,Visa,USD,rwa:visa,,stock/visa,,,global/visa,,
+stock,MA,Mastercard,USD,rwa:mastercard,,stock/mastercard,,,global/mastercard,,
+stock,JPM,JPMorgan Chase,USD,rwa:jpmorgan-chase,,stock/jpmorgan-chase,,jpmorganchase.com,,,JPMorgan
+stock,COST,Costco,USD,rwa:costco,,stock/costco,,costco.com,,,
+stock,WMT,Walmart,USD,rwa:walmart,,stock/walmart,,walmart.com,,,
+stock,KO,Coca-Cola,USD,rwa:coca-cola,,stock/coca-cola,,coca-cola.com,,,Coca-Cola
+stock,PEP,PepsiCo,USD,rwa:pepsico,,stock/pepsico,,pepsico.com,,,
+stock,MCD,McDonald's,USD,rwa:mcdonald-s,,stock/mcdonalds,,mcdonalds.com,,,McDonald's
+stock,SBUX,Starbucks,USD,rwa:starbucks,,stock/starbucks,,starbucks.com,,,
+stock,NKE,Nike,USD,rwa:nike,,stock/nike,,nike.com,,,
+stock,DIS,Disney,USD,rwa:disney,,stock/disney,,disney.com,,,
+stock,LLY,Eli Lilly,USD,rwa:eli-lilly,,stock/eli-lilly,,lilly.com,,,Lilly
+stock,JNJ,Johnson & Johnson,USD,rwa:johnson-johnson,,stock/johnson-and-johnson,,jnj.com,,,Johnson & Johnson
+stock,XOM,ExxonMobil,USD,rwa:exxon-mobil,,stock/exxonmobil,,exxonmobil.com,,,
+stock,BA,Boeing,USD,rwa:boeing,,stock/boeing,,boeing.com,,,
+stock,UBER,Uber,USD,rwa:uber,,stock/uber,,uber.com,,,
+stock,SPOT,Spotify,USD,rwa:spotify,,stock/spotify,,spotify.com,,,
+stock,SHOP,Shopify,USD,rwa:shopify,,stock/shopify,,shopify.com,,,
+stock,ABNB,Airbnb,USD,rwa:airbnb,,stock/airbnb,,airbnb.com,,,
+stock,BABA,Alibaba,USD,rwa:alibaba,,stock/alibaba,,alibaba.com,,,
+stock,0700,Tencent,HKD,rwa:tencent,,stock/tencent,,,china/tencent,,
+stock,1810,Xiaomi,HKD,rwa:xiaomi,,stock/xiaomi,,mi.com,,,
+stock,1211,BYD,HKD,rwa:byd,,stock/byd,,byd.com,,,
+stock,TSM,TSMC,USD,rwa:taiwan-semiconductor-manufacturing,,stock/tsmc,,tsmc.com,,,tsmc.com
+stock,005930,Samsung Electronics,KRW,,,stock/samsung-electronics,,samsung.com,,,Samsung
+stock,000660,SK hynix,KRW,,,stock/sk-hynix,,skhynix.com,,,
+stock,005380,Hyundai Motor,KRW,,,stock/hyundai-motor,,hyundai.com,,,Hyundai
+stock,7203,Toyota,JPY,,,stock/toyota,,toyota.com,,,
+stock,6758,Sony,JPY,rwa:sony-group,,stock/sony,,sony.com,,,
+stock,7974,Nintendo,JPY,,,stock/nintendo,,nintendo.com,,,
+stock,9984,SoftBank,JPY,,,stock/softbank,,softbank.jp,,,
+stock,GRAB,Grab,USD,rwa:grab-holdings,,stock/grab,,grab.com,,,
+stock,SE,Sea,USD,,,stock/sea,Shopee Garena,sea.com,,,
+stock,1155,Maybank,MYR,,,stock/maybank,,,malaysia/maybank,,
+stock,1295,Public Bank,MYR,,,stock/public-bank,,,malaysia/public-bank,,
+stock,1023,CIMB,MYR,,,stock/cimb,,,malaysia/cimb,,
+stock,5347,Tenaga Nasional,MYR,,,stock/tenaga-nasional,,tnb.com.my,,,
+stock,5183,Petronas Chemicals,MYR,,,stock/petronas-chemicals,,petronas.com,,,Petronas
+stock,6888,Axiata,MYR,,,stock/axiata,,axiata.com,,,
+stock,6012,Maxis,MYR,,,stock/maxis,,maxis.com.my,,,
+stock,5225,IHH Healthcare,MYR,,,stock/ihh-healthcare,,ihhhealthcare.com,,,
+stock,4197,Sime Darby,MYR,,,stock/sime-darby,,sime.com,,,
+stock,7113,Top Glove,MYR,,,stock/top-glove,,topglove.com,,,
+stock,D05,DBS,SGD,,,stock/dbs,,,singapore/dbs-bank,,
+stock,O39,OCBC,SGD,,,stock/ocbc,,,singapore/ocbc,,
+stock,U11,UOB,SGD,,,stock/uob,,,singapore/uob,,
+stock,Z74,Singtel,SGD,,,stock/singtel,,singtel.com,,,
+stock,C6L,Singapore Airlines,SGD,,,stock/singapore-airlines,,singaporeair.com,,,
+stock,BBCA,BCA,IDR,,,stock/bca,,,indonesia/bank-central-asia,,
+stock,BBRI,BRI,IDR,,,stock/bri,,bri.co.id,,,bri.co.id
+stock,TLKM,Telkom Indonesia,IDR,,,stock/telkom-indonesia,,telkom.co.id,,,
+stock,RELIANCE,Reliance Industries,INR,,,stock/reliance-industries,,ril.com,,,
+stock,TCS,TCS,INR,,,stock/tcs,,tcs.com,,,Tata Consultancy Services
+stock,INFY,Infosys,INR,,,stock/infosys,,infosys.com,,,
+stock,HDFCBANK,HDFC Bank,INR,,,stock/hdfc-bank,,,india/hdfc-bank,,
+stock,ASML,ASML,EUR,rwa:asml-holding-nv,,stock/asml,,asml.com,,,
+stock,SAP,SAP,EUR,,,stock/sap,,sap.com,,,
+stock,MC,LVMH,EUR,,,stock/lvmh,Louis Vuitton Dior,lvmh.com,,,
+stock,NOVO B,Novo Nordisk,DKK,rwa:novo-nordisk,,stock/novo-nordisk,,novonordisk.com,,,
+stock,SHEL,Shell,GBP,,,stock/shell,,shell.com,,,
+stock,AZN,AstraZeneca,GBP,,,stock/astrazeneca,,astrazeneca.com,,,
+stock,PETR4,Petrobras,BRL,,,stock/petrobras,,petrobras.com.br,,,
+stock,VALE3,Vale,BRL,,,stock/vale,,vale.com,,,
+etf,VTI,Vanguard Total Stock Market,USD,rwa:vanguard-total-stock-market-etf,,etf/vanguard-total-stock-market,,,united-states/vanguard,,
+etf,VT,Vanguard Total World Stock,USD,rwa:vanguard-total-world,,etf/vanguard-total-world-stock,,,united-states/vanguard,,
+etf,VWRA,Vanguard FTSE All-World (Acc),USD,,,etf/vanguard-ftse-all-world-acc,,,united-states/vanguard,,
+etf,SPY,SPDR S&P 500 ETF,USD,rwa:spdr-s-p-500-etf-trust,,etf/spdr-s-and-p-500-etf,,ssga.com,,,State Street
+etf,GLD,SPDR Gold Shares,USD,rwa:spdr-gold-shares,,etf/spdr-gold-shares,commodity,,etf/spdr-s-and-p-500-etf,,
+etf,QQQ,Invesco QQQ,USD,rwa:invesco-qqq-etf,,etf/invesco-qqq,NASDAQ 100,invesco.com,,,
+etf,IVV,iShares Core S&P 500,USD,rwa:ishares-core-s-p-500-etf,,etf/ishares-core-s-and-p-500,,ishares.com,,,
+etf,CSPX,iShares Core S&P 500 (Acc),USD,,,etf/ishares-core-s-and-p-500-acc,,,etf/ishares-core-s-and-p-500,,
+etf,IBIT,iShares Bitcoin Trust,USD,rwa:ishares-bitcoin-trust,,etf/ishares-bitcoin-trust,,,etf/ishares-core-s-and-p-500,,
+etf,SWDA,iShares MSCI World,USD,,,etf/ishares-msci-world,,,etf/ishares-core-s-and-p-500,,
+etf,SCHD,Schwab US Dividend Equity,USD,rwa:schwab-us-dividend-equity-etf,,etf/schwab-us-dividend-equity,,,united-states/charles-schwab,,
+etf,ARKK,ARK Innovation,USD,rwa:ark-innovation-etf,,etf/ark-innovation,,ark-funds.com,,,ARK Invest
+etf,G3B,Nikko AM STI ETF,SGD,,,etf/nikko-am-sti-etf,,,,,
+crypto,USDT,Tether,USD,coin:tether,,crypto/tether,,,,,
+crypto,USDC,USD Coin,USD,coin:usd-coin,,crypto/usd-coin,,,,,
+crypto,BNB,BNB,USD,coin:binancecoin,,crypto/bnb,,,,,
+crypto,XRP,XRP,USD,coin:ripple,,crypto/xrp,,,,,
+crypto,ADA,Cardano,USD,coin:cardano,,crypto/cardano,,,,,
+crypto,DOGE,Dogecoin,USD,coin:dogecoin,,crypto/dogecoin,,,,,
+crypto,TRX,TRON,USD,coin:tron,,crypto/tron,,,,,
+crypto,AVAX,Avalanche,USD,coin:avalanche-2,,crypto/avalanche,,,,,
+crypto,DOT,Polkadot,USD,coin:polkadot,,crypto/polkadot,,,,,
+crypto,LINK,Chainlink,USD,coin:chainlink,,crypto/chainlink,,,,,
+crypto,LTC,Litecoin,USD,coin:litecoin,,crypto/litecoin,,,,,
+crypto,BCH,Bitcoin Cash,USD,coin:bitcoin-cash,,crypto/bitcoin-cash,,,,,
+crypto,XLM,Stellar,USD,coin:stellar,,crypto/stellar,,,,,
+crypto,SHIB,Shiba Inu,USD,coin:shiba-inu,,crypto/shiba-inu,,,,,
+crypto,POL,Polygon,USD,coin:polygon-ecosystem-token,,crypto/polygon,,,,,
+crypto,GRAM,Gram (Toncoin),USD,coin:the-open-network,,crypto/toncoin,,,,,
+crypto,SUI,Sui,USD,coin:sui,,crypto/sui,,,,,
+crypto,NEAR,NEAR Protocol,USD,coin:near,,crypto/near-protocol,,,,,
+crypto,UNI,Uniswap,USD,coin:uniswap,,crypto/uniswap,,,,,
+crypto,ATOM,Cosmos,USD,coin:cosmos,,crypto/cosmos,,,,,
+crypto,HBAR,Hedera,USD,coin:hedera-hashgraph,,crypto/hedera,,,,,
+crypto,XMR,Monero,USD,coin:monero,,crypto/monero,,,,,
+crypto,APT,Aptos,USD,coin:aptos,,crypto/aptos,,,,,
+crypto,ARB,Arbitrum,USD,coin:arbitrum,,crypto/arbitrum,,,,,
+crypto,PEPE,Pepe,USD,coin:pepe,,crypto/pepe,,,,,
+crypto,AAVE,Aave,USD,coin:aave,,crypto/aave,,,,,
+crypto,ALGO,Algorand,USD,coin:algorand,,crypto/algorand,,,,,
+fund,,StashAway,MYR,,,fund/stashaway,,,malaysia/stashaway,,
+fund,,Endowus,SGD,,,fund/endowus,,,singapore/endowus,,
+fund,,Syfe,SGD,,,fund/syfe,,,singapore/syfe,,
+fund,,Versa,MYR,,,fund/versa,,versa.com.my,,,
+fund,,Wahed,USD,,,fund/wahed,,wahedinvest.com,,,Wahed Invest
+fund,,Betterment,USD,,,fund/betterment,,,united-states/betterment,,
+fund,,Wealthfront,USD,,,fund/wealthfront,,,united-states/wealthfront,,
+fund,,Amanah Saham (ASNB),MYR,,,fund/amanah-saham-asnb,ASB ASM,,,,
+retirement,,EPF (KWSP),MYR,,,retirement/epf-kwsp,,,malaysia/epf-kwsp,,
+stock,SPCX,SpaceX,USD,rwa:spacex,,stock/spacex,,spacex.com,,,
+stock,ANT,Anthropic,USD,rwa:anthropic,,stock/anthropic,,anthropic.com,,,
+stock,MU,Micron,USD,rwa:micron-technology,,stock/micron,,micron.com,,,
+stock,CSCO,Cisco,USD,rwa:cisco-systems,,stock/cisco,,cisco.com,,,
+stock,IBM,IBM,USD,rwa:ibm,,stock/ibm,,,,IBM logo.svg,
+stock,QCOM,Qualcomm,USD,rwa:qualcomm,,stock/qualcomm,,qualcomm.com,,,
+stock,ARM,Arm,USD,rwa:arm-holdings-plc,,stock/arm,,arm.com,,,
+stock,TXN,Texas Instruments,USD,rwa:texas-instruments,,stock/texas-instruments,,ti.com,,,
+stock,AMAT,Applied Materials,USD,rwa:applied-materials,,stock/applied-materials,,appliedmaterials.com,,,
+stock,LRCX,Lam Research,USD,rwa:lam-research,,stock/lam-research,,lamresearch.com,,,
+stock,MRVL,Marvell,USD,rwa:marvell-technology,,stock/marvell,,marvell.com,,,
+stock,SMCI,Super Micro,USD,rwa:super-micro-computer,,stock/super-micro,,supermicro.com,,,supermicro.com
+stock,DELL,Dell,USD,rwa:dell,,stock/dell,,dell.com,,,
+stock,SNDK,Sandisk,USD,rwa:sandisk,,stock/sandisk,,sandisk.com,,,
+stock,PANW,Palo Alto Networks,USD,rwa:palo-alto-networks,,stock/palo-alto-networks,,paloaltonetworks.com,,,
+stock,CRWD,CrowdStrike,USD,rwa:crowdstrike,,stock/crowdstrike,,crowdstrike.com,,,
+stock,NET,Cloudflare,USD,rwa:cloudflare,,stock/cloudflare,,cloudflare.com,,,
+stock,SNOW,Snowflake,USD,rwa:snowflake,,stock/snowflake,,snowflake.com,,,
+stock,NOW,ServiceNow,USD,rwa:servicenow,,stock/servicenow,,servicenow.com,,,
+stock,INTU,Intuit,USD,rwa:intuit,,stock/intuit,,intuit.com,,,
+stock,APP,AppLovin,USD,rwa:applovin,,stock/applovin,,applovin.com,,,
+stock,CRWV,CoreWeave,USD,rwa:coreweave,,stock/coreweave,,coreweave.com,,,
+stock,MSTR,Strategy (MicroStrategy),USD,rwa:microstrategy,,stock/strategy,,microstrategy.com,,,MicroStrategy
+stock,CRCL,Circle,USD,rwa:circle-internet-group,,stock/circle,,circle.com,,,
+stock,SOFI,SoFi,USD,rwa:sofi-technologies,,stock/sofi,,,united-states/sofi,,
+stock,XYZ,Block,USD,,,stock/block,Square Cash App,block.xyz,,,
+stock,RKLB,Rocket Lab,USD,rwa:rocket-lab,,stock/rocket-lab,,rocketlabusa.com,,,Rocket Lab
+stock,IONQ,IonQ,USD,rwa:ionq,,stock/ionq,,ionq.com,,,ionq.com
+stock,RDDT,Reddit,USD,rwa:reddit,,stock/reddit,,reddit.com,,,
+stock,RBLX,Roblox,USD,rwa:roblox,,stock/roblox,,roblox.com,,,
+stock,PINS,Pinterest,USD,,,stock/pinterest,,pinterest.com,,,
+stock,SNAP,Snap,USD,rwa:snap,,stock/snap,Snapchat,snapchat.com,,,Snapchat
+stock,ZM,Zoom,USD,rwa:zoom,,stock/zoom,,zoom.com,,,Zoom
+stock,DASH,DoorDash,USD,rwa:doordash,,stock/doordash,,doordash.com,,,
+stock,BKNG,Booking Holdings,USD,rwa:booking,,stock/booking-holdings,Agoda Priceline,booking.com,,,Booking.com
+stock,EBAY,eBay,USD,rwa:ebay,,stock/ebay,,ebay.com,,,
+stock,GME,GameStop,USD,rwa:gamestop,,stock/gamestop,,gamestop.com,,,
+stock,RIVN,Rivian,USD,rwa:rivian-automotive,,stock/rivian,,rivian.com,,,
+stock,F,Ford,USD,rwa:ford-motor,,stock/ford,,ford.com,,,
+stock,GM,General Motors,USD,rwa:general-motors,,stock/general-motors,,gm.com,,,
+stock,BAC,Bank of America,USD,rwa:bank-of-america,,stock/bank-of-america,,,united-states/bank-of-america,,
+stock,WFC,Wells Fargo,USD,rwa:wells-fargo,,stock/wells-fargo,,,united-states/wells-fargo,,
+stock,GS,Goldman Sachs,USD,rwa:goldman-sachs,,stock/goldman-sachs,,,united-states/goldman-sachs,,
+stock,MS,Morgan Stanley,USD,rwa:morgan-stanley,,stock/morgan-stanley,,,united-states/morgan-stanley,,
+stock,C,Citigroup,USD,rwa:citigroup,,stock/citigroup,,citi.com,,,Citi
+stock,SCHW,Charles Schwab,USD,,,stock/charles-schwab,,,united-states/charles-schwab,,
+stock,AXP,American Express,USD,rwa:american-express,,stock/american-express,,,global/american-express,,
+stock,BLK,BlackRock,USD,rwa:blackrock-inc,,stock/blackrock,,blackrock.com,,,
+stock,PG,Procter & Gamble,USD,rwa:procter-gamble,,stock/procter-and-gamble,P&G,pg.com,,,
+stock,HD,Home Depot,USD,rwa:home-depot,,stock/home-depot,,homedepot.com,,,The Home Depot
+stock,LOW,Lowe's,USD,,,stock/lowes,,lowes.com,,,
+stock,TGT,Target,USD,rwa:target,,stock/target,,target.com,,,
+stock,CMG,Chipotle,USD,rwa:chipotle,,stock/chipotle,,chipotle.com,,,
+stock,PM,Philip Morris,USD,rwa:philip-morris,,stock/philip-morris,,pmi.com,,,Philip Morris International
+stock,UNH,UnitedHealth,USD,rwa:unitedhealth,,stock/unitedhealth,,unitedhealthgroup.com,,,UnitedHealth Group
+stock,ABBV,AbbVie,USD,rwa:abbvie,,stock/abbvie,,abbvie.com,,,
+stock,MRK,Merck,USD,rwa:merck,,stock/merck,,merck.com,,,
+stock,PFE,Pfizer,USD,rwa:pfizer,,stock/pfizer,,pfizer.com,,,
+stock,MRNA,Moderna,USD,rwa:moderna,,stock/moderna,,modernatx.com,,,
+stock,CVX,Chevron,USD,rwa:chevron,,stock/chevron,,chevron.com,,,
+stock,CAT,Caterpillar,USD,rwa:caterpillar,,stock/caterpillar,,caterpillar.com,,,
+stock,GE,GE Aerospace,USD,rwa:general-electric,,stock/ge-aerospace,,geaerospace.com,,,
+stock,GEV,GE Vernova,USD,rwa:ge-vernova,,stock/ge-vernova,,gevernova.com,,,
+stock,RTX,RTX,USD,rwa:rtx,,stock/rtx,,rtx.com,,,
+stock,LMT,Lockheed Martin,USD,rwa:lockheed,,stock/lockheed-martin,,lockheedmartin.com,,,
+stock,VZ,Verizon,USD,rwa:verizon,,stock/verizon,,verizon.com,,,
+stock,T,AT&T,USD,rwa:at-t,,stock/at-and-t,,,,AT&T logo 2016.svg,
+stock,TMUS,T-Mobile US,USD,,,stock/t-mobile-us,,t-mobile.com,,,T-Mobile
+stock,O,Realty Income,USD,rwa:realty-income,,stock/realty-income,REIT,realtyincome.com,,,
+stock,DAL,Delta Air Lines,USD,rwa:delta-air-lines,,stock/delta-air-lines,,delta.com,,,
+stock,MAR,Marriott,USD,rwa:marriott-international,,stock/marriott,,marriott.com,,,
+stock,MELI,MercadoLibre,USD,rwa:mercadolibre,,stock/mercadolibre,,mercadolibre.com,,,mercadolibre.com
+stock,NU,Nubank,USD,rwa:nu,,stock/nubank,,,brazil/nubank,,
+stock,PDD,"PDD (Pinduoduo, Temu)",USD,rwa:pdd-holdings,,stock/pdd,,temu.com,,,Temu
+stock,9618,JD.com,HKD,,,stock/jd-com,,,china/jdcom,,
+stock,3690,Meituan,HKD,,,stock/meituan,,,china/meituan,,
+stock,9888,Baidu,HKD,,,stock/baidu,,baidu.com,,,
+stock,9999,NetEase,HKD,,,stock/netease,,netease.com,,,NetEase
+stock,NIO,NIO,USD,rwa:nio,,stock/nio,,nio.com,,,
+stock,2015,Li Auto,HKD,,,stock/li-auto,,lixiang.com,,,Li Auto
+stock,9868,XPeng,HKD,,,stock/xpeng,,xpeng.com,,,XPeng
+stock,9992,Pop Mart,HKD,rwa:pop-mart-international,,stock/pop-mart,,popmart.com,,,Pop Mart
+stock,0992,Lenovo,HKD,,,stock/lenovo,,lenovo.com,,,
+stock,1299,AIA,HKD,,,stock/aia,,aia.com,,,
+stock,0005,HSBC,HKD,,,stock/hsbc,,,united-states/hsbc,,
+stock,0388,Hong Kong Exchanges,HKD,,,stock/hong-kong-exchanges,HKEX,hkex.com.hk,,,HKEX
+stock,0941,China Mobile,HKD,,,stock/china-mobile,,chinamobileltd.com,,,China Mobile
+stock,1398,ICBC,HKD,,,stock/icbc,,,china/icbc,,
+stock,0939,China Construction Bank,HKD,,,stock/china-construction-bank,,,china/china-construction-bank,,
+stock,2318,Ping An,HKD,,,stock/ping-an,,,china/ping-an-bank,,
+stock,600519,Kweichow Moutai,CNY,,,stock/kweichow-moutai,,moutaichina.com,,,Moutai
+stock,300750,CATL,CNY,,,stock/catl,,catl.com,,,
+stock,600036,China Merchants Bank,CNY,,,stock/china-merchants-bank,,,china/china-merchants-bank,,
+stock,2330,TSMC (Taiwan),TWD,,,stock/tsmc-taiwan,,,stock/tsmc,,
+stock,2317,Foxconn (Hon Hai),TWD,,,stock/foxconn,,foxconn.com,,,Foxconn
+stock,2454,MediaTek,TWD,,,stock/mediatek,,mediatek.com,,,
+stock,2881,Fubon Financial,TWD,,,stock/fubon-financial,,,taiwan/fubon-bank,,
+stock,2882,Cathay Financial,TWD,,,stock/cathay-financial,,,taiwan/cathay-united-bank,,
+stock,8306,Mitsubishi UFJ,JPY,,,stock/mitsubishi-ufj,MUFG,mufg.jp,,,MUFG
+stock,9983,Fast Retailing (Uniqlo),JPY,,,stock/fast-retailing,,,,UNIQLO logo.svg,
+stock,7267,Honda,JPY,,,stock/honda,,honda.com,,,
+stock,6501,Hitachi,JPY,,,stock/hitachi,,hitachi.com,,,
+stock,8035,Tokyo Electron,JPY,,,stock/tokyo-electron,,tel.com,,,tel.com
+stock,8058,Mitsubishi Corporation,JPY,,,stock/mitsubishi-corporation,,mitsubishicorp.com,,,Mitsubishi Corporation
+stock,9432,NTT,JPY,,,stock/ntt,,group.ntt,,,NTT
+stock,9433,KDDI,JPY,,,stock/kddi,,kddi.com,,,
+stock,373220,LG Energy Solution,KRW,,,stock/lg-energy-solution,,lgensol.com,,,LG Energy Solution
+stock,066570,LG Electronics,KRW,,,stock/lg-electronics,,lg.com,,,LG
+stock,000270,Kia,KRW,,,stock/kia,,kia.com,,,
+stock,035420,Naver,KRW,,,stock/naver,,naver.com,,,
+stock,035720,Kakao,KRW,,,stock/kakao,,kakaocorp.com,,,Kakao
+stock,105560,KB Financial,KRW,,,stock/kb-financial,,,south-korea/kb-kookmin-bank,,
+stock,055550,Shinhan Financial,KRW,,,stock/shinhan-financial,,,south-korea/shinhan-bank,,
+stock,5819,Hong Leong Bank,MYR,,,stock/hong-leong-bank,,,malaysia/hong-leong-bank,,
+stock,1066,RHB Bank,MYR,,,stock/rhb-bank,,,malaysia/rhb-bank,,
+stock,1015,AmBank,MYR,,,stock/ambank,,,malaysia/ambank,,
+stock,8869,Press Metal,MYR,,,stock/press-metal,,pressmetal.com,,,Press Metal
+stock,6033,Petronas Gas,MYR,,,stock/petronas-gas,,,stock/petronas-chemicals,,
+stock,5681,Petronas Dagangan,MYR,,,stock/petronas-dagangan,,,stock/petronas-chemicals,,
+stock,6947,CelcomDigi,MYR,,,stock/celcomdigi,,celcomdigi.com,,,
+stock,4863,Telekom Malaysia,MYR,,,stock/telekom-malaysia,TM Unifi,tm.com.my,,,tm.com.my
+stock,4677,YTL,MYR,,,stock/ytl,,ytl.com,,,YTL
+stock,6742,YTL Power,MYR,,,stock/ytl-power,,,stock/ytl,,
+stock,5398,Gamuda,MYR,,,stock/gamuda,,gamuda.com.my,,,Gamuda
+stock,3182,Genting,MYR,,,stock/genting,,genting.com,,,Genting
+stock,4707,Nestle (Malaysia),MYR,,,stock/nestle-malaysia,,,stock/nestle,,
+stock,5296,MR DIY,MYR,,,stock/mr-diy,,mrdiy.com,,,MR DIY
+stock,5326,99 Speed Mart,MYR,,,stock/99-speed-mart,,99speedmart.com.my,,,99 Speedmart
+stock,S68,Singapore Exchange,SGD,,,stock/singapore-exchange,,sgx.com,,,SGX
+stock,S63,ST Engineering,SGD,,,stock/st-engineering,,,,,
+stock,BN4,Keppel,SGD,,,stock/keppel,,keppel.com,,,Keppel
+stock,U96,Sembcorp,SGD,,,stock/sembcorp,,sembcorp.com,,,
+stock,9CI,CapitaLand Investment,SGD,,,stock/capitaland-investment,,capitaland.com,,,CapitaLand
+stock,C38U,CapitaLand Integrated Commercial Trust,SGD,,,stock/capitaland-integrated-commercial-trust,CICT REIT,,stock/capitaland-investment,,
+stock,A17U,CapitaLand Ascendas REIT,SGD,,,stock/capitaland-ascendas-reit,,,stock/capitaland-investment,,
+stock,M44U,Mapletree Logistics Trust,SGD,,,stock/mapletree-logistics-trust,,mapletree.com.sg,,,Mapletree
+stock,BMRI,Bank Mandiri,IDR,,,stock/bank-mandiri,,,indonesia/bank-mandiri,,
+stock,BBNI,BNI,IDR,,,stock/bni,,,indonesia/bank-negara-indonesia,,
+stock,ASII,Astra International,IDR,,,stock/astra-international,,astra.co.id,,,astra.co.id
+stock,GOTO,GoTo,IDR,,,stock/goto,Gojek Tokopedia,gotocompany.com,,,GoTo
+stock,UNVR,Unilever Indonesia,IDR,,,stock/unilever-indonesia,,,stock/unilever,,
+stock,PTT,PTT,THB,,,stock/ptt,,pttplc.com,,,PTT
+stock,CPALL,CP All (7-Eleven),THB,,,stock/cp-all,,7eleven.co.th,,,7eleven.co.th
+stock,ADVANC,AIS,THB,,,stock/ais,,ais.th,,,AIS Thailand
+stock,AOT,Airports of Thailand,THB,,,stock/airports-of-thailand,,airportthai.co.th,,,Airports of Thailand
+stock,DELTA,Delta Electronics (Thailand),THB,,,stock/delta-electronics-thailand,,delta-electronics.com,,,Delta Electronics
+stock,KBANK,Kasikornbank,THB,,,stock/kasikornbank,,,thailand/kasikornbank,,
+stock,BDO,BDO Unibank,PHP,,,stock/bdo-unibank,,,philippines/bdo-unibank,,
+stock,BPI,BPI,PHP,,,stock/bpi,,,philippines/bpi,,
+stock,SM,SM Investments,PHP,,,stock/sm-investments,,sminvestments.com,,,SM Investments
+stock,AC,Ayala Corporation,PHP,,,stock/ayala-corporation,,ayala.com,,,Ayala Corporation
+stock,JFC,Jollibee,PHP,,,stock/jollibee,,jollibee.com,,,Jollibee
+stock,TEL,PLDT,PHP,,,stock/pldt,,pldt.com,,,PLDT
+stock,VIC,Vingroup,VND,,,stock/vingroup,,vingroup.net,,,Vingroup
+stock,VCB,Vietcombank,VND,,,stock/vietcombank,,,vietnam/vietcombank,,
+stock,FPT,FPT,VND,,,stock/fpt,,fpt.vn,,,FPT
+stock,VNM,Vinamilk,VND,,,stock/vinamilk,,vinamilk.com.vn,,,Vinamilk
+stock,HPG,Hoa Phat,VND,,,stock/hoa-phat,,hoaphat.com.vn,,,Hoa Phat
+stock,ICICIBANK,ICICI Bank,INR,,,stock/icici-bank,,,india/icici-bank,,
+stock,SBIN,State Bank of India,INR,,,stock/state-bank-of-india,,,india/state-bank-of-india,,
+stock,BHARTIARTL,Bharti Airtel,INR,,,stock/bharti-airtel,,airtel.com,,,Airtel
+stock,ITC,ITC,INR,,,stock/itc,,itcportal.com,,,ITC Limited
+stock,LT,Larsen & Toubro,INR,,,stock/larsen-and-toubro,,larsentoubro.com,,,Larsen & Toubro
+stock,HINDUNILVR,Hindustan Unilever,INR,,,stock/hindustan-unilever,,,stock/unilever,,
+stock,BAJFINANCE,Bajaj Finance,INR,,,stock/bajaj-finance,,,india/bajaj-finserv,,
+stock,WIPRO,Wipro,INR,,,stock/wipro,,wipro.com,,,
+stock,ETERNAL,Eternal (Zomato),INR,,,stock/eternal,,zomato.com,,,Zomato
+stock,MARUTI,Maruti Suzuki,INR,,,stock/maruti-suzuki,,marutisuzuki.com,,,Maruti Suzuki
+stock,BHP,BHP,AUD,,,stock/bhp,,bhp.com,,,
+stock,CBA,Commonwealth Bank,AUD,,,stock/commonwealth-bank,CommBank,commbank.com.au,,,CommBank
+stock,CSL,CSL,AUD,,,stock/csl,,csl.com,,,CSL
+stock,WBC,Westpac,AUD,,,stock/westpac,,westpac.com.au,,,Westpac
+stock,NAB,National Australia Bank,AUD,,,stock/national-australia-bank,NAB,nab.com.au,,,NAB
+stock,ANZ,ANZ,AUD,,,stock/anz,,anz.com,,,ANZ
+stock,MQG,Macquarie,AUD,,,stock/macquarie,,macquarie.com,,,
+stock,WES,Wesfarmers,AUD,,,stock/wesfarmers,,wesfarmers.com.au,,,Wesfarmers
+stock,WOW,Woolworths,AUD,,,stock/woolworths,,woolworths.com.au,,,Woolworths
+stock,TLS,Telstra,AUD,,,stock/telstra,,telstra.com.au,,,Telstra
+stock,RY,Royal Bank of Canada,CAD,,,stock/royal-bank-of-canada,,rbc.com,,,RBC
+stock,TD,TD Bank,CAD,,,stock/td-bank,,,united-states/td-bank,,
+stock,ENB,Enbridge,CAD,,,stock/enbridge,,enbridge.com,,,
+stock,BN,Brookfield,CAD,,,stock/brookfield,,brookfield.com,,,
+stock,CNR,Canadian National Railway,CAD,,,stock/canadian-national-railway,,cn.ca,,,cn.ca
+stock,BP,BP,GBP,,,stock/bp,,bp.com,,,
+stock,ULVR,Unilever,GBP,,,stock/unilever,,unilever.com,,,
+stock,RR,Rolls-Royce,GBP,,,stock/rolls-royce,,rolls-royce.com,,,Rolls-Royce
+stock,RIO,Rio Tinto,GBP,,,stock/rio-tinto,,riotinto.com,,,
+stock,GSK,GSK,GBP,,,stock/gsk,,gsk.com,,,
+stock,BARC,Barclays,GBP,,,stock/barclays,,barclays.com,,,Barclays
+stock,LLOY,Lloyds Banking Group,GBP,,,stock/lloyds-banking-group,,lloydsbank.com,,,Lloyds Bank
+stock,BATS,British American Tobacco,GBP,,,stock/british-american-tobacco,,bat.com,,,bat.com
+stock,TSCO,Tesco,GBP,,,stock/tesco,,tesco.com,,,
+stock,VOD,Vodafone,GBP,,,stock/vodafone,,vodafone.com,,,
+stock,SIE,Siemens,EUR,,,stock/siemens,,siemens.com,,,
+stock,ALV,Allianz,EUR,,,stock/allianz,,,,Allianz.svg,
+stock,DTE,Deutsche Telekom,EUR,,,stock/deutsche-telekom,,telekom.com,,,Deutsche Telekom
+stock,BMW,BMW,EUR,,,stock/bmw,,,,BMW.svg,
+stock,MBG,Mercedes-Benz,EUR,,,stock/mercedes-benz,,mercedes-benz.com,,,
+stock,VOW3,Volkswagen,EUR,,,stock/volkswagen,,volkswagen.com,,,Volkswagen
+stock,RHM,Rheinmetall,EUR,,,stock/rheinmetall,,rheinmetall.com,,,
+stock,ADS,Adidas,EUR,,,stock/adidas,,adidas.com,,,
+stock,BAS,BASF,EUR,,,stock/basf,,basf.com,,,
+stock,IFX,Infineon,EUR,,,stock/infineon,,infineon.com,,,
+stock,RMS,Hermès,EUR,,,stock/hermes,,hermes.com,,,Hermes
+stock,OR,L'Oréal,EUR,,,stock/loreal,,loreal.com,,,L'Oreal
+stock,TTE,TotalEnergies,EUR,,,stock/totalenergies,,totalenergies.com,,,
+stock,AIR,Airbus,EUR,,,stock/airbus,,airbus.com,,,
+stock,SU,Schneider Electric,EUR,,,stock/schneider-electric,,se.com,,,Schneider Electric
+stock,BNP,BNP Paribas,EUR,,,stock/bnp-paribas,,,france/bnp-paribas,,
+stock,SAN,Sanofi,EUR,,,stock/sanofi,,sanofi.com,,,
+stock,ITX,Inditex (Zara),EUR,,,stock/inditex,,zara.com,,,Zara
+stock,SAN,Banco Santander,EUR,,,stock/banco-santander,,,spain/santander,,
+stock,IBE,Iberdrola,EUR,,,stock/iberdrola,,iberdrola.com,,,Iberdrola
+stock,BBVA,BBVA,EUR,,,stock/bbva,,,spain/bbva,,
+stock,TEF,Telefónica,EUR,,,stock/telefonica,,telefonica.com,,,Telefonica
+stock,RACE,Ferrari,EUR,,,stock/ferrari,,ferrari.com,,,
+stock,ENEL,Enel,EUR,,,stock/enel,,enel.com,,,
+stock,ISP,Intesa Sanpaolo,EUR,,,stock/intesa-sanpaolo,,,italy/intesa-sanpaolo,,
+stock,UCG,UniCredit,EUR,,,stock/unicredit,,,italy/unicredit,,
+stock,ENI,Eni,EUR,,,stock/eni,,eni.com,,,
+stock,ADYEN,Adyen,EUR,,,stock/adyen,,adyen.com,,,
+stock,INGA,ING,EUR,,,stock/ing,,,netherlands/ing,,
+stock,HEIA,Heineken,EUR,,,stock/heineken,,heineken.com,,,
+stock,NOKIA,Nokia,EUR,rwa:nokia,,stock/nokia,,nokia.com,,,
+stock,NESN,Nestlé,CHF,,,stock/nestle,,nestle.com,,,Nestle
+stock,ROG,Roche,CHF,,,stock/roche,,roche.com,,,
+stock,NOVN,Novartis,CHF,,,stock/novartis,,novartis.com,,,
+stock,UBSG,UBS,CHF,,,stock/ubs,,ubs.com,,,
+stock,VOLV B,Volvo,SEK,,,stock/volvo,,volvogroup.com,,,Volvo Group
+stock,ERIC B,Ericsson,SEK,,,stock/ericsson,,ericsson.com,,,
+stock,INVE B,Investor AB,SEK,,,stock/investor-ab,,investorab.com,,,Investor AB
+stock,HM B,H&M,SEK,,,stock/h-and-m,,hm.com,,,H&M
+stock,SWED A,Swedbank,SEK,,,stock/swedbank,,,sweden/swedbank,,
+stock,EQNR,Equinor,NOK,,,stock/equinor,,equinor.com,,,
+stock,DNB,DNB,NOK,,,stock/dnb,,,norway/dnb,,
+stock,TEL,Telenor,NOK,,,stock/telenor,,telenor.com,,,Telenor
+stock,MAERSK B,Maersk,DKK,,,stock/maersk,,maersk.com,,,
+stock,VWS,Vestas,DKK,,,stock/vestas,,vestas.com,,,
+stock,DANSKE,Danske Bank,DKK,,,stock/danske-bank,,,denmark/danske-bank,,
+stock,PKN,Orlen,PLN,,,stock/orlen,,orlen.pl,,,Orlen
+stock,PKO,PKO Bank Polski,PLN,,,stock/pko-bank-polski,,pkobp.pl,,,PKO Bank Polski
+stock,ALE,Allegro,PLN,,,stock/allegro,,allegro.eu,,,Allegro
+stock,CDR,CD Projekt,PLN,,,stock/cd-projekt,,cdprojekt.com,,,CD Projekt
+stock,THYAO,Turkish Airlines,TRY,,,stock/turkish-airlines,,turkishairlines.com,,,Turkish Airlines
+stock,KCHOL,Koç Holding,TRY,,,stock/koc-holding,,koc.com.tr,,,Koc Holding
+stock,ASELS,Aselsan,TRY,,,stock/aselsan,,aselsan.com,,,Aselsan
+stock,GARAN,Garanti BBVA,TRY,,,stock/garanti-bbva,,,turkey/garanti-bbva,,
+stock,AKBNK,Akbank,TRY,,,stock/akbank,,,turkey/akbank,,
+stock,ITUB4,Itaú Unibanco,BRL,,,stock/itau-unibanco,,itau.com.br,,,Itau
+stock,BBAS3,Banco do Brasil,BRL,,,stock/banco-do-brasil,,,brazil/banco-do-brasil,,
+stock,BBDC4,Bradesco,BRL,,,stock/bradesco,,,brazil/bradesco,,
+stock,ABEV3,Ambev,BRL,,,stock/ambev,,ambev.com.br,,,Ambev
+stock,WEGE3,WEG,BRL,,,stock/weg,,weg.net,,,WEG
+stock,AMX,América Móvil,MXN,,,stock/america-movil,,americamovil.com,,,America Movil
+stock,WALMEX,Walmart de México,MXN,,,stock/walmart-de-mexico,,,stock/walmart,,
+stock,2222,Saudi Aramco,SAR,,,stock/saudi-aramco,,aramco.com,,,Aramco
+etf,VUG,Vanguard Growth,USD,,,etf/vanguard-growth,,,united-states/vanguard,,
+etf,VTV,Vanguard Value,USD,rwa:vanguard-value-etf,,etf/vanguard-value,,,united-states/vanguard,,
+etf,VGT,Vanguard Information Technology,USD,rwa:vanguard-information-technology-etf,,etf/vanguard-information-technology,,,united-states/vanguard,,
+etf,VIG,Vanguard Dividend Appreciation,USD,rwa:vanguard-dividend-appreciation-etf,,etf/vanguard-dividend-appreciation,,,united-states/vanguard,,
+etf,VYM,Vanguard High Dividend Yield,USD,rwa:vanguard-high-dividend-yield-etf,,etf/vanguard-high-dividend-yield,,,united-states/vanguard,,
+etf,VEA,Vanguard Developed Markets,USD,,,etf/vanguard-developed-markets,,,united-states/vanguard,,
+etf,VWO,Vanguard Emerging Markets,USD,rwa:vanguard-ftse-emerging-markets-etf,,etf/vanguard-emerging-markets,,,united-states/vanguard,,
+etf,VXUS,Vanguard Total International Stock,USD,rwa:vanguard-total-international-stock-etf,,etf/vanguard-total-international-stock,,,united-states/vanguard,,
+etf,BND,Vanguard Total Bond Market,USD,,,etf/vanguard-total-bond-market,,,united-states/vanguard,,
+etf,VNQ,Vanguard Real Estate,USD,rwa:vanguard-real-estate-etf,,etf/vanguard-real-estate,,,united-states/vanguard,,
+etf,QQQM,Invesco NASDAQ 100,USD,rwa:invesco-nasdaq-100-etf,,etf/invesco-nasdaq-100,,,etf/invesco-qqq,,
+etf,RSP,Invesco S&P 500 Equal Weight,USD,,,etf/invesco-s-and-p-500-equal-weight,,,etf/invesco-qqq,,
+etf,SPYM,State Street S&P 500,USD,rwa:state-street-spdr-portfolio-s-p-500-etf,,etf/state-street-s-and-p-500,,,etf/spdr-s-and-p-500-etf,,
+etf,DIA,SPDR Dow Jones Industrial Average,USD,rwa:state-street-spdr-dow-jones-industrial-average-etf-trust,,etf/spdr-dow-jones-industrial-average,,,etf/spdr-s-and-p-500-etf,,
+etf,XLK,Technology Select Sector SPDR,USD,rwa:state-street-technology-select-sector-spdr-etf,,etf/technology-select-sector-spdr,,,etf/spdr-s-and-p-500-etf,,
+etf,XLF,Financial Select Sector SPDR,USD,,,etf/financial-select-sector-spdr,,,etf/spdr-s-and-p-500-etf,,
+etf,XLE,Energy Select Sector SPDR,USD,rwa:state-street-energy-select-sector-spdr-fund,,etf/energy-select-sector-spdr,,,etf/spdr-s-and-p-500-etf,,
+etf,IWM,iShares Russell 2000,USD,rwa:ishares-russell-2000-etf,,etf/ishares-russell-2000,,,etf/ishares-core-s-and-p-500,,
+etf,IEMG,iShares Core MSCI Emerging Markets,USD,rwa:ishares-core-msci-emerging-markets-etf,,etf/ishares-core-msci-emerging-markets,,,etf/ishares-core-s-and-p-500,,
+etf,AGG,iShares Core US Aggregate Bond,USD,rwa:ishares-core-us-aggregate-bond-etf,,etf/ishares-core-us-aggregate-bond,,,etf/ishares-core-s-and-p-500,,
+etf,TLT,iShares 20+ Year Treasury Bond,USD,rwa:ishares-20-year-treasury-bond-etf,,etf/ishares-20-year-treasury-bond,,,etf/ishares-core-s-and-p-500,,
+etf,SGOV,iShares 0-3 Month Treasury Bond,USD,rwa:ishares-0-3-month-treasury-bond-etf,,etf/ishares-0-3-month-treasury-bond,,,etf/ishares-core-s-and-p-500,,
+etf,SOXX,iShares Semiconductor,USD,rwa:ishares-semiconductor-etf,,etf/ishares-semiconductor,,,etf/ishares-core-s-and-p-500,,
+etf,ETHA,iShares Ethereum Trust,USD,rwa:ishares-ethereum-trust,,etf/ishares-ethereum-trust,,,etf/ishares-core-s-and-p-500,,
+etf,EWJ,iShares MSCI Japan,USD,rwa:ishares-msci-japan-etf,,etf/ishares-msci-japan,,,etf/ishares-core-s-and-p-500,,
+etf,FBTC,Fidelity Wise Origin Bitcoin,USD,,,etf/fidelity-wise-origin-bitcoin,,,united-states/fidelity,,
+etf,SCHG,Schwab US Large-Cap Growth,USD,,,etf/schwab-us-large-cap-growth,,,united-states/charles-schwab,,
+etf,SMH,VanEck Semiconductor,USD,rwa:vaneck-semiconductor-etf,,etf/vaneck-semiconductor,,vaneck.com,,,VanEck
+etf,JEPI,JPMorgan Equity Premium Income,USD,rwa:jpmorgan-equity-premium-income-etf,,etf/jpmorgan-equity-premium-income,,,stock/jpmorgan-chase,,
+etf,JEPQ,JPMorgan Nasdaq Equity Premium Income,USD,rwa:jpmorgan-nasdaq-equity-premium-income-etf,,etf/jpmorgan-nasdaq-equity-premium-income,,,stock/jpmorgan-chase,,
+etf,TQQQ,ProShares UltraPro QQQ,USD,rwa:proshares-ultrapro-qqq,,etf/proshares-ultrapro-qqq,,proshares.com,,,ProShares
+etf,KWEB,KraneShares CSI China Internet,USD,rwa:kraneshares-csi-china-internet-etf,,etf/kraneshares-csi-china-internet,,kraneshares.com,,,KraneShares
+etf,IAU,iShares Gold Trust,USD,rwa:ishares-gold-trust,,etf/ishares-gold-trust,,,etf/ishares-core-s-and-p-500,,
+etf,SLV,iShares Silver Trust,USD,rwa:ishares-silver-trust,,etf/ishares-silver-trust,commodity,,etf/ishares-core-s-and-p-500,,
+etf,GDX,VanEck Gold Miners,USD,rwa:vaneck-gold-miners-etf,,etf/vaneck-gold-miners,,,etf/vaneck-semiconductor,,
+etf,USO,United States Oil Fund,USD,rwa:united-states-oil-fund,,etf/united-states-oil-fund,crude commodity,uscfinvestments.com,,,USCF
+etf,DBC,Invesco DB Commodity Index,USD,,,etf/invesco-db-commodity-index,commodities,,etf/invesco-qqq,,
+etf,CPER,United States Copper Index Fund,USD,,,etf/united-states-copper-index-fund,,,etf/united-states-oil-fund,,
+etf,PPLT,abrdn Physical Platinum,USD,rwa:abrdn-physical-platinum-shares-etf,,etf/abrdn-physical-platinum,,aberdeeninvestments.com,,,Aberdeen Investments
+etf,VWCE,"Vanguard FTSE All-World (Acc, Xetra)",EUR,,,etf/vanguard-ftse-all-world-acc-xetra,,,united-states/vanguard,,
+etf,VUAA,Vanguard S&P 500 (Acc),EUR,,,etf/vanguard-s-and-p-500-acc,,,united-states/vanguard,,
+etf,SXR8,"iShares Core S&P 500 (Acc, Xetra)",EUR,,,etf/ishares-core-s-and-p-500-acc-xetra,,,etf/ishares-core-s-and-p-500,,
+etf,EUNL,iShares Core MSCI World (Acc),EUR,,,etf/ishares-core-msci-world-acc,,,etf/ishares-core-s-and-p-500,,
+etf,IS3N,iShares Core MSCI EM IMI (Acc),EUR,,,etf/ishares-core-msci-em-imi-acc,,,etf/ishares-core-s-and-p-500,,
+etf,SXRV,iShares NASDAQ 100 (Acc),EUR,,,etf/ishares-nasdaq-100-acc,,,etf/ishares-core-s-and-p-500,,
+etf,VUSA,Vanguard S&P 500 (London),GBP,,,etf/vanguard-s-and-p-500-london,,,united-states/vanguard,,
+etf,VWRP,Vanguard FTSE All-World (London),GBP,,,etf/vanguard-ftse-all-world-london,,,united-states/vanguard,,
+etf,4GLD,Xetra-Gold,EUR,,,etf/xetra-gold,,xetra-gold.com,,,Xetra-Gold
+etf,2800,Tracker Fund of Hong Kong,HKD,,,etf/tracker-fund-of-hong-kong,,trahk.com.hk,,,trahk.com.hk
+etf,ES3,SPDR STI ETF,SGD,,,etf/spdr-sti-etf,,,etf/spdr-s-and-p-500-etf,,
+etf,0050,Yuanta Taiwan 50,TWD,,,etf/yuanta-taiwan-50,,,taiwan/yuanta-bank,,
+etf,0056,Yuanta High Dividend,TWD,,,etf/yuanta-high-dividend,,,taiwan/yuanta-bank,,
+etf,00878,Cathay Sustainability High Dividend,TWD,,,etf/cathay-sustainability-high-dividend,,,taiwan/cathay-united-bank,,
+etf,069500,KODEX 200,KRW,,,etf/kodex-200,,,,,
+etf,360750,TIGER US S&P500,KRW,,,etf/tiger-us-s-and-p500,,,south-korea/mirae-asset,,
+etf,NIFTYBEES,Nippon India Nifty 50 BeES,INR,,,etf/nippon-india-nifty-50-bees,,,,,
+etf,VAS,Vanguard Australian Shares,AUD,,,etf/vanguard-australian-shares,,,united-states/vanguard,,
+etf,VGS,Vanguard MSCI International Shares,AUD,,,etf/vanguard-msci-international-shares,,,united-states/vanguard,,
+etf,NDQ,Betashares Nasdaq 100,AUD,,,etf/betashares-nasdaq-100,,betashares.com.au,,,Betashares
+etf,VFV,Vanguard S&P 500 (Canada),CAD,,,etf/vanguard-s-and-p-500-canada,,,united-states/vanguard,,
+etf,XEQT,iShares Core Equity Portfolio,CAD,,,etf/ishares-core-equity-portfolio,,,etf/ishares-core-s-and-p-500,,
+etf,VEQT,Vanguard All-Equity Portfolio,CAD,,,etf/vanguard-all-equity-portfolio,,,united-states/vanguard,,
+etf,BOVA11,iShares Ibovespa,BRL,,,etf/ishares-ibovespa,,,etf/ishares-core-s-and-p-500,,
+etf,IVVB11,iShares S&P 500 (Brazil),BRL,,,etf/ishares-s-and-p-500-brazil,,,etf/ishares-core-s-and-p-500,,
+crypto,HYPE,Hyperliquid,USD,coin:hyperliquid,,crypto/hyperliquid,,hyperliquid.xyz,,,
+crypto,ZEC,Zcash,USD,coin:zcash,,crypto/zcash,,,,,
+crypto,DAI,Dai,USD,coin:dai,,crypto/dai,,,,,
+crypto,LEO,UNUS SED LEO,USD,coin:leo-token,,crypto/unus-sed-leo,,,,,
+crypto,TAO,Bittensor,USD,coin:bittensor,,crypto/bittensor,,,,,
+crypto,CRO,Cronos,USD,coin:crypto-com-chain,,crypto/cronos,,,,,
+crypto,QNT,Quant,USD,coin:quant-network,,crypto/quant,,,,,
+crypto,OKB,OKB,USD,coin:okb,,crypto/okb,,,global/okx,,
+crypto,BGB,Bitget Token,USD,coin:bitget-token,,crypto/bitget-token,,,global/bitget,,
+crypto,KCS,KuCoin Token,USD,coin:kucoin-shares,,crypto/kucoin-token,,,global/kucoin,,
+crypto,ENA,Ethena,USD,coin:ethena,,crypto/ethena,,ethena.fi,,,
+crypto,WLD,Worldcoin,USD,coin:worldcoin-wld,,crypto/worldcoin,,world.org,,,World
+crypto,ICP,Internet Computer,USD,coin:internet-computer,,crypto/internet-computer,,,,,
+crypto,ETC,Ethereum Classic,USD,coin:ethereum-classic,,crypto/ethereum-classic,,,,,
+crypto,ONDO,Ondo,USD,coin:ondo-finance,,crypto/ondo,,ondo.foundation,,,Ondo Finance
+crypto,MNT,Mantle,USD,coin:mantle,,crypto/mantle,,,,,
+crypto,JUP,Jupiter,USD,coin:jupiter-exchange-solana,,crypto/jupiter,,,,,
+crypto,PI,Pi Network,USD,coin:pi-network,,crypto/pi-network,,,,,
+crypto,KAS,Kaspa,USD,coin:kaspa,,crypto/kaspa,,,,,
+crypto,RENDER,Render,USD,coin:render-token,,crypto/render,,rendernetwork.com,,,Render Network
+crypto,INJ,Injective,USD,coin:injective-protocol,,crypto/injective,,injective.com,,,
+crypto,XDC,XDC Network,USD,coin:xdce-crowd-sale,,crypto/xdc-network,,,,,
+crypto,CAKE,PancakeSwap,USD,coin:pancakeswap-token,,crypto/pancakeswap,,,,,
+crypto,FIL,Filecoin,USD,coin:filecoin,,crypto/filecoin,,,,,
+crypto,VET,VeChain,USD,coin:vechain,,crypto/vechain,,,,,
+crypto,DASH,Dash,USD,coin:dash,,crypto/dash,,,,,
+crypto,STX,Stacks,USD,coin:blockstack,,crypto/stacks,,,,,
+crypto,OP,Optimism,USD,coin:optimism,,crypto/optimism,,,,,
+crypto,FET,Artificial Superintelligence Alliance,USD,coin:fetch-ai,,crypto/artificial-superintelligence-alliance,Fetch.ai ASI,,,,
+crypto,GRT,The Graph,USD,coin:the-graph,,crypto/the-graph,,,,,
+crypto,XTZ,Tezos,USD,coin:tezos,,crypto/tezos,,,,,
+crypto,LDO,Lido DAO,USD,coin:lido-dao,,crypto/lido-dao,,,,,
+crypto,TIA,Celestia,USD,coin:celestia,,crypto/celestia,,,,,
+crypto,SEI,Sei,USD,coin:sei-network,,crypto/sei,,,,,
+crypto,STRK,Starknet,USD,coin:starknet,,crypto/starknet,,,,,
+crypto,SAND,The Sandbox,USD,coin:the-sandbox,,crypto/the-sandbox,,,,,
+crypto,MANA,Decentraland,USD,coin:decentraland,,crypto/decentraland,,,,,
+crypto,AXS,Axie Infinity,USD,coin:axie-infinity,,crypto/axie-infinity,,,,,
+crypto,CHZ,Chiliz,USD,coin:chiliz,,crypto/chiliz,,,,,
+crypto,BONK,Bonk,USD,coin:bonk,,crypto/bonk,,bonkcoin.com,,,Bonk
+crypto,PUMP,Pump.fun,USD,coin:pump-fun,,crypto/pump-fun,,pump.fun,,,
+crypto,XAUT,Tether Gold,USD,coin:tether-gold,,crypto/tether-gold,,,,,
+crypto,PAXG,PAX Gold,USD,coin:pax-gold,,crypto/pax-gold,,,,,
+crypto,PYUSD,PayPal USD,USD,coin:paypal-usd,,crypto/paypal-usd,,,,,
+metal,XPT,Platinum,,,,metal/platinum,,,,,
+metal,XPD,Palladium,,,,metal/palladium,,,,,
+bond,,US Treasury bonds,USD,,,bond/us-treasury-bonds,T-bills Treasuries,,,,
+bond,,US I Bonds,USD,,,bond/us-i-bonds,,,,,
+bond,,Singapore Savings Bonds,SGD,,,bond/singapore-savings-bonds,,,,,
+bond,,UK Premium Bonds,GBP,,,bond/uk-premium-bonds,,,,,
+fund,VFIAX,Vanguard 500 Index (Admiral),USD,,,fund/vanguard-500-index-admiral,,,united-states/vanguard,,
+fund,VTSAX,Vanguard Total Stock Market (Admiral),USD,,,fund/vanguard-total-stock-market-admiral,,,united-states/vanguard,,
+fund,FXAIX,Fidelity 500 Index,USD,,,fund/fidelity-500-index,,,united-states/fidelity,,
+fund,SWPPX,Schwab S&P 500 Index,USD,,,fund/schwab-s-and-p-500-index,,,united-states/charles-schwab,,
+fund,,Acorns,USD,,,fund/acorns,,,united-states/acorns,,
+fund,,Bibit,IDR,,,fund/bibit,,,indonesia/bibit,,
+fund,,Public Mutual,MYR,,,fund/public-mutual,,,malaysia/public-bank,,
+fund,,Tabung Haji,MYR,,,fund/tabung-haji,TH,tabunghaji.gov.my,,,Tabung Haji
+fund,,eMAXIS Slim All Country,JPY,,,fund/emaxis-slim-all-country,,,stock/mitsubishi-ufj,,
+fund,,eMAXIS Slim US Equity (S&P 500),JPY,,,fund/emaxis-slim-us-equity-s-and-p-500,,,stock/mitsubishi-ufj,,
+retirement,,CPF,SGD,,,retirement/cpf,Central Provident Fund,,singapore/cpf-board,,
+retirement,,401(k),USD,,,retirement/401-k,,,,,
+retirement,,Roth IRA,USD,,,retirement/roth-ira,,,,,
+retirement,,Traditional IRA,USD,,,retirement/traditional-ira,,,,,
+retirement,,Private Retirement Scheme (PRS),MYR,,,retirement/private-retirement-scheme-prs,,,,,
+retirement,,Superannuation,AUD,,,retirement/superannuation,Super,,,,
+retirement,,SIPP,GBP,,,retirement/sipp,Self-invested personal pension,,,,
+retirement,,RRSP,CAD,,,retirement/rrsp,,,,,
+retirement,,TFSA,CAD,,,retirement/tfsa,,,,,
+retirement,,MPF,HKD,,,retirement/mpf,Mandatory Provident Fund,,,,
+retirement,,iDeCo,JPY,,,retirement/ideco,,,,,
+retirement,,PPF,INR,,,retirement/ppf,Public Provident Fund,,,,
+retirement,,NPS,INR,,,retirement/nps,National Pension System,,,,
+retirement,,Pag-IBIG MP2,PHP,,,retirement/pag-ibig-mp2,,,,,
+stock,TTWO,Take-Two,USD,rwa:take-two-interactive-software,,stock/take-two,GTA Rockstar,take2games.com,,,Take-Two Interactive
+stock,NBIS,Nebius,USD,rwa:nebius-group,,stock/nebius,,nebius.com,,,
+stock,HIMS,Hims & Hers,USD,rwa:hims-hers-health,,stock/hims-and-hers,,hims.com,,,Hims
+stock,BMNR,BitMine,USD,rwa:bitmine-immersion-technologies,,stock/bitmine,,bitminetech.io,,,BitMine
+stock,BE,Bloom Energy,USD,rwa:bloom-energy,,stock/bloom-energy,,bloomenergy.com,,,
+stock,ASTS,AST SpaceMobile,USD,rwa:ast-spacemobile,,stock/ast-spacemobile,,ast-science.com,,,AST SpaceMobile
+stock,AMC,AMC Entertainment,USD,rwa:amc-entertainment,,stock/amc-entertainment,,amctheatres.com,,,AMC Theatres
+stock,LITE,Lumentum,USD,rwa:lumentum,,stock/lumentum,,lumentum.com,,,
+stock,CBRS,Cerebras,USD,rwa:cerebras-systems,,stock/cerebras,,cerebras.ai,,,Cerebras
+stock,IREN,IREN,USD,rwa:iren,,stock/iren,,iren.com,,,IREN
+stock,DJT,Trump Media,USD,rwa:trump-media-technology-group,,stock/trump-media,Truth Social,truthsocial.com,,,Truth Social
+stock,COHR,Coherent,USD,rwa:coherent,,stock/coherent,,ii-vi.com,,,Coherent
+stock,ALAB,Astera Labs,USD,rwa:astera-labs,,stock/astera-labs,,asteralabs.com,,,
+stock,STX,Seagate,USD,rwa:seagate,,stock/seagate,,seagate.com,,,
+stock,ACN,Accenture,USD,rwa:accenture,,stock/accenture,,accenture.com,,,
+stock,VRT,Vertiv,USD,rwa:vertiv,,stock/vertiv,,vertiv.com,,,
+stock,APLD,Applied Digital,USD,rwa:applied-digital,,stock/applied-digital,,applieddigital.com,,,
+stock,MP,MP Materials,USD,rwa:mp-materials,,stock/mp-materials,,mpmaterials.com,,,
+stock,CRDO,Credo,USD,rwa:credo-technology-group-holding,,stock/credo,,credosemi.com,,,Credo Semiconductor
+stock,OKLO,Oklo,USD,rwa:oklo,,stock/oklo,,oklo.com,,,
+stock,RGTI,Rigetti,USD,rwa:rigetti-computing,,stock/rigetti,,rigetti.com,,,
+stock,RIOT,Riot Platforms,USD,rwa:riot-platforms,,stock/riot-platforms,,riotplatforms.com,,,
+stock,ANET,Arista,USD,rwa:arista-networks,,stock/arista,,arista.com,,,Arista Networks
+stock,WDC,Western Digital,USD,rwa:western-digital,,stock/western-digital,,westerndigital.com,,,
+stock,QBTS,D-Wave Quantum,USD,rwa:d-wave-quantum,,stock/d-wave-quantum,,dwavequantum.com,,,D-Wave
+stock,GLW,Corning,USD,rwa:corning,,stock/corning,,corning.com,,,
+stock,COP,ConocoPhillips,USD,rwa:conocophillips,,stock/conocophillips,,conocophillips.com,,,
+stock,FUTU,Futu (Moomoo),USD,rwa:futu-holdings,,stock/futu,,,global/moomoo,,
+stock,GFS,GlobalFoundries,USD,rwa:globalfoundries,,stock/globalfoundries,,gf.com,,,GlobalFoundries
+stock,VST,Vistra,USD,rwa:vistra,,stock/vistra,,vistra.com,,,Vistra Energy
+stock,MARA,MARA,USD,rwa:mara-holdings,,stock/mara,,,,,
+stock,NEM,Newmont,USD,rwa:newmont,,stock/newmont,,newmont.com,,,
+stock,FCX,Freeport-McMoRan,USD,rwa:freeport-mcmoran,,stock/freeport-mcmoran,,fcx.com,,,Freeport-McMoRan
+stock,ETN,Eaton,USD,rwa:eaton,,stock/eaton,,eaton.com,,,
+stock,REGN,Regeneron,USD,rwa:regeneron-pharmaceuticals,,stock/regeneron,,regeneron.com,,,
+stock,SOUN,SoundHound AI,USD,rwa:soundhound-ai,,stock/soundhound-ai,,soundhound.com,,,
+stock,CPNG,Coupang,USD,rwa:coupang,,stock/coupang,,coupang.com,,,
+stock,ISRG,Intuitive Surgical,USD,rwa:intuitive-surgical,,stock/intuitive-surgical,,intuitive.com,,,Intuitive Surgical
+stock,ADI,Analog Devices,USD,rwa:analog-devices,,stock/analog-devices,,analog.com,,,Analog Devices
+stock,AAL,American Airlines,USD,rwa:american-airlines-group,,stock/american-airlines,,aa.com,,,American Airlines
+stock,SMR,NuScale Power,USD,rwa:nuscale-power,,stock/nuscale-power,,nuscalepower.com,,,
+stock,PLUG,Plug Power,USD,rwa:plug-power,,stock/plug-power,,plugpower.com,,,
+stock,ACHR,Archer Aviation,USD,rwa:archer-aviation,,stock/archer-aviation,,archer.com,,,Archer Aviation
+stock,AMGN,Amgen,USD,rwa:amgen,,stock/amgen,,amgen.com,,,
+stock,CEG,Constellation Energy,USD,rwa:constellation-energy,,stock/constellation-energy,,constellationenergy.com,,,
+stock,ABT,Abbott,USD,rwa:abbott,,stock/abbott,,abbott.com,,,
+stock,JOBY,Joby Aviation,USD,rwa:joby-aviation,,stock/joby-aviation,,jobyaviation.com,,,
+stock,BB,BlackBerry,USD,rwa:blackberry,,stock/blackberry,,blackberry.com,,,
+stock,FTNT,Fortinet,USD,rwa:fortinet,,stock/fortinet,,fortinet.com,,,
+stock,DKNG,DraftKings,USD,rwa:draftkings,,stock/draftkings,,,,,
+stock,HPE,Hewlett Packard Enterprise,USD,rwa:hewlett-packard-enterprise,,stock/hewlett-packard-enterprise,,,,Hewlett Packard Enterprise logo.svg,
+stock,IBKR,Interactive Brokers,USD,rwa:interactive-brokers-group,,stock/interactive-brokers,,,global/interactive-brokers,,
+stock,MDB,MongoDB,USD,rwa:mongodb,,stock/mongodb,,mongodb.com,,,
+stock,HON,Honeywell,USD,rwa:honeywell,,stock/honeywell,,honeywell.com,,,
+stock,SNPS,Synopsys,USD,rwa:synopsys,,stock/synopsys,,synopsys.com,,,
+etf,SOXL,Direxion Semiconductor Bull 3X,USD,,,etf/direxion-semiconductor-bull-3x,,direxion.com,,,Direxion
+etf,SQQQ,ProShares UltraPro Short QQQ,USD,rwa:proshares-ultrapro-short-qqq,,etf/proshares-ultrapro-short-qqq,,,etf/proshares-ultrapro-qqq,,
+etf,FXI,iShares China Large-Cap,USD,rwa:ishares-china-large-cap-etf,,etf/ishares-china-large-cap,,,etf/ishares-core-s-and-p-500,,
+etf,EWY,iShares MSCI South Korea,USD,rwa:ishares-msci-south-korea-etf,,etf/ishares-msci-south-korea,,,etf/ishares-core-s-and-p-500,,
+etf,EWT,iShares MSCI Taiwan,USD,rwa:ishares-msci-taiwan-etf,,etf/ishares-msci-taiwan,,,etf/ishares-core-s-and-p-500,,
+etf,INDA,iShares MSCI India,USD,rwa:ishares-msci-india-etf,,etf/ishares-msci-india,,,etf/ishares-core-s-and-p-500,,
+etf,EWZ,iShares MSCI Brazil,USD,rwa:ishares-msci-brazil-etf,,etf/ishares-msci-brazil,,,etf/ishares-core-s-and-p-500,,
+etf,IEFA,iShares Core MSCI EAFE,USD,rwa:ishares-core-msci-eafe-etf,,etf/ishares-core-msci-eafe,,,etf/ishares-core-s-and-p-500,,
+etf,IEF,iShares 7-10 Year Treasury Bond,USD,rwa:ishares-7-10-year-treasury-bond-etf,,etf/ishares-7-10-year-treasury-bond,,,etf/ishares-core-s-and-p-500,,
+etf,BIL,SPDR 1-3 Month T-Bill,USD,rwa:spdr-bloomberg-1-3-month-t-bill-etf,,etf/spdr-1-3-month-t-bill,,,etf/spdr-s-and-p-500-etf,,
+etf,XLU,Utilities Select Sector SPDR,USD,rwa:utilities-select-sector-spdr-fund,,etf/utilities-select-sector-spdr,,,etf/spdr-s-and-p-500-etf,,
+etf,SPMO,Invesco S&P 500 Momentum,USD,rwa:invesco-s-p-500-momentum-etf,,etf/invesco-s-and-p-500-momentum,,,etf/invesco-qqq,,
+etf,COPX,Global X Copper Miners,USD,rwa:global-x-copper-miners-etf,,etf/global-x-copper-miners,commodity,globalxetfs.com,,,Global X ETFs
+etf,URA,Global X Uranium,USD,rwa:global-x-uranium-etf,,etf/global-x-uranium,commodity,,etf/global-x-copper-miners,,
+etf,UNG,United States Natural Gas Fund,USD,rwa:us-natural-gas-fund,,etf/united-states-natural-gas-fund,commodity,,etf/united-states-oil-fund,,
+etf,CIBR,First Trust NASDAQ Cybersecurity,USD,rwa:first-trust-nasdaq-cybersecurity-etf,,etf/first-trust-nasdaq-cybersecurity,,ftportfolios.com,,,First Trust

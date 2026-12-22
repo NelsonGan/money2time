@@ -24,9 +24,9 @@ and the runbooks for Workers, App Studio and the test harnesses.
 
 | Coverage                                               | Definitions | Meaning                                                                                                 |
 | ------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------- |
-| All custom events                                      | 192         | Every event in the custom-event tables goes to GA4.                                                     |
+| All custom events                                      | 193         | Every event in the custom-event tables goes to GA4.                                                     |
 | PostHog + GA4 custom events                            | 74          | Install, activation, daily engagement, adoption milestones, the Pro funnel and low-volume moments.      |
-| GA4-only custom events                                 | 118         | Frequent per-use telemetry and data maintenance; PostHog sees these uses only through `Feature Used`.   |
+| GA4-only custom events                                 | 119         | Frequent per-use telemetry and data maintenance; PostHog sees these uses only through `Feature Used`.   |
 | Feature first-use definitions                          | 23          | One adoption event per qualifying feature on eligible installs.                                         |
 | Transaction milestone thresholds                       | 6           | One event at each documented logged-transaction count.                                                  |
 | Maximum adoption/milestone events per eligible install | 29          | Feature first uses plus transaction milestones, with working persistent storage; not a total event cap. |
@@ -247,9 +247,10 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | `LOAN_PAYMENT_RECORDED`      | `Loan Payment Recorded`      | `m2t_loan_payment_recorded`      | No      | A manual loan payment is recorded; each successful payment.                                                                                                               | `source`, `fromAccountType` (`debit`, `credit` or `goal`)                                                                                                                                                                                                                            | [features/settings/screens/AccountsScreen.tsx](apps/mobile/features/settings/screens/AccountsScreen.tsx)                 |
 | `LOAN_ARCHIVED`              | `Loan Archived`              | `m2t_loan_archived`              | No      | A loan is archived; each successful action.                                                                                                                               | None                                                                                                                                                                                                                                                                                 | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
 | `LOAN_UNARCHIVED`            | `Loan Unarchived`            | `m2t_loan_unarchived`            | No      | A loan is restored from archive; each successful action.                                                                                                                  | None                                                                                                                                                                                                                                                                                 | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
-| `INVESTMENT_ADDED`           | `Investment Added`           | `m2t_investment_added`           | No      | An investment is added, to a broker or as an account of its own (which emits `Account Created` too); each successful addition.                                            | `solo` (an account of its own), `kind` (`stock`, `etf`, `crypto`, `metal`, `fund`, `retirement`, `bond`, `property` or `other`), `trackedBy` (`units` or `value`), `fromCatalog` (picked from the list and kept as it came), `moneyFrom` (`none`, `account_cash` or `other_account`) | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
+| `INVESTMENT_ADDED`           | `Investment Added`           | `m2t_investment_added`           | No      | An investment is added, to a broker or as an account of its own (which emits `Account Created` too); each successful addition.                                            | `solo` (an account of its own), `kind` (`stock`, `etf`, `crypto`, `metal`, `fund`, `retirement`, `bond`, `property` or `other`), `trackedBy` (`units` or `value`), `fromCatalog` (picked from the list and kept as it came), `pricing` (`auto` when its price follows the market, or `manual`), `moneyFrom` (`none`, `account_cash` or `other_account`) | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
 | `INVESTMENT_TRADED`          | `Investment Traded`          | `m2t_investment_traded`          | No      | A later purchase, sale, payout, split or move of a holding is recorded; each new one, not a correction of one.                                                            | `type` (`buy`, `sell`, `free`, `dividend`, `reinvested_dividend`, `split` or `move`), `kind`                                                                                                                                                                                         | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
 | `INVESTMENT_PRICES_UPDATED`  | `Investment Prices Updated`  | `m2t_investment_prices_updated`  | No      | Prices are saved, for one holding, on Update prices or on Past prices; each save.                                                                                         | `count` (prices saved)                                                                                                                                                                                                                                                               | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
+| `INVESTMENT_PRICING_CHANGED` | `Investment Pricing Changed` | `m2t_investment_pricing_changed` | No | An investment's automatic price is turned on or off on its page; each change, not the choice made when adding one. | `pricing` (`auto` or `manual`, what it is now), `kind` | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
 | `CATEGORY_CREATED`           | `Category Created`           | `m2t_category_created`           | No      | A category is created; each successful creation.                                                                                                                          | `type`                                                                                                                                                                                                                                                                               | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
 | `CATEGORY_DELETED`           | `Category Deleted`           | `m2t_category_deleted`           | No      | A category is deleted, optionally reassigning its transactions; each successful deletion.                                                                                 | `reassigned`                                                                                                                                                                                                                                                                         | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                             |
 
@@ -1057,6 +1058,58 @@ Its suggested-questions Worker (`money2time-workers-assistant-suggestions`, on
   app's `EXPO_PUBLIC_REQUEST_SIGNING_KEY`), were set 2026-11-21 with
   `pnpm exec wrangler secret bulk` and survive every deploy; without the key the
   routes answer `not_configured`.
+
+### Market-data Worker
+
+What stocks, ETFs, coins and metals are worth, for investments with an
+automatic price. `apps/cloudflare/workers/market-data`
+(`money2time-workers-market-data`), at `workers-market-data.money2time.com`,
+with the D1 database `money2time-d1-market-data`
+(`apps/cloudflare/d1/market-data/schema.sql`).
+
+- **The table of assets.** `apps/mobile/scripts/data/investment-assets.csv` has
+  a row for everything the app offers; one with a `coingecko` cell
+  (`coin:bitcoin`, `rwa:apple`) has its price fetched. To add some, run
+  `node scripts/add-investment-asset.mjs stock:PLTR crypto:PEPE` in
+  `apps/mobile`: it finds them at CoinGecko, adds their rows and writes the
+  app's list and the Worker's `src/catalog.generated.ts`. After editing the
+  table by hand, run `node scripts/generate-investment-assets.mjs`. The Worker
+  fills its `assets` table from it on its next run; in D1,
+  `SELECT * FROM tracked_assets` shows each with its last price.
+- **Prices.** An hourly cron asks for all of them in a few requests and stores
+  the current price and the day's (`latest_prices`, `daily_prices`). CoinGecko
+  sells stocks, ETFs and metals as tokenized assets, so those are the token's
+  price, usually within about 1% of the exchange's. A price that is too old is
+  refused, and a sudden jump is held until it lasts six hours
+  (`src/quality.ts`).
+- **Credits.** Requests go without a key first. The key (a Demo one: 10,000
+  credits a month, a request is one) is used only when CoinGecko refuses, and
+  not past `MONTHLY_CREDITS`. `provider_usage` counts both, `sync_runs` keeps
+  30 days of runs.
+- **Who reads it.** The app (`services/marketPrices.ts`) downloads every
+  current price at once, so the request does not say what someone owns, and one
+  asset's daily prices for days it missed. Requests are signed with
+  `EXPO_PUBLIC_REQUEST_SIGNING_KEY` over the path and carry no user id. The
+  cloud-sync Worker's assistant tools read it over the `MARKET` service binding.
+  The Web Dashboard gets the prices the phone kept, in the export.
+- **On the phone.** A holding has the asset it was picked as (`asset_id`) and
+  `price_source` (`auto` or `manual`), which sync. The prices are in the local
+  table `market_prices`, which does not. `features/investments/lib/autoPrice.ts`
+  joins them to the holding's history when it is read, so turning it on or off
+  never rewrites what was typed; turning it off records the last price, and
+  each month's last.
+- **Another provider.** Implement `PriceProvider` (`src/providers/types.ts`),
+  add it to `src/providers/index.ts` with its credit, and give it a column in
+  the table (`PROVIDERS` in `apps/mobile/scripts/lib/investment-assets.mjs`).
+  An asset can have several: the first with a good price wins.
+- **History.** Every asset has a queued job for its past year. Set
+  `HISTORY_PER_RUN` in `wrangler.toml` above `"0"` to work through them, that
+  many assets an hour at about two requests each. The app picks the days up by
+  itself.
+- **Terms.** CoinGecko asks for a visible "Powered by CoinGecko" wherever its
+  prices show (`PriceCredit`, `LivePricesRow`, the dashboard's holdings).
+- **Deploy.** CI applies the schema and deploys on merge like the other Workers.
+  Secrets: `COINGECKO_API_KEY` and `MONEY2TIME_REQUEST_SIGNING_KEY`.
 
 ### Live-earnings Worker
 

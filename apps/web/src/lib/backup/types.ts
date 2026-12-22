@@ -74,6 +74,18 @@ export type InvestmentHoldingRow = Row & {
   currency: string;
   /** It is its account (gold kept on its own), not one of several in a broker's. */
   solo?: number | boolean | null;
+  /** The listed asset it was picked as (`stock/apple`), and `auto` when it follows that asset's market price. */
+  asset_id?: string | null;
+  price_source?: "manual" | "auto" | (string & {}) | null;
+};
+
+/** What a followed asset was worth on a day, as the phone downloaded it. */
+export type MarketPriceRow = {
+  asset_id: string;
+  day: string;
+  price: number;
+  currency: string;
+  provider?: string | null;
 };
 
 /** A dated line of a holding: see `holdingPosition` for what each type does. */
@@ -399,6 +411,8 @@ export type BackupTables = {
   /** What investment accounts own (the app's migration 115); absent from an older app. */
   investment_holdings?: InvestmentHoldingRow[];
   investment_entries?: InvestmentEntryRow[];
+  /** The prices of what follows the market; absent from an older app. */
+  market_prices?: MarketPriceRow[];
   /**
    * Shared albums' groups, sent only to a page that names `shared-albums`
    * (the app's `webDashboardAlbumGroups.ts`); never in a backup, and absent

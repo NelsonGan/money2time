@@ -15,6 +15,8 @@ const holding = (id: string, accountId: string, solo: boolean): InvestmentHoldin
   logoId: 'metal/gold',
   unit: 'gram',
   currency: 'MYR',
+  assetId: null,
+  priceSource: 'manual',
   sortOrder: 0,
   createdAt: '',
   updatedAt: '',

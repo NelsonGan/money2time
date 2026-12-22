@@ -546,10 +546,10 @@ export async function mcp(request: Request, env: Env) {
         value = await readRows(cloud, args);
         break;
       case 'account_balances':
-        value = await accountBalances(cloud, args);
+        value = await accountBalances(cloud, args, { market: env.MARKET });
         break;
       case 'balance_history':
-        value = await balanceHistory(cloud, args);
+        value = await balanceHistory(cloud, args, { market: env.MARKET });
         break;
       case 'summarize_transactions':
         value = await summarizeTransactions(cloud, args);

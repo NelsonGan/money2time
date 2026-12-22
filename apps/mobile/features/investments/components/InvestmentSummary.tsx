@@ -7,6 +7,7 @@ import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
+import { LivePricesRow } from '~/features/investments/components/LivePricesRow';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
@@ -76,6 +77,9 @@ export function InvestmentSummary({
             ) : null}
             <ChevronRight size={16} color={themeColors.textMuted} />
           </Pressable>
+        ) : null}
+        {overview.liveAssetIds.length > 0 ? (
+          <LivePricesRow assetIds={overview.liveAssetIds} />
         ) : null}
       </View>
 

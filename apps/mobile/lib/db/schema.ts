@@ -1,4 +1,4 @@
-import { customType, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { customType, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import { assetRefsInColumnValue, receiptListColumnValue } from '~/utils/receiptList';
 
@@ -872,6 +872,10 @@ export const investmentHoldingsTable = sqliteTable('investment_holdings', {
   currency: text('currency').notNull(),
   // It is its account, rather than one of several in it.
   solo: integer('solo', { mode: 'boolean' }).notNull().default(false),
+  // The listed asset it was picked as; null for one typed in.
+  assetId: text('asset_id'),
+  // 'manual', or 'auto' when it follows that asset's market price.
+  priceSource: text('price_source').notNull().default('manual'),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
@@ -903,3 +907,18 @@ export const investmentEntriesTable = sqliteTable('investment_entries', {
   deletedAt: text('deleted_at'),
 });
 export type InvestmentEntryRow = typeof investmentEntriesTable.$inferSelect;
+
+// What followed assets were worth each day (migration 115). Downloaded, never synced.
+export const marketPricesTable = sqliteTable(
+  'market_prices',
+  {
+    assetId: text('asset_id').notNull(),
+    day: text('day').notNull(),
+    price: real('price').notNull(),
+    currency: text('currency').notNull(),
+    provider: text('provider').notNull(),
+    asOf: text('as_of').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.assetId, table.day] })],
+);

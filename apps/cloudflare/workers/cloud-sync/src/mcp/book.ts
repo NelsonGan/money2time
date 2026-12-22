@@ -12,7 +12,13 @@
 //   value and reaches its destination at to_amount.
 import type { GroupDb } from '../albumGroups';
 import { check } from './input';
-import { type InvestmentHolding, position, readHoldings } from './investments';
+import {
+  type InvestmentHolding,
+  joinMarketPrices,
+  type MarketRpc,
+  position,
+  readHoldings,
+} from './investments';
 
 const live = "json_extract(data,'$.deleted_at') IS NULL";
 export const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -228,7 +234,7 @@ async function liveRates(base: string, wanted: string[]) {
 export async function loadBook(
   db: GroupDb,
   input: { ledgerId?: unknown },
-  options: { now?: Date; live?: boolean; currencies?: string[] } = {},
+  options: { now?: Date; live?: boolean; currencies?: string[]; market?: MarketRpc } = {},
 ): Promise<Book> {
   const { ledgerId = 'default' } = input;
   check(typeof ledgerId === 'string' && ledgerId.length > 0, 'Invalid ledgerId');
@@ -372,13 +378,25 @@ export async function loadBook(
         imply(row.currency, num(row.to_amount) / amount, day);
     }
   }
-  const holdings = readHoldings(
+  const typed = readHoldings(
     parse(holdingRows).filter(inLedger),
     parse(holdingEntryRows),
     new Map(accounts.map((account) => [account.id, account.name])),
   );
+  // A tool that values them passes the market; without it they are worth what was typed last.
+  const following = typed.filter(({ follows, entries }) => follows && entries.length > 0);
+  const marketPrices =
+    options.market && following.length > 0
+      ? await options.market
+          .daily(
+            [...new Set(following.map(({ follows }) => follows!))],
+            following.map(({ entries }) => String(entries[0]!.date).slice(0, 10)).sort()[0]!,
+            '9999-12-31',
+          )
+          .catch(() => [])
+      : [];
   const foreign = new Set(
-    [...accounts, ...holdings].map((a) => a.currency).filter((c) => c !== currency),
+    [...accounts, ...typed, ...marketPrices].map((a) => a.currency).filter((c) => c !== currency),
   );
   // An entry with its ledger-currency amount saved needs no rate.
   for (const row of rawTxs)
@@ -400,6 +418,13 @@ export async function loadBook(
     const rate = rates.get(code)?.rate;
     return rate ? amount * rate : null;
   };
+  const holdings = typed.map((holding) =>
+    joinMarketPrices(holding, marketPrices, (from, to) => {
+      if (from === to) return 1;
+      const [base, unit] = [toBase(1, from), toBase(1, to)];
+      return base && unit ? base / unit : null;
+    }),
+  );
 
   const plans = new Set(planRows.map((row) => String(row.row_id)));
   const txs: Tx[] = [];

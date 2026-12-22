@@ -1,5 +1,6 @@
 // Only user rows cross the MCP boundary. Sync metadata, device preferences,
 // other people's databases, media storage and credentials stay private.
+import { followedAsset } from './investments';
 import type { GroupDb } from '../albumGroups';
 import { affectsAmounts, prepareAmounts } from './amounts';
 import {
@@ -134,6 +135,7 @@ const choices: Record<string, readonly Value[]> = {
     'other',
   ],
   'investment_holdings.unit': ['share', 'coin', 'gram', 'ounce', 'unit', 'value'],
+  'investment_holdings.price_source': ['manual', 'auto'],
   'investment_entries.type': ['buy', 'sell', 'price', 'dividend', 'split', 'move'],
   'investment_entries.source': ['manual'],
   'categories.type': ['expense', 'income'],
@@ -189,7 +191,7 @@ const guidance: Partial<Record<Table, string>> = {
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   investment_holdings:
-    'One thing an account of type investment owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account. To take it to another account, record a move instead of changing account_id.',
+    'One thing an account of type investment owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account. To take it to another account, record a move instead of changing account_id. price_source auto has its price follow the market: asset_id then names an asset of the list in the app, its kind and name, such as stock/apple, etf/vanguard-s-and-p-500-etf, crypto/bitcoin or metal/gold, with the same kind, and a unit other than value. An asset with no market price keeps the last price recorded. For auto, do not record price rows; when changing it to manual, also create a price row with its current price.',
   investment_entries:
     'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money, into this account for a negative cash_amount and out of it for a positive one: change the two together, and use a transaction for one entry only. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any, which needs a category_id. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, which has the same unit and currency, on the same date, both with the cost per unit as price, what those units had paid out as move_income, and one new move_id of your own. A price row for the units that arrived can carry the move_id too. Create, change or delete them together, and when you correct what was bought or paid out before a move, correct its price and move_income too.',
   recurring_rules:
@@ -328,6 +330,12 @@ function validateRow(table: Table, row: Row) {
           ? /^\d{4}$/.test(key)
           : /^\d{4}-(0[1-9]|1[0-2])$/.test(key),
       'Use the period key in month: YYYY-MM-DD for a week, YYYY-MM for a month, YYYY for a year',
+    );
+  }
+  if (table === 'investment_holdings') {
+    check(
+      row.price_source !== 'auto' || followedAsset(row) !== null,
+      'price_source auto needs an asset_id that starts with the kind, such as stock/apple, and a unit with a price (gram or ounce for a metal)',
     );
   }
   if (table === 'investment_entries') {

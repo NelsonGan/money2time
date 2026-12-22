@@ -1,6 +1,7 @@
 // Read tools that answer questions from the whole history in one call, so an
 // assistant never pages every transaction: month-end balances, current
 // balances with net worth, spending summaries and transaction search.
+import type { MarketRpc } from './investments';
 import type { GroupDb } from '../albumGroups';
 import {
   cents,
@@ -20,7 +21,7 @@ import { check, type Input } from './input';
 import { accrueLoan, loanAccruesInterest, loanProgress, type LoanMovement } from './loans';
 
 const MAX_MONTHS = 360;
-type Clock = { now?: Date; live?: boolean };
+type Clock = { now?: Date; live?: boolean; market?: MarketRpc };
 
 function nextMonth(month: string) {
   const [year, index] = month.split('-').map(Number);
@@ -92,6 +93,7 @@ function investmentInfo(book: Book, account: Account, balance: number) {
         ...(holding.unit === 'value'
           ? {}
           : { units: own.quantity, unit: holding.unit, last_price: own.price }),
+        ...(holding.credit ? { price_from: `Powered by ${holding.credit}` } : {}),
         price_date: own.priceDay,
         value: own.value,
         invested: own.invested,

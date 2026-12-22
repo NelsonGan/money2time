@@ -640,6 +640,23 @@ export type InvestmentKind = (typeof INVESTMENT_KINDS)[number];
 export const INVESTMENT_UNITS = ['share', 'coin', 'gram', 'ounce', 'unit', 'value'] as const;
 export type InvestmentUnit = (typeof INVESTMENT_UNITS)[number];
 
+export const PRICE_SOURCES = ['manual', 'auto'] as const;
+export type PriceSource = (typeof PRICE_SOURCES)[number];
+
+/** What one unit of an asset was worth on a day, as the market-data Worker said. */
+export interface MarketPrice {
+  assetId: string;
+  /** Local day, YYYY-MM-DD. */
+  day: string;
+  price: number;
+  currency: string;
+  /** Who it came from, to be credited. */
+  provider: string;
+  /** When the provider saw it. */
+  asOf: string;
+  updatedAt: string;
+}
+
 /** One thing an investment account owns. Its units and worth come from its entries. */
 export interface InvestmentHolding {
   id: string;
@@ -655,6 +672,10 @@ export interface InvestmentHolding {
   currency: string;
   /** It is its account, rather than one of several in it: see `soloHoldingOf`. */
   solo: boolean;
+  /** The listed asset it was picked as (constants/investmentAssets); null for one typed in. */
+  assetId: string | null;
+  /** Whether its price is typed or follows the asset's on the market (lib/autoPrice). */
+  priceSource: PriceSource;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;

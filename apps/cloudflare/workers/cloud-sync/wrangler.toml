@@ -51,6 +51,13 @@ binding = "NOTIFICATIONS"
 service = "money2time-workers-notifications"
 entrypoint = "Notifications"
 
+# Automatic investment prices, for the assistant's tools: the market-data
+# Worker's RPC entrypoint. It must be deployed before this Worker, too.
+[[services]]
+binding = "MARKET"
+service = "money2time-workers-market-data"
+entrypoint = "MarketData"
+
 # The website's Worker (apps/web) serves mcp.money2time.com's pages: signing
 # in to connect an assistant (/connect/<id>) and the connected assistants (/).
 # This Worker answers the MCP and OAuth routes there and passes it the rest.
