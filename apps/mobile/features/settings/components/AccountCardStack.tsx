@@ -926,9 +926,11 @@ function StackCard({
                 variant="bodyStrong"
                 style={[
                   {
-                    color: isNegativeForDisplay(normalizedBalance)
-                      ? negativeColor
-                      : palette.balance,
+                    // Hidden dots do not tell an overdrawn account from the rest.
+                    color:
+                      !hideBalances && isNegativeForDisplay(normalizedBalance)
+                        ? negativeColor
+                        : palette.balance,
                     fontSize: 16,
                     letterSpacing: -0.5,
                   },
@@ -1604,7 +1606,10 @@ export function AccountCardStack({
             style={[
               styles.sectionLabel,
               {
-                color: isNegativeForDisplay(sectionTotal) ? themeColors.error : themeColors.success,
+                color:
+                  !hideBalances && isNegativeForDisplay(sectionTotal)
+                    ? themeColors.error
+                    : themeColors.success,
               },
             ]}
           >
