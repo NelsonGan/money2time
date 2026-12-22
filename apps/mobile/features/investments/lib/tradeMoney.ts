@@ -192,7 +192,9 @@ export function planTradeMoney(
       toAccountId: to.id,
       amount: from.amount,
       currency: from.currency,
-      toAmount: from.currency === to.currency ? null : to.amount,
+      // Two sides in one currency can still differ: one account was in another
+      // currency when the money moved.
+      toAmount: from.currency === to.currency && from.amount === to.amount ? null : to.amount,
     },
   };
 }

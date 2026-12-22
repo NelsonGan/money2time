@@ -19,6 +19,7 @@ import {
   type HoldingView,
   useInvestmentAccounts,
 } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import {
   formatGainRatio,
   formatQuantity,
@@ -29,7 +30,6 @@ import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { formatAmount } from '~/utils/formatters';
 
 interface InvestmentAccountScreenProps {
   accountId: string;
@@ -52,7 +52,8 @@ export function InvestmentAccountScreen({
   onUpdatePrices,
   onOpenCash,
 }: InvestmentAccountScreenProps) {
-  const { settings, currentMonthWage, isLoading } = useApp();
+  const { isLoading } = useApp();
+  const investmentMoney = useInvestmentMoney();
   const view = useInvestmentAccounts().get(accountId) ?? null;
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -67,11 +68,7 @@ export function InvestmentAccountScreen({
 
   const { account, holdings, cash } = view;
   const money = (amount: number, showSign = false) =>
-    formatAmount(amount, settings, {
-      showSign,
-      currencyCode: account.currency,
-      trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-    });
+    investmentMoney.money(amount, account.currency, showSign);
   const held = holdings.filter(({ position }) => position.quantity > 0);
   const sold = holdings.filter(({ position }) => position.quantity <= 0);
 

@@ -173,6 +173,17 @@ describe('convertAsTraded', () => {
     ).toMatchObject({ cashAmount: -900, transfer: { amount: 200, toAmount: 880 } });
   });
 
+  it('keeps both sides of a transfer when its accounts now share a currency', () => {
+    // Paid while the broker was in dollars, which became 450 ringgit since.
+    const settled = { ...bought, quantity: 1, cashAmount: -450 };
+    const paid = { fromAccountId: 'bank', toAccountId: 'broker', amount: 400, toAmount: 450 };
+    const same = trade({ quantity: 1, fee: 0 });
+    expect(planTradeMoney(same, broker, bank, asTradedFrom(settled, bank, paid))).toMatchObject({
+      cashAmount: -450,
+      transfer: { amount: 400, toAmount: 450 },
+    });
+  });
+
   it('uses today’s rate for money that never moved', () => {
     const untracked = { ...bought, cashAmount: null };
     const asTraded = asTradedFrom(untracked, bank, null);

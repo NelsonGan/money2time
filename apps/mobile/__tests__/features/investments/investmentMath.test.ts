@@ -9,6 +9,7 @@ import {
   positionBefore,
   priceHistory,
   takesMoreThanHeld,
+  withTypedPrices,
   worthAtPrice,
   worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
@@ -283,6 +284,21 @@ describe('gainByLine', () => {
     expect(sum('sell')).toBeCloseTo(realisedGain, 1);
   });
 
+  it('rounds so that small gains still add up', () => {
+    const gainsOf = (lines: InvestmentEntry[]) =>
+      [...gainByLine(shares, lines).values()].reduce((sum, { gain }) => sum + gain, 0);
+    const bits = Array.from({ length: 100 }, () => buy('2026-01-01', 0.01, 10));
+    expect(gainsOf([...bits, price('2026-02-01', 10.49)])).toBeCloseTo(0.49, 5);
+    const sales = Array.from({ length: 100 }, () => sell('2026-02-01', 1, 10));
+    expect(gainsOf([buy('2026-01-01', 100, 10.004), ...sales])).toBeCloseTo(-0.4, 5);
+  });
+
+  it('forgets a speck left of a purchase that counts as sold', () => {
+    const first = buy('2026-01-01', 1, 1);
+    const lines = [first, sell('2026-02-01', 0.9999999991, 1), buy('2026-03-01', 1, 1e8)];
+    expect(gainByLine(shares, lines).size).toBe(0);
+  });
+
   it('says nothing of a purchase that is all sold, or has not moved', () => {
     const bought = buy('2026-01-01', 2, 50);
     expect(gainByLine(shares, [bought]).size).toBe(0);
@@ -304,6 +320,37 @@ describe('gainByLine', () => {
       [second!.id, { gain: -75, ratio: -0.05 }],
     ]);
   });
+
+  it('counts a worth that comes back from nothing, and money given for nothing', () => {
+    const lines = [
+      buy('2026-01-01', 100, 1),
+      price('2026-02-01', 0),
+      price('2026-03-01', 150),
+      buy('2026-03-05', 10, 0),
+    ];
+    const [, lost, back, reward] = lines;
+    expect([...gainByLine(worth, lines)]).toEqual([
+      [lost!.id, { gain: -100, ratio: -1 }],
+      [back!.id, { gain: 150, ratio: null }],
+      [reward!.id, { gain: 10, ratio: null }],
+    ]);
+    expect(holdingPosition(worth, lines).gain).toBe(60);
+  });
+
+  it('walks a long history once', () => {
+    const day = (index: number) =>
+      new Date(Date.UTC(2010, 0, 1 + index)).toISOString().slice(0, 10);
+    const lines = [
+      buy('2009-12-31', 1000, 1),
+      ...Array.from({ length: 20_000 }, (_, index) => price(day(index), 1000 + index)),
+    ];
+    const start = performance.now();
+    expect(gainByLine(worth, lines).size).toBe(19_999);
+    expect(priceHistory(worth, lines)).toHaveLength(20_001);
+    expect(takesMoreThanHeld(worth, lines)).toBe(false);
+    // Walked again for every line, this took minutes.
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
 });
 
 describe('takesMoreThanHeld', () => {
@@ -322,6 +369,11 @@ describe('takesMoreThanHeld', () => {
     // Typed together, only the last one before it counts.
     const both = [on('2026-01-31', 500), on('2026-02-28', 900)];
     expect(worthsTooLow(worth, held, both)).toBe(false);
+    // An earlier one can leave something for a later one to be the worth of.
+    const emptied = [buy('2026-01-01', 100, 1), sell('2026-02-01', 100, 1)];
+    const later = withTypedPrices(emptied, [on('2026-01-31', 150), on('2026-02-28', 60)]);
+    expect(holdingPosition(worth, emptied, '2026-02-28').quantity).toBe(0);
+    expect(holdingPosition(worth, later, '2026-02-28').quantity).toBe(60);
   });
 
   it('forgives a rounded figure, not half a ringgit', () => {

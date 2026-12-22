@@ -22,6 +22,7 @@ import { typedPrice } from '~/features/investments/lib/investmentFormat';
 import {
   holdingPosition,
   monthEndsWithoutPrice,
+  withTypedPrices,
   worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
@@ -78,13 +79,10 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
       };
     });
   // Judged together: a low worth is fine when a later one here is above it.
-  const tooLow = (typed: typeof filled) =>
-    worthsTooLow(
-      holding,
-      entries,
-      typed.flatMap(({ date, price }) => (price === null ? [] : [{ date, price }])),
-    );
-  const allTooLow = tooLow(filled);
+  const pricesIn = (typed: typeof filled) =>
+    typed.flatMap(({ date, price }) => (price === null ? [] : [{ date, price }]));
+  const together = withTypedPrices(entries, pricesIn(filled));
+  const tooLow = worthsTooLow(holding, entries, pricesIn(filled));
   const errors = Object.fromEntries(
     filled.map((row) => [
       row.id,
@@ -92,9 +90,11 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
         ? I18n.t('form_errors.amount_invalid')
         : // A price is the market's on any day; a worth is only of what was held.
           (byValue &&
-            holdingPosition(holding, entries, row.date).quantity <= 0 &&
+            holdingPosition(holding, together, row.date).quantity <= 0 &&
             I18n.t('investments.nothing_held')) ||
-          (allTooLow && tooLow([row]) && I18n.t('investments.move_used')),
+          (tooLow &&
+            worthsTooLow(holding, entries, pricesIn([row])) &&
+            I18n.t('investments.move_used')),
     ]),
   );
 

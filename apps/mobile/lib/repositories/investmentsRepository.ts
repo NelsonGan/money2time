@@ -229,23 +229,33 @@ class InvestmentsRepository {
   /**
    * Keeps what moved units cost true to the history they left (`holdingId`'s):
    * correcting a purchase corrects it wherever its units went since, and so
-   * does a dividend for what they had paid out. In a transaction the caller has
-   * open.
+   * does a dividend for what they had paid out. What moved into `holdingId` is
+   * looked at too: its line can have arrived from another phone since its cost
+   * was corrected here. In a transaction the caller has open.
    */
   settleMoves(holdingId: string, now: string) {
     const entries = this.listEntries();
     const moves = entries.filter((entry) => entry.type === 'move' && entry.moveId);
     if (moves.length === 0) return;
     const holdings = new Map(this.listHoldings().map((holding) => [holding.id, holding]));
-    const changed = new Set([holdingId]);
-    let known: number;
-    do {
-      known = changed.size;
+    const arrived = new Set(
+      moves.flatMap((line) =>
+        line.holdingId === holdingId && line.quantity > 0 ? [line.moveId] : [],
+      ),
+    );
+    const stale = new Set([
+      holdingId,
+      ...moves.flatMap((line) => (arrived.has(line.moveId) ? [line.holdingId] : [])),
+    ]);
+    // One round does it unless moves of one instant feed each other. Each round
+    // then settles at least one more of them; a circle would never end.
+    let settled = false;
+    for (let round = 0; !settled && round <= moves.length; round += 1) {
+      settled = true;
       // Oldest first, so units moved on again find their cost already right.
-      // Another round is for moves of the same instant, in either order.
       for (const line of sortInvestmentEntries(moves)) {
         const holding = holdings.get(line.holdingId);
-        if (line.quantity >= 0 || !holding || !changed.has(holding.id)) continue;
+        if (line.quantity >= 0 || !holding || !stale.has(holding.id)) continue;
         const history = sortInvestmentEntries(
           entries.filter((entry) => entry.holdingId === holding.id),
         );
@@ -253,15 +263,15 @@ class InvestmentsRepository {
         if (!along) continue;
         for (const side of moves) {
           if (side.moveId !== line.moveId) continue;
-          // Its other line can have arrived from another phone since, still as it was.
           if (side.price === along.cost && (side.moveIncome ?? 0) === along.income) continue;
           side.price = along.cost;
           side.moveIncome = along.income;
           this.updateEntry(side.id, { price: along.cost, moveIncome: along.income }, now);
-          changed.add(side.holdingId);
+          stale.add(side.holdingId);
+          settled = false;
         }
       }
-    } while (changed.size > known);
+    }
   }
 
   /** Removes an entry, and the transfer or income that goes with it. */

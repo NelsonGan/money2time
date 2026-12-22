@@ -15,6 +15,7 @@ import type {
   HoldingView,
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import {
   decimalInputValue,
   formatQuantity,
@@ -81,14 +82,9 @@ function EntryForm({
   item: HoldingView;
   entry: InvestmentEntry | null;
 }) {
-  const {
-    settings,
-    currentMonthWage,
-    rateTable,
-    saveInvestmentTrade,
-    setInvestmentPrices,
-    correctInvestmentPrice,
-  } = useApp();
+  const { settings, rateTable, saveInvestmentTrade, setInvestmentPrices, correctInvestmentPrice } =
+    useApp();
+  const { money } = useInvestmentMoney();
   const form = useFormValidation();
   const confirmDelete = useDeleteEntry();
   const { account, cash, solo } = view;
@@ -342,12 +338,7 @@ function EntryForm({
           <Text variant="label" tone="muted">
             {I18n.t('investments.total')}
           </Text>
-          <Text variant="monoLg">
-            {formatAmount(total, settings, {
-              currencyCode: currency,
-              trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-            })}
-          </Text>
+          <Text variant="monoLg">{money(total, currency)}</Text>
         </View>
       ) : null}
     </EntryFormLayout>

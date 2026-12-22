@@ -35,6 +35,7 @@ import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo
 import { PriceChart } from '~/features/investments/components/PriceChart';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import {
   formatGain,
@@ -54,7 +55,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry, InvestmentEntryType } from '~/types';
-import { formatAmount, formatShortDate } from '~/utils/formatters';
+import { formatShortDate } from '~/utils/formatters';
 
 interface InvestmentDetailScreenProps {
   holdingId: string;
@@ -82,7 +83,8 @@ export function InvestmentDetailScreen({
   onAddPastPrices,
   onOpenCash,
 }: InvestmentDetailScreenProps) {
-  const { settings, currentMonthWage, isLoading } = useApp();
+  const { settings, isLoading } = useApp();
+  const { money, inHours } = useInvestmentMoney();
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
 
@@ -113,12 +115,6 @@ export function InvestmentDetailScreen({
   } = found;
   const { holding, position } = item;
   const byValue = holding.unit === 'value';
-  const money = (amount: number, currencyCode: string, showSign = false) =>
-    formatAmount(amount, settings, {
-      showSign,
-      currencyCode,
-      trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-    });
 
   const figures: { label: string; value: string }[] = byValue
     ? [
@@ -185,10 +181,14 @@ export function InvestmentDetailScreen({
         };
       default: {
         const bought = entry.type === 'buy';
-        if (isFreeUnits(entry) && !byValue) {
+        if (isFreeUnits(entry)) {
           return {
             icon: Gift,
-            title: String(I18n.t('investments.got_free', { quantity: units })),
+            title: String(
+              byValue
+                ? I18n.t('investments.payout.rewards')
+                : I18n.t('investments.got_free', { quantity: units }),
+            ),
           };
         }
         const amount = money(tradeTotal({ ...entry, type: entry.type }), holding.currency);
@@ -282,7 +282,7 @@ export function InvestmentDetailScreen({
           <Text variant="title" className="mt-3" adjustsFontSizeToFit numberOfLines={1}>
             {money(item.value, account.currency)}
           </Text>
-          {holding.currency !== account.currency ? (
+          {holding.currency !== account.currency && !inHours ? (
             <Text variant="caption" tone="muted" className="mt-0.5">
               {money(position.value, holding.currency)}
             </Text>

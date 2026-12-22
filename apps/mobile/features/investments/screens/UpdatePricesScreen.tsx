@@ -19,6 +19,7 @@ import {
 } from '~/features/investments/components/KeyboardFooter';
 import { PriceInput } from '~/features/investments/components/PriceInput';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import {
   formatPastDay,
   formatUnitPrice,
@@ -34,7 +35,7 @@ import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { convert } from '~/utils/currency';
-import { dayKeyFromDateLocal, formatAmount, normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 const SCROLL_CONTENT = { paddingHorizontal: 20, paddingBottom: 40 } as const;
 
@@ -47,7 +48,8 @@ export function UpdatePricesScreen({
   accountId?: string;
   onClose: () => void;
 }) {
-  const { settings, currentMonthWage, isLoading, rateTable, setInvestmentPrices } = useApp();
+  const { settings, isLoading, rateTable, setInvestmentPrices } = useApp();
+  const investmentMoney = useInvestmentMoney();
   const accounts = useInvestmentAccounts();
   const view = accountId ? (accounts.get(accountId) ?? null) : null;
   const [typed, setTyped] = useState<Record<string, string>>({});
@@ -123,11 +125,7 @@ export function UpdatePricesScreen({
   }
   const gain = normalizeMoneyAmount(worth - invested + income);
   const money = (amount: number, showSign = false) =>
-    formatAmount(amount, settings, {
-      showSign,
-      currencyCode: totalCurrency,
-      trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-    });
+    investmentMoney.money(amount, totalCurrency, showSign);
 
   const handleSave = () => {
     if (!form.validate(errors)) return;

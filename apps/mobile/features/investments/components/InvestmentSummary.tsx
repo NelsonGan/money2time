@@ -7,12 +7,12 @@ import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { formatAmount } from '~/utils/formatters';
 
 const MASKED = '••••';
 
@@ -26,17 +26,12 @@ export function InvestmentSummary({
   hideBalances?: boolean;
   onUpdatePrices: () => void;
 }) {
-  const { settings, currentMonthWage } = useApp();
+  const { settings } = useApp();
+  const investmentMoney = useInvestmentMoney();
   const themeColors = useThemeColors();
   const { currency, balance, gain, gainRatio, slices, hasPrices, oldestPriceDate } = overview;
   const money = (amount: number, showSign = false) =>
-    hideBalances
-      ? MASKED
-      : formatAmount(amount, settings, {
-          showSign,
-          currencyCode: currency,
-          trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-        });
+    hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
   return (
     <>
       <View className="overflow-hidden rounded-[24px] border border-border/40 bg-card">

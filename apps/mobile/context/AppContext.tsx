@@ -3153,6 +3153,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return value;
   }, []);
 
+  // Deleted on another phone since it was picked, an account asks for another:
+  // saved without it, the money would go unrecorded.
+  const moneyAccountOrThrow = useCallback(
+    (id: string | null): Account | null => {
+      const found = accounts.find((account) => account.id === id);
+      if (id !== null && !found) throw new Error(I18n.t('transactions.editor.choose_account'));
+      return found ?? null;
+    },
+    [accounts],
+  );
+
   /**
    * A trade as the repository stores it: what it does to the account's cash,
    * and the transfer when another account pays or is paid. One being corrected
@@ -3168,7 +3179,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!account) throw new Error('Investment account not found');
       const figures = tradeInHoldingCurrency(draft, holding, rateTableRef.current);
       if (!figures) throw new Error('No rate for the typed currency');
-      const moneyAccount = accounts.find((a) => a.id === draft.moneyAccountId) ?? null;
+      const moneyAccount = moneyAccountOrThrow(draft.moneyAccountId);
       const today = convertToday(draft.currency, account, moneyAccount, convertOrThrow);
       const { cashAmount, transfer } = planTradeMoney(
         draft,
@@ -3202,7 +3213,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
       };
     },
-    [accounts, convertOrThrow],
+    [convertOrThrow, moneyAccountOrThrow],
   );
 
   const addInvestment = useCallback<AppContextValue['addInvestment']>(
@@ -3377,10 +3388,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const current = investmentEntries.find((entry) => entry.id === entryId) ?? null;
       const reinvested = draft.reinvestedUnits;
       // Put back at once, it passes through the investment account's own cash.
-      const receiver =
-        reinvested !== null
-          ? account
-          : (accounts.find((item) => item.id === draft.moneyAccountId) ?? null);
+      const receiver = reinvested !== null ? account : moneyAccountOrThrow(draft.moneyAccountId);
       const income = current?.transactionId
         ? transactionsRepository.getById(current.transactionId)
         : null;
@@ -3459,6 +3467,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       convertOrThrow,
       investmentEntries,
       investmentHoldings,
+      moneyAccountOrThrow,
       refreshInvestments,
       refreshTransactions,
       runMutation,

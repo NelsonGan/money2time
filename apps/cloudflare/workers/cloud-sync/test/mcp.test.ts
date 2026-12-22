@@ -720,7 +720,8 @@ test(
       settings: { theme_mode: 'dark' },
       ledgers: { name: 'Trips' },
       account_groups: { name: 'Group' },
-      accounts: { name: 'Wallet', currency: 'MYR', type: 'debit' },
+      // Of the one type that can hold investments, so every table has a parent.
+      accounts: { name: 'Wallet', currency: 'MYR', type: 'investment' },
       categories: { name: 'Meals', type: 'expense', icon: 'food' },
       monthly_wage_settings: {
         month: '2026-12',
@@ -2523,10 +2524,36 @@ test('an investment and the money it moved are changed together or not at all', 
     await outcome(...both, await change('investment_entries', 'worth', 'delete')),
     'applied',
   );
-  await assert.rejects(
-    call('write_changes', {
-      changes: [await change('investment_holdings', 'apple', 'update', { account_id: 'bars' })],
-    }),
-    /Record a move/,
+  const holdingRejects = async (values: object, reason: RegExp) =>
+    assert.rejects(
+      call('write_changes', {
+        changes: [await change('investment_holdings', 'apple', 'update', values)],
+      }),
+      reason,
+    );
+  await holdingRejects({ account_id: 'bars' }, /Record a move/);
+  await holdingRejects({ currency: 'USD' }, /keeps its unit and currency/);
+  await holdingRejects({ unit: 'gram' }, /keeps its unit and currency/);
+
+  // Ten ringgit of cost are not ten dollars of it.
+  const abroad = { ...own, currency: 'USD', kind: 'stock', name: 'Apple', unit: 'share' };
+  f.seed('investment_holdings', 'dollars', { ...abroad, account_id: 'bars' });
+  assert.equal(
+    await outcome(
+      line('left2', { ...moved, quantity: -1, move_id: 'm2' }),
+      line('arrived2', { ...moved, quantity: 1, move_id: 'm2' }, 'dollars'),
+    ),
+    'conflict',
   );
+  // What an account holds is only counted in an investment account.
+  assert.equal(
+    await outcome(await change('accounts', 'broker', 'update', { type: 'debit' })),
+    'conflict',
+  );
+  const holding = { table: 'investment_holdings', op: 'create', id: 'stray' };
+  assert.equal(
+    await outcome({ ...holding, values: { ...abroad, account_id: 'cash' } }),
+    'conflict',
+  );
+  assert.equal(await outcome({ ...holding, values: { ...abroad, account_id: 'bars' } }), 'applied');
 });

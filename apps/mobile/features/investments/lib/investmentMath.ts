@@ -98,6 +98,26 @@ export function holdingPosition(
   entries: readonly PositionEntry[],
   untilDay?: string,
 ): HoldingPosition {
+  return replay(holding, sortInvestmentEntries(entries), untilDay);
+}
+
+/** What is held at one point of the walk, neither figure rounded. */
+interface Held {
+  quantity: number;
+  invested: number;
+}
+
+/**
+ * `holdingPosition` of entries already in order. `onEntry` is told what was held
+ * before each line and what its units are worth after it, so whatever needs
+ * every step of a long history walks it once.
+ */
+function replay<T extends PositionEntry>(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  ordered: readonly T[],
+  untilDay?: string,
+  onEntry?: (entry: T, before: Held, worthAfter: number) => void,
+): HoldingPosition {
   const byWorth = holding.unit === 'value';
   let quantity = 0;
   let invested = 0;
@@ -125,8 +145,9 @@ export function holdingPosition(
     return { gone, cost };
   };
 
-  for (const entry of sortInvestmentEntries(entries)) {
+  for (const entry of ordered) {
     if (untilDay !== undefined && entry.date > untilDay) break;
+    const before = { quantity, invested };
     if (entry.type === 'buy') {
       quantity += entry.quantity;
       invested += entry.quantity * entry.price + entry.fee;
@@ -161,6 +182,7 @@ export function holdingPosition(
       priceDate = entry.date;
     }
     cashDelta += entry.cashAmount ?? 0;
+    onEntry?.(entry, before, quantity * price);
   }
 
   const averageCost = quantity > 0 ? invested / quantity : 0;
@@ -193,60 +215,85 @@ export interface LineGain {
 }
 
 /**
+ * Rounds amounts to the cent one by one so that they still add up to the whole:
+ * a hundred gains of half a cent are not a hundred times nothing.
+ */
+function roundingTogether(): (amount: number) => number {
+  let exact = 0;
+  let given = 0;
+  return (amount) => {
+    exact += amount;
+    const rounded = normalizeMoneyAmount(normalizeMoneyAmount(exact) - given);
+    given += rounded;
+    return rounded;
+  };
+}
+
+/**
  * The gain or loss of each line that made one, by its id. Units bought, or
  * brought from another account, gain on what of them is still held, and a sale
  * is what it made: so the lines add up to the holding's own gain (less what it
  * paid out) and to its realised gain. Something with no unit gains when it is
- * found to be worth more or less, so there it is the worths that have one.
+ * found to be worth more or less, or is given more, so there it is those lines
+ * that have one.
  */
 export function gainByLine<T extends PositionEntry & { id: string }>(
   holding: Pick<InvestmentHolding, 'unit'>,
   entries: readonly T[],
 ): ReadonlyMap<string, LineGain> {
   const gains = new Map<string, LineGain>();
-  const put = (id: string, gain: number, cost: number) => {
-    const rounded = normalizeMoneyAmount(gain);
-    if (rounded !== 0) gains.set(id, { gain: rounded, ratio: cost > 0 ? gain / cost : null });
+  const put = (id: string, exact: number, gain: number, cost: number) => {
+    if (gain !== 0) gains.set(id, { gain, ratio: cost > 0 ? exact / cost : null });
   };
   const ordered = sortInvestmentEntries(entries);
   if (holding.unit === 'value') {
-    ordered.forEach((entry, index) => {
-      if (entry.type !== 'price') return;
-      const before = holdingPosition(holding, ordered.slice(0, index));
-      if (before.quantity > 0) put(entry.id, entry.price - before.quantity, before.quantity);
+    replay(holding, ordered, undefined, (entry, before) => {
+      const gain =
+        entry.type === 'price' && (before.quantity > 0 || before.invested > 0)
+          ? entry.price - before.quantity
+          : isFreeUnits(entry)
+            ? entry.quantity
+            : 0;
+      const cost = entry.type === 'price' ? before.quantity : 0;
+      put(entry.id, gain, normalizeMoneyAmount(gain), cost);
     });
     return gains;
   }
+
+  const realised = roundingTogether();
   let lots: { id: string; units: number; cost: number }[] = [];
-  const held = () => lots.reduce((sum, { units }) => sum + units, 0);
-  const cost = () => lots.reduce((sum, lot) => sum + lot.cost, 0);
-  for (const entry of ordered) {
+  const { quantity, price } = replay(holding, ordered, undefined, (entry, before) => {
     const gone = leaving(entry);
     if (gone > 0) {
       // At average cost, a sale takes the same share of every purchase.
-      const share = held() > 0 ? Math.min(1, gone / held()) : 0;
+      const share = before.quantity > 0 ? Math.min(1, gone / before.quantity) : 0;
       if (entry.type === 'sell') {
-        const sold = held() * share;
-        put(entry.id, sold * entry.price - entry.fee - cost() * share, cost() * share);
+        const cost = before.invested * share;
+        const gain = before.quantity * share * entry.price - entry.fee - cost;
+        put(entry.id, gain, realised(gain), cost);
       }
-      lots = lots.map((lot) => ({
-        ...lot,
-        units: lot.units * (1 - share),
-        cost: lot.cost * (1 - share),
-      }));
+      // The same speck of a unit that counts as none is none of any purchase.
+      lots =
+        before.quantity * (1 - share) < UNIT_EPSILON
+          ? []
+          : lots.map((lot) => ({
+              ...lot,
+              units: lot.units * (1 - share),
+              cost: lot.cost * (1 - share),
+            }));
     } else if (entry.type === 'buy' || entry.type === 'move') {
-      const { id, quantity, price, fee } = entry;
-      lots.push({ id, units: quantity, cost: quantity * price + fee });
+      const cost = entry.quantity * entry.price + (entry.type === 'buy' ? entry.fee : 0);
+      lots.push({ id: entry.id, units: entry.quantity, cost });
     } else if (entry.type === 'split' && entry.quantity > 0 && entry.price > 0) {
       const ratio = entry.quantity / entry.price;
       lots = lots.map((lot) => ({ ...lot, units: lot.units * ratio }));
     }
-  }
-  const { quantity, price } = holdingPosition(holding, ordered);
-  // Once it has all gone there is no gain left on what was bought.
+  });
+  const held = roundingTogether();
   if (quantity > 0) {
     for (const lot of lots) {
-      if (lot.units > 0) put(lot.id, lot.units * price - lot.cost, lot.cost);
+      const gain = lot.units * price - lot.cost;
+      put(lot.id, gain, held(gain), lot.cost);
     }
   }
   return gains;
@@ -263,15 +310,15 @@ export function priceHistory(
 ): { date: string; price: number }[] {
   const byWorth = holding.unit === 'value';
   const byDay = new Map<string, number>();
-  for (const entry of sortInvestmentEntries(entries)) {
+  replay(holding, sortInvestmentEntries(entries), undefined, (entry, _before, worthAfter) => {
     if (entry.type === 'split' && entry.quantity > 0 && entry.price > 0) {
       for (const [day, price] of byDay) byDay.set(day, (price * entry.price) / entry.quantity);
     } else if (byWorth && entry.type !== 'dividend') {
-      byDay.set(entry.date, holdingPosition(holding, entries, entry.date).value);
+      byDay.set(entry.date, normalizeMoneyAmount(worthAfter));
     } else if (!byWorth && saysPrice(entry)) {
       byDay.set(entry.date, entry.price);
     }
-  }
+  });
   return [...byDay].map(([date, price]) => ({ date, price }));
 }
 
@@ -311,13 +358,12 @@ export function takesMoreThanHeld(
   holding: Pick<InvestmentHolding, 'unit'>,
   entries: readonly PositionEntry[],
 ): boolean {
-  const ordered = sortInvestmentEntries(entries);
-  return ordered.some((entry, index) => {
+  let short = false;
+  replay(holding, sortInvestmentEntries(entries), undefined, (entry, { quantity }) => {
     const gone = leaving(entry);
-    if (gone === 0) return false;
-    const { quantity } = holdingPosition(holding, ordered.slice(0, index));
-    return gone > quantity + roundingSlack(holding, quantity);
+    if (gone > 0 && gone > quantity + roundingSlack(holding, quantity)) short = true;
   });
+  return short;
 }
 
 /** Whether changing a history leaves a later sale or move short, where it was not before. */
@@ -329,13 +375,11 @@ export function breaksHistory(
   return takesMoreThanHeld(holding, after) && !takesMoreThanHeld(holding, before);
 }
 
-/** Whether worths typed for some days leave less than what was taken out after them. */
-export function worthsTooLow(
-  holding: Pick<InvestmentHolding, 'unit'>,
+/** A history with prices typed for some days added to it, as saving them would. */
+export function withTypedPrices(
   entries: readonly PositionEntry[],
   typed: readonly { date: string; price: number }[],
-): boolean {
-  if (holding.unit !== 'value') return false;
+): PositionEntry[] {
   const createdAt = new Date().toISOString();
   const lines = typed.map(({ date, price }) => ({
     type: 'price' as const,
@@ -346,7 +390,17 @@ export function worthsTooLow(
     cashAmount: null,
     createdAt,
   }));
-  return breaksHistory(holding, entries, [...entries, ...lines]);
+  return [...entries, ...lines];
+}
+
+/** Whether worths typed for some days leave less than what was taken out after them. */
+export function worthsTooLow(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+  typed: readonly { date: string; price: number }[],
+): boolean {
+  if (holding.unit !== 'value') return false;
+  return breaksHistory(holding, entries, withTypedPrices(entries, typed));
 }
 
 /**

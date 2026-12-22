@@ -614,24 +614,58 @@ describe('investments storage', () => {
       expect(of(other).invested).toBeCloseTo(10.5);
     });
 
-    it('corrects the other line of a move when it arrives from another phone later', () => {
-      const id = addGold();
-      const there = addGold(trade({ quantity: 5, price: 300 }));
-      accountsRepository.moveInvestment(
-        { holdingId: id, quantity: 4, date: '2026-12-21' },
-        { holdingId: there, price: null },
-      );
-      const arrived = sideOf(there).id;
-      const bought = entries().find((entry) => entry.holdingId === id && entry.type === 'buy')!;
-      const hide = (at: string | null) =>
-        app.db.runSync('UPDATE investment_entries SET deleted_at = ? WHERE id = ?', [at, arrived]);
-      hide('2026-12-21T00:00:00.000Z');
-      investmentsRepository.saveTrade(id, trade({ price: 500 }), bought.id);
-      hide(null);
-      expect(sideOf(there).price).toBe(400);
-      investmentsRepository.setPrices([{ holdingId: id, price: 510, date: '2026-12-21' }]);
-      expect(sideOf(there).price).toBe(500);
+    it('settles moves of one instant that feed each other, in whatever order', () => {
+      const holdings = [
+        addGold(trade({ quantity: 6, price: 100 })),
+        ...[1, 2, 3].map(() => addGold(trade({ quantity: 0, price: 0 }))),
+      ];
+      const [a, b, c, d] = holdings as [string, string, string, string];
+      const go = (from: string, to: string) =>
+        accountsRepository.moveInvestment(
+          { holdingId: from, quantity: 1, date: '2026-12-21' },
+          { holdingId: to, price: null },
+        );
+      jest.useFakeTimers({ now: Date.now() });
+      for (const to of [b, c, d]) go(a, to);
+      jest.advanceTimersByTime(1000);
+      go(c, d);
+      go(b, c);
+      go(a, b);
+      jest.useRealTimers();
+      const bought = entries().find((entry) => entry.holdingId === a && entry.type === 'buy')!;
+      investmentsRepository.saveTrade(a, trade({ quantity: 6, price: 200 }), bought.id);
+      expect(
+        entries()
+          .filter(({ type }) => type === 'move')
+          .map(({ price }) => price),
+      ).toEqual(Array.from({ length: 12 }, () => 200));
     });
+
+    it.each(['source', 'destination'])(
+      'corrects a line that arrives from another phone later, when the %s changes',
+      (side) => {
+        const id = addGold();
+        const there = addGold(trade({ quantity: 5, price: 300 }));
+        accountsRepository.moveInvestment(
+          { holdingId: id, quantity: 4, date: '2026-12-21' },
+          { holdingId: there, price: null },
+        );
+        const arrived = sideOf(there).id;
+        const bought = entries().find((entry) => entry.holdingId === id && entry.type === 'buy')!;
+        const hide = (at: string | null) =>
+          app.db.runSync('UPDATE investment_entries SET deleted_at = ? WHERE id = ?', [
+            at,
+            arrived,
+          ]);
+        hide('2026-12-21T00:00:00.000Z');
+        investmentsRepository.saveTrade(id, trade({ price: 500 }), bought.id);
+        hide(null);
+        expect(sideOf(there).price).toBe(400);
+        const touched = side === 'source' ? id : there;
+        investmentsRepository.setPrices([{ holdingId: touched, price: 510, date: '2026-12-21' }]);
+        expect(sideOf(there).price).toBe(500);
+      },
+    );
 
     it('takes the price it brought along back, unless the user typed over it', () => {
       const id = addGold(trade(), 560);
