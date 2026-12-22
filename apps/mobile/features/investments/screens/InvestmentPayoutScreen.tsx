@@ -20,6 +20,7 @@ import type {
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
+import { canDeleteEntry, isJoinedInterest } from '~/features/investments/lib/interestLines';
 import { decimalInputValue, parseDecimal } from '~/features/investments/lib/investmentFormat';
 import {
   breaksHistory,
@@ -40,6 +41,8 @@ import { nowIso } from '~/utils/id';
 interface InvestmentPayoutScreenProps {
   holdingId: string;
   entryId?: string;
+  /** Interest worked out for a day it was due, to put right: what is saved stands in for it. */
+  due?: { date: string; amount: number };
   onClose: () => void;
 }
 
@@ -47,18 +50,20 @@ interface InvestmentPayoutScreenProps {
 export function InvestmentPayoutScreen({
   holdingId,
   entryId,
+  due,
   onClose,
 }: InvestmentPayoutScreenProps) {
   const found = useHoldingEntry(holdingId, entryId, onClose);
-  return found ? <PayoutForm {...found} onClose={onClose} /> : null;
+  return found ? <PayoutForm {...found} due={due} onClose={onClose} /> : null;
 }
 
 function PayoutForm({
   view,
   item,
   entry,
+  due,
   onClose,
-}: {
+}: Pick<InvestmentPayoutScreenProps, 'due'> & {
   view: InvestmentAccountView;
   item: HoldingView;
   entry: InvestmentEntry | null;
@@ -80,7 +85,7 @@ function PayoutForm({
       entry ??
       sortInvestmentEntries(entries)
         .reverse()
-        .find(({ type }) => type === 'dividend');
+        .find((line) => line.type === 'dividend' && !isJoinedInterest(line));
     if (!like?.transactionId) return null;
     for (const { id } of accounts) {
       const found = getTransactionsByAccount(id).find((tx) => tx.id === like.transactionId);
@@ -101,12 +106,16 @@ function PayoutForm({
         type === 'buy' && createdAt === entry.createdAt && cashAmount !== null,
     );
   const canKeep = (keepsPayouts(holding) && !boughtMore) || (entry !== null && isKeptIn(entry));
-  const [amount, setAmount] = useState(entry ? decimalInputValue(entry.price) : '');
+  const [amount, setAmount] = useState(
+    entry ? decimalInputValue(entry.price) : due ? decimalInputValue(due.amount) : '',
+  );
   const [currency, setCurrency] = useState(holding.currency);
-  const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
+  const [date, setDate] = useState(entry?.date ?? due?.date ?? dayKeyFromDateLocal(new Date()));
   const [paidTo, setPaidTo] = useState<string | null>(
     // Where the last one went, or kept in: only that shows in what it is worth.
-    canKeep && (entry ? isKeptIn(entry) : !income || (solo && income.accountId === account.id))
+    canKeep &&
+      !(due && holding.interest?.paidOut) &&
+      (entry ? isKeptIn(entry) : !income || (solo && income.accountId === account.id))
       ? KEPT_IN
       : income?.accountId && (entry || income.accountId !== account.id || !solo)
         ? income.accountId
@@ -140,6 +149,7 @@ function PayoutForm({
   // What was taken out after this line may be what it left there.
   const breaksLater = (recordedAt?: string) =>
     entry !== null &&
+    !item.earning &&
     inHolding !== null &&
     breaksHistory(holding, entries, [
       ...entries.filter(({ id }) => id !== entry.id),
@@ -183,6 +193,7 @@ function PayoutForm({
         categoryId,
         keptIn,
         recordedAt,
+        standsIn: due !== undefined,
         reinvestedUnits: reinvests ? typedUnits : null,
       },
       entry?.id,
@@ -223,7 +234,7 @@ function PayoutForm({
       form={form}
       onClose={onClose}
       onSave={handleSave}
-      onDelete={entry && entries.length > 1 ? () => confirmDelete(entry) : undefined}
+      onDelete={entry && canDeleteEntry(entries, entry) ? () => confirmDelete(entry) : undefined}
     >
       <PriceInput
         ref={form.field('amount')}
@@ -236,7 +247,7 @@ function PayoutForm({
         value={amount}
         onChangeText={setAmount}
         known={0}
-        autoFocus={!entry}
+        autoFocus={!entry && !due}
       />
       <DayField value={date} onChange={setDate} />
       <MoneyAccountField

@@ -1375,14 +1375,17 @@
         "heatmap": "Peta haba",
         "cash": "Tunai",
         "nextContribution": "Caruman seterusnya: {amount}, {date}",
+        "interestRate": "{rate} setahun",
+        "matures": "Matang {date}",
         "kinds": {
           "stock": "Saham",
           "etf": "ETF",
           "crypto": "Kripto",
           "metal": "Logam berharga",
+          "savings": "Simpanan & deposit",
           "fund": "Dana",
           "retirement": "Persaraan",
-          "bond": "Bon & deposit",
+          "bond": "Bon",
           "property": "Hartanah",
           "other": "Lain-lain"
         }

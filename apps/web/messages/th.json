@@ -1375,14 +1375,17 @@
         "heatmap": "ฮีตแมป",
         "cash": "เงินสด",
         "nextContribution": "เงินสมทบครั้งถัดไป: {amount}, {date}",
+        "interestRate": "{rate} ต่อปี",
+        "matures": "ครบกำหนด {date}",
         "kinds": {
           "stock": "หุ้น",
           "etf": "ETF",
           "crypto": "คริปโต",
           "metal": "โลหะมีค่า",
+          "savings": "เงินออมและเงินฝาก",
           "fund": "กองทุน",
           "retirement": "เกษียณ",
-          "bond": "พันธบัตรและเงินฝาก",
+          "bond": "พันธบัตร",
           "property": "อสังหาริมทรัพย์",
           "other": "อื่นๆ"
         }

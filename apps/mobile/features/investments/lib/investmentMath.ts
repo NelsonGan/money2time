@@ -168,7 +168,8 @@ function replay<T extends PositionEntry>(
     quantity -= gone;
     invested -= cost;
     incomeHeld -= incomeHeld * share;
-    if (quantity < UNIT_EPSILON) {
+    // Of money, less than half a cent is what a long row of interest leaves in the sum.
+    if (quantity < (byWorth ? 0.005 : UNIT_EPSILON)) {
       quantity = 0;
       invested = 0;
       incomeHeld = 0;
@@ -405,20 +406,28 @@ export function roundingSlack(holding: Pick<InvestmentHolding, 'unit'>, held: nu
 }
 
 /**
- * Whether some line sells or moves out more than there is by then: what is left
- * of a history when a purchase or an arrival it counted on is taken away, or a
- * sale is put in before it.
+ * The lines that sell or move out more than there is by then: what is left of a
+ * history when a purchase or an arrival it counted on is taken away, or a sale
+ * is put in before it.
  */
+export function shortLines<T extends PositionEntry>(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly T[],
+): T[] {
+  const short: T[] = [];
+  replay(holding, sortInvestmentEntries(entries), undefined, (entry, { quantity }) => {
+    const gone = leaving(entry);
+    if (gone > 0 && gone > quantity + roundingSlack(holding, quantity)) short.push(entry);
+  });
+  return short;
+}
+
+/** Whether a history has any `shortLines`. */
 export function takesMoreThanHeld(
   holding: Pick<InvestmentHolding, 'unit'>,
   entries: readonly PositionEntry[],
 ): boolean {
-  let short = false;
-  replay(holding, sortInvestmentEntries(entries), undefined, (entry, { quantity }) => {
-    const gone = leaving(entry);
-    if (gone > 0 && gone > quantity + roundingSlack(holding, quantity)) short = true;
-  });
-  return short;
+  return shortLines(holding, entries).length > 0;
 }
 
 /** Whether changing a history leaves a later sale or move short, where it was not before. */

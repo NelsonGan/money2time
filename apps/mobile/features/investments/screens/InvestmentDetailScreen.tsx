@@ -7,6 +7,7 @@ import {
   Gift,
   type LucideIcon,
   Pencil,
+  Percent,
   Plus,
   RefreshCw,
   Split,
@@ -34,6 +35,7 @@ import {
   type HoldingMenuItem,
   HoldingMenuSheet,
 } from '~/features/investments/components/HoldingMenuSheet';
+import { InterestCard } from '~/features/investments/components/InterestCard';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { PriceChart } from '~/features/investments/components/PriceChart';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
@@ -43,7 +45,16 @@ import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import { isJoinedPrice, marketPriceHistory } from '~/features/investments/lib/autoPrice';
 import { dueContributions } from '~/features/investments/lib/contributions';
 import type { EntryTone } from '~/features/investments/lib/entryTone';
-import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
+import {
+  interestByMonth,
+  isJoinedInterest,
+  onlyCarries,
+} from '~/features/investments/lib/interestLines';
+import {
+  formatQuantity,
+  formatRate,
+  formatUnitPrice,
+} from '~/features/investments/lib/investmentFormat';
 import {
   gainByLine,
   isFreeUnits,
@@ -51,13 +62,19 @@ import {
   sortInvestmentEntries,
   tradeTotal,
 } from '~/features/investments/lib/investmentMath';
-import { paidOutName, payoutOf } from '~/features/investments/lib/payouts';
+import { keepsPayouts, paidOutName, payoutOf } from '~/features/investments/lib/payouts';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useToday } from '~/hooks/useToday';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry, InvestmentEntryType } from '~/types';
-import { dayKeyFromDateLocal, formatShortDate } from '~/utils/formatters';
+import {
+  dateFromDayKeyLocal,
+  dayKeyFromDateLocal,
+  formatShortDate,
+  normalizeMoneyAmount,
+} from '~/utils/formatters';
 
 interface InvestmentDetailScreenProps {
   holdingId: string;
@@ -65,6 +82,10 @@ interface InvestmentDetailScreenProps {
   onEdit: () => void;
   /** Record a new entry, or open one from the history (`entryId`). */
   onOpenEntry: (type: Exclude<InvestmentEntryType, 'move'>, entryId?: string) => void;
+  /** Set how it earns interest by itself. */
+  onOpenInterest: () => void;
+  /** Put right interest that was worked out for a day it was due. */
+  onCorrectInterest: (due: { date: string; amount: number }) => void;
   /** Record units got for nothing. */
   onAddFreeUnits: () => void;
   /** Change or stop the money it is given by itself. */
@@ -82,6 +103,8 @@ export function InvestmentDetailScreen({
   onClose,
   onEdit,
   onOpenEntry,
+  onOpenInterest,
+  onCorrectInterest,
   onAddFreeUnits,
   onOpenContribution,
   onMove,
@@ -92,6 +115,7 @@ export function InvestmentDetailScreen({
   const { money, inHours } = useInvestmentMoney();
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const today = useToday();
 
   const found = useHolding(holdingId);
 
@@ -106,7 +130,11 @@ export function InvestmentDetailScreen({
   );
   // The market's prices are in the chart; a line each would bury what the user did.
   const history = useMemo(
-    () => sortInvestmentEntries(found?.item.entries ?? []).filter((entry) => !isJoinedPrice(entry)),
+    () =>
+      sortInvestmentEntries(found?.item.entries ?? []).filter(
+        (entry, _index, all) =>
+          !isJoinedPrice(entry) && !isJoinedInterest(entry) && !onlyCarries(entry, all),
+      ),
     [found],
   );
   const gains = useMemo(
@@ -128,16 +156,23 @@ export function InvestmentDetailScreen({
     view: { account, solo, cash },
     item,
   } = found;
-  const { holding, live, position } = item;
+  const { holding, live, earning, position } = item;
   const byValue = holding.unit === 'value';
 
   const figures: { label: string; value: string; live?: boolean }[] = byValue
     ? [
         { label: 'investments.invested', value: money(position.invested, holding.currency) },
-        {
-          label: 'investments.last_updated',
-          value: position.priceDate ? formatShortDate(position.priceDate, settings.locale) : '-',
-        },
+        earning
+          ? {
+              label: 'investments.interest.earned',
+              value: money(position.income, holding.currency, true),
+            }
+          : {
+              label: 'investments.last_updated',
+              value: position.priceDate
+                ? formatShortDate(position.priceDate, settings.locale)
+                : '-',
+            },
       ]
     : [
         { label: 'investments.units', value: formatQuantity(position.quantity, holding) },
@@ -154,6 +189,20 @@ export function InvestmentDetailScreen({
       ];
 
   const payout = payoutOf(holding);
+  const monthLabel = (day: string) =>
+    new Intl.DateTimeFormat(settings.locale, { month: 'short', year: 'numeric' }).format(
+      dateFromDayKeyLocal(day),
+    );
+  // Newest first. Interest is added before anything else happens that day.
+  const lines: (
+    | { date: string; interest: ReturnType<typeof interestByMonth>[number]; entry?: undefined }
+    | { date: string; entry: InvestmentEntry; interest?: undefined }
+  )[] = [
+    ...interestByMonth(item.entries).map((interest) => ({ date: interest.date, interest })),
+    ...history.map((entry) => ({ date: entry.date, entry })),
+  ]
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .reverse();
   const describe = (
     entry: InvestmentEntry,
   ): { icon: LucideIcon; tone: EntryTone; title: string; amount?: string } => {
@@ -186,6 +235,14 @@ export function InvestmentDetailScreen({
               to: formatQuantity(entry.quantity, { unit: 'unit', symbol: null }),
               from: formatQuantity(entry.price, { unit: 'unit', symbol: null }),
             }),
+          ),
+        };
+      case 'rate':
+        return {
+          icon: Percent,
+          tone: 'note',
+          title: String(
+            I18n.t('investments.interest.rate_line', { rate: formatRate(entry.price) }),
           ),
         };
       case 'move':
@@ -259,7 +316,18 @@ export function InvestmentDetailScreen({
       disabled: !holds,
       onPress: () => onOpenEntry('sell'),
     },
-    ...(payout
+    ...(earning
+      ? [
+          {
+            key: 'rate',
+            label: String(I18n.t('investments.interest.change_rate')),
+            icon: Percent,
+            tone: 'paid' as const,
+            onPress: () => onOpenEntry('rate'),
+          },
+        ]
+      : []),
+    ...(payout && !earning
       ? [
           {
             key: 'payout',
@@ -285,6 +353,22 @@ export function InvestmentDetailScreen({
         ]),
   ];
   const menu: HoldingMenuItem[] = [];
+  if (earning) {
+    // What the bank paid on top, such as a bonus.
+    menu.push({
+      key: 'payout',
+      label: String(I18n.t(`investments.payout.${payout ?? 'interest'}`)),
+      icon: Coins,
+      onPress: () => onOpenEntry('dividend'),
+    });
+  } else if (keepsPayouts(holding)) {
+    menu.push({
+      key: 'interest',
+      label: String(I18n.t('investments.interest.earn')),
+      icon: Percent,
+      onPress: onOpenInterest,
+    });
+  }
   if (!byValue && payout !== 'rewards') {
     menu.push({
       key: 'free',
@@ -372,6 +456,17 @@ export function InvestmentDetailScreen({
           </View>
         ) : null}
 
+        {earning ? (
+          <InterestCard
+            holding={earning}
+            entries={item.entries}
+            today={today}
+            locale={settings.locale}
+            money={(amount, showSign) => money(amount, holding.currency, showSign)}
+            onPress={onOpenInterest}
+          />
+        ) : null}
+
         <View className="mt-5 flex-row flex-wrap rounded-[20px] border border-border/40 bg-card">
           {figures.map(({ label, value, live: fetched }, index) => (
             <View
@@ -398,7 +493,7 @@ export function InvestmentDetailScreen({
 
         <EarnedRows
           holding={holding}
-          income={position.income}
+          income={earning ? 0 : position.income}
           realisedGain={position.realisedGain}
           money={(amount) => money(amount, holding.currency, true)}
         />
@@ -428,20 +523,22 @@ export function InvestmentDetailScreen({
             {I18n.t('investments.history')}
           </Text>
           <View className="shrink flex-row items-center gap-2">
-            <Pressable
-              onPress={() => {
-                void triggerHaptic('selection');
-                onAddPastPrices();
-              }}
-              hitSlop={8}
-              accessibilityRole="button"
-              className="shrink flex-row items-center gap-1 rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
-            >
-              <Plus size={14} strokeWidth={2.6} color={themeColors.primary} />
-              <Text variant="caption" tone="primary" numberOfLines={1}>
-                {I18n.t('investments.past_prices')}
-              </Text>
-            </Pressable>
+            {earning ? null : (
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  onAddPastPrices();
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                className="shrink flex-row items-center gap-1 rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
+              >
+                <Plus size={14} strokeWidth={2.6} color={themeColors.primary} />
+                <Text variant="caption" tone="primary" numberOfLines={1}>
+                  {I18n.t('investments.past_prices')}
+                </Text>
+              </Pressable>
+            )}
             {menu.length > 0 ? (
               <Pressable
                 onPress={() => {
@@ -459,7 +556,30 @@ export function InvestmentDetailScreen({
           </View>
         </View>
         <View className="overflow-hidden rounded-[20px] border border-border/40 bg-card">
-          {[...history].reverse().map((entry, index) => {
+          {lines.map((line, index) => {
+            if (line.interest) {
+              const { date, amount, payments } = line.interest;
+              return (
+                <HistoryRow
+                  key={`interest-${date}`}
+                  icon={Coins}
+                  tone="paid"
+                  title={String(I18n.t('investments.payout.interest'))}
+                  date={payments > 1 ? monthLabel(date) : formatShortDate(date, settings.locale)}
+                  amount={money(amount, holding.currency, true)}
+                  first={index === 0}
+                  onPress={
+                    payments > 1
+                      ? undefined
+                      : () => {
+                          void triggerHaptic('selection');
+                          onCorrectInterest({ date, amount: normalizeMoneyAmount(amount) });
+                        }
+                  }
+                />
+              );
+            }
+            const { entry } = line;
             const gained = gains.get(entry.id);
             return (
               <HistoryRow

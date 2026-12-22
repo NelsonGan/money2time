@@ -768,7 +768,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     // Rates are how much of each a unit of the main currency buys.
     const [a, b] = [from, to].map((code) => (code === currency ? 1 : rates.get(code)));
     return a && b ? b / a : null;
-  });
+  }, todayKey);
   const moves = movedUnits([...investmentHoldings.values()].flat());
   const currencyOf = new Map(accountRows.map((row) => [row.id, row.currency || currency]));
   const incomes = new Map(txRows.filter((row) => row.type === "income").map((row) => [row.id, row]));

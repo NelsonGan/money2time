@@ -129,8 +129,10 @@ import {
   InvestmentEditorScreen,
   InvestmentEntryScreen,
   InvestmentInsightsScreen,
+  InvestmentInterestScreen,
   InvestmentMoveScreen,
   InvestmentPayoutScreen,
+  InvestmentRateScreen,
   InvestmentSettingsScreen,
   InvestmentSplitScreen,
   PastPricesScreen,
@@ -2341,12 +2343,15 @@ function InvestmentDetailRouteScreen({
       onOpenEntry={(type, entryId) => {
         if (type === 'dividend') navigation.navigate('InvestmentPayout', { holdingId, entryId });
         else if (type === 'split') navigation.navigate('InvestmentSplit', { holdingId, entryId });
+        else if (type === 'rate') navigation.navigate('InvestmentRate', { holdingId, entryId });
         else navigation.navigate('InvestmentEntry', { holdingId, type, entryId });
       }}
       onAddFreeUnits={() =>
         navigation.navigate('InvestmentEntry', { holdingId, type: 'buy', free: true })
       }
       onOpenContribution={() => navigation.navigate('InvestmentContribution', { holdingId })}
+      onOpenInterest={() => navigation.navigate('InvestmentInterest', { holdingId })}
+      onCorrectInterest={(due) => navigation.navigate('InvestmentPayout', { holdingId, due })}
       onMove={() => navigation.navigate('InvestmentMove', { holdingId })}
       onAddPastPrices={() => navigation.navigate('PastPrices', { holdingId })}
       onOpenCash={(accountId) => navigation.navigate('AccountDetail', { accountId })}
@@ -2370,6 +2375,17 @@ function InvestmentContributionRouteScreen({
   navigation,
 }: RootStackRouteProps<'InvestmentContribution'>) {
   return <InvestmentContributionScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentInterestRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentInterest'>) {
+  return <InvestmentInterestScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentRateRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentRate'>) {
+  return <InvestmentRateScreen {...route.params} onClose={() => navigation.goBack()} />;
 }
 
 function InvestmentSplitRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentSplit'>) {
@@ -3731,6 +3747,8 @@ function AppContent() {
               name="InvestmentContribution"
               component={InvestmentContributionRouteScreen}
             />
+            <RootStack.Screen name="InvestmentInterest" component={InvestmentInterestRouteScreen} />
+            <RootStack.Screen name="InvestmentRate" component={InvestmentRateRouteScreen} />
             <RootStack.Screen name="InvestmentSplit" component={InvestmentSplitRouteScreen} />
             <RootStack.Screen name="InvestmentMove" component={InvestmentMoveRouteScreen} />
             <RootStack.Screen name="UpdatePrices" component={UpdatePricesRouteScreen} />

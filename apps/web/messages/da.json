@@ -1375,14 +1375,17 @@
         "heatmap": "Heatmap",
         "cash": "Kontanter",
         "nextContribution": "Næste indbetaling: {amount}, {date}",
+        "interestRate": "{rate} om året",
+        "matures": "Udløber {date}",
         "kinds": {
           "stock": "Aktier",
           "etf": "ETF'er",
           "crypto": "Krypto",
           "metal": "Ædelmetaller",
+          "savings": "Opsparing og indlån",
           "fund": "Fonde",
           "retirement": "Pension",
-          "bond": "Obligationer og indlån",
+          "bond": "Obligationer",
           "property": "Ejendom",
           "other": "Andet"
         }

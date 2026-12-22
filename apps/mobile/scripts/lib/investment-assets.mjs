@@ -12,8 +12,13 @@ const FILE = path.resolve(
 export const PROVIDERS = ['onchain'];
 const COLUMNS = [
   ...['kind', 'symbol', 'name', 'currency', ...PROVIDERS, 'popular', 'id', 'aka'],
-  ...['domain', 'logo', 'commons', 'search'],
+  ...['domain', 'logo', 'commons', 'search', 'earns'],
 ];
+// `earns` is for what is paid interest by itself: what it is, then how often it is
+// paid (features/investments/lib/interest.ts), such as `deposit:maturity`. The app
+// starts its form from it, and the user can change either.
+const PRODUCTS = ['deposit', 'savings', 'fund'];
+const SCHEDULES = 'daily weekly monthly quarterly semiannually yearly maturity'.split(' ');
 
 function parse(text) {
   const rows = [];
@@ -37,6 +42,11 @@ export async function readAssets() {
       if (!row[column]) throw new Error(`No ${column}: ${cells.join()}`);
     }
     if (!row.id.startsWith(`${row.kind}/`)) throw new Error(`${row.id} is not a ${row.kind}`);
+    const [product, pays] = row.earns.split(':');
+    if (row.earns && !(PRODUCTS.includes(product) && SCHEDULES.includes(pays))) {
+      throw new Error(`${row.id} cannot earn ${row.earns}`);
+    }
+    if (row.earns) Object.assign(row, { product, pays });
     return row;
   });
   const ids = assets.map(({ id }) => id);

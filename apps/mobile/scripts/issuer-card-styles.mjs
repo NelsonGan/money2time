@@ -17,6 +17,31 @@ const families = [
 
 // Each entry is a motif with optional gradient stops (hex sRGB).
 const featured = {
+  'australia/hsbc-australia': [
+    'crystal 111216 595b61',
+    'fold 0d0b0f 403d42',
+    'glass e44153 153379',
+    'rosette 888a8e efefef',
+  ],
+  'hong-kong/hsbc-hong-kong': [
+    'crystal 111216 595b61',
+    'fold 0d0b0f 403d42',
+    'orbit e44153 153379',
+    'rosette 888a8e efefef',
+  ],
+  'indonesia/maybank-indonesia': [
+    'tiger ffe88a f3a400',
+    'skyline 080809 353334',
+    'orbit 271811 9e5b23',
+    'rose 939598 f9f7f4',
+  ],
+  'philippines/cimb-philippines': [
+    'aurora b40024 f94945',
+    'earth 001224 15476a',
+    'infinity 191e35 47516b',
+    'rosette fc87aa 61d2f2',
+  ],
+  'thailand/uob-thailand': ['silk 032063 087fc4', 'earth', 'rose 301477 dc4883', 'rosette'],
   'singapore/maybank-singapore': [
     'tiger ffdd76 cb8222',
     'ship 090c14 243341',

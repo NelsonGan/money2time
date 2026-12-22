@@ -1375,14 +1375,17 @@
         "heatmap": "Heatmap",
         "cash": "Guthaben",
         "nextContribution": "Nächste Einzahlung: {amount}, {date}",
+        "interestRate": "{rate} pro Jahr",
+        "matures": "Fällig am {date}",
         "kinds": {
           "stock": "Aktien",
           "etf": "ETFs",
           "crypto": "Krypto",
           "metal": "Edelmetalle",
+          "savings": "Sparen & Einlagen",
           "fund": "Fonds",
           "retirement": "Altersvorsorge",
-          "bond": "Anleihen & Einlagen",
+          "bond": "Anleihen",
           "property": "Immobilien",
           "other": "Sonstiges"
         }

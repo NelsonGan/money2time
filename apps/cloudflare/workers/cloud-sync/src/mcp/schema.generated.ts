@@ -568,7 +568,14 @@ export const schema = {
       "repeat_pattern": [ "text", false ],
       "repeat_interval": [ "integer", false ],
       "repeat_anchor_day": [ "integer", false ],
-      "repeat_start_date": [ "text", false ]
+      "repeat_start_date": [ "text", false ],
+      "interest_every": [ "text", false ],
+      "interest_effective": [ "integer", true, 0 ],
+      "interest_tax": [ "real", false ],
+      "interest_paid_out": [ "integer", true, 0 ],
+      "interest_start_date": [ "text", false ],
+      "interest_matures_on": [ "text", false ],
+      "interest_renews": [ "integer", true, 0 ]
     },
     "unique": []
   },

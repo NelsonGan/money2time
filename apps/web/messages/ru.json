@@ -1375,14 +1375,17 @@
         "heatmap": "Тепловая карта",
         "cash": "Деньги",
         "nextContribution": "Следующий взнос: {amount}, {date}",
+        "interestRate": "{rate} годовых",
+        "matures": "Срок до {date}",
         "kinds": {
           "stock": "Акции",
           "etf": "ETF",
           "crypto": "Криптовалюта",
           "metal": "Драгоценные металлы",
+          "savings": "Накопления и вклады",
           "fund": "Фонды",
           "retirement": "Пенсия",
-          "bond": "Облигации и вклады",
+          "bond": "Облигации",
           "property": "Недвижимость",
           "other": "Другое"
         }

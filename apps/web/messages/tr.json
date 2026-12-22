@@ -1375,14 +1375,17 @@
         "heatmap": "Isı haritası",
         "cash": "Nakit",
         "nextContribution": "Sonraki katkı: {amount}, {date}",
+        "interestRate": "Yıllık {rate}",
+        "matures": "Vade sonu {date}",
         "kinds": {
           "stock": "Hisseler",
           "etf": "ETF'ler",
           "crypto": "Kripto",
           "metal": "Değerli metaller",
+          "savings": "Birikim ve mevduat",
           "fund": "Fonlar",
           "retirement": "Emeklilik",
-          "bond": "Tahvil ve mevduat",
+          "bond": "Tahviller",
           "property": "Gayrimenkul",
           "other": "Diğer"
         }

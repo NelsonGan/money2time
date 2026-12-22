@@ -54,8 +54,14 @@ async function searchBrand(query) {
 
 /** The brand's icon, resized to the tile by Brandfetch's own CDN. */
 async function companyLogo(asset) {
-  const hits = await searchBrand(asset.search || asset.name);
-  const hit = hits.find((candidate) => candidate.domain === asset.domain);
+  // By its domain too: a common name can hide it among others.
+  let hits = [];
+  let hit;
+  for (const query of [asset.search || asset.name, asset.domain]) {
+    hits = await searchBrand(query);
+    hit = hits.find((candidate) => candidate.domain === asset.domain);
+    if (hit) break;
+  }
   if (!hit?.icon) {
     throw new Error(
       `no ${asset.domain} among ${hits.map((h) => h.domain).join(', ') || 'no hits'}`,
@@ -63,7 +69,9 @@ async function companyLogo(asset) {
   }
   const url = hit.icon
     .replace(/\/w\/\d+\/h\/\d+/, '/w/512/h/512')
-    .replace(/\/icon\.[a-z0-9]+\?/i, '/icon.png?');
+    .replace(/\/icon\.[a-z0-9]+\?/i, '/icon.png?')
+    // A brand with no icon is a 404 rather than its first letter on grey.
+    .replace('/fallback/lettermark/', '/fallback/404/');
   const response = await get(url);
   if (!response.ok) throw new Error(`download ${response.status}`);
   return Buffer.from(await response.arrayBuffer());

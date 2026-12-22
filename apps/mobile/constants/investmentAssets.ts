@@ -17,6 +17,7 @@ export const INVESTMENT_KIND_ICONS: Record<InvestmentKind, string> = {
   etf: 'investment-chart',
   crypto: 'crypto-coin',
   metal: 'coins',
+  savings: 'piggy-bank',
   fund: 'savings-jar',
   retirement: 'retirement',
   bond: 'bonds',
@@ -30,6 +31,7 @@ export const INVESTMENT_KIND_UNITS: Record<InvestmentKind, readonly InvestmentUn
   etf: ['unit', 'value'],
   crypto: ['coin', 'value'],
   metal: ['gram', 'ounce', 'value'],
+  savings: ['value'],
   fund: ['value', 'unit'],
   retirement: ['value', 'unit'],
   bond: ['value', 'unit'],
@@ -73,7 +75,8 @@ export function searchInvestmentAssets(
 ): InvestmentAsset[] {
   const text = plain(query.trim());
   const rank = ({ id, symbol, popular, currency: priced }: InvestmentAsset): number | null => {
-    if (!text) return popular ? 0 : currency !== null && priced === currency ? 1 : 2;
+    // Within a kind, what is everybody's (a fixed deposit of any bank) comes first.
+    if (!text) return popular || (kind && !priced) ? 0 : currency && priced === currency ? 1 : 2;
     const ticker = symbol?.toLowerCase() ?? '';
     const { words, others } = PLAIN_NAMES.get(id)!;
     if (ticker === text) return 0;

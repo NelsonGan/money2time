@@ -1375,14 +1375,17 @@
         "heatmap": "Varmekart",
         "cash": "Kontanter",
         "nextContribution": "Neste innskudd: {amount}, {date}",
+        "interestRate": "{rate} i året",
+        "matures": "Forfaller {date}",
         "kinds": {
           "stock": "Aksjer",
           "etf": "ETF-er",
           "crypto": "Krypto",
           "metal": "Edle metaller",
+          "savings": "Sparing og innskudd",
           "fund": "Fond",
           "retirement": "Pensjon",
-          "bond": "Obligasjoner og innskudd",
+          "bond": "Obligasjoner",
           "property": "Eiendom",
           "other": "Annet"
         }

@@ -93,7 +93,7 @@ export function UpdatePricesScreen({
   const totalCurrency = view?.account.currency ?? settings.currencyCode;
   const updates = held.flatMap((item) => {
     // One that got a market price while this was open is not typed any more.
-    if (item.live) return [];
+    if (item.live || item.earning) return [];
     const text = typed[item.holding.id]?.trim();
     if (!text) return [];
     const { id, currency } = item.holding;
@@ -174,7 +174,7 @@ export function UpdatePricesScreen({
         <View className="gap-5">
           <DayField value={date} onChange={setDate} />
           {held
-            .filter(({ live }) => !live)
+            .filter(({ live, earning }) => !live && !earning)
             .map((item) => {
               const { holding, position } = item;
               const byValue = holding.unit === 'value';

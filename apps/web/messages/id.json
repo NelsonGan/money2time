@@ -1375,14 +1375,17 @@
         "heatmap": "Heatmap",
         "cash": "Kas",
         "nextContribution": "Setoran berikutnya: {amount}, {date}",
+        "interestRate": "{rate} per tahun",
+        "matures": "Jatuh tempo {date}",
         "kinds": {
           "stock": "Saham",
           "etf": "ETF",
           "crypto": "Kripto",
           "metal": "Logam mulia",
+          "savings": "Tabungan & deposito",
           "fund": "Dana",
           "retirement": "Pensiun",
-          "bond": "Obligasi & deposito",
+          "bond": "Obligasi",
           "property": "Properti",
           "other": "Lainnya"
         }

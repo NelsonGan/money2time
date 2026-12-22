@@ -4,6 +4,7 @@
 // by the average-cost method, valued at the last price known by a day.
 import type { DailyPrice } from '../../../market-data/src/types';
 import { ASSETS } from './icons.generated';
+import { accrueSaved, type InterestTerms, savedTerms, termOn } from './interest.generated';
 import { wordsOf as words } from './icons';
 import { money } from './loans';
 
@@ -25,6 +26,8 @@ export interface InvestmentHolding {
   solo: boolean;
   /** The listed asset whose market price it follows; null when prices are typed. */
   follows: string | null;
+  /** How it earns interest by itself; null when it does not. */
+  interest: InterestTerms | null;
   /** Whether `entries` has the market's prices in it. */
   live?: boolean;
   entries: Raw[];
@@ -78,6 +81,48 @@ export function joinMarketPrices(
     entries: [...holding.entries, ...joined].sort((a, b) =>
       day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0,
     ),
+  };
+}
+
+/**
+ * Joins the interest a holding earns by itself up to the end of `today`, worked
+ * out by a copy of the app's own code, first thing on the day of each payment as
+ * the app does (lib/interestLines.ts).
+ */
+export function joinInterest(holding: InvestmentHolding, today: string): InvestmentHolding {
+  const { interest, entries } = holding;
+  if (!interest) return holding;
+  const lines = accrueSaved(interest, entries, today).payments.map(
+    ({ date, amount }): Raw => ({
+      type: 'dividend',
+      date,
+      quantity: interest.paidOut ? 0 : amount,
+      price: amount,
+      interest: true,
+    }),
+  );
+  if (lines.length === 0) return holding;
+  return {
+    ...holding,
+    // Stable, and they come first: before everything recorded on their day.
+    entries: [...lines, ...entries].sort((a, b) =>
+      day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0,
+    ),
+  };
+}
+
+/** What a holding earns by itself now, as an assistant is told; null when that is nothing. */
+export function interestNow({ interest, entries }: InvestmentHolding, today: string) {
+  if (!interest || !entries.some(({ type }) => type === 'rate')) return null;
+  const own = entries.filter((entry) => !entry.interest);
+  const { rate, pending } = accrueSaved(interest, own, today);
+  const term = termOn(interest, today);
+  return {
+    yearly_rate_percent: rate,
+    rate_is_yield: interest.effective,
+    paid: interest.every,
+    earned_not_paid_yet: pending,
+    ...(term ? { term_started: term.start, matures_on: term.end, renews: interest.renews } : {}),
   };
 }
 
@@ -157,6 +202,7 @@ export function readHoldings(
     currency: String(row.currency ?? ''),
     solo: !!row.solo && held.get(row.account_id) === 1,
     follows: followedAsset(row),
+    interest: savedTerms(row),
     entries: entriesOf.get(String(row.id)) ?? [],
   }));
 }
@@ -197,7 +243,8 @@ export function position(holding: InvestmentHolding, until?: string) {
     quantity -= gone;
     invested -= cost;
     incomeHeld -= incomeHeld * share;
-    if (quantity < UNIT_EPSILON) {
+    // Of money, less than half a cent is what a long row of interest leaves in the sum.
+    if (quantity < (byWorth ? 0.005 : UNIT_EPSILON)) {
       quantity = 0;
       invested = 0;
       incomeHeld = 0;

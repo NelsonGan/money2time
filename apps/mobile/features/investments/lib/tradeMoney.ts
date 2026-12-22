@@ -55,6 +55,8 @@ export interface InvestmentPayoutDraft {
   keptIn: boolean;
   /** When it counts as recorded: a worth typed for its day already has it. Now, when left out. */
   recordedAt?: string;
+  /** It is what the bank paid in place of interest worked out for that day. */
+  standsIn: boolean;
   /** Units bought with it at once, from the investment account's own cash; null when it was paid out. */
   reinvestedUnits: number | null;
 }

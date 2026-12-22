@@ -1375,14 +1375,17 @@
         "heatmap": "Heatmap",
         "cash": "Contant",
         "nextContribution": "Volgende inleg: {amount}, {date}",
+        "interestRate": "{rate} per jaar",
+        "matures": "Loopt af op {date}",
         "kinds": {
           "stock": "Aandelen",
           "etf": "ETF's",
           "crypto": "Crypto",
           "metal": "Edelmetalen",
+          "savings": "Sparen & deposito's",
           "fund": "Fondsen",
           "retirement": "Pensioen",
-          "bond": "Obligaties & deposito's",
+          "bond": "Obligaties",
           "property": "Vastgoed",
           "other": "Overig"
         }

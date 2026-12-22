@@ -15,6 +15,7 @@ import { check } from './input';
 import {
   dayBefore,
   type InvestmentHolding,
+  joinInterest,
   joinMarketPrices,
   type MarketRpc,
   movedUnits,
@@ -428,12 +429,16 @@ export async function loadBook(
     const rate = rates.get(code)?.rate;
     return rate ? amount * rate : null;
   };
+  const now = options.now ?? new Date();
   const holdings = typed.map((holding) =>
-    joinMarketPrices(holding, marketPrices, (from, to) => {
-      if (from === to) return 1;
-      const [base, unit] = [toBase(1, from), toBase(1, to)];
-      return base && unit ? base / unit : null;
-    }),
+    joinInterest(
+      joinMarketPrices(holding, marketPrices, (from, to) => {
+        if (from === to) return 1;
+        const [base, unit] = [toBase(1, from), toBase(1, to)];
+        return base && unit ? base / unit : null;
+      }),
+      now.toISOString().slice(0, 10),
+    ),
   );
 
   const plans = new Set(planRows.map((row) => String(row.row_id)));
@@ -522,7 +527,6 @@ export async function loadBook(
   const wages = [...wageByMonth.values()]
     .sort((a, b) => (a.month < b.month ? -1 : 1))
     .map(({ month, rate }) => ({ month, rate }));
-  const now = options.now ?? new Date();
   return {
     ledgerId,
     currency,

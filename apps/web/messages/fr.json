@@ -1375,14 +1375,17 @@
         "heatmap": "Carte thermique",
         "cash": "Liquidités",
         "nextContribution": "Prochain versement: {amount}, {date}",
+        "interestRate": "{rate} par an",
+        "matures": "Échéance le {date}",
         "kinds": {
           "stock": "Actions",
           "etf": "ETF",
           "crypto": "Crypto",
           "metal": "Métaux précieux",
+          "savings": "Épargne et dépôts",
           "fund": "Fonds",
           "retirement": "Retraite",
-          "bond": "Obligations et dépôts",
+          "bond": "Obligations",
           "property": "Immobilier",
           "other": "Autre"
         }

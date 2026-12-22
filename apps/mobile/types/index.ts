@@ -1,4 +1,5 @@
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
+import type { InterestTerms } from '~/features/investments/lib/interest';
 
 export type DisplayMode = 'money' | 'time';
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -622,6 +623,7 @@ export interface Account {
 export const INVESTMENT_KINDS = [
   'stock',
   'etf',
+  'savings',
   'crypto',
   'metal',
   'fund',
@@ -691,6 +693,8 @@ export interface InvestmentHolding {
   priceSource: PriceSource;
   /** Only something tracked by its worth has one. */
   contribution?: InvestmentContribution | null;
+  /** How it earns interest by itself; null when it does not. Only something tracked by its worth does. */
+  interest?: InterestTerms | null;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
@@ -706,7 +710,10 @@ export interface InvestmentHolding {
  *   same amount when it stayed in something tracked by its worth;
  * - `split` turns every `price` units into `quantity` (10 for 1: 10 and 1);
  * - `move` takes units to another account, or brings them from one: `quantity`
- *   is below or above zero, and `price` what each had cost.
+ *   is below or above zero, and `price` what each had cost;
+ * - `rate` is the yearly rate it earns from that day on, in percent, as `price`
+ *   (lib/interest). `quantity` is interest earned and not paid yet where it was
+ *   moved from, else 0.
  */
 export const INVESTMENT_ENTRY_TYPES = [
   'buy',
@@ -715,6 +722,7 @@ export const INVESTMENT_ENTRY_TYPES = [
   'dividend',
   'split',
   'move',
+  'rate',
 ] as const;
 export type InvestmentEntryType = (typeof INVESTMENT_ENTRY_TYPES)[number];
 

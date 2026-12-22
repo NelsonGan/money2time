@@ -60,13 +60,22 @@ export function AddInvestmentScreen({
       <InvestmentLogo logoId={item.logoId} kind={item.kind} size={40} />
       <View
         className={cn(
-          'flex-1 flex-row items-center gap-3 py-4',
+          'flex-1 flex-row items-center gap-3',
+          item.product && item.logoId ? 'py-2.5' : 'py-4',
           index > 0 && 'border-t border-border/30',
         )}
       >
-        <Text variant="bodyStrong" numberOfLines={1} className="flex-1">
-          {item.name}
-        </Text>
+        <View className="min-w-0 flex-1">
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {item.name}
+          </Text>
+          {/* The ones of any bank are named after what they are. */}
+          {item.product && item.logoId ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {I18n.t(`investments.product.${item.product}`)}
+            </Text>
+          ) : null}
+        </View>
         {/* Gold's exchange code is for a price feed, not for people. */}
         {item.symbol && item.kind !== 'metal' ? (
           <Text variant="caption" tone="muted">

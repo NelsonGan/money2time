@@ -8,6 +8,8 @@ import {
   formatTimeOfDay,
 } from '~/utils/formatters';
 
+import type { InterestSchedule } from './interest';
+
 const QUANTITY = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
 
 /**
@@ -43,6 +45,20 @@ export function formatGainRatio(ratio: number): string {
   const sign = percent > 0 ? '+' : percent < 0 ? '-' : '';
   const size = Math.abs(percent);
   return `${sign}${size >= 1000 ? QUANTITY.format(Math.round(size)) : size.toFixed(1)}%`;
+}
+
+/** A yearly rate as banks print it: `3.55%`. */
+export function formatRate(rate: number): string {
+  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(rate)}%`;
+}
+
+/** How often interest is paid. */
+export function scheduleLabel(every: InterestSchedule): string {
+  return String(
+    I18n.t(
+      every === 'maturity' ? 'investments.interest.at_maturity' : `transactions.editor.${every}`,
+    ),
+  );
 }
 
 /** `+RM658.50 · 23.3%`: the amount carries the sign for both. */
@@ -99,6 +115,7 @@ export const ALLOCATION_COLORS: Record<InvestmentKind | 'cash', string> = {
   etf: '#8FB3DB',
   crypto: '#A99BDB',
   metal: '#E3BE6E',
+  savings: '#86C99B',
   fund: '#E39A7B',
   retirement: '#7FC1C4',
   bond: '#B7A58E',

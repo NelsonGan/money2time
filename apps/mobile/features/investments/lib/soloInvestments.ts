@@ -16,8 +16,12 @@ export function soloHoldingOf(
   return own.length === 1 && own[0]!.solo ? own[0]! : null;
 }
 
-/** Whether two holdings are the same thing, so units of one can join the other. */
+/**
+ * Whether two holdings are the same thing, so units of one can join the other. Two
+ * deposits never are, nor is money that earns interest and money that does not.
+ */
 export function isSameInvestment(a: InvestmentHolding, b: InvestmentHolding): boolean {
+  if (a.interest?.maturesOn || b.interest?.maturesOn || !a.interest !== !b.interest) return false;
   const name = (holding: InvestmentHolding) =>
     (holding.symbol ?? holding.name).trim().toLowerCase();
   return a.kind === b.kind && a.unit === b.unit && a.currency === b.currency && name(a) === name(b);

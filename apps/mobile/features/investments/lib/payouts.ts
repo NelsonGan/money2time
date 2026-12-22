@@ -21,6 +21,7 @@ export function payoutOf(holding: Paying): PayoutName | null {
     case 'fund':
       return 'dividend';
     case 'bond':
+    case 'savings':
       return 'interest';
     case 'property':
       return 'rent';

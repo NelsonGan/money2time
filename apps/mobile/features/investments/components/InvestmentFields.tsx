@@ -25,7 +25,7 @@ import { isAccountArchived } from '~/utils/accountArchive';
 import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
-/** A day: up to today for what happened, or from today on (`from`) for what is still to come. */
+/** A day: up to today for what happened, or from today on (`from`) for what is still to come; `any` takes both. */
 export function DayField({
   value,
   onChange,
@@ -38,7 +38,7 @@ export function DayField({
   label?: string;
   /** Whether the label shows over the field, or is only read out. */
   labelled?: boolean;
-  from?: 'today';
+  from?: 'today' | 'any';
 }) {
   const { settings } = useApp();
   const themeColors = useThemeColors();
@@ -71,7 +71,7 @@ export function DayField({
         title={label}
         onSelect={(day) => {
           const today = dayKeyFromDateLocal(new Date());
-          const outside = from === 'today' ? day < today : day > today;
+          const outside = from === 'today' ? day < today : from !== 'any' && day > today;
           onChange(outside ? today : day);
           setOpen(false);
         }}
