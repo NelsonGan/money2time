@@ -33,6 +33,7 @@ export function KindAreaChart({
   onSelect,
   onScrub,
   formatAxisValue,
+  accessibilityLabel,
   accessibilityValue,
 }: {
   points: readonly InsightPoint[];
@@ -46,6 +47,7 @@ export function KindAreaChart({
   /** While a finger is dragging along it, the page must not scroll. */
   onScrub: (scrubbing: boolean) => void;
   formatAxisValue: (value: number) => string;
+  accessibilityLabel: string;
   /** The day picked and what each kind was worth, read out. */
   accessibilityValue: string;
 }) {
@@ -119,6 +121,7 @@ export function KindAreaChart({
       pointerEvents="box-only"
       accessible
       accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ text: accessibilityValue }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={({ nativeEvent }) => {

@@ -132,6 +132,7 @@ export function WorthCard({
             onSelect={(index) => setPicked(points[index]!.day)}
             onScrub={onScrub}
             formatAxisValue={compact}
+            accessibilityLabel={String(I18n.t('investments.worth_over_time'))}
             accessibilityValue={`${buckets[selected]!.title}, ${kinds
               .map(
                 (kind) =>
