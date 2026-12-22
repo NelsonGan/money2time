@@ -59,6 +59,7 @@ import { LedgerSwitcherCard } from '~/features/ledgers/components/LedgerSwitcher
 import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitcherSheet';
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
+import { RecapBanner } from '~/features/recap/components/RecapBanner';
 import { ReimbursementTileBadge } from '~/features/reimbursements/components/ReimbursementTileBadge';
 import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import { DisplayModeToggle } from '~/features/transactions/components';
@@ -454,6 +455,8 @@ export function SettingsScreen({
 
               <ProfileAccountRow onOpenAccount={onOpenAccount} />
             </View>
+
+            <RecapBanner source="settings" className="mt-3" />
 
             <View className="mt-3">
               <LedgerSwitcherCard

@@ -17,6 +17,7 @@ export type GlobalPromptId =
   | 'cloudBackupPrompt'
   | 'cloudSyncPrompt'
   | 'locationsOffer'
+  | 'recapInvite'
   | 'goalCelebration'
   | 'loanCelebration';
 

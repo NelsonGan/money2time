@@ -31,6 +31,7 @@ import { budgetTotalInMainCurrency } from '~/features/budget/lib/budgetCurrency'
 import { budgetCoveringDay } from '~/features/budget/lib/budgetPeriods';
 import { useGoals } from '~/features/goals/useGoals';
 import { InsightCard, SpendDeltaPill } from '~/features/insights/components/InsightCard';
+import { RecapBanner } from '~/features/recap/components/RecapBanner';
 import { filterSpendingTransactions } from '~/features/reimbursements/lib/reimbursementMath';
 import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
 import { usePersonScope } from '~/features/sharedLedgers/hooks/usePersonScope';
@@ -362,6 +363,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
           showsVerticalScrollIndicator={false}
         >
           <TabletContentContainer maxWidth={wideColumns.maxWidth}>
+            <RecapBanner source="insights" className="mx-[16px] mb-1 mt-2" />
             <PeriodRail
               periods={periods}
               runningPeriod={runningPeriod}

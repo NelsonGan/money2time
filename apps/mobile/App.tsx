@@ -129,6 +129,8 @@ import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnno
 import type { FeatureAnnouncement } from '~/features/news/featureAnnouncements';
 import { OnboardingFlow } from '~/features/onboarding/screens';
 import { AutomationTagHost, LocationsOfferHost, SpendingMapScreen } from '~/features/places';
+import { RecapInviteHost } from '~/features/recap/components/RecapInviteHost';
+import { RecapScreen } from '~/features/recap/screens/RecapScreen';
 import { ReimbursementsScreen } from '~/features/reimbursements/screens/ReimbursementsScreen';
 import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewPrePromptSheet';
 import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
@@ -402,6 +404,8 @@ const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
  * instead of the readable column, and the fold frame on the open Duo.
  */
 const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail']);
+/** Root routes that draw edge to edge themselves, the Duo's side strip included. */
+const FULL_BLEED_ROUTES: ReadonlySet<string> = new Set(['YearRecap']);
 
 function MountedTab({
   name,
@@ -477,7 +481,13 @@ function rootScreenLayout({
   options: { presentation?: string };
   children: React.ReactElement;
 }) {
-  if (route.name === 'Main' || options.presentation === 'transparentModal') return children;
+  if (
+    route.name === 'Main' ||
+    FULL_BLEED_ROUTES.has(route.name) ||
+    options.presentation === 'transparentModal'
+  ) {
+    return children;
+  }
   return <SideStripSafeArea ownsWidth={WIDE_ROUTES.has(route.name)}>{children}</SideStripSafeArea>;
 }
 
@@ -2410,6 +2420,16 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
   );
 }
 
+function YearRecapRouteScreen({ route, navigation }: RootStackRouteProps<'YearRecap'>) {
+  return (
+    <RecapScreen
+      year={route.params.year}
+      source={route.params.source}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
 function TutorialDetailRouteScreen({ route, navigation }: RootStackRouteProps<'TutorialDetail'>) {
   return <TutorialDetailScreen id={route.params.id} onBack={() => navigation.goBack()} />;
 }
@@ -3586,6 +3606,16 @@ function AppContent() {
             <RootStack.Screen name="TutorialDetail" component={TutorialDetailRouteScreen} />
             <RootStack.Screen name="SpendingMap" component={SpendingMapRouteScreen} />
             <RootStack.Screen
+              name="YearRecap"
+              component={YearRecapRouteScreen}
+              options={{
+                animation: 'fade',
+                // The story has its own pull down to close.
+                gestureEnabled: false,
+                contentStyle: { backgroundColor: '#150C3C' },
+              }}
+            />
+            <RootStack.Screen
               name="NotificationHistory"
               component={NotificationHistoryRouteScreen}
             />
@@ -3729,6 +3759,16 @@ function AppContent() {
           prompt (or celebration) through the coordinator. */}
       <LocationsOfferHost allowed={!biometricLocked && rootPromptsAllowed} />
       <AutomationTagHost />
+      <RecapInviteHost
+        allowed={
+          navigationReady &&
+          !biometricLocked &&
+          rootPromptsAllowed &&
+          !featureAnnouncementVisible &&
+          !cloudBackupPromptVisible
+        }
+        onPlay={(year) => navigationRef.navigate('YearRecap', { year, source: 'invite' })}
+      />
       <AutoLogLimitPrompt
         allowed={
           navigationReady &&

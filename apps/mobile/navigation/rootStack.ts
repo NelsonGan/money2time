@@ -5,6 +5,7 @@ import {
 } from '@react-navigation/native-stack';
 
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
+import type { RecapSource } from '~/features/recap/screens/RecapScreen';
 import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
 
 export interface AddTransactionInitialValues {
@@ -165,6 +166,8 @@ export type RootStackParamList = {
   TutorialDetail: { id: string };
   /** Tagged transactions on a map. */
   SpendingMap: undefined;
+  /** The yearly recap, in season (features/recap). */
+  YearRecap: { year: number; source: RecapSource };
   // Android notification capture setup.
   PaymentAlertsSetup: { step?: 'apps' } | undefined;
   NotificationHistory: undefined;
