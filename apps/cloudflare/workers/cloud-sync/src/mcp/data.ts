@@ -212,7 +212,7 @@ const guidance: Partial<Record<Table, string>> = {
   albums: `A trip. icon takes what a category icon does, and cover_photo_uri a picture from ${ADD_PICTURE} (use trip_cover).`,
   items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}.`,
   transactions:
-    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns. A bill with an album_group_id, and the payments of its shares, belong to a trip shared with others: the app writes their amount, date, note, category and shares from the trip, so change those in the trip in the app.',
+    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. tags are hashtags separated by spaces, such as #work #trip. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns. A bill with an album_group_id, and the payments of its shares, belong to a trip shared with others: the app writes their amount, date, note, category and shares from the trip, so change those in the trip in the app.',
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   investment_holdings:
@@ -321,6 +321,22 @@ function validateValue(table: Table, field: string, value: unknown, columns: Fie
         (type !== 'integer' || Number.isSafeInteger(value)),
       'Expected ' + type + ' for ' + field,
     );
+}
+
+// As apps/mobile/features/transactions/lib/tags.ts reads them: anything else in
+// the column is no tag there, and is not shown.
+const HASHTAG = /(^|\s)(#[\p{L}\p{N}_][\p{L}\p{M}\p{N}_-]*)(?=\s|$)/gu;
+function tagsValue(value: string): string | null {
+  const tags = new Set<string>();
+  const rest = value.replace(HASHTAG, (_, space: string, tag: string) => {
+    tags.add(tag.normalize().toLowerCase());
+    return space;
+  });
+  check(
+    !rest.trim(),
+    'tags are hashtags separated by spaces, such as "#work #trip": letters, digits, _ and - after each #',
+  );
+  return [...tags].join(' ') || null;
 }
 
 /**
@@ -574,7 +590,11 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
       after[field] =
         drawn && typeof value === 'string' && value !== before?.[field]
           ? iconValue(table, drawn, value)
-          : (value as Value);
+          : table === 'transactions' && field === 'tags' && typeof value === 'string'
+            ? value === before?.tags
+              ? value
+              : tagsValue(value)
+            : (value as Value);
     }
     if (op === 'delete') {
       if (columns.deleted_at) after.deleted_at = 'on approval';
@@ -636,7 +656,11 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
   };
   const changes = items.map((item, index) => naming(recordOf(item), () => readChange(item, index)));
   await refuseGroupEdits(db, changes, (change, run) => naming(recordOf(change), run));
-  const { short } = await investmentHistory(db, changes);
+  const { short, miscounted } = await investmentHistory(db, changes);
+  check(
+    !miscounted,
+    `${miscounted} has unit value, so it is counted in money: a buy or sell has the amount as quantity and 1 as price, and there is no split. For what it is worth, record a price`,
+  );
   check(
     !short,
     `This leaves a sell or move of ${short} taking out more than is held on its day. Read its investment_entries and check the quantity and date, or change the later entries in the same batch`,
@@ -661,13 +685,14 @@ const historyOf = (ids: Value[]) => ({
  * What these changes do to the history of the investments they touch. `short`
  * names one they leave selling or moving out more than there is by then, as the
  * app refuses to; one that already was (its history has yet to arrive from a
- * phone) may stay so, not get worse. `unchanged` holds while that history is
- * still the one this read.
+ * phone) may stay so, not get worse. `miscounted` names one counted in money
+ * that they give units. `unchanged` holds while that history is still the one
+ * this read.
  */
 async function investmentHistory(
   db: GroupDb,
   changes: Change[],
-): Promise<{ short: string | null; unchanged: Statement | null }> {
+): Promise<{ short: string | null; miscounted: string | null; unchanged: Statement | null }> {
   const lines = changes.filter(({ table }) => table === 'investment_entries');
   const ids = [
     ...new Set(
@@ -676,7 +701,7 @@ async function investmentHistory(
       ),
     ),
   ];
-  if (ids.length === 0) return { short: null, unchanged: null };
+  if (ids.length === 0) return { short: null, miscounted: null, unchanged: null };
   const history = historyOf(ids);
   const [holdingRows, entryRows] = await db.queryAll([
     {
@@ -704,8 +729,21 @@ async function investmentHistory(
   const broken = read(after).find((holding) =>
     [...position(holding).short].some(([id, by]) => by > (missing.get(id) ?? 0) * (1 + 1e-9)),
   );
+  // Its trades are amounts at a price of 1, or 0 for money it was given, which cost nothing.
+  const given = (row: Row) => row.price === 0 && row.cash_amount == null && !row.fee;
+  const wrong = lines.find(
+    (line) =>
+      line.op !== 'delete' &&
+      line.after &&
+      holdings.get(line.after.holding_id)?.unit === 'value' &&
+      touches(line, 'type', 'price', 'quantity', 'holding_id', 'cash_amount', 'fee') &&
+      (line.after.type === 'split' ||
+        (line.after.type === 'sell' && line.after.price !== 1) ||
+        (line.after.type === 'buy' && line.after.price !== 1 && !given(line.after))),
+  );
   return {
     short: broken ? JSON.stringify(broken.name) : null,
+    miscounted: wrong ? JSON.stringify(holdings.get(wrong.after!.holding_id)?.name ?? '') : null,
     unchanged: {
       sql: `(SELECT group_concat(rev) FROM (${history.sql})) IS ?`,
       args: [...ids, entryRows.map(({ rev }) => String(rev)).join(',') || null],

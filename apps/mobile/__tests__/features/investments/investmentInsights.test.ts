@@ -189,6 +189,21 @@ describe('investment insights', () => {
     ]);
   });
 
+  it('takes units from a deleted account for what they were worth on arrival', () => {
+    const arrived = view('arrived', 'stock', 'MYR', [
+      { ...entry('move', '2026-06-10', 10, 100), moveId: 'gone' },
+      { ...entry('price', '2026-06-10', 0, 600), moveId: 'gone' },
+      entry('price', '2026-06-20', 0, 640),
+    ]);
+    const june = { from: '2026-06-01', to: '2026-06-30' };
+    const gains = moveGains([arrived]);
+    expect([...gains]).toEqual([['gone', 5000]]);
+    expect(resultsOver([arrived], june, 'MYR', convert, gains)[0]).toMatchObject({
+      worth: 6400,
+      made: 400,
+    });
+  });
+
   it('tells payouts by month, and by year when there are more', () => {
     const recent = payoutsOver(both, { from: '2026-07-01', to: '2026-09-30' }, 'MYR', convert);
     expect(recent).toEqual({

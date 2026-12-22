@@ -34,7 +34,12 @@ import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { convert } from '~/utils/currency';
-import { dateFromDayKeyLocal, dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import {
+  dateFromDayKeyLocal,
+  dayKeyFromDateLocal,
+  formatCompactNumber,
+  normalizeMoneyAmount,
+} from '~/utils/formatters';
 
 const RANGES = ['m3', 'm6', 'y1', 'all', 'custom'] as const;
 type Range = (typeof RANGES)[number];
@@ -53,7 +58,7 @@ export function InvestmentInsightsScreen({
   onOpenHolding: (holdingId: string) => void;
 }) {
   const { settings, isLoading, rateTable } = useApp();
-  const { money } = useInvestmentMoney();
+  const { money, inHours } = useInvestmentMoney();
   const accounts = useInvestmentAccounts();
   const insets = useSafeAreaInsets();
   const [range, setRange] = useState<Range>('y1');
@@ -241,7 +246,8 @@ export function InvestmentInsightsScreen({
           >
             <PayoutBars
               bars={payouts.bars}
-              amount={compact}
+              // The total above has the currency; twelve bars leave no room for it.
+              amount={(value) => (inHours ? compact(value) : formatCompactNumber(value))}
               label={(key) =>
                 key.length === 4
                   ? key

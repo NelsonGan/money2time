@@ -7,7 +7,7 @@ import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
 import { type AllocationSlice, type ConvertAmount, holdingPosition } from './investmentMath';
-import { moneyOn, movedUnits } from './moneyPutIn';
+import { moneyOn, movedUnits, worthOnArrival } from './moneyPutIn';
 
 /** How many steps the chart takes from its first day to its last. */
 const STEPS = 12;
@@ -122,16 +122,19 @@ export function moveGains(views: readonly InvestmentAccountView[]): ReadonlyMap<
     items.map(({ holding }) => holding),
     new Map(items.map(({ holding, entries }) => [holding.id, entries])),
   );
-  return new Map(
-    items.flatMap(({ entries }) =>
-      entries.flatMap(({ type, moveId, quantity, price }) => {
-        const worth = type === 'move' && quantity < 0 ? worths.get(moveId ?? '') : undefined;
-        return worth === undefined
-          ? []
-          : [[moveId!, normalizeMoneyAmount(worth + quantity * price)] as const];
-      }),
-    ),
-  );
+  const gains = new Map<string, number>();
+  for (const { holding, entries } of items) {
+    for (const entry of entries) {
+      const { type, moveId, quantity, price } = entry;
+      if (type !== 'move' || !moveId) continue;
+      const left = worths.get(moveId);
+      // Units that arrived from an account that is gone count as the card counts them.
+      if (quantity > 0 && left !== undefined) continue;
+      const worth = left ?? worthOnArrival(holding, entry, entries);
+      gains.set(moveId, normalizeMoneyAmount(worth - Math.abs(quantity) * price));
+    }
+  }
+  return gains;
 }
 
 /**
