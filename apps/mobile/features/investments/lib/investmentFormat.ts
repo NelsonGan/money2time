@@ -24,6 +24,23 @@ export function formatUnitPrice(price: number, currency: string): string {
   return `${currencySymbolForCode(currency)}${number}`;
 }
 
+const SHORT_UNITS = [
+  [1e12, 'T'],
+  [1e9, 'B'],
+  [1e6, 'M'],
+  [1e3, 'K'],
+] as const;
+const AXIS_NUMBER = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 5 });
+
+/**
+ * A unit's price in short, for a chart's axis: `$102.5K`, `$0.0000072`. Keeps the
+ * digits `formatCompactNumber` rounds off, which are all that tell close ticks apart.
+ */
+export function formatAxisPrice(price: number, currency: string): string {
+  const [size, suffix] = SHORT_UNITS.find(([from]) => price >= from) ?? [1, ''];
+  return `${currencySymbolForCode(currency)}${AXIS_NUMBER.format(price / size)}${suffix}`;
+}
+
 /** Units with what they are counted in, where that is a sign everyone reads: `15 g`, `0.02 BTC`, `25`. */
 export function formatQuantity(
   quantity: number,

@@ -2,6 +2,7 @@ import { INVESTMENT_ASSETS, type InvestmentAsset } from '~/constants/investmentA
 import type { InvestmentEntry, InvestmentHolding, MarketPrice, RateTable } from '~/types';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
+import { priceHistory } from './investmentMath';
 import { priceInCurrency } from './priceCurrency';
 
 // An investment can follow the market: its price comes from the market-data
@@ -97,6 +98,18 @@ export function isJoinedPrice(entry: Pick<InvestmentEntry, 'id'>): boolean {
 /** Whether the market says what it is worth: followed, and heard from. */
 export function hasLivePrice(entries: readonly Pick<InvestmentEntry, 'id'>[]): boolean {
   return entries.some(isJoinedPrice);
+}
+
+/**
+ * What a chart of its price joins: the market's days only. The few prices typed or
+ * traded at, months apart, would be long straight lines beside them.
+ */
+export function marketPriceHistory(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly InvestmentEntry[],
+): { date: string; price: number }[] {
+  const days = new Set(entries.filter(isJoinedPrice).map(({ date }) => date));
+  return days.size > 0 ? priceHistory(holding, entries).filter(({ date }) => days.has(date)) : [];
 }
 
 /** The most recent price kept of any of `assetIds`. */

@@ -39,13 +39,16 @@ export function niceTicks(low: number, high: number, targetCount = 4, minStep = 
     ([1, 2, 2.5, 5, 10].find((nice) => nice * power >= rough) ?? 10) * power,
   );
   const ticks: number[] = [];
-  const first = Math.floor(low / step) * step;
-  for (let tick = first; tick <= high + step * 1e-9; tick += step) {
-    ticks.push(Math.round(tick * 1e6) / 1e6);
+  const first = Math.floor(low / step);
+  // Counted in steps, and rounded to digits rather than decimals: a coin's price
+  // can be a millionth.
+  const tickAt = (count: number) => Number(((first + count) * step).toPrecision(12));
+  let count = 0;
+  while (tickAt(count) <= high + step * 1e-9) {
+    ticks.push(tickAt(count));
+    count += 1;
   }
-  if ((ticks[ticks.length - 1] ?? low) < high) {
-    ticks.push(Math.round(((ticks[ticks.length - 1] ?? first) + step) * 1e6) / 1e6);
-  }
+  if ((ticks[ticks.length - 1] ?? low) < high) ticks.push(tickAt(count));
   return ticks.filter((tick, index) => index === 0 || tick !== ticks[index - 1]);
 }
 
@@ -59,6 +62,9 @@ export function niceTicks(low: number, high: number, targetCount = 4, minStep = 
  * rest, like a savings rate in a month that spent several times its income:
  * one -350% month would otherwise squash every other month into a flat line.
  * Values past a cap are drawn pinned to that edge (see `buildPlotPoints`).
+ *
+ * With `snapToTicks` off the range stays as tight as the values, and only the
+ * round ticks inside it are labelled, so the line fills the plot.
  */
 export function buildTrendLineScale(
   series: readonly TrendLineSeriesValues[],
@@ -67,7 +73,14 @@ export function buildTrendLineScale(
     minStep = 0,
     floor = Number.NEGATIVE_INFINITY,
     ceiling = Number.POSITIVE_INFINITY,
-  }: { zeroBased: boolean; minStep?: number; floor?: number; ceiling?: number },
+    snapToTicks = true,
+  }: {
+    zeroBased: boolean;
+    minStep?: number;
+    floor?: number;
+    ceiling?: number;
+    snapToTicks?: boolean;
+  },
 ): TrendLineScale {
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
@@ -100,6 +113,10 @@ export function buildTrendLineScale(
   // Headroom never reaches past a cap, so the edge stays the cap.
   low = Math.max(floor, low);
   high = Math.min(ceiling, high);
+  if (!snapToTicks) {
+    const inside = niceTicks(low, high, 5, minStep).filter((tick) => tick >= low && tick <= high);
+    return { min: low, max: high, ticks: inside };
+  }
   const ticks = niceTicks(low, high, 4, minStep);
   // Snapping to round ticks never reaches past a cap either (a -150 floor
   // with 100-wide steps would otherwise stretch the range to -200).

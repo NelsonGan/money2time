@@ -35,7 +35,7 @@ import { dayKeyFromDateLocal, formatShortDate } from '~/utils/formatters';
 const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
 const STARTING_ROWS = 4;
 
-/** What a holding was worth on earlier days, several at a time, so its chart and Asset history fill in. */
+/** What a holding was worth on earlier days, several at a time, so Asset history fills in. */
 export function PastPricesScreen({
   holdingId,
   onClose,
@@ -58,7 +58,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
   // One for the page: past prices are usually read off one chart.
   const [currency, setCurrency] = useState(holding.currency);
   const today = dayKeyFromDateLocal(new Date());
-  // Starts on the month-ends still missing, which are the points a chart needs.
+  // Starts on the month-ends still missing, which are the points Asset history needs.
   const [rows, setRows] = useState(() =>
     monthEndsWithoutPrice(entries, today, STARTING_ROWS).map((date) => ({
       id: date,

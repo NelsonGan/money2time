@@ -53,6 +53,8 @@ interface TrendLineChartProps {
   series: readonly TrendLineChartSeries[];
   width: number;
   height: number;
+  /** The gutter on the right that holds the value labels; wider for long ones. */
+  axisWidth?: number;
   selectedKey: string | null;
   onSelectKey: (key: string) => void;
   onGestureStart?: () => void;
@@ -66,6 +68,8 @@ interface TrendLineChartProps {
   averageLabel?: string;
   /** Amounts that never go negative read from zero; balances keep their own range. */
   zeroBased?: boolean;
+  /** Off, the line fills the plot instead of the range growing to round values. */
+  snapToTicks?: boolean;
   /** Smallest gap between value ticks; set it when axis labels are rounded. */
   minTickStep?: number;
   /**
@@ -83,7 +87,6 @@ interface TrendLineChartProps {
   accessibilityLabel?: string;
 }
 
-/** The gutter on the right that holds the value labels. */
 const AXIS_WIDTH = 50;
 const X_AXIS_HEIGHT = 20;
 const TOOLTIP_ROW_HEIGHT = 17;
@@ -170,6 +173,7 @@ export const TrendLineChart = React.memo(
     series,
     width,
     height,
+    axisWidth = AXIS_WIDTH,
     selectedKey,
     onSelectKey,
     onGestureStart,
@@ -180,6 +184,7 @@ export const TrendLineChart = React.memo(
     averageValue,
     averageLabel,
     zeroBased = true,
+    snapToTicks = true,
     minTickStep = 0,
     valueFloor,
     valueCeiling,
@@ -196,7 +201,7 @@ export const TrendLineChart = React.memo(
       TOOLTIP_VERTICAL_PADDING * 2 +
       TOOLTIP_ROW_HEIGHT * (series.length + 1) +
       TOOLTIP_POINTER_SIZE / 2;
-    const plotWidth = Math.max(0, width - AXIS_WIDTH);
+    const plotWidth = Math.max(0, width - axisWidth);
     const plotTop = tooltipHeight + TOOLTIP_GAP + SELECTED_RING_RADIUS;
     const plotBottom = height - X_AXIS_HEIGHT - SELECTED_RING_RADIUS;
     const plotHeight = Math.max(1, plotBottom - plotTop);
@@ -213,6 +218,7 @@ export const TrendLineChart = React.memo(
         minStep: minTickStep,
         floor: valueFloor,
         ceiling: valueCeiling,
+        snapToTicks,
       });
       const lines = series.map((entry) => {
         const points = buildPlotPoints(entry.values, scale, plotWidth, plotTop, plotHeight);
@@ -264,6 +270,7 @@ export const TrendLineChart = React.memo(
       plotTop,
       plotWidth,
       series,
+      snapToTicks,
       valueCeiling,
       valueFloor,
       zeroBased,
@@ -412,7 +419,8 @@ export const TrendLineChart = React.memo(
         {/* box-only: the axis labels never become the touch target, so
             locationX is always measured from the chart's left edge. */}
         <View style={{ width, height }} pointerEvents="box-only" {...panResponder.panHandlers}>
-          <Canvas style={{ width: plotWidth, height }} pointerEvents="none">
+          {/* Over the gutter too, or the last point's dot is cut in half. */}
+          <Canvas style={{ width, height }} pointerEvents="none">
             {geometry.grid ? (
               <Path path={geometry.grid} style="stroke" strokeWidth={1} color={gridColor}>
                 <DashPathEffect intervals={GRID_DASH} />
@@ -531,9 +539,8 @@ export const TrendLineChart = React.memo(
               numberOfLines={1}
               style={[
                 styles.axisText,
-                styles.tickText,
                 axisTextStyle,
-                { left: plotWidth + 6, top: tick.y - 7 },
+                { left: plotWidth + 6, top: tick.y - 7, width: axisWidth - 6 },
               ]}
             >
               {formatAxisValue(tick.value)}
@@ -661,12 +668,14 @@ export const TrendLineChart = React.memo(
     previous.series === next.series &&
     previous.width === next.width &&
     previous.height === next.height &&
+    previous.axisWidth === next.axisWidth &&
     previous.selectedKey === next.selectedKey &&
     previous.formatValue === next.formatValue &&
     previous.formatAxisValue === next.formatAxisValue &&
     previous.averageValue === next.averageValue &&
     previous.averageLabel === next.averageLabel &&
     previous.zeroBased === next.zeroBased &&
+    previous.snapToTicks === next.snapToTicks &&
     previous.minTickStep === next.minTickStep &&
     previous.valueFloor === next.valueFloor &&
     previous.valueCeiling === next.valueCeiling &&
@@ -684,9 +693,6 @@ const styles = StyleSheet.create({
     fontSize: AXIS_FONT_SIZE,
     lineHeight: 14,
     fontFamily: FONT.medium,
-  },
-  tickText: {
-    width: AXIS_WIDTH - 6,
   },
   xLabel: {
     width: X_LABEL_WIDTH,
