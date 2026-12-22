@@ -23,6 +23,9 @@ import {
  *
  * A single investment's own page keeps what its units cost. Added to others it
  * counts like a portfolio, or a gain that moved with units would be there twice.
+ * Its account is only what the money passes through, so whatever is recorded
+ * there is money put in, however it came: an employer's EPF contribution is
+ * income, not a transfer. Only the investment itself gains, as on its page.
  *
  * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the
  * assistant's tools (cloud-sync/src/mcp/investments.ts) count it the same way,
@@ -96,6 +99,8 @@ function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[
 /** Everything an account's cash and money put in are worked out from. */
 export interface MoneySource {
   account: Pick<Account, 'id' | 'type' | 'currency' | 'startingBalance'>;
+  /** The account is one investment on its own. */
+  solo: boolean;
   /** The ones that touch the account. */
   transactions: readonly PortfolioTransaction[];
   /** The income dividends were recorded as, by id, wherever it was paid. */
@@ -109,11 +114,14 @@ export interface MoneySource {
   convert: ConvertAmount;
 }
 
-/** What a dividend took out of the account: nothing when it was paid into its cash. */
+/**
+ * What a dividend took out of the account: nothing when it was paid into its
+ * cash. A single investment's cash all counts as put in, so there it comes off.
+ */
 function paidOutside(source: MoneySource, holding: Holding, entry: Entry): number {
-  const { account, incomes, currencyOf, convert } = source;
+  const { account, solo, incomes, currencyOf, convert } = source;
   const income = incomes.get(entry.transactionId ?? '');
-  if (income?.accountId === account.id) return 0;
+  if (income?.accountId === account.id && !solo) return 0;
   // What was saved of it in this currency then, before today's rate.
   if (income?.accountId && currencyOf(income.accountId) === account.currency) {
     return income.accountAmount ?? income.amount;
@@ -127,7 +135,8 @@ function paidOutside(source: MoneySource, holding: Holding, entry: Entry): numbe
 
 /**
  * The money put into an account by the end of `untilDay` (all of it when left
- * out). `transferred` is its starting balance and transfers, in less out, by then.
+ * out). `transferred` is its starting balance and transfers, in less out, by
+ * then; for a single investment, every transaction and not just transfers.
  */
 export function moneyPutIn(source: MoneySource, transferred: number, untilDay?: string): number {
   const { account, holdings, entriesByHolding, moves, convert } = source;
@@ -159,7 +168,7 @@ export function moneyOn(
   source: MoneySource,
   day: string,
 ): { cash: number; balance: number; putIn: number } {
-  const { account, transactions, holdings, entriesByHolding, convert } = source;
+  const { account, solo, transactions, holdings, entriesByHolding, convert } = source;
   let cash = account.startingBalance;
   let transferred = account.startingBalance;
   for (const transaction of transactions) {
@@ -168,7 +177,7 @@ export function moneyOn(
       if (accountId !== account.id) continue;
       const delta = balanceDelta(account.type, bucket, amount);
       cash += delta;
-      if (transaction.type === 'transfer') transferred += delta;
+      if (solo || transaction.type === 'transfer') transferred += delta;
     }
   }
   const totals = investmentTotals(account, holdings, entriesByHolding, convert, day);

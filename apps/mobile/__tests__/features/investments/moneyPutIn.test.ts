@@ -237,6 +237,75 @@ describe('money put in', () => {
     expect(madeOver(own, june, 'MYR', toCurrency)).toBe(10);
   });
 
+  it('counts what an employer pays into a single investment as money put in', () => {
+    const own = { account_id: 'epf', currency: 'MYR' };
+    const income = (id: string, date: string, amount: number) => ({
+      ...own,
+      id,
+      type: 'income',
+      date,
+      amount,
+    });
+    const line = (id: string, type: string, date: string, quantity: number, more: Row) => ({
+      id,
+      holding_id: 'epf-savings',
+      type,
+      date,
+      quantity,
+      price: 1,
+      fee: 0,
+      cash_amount: null,
+      created_at: `${date}T00:00:00Z`,
+      ...more,
+    });
+    const { views, toCurrency } = useLedger({
+      ...tables,
+      accounts: [
+        ...tables.accounts,
+        { id: 'epf', type: 'investment', name: 'EPF', currency: 'MYR', starting_balance: 0 },
+      ],
+      transactions: [
+        ...tables.transactions,
+        income('jan', '2026-01-01', 3000),
+        income('feb', '2026-02-01', 3000),
+        // A dividend recorded as income too, and taken out again as it was kept in.
+        income('declared', '2026-03-01', 200),
+        { ...income('kept', '2026-03-01', -200), type: 'balance_adjustment' },
+        // One paid into the account's cash is a gain, not money put in.
+        income('paid', '2026-04-01', 50),
+      ],
+      investment_holdings: [
+        ...tables.investment_holdings,
+        { ...own, id: 'epf-savings', name: 'EPF', kind: 'retirement', unit: 'value', solo: 1 },
+      ],
+      investment_entries: [
+        ...tables.investment_entries,
+        line('b1', 'buy', '2026-01-01', 3000, { cash_amount: -3000 }),
+        line('b2', 'buy', '2026-02-01', 3000, { cash_amount: -3000 }),
+        line('d1', 'dividend', '2026-03-01', 200, { price: 200 }),
+        line('d2', 'dividend', '2026-04-01', 0, { price: 50, transaction_id: 'paid' }),
+      ],
+    });
+    const epf = views.get('epf')!;
+    expect(epf.totals).toMatchObject({ invested: 6000, gain: 250 });
+    expect(overviewOf([epf], 'MYR', toCurrency)).toMatchObject({
+      balance: 6250,
+      invested: 6000,
+      gain: 250,
+    });
+    const days = ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01'];
+    expect(
+      worthOnDays([epf], days, 'MYR', toCurrency).map(({ worth, invested }) => [worth, invested]),
+    ).toEqual([
+      [3000, 3000],
+      [6000, 6000],
+      [6200, 6000],
+      [6250, 6000],
+    ]);
+    const all = { from: '2026-01-01', to: '2026-12-22' };
+    expect(madeOver([epf], all, 'MYR', toCurrency)).toBe(250);
+  });
+
   it('tells no loss while a new transfer waits for its balance', () => {
     const { views } = useLedger(tables);
     const { transactions, accountBalances } = mockApp.current as {

@@ -114,6 +114,7 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
       const solo = soloHoldingOf(account.id, investmentHoldings) !== null;
       const source: MoneySource = {
         account,
+        solo,
         transactions: byAccount.get(account.id) ?? [],
         incomes: incomeById,
         holdings: investmentHoldings,
@@ -122,13 +123,15 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
         currencyOf: (id) => currencies.get(id),
         convert: toCurrency,
       };
-      // The transfers its balance was added up from: right after one is saved the
-      // list has it and the balance does not, which would pass for a loss.
-      const putIn = moneyPutIn(
-        source,
-        account.startingBalance + (balance ? balance.transfersIn - balance.transfersOut : 0),
-      );
       const totals = investmentTotals(account, investmentHoldings, entriesByHolding, toCurrency);
+      // What its balance was added up from: right after a transaction is saved the
+      // list has it and the balance does not, which would pass for a loss.
+      const transferred = !balance
+        ? account.startingBalance
+        : solo
+          ? (balance.cash ?? 0) - totals.cashDelta
+          : account.startingBalance + balance.transfersIn - balance.transfersOut;
+      const putIn = moneyPutIn(source, transferred);
       views.set(account.id, {
         account,
         holdings,
