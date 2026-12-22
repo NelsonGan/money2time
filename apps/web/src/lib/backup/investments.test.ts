@@ -101,7 +101,7 @@ test("a kind of line from a newer app changes nothing", () => {
 test("a holding that follows the market is worth its price there, as in the app", () => {
   const row = { id: "h", account_id: "a", name: "Gold", kind: "metal", unit: "gram", currency: "MYR", asset_id: "metal/gold", price_source: "auto" };
   const entries = [entry("buy", "2026-06-10", 10, 300), entry("price", "2026-07-01", 0, 9)];
-  const quote = (day: string, price: number) => ({ asset_id: "metal/gold", day, price, currency: "USD", provider: "coingecko" });
+  const quote = (day: string, price: number) => ({ asset_id: "metal/gold", day, price, currency: "USD" });
   const prices = [quote("2026-01-01", 1), quote("2026-06-30", 3110.34768), quote("2026-07-01", 6220.69536), { ...quote("2026-07-02", 5), asset_id: "metal/silver" }];
   const rate = (from: string, to: string) => (from === to ? 1 : 4);
   const worth = (holding: object, found = prices, at: (from: string, to: string) => number | null = rate) => {

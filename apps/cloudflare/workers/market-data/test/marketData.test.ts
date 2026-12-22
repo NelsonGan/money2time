@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { CATALOG } from '../src/catalog.generated';
 import worker, { MarketData } from '../src/index';
 import { judge } from '../src/quality';
+import { readLatest } from '../src/store';
 import { syncHistory, syncLatest } from '../src/sync';
 import type { CatalogAsset, Env } from '../src/types';
 import { testD1 } from './d1';
@@ -212,7 +213,7 @@ test('the catalogue is taken in when it changes, and what left it is no longer s
       { id: 'stock/apple', active: 1 },
     ],
   );
-  const prices = await new MarketData({} as ExecutionContext, env).latest();
+  const prices = await readLatest(env.DB);
   assert.deepEqual(Object.keys(prices), ['stock/apple']);
   assert.equal(prices['stock/apple']!.price, 2.1);
 });
@@ -318,15 +319,12 @@ test('the app reads prices with a signed request, and nobody else does', async (
   };
   assert.equal((await ask('/v1/latest', false)).status, 401);
   const latest = (await (await ask('/v1/latest')).json()) as {
-    providers: Record<string, { name: string }>;
-    prices: Record<string, { price: number; firstDay: string; unit: string }>;
+    prices: Record<string, { price: number; firstDay: string }>;
   };
   assert.deepEqual(latest.prices['stock/apple'], {
     price: 343,
     currency: 'USD',
     asOf: NOW - 60_000,
-    provider: 'coingecko',
-    unit: 'share',
     firstDay: '2026-12-22',
   });
   const daily = await ask('/v1/daily?asset=stock/apple&from=2026-12-01&to=2026-12-31');

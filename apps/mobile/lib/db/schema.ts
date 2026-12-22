@@ -916,9 +916,7 @@ export const marketPricesTable = sqliteTable(
     day: text('day').notNull(),
     price: real('price').notNull(),
     currency: text('currency').notNull(),
-    provider: text('provider').notNull(),
     asOf: text('as_of').notNull(),
-    updatedAt: text('updated_at').notNull(),
   },
   (table) => [primaryKey({ columns: [table.assetId, table.day] })],
 );

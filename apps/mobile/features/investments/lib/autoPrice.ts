@@ -31,7 +31,7 @@ function unitsPerQuote({ kind, unit }: Priced): number | null {
 }
 
 /** The listed asset whose price a holding can follow, by the one it was picked as. */
-export function trackedAssetOf(
+function trackedAssetOf(
   holding: Priced & Pick<InvestmentHolding, 'assetId'>,
 ): InvestmentAsset | null {
   const asset = holding.assetId ? TRACKED.get(holding.assetId) : undefined;
@@ -182,7 +182,7 @@ export function withMarketPrices(
               moveIncome: null,
               source: MARKET_SOURCE,
               createdAt: LAST_OF_ITS_DAY,
-              updatedAt: quote.updatedAt,
+              updatedAt: quote.asOf,
               deletedAt: null,
             },
           ];

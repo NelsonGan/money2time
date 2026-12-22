@@ -56,7 +56,7 @@ export interface InvestmentPayoutDraft {
 }
 
 /** The transfer between the investment account and the account that paid or was paid. */
-export interface TradeTransfer {
+interface TradeTransfer {
   fromAccountId: string;
   toAccountId: string;
   amount: number;
@@ -69,7 +69,7 @@ export interface TradeTransfer {
 type MoneyAccount = Pick<Account, 'id' | 'currency'>;
 
 /** What a trade's total comes to. */
-export interface TradeConversion {
+interface TradeConversion {
   /** In the investment account's cash. */
   account: (total: number) => number;
   /** On the investment account's side of the transfer: the same, unless it was corrected by hand. */

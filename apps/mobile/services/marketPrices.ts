@@ -19,12 +19,11 @@ const FRESH_MS = 30 * 60_000;
 /** A stock can go without a price for a long weekend; only a longer gap was missed. */
 const GAP_DAYS = 3;
 
-export interface MarketQuote {
+interface MarketQuote {
   price: number;
   currency: string;
   /** Epoch ms, when the provider saw it. */
   asOf: number;
-  provider: string;
   /** The earliest day the Worker has a price for. */
   firstDay: string;
 }
@@ -76,8 +75,8 @@ function readSnapshot(body: Record<string, unknown>): MarketSnapshot {
       typeof value.currency === 'string' &&
       DAY.test(value.firstDay)
     ) {
-      const { price, currency, asOf, provider, firstDay } = value;
-      prices[id] = { price, currency, asOf, provider, firstDay };
+      const { price, currency, asOf, firstDay } = value;
+      prices[id] = { price, currency, asOf, firstDay };
     }
   }
   return {
@@ -142,9 +141,9 @@ export async function keepLatestPrices(
     followed.flatMap(({ assetId }) => {
       const quote = latest.prices[assetId];
       if (!quote) return [];
-      const { price, currency, provider, asOf } = quote;
+      const { price, currency, asOf } = quote;
       const day = dayKeyFromDateLocal(new Date(asOf));
-      return [{ assetId, day, price, currency, provider, asOf: new Date(asOf).toISOString() }];
+      return [{ assetId, day, price, currency, asOf: new Date(asOf).toISOString() }];
     }),
   );
   return latest;
@@ -166,7 +165,7 @@ export async function fillMissingDays(
   for (const { assetId, since } of followed) {
     const quote = latest.prices[assetId];
     if (!quote) continue;
-    const { firstDay, provider } = quote;
+    const { firstDay } = quote;
     const range = missingDays(kept.get(assetId) ?? [], { since, firstDay, today });
     const asked = `${today} ${since} ${firstDay}`;
     if (!range || filled.get(assetId) === asked) continue;
@@ -179,7 +178,7 @@ export async function fillMissingDays(
     const days = Object.entries((body.days ?? {}) as Record<string, unknown>).flatMap(
       ([day, price]) =>
         DAY.test(day) && day < today && isPrice(price)
-          ? [{ assetId, day, price, currency, provider, asOf: `${day}T23:59:59.000Z` }]
+          ? [{ assetId, day, price, currency, asOf: `${day}T23:59:59.000Z` }]
           : [],
     );
     marketPricesRepository.save(days);

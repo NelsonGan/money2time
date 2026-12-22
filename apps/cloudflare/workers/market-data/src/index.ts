@@ -14,7 +14,7 @@ import { WorkerEntrypoint } from 'cloudflare:workers';
 
 import { readDaily, readLatest } from './store';
 import { syncHistory, syncLatest } from './sync';
-import type { DailyPrice, Env, LatestPrice } from './types';
+import type { DailyPrice, Env } from './types';
 
 const SIGNATURE_MAX_SKEW_MS = 5 * 60_000;
 /** The prices change once an hour; this only spares the database. */
@@ -28,10 +28,6 @@ function log(event: string, data: object): void {
 
 /** For other Workers on this account, over a service binding (cloud-sync's MARKET). */
 export class MarketData extends WorkerEntrypoint<Env> {
-  async latest(): Promise<Record<string, LatestPrice>> {
-    return readLatest(this.env.DB);
-  }
-
   async daily(assetIds: string[], from: string, to: string): Promise<DailyPrice[]> {
     if (!DAY.test(from) || !DAY.test(to)) return [];
     const ids = assetIds.filter((id) => ASSET.test(id));

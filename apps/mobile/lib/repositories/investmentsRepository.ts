@@ -52,7 +52,7 @@ export interface InvestmentOpening {
 }
 
 /** Money a holding paid out, with the income entry it is when an account received it. */
-export interface InvestmentPayoutInput {
+interface InvestmentPayoutInput {
   date: string;
   amount: number;
   income: CreateTransactionInput | null;

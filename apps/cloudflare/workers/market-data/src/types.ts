@@ -28,8 +28,6 @@ export interface LatestPrice {
   currency: string;
   /** Epoch ms. */
   asOf: number;
-  provider: string;
-  unit: string;
   /** The earliest day there is a daily price for. */
   firstDay: string;
 }
@@ -39,5 +37,4 @@ export interface DailyPrice {
   day: string;
   price: number;
   currency: string;
-  provider: string;
 }

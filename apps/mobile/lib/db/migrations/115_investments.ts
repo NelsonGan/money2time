@@ -80,9 +80,7 @@ const migration115Investments: DbMigration = {
         day TEXT NOT NULL,
         price REAL NOT NULL,
         currency TEXT NOT NULL,
-        provider TEXT NOT NULL,
         as_of TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
         PRIMARY KEY (asset_id, day)
       );
     `);

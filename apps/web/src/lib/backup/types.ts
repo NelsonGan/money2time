@@ -85,7 +85,6 @@ export type MarketPriceRow = {
   day: string;
   price: number;
   currency: string;
-  provider?: string | null;
 };
 
 /** A dated line of a holding: see `holdingPosition` for what each type does. */

@@ -27,8 +27,8 @@ export function useMarketPrices(
   entries: InvestmentEntry[];
   /** What is kept of the followed assets' prices. */
   prices: MarketPrice[];
-  /** Fetches them now (`force`), or if they are due. Resolves to whether it could. */
-  refresh: (options?: { force?: boolean }) => Promise<boolean>;
+  /** Fetches them now (`force`), or if they are due. */
+  refresh: (options?: { force?: boolean }) => Promise<void>;
 } {
   const [prices, setPrices] = useState<MarketPrice[]>([]);
   // As text, so a change to anything else about the holdings asks for nothing.
@@ -42,22 +42,19 @@ export function useMarketPrices(
   const refresh = useCallback(async (options: { force?: boolean } = {}) => {
     const key = current.current;
     const followed = JSON.parse(key) as FollowedAsset[];
-    if (followed.length === 0) return true;
+    if (followed.length === 0) return;
     const show = () => {
       // Another ledger, or a holding switched off, since this began.
       if (current.current === key) {
         setPrices(marketPricesRepository.list(followed.map(({ assetId }) => assetId)));
       }
     };
-    let latest: MarketSnapshot;
     try {
-      latest = await keepLatestPrices(followed, options);
+      const latest = await keepLatestPrices(followed, options);
       show();
       if (await fillMissingDays(followed, latest)) show();
-      return true;
     } catch {
       // Offline or refused: what is kept goes on being shown, with its own date.
-      return false;
     }
   }, []);
 

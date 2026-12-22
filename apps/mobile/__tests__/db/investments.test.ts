@@ -742,7 +742,7 @@ describe('investments storage', () => {
     });
 
     it('is kept a day at a time, the last one fetched counting, and never synced', () => {
-      const gold = { assetId: 'metal/gold', currency: 'USD', provider: 'coingecko' };
+      const gold = { assetId: 'metal/gold', currency: 'USD' };
       const at = '2026-12-21T10:00:00.000Z';
       marketPricesRepository.save([
         { ...gold, day: '2026-12-21', price: 4000, asOf: at },

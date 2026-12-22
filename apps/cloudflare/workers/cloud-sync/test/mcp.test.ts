@@ -2101,7 +2101,7 @@ test('an investment with an automatic price is worth what the market says', asyn
   t.after(f.close);
   const asked: unknown[] = [];
   let down = false;
-  const gold = { assetId: 'metal/gold', currency: 'USD', provider: 'coingecko' };
+  const gold = { assetId: 'metal/gold', currency: 'USD' };
   Object.assign(f.env, {
     MARKET: {
       daily: async (...args: unknown[]) => {

@@ -24,7 +24,7 @@ import {
 } from './store';
 import type { CatalogAsset, Env } from './types';
 
-export interface SyncOptions {
+interface SyncOptions {
   now?: number;
   fetch?: typeof fetch;
   catalog?: { version: string; assets: readonly CatalogAsset[] };

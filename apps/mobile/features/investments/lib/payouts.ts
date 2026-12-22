@@ -1,7 +1,7 @@
 import type { InvestmentHolding } from '~/types';
 
 /** What the money a holding pays out is called; `rewards` come as more units instead. */
-export type PayoutName = 'dividend' | 'interest' | 'rent' | 'payout' | 'rewards';
+type PayoutName = 'dividend' | 'interest' | 'rent' | 'payout' | 'rewards';
 
 /**
  * What a holding pays, or null for one that pays nothing. Gold pays nothing,

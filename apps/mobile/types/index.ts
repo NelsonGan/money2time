@@ -641,7 +641,7 @@ export const INVESTMENT_UNITS = ['share', 'coin', 'gram', 'ounce', 'unit', 'valu
 export type InvestmentUnit = (typeof INVESTMENT_UNITS)[number];
 
 export const PRICE_SOURCES = ['manual', 'auto'] as const;
-export type PriceSource = (typeof PRICE_SOURCES)[number];
+type PriceSource = (typeof PRICE_SOURCES)[number];
 
 /** What one unit of an asset was worth on a day, as the market-data Worker said. */
 export interface MarketPrice {
@@ -650,11 +650,8 @@ export interface MarketPrice {
   day: string;
   price: number;
   currency: string;
-  /** Who it came from, by the Worker's name for them. */
-  provider: string;
   /** When the provider saw it. */
   asOf: string;
-  updatedAt: string;
 }
 
 /** One thing an investment account owns. Its units and worth come from its entries. */

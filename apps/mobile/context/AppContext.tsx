@@ -926,8 +926,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   setInvestmentPrices: (prices: readonly InvestmentPriceInput[]) => void;
   /** What followed assets were worth each day; already part of `investmentEntries`. */
   marketPrices: MarketPrice[];
-  /** Fetches automatic prices now. Resolves to whether it could. */
-  refreshMarketPrices: () => Promise<boolean>;
+  /** Fetches automatic prices now. */
+  refreshMarketPrices: () => Promise<void>;
   /** Have a holding follow an asset's market price, or (null) have it typed again. */
   followMarketPrice: (holdingId: string, assetId: string | null) => void;
   /** Correct a recorded price, or move it to another day. */

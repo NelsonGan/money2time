@@ -12,7 +12,7 @@ const SAME_WITHIN = 0.15;
 /** A provider's clock can run a little ahead. */
 const CLOCK_SLACK_MS = 10 * 60_000;
 
-export type Verdict = 'use' | 'hold' | 'reject';
+type Verdict = 'use' | 'hold' | 'reject';
 
 export function judge(
   quote: ProviderQuote,

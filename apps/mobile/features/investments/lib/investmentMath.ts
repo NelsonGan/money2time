@@ -210,7 +210,7 @@ function replay<T extends PositionEntry>(
 }
 
 /** What one line of a history gained or lost, and as a share of what it cost. */
-export interface LineGain {
+interface LineGain {
   gain: number;
   ratio: number | null;
 }

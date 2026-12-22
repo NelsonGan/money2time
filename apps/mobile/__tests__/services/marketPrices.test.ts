@@ -28,10 +28,9 @@ const latest = {
       price: 344.12,
       currency: 'USD',
       asOf: NOW.getTime() - 60_000,
-      provider: 'coingecko',
       firstDay: '2026-12-01',
     },
-    'stock/broken': { price: 0, currency: 'USD', asOf: 1, provider: 'coingecko', firstDay: 'x' },
+    'stock/broken': { price: 0, currency: 'USD', asOf: 1, firstDay: 'x' },
   },
 };
 const fetchMock = jest.fn();

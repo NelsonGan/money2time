@@ -62,9 +62,7 @@ const market = (day: string, price: number, assetId = 'stock/apple'): MarketPric
   day,
   price,
   currency: 'USD',
-  provider: 'coingecko',
   asOf: `${day}T12:00:00.000Z`,
-  updatedAt: '',
 });
 const rates = { base: 'MYR', rates: { USD: 0.25 } } as unknown as RateTable;
 

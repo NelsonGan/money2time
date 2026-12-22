@@ -158,7 +158,7 @@ export async function holdPrice(
 export async function readLatest(db: D1Database): Promise<Record<string, LatestPrice>> {
   const { results } = await db
     .prepare(
-      `SELECT l.asset_id AS id, l.price, l.currency, l.as_of AS asOf, l.provider, a.unit,
+      `SELECT l.asset_id AS id, l.price, l.currency, l.as_of AS asOf,
          (SELECT MIN(day) FROM daily_prices d WHERE d.asset_id = l.asset_id) AS firstDay
        FROM latest_prices l JOIN assets a ON a.id = l.asset_id WHERE a.active = 1`,
     )
@@ -177,7 +177,7 @@ export async function readDaily(
     const ids = assetIds.slice(at, at + IN_LIST);
     const { results } = await db
       .prepare(
-        `SELECT asset_id AS assetId, day, price, currency, provider FROM daily_prices
+        `SELECT asset_id AS assetId, day, price, currency FROM daily_prices
          WHERE asset_id IN (${ids.map(() => '?').join(',')}) AND day BETWEEN ? AND ?
          ORDER BY asset_id, day`,
       )
@@ -246,7 +246,7 @@ export async function recordRun(db: D1Database, run: RunReport): Promise<void> {
   ]);
 }
 
-export interface HistoryJob {
+interface HistoryJob {
   assetId: string;
   provider: string;
   ref: string;

@@ -14,7 +14,7 @@ export function AutoPriceRow({
   onChange,
 }: {
   value: boolean;
-  detail?: string;
+  detail: string;
   onChange: (value: boolean) => void;
 }) {
   const themeColors = useThemeColors();
