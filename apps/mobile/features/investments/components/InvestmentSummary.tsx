@@ -79,7 +79,12 @@ export function InvestmentSummary({
                 <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
                   {money(balance)}
                 </Text>
-                {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
+                {hideBalances || gainRatio === null ? null : (
+                  // The pill holds to the top of its parent, so this centres it on the total.
+                  <View>
+                    <GainPill ratio={gainRatio} />
+                  </View>
+                )}
               </View>
             </>
           )}

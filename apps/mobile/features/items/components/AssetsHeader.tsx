@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
-import { headlineFontSize } from '~/features/items/lib/headlineFontSize';
+import { fitFontSize } from '~/features/items/lib/fitFontSize';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -41,6 +41,7 @@ const EYE: Record<AmountMask, { icon: LucideIcon; action: string }> = {
 const SIDE_WIDTH = 40;
 const SIDE_GAP = 10;
 const PAGE_PADDING = 20;
+const EYE_SIZE = 28;
 /** Kept clear on each side of the open Duo's fold, like the columns below. */
 const FOLD_INSET = 10;
 
@@ -76,10 +77,15 @@ export function AssetsHeader({
   // the left half and the tabs the right one.
   const split = onFold;
   const contentWidth = Math.min(frameWidth, maxWidth ?? frameWidth) - PAGE_PADDING * 2;
-  const figureWidth =
-    (split ? contentWidth / 2 - FOLD_INSET : contentWidth) -
-    (chrome ? (SIDE_WIDTH + SIDE_GAP) * 2 : 0) -
-    (timeValue ? 26 : 0);
+  const rowWidth = split ? contentWidth / 2 - FOLD_INSET : contentWidth;
+  const figureWidth = rowWidth - (chrome ? (SIDE_WIDTH + SIDE_GAP) * 2 : 0) - (timeValue ? 26 : 0);
+  // What the eye, the glyphs and the gaps leave for the line of detail.
+  const statsFontSize = fitFontSize(
+    stats.map(({ text }) => text).join(''),
+    rowWidth - EYE_SIZE - stats.length * 30,
+    13,
+    10,
+  );
   const color = negative ? themeColors.error : themeColors.text;
   const statColor = {
     success: themeColors.success,
@@ -102,7 +108,7 @@ export function AssetsHeader({
           variant="title"
           numberOfLines={1}
           className="shrink"
-          style={[styles.value, { color, fontSize: headlineFontSize(value, figureWidth) }]}
+          style={[styles.value, { color, fontSize: fitFontSize(value, figureWidth, 30, 15) }]}
         >
           {value}
         </Text>
@@ -151,7 +157,7 @@ export function AssetsHeader({
               variant="caption"
               numberOfLines={1}
               className="shrink"
-              style={{ color: statColor[tone] }}
+              style={{ color: statColor[tone], fontSize: statsFontSize }}
             >
               {text}
             </Text>
@@ -197,5 +203,5 @@ const styles = StyleSheet.create({
   // One line height at every size, so a long figure does not move the tabs.
   value: { lineHeight: 38 },
   statsRow: { minHeight: 28 },
-  eye: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  eye: { width: EYE_SIZE, height: EYE_SIZE, alignItems: 'center', justifyContent: 'center' },
 });
