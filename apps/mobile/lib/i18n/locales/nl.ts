@@ -77,7 +77,7 @@ const nl = {
     voice_unavailable_title: 'Spraakinvoer niet beschikbaar',
     voice_unavailable_message: 'Dit apparaat ondersteunt geen spraakinvoer.',
     over_account_limit_message:
-      'Je hebt {{active}} actieve rekeningen. Om gratis transacties toe te voegen, houd je maximaal {{count}} actieve rekeningen. Verwijder de extra rekeningen, of abonneer je op Pro. Andere acties blijven beschikbaar.',
+      'Je hebt {{active}} actieve rekeningen. Om gratis transacties toe te voegen, houd je maximaal {{count}} actieve rekeningen. Verwijder de extra rekeningen, of abonneer je op Pro. Andere acties blijven beschikbaar. Beleggingen en doelen tellen niet mee.',
     quick_title: 'Snelle invoer',
     quick_subtitle: 'Snel toevoegen met het toetsenblok',
     full_title: 'Volledige invoer',

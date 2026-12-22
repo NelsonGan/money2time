@@ -74,7 +74,7 @@ const zhHant = {
     voice_unavailable_title: '語音輸入不可用',
     voice_unavailable_message: '此裝置不支援語音輸入。',
     over_account_limit_message:
-      '你有 {{active}} 個活躍帳戶。免費新增交易時，活躍帳戶不能超過 {{count}} 個。移除多餘帳戶，或訂閱 Pro。其他操作仍可使用。',
+      '你有 {{active}} 個活躍帳戶。免費新增交易時，活躍帳戶不能超過 {{count}} 個。移除多餘帳戶，或訂閱 Pro。其他操作仍可使用。投資帳戶和目標不計入。',
     quick_title: '快速記帳',
     quick_subtitle: '用數字鍵盤快速新增',
     full_title: '完整記帳',

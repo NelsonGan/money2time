@@ -221,11 +221,10 @@ export const MEANINGFUL_ROWS: Readonly<Partial<Record<SyncTable, true | ((row: R
     budget_templates: true,
     tax_profiles: true,
     investment_holdings: true,
-    // A balance, a savings goal, a loan or an investment account; a starter
-    // account at zero is not.
+    // A balance, a savings goal or a loan; a starter account at zero is not,
+    // nor an investment account with nothing in it (its holdings count above).
     accounts: (row) =>
-      ['goal', 'loan', 'investment'].includes(String(row.type)) ||
-      Number(row.starting_balance ?? 0) !== 0,
+      ['goal', 'loan'].includes(String(row.type)) || Number(row.starting_balance ?? 0) !== 0,
     // Any ledger the user made; the default one is on every install.
     ledgers: (row) => row.id !== DEFAULT_LEDGER_ID,
   };

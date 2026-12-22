@@ -76,7 +76,7 @@ const nb = {
     voice_unavailable_title: 'Taleregistrering utilgjengelig',
     voice_unavailable_message: 'Denne enheten støtter ikke taleinndata.',
     over_account_limit_message:
-      'Du har {{active}} aktive kontoer. For å legge til transaksjoner gratis må du ha høyst {{count}} aktive kontoer. Fjern de ekstra, eller abonner på Pro. Andre handlinger er fortsatt tilgjengelige.',
+      'Du har {{active}} aktive kontoer. For å legge til transaksjoner gratis må du ha høyst {{count}} aktive kontoer. Fjern de ekstra, eller abonner på Pro. Andre handlinger er fortsatt tilgjengelige. Investeringer og mål teller ikke med.',
     quick_title: 'Hurtigregistrering',
     quick_subtitle: 'Legg til raskt med tastaturet',
     full_title: 'Full registrering',

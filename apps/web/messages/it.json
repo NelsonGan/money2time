@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Termini di utilizzo",
-    "lastUpdated": "Ultimo aggiornamento: 15 novembre 2026",
+    "lastUpdated": "Ultimo aggiornamento: 22 dicembre 2026",
     "privacyPolicyLabel": "Informativa sulla privacy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Piano Free",
             "lists": [
               [
-                "Fino a 5 conti",
+                "Fino a 6 conti",
+                "Fino a 3 conti di investimento",
                 "Fino a 9 categorie di spese/entrate",
                 "Fino a 5 regole per transazioni ricorrenti",
                 "Fino a 5 voci di paga oraria",

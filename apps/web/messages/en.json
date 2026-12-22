@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Terms of Use",
-    "lastUpdated": "Last updated: November 15, 2026",
+    "lastUpdated": "Last updated: December 22, 2026",
     "privacyPolicyLabel": "Privacy Policy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Free Plan",
             "lists": [
               [
-                "Up to 5 accounts",
+                "Up to 6 accounts",
+                "Up to 3 investment accounts",
                 "Up to 9 expense/income categories",
                 "Up to 5 recurring transaction rules",
                 "Up to 5 hourly rate entries",

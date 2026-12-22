@@ -76,7 +76,7 @@ const pl = {
     voice_unavailable_title: 'Wpis głosowy niedostępny',
     voice_unavailable_message: 'To urządzenie nie obsługuje wprowadzania głosowego.',
     over_account_limit_message:
-      'Masz {{active}} aktywnych kont. Aby bezpłatnie dodawać transakcje, zachowaj najwyżej {{count}} aktywnych kont. Usuń nadmiarowe konta albo wykup Pro. Inne działania pozostają dostępne.',
+      'Masz {{active}} aktywnych kont. Aby bezpłatnie dodawać transakcje, zachowaj najwyżej {{count}} aktywnych kont. Usuń nadmiarowe konta albo wykup Pro. Inne działania pozostają dostępne. Inwestycje i cele się nie liczą.',
     quick_title: 'Szybki wpis',
     quick_subtitle: 'Szybko dodawaj klawiaturą',
     full_title: 'Pełny wpis',

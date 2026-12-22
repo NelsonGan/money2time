@@ -77,7 +77,7 @@ const sv = {
     voice_unavailable_title: 'Röstinmatning ej tillgänglig',
     voice_unavailable_message: 'Den här enheten stöder inte röstinmatning.',
     over_account_limit_message:
-      'Du har {{active}} aktiva konton. För att lägga till transaktioner gratis behöver du högst {{count}} aktiva konton. Ta bort de extra, eller prenumerera på Pro. Andra åtgärder är fortfarande tillgängliga.',
+      'Du har {{active}} aktiva konton. För att lägga till transaktioner gratis behöver du högst {{count}} aktiva konton. Ta bort de extra, eller prenumerera på Pro. Andra åtgärder är fortfarande tillgängliga. Investeringar och mål räknas inte.',
     quick_title: 'Snabb inmatning',
     quick_subtitle: 'Lägg till snabbt med knappsatsen',
     full_title: 'Fullständig inmatning',

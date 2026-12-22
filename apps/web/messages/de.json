@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Nutzungsbedingungen",
-    "lastUpdated": "Letzte Aktualisierung: 15. November 2026",
+    "lastUpdated": "Letzte Aktualisierung: 22. Dezember 2026",
     "privacyPolicyLabel": "Datenschutzerklärung",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Kostenloser Tarif",
             "lists": [
               [
-                "Bis zu 5 Konten",
+                "Bis zu 6 Konten",
+                "Bis zu 3 Anlagekonten",
                 "Bis zu 9 Ausgaben-/Einnahmenkategorien",
                 "Bis zu 5 Regeln für wiederkehrende Transaktionen",
                 "Bis zu 5 Einträge für Stundenlöhne",

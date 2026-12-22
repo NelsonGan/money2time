@@ -94,6 +94,12 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const [starterAccountsSkipped, setStarterAccountsSkipped] = useState(false);
   const [investmentSelections, setInvestmentSelections] = useState<StarterSelection[]>([]);
   const [investmentsSkipped, setInvestmentsSkipped] = useState(false);
+  // A replay from Settings leaves the step out once there are investments.
+  const hasInvestments = accounts.some(({ type }) => type === 'investment');
+  const steps = useMemo(
+    () => STEP_ORDER.filter((id) => id !== 'investments' || !hasInvestments),
+    [hasInvestments],
+  );
   // Both steps open on the user's own country, which follows the currency
   // picked in basics until the flag picks another one.
   const [pickedStarterCountry, setPickedStarterCountry] = useState<string | null>(null);
@@ -120,11 +126,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   // The welcome page has no top bar, so the bar counts the steps after it.
-  const stepIndex = STEP_ORDER.indexOf(step);
+  const stepIndex = steps.indexOf(step);
   const goBack = useCallback(() => {
-    const previous = STEP_ORDER[STEP_ORDER.indexOf(step) - 1];
+    const previous = steps[steps.indexOf(step) - 1];
     if (previous) setStep(previous);
-  }, [step]);
+  }, [step, steps]);
 
   // Android's back button and back gesture go to the previous step, as the
   // chevron does; they used to close the app mid-setup. On the welcome page
@@ -238,7 +244,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             ? undefined
             : starterAccountSeeds(starterSelections, names),
         starterInvestments:
-          investmentsSkipped || accounts.length > 0
+          investmentsSkipped || hasInvestments
             ? undefined
             : starterAccountSeeds(investmentSelections, names, MAX_STARTER_INVESTMENTS),
       });
@@ -258,6 +264,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     accounts.length,
     categories.length,
     completeOnboarding,
+    hasInvestments,
     investmentSelections,
     investmentsSkipped,
     onComplete,
@@ -273,7 +280,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         {step === 'welcome' ? (
           <View className="h-12" />
         ) : (
-          <OnboardingTopBar step={stepIndex} total={STEP_ORDER.length - 1} onBack={goBack} />
+          <OnboardingTopBar step={stepIndex} total={steps.length - 1} onBack={goBack} />
         )}
 
         <Animated.View entering={FadeIn.duration(300)} className="flex-1" key={`step-${step}`}>
@@ -355,7 +362,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   account_country: starterCountry,
                   skipped: false,
                 });
-                leaveStarterStep('investments');
+                leaveStarterStep(hasInvestments ? 'automations' : 'investments');
               }}
               onSkip={() => {
                 setStarterAccountsSkipped(true);
@@ -365,7 +372,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   account_country: starterCountry,
                   skipped: true,
                 });
-                leaveStarterStep('investments');
+                leaveStarterStep(hasInvestments ? 'automations' : 'investments');
               }}
             />
           )}

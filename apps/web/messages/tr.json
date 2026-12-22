@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Kullanım Şartları",
-    "lastUpdated": "Son güncelleme: 15 Kasım 2026",
+    "lastUpdated": "Son güncelleme: 22 Aralık 2026",
     "privacyPolicyLabel": "Gizlilik Politikası",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Ücretsiz Plan",
             "lists": [
               [
-                "En fazla 5 hesap",
+                "En fazla 6 hesap",
+                "En fazla 3 yatırım hesabı",
                 "En fazla 9 gider/gelir kategorisi",
                 "En fazla 5 düzenli işlem kuralı",
                 "En fazla 5 saatlik ücret girişi",
