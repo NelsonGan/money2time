@@ -18,7 +18,12 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
-import { dateFromDayKeyLocal, formatShortDate, normalizeMoneyAmount } from '~/utils/formatters';
+import {
+  dateFromDayKeyLocal,
+  dayKeyFromDateLocal,
+  formatShortDate,
+  normalizeMoneyAmount,
+} from '~/utils/formatters';
 
 const HEIGHT = 240;
 /** Points this many days apart or more are told by month and year. */
@@ -94,9 +99,11 @@ export function WorthCard({
   const at = points.findIndex(({ day }) => day === picked);
   const selected = at >= 0 ? at : points.length - 1;
   const shown = points[selected]!;
-  // As the total card and the tooltip have it: worth less the money put in by that day.
+  // Worth less the money put in by that day: today, what the total card says.
   const gainOn = ({ worth, invested }: InsightPoint) => normalizeMoneyAmount(worth - invested);
   const gain = gainOn(shown);
+  const gainLabel = String(I18n.t('investments.gain'));
+  const isToday = shown.day === dayKeyFromDateLocal(new Date());
   // Over all there is, the two are the same.
   const showMade = made !== gainOn(points.at(-1)!);
   const stacked = byKind && kinds.length > 1;
@@ -119,7 +126,7 @@ export function WorthCard({
     >
       <View className="flex-row">
         <GainFigure
-          label={String(I18n.t('investments.gain'))}
+          label={isToday ? gainLabel : `${gainLabel} · ${buckets[selected]!.title}`}
           amount={gain}
           text={money(gain, currency, true)}
         />
@@ -127,7 +134,7 @@ export function WorthCard({
           <>
             <View className="mx-4 w-px bg-border/40" />
             <GainFigure
-              label={`${I18n.t('investments.gain')} · ${periodLabel}`}
+              label={`${gainLabel} · ${periodLabel}`}
               amount={made}
               text={money(made, currency, true)}
             />

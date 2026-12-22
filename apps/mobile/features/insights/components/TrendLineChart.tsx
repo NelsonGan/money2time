@@ -318,7 +318,7 @@ export const TrendLineChart = React.memo(
         setTimeout(() => canvasRef.current?.redraw(), delay),
       );
       return () => timers.forEach(clearTimeout);
-    }, [canvasRef, geometry, guide, selectedPoints]);
+    }, [canvasRef, geometry, gridColor, guide, labelColor, selectedPoints, surfaceColor]);
 
     // The gesture reads the latest data through a ref so the responder is built once.
     const latest = useRef({ buckets, series, plotWidth, selectedKey, onSelectKey });
