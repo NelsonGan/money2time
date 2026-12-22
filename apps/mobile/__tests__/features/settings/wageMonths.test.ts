@@ -1,9 +1,11 @@
 import {
   hasHourlyRate,
+  incomeByPeriod,
   latestWageEntry,
   rateChangePercent,
   sameWageConfig,
   wageConfigOf,
+  wageForMonth,
 } from '~/features/settings/lib/wageMonths';
 import type { MonthlyWageSettings } from '~/types';
 
@@ -70,5 +72,31 @@ describe('wageMonths', () => {
     expect(rateChangePercent(21.57, 21.64)).toBeNull();
     expect(rateChangePercent(20, undefined)).toBeNull();
     expect(rateChangePercent(20, 0)).toBeNull();
+  });
+
+  it('applies the closest earlier month, never a future one while there is a past one', () => {
+    const history = [
+      entry({ id: 'january', month: '2027-01' }),
+      entry({ id: 'august', month: '2026-08' }),
+      entry({ id: 'march', month: '2026-03' }),
+    ];
+    expect(wageForMonth(history, '2027-01')?.id).toBe('january');
+    expect(wageForMonth(history, '2026-12')?.id).toBe('august');
+    expect(wageForMonth(history, '2026-01')?.id).toBe('march');
+    expect(wageForMonth([], '2026-12')).toBeNull();
+  });
+
+  it('keeps the pay as entered, with a year of twelve months', () => {
+    expect(incomeByPeriod(entry({ wageType: 'monthly', wageAmount: 5000 }))).toMatchObject({
+      monthly: 5000,
+      yearly: 60000,
+    });
+    expect(incomeByPeriod(entry({ wageType: 'yearly', wageAmount: 66000 }))).toMatchObject({
+      monthly: 5500,
+      yearly: 66000,
+    });
+    const hourly = incomeByPeriod(entry({ wageType: 'hourly', wageAmount: 30 }));
+    expect(hourly.weekly).toBe(1200);
+    expect(hourly.monthly * 12).toBeCloseTo(hourly.yearly);
   });
 });

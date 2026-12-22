@@ -3,21 +3,19 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
-import { formatHours, WAGE_SUFFIX_KEY } from '~/features/settings/lib/wageMonths';
+import { formatHours, incomeByPeriod, WAGE_SUFFIX_KEY } from '~/features/settings/lib/wageMonths';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { MonthlyWageSettings } from '~/types';
 import { cn } from '~/utils';
 import { computeHourlyRates, formatCurrency } from '~/utils/formatters';
 
-const WEEKS_PER_MONTH = 4.33;
-const WEEKS_PER_YEAR = 52;
-
 interface HourlyValueSummaryProps {
   /** The wage the app converts today's amounts with. */
   wage: MonthlyWageSettings;
   currencySymbol: string;
-  onEdit: (wage: MonthlyWageSettings) => void;
+  /** Opens the pay for the current month. */
+  onEdit: () => void;
 }
 
 /**
@@ -25,11 +23,12 @@ interface HourlyValueSummaryProps {
  * pay and hours it comes from. Complete with a single saved month.
  */
 export function HourlyValueSummary({ wage, currencySymbol, onEdit }: HourlyValueSummaryProps) {
-  const { weeklyIncome, commuteHoursPerWeek } = computeHourlyRates(wage);
+  const { commuteHoursPerWeek } = computeHourlyRates(wage);
+  const { weekly, monthly, yearly } = incomeByPeriod(wage);
   const periods = [
-    { label: I18n.t('settings.hourly_period_weekly'), income: weeklyIncome },
-    { label: I18n.t('settings.hourly_period_monthly'), income: weeklyIncome * WEEKS_PER_MONTH },
-    { label: I18n.t('settings.hourly_period_yearly'), income: weeklyIncome * WEEKS_PER_YEAR },
+    { label: I18n.t('settings.hourly_period_weekly'), income: weekly },
+    { label: I18n.t('settings.hourly_period_monthly'), income: monthly },
+    { label: I18n.t('settings.hourly_period_yearly'), income: yearly },
   ];
   const details = [
     {
@@ -84,12 +83,7 @@ export function HourlyValueSummary({ wage, currencySymbol, onEdit }: HourlyValue
 
       <View className="overflow-hidden rounded-3xl border border-border/40 bg-card">
         {details.map((detail, index) => (
-          <DetailRow
-            key={detail.label}
-            {...detail}
-            first={index === 0}
-            onPress={() => onEdit(wage)}
-          />
+          <DetailRow key={detail.label} {...detail} first={index === 0} onPress={onEdit} />
         ))}
       </View>
     </View>

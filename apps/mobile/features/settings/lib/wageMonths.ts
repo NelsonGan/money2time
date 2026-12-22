@@ -83,3 +83,34 @@ export function rateChangePercent(rate: number, previousRate: number | undefined
   if (!previousRate || previousRate <= 0) return null;
   return Math.round(((rate - previousRate) / previousRate) * 100) || null;
 }
+
+/**
+ * The wage that applies in a month: its own entry, else the closest earlier
+ * one, else the oldest. The same rule dated amounts are converted by.
+ * `history` is newest first.
+ */
+export function wageForMonth(
+  history: MonthlyWageSettings[],
+  monthKey: string,
+): MonthlyWageSettings | null {
+  return history.find((item) => item.month <= monthKey) ?? history[history.length - 1] ?? null;
+}
+
+/**
+ * The same pay a week, month and year. The pay as entered stays exact and a
+ * year is twelve months, so the three agree with each other and with it.
+ */
+export function incomeByPeriod(config: WageConfig): {
+  weekly: number;
+  monthly: number;
+  yearly: number;
+} {
+  const weekly = computeHourlyRates(config).weeklyIncome;
+  const yearly =
+    config.wageType === 'yearly'
+      ? config.wageAmount
+      : config.wageType === 'monthly'
+        ? config.wageAmount * 12
+        : weekly * 52;
+  return { weekly, monthly: yearly / 12, yearly };
+}

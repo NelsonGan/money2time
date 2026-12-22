@@ -73,6 +73,7 @@ function HistoryRow({
   const rate = formatCurrency(wage.trueHourlyRate, currencySymbol);
   const perHour = I18n.t('settings.hourly_suffix_hourly');
   const pay = `${formatCurrency(wage.wageAmount, currencySymbol)}${I18n.t(WAGE_SUFFIX_KEY[wage.wageType])}`;
+  const hours = formatHours(wage.hoursWorkedPerWeek);
   const changeLabel = change === null ? null : `${change > 0 ? '+' : '−'}${Math.abs(change)}%`;
 
   return (
@@ -81,7 +82,7 @@ function HistoryRow({
         <Pressable
           onPress={() => onEdit(wage)}
           accessibilityRole="button"
-          accessibilityLabel={[month, `${rate}${perHour}`, changeLabel, pay]
+          accessibilityLabel={[month, `${rate}${perHour}`, changeLabel, pay, hours]
             .filter(Boolean)
             .join(', ')}
           className="flex-1 flex-row items-center gap-3 py-3 active:opacity-60"
@@ -90,8 +91,8 @@ function HistoryRow({
             <Text variant="bodyStrong" numberOfLines={1}>
               {month}
             </Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {`${pay} · ${formatHours(wage.hoursWorkedPerWeek)}`}
+            <Text variant="caption" tone="muted">
+              {`${pay} · ${hours}`}
             </Text>
           </View>
           <View className="items-end">

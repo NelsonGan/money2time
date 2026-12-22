@@ -22,6 +22,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { MonthlyWageSettings } from '~/types';
+import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
 
 interface HourlyValueScreenProps {
   onClose: () => void;
@@ -107,6 +108,16 @@ export function HourlyValueScreen({
     onOpenWageEditor();
   }, [checkLimit, monthlyWages.length, onOpenWageEditor]);
 
+  // An earlier month's pay still applying now is not edited in place: that
+  // would convert that month's amounts at the new pay. It starts this month's
+  // entry from it instead.
+  const handleEditCurrent = () => {
+    if (!currentMonthWage) return;
+    const currentMonth = financialMonthKeyForDate(new Date(), monthCycleOf(settings));
+    if (currentMonthWage.month < currentMonth) handleAddWageMonth();
+    else handleEditEntry(currentMonthWage);
+  };
+
   return (
     <SettingsPageLayout>
       <View style={styles.headerContainer}>
@@ -141,7 +152,7 @@ export function HourlyValueScreen({
             <HourlyValueSummary
               wage={currentMonthWage}
               currencySymbol={settings.currencySymbol}
-              onEdit={handleEditEntry}
+              onEdit={handleEditCurrent}
             />
             <HourlyValueHistory
               wages={monthlyWages}

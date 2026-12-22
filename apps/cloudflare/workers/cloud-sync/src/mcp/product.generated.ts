@@ -93,7 +93,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Read your true hourly rate",
-        "The big number at the top is what you actually earn per hour. Under it is the same income per week, month, and year, then the pay and hours it comes from. Tap any of them to change it."
+        "The big number at the top is what you actually earn per hour. Under it is the same income per week, month, and year, then the pay and hours it comes from. Tap the pay or the hours to change them."
       ],
       [
         "Enter what you earn",
