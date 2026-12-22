@@ -12,7 +12,7 @@ const FILE = path.resolve(
 export const PROVIDERS = ['onchain'];
 const COLUMNS = [
   ...['kind', 'symbol', 'name', 'currency', ...PROVIDERS, 'popular', 'id', 'aka'],
-  ...['domain', 'logo', 'commons', 'search', 'earns'],
+  ...['domain', 'logo', 'commons', 'image', 'search', 'earns'],
 ];
 // `earns` is for what is paid interest by itself: what it is, then how often it is
 // paid (features/investments/lib/interest.ts), such as `deposit:maturity`. The app

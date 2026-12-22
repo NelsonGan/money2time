@@ -11,6 +11,10 @@
 // A `commons` file name takes the official mark from Wikimedia Commons instead,
 // for the few that search does not know.
 //
+// An `image` is where else an official mark is: `app:my/1456333347` for the icon of
+// an App Store app (country, then its id), or the address of a picture. Either can
+// end in the part of it to keep, ` @left,top,width,height` as shares of its size.
+//
 // Coins without a `domain` come from the MIT-licensed @web3icons/core package. It is not a
 // dependency: `npm pack @web3icons/core`, unpack it anywhere, and pass its
 // `dist/svgs/tokens/background` folder as --tokens. Toncoin is only under
@@ -84,16 +88,53 @@ async function commonsLogo(asset) {
     { headers: { 'User-Agent': 'logo-fetch/1.0' }, signal: AbortSignal.timeout(20_000) },
   );
   if (!response.ok) throw new Error(`Commons ${response.status}`);
-  const image = await sharp(Buffer.from(await response.arrayBuffer()))
-    .trim()
-    .toBuffer();
-  // Room around it: these come cut to their edges.
+  return padded(Buffer.from(await response.arrayBuffer()));
+}
+
+/** With room around it: these come cut to their edges. */
+async function padded(source) {
+  const image = await sharp(source).trim().toBuffer();
   const pad = 40;
   return sharp(image)
     .resize(512 - pad * 2, 512 - pad * 2, { fit: 'contain', background: '#ffffff00' })
     .extend({ top: pad, bottom: pad, left: pad, right: pad, background: '#ffffff00' })
     .png()
     .toBuffer();
+}
+
+async function pictureLogo(asset) {
+  const [address, part] = asset.image.split(' @');
+  const app = address.match(/^app:([a-z]{2})\/(\d+)$/);
+  let url = address;
+  if (app) {
+    const response = await get(`https://itunes.apple.com/lookup?country=${app[1]}&id=${app[2]}`);
+    if (!response.ok) throw new Error(`App Store ${response.status}`);
+    url = (await response.json()).results[0]?.artworkUrl512;
+    if (!url) throw new Error('no such app');
+  }
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'logo-fetch/1.0' },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error(`picture ${response.status}`);
+  let image = await sharp(Buffer.from(await response.arrayBuffer()), { density: 300 })
+    .png()
+    .toBuffer();
+  if (part) {
+    const { width, height } = await sharp(image).metadata();
+    const [left, top, wide, high] = part.split(',').map(Number);
+    image = await sharp(image)
+      .extract({
+        left: Math.round(left * width),
+        top: Math.round(top * height),
+        width: Math.round(wide * width),
+        height: Math.round(high * height),
+      })
+      .png()
+      .toBuffer();
+  }
+  // An app's icon already fills its tile.
+  return app ? image : padded(image);
 }
 
 async function coinLogo(asset) {
@@ -109,15 +150,17 @@ const assets = await readAssets();
 const failed = [];
 for (const asset of assets) {
   if (asset.logo || (only && asset.id !== only)) continue;
-  if (asset.kind !== 'crypto' && !asset.domain && !asset.commons) continue;
+  if (asset.kind !== 'crypto' && !asset.domain && !asset.commons && !asset.image) continue;
   const file = path.join(OUT, `${asset.id}.png`);
   if (!force && existsSync(file)) continue;
   try {
-    const source = asset.commons
-      ? await commonsLogo(asset)
-      : asset.domain
-        ? await companyLogo(asset)
-        : await coinLogo(asset);
+    const source = asset.image
+      ? await pictureLogo(asset)
+      : asset.commons
+        ? await commonsLogo(asset)
+        : asset.domain
+          ? await companyLogo(asset)
+          : await coinLogo(asset);
     await fs.mkdir(path.dirname(file), { recursive: true });
     await sharp(source, { density: 300 })
       // On white, or a dark mark on a transparent tile vanishes in dark mode.
@@ -129,6 +172,6 @@ for (const asset of assets) {
   } catch (error) {
     failed.push(`${asset.id}: ${error.message}`);
   }
-  if (asset.domain || asset.commons) await sleep(400);
+  if (asset.domain || asset.commons || asset.image) await sleep(400);
 }
 if (failed.length) console.log(`\n${failed.length} missing:\n  ${failed.join('\n  ')}`);

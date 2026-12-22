@@ -31,6 +31,32 @@ describe('investment asset catalogue', () => {
     expect(existsSync(path.join(LOGOS, 'metal/gold.png'))).toBe(true);
   });
 
+  it('has a logo for everything but what no one brand stands for', () => {
+    const without = INVESTMENT_ASSETS.filter((asset) => !asset.logoId).map((asset) => asset.id);
+    expect(without.sort()).toEqual([
+      'bond/sukuk',
+      'retirement/401-k',
+      'retirement/403-b',
+      'retirement/fhsa',
+      'retirement/hsa',
+      'retirement/lifetime-isa',
+      'retirement/ppf',
+      'retirement/roth-ira',
+      'retirement/rrsp',
+      'retirement/sipp',
+      'retirement/srs',
+      'retirement/stocks-and-shares-isa',
+      'retirement/superannuation',
+      'retirement/tfsa',
+      'retirement/traditional-ira',
+      'savings/fixed-deposit',
+      'savings/high-yield-savings',
+      'savings/lep-livret-depargne-populaire',
+      'savings/livret-a',
+      'savings/money-market-fund',
+    ]);
+  });
+
   it('finds by ticker first, then by name', () => {
     const names = (query: string) => searchInvestmentAssets(query).map((asset) => asset.name);
     expect(names('btc')[0]).toBe('Bitcoin');
