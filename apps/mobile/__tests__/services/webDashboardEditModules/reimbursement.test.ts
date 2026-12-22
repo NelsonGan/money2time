@@ -52,6 +52,7 @@ function lookup(
     accountGroups: [],
     categories: [],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR'],

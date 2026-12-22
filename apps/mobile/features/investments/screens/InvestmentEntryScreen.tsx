@@ -14,7 +14,7 @@ import type {
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
-import { contributionAfter } from '~/features/investments/lib/contributions';
+import { contributionAfter, countRepeating } from '~/features/investments/lib/contributions';
 import {
   decimalInputValue,
   formatQuantity,
@@ -216,8 +216,7 @@ function EntryForm({
       const units = byValue ? typedAmount : typedQuantity;
       if (units === null) return;
       // Counted with the recurring entries it is one of.
-      const repeating =
-        recurringRules.length + investmentHoldings.filter((other) => other.contribution).length;
+      const repeating = countRepeating(recurringRules, investmentHoldings);
       if (repeat && !checkLimit('recurring', repeating)) return;
       saveInvestmentTrade(
         holding.id,

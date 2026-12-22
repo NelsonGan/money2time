@@ -98,6 +98,7 @@ function lookup(patch: Partial<EditLookup> = {}): EditLookup {
     ],
     categories: [category('food'), category('bills'), category('car-loan', { parentId: 'bills' })],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR', 'USD'],

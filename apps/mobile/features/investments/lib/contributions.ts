@@ -1,5 +1,11 @@
-import type { Account, InvestmentContribution, InvestmentHolding, RateTable } from '~/types';
-import { resolveRate } from '~/utils/currency';
+import type {
+  Account,
+  InvestmentContribution,
+  InvestmentHolding,
+  RateTable,
+  RecurringTransactionRule,
+} from '~/types';
+import { convert, resolveRate } from '~/utils/currency';
 import { nextRunAfter, type RepeatingPattern, runDayOf } from '~/utils/recurringRules';
 
 import { convertToday, type InvestmentTradeDraft, planTradeMoney } from './tradeMoney';
@@ -34,6 +40,14 @@ export function dueContributions(
   return { days, nextDate: next };
 }
 
+/** What counts toward the free limit on recurring entries: the rules, and these. */
+export function countRepeating(
+  rules: readonly RecurringTransactionRule[],
+  holdings: readonly Pick<InvestmentHolding, 'contribution'>[],
+): number {
+  return rules.length + holdings.filter(({ contribution }) => contribution).length;
+}
+
 type Money = Pick<Account, 'id' | 'currency'>;
 
 /** The purchase one contribution makes; null while a currency in it has no rate. */
@@ -65,7 +79,7 @@ export function contributionTrade(
     currency,
     account,
     moneyAccount,
-    (value, from, to) => value * (resolveRate(from, to, rateTable) ?? 1),
+    (value, from, to) => convert(value, from, to, rateTable).value,
   );
   return { ...draft, ...planTradeMoney(draft, account, moneyAccount, into) };
 }

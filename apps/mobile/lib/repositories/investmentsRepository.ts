@@ -161,6 +161,15 @@ class InvestmentsRepository {
       .run();
   }
 
+  /** Stops what an account pays into holdings by itself, when it is deleted. */
+  stopContributionsFrom(accountId: string) {
+    for (const holding of this.listHoldings()) {
+      if (holding.contribution?.moneyAccountId === accountId) {
+        this.setContribution(holding.id, null);
+      }
+    }
+  }
+
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
   deleteHolding(id: string) {
     getSQLite().withTransactionSync(() => {

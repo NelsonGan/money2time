@@ -90,6 +90,7 @@ function ContributionForm({
   };
 
   const handleStop = () => {
+    void triggerHaptic('warning');
     Alert.alert(I18n.t('investments.stop_contribution'), undefined, [
       { text: I18n.t('common.cancel'), style: 'cancel' },
       {

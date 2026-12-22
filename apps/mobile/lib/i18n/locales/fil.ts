@@ -2663,7 +2663,7 @@ const fil = {
     delete_entry_title: 'Burahin ang entry na ito?',
     delete_entry_transfer: 'Mabubura rin ang transfer na ginawa kasama nito.',
     reinvested: 'Muling ininvest',
-    kept_in: 'Naiwan sa {{name}}',
+    kept_in: 'Nananatili sa {{name}}',
     next_contribution: 'Susunod na hulog',
     stop_contribution: 'Ihinto ang awtomatikong pagdaragdag nito?',
     free_units: 'Libreng unit',

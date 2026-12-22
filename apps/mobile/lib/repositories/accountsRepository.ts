@@ -1,6 +1,6 @@
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 
-import { leavingWith } from '~/features/investments/lib/investmentMath';
+import { holdingPosition, leavingWith } from '~/features/investments/lib/investmentMath';
 import {
   accrueReducingBalance,
   loanAccrualRatePercent,
@@ -174,7 +174,7 @@ class AccountsRepository {
    * Takes units from one holding to another, with what they cost and had paid
    * out: into a holding already there, a new one in an account, or an account
    * made for them. A single investment left with nothing (`emptied`) is
-   * archived. `price` is what a unit is worth, when the other side needs it.
+   * archived, and money added by itself goes on where everything went. `price` is what a unit is worth, when the other side needs it.
    */
   moveInvestment(
     from: { holdingId: string; quantity: number; date: string; emptied?: string },
@@ -196,7 +196,7 @@ class AccountsRepository {
           : typeof into.account !== 'string' || this.getById(into.account) !== null;
       const along =
         source && leavingWith(source, investmentsRepository.listEntries([source]), from.quantity);
-      if (!along || !found) throw new Error(I18n.t('errors.generic_operation_failed'));
+      if (!source || !along || !found) throw new Error(I18n.t('errors.generic_operation_failed'));
 
       const recordedAt = nowIso();
       const { date, quantity } = from;
@@ -213,7 +213,9 @@ class AccountsRepository {
         { ...line, quantity: -quantity },
         recordedAt,
       );
+      let reached: string;
       if ('holdingId' in into) {
+        reached = into.holdingId;
         investmentsRepository.insertEntry(into.holdingId, { ...line, quantity }, recordedAt);
         if (into.price !== null) {
           const price = { type: 'price' as const, date, price: into.price, moveId };
@@ -221,7 +223,7 @@ class AccountsRepository {
         }
       } else {
         const solo = typeof into.account !== 'string';
-        investmentsRepository.insertHolding(
+        reached = investmentsRepository.insertHolding(
           {
             ...into.holding,
             ...(solo ? { logoId: null } : {}),
@@ -236,19 +238,32 @@ class AccountsRepository {
           },
         );
       }
+      const left = holdingPosition(source, investmentsRepository.listEntries([source])).quantity;
+      if (source.contribution && left <= 0) {
+        investmentsRepository.setContribution(source.id, null);
+        // One already there keeps its own.
+        if (!holdings.find(({ id }) => id === reached)?.contribution) {
+          investmentsRepository.setContribution(reached, source.contribution);
+        }
+      }
       if (from.emptied) this.update(from.emptied, { archivedAt: recordedAt });
     });
   }
 
   /**
    * Takes a move back: everything it wrote goes, a holding that only it brought
-   * units to goes with it, and a single investment it emptied is back in use.
+   * units to goes with it, and a single investment it emptied is back in use,
+   * with the money that was added to it by itself.
    */
   undoInvestmentMove(moveId: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
       const sqlite = getSQLite();
       const lines = investmentsRepository.moveLines(moveId);
+      const holdings = investmentsRepository.listHoldings();
+      const left = holdings.find(({ id }) =>
+        lines.some((line) => line.quantity < 0 && line.holdingId === id),
+      );
       for (const line of lines) investmentsRepository.updateEntry(line.id, { deletedAt: now }, now);
       for (const line of lines) {
         if (line.type !== 'move') continue;
@@ -269,6 +284,10 @@ class AccountsRepository {
             [now, holding.account_id, line.createdAt],
           );
         } else if (holding.lines === 0) {
+          const contribution = holdings.find(({ id }) => id === line.holdingId)?.contribution;
+          if (left && !left.contribution && contribution) {
+            investmentsRepository.setContribution(left.id, contribution);
+          }
           if (holding.solo) this.softDelete(holding.account_id);
           else investmentsRepository.retireHolding(line.holdingId, now);
           continue;
@@ -326,6 +345,7 @@ class AccountsRepository {
       .where(and(eq(accountsTable.id, id), isNull(accountsTable.deletedAt)))
       .run();
     investmentsRepository.softDeleteByAccountId(id);
+    investmentsRepository.stopContributionsFrom(id);
 
     // A live transfer to or from this account takes its fee with it, even
     // when the fee was charged to the transfer's other account

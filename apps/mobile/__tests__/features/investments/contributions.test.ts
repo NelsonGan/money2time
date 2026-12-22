@@ -9,6 +9,23 @@ const money = { amount: 500, moneyAccountId: null };
 const monthly = { pattern: 'monthly', interval: 1 } as const;
 
 describe('money an investment is given by itself', () => {
+  it('moves whole cents between currencies, so no cash is left behind', () => {
+    const table = buildRateTable('MYR', [
+      { baseCurrency: 'MYR', quoteCurrency: 'USD', rate: 1 / 4.43275 },
+    ] as never);
+    const paid = contributionTrade(
+      { currency: 'USD' },
+      { id: 'savings', currency: 'MYR' },
+      { id: 'bank', currency: 'MYR' },
+      100,
+      '2026-12-01',
+      table,
+    )!;
+    expect(paid.transfer!.amount).toBe(Math.round(paid.transfer!.amount * 100) / 100);
+    expect(paid.transfer!.amount).toBeCloseTo(443.28, 1);
+    expect(paid.cashAmount).toBe(-paid.transfer!.amount);
+  });
+
   it('goes on from the first, keeping its day after a shorter month', () => {
     const contribution = contributionAfter('2026-01-31', monthly, money)!;
     expect(contribution).toEqual({ ...money, ...monthly, anchorDay: 31, nextDate: '2026-02-28' });

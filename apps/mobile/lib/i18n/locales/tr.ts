@@ -2646,7 +2646,7 @@ const tr = {
     reinvested: 'Yeniden yatırıldı',
     kept_in: '{{name}} içinde kalır',
     next_contribution: 'Sonraki katkı',
-    stop_contribution: 'Bunu otomatik eklemeyi durdur?',
+    stop_contribution: 'Otomatik ekleme durdurulsun mu?',
     free_units: 'Ücretsiz birimler',
     got_free: '{{quantity}} ücretsiz alındı',
     split: 'Hisse bölünmesi',

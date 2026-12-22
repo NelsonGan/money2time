@@ -113,15 +113,20 @@ function addOnce(
   if (transfer && transactionId) {
     // Its other half can have arrived from another phone first.
     const paid = db
-      .select({ id: transactionsTable.id })
+      .select({ deletedAt: transactionsTable.deletedAt })
       .from(transactionsTable)
       .where(eq(transactionsTable.id, transactionId))
       .get();
+    // Deleted there: that day's was made and taken back.
+    if (paid?.deletedAt) return;
     if (!paid) {
       transactionsRepository.createWithId(transactionId, {
         ...transfer,
         type: 'transfer',
         date: trade.date,
+        // Nobody's own, so every phone of a shared ledger writes the same row.
+        createdBy: null,
+        memberId: null,
       });
     }
   }

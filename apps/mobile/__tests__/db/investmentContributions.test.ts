@@ -150,6 +150,70 @@ it('stops when an account of it is archived or deleted', () => {
   expect(saved()).toBeNull();
 });
 
+it('stops at once when the account that pays is deleted', () => {
+  repeat({ moneyAccountId: bank });
+  accountsRepository.softDelete(bank);
+  expect(saved()).toBeNull();
+});
+
+it('does not come back from a transfer whose delete arrived first', () => {
+  repeat({ moneyAccountId: bank });
+  run('2026-10-25');
+  const id = contributionEntryId(epf, '2026-10-25');
+  investmentsRepository.deleteEntry(id);
+  app.db.runSync('DELETE FROM investment_entries WHERE id = ?', [id]);
+  repeat({ moneyAccountId: bank });
+  run('2026-10-25');
+  expect(entries()).toHaveLength(1);
+  expect(investmentsRepository.cashDelta(savings)).toBe(0);
+});
+
+describe('moved to another account', () => {
+  const holding = {
+    kind: 'retirement',
+    name: 'EPF',
+    symbol: null,
+    logoId: null,
+    unit: 'value',
+    currency: 'MYR',
+    assetId: null,
+    priceSource: 'manual',
+  } as const;
+  const move = (quantity: number) => {
+    const account = accountsRepository.create({
+      name: 'Other',
+      type: 'investment',
+      currency: 'MYR',
+      includeInTotals: true,
+      startingBalance: 0,
+    });
+    accountsRepository.moveInvestment(
+      { holdingId: epf, quantity, date: '2026-10-01' },
+      { account, holding, price: null },
+    );
+    const at = (id: string) =>
+      investmentsRepository.listHoldings().find(({ accountId }) => accountId === id);
+    return { from: () => at(savings), to: () => at(account) };
+  };
+
+  it('goes on where all of it went, and back when the move is undone', () => {
+    repeat();
+    const { from, to } = move(1000);
+    expect(from()?.contribution).toBeNull();
+    expect(to()?.contribution).toMatchObject({ amount: 100, nextDate: '2026-10-25' });
+    accountsRepository.undoInvestmentMove(entries().find(({ type }) => type === 'move')!.moveId!);
+    expect(to()).toBeUndefined();
+    expect(from()?.contribution).toMatchObject({ amount: 100, nextDate: '2026-10-25' });
+  });
+
+  it('stays while some of it does', () => {
+    repeat();
+    const { from, to } = move(400);
+    expect(from()?.contribution).toMatchObject({ amount: 100 });
+    expect(to()?.contribution).toBeNull();
+  });
+});
+
 it('waits, still due, for an account that has not arrived and for a rate', () => {
   repeat({ moneyAccountId: 'on-another-phone' });
   expect(run('2026-12-22')).toBe(false);

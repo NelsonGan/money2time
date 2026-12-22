@@ -62,6 +62,7 @@ function lookup(albums: Album[], isPro = false, sharedAlbumIds: string[] = []): 
     accountGroups: [],
     categories: [],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR'],
