@@ -1,3 +1,4 @@
+import { RefreshCw } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,6 +33,7 @@ import {
 } from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
+import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { convert } from '~/utils/currency';
@@ -49,6 +51,7 @@ export function UpdatePricesScreen({
   onClose: () => void;
 }) {
   const { settings, isLoading, rateTable, setInvestmentPrices } = useApp();
+  const themeColors = useThemeColors();
   const investmentMoney = useInvestmentMoney();
   const accounts = useInvestmentAccounts();
   const view = accountId ? (accounts.get(accountId) ?? null) : null;
@@ -58,7 +61,7 @@ export function UpdatePricesScreen({
   const form = useFormValidation();
   const today = dayKeyFromDateLocal(new Date());
   const [date, setDate] = useState(today);
-  // What the market prices is not typed. As it stood on that day, prices included, so an old day compares with itself.
+  // As it stood on that day, prices included, so an old day compares with itself.
   const held = useMemo(
     () =>
       (view ? [view] : [...accounts.values()].filter(({ account }) => !isAccountArchived(account)))
@@ -70,7 +73,9 @@ export function UpdatePricesScreen({
               ...item,
               position: holdingPosition(item.holding, item.entries, date),
             }))
-            .filter(({ live, position }) => !live && position.quantity > 0)
+            .filter(({ position }) => position.quantity > 0)
+            // What the market prices is shown last, and not typed.
+            .sort((a, b) => Number(a.live) - Number(b.live))
             .map((item, index) => ({
               ...item,
               heading: !view && !solo && index === 0 ? account.name : null,
@@ -78,6 +83,7 @@ export function UpdatePricesScreen({
         ),
     [accounts, date, view],
   );
+  const automatic = held.filter(({ live }) => live);
   const missing = accountId !== undefined && view === null;
   useDismissWhenMissing(missing && !isLoading, onClose);
   if (missing) return null;
@@ -162,58 +168,84 @@ export function UpdatePricesScreen({
       >
         <View className="gap-5">
           <PastDateField value={date} onChange={setDate} />
-          {held.map((item) => {
-            const { holding, position } = item;
-            const byValue = holding.unit === 'value';
-            const error = form.errorFor(errors[holding.id]);
-            return (
-              <React.Fragment key={holding.id}>
-                {item.heading ? (
-                  <Text variant="label" tone="muted" className="-mb-1.5 px-1" numberOfLines={1}>
-                    {item.heading}
-                  </Text>
-                ) : null}
-                <View className="flex-row items-start gap-2.5">
-                  <InvestmentLogo logoId={holding.logoId} kind={holding.kind} size={42} />
-                  <View className="min-w-0 flex-1 pt-0.5">
-                    <Text variant="bodyStrong" numberOfLines={1}>
+          {held
+            .filter(({ live }) => !live)
+            .map((item) => {
+              const { holding, position } = item;
+              const byValue = holding.unit === 'value';
+              const error = form.errorFor(errors[holding.id]);
+              return (
+                <React.Fragment key={holding.id}>
+                  {item.heading ? (
+                    <Text variant="label" tone="muted" className="-mb-1.5 px-1" numberOfLines={1}>
+                      {item.heading}
+                    </Text>
+                  ) : null}
+                  <View className="flex-row items-start gap-2.5">
+                    <InvestmentLogo logoId={holding.logoId} kind={holding.kind} size={42} />
+                    <View className="min-w-0 flex-1 pt-0.5">
+                      <Text variant="bodyStrong" numberOfLines={1}>
+                        {holding.name}
+                      </Text>
+                      <Text variant="caption" tone="muted" numberOfLines={1}>
+                        {position.priceDate
+                          ? formatPastDay(position.priceDate, settings.locale)
+                          : null}
+                        {byValue ? '' : ` · ${formatUnitPrice(position.price, holding.currency)}`}
+                      </Text>
+                    </View>
+                    <View className="w-[156px]">
+                      <PriceInput
+                        ref={form.field(holding.id)}
+                        currency={currencies[holding.id] ?? holding.currency}
+                        onCurrencyChange={(currency) =>
+                          setCurrencies((current) => ({ ...current, [holding.id]: currency }))
+                        }
+                        holdingCurrency={holding.currency}
+                        value={typed[holding.id] ?? ''}
+                        onChangeText={(text) =>
+                          setTyped((current) => ({ ...current, [holding.id]: text }))
+                        }
+                        known={byValue ? position.value : position.price}
+                        invalid={!!error}
+                        accessibilityLabel={`${holding.name}, ${I18n.t(
+                          byValue ? 'investments.worth_then' : 'investments.price_then',
+                        )}`}
+                      />
+                    </View>
+                  </View>
+                  {error ? (
+                    <Text variant="caption" className="-mt-2 text-right text-destructive">
+                      {error}
+                    </Text>
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
+          {automatic.length > 0 ? (
+            <View>
+              <Text variant="label" tone="muted" className="mb-2 px-1">
+                {I18n.t('investments.auto_prices')}
+              </Text>
+              <View className="rounded-[20px] border border-border/40 bg-card">
+                {automatic.map(({ holding, position }, index) => (
+                  <View
+                    key={holding.id}
+                    className={`flex-row items-center gap-3 px-3.5 py-3 ${index > 0 ? 'border-t border-border/30' : ''}`}
+                  >
+                    <InvestmentLogo logoId={holding.logoId} kind={holding.kind} size={32} />
+                    <Text variant="body" className="min-w-0 flex-1" numberOfLines={1}>
                       {holding.name}
                     </Text>
-                    <Text variant="caption" tone="muted" numberOfLines={1}>
-                      {position.priceDate
-                        ? formatPastDay(position.priceDate, settings.locale)
-                        : null}
-                      {byValue ? '' : ` · ${formatUnitPrice(position.price, holding.currency)}`}
+                    <Text variant="mono" tone="muted">
+                      {formatUnitPrice(position.price, holding.currency)}
                     </Text>
+                    <RefreshCw size={12} strokeWidth={2.5} color={themeColors.textMuted} />
                   </View>
-                  <View className="w-[156px]">
-                    <PriceInput
-                      ref={form.field(holding.id)}
-                      currency={currencies[holding.id] ?? holding.currency}
-                      onCurrencyChange={(currency) =>
-                        setCurrencies((current) => ({ ...current, [holding.id]: currency }))
-                      }
-                      holdingCurrency={holding.currency}
-                      value={typed[holding.id] ?? ''}
-                      onChangeText={(text) =>
-                        setTyped((current) => ({ ...current, [holding.id]: text }))
-                      }
-                      known={byValue ? position.value : position.price}
-                      invalid={!!error}
-                      accessibilityLabel={`${holding.name}, ${I18n.t(
-                        byValue ? 'investments.worth_then' : 'investments.price_then',
-                      )}`}
-                    />
-                  </View>
-                </View>
-                {error ? (
-                  <Text variant="caption" className="-mt-2 text-right text-destructive">
-                    {error}
-                  </Text>
-                ) : null}
-              </React.Fragment>
-            );
-          })}
+                ))}
+              </View>
+            </View>
+          ) : null}
         </View>
       </FormScrollView>
       <KeyboardFooter>

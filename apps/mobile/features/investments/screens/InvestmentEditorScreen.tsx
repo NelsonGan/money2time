@@ -26,7 +26,12 @@ import {
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
 import { useMarketSnapshot } from '~/features/investments/hooks/useMarketPrices';
-import { assetToFollow, marketPriceFor } from '~/features/investments/lib/autoPrice';
+import {
+  assetAfterEdit,
+  assetToFollow,
+  followsMarket,
+  marketPriceFor,
+} from '~/features/investments/lib/autoPrice';
 import {
   decimalInputValue,
   formatPriceTime,
@@ -100,6 +105,7 @@ function EditorForm({
     rateTable,
     addInvestment,
     updateInvestment,
+    followMarketPrice,
     deleteInvestment,
   } = useApp();
   const { checkLimit } = useProGate();
@@ -120,6 +126,7 @@ function EditorForm({
   );
   const [currency, setCurrency] = useState(() => {
     // The market's own currency, unless there is no rate to bring it home with.
+    if (holding) return holding.currency;
     const usual = asset?.currency ?? accountCurrency;
     return resolveRate(usual, accountCurrency, rateTable) === null ? accountCurrency : usual;
   });
@@ -139,12 +146,19 @@ function EditorForm({
 
   // Its price can come from the market: on for one picked from the list, offered
   // for one typed in with a ticker that is on it.
-  const followable = holding
-    ? null
-    : assetToFollow({ kind, unit, symbol, assetId: asset?.id ?? null });
-  const quote = useMarketSnapshot(!holding && !byValue)?.prices[followable?.id ?? ''];
+  const followable = assetToFollow({
+    kind,
+    unit,
+    symbol,
+    assetId: holding ? assetAfterEdit(holding, { kind, symbol }) : (asset?.id ?? null),
+  });
+  const followed = holding && followsMarket(holding) ? holding.assetId : null;
+  const quote = useMarketSnapshot(!byValue)?.prices[followable?.id ?? ''];
   const marketPrice = quote ? marketPriceFor({ kind, unit, currency }, quote, rateTable) : null;
-  const follows = marketPrice !== null && (autoPrice ?? !!asset);
+  const wantsAuto =
+    followable !== null &&
+    (autoPrice ?? (holding ? followable.id === followed : followable.id === asset?.id));
+  const follows = marketPrice !== null && wantsAuto;
 
   const typedQuantity = parseDecimal(quantity);
   // To the cent, as it is shown: left alone, it is what this cost.
@@ -187,6 +201,8 @@ function EditorForm({
     };
     if (holding) {
       updateInvestment(holding.id, details);
+      if (wantsAuto && followable.id !== followed) followMarketPrice(holding.id, followable.id);
+      if (!wantsAuto && followable && followed) followMarketPrice(holding.id, null);
       onClose();
       return;
     }
@@ -203,7 +219,7 @@ function EditorForm({
         currency,
         assetId: followable?.id ?? asset?.id ?? null,
         // Offline there is no price yet: it is typed now, and followed from the next one.
-        priceSource: (autoPrice ?? !!asset) && followable ? 'auto' : 'manual',
+        priceSource: wantsAuto ? 'auto' : 'manual',
       },
       account ? { accountId: account.id } : { accountId: null, accountGroup },
       { ...trade, type: 'buy', date, fee: 0, currency, moneyAccountId },
@@ -234,6 +250,23 @@ function EditorForm({
   };
 
   const currencySymbol = currencySymbolForCode(currency);
+  // Adding, it waits for a price to show; one already followed can always be let go.
+  const autoRow =
+    followable && (marketPrice !== null || followed === followable.id) ? (
+      <AutoPriceRow
+        value={wantsAuto}
+        onChange={setAutoPrice}
+        detail={[
+          ...(asset || followable.id === holding?.assetId ? [] : [followable.name]),
+          ...(quote && marketPrice !== null
+            ? [
+                formatUnitPrice(marketPrice, currency),
+                formatPriceTime(new Date(quote.asOf).toISOString(), settings.locale),
+              ]
+            : []),
+        ].join(' · ')}
+      />
+    ) : null;
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <SettingsHeader
@@ -310,7 +343,9 @@ function EditorForm({
             </>
           ) : null}
 
-          {holding ? null : (
+          {holding ? (
+            autoRow
+          ) : (
             <>
               {units.length > 1 ? (
                 <View>
@@ -387,17 +422,7 @@ function EditorForm({
                   </Pressable>
                 </View>
               </View>
-              {followable && quote && marketPrice !== null ? (
-                <AutoPriceRow
-                  value={follows}
-                  onChange={setAutoPrice}
-                  detail={[
-                    ...(asset ? [] : [followable.name]),
-                    formatUnitPrice(marketPrice, currency),
-                    formatPriceTime(new Date(quote.asOf).toISOString(), settings.locale),
-                  ].join(' · ')}
-                />
-              ) : null}
+              {autoRow}
               {byValue || follows ? null : (
                 <Input
                   ref={form.field('worth')}

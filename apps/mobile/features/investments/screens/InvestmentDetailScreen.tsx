@@ -25,7 +25,6 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { ActionCircles, type CircleAction } from '~/features/investments/components/ActionCircles';
-import { AutoPriceChip, AutoPriceSheet } from '~/features/investments/components/AutoPriceSheet';
 import { CashRow } from '~/features/investments/components/CashRow';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
@@ -40,7 +39,7 @@ import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
-import { assetToFollow, isJoinedPrice } from '~/features/investments/lib/autoPrice';
+import { isJoinedPrice } from '~/features/investments/lib/autoPrice';
 import type { EntryTone } from '~/features/investments/lib/entryTone';
 import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
@@ -95,7 +94,6 @@ export function InvestmentDetailScreen({
   useDismissWhenMissing(found == null && !isLoading, onClose);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pricingOpen, setPricingOpen] = useState(false);
   const confirmDelete = useDeleteEntry();
   const { portfolios, canBeSingle } = useMoveTargets(
     found?.view ?? null,
@@ -128,7 +126,7 @@ export function InvestmentDetailScreen({
   const { holding, live, position } = item;
   const byValue = holding.unit === 'value';
 
-  const figures: { label: string; value: string }[] = byValue
+  const figures: { label: string; value: string; live?: boolean }[] = byValue
     ? [
         { label: 'investments.invested', value: money(position.invested, holding.currency) },
         {
@@ -140,6 +138,7 @@ export function InvestmentDetailScreen({
         { label: 'investments.units', value: formatQuantity(position.quantity, holding) },
         {
           label: 'investments.last_price',
+          live,
           value: formatUnitPrice(position.price, holding.currency),
         },
         {
@@ -239,7 +238,6 @@ export function InvestmentDetailScreen({
     else onOpenEntry(entry.type, entry.id);
   };
   const holds = position.quantity > 0;
-  const followable = assetToFollow(holding);
   const actions: CircleAction[] = [
     {
       key: 'buy',
@@ -350,9 +348,6 @@ export function InvestmentDetailScreen({
               />
             </View>
           ) : null}
-          {followable ? (
-            <AutoPriceChip holding={holding} onPress={() => setPricingOpen(true)} />
-          ) : null}
         </View>
 
         <ActionCircles actions={actions} />
@@ -364,15 +359,22 @@ export function InvestmentDetailScreen({
         ) : null}
 
         <View className="mt-5 flex-row flex-wrap rounded-[20px] border border-border/40 bg-card">
-          {figures.map(({ label, value }, index) => (
+          {figures.map(({ label, value, live: fetched }, index) => (
             <View
               key={label}
               className={`px-4 py-3.5 ${index % 2 === 1 ? 'border-l border-border/30' : ''} ${index > 1 ? 'border-t border-border/30' : ''}`}
               style={{ width: '50%' }}
             >
-              <Text variant="label" tone="muted" numberOfLines={1}>
-                {I18n.t(label)}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text variant="label" tone="muted" className="shrink" numberOfLines={1}>
+                  {I18n.t(label)}
+                </Text>
+                {fetched ? (
+                  <View accessible accessibilityLabel={String(I18n.t('investments.auto_price'))}>
+                    <RefreshCw size={11} strokeWidth={2.5} color={themeColors.textMuted} />
+                  </View>
+                ) : null}
+              </View>
               <Text variant="mono" className="mt-1.5" adjustsFontSizeToFit numberOfLines={1}>
                 {value}
               </Text>
@@ -452,14 +454,6 @@ export function InvestmentDetailScreen({
           })}
         </View>
       </ScrollView>
-      {followable ? (
-        <AutoPriceSheet
-          visible={pricingOpen}
-          holding={holding}
-          asset={followable}
-          onClose={() => setPricingOpen(false)}
-        />
-      ) : null}
       <HoldingMenuSheet
         visible={menuOpen}
         title={holding.name}
