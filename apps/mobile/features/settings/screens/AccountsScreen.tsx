@@ -64,7 +64,7 @@ import {
 import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
-import { INVESTMENT_ASSETS } from '~/constants/investmentAssets';
+import { investmentLogoName } from '~/constants/investmentAssets';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { InvestmentShapeCards } from '~/features/investments/components/InvestmentShapeCards';
@@ -1069,9 +1069,7 @@ function AccountEditorSheet({
   );
 
   // An investment on its own wears what it is rather than an institution's logo.
-  const logoName =
-    getAccountLogoMeta(logoId)?.name ??
-    INVESTMENT_ASSETS.find((asset) => logoId && asset.logoId === logoId)?.name;
+  const logoName = getAccountLogoMeta(logoId)?.name ?? investmentLogoName(logoId, account?.name);
   const archiveLabel = String(
     I18n.t(account?.type === 'loan' ? 'accounts.loan.archive_action' : 'accounts.archive_action'),
   );

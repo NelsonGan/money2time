@@ -48,6 +48,15 @@ export function resolveInvestmentLogoSource(logoId?: string | null): ImageSource
   return INVESTMENT_LOGO_SOURCES[logoId] ?? resolveAccountLogoSource(logoId);
 }
 
+/**
+ * What an asset's logo is called. Several can share one (SSPN Prime and Plus), so
+ * the one called `name` goes first.
+ */
+export function investmentLogoName(logoId: string | null, name?: string): string | undefined {
+  const wearing = INVESTMENT_ASSETS.filter((asset) => logoId && asset.logoId === logoId);
+  return (wearing.find((asset) => asset.name === name) ?? wearing[0])?.name;
+}
+
 /** As people type a name: "hermes" for Hermès, "loreal" for L'Oréal. */
 function plain(text: string): string {
   return text
