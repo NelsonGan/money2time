@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals } from "./investments.ts";
+import shared from "../../../../cloudflare/workers/cloud-sync/test/moneyPutIn.json" with { type: "json" };
+import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits } from "./investments.ts";
 import type { InvestmentEntryRow } from "./types.ts";
 
 let seq = 0;
@@ -119,5 +120,28 @@ test("a holding that follows the market is worth its price there, as in the app"
   // Typed, of another kind now, without a rate, or from an app that has none: as typed.
   for (const typed of [worth({ price_source: "manual" }), worth({ kind: "stock" }), worth({}, prices, () => null), worth({}, [])]) {
     assert.equal(typed, 90);
+  }
+});
+
+test("money put in is what came from outside, as in the app", () => {
+  type Row = Record<string, never>;
+  const rows = (table: keyof typeof shared.tables) => (shared.tables[table] as unknown as Row[]).filter((row) => !row.deleted_at);
+  for (const { ringgitPerDollar, accounts } of shared.expected) {
+    const convert = (amount: number, from: string, to: string) => (from === to ? amount : from === "USD" ? amount * ringgitPerDollar : amount / ringgitPerDollar);
+    const owned = holdingsByAccount(rows("investment_holdings") as never, rows("investment_entries") as never, shared.tables.market_prices, (from, to) => convert(1, from, to));
+    const moves = movedUnits([...owned.values()].flat());
+    const byId = new Map(rows("transactions").map((row) => [row.id as string, row]));
+    const currencyOf = (id: string) => rows("accounts").find((row) => row.id === id)?.currency;
+    for (const [id, expected] of Object.entries(accounts)) {
+      if (id === "single") continue;
+      const account = rows("accounts").find((row) => row.id === id)!;
+      let transferred: number = account.starting_balance;
+      for (const row of byId.values()) {
+        if (row.type !== "transfer") continue;
+        if (row.to_account_id === id) transferred += row.to_amount ?? row.amount;
+        if (row.from_account_id === id) transferred -= row.amount;
+      }
+      assert.equal(moneyPutIn({ id, currency: "MYR" }, transferred, owned.get(id)!, moves, (key) => byId.get(key), currencyOf, convert), expected.invested, `${id} at ${ringgitPerDollar}`);
+    }
   }
 });

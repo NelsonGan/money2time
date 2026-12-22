@@ -23,7 +23,7 @@ import {
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
-import { accountHoldings, holdingsByAccount, investmentTotals, type InvestmentHolding } from "./investments";
+import { accountHoldings, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, type InvestmentHolding } from "./investments";
 import { reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
@@ -213,7 +213,10 @@ export type Account = {
   pageBase: number;
   goal: { target: number; targetDate: string | null; achieved: boolean; archived: boolean; coverUri: string | null; emoji: string | null } | null;
   loan: (LoanProgress & { interestCharged: number; monthlyPayment: number | null; rate: number | null; startDate: string | null; archived: boolean }) | null;
-  /** An investment account: its uninvested cash, what it owns (`solo`: it is that one thing), and how that has done. In its own currency. */
+  /**
+   * An investment account: its uninvested cash, what it owns (`solo`: it is that one thing), and how that has done. In its own currency.
+   * A portfolio's `invested` is the money put in and its gain the balance over that; a single investment's is its cost.
+   */
   investment: { solo: boolean; cash: number; value: number; invested: number; income: number; gain: number; holdings: InvestmentHolding[] } | null;
   /** `dueDaysAfter` set: due that many days after each statement, not on `dueDay`. */
   creditLimitDays: { statementDay: number | null; dueDay: number | null; dueDaysAfter: number | null } | null;
@@ -764,6 +767,9 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     const [a, b] = [from, to].map((code) => (code === currency ? 1 : rates.get(code)));
     return a && b ? b / a : null;
   });
+  const moves = movedUnits([...investmentHoldings.values()].flat());
+  const currencyOf = new Map(accountRows.map((row) => [row.id, row.currency || currency]));
+  const incomes = new Map(txRows.filter((row) => row.type === "income").map((row) => [row.id, row]));
   const accounts: Account[] = accountRows.map((row) => {
     const s = sums.get(row.id) ?? { income: 0, expense: 0, tIn: 0, tOut: 0, adj: 0, count: 0, last: null };
     const start = row.starting_balance ?? 0;
@@ -793,6 +799,11 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       const cash = money(balance + cashDelta);
       investment = { solo, cash, holdings, ...totals };
       balance = cash + totals.value;
+      if (!solo) {
+        const account = { id: row.id, currency: accountCurrency };
+        const putIn = moneyPutIn(account, start + s.tIn - s.tOut, holdings, moves, (id) => incomes.get(id), (id) => currencyOf.get(id), convert);
+        investment = { ...investment, invested: putIn, gain: money(balance - putIn) };
+      }
     }
     balance = money(balance);
     const balanceBase = toBase(balance, accountCurrency);

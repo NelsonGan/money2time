@@ -2,11 +2,12 @@ import type {
   HoldingView,
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
-import type { InvestmentHolding, InvestmentKind } from '~/types';
-import { normalizeMoneyAmount } from '~/utils/formatters';
+import type { InvestmentHolding } from '~/types';
+import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
-import { type ConvertAmount, holdingPosition, positionBefore } from './investmentMath';
+import { type AllocationSlice, type ConvertAmount, holdingPosition } from './investmentMath';
+import { moneyOn, movedUnits } from './moneyPutIn';
 
 /** How many steps the chart takes from its first day to its last. */
 const STEPS = 12;
@@ -20,12 +21,19 @@ export interface Period {
   to: string;
 }
 
-/** The first day anything in `views` was owned; null with nothing recorded. */
+/**
+ * The first day money went into anything in `views`, cash there before the
+ * first purchase too; null with nothing ever owned.
+ */
 export function firstOwned(views: readonly InvestmentAccountView[]): string | null {
   const days = views.flatMap(({ holdings }) =>
     holdings.flatMap(({ entries }) => entries.map(({ date }) => date)),
   );
-  return days.length > 0 ? days.reduce((first, day) => (day < first ? day : first)) : null;
+  if (days.length === 0) return null;
+  const funded = views.flatMap(({ source }) =>
+    source.transactions.map(({ date }) => dayKeyFromIsoLocal(date)),
+  );
+  return [...days, ...funded].reduce((first, day) => (day < first ? day : first));
 }
 
 /** Days to draw, evenly apart, the first and the last of the period among them. */
@@ -54,13 +62,14 @@ function toPage(
 
 export interface InsightPoint {
   day: string;
-  /** What was held is worth, and what it cost. */
+  /** Holdings and cash, and the money put in. */
   worth: number;
   invested: number;
-  byKind: Partial<Record<InvestmentKind, number>>;
+  /** `worth` by kind, cash as one of them. */
+  byKind: Partial<Record<AllocationSlice['kind'], number>>;
 }
 
-/** What `views` came to on each day, cash left out, in `currency`. */
+/** What `views` came to on each day, in `currency`. */
 export function worthOnDays(
   views: readonly InvestmentAccountView[],
   days: readonly string[],
@@ -74,13 +83,15 @@ export function worthOnDays(
     for (const view of views) {
       for (const item of view.holdings) {
         const { holding, entries } = item;
-        const position = holdingPosition(holding, entries, day);
-        const here = toPage(view, item, currency, convert);
-        const value = here(position.value);
-        worth += value;
-        invested += here(position.invested);
-        byKind[holding.kind] = (byKind[holding.kind] ?? 0) + value;
+        const { value } = holdingPosition(holding, entries, day);
+        byKind[holding.kind] =
+          (byKind[holding.kind] ?? 0) + toPage(view, item, currency, convert)(value);
       }
+      const { cash, balance, putIn } = moneyOn(view.source, day);
+      const here = (amount: number) => convert(amount, view.account.currency, currency);
+      worth += here(balance);
+      invested += here(putIn);
+      byKind.cash = (byKind.cash ?? 0) + here(cash);
     }
     return {
       day,
@@ -106,17 +117,21 @@ export interface HoldingResult {
  * the move. The cost goes along, so in the account they left that gain is gone.
  */
 export function moveGains(views: readonly InvestmentAccountView[]): ReadonlyMap<string, number> {
-  const gains = new Map<string, number>();
-  for (const { holdings } of views) {
-    for (const { holding, entries } of holdings) {
-      for (const entry of entries) {
-        if (entry.type !== 'move' || !entry.moveId || entry.quantity >= 0) continue;
-        const { price } = positionBefore(holding, entries, entry.date, entry);
-        gains.set(entry.moveId, -entry.quantity * (price - entry.price));
-      }
-    }
-  }
-  return gains;
+  const items = views.flatMap(({ holdings }) => holdings);
+  const worths = movedUnits(
+    items.map(({ holding }) => holding),
+    new Map(items.map(({ holding, entries }) => [holding.id, entries])),
+  );
+  return new Map(
+    items.flatMap(({ entries }) =>
+      entries.flatMap(({ type, moveId, quantity, price }) => {
+        const worth = type === 'move' && quantity < 0 ? worths.get(moveId ?? '') : undefined;
+        return worth === undefined
+          ? []
+          : [[moveId!, normalizeMoneyAmount(worth + quantity * price)] as const];
+      }),
+    ),
+  );
 }
 
 /**
@@ -163,6 +178,20 @@ export function resultsOver(
       }),
     )
     .sort((a, b) => b.made - a.made);
+}
+
+/** What `views` made in a period: how much further worth got ahead of the money put in. */
+export function madeOver(
+  views: readonly InvestmentAccountView[],
+  { from, to }: Period,
+  currency: string,
+  convert: ConvertAmount,
+): number {
+  const days = [addDaysToDayKey(from, -1), to];
+  const [before, after] = worthOnDays(views, days, currency, convert).map(
+    ({ worth, invested }) => worth - invested,
+  );
+  return normalizeMoneyAmount(after! - before!);
 }
 
 export interface PayoutBar {

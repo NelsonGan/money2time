@@ -9,6 +9,13 @@ import {
   type InvestmentTotals,
   investmentTotals,
 } from '~/features/investments/lib/investmentMath';
+import {
+  gainOver,
+  moneyPutIn,
+  type MoneySource,
+  movedUnits,
+  type PortfolioTransaction,
+} from '~/features/investments/lib/moneyPutIn';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import type { Account, InvestmentEntry, InvestmentHolding } from '~/types';
 import { convert } from '~/utils/currency';
@@ -32,7 +39,15 @@ export interface InvestmentAccountView {
   holdings: HoldingView[];
   /** The account is one investment on its own, not a broker holding several. */
   solo: boolean;
+  /**
+   * What it owns added up. For a portfolio, `invested` is the money put in and
+   * the gain is its whole balance over that; a single investment keeps its cost.
+   */
   totals: InvestmentTotals;
+  /** The money put in, for adding accounts up: a single investment's too. */
+  putIn: number;
+  /** What its cash and money put in are worked out from, for any day. */
+  source: MoneySource;
   cash: number;
   /** Cash and holdings together. */
   balance: number;
@@ -43,13 +58,31 @@ export interface InvestmentAccountView {
 /** Every investment account of the open ledger with what it owns, by account id. */
 export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountView> {
   const { accounts, investmentHoldings, investmentEntries, rateTable } = useApp();
-  const { accountBalances } = useTransactions();
+  const { accountBalances, transactions } = useTransactions();
 
   return useMemo(() => {
     const views = new Map<string, InvestmentAccountView>();
     const toCurrency = (amount: number, from: string, to: string) =>
       convert(amount, from, to, rateTable).value;
+    if (!accounts.some(({ type }) => type === 'investment')) return views;
     const entriesByHolding = groupEntriesByHolding(investmentEntries);
+    const moves = movedUnits(investmentHoldings, entriesByHolding);
+    const currencies = new Map(accounts.map(({ id, currency }) => [id, currency]));
+    const ids = new Set(accounts.flatMap(({ id, type }) => (type === 'investment' ? [id] : [])));
+    const incomes = new Set(investmentEntries.map(({ transactionId }) => transactionId));
+    // Each account gets only its own, and the ledger is gone through once.
+    const byAccount = new Map<string, PortfolioTransaction[]>();
+    const incomeById = new Map<string, PortfolioTransaction>();
+    for (const transaction of transactions) {
+      const { id, accountId, fromAccountId, toAccountId } = transaction;
+      if (incomes.has(id)) incomeById.set(id, transaction);
+      for (const touched of new Set([accountId, fromAccountId, toAccountId])) {
+        if (touched === null || !ids.has(touched)) continue;
+        const own = byAccount.get(touched);
+        if (own) own.push(transaction);
+        else byAccount.set(touched, [transaction]);
+      }
+    }
     for (const account of accounts) {
       if (account.type !== 'investment') continue;
       const holdings = investmentHoldings
@@ -78,18 +111,39 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
       const priceDates = holdings.flatMap(({ live, position }) =>
         !live && position.quantity > 0 && position.priceDate ? [position.priceDate] : [],
       );
+      const solo = soloHoldingOf(account.id, investmentHoldings) !== null;
+      const source: MoneySource = {
+        account,
+        transactions: byAccount.get(account.id) ?? [],
+        incomes: incomeById,
+        holdings: investmentHoldings,
+        entriesByHolding,
+        moves,
+        currencyOf: (id) => currencies.get(id),
+        convert: toCurrency,
+      };
+      // The transfers its balance was added up from: right after one is saved the
+      // list has it and the balance does not, which would pass for a loss.
+      const putIn = moneyPutIn(
+        source,
+        account.startingBalance + (balance ? balance.transfersIn - balance.transfersOut : 0),
+      );
+      const totals = investmentTotals(account, investmentHoldings, entriesByHolding, toCurrency);
       views.set(account.id, {
         account,
         holdings,
-        solo: soloHoldingOf(account.id, investmentHoldings) !== null,
-        totals: investmentTotals(account, investmentHoldings, entriesByHolding, toCurrency),
+        solo,
+        // With no balance yet there is no gain to tell.
+        totals: solo ? totals : { ...totals, ...gainOver(putIn, balance?.balance ?? putIn) },
+        putIn,
+        source,
         cash: balance?.cash ?? 0,
         balance: balance?.balance ?? 0,
         oldestPriceDate: priceDates.length > 0 ? priceDates.sort()[0]! : null,
       });
     }
     return views;
-  }, [accountBalances, accounts, investmentEntries, investmentHoldings, rateTable]);
+  }, [accountBalances, accounts, investmentEntries, investmentHoldings, rateTable, transactions]);
 }
 
 /** One holding and the account it is in; null once it is gone. */

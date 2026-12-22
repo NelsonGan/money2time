@@ -11,6 +11,7 @@ import type { InvestmentOverview } from '~/features/investments/lib/investmentOv
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { cn } from '~/utils';
 
 const MASKED = '••••';
 
@@ -28,8 +29,8 @@ export function InvestmentSummary({
 }) {
   const investmentMoney = useInvestmentMoney();
   const themeColors = useThemeColors();
-  const opens = overview.slices.some(({ kind }) => kind !== 'cash');
-  const { currency, balance, gain, gainRatio, slices } = overview;
+  const opens = overview.hasHistory;
+  const { currency, balance, invested, gain, gainRatio, slices } = overview;
   const money = (amount: number, showSign = false) =>
     hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
   return (
@@ -39,7 +40,7 @@ export function InvestmentSummary({
           void triggerHaptic('selection');
           onOpenInsights();
         }}
-        // With nothing bought yet there is nothing to look into.
+        // With nothing ever bought there is nothing to look into.
         disabled={!opens}
         accessibilityRole={opens ? 'button' : undefined}
         accessibilityHint={opens ? String(I18n.t('nav.tab_insights')) : undefined}
@@ -51,13 +52,22 @@ export function InvestmentSummary({
           </Text>
           {opens ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
         </View>
-        <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
-          {money(balance)}
-        </Text>
+        <View className="mt-1 flex-row items-center gap-2.5">
+          <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
+            {money(balance)}
+          </Text>
+          {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
+        </View>
         {/* Hidden balances hide whether they are up or down, too. */}
         {hideBalances || (gain === 0 && gainRatio === null) ? null : (
-          <View className="mt-2.5">
-            <GainPill amount={money(gain, true)} ratio={gainRatio} />
+          <View className="mt-4 flex-row border-t border-border/40 pt-4">
+            <Figure label={String(I18n.t('investments.invested'))} value={money(invested)} />
+            <View className="mx-4 w-px bg-border/40" />
+            <Figure
+              label={String(I18n.t('investments.gain'))}
+              value={money(gain, true)}
+              tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
+            />
           </View>
         )}
         {slices.length > 0 ? (
@@ -67,6 +77,26 @@ export function InvestmentSummary({
         ) : null}
       </Pressable>
       <PricesRow overview={overview} onUpdatePrices={onUpdatePrices} />
+    </View>
+  );
+}
+
+/** One of the two figures the total is made of; a long one shrinks to its half. */
+function Figure({ label, value, tone }: { label: string; value: string; tone?: string }) {
+  return (
+    <View className="min-w-0 flex-1">
+      <Text variant="caption" tone="muted" numberOfLines={1}>
+        {label}
+      </Text>
+      <Text
+        variant="bodyStrong"
+        className={cn('mt-0.5', tone)}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
     </View>
   );
 }

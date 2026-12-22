@@ -23,6 +23,7 @@ import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMo
 import {
   daysOf,
   firstOwned,
+  madeOver,
   moveGains,
   payoutsOver,
   type Period,
@@ -102,6 +103,7 @@ export function InvestmentInsightsScreen({
     () => (drawn ? worthOnDays(views, daysOf(drawn), currency, toCurrency) : []),
     [currency, drawn, toCurrency, views],
   );
+  const moved = useMemo(() => moveGains([...accounts.values()]), [accounts]);
   const results = useMemo(
     () =>
       drawn
@@ -110,13 +112,11 @@ export function InvestmentInsightsScreen({
             drawn,
             currency,
             toCurrency,
-            // Over all there is until now, it agrees with the total card.
-            drawn.from === first && drawn.to === today
-              ? undefined
-              : moveGains([...accounts.values()]),
+            // Over all there is until now, each is as on its own page.
+            drawn.from === first && drawn.to === today ? undefined : moved,
           )
         : [],
-    [accounts, currency, drawn, first, toCurrency, today, views],
+    [currency, drawn, first, moved, toCurrency, today, views],
   );
   const payouts = useMemo(
     () => (drawn ? payoutsOver(views, drawn, currency, toCurrency) : { total: 0, bars: [] }),
@@ -125,7 +125,10 @@ export function InvestmentInsightsScreen({
   const held = results.filter(({ worth }) => worth > 0);
 
   const compact = (amount: number) => money(amount, currency, false, true);
-  const made = normalizeMoneyAmount(results.reduce((sum, result) => sum + result.made, 0));
+  const made = useMemo(
+    () => (drawn ? madeOver(views, drawn, currency, toCurrency) : 0),
+    [currency, drawn, toCurrency, views],
+  );
   const signed = (amount: number) => money(normalizeMoneyAmount(amount), currency, true);
 
   return (
@@ -193,7 +196,7 @@ export function InvestmentInsightsScreen({
           </View>
         ) : null}
 
-        {results.length === 0 ? (
+        {results.length === 0 && points.length < 2 ? (
           <Text variant="body" tone="muted" className="py-10 text-center">
             {I18n.t('investments.empty_title')}
           </Text>

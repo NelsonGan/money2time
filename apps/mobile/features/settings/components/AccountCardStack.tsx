@@ -719,7 +719,11 @@ function StackCard({
   ]);
 
   const heldInvestments = heldInvestmentsOf(investment);
-  const investmentGain = investment && heldInvestments.length > 0 ? investment.totals : null;
+  // A portfolio that sold everything still has what it made on the money put in.
+  const investmentGain =
+    investment && (investment.solo ? heldInvestments : investment.holdings).length > 0
+      ? investment.totals
+      : null;
   const gainColor =
     investmentGain && investmentGain.gain < 0
       ? negativeColor

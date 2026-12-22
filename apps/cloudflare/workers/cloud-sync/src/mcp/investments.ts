@@ -21,6 +21,8 @@ export interface InvestmentHolding {
   kind: string;
   unit: string;
   currency: string;
+  /** The account is this one thing, not a portfolio holding several. */
+  solo: boolean;
   /** The listed asset whose market price it follows; null when prices are typed. */
   follows: string | null;
   /** Whether `entries` has the market's prices in it. */
@@ -66,7 +68,7 @@ export function joinMarketPrices(
     const at = rate(quote.currency, holding.currency);
     if (at === null) return [];
     const price = Number(((quote.price * at) / units).toPrecision(10));
-    return [{ type: 'price', date: quote.day, quantity: 0, price }];
+    return [{ type: 'price', date: quote.day, quantity: 0, price, market: true }];
   });
   if (joined.length === 0) return holding;
   return {
@@ -153,6 +155,7 @@ export function readHoldings(
     kind: String(row.kind ?? 'other'),
     unit: String(row.unit ?? 'unit'),
     currency: String(row.currency ?? ''),
+    solo: !!row.solo && held.get(row.account_id) === 1,
     follows: followedAsset(row),
     entries: entriesOf.get(String(row.id)) ?? [],
   }));
@@ -250,4 +253,58 @@ export function position(holding: InvestmentHolding, until?: string) {
     realised: money(realised),
     short,
   };
+}
+
+/** What the units of every move were worth when they left, in their currency, by the move's id. */
+export function movedUnits(holdings: readonly InvestmentHolding[]): Map<string, number> {
+  const moves = new Map<string, number>();
+  for (const holding of holdings)
+    holding.entries.forEach((entry, index) => {
+      const units = -num(entry.quantity);
+      if (entry.type !== 'move' || !entry.move_id || units <= 0) return;
+      const { price, priceDay } = position({
+        ...holding,
+        entries: holding.entries.slice(0, index),
+      });
+      // The market's price of a day comes after everything on it, but it is what the units were worth.
+      const quoted = holding.entries.find((other) => other.market && day(other) === day(entry));
+      const each = quoted ? num(quoted.price) : priceDay === null ? num(entry.price) : price;
+      moves.set(String(entry.move_id), money(units * each));
+    });
+  return moves;
+}
+
+/**
+ * What a holding's lines put into its portfolio from outside, less what they took
+ * out, in the account's currency (`here`), as the app counts it (its
+ * lib/moneyPutIn.ts): trades with no money tracked, dividends not paid into the
+ * portfolio's cash (`paidOut` says how much of one was), and units moved, at what
+ * they were worth that day.
+ */
+export function putInByLines(
+  holding: InvestmentHolding,
+  moves: ReadonlyMap<string, number>,
+  here: (amount: number) => number,
+  paidOut: (transactionId: unknown) => number | null,
+): number {
+  let putIn = 0;
+  for (const entry of holding.entries) {
+    const units = num(entry.quantity);
+    const at = num(entry.price);
+    if (entry.type === 'buy' && entry.cash_amount == null)
+      putIn += here(money(units * at + num(entry.fee)));
+    else if (entry.type === 'sell' && entry.cash_amount == null)
+      putIn -= here(money(units * at - num(entry.fee)));
+    else if (entry.type === 'dividend') putIn -= paidOut(entry.transaction_id) ?? here(at);
+    else if (entry.type === 'move') {
+      // The account they left can be gone: the price that came along stands in.
+      const along = holding.entries.find(
+        (other) => other.type === 'price' && other.move_id && other.move_id === entry.move_id,
+      );
+      const each = holding.unit === 'value' ? 1 : num((along ?? entry).price);
+      putIn +=
+        Math.sign(units) * here(moves.get(String(entry.move_id)) ?? money(Math.abs(units) * each));
+    }
+  }
+  return putIn;
 }

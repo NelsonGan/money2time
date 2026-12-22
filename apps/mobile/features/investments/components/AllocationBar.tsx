@@ -2,15 +2,8 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { Text } from '~/components/ui';
-import { ALLOCATION_COLORS } from '~/features/investments/lib/investmentFormat';
+import { ALLOCATION_COLORS, allocationLabel } from '~/features/investments/lib/investmentFormat';
 import type { AllocationSlice } from '~/features/investments/lib/investmentMath';
-import { I18n } from '~/lib/i18n';
-
-function sliceLabel(slice: AllocationSlice): string {
-  return String(
-    I18n.t(slice.kind === 'cash' ? 'investments.cash' : `investments.kind.${slice.kind}`),
-  );
-}
 
 /** How an account splits across what it owns; the legend is optional, for tight places. */
 export function AllocationBar({
@@ -44,7 +37,8 @@ export function AllocationBar({
                 style={{ backgroundColor: ALLOCATION_COLORS[slice.kind] }}
               />
               <Text variant="caption" tone="muted" className="text-[12px]">
-                {sliceLabel(slice)} {slice.ratio < 0.01 ? '<1' : Math.round(slice.ratio * 100)}%
+                {allocationLabel(slice.kind)}{' '}
+                {slice.ratio < 0.01 ? '<1' : Math.round(slice.ratio * 100)}%
               </Text>
             </View>
           ))}

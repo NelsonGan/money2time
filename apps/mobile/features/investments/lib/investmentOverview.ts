@@ -2,15 +2,20 @@ import type { InvestmentAccountView } from '~/features/investments/hooks/useInve
 import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import { allocationOf, type AllocationSlice, type ConvertAmount } from './investmentMath';
+import { gainOver } from './moneyPutIn';
 
 /** What some investment accounts come to together, in one currency. */
 export interface InvestmentOverview {
   currency: string;
   /** Cash and holdings. */
   balance: number;
+  /** The money put in, and what is there over it. */
+  invested: number;
   gain: number;
   gainRatio: number | null;
   slices: AllocationSlice[];
+  /** Whether anything was ever owned, sold since or not. */
+  hasHistory: boolean;
   /** Whether there are prices to type, and the most out of date of them. */
   hasPrices: boolean;
   oldestPriceDate: string | null;
@@ -35,13 +40,16 @@ export function overviewOf(
         0,
       ),
     );
-  const gain = sum(({ totals }) => totals.gain);
-  const invested = sum(({ totals }) => totals.invested);
+  const balance = sum((view) => view.balance);
   return {
     currency,
-    balance: sum(({ balance }) => balance),
-    gain,
-    gainRatio: invested > 0 ? gain / invested : null,
+    balance,
+    // Taken from the two as shown, so the three always add up.
+    ...gainOver(
+      sum(({ putIn }) => putIn),
+      balance,
+    ),
+    hasHistory: views.some(({ holdings }) => holdings.length > 0),
     slices: allocationOf(
       views.flatMap(({ account, holdings }) =>
         holdings.map(({ holding, value }) => ({

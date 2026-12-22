@@ -17,7 +17,7 @@ const view = (
     holdings: [
       { holding: { kind: 'stock', assetId: 'stock/apple' }, live, position: { quantity }, value },
     ],
-    totals: { gain: value - invested, invested },
+    putIn: invested + cash,
     cash,
     balance: value + cash,
     oldestPriceDate,
@@ -29,8 +29,10 @@ describe('overviewOf', () => {
     expect(overviewOf(both, 'MYR', convert)).toEqual({
       currency: 'MYR',
       balance: 1500,
+      invested: 1100,
       gain: 400,
-      gainRatio: 0.4,
+      gainRatio: 400 / 1100,
+      hasHistory: true,
       slices: [
         { kind: 'stock', value: 1400, ratio: 1400 / 1500 },
         { kind: 'cash', value: 100, ratio: 100 / 1500 },
@@ -57,7 +59,8 @@ describe('overviewOf', () => {
   it('has no prices to update with nothing held', () => {
     expect(overviewOf([view('MYR', 0, 0, 50, null, 0)], 'MYR', convert)).toMatchObject({
       balance: 50,
-      gainRatio: null,
+      gain: 0,
+      hasHistory: true,
       hasPrices: false,
       oldestPriceDate: null,
     });

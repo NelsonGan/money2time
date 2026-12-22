@@ -97,6 +97,10 @@ export type InvestmentEntryRow = Row & {
   fee?: number | null;
   /** Signed change to the account's cash, in the account's currency. */
   cash_amount?: number | null;
+  /** The transfer that paid for a trade, or the income a dividend was recorded as. */
+  transaction_id?: string | null;
+  /** Shared by both lines of a move, and by the price that came along. */
+  move_id?: string | null;
   /** On units brought from another account: what they had paid out there. */
   move_income?: number | null;
 };
