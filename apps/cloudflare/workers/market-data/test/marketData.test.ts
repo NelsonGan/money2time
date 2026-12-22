@@ -29,13 +29,15 @@ const SMALL = catalog(
   asset('stock/apple', 'rwa:3'),
 );
 
-type TestToken = [id: number, price: number, volume: number, issuer?: string];
+type TestToken = [id: number, price: number, volume: number, issuer?: string, name?: string];
 const rwa = (id: number, tokens: TestToken[], at: string) => ({
   rwa_id: id,
   last_updated: at,
-  tokens: tokens.map(([crypto_id, price, volume_24h, issuer_name = 'Backed Assets']) => ({
-    ...{ crypto_id, price, volume_24h, issuer_name },
-  })),
+  tokens: tokens.map(
+    ([crypto_id, price, volume_24h, issuer_name = 'Backed Assets', name = 'A token']) => ({
+      ...{ crypto_id, price, volume_24h, issuer_name, name },
+    }),
+  ),
 });
 
 /** The on-chain price API, as far as this Worker knows it: a number is a coin's price. */
@@ -174,6 +176,14 @@ test('a share is priced by the tokens that are traded, whatever the others say',
   // Little trade is better than none; none says nothing.
   assert.equal(await priced([[1, 10, 5]]), 10);
   assert.equal(await priced([[1, 10, 0]]), undefined);
+  // One sold by the gram is no ounce.
+  assert.equal(
+    await priced([
+      [1, 41.8, 500],
+      [2, 1.3, 90_000, 'Token', 'Silver (Grams)'],
+    ]),
+    41.8,
+  );
   // The traded one alone is far off: it counts a stock split the others do not yet.
   assert.equal(
     await priced([

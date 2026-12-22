@@ -86,8 +86,10 @@ function parseRef(ref: string): { kind: Kind; id: string } | null {
 }
 
 const tokensOf = (asset: Json): Token[] =>
-  list(asset.tokens).flatMap(({ crypto_id: id, price, volume_24h: volume, issuer_name: issuer }) =>
-    typeof id === 'number' && amount(price) > 0
+  // Some metal is sold by the gram; a price here is of an ounce.
+  list(asset.tokens).flatMap((token) => {
+    const { crypto_id: id, name, price, volume_24h: volume, issuer_name: issuer } = token;
+    return typeof id === 'number' && amount(price) > 0 && !/\bgrams?\b/i.test(String(name))
       ? [
           {
             id,
@@ -96,8 +98,8 @@ const tokensOf = (asset: Json): Token[] =>
             withDividends: String(issuer).startsWith('Ondo'),
           },
         ]
-      : [],
-  );
+      : [];
+  });
 
 export function onchain(
   context: ProviderContext,
