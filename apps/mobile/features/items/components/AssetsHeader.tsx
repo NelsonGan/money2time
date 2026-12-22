@@ -47,6 +47,8 @@ const EYE: Record<AmountMask, { icon: LucideIcon; action: string }> = {
 const SIDE_WIDTH = 40;
 const SIDE_GAP = 10;
 const PAGE_PADDING = 20;
+/** Kept clear on each side of the open Duo's fold, like the columns below. */
+const FOLD_INSET = 10;
 
 /**
  * The top of every assets page: its figure in the middle, between the tab's
@@ -80,7 +82,7 @@ export function AssetsHeader({
   const split = onFold && chrome !== null;
   const contentWidth = Math.min(frameWidth, maxWidth ?? frameWidth) - PAGE_PADDING * 2;
   const figureWidth =
-    (split ? contentWidth / 2 : contentWidth) -
+    (split ? contentWidth / 2 - FOLD_INSET : contentWidth) -
     (chrome ? (SIDE_WIDTH + SIDE_GAP) * 2 : 0) -
     (timeValue ? 26 : 0);
   const color = negative ? themeColors.error : themeColors.text;
@@ -92,7 +94,7 @@ export function AssetsHeader({
   const { icon: EyeIcon, action } = EYE[amountMaskOf(settings)];
 
   const figure = (
-    <View style={split ? styles.half : null}>
+    <View style={split ? [styles.half, styles.beforeFold] : null}>
       <View className="flex-row items-center" style={styles.figureRow}>
         {chrome ? <View style={styles.side}>{chrome.leading}</View> : null}
         <Pressable
@@ -171,7 +173,9 @@ export function AssetsHeader({
       <TabletContentContainer maxWidth={maxWidth}>
         <View className={split ? 'flex-row items-center px-5' : 'gap-1.5 px-5'}>
           {figure}
-          {chrome ? <View style={split ? styles.half : null}>{chrome.tabs}</View> : null}
+          {chrome ? (
+            <View style={split ? [styles.half, styles.afterFold] : null}>{chrome.tabs}</View>
+          ) : null}
         </View>
       </TabletContentContainer>
     </View>
@@ -180,6 +184,8 @@ export function AssetsHeader({
 
 const styles = StyleSheet.create({
   half: { width: '50%' },
+  beforeFold: { paddingRight: FOLD_INSET },
+  afterFold: { paddingLeft: FOLD_INSET },
   figureRow: { minHeight: 58, columnGap: SIDE_GAP },
   side: { width: SIDE_WIDTH, alignItems: 'flex-start' },
   trailing: { alignItems: 'flex-end' },
