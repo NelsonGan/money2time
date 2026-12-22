@@ -1,6 +1,6 @@
 // Whether a price is worth believing. Someone's savings are shown with it.
 
-import type { ProviderQuote } from './providers/types';
+import type { ProviderDay, ProviderQuote } from './providers/types';
 
 const HOUR = 3_600_000;
 /** How far one price can be from the last before it has to prove itself. */
@@ -41,4 +41,29 @@ export function judge(
     now - held.firstSeen >= PROOF_MS &&
     Math.abs(quote.price / held.price - 1) <= SAME_WITHIN;
   return proven ? 'use' : 'hold';
+}
+
+/** How far a day can be from the ones around it. */
+const SPIKE: Record<string, number> = { crypto: 0.6 };
+const USUAL_SPIKE = 0.2;
+const AROUND = 5;
+
+function middle(days: readonly ProviderDay[]): number {
+  const prices = days.map(({ price }) => price).sort((a, b) => a - b);
+  return prices[Math.floor(prices.length / 2)]!;
+}
+
+/** Leaves out days whose price was gone again soon after; a split or a crash stays. */
+export function withoutSpikes(days: readonly ProviderDay[], kind: string): ProviderDay[] {
+  const limit = Math.log(1 + (SPIKE[kind] ?? USUAL_SPIKE));
+  const apart = (a: number, b: number) => Math.abs(Math.log(a / b));
+  return days.filter(({ price }, at) => {
+    const before = days.slice(Math.max(0, at - AROUND), at);
+    const after = days.slice(at + 1, at + 1 + AROUND);
+    if (before.length < 2 || after.length < 2) return true;
+    const [was, became] = [middle(before), middle(after)];
+    return (
+      Math.min(apart(price, was), apart(price, became)) <= Math.max(limit, 2 * apart(was, became))
+    );
+  });
 }

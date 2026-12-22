@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { CATALOG } from '../src/catalog.generated';
 import worker, { MarketData } from '../src/index';
-import { judge } from '../src/quality';
+import { judge, withoutSpikes } from '../src/quality';
 import { readLatest } from '../src/store';
 import { syncHistory, syncLatest } from '../src/sync';
 import type { CatalogAsset, Env } from '../src/types';
@@ -25,42 +25,64 @@ const asset = (id: string, ref: string, more: Partial<CatalogAsset> = {}): Catal
 const catalog = (version: string, ...assets: CatalogAsset[]) => ({ version, assets });
 const SMALL = catalog(
   'v1',
-  asset('crypto/bitcoin', 'coin:bitcoin', { unit: 'coin' }),
-  asset('stock/apple', 'rwa:apple'),
+  asset('crypto/bitcoin', 'coin:1', { unit: 'coin' }),
+  asset('stock/apple', 'rwa:3'),
 );
 
-/** The on-chain price API, as far as this Worker knows it. */
+type TestToken = [id: number, price: number, volume: number, issuer?: string];
+const rwa = (id: number, tokens: TestToken[], at: string) => ({
+  rwa_id: id,
+  last_updated: at,
+  tokens: tokens.map(([crypto_id, price, volume_24h, issuer_name = 'Backed Assets']) => ({
+    ...{ crypto_id, price, volume_24h, issuer_name },
+  })),
+});
+
+/** The on-chain price API, as far as this Worker knows it: a number is a coin's price. */
 function priceApi(
-  prices: Record<string, number>,
-  options: { asOf?: number; refuse?: (withKey: boolean) => number | null } = {},
+  prices: Record<string, number | TestToken[]>,
+  { asOf = NOW - 60_000, status = 200 }: { asOf?: number; status?: number } = {},
 ) {
-  const calls: { path: string; key: boolean }[] = [];
+  const calls: { path: string; key: string | null }[] = [];
   const fetcher = (async (input: string, init?: RequestInit) => {
     const url = new URL(input);
-    const key = new Headers(init?.headers).has('x-cg-demo-api-key');
-    calls.push({ path: url.pathname + url.search, key });
-    const status = options.refuse?.(key);
-    if (status) return new Response('{}', { status });
-    const last_updated = iso(options.asOf ?? NOW - 60_000);
-    const ids = (url.searchParams.get('ids') ?? '').split(',').filter((id) => id in prices);
-    const tokenized = url.pathname.endsWith('/rwas/markets');
-    return Response.json(
-      ids.map((id) => {
-        const figures = { current_price: prices[id], last_updated };
-        return tokenized ? { id, tokenized_market_data: figures } : { id, ...figures };
-      }),
-    );
+    const key = new Headers(init?.headers).get('X-CMC_PRO_API_KEY');
+    calls.push({ path: url.pathname, key });
+    if (status !== 200) return new Response('{}', { status });
+    const at = iso(asOf);
+    const tokenized = url.pathname.includes('real-world-assets');
+    const ids = (url.searchParams.get(tokenized ? 'rwa_id' : 'id') ?? '').split(',');
+    const found = ids.flatMap((id) => {
+      const price = prices[id];
+      if (price === undefined) return [];
+      const tokens = typeof price === 'number' ? [[9, price, 5000] as TestToken] : price;
+      return tokenized
+        ? [rwa(Number(id), tokens, at)]
+        : [{ id: Number(id), quote: [{ symbol: 'USD', price, last_updated: at }] }];
+    });
+    return Response.json({
+      status: { credit_count: 1 },
+      data: tokenized ? { rwa_assets: found } : found,
+    });
   }) as typeof fetch;
   return { fetcher, calls };
 }
 const envWith = (more: Partial<Env> = {}) => {
   const { d1, db } = testD1();
-  return { env: { DB: d1, ONCHAIN_API_URL: 'https://prices.test/v1', ...more } as Env, db };
+  return {
+    env: {
+      DB: d1,
+      ONCHAIN_API_URL: 'https://prices.test',
+      ONCHAIN_API_KEY: 'key-test',
+      ...more,
+    } as Env,
+    db,
+  };
 };
 
 test('two requests price everything, stored as the current price and the day’s', async () => {
   const { env, db } = envWith();
-  const { fetcher, calls } = priceApi({ bitcoin: 87000, apple: 343.98 });
+  const { fetcher, calls } = priceApi({ 1: 87000, 3: 343.98 });
   const report = await syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL });
   assert.deepEqual([report.asked, report.stored, report.missing, report.error], [2, 2, 0, null]);
   assert.equal(calls.length, 2);
@@ -70,8 +92,8 @@ test('two requests price everything, stored as the current price and the day’s
       .all()
       .map((row) => Object.values(row as object)),
     [
-      ['crypto/bitcoin', 87000, '2026-12-22 06:06:00', 'onchain', 'coin:bitcoin', 1],
-      ['stock/apple', 343.98, '2026-12-22 06:06:00', 'onchain', 'rwa:apple', 1],
+      ['crypto/bitcoin', 87000, '2026-12-22 06:06:00', 'onchain', 'coin:1', 1],
+      ['stock/apple', 343.98, '2026-12-22 06:06:00', 'onchain', 'rwa:3', 1],
     ],
   );
   assert.deepEqual(
@@ -85,9 +107,9 @@ test('two requests price everything, stored as the current price and the day’s
     ],
   );
   // Later that day the row is the later price; the next day has one of its own.
-  const later = priceApi({ bitcoin: 88000, apple: 344 }, { asOf: NOW + HOUR });
+  const later = priceApi({ 1: 88000, 3: 344 }, { asOf: NOW + HOUR });
   await syncLatest(env, { now: NOW + HOUR, fetch: later.fetcher, catalog: SMALL });
-  const next = priceApi({ bitcoin: 90000 }, { asOf: NOW + 24 * HOUR });
+  const next = priceApi({ 1: 90000 }, { asOf: NOW + 24 * HOUR });
   await syncLatest(env, { now: NOW + 24 * HOUR, fetch: next.fetcher, catalog: SMALL });
   const days = db
     .prepare(`SELECT day, price FROM daily_prices WHERE asset_id = 'crypto/bitcoin' ORDER BY day`)
@@ -101,40 +123,72 @@ test('two requests price everything, stored as the current price and the day’s
   );
 });
 
-test('credits are spent only when asking for free is refused, and never past the allowance', async () => {
-  const { env, db } = envWith({ ONCHAIN_API_KEY: 'key-test', MONTHLY_CREDITS: '2' });
-  const free = priceApi({ bitcoin: 1, apple: 1 });
-  await syncLatest(env, { now: NOW, fetch: free.fetcher, catalog: SMALL });
-  assert.ok(free.calls.every(({ key }) => !key));
-
-  const refuse = (withKey: boolean) => (withKey ? null : 429);
-  const paid = priceApi({ bitcoin: 1.1, apple: 1.1 }, { asOf: NOW + HOUR, refuse });
-  const report = await syncLatest(env, { now: NOW + HOUR, fetch: paid.fetcher, catalog: SMALL });
-  assert.equal(report.stored, 2);
+test('what requests cost is counted, and nothing is asked for past the allowance', async () => {
+  const { env, db } = envWith({ MONTHLY_CREDITS: '2' });
+  const first = priceApi({ 1: 1, 3: 1 });
+  await syncLatest(env, { now: NOW, fetch: first.fetcher, catalog: SMALL });
+  assert.ok(first.calls.every(({ key }) => key === 'key-test'));
   assert.deepEqual(
-    paid.calls.map(({ key }) => key),
-    [false, true, false, true],
+    { ...db.prepare('SELECT month, credits FROM provider_usage').get() },
+    { month: '2026-12', credits: 2 },
   );
-  assert.deepEqual(
-    { ...db.prepare('SELECT month, free, credits FROM provider_usage').get() },
-    { month: '2026-12', free: 4, credits: 2 },
-  );
-
-  const over = priceApi({ bitcoin: 1.2, apple: 1.2 }, { asOf: NOW + 2 * HOUR, refuse });
-  const spent = await syncLatest(env, { now: NOW + 2 * HOUR, fetch: over.fetcher, catalog: SMALL });
-  assert.ok(over.calls.every(({ key }) => !key));
-  assert.equal(spent.stored, 0);
-  assert.match(spent.error ?? '', /HTTP 429/);
-  // What it knew stays.
+  const over = priceApi({ 1: 1.2, 3: 1.2 }, { asOf: NOW + HOUR });
+  const report = await syncLatest(env, { now: NOW + HOUR, fetch: over.fetcher, catalog: SMALL });
+  assert.equal(over.calls.length, 0);
+  assert.equal(report.stored, 0);
+  assert.match(report.error ?? '', /used up/);
+  // What it knew stays, and a new month starts again.
   assert.equal(
     db.prepare(`SELECT price FROM latest_prices WHERE asset_id = 'stock/apple'`).get()!.price,
-    1.1,
+    1,
+  );
+  const january = Date.UTC(2027, 0, 1, 1);
+  const next = priceApi({ 1: 1.3, 3: 1.3 }, { asOf: january });
+  assert.equal(
+    (await syncLatest(env, { now: january, fetch: next.fetcher, catalog: SMALL })).stored,
+    2,
   );
 });
 
-test('a token nobody has traded for days, or a figure that is none, prices nothing', async () => {
+test('a share is priced by the tokens that are traded, whatever the others say', async () => {
+  const priced = async (tokens: TestToken[]) => {
+    const { env, db } = envWith();
+    await syncLatest(env, { now: NOW, fetch: priceApi({ 3: tokens }).fetcher, catalog: SMALL });
+    return db.prepare(`SELECT price FROM latest_prices WHERE asset_id = 'stock/apple'`).get()
+      ?.price;
+  };
+  // One missed a stock split, one is hardly traded, one is not traded at all.
+  assert.equal(
+    await priced([
+      [1, 251, 970_000],
+      [2, 98, 43_000],
+      [3, 1005, 13],
+      [4, 400, 0],
+    ]),
+    251,
+  );
+  // An issuer that adds dividends is left out while there is another.
+  const withDividends: TestToken = [1, 84.7, 1_600_000, 'Ondo Assets'];
+  assert.equal(await priced([withDividends, [2, 80.8, 400]]), 80.8);
+  assert.equal(await priced([withDividends]), 84.7);
+  // Little trade is better than none; none says nothing.
+  assert.equal(await priced([[1, 10, 5]]), 10);
+  assert.equal(await priced([[1, 10, 0]]), undefined);
+  // The traded one alone is far off: it counts a stock split the others do not yet.
+  assert.equal(
+    await priced([
+      [1, 203, 30_000_000],
+      [2, 1631, 900],
+      [3, 1630, 0],
+      [4, 1629, 0],
+    ]),
+    1630,
+  );
+});
+
+test('a price from days ago, or a figure that is none, prices nothing', async () => {
   const { env } = envWith();
-  const old = priceApi({ bitcoin: 87000, apple: 343 }, { asOf: NOW - 5 * 24 * HOUR });
+  const old = priceApi({ 1: 87000, 3: 343 }, { asOf: NOW - 5 * 24 * HOUR });
   assert.equal(
     (await syncLatest(env, { now: NOW, fetch: old.fetcher, catalog: SMALL })).missing,
     2,
@@ -151,7 +205,7 @@ test('a price far from the last waits until it has lasted', async () => {
   const run = (price: number, at: number) =>
     syncLatest(env, {
       now: at,
-      fetch: priceApi({ bitcoin: 1, apple: price }, { asOf: at }).fetcher,
+      fetch: priceApi({ 1: 1, 3: price }, { asOf: at }).fetcher,
       catalog: SMALL,
     });
   const current = () =>
@@ -178,11 +232,11 @@ test('the next provider is asked for what the first could not price', async () =
     asset('stock/apple', '', {
       sources: [
         ['someone-else', 'AAPL'],
-        ['onchain', 'rwa:apple'],
+        ['onchain', 'rwa:3'],
       ],
     }),
   );
-  const { fetcher } = priceApi({ apple: 343 });
+  const { fetcher } = priceApi({ 3: 343 });
   await syncLatest(env, { now: NOW, fetch: fetcher, catalog: two });
   assert.deepEqual(
     { ...db.prepare('SELECT provider, price FROM latest_prices').get() },
@@ -194,13 +248,13 @@ test('the catalogue is taken in when it changes, and what left it is no longer s
   const { env, db } = envWith();
   await syncLatest(env, {
     now: NOW,
-    fetch: priceApi({ bitcoin: 1, apple: 2 }).fetcher,
+    fetch: priceApi({ 1: 1, 3: 2 }).fetcher,
     catalog: SMALL,
   });
-  const less = catalog('v2', asset('stock/apple', 'rwa:apple-inc'));
+  const less = catalog('v2', asset('stock/apple', 'rwa:4'));
   await syncLatest(env, {
     now: NOW + HOUR,
-    fetch: priceApi({ 'apple-inc': 2.1 }, { asOf: NOW + HOUR }).fetcher,
+    fetch: priceApi({ 4: 2.1 }, { asOf: NOW + HOUR }).fetcher,
     catalog: less,
   });
   assert.deepEqual(
@@ -222,7 +276,7 @@ test('history is queued for all, fetched a little at a time, and never over a li
   const { env, db } = envWith({ HISTORY_PER_RUN: '0' });
   await syncLatest(env, {
     now: NOW,
-    fetch: priceApi({ bitcoin: 87000, apple: 343 }).fetcher,
+    fetch: priceApi({ 1: 87000, 3: 343 }).fetcher,
     catalog: SMALL,
   });
   assert.equal(await syncHistory(env, { now: NOW }), null);
@@ -231,21 +285,29 @@ test('history is queued for all, fetched a little at a time, and never over a li
     2,
   );
 
-  const day = 24 * HOUR;
-  const midnight = Date.UTC(2026, 11, 22);
-  const asked: string[] = [];
+  const midnight = (date: number) => iso(Date.UTC(2026, 11, date));
+  const asked: URLSearchParams[] = [];
   const history = (async (input: string) => {
     const url = new URL(input);
-    asked.push(url.pathname);
-    if (url.pathname.endsWith('/rwas/apple'))
-      return Response.json({ id: 'apple', tokens: [{ id: 'apple-xstock' }] });
-    const base = url.pathname.includes('apple-xstock') ? 340 : 86000;
+    if (url.pathname.includes('real-world-assets')) {
+      const tokens: TestToken[] = [
+        [70, 343, 900],
+        [71, 360, 9000, 'Ondo Assets'],
+      ];
+      return Response.json({ data: { rwa_assets: [rwa(3, tokens, iso(NOW))] } });
+    }
+    asked.push(url.searchParams);
+    const quotes = (from: number) =>
+      [21, 22].map((date, at) => ({
+        timestamp: midnight(date),
+        quote: { USD: { price: from + at, volume_24h: 500 } },
+      }));
+    const ids = url.searchParams.get('id')!.split(',');
     return Response.json({
-      prices: [
-        [midnight - day, base - 2],
-        [midnight, base - 1],
-        [NOW, base],
-      ],
+      status: { credit_count: 4 },
+      data: Object.fromEntries(
+        ids.map((id) => [id, { id: Number(id), quotes: quotes(id === '70' ? 338 : 86000) }]),
+      ),
     });
   }) as typeof fetch;
   // A day seen live is kept as it was.
@@ -255,7 +317,9 @@ test('history is queued for all, fetched a little at a time, and never over a li
   const first = await syncHistory({ ...env, HISTORY_PER_RUN: '1' }, { now: NOW, fetch: history });
   const second = await syncHistory({ ...env, HISTORY_PER_RUN: '5' }, { now: NOW, fetch: history });
   assert.deepEqual([first!.asked, second!.asked, second!.error], [1, 1, null]);
-  assert.ok(asked.some((path) => path.includes('/coins/apple-xstock/market_chart')));
+  // The share by the token that prices it now, from the midnight after its first day.
+  assert.deepEqual(asked.map((query) => query.get('id')).sort(), ['1', '70']);
+  assert.equal(asked[0]!.get('time_start'), '2025-12-24T00:00:00.000Z');
   assert.deepEqual(
     db
       .prepare(
@@ -281,11 +345,12 @@ test('history that ends nowhere near today’s price is refused, and tried a few
   const { env, db } = envWith({ HISTORY_PER_RUN: '5' });
   await syncLatest(env, {
     now: NOW,
-    fetch: priceApi({ bitcoin: 87000 }).fetcher,
+    fetch: priceApi({ 1: 87000 }).fetcher,
     catalog: catalog('v1', SMALL.assets[0]!),
   });
+  const quotes = [{ timestamp: iso(Date.UTC(2026, 11, 22)), quote: { USD: { price: 5 } } }];
   const wrong = (async () =>
-    Response.json({ prices: [[NOW - 24 * HOUR, 5]] })) as unknown as typeof fetch;
+    Response.json({ data: { 1: { id: 1, quotes } } })) as unknown as typeof fetch;
   for (let run = 0; run < 6; run += 1) await syncHistory(env, { now: NOW + run, fetch: wrong });
   const job = db.prepare('SELECT status, attempts, last_error FROM history_jobs').get()!;
   assert.deepEqual([job.status, job.attempts], ['failed', 5]);
@@ -301,7 +366,7 @@ test('the app reads prices with a signed request, and nobody else does', async (
   const { env } = envWith({ MONEY2TIME_REQUEST_SIGNING_KEY: secret });
   await syncLatest(env, {
     now: NOW,
-    fetch: priceApi({ bitcoin: 87000, apple: 343 }).fetcher,
+    fetch: priceApi({ 1: 87000, 3: 343 }).fetcher,
     catalog: SMALL,
   });
   const ask = (path: string, sign = true) => {
@@ -344,7 +409,7 @@ test('the app reads prices with a signed request, and nobody else does', async (
 
 test('the real catalogue fits two requests', () => {
   const refs = CATALOG.assets.flatMap(({ sources }) => sources.map(([, ref]) => ref));
-  assert.ok(refs.every((ref) => /^(coin|rwa):[a-z0-9-]+$/.test(ref)));
+  assert.ok(refs.every((ref) => /^(coin|rwa):\d+$/.test(ref)));
   assert.equal(new Set(refs).size, refs.length);
   for (const kind of ['coin:', 'rwa:']) {
     assert.ok(refs.filter((ref) => ref.startsWith(kind)).length <= 250);
@@ -352,27 +417,34 @@ test('the real catalogue fits two requests', () => {
 });
 
 test('credits spent are counted even when the prices cannot be stored', async () => {
-  const { env, db } = envWith({ ONCHAIN_API_KEY: 'key-test' });
-  const { fetcher } = priceApi(
-    { bitcoin: 87000, apple: 340 },
-    { refuse: (withKey) => (withKey ? null : 429) },
-  );
+  const { env, db } = envWith();
+  const { fetcher } = priceApi({ 1: 87000, 3: 340 });
   db.exec('DROP VIEW tracked_assets; DROP TABLE latest_prices');
   db.exec('CREATE TABLE latest_prices (asset_id, price, currency, as_of)');
   await assert.rejects(syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL }));
-  assert.deepEqual(
-    { ...db.prepare('SELECT free, credits FROM provider_usage').get() },
-    {
-      free: 2,
-      credits: 2,
-    },
-  );
+  assert.deepEqual({ ...db.prepare('SELECT credits FROM provider_usage').get() }, { credits: 2 });
 });
 
-test('without the address of the price API nothing is asked for, and the run says so', async () => {
+test('without the address or key of the price API nothing is asked for, and the run says so', async () => {
   const { env } = envWith({ ONCHAIN_API_URL: undefined });
-  const { fetcher, calls } = priceApi({ bitcoin: 87000 });
+  const { fetcher, calls } = priceApi({ 1: 87000 });
   const report = await syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL });
-  assert.deepEqual([report.stored, report.error], [0, 'ONCHAIN_API_URL is not set']);
+  assert.deepEqual(
+    [report.stored, report.error],
+    [0, 'ONCHAIN_API_URL or ONCHAIN_API_KEY is not set'],
+  );
   assert.equal(calls.length, 0);
+});
+
+test('a day whose price was gone again is left out of history, a split is not', () => {
+  const days = (prices: number[]) =>
+    prices.map((price, at) => ({ day: `2026-01-${10 + at}`, price, currency: 'USD' }));
+  const kept = (prices: number[], kind = 'etf') =>
+    withoutSpikes(days(prices), kind).map(({ price }) => price);
+  assert.deepEqual(kept([786, 780, 1124, 785, 622, 779, 781]), [786, 780, 785, 779, 781]);
+  const split = [760, 761, 762, 190, 191, 192];
+  assert.deepEqual(kept(split), split);
+  assert.deepEqual(kept([10, 10, 14, 10, 10], 'crypto'), [10, 10, 14, 10, 10]);
+  // Even while the price is falling.
+  assert.deepEqual(kept([176, 202, 201, 1433, 180, 156, 126]), [176, 202, 201, 180, 156, 126]);
 });

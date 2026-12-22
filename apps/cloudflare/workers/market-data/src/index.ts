@@ -1,5 +1,5 @@
 // What stocks, funds, coins and metals are worth, for the app's automatic
-// investment prices (README: Market-data Worker). An hourly run asks the price
+// investment prices (README: Market-data Worker). A run every half hour asks the price
 // providers (providers/) and keeps the answers in D1; the app and the
 // assistant's tools read them from here, never from a provider.
 //
@@ -17,7 +17,7 @@ import { syncHistory, syncLatest } from './sync';
 import type { DailyPrice, Env } from './types';
 
 const SIGNATURE_MAX_SKEW_MS = 5 * 60_000;
-/** The prices change once an hour; this only spares the database. */
+/** The prices change every half hour; this only spares the database. */
 const LATEST_CACHE_S = 300;
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const ASSET = /^[a-z]+\/[a-z0-9-]{1,80}$/;

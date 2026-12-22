@@ -14,7 +14,7 @@ import { addDaysToDayKey } from '~/utils/recurringRules';
 
 const DEFAULT_BASE_URL = 'https://workers-market-data.money2time.com';
 const TIMEOUT_MS = 15_000;
-/** The Worker's prices change once an hour. */
+/** The Worker's prices change every half hour. */
 const FRESH_MS = 30 * 60_000;
 
 interface MarketQuote {

@@ -84,6 +84,11 @@ const tracked = assets
     const symbol = asset.symbol || null;
     return { id, kind, name, symbol, unit: UNITS[kind], sources: sourcesOf(asset) };
   });
+// What the price API's free plan and its two requests a run are planned for.
+const MOST_TRACKED = 400;
+if (tracked.length > MOST_TRACKED) {
+  throw new Error(`${tracked.length} assets have a price to fetch; keep it to ${MOST_TRACKED}`);
+}
 const version = createHash('sha256').update(JSON.stringify(tracked)).digest('hex').slice(0, 16);
 const catalog = path.join(ROOT, '../cloudflare/workers/market-data/src/catalog.generated.ts');
 await fs.writeFile(

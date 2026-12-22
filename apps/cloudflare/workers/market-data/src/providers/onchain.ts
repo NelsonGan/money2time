@@ -1,13 +1,12 @@
 // On-chain prices: coins, and the stocks, funds and metals that trade as tokens
-// ("real world assets"). A token's price is not the exchange's: it follows it within a
-// percent or so while the token trades, which is why one that has stopped
-// trading is too old to use (maxAgeMs).
+// ("real world assets"). Several issuers sell a token of the same share, and a
+// price is made from theirs (`worthOf`). It follows the exchange's within a
+// percent or so.
 //
 // The API's address and key are secrets of the Worker (wrangler.toml).
 //
-// References are "coin:<id>" and "rwa:<id>". Each kind takes up to 250 in one
-// request, and a request is one credit whatever it returns, so all of them
-// together cost two.
+// References are "coin:<id>" and "rwa:<id>". A credit is 250 current prices, or
+// 100 days of history.
 
 import {
   type PriceProvider,
@@ -19,92 +18,141 @@ import {
 
 const PER_REQUEST = 250;
 const TIMEOUT_MS = 20_000;
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-/** The history a Demo key reaches. */
+const DAY = 86_400_000;
+/** The history the free plan reaches. */
 const HISTORY_DAYS = 365;
+/** Dollars a day a token has to trade for its price to say much. */
+const TRADED = 100;
 
 type Kind = 'coin' | 'rwa';
-const LIST_PATH: Record<Kind, string> = { coin: '/coins/markets', rwa: '/rwas/markets' };
+const LATEST: Record<Kind, [path: string, parameter: string]> = {
+  coin: ['/v3/cryptocurrency/quotes/latest', 'id'],
+  rwa: ['/v5/real-world-assets/quotes/latest', 'rwa_id'],
+};
+
+interface Token {
+  id: number;
+  price: number;
+  /** Traded in the last day, in dollars. */
+  volume: number;
+  /** Its issuer adds the dividends to the price, which drifts above the share's. */
+  withDividends: boolean;
+}
+
+/** The tokens to go by: ones that are traded, and that are worth a share and no more. */
+function telling(tokens: readonly Token[]): Token[] {
+  for (const least of [TRADED, Number.MIN_VALUE]) {
+    const traded = tokens.filter(({ volume }) => volume >= least);
+    const plain = traded.filter(({ withDividends }) => !withDividends);
+    if (traded.length > 0) return plain.length > 0 ? plain : traded;
+  }
+  return [];
+}
+
+/** How far from most of the tokens the traded price can be and still be right. */
+const WRONG_BY = 1.5;
+/** How close tokens that say the same are. */
+const AGREES = 1.1;
+
+/**
+ * What a share is worth by its tokens: the price in the middle of the day's trade.
+ * Far from what most of them say, that is a token that counts a stock split
+ * differently, or a mistake, and most of them are right.
+ */
+function worthOf(tokens: readonly Token[]): number | null {
+  const byPrice = telling(tokens).sort((a, b) => a.price - b.price);
+  const half = byPrice.reduce((sum, { volume }) => sum + volume, 0) / 2;
+  let sum = 0;
+  const traded = byPrice.find(({ volume }) => (sum += volume) >= half)?.price;
+  if (traded === undefined) return null;
+  const near = (a: number, b: number, by: number) => a < b * by && b < a * by;
+  const most = tokens.map(({ price }) => price).sort((a, b) => a - b)[tokens.length >> 1]!;
+  const agree = tokens.filter(({ price }) => near(price, most, AGREES)).length;
+  return near(traded, most, WRONG_BY) || agree * 2 <= tokens.length ? traded : most;
+}
+
+type Json = Record<string, unknown>;
+const record = (value: unknown): Json =>
+  value !== null && typeof value === 'object' ? (value as Json) : {};
+const list = (value: unknown): Json[] => (Array.isArray(value) ? value.map(record) : []);
+const amount = (value: unknown) => (typeof value === 'number' && value > 0 ? value : 0);
+/** Its dollar figures, which come as a list or by currency. */
+const dollars = ({ quote }: Json) =>
+  Array.isArray(quote) ? record(quote[0]) : record(record(quote).USD);
 
 function parseRef(ref: string): { kind: Kind; id: string } | null {
   const [kind, id] = ref.split(':');
   return (kind === 'coin' || kind === 'rwa') && id ? { kind, id } : null;
 }
 
-const record = (value: unknown): Record<string, unknown> =>
-  value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+const tokensOf = (asset: Json): Token[] =>
+  list(asset.tokens).flatMap(({ crypto_id: id, price, volume_24h: volume, issuer_name: issuer }) =>
+    typeof id === 'number' && amount(price) > 0
+      ? [
+          {
+            id,
+            price: amount(price),
+            volume: amount(volume),
+            withDividends: String(issuer).startsWith('Ondo'),
+          },
+        ]
+      : [],
+  );
 
 export function onchain(
   context: ProviderContext,
   baseUrl: string | undefined,
   apiKey: string | undefined,
 ): PriceProvider {
-  async function send(path: string, withKey: boolean): Promise<Response> {
-    context.count(withKey ? 'credit' : 'free');
-    return context.fetch(`${baseUrl}${path}`, {
+  async function get(path: string, query: Record<string, string>): Promise<unknown> {
+    if (!baseUrl || !apiKey) {
+      throw new ProviderError('ONCHAIN_API_URL or ONCHAIN_API_KEY is not set');
+    }
+    if (!context.maySpend()) throw new ProviderError('onchain: the month’s credits are used up');
+    const response = await context.fetch(`${baseUrl}${path}?${new URLSearchParams(query)}`, {
       headers: {
         Accept: 'application/json',
         'User-Agent': 'market-data/1.0',
-        ...(withKey && apiKey ? { 'x-cg-demo-api-key': apiKey } : {}),
+        'X-CMC_PRO_API_KEY': apiKey,
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  }
-
-  /**
-   * Asks without a key first, which costs nothing, and spends a credit only when
-   * that is refused: the free allowance is shared by everyone on the same address.
-   */
-  async function get(path: string): Promise<unknown> {
-    if (!baseUrl) throw new ProviderError('ONCHAIN_API_URL is not set');
-    let reason = '';
-    for (const withKey of apiKey && context.maySpend() ? [false, true] : [false]) {
-      try {
-        const response = await send(path, withKey);
-        if (response.ok) return await response.json();
-        reason = `HTTP ${response.status}`;
-        await response.body?.cancel();
-        // Asking again would not change what it does not know.
-        if (response.status === 404) break;
-      } catch (error) {
-        reason = error instanceof Error ? error.message : String(error);
-      }
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new ProviderError(`onchain ${path}: HTTP ${response.status}`);
     }
-    throw new ProviderError(`onchain ${path.split('?')[0]}: ${reason}`);
+    const { data, status } = record(await response.json());
+    context.spend(amount(record(status).credit_count));
+    return data;
   }
 
-  async function markets(kind: Kind, ids: readonly string[]): Promise<ProviderQuote[]> {
-    const query = new URLSearchParams({ ids: ids.join(','), per_page: String(PER_REQUEST) });
-    if (kind === 'coin') query.set('vs_currency', 'usd');
-    const rows = await get(`${LIST_PATH[kind]}?${query}`);
-    if (!Array.isArray(rows)) throw new ProviderError(`onchain ${LIST_PATH[kind]}: not a list`);
-    return rows.flatMap((row) => {
-      const { id, tokenized_market_data: tokenized, ...own } = record(row);
-      const figures = kind === 'rwa' ? record(tokenized) : own;
-      const price = figures.current_price;
-      const asOf = Date.parse(String(figures.last_updated));
-      return typeof id === 'string' && typeof price === 'number' && Number.isFinite(asOf)
-        ? [{ ref: `${kind}:${id}`, price, currency: 'USD', asOf }]
-        : [];
-    });
+  async function latestOf(kind: Kind, ids: readonly string[]): Promise<Json[]> {
+    const [path, parameter] = LATEST[kind];
+    const data = await get(path, { [parameter]: ids.join(','), skip_invalid: 'true' });
+    return list(kind === 'rwa' ? record(data).rwa_assets : data);
   }
 
-  /** A token of a stock or a metal: only a coin has a history on this plan. */
-  async function tokenOf(rwaId: string): Promise<string> {
-    const { tokens } = record(await get(`/rwas/${encodeURIComponent(rwaId)}?tokens=true`));
-    const first = record((Array.isArray(tokens) ? tokens : [])[0]);
-    if (typeof first.id !== 'string') {
-      throw new ProviderError(`onchain ${rwaId}: no token with a history`);
-    }
-    return first.id;
+  function quoteOf(kind: Kind, asset: Json): ProviderQuote[] {
+    const figures = kind === 'coin' ? dollars(asset) : asset;
+    const price = kind === 'coin' ? amount(figures.price) : worthOf(tokensOf(asset));
+    const asOf = Date.parse(String(figures.last_updated));
+    return price && Number.isFinite(asOf)
+      ? [{ ref: `${kind}:${asset.id ?? asset.rwa_id}`, price, currency: 'USD', asOf }]
+      : [];
+  }
+
+  /** The tokens a share's past is read from, the same ones that price it now. */
+  async function pastTokens(rwaId: string): Promise<Token[]> {
+    const [asset] = await latestOf('rwa', [rwaId]);
+    const tokens = tokensOf(asset ?? {});
+    const plain = tokens.filter(({ withDividends }) => !withDividends);
+    return telling(tokens).some(({ withDividends }) => withDividends) ? tokens : plain;
   }
 
   return {
     id: 'onchain',
 
-    // Coins trade every minute. Stock tokens can rest over a long weekend.
-    maxAgeMs: (ref) => (ref.startsWith('coin:') ? DAY : 4 * DAY),
+    maxAgeMs: () => DAY,
 
     async latest(refs) {
       const quotes: ProviderQuote[] = [];
@@ -118,7 +166,8 @@ export function onchain(
         for (let at = 0; at < ids.length; at += PER_REQUEST) {
           // Coins failing is no reason to go without stocks.
           try {
-            quotes.push(...(await markets(kind, ids.slice(at, at + PER_REQUEST))));
+            const assets = await latestOf(kind, ids.slice(at, at + PER_REQUEST));
+            quotes.push(...assets.flatMap((asset) => quoteOf(kind, asset)));
             answered += 1;
           } catch (error) {
             failures.push(error);
@@ -132,23 +181,39 @@ export function onchain(
     async daily(ref, from, to) {
       const parsed = parseRef(ref);
       if (!parsed) return [];
-      const coin = parsed.kind === 'coin' ? parsed.id : await tokenOf(parsed.id);
-      const query = new URLSearchParams({
-        vs_currency: 'usd',
-        days: String(HISTORY_DAYS),
+      const coin = parsed.kind === 'coin';
+      const tokens = coin ? [] : await pastTokens(parsed.id);
+      const ids = coin ? [parsed.id] : tokens.map(({ id }) => String(id));
+      if (ids.length === 0) return [];
+      // The price at midnight closes the day before it.
+      const data = await get('/v3/cryptocurrency/quotes/historical', {
+        id: ids.join(','),
         interval: 'daily',
+        time_start: new Date(Date.parse(from) + DAY).toISOString(),
+        time_end: new Date(Date.parse(to) + DAY + 3_600_000).toISOString(),
       });
-      const { prices } = record(
-        await get(`/coins/${encodeURIComponent(coin)}/market_chart?${query}`),
-      );
-      const days = new Map<string, ProviderDay>();
-      for (const point of Array.isArray(prices) ? prices : []) {
-        if (!Array.isArray(point) || typeof point[0] !== 'number' || !(point[1] > 0)) continue;
-        // A point at midnight closes the day before it.
-        const day = new Date(point[0] - 1).toISOString().slice(0, 10);
-        if (day >= from && day <= to) days.set(day, { day, price: point[1], currency: 'USD' });
+      const byDay = new Map<string, Token[]>();
+      for (const past of Array.isArray(data) ? list(data) : list(Object.values(record(data)))) {
+        const token = tokens.find(({ id }) => id === past.id);
+        for (const point of list(past.quotes)) {
+          const day = new Date(Date.parse(String(point.timestamp)) - 1).toISOString().slice(0, 10);
+          const { price, volume_24h: volume } = dollars(point);
+          if (day < from || day > to || amount(price) === 0) continue;
+          const known = byDay.get(day) ?? [];
+          known.push({
+            id: Number(past.id),
+            price: amount(price),
+            // A coin has one price, however little of it was traded.
+            volume: coin ? 1 : amount(volume),
+            withDividends: token?.withDividends ?? false,
+          });
+          byDay.set(day, known);
+        }
       }
-      return [...days.values()];
+      return [...byDay].flatMap(([day, known]): ProviderDay[] => {
+        const price = worthOf(known);
+        return price === null ? [] : [{ day, price, currency: 'USD' }];
+      });
     },
 
     earliestDay: (today) =>

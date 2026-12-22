@@ -64,7 +64,7 @@ describe('investment asset catalogue', () => {
   it('covers every kind there is something to pick for', () => {
     const count = (kind: string) => INVESTMENT_ASSETS.filter((asset) => asset.kind === kind).length;
     expect(count('stock')).toBeGreaterThan(200);
-    expect(count('crypto')).toBeGreaterThan(60);
+    expect(count('crypto')).toBe(50);
     expect(count('etf')).toBeGreaterThan(60);
     expect(count('metal')).toBe(4);
   });

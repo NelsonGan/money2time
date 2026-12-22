@@ -23,27 +23,27 @@ binding = "DB"
 database_name = "money2time-d1-market-data"
 database_id = "c26079a3-1cd2-4454-90ea-5b8da99ef7e2"
 
-# Requests per client address per minute. An app asks about once an hour.
+# Requests per client address per minute. An app asks about twice an hour.
 [[ratelimits]]
 name = "LIMITER"
 namespace_id = "2412"
 simple = { limit = 60, period = 60 }
 
-# Hourly: two requests cover every asset.
+# Every half hour, as often as the app looks: two requests, for two credits, cover
+# every asset.
 [triggers]
-crons = ["7 * * * *"]
+crons = ["7,37 * * * *"]
 
 [vars]
-# Assets whose past year is fetched per hourly run (about two requests each).
+# Assets whose past year is fetched per run: about 4 credits a coin and
+# 20 a stock.
 # "0" only queues them.
 HISTORY_PER_RUN = "0"
-# The price API's plan has 10,000 credits a month. Past this, requests go
-# without the key.
-MONTHLY_CREDITS = "9000"
+# The price API's plan has 15,000 credits a month. Past this, nothing is asked for.
+MONTHLY_CREDITS = "14000"
 
 # Secrets (wrangler secret put):
-#   ONCHAIN_API_URL                where the price API is, up to its version
-#   ONCHAIN_API_KEY                optional; used only when a request without it is
-#                                  refused
+#   ONCHAIN_API_URL                where the price API is, without a version
+#   ONCHAIN_API_KEY                its key
 #   MONEY2TIME_REQUEST_SIGNING_KEY shared secret the app signs requests with
 #                                  (same value as EXPO_PUBLIC_REQUEST_SIGNING_KEY)

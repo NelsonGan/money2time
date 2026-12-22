@@ -309,7 +309,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     liabilities: cents(liabilities),
     rates: rateNotes(book, book.accounts),
     accounts,
-    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked about hourly, for one with automatic_price, and otherwise what the user recorded; each holding is in its own currency. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
+    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price, and otherwise what the user recorded; each holding is in its own currency. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
   };
 }
 

@@ -1,9 +1,9 @@
-// The hourly work: what everything is worth now, then a little history.
+// Each run's work: what everything is worth now, then a little history.
 
 import { CATALOG } from './catalog.generated';
 import { createProviders } from './providers/index';
 import type { PriceProvider } from './providers/types';
-import { judge } from './quality';
+import { judge, withoutSpikes } from './quality';
 import {
   addUsage,
   creditsUsed,
@@ -33,27 +33,25 @@ interface SyncOptions {
 const HISTORY_ATTEMPTS = 5;
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** The providers, and what they ended up asking for. */
+/** The providers, and what they ended up spending. */
 async function openProviders(env: Env, fetcher: typeof fetch, now: number) {
   const month = dayOf(now).slice(0, 7);
-  const used = new Map<string, { free: number; credit: number }>();
+  const used = new Map<string, number>();
   const allowance = Number(env.MONTHLY_CREDITS ?? Infinity);
   const spent = await creditsUsed(env.DB, month);
   const providers = createProviders(env, (id) => {
-    const count = { free: 0, credit: 0 };
-    used.set(id, count);
     return {
       // Called through a function of its own: the runtime's `fetch` refuses to run
       // as a method of another object.
       fetch: (input, init) => fetcher(input, init),
-      maySpend: () => (spent.get(id) ?? 0) + count.credit < allowance,
-      count: (kind) => void (count[kind] += 1),
+      maySpend: () => (spent.get(id) ?? 0) + (used.get(id) ?? 0) < allowance,
+      spend: (credits) => void used.set(id, (used.get(id) ?? 0) + credits),
     };
   });
   return {
     providers,
     async close() {
-      for (const [id, count] of used) await addUsage(env.DB, id, month, count);
+      for (const [id, credits] of used) await addUsage(env.DB, id, month, credits);
     },
   };
 }
@@ -202,12 +200,15 @@ export async function syncHistory(
 /** A job's days, refused when they end nowhere near what the asset is worth now. */
 async function historyOf(
   provider: PriceProvider | undefined,
-  job: { ref: string; fromDay: string; nextDay: string },
+  job: { assetId: string; ref: string; fromDay: string; nextDay: string },
   current: number | undefined,
 ) {
   if (!provider?.daily) throw new Error('no history from this provider');
-  const days = (await provider.daily(job.ref, job.fromDay, job.nextDay)).sort((a, b) =>
-    a.day < b.day ? -1 : 1,
+  const days = withoutSpikes(
+    (await provider.daily(job.ref, job.fromDay, job.nextDay)).sort((a, b) =>
+      a.day < b.day ? -1 : 1,
+    ),
+    job.assetId.split('/')[0]!,
   );
   const end = days.at(-1);
   if (!end) throw new Error('no days came back');

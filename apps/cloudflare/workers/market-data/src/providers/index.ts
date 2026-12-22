@@ -13,11 +13,7 @@ export function createProviders(
   contextOf: (provider: string) => ProviderContext,
 ): Map<string, PriceProvider> {
   const providers = [
-    onchain(
-      contextOf('onchain'),
-      secrets.ONCHAIN_API_URL?.trim(),
-      secrets.ONCHAIN_API_KEY?.trim(),
-    ),
+    onchain(contextOf('onchain'), secrets.ONCHAIN_API_URL?.trim(), secrets.ONCHAIN_API_KEY?.trim()),
   ];
   return new Map(providers.map((provider) => [provider.id, provider]));
 }

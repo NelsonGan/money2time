@@ -201,16 +201,15 @@ export async function addUsage(
   db: D1Database,
   provider: string,
   month: string,
-  used: { free: number; credit: number },
+  credits: number,
 ): Promise<void> {
-  if (used.free + used.credit === 0) return;
+  if (credits === 0) return;
   await db
     .prepare(
-      `INSERT INTO provider_usage (provider, month, free, credits) VALUES (?, ?, ?, ?)
-       ON CONFLICT (provider, month) DO UPDATE SET free = free + excluded.free,
-         credits = credits + excluded.credits`,
+      `INSERT INTO provider_usage (provider, month, credits) VALUES (?, ?, ?)
+       ON CONFLICT (provider, month) DO UPDATE SET credits = credits + excluded.credits`,
     )
-    .bind(provider, month, used.free, used.credit)
+    .bind(provider, month, credits)
     .run();
 }
 

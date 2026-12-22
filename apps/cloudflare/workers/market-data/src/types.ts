@@ -6,9 +6,9 @@ export interface Env extends ProviderSecrets {
   LIMITER?: RateLimit;
   /** What the app signs requests with; unset, signatures are not checked (local runs). */
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
-  /** Assets whose history is fetched per hourly run; "0" leaves history alone. */
+  /** Assets whose history is fetched per run; "0" leaves history alone. */
   HISTORY_PER_RUN?: string;
-  /** Credits a month a provider may use; past it, only requests without a key are sent. */
+  /** Credits a month a provider may use; past it, nothing is asked for. */
   MONTHLY_CREDITS?: string;
 }
 

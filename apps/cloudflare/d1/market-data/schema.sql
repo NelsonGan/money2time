@@ -81,13 +81,11 @@ CREATE TABLE IF NOT EXISTS history_jobs (
   PRIMARY KEY (asset_id, provider)
 ) WITHOUT ROWID;
 
--- Requests per provider and month, so a plan's allowance is not overrun:
--- `credits` are the ones sent with a key, `free` the ones without.
+-- Credits spent per provider and month, so a plan's allowance is not overrun.
 CREATE TABLE IF NOT EXISTS provider_usage (
   provider TEXT NOT NULL,
   -- YYYY-MM, UTC.
   month TEXT NOT NULL,
-  free INTEGER NOT NULL DEFAULT 0,
   credits INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (provider, month)
 ) WITHOUT ROWID;

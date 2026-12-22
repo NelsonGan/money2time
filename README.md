@@ -1069,23 +1069,29 @@ with the D1 database `money2time-d1-market-data`
 (`apps/cloudflare/d1/market-data/schema.sql`).
 
 - **The table of assets.** `apps/mobile/scripts/data/investment-assets.csv` has
-  a row for everything the app offers; one with an `onchain` cell
-  (`coin:bitcoin`, `rwa:apple`) has its price fetched. To add some, run
+  a row for everything the app offers; one with an `onchain` cell (`coin:1`,
+  `rwa:3`: the price API's own ids) has its price fetched, 400 of them at most.
+  To add some, run
   `node scripts/add-investment-asset.mjs stock:PLTR crypto:PEPE` in
-  `apps/mobile`, with `ONCHAIN_API_URL` set to the Worker's: it finds them in
-  the price API, adds their rows and writes the app's list and the Worker's
-  `src/catalog.generated.ts`. After editing the table by hand, run `node scripts/generate-investment-assets.mjs`. The Worker
-  fills its `assets` table from it on its next run; in D1,
-  `SELECT * FROM tracked_assets` shows each with its last price.
-- **Prices.** An hourly cron asks for all of them in a few requests and stores
-  the current price and the day's (`latest_prices`, `daily_prices`). The API
-  has stocks, ETFs and metals as tokenized assets, so those are the token's
-  price, usually within about 1% of the exchange's. A price that is too old is
-  refused, and a sudden jump is held until it lasts six hours
-  (`src/quality.ts`).
-- **Credits.** Requests go without a key first. The key (10,000 credits a
-  month, a request is one) is used only when that is refused, and not past `MONTHLY_CREDITS`. `provider_usage` counts both, `sync_runs` keeps
-  30 days of runs.
+  `apps/mobile`, with `ONCHAIN_API_URL` and `ONCHAIN_API_KEY` set to the
+  Worker's: it finds them in the price API, adds their rows and writes the app's
+  list and the Worker's `src/catalog.generated.ts`. After editing the table by
+  hand, run `node scripts/generate-investment-assets.mjs`. The Worker fills its
+  `assets` table from it on its next run; in D1, `SELECT * FROM tracked_assets`
+  shows each with its last price.
+- **Prices.** A cron every half hour asks for all of them in two requests, one for coins
+  and one for the rest, and stores the current price and the day's
+  (`latest_prices`, `daily_prices`). Stocks, ETFs and metals are priced by their
+  tokens: of the ones that are traded, the price in the middle of the day's trade,
+  leaving out an issuer that adds dividends to its price when there is another, or
+  what most tokens say when that is far off
+  (`src/providers/onchain.ts`). That is usually within 1% of the exchange's, and
+  up to 5% above it for a dividend payer only that issuer has. A sudden jump is
+  held until it lasts six hours (`src/quality.ts`).
+- **Credits.** The plan has 15,000 a month. 250 current prices are one, so a
+  run spends two, about 3,000 a month; 100 days of history are one. Nothing
+  is asked for past `MONTHLY_CREDITS`. `provider_usage` counts them, `sync_runs`
+  keeps 30 days of runs.
 - **Who reads it.** The app (`services/marketPrices.ts`) downloads every
   current price at once, so the request does not say what someone owns, and one
   asset's daily prices for days it missed. Requests are signed with
@@ -1104,14 +1110,14 @@ with the D1 database `money2time-d1-market-data`
   An asset can have several: the first with a good price wins.
 - **History.** Every asset has a queued job for its past year. Set
   `HISTORY_PER_RUN` in `wrangler.toml` above `"0"` to work through them, that
-  many assets an hour at about two requests each. The app picks the days up by
-  itself.
-- **Terms.** The price API's terms ask for a visible credit where its prices
-  show, and for a paid plan for commercial use. The app shows no credit, by
-  choice (2026-12-22).
+  many assets a run, at about 4 credits a coin and 20 a stock. The app picks
+  the days up by itself.
+- **Terms.** The price API's free plan allows commercial use in one product with
+  up to 100,000 users. Its terms ask for a visible credit where its prices show.
+  The app shows none, by choice (2026-12-22).
 - **Deploy.** CI applies the schema and deploys on merge like the other Workers.
   Secrets: `ONCHAIN_API_URL`, `ONCHAIN_API_KEY` and
-  `MONEY2TIME_REQUEST_SIGNING_KEY`. Without the first, no price is fetched.
+  `MONEY2TIME_REQUEST_SIGNING_KEY`. Without the first two, no price is fetched.
 
 ### Live-earnings Worker
 
