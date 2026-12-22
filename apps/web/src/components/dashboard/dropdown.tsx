@@ -358,9 +358,13 @@ export function categoryOptions(model: Model, types: ("expense" | "income")[], t
   return out;
 }
 
-/** Accounts in the app's picker order, under their group headings, with their logos. */
-export function accountOptions(model: Model, titles: { ungrouped: string; goals: string }, filter?: (id: string) => boolean): MenuOption[] {
-  return accountSections(model).flatMap((section) =>
+/** Accounts in the app's picker order, under their group headings, with their logos. `withArchived` is for filtering history, whose entries stay. */
+export function accountOptions(
+  model: Model,
+  titles: { ungrouped: string; goals: string },
+  { filter, withArchived = false }: { filter?: (id: string) => boolean; withArchived?: boolean } = {},
+): MenuOption[] {
+  return accountSections(model, withArchived ? model.accounts.map((account) => account.id) : undefined).flatMap((section) =>
     section.accounts
       .filter((account) => !filter || filter(account.id))
       .map((account) => ({

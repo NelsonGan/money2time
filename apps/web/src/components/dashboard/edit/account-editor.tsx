@@ -963,7 +963,7 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
       </form>
       {picker ? (
         <AccountPickerSheet
-          value={fromId}
+          value={from?.id ?? null}
           filter={fromOk}
           title={t("payFrom")}
           onClose={() => setPicker(false)}

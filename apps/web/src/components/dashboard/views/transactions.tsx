@@ -136,7 +136,7 @@ export function TransactionsView() {
   const accountChoices = useMemo<MenuOption[]>(
     () => [
       { value: "", label: t("allAccounts"), icon: <ClayImg name="settings/accounts" size={20} /> },
-      ...accountOptions(model, { ungrouped: te("ungrouped"), goals: te("savingsGoals") }),
+      ...accountOptions(model, { ungrouped: te("ungrouped"), goals: te("savingsGoals") }, { withArchived: true }),
     ],
     [model, t, te],
   );
