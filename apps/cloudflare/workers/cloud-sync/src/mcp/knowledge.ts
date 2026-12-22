@@ -1119,7 +1119,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       "Card design puts artwork behind the account's card on the Accounts tab. Built-in designs are free, including Banks & wallets, Mascot, Minimal, Gradient, Marble & stone, Nature and other styles.",
-      'Choose a built-in bank or wallet logo, then open Card design and tap the suggestion button named for it (for example, For Maybank) to see four matching designs. Tap a design to preview it, tap Use this design, then save the account.',
+      'Choose a built-in bank or wallet logo, then open Card design. The first tab (for example, For Maybank) shows four matching designs. Tap a design to preview it, tap Use this design, then save the account.',
       'With any logo or no logo, open Banks & wallets to browse or search for a bank or wallet. Choosing artwork leaves your logo unchanged.',
       'Plain color is the default look. Remove card design goes back to it.',
       'Upload your own photo or artwork is part of Pro. You crop it to the card shape and choose Light text or Dark text, then Save design.',

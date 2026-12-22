@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 
 import { ACCOUNT_LOGOS, SUBSCRIPTION_LOGOS } from "./assets.generated.ts";
-import { cardsForLogo, getIssuerCard } from "./issuer-cards.ts";
+import { cardsForLogo, getIssuerCard, initialCardFilter } from "./issuer-cards.ts";
 import { ACCOUNT_LOGO_NAMES, SUBSCRIPTION_LOGO_NAMES } from "./logo-names.generated.ts";
 
 test("suggestions use the full display name for every bundled logo, including apostrophes", () => {
@@ -15,6 +15,7 @@ test("suggestions use the full display name for every bundled logo, including ap
 test("the dashboard can display and reselect every bank and wallet design stored by the phone", () => {
   const motifs = new Set<string>();
   for (const id of ACCOUNT_LOGOS) {
+    assert.equal(initialCardFilter(null, id), "suggested", id);
     const cards = cardsForLogo(id);
     assert.equal(cards.length, 4, id);
     for (const card of cards) {

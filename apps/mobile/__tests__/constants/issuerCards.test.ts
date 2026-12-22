@@ -67,13 +67,22 @@ describe('bank and wallet artwork', () => {
     expect(cardDesignAnalytics('custom:card-designs/my.jpg').design).toBe('none');
   });
 
-  it('reopens saved bank designs in the tab where they are visible', () => {
+  it('opens on suggestions for the current logo regardless of the saved design', () => {
+    for (const { id } of ACCOUNT_LOGOS) {
+      expect(initialCardFilter(null, id)).toBe('suggested');
+    }
     const saved = 'issuer/malaysia-maybank-tiger';
     expect(initialCardFilter(saved, 'malaysia/maybank')).toBe('suggested');
-    expect(initialCardFilter(saved, 'singapore/grabpay')).toBe('issuer');
-    expect(initialCardFilter(saved, null)).toBe('issuer');
+    expect(initialCardFilter(saved, 'singapore/grabpay')).toBe('suggested');
+    expect(initialCardFilter('marble/black', 'malaysia/maybank')).toBe('suggested');
+    expect(initialCardFilter('custom:card-designs/photo.jpg', 'global/wise')).toBe('suggested');
+  });
+
+  it('falls back to All or the saved bank design when the logo has no suggestions', () => {
+    expect(initialCardFilter('issuer/malaysia-maybank-tiger', null)).toBe('issuer');
     expect(initialCardFilter('marble/black', null)).toBe('all');
-    expect(initialCardFilter(null, 'malaysia/maybank')).toBe('all');
+    expect(initialCardFilter(null, 'custom:account-logos/photo.png')).toBe('all');
+    expect(initialCardFilter(null, 'unknown/maybank')).toBe('all');
   });
 
   it('restores a saved design without needing the original account logo or an uploaded file', () => {

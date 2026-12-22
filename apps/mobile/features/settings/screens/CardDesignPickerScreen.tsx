@@ -414,8 +414,7 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
   };
 
   const filters: { value: Filter; label: string }[] = [
-    { value: 'all', label: String(I18n.t('accounts.card_design.filter_all')) },
-    ...(logo
+    ...(logo && cardsForLogo(logo.id).length
       ? [
           {
             value: 'suggested' as const,
@@ -423,6 +422,7 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
           },
         ]
       : []),
+    { value: 'all', label: String(I18n.t('accounts.card_design.filter_all')) },
     { value: 'issuer', label: String(I18n.t('accounts.card_design.genre_issuer')) },
     ...CARD_DESIGN_GENRES.map((genre) => ({ value: genre, label: genreLabel(genre) })),
     { value: 'uploads', label: String(I18n.t('accounts.card_design.my_uploads')) },

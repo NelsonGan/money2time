@@ -36,11 +36,10 @@ export function cardsForLogo(logoId?: string | null): readonly IssuerCard[] {
   return (logoId && byLogo.get(logoId)) || [];
 }
 
-// The saved artwork can belong to a different institution than the current logo.
+// Suggestions follow the current logo without changing the saved artwork.
 export function initialCardFilter(design: string | null, logoId: string | null | undefined) {
-  const card = design && byId.get(design);
-  if (!card) return 'all';
-  return card.logoId === logoId ? 'suggested' : 'issuer';
+  if (cardsForLogo(logoId).length) return 'suggested';
+  return design && byId.has(design) ? 'issuer' : 'all';
 }
 
 export function getIssuerCard(id: string): IssuerCard | undefined {

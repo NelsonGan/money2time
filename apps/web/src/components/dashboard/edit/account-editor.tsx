@@ -794,7 +794,7 @@ function CardDesignPickerSheet({ issuerCards, logoId, value, onChange, onClose }
   const [expanded, setExpanded] = useState<typeof logos | null>(null);
   const visible = expanded === logos ? logos : logos.slice(0, 20);
   const suggested = issuerCards ? cardsForLogo(logoId) : [];
-  const tabs = ["all", ...(suggested.length ? ["suggested"] : []), ...(issuerCards ? ["issuer"] : []), ...CARD_DESIGN_GENRES];
+  const tabs = [...(suggested.length ? ["suggested"] : []), "all", ...(issuerCards ? ["issuer"] : []), ...CARD_DESIGN_GENRES];
   const designs = genre === "all" ? CARD_DESIGNS : CARD_DESIGNS.filter((design) => design.genre === genre);
   const pick = (id: string | null) => {
     onChange(id);
