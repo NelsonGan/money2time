@@ -19,6 +19,7 @@ import {
   type ApnsEnvironment,
   isTerminalPushFailure,
   type LiveActivityAttributesPayload,
+  prepareProviderToken,
   startLiveActivity,
 } from './apns';
 import { nextScheduledStart } from './schedule';
@@ -125,6 +126,7 @@ export async function runScheduledStarts(deps: StartsPassDeps): Promise<void> {
   // window that follows. Chunked rather than all at once for the same reason
   // the window has a budget - a Worker invocation is capped on subrequests.
   for (let index = 0; index < due.length; index += START_CONCURRENCY) {
+    await prepareProviderToken(credentials, at);
     await Promise.all(
       due
         .slice(index, index + START_CONCURRENCY)

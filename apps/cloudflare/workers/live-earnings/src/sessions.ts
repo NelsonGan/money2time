@@ -43,6 +43,7 @@ import {
   type ApnsCredentials,
   type ApnsEnvironment,
   isTerminalPushFailure,
+  prepareProviderToken,
   pushLiveActivity,
 } from './apns';
 import { earnedByNow, type EarningsSession, formatMoney, isSessionOver } from './earnings';
@@ -203,6 +204,8 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     // them all metered is what gets an app's budget revoked for a day.
     const metered = tick === 0;
 
+    // Every tick, not only the first: a refused or expired token is replaced once.
+    await prepareProviderToken(credentials, at);
     await Promise.all(
       rows
         .filter((row) => !doomed.has(row.push_token))

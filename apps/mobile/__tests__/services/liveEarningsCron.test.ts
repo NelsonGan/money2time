@@ -1,3 +1,4 @@
+import { invalidateProviderToken } from '../../../cloudflare/workers/live-earnings/src/apns';
 import {
   CRON_BATCH_SIZE,
   MAX_PUSHES_PER_WINDOW,
@@ -93,13 +94,19 @@ function fakeStore(rows: Row[]) {
 }
 
 function stubApns(status = 200, reason?: string) {
-  const sent: { token: string; priority: string; body: Record<string, unknown> }[] = [];
+  const sent: {
+    token: string;
+    priority: string;
+    authorization: string;
+    body: Record<string, unknown>;
+  }[] = [];
   global.fetch = jest.fn(async (url: unknown, init?: unknown) => {
     const request = init as RequestInit;
     const aps = (JSON.parse(String(request.body)) as { aps: Record<string, unknown> }).aps;
     sent.push({
       token: String(url).split('/3/device/')[1],
       priority: String((request.headers as Record<string, string>)['apns-priority']),
+      authorization: String((request.headers as Record<string, string>).authorization),
       body: aps,
     });
     return new Response(reason ? JSON.stringify({ reason }) : '', { status });
@@ -348,5 +355,32 @@ describe('live-earnings push window', () => {
     );
     // and each still gets exactly one metered push
     expect(sent.filter((s) => s.priority === '10')).toHaveLength(2);
+  });
+
+  // Apple refuses a provider token that replaces one it saw minutes ago
+  // (TooManyProviderTokenUpdates), and every signature is different, so a cold
+  // isolate that signs once per session gets most of its first tick refused.
+  it('signs one provider token for every session of a cold window', async () => {
+    invalidateProviderToken();
+    const { store } = fakeStore(
+      ['aaaa1111', 'bbbb2222', 'cccc3333', 'dddd4444'].map((push_token) => row({ push_token })),
+    );
+    const sent = stubApns();
+    await runWindow(store, credentials());
+    expect(sent).toHaveLength(4 * TICKS_PER_WINDOW);
+    expect(new Set(sent.map((s) => s.authorization)).size).toBe(1);
+  });
+
+  it('signs one replacement for every session after Apple refuses the token', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    invalidateProviderToken();
+    const { store } = fakeStore(
+      ['aaaa1111', 'bbbb2222', 'cccc3333', 'dddd4444'].map((push_token) => row({ push_token })),
+    );
+    const sent = stubApns(403, 'ExpiredProviderToken');
+    await runWindow(store, credentials());
+    // Every tick is refused here, so each one signs again: once, not per session.
+    expect(sent).toHaveLength(4 * TICKS_PER_WINDOW);
+    expect(new Set(sent.map((s) => s.authorization)).size).toBe(TICKS_PER_WINDOW);
   });
 });

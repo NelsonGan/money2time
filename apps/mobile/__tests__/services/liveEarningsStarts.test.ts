@@ -1,3 +1,4 @@
+import { invalidateProviderToken } from '../../../cloudflare/workers/live-earnings/src/apns';
 import {
   armedStartAt,
   nextScheduledStart,
@@ -99,6 +100,7 @@ interface SentStart {
   token: string;
   priority: string;
   expiration: string;
+  authorization: string;
   aps: Record<string, unknown>;
 }
 
@@ -111,6 +113,7 @@ function stubApns(status = 200, reason?: string) {
       token: String(url).split('/3/device/')[1],
       priority: String(headers['apns-priority']),
       expiration: String(headers['apns-expiration']),
+      authorization: String(headers.authorization),
       aps: (JSON.parse(String(request.body)) as { aps: Record<string, unknown> }).aps,
     });
     return new Response(reason ? JSON.stringify({ reason }) : '', { status });
@@ -147,6 +150,21 @@ describe('scheduled start pass', () => {
   });
 
   beforeEach(() => jest.restoreAllMocks());
+
+  // A popular start time is many devices in one cold isolate; Apple refuses
+  // the extra tokens (TooManyProviderTokenUpdates) and those cards start late.
+  it('signs one provider token for every start that is due', async () => {
+    invalidateProviderToken();
+    const { store } = fakeStore(
+      ['aa', 'bb', 'cc'].map((pair, index) =>
+        scheduleRow({ push_to_start_token: pair.repeat(64), app_user_id: `user-${index}` }),
+      ),
+    );
+    const sent = stubApns();
+    await runScheduledStarts({ store, credentials: credentials(), now: () => MONDAY_9AM_KL });
+    expect(sent).toHaveLength(3);
+    expect(new Set(sent.map((s) => s.authorization)).size).toBe(1);
+  });
 
   it('starts a due shift and rearms it for the next weekday', async () => {
     const { store, statements } = fakeStore([scheduleRow()]);

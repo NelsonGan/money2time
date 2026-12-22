@@ -92,6 +92,24 @@ async function providerToken(credentials: ApnsCredentials, now: number): Promise
   return jwt;
 }
 
+/**
+ * Signs the provider token, if there is none to reuse, before a batch of
+ * pushes goes out together.
+ *
+ * Without it, every push of a cold isolate's first batch finds the cache empty
+ * and signs its own. ES256 signatures are random, so those are all different
+ * tokens, and Apple refuses the extra ones with 429 TooManyProviderTokenUpdates.
+ *
+ * The cache holds the finished token only, never the promise of one: a promise
+ * belongs to the invocation that made it, and two can share an isolate.
+ */
+export async function prepareProviderToken(
+  credentials: ApnsCredentials,
+  now: number,
+): Promise<void> {
+  await providerToken(credentials, now);
+}
+
 /** Forces the next push to mint a fresh JWT. Used when APNs rejects the token. */
 export function invalidateProviderToken(): void {
   cachedToken = null;
