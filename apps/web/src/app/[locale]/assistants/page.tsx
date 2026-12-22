@@ -35,13 +35,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/assistan
 }
 
 const READ_TOOLS: [string, string][] = [
-  ["account_balances", "Every account's balance now, net worth, card due days, loans and goals."],
+  ["account_balances", "Every account's balance now, net worth, card due days, loans, goals, and your investments with their gain and what selling made."],
   ["balance_history", "Month-end balances and net worth for every month since your first entry."],
   ["summarize_transactions", "Spending or income totals by category, account, trip, merchant, month or weekday, with hours of work."],
   ["find_transactions", "Search entries by text, date, category, account, trip or amount."],
   ["budget_status", "This month's budget line by line, with what's left and your pace."],
   ["list_recurring", "Subscriptions, bills and salary, with the next date and the monthly cost."],
   ["split_balances", "Who owes you, and whom you owe, from split bills."],
+  ["find_icons", "The app's logos, icons and card designs, and the pictures you added, to set on an account, category, subscription or investment."],
   ["app_help", "How to do something in the app, where a setting is, and whether a feature exists."],
   ["describe_data", "Your access mode, and the accounts, categories and trips to refer to."],
   ["read_rows", "Raw records, for anything the tools above don't cover."],
@@ -51,12 +52,14 @@ const READ_TOOLS: [string, string][] = [
 const WRITE_TOOLS: [string, string][] = [
   ["write_changes", "Adds, edits, deletes or restores up to 20 records at once. In Confirm in agent, nothing is saved until you approve it."],
   ["upload_receipts", "Shows an upload box in the chat, or a one-hour link, for receipt PDFs and photos (up to 15 MB each), which write_changes then attaches to transactions or tax claims."],
+  ["upload_images", "The same upload for your own picture, as a logo, an icon, or the cover of a trip or goal."],
   ["confirm_changes", "Passes on your approval or decline of a pending change, in assistants that can't show a confirmation form."],
 ];
 const EXAMPLES = [
   "How much did I spend last month, and on what?",
   "Show my net worth for every month since 2019.",
   "Am I on track with my food budget this month?",
+  "How are my investments doing, and what did I make by selling?",
   "What subscriptions do I pay for, and what do they cost a year?",
   "How many hours of work did my Grab rides cost this year?",
   "How do I split a dinner bill with friends in Money2Time?",

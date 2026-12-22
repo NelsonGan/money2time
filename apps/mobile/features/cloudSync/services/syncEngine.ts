@@ -357,6 +357,17 @@ function queueMedia(paths: Iterable<string>, channel: string): void {
   }
 }
 
+/** Images rows use that are not on this phone: the next sync of the channel gets them. */
+function queueMissingMedia(paths: Iterable<string>, channel: string): void {
+  const db = getSQLite();
+  for (const path of paths) {
+    db.runSync('INSERT OR IGNORE INTO sync_media_missing (path, channel) VALUES (?, ?)', [
+      path,
+      channel,
+    ]);
+  }
+}
+
 /**
  * Unique indexes whose clash costs the losing row a link instead of the row:
  * a tax claim is an amount with its own description and receipts, and the
@@ -557,6 +568,27 @@ function catchUpLedgerRoutes(): void {
 }
 
 /**
+ * Queues the images a table's rows already name, each on its row's channel: to
+ * upload when this phone has the file, to download when another phone does.
+ */
+function queueExistingImages(table: string): void {
+  const db = getSQLite();
+  for (const row of db.getAllSync<Row>(`SELECT * FROM "${table}" WHERE deleted_at IS NULL`)) {
+    const paths = new Set<string>();
+    collectAssetRefs(table, row, paths);
+    if (!paths.size) continue;
+    const channel = channelOfRow(table, row);
+    if (channel === NO_CHANNEL) continue;
+    const isHere = (path: string) => assetFile(path).exists;
+    queueMedia([...paths].filter(isHere), channel);
+    queueMissingMedia(
+      [...paths].filter((path) => !isHere(path)),
+      channel,
+    );
+  }
+}
+
+/**
  * After an app update that syncs more (a new table, a new image column), the
  * rows and images that already existed are queued once, and remote rows of
  * the new tables applied on the next pull.
@@ -570,13 +602,15 @@ function catchUpSyncedShape(): void {
   } catch {
     saved = null;
   }
-  const { newTables, assetsChanged } = shapeAdditions(saved);
+  const { newTables, newAssetTables } = shapeAdditions(saved);
   const db = getSQLite();
   db.withTransactionSync(() => {
     for (const table of newTables) {
       if (tableExists(table)) db.execSync(enqueueAllSql(table));
     }
-    if (assetsChanged) queueMedia(collectReferencedAssetPaths(), PERSONAL_CHANNEL);
+    for (const table of newAssetTables) {
+      if (tableExists(table)) queueExistingImages(table);
+    }
     if (newTables.length) setState('apply_pending', '1');
     saveSyncedShape();
   });
@@ -1973,14 +2007,10 @@ export class SyncEngine {
   private async downloadMedia(paths: Set<string>): Promise<void> {
     const db = getSQLite();
     const channel = this.channel;
-    for (const path of paths) {
-      if (isUserAssetRelativePath(path) && !assetFile(path).exists) {
-        db.runSync('INSERT OR IGNORE INTO sync_media_missing (path, channel) VALUES (?, ?)', [
-          path,
-          channel,
-        ]);
-      }
-    }
+    queueMissingMedia(
+      [...paths].filter((path) => isUserAssetRelativePath(path) && !assetFile(path).exists),
+      channel,
+    );
     const retryAll = Date.now() >= this.missingRetryAt;
     if (!retryAll && !paths.size) return;
     const rawMissing = db

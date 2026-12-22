@@ -1,4 +1,4 @@
-// The upload box a chat app shows under an upload_receipts call (MCP Apps,
+// The upload box a chat app shows under an upload_receipts or upload_images call (MCP Apps,
 // io.modelcontextprotocol/ui). The host loads this document from
 // resources/read into a sandboxed frame and hands it the tool result over
 // postMessage. The user picks or drops each file there and it is PUT straight
@@ -20,8 +20,8 @@ const meta = (env: Env) => ({
 export const uploadBoxListing = (env: Env) => ({
   uri: UPLOAD_BOX_URI,
   name: 'receipt-upload',
-  title: 'Receipt upload',
-  description: 'Where the user picks the receipt files upload_receipts asked for.',
+  title: 'File upload',
+  description: 'Where the user picks the files upload_receipts or upload_images asked for.',
   mimeType: MIME,
   _meta: meta(env),
 });
@@ -166,7 +166,7 @@ function place(files){
 function tellModel(){
   var up=slots.filter(function(s){return s.state==='uploaded'||s.state==='attached'});
   var rest=slots.filter(function(s){return s.state!=='uploaded'&&s.state!=='attached'});
-  var text='Receipt upload box: '+(up.length?'uploaded '+up.map(function(s){return s.name+' ('+s.path+')'}).join(', '):'nothing uploaded yet')+(rest.length?'; still waiting for '+rest.map(function(s){return s.name}).join(', '):'; all files are in')+'.';
+  var text='Upload box: '+(up.length?'uploaded '+up.map(function(s){return s.name+' ('+s.path+')'}).join(', '):'nothing uploaded yet')+(rest.length?'; still waiting for '+rest.map(function(s){return s.name}).join(', '):'; all files are in')+'.';
   request('ui/update-model-context',{content:[{type:'text',text:text}],structuredContent:{uploaded:up.map(function(s){return s.path})}}).catch(function(){});
 }
 function render(){
@@ -216,7 +216,7 @@ box.addEventListener('drop',function(e){if(closed())return;e.preventDefault();if
 var last=0;
 function resize(){var h=Math.ceil($('app').getBoundingClientRect().height);if(h!==last){last=h;notify('ui/notifications/size-changed',{height:h})}}
 if(window.ResizeObserver)new ResizeObserver(resize).observe($('app'));
-request('ui/initialize',{appInfo:{name:'Money2Time receipt upload',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'})
+request('ui/initialize',{appInfo:{name:'Money2Time file upload',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'})
   .then(function(r){applyContext(r&&r.hostContext)},function(){})
   .then(function(){notify('ui/notifications/initialized',{});resize()});
 })();`;
@@ -226,12 +226,12 @@ const HTML = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Receipt upload · Money2Time</title>
+<title>File upload · Money2Time</title>
 <style>${STYLE}</style>
 </head>
 <body>
 <div id="app"><div class="box" id="box">
-<h1>Add your receipts</h1>
+<h1>Add your files</h1>
 <p class="sub" id="sub" aria-live="polite">Getting the upload ready…</p>
 <ul id="list"></ul>
 <div class="actions"><button class="done" id="done" type="button" hidden></button><button class="link" id="open" type="button" hidden>Open in a browser instead</button></div>

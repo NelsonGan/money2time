@@ -1,6 +1,6 @@
 // The web pages this Worker serves people (the rest of it is JSON for the
 // app): the page a shared ledger's invite link opens, the one a broken
-// invite link gets, and the page an MCP receipt upload link opens. A shared
+// invite link gets, and the page an MCP upload link opens. A shared
 // album's links open on the website instead.
 // Styled as money2time.com (brand.ts); one self-contained document each, with
 // no asset of its own beyond the site's fonts and media bucket. A page with a
@@ -205,7 +205,7 @@ export function uploadPageHtml(
   if (!slots.length) {
     const body = `<section class="card">
   <div class="mascot"><img src="${MASCOT_THINKING_URL}" alt="" width="116" height="116"></div>
-  <p class="eyebrow">Receipt upload</p>
+  <p class="eyebrow">File upload</p>
   <h1>This upload link no longer works</h1>
   <p class="lede">Upload links work for an hour, and stop when your assistant's access changes. Ask your assistant for a new one.</p>
 </section>`;
@@ -232,8 +232,8 @@ export function uploadPageHtml(
     .join('\n  ');
   const body = `<section class="card">
   <div class="mascot"><img src="${MASCOT_URL}" alt="" width="116" height="116"></div>
-  <p class="eyebrow">Receipt upload</p>
-  <h1>Add your receipts</h1>
+  <p class="eyebrow">File upload</p>
+  <h1>Add your files</h1>
   <p class="lede">Your assistant asked for these files. Choose each one, then tell your assistant they are uploaded.</p>
   <ul class="files">
   ${rows}
@@ -242,7 +242,7 @@ export function uploadPageHtml(
 </section>`;
   const code = `document.querySelectorAll('input[type=file]').forEach(function(input){input.addEventListener('change',function(){var file=input.files&&input.files[0];if(!file)return;var row=input.closest('li'),state=row.querySelector('.state');row.classList.remove('done');state.textContent='Uploading…';fetch(input.dataset.url,{method:'PUT',body:file}).then(function(r){if(!r.ok)throw r.status;row.classList.add('done');state.textContent='Uploaded';input.parentNode.firstChild.textContent='Replace'}).catch(function(status){state.textContent=status===415?'Not a matching file':status===413?'Too large (15 MB max)':status===409?'Already attached':status===404?'Link no longer works':status===507?'Cloud storage full':'Upload failed, try again'})})})`;
   return {
-    html: shell({ title: 'Add receipts · Money2Time', body, script: { nonce, code } }),
+    html: shell({ title: 'Add files · Money2Time', body, script: { nonce, code } }),
     headers: headers(nonce, "'self'"),
   };
 }
