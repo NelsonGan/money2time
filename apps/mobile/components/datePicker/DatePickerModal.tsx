@@ -8,6 +8,7 @@ import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 import { formatTimeOfDay } from '~/utils/formatters';
 
 import { InlineDatePicker } from './InlineDatePicker';
@@ -93,6 +94,11 @@ export function DatePickerModal({
     Math.max(CARD_MIN_HEIGHT, screenHeight * CARD_HEIGHT_RATIO),
   );
 
+  const handleClose = () => {
+    void triggerHaptic('selection');
+    onClose();
+  };
+
   // Mount the inline picker only while the modal is open so it always starts
   // fresh from the current `value`'s month, instead of carrying stale
   // baseAnchor / scroll / swipe state from a previous session. Gating on
@@ -105,7 +111,7 @@ export function DatePickerModal({
           card would hold the touches the time wheels scroll with. */}
       <Pressable
         style={StyleSheet.absoluteFill}
-        onPress={onClose}
+        onPress={handleClose}
         accessibilityElementsHidden
         importantForAccessibility="no"
       />
@@ -124,7 +130,7 @@ export function DatePickerModal({
               : (title ?? I18n.t('transactions.editor.date'))}
           </Text>
           <Pressable
-            onPress={onClose}
+            onPress={handleClose}
             accessibilityLabel={I18n.t('common.close')}
             className="w-8 h-8 rounded-full items-center justify-center bg-secondary/60"
           >
@@ -168,7 +174,10 @@ export function DatePickerModal({
             <InlineDatePicker value={value} onSelect={onSelect} showQuickDays={showQuickDays} />
             {onTimeChange ? (
               <Pressable
-                onPress={() => setDraftTime(time ?? minutesNow())}
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  setDraftTime(time ?? minutesNow());
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={`${I18n.t('transactions.editor.time')}, ${
                   time === null
@@ -210,7 +219,7 @@ export function DatePickerModal({
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
       statusBarTranslucent
     >
       {body}

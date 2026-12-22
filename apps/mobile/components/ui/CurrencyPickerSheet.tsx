@@ -101,6 +101,7 @@ export function CurrencyPickerSheet({
   };
 
   const handleClose = () => {
+    void triggerHaptic('selection');
     // Blur the search field before the native Modal tears down. Dismissing
     // it while the TextInput still has focus can leave a deferred blur
     // event racing the view teardown, crashing with EXC_BAD_ACCESS on iOS
@@ -156,7 +157,15 @@ export function CurrencyPickerSheet({
                   style={{ flex: 1, color: themeColors.text, fontSize: 16 }}
                 />
                 {query.length > 0 ? (
-                  <Pressable onPress={() => setQuery('')} hitSlop={8}>
+                  <Pressable
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      setQuery('');
+                    }}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={I18n.t('common.clear')}
+                  >
                     <X size={16} color={themeColors.textMuted} />
                   </Pressable>
                 ) : null}

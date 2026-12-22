@@ -26,6 +26,7 @@ import {
   worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
+import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -182,7 +183,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
       <KeyboardFooter>
         <SettingsActionBar
           onCancel={onClose}
-          onSave={handleSave}
+          onSave={() => saveOrExplain(handleSave)}
           saveDisabled={filled.length === 0}
         />
       </KeyboardFooter>

@@ -1,5 +1,6 @@
 import { Alert } from 'react-native';
 
+import { triggerHaptic } from '~/services/haptics';
 import { getErrorMessage } from '~/utils/errorHandling';
 
 /**
@@ -10,6 +11,7 @@ export function saveOrExplain(save: () => void) {
   try {
     save();
   } catch (error) {
+    void triggerHaptic('error');
     Alert.alert(getErrorMessage(error));
   }
 }

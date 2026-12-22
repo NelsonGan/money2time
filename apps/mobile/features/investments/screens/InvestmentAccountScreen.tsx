@@ -95,7 +95,10 @@ export function InvestmentAccountScreen({
         title={account.name}
         rightAccessory={
           <Pressable
-            onPress={onEditAccount}
+            onPress={() => {
+              void triggerHaptic('selection');
+              onEditAccount();
+            }}
             hitSlop={8}
             className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
             accessibilityRole="button"

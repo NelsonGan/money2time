@@ -12,6 +12,7 @@ export function useDeleteEntry() {
   const { deleteInvestmentEntry, investmentEntries, investmentHoldings } = useApp();
   return useCallback(
     (entry: InvestmentEntry) => {
+      void triggerHaptic('warning');
       const other =
         entry.type === 'move'
           ? investmentEntries.find(
