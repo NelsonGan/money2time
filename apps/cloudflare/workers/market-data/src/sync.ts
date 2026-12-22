@@ -2,7 +2,7 @@
 
 import { CATALOG } from './catalog.generated';
 import { createProviders } from './providers/index';
-import type { PriceProvider } from './providers/types';
+import type { PriceProvider, ProviderQuote } from './providers/types';
 import { judge, withoutSpikes } from './quality';
 import {
   addUsage,
@@ -75,7 +75,7 @@ export async function syncLatest(
   const { providers, failures, close } = await openProviders(env, fetcher, now);
   const wanted = new Set(sources.map(({ assetId }) => assetId));
   const good = new Map<string, GoodPrice>();
-  const holds = new Map<string, number>();
+  const holds = new Map<string, ProviderQuote>();
 
   for (const priority of [...new Set(sources.map((source) => source.priority))].sort(
     (a, b) => a - b,
@@ -101,7 +101,10 @@ export async function syncLatest(
           now,
         });
         if (verdict === 'use') good.set(assetId, { assetId, provider: provider.id, quote });
-        else if (verdict === 'hold') holds.set(assetId, quote.price);
+        // One from before the last good price has been overtaken by it.
+        else if (verdict === 'hold' && quote.asOf > (last.get(assetId)?.asOf ?? 0)) {
+          holds.set(assetId, quote);
+        }
       }
     }
   }
@@ -113,11 +116,11 @@ export async function syncLatest(
     ({ assetId, quote }) => quote.asOf > (last.get(assetId)?.asOf ?? 0),
   );
   await storePrices(env.DB, fresh, now);
-  for (const [assetId, price] of holds) {
+  for (const [assetId, quote] of holds) {
     if (good.has(assetId)) continue;
     const before = held.get(assetId);
-    const moved = before !== undefined && Math.abs(price / before.price - 1) > 0.15;
-    await holdPrice(env.DB, assetId, price, moved, now);
+    const moved = before !== undefined && Math.abs(quote.price / before.price - 1) > 0.15;
+    await holdPrice(env.DB, assetId, quote, moved);
   }
   const waiting = [...holds.keys()].filter((id) => !good.has(id)).length;
   const report: RunReport = {

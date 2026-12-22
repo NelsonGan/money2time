@@ -186,17 +186,24 @@ class InvestmentsRepository {
         if (same) this.updateEntry(same.id, { price, createdAt: now }, now);
         else this.insertEntry(id, { type: 'price', date, price, source: MARKET_SOURCE }, now);
       }
-      this.settleMoves(id, now);
+      this.settleMoves([id], now);
     });
   }
 
-  /** Sets what is put into a holding by itself, or stops it (null): `moveId` when it went with a move. */
-  setContribution(id: string, contribution: InvestmentContribution | null, moveId?: string) {
+  /**
+   * Sets what is put into a holding by itself, or stops it (null). `left` is the
+   * one that went elsewhere, and the move it went with: undone, it comes back.
+   */
+  setContribution(
+    id: string,
+    contribution: InvestmentContribution | null,
+    left?: { id: string; moveId: string },
+  ) {
     getDb()
       .update(investmentHoldingsTable)
       .set({
-        repeatId: contribution?.id ?? null,
-        repeatMoveId: moveId ?? null,
+        repeatId: contribution?.id ?? left?.id ?? null,
+        repeatMoveId: left?.moveId ?? null,
         repeatAmount: contribution?.amount ?? null,
         repeatAccountId: contribution?.moneyAccountId ?? null,
         repeatPattern: contribution?.pattern ?? null,
@@ -237,7 +244,7 @@ class InvestmentsRepository {
       const current = entryId ? this.getEntry(entryId) : null;
       if (!current) {
         this.insertTrade(holdingId, trade, now);
-        this.settleMoves(holdingId, now);
+        this.settleMoves([holdingId], now);
         return;
       }
       const { transfer, ...columns } = trade;
@@ -278,7 +285,7 @@ class InvestmentsRepository {
         .set({ ...columns, transactionId, updatedAt: now })
         .where(eq(investmentEntriesTable.id, current.id))
         .run();
-      this.settleMoves(holdingId, now);
+      this.settleMoves([holdingId], now);
     });
   }
 
@@ -316,7 +323,7 @@ class InvestmentsRepository {
       if (current) this.updateEntry(current.id, columns, now);
       else this.insertEntry(holdingId, columns, now);
       if (reinvest) this.insertTrade(holdingId, reinvest, now);
-      this.settleMoves(holdingId, now);
+      this.settleMoves([holdingId], now);
     });
   }
 
@@ -331,13 +338,14 @@ class InvestmentsRepository {
       const columns = { type: 'split' as const, date, quantity: to, price: from };
       if (entryId) this.updateEntry(entryId, columns, now);
       else this.insertEntry(holdingId, columns, now);
-      this.settleMoves(holdingId, now);
+      this.settleMoves([holdingId], now);
     });
   }
 
   /**
    * Sets how a holding earns interest, with its first `rate` when it has none. A
-   * term moved to another day takes the rate it began with along.
+   * term moved to another day takes the rate it began with along, and a first term
+   * from before any rate the earliest one.
    */
   saveInterest(id: string, interest: InterestTerms, rate: RateInput | null) {
     const from = this.listHoldings().find((holding) => holding.id === id)?.interest?.startDate;
@@ -349,9 +357,14 @@ class InvestmentsRepository {
         .run();
       if (rate) this.insertEntry(id, { type: 'rate', date: rate.date, price: rate.rate }, now);
       const to = interest.startDate;
-      if (!from || !to || from === to) return;
-      const rates = this.ratesOf(id);
-      const began = rates.find((entry) => entry.date === from && !entry.moveId);
+      if (!to || from === to) return;
+      const rates = sortInvestmentEntries(this.ratesOf(id));
+      const [first] = rates;
+      const began = from
+        ? rates.find((entry) => entry.date === from && !entry.moveId)
+        : first && !first.moveId && first.date > to
+          ? first
+          : undefined;
       // One recorded for the new day already is the one from then on.
       const taken = rates.some((entry) => entry.date === to && !entry.moveId);
       if (began) this.updateEntry(began.id, taken ? { deletedAt: now } : { date: to }, now);
@@ -390,7 +403,7 @@ class InvestmentsRepository {
     this.write(() => {
       const now = nowIso();
       change(now);
-      this.settleMoves(id, now);
+      this.settleMoves([id], now);
     });
   }
 
@@ -401,14 +414,12 @@ class InvestmentsRepository {
 
   /**
    * Makes a change, in a transaction the caller has open, and refuses it when a
-   * sale or a move of any holding is short after it that was not before. Interest
-   * is worked out again wherever the change reaches, which a form cannot see: it
-   * only checks the holding it is about.
+   * sale or a move of any holding is short after it that was not before. A form
+   * cannot see all a change reaches: it only checks the holding it is about.
    */
   refuseShortfalls(change: () => void) {
     const short = (): string[] => {
       const holdings = this.listHoldings();
-      if (!holdings.some(earnsInterest)) return [];
       const today = dayKeyFromDateLocal(new Date());
       const byHolding = groupEntriesByHolding(
         withInterest(holdings, this.listEntries(holdings), today),
@@ -429,6 +440,36 @@ class InvestmentsRepository {
     return withInterest([holding], entries, dayKeyFromDateLocal(new Date()));
   }
 
+  /**
+   * Puts right what two phones changed apart, once a sync has brought all of it
+   * (Cloud Sync keeps the rows of both): a purchase whose transfer was deleted on
+   * one is not paid for from anywhere, what was added to an investment deleted on
+   * the other goes with it, and units that moved in the open ledger cost what was
+   * corrected where they came from.
+   */
+  reconcile() {
+    getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      forgetLostTradeTransfers(now);
+      const stranded = getSQLite().getAllSync<{ id: string; money: string | null }>(
+        // Only money of the same ledger is the entry's to take along.
+        `SELECT entry.id, tx.id AS money FROM investment_entries AS entry
+         JOIN investment_holdings AS holding ON holding.id = entry.holding_id
+         LEFT JOIN transactions AS tx
+           ON tx.id = entry.transaction_id AND tx.ledger_id = holding.ledger_id
+         WHERE entry.deleted_at IS NULL AND holding.deleted_at IS NOT NULL`,
+      );
+      transactionsRepository.softDeleteMany(stranded.flatMap(({ money }) => money ?? []));
+      for (const { id } of stranded) this.updateEntry(id, { deletedAt: now }, now);
+      this.settleMoves(
+        this.listEntries().flatMap(({ type, quantity, holdingId }) =>
+          type === 'move' && quantity < 0 ? [holdingId] : [],
+        ),
+        now,
+      );
+    });
+  }
+
   /** What one move wrote in the open ledger: units leaving, units arriving, and the price that came along. */
   moveLines(moveId: string): InvestmentEntry[] {
     // A copy of the ledger has the same lines, so only this one's are looked at.
@@ -436,24 +477,26 @@ class InvestmentsRepository {
   }
 
   /**
-   * Keeps what moved units cost true to the history they left (`holdingId`'s):
+   * Keeps what moved units cost true to the history they left (each of `holdingIds`'):
    * correcting a purchase corrects it wherever its units went since, and so
-   * does a dividend for what they had paid out. What moved into `holdingId` is
+   * does a dividend for what they had paid out. What moved into one of them is
    * looked at too: its line can have arrived from another phone since its cost
-   * was corrected here. In a transaction the caller has open.
+   * was corrected here. A move on a day yet to come here, from a phone further
+   * east, waits for it: its interest is not all there. In a transaction the caller has open.
    */
-  settleMoves(holdingId: string, now: string) {
+  settleMoves(holdingIds: readonly string[], now: string) {
     const entries = this.listEntries();
     const moves = entries.filter((entry) => entry.type === 'move' && entry.moveId);
     if (moves.length === 0) return;
+    const today = dayKeyFromDateLocal(new Date());
     const holdings = new Map(this.listHoldings().map((holding) => [holding.id, holding]));
     const arrived = new Set(
       moves.flatMap((line) =>
-        line.holdingId === holdingId && line.quantity > 0 ? [line.moveId] : [],
+        holdingIds.includes(line.holdingId) && line.quantity > 0 ? [line.moveId] : [],
       ),
     );
     const stale = new Set([
-      holdingId,
+      ...holdingIds,
       ...moves.flatMap((line) => (arrived.has(line.moveId) ? [line.holdingId] : [])),
     ]);
     // One round does it unless moves of one instant feed each other. Each round
@@ -465,6 +508,7 @@ class InvestmentsRepository {
       for (const line of sortInvestmentEntries(moves)) {
         const holding = holdings.get(line.holdingId);
         if (line.quantity >= 0 || !holding || !stale.has(holding.id)) continue;
+        if (line.date > today) continue;
         const history = sortInvestmentEntries(
           this.historyOf(
             holding,
@@ -496,9 +540,15 @@ class InvestmentsRepository {
           const { date, moveId, createdAt } = line;
           const own = entries.filter((entry) => entry.holdingId === there.id);
           const rate = { type: 'rate' as const, date, price: rateOn(own, date), quantity, moveId };
-          this.insertEntry(there.id, { ...rate, createdAt }, now);
+          // Named after the move, so two phones that both add it write the same row.
+          const id = `${moveId}:${there.id}`;
+          // Deleted since, it stays so.
+          if (getSQLite().getFirstSync('SELECT 1 FROM investment_entries WHERE id = ?', [id])) {
+            continue;
+          }
+          this.insertEntry(there.id, { ...rate, id, createdAt }, now);
           // Again with it there, and for what moved on from there since.
-          for (const id of [holdingId, there.id]) this.settleMoves(id, now);
+          this.settleMoves([...holdingIds, there.id], now);
           return;
         }
         carried.quantity = quantity;
@@ -518,7 +568,7 @@ class InvestmentsRepository {
       if (!entry) return;
       if (entry.transactionId) transactionsRepository.softDelete(entry.transactionId);
       this.updateEntry(id, { deletedAt: now }, now);
-      this.settleMoves(entry.holdingId, now);
+      this.settleMoves([entry.holdingId], now);
     });
   }
 
@@ -528,7 +578,7 @@ class InvestmentsRepository {
    * against the first, so it stays.
    */
   setPrices(prices: readonly InvestmentPriceInput[]) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       for (const input of prices) {
         const now = nowIso();
         const typed = this.lastWordOn(input.holdingId, input.date);
@@ -536,7 +586,7 @@ class InvestmentsRepository {
         if (typed)
           this.updateEntry(typed, { price: input.price, moveId: null, createdAt: now }, now);
         else this.insertPrice(input, now);
-        this.settleMoves(input.holdingId, now);
+        this.settleMoves([input.holdingId], now);
       }
     });
   }
@@ -547,7 +597,7 @@ class InvestmentsRepository {
    * and takes the place of a price that was.
    */
   correctPrice(entryId: string, price: number, date: string) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       const entry = this.getEntry(entryId);
       if (entry?.type !== 'price') return;
       const now = nowIso();
@@ -559,7 +609,7 @@ class InvestmentsRepository {
         { price, date, moveId: null, ...(moved ? { createdAt: now } : {}) },
         now,
       );
-      this.settleMoves(entry.holdingId, now);
+      this.settleMoves([entry.holdingId], now);
     });
   }
 

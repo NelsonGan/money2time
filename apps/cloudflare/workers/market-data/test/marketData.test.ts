@@ -235,6 +235,52 @@ test('a price far from the last waits until it has lasted', async () => {
   assert.equal(current(), 34.2);
 });
 
+test('the same quote given again proves nothing', async () => {
+  const { env, db } = envWith();
+  const run = (price: number, at: number, asOf = at) =>
+    syncLatest(env, {
+      now: at,
+      fetch: priceApi({ 1: 1, 3: price }, { asOf }).fetcher,
+      catalog: SMALL,
+    });
+  const current = () =>
+    db.prepare(`SELECT price FROM latest_prices WHERE asset_id = 'stock/apple'`).get()!.price;
+  await run(300, NOW);
+  await run(30, NOW + HOUR);
+  // The market closed on a wrong tick.
+  await run(30, NOW + 9 * HOUR, NOW + HOUR);
+  assert.equal(current(), 300);
+  await run(30, NOW + 10 * HOUR);
+  assert.equal(current(), 30);
+  // Nor does one from before a price that was believed since.
+  await run(90, NOW + 11 * HOUR, NOW + 2 * HOUR);
+  await run(90, NOW + 12 * HOUR);
+  assert.equal(current(), 30);
+});
+
+test('a slow run does not put an older price over a newer one', async () => {
+  const { env, db } = envWith();
+  const api = (price: number, asOf: number) =>
+    priceApi({ 1: price, 3: price }, { asOf }).fetcher as typeof fetch;
+  await syncLatest(env, { now: NOW, fetch: api(300, NOW), catalog: SMALL });
+  const at = NOW + HOUR;
+  // While this one waits for its answer, another starts and finishes.
+  await syncLatest(env, {
+    now: at,
+    fetch: async (...asked) => {
+      await syncLatest(env, { now: at, fetch: api(310, at), catalog: SMALL });
+      return api(305, at - 10_000)(...asked);
+    },
+    catalog: SMALL,
+  });
+  for (const table of ['latest_prices', 'daily_prices'])
+    assert.equal(
+      db.prepare(`SELECT price FROM ${table} WHERE asset_id = 'stock/apple'`).get()!.price,
+      310,
+      table,
+    );
+});
+
 test('the next provider is asked for what the first could not price', async () => {
   const { env, db } = envWith();
   const two = catalog(

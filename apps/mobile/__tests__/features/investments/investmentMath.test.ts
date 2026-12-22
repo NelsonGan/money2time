@@ -10,6 +10,7 @@ import {
   priceChangeByLine,
   priceHistory,
   takesMoreThanHeld,
+  unitsToTake,
   withTypedPrices,
   worthAtPrice,
   worthsTooLow,
@@ -434,6 +435,29 @@ describe('takesMoreThanHeld', () => {
       sell('2026-02-01', 100, 9),
     ];
     expect(takesMoreThanHeld(shares, after)).toBe(false);
+  });
+});
+
+it('has lines of one instant in the same order however they are read', () => {
+  const at = { date: '2026-01-01', fee: 0, cashAmount: null, createdAt: '2026-01-01T00:00:00Z' };
+  const bought = { ...at, id: 'a', type: 'buy' as const, quantity: 10, price: 200 };
+  const halved = { ...at, id: 'b', type: 'split' as const, quantity: 2, price: 1 };
+  for (const lines of [
+    [bought, halved],
+    [halved, bought],
+  ]) {
+    expect(holdingPosition({ unit: 'share' }, lines).quantity).toBe(20);
+  }
+});
+
+describe('unitsToTake', () => {
+  it('takes all of what a field cannot show in full, and leaves what was meant to stay', () => {
+    // One for three: a third of ten thousand has no end.
+    const held = 10_000 / 3;
+    expect(unitsToTake(held, 3333.33333333)).toBe(held);
+    expect(unitsToTake(0.1 + 0.2, 0.3)).toBe(0.1 + 0.2);
+    expect(unitsToTake(1, 0.99999999)).toBe(0.99999999);
+    expect(unitsToTake(1_000_000, 999_999)).toBe(999_999);
   });
 });
 

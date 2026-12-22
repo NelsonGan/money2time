@@ -29,7 +29,7 @@ function inOrder(entries: readonly InvestmentEntryRow[]) {
   const leaves = ({ type, quantity }: InvestmentEntryRow) => (type === "sell" ? (quantity ?? 0) : type === "move" ? -(quantity ?? 0) : 0) > 0;
   const rank = (entry: InvestmentEntryRow) => (entry.type === "dividend" ? 0 : entry.type === "price" ? 3 : leaves(entry) ? 2 : 1);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-  return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));
+  return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b) || by(a.id, b.id));
 }
 
 /** Money paid out that stayed where it was, as EPF credits its dividend: the line has a quantity too, and no income entry. `price` is the amount. */

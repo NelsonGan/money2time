@@ -106,7 +106,10 @@ export interface GoodPrice {
   quote: ProviderQuote;
 }
 
-/** Stores prices as the current ones, and as the day's they are from. */
+/**
+ * Stores prices as the current ones, and as the day's they are from: none that is
+ * older than what a run beside this one stored meanwhile.
+ */
 export async function storePrices(
   db: D1Database,
   prices: readonly GoodPrice[],
@@ -121,37 +124,38 @@ export async function storePrices(
            VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (asset_id) DO UPDATE SET price = excluded.price,
              currency = excluded.currency, provider = excluded.provider,
-             as_of = excluded.as_of, fetched_at = excluded.fetched_at`,
+             as_of = excluded.as_of, fetched_at = excluded.fetched_at
+           WHERE excluded.as_of > latest_prices.as_of`,
         )
         .bind(assetId, quote.price, quote.currency, provider, quote.asOf, now),
       db
         .prepare(
           `INSERT INTO daily_prices (asset_id, day, price, currency, provider, origin, updated_at)
-           VALUES (?, ?, ?, ?, ?, 'live', ?)
+           SELECT asset_id, ?, price, currency, provider, 'live', ? FROM latest_prices
+           WHERE asset_id = ? AND as_of = ?
            ON CONFLICT (asset_id, day) DO UPDATE SET price = excluded.price,
              currency = excluded.currency, provider = excluded.provider,
              origin = 'live', updated_at = excluded.updated_at`,
         )
-        .bind(assetId, dayOf(quote.asOf), quote.price, quote.currency, provider, now),
+        .bind(dayOf(quote.asOf), now, assetId, quote.asOf),
       db.prepare('DELETE FROM held_prices WHERE asset_id = ?').bind(assetId),
     ]),
   );
 }
 
-/** Keeps a price that has to prove itself, from when it was first this far off. */
+/** Keeps a price that has to prove itself, from when the provider first saw it this far off. */
 export async function holdPrice(
   db: D1Database,
   assetId: string,
-  price: number,
+  { price, asOf }: ProviderQuote,
   startAgain: boolean,
-  now: number,
 ): Promise<void> {
   await db
     .prepare(
       `INSERT INTO held_prices (asset_id, price, first_seen) VALUES (?, ?, ?)
        ON CONFLICT (asset_id) DO ${startAgain ? 'UPDATE SET price = excluded.price, first_seen = excluded.first_seen' : 'NOTHING'}`,
     )
-    .bind(assetId, price, now)
+    .bind(assetId, price, asOf)
     .run();
 }
 

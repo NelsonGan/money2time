@@ -32,6 +32,7 @@ export function DayField({
   label = String(I18n.t('investments.date')),
   labelled = true,
   from,
+  disabled = false,
 }: {
   value: string;
   onChange: (day: string) => void;
@@ -39,6 +40,8 @@ export function DayField({
   /** Whether the label shows over the field, or is only read out. */
   labelled?: boolean;
   from?: 'today' | 'any';
+  /** Only tells the day. */
+  disabled?: boolean;
 }) {
   const { settings } = useApp();
   const themeColors = useThemeColors();
@@ -56,14 +59,16 @@ export function DayField({
           void triggerHaptic('selection');
           setOpen(true);
         }}
+        disabled={disabled}
         accessibilityRole="button"
+        accessibilityState={{ disabled }}
         accessibilityLabel={`${label}, ${shown}`}
         className="h-[54px] flex-row items-center justify-between rounded-[22px] border border-border/30 bg-card px-4"
       >
-        <Text variant="body" numberOfLines={1}>
+        <Text variant="body" tone={disabled ? 'muted' : undefined} numberOfLines={1}>
           {shown}
         </Text>
-        <ChevronRight size={16} color={themeColors.textMuted} />
+        {disabled ? null : <ChevronRight size={16} color={themeColors.textMuted} />}
       </Pressable>
       <DatePickerModal
         visible={open}

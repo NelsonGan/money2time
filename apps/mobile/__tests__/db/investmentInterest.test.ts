@@ -349,6 +349,38 @@ describe('interest that moved', () => {
     });
   });
 
+  it('refuses a worth below what was taken out later', () => {
+    const id = add(DAILY);
+    investmentsRepository.saveTrade(id, {
+      type: 'sell',
+      date: '2026-01-15',
+      quantity: 9000,
+      price: 1,
+      fee: 0,
+      cashAmount: 9000,
+      transfer: null,
+    });
+    const on = (price: number, date = '2026-01-10') =>
+      investmentsRepository.setPrices([{ holdingId: id, price, date }]);
+    expect(() => on(1000)).toThrow();
+    expect(rows()).toBe(3);
+    on(9500);
+    const [typed] = investmentsRepository.listEntries().filter(({ type }) => type === 'price');
+    expect(() => investmentsRepository.correctPrice(typed!.id, 1000, typed!.date)).toThrow();
+    expect(worth(id).value).toBeGreaterThan(500);
+  });
+
+  it('earns from the first day of a term added later, not from when its rate was', () => {
+    const id = add(null, null);
+    investmentsRepository.saveInterest(id, DAILY, { date: '2026-01-14', rate: 3.65 });
+    investmentsRepository.saveInterest(
+      id,
+      { ...FIXED, every: 'monthly', maturesOn: '2026-01-16' },
+      null,
+    );
+    expect(worth(id).value).toBe(10_010);
+  });
+
   it('refuses another sale left short beside one that was', () => {
     const id = add(DAILY);
     const sale = (date: string, quantity: number) => ({

@@ -176,6 +176,8 @@ export function WorthCard({
             formatAxisValue={compact}
             // The gap between the two is the gain; from zero it would be a hair.
             zeroBased={false}
+            // Nothing below it to show, unless cash is overdrawn.
+            valueFloor={series.some(({ values }) => Math.min(...values) < 0) ? undefined : 0}
             gridColor={withColorAlpha(themeColors.border, 0.9)}
             labelColor={themeColors.textMuted}
             surfaceColor={themeColors.card}

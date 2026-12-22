@@ -27,6 +27,7 @@ import {
   positionBefore,
   roundingSlack,
   tradeTotal,
+  unitsToTake,
 } from '~/features/investments/lib/investmentMath';
 import { payoutOf } from '~/features/investments/lib/payouts';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
@@ -227,7 +228,7 @@ function EntryForm({
         {
           type,
           date,
-          quantity: type === 'sell' && !byValue ? Math.min(units, before.quantity) : units,
+          quantity: type === 'sell' && !byValue ? unitsToTake(before.quantity, units) : units,
           price: typedPrice,
           fee: typedFee ?? 0,
           currency,

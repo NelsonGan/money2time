@@ -69,12 +69,7 @@ import { useToday } from '~/hooks/useToday';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry, InvestmentEntryType } from '~/types';
-import {
-  dateFromDayKeyLocal,
-  dayKeyFromDateLocal,
-  formatShortDate,
-  normalizeMoneyAmount,
-} from '~/utils/formatters';
+import { dateFromDayKeyLocal, formatShortDate, normalizeMoneyAmount } from '~/utils/formatters';
 
 interface InvestmentDetailScreenProps {
   holdingId: string;
@@ -446,14 +441,12 @@ export function InvestmentDetailScreen({
         <ActionCircles actions={actions} />
 
         {prices.length > 1 ? (
-          <View>
-            <PriceChart
-              points={prices}
-              currency={holding.currency}
-              locale={settings.locale}
-              onScrub={setScrubbing}
-            />
-          </View>
+          <PriceChart
+            points={prices}
+            currency={holding.currency}
+            locale={settings.locale}
+            onScrub={setScrubbing}
+          />
         ) : null}
 
         {earning ? (
@@ -502,7 +495,7 @@ export function InvestmentDetailScreen({
           <ContributionRow
             amount={money(holding.contribution.amount, holding.currency, true)}
             when={formatShortDate(
-              dueContributions(holding.contribution, dayKeyFromDateLocal(new Date())).nextDate,
+              dueContributions(holding.contribution, today).nextDate,
               settings.locale,
             )}
             onPress={onOpenContribution}

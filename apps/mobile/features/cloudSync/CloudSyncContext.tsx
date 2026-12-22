@@ -30,6 +30,7 @@ import { albumNewsFor } from '~/features/albums/services/albumPushEvents';
 import { ownAlbumName, writeOwnLedgerProfiles } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { I18n } from '~/lib/i18n';
+import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import {
   clearAccountPro,
@@ -360,15 +361,23 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   /**
    * Reloads the app after rows came from the cloud. If the ledger open on this
    * phone is gone (deleted on another phone, or not in a cloud copy just
-   * taken), the default ledger opens instead.
+   * taken), the default ledger opens instead. `settled` is a sync that brought
+   * all there was: what is still missing its other half then is put right.
    */
-  const reloadAfterApply = useCallback(() => {
+  const reloadAfterApply = useCallback((settled = false) => {
     // A shared album's group may have changed: the user's own entries for its
     // bills follow before the reload reads them.
     try {
       syncAlbumGroupsRef.current();
     } catch (error) {
       console.warn('[cloudSync] could not apply shared albums', error);
+    }
+    if (settled) {
+      try {
+        investmentsRepository.reconcile();
+      } catch (error) {
+        reportError(error, { scope: 'cloud_sync', stage: 'investments' });
+      }
     }
     const open = getActiveLedgerId();
     if (open !== DEFAULT_LEDGER_ID && !ledgersRepository.getById(open)) {
@@ -715,7 +724,9 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       try {
         const outcome = await sharedLedgerSync.syncAll(opts);
         if (generation !== generationRef.current) return;
-        if (outcome.appliedRows > 0 || outcome.removedLedgers > 0) reloadAfterApply();
+        if (outcome.appliedRows > 0 || outcome.removedLedgers > 0) {
+          reloadAfterApply(!outcome.error);
+        }
         failure = outcome.error;
       } catch (error) {
         if (generation !== generationRef.current) return;
@@ -771,7 +782,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         setLastSyncedAt(Date.now());
         // No image sweep here: a photo just picked in an editor is not in a
         // row yet, and the sweep would delete it.
-        if (outcome.appliedRows > 0) reloadAfterApply();
+        if (outcome.appliedRows > 0) reloadAfterApply(!outcome.applyError);
         if (outcome.applyError) {
           // A pulled row could not be written: it is retried, and shown until it is.
           retryRef.current = true;

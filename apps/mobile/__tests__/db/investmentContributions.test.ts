@@ -317,6 +317,77 @@ describe('moved to another account', () => {
     expect(from()?.contribution).toMatchObject(goesOn);
   });
 
+  it('leaves one started since where it is', () => {
+    repeat();
+    const { from, to } = move(1000);
+    const there = to()!.id;
+    investmentsRepository.saveTrade(there, {
+      type: 'buy',
+      date: '2026-10-02',
+      quantity: 250,
+      price: 1,
+      fee: 0,
+      cashAmount: null,
+      transfer: null,
+    });
+    investmentsRepository.setContribution(there, {
+      ...schedule,
+      id: 'c2',
+      startDate: '2026-11-02',
+    });
+    let made = 0;
+    app.db.runSync(
+      "INSERT INTO ledgers (id, name, created_at, updated_at) VALUES ('copy', 'Copy', 'x', 'x')",
+    );
+    copyLedgerRows(app.db as never, 'default', 'copy', () => `new${(made += 1)}`, '2026-12-22');
+    const undo = () =>
+      accountsRepository.undoInvestmentMove(entries().find(({ type }) => type === 'move')!.moveId!);
+    undo();
+    expect(to()?.contribution?.id).toBe('c2');
+    expect(from()?.contribution).toBeNull();
+    // Nor in a copy of the ledger, where it has another name.
+    setActiveLedgerId('copy');
+    undo();
+    const repeating = investmentsRepository
+      .listHoldings()
+      .filter(({ contribution }) => contribution);
+    expect(repeating.map(({ contribution }) => contribution!.startDate)).toEqual(['2026-11-02']);
+    const boughtIn = entries().find(({ quantity }) => quantity === 250)!.holdingId;
+    expect(repeating[0]!.id).toBe(boughtIn);
+  });
+
+  it('archives an investment it emptied, but not one with cash in it', () => {
+    const solo = (startingBalance: number) => {
+      const holdingId = accountsRepository.createSoloInvestment(
+        { name: 'S', type: 'investment', currency: 'MYR', includeInTotals: true, startingBalance },
+        holding,
+        () => ({
+          trade: {
+            type: 'buy',
+            date: '2026-09-01',
+            quantity: 50,
+            price: 1,
+            fee: 0,
+            cashAmount: null,
+            transfer: null,
+          },
+          price: null,
+          priceDate: '2026-09-01',
+        }),
+      );
+      const emptied = investmentsRepository
+        .listHoldings()
+        .find(({ id }) => id === holdingId)!.accountId;
+      accountsRepository.moveInvestment(
+        { holdingId, quantity: 50, date: '2026-10-01', emptied },
+        { holdingId: epf, price: null },
+      );
+      return accountsRepository.getById(emptied)!.archivedAt;
+    };
+    expect(solo(0)).not.toBeNull();
+    expect(solo(38.33)).toBeNull();
+  });
+
   it('comes back in a copy of the ledger too', () => {
     repeat();
     move(1000);

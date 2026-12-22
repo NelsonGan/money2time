@@ -15,7 +15,7 @@ import {
   formatQuantity,
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
-import { roundingSlack } from '~/features/investments/lib/investmentMath';
+import { roundingSlack, unitsToTake } from '~/features/investments/lib/investmentMath';
 import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -85,13 +85,10 @@ function MoveForm({
     if (!form.validate(errors) || typed === null) return;
     const single = target === SINGLE;
     if (single && !canAddAccount('investment')) return;
-    const all = typed >= position.quantity - slack;
-    moveInvestment(holding.id, {
-      quantity: Math.min(typed, position.quantity),
-      accountId: single ? null : target,
-    });
+    const units = unitsToTake(position.quantity, typed);
+    moveInvestment(holding.id, { quantity: units, accountId: single ? null : target });
     void triggerHaptic('success');
-    onMoved(all);
+    onMoved(units === position.quantity);
   };
 
   return (
