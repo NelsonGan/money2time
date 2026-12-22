@@ -11,6 +11,7 @@ import {
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import type { Account, InvestmentEntry, InvestmentHolding } from '~/types';
 import { convert } from '~/utils/currency';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 
 export interface HoldingView {
   holding: InvestmentHolding;
@@ -53,12 +54,15 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
         .map((holding): HoldingView => {
           const entries = entriesByHolding.get(holding.id) ?? [];
           const position = holdingPosition(holding, entries);
+          const value = toCurrency(position.value, holding.currency, account.currency);
+          const invested = toCurrency(position.invested, holding.currency, account.currency);
           return {
             holding,
             entries,
             position,
-            value: toCurrency(position.value, holding.currency, account.currency),
-            gain: toCurrency(position.gain, holding.currency, account.currency),
+            value,
+            // As `investmentTotals` does, so a page and its card agree to the cent.
+            gain: normalizeMoneyAmount(value - invested),
           };
         })
         .sort((a, b) => b.value - a.value);
