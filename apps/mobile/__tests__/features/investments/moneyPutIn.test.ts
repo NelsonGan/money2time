@@ -1,0 +1,190 @@
+import {
+  type InvestmentAccountView,
+  useInvestmentAccounts,
+} from '~/features/investments/hooks/useInvestmentAccounts';
+import {
+  firstOwned,
+  madeOver,
+  moveGains,
+  worthOnDays,
+} from '~/features/investments/lib/investmentInsights';
+import { groupEntriesByHolding, investmentTotals } from '~/features/investments/lib/investmentMath';
+import { overviewOf } from '~/features/investments/lib/investmentOverview';
+import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~/types';
+import { balanceDelta, balanceMovements } from '~/utils/accountBalances';
+import { convert } from '~/utils/currency';
+
+import fixture from '../../fixtures/moneyPutIn.json';
+
+// Nothing renders here: the hook is read as the plain function it wraps.
+jest.mock('react', () => ({
+  ...jest.requireActual('react'),
+  useMemo: <T>(make: () => T) => make(),
+}));
+const mockApp = { current: {} as Record<string, unknown> };
+jest.mock('~/context/AppContext', () => ({
+  useApp: () => mockApp.current,
+  useTransactions: () => mockApp.current,
+}));
+
+type Row = Record<string, unknown>;
+interface Tables {
+  accounts: Row[];
+  transactions: Row[];
+  investment_holdings: Row[];
+  investment_entries: Row[];
+}
+const NULLS = {
+  accountId: null,
+  fromAccountId: null,
+  toAccountId: null,
+  toAmount: null,
+  accountAmount: null,
+  transactionId: null,
+  moveId: null,
+  moveIncome: null,
+};
+/** Live rows in the app's shape, as its repositories list them. */
+const read = <T>(rows: Row[]) =>
+  rows
+    .filter((row) => !row.deleted_at)
+    .map(
+      (row) =>
+        ({
+          ...NULLS,
+          ...Object.fromEntries(
+            Object.entries(row).map(([key, value]) => [
+              key.replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase()),
+              value,
+            ]),
+          ),
+        }) as T,
+    );
+
+function open(tables: Tables, ringgitPerDollar = 4) {
+  const accounts = read<Account>(tables.accounts);
+  const transactions = read<Transaction>(tables.transactions);
+  const holdings = read<InvestmentHolding>(tables.investment_holdings).map((holding) => ({
+    ...holding,
+    solo: Boolean(holding.solo),
+  }));
+  const entries = read<InvestmentEntry>(tables.investment_entries);
+  const rateTable = {
+    base: 'MYR',
+    rates: { MYR: 1, USD: 1 / ringgitPerDollar },
+    asOfDate: null,
+  };
+  const toCurrency = (amount: number, from: string, to: string) =>
+    convert(amount, from, to, rateTable).value;
+  // As AppContext adds a balance up.
+  const accountBalances = accounts.map((account) => {
+    const { value, cashDelta } = investmentTotals(
+      account,
+      holdings,
+      groupEntriesByHolding(entries),
+      toCurrency,
+    );
+    let cash = account.startingBalance + cashDelta;
+    for (const { accountId, bucket, amount } of transactions.flatMap(balanceMovements)) {
+      if (accountId === account.id) cash += balanceDelta(account.type, bucket, amount);
+    }
+    return { accountId: account.id, cash, balance: cash + value };
+  });
+  mockApp.current = {
+    accounts,
+    transactions,
+    accountBalances,
+    investmentHoldings: holdings,
+    investmentEntries: entries,
+    rateTable,
+  };
+  const views = useInvestmentAccounts();
+  return { views, toCurrency, all: [...views.values()] };
+}
+const tables = fixture.tables as Tables;
+const figures = ({ balance, totals: { invested, gain } }: InvestmentAccountView) => ({
+  balance,
+  invested,
+  gain,
+});
+
+describe('money put in', () => {
+  it.each(fixture.expected)(
+    'is what came from outside, with a dollar at $ringgitPerDollar',
+    ({ ringgitPerDollar, accounts }) => {
+      const { views } = open(tables, ringgitPerDollar);
+      expect(Object.fromEntries([...views].map(([id, view]) => [id, figures(view)]))).toEqual(
+        accounts,
+      );
+    },
+  );
+
+  it('has a ratio only when some is still in', () => {
+    const { views } = open(tables);
+    expect(views.get('reinvested')!.totals.gainRatio).toBeCloseTo(25400 / 50000, 10);
+    expect(views.get('leftAhead')!.totals.gainRatio).toBeNull();
+  });
+
+  it('leaves each holding as it was', () => {
+    const { views } = open(tables);
+    const microsoft = views
+      .get('reinvested')!
+      .holdings.find(({ holding }) => holding.id === 'microsoft')!;
+    expect(microsoft.position).toMatchObject({ invested: 16500, value: 17600, gain: 1100 });
+  });
+
+  it('is drawn day by day beside the worth, cash in both', () => {
+    const { views, toCurrency } = open(tables, 5);
+    const own = [views.get('reinvested')!];
+    const days = ['2026-01-01', '2026-01-02', '2026-03-02', '2026-03-03', '2026-05-01'];
+    expect(worthOnDays(own, days, 'MYR', toCurrency)).toEqual([
+      { day: days[0], worth: 0, invested: 0, byKind: { stock: 0, cash: 0 } },
+      { day: days[1], worth: 20000, invested: 20000, byKind: { stock: 0, cash: 20000 } },
+      { day: days[2], worth: 50000, invested: 50000, byKind: { stock: 0, cash: 50000 } },
+      { day: days[3], worth: 58000, invested: 50000, byKind: { stock: 50000, cash: 8000 } },
+      { day: days[4], worth: 93000, invested: 50000, byKind: { stock: 88000, cash: 5000 } },
+    ]);
+  });
+
+  it('makes what the card says over all there is', () => {
+    const { views, toCurrency, all } = open(tables);
+    for (const id of ['reinvested', 'abroad', 'leftAhead', 'reachedBehind']) {
+      const own = [views.get(id)!];
+      const period = { from: firstOwned(own)!, to: '2026-12-22' };
+      expect(madeOver(own, period, 'MYR', toCurrency, moveGains(all))).toBe(own[0]!.totals.gain);
+    }
+    expect(firstOwned([views.get('reinvested')!])).toBe('2026-01-02');
+  });
+
+  it('adds portfolios up after converting each', () => {
+    const { views, toCurrency } = open(tables);
+    const both = [views.get('reinvested')!, views.get('leftBehind')!];
+    // 25,400 less 200, on 50,000 and 680.
+    const total = overviewOf(both, 'MYR', toCurrency);
+    expect(total.gain).toBe(25200);
+    expect(total.gainRatio).toBeCloseTo(25200 / 50680, 10);
+    expect(overviewOf(both, 'USD', toCurrency).gain).toBe(6300);
+  });
+
+  it('counts a gain once when units leave a portfolio for an account of their own', () => {
+    const { views, toCurrency, all } = open({
+      ...tables,
+      investment_holdings: tables.investment_holdings.map((row) =>
+        row.id === 'tesla2' ? { ...row, solo: 1 } : row,
+      ),
+    });
+    const [left, single] = [views.get('leftAhead')!, views.get('reachedAhead')!];
+    // On its own page it keeps what its units first cost.
+    expect(single.totals).toMatchObject({ invested: 1000, gain: 600 });
+    // 1,000 put in is worth 1,600.
+    expect(overviewOf([left, single], 'MYR', toCurrency)).toMatchObject({
+      balance: 1600,
+      gain: 600,
+      gainRatio: 0.6,
+    });
+    const [last] = worthOnDays([left, single], ['2026-12-22'], 'MYR', toCurrency);
+    expect(last).toMatchObject({ worth: 1600, invested: 1000 });
+    const period = { from: '2026-01-01', to: '2026-12-22' };
+    expect(madeOver([left, single], period, 'MYR', toCurrency, moveGains(all))).toBe(600);
+  });
+});

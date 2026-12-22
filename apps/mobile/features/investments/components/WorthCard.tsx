@@ -8,11 +8,14 @@ import { TrendLineChart } from '~/features/insights/components/TrendLineChart';
 import { KindAreaChart } from '~/features/investments/components/KindAreaChart';
 import { Segments } from '~/features/investments/components/Segments';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
-import { ALLOCATION_COLORS } from '~/features/investments/lib/investmentFormat';
+import {
+  ALLOCATION_COLORS,
+  ALLOCATION_KINDS,
+  allocationLabel,
+} from '~/features/investments/lib/investmentFormat';
 import type { InsightPoint } from '~/features/investments/lib/investmentInsights';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
-import { INVESTMENT_KINDS } from '~/types';
 import { withColorAlpha } from '~/utils/color';
 import { dateFromDayKeyLocal, formatShortDate } from '~/utils/formatters';
 
@@ -78,9 +81,10 @@ export function WorthCard({
   );
   const kinds = useMemo(() => {
     const now = points.at(-1)!.byKind;
-    return INVESTMENT_KINDS.filter((kind) =>
+    // Cash last, as on the total card.
+    return ALLOCATION_KINDS.filter((kind) =>
       points.some((point) => (point.byKind[kind] ?? 0) > 0),
-    ).sort((a, b) => (now[b] ?? 0) - (now[a] ?? 0));
+    ).sort((a, b) => Number(a === 'cash') - Number(b === 'cash') || (now[b] ?? 0) - (now[a] ?? 0));
   }, [points]);
 
   // A day of another period is not on this one.
@@ -134,10 +138,7 @@ export function WorthCard({
             formatAxisValue={compact}
             accessibilityLabel={String(I18n.t('investments.worth_over_time'))}
             accessibilityValue={`${buckets[selected]!.title}, ${kinds
-              .map(
-                (kind) =>
-                  `${I18n.t(`investments.kind.${kind}`)} ${money(shown.byKind[kind] ?? 0, currency)}`,
-              )
+              .map((kind) => `${allocationLabel(kind)} ${money(shown.byKind[kind] ?? 0, currency)}`)
               .join(', ')}`}
           />
         ) : (
@@ -175,7 +176,7 @@ export function WorthCard({
                 style={{ backgroundColor: ALLOCATION_COLORS[kind] }}
               />
               <Text variant="body" className="flex-1 text-[14px]" numberOfLines={1}>
-                {I18n.t(`investments.kind.${kind}`)}
+                {allocationLabel(kind)}
               </Text>
               <Text variant="mono" className="text-[14px]">
                 {money(shown.byKind[kind] ?? 0, currency)}

@@ -8,6 +8,7 @@ export interface InvestmentOverview {
   currency: string;
   /** Cash and holdings. */
   balance: number;
+  /** Over the money put into portfolios, and what single investments cost. */
   gain: number;
   gainRatio: number | null;
   slices: AllocationSlice[];
@@ -35,8 +36,8 @@ export function overviewOf(
         0,
       ),
     );
-  const gain = sum(({ totals }) => totals.gain);
-  const invested = sum(({ totals }) => totals.invested);
+  const gain = sum(({ beside, totals }) => (beside ?? totals).gain);
+  const invested = sum(({ beside, totals }) => (beside ?? totals).invested);
   return {
     currency,
     balance: sum(({ balance }) => balance),

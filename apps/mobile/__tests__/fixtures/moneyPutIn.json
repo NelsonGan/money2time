@@ -1,0 +1,805 @@
+{
+  "about": "One ledger as the app's backup stores it, and what each investment account comes to in ringgit at two dollar rates. The app, the Web Dashboard and the assistant's tools are all tested on it.",
+  "tables": {
+    "accounts": [
+      {
+        "id": "bank",
+        "ledger_id": "default",
+        "name": "bank",
+        "type": "debit",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "dollars",
+        "ledger_id": "default",
+        "name": "dollars",
+        "type": "debit",
+        "currency": "USD",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "reinvested",
+        "ledger_id": "default",
+        "name": "reinvested",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "everything",
+        "ledger_id": "default",
+        "name": "everything",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 1000,
+        "include_in_totals": 1
+      },
+      {
+        "id": "abroad",
+        "ledger_id": "default",
+        "name": "abroad",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "leftAhead",
+        "ledger_id": "default",
+        "name": "leftAhead",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 1000,
+        "include_in_totals": 1
+      },
+      {
+        "id": "reachedAhead",
+        "ledger_id": "default",
+        "name": "reachedAhead",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "leftBehind",
+        "ledger_id": "default",
+        "name": "leftBehind",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 1000,
+        "include_in_totals": 1
+      },
+      {
+        "id": "reachedBehind",
+        "ledger_id": "default",
+        "name": "reachedBehind",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "orphan",
+        "ledger_id": "default",
+        "name": "orphan",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      },
+      {
+        "id": "single",
+        "ledger_id": "default",
+        "name": "single",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
+      }
+    ],
+    "transactions": [
+      {
+        "id": "t1",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2026-01-02T04:00:00.000Z",
+        "amount": 20000,
+        "currency": "MYR",
+        "from_account_id": "bank",
+        "to_account_id": "reinvested"
+      },
+      {
+        "id": "t2",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2026-02-02T04:00:00.000Z",
+        "amount": 15000,
+        "currency": "MYR",
+        "from_account_id": "bank",
+        "to_account_id": "reinvested"
+      },
+      {
+        "id": "t3",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2026-03-02T04:00:00.000Z",
+        "amount": 3500,
+        "currency": "USD",
+        "to_amount": 15000,
+        "from_account_id": "dollars",
+        "to_account_id": "reinvested"
+      },
+      {
+        "id": "in",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2026-01-05T04:00:00.000Z",
+        "amount": 500,
+        "currency": "MYR",
+        "from_account_id": "bank",
+        "to_account_id": "everything"
+      },
+      {
+        "id": "planned",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2027-06-01T04:00:00.000Z",
+        "amount": 100,
+        "currency": "MYR",
+        "from_account_id": "bank",
+        "to_account_id": "everything"
+      },
+      {
+        "id": "out",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2026-02-05T04:00:00.000Z",
+        "amount": 200,
+        "currency": "MYR",
+        "from_account_id": "everything",
+        "to_account_id": "bank"
+      },
+      {
+        "id": "fee",
+        "ledger_id": "default",
+        "type": "expense",
+        "date": "2026-02-05T04:00:00.000Z",
+        "amount": 5,
+        "currency": "MYR",
+        "account_id": "everything",
+        "fee_of_id": "out"
+      },
+      {
+        "id": "interest",
+        "ledger_id": "default",
+        "type": "income",
+        "date": "2026-02-06T04:00:00.000Z",
+        "amount": 30,
+        "currency": "MYR",
+        "account_id": "everything"
+      },
+      {
+        "id": "fix",
+        "ledger_id": "default",
+        "type": "balance_adjustment",
+        "date": "2026-02-07T04:00:00.000Z",
+        "amount": -10,
+        "currency": "MYR",
+        "account_id": "everything"
+      },
+      {
+        "id": "gone",
+        "ledger_id": "default",
+        "type": "transfer",
+        "date": "2026-02-08T04:00:00.000Z",
+        "amount": 999,
+        "currency": "MYR",
+        "from_account_id": "bank",
+        "to_account_id": "everything",
+        "deleted_at": "2026-02-09T00:00:00.000Z"
+      },
+      {
+        "id": "kept",
+        "ledger_id": "default",
+        "type": "income",
+        "date": "2026-03-10T04:00:00.000Z",
+        "amount": 25,
+        "currency": "MYR",
+        "account_id": "everything"
+      },
+      {
+        "id": "banked",
+        "ledger_id": "default",
+        "type": "income",
+        "date": "2026-03-11T04:00:00.000Z",
+        "amount": 35,
+        "currency": "MYR",
+        "account_id": "bank"
+      },
+      {
+        "id": "paid",
+        "ledger_id": "default",
+        "type": "income",
+        "date": "2026-03-15T04:00:00.000Z",
+        "amount": 8,
+        "currency": "USD",
+        "account_id": "dollars"
+      }
+    ],
+    "investment_holdings": [
+      {
+        "id": "apple",
+        "ledger_id": "default",
+        "account_id": "reinvested",
+        "name": "apple",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0
+      },
+      {
+        "id": "microsoft",
+        "ledger_id": "default",
+        "account_id": "reinvested",
+        "name": "microsoft",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0
+      },
+      {
+        "id": "gold",
+        "ledger_id": "default",
+        "account_id": "everything",
+        "name": "gold",
+        "kind": "metal",
+        "unit": "gram",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "nvidia",
+        "ledger_id": "default",
+        "account_id": "abroad",
+        "name": "nvidia",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "USD",
+        "solo": 0
+      },
+      {
+        "id": "tesla",
+        "ledger_id": "default",
+        "account_id": "leftAhead",
+        "name": "tesla",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "tesla2",
+        "ledger_id": "default",
+        "account_id": "reachedAhead",
+        "name": "tesla2",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "intel",
+        "ledger_id": "default",
+        "account_id": "leftBehind",
+        "name": "intel",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "intel2",
+        "ledger_id": "default",
+        "account_id": "reachedBehind",
+        "name": "intel2",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "ford",
+        "ledger_id": "default",
+        "account_id": "orphan",
+        "name": "ford",
+        "kind": "stock",
+        "unit": "share",
+        "currency": "MYR",
+        "solo": 0
+      },
+      {
+        "id": "bars",
+        "ledger_id": "default",
+        "account_id": "single",
+        "name": "bars",
+        "kind": "metal",
+        "unit": "gram",
+        "currency": "MYR",
+        "solo": 1
+      }
+    ],
+    "investment_entries": [
+      {
+        "id": "e1",
+        "holding_id": "apple",
+        "type": "buy",
+        "date": "2026-03-03",
+        "quantity": 100,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": -42000,
+        "created_at": "2026-01-01T00:00:01.000Z"
+      },
+      {
+        "id": "e2",
+        "holding_id": "apple",
+        "type": "sell",
+        "date": "2026-04-01",
+        "quantity": 100,
+        "price": 150,
+        "fee": 0,
+        "cash_amount": 63000,
+        "created_at": "2026-01-01T00:00:02.000Z"
+      },
+      {
+        "id": "e3",
+        "holding_id": "microsoft",
+        "type": "buy",
+        "date": "2026-04-02",
+        "quantity": 110,
+        "price": 150,
+        "fee": 0,
+        "cash_amount": -66000,
+        "created_at": "2026-01-01T00:00:03.000Z"
+      },
+      {
+        "id": "e4",
+        "holding_id": "microsoft",
+        "type": "price",
+        "date": "2026-05-01",
+        "quantity": 0,
+        "price": 160,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:04.000Z"
+      },
+      {
+        "id": "e5",
+        "holding_id": "gold",
+        "type": "buy",
+        "date": "2026-01-06",
+        "quantity": 10,
+        "price": 100,
+        "fee": 5,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:05.000Z"
+      },
+      {
+        "id": "e6",
+        "holding_id": "gold",
+        "type": "sell",
+        "date": "2026-01-20",
+        "quantity": 2,
+        "price": 150,
+        "fee": 3,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:06.000Z"
+      },
+      {
+        "id": "e7",
+        "holding_id": "gold",
+        "type": "buy",
+        "date": "2026-02-01",
+        "quantity": 1,
+        "price": 120,
+        "fee": 0,
+        "cash_amount": -120,
+        "created_at": "2026-01-01T00:00:07.000Z"
+      },
+      {
+        "id": "e8",
+        "holding_id": "gold",
+        "type": "buy",
+        "date": "2026-02-10",
+        "quantity": 1,
+        "price": 0,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:08.000Z"
+      },
+      {
+        "id": "e9",
+        "holding_id": "gold",
+        "type": "split",
+        "date": "2026-02-20",
+        "quantity": 2,
+        "price": 1,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:09.000Z"
+      },
+      {
+        "id": "e10",
+        "holding_id": "gold",
+        "type": "price",
+        "date": "2026-03-01",
+        "quantity": 0,
+        "price": 70,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:10.000Z"
+      },
+      {
+        "id": "e11",
+        "holding_id": "gold",
+        "type": "dividend",
+        "date": "2026-03-09",
+        "quantity": 0,
+        "price": 40,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:11.000Z"
+      },
+      {
+        "id": "e12",
+        "holding_id": "gold",
+        "type": "dividend",
+        "date": "2026-03-10",
+        "quantity": 0,
+        "price": 25,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:12.000Z",
+        "transaction_id": "kept"
+      },
+      {
+        "id": "e13",
+        "holding_id": "gold",
+        "type": "dividend",
+        "date": "2026-03-11",
+        "quantity": 0,
+        "price": 35,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:13.000Z",
+        "transaction_id": "banked"
+      },
+      {
+        "id": "e14",
+        "holding_id": "gold",
+        "type": "price",
+        "date": "2026-03-12",
+        "quantity": 0,
+        "price": 9999,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:14.000Z",
+        "deleted_at": "2026-03-13T00:00:00.000Z"
+      },
+      {
+        "id": "e15",
+        "holding_id": "nvidia",
+        "type": "buy",
+        "date": "2026-01-06",
+        "quantity": 10,
+        "price": 10,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:15.000Z"
+      },
+      {
+        "id": "e16",
+        "holding_id": "nvidia",
+        "type": "price",
+        "date": "2026-03-01",
+        "quantity": 0,
+        "price": 12,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:16.000Z"
+      },
+      {
+        "id": "e17",
+        "holding_id": "nvidia",
+        "type": "dividend",
+        "date": "2026-03-15",
+        "quantity": 0,
+        "price": 8,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:17.000Z",
+        "transaction_id": "paid"
+      },
+      {
+        "id": "e18",
+        "holding_id": "tesla",
+        "type": "buy",
+        "date": "2026-01-06",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": -1000,
+        "created_at": "2026-01-01T00:00:18.000Z"
+      },
+      {
+        "id": "e19",
+        "holding_id": "tesla",
+        "type": "price",
+        "date": "2026-02-01",
+        "quantity": 0,
+        "price": 150,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:19.000Z"
+      },
+      {
+        "id": "e20",
+        "holding_id": "tesla",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": -10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:20.000Z",
+        "move_id": "ahead"
+      },
+      {
+        "id": "e21",
+        "holding_id": "tesla2",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:21.000Z",
+        "move_id": "ahead"
+      },
+      {
+        "id": "e22",
+        "holding_id": "tesla2",
+        "type": "price",
+        "date": "2026-03-01",
+        "quantity": 0,
+        "price": 150,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:22.000Z",
+        "move_id": "ahead"
+      },
+      {
+        "id": "e23",
+        "holding_id": "tesla2",
+        "type": "price",
+        "date": "2026-04-01",
+        "quantity": 0,
+        "price": 160,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:23.000Z"
+      },
+      {
+        "id": "e24",
+        "holding_id": "intel",
+        "type": "buy",
+        "date": "2026-01-06",
+        "quantity": 10,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": -1000,
+        "created_at": "2026-01-01T00:00:24.000Z"
+      },
+      {
+        "id": "e25",
+        "holding_id": "intel",
+        "type": "price",
+        "date": "2026-02-01",
+        "quantity": 0,
+        "price": 80,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:25.000Z"
+      },
+      {
+        "id": "e26",
+        "holding_id": "intel",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": -4,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:26.000Z",
+        "move_id": "behind"
+      },
+      {
+        "id": "e27",
+        "holding_id": "intel2",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": 4,
+        "price": 100,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:27.000Z",
+        "move_id": "behind"
+      },
+      {
+        "id": "e28",
+        "holding_id": "intel2",
+        "type": "price",
+        "date": "2026-03-01",
+        "quantity": 0,
+        "price": 80,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:28.000Z",
+        "move_id": "behind"
+      },
+      {
+        "id": "e29",
+        "holding_id": "ford",
+        "type": "move",
+        "date": "2026-03-01",
+        "quantity": 2,
+        "price": 30,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:29.000Z",
+        "move_id": "lost"
+      },
+      {
+        "id": "e30",
+        "holding_id": "ford",
+        "type": "price",
+        "date": "2026-03-01",
+        "quantity": 0,
+        "price": 50,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:30.000Z",
+        "move_id": "lost"
+      },
+      {
+        "id": "e31",
+        "holding_id": "bars",
+        "type": "buy",
+        "date": "2026-01-06",
+        "quantity": 1,
+        "price": 500,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:31.000Z"
+      },
+      {
+        "id": "e32",
+        "holding_id": "bars",
+        "type": "price",
+        "date": "2026-02-01",
+        "quantity": 0,
+        "price": 600,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-01T00:00:32.000Z"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "ringgitPerDollar": 4,
+      "accounts": {
+        "reinvested": {
+          "balance": 75400,
+          "invested": 50000,
+          "gain": 25400
+        },
+        "abroad": {
+          "balance": 480,
+          "invested": 368,
+          "gain": 112
+        },
+        "everything": {
+          "balance": 2720,
+          "invested": 2033,
+          "gain": 687
+        },
+        "leftAhead": {
+          "balance": 0,
+          "invested": -500,
+          "gain": 500
+        },
+        "reachedAhead": {
+          "balance": 1600,
+          "invested": 1500,
+          "gain": 100
+        },
+        "leftBehind": {
+          "balance": 480,
+          "invested": 680,
+          "gain": -200
+        },
+        "reachedBehind": {
+          "balance": 320,
+          "invested": 320,
+          "gain": 0
+        },
+        "orphan": {
+          "balance": 100,
+          "invested": 100,
+          "gain": 0
+        },
+        "single": {
+          "balance": 600,
+          "invested": 500,
+          "gain": 100
+        }
+      }
+    },
+    {
+      "ringgitPerDollar": 5,
+      "accounts": {
+        "reinvested": {
+          "balance": 93000,
+          "invested": 50000,
+          "gain": 43000
+        },
+        "abroad": {
+          "balance": 600,
+          "invested": 460,
+          "gain": 140
+        },
+        "everything": {
+          "balance": 2720,
+          "invested": 2033,
+          "gain": 687
+        },
+        "leftAhead": {
+          "balance": 0,
+          "invested": -500,
+          "gain": 500
+        },
+        "reachedAhead": {
+          "balance": 1600,
+          "invested": 1500,
+          "gain": 100
+        },
+        "leftBehind": {
+          "balance": 480,
+          "invested": 680,
+          "gain": -200
+        },
+        "reachedBehind": {
+          "balance": 320,
+          "invested": 320,
+          "gain": 0
+        },
+        "orphan": {
+          "balance": 100,
+          "invested": 100,
+          "gain": 0
+        },
+        "single": {
+          "balance": 600,
+          "invested": 500,
+          "gain": 100
+        }
+      }
+    }
+  ]
+}

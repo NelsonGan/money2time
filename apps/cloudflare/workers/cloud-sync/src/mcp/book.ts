@@ -17,7 +17,9 @@ import {
   type InvestmentHolding,
   joinMarketPrices,
   type MarketRpc,
+  movedUnits,
   position,
+  putInByLines,
   readHoldings,
 } from './investments';
 
@@ -568,6 +570,34 @@ export function investmentsOf(book: Book, account: Account, until?: string) {
     incomeHeld: total('incomeHeld'),
     realised: total('realised'),
   };
+}
+
+/**
+ * The money put into a portfolio, in its currency: its starting balance and
+ * transfers as they arrived, in less out, and what its lines brought from outside.
+ */
+export function moneyPutIn(book: Book, account: Account): number {
+  let putIn = num(account.raw.starting_balance);
+  for (const tx of book.txs)
+    if (tx.type === 'transfer')
+      for (const [id, delta] of movements(tx, book)) if (id === account.id) putIn += delta;
+  const moves = movedUnits(book.holdings);
+  const paidOut = (transactionId: unknown) => {
+    const income = transactionId ? book.txs.find(({ id }) => id === transactionId) : undefined;
+    if (!income?.accountId) return null;
+    if (income.accountId === account.id) return 0;
+    if (book.accountById.get(income.accountId)?.currency === account.currency) return income.own;
+    return income.currency === account.currency ? income.amount : null;
+  };
+  for (const holding of book.holdings)
+    if (holding.accountId === account.id)
+      putIn += putInByLines(
+        holding,
+        moves,
+        (amount) => convert(book, amount, holding.currency, account.currency),
+        paidOut,
+      );
+  return cents(putIn);
 }
 
 /** The wage of the latest month at or before this one, as the app's hours use it. */

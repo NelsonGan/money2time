@@ -2,11 +2,17 @@ import type {
   HoldingView,
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
-import type { InvestmentHolding, InvestmentKind } from '~/types';
-import { normalizeMoneyAmount } from '~/utils/formatters';
+import type { InvestmentHolding } from '~/types';
+import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
-import { type ConvertAmount, holdingPosition, positionBefore } from './investmentMath';
+import {
+  type AllocationSlice,
+  type ConvertAmount,
+  holdingPosition,
+  positionBefore,
+} from './investmentMath';
+import { portfolioOn } from './moneyPutIn';
 
 /** How many steps the chart takes from its first day to its last. */
 const STEPS = 12;
@@ -20,12 +26,28 @@ export interface Period {
   to: string;
 }
 
-/** The first day anything in `views` was owned; null with nothing recorded. */
+/**
+ * The first day money went into anything in `views`, the cash a portfolio got
+ * before its first purchase too; null with nothing ever owned.
+ */
 export function firstOwned(views: readonly InvestmentAccountView[]): string | null {
   const days = views.flatMap(({ holdings }) =>
     holdings.flatMap(({ entries }) => entries.map(({ date }) => date)),
   );
-  return days.length > 0 ? days.reduce((first, day) => (day < first ? day : first)) : null;
+  if (days.length === 0) return null;
+  const funded = views.flatMap(({ portfolio }) =>
+    portfolio
+      ? portfolio.transactions
+          .filter(
+            ({ accountId, fromAccountId, toAccountId }) =>
+              accountId === portfolio.account.id ||
+              fromAccountId === portfolio.account.id ||
+              toAccountId === portfolio.account.id,
+          )
+          .map(({ date }) => dayKeyFromIsoLocal(date))
+      : [],
+  );
+  return [...days, ...funded].reduce((first, day) => (day < first ? day : first));
 }
 
 /** Days to draw, evenly apart, the first and the last of the period among them. */
@@ -54,13 +76,14 @@ function toPage(
 
 export interface InsightPoint {
   day: string;
-  /** What was held is worth, and what it cost. */
+  /** Holdings and a portfolio's cash, and the money put in (a single investment's cost). */
   worth: number;
   invested: number;
-  byKind: Partial<Record<InvestmentKind, number>>;
+  /** `worth` by kind, a portfolio's cash as one of them. */
+  byKind: Partial<Record<AllocationSlice['kind'], number>>;
 }
 
-/** What `views` came to on each day, cash left out, in `currency`. */
+/** What `views` came to on each day, in `currency`. */
 export function worthOnDays(
   views: readonly InvestmentAccountView[],
   days: readonly string[],
@@ -73,14 +96,21 @@ export function worthOnDays(
     const byKind: InsightPoint['byKind'] = {};
     for (const view of views) {
       for (const item of view.holdings) {
-        const { holding, entries } = item;
+        const { holding } = item;
+        const entries = view.beside?.entries ?? item.entries;
         const position = holdingPosition(holding, entries, day);
         const here = toPage(view, item, currency, convert);
         const value = here(position.value);
         worth += value;
-        invested += here(position.invested);
+        if (!view.portfolio) invested += here(position.invested);
         byKind[holding.kind] = (byKind[holding.kind] ?? 0) + value;
       }
+      if (!view.portfolio) continue;
+      const { cash, putIn } = portfolioOn(view.portfolio, day);
+      const inCash = convert(cash, view.account.currency, currency);
+      worth += inCash;
+      invested += convert(putIn, view.account.currency, currency);
+      byKind.cash = (byKind.cash ?? 0) + inCash;
     }
     return {
       day,
@@ -163,6 +193,39 @@ export function resultsOver(
       }),
     )
     .sort((a, b) => b.made - a.made);
+}
+
+/**
+ * What `views` made in a period: how far each portfolio's worth got ahead of the
+ * money put in, and what each single investment made while it was one. Over all
+ * there is, a portfolio's is the gain on its card.
+ */
+export function madeOver(
+  views: readonly InvestmentAccountView[],
+  period: Period,
+  currency: string,
+  convert: ConvertAmount,
+  moved: ReadonlyMap<string, number>,
+): number {
+  const before = addDaysToDayKey(period.from, -1);
+  const portfolios = views.flatMap(({ account, portfolio }) => {
+    if (!portfolio) return [];
+    const gainOn = (day: string) => {
+      const { balance, putIn } = portfolioOn(portfolio, day);
+      return balance - putIn;
+    };
+    return [convert(gainOn(period.to) - gainOn(before), account.currency, currency)];
+  });
+  const singles = resultsOver(
+    views.filter(({ portfolio }) => !portfolio),
+    period,
+    currency,
+    convert,
+    moved,
+  );
+  return normalizeMoneyAmount(
+    [...portfolios, ...singles.map(({ made }) => made)].reduce((sum, made) => sum + made, 0),
+  );
 }
 
 export interface PayoutBar {

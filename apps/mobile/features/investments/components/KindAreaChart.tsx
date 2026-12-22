@@ -13,10 +13,10 @@ import {
   valueToY,
 } from '~/features/insights/lib/trendLineGeometry';
 import { ALLOCATION_COLORS } from '~/features/investments/lib/investmentFormat';
+import type { AllocationSlice } from '~/features/investments/lib/investmentMath';
 import type { InsightPoint } from '~/features/investments/lib/investmentInsights';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
-import type { InvestmentKind } from '~/types';
 
 const AXIS_WIDTH = 50;
 const LABELS_HEIGHT = 20;
@@ -38,7 +38,7 @@ export function KindAreaChart({
 }: {
   points: readonly InsightPoint[];
   /** From the bottom up. */
-  kinds: readonly InvestmentKind[];
+  kinds: readonly AllocationSlice['kind'][];
   labels: readonly string[];
   width: number;
   height: number;
@@ -55,7 +55,11 @@ export function KindAreaChart({
   const plotWidth = Math.max(0, width - AXIS_WIDTH);
   const plotHeight = height - LABELS_HEIGHT - TOP;
   const { layers, scale } = useMemo(() => {
-    const range = buildTrendLineScale([points.map(({ worth }) => worth)], { zeroBased: true });
+    // Overdrawn cash has no height, so the stack can stand above the worth.
+    const heightOf = (point: InsightPoint, kind: AllocationSlice['kind']) =>
+      Math.max(0, point.byKind[kind] ?? 0);
+    const tops = points.map((point) => kinds.reduce((sum, kind) => sum + heightOf(point, kind), 0));
+    const range = buildTrendLineScale([tops], { zeroBased: true });
     const at = (index: number, value: number) => ({
       index,
       x: bucketCenterX(index, points.length, plotWidth),
@@ -65,7 +69,7 @@ export function KindAreaChart({
     });
     let below = points.map(() => 0);
     const stacked = kinds.map((kind) => {
-      const above = below.map((base, index) => base + (points[index]!.byKind[kind] ?? 0));
+      const above = below.map((base, index) => base + heightOf(points[index]!, kind));
       const top = buildLinePath(above.map((value, index) => at(index, value)));
       const bottom = below
         .map((value, index) => at(index, value))

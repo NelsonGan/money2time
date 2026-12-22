@@ -12,7 +12,7 @@ import {
   loanRateChangesOf,
 } from '~/features/loans/lib/loanMath';
 import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~/types';
-import { computeAccountBalance, getNetAssetContribution } from '~/utils/accountBalances';
+import { balanceDelta, balanceMovements, getNetAssetContribution } from '~/utils/accountBalances';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 
 /**
@@ -198,52 +198,16 @@ export function buildAssetHistoryLedger(input: {
     });
   });
 
-  // Each amount goes through computeAccountBalance in its own bucket, so a
-  // liability's sign flip comes from the Accounts tab's formula, not a copy.
-  const add = (
-    accountId: string | null,
-    bucket: 'income' | 'expense' | 'transfersIn' | 'transfersOut' | 'adjustments',
-    amount: number,
-    transaction: LedgerTransaction,
-  ) => {
-    if (!accountId || !amount) return;
-    const ledger = ledgerById.get(accountId);
-    if (!ledger) return;
-    const monthKey = input.monthKeyOf(transaction);
-    const delta = computeAccountBalance({
-      type: ledger.account.type,
-      startingBalance: 0,
-      income: bucket === 'income' ? amount : 0,
-      expense: bucket === 'expense' ? amount : 0,
-      transfersIn: bucket === 'transfersIn' ? amount : 0,
-      transfersOut: bucket === 'transfersOut' ? amount : 0,
-      adjustments: bucket === 'adjustments' ? amount : 0,
-    });
-    ledger.deltaByMonth.set(monthKey, (ledger.deltaByMonth.get(monthKey) ?? 0) + delta);
-    ledger.loanMovements?.push({ date: transaction.date, delta, monthKey });
-  };
-
+  // Each amount goes through the Accounts tab's own formula, so a liability's
+  // sign flip is not a copy of it.
   input.transactions.forEach((transaction) => {
-    const accountAmount = transaction.accountAmount ?? transaction.amount;
-    switch (transaction.type) {
-      case 'income':
-        add(transaction.accountId, 'income', accountAmount, transaction);
-        break;
-      case 'expense':
-        add(transaction.accountId, 'expense', accountAmount, transaction);
-        break;
-      case 'transfer':
-        add(
-          transaction.toAccountId,
-          'transfersIn',
-          transaction.toAmount ?? transaction.amount,
-          transaction,
-        );
-        add(transaction.fromAccountId, 'transfersOut', transaction.amount, transaction);
-        break;
-      case 'balance_adjustment':
-        add(transaction.accountId, 'adjustments', accountAmount, transaction);
-        break;
+    for (const { accountId, bucket, amount } of balanceMovements(transaction)) {
+      const ledger = ledgerById.get(accountId);
+      if (!ledger) continue;
+      const monthKey = input.monthKeyOf(transaction);
+      const delta = balanceDelta(ledger.account.type, bucket, amount);
+      ledger.deltaByMonth.set(monthKey, (ledger.deltaByMonth.get(monthKey) ?? 0) + delta);
+      ledger.loanMovements?.push({ date: transaction.date, delta, monthKey });
     }
   });
 

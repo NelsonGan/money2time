@@ -1,4 +1,5 @@
-import type { InvestmentHolding, InvestmentKind } from '~/types';
+import { I18n } from '~/lib/i18n';
+import { INVESTMENT_KINDS, type InvestmentHolding, type InvestmentKind } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import {
   dayKeyFromDateLocal,
@@ -105,3 +106,10 @@ export const ALLOCATION_COLORS: Record<InvestmentKind | 'cash', string> = {
   other: '#9FA6B2',
   cash: '#C9CDC4',
 };
+
+/** What an account splits into: every kind, and cash last. */
+export const ALLOCATION_KINDS = [...INVESTMENT_KINDS, 'cash'] as const;
+
+export function allocationLabel(kind: InvestmentKind | 'cash'): string {
+  return String(I18n.t(kind === 'cash' ? 'investments.cash' : `investments.kind.${kind}`));
+}

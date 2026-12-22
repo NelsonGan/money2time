@@ -215,3 +215,64 @@ export function investmentTotals(holdings: readonly InvestmentHolding[], currenc
   invested = money(invested);
   return { value, invested, income: money(income), gain: money(value - invested + incomeHeld), cashDelta };
 }
+
+export type MovedUnits = ReadonlyMap<string, number>;
+
+/** What the units of every move were worth when they left, in their currency, by the move's id. */
+export function movedUnits(holdings: Iterable<InvestmentHolding>): MovedUnits {
+  const moves = new Map<string, number>();
+  for (const holding of holdings) {
+    const ordered = inOrder(holding.entries);
+    ordered.forEach((entry, index) => {
+      const units = -(entry.quantity ?? 0);
+      if (entry.type !== "move" || !entry.move_id || units <= 0) return;
+      const { price, priceDate } = holdingPosition(holding, ordered.slice(0, index));
+      moves.set(entry.move_id, units * (priceDate === null ? entry.price : price));
+    });
+  }
+  return moves;
+}
+
+type IncomeRow = { account_id?: string | null; amount?: number | null; account_amount?: number | null; currency?: string | null };
+
+/**
+ * The money put into a portfolio, as the app counts it (its lib/moneyPutIn.ts):
+ * what crossed the account's edge, each amount as it arrived. `transferred` is
+ * its starting balance and transfers, in less out. Trades with no money tracked
+ * are paid for from outside, a dividend not paid into its cash leaves it, and
+ * units moved count at what they were worth that day.
+ */
+export function moneyPutIn(
+  account: { id: string; currency: string },
+  transferred: number,
+  holdings: readonly InvestmentHolding[],
+  moves: MovedUnits,
+  incomeOf: (transactionId: string) => IncomeRow | undefined,
+  currencyOf: (accountId: string) => string | undefined,
+  convert: ConvertAmount,
+): number {
+  let putIn = transferred;
+  for (const holding of holdings) {
+    const here = (amount: number) => convert(amount, holding.currency, account.currency);
+    for (const entry of holding.entries) {
+      const units = entry.quantity ?? 0;
+      if (entry.type === "buy" && entry.cash_amount == null) {
+        putIn += here(money(units * entry.price + (entry.fee ?? 0)));
+      } else if (entry.type === "sell" && entry.cash_amount == null) {
+        putIn -= here(money(units * entry.price - (entry.fee ?? 0)));
+      } else if (entry.type === "dividend") {
+        const income = entry.transaction_id ? incomeOf(entry.transaction_id) : undefined;
+        if (income?.account_id === account.id) continue;
+        if (income?.account_id && currencyOf(income.account_id) === account.currency) putIn -= income.account_amount ?? income.amount ?? 0;
+        else if (income?.currency === account.currency) putIn -= income.amount ?? 0;
+        else putIn -= here(entry.price);
+      } else if (entry.type === "move") {
+        // The account they left can be gone: the price that came along stands in.
+        const along = holding.entries.find((other) => other.type === "price" && !!other.move_id && other.move_id === entry.move_id);
+        const each = holding.unit === "value" ? 1 : (along?.price ?? entry.price);
+        putIn += Math.sign(units) * here(moves.get(entry.move_id ?? "") ?? Math.abs(units) * each);
+      }
+    }
+  }
+  return money(putIn);
+}

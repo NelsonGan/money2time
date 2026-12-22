@@ -2272,7 +2272,8 @@ test('an investment account counts its cash and its holdings at the last recorde
   assert.deepEqual(broker.investment, {
     cash: 200,
     holdings_value: 1200,
-    invested: 800,
+    // The 1,000 that came in, not the 800 of it the shares cost.
+    invested: 1000,
     income: 0,
     gain: 400,
     gain_from_sales: 0,
@@ -3100,4 +3101,39 @@ test('upload_images adds the user’s own picture as a logo, icon or cover, and 
     { id: icon.path, used_by: ['Bali'] },
   ]);
   assert.deepEqual((await call('find_icons', { kind: 'item_icon' })).uploaded, []);
+});
+
+test('the gain of a portfolio is what it is worth over the money put in, as in the app', async (t) => {
+  const shared = JSON.parse(
+    readFileSync(
+      new URL('../../../../mobile/__tests__/fixtures/moneyPutIn.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  for (const { ringgitPerDollar, accounts } of shared.expected) {
+    const f = fixture();
+    t.after(f.close);
+    const { call } = await connected(f);
+    f.seed('exchange_rates', 'fx', {
+      base_currency: 'MYR',
+      quote_currency: 'USD',
+      rate: 1 / ringgitPerDollar,
+      source: 'manual',
+      as_of_date: '2026-12-01',
+    });
+    for (const [table, rows] of Object.entries(shared.tables))
+      for (const { id, ...row } of rows as { id: string }[]) f.seed(table, id, row);
+    const found = (await call('account_balances')).accounts.filter(
+      (account: { type: string }) => account.type === 'investment',
+    );
+    assert.deepEqual(
+      Object.fromEntries(
+        found.map(({ id, balance, investment }: any) => [
+          id,
+          { balance, invested: investment.invested, gain: investment.gain },
+        ]),
+      ),
+      accounts,
+    );
+  }
 });
