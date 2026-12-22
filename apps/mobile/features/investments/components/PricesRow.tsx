@@ -10,6 +10,7 @@ import type { InvestmentOverview } from '~/features/investments/lib/investmentOv
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { cn } from '~/utils';
 
 /**
  * The prices behind a total, in one row: the ones to type open their page, with
@@ -18,9 +19,12 @@ import { triggerHaptic } from '~/services/haptics';
  */
 export function PricesRow({
   overview: { hasPrices, oldestPriceDate, liveAssetIds },
+  divider,
   onUpdatePrices,
 }: {
   overview: InvestmentOverview;
+  /** A line above, when something sits over it in the card. */
+  divider: boolean;
   onUpdatePrices: () => void;
 }) {
   const { marketPrices, refreshMarketPrices, settings } = useApp();
@@ -30,7 +34,12 @@ export function PricesRow({
   if (!hasPrices && !newest) return null;
   const when = newest && formatPriceTime(newest.asOf, settings.locale);
   return (
-    <View className="min-h-[52px] flex-row items-center gap-3 border-t border-border/30 px-5">
+    <View
+      className={cn(
+        'min-h-[52px] flex-row items-center gap-3 px-5',
+        divider && 'border-t border-border/30',
+      )}
+    >
       {hasPrices ? (
         <Pressable
           onPress={() => {

@@ -2492,6 +2492,7 @@ const sv = {
     archive_action: 'Arkivera konto',
     archive_hint:
       'Döljer det från dina konton och kontoväljarna. Transaktionerna behålls, och återkommande poster pausas.',
+    hide_totals: 'Dölj totaler',
     hide_net_assets: 'Dölj nettoförmögenhet',
     show_net_assets: 'Visa nettoförmögenhet',
     show_balances: 'Visa saldon',

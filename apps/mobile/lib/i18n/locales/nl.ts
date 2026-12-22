@@ -2512,6 +2512,7 @@ const nl = {
     archive_action: 'Rekening archiveren',
     archive_hint:
       'Verbergt hem uit je rekeningen en de rekeningkeuze. Zijn transacties blijven, en zijn terugkerende boekingen worden gepauzeerd.',
+    hide_totals: 'Totalen verbergen',
     hide_net_assets: 'Nettovermogen verbergen',
     show_net_assets: 'Nettovermogen tonen',
     show_balances: 'Saldi tonen',

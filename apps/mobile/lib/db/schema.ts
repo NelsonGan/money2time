@@ -354,13 +354,13 @@ export const settingsTable = sqliteTable('settings', {
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()
     .default(true),
-  // Whether the Accounts and Goals pages mask balances (their eye). Off by
+  // The assets pages' eye, on its second step: every amount is masked. Off by
   // default.
   hideAccountBalances: integer('hide_account_balances', { mode: 'boolean' })
     .notNull()
     .default(false),
-  // Whether the Accounts page masks only its Net Assets card (the card's own
-  // eye). Off by default.
+  // The same eye on its first step: only the figures at the top of the page
+  // are masked. Off by default.
   hideNetAssets: integer('hide_net_assets', { mode: 'boolean' }).notNull().default(false),
   // Whether entries a recurring rule made get a tinted background in the
   // transaction lists. Off by default.

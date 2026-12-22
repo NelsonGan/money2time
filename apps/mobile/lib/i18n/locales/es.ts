@@ -2500,6 +2500,7 @@ const es = {
     archive_action: 'Archivar cuenta',
     archive_hint:
       'La oculta de tus cuentas y de los selectores de cuenta. Sus transacciones se conservan y sus movimientos recurrentes se pausan.',
+    hide_totals: 'Ocultar totales',
     hide_net_assets: 'Ocultar patrimonio neto',
     show_net_assets: 'Mostrar patrimonio neto',
     show_balances: 'Mostrar saldos',

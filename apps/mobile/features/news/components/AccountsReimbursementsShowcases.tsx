@@ -299,7 +299,7 @@ export function HideNetAssetsShowcase({ width }: ShowcaseProps) {
       className="gap-2.5 rounded-[20px] border border-border/30 bg-background p-3"
       style={{ width }}
     >
-      {/* Net Assets summary card matching AccountsSummaryBlock */}
+      {/* Net Assets, Assets and Debt in one card */}
       <View className="overflow-hidden rounded-2xl border border-border/30 bg-card">
         <View className="relative px-3.5 pb-2.5 pt-3">
           <View className="flex-row items-center gap-1 pr-9">

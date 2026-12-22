@@ -2494,6 +2494,7 @@ const da = {
     archive_action: 'Arkivér konto',
     archive_hint:
       'Skjuler den fra dine konti og kontovælgere. Dens transaktioner bevares, og dens faste poster sættes på pause.',
+    hide_totals: 'Skjul totaler',
     hide_net_assets: 'Skjul nettoformue',
     show_net_assets: 'Vis nettoformue',
     show_balances: 'Vis saldoer',

@@ -2496,6 +2496,7 @@ const it = {
     archive_action: 'Archivia conto',
     archive_hint:
       'Lo nasconde dai tuoi conti e dalla scelta del conto. Le sue transazioni restano e le sue voci ricorrenti vengono sospese.',
+    hide_totals: 'Nascondi totali',
     hide_net_assets: 'Nascondi patrimonio netto',
     show_net_assets: 'Mostra patrimonio netto',
     show_balances: 'Mostra saldi',

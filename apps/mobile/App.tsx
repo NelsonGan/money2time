@@ -557,7 +557,6 @@ function MainShellScreen({
     investmentHoldings,
     accountGroups,
     updateQuickEntryPrefs,
-    toggleHideAccountBalances,
     settings,
   } = useApp();
   const { checkLimit } = useProGate();
@@ -1097,17 +1096,9 @@ function MainShellScreen({
     () => <ItemsScreen embedded safeAreaEdges={[]} onOpenItem={openItemEditor} />,
     [openItemEditor],
   );
-  // The Accounts and Goals eye. Saved as a setting so it survives a restart.
-  const hideAccountBalances = settings.hideAccountBalances;
   const renderAssetsGoals = useCallback(
-    () => (
-      <GoalsScreen
-        hideBalances={hideAccountBalances}
-        onOpenGoal={openGoalDetail}
-        onOpenGoalEditor={openGoalEditor}
-      />
-    ),
-    [hideAccountBalances, openGoalDetail, openGoalEditor],
+    () => <GoalsScreen embedded onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
+    [openGoalDetail, openGoalEditor],
   );
   const assetsGoalsActions = useMemo(
     () => <AddGoalButton onOpenGoalEditor={openGoalEditor} />,
@@ -1155,14 +1146,12 @@ function MainShellScreen({
     () => (
       <MemoAccountsScreen
         safeAreaEdges={[]}
-        hideOverviewHeader
         resetToRootToken={accountsResetToken}
         scrollToTopToken={accountsScrollTopToken}
         onOpenAccount={openAccountDetail}
         onOpenAddTransaction={openAddTransactionForAccount}
         onOpenTransaction={openTransactionEditor}
         onOpenTransactionSplitBadge={openTransactionSplitBill}
-        onOpenSettings={openAccountSettings}
         onOpenAccountEditor={openAccountEditor}
         onOpenPayCreditCard={openPayCreditCard}
         onOpenCreateGroup={openAccountGroupEditor}
@@ -1176,7 +1165,6 @@ function MainShellScreen({
       openAddTransactionForAccount,
       openTransactionEditor,
       openTransactionSplitBill,
-      openAccountSettings,
       openAccountEditor,
       openPayCreditCard,
       openAccountGroupEditor,
@@ -1188,7 +1176,6 @@ function MainShellScreen({
       <MemoAccountsScreen
         investmentsOnly
         safeAreaEdges={[]}
-        hideOverviewHeader
         scrollToTopToken={accountsScrollTopToken}
         onOpenAccount={openAccountDetail}
         onOpenAccountEditor={openAccountEditor}
@@ -1363,8 +1350,6 @@ function MainShellScreen({
             active={activeTab === 'accounts'}
           >
             <MemoAssetsTab
-              hideBalances={hideAccountBalances}
-              onToggleBalances={toggleHideAccountBalances}
               resetToAccountsToken={accountsResetToken}
               onAddItem={openItemEditorFromAssets}
               onOpenAccountSettings={openAccountSettings}

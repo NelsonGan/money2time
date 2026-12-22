@@ -2389,6 +2389,7 @@ const zh = {
     hide_archived_action: '隐藏已归档',
     archive_action: '归档账户',
     archive_hint: '将它从账户列表和账户选择中隐藏。交易会保留，定期记录会暂停。',
+    hide_totals: '隐藏总额',
     hide_net_assets: '隐藏净资产',
     show_net_assets: '显示净资产',
     show_balances: '显示余额',

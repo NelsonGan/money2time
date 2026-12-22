@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { SETTINGS_HORIZONTAL_PADDING, SettingsHeader, SettingsPageLayout } from '~/components/ui';
 import { AddGoalButton } from '~/features/goals/components/AddGoalButton';
+import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 
 import { GoalsScreen } from './GoalsScreen';
@@ -18,8 +19,9 @@ interface GoalsTabScreenProps {
  * add button that tab's shell gives it.
  */
 export function GoalsTabScreen({ onOpenGoal, onOpenGoalEditor }: GoalsTabScreenProps) {
+  const { maxWidth } = useWideTabColumns();
   return (
-    <SettingsPageLayout>
+    <SettingsPageLayout contentMaxWidth={maxWidth}>
       <View style={styles.headerWrap}>
         <SettingsHeader
           className="px-0 pb-1 pt-5"
@@ -27,11 +29,7 @@ export function GoalsTabScreen({ onOpenGoal, onOpenGoalEditor }: GoalsTabScreenP
           rightAccessory={<AddGoalButton onOpenGoalEditor={onOpenGoalEditor} />}
         />
       </View>
-      <GoalsScreen
-        hideBalances={false}
-        onOpenGoal={onOpenGoal}
-        onOpenGoalEditor={onOpenGoalEditor}
-      />
+      <GoalsScreen onOpenGoal={onOpenGoal} onOpenGoalEditor={onOpenGoalEditor} />
     </SettingsPageLayout>
   );
 }

@@ -24,7 +24,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'accounts-1',
         title: 'See where you stand',
-        body: 'The Accounts tab totals everything you own and everything you owe into one net figure. The eye on the card hides it.',
+        body: 'The Accounts tab totals everything you own and everything you owe into one net figure. Tap the eye once to hide that figure, twice to hide every amount.',
       },
       {
         image: 'accounts-2',

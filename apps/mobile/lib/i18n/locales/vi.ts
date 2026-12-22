@@ -2474,6 +2474,7 @@ const vi = {
     archive_action: 'Lưu trữ tài khoản',
     archive_hint:
       'Ẩn khỏi tài khoản và mục chọn tài khoản. Giao dịch vẫn được giữ, và các giao dịch định kỳ bị tạm dừng.',
+    hide_totals: 'Ẩn tổng số',
     hide_net_assets: 'Ẩn tài sản ròng',
     show_net_assets: 'Hiện tài sản ròng',
     show_balances: 'Hiện số dư',

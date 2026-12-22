@@ -2499,6 +2499,7 @@ const pl = {
     archive_action: 'Archiwizuj konto',
     archive_hint:
       'Ukrywa je na liście kont i w wyborze konta. Jego transakcje zostają, a cykliczne wpisy są wstrzymane.',
+    hide_totals: 'Ukryj sumy',
     hide_net_assets: 'Ukryj majątek netto',
     show_net_assets: 'Pokaż majątek netto',
     show_balances: 'Pokaż salda',

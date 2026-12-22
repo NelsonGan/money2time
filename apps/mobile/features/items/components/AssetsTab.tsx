@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
-import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import { AddIconButton } from '~/components/ui/AddIconButton';
 import { Button } from '~/components/ui/button';
 import { ClayIcon } from '~/components/ui/ClayIcon';
@@ -10,8 +9,11 @@ import {
   type InsightSubTabOption,
   InsightSubTabs,
 } from '~/features/insights/components/InsightSubTabs';
+import {
+  type AssetsPaneChrome,
+  AssetsPaneProvider,
+} from '~/features/items/components/AssetsHeader';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
-import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { consumeInvestmentsRequest } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
@@ -19,18 +21,12 @@ import { triggerHaptic } from '~/services/haptics';
 type AssetsTabName = 'accounts' | 'investments' | 'goals' | 'items';
 
 interface AssetsTabProps {
-  /**
-   * Whether balances are masked on every sub-tab but Items. The host
-   * passes the saved setting, so the eye's choice survives a restart.
-   */
-  hideBalances: boolean;
-  onToggleBalances: () => void;
   renderAccounts: () => React.ReactNode;
   /** Only the investment accounts, which Accounts can list too. */
   renderInvestments: () => React.ReactNode;
   onOpenInvestmentSettings: () => void;
   onAddInvestment: () => void;
-  /** Savings-goals pane; shares the balance-visibility toggle with Accounts. */
+  /** Savings-goals pane. */
   renderGoals: () => React.ReactNode;
   renderItems: () => React.ReactNode;
   onAddItem: () => void;
@@ -40,7 +36,7 @@ interface AssetsTabProps {
    * instead of subscribing this shell to goal state.
    */
   goalsActions: React.ReactNode;
-  /** Opens account settings (the gear button now lives on the tab bar). */
+  /** Opens account settings, from the gear on Accounts. */
   onOpenAccountSettings: () => void;
   /**
    * Opens the account editor for a new account. Without this the only way to
@@ -58,7 +54,20 @@ const styles = StyleSheet.create({
   paneHidden: { opacity: 0 },
 });
 
-function MountedPane({ active, children }: { active: boolean; children: React.ReactNode }) {
+/** Skips the page itself when only the selected tab changed. */
+const PaneBody = React.memo(function PaneBodyImpl({ render }: { render: () => React.ReactNode }) {
+  return <>{render()}</>;
+});
+
+function MountedPane({
+  active,
+  chrome,
+  render,
+}: {
+  active: boolean;
+  chrome: AssetsPaneChrome;
+  render: () => React.ReactNode;
+}) {
   // Mount on first activation and keep mounted so the pane's state (e.g. the
   // accounts month pager) survives a tab switch. Hidden panes stay laid out but
   // invisible and non-interactive, mirroring the shell's MountedTab.
@@ -67,25 +76,28 @@ function MountedPane({ active, children }: { active: boolean; children: React.Re
   return (
     <View
       pointerEvents={active ? 'auto' : 'none'}
+      // Every pane draws the tabs, so a screen reader must only find one set.
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
       style={[styles.pane, active ? styles.paneVisible : styles.paneHidden]}
     >
-      {hasBeenActiveRef.current ? children : null}
+      {hasBeenActiveRef.current ? (
+        <AssetsPaneProvider value={chrome}>
+          <PaneBody render={render} />
+        </AssetsPaneProvider>
+      ) : null}
     </View>
   );
 }
 
 /**
- * Host for the assets page. Renders an underline tab bar (Accounts |
- * Investments | Goals | Items) and, on its top-right, the actions for the
- * active tab — settings + eye + add on Accounts and Investments, the eye + add-goal buttons on
- * Goals, the add button on Items. Sub-screens stay mounted so
- * their state (month pager, scroll) survives a tab switch. Child screens
- * manage their own content but not the top safe-area inset — this host
- * provides it once, above the tab bar.
+ * Host for the assets page (Accounts | Investments | Goals | Items). Each pane
+ * draws its own `AssetsHeader`, with its figure, and takes the tabs and the
+ * buttons beside the figure from here. Panes stay mounted so their state (month
+ * pager, scroll) survives a tab switch. They do not manage the top safe-area
+ * inset: this host provides it once.
  */
 export function AssetsTab({
-  hideBalances,
-  onToggleBalances,
   renderAccounts,
   renderInvestments,
   onOpenInvestmentSettings,
@@ -101,6 +113,8 @@ export function AssetsTab({
   const insets = useStableSafeAreaInsets();
   const [tab, setTab] = useState<AssetsTabName>('accounts');
   const { resetMinimize } = useBottomNavMinimize();
+  const selectedTabRefs = useRef<Partial<Record<AssetsTabName, ViewInstance | null>>>({});
+  const tabPressedRef = useRef(false);
   const handleTabChange = useCallback(
     (nextTab: AssetsTabName) => {
       resetMinimize();
@@ -116,26 +130,18 @@ export function AssetsTab({
     }
   }, [handleTabChange, resetToAccountsToken]);
 
+  useEffect(() => {
+    // The tab just pressed is in the pane that is now hidden, so a screen
+    // reader is moved to the same tab on the page that took its place.
+    if (!tabPressedRef.current) return;
+    tabPressedRef.current = false;
+    void AccessibilityInfo.isScreenReaderEnabled().then((enabled) => {
+      const selectedTab = selectedTabRefs.current[tab];
+      if (enabled && selectedTab) AccessibilityInfo.sendAccessibilityEvent(selectedTab, 'focus');
+    });
+  }, [tab]);
+
   const topInset = insets.top;
-  // The header spans the same wide column as the page under it.
-  const { maxWidth: wideMaxWidth } = useWideTabColumns();
-
-  // Shared by the sub-tabs with balances, which share the visibility state.
-  const balancesToggle = (
-    <Button
-      size="icon"
-      variant="secondary"
-      haptic="selection"
-      className="h-10 w-10 rounded-full"
-      accessibilityLabel={
-        hideBalances ? I18n.t('accounts.show_balances') : I18n.t('accounts.hide_balances')
-      }
-      onPress={onToggleBalances}
-    >
-      <ClayIcon name={hideBalances ? 'ui/eye-off' : 'ui/eye'} size={24} flatSize={18} />
-    </Button>
-  );
-
   const tabs: (InsightSubTabOption & { value: AssetsTabName })[] = [
     { value: 'accounts', label: String(I18n.t('assets.tab_accounts')), icon: 'settings/accounts' },
     {
@@ -151,64 +157,65 @@ export function AssetsTab({
     { value: 'items', label: String(I18n.t('assets.tab_items')), icon: 'settings/items' },
   ];
 
+  const chromeFor = (pane: AssetsTabName): AssetsPaneChrome => ({
+    leading:
+      pane === 'accounts' || pane === 'investments' ? (
+        <Button
+          size="icon"
+          variant="secondary"
+          haptic="selection"
+          className="h-10 w-10 rounded-full"
+          accessibilityLabel={I18n.t(
+            pane === 'investments' ? 'settings.title' : 'settings.account_settings',
+          )}
+          onPress={pane === 'investments' ? onOpenInvestmentSettings : onOpenAccountSettings}
+        >
+          <ClayIcon name="ui/settings" size={24} flatSize={18} />
+        </Button>
+      ) : null,
+    trailing:
+      pane === 'items' ? (
+        <AddIconButton onPress={onAddItem} accessibilityLabel={I18n.t('items.add')} />
+      ) : pane === 'goals' ? (
+        goalsActions
+      ) : (
+        <AddIconButton
+          onPress={pane === 'investments' ? onAddInvestment : onAddAccount}
+          accessibilityLabel={I18n.t('accounts.new_account')}
+        />
+      ),
+    tabs: (
+      <InsightSubTabs
+        options={tabs}
+        selectedValue={pane}
+        selectedTabRef={(node) => {
+          selectedTabRefs.current[pane] = node;
+        }}
+        onSelect={(next) => {
+          if (next === pane) return;
+          void triggerHaptic('selection');
+          tabPressedRef.current = true;
+          handleTabChange(next as AssetsTabName);
+        }}
+      />
+    ),
+  });
+
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: topInset }}>
-      <MonthControlsHeader
-        title={tabs.find(({ value }) => value === tab)?.label}
-        monthLabel=""
-        onPrevMonth={() => {}}
-        onNextMonth={() => {}}
-        hideNavigation
-        contentMaxWidth={wideMaxWidth}
-        showAccent={false}
-        subNavigation={
-          <InsightSubTabs
-            options={tabs}
-            selectedValue={tab}
-            onSelect={(next) => {
-              if (next === tab) return;
-              void triggerHaptic('selection');
-              handleTabChange(next as AssetsTabName);
-            }}
-          />
-        }
-        actions={
-          tab === 'items' ? (
-            <AddIconButton onPress={onAddItem} accessibilityLabel={I18n.t('items.add')} />
-          ) : tab === 'goals' ? (
-            <>
-              {balancesToggle}
-              {goalsActions}
-            </>
-          ) : (
-            <>
-              <Button
-                size="icon"
-                variant="secondary"
-                haptic="selection"
-                className="h-10 w-10 rounded-full"
-                accessibilityLabel={I18n.t(
-                  tab === 'investments' ? 'settings.title' : 'settings.account_settings',
-                )}
-                onPress={tab === 'investments' ? onOpenInvestmentSettings : onOpenAccountSettings}
-              >
-                <ClayIcon name="ui/settings" size={24} flatSize={18} />
-              </Button>
-              {balancesToggle}
-              <AddIconButton
-                onPress={tab === 'investments' ? onAddInvestment : onAddAccount}
-                accessibilityLabel={I18n.t('accounts.new_account')}
-              />
-            </>
-          )
-        }
-      />
-
       <View className="flex-1">
-        <MountedPane active={tab === 'accounts'}>{renderAccounts()}</MountedPane>
-        <MountedPane active={tab === 'investments'}>{renderInvestments()}</MountedPane>
-        <MountedPane active={tab === 'goals'}>{renderGoals()}</MountedPane>
-        <MountedPane active={tab === 'items'}>{renderItems()}</MountedPane>
+        <MountedPane
+          active={tab === 'accounts'}
+          chrome={chromeFor('accounts')}
+          render={renderAccounts}
+        />
+        <MountedPane
+          active={tab === 'investments'}
+          chrome={chromeFor('investments')}
+          render={renderInvestments}
+        />
+        <MountedPane active={tab === 'goals'} chrome={chromeFor('goals')} render={renderGoals} />
+        <MountedPane active={tab === 'items'} chrome={chromeFor('items')} render={renderItems} />
       </View>
     </View>
   );

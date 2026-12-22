@@ -2502,6 +2502,7 @@ const ms = {
     archive_action: 'Arkibkan akaun',
     archive_hint:
       'Menyembunyikannya daripada akaun dan pemilih akaun. Transaksinya kekal, dan catatan berulangnya dijeda.',
+    hide_totals: 'Sembunyikan jumlah keseluruhan',
     hide_net_assets: 'Sembunyikan aset bersih',
     show_net_assets: 'Tunjukkan aset bersih',
     show_balances: 'Tunjukkan baki',

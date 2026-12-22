@@ -2512,6 +2512,7 @@ const fr = {
     archive_action: 'Archiver le compte',
     archive_hint:
       'Le masque de vos comptes et des sélecteurs de compte. Ses transactions sont conservées et ses opérations récurrentes sont mises en pause.',
+    hide_totals: 'Masquer les totaux',
     hide_net_assets: 'Masquer le patrimoine net',
     show_net_assets: 'Afficher le patrimoine net',
     show_balances: 'Afficher les soldes',

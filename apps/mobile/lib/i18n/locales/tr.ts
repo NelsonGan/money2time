@@ -2500,6 +2500,7 @@ const tr = {
     archive_action: 'Hesabı arşivle',
     archive_hint:
       'Hesaplarınızdan ve hesap seçiminden gizler. İşlemleri korunur, tekrarlayan kayıtları duraklatılır.',
+    hide_totals: 'Toplamları gizle',
     hide_net_assets: 'Net varlıkları gizle',
     show_net_assets: 'Net varlıkları göster',
     show_balances: 'Bakiyeleri göster',
