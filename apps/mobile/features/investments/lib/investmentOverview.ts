@@ -13,16 +13,20 @@ export interface InvestmentOverview {
   income: number;
   realisedGain: number;
   slices: AllocationSlice[];
-  /** Whether anything is held, so there are prices to update. */
-  holds: boolean;
+  /** Whether there are prices to update, and the most out of date of them. */
+  hasPrices: boolean;
   oldestPriceDate: string | null;
 }
 
-/** Adds up investment accounts, each in its own currency, in `currency`. */
+/**
+ * Adds up investment accounts, each in its own currency, in `currency`. The
+ * prices to update are of `priced`, when those are not the same accounts.
+ */
 export function overviewOf(
   views: readonly InvestmentAccountView[],
   currency: string,
   convert: ConvertAmount,
+  priced: readonly InvestmentAccountView[] = views,
 ): InvestmentOverview {
   const sum = (figure: (view: InvestmentAccountView) => number) =>
     normalizeMoneyAmount(
@@ -49,9 +53,11 @@ export function overviewOf(
       ),
       sum(({ cash }) => cash),
     ),
-    holds: views.some(({ holdings }) => holdings.some(({ position }) => position.quantity > 0)),
+    hasPrices: priced.some(({ holdings }) =>
+      holdings.some(({ position }) => position.quantity > 0),
+    ),
     oldestPriceDate:
-      views
+      priced
         .flatMap(({ oldestPriceDate }) => (oldestPriceDate ? [oldestPriceDate] : []))
         .sort()[0] ?? null,
   };

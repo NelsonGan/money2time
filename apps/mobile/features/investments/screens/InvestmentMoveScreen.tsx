@@ -60,7 +60,13 @@ function MoveForm({
   const form = useFormValidation();
   const { portfolios, canBeSingle } = useMoveTargets(view);
   const byValue = holding.unit === 'value';
-  const [target, setTarget] = useState(portfolios[0]?.id ?? SINGLE);
+  const [picked, setPicked] = useState<string | null>(null);
+  // One picked and since deleted or archived, on another phone, is no target.
+  const target =
+    picked !== null &&
+    (picked === SINGLE ? canBeSingle : portfolios.some(({ id }) => id === picked))
+      ? picked
+      : (portfolios[0]?.id ?? SINGLE);
   const [quantity, setQuantity] = useState(decimalInputValue(position.quantity));
 
   const typed = parseDecimal(quantity);
@@ -102,7 +108,7 @@ function MoveForm({
       <SelectField
         label={String(I18n.t('investments.move_to'))}
         value={target}
-        onChange={setTarget}
+        onChange={setPicked}
         options={[
           ...portfolios.map((account) => ({ value: account.id, label: account.name })),
           ...(canBeSingle

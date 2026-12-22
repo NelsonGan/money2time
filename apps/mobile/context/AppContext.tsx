@@ -150,6 +150,7 @@ import {
 } from '~/features/investments/lib/soloInvestments';
 import {
   convertAsTraded,
+  convertToday,
   type InvestmentPayoutDraft,
   type InvestmentTradeDraft,
   payoutReceived,
@@ -3142,6 +3143,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
+  // Money that moves needs a rate: counted one for one, a purchase in ringgit
+  // would take as many dollars. The forms offer no account without one.
+  const convertOrThrow = useCallback((amount: number, from: string, to: string) => {
+    const { value, rateUsed } = convert(amount, from, to, rateTableRef.current);
+    if (from !== to && rateUsed === null) throw new Error(`No rate from ${from} to ${to}`);
+    return value;
+  }, []);
+
   /**
    * A trade as the repository stores it: what it does to the account's cash,
    * and the transfer when another account pays or is paid. One being corrected
@@ -3158,22 +3167,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const figures = tradeInHoldingCurrency(draft, holding, rateTableRef.current);
       if (!figures) throw new Error('No rate for the typed currency');
       const moneyAccount = accounts.find((a) => a.id === draft.moneyAccountId) ?? null;
-      const atToday = (amount: number, from: string, to: string) =>
-        convert(amount, from, to, rateTableRef.current).value;
+      const today = convertToday(draft.currency, account, moneyAccount, convertOrThrow);
       const { cashAmount, transfer } = planTradeMoney(
         draft,
         account,
         moneyAccount,
-        current
+        // Typed in another currency, there is nothing to keep it in proportion to.
+        current && draft.currency === holding.currency
           ? convertAsTraded(
               current,
-              holding.currency,
               account,
               moneyAccount,
               current.transactionId ? transactionsRepository.getById(current.transactionId) : null,
-              atToday,
+              today,
             )
-          : atToday,
+          : today,
       );
       return {
         type: draft.type,
@@ -3192,7 +3200,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
       };
     },
-    [accounts],
+    [accounts, convertOrThrow],
   );
 
   const addInvestment = useCallback<AppContextValue['addInvestment']>(
@@ -3380,7 +3388,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             holding.currency,
             receiver,
             current && { amount: current.price, income },
-            (value, from, to) => convert(value, from, to, rateTableRef.current).value,
+            convertOrThrow,
           )
         : 0;
       // Corrected, it stays counted in Income at the rate of when it was paid.
@@ -3446,6 +3454,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [
       accounts,
       buildSnapshot,
+      convertOrThrow,
       investmentEntries,
       investmentHoldings,
       refreshInvestments,
@@ -3470,7 +3479,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const moveInvestment = useCallback<AppContextValue['moveInvestment']>(
     (holdingId, { quantity, accountId }) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
-      if (!holding) return;
+      const target = accounts.find((item) => item.id === accountId);
+      if (!holding || (accountId !== null && (!target || isAccountArchived(target)))) return;
       const entriesByHolding = groupEntriesByHolding(investmentEntries);
       const entriesOf = (id: string) => entriesByHolding.get(id) ?? [];
       const before = holdingPosition(holding, entriesOf(holdingId));
@@ -3479,7 +3489,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const from = {
         holdingId,
         quantity,
-        cost: before.averageCost,
         date,
         emptied:
           soloHoldingOf(holding.accountId, investmentHoldings) && quantity >= before.quantity
@@ -3545,10 +3554,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteInvestmentEntry = useCallback<AppContextValue['deleteInvestmentEntry']>(
     (id) => {
-      if (investmentEntries.some((entry) => entry.id === id && entry.type === 'move')) {
+      const entry = investmentEntries.find((item) => item.id === id);
+      const moveId = entry?.type === 'move' ? entry.moveId : null;
+      if (moveId) {
         // An account made for the units can go with it, with anything else
         // recorded in it, and one it emptied come back.
-        runMutation(() => accountsRepository.undoInvestmentMove(id), {
+        runMutation(() => accountsRepository.undoInvestmentMove(moveId), {
           refresh: () => {
             refreshAccountsAndGroups({ withBalances: false });
             refreshTransactions();

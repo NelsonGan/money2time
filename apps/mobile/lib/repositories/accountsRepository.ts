@@ -1,5 +1,6 @@
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 
+import { leavingWith } from '~/features/investments/lib/investmentMath';
 import {
   accrueReducingBalance,
   loanAccrualRatePercent,
@@ -169,12 +170,13 @@ class AccountsRepository {
   }
 
   /**
-   * Takes units from one holding to another, with what they cost: into a
-   * holding already there, a new one in an account, or an account made for them.
-   * A single investment left with nothing (`emptied`) is archived.
+   * Takes units from one holding to another, with what they cost and had paid
+   * out: into a holding already there, a new one in an account, or an account
+   * made for them. A single investment left with nothing (`emptied`) is
+   * archived. `price` is what a unit is worth, when the other side needs it.
    */
   moveInvestment(
-    from: { holdingId: string; quantity: number; cost: number; date: string; emptied?: string },
+    from: { holdingId: string; quantity: number; date: string; emptied?: string },
     into:
       | { holdingId: string; price: number | null }
       | {
@@ -184,9 +186,24 @@ class AccountsRepository {
         },
   ) {
     getSQLite().withTransactionSync(() => {
+      const holdings = investmentsRepository.listHoldings();
+      const source = holdings.find((holding) => holding.id === from.holdingId);
+      // Either side can be gone since the form opened, deleted on another phone.
+      const found =
+        'holdingId' in into
+          ? holdings.some((holding) => holding.id === into.holdingId)
+          : typeof into.account !== 'string' || this.getById(into.account) !== null;
+      if (!source || !found) throw new Error('The other side of the move is gone');
+
       const recordedAt = nowIso();
-      const { date, quantity, cost } = from;
-      const line = { type: 'move' as const, date, price: cost };
+      const { date, quantity } = from;
+      const { cost, income } = leavingWith(
+        source,
+        investmentsRepository.listEntries([source]),
+        quantity,
+      );
+      const moveId = newId();
+      const line = { type: 'move' as const, date, price: cost, moveId, moveIncome: income };
       investmentsRepository.insertEntry(
         from.holdingId,
         { ...line, quantity: -quantity },
@@ -195,7 +212,7 @@ class AccountsRepository {
       if ('holdingId' in into) {
         investmentsRepository.insertEntry(into.holdingId, { ...line, quantity }, recordedAt);
         if (into.price !== null) {
-          const price = { type: 'price' as const, date, price: into.price };
+          const price = { type: 'price' as const, date, price: into.price, moveId };
           investmentsRepository.insertEntry(into.holdingId, price, recordedAt);
         }
       } else {
@@ -220,18 +237,17 @@ class AccountsRepository {
   }
 
   /**
-   * Takes a move back: both its lines go, a holding that only it brought units
-   * to goes with them, and a single investment it emptied is back in use.
+   * Takes a move back: everything it wrote goes, a holding that only it brought
+   * units to goes with it, and a single investment it emptied is back in use.
    */
-  undoInvestmentMove(entryId: string) {
+  undoInvestmentMove(moveId: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
       const sqlite = getSQLite();
-      for (const line of investmentsRepository.moveLines(entryId)) {
-        sqlite.runSync(
-          'UPDATE investment_entries SET deleted_at = ?, updated_at = ? WHERE id = ?',
-          [now, now, line.id],
-        );
+      const lines = investmentsRepository.moveLines(moveId);
+      for (const line of lines) investmentsRepository.updateEntry(line.id, { deletedAt: now }, now);
+      for (const line of lines) {
+        if (line.type !== 'move') continue;
         const holding = sqlite.getFirstSync<{ account_id: string; solo: number; lines: number }>(
           `SELECT account_id, solo, (
              SELECT COUNT(*) FROM investment_entries AS entry
@@ -251,7 +267,9 @@ class AccountsRepository {
         } else if (holding.lines === 0) {
           if (holding.solo) this.softDelete(holding.account_id);
           else investmentsRepository.retireHolding(line.holdingId, now);
+          continue;
         }
+        investmentsRepository.settleMoves(line.holdingId, now);
       }
     });
   }

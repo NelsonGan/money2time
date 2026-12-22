@@ -7,7 +7,8 @@ const UNIT_EPSILON = 1e-9;
 type PositionEntry = Pick<
   InvestmentEntry,
   'type' | 'date' | 'quantity' | 'price' | 'fee' | 'cashAmount' | 'createdAt'
->;
+> &
+  Partial<Pick<InvestmentEntry, 'moveIncome'>>;
 
 /** What a holding amounts to on a day, in the holding's own currency. */
 export interface HoldingPosition {
@@ -73,7 +74,7 @@ function saysPrice(entry: Pick<PositionEntry, 'type' | 'price'>): boolean {
  * What it pays out (`dividend`) counts in the gain and changes neither units,
  * cost nor price. A `split` changes the units and the price together, so the
  * worth and the cost stay. Units that `move` to another account leave with
- * their cost and make no gain.
+ * their cost and what they had paid out, and make no gain.
  *
  * Something with no unit to count (`unit: 'value'`, a robo-advisor or a house)
  * holds money instead: trades move amounts at a price of 1, and a `price` is
@@ -137,6 +138,7 @@ export function holdingPosition(
       else {
         quantity += entry.quantity;
         invested += entry.quantity * entry.price;
+        incomeHeld += entry.moveIncome ?? 0;
       }
     } else if (entry.type === 'price' && byWorth && (quantity > 0 || invested > 0)) {
       // Once it has all been taken out, there is nothing left to be worth that.
@@ -241,6 +243,65 @@ export function takesMoreThanHeld(
   });
 }
 
+/** Whether changing a history leaves a later sale or move short, where it was not before. */
+export function breaksHistory(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  before: readonly PositionEntry[],
+  after: readonly PositionEntry[],
+): boolean {
+  return takesMoreThanHeld(holding, after) && !takesMoreThanHeld(holding, before);
+}
+
+/** Whether a worth typed for a day is less than what was taken out after it. */
+export function worthTooLow(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+  date: string,
+  worth: number,
+): boolean {
+  if (holding.unit !== 'value') return false;
+  const typed = {
+    type: 'price' as const,
+    date,
+    quantity: 0,
+    price: worth,
+    fee: 0,
+    cashAmount: null,
+  };
+  return breaksHistory(holding, entries, [
+    ...entries,
+    { ...typed, createdAt: new Date().toISOString() },
+  ]);
+}
+
+/** What `units` take along when they leave a history as it stands: their cost each, and what they paid out. */
+export function leavingWith(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+  units: number,
+): { cost: number; income: number } {
+  const { quantity, averageCost, incomeHeld } = holdingPosition(holding, entries);
+  const share = quantity > 0 ? Math.min(1, units / quantity) : 0;
+  return { cost: averageCost, income: normalizeMoneyAmount(incomeHeld * share) };
+}
+
+const positions = new WeakMap<
+  readonly PositionEntry[],
+  { unit: InvestmentHolding['unit']; position: HoldingPosition }
+>();
+
+/** `holdingPosition` as it stands now, worked out once for a history however many places ask. */
+export function currentPosition(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+): HoldingPosition {
+  const known = positions.get(entries);
+  if (known?.unit === holding.unit) return known.position;
+  const position = holdingPosition(holding, entries);
+  positions.set(entries, { unit: holding.unit, position });
+  return position;
+}
+
 /** Converts between currencies, giving the amount back as it is without a rate. */
 export type ConvertAmount = (amount: number, from: string, to: string) => number;
 
@@ -281,7 +342,11 @@ export function investmentTotals(
   let cashDelta = 0;
   for (const holding of holdings) {
     if (holding.accountId !== account.id) continue;
-    const position = holdingPosition(holding, entriesByHolding.get(holding.id) ?? [], untilDay);
+    const entries = entriesByHolding.get(holding.id) ?? [];
+    const position =
+      untilDay === undefined
+        ? currentPosition(holding, entries)
+        : holdingPosition(holding, entries, untilDay);
     const here = (amount: number) => convert(amount, holding.currency, account.currency);
     value += here(position.value);
     invested += here(position.invested);
@@ -304,15 +369,21 @@ export function investmentTotals(
   };
 }
 
+const grouped = new WeakMap<object, ReadonlyMap<string, unknown>>();
+
+/** Entries by holding: one answer for each list, so what is worked out from it is shared too. */
 export function groupEntriesByHolding<T extends { holdingId: string }>(
   entries: readonly T[],
-): Map<string, T[]> {
+): ReadonlyMap<string, T[]> {
+  const known = grouped.get(entries);
+  if (known) return known as ReadonlyMap<string, T[]>;
   const byHolding = new Map<string, T[]>();
   for (const entry of entries) {
     const list = byHolding.get(entry.holdingId);
     if (list) list.push(entry);
     else byHolding.set(entry.holdingId, [entry]);
   }
+  grouped.set(entries, byHolding);
   return byHolding;
 }
 

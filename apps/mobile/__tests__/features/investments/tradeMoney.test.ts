@@ -1,6 +1,7 @@
 import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import {
   convertAsTraded,
+  convertToday,
   type InvestmentTradeDraft,
   payoutReceived,
   planTradeMoney,
@@ -12,6 +13,10 @@ const convert = (amount: number, from: string, to: string) =>
 const broker = { id: 'broker', currency: 'MYR' };
 const bank = { id: 'bank', currency: 'MYR' };
 const usdBank = { id: 'usd', currency: 'USD' };
+type Money = { id: string; currency: string } | null;
+/** A trade typed in dollars, planned at today's rates. */
+const plan = (draft: InvestmentTradeDraft, money: Money) =>
+  planTradeMoney(draft, broker, money, convertToday(draft.currency, broker, money, convert));
 const trade = (overrides: Partial<InvestmentTradeDraft> = {}): InvestmentTradeDraft => ({
   type: 'buy',
   date: '2026-12-01',
@@ -25,21 +30,21 @@ const trade = (overrides: Partial<InvestmentTradeDraft> = {}): InvestmentTradeDr
 
 describe('planTradeMoney', () => {
   it('touches no money when it is not tracked', () => {
-    expect(planTradeMoney(trade(), broker, null, convert)).toEqual({
+    expect(plan(trade(), null)).toEqual({
       cashAmount: null,
       transfer: null,
     });
   });
 
   it('spends the account’s own cash, fee included, in the account’s currency', () => {
-    expect(planTradeMoney(trade(), broker, broker, convert)).toEqual({
+    expect(plan(trade(), broker)).toEqual({
       cashAmount: -840,
       transfer: null,
     });
   });
 
   it('brings the money in from another account and spends it at once', () => {
-    expect(planTradeMoney(trade(), broker, bank, convert)).toEqual({
+    expect(plan(trade(), bank)).toEqual({
       cashAmount: -840,
       transfer: {
         fromAccountId: 'bank',
@@ -52,13 +57,13 @@ describe('planTradeMoney', () => {
   });
 
   it('sends each side its own currency', () => {
-    expect(planTradeMoney(trade(), broker, usdBank, convert).transfer).toMatchObject({
+    expect(plan(trade(), usdBank).transfer).toMatchObject({
       amount: 210,
       currency: 'USD',
       toAmount: 840,
     });
     // A sale pays out what is left after the fee.
-    expect(planTradeMoney(trade({ type: 'sell' }), broker, usdBank, convert)).toEqual({
+    expect(plan(trade({ type: 'sell' }), usdBank)).toEqual({
       cashAmount: 760,
       transfer: {
         fromAccountId: 'broker',
@@ -72,7 +77,7 @@ describe('planTradeMoney', () => {
 
   it('moves nothing for a free share', () => {
     const free = trade({ price: 0, fee: 0 });
-    expect(planTradeMoney(free, broker, bank, convert)).toEqual({
+    expect(plan(free, bank)).toEqual({
       cashAmount: null,
       transfer: null,
     });
@@ -80,7 +85,7 @@ describe('planTradeMoney', () => {
 
   it('takes a fee bigger than the sale from the account it was to be paid to', () => {
     const delisted = trade({ type: 'sell', price: 0, fee: 10 });
-    expect(planTradeMoney(delisted, broker, bank, convert)).toEqual({
+    expect(plan(delisted, bank)).toEqual({
       cashAmount: -40,
       transfer: {
         fromAccountId: 'bank',
@@ -94,7 +99,7 @@ describe('planTradeMoney', () => {
 
   it('moves exactly what was typed when a dollar share is paid for in ringgit', () => {
     const inRinggit = trade({ price: 971.33, quantity: 1, fee: 0, currency: 'MYR' });
-    expect(planTradeMoney(inRinggit, broker, bank, convert)).toMatchObject({
+    expect(plan(inRinggit, bank)).toMatchObject({
       cashAmount: -971.33,
       transfer: { amount: 971.33, currency: 'MYR' },
     });
@@ -104,10 +109,15 @@ describe('planTradeMoney', () => {
 describe('convertAsTraded', () => {
   // Bought at 4.5 ringgit to the dollar; today it is 4.
   const bought = { type: 'buy' as const, quantity: 2, price: 100, fee: 0, cashAmount: -900 };
+  const asTradedFrom = (
+    entry: Parameters<typeof convertAsTraded>[0],
+    money: Money,
+    transfer: Parameters<typeof convertAsTraded>[3],
+  ) => convertAsTraded(entry, broker, money, transfer, convertToday('USD', broker, money, convert));
 
   it('keeps what the bank paid when an old purchase is saved again', () => {
     const paid = { fromAccountId: 'bank', toAccountId: 'broker', amount: 900, toAmount: null };
-    const asTraded = convertAsTraded(bought, 'USD', broker, bank, paid, convert);
+    const asTraded = asTradedFrom(bought, bank, paid);
     expect(planTradeMoney(trade({ fee: 0 }), broker, bank, asTraded)).toMatchObject({
       cashAmount: -900,
       transfer: { amount: 900 },
@@ -120,16 +130,37 @@ describe('convertAsTraded', () => {
   it('keeps each side of a transfer between currencies', () => {
     const sgd = { id: 'sgd', currency: 'SGD' };
     const paid = { fromAccountId: 'sgd', toAccountId: 'broker', amount: 270, toAmount: 900 };
-    const asTraded = convertAsTraded(bought, 'USD', broker, sgd, paid, convert);
+    const asTraded = asTradedFrom(bought, sgd, paid);
     expect(planTradeMoney(trade({ fee: 0 }), broker, sgd, asTraded).transfer).toMatchObject({
       amount: 270,
       toAmount: 900,
     });
   });
 
+  it('keeps a transfer the same on both sides when another account in one currency pays', () => {
+    const paid = { fromAccountId: 'bank', toAccountId: 'broker', amount: 900, toAmount: null };
+    const cash = { id: 'cash', currency: 'MYR' };
+    const asTraded = asTradedFrom(bought, cash, paid);
+    expect(planTradeMoney(trade({ fee: 0 }), broker, cash, asTraded)).toMatchObject({
+      cashAmount: -900,
+      transfer: { fromAccountId: 'cash', amount: 900 },
+    });
+  });
+
+  it('keeps an amount corrected by hand, even with no rate between', () => {
+    const inRinggit = { ...bought, quantity: 1, price: 900, cashAmount: -890 };
+    const paid = { fromAccountId: 'bank', toAccountId: 'broker', amount: 890, toAmount: null };
+    const asTraded = asTradedFrom(inRinggit, bank, paid);
+    const same = trade({ quantity: 1, price: 900, fee: 0, currency: 'MYR' });
+    expect(planTradeMoney(same, broker, bank, asTraded)).toMatchObject({
+      cashAmount: -890,
+      transfer: { amount: 890 },
+    });
+  });
+
   it('uses today’s rate for money that never moved', () => {
     const untracked = { ...bought, cashAmount: null };
-    const asTraded = convertAsTraded(untracked, 'USD', broker, bank, null, convert);
+    const asTraded = asTradedFrom(untracked, bank, null);
     expect(planTradeMoney(trade({ fee: 0 }), broker, bank, asTraded).cashAmount).toBe(-800);
   });
 });

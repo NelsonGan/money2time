@@ -4161,7 +4161,7 @@ export function AccountsScreen({
   }, [accountBalances]);
 
   const loanSummaryByAccountId = useMemo(() => {
-    if (managementOnly) return new Map<string, LoanCardSummary>();
+    if (managementOnly || investmentsOnly) return new Map<string, LoanCardSummary>();
     const loanAccounts = accounts.filter((account) => account.type === 'loan');
     if (loanAccounts.length === 0) return new Map<string, LoanCardSummary>();
 
@@ -4268,18 +4268,19 @@ export function AccountsScreen({
 
   const investmentByAccountId = useInvestmentAccounts();
   // As Net Assets does: every account that counts, archived ones too.
-  const investmentsOverview = useMemo(
-    () =>
-      overviewOf(
-        [...investmentByAccountId.values()].filter(({ account }) => account.includeInTotals),
-        settings.currencyCode,
-        (amount, from, to) => convert(amount, from, to, rateTable).value,
-      ),
-    [investmentByAccountId, rateTable, settings.currencyCode],
-  );
+  const investmentsOverview = useMemo(() => {
+    const views = investmentsOnly ? [...investmentByAccountId.values()] : [];
+    return overviewOf(
+      views.filter(({ account }) => account.includeInTotals),
+      settings.currencyCode,
+      (amount, from, to) => convert(amount, from, to, rateTable).value,
+      // The accounts Update prices opens with.
+      views.filter(({ account }) => !isAccountArchived(account)),
+    );
+  }, [investmentByAccountId, investmentsOnly, rateTable, settings.currencyCode]);
 
   const { total, assetsTotal, debtTotal } = useMemo(() => {
-    if (managementOnly) return { total: 0, assetsTotal: 0, debtTotal: 0 };
+    if (managementOnly || investmentsOnly) return { total: 0, assetsTotal: 0, debtTotal: 0 };
     let assets = 0;
     let debt = 0;
     for (const account of accounts) {
@@ -4296,9 +4297,9 @@ export function AccountsScreen({
       assetsTotal: normalizeMoneyAmount(assets),
       debtTotal: normalizeMoneyAmount(debt),
     };
-  }, [accounts, managementOnly, pageConvertedBalanceMap]);
+  }, [accounts, investmentsOnly, managementOnly, pageConvertedBalanceMap]);
   const creditSummaryByAccountId = useMemo(() => {
-    if (managementOnly) return new Map<string, CreditSummary>();
+    if (managementOnly || investmentsOnly) return new Map<string, CreditSummary>();
     const creditAccounts = accounts.filter((account) => account.type === 'credit');
     if (creditAccounts.length === 0) return new Map<string, CreditSummary>();
 

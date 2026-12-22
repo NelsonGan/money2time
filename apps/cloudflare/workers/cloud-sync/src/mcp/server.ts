@@ -293,7 +293,7 @@ const tools = [
   ),
   tool(
     'balance_history',
-    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
+    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction or investment to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
     { fromMonth: text, toMonth: text, ledgerId: ledger },
     [],
   ),

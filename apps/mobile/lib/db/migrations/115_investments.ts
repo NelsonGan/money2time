@@ -18,6 +18,8 @@ import type { DbMigration } from './types';
 //   currency (null when the money is not tracked), and `transaction_id` the
 //   transfer that paid for it from, or paid it out to, another account, or the
 //   income a dividend was recorded as.
+//   `move_id` is shared by the two lines of a move, and by the price that came
+//   along with it; `move_income` is what the moved units had paid out.
 //   `source` says who wrote the row: 'manual' today. A price feed can add
 //   'price' rows of its own beside the typed ones without a schema change.
 // - settings.show_investments_in_accounts: whether the Accounts page lists them
@@ -56,6 +58,8 @@ const migration115Investments: DbMigration = {
         fee REAL NOT NULL DEFAULT 0,
         cash_amount REAL,
         transaction_id TEXT,
+        move_id TEXT,
+        move_income REAL,
         source TEXT NOT NULL DEFAULT 'manual',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,

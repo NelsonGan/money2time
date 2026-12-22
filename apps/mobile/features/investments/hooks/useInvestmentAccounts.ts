@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import {
+  currentPosition,
   groupEntriesByHolding,
   type HoldingPosition,
-  holdingPosition,
   type InvestmentTotals,
   investmentTotals,
 } from '~/features/investments/lib/investmentMath';
@@ -53,7 +53,7 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
         .filter((holding) => holding.accountId === account.id)
         .map((holding): HoldingView => {
           const entries = entriesByHolding.get(holding.id) ?? [];
-          const position = holdingPosition(holding, entries);
+          const position = currentPosition(holding, entries);
           const value = toCurrency(position.value, holding.currency, account.currency);
           const invested = toCurrency(position.invested, holding.currency, account.currency);
           return {

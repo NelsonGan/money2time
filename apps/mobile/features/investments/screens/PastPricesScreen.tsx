@@ -19,13 +19,17 @@ import {
 import { PriceInput } from '~/features/investments/components/PriceInput';
 import { type HoldingView, useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { typedPrice } from '~/features/investments/lib/investmentFormat';
-import { holdingPosition, monthEndsWithoutPrice } from '~/features/investments/lib/investmentMath';
+import {
+  holdingPosition,
+  monthEndsWithoutPrice,
+  worthTooLow,
+} from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { dayKeyFromDateLocal, formatShortDate } from '~/utils/formatters';
 
 const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
 const STARTING_ROWS = 4;
@@ -45,7 +49,7 @@ export function PastPricesScreen({
 }
 
 function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => void }) {
-  const { rateTable, setInvestmentPrices } = useApp();
+  const { rateTable, setInvestmentPrices, settings } = useApp();
   const themeColors = useThemeColors();
   const form = useFormValidation();
   const { holding, entries } = item;
@@ -79,9 +83,10 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
       row.price === null
         ? I18n.t('form_errors.amount_invalid')
         : // A price is the market's on any day; a worth is only of what was held.
-          byValue &&
-          holdingPosition(holding, entries, row.date).quantity <= 0 &&
-          I18n.t('investments.nothing_held'),
+          (byValue &&
+            holdingPosition(holding, entries, row.date).quantity <= 0 &&
+            I18n.t('investments.nothing_held')) ||
+          (worthTooLow(holding, entries, row.date, row.price) && I18n.t('investments.move_used')),
     ]),
   );
 
@@ -135,9 +140,9 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
                     onChangeText={(text) => change(row.id, { text })}
                     known={byValue ? known.value : known.price}
                     error={form.errorFor(errors[row.id])}
-                    accessibilityLabel={String(
-                      I18n.t(byValue ? 'investments.worth_then' : 'investments.price_then'),
-                    )}
+                    accessibilityLabel={`${I18n.t(
+                      byValue ? 'investments.worth_then' : 'investments.price_then',
+                    )}, ${formatShortDate(row.date, settings.locale)}`}
                   />
                 </View>
               </View>

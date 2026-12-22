@@ -16,6 +16,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { Account } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatRelativeDate, formatShortDate } from '~/utils/formatters';
 
 /** A day up to today: nothing here can have happened later. */
@@ -34,6 +35,11 @@ export function PastDateField({
   const { settings } = useApp();
   const themeColors = useThemeColors();
   const [open, setOpen] = useState(false);
+  // A day this year reads as "Oct 31"; an older one needs its year, spoken too.
+  const shown =
+    value.slice(0, 4) === dayKeyFromDateLocal(new Date()).slice(0, 4)
+      ? formatRelativeDate(value, settings.locale)
+      : formatShortDate(value, settings.locale);
   return (
     <View>
       {labelled ? (
@@ -44,14 +50,11 @@ export function PastDateField({
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${formatRelativeDate(value, settings.locale)}`}
+        accessibilityLabel={`${label}, ${shown}`}
         className="h-[54px] flex-row items-center justify-between rounded-[22px] border border-border/30 bg-card px-4"
       >
         <Text variant="body" numberOfLines={1}>
-          {/* A day this year reads as "Oct 31"; an older one needs its year. */}
-          {value.slice(0, 4) === dayKeyFromDateLocal(new Date()).slice(0, 4)
-            ? formatRelativeDate(value, settings.locale)
-            : formatShortDate(value, settings.locale)}
+          {shown}
         </Text>
         <ChevronRight size={16} color={themeColors.textMuted} />
       </Pressable>
@@ -80,32 +83,37 @@ export const REINVESTED = 'reinvested';
  */
 export function MoneyAccountField({
   account,
+  currency,
   type,
   value,
   onChange,
-  canReinvest = false,
+  reinvestsIn,
 }: {
   /** The account it is in, whose cash can pay; null for one that has none of its own. */
   account: Account | null;
+  /** What the investment is priced in. An account with no rate from it cannot pay or be paid. */
+  currency: string;
   type: 'buy' | 'sell';
   value: string | null;
   onChange: (accountId: string | null) => void;
-  /** Offers `REINVESTED` too. */
-  canReinvest?: boolean;
+  /** Offers `REINVESTED` too, through the investment account's cash, kept in this currency. */
+  reinvestsIn?: string;
 }) {
-  const { accounts, investmentHoldings } = useApp();
+  const { accounts, investmentHoldings, rateTable } = useApp();
   const options = useMemo(() => {
     const solo = soloAccountIds(investmentHoldings);
+    const pays = (other: Account) => resolveRate(currency, other.currency, rateTable) !== null;
+    const own = account && (pays(account) || value === account.id) ? account : null;
     return [
       { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
-      ...(canReinvest
+      ...(reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null
         ? [{ value: REINVESTED, label: String(I18n.t('investments.reinvested')) }]
         : []),
-      ...(account
+      ...(own
         ? [
             {
-              value: account.id,
-              label: String(I18n.t('investments.account_cash', { name: account.name })),
+              value: own.id,
+              label: String(I18n.t('investments.account_cash', { name: own.name })),
             },
           ]
         : []),
@@ -118,11 +126,12 @@ export function MoneyAccountField({
             // The one already picked stays, even archived since.
             (other.id === value ||
               ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&
-                !isAccountArchived(other))),
+                !isAccountArchived(other) &&
+                pays(other))),
         )
         .map((other) => ({ value: other.id, label: other.name })),
     ];
-  }, [account, accounts, canReinvest, investmentHoldings, value]);
+  }, [account, accounts, currency, investmentHoldings, rateTable, reinvestsIn, value]);
   return (
     <SelectField
       label={String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'))}
@@ -138,9 +147,11 @@ export function MoneyAccountField({
 /** The income category money paid out is filed under. */
 export function IncomeCategoryField({
   value,
+  error,
   onChange,
 }: {
   value: string | null;
+  error?: string;
   onChange: (categoryId: string) => void;
 }) {
   const { categories } = useApp();
@@ -175,6 +186,11 @@ export function IncomeCategoryField({
         </Text>
         <ChevronRight size={16} color={themeColors.textMuted} />
       </Pressable>
+      {error ? (
+        <Text variant="caption" className="mt-1.5 px-1 text-destructive">
+          {error}
+        </Text>
+      ) : null}
       <CategoryPickerSheet
         allowParentSelection
         visible={open}

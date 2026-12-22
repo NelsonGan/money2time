@@ -20,7 +20,11 @@ import {
 import { PriceInput } from '~/features/investments/components/PriceInput';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
 import { formatUnitPrice, typedPrice } from '~/features/investments/lib/investmentFormat';
-import { holdingPosition, worthAtPrice } from '~/features/investments/lib/investmentMath';
+import {
+  holdingPosition,
+  worthAtPrice,
+  worthTooLow,
+} from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
@@ -57,8 +61,8 @@ export function UpdatePricesScreen({
   const held = useMemo(
     () =>
       (view ? [view] : [...accounts.values()].filter(({ account }) => !isAccountArchived(account)))
-        // Portfolios first, each under its name; then what stands on its own.
-        .sort((a, b) => Number(a.solo) - Number(b.solo))
+        // What stands on its own first; then portfolios, each under its name.
+        .sort((a, b) => Number(b.solo) - Number(a.solo))
         .flatMap(({ account, holdings, solo }) =>
           holdings
             .map((item) => ({
@@ -96,7 +100,9 @@ export function UpdatePricesScreen({
   const errors = Object.fromEntries(
     updates.map(({ item, price }) => [
       item.holding.id,
-      price === null && I18n.t('form_errors.amount_invalid'),
+      price === null
+        ? I18n.t('form_errors.amount_invalid')
+        : worthTooLow(item.holding, item.entries, date, price) && I18n.t('investments.move_used'),
     ]),
   );
 

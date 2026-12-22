@@ -2197,6 +2197,9 @@ test('an investment account counts its cash and its holdings at the last recorde
     history.accounts.find((a: { id: string }) => a.id === 'broker').balances,
     [1000, 1400, 1400],
   );
+  // Bought before anything else was recorded, it starts the history.
+  entry('early', { type: 'buy', date: '2026-08-10', quantity: 1, price: 100 });
+  assert.equal((await call('balance_history', { toMonth: '2026-12' })).months[0], '2026-08');
   // A price only says what something is worth: it cannot move the account's cash.
   await assert.rejects(
     call('write_changes', {
@@ -2289,6 +2292,20 @@ test('units got for nothing keep the last price of a holding', () => {
   assert.equal(position(holding).value, 1100);
 });
 
+test('units bring what they had paid out along, and amounts round as the app does', () => {
+  const at = (unit: string, ...entries: object[]) =>
+    position(
+      readHoldings(
+        [{ id: 'h', account_id: 'a', name: 'Fund', unit }],
+        entries.map((entry) => ({ holding_id: 'h', date: '2026-01-01', ...entry })),
+        new Map(),
+      )[0],
+    );
+  const arrived = at('unit', { type: 'move', quantity: 4, price: 100, move_income: 20 });
+  assert.deepEqual([arrived.income, arrived.incomeHeld, arrived.gain], [0, 20, 20]);
+  assert.equal(at('unit', { type: 'buy', quantity: 1, price: 1.005 }).value, 1);
+});
+
 test('an investment on its own goes by its account until anything else is in there', () => {
   const row = (id: string, solo: number) => ({ id, account_id: 'bars', name: 'Gold', solo });
   const names = new Map([['bars', 'Home gold']]);
@@ -2357,8 +2374,108 @@ test('dividends, splits and moves are worked out as the app does, and checked be
   await assert.rejects(write({ type: 'dividend', quantity: 2 }), /quantity of 0/);
   await assert.rejects(write({ type: 'dividend', price: 0 }), /amount paid out as price/);
   await assert.rejects(write({ type: 'split', quantity: 0 }), /quantity above zero/);
-  await assert.rejects(write({ type: 'move', quantity: 0 }), /not zero/);
+  await assert.rejects(write({ type: 'move', quantity: 0, move_id: 'm' }), /not zero/);
   await assert.rejects(write({ type: 'move', quantity: 1, transaction_id: 'x' }), /transaction_id/);
+  await assert.rejects(write({ type: 'move', quantity: 1 }), /same move_id/);
+  await assert.rejects(write({ type: 'dividend', move_income: 5 }), /move_income/);
+  await assert.rejects(write({ type: 'buy', quantity: 1, cash_amount: 5 }), /below zero/);
+  await assert.rejects(write({ type: 'buy', quantity: 1, transaction_id: 'x' }), /its cash_amount/);
   assert.equal((await write({ type: 'dividend', price: 12.5 })).status, 'pending');
-  assert.equal((await write({ type: 'move', quantity: -3 })).status, 'pending');
+  assert.equal((await write({ type: 'move', quantity: -3, move_id: 'm' })).status, 'pending');
+});
+
+test('an investment and the money it moved are changed together or not at all', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  f.seed('accounts', 'bars', { ...own, type: 'investment', name: 'Bars' });
+  for (const [id, account_id] of [
+    ['apple', 'broker'],
+    ['more', 'bars'],
+  ])
+    f.seed('investment_holdings', id, {
+      ...own,
+      account_id,
+      kind: 'stock',
+      name: 'Apple',
+      unit: 'share',
+    });
+  const transfer = {
+    ...own,
+    type: 'transfer',
+    amount: 100,
+    date: '2026-12-01',
+    recurrence_interval: 1,
+  };
+  f.seed('transactions', 'in', {
+    ...transfer,
+    from_account_id: 'cash',
+    to_account_id: 'broker',
+  });
+  f.seed('transactions', 'out', {
+    ...transfer,
+    from_account_id: 'broker',
+    to_account_id: 'cash',
+  });
+  const line = (id: string, values: object, holding_id = 'apple') => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, date: '2026-12-01', quantity: 1, price: 100, ...values },
+  });
+  const change = async (table: string, id: string, op: string, values?: object) => ({
+    table,
+    id,
+    op,
+    rev: (await call('read_rows', { table, where: { id } })).rows[0].rev,
+    ...(values && { values }),
+  });
+  const outcome = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const bought = { type: 'buy', cash_amount: -100 };
+  // Money that leaves the broker paid for no purchase there.
+  assert.equal(await outcome(line('buy', { ...bought, transaction_id: 'out' })), 'conflict');
+  assert.equal(await outcome(line('buy', { ...bought, transaction_id: 'in' })), 'applied');
+  assert.equal(await outcome(line('twice', { ...bought, transaction_id: 'in' })), 'conflict');
+  assert.equal(
+    await outcome(line('paid', { type: 'dividend', quantity: 0, transaction_id: 'out' })),
+    'conflict',
+  );
+  // The transfer can be annotated, not sent elsewhere under the purchase.
+  assert.equal(
+    await outcome(await change('transactions', 'in', 'update', { note: 'x' })),
+    'applied',
+  );
+  assert.equal(
+    await outcome(await change('transactions', 'in', 'update', { to_account_id: 'bars' })),
+    'conflict',
+  );
+
+  const moved = { type: 'move', move_id: 'm', move_income: 5 };
+  const left = line('left', { ...moved, quantity: -1 });
+  const arrived = line('arrived', { ...moved, quantity: 1 }, 'more');
+  assert.equal(await outcome(left), 'conflict');
+  assert.equal(
+    await outcome(left, { ...arrived, values: { ...arrived.values, price: 90 } }),
+    'conflict',
+  );
+  assert.equal(await outcome(left, arrived), 'applied');
+  assert.equal(await outcome(await change('investment_entries', 'left', 'delete')), 'conflict');
+  assert.equal(
+    await outcome(
+      await change('investment_entries', 'left', 'delete'),
+      await change('investment_entries', 'arrived', 'delete'),
+    ),
+    'applied',
+  );
+  await assert.rejects(
+    call('write_changes', {
+      changes: [await change('investment_holdings', 'apple', 'update', { account_id: 'bars' })],
+    }),
+    /Record a move/,
+  );
 });

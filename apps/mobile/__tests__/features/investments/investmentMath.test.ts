@@ -1,12 +1,15 @@
 import {
   allocationOf,
+  breaksHistory,
   holdingPosition,
   investmentTotals,
+  leavingWith,
   monthEndsWithoutPrice,
   positionBefore,
   priceHistory,
   takesMoreThanHeld,
   worthAtPrice,
+  worthTooLow,
 } from '~/features/investments/lib/investmentMath';
 import type { InvestmentEntry } from '~/types';
 
@@ -23,6 +26,8 @@ function entry(overrides: Partial<InvestmentEntry>): InvestmentEntry {
     fee: 0,
     cashAmount: null,
     transactionId: null,
+    moveId: null,
+    moveIncome: null,
     source: 'manual',
     // Recorded one after another unless a test says otherwise.
     createdAt: `2026-12-01T00:00:${String(seq % 60).padStart(2, '0')}.000Z`,
@@ -42,8 +47,8 @@ const dividend = (date: string, amount: number, more = {}) =>
   entry({ type: 'dividend', date, price: amount, ...more });
 const split = (date: string, to: number, from: number) =>
   entry({ type: 'split', date, quantity: to, price: from });
-const move = (date: string, quantity: number, cost: number) =>
-  entry({ type: 'move', date, quantity, price: cost });
+const move = (date: string, quantity: number, cost: number, income = 0) =>
+  entry({ type: 'move', date, quantity, price: cost, moveIncome: income });
 
 beforeEach(() => {
   seq = 0;
@@ -83,6 +88,10 @@ describe('holdingPosition', () => {
       value: 4500,
       gain: 2250,
     });
+  });
+
+  it('rounds to the cent as every amount is', () => {
+    expect(holdingPosition(shares, [buy('2026-01-01', 1, 1.005)]).value).toBe(1);
   });
 
   it('is empty, not a rounding error, once everything is sold', () => {
@@ -235,6 +244,19 @@ describe('a split', () => {
 });
 
 describe('takesMoreThanHeld', () => {
+  it('blames a change only for what it breaks', () => {
+    const held = [buy('2026-01-01', 10, 100), sell('2026-03-01', 8, 100)];
+    expect(breaksHistory(shares, held, [held[1]!])).toBe(true);
+    expect(breaksHistory(shares, [held[1]!], [held[1]!, price('2026-04-01', 1)])).toBe(false);
+  });
+
+  it('refuses a worth less than what was taken out after it', () => {
+    const held = [buy('2026-01-01', 1000, 1), sell('2026-03-01', 800, 1)];
+    expect(worthTooLow(worth, held, '2026-02-01', 500)).toBe(true);
+    expect(worthTooLow(worth, held, '2026-02-01', 900)).toBe(false);
+    expect(worthTooLow(shares, held, '2026-02-01', 0)).toBe(false);
+  });
+
   it('finds a sale or a move that counted on units no longer there', () => {
     const arrived = move('2026-01-01', 10, 100);
     const history = [arrived, sell('2026-02-01', 10, 150)];
@@ -253,6 +275,18 @@ describe('takesMoreThanHeld', () => {
 });
 
 describe('units moved to another account', () => {
+  it('takes what it had paid out along, so the gain is the same on both sides', () => {
+    const held = [buy('2026-01-01', 10, 100), dividend('2026-02-01', 50)];
+    const { cost, income } = leavingWith(shares, held, 4);
+    expect({ cost, income }).toEqual({ cost: 100, income: 20 });
+    const left = holdingPosition(shares, [...held, move('2026-03-01', -4, cost, income)]);
+    const arrived = holdingPosition(shares, [move('2026-03-01', 4, cost, income)]);
+    const gain = ({ value, invested, incomeHeld }: typeof left) => value + incomeHeld - invested;
+    expect(gain(left) + gain(arrived)).toBe(50);
+    // It was received once, by the account it was in then.
+    expect(left.income + arrived.income).toBe(50);
+  });
+
   it('leave with their cost and arrive with it, and nothing is gained', () => {
     const from = [
       buy('2026-01-01', 10, 100),

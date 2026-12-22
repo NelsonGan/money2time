@@ -1,3 +1,4 @@
+import { money } from "./loans.ts";
 import type { InvestmentEntryRow, InvestmentHoldingRow } from "./types";
 
 // What an investment account owns (the app's migration 115), worked out as the
@@ -5,8 +6,6 @@ import type { InvestmentEntryRow, InvestmentHoldingRow } from "./types";
 // cost by the average-cost method, valued at the last price known by a day.
 
 const UNIT_EPSILON = 1e-9;
-/** To the cent, and never -0. */
-const cents = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100 || 0;
 
 export type HoldingPosition = {
   quantity: number;
@@ -36,7 +35,7 @@ function inOrder(entries: readonly InvestmentEntryRow[]) {
  * amounts at a price of 1, and a price is the whole of what it was worth. What
  * it pays out (`dividend`, all of it in `price`) counts in the gain; a `split`
  * turns every `price` units into `quantity`; units that `move` take their cost
- * with them. A kind of line from a newer app changes nothing.
+ * and what they had paid out (`move_income`) with them. A kind of line from a newer app changes nothing.
  */
 export function holdingPosition(holding: { unit: string }, entries: readonly InvestmentEntryRow[], untilDay?: string): HoldingPosition {
   const byWorth = holding.unit === "value";
@@ -80,6 +79,7 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
       else {
         quantity += units;
         invested += units * entry.price;
+        incomeHeld += entry.move_income ?? 0;
       }
     } else if (entry.type === "price" && byWorth && (quantity > 0 || invested > 0)) {
       quantity = entry.price;
@@ -93,10 +93,10 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
     }
     if (entry.type === "buy" || entry.type === "sell") cashDelta += entry.cash_amount ?? 0;
   }
-  const value = cents(quantity * price);
-  invested = cents(invested);
-  incomeHeld = cents(incomeHeld);
-  return { quantity, invested, price, priceDate, value, income: cents(income), incomeHeld, gain: cents(value - invested + incomeHeld), cashDelta };
+  const value = money(quantity * price);
+  invested = money(invested);
+  incomeHeld = money(incomeHeld);
+  return { quantity, invested, price, priceDate, value, income: money(income), incomeHeld, gain: money(value - invested + incomeHeld), cashDelta };
 }
 
 export type InvestmentHolding = {
@@ -168,7 +168,7 @@ export function investmentTotals(holdings: readonly InvestmentHolding[], currenc
     cashDelta += position.cashDelta;
   }
   // Rounded first, as in the app, so the three always add up as shown.
-  value = cents(value);
-  invested = cents(invested);
-  return { value, invested, income: cents(income), gain: cents(value - invested + incomeHeld), cashDelta };
+  value = money(value);
+  invested = money(invested);
+  return { value, invested, income: money(income), gain: money(value - invested + incomeHeld), cashDelta };
 }

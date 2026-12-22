@@ -34,7 +34,7 @@ describe('overviewOf', () => {
         { kind: 'stock', value: 1400, ratio: 1400 / 1500 },
         { kind: 'cash', value: 100, ratio: 100 / 1500 },
       ],
-      holds: true,
+      hasPrices: true,
       oldestPriceDate: '2026-12-12',
     });
   });
@@ -43,9 +43,13 @@ describe('overviewOf', () => {
     expect(overviewOf([view('MYR', 0, 0, 50, null, 0)], 'MYR', convert)).toMatchObject({
       balance: 50,
       gainRatio: null,
-      holds: false,
+      hasPrices: false,
       oldestPriceDate: null,
     });
-    expect(overviewOf([], 'MYR', convert)).toMatchObject({ balance: 0, slices: [], holds: false });
+    expect(overviewOf([], 'MYR', convert)).toMatchObject({
+      balance: 0,
+      slices: [],
+      hasPrices: false,
+    });
   });
 });

@@ -785,7 +785,9 @@ export function AccountPickerSheet({
                 {section.accounts.map((account) => {
                   const active = account.id === value;
                   const disabled = account.id === disabledId;
-                  const negative = account.netBase < 0;
+                  // Only the cash of an investment account can pay or be paid.
+                  const balance = account.investment?.cash ?? account.balance;
+                  const negative = account.investment ? balance < 0 : account.netBase < 0;
                   return (
                     <button
                       key={account.id}
@@ -804,7 +806,7 @@ export function AccountPickerSheet({
                       <span className="min-w-0 flex-1">
                         <span className={`block truncate text-[14px] font-bold ${active ? "text-primary-dark" : "text-foreground"}`}>{account.name}</span>
                         <span className={`block truncate text-[12px] tabular ${negative ? "text-error" : "text-foreground-muted"}`}>
-                          {hide ? "•••••" : f.foreign(account.balance, account.currency)}
+                          {hide ? "•••••" : f.foreign(balance, account.currency)}
                         </span>
                       </span>
                       {active ? <Check /> : null}

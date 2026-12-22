@@ -86,6 +86,8 @@ export type InvestmentEntryRow = Row & {
   fee?: number | null;
   /** Signed change to the account's cash, in the account's currency. */
   cash_amount?: number | null;
+  /** On units brought from another account: what they had paid out there. */
+  move_income?: number | null;
 };
 
 export type AccountGroupRow = Row & { name: string; sort_order?: number | null };

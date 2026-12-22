@@ -189,9 +189,9 @@ const guidance: Partial<Record<Table, string>> = {
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   investment_holdings:
-    'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account.',
+    'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account. To take it to another account, record a move instead of changing account_id.',
   investment_entries:
-    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money from or to another account: change the two together. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, both with the cost per unit as price.',
+    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money, into this account for a negative cash_amount and out of it for a positive one: change the two together, and use a transaction for one entry only. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, on the same date, both with the cost per unit as price, what those units had paid out as move_income, and one new move_id of your own. Create, change or delete the two together, and when you correct what was bought or paid out before a move, correct its price and move_income too.',
   recurring_rules:
     'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
   monthly_budgets:
@@ -355,6 +355,22 @@ function validateRow(table: Table, row: Row) {
       trades || row.type === 'dividend' || row.transaction_id == null,
       'A price, split or move has no transaction_id',
     );
+    check(
+      row.type !== 'buy' || Number(row.cash_amount ?? 0) <= 0,
+      'A buy takes cash: use a cash_amount below zero',
+    );
+    check(
+      !trades || row.transaction_id == null || Number(row.cash_amount ?? 0) !== 0,
+      'A buy or sell with a transaction_id needs its cash_amount',
+    );
+    check(
+      row.type === 'move' ? row.move_id != null : row.type === 'price' || row.move_id == null,
+      'Both rows of a move need the same move_id, and only a price that came with it can have it too',
+    );
+    check(
+      row.type === 'move' ? Number(row.move_income ?? 0) >= 0 : row.move_income == null,
+      'Only a move has move_income, and never below zero',
+    );
   }
   if (table === 'exchange_rates')
     check(row.source === 'manual' && Number(row.rate) > 0, 'Only positive manual rates sync');
@@ -459,6 +475,13 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
         !before || field !== 'ledger_id' || value === before.ledger_id,
         'Cannot move a row between ledgers',
       );
+      check(
+        !before ||
+          table !== 'investment_holdings' ||
+          field !== 'account_id' ||
+          value === before.account_id,
+        'Record a move to take an investment to another account',
+      );
       after[field] = value as Value;
     }
     if (op === 'delete') {
@@ -551,8 +574,79 @@ const references: Record<string, Table> = {
 };
 const live = "json_extract(data,'$.deleted_at') IS NULL";
 
-function constraints({ table, id, after, op, before }: Change): Statement[] {
+// An investment entry (e), its holding (h) and the transaction it names (t).
+const LINKED_ENTRY = `sync_rows e
+  JOIN sync_rows h ON h.table_name='investment_holdings' AND h.row_id=json_extract(e.data,'$.holding_id')
+  JOIN sync_rows t ON t.table_name='transactions' AND t.row_id=json_extract(e.data,'$.transaction_id')
+  WHERE e.table_name='investment_entries' AND json_extract(e.data,'$.deleted_at') IS NULL`;
+// Money for a buy comes into the investment account by transfer and is spent
+// there; a sale's goes out of it. A dividend is income.
+const LINK_FITS = `CASE WHEN json_extract(e.data,'$.type')='dividend'
+  THEN json_extract(t.data,'$.type') IS 'income'
+  ELSE json_extract(t.data,'$.type') IS 'transfer' AND json_extract(h.data,'$.account_id') IS
+    CASE WHEN json_extract(e.data,'$.cash_amount')<0
+      THEN json_extract(t.data,'$.to_account_id') ELSE json_extract(t.data,'$.from_account_id') END
+  END`;
+
+/** Whether any of `fields` is different, a new or restored row counting as all of them. */
+const touches = ({ op, before, after }: Change, ...fields: string[]) =>
+  op !== 'update' || fields.some((field) => (before?.[field] ?? null) !== (after?.[field] ?? null));
+
+/** What keeps investment entries true to each other and to the money they moved. */
+function investmentConstraints(change: Change): Statement[] {
+  const { table, id, before, after, op } = change;
   const checks: Statement[] = [];
+  if (table === 'transactions' && op === 'update') {
+    if (touches(change, 'type', 'from_account_id', 'to_account_id'))
+      checks.push({
+        sql: `NOT EXISTS (SELECT 1 FROM ${LINKED_ENTRY} AND t.row_id=? AND NOT (${LINK_FITS}))`,
+        args: [id],
+      });
+    return checks;
+  }
+  if (table !== 'investment_entries') return checks;
+  if (
+    op !== 'delete' &&
+    after?.transaction_id != null &&
+    touches(change, 'transaction_id', 'type', 'cash_amount', 'holding_id')
+  ) {
+    checks.push(
+      {
+        sql: `EXISTS (SELECT 1 FROM ${LINKED_ENTRY} AND e.row_id=? AND ${LINK_FITS})`,
+        args: [id],
+      },
+      {
+        sql: `NOT EXISTS (SELECT 1 FROM sync_rows WHERE table_name='investment_entries' AND row_id<>?
+          AND ${live} AND json_extract(data,'$.transaction_id')=?)`,
+        args: [id, after.transaction_id],
+      },
+    );
+  }
+  // Both lines of a move, or neither. A copy of a ledger has the same ids.
+  for (const row of [before, after]) {
+    if (row?.type !== 'move' || row.move_id == null) continue;
+    checks.push({
+      sql: `(SELECT COUNT(*)=0 OR (COUNT(*)=2
+          AND ABS(SUM(json_extract(e.data,'$.quantity')))<1e-9
+          AND COUNT(DISTINCT json_extract(e.data,'$.holding_id'))=2
+          AND COUNT(DISTINCT json_extract(e.data,'$.date'))=1
+          AND COUNT(DISTINCT json_extract(e.data,'$.price'))=1
+          AND COUNT(DISTINCT COALESCE(json_extract(e.data,'$.move_income'),0))=1)
+        FROM sync_rows e JOIN sync_rows h
+          ON h.table_name='investment_holdings' AND h.row_id=json_extract(e.data,'$.holding_id')
+        WHERE e.table_name='investment_entries' AND json_extract(e.data,'$.deleted_at') IS NULL
+          AND json_extract(e.data,'$.type')='move' AND json_extract(e.data,'$.move_id')=?
+          AND json_extract(h.data,'$.ledger_id') IS (SELECT json_extract(data,'$.ledger_id')
+            FROM sync_rows WHERE table_name='investment_holdings' AND row_id=?))`,
+      args: [row.move_id, row.holding_id],
+    });
+  }
+  return checks;
+}
+
+function constraints(change: Change): Statement[] {
+  const { table, id, after, op, before } = change;
+  const checks = investmentConstraints(change);
   if (table === 'account_groups' && before && (op === 'delete' || before.name !== after?.name)) {
     // The phone stores the name, not the group's id, on each account.
     checks.push({

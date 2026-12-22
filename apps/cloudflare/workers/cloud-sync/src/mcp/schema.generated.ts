@@ -573,6 +573,8 @@ export const schema = {
       "fee": [ "real", true, 0 ],
       "cash_amount": [ "real", false ],
       "transaction_id": [ "text", false ],
+      "move_id": [ "text", false ],
+      "move_income": [ "real", false ],
       "source": [ "text", true, "manual" ],
       "created_at": [ "text", true ],
       "updated_at": [ "text", true ],

@@ -700,6 +700,10 @@ export interface InvestmentEntry {
   cashAmount: number | null;
   /** The transfer that brought the money from, or took it to, another account; a dividend's income. */
   transactionId: string | null;
+  /** Shared by both lines of a move, and by the price that came along with it. */
+  moveId: string | null;
+  /** On a move: what the units had paid out by then, which goes with them. */
+  moveIncome: number | null;
   /** Who wrote the row: `manual`, or a price feed's own name. */
   source: string;
   createdAt: string;

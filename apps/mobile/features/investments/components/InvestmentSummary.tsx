@@ -1,12 +1,15 @@
+import { ChevronRight, RefreshCw } from 'lucide-react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Button, Text } from '~/components/ui';
+import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
 import { GainPill } from '~/features/investments/components/GainPill';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
+import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 import { formatAmount, formatRelativeDate } from '~/utils/formatters';
 
 const MASKED = '••••';
@@ -22,7 +25,8 @@ export function InvestmentSummary({
   onUpdatePrices: () => void;
 }) {
   const { settings, currentMonthWage } = useApp();
-  const { currency, balance, gain, gainRatio, slices, holds, oldestPriceDate } = overview;
+  const themeColors = useThemeColors();
+  const { currency, balance, gain, gainRatio, slices, hasPrices, oldestPriceDate } = overview;
   const money = (amount: number, showSign = false) =>
     hideBalances
       ? MASKED
@@ -38,35 +42,50 @@ export function InvestmentSummary({
 
   return (
     <>
-      <View className="rounded-[24px] border border-border/40 bg-card p-5">
-        <Text variant="label" tone="muted">
-          {I18n.t('investments.total_value')}
-        </Text>
-        <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
-          {money(balance)}
-        </Text>
-        {holds ? (
-          <>
-            {/* Hidden balances hide whether they are up or down, too. */}
-            {hideBalances ? null : (
-              <View className="mt-2.5">
-                <GainPill amount={money(gain, true)} ratio={gainRatio} />
+      <View className="overflow-hidden rounded-[24px] border border-border/40 bg-card">
+        <View className="p-5">
+          <Text variant="label" tone="muted">
+            {I18n.t('investments.total_value')}
+          </Text>
+          <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
+            {money(balance)}
+          </Text>
+          {slices.length > 0 ? (
+            <>
+              {/* Hidden balances hide whether they are up or down, too. */}
+              {hideBalances || (gain === 0 && gainRatio === null) ? null : (
+                <View className="mt-2.5">
+                  <GainPill amount={money(gain, true)} ratio={gainRatio} />
+                </View>
+              )}
+              <View className="mt-5">
+                <AllocationBar slices={slices} />
               </View>
-            )}
-            <View className="mt-5">
-              <AllocationBar slices={slices} />
-            </View>
-            <Button className="mt-5" onPress={onUpdatePrices}>
-              <Text>{I18n.t('investments.update_prices')}</Text>
-            </Button>
+            </>
+          ) : null}
+        </View>
+        {hasPrices ? (
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onUpdatePrices();
+            }}
+            accessibilityRole="button"
+            className="flex-row items-center gap-2.5 border-t border-border/30 px-5 py-3.5 active:bg-secondary/40"
+          >
+            <RefreshCw size={16} strokeWidth={2.4} color={themeColors.primary} />
+            <Text variant="bodyStrong" tone="primary" className="flex-1" numberOfLines={1}>
+              {I18n.t('investments.update_prices')}
+            </Text>
             {oldestPriceDate ? (
-              <Text variant="caption" tone="muted" className="mt-3 text-center">
+              <Text variant="caption" tone="muted" className="shrink" numberOfLines={1}>
                 {I18n.t('investments.oldest_price', {
                   date: formatRelativeDate(oldestPriceDate, settings.locale),
                 })}
               </Text>
             ) : null}
-          </>
+            <ChevronRight size={16} color={themeColors.textMuted} />
+          </Pressable>
         ) : null}
       </View>
 

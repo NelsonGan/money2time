@@ -23,6 +23,8 @@ export function forgetLostTradeTransfers(now: string): void {
          OR (entry.cash_amount > 0
            AND (tx.type <> 'transfer' OR tx.from_account_id IS NOT holding.account_id))
          OR (entry.type = 'dividend' AND tx.type <> 'income')
+         -- One that moves no cash was never this trade's.
+         OR (entry.type <> 'dividend' AND entry.cash_amount IS NULL)
        )
      )`,
     [now],

@@ -892,6 +892,10 @@ export const investmentEntriesTable = sqliteTable('investment_entries', {
   cashAmount: real('cash_amount'),
   // The transfer that funded a buy, or paid out a sale.
   transactionId: text('transaction_id'),
+  // Shared by the lines one move wrote.
+  moveId: text('move_id'),
+  // On a move: what the units had paid out by then, which goes with them.
+  moveIncome: real('move_income'),
   // 'manual', or the price feed that wrote it.
   source: text('source').notNull().default('manual'),
   createdAt: text('created_at').notNull(),

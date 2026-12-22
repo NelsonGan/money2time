@@ -13,7 +13,7 @@ import {
   formatQuantity,
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
-import { positionBefore } from '~/features/investments/lib/investmentMath';
+import { breaksHistory, positionBefore } from '~/features/investments/lib/investmentMath';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
@@ -55,11 +55,28 @@ function SplitForm({
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
       : value <= 0 && I18n.t('form_errors.amount_positive');
+  // What was sold or moved after it still has to be there.
+  const breaksLater =
+    typedTo !== null &&
+    typedFrom !== null &&
+    breaksHistory(holding, entries, [
+      ...entries.filter(({ id }) => id !== entry?.id),
+      {
+        type: 'split',
+        date,
+        quantity: typedTo,
+        price: typedFrom,
+        fee: 0,
+        cashAmount: null,
+        createdAt: entry?.createdAt ?? new Date().toISOString(),
+      },
+    ]);
   const errors = {
     to:
       positive(typedTo, to) ||
       (typedTo === typedFrom && I18n.t('form_errors.amount_invalid')) ||
-      (before.quantity <= 0 && I18n.t('investments.nothing_held')),
+      (before.quantity <= 0 && I18n.t('investments.nothing_held')) ||
+      (breaksLater && I18n.t('investments.move_used')),
     from: positive(typedFrom, from),
   };
   const after =

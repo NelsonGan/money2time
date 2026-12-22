@@ -68,7 +68,7 @@ export function readHoldings(
  * move amounts at a price of 1, and a price is the whole of what it was worth.
  * What it pays out (`dividend`, all of it in `price`) counts in the gain; a
  * `split` turns every `price` units into `quantity`; units that `move` take
- * their cost with them.
+ * their cost and what they had paid out (`move_income`) with them.
  */
 export function position(holding: InvestmentHolding, until?: string) {
   const byWorth = holding.unit === 'value';
@@ -114,6 +114,7 @@ export function position(holding: InvestmentHolding, until?: string) {
       else {
         quantity += units;
         invested += units * at;
+        incomeHeld += num(entry.move_income);
       }
     } else if (entry.type === 'price' && byWorth && (quantity > 0 || invested > 0)) {
       quantity = at;

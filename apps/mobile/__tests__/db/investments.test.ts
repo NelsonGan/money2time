@@ -165,6 +165,23 @@ describe('investments storage', () => {
     ]);
   });
 
+  it('keeps the worth something was taken out of when another is typed that day', () => {
+    const id = addGold(trade({ quantity: 1000, price: 1 }));
+    const day = '2026-12-10';
+    investmentsRepository.setPrices([{ holdingId: id, price: 1500, date: day }]);
+    investmentsRepository.saveTrade(
+      id,
+      trade({ type: 'sell', date: day, quantity: 300, price: 1 }),
+    );
+    investmentsRepository.setPrices([{ holdingId: id, price: 1250, date: day }]);
+    investmentsRepository.setPrices([{ holdingId: id, price: 1260, date: day }]);
+    expect(entries().filter((entry) => entry.type === 'price')).toHaveLength(2);
+    expect(holdingPosition({ unit: 'value' }, entries())).toMatchObject({
+      value: 1260,
+      realisedGain: 100,
+    });
+  });
+
   it('corrects a price where it stands, and keeps one a day when it moves', () => {
     const holdingId = addGold(trade(), 560);
     investmentsRepository.setPrices([{ holdingId, price: 500, date: '2026-12-05' }]);
@@ -441,7 +458,7 @@ describe('investments storage', () => {
     it('makes units a single investment, and takes it back whole', () => {
       const id = addGold(trade(), 560);
       accountsRepository.moveInvestment(
-        { holdingId: id, quantity: 4, cost: 400, date: '2026-12-21' },
+        { holdingId: id, quantity: 4, date: '2026-12-21' },
         { account: own, holding: details, price: 560 },
       );
       const made = investmentsRepository.listHoldings().find((holding) => holding.id !== id)!;
@@ -450,7 +467,7 @@ describe('investments storage', () => {
       expect(of(made.id)).toMatchObject({ quantity: 4, invested: 1600, value: 2240 });
 
       const arrived = entries().find((entry) => entry.type === 'move' && entry.quantity > 0)!;
-      accountsRepository.undoInvestmentMove(arrived.id);
+      accountsRepository.undoInvestmentMove(arrived.moveId!);
       expect(of(id)).toMatchObject({ quantity: 10, value: 5600 });
       expect(investmentsRepository.listHoldings().map((holding) => holding.id)).toEqual([id]);
       expect(accountsRepository.getById(made.accountId)).toBeNull();
@@ -464,12 +481,12 @@ describe('investments storage', () => {
       }));
       const { accountId } = investmentsRepository.listHoldings()[0]!;
       accountsRepository.moveInvestment(
-        { holdingId: solo, quantity: 10, cost: 400, date: '2026-12-21', emptied: accountId },
+        { holdingId: solo, quantity: 10, date: '2026-12-21', emptied: accountId },
         { account: broker, holding: details, price: 400 },
       );
       expect(accountsRepository.getById(accountId)!.archivedAt).not.toBeNull();
       const left = entries().find((entry) => entry.type === 'move' && entry.quantity < 0)!;
-      accountsRepository.undoInvestmentMove(left.id);
+      accountsRepository.undoInvestmentMove(left.moveId!);
       expect(accountsRepository.getById(accountId)!.archivedAt).toBeNull();
       expect(investmentsRepository.listHoldings().map((holding) => holding.id)).toEqual([solo]);
       expect(of(solo).quantity).toBe(10);
@@ -478,7 +495,7 @@ describe('investments storage', () => {
     it('is undone in its own ledger only, and leaves a portfolio archived by hand alone', () => {
       const id = addGold();
       accountsRepository.moveInvestment(
-        { holdingId: id, quantity: 4, cost: 400, date: '2026-12-21' },
+        { holdingId: id, quantity: 4, date: '2026-12-21' },
         { account: own, holding: details, price: 400 },
       );
       accountsRepository.update(broker, { archivedAt: '2026-12-22T00:00:00.000Z' });
@@ -488,14 +505,14 @@ describe('investments storage', () => {
         `INSERT INTO investment_holdings (id, ledger_id, account_id, kind, name, unit, currency, created_at, updated_at)
          VALUES ('copied', 'other', 'x', 'metal', 'Gold', 'gram', 'MYR', '', '')`,
       );
-      for (const { quantity, price, date, createdAt } of lines) {
+      for (const { quantity, price, date, createdAt, moveId } of lines) {
         app.db.runSync(
-          `INSERT INTO investment_entries (id, holding_id, type, date, quantity, price, created_at, updated_at)
-           VALUES (?, 'copied', 'move', ?, ?, ?, ?, ?)`,
-          [`copy${quantity}`, date, quantity, price, createdAt, createdAt],
+          `INSERT INTO investment_entries (id, holding_id, type, date, quantity, price, move_id, created_at, updated_at)
+           VALUES (?, 'copied', 'move', ?, ?, ?, ?, ?, ?)`,
+          [`copy${quantity}`, date, quantity, price, moveId, createdAt, createdAt],
         );
       }
-      accountsRepository.undoInvestmentMove(lines[0]!.id);
+      accountsRepository.undoInvestmentMove(lines[0]!.moveId!);
       expect(of(id).quantity).toBe(10);
       expect(accountsRepository.getById(broker)!.archivedAt).toBe('2026-12-22T00:00:00.000Z');
       const copies = app.db.getAllSync<{ deleted_at: string | null }>(
@@ -508,14 +525,89 @@ describe('investments storage', () => {
       const id = addGold();
       const there = addGold(trade({ quantity: 5, price: 300 }));
       accountsRepository.moveInvestment(
-        { holdingId: id, quantity: 5, cost: 400, date: '2026-12-21' },
+        { holdingId: id, quantity: 5, date: '2026-12-21' },
         { holdingId: there, price: null },
       );
       expect(of(there)).toMatchObject({ quantity: 10, invested: 3500 });
       const arrived = entries().find((entry) => entry.type === 'move' && entry.quantity > 0)!;
-      accountsRepository.undoInvestmentMove(arrived.id);
+      accountsRepository.undoInvestmentMove(arrived.moveId!);
       expect(of(there)).toMatchObject({ quantity: 5, invested: 1500 });
       expect(of(id).quantity).toBe(10);
+    });
+
+    const sideOf = (holdingId: string) =>
+      entries().find((entry) => entry.type === 'move' && entry.holdingId === holdingId)!;
+
+    it('takes what the units had paid out along, in proportion', () => {
+      const id = addGold();
+      investmentsRepository.savePayout(id, {
+        date: '2026-12-05',
+        amount: 100,
+        income: null,
+        reinvest: null,
+      });
+      const there = addGold(trade({ quantity: 5, price: 300 }));
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 4, date: '2026-12-21' },
+        { holdingId: there, price: null },
+      );
+      expect(of(id)).toMatchObject({ incomeHeld: 60, income: 100 });
+      expect(of(there)).toMatchObject({ incomeHeld: 40, income: 0 });
+    });
+
+    it('keeps the cost true wherever units went when their purchase is corrected', () => {
+      const id = addGold();
+      const next = addGold(trade({ quantity: 5, price: 300 }));
+      const last = addGold(trade({ quantity: 5, price: 300 }));
+      const date = '2026-12-21';
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 10, date },
+        { holdingId: next, price: null },
+      );
+      accountsRepository.moveInvestment(
+        { holdingId: next, quantity: 15, date },
+        { holdingId: last, price: null },
+      );
+      expect(of(last).invested).toBeCloseTo(7000);
+      const bought = entries().find((entry) => entry.holdingId === id && entry.type === 'buy')!;
+      investmentsRepository.saveTrade(id, trade({ price: 500 }), bought.id);
+      expect(sideOf(id).price).toBe(500);
+      expect(of(id).invested).toBe(0);
+      expect(of(last).invested).toBeCloseTo(8000);
+    });
+
+    it('takes the price it brought along back, unless the user typed over it', () => {
+      const id = addGold(trade(), 560);
+      const there = addGold(trade({ quantity: 5, price: 300 }));
+      const go = () =>
+        accountsRepository.moveInvestment(
+          { holdingId: id, quantity: 4, date: '2026-12-21' },
+          { holdingId: there, price: 560 },
+        );
+      go();
+      expect(of(there).price).toBe(560);
+      accountsRepository.undoInvestmentMove(sideOf(id).moveId!);
+      expect(of(there).price).toBe(300);
+      go();
+      investmentsRepository.setPrices([{ holdingId: there, price: 570, date: '2026-12-21' }]);
+      accountsRepository.undoInvestmentMove(sideOf(id).moveId!);
+      expect(of(there).price).toBe(570);
+    });
+
+    it('writes nothing when the other side is gone', () => {
+      const id = addGold();
+      for (const into of [
+        { holdingId: 'gone', price: null },
+        { account: 'gone', holding: details, price: 400 },
+      ]) {
+        expect(() =>
+          accountsRepository.moveInvestment(
+            { holdingId: id, quantity: 4, date: '2026-12-21' },
+            into,
+          ),
+        ).toThrow();
+      }
+      expect(entries()).toHaveLength(1);
     });
   });
 

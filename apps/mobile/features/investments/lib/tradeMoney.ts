@@ -68,59 +68,70 @@ export interface TradeTransfer {
 
 type MoneyAccount = Pick<Account, 'id' | 'currency'>;
 
+/** What a trade's total comes to in the investment account, and in the account that pays or is paid. */
+export interface TradeConversion {
+  account: (total: number) => number;
+  money: (total: number) => number;
+}
+
+/** Converts a trade's total, typed in `currency`, at today's rates. */
+export function convertToday(
+  currency: string,
+  account: MoneyAccount,
+  moneyAccount: MoneyAccount | null,
+  convert: ConvertAmount,
+): TradeConversion {
+  return {
+    account: (total) => convert(total, currency, account.currency),
+    money: (total) => convert(total, currency, (moneyAccount ?? account).currency),
+  };
+}
+
+/** Scales a total to what `total` was settled as. */
+const inProportion = (settled: number, total: number) => (amount: number) =>
+  normalizeMoneyAmount((amount * settled) / total);
+
 /**
- * Converts for a trade being corrected at the rate its money moved at, not
- * today's: opening an old purchase to fix its date must not change what the
- * bank paid. `transfer` is the one made with it. A currency its money never
- * moved in converts with `convert`.
+ * Converts for a trade being corrected in proportion to what its money came to
+ * then, not at `today`'s rates: opening an old purchase to fix its date must
+ * not change what the bank paid. `transfer` is the one made with it. An account
+ * its money never moved in has only today's rate.
  */
 export function convertAsTraded(
   entry: Pick<InvestmentEntry, 'type' | 'quantity' | 'price' | 'fee' | 'cashAmount'>,
-  holdingCurrency: string,
   account: MoneyAccount,
   moneyAccount: MoneyAccount | null,
   transfer: Pick<Transaction, 'fromAccountId' | 'toAccountId' | 'amount' | 'toAmount'> | null,
-  convert: ConvertAmount,
-): ConvertAmount {
+  today: TradeConversion,
+): TradeConversion {
   const total =
     entry.type === 'buy' || entry.type === 'sell'
       ? Math.abs(tradeTotal({ ...entry, type: entry.type }))
       : 0;
-  if (!entry.cashAmount || total === 0) return convert;
-  const moved = new Map<string, number>();
-  if (transfer && moneyAccount) {
-    if (transfer.fromAccountId === moneyAccount.id) {
-      moved.set(moneyAccount.currency, transfer.amount);
-    } else if (transfer.toAccountId === moneyAccount.id) {
-      moved.set(moneyAccount.currency, transfer.toAmount ?? transfer.amount);
-    }
-  }
-  moved.set(account.currency, Math.abs(entry.cashAmount));
-  return atSettledRate(total, holdingCurrency, moved, convert);
-}
-
-/**
- * Converts from `currency` at the rate `total` was settled at (`moved`: what it
- * came to, by currency), and anything else with `convert`.
- */
-function atSettledRate(
-  total: number,
-  currency: string,
-  moved: ReadonlyMap<string, number>,
-  convert: ConvertAmount,
-): ConvertAmount {
-  return (amount, from, to) => {
-    const settled = from === currency && from !== to ? moved.get(to) : undefined;
-    return settled === undefined
-      ? convert(amount, from, to)
-      : normalizeMoneyAmount((amount * settled) / total);
+  if (!entry.cashAmount || total === 0) return today;
+  const paid =
+    transfer?.fromAccountId === moneyAccount?.id && transfer?.toAccountId === account.id
+      ? transfer.amount
+      : transfer?.toAccountId === moneyAccount?.id && transfer?.fromAccountId === account.id
+        ? (transfer.toAmount ?? transfer.amount)
+        : null;
+  const inAccount = inProportion(Math.abs(entry.cashAmount), total);
+  return {
+    account: inAccount,
+    money:
+      paid !== null
+        ? inProportion(paid, total)
+        : // Both sides of a transfer in one currency are the same amount.
+          moneyAccount?.currency === account.currency
+          ? inAccount
+          : today.money,
   };
 }
 
 /**
  * What a payout comes to in the account that received it. One being corrected
- * (`current`, with the income it was recorded as) keeps the rate it was paid
- * at, as a trade does.
+ * (`current`, with the income it was recorded as) stays in proportion to what
+ * arrived then, as a trade does.
  */
 export function payoutReceived(
   draft: Pick<InvestmentPayoutDraft, 'amount' | 'currency'>,
@@ -132,17 +143,16 @@ export function payoutReceived(
   } | null,
   convert: ConvertAmount,
 ): number {
-  const paid = current?.income?.accountId === account.id ? current.income : null;
-  const converted =
-    current && paid && current.amount > 0
-      ? atSettledRate(
-          current.amount,
-          holdingCurrency,
-          new Map([[account.currency, paid.accountAmount ?? paid.amount]]),
-          convert,
-        )
-      : convert;
-  return normalizeMoneyAmount(converted(draft.amount, draft.currency, account.currency));
+  const income = current?.income;
+  if (
+    current &&
+    income?.accountId === account.id &&
+    current.amount > 0 &&
+    draft.currency === holdingCurrency
+  ) {
+    return inProportion(income.accountAmount ?? income.amount, current.amount)(draft.amount);
+  }
+  return normalizeMoneyAmount(convert(draft.amount, draft.currency, account.currency));
 }
 
 /**
@@ -156,28 +166,29 @@ export function planTradeMoney(
   draft: InvestmentTradeDraft,
   account: MoneyAccount,
   moneyAccount: MoneyAccount | null,
-  convert: ConvertAmount,
+  into: TradeConversion,
 ): { cashAmount: number | null; transfer: TradeTransfer | null } {
   if (!moneyAccount) return { cashAmount: null, transfer: null };
   // What the trade takes out of the account's cash; below zero, what it brings
   // in. A sale whose fee is more than it made takes money too.
   const total = draft.type === 'buy' ? tradeTotal(draft) : -tradeTotal(draft);
-  const inAccount = convert(total, draft.currency, account.currency);
+  const inAccount = into.account(total);
   // A trade worth nothing (a free share) moves no money.
   if (inAccount === 0) return { cashAmount: null, transfer: null };
   const cashAmount = -inAccount;
   if (moneyAccount.id === account.id) return { cashAmount, transfer: null };
 
-  const [from, to] = inAccount > 0 ? [moneyAccount, account] : [account, moneyAccount];
-  const inCurrency = (currency: string) => Math.abs(convert(total, draft.currency, currency));
+  const here = { ...account, amount: Math.abs(inAccount) };
+  const there = { ...moneyAccount, amount: Math.abs(into.money(total)) };
+  const [from, to] = inAccount > 0 ? [there, here] : [here, there];
   return {
     cashAmount,
     transfer: {
       fromAccountId: from.id,
       toAccountId: to.id,
-      amount: inCurrency(from.currency),
+      amount: from.amount,
       currency: from.currency,
-      toAmount: from.currency === to.currency ? null : inCurrency(to.currency),
+      toAmount: from.currency === to.currency ? null : to.amount,
     },
   };
 }

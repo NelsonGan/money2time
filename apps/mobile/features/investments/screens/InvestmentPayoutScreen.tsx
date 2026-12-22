@@ -24,6 +24,7 @@ import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryK
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
+import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 interface InvestmentPayoutScreenProps {
@@ -87,7 +88,7 @@ function PayoutForm({
   const [paidTo, setPaidTo] = useState<string | null>(
     income?.accountId && (entry || income.accountId !== account.id || !solo)
       ? income.accountId
-      : entry || solo
+      : entry || solo || resolveRate(holding.currency, account.currency, rateTable) === null
         ? null
         : account.id,
   );
@@ -116,6 +117,11 @@ function PayoutForm({
   const errors = {
     amount: positive(inHolding, amount),
     units: reinvests && !byValue && positive(typedUnits, units),
+    // An income entry needs one to be edited anywhere else.
+    category:
+      paidTo !== null &&
+      !incomeCategories.some(({ id }) => id === categoryId) &&
+      I18n.t('transactions.editor.choose_category'),
   };
 
   const handleSave = () => {
@@ -163,11 +169,12 @@ function PayoutForm({
       <MoneyAccountField
         // On its own it keeps no cash, unless some was moved into it.
         account={solo && cash === 0 && paidTo !== account.id ? null : account}
+        currency={holding.currency}
         type="sell"
         value={paidTo}
         onChange={setPaidTo}
         // One already recorded has its purchase as a line of its own.
-        canReinvest={!entry}
+        reinvestsIn={entry ? undefined : account.currency}
       />
       {reinvests && !byValue ? (
         <Input
@@ -181,7 +188,13 @@ function PayoutForm({
           placeholder="0"
         />
       ) : null}
-      {paidTo !== null ? <IncomeCategoryField value={categoryId} onChange={setCategoryId} /> : null}
+      {paidTo !== null ? (
+        <IncomeCategoryField
+          value={categoryId}
+          error={form.errorFor(errors.category)}
+          onChange={setCategoryId}
+        />
+      ) : null}
     </EntryFormLayout>
   );
 }

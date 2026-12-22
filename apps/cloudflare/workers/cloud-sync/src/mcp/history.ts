@@ -112,8 +112,14 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
     'Use YYYY-MM for fromMonth and toMonth',
   );
   check(fromMonth === undefined || fromMonth <= toMonth, 'fromMonth must be on or before toMonth');
-  const first = book.txs.length ? book.txs[book.txs.length - 1].month : toMonth;
-  const start = (fromMonth as string | undefined) ?? (first < toMonth ? first : toMonth);
+  // Oldest first in each holding, which can be from before anything else recorded.
+  const first = [
+    ...book.txs.slice(-1).map((tx) => tx.month),
+    ...book.holdings.flatMap(({ entries: [oldest] }) =>
+      oldest ? [book.monthOf(String(oldest.date).slice(0, 10))] : [],
+    ),
+  ].reduce((a, b) => (a < b ? a : b), toMonth);
+  const start = (fromMonth as string | undefined) ?? first;
   const months: string[] = [];
   for (let month = start; month <= toMonth; month = nextMonth(month)) {
     months.push(month);

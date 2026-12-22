@@ -383,6 +383,7 @@ function EditorForm({
               <PastDateField value={date} onChange={setDate} />
               <MoneyAccountField
                 account={account}
+                currency={currency}
                 type="buy"
                 value={moneyAccountId}
                 onChange={setMoneyAccountId}
@@ -399,6 +400,11 @@ function EditorForm({
         onClose={() => setShowCurrencyPicker(false)}
         onSelect={(code) => {
           setCurrency(code);
+          // An account with no rate from it can no longer be what pays.
+          const paying = accounts.find(({ id }) => id === moneyAccountId);
+          if (paying && resolveRate(code, paying.currency, rateTable) === null) {
+            setMoneyAccountId(null);
+          }
           setShowCurrencyPicker(false);
         }}
         selectedCode={currency}

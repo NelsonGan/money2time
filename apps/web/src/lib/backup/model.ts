@@ -1136,6 +1136,13 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
 
   const currentMonth = financialMonthKey(today, cycle);
   const months = txs.filter((tx) => tx.date.getTime() <= today.getTime()).map((tx) => tx.month);
+  // Something owned before anything was recorded counts from the day it was bought.
+  for (const { investment } of accounts) {
+    for (const { date } of investment?.holdings.flatMap((holding) => holding.entries) ?? []) {
+      const day = parseLocalDate(date);
+      if (day && day.getTime() <= today.getTime()) months.push(financialMonthKey(day, cycle));
+    }
+  }
   const firstMonth = months.length ? months.reduce((a, b) => (a < b ? a : b)) : currentMonth;
 
   return {

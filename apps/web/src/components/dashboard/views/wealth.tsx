@@ -306,7 +306,7 @@ export function AccountsView() {
 function HoldingsCard({ account, investment }: { account: Account; investment: NonNullable<Account["investment"]> }) {
   const t = useTranslations("dashboard.accounts.investment");
   const tc = useTranslations("dashboard.common");
-  const { model } = useDashboard();
+  const { model, hidden } = useDashboard();
   const f = useFormat();
   const money = (value: number) => (account.currency === model.currency ? f.money(value) : f.foreign(value, account.currency));
   const units = new Intl.NumberFormat(f.locale, { maximumFractionDigits: 8 });
@@ -355,7 +355,8 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-bold text-foreground">{holding.name}</p>
                 <p className="truncate text-[12px] text-foreground-soft">
-                  {holding.unit === "value" ? kind : `${units.format(position.quantity)} × ${unitPrice(position.price, holding.currency)}`}
+                  {/* Units and a public price tell the worth that is hidden. */}
+                  {holding.unit === "value" || hidden ? kind : `${units.format(position.quantity)} × ${unitPrice(position.price, holding.currency)}`}
                 </p>
               </div>
               <div className="shrink-0 text-right">

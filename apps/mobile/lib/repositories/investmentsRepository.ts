@@ -1,13 +1,15 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 
+import { leavingWith, sortInvestmentEntries } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { investmentEntriesTable, investmentHoldingsTable } from '~/lib/db/schema';
 import { INVESTMENT_ENTRY_TYPES, type InvestmentEntry, type InvestmentHolding } from '~/types';
-import { dateKeepingTimeOfDay } from '~/utils/formatters';
+import { dateKeepingTimeOfDay, normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
 import { toInvestmentEntry, toInvestmentHolding } from './mappers';
+import { forgetLostTradeTransfers } from './tradeTransfers';
 import { type CreateTransactionInput, transactionsRepository } from './transactionsRepository';
 
 export type InvestmentHoldingInput = Pick<
@@ -27,6 +29,8 @@ export interface InvestmentTradeInput {
   fee: number;
   cashAmount: number | null;
   transfer: CreateTransactionInput | null;
+  moveId?: string;
+  moveIncome?: number;
 }
 
 /** What is owned of a new holding, and what it is worth now when that is not what it cost. */
@@ -34,7 +38,7 @@ export interface InvestmentOpening {
   trade: InvestmentTradeInput;
   price: number | null;
   priceDate: string;
-  /** When it is recorded; the two lines of a move share it (`moveLines`). */
+  /** When it is recorded, for one line of a move: the other is stamped the same. */
   recordedAt?: string;
 }
 
@@ -110,17 +114,10 @@ class InvestmentsRepository {
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
   deleteHolding(id: string) {
     getSQLite().withTransactionSync(() => {
-      const db = getDb();
       const now = nowIso();
-      const entries = db
-        .select()
-        .from(investmentEntriesTable)
-        .where(
-          and(eq(investmentEntriesTable.holdingId, id), isNull(investmentEntriesTable.deletedAt)),
-        )
-        .all();
+      forgetLostTradeTransfers(now);
       transactionsRepository.softDeleteMany(
-        entries.flatMap((entry) => (entry.transactionId ? [entry.transactionId] : [])),
+        this.entriesOf(id).flatMap((entry) => (entry.transactionId ? [entry.transactionId] : [])),
       );
       this.retireHolding(id, now);
     });
@@ -133,6 +130,7 @@ class InvestmentsRepository {
       const current = entryId ? this.getEntry(entryId) : null;
       if (!current) {
         this.insertTrade(holdingId, trade, now);
+        this.settleMoves(holdingId, now);
         return;
       }
       const { transfer, ...columns } = trade;
@@ -152,6 +150,14 @@ class InvestmentsRepository {
           amount: transfer.amount,
           currency: transfer.currency,
           toAmount: transfer.toAmount,
+          // One the user counts as spending or income is counted at the rate it was.
+          ...(linked.reportingAmount != null && linked.amount
+            ? {
+                reportingAmount: normalizeMoneyAmount(
+                  (linked.reportingAmount * transfer.amount) / linked.amount,
+                ),
+              }
+            : {}),
           // The day as typed, at the time the row already has on it.
           date: dateKeepingTimeOfDay(trade.date, linked.date),
         });
@@ -165,6 +171,7 @@ class InvestmentsRepository {
         .set({ ...columns, transactionId, updatedAt: now })
         .where(eq(investmentEntriesTable.id, current.id))
         .run();
+      this.settleMoves(holdingId, now);
     });
   }
 
@@ -194,6 +201,7 @@ class InvestmentsRepository {
       if (current) this.updateEntry(current.id, columns, now);
       else this.insertEntry(holdingId, columns, now);
       if (reinvest) this.insertTrade(holdingId, reinvest, now);
+      this.settleMoves(holdingId, now);
     });
   }
 
@@ -203,79 +211,76 @@ class InvestmentsRepository {
     { date, from, to }: { date: string; from: number; to: number },
     entryId?: string,
   ) {
-    const columns = { type: 'split' as const, date, quantity: to, price: from };
-    if (entryId) this.updateEntry(entryId, columns, nowIso());
-    else this.insertEntry(holdingId, columns, nowIso());
+    getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      const columns = { type: 'split' as const, date, quantity: to, price: from };
+      if (entryId) this.updateEntry(entryId, columns, now);
+      else this.insertEntry(holdingId, columns, now);
+      this.settleMoves(holdingId, now);
+    });
   }
 
-  /** The two lines of a move: units leaving one holding and arriving in another. */
-  moveLines(entryId: string): InvestmentEntry[] {
-    const entry = this.getEntry(entryId);
-    if (entry?.type !== 'move') return [];
-    return getDb()
-      .select()
-      .from(investmentEntriesTable)
-      .where(
-        and(
-          // A copy of the ledger has the same two lines, made at the same time.
-          inArray(
-            investmentEntriesTable.holdingId,
-            this.listHoldings().map((holding) => holding.id),
-          ),
-          eq(investmentEntriesTable.type, 'move'),
-          eq(investmentEntriesTable.createdAt, entry.createdAt),
-          inArray(investmentEntriesTable.quantity, [entry.quantity, -entry.quantity]),
-          isNull(investmentEntriesTable.deletedAt),
-        ),
-      )
-      .all()
-      .map(toInvestmentEntry);
+  /** What one move wrote in the open ledger: units leaving, units arriving, and the price that came along. */
+  moveLines(moveId: string): InvestmentEntry[] {
+    // A copy of the ledger has the same lines, so only this one's are looked at.
+    return this.listEntries().filter((entry) => entry.moveId === moveId);
+  }
+
+  /**
+   * Keeps what moved units cost true to the history they left: correcting a
+   * purchase corrects it wherever its units went since, and so does a dividend
+   * for what they had paid out. In a transaction the caller has open.
+   */
+  settleMoves(holdingId: string, now: string) {
+    const queue = [holdingId];
+    // Every step goes forward in time, so this ends; the cap is for a history
+    // put out of order by hand.
+    for (let step = 0; queue.length > 0 && step < 200; step += 1) {
+      const id = queue.shift()!;
+      const holding = this.listHoldings().find((item) => item.id === id);
+      if (!holding) continue;
+      const entries = sortInvestmentEntries(this.entriesOf(id));
+      entries.forEach((line, index) => {
+        if (line.type !== 'move' || line.quantity >= 0 || !line.moveId) return;
+        const { cost, income } = leavingWith(holding, entries.slice(0, index), -line.quantity);
+        if (Math.abs(cost - line.price) < 1e-9 && income === (line.moveIncome ?? 0)) return;
+        for (const side of this.moveLines(line.moveId)) {
+          if (side.type !== 'move') continue;
+          this.updateEntry(side.id, { price: cost, moveIncome: income }, now);
+          if (side.holdingId !== id) queue.push(side.holdingId);
+        }
+      });
+    }
   }
 
   /** Removes an entry, and the transfer or income that goes with it. */
   deleteEntry(id: string) {
     getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      forgetLostTradeTransfers(now);
       const entry = this.getEntry(id);
       if (!entry) return;
       if (entry.transactionId) transactionsRepository.softDelete(entry.transactionId);
-      const now = nowIso();
-      getDb()
-        .update(investmentEntriesTable)
-        .set({ deletedAt: now, updatedAt: now })
-        .where(eq(investmentEntriesTable.id, id))
-        .run();
+      this.updateEntry(id, { deletedAt: now }, now);
+      this.settleMoves(entry.holdingId, now);
     });
   }
 
-  /** Records prices typed by hand: one a day per holding, so a second one that day corrects the first. */
+  /**
+   * Records prices typed by hand. A second one for a day corrects the first,
+   * unless something was sold or moved between the two: that was measured
+   * against the first, so it stays.
+   */
   setPrices(prices: readonly InvestmentPriceInput[]) {
     getSQLite().withTransactionSync(() => {
-      const db = getDb();
       for (const input of prices) {
         const now = nowIso();
-        const today = db
-          .select({ id: investmentEntriesTable.id })
-          .from(investmentEntriesTable)
-          .where(
-            and(
-              eq(investmentEntriesTable.holdingId, input.holdingId),
-              eq(investmentEntriesTable.type, 'price'),
-              eq(investmentEntriesTable.source, 'manual'),
-              eq(investmentEntriesTable.date, input.date),
-              isNull(investmentEntriesTable.deletedAt),
-            ),
-          )
-          .get();
-        if (today) {
-          // Re-stamped as recorded now: it is the last word on that day, after
-          // anything traded since the first one.
-          db.update(investmentEntriesTable)
-            .set({ price: input.price, createdAt: now, updatedAt: now })
-            .where(eq(investmentEntriesTable.id, today.id))
-            .run();
-        } else {
-          this.insertPrice(input, now);
-        }
+        const typed = this.lastWordOn(input.holdingId, input.date);
+        // Re-stamped as recorded now, and the user's own even if a move brought it.
+        if (typed)
+          this.updateEntry(typed, { price: input.price, moveId: null, createdAt: now }, now);
+        else this.insertPrice(input, now);
+        this.settleMoves(input.holdingId, now);
       }
     });
   }
@@ -283,34 +288,38 @@ class InvestmentsRepository {
   /**
    * Corrects a price where it stands, so it stays before anything recorded
    * after it that day. Moved to another day, it is the last word on that one,
-   * and takes the place of a price already typed for it.
+   * and takes the place of a price that was.
    */
   correctPrice(entryId: string, price: number, date: string) {
     getSQLite().withTransactionSync(() => {
       const entry = this.getEntry(entryId);
       if (entry?.type !== 'price') return;
-      const db = getDb();
       const now = nowIso();
       const moved = entry.date !== date;
-      if (moved) {
-        db.update(investmentEntriesTable)
-          .set({ deletedAt: now, updatedAt: now })
-          .where(
-            and(
-              eq(investmentEntriesTable.holdingId, entry.holdingId),
-              eq(investmentEntriesTable.type, 'price'),
-              eq(investmentEntriesTable.source, 'manual'),
-              eq(investmentEntriesTable.date, date),
-              isNull(investmentEntriesTable.deletedAt),
-            ),
-          )
-          .run();
-      }
-      db.update(investmentEntriesTable)
-        .set({ price, date, updatedAt: now, ...(moved ? { createdAt: now } : {}) })
-        .where(eq(investmentEntriesTable.id, entryId))
-        .run();
+      const typed = moved ? this.lastWordOn(entry.holdingId, date) : null;
+      if (typed) this.updateEntry(typed, { deletedAt: now }, now);
+      this.updateEntry(
+        entryId,
+        { price, date, moveId: null, ...(moved ? { createdAt: now } : {}) },
+        now,
+      );
+      this.settleMoves(entry.holdingId, now);
     });
+  }
+
+  /** The price typed for a day that nothing was sold or moved after, if there is one. */
+  private lastWordOn(holdingId: string, date: string): string | null {
+    const last = sortInvestmentEntries(this.entriesOf(holdingId))
+      .filter(
+        ({ date: day, type, source, quantity }) =>
+          day === date &&
+          // A feed's own prices are no part of this, and what came in is worth itself.
+          ((type === 'price' && source === 'manual') ||
+            type === 'sell' ||
+            (type === 'move' && quantity < 0)),
+      )
+      .at(-1);
+    return last?.type === 'price' ? last.id : null;
   }
 
   /** What an account's trades did to the cash its transactions add up to. */
@@ -343,6 +352,7 @@ class InvestmentsRepository {
   softDeleteByAccountId(accountId: string) {
     const now = nowIso();
     const sqlite = getSQLite();
+    forgetLostTradeTransfers(now);
     // A dividend paid to a bank names this account nowhere, so it goes here.
     const linked = sqlite.getAllSync<{ id: string }>(
       `SELECT transaction_id AS id FROM investment_entries
@@ -401,6 +411,10 @@ class InvestmentsRepository {
     );
   }
 
+  private entriesOf(holdingId: string): InvestmentEntry[] {
+    return this.listEntries().filter((entry) => entry.holdingId === holdingId);
+  }
+
   private getEntry(id: string): InvestmentEntry | null {
     const row = getDb()
       .select()
@@ -434,7 +448,9 @@ class InvestmentsRepository {
       .run();
     this.insertTrade(id, opening.trade, now);
     if (opening.price !== null) {
-      this.insertPrice({ holdingId: id, price: opening.price, date: opening.priceDate }, now);
+      const { moveId } = opening.trade;
+      const price = { type: 'price' as const, date: opening.priceDate, price: opening.price };
+      this.insertEntry(id, { ...price, moveId: moveId ?? null }, now);
     }
     return id;
   }
@@ -453,7 +469,12 @@ class InvestmentsRepository {
   insertEntry(
     holdingId: string,
     columns: Pick<InvestmentEntry, 'type' | 'date' | 'price'> &
-      Partial<Pick<InvestmentEntry, 'quantity' | 'fee' | 'cashAmount' | 'transactionId'>>,
+      Partial<
+        Pick<
+          InvestmentEntry,
+          'quantity' | 'fee' | 'cashAmount' | 'transactionId' | 'moveId' | 'moveIncome'
+        >
+      >,
     now: string,
   ) {
     getDb()
@@ -463,6 +484,8 @@ class InvestmentsRepository {
         fee: 0,
         cashAmount: null,
         transactionId: null,
+        moveId: null,
+        moveIncome: null,
         ...columns,
         id: newId(),
         holdingId,
@@ -474,7 +497,8 @@ class InvestmentsRepository {
       .run();
   }
 
-  private updateEntry(id: string, columns: Partial<InvestmentEntry>, now: string) {
+  /** Rewrites a line, in a transaction the caller has open if it writes more. */
+  updateEntry(id: string, columns: Partial<InvestmentEntry>, now: string) {
     getDb()
       .update(investmentEntriesTable)
       .set({ ...columns, updatedAt: now })

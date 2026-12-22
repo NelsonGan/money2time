@@ -21,9 +21,9 @@ import {
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
 import {
+  breaksHistory,
   isFreeUnits,
   positionBefore,
-  takesMoreThanHeld,
   tradeTotal,
   UNIT_TOLERANCE,
 } from '~/features/investments/lib/investmentMath';
@@ -32,7 +32,7 @@ import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
-import { currencySymbolForCode } from '~/utils/currency';
+import { currencySymbolForCode, resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
 
 interface InvestmentEntryScreenProps {
@@ -118,7 +118,8 @@ function EntryForm({
       ? null
       : entry
         ? savedMoneyAccount
-        : cash > 0 || (type === 'sell' && !solo)
+        : (cash > 0 || (type === 'sell' && !solo)) &&
+            resolveRate(holding.currency, account.currency, rateTable) !== null
           ? account.id
           : null,
   );
@@ -145,19 +146,24 @@ function EntryForm({
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
       : value <= 0 && I18n.t('form_errors.amount_positive');
-  // A sale leaves enough for what was sold or moved after it, too.
-  const leavesTooLittle = (units: number) =>
-    units > before.quantity * (1 + UNIT_TOLERANCE) ||
-    takesMoreThanHeld(holding, [
+  // What was sold or moved after this line still has to be there.
+  const breaksLater =
+    typedQuantity !== null &&
+    priceInHolding !== null &&
+    breaksHistory(holding, entries, [
       ...entries.filter(({ id }) => id !== entry?.id),
       {
-        type: 'sell',
+        type,
         date,
-        quantity: units,
-        price: 0,
+        quantity: type === 'price' ? 0 : typedQuantity,
+        price: byValue && type !== 'price' ? 1 : priceInHolding,
         fee: 0,
         cashAmount: null,
-        createdAt: entry?.createdAt ?? new Date().toISOString(),
+        // Where the line will stand: a price moved to another day goes last.
+        createdAt:
+          entry && (type !== 'price' || entry.date === date)
+            ? entry.createdAt
+            : new Date().toISOString(),
       },
     ]);
   const most = Math.min(before.quantity, entry ? before.quantity : item.position.quantity);
@@ -165,21 +171,23 @@ function EntryForm({
     type === 'sell' &&
     typedQuantity !== null &&
     typedQuantity > 0 &&
-    leavesTooLittle(typedQuantity) &&
+    (typedQuantity > before.quantity * (1 + UNIT_TOLERANCE) || breaksLater) &&
     I18n.t('investments.only_have', {
       quantity: byValue
         ? formatAmount(most, settings, { currencyCode: holding.currency })
         : formatQuantity(most, holding),
     });
+  const usedSince = breaksLater && I18n.t('investments.move_used');
   const errors = byValue
     ? {
         amount:
           required(typedQuantity, amount) ||
           oversold ||
-          (type === 'price' && before.quantity <= 0 && I18n.t('investments.nothing_held')),
+          (type === 'price' && before.quantity <= 0 && I18n.t('investments.nothing_held')) ||
+          usedSince,
       }
     : {
-        quantity: type !== 'price' && (required(typedQuantity, quantity) || oversold),
+        quantity: type !== 'price' && (required(typedQuantity, quantity) || oversold || usedSince),
         // A share can become worthless, so a price of nothing is a price.
         price:
           priceInHolding === null
@@ -323,6 +331,7 @@ function EntryForm({
         <MoneyAccountField
           // On its own it keeps no cash, unless some was moved into it.
           account={solo && cash === 0 && moneyAccountId !== account.id ? null : account}
+          currency={holding.currency}
           type={type}
           value={moneyAccountId}
           onChange={setMoneyAccountId}

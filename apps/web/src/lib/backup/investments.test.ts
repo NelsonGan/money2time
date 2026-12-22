@@ -83,6 +83,12 @@ test("what an investment pays out counts in its gain, and a split changes only i
   assert.deepEqual([moved.quantity, moved.invested, moved.income, moved.gain], [10, 100, 50, 5]);
 });
 
+test("units bring what they had paid out along, and amounts round as the app does", () => {
+  const arrived = holdingPosition(shares, [entry("move", "2026-04-01", 4, 100, { move_income: 20 })]);
+  assert.deepEqual([arrived.income, arrived.incomeHeld, arrived.gain], [0, 20, 20]);
+  assert.equal(holdingPosition(shares, [entry("buy", "2026-01-01", 1, 1.005)]).value, 1);
+});
+
 test("a kind of line from a newer app changes nothing", () => {
   const entries = [entry("buy", "2026-01-01", 10, 100), entry("merger", "2026-02-01", 3, 7)];
   assert.equal(holdingPosition(shares, entries).value, 1000);

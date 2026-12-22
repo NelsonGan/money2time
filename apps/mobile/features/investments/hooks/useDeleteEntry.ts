@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Alert } from 'react-native';
 
 import { useApp } from '~/context/AppContext';
-import { takesMoreThanHeld } from '~/features/investments/lib/investmentMath';
+import { breaksHistory } from '~/features/investments/lib/investmentMath';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
@@ -16,22 +16,18 @@ export function useDeleteEntry() {
         entry.type === 'move'
           ? investmentEntries.find(
               (line) =>
-                line.type === 'move' &&
-                line.createdAt === entry.createdAt &&
-                line.quantity === -entry.quantity,
+                line.type === 'move' && line.moveId === entry.moveId && line.id !== entry.id,
             )
           : undefined;
-      const arrival = other && (entry.quantity > 0 ? entry : other);
-      const holding = investmentHoldings.find(({ id }) => id === arrival?.holdingId);
-      if (arrival && holding) {
-        const left = investmentEntries.filter(
-          (line) => line.holdingId === holding.id && line.id !== arrival.id,
-        );
-        // Taken back, units sold or moved on since would be in two places.
-        if (takesMoreThanHeld(holding, left)) {
-          Alert.alert(I18n.t('investments.move_used'));
-          return;
-        }
+      // What a later sale or move took would be missing, or in two places. For
+      // a move that is where the units arrived.
+      const lost = other && entry.quantity < 0 ? other : entry;
+      const holding = investmentHoldings.find(({ id }) => id === lost.holdingId);
+      const lines = investmentEntries.filter((line) => line.holdingId === lost.holdingId);
+      const left = lines.filter(({ id }) => id !== lost.id);
+      if (holding && breaksHistory(holding, lines, left)) {
+        Alert.alert(I18n.t('investments.move_used'));
+        return;
       }
       const consequence =
         entry.type === 'move'
