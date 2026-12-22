@@ -229,6 +229,34 @@ describe('live-earnings push window', () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it('loses one push, not the window, when the connection to Apple drops', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { store, statements } = fakeStore([
+      row({ push_token: 'aaaa' }),
+      row({ push_token: 'bbbb' }),
+    ]);
+    const sent = stubApns();
+    const answer = global.fetch;
+    let dropped = false;
+    global.fetch = jest.fn(async (...args: Parameters<typeof fetch>) => {
+      if (!dropped && String(args[0]).endsWith('aaaa')) {
+        dropped = true;
+        throw new TypeError('Network connection lost.');
+      }
+      return answer(...args);
+    }) as unknown as typeof fetch;
+    await runWindow(store, credentials());
+
+    // The other card gets every push, and this one is back on the next tick.
+    expect(sent.filter((s) => s.token === 'bbbb')).toHaveLength(TICKS_PER_WINDOW);
+    expect(sent.filter((s) => s.token === 'aaaa')).toHaveLength(TICKS_PER_WINDOW - 1);
+    // The window still records what it sent, and drops nobody.
+    expect(statements.filter((s) => s.sql.startsWith('UPDATE'))).toHaveLength(2);
+    const del = statements.find((s) => s.sql.includes('DELETE FROM live_activity_sessions'));
+    expect(String(del?.args[1])).toBe('[]');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Network connection lost.'));
+  });
+
   it('writes to D1 once per session, not once per tick', async () => {
     const { store, statements } = fakeStore([row()]);
     stubApns();

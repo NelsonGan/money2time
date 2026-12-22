@@ -9,6 +9,7 @@ import type { SessionStore } from '../../../cloudflare/workers/live-earnings/src
 import {
   runScheduledStarts,
   type ScheduleRow,
+  START_CONCURRENCY,
   START_GRACE_MS,
 } from '../../../cloudflare/workers/live-earnings/src/starts';
 
@@ -282,6 +283,31 @@ describe('scheduled start pass', () => {
 
     expect(statements.some((s) => s.sql.includes('UPDATE live_activity_schedules'))).toBe(false);
     expect(statements.some((s) => s.sql.includes('WHERE push_to_start_token = ?1'))).toBe(false);
+    warn.mockRestore();
+  });
+
+  it('still starts the other shifts when the connection drops on one', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    // More than one chunk: the shifts after the failed one must still go out.
+    const rows = Array.from({ length: START_CONCURRENCY + 1 }, (_, i) =>
+      scheduleRow({ push_to_start_token: `token-${i}` }),
+    );
+    const { store, statements } = fakeStore(rows);
+    const sent = stubApns();
+    const answer = global.fetch;
+    global.fetch = jest.fn(async (...args: Parameters<typeof fetch>) => {
+      if (String(args[0]).endsWith('/token-0')) throw new TypeError('Network connection lost.');
+      return answer(...args);
+    }) as unknown as typeof fetch;
+    await runScheduledStarts({ store, credentials: credentials(), now: () => MONDAY_9AM_KL });
+
+    expect(sent).toHaveLength(START_CONCURRENCY);
+    const rearmed = statements
+      .filter((s) => s.sql.includes('UPDATE live_activity_schedules'))
+      .map((s) => s.args[2]);
+    // The failed one stays due, so the next minute retries it.
+    expect(rearmed).toHaveLength(START_CONCURRENCY);
+    expect(rearmed).not.toContain('token-0');
     warn.mockRestore();
   });
 
