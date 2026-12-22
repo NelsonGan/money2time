@@ -557,7 +557,6 @@ function MainShellScreen({
     investmentHoldings,
     accountGroups,
     updateQuickEntryPrefs,
-    toggleHideAccountBalances,
     settings,
   } = useApp();
   const { checkLimit } = useProGate();
@@ -1155,14 +1154,12 @@ function MainShellScreen({
     () => (
       <MemoAccountsScreen
         safeAreaEdges={[]}
-        hideOverviewHeader
         resetToRootToken={accountsResetToken}
         scrollToTopToken={accountsScrollTopToken}
         onOpenAccount={openAccountDetail}
         onOpenAddTransaction={openAddTransactionForAccount}
         onOpenTransaction={openTransactionEditor}
         onOpenTransactionSplitBadge={openTransactionSplitBill}
-        onOpenSettings={openAccountSettings}
         onOpenAccountEditor={openAccountEditor}
         onOpenPayCreditCard={openPayCreditCard}
         onOpenCreateGroup={openAccountGroupEditor}
@@ -1176,7 +1173,6 @@ function MainShellScreen({
       openAddTransactionForAccount,
       openTransactionEditor,
       openTransactionSplitBill,
-      openAccountSettings,
       openAccountEditor,
       openPayCreditCard,
       openAccountGroupEditor,
@@ -1188,7 +1184,6 @@ function MainShellScreen({
       <MemoAccountsScreen
         investmentsOnly
         safeAreaEdges={[]}
-        hideOverviewHeader
         scrollToTopToken={accountsScrollTopToken}
         onOpenAccount={openAccountDetail}
         onOpenAccountEditor={openAccountEditor}
@@ -1363,8 +1358,6 @@ function MainShellScreen({
             active={activeTab === 'accounts'}
           >
             <MemoAssetsTab
-              hideBalances={hideAccountBalances}
-              onToggleBalances={toggleHideAccountBalances}
               resetToAccountsToken={accountsResetToken}
               onAddItem={openItemEditorFromAssets}
               onOpenAccountSettings={openAccountSettings}

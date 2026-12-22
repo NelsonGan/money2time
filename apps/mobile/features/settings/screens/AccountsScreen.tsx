@@ -4,13 +4,10 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
-  Eye,
-  EyeOff,
   GripVertical,
   Pencil,
   Plus,
   Trash2,
-  Wallet,
   X,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,7 +31,6 @@ import { DatePickerModal, MonthYearWheelPicker } from '~/components/datePicker';
 import { monthsBetween, shiftYearMonth, yearMonthFromKey } from '~/components/datePicker/monthJump';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { ColumnCornerView } from '~/components/layout/ColumnGutter';
-import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
@@ -47,7 +43,6 @@ import {
   CategoryEmoji,
   type CategoryPickerOption,
   CategoryPickerSheet,
-  ClayIcon,
   CurrencyPickerSheet,
   fieldErrorClassName,
   FormFieldError,
@@ -75,8 +70,11 @@ import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransact
 import { InvestmentShapeCards } from '~/features/investments/components/InvestmentShapeCards';
 import { InvestmentSummary } from '~/features/investments/components/InvestmentSummary';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { formatGain } from '~/features/investments/lib/investmentFormat';
 import { overviewOf } from '~/features/investments/lib/investmentOverview';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
+import { AssetsHeader, balancesEye } from '~/features/items/components/AssetsHeader';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -283,171 +281,6 @@ const CREDIT_DUE_RULE_OPTIONS: readonly CreditDueRule[] = ['day_of_month', 'days
 const LOAN_INTEREST_MODEL_OPTIONS: readonly LoanInterestModel[] = ['reducing', 'flat'];
 /** The seeded expense category a loan repayment is filed under by default. */
 const DEFAULT_LOAN_CATEGORY_NAME = 'bills';
-
-type AccountsSummaryRenderValue = (
-  amount: number,
-  options?: {
-    variant?: React.ComponentProps<typeof Text>['variant'];
-    tone?: React.ComponentProps<typeof Text>['tone'];
-    textClassName?: string;
-    iconColor?: string;
-  },
-) => React.ReactNode;
-
-type AccountsSummaryThemeColors = {
-  success: string;
-  error: string;
-  primary: string;
-  text: string;
-};
-
-function AccountsSummaryBlock({
-  assets,
-  debt,
-  net,
-  themeColors,
-  renderValue,
-  onPressNetAssets,
-  hidden = false,
-  onToggleHidden,
-  inline = false,
-}: {
-  assets: number;
-  debt: number;
-  net: number;
-  themeColors: AccountsSummaryThemeColors;
-  renderValue: AccountsSummaryRenderValue;
-  onPressNetAssets?: () => void;
-  /** Whether the three totals are masked by the card's own eye. */
-  hidden?: boolean;
-  /** The card's own eye. Omitted while the page's eye masks every balance. */
-  onToggleHidden?: () => void;
-  /**
-   * Net assets, assets and debt in one row across the wide page: net assets
-   * a third of it on iPad, half on the open Duo (`'halves'`), so the divider
-   * falls on the fold instead of a figure.
-   */
-  inline?: boolean | 'halves';
-}) {
-  const netIsNegative = net < 0;
-  // Positive/zero net uses the neutral foreground tone instead of the user's
-  // theme accent — the net-assets readout is a factual number, not a brand
-  // moment, and the foreground reads consistently across all theme colors.
-  // Negative net keeps destructive red as a clear bad signal.
-  const netAccent = netIsNegative ? themeColors.error : themeColors.text;
-  const netLabelClass = netIsNegative ? 'text-destructive' : 'text-foreground';
-  const netValueClass = netIsNegative ? 'text-destructive' : 'text-foreground';
-
-  return (
-    <View
-      className={cn(
-        'w-full overflow-hidden rounded-2xl border border-border/45 bg-card',
-        inline && 'flex-row',
-      )}
-    >
-      {/* Hero: Net Assets. The eye sits beside the pressable, not inside it,
-          so a screen reader reaches it as a button of its own. */}
-      <View
-        className={cn(
-          'relative',
-          // Halves: an exact half, since flex would share out the space after
-          // this cell's padding and leave it wider than the other half.
-          inline && (inline === 'halves' ? 'w-1/2 justify-center' : 'flex-1 justify-center'),
-        )}
-      >
-        <Pressable
-          onPress={
-            onPressNetAssets
-              ? () => {
-                  void triggerHaptic('selection');
-                  onPressNetAssets();
-                }
-              : undefined
-          }
-          disabled={!onPressNetAssets}
-          className="px-4 pt-3.5 pb-3 active:opacity-85"
-          accessibilityRole={onPressNetAssets ? 'button' : undefined}
-          accessibilityLabel={I18n.t('accounts.net_assets')}
-        >
-          <View className="flex-row items-center gap-1.5">
-            <Wallet size={12} color={netAccent} strokeWidth={2.4} />
-            <Text variant="label" className={cn('text-[10px]', netLabelClass)}>
-              {I18n.t('accounts.net_assets')}
-            </Text>
-            {onPressNetAssets ? (
-              <ChevronRight size={12} color={netAccent} strokeWidth={2.4} />
-            ) : null}
-          </View>
-          <View className="mt-1.5">
-            {renderValue(net, {
-              variant: 'monoLg',
-              textClassName: netValueClass,
-              iconColor: netAccent,
-            })}
-          </View>
-        </Pressable>
-        {onToggleHidden ? (
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onToggleHidden();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t(
-              hidden ? 'accounts.show_net_assets' : 'accounts.hide_net_assets',
-            )}
-            className="absolute right-3 top-2.5 h-7 w-7 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-          >
-            {hidden ? (
-              <EyeOff size={14} color={themeColors.text} strokeWidth={2.2} />
-            ) : (
-              <Eye size={14} color={themeColors.text} strokeWidth={2.2} />
-            )}
-          </Pressable>
-        ) : null}
-      </View>
-
-      {/* Divider */}
-      <View className={inline ? 'w-px bg-border/40' : 'h-px bg-border/40'} />
-
-      {/* Footer: Assets / Debt side-by-side */}
-      <View className={cn('flex-row', inline && (inline === 'halves' ? 'flex-1' : 'flex-[2]'))}>
-        <View className={cn('flex-1 px-4 py-2.5', inline && 'justify-center')}>
-          <View className="flex-row items-center gap-1.5">
-            <ArrowUpRight size={12} color={themeColors.success} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px] text-success">
-              {I18n.t('accounts.assets')}
-            </Text>
-          </View>
-          <View className="mt-1">
-            {renderValue(assets, {
-              variant: inline ? 'monoLg' : 'mono',
-              textClassName: 'text-success',
-              iconColor: themeColors.success,
-            })}
-          </View>
-        </View>
-        <View className="w-px bg-border/40" />
-        <View className={cn('flex-1 px-4 py-2.5', inline && 'justify-center')}>
-          <View className="flex-row items-center gap-1.5">
-            <ArrowDownRight size={12} color={themeColors.error} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px] text-destructive">
-              {I18n.t('accounts.debt')}
-            </Text>
-          </View>
-          <View className="mt-1">
-            {renderValue(debt, {
-              variant: inline ? 'monoLg' : 'mono',
-              textClassName: 'text-destructive',
-              iconColor: themeColors.error,
-            })}
-          </View>
-        </View>
-      </View>
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   rowTypePill: {
@@ -3578,7 +3411,6 @@ interface AccountsScreenProps {
   onOpenAddTransaction?: (accountId: string) => void;
   onOpenTransaction?: (transaction: TransactionWithRelations) => void;
   onOpenTransactionSplitBadge?: (transaction: TransactionWithRelations) => void;
-  onOpenSettings?: () => void;
   onOpenNetAssetsInsight?: () => void;
   onOpenAccountEditor?: (params?: {
     accountId?: string;
@@ -3589,8 +3421,6 @@ interface AccountsScreenProps {
   onOpenCreateGroup?: () => void;
   useNativeBackGesture?: boolean;
   safeAreaEdges?: Edge[];
-  /** Hides the overview title row + its inline settings/eye actions (the tab provides them). */
-  hideOverviewHeader?: boolean;
   /** The Investments tab: only those accounts, under what they come to. */
   investmentsOnly?: boolean;
   onUpdatePrices?: () => void;
@@ -3607,14 +3437,12 @@ export function AccountsScreen({
   onOpenAddTransaction,
   onOpenTransaction,
   onOpenTransactionSplitBadge,
-  onOpenSettings,
   onOpenNetAssetsInsight,
   onOpenAccountEditor,
   onOpenPayCreditCard,
   onOpenCreateGroup,
   useNativeBackGesture = false,
   safeAreaEdges = ['top'],
-  hideOverviewHeader = false,
   investmentsOnly = false,
   onUpdatePrices,
   onOpenInvestmentInsights,
@@ -3624,7 +3452,6 @@ export function AccountsScreen({
   const { contentWidth: windowWidth } = useDeviceLayout();
   // iPad and the open Duo: the overview lays its groups out in two columns.
   const overviewColumns = useWideTabColumns();
-  const { onFold = false } = useContentFrame();
   const accountRowThemeColors = useMemo(
     () => ({
       accent: themeColors.accent,
@@ -3679,6 +3506,7 @@ export function AccountsScreen({
   const monthCycle = monthCycleOf(settings);
   const { accountBalances, transactions } = useTransactions();
   const { checkLimit } = useProGate();
+  const investmentMoney = useInvestmentMoney();
 
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(accountId);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
@@ -3726,8 +3554,8 @@ export function AccountsScreen({
   // The overview follows the saved eye, shared with the assets page. An
   // account's detail has no eye and always shows its numbers.
   const hideAccountBalances = settings.hideAccountBalances && !selectedAccount;
-  // The Net Assets card's own eye masks just its totals; the page's eye masks
-  // everything, the card included.
+  // Holding the Net Assets figure masks just its totals; the eye masks
+  // everything, those included.
   const hideNetAssetsOnly = settings.hideNetAssets && !hideAccountBalances;
   const edgeSwipeBackHandler = useCallback(() => {
     if (addTransactionAccountId) {
@@ -3957,10 +3785,6 @@ export function AccountsScreen({
     [normalizedSelectedTransactionTotal, settings.currencySymbol],
   );
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
-  const balanceToggleLabel = hideAccountBalances
-    ? I18n.t('accounts.show_balances')
-    : I18n.t('accounts.hide_balances');
-
   const formatVisibleBalance = useCallback(
     (amount: number, currencyCode?: string) => {
       if (hideAccountBalances) return MASKED_BALANCE_VALUE;
@@ -4015,41 +3839,6 @@ export function AccountsScreen({
     },
     [formatVisibleBalance, hideAccountBalances, settings.displayMode],
   );
-  const renderSummaryValue = useCallback<AccountsSummaryRenderValue>(
-    (amount, options = {}) => {
-      if (!hideNetAssetsOnly) return renderVisibleBalanceNode(amount, options);
-      return (
-        <Text
-          variant={options.variant ?? 'caption'}
-          tone={options.tone ?? 'default'}
-          className={options.textClassName}
-        >
-          {MASKED_BALANCE_VALUE}
-        </Text>
-      );
-    },
-    [hideNetAssetsOnly, renderVisibleBalanceNode],
-  );
-
-  const renderBalanceToggleButton = useCallback(
-    () => (
-      <Button
-        size="icon"
-        variant="secondary"
-        className="h-10 w-10 rounded-full"
-        accessibilityLabel={balanceToggleLabel}
-        onPress={toggleHideAccountBalances}
-      >
-        {hideAccountBalances ? (
-          <ClayIcon name="ui/eye-off" size={24} flatSize={18} />
-        ) : (
-          <ClayIcon name="ui/eye" size={24} flatSize={18} />
-        )}
-      </Button>
-    ),
-    [balanceToggleLabel, hideAccountBalances, toggleHideAccountBalances],
-  );
-
   const handleToggleGroup = useCallback((cardId: string) => {
     void triggerHaptic('selection');
     setCollapsedGroupIds((prev) => {
@@ -4986,6 +4775,75 @@ export function AccountsScreen({
     />
   );
 
+  const netAssetsToggleLabel = String(
+    I18n.t(hideNetAssetsOnly ? 'accounts.show_net_assets' : 'accounts.hide_net_assets'),
+  );
+  const summaryValue = (amount: number) =>
+    hideNetAssetsOnly ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount);
+  const { gain, gainRatio } = investmentsOverview;
+  const overviewHeader = investmentsOnly ? (
+    <AssetsHeader
+      label={String(I18n.t('investments.total_value'))}
+      value={
+        hideAccountBalances
+          ? MASKED_BALANCE_VALUE
+          : investmentMoney.money(investmentsOverview.balance, investmentsOverview.currency)
+      }
+      timeValue={investmentMoney.inHours && !hideAccountBalances}
+      // With nothing bought yet there is nothing to look into.
+      onPress={
+        investmentsOverview.slices.some(({ kind }) => kind !== 'cash')
+          ? onOpenInvestmentInsights
+          : undefined
+      }
+      // Hidden balances hide whether they are up or down, too.
+      stats={
+        hideAccountBalances || (gain === 0 && gainRatio === null)
+          ? []
+          : [
+              {
+                icon: gain < 0 ? ArrowDownRight : ArrowUpRight,
+                text: formatGain(
+                  investmentMoney.money(gain, investmentsOverview.currency, true),
+                  gainRatio,
+                ),
+                tone: gain === 0 ? 'muted' : gain < 0 ? 'error' : 'success',
+              },
+            ]
+      }
+      {...balancesEye(hideAccountBalances, toggleHideAccountBalances)}
+    />
+  ) : (
+    <AssetsHeader
+      label={String(I18n.t('accounts.net_assets'))}
+      value={summaryValue(total)}
+      negative={total < 0}
+      timeValue={settings.displayMode === 'time' && !hideAccountBalances && !hideNetAssetsOnly}
+      onPress={onOpenNetAssetsInsight}
+      // Holding the figure masks just these totals, not the cards below.
+      onLongPress={hideAccountBalances ? undefined : toggleHideNetAssets}
+      longPressLabel={netAssetsToggleLabel}
+      stats={[
+        {
+          icon: ArrowUpRight,
+          text: summaryValue(assetsTotal),
+          tone: 'success',
+          accessibilityLabel: `${I18n.t('accounts.assets')}, ${summaryValue(assetsTotal)}`,
+        },
+        {
+          icon: ArrowDownRight,
+          text: summaryValue(debtTotal),
+          tone: 'error',
+          accessibilityLabel: `${I18n.t('accounts.debt')}, ${summaryValue(debtTotal)}`,
+        },
+      ]}
+      // While only the totals are masked, the eye brings those back.
+      {...(hideNetAssetsOnly
+        ? { hidden: true, onToggleHidden: toggleHideNetAssets, toggleLabel: netAssetsToggleLabel }
+        : balancesEye(hideAccountBalances, toggleHideAccountBalances))}
+    />
+  );
+
   const investmentsHeader =
     stackAccounts.length === 0 && archivedAccounts.length === 0 ? (
       <EmptyState
@@ -5001,7 +4859,7 @@ export function AccountsScreen({
       <View className="mb-6">
         <InvestmentSummary
           overview={investmentsOverview}
-          hideBalances={hideAccountBalances}
+          hideTotal
           onUpdatePrices={() => onUpdatePrices?.()}
           onOpenInsights={() => onOpenInvestmentInsights?.()}
         />
@@ -5075,48 +4933,7 @@ export function AccountsScreen({
         )
       ) : (
         <>
-          {investmentsOnly ? null : (
-            <MonthControlsHeader
-              title={I18n.t('accounts.title')}
-              monthLabel=""
-              onPrevMonth={() => {}}
-              onNextMonth={() => {}}
-              hideNavigation
-              hideTitleRow={hideOverviewHeader}
-              showAccent={false}
-              contentMaxWidth={overviewColumns.maxWidth}
-              actions={
-                hideOverviewHeader ? undefined : (
-                  <>
-                    {onOpenSettings ? (
-                      <Button
-                        size="icon"
-                        variant="secondary"
-                        haptic="selection"
-                        className="h-10 w-10 rounded-full"
-                        onPress={onOpenSettings}
-                      >
-                        <ClayIcon name="ui/settings" size={24} flatSize={18} />
-                      </Button>
-                    ) : null}
-                    {renderBalanceToggleButton()}
-                  </>
-                )
-              }
-            >
-              <AccountsSummaryBlock
-                assets={assetsTotal}
-                debt={debtTotal}
-                net={total}
-                themeColors={themeColors}
-                renderValue={renderSummaryValue}
-                onPressNetAssets={onOpenNetAssetsInsight}
-                hidden={hideNetAssetsOnly}
-                onToggleHidden={hideAccountBalances ? undefined : toggleHideNetAssets}
-                inline={overviewColumns.columns === 2 && (onFold ? 'halves' : true)}
-              />
-            </MonthControlsHeader>
-          )}
+          {overviewHeader}
           <AccountCardStack
             header={investmentsOnly ? investmentsHeader : undefined}
             accounts={stackAccounts}

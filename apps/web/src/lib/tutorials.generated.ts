@@ -169,7 +169,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-2",
           "title": "Accounts holds your money",
-          "body": "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides that figure when someone is looking over your shoulder."
+          "body": "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your balances when someone is looking over your shoulder."
         },
         {
           "image": "find-your-way-around-3",
@@ -773,7 +773,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "accounts-1",
           "title": "See where you stand",
-          "body": "The Accounts tab totals everything you own and everything you owe into one net figure. The eye on the card hides it."
+          "body": "The Accounts tab totals everything you own and everything you owe into one net figure. The eye under it hides your balances."
         },
         {
           "image": "accounts-2",

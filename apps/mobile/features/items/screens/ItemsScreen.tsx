@@ -15,7 +15,6 @@ import Sortable from 'react-native-sortables';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { useBottomNavScrollReporter } from '~/components/navigation/BottomNavMinimize';
-import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
   AddIconButton,
   ItemIcon,
@@ -28,6 +27,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -55,7 +55,6 @@ interface ItemsScreenProps {
   safeAreaEdges?: Edge[];
 }
 
-const NOOP = () => {};
 const ITEM_CARD_GAP = 10;
 
 // Lets the drag handle fill the card's full height (it's a flex child of the
@@ -239,65 +238,6 @@ function ItemCard({
   );
 }
 
-/**
- * Overview card matching the accounts summary: a hero figure (total value) over a
- * two-stat footer (cost per day + item count). The cost-per-day stat respects the
- * global money/time toggle.
- */
-function ItemsSummaryBlock({
-  totalValue,
-  dailyCostNode,
-  itemCount,
-  themeColors,
-}: {
-  totalValue: string;
-  dailyCostNode: React.ReactNode;
-  itemCount: number;
-  themeColors: ReturnType<typeof useThemeColors>;
-}) {
-  return (
-    <View className="w-full overflow-hidden rounded-2xl border border-border/45 bg-card">
-      <View className="px-4 pb-3 pt-3.5">
-        <View className="flex-row items-center gap-1.5">
-          <Wallet size={12} color={themeColors.primary} strokeWidth={2.4} />
-          <Text variant="label" className="text-[10px] text-primary">
-            {I18n.t('items.summary_total_value')}
-          </Text>
-        </View>
-        <Text variant="monoLg" className="mt-1.5">
-          {totalValue}
-        </Text>
-      </View>
-
-      <View className="h-px bg-border/40" />
-
-      <View className="flex-row">
-        <View className="flex-1 px-4 py-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <CalendarClock size={12} color={themeColors.textMuted} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px]" tone="muted">
-              {I18n.t('items.summary_daily_cost')}
-            </Text>
-          </View>
-          <View className="mt-1">{dailyCostNode}</View>
-        </View>
-        <View className="w-px bg-border/40" />
-        <View className="flex-1 px-4 py-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <Package size={12} color={themeColors.textMuted} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px]" tone="muted">
-              {I18n.t('items.summary_counts')}
-            </Text>
-          </View>
-          <Text variant="mono" className="mt-1">
-            {itemCount}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 export function ItemsScreen({
   onBack,
   onOpenItem,
@@ -344,14 +284,21 @@ export function ItemsScreen({
   }, [items, rateTable, settings.currencyCode]);
 
   const showTime = settings.displayMode === 'time' && summary.hasWage;
-  const dailyCostNode = showTime ? (
-    <TimeValueInline
-      value={formatHours(summary.dailyWork, settings)}
-      variant="mono"
-      iconColor={themeColors.primary}
+  const dailyCost = showTime
+    ? formatHours(summary.dailyWork, settings)
+    : formatMoney(summary.dailyCost, settings.currencyCode, settings);
+  const header = (
+    <AssetsHeader
+      label={String(I18n.t('items.summary_total_value'))}
+      value={formatMoney(summary.totalValue, settings.currencyCode, settings)}
+      stats={[
+        {
+          icon: showTime ? Clock : CalendarClock,
+          text: `${dailyCost} ${I18n.t('items.per_day')}`,
+        },
+        { icon: Package, text: `${I18n.t('items.summary_counts')} ${items.length}` },
+      ]}
     />
-  ) : (
-    <Text variant="mono">{formatMoney(summary.dailyCost, settings.currencyCode, settings)}</Text>
   );
 
   return (
@@ -369,6 +316,8 @@ export function ItemsScreen({
         </View>
       ) : null}
 
+      {embedded || items.length > 0 ? header : null}
+
       {items.length === 0 ? (
         <EmptyState
           title={I18n.t('items.empty_title')}
@@ -378,25 +327,6 @@ export function ItemsScreen({
         />
       ) : (
         <>
-          {/* Same pinned-overview structure as the accounts page so the cards
-              line up pixel-for-pixel when switching tabs. */}
-          <MonthControlsHeader
-            title=""
-            monthLabel=""
-            onPrevMonth={NOOP}
-            onNextMonth={NOOP}
-            hideTitleRow
-            hideNavigation
-            showAccent={false}
-            contentMaxWidth={wideColumns.maxWidth}
-          >
-            <ItemsSummaryBlock
-              totalValue={formatMoney(summary.totalValue, settings.currencyCode, settings)}
-              dailyCostNode={dailyCostNode}
-              itemCount={items.length}
-              themeColors={themeColors}
-            />
-          </MonthControlsHeader>
           <Animated.ScrollView
             ref={listScrollRef}
             className="flex-1"

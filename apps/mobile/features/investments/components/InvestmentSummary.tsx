@@ -15,15 +15,21 @@ import { cn } from '~/utils';
 
 const MASKED = '••••';
 
-/** What investments come to: one portfolio's, or everything on the Investments tab. */
+/**
+ * What investments come to: one portfolio's, or everything on the Investments
+ * tab, whose header already has the total.
+ */
 export function InvestmentSummary({
   overview,
   hideBalances = false,
+  hideTotal = false,
   onUpdatePrices,
   onOpenInsights,
 }: {
   overview: InvestmentOverview;
   hideBalances?: boolean;
+  /** Leaves out the total, for a page that shows it itself. */
+  hideTotal?: boolean;
   onUpdatePrices: () => void;
   onOpenInsights: () => void;
 }) {
@@ -33,6 +39,9 @@ export function InvestmentSummary({
   const { currency, balance, invested, gain, gainRatio, slices } = overview;
   const money = (amount: number, showSign = false) =>
     hideBalances ? MASKED : investmentMoney.money(amount, currency, showSign);
+  // Hidden balances hide whether they are up or down, too.
+  const showFigures = !hideBalances && (gain !== 0 || gainRatio !== null);
+  if (hideTotal && !showFigures && slices.length === 0) return null;
   return (
     <View className="overflow-hidden rounded-[24px] border border-border/40 bg-card">
       <Pressable
@@ -46,21 +55,24 @@ export function InvestmentSummary({
         accessibilityHint={opens ? String(I18n.t('nav.tab_insights')) : undefined}
         className="p-5 active:bg-secondary/30"
       >
-        <View className="flex-row items-center justify-between">
-          <Text variant="label" tone="muted">
-            {I18n.t('investments.total_value')}
-          </Text>
-          {opens ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
-        </View>
-        <View className="mt-1 flex-row items-center gap-2.5">
-          <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
-            {money(balance)}
-          </Text>
-          {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
-        </View>
-        {/* Hidden balances hide whether they are up or down, too. */}
-        {hideBalances || (gain === 0 && gainRatio === null) ? null : (
-          <View className="mt-4 flex-row border-t border-border/40 pt-4">
+        {hideTotal ? null : (
+          <>
+            <View className="flex-row items-center justify-between">
+              <Text variant="label" tone="muted">
+                {I18n.t('investments.total_value')}
+              </Text>
+              {opens ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
+            </View>
+            <View className="mt-1 flex-row items-center gap-2.5">
+              <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
+                {money(balance)}
+              </Text>
+              {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
+            </View>
+          </>
+        )}
+        {showFigures ? (
+          <View className={cn('flex-row', !hideTotal && 'mt-4 border-t border-border/40 pt-4')}>
             <Figure label={String(I18n.t('investments.invested'))} value={money(invested)} />
             <View className="mx-4 w-px bg-border/40" />
             <Figure
@@ -69,9 +81,9 @@ export function InvestmentSummary({
               tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
             />
           </View>
-        )}
+        ) : null}
         {slices.length > 0 ? (
-          <View className="mt-5">
+          <View className={hideTotal && !showFigures ? undefined : 'mt-5'}>
             <AllocationBar slices={slices} />
           </View>
         ) : null}
