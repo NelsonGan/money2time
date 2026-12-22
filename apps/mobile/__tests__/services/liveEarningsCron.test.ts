@@ -1,4 +1,7 @@
-import { invalidateProviderToken } from '../../../cloudflare/workers/live-earnings/src/apns';
+import {
+  APNS_TIMEOUT_MS,
+  invalidateProviderToken,
+} from '../../../cloudflare/workers/live-earnings/src/apns';
 import {
   CRON_BATCH_SIZE,
   MAX_PUSHES_PER_WINDOW,
@@ -228,6 +231,56 @@ describe('live-earnings push window', () => {
     expect(String(del?.args[1])).toBe('[]');
     expect(warn).toHaveBeenCalled();
   });
+
+  it('loses one push, not the window, when the connection to Apple drops', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { store, statements } = fakeStore([
+      row({ push_token: 'aaaa' }),
+      row({ push_token: 'bbbb' }),
+    ]);
+    const sent = stubApns();
+    const answer = global.fetch;
+    let dropped = false;
+    global.fetch = jest.fn(async (...args: Parameters<typeof fetch>) => {
+      if (!dropped && String(args[0]).endsWith('aaaa')) {
+        dropped = true;
+        throw new TypeError('Network connection lost.');
+      }
+      return answer(...args);
+    }) as unknown as typeof fetch;
+    await runWindow(store, credentials());
+
+    // The other card gets every push, and this one is back on the next tick.
+    expect(sent.filter((s) => s.token === 'bbbb')).toHaveLength(TICKS_PER_WINDOW);
+    expect(sent.filter((s) => s.token === 'aaaa')).toHaveLength(TICKS_PER_WINDOW - 1);
+    // The window still records what it sent, and drops nobody.
+    expect(statements.filter((s) => s.sql.startsWith('UPDATE'))).toHaveLength(2);
+    const del = statements.find((s) => s.sql.includes('DELETE FROM live_activity_sessions'));
+    expect(String(del?.args[1])).toBe('[]');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Network connection lost.'));
+  });
+
+  it('gives up on a connection that hangs instead of holding every card', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    const limits = jest.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(5));
+    const { store } = fakeStore([row({ push_token: 'aaaa' }), row({ push_token: 'bbbb' })]);
+    const sent = stubApns();
+    const answer = global.fetch;
+    global.fetch = jest.fn((...args: Parameters<typeof fetch>) => {
+      if (!String(args[0]).endsWith('aaaa')) return answer(...args);
+      // Never answers: only the caller's own time limit ends it.
+      return new Promise<Response>((_, reject) => {
+        const signal = args[1]?.signal;
+        signal?.addEventListener('abort', () => reject(signal.reason));
+      });
+    }) as unknown as typeof fetch;
+    await runWindow(store, credentials());
+
+    expect(sent.filter((s) => s.token === 'bbbb')).toHaveLength(TICKS_PER_WINDOW);
+    expect(limits).toHaveBeenCalledWith(APNS_TIMEOUT_MS);
+    expect(warn).toHaveBeenCalled();
+  }, 2_000);
 
   it('writes to D1 once per session, not once per tick', async () => {
     const { store, statements } = fakeStore([row()]);
