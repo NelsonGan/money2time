@@ -27,7 +27,9 @@ import {
 import { parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { priceCurrencies } from '~/features/investments/lib/priceCurrency';
 import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
+import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
+import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -47,21 +49,27 @@ const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
 interface InvestmentEditorScreenProps {
   /** Adding: the account it goes in, and what was picked or typed. */
   accountId?: string;
+  /** Adding with no `accountId`: it is an account of its own, in this group. */
+  accountGroup?: string | null;
   assetId?: string;
   name?: string;
   /** Editing: the holding whose details change. */
   holdingId?: string;
   onClose: () => void;
+  /** Leaves once an investment has been added; `onClose` when left out. */
+  onAdded?: (holdingId: string) => void;
   onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
 }
 
 export function InvestmentEditorScreen(props: InvestmentEditorScreenProps) {
   const { accounts, investmentHoldings, isLoading } = useApp();
   const holding = investmentHoldings.find((item) => item.id === props.holdingId) ?? null;
-  const account = accounts.find((item) => item.id === (holding?.accountId ?? props.accountId));
-  const missing = !account || (props.holdingId !== undefined && !holding);
+  const accountId = holding?.accountId ?? props.accountId;
+  const account = accounts.find((item) => item.id === accountId) ?? null;
+  const missing =
+    (accountId !== undefined && !account) || (props.holdingId !== undefined && !holding);
   useDismissWhenMissing(missing && !isLoading, props.onClose);
-  if (!account || missing) return null;
+  if (missing) return null;
   return <EditorForm {...props} account={account} holding={holding} />;
 }
 
@@ -69,17 +77,30 @@ export function InvestmentEditorScreen(props: InvestmentEditorScreenProps) {
 function EditorForm({
   assetId,
   name: typedName,
+  accountGroup = null,
   account,
   holding,
   onClose,
+  onAdded,
   onOpenLogoPicker,
-}: InvestmentEditorScreenProps & { account: Account; holding: InvestmentHolding | null }) {
-  const { settings, fxCurrencies, rateTable, addInvestment, updateInvestment, deleteInvestment } =
-    useApp();
+}: InvestmentEditorScreenProps & { account: Account | null; holding: InvestmentHolding | null }) {
+  const {
+    accounts,
+    settings,
+    fxCurrencies,
+    rateTable,
+    addInvestment,
+    updateInvestment,
+    deleteInvestment,
+  } = useApp();
+  const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
   const form = useFormValidation();
   const asset = useMemo(() => INVESTMENT_ASSETS.find((item) => item.id === assetId), [assetId]);
   const start = holding ?? asset;
+
+  // An account of its own is kept in the user's currency.
+  const accountCurrency = account?.currency ?? settings.currencyCode;
 
   const [name, setName] = useState(start?.name ?? typedName ?? '');
   const [symbol, setSymbol] = useState(start?.symbol ?? '');
@@ -90,8 +111,8 @@ function EditorForm({
   );
   const [currency, setCurrency] = useState(() => {
     // The market's own currency, unless there is no rate to bring it home with.
-    const usual = asset?.currency ?? account.currency;
-    return resolveRate(usual, account.currency, rateTable) === null ? account.currency : usual;
+    const usual = asset?.currency ?? accountCurrency;
+    return resolveRate(usual, accountCurrency, rateTable) === null ? accountCurrency : usual;
   });
   const [quantity, setQuantity] = useState('');
   const [cost, setCost] = useState('');
@@ -148,18 +169,21 @@ function EditorForm({
       return;
     }
     if (typedWorth === null || typedCost === null) return;
+    if (!account && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
     // Tracked by its worth, it holds the money put in, then what that came to.
     const trade = byValue
       ? { quantity: typedCost, price: 1 }
       : { quantity: typedQuantity ?? 0, price: typedCost };
-    addInvestment(
-      { ...details, accountId: account.id, unit, currency },
+    const id = addInvestment(
+      { ...details, unit, currency },
+      account ? { accountId: account.id } : { accountId: null, accountGroup },
       { ...trade, type: 'buy', date, fee: 0, currency, moneyAccountId },
       // A purchase made today at today's price already says what it is worth.
       typedWorth === typedCost && date === dayKeyFromDateLocal(new Date()) ? null : typedWorth,
     );
     void triggerHaptic('success');
-    onClose();
+    if (onAdded) onAdded(id);
+    else onClose();
   };
 
   const handleDelete = () => {
@@ -377,11 +401,11 @@ function EditorForm({
           setShowCurrencyPicker(false);
         }}
         selectedCode={currency}
-        restrictToCodes={priceCurrencies(account.currency, rateTable)}
+        restrictToCodes={priceCurrencies(accountCurrency, rateTable)}
         pinnedCodes={[
           ...new Set([
             ...(asset?.currency ? [asset.currency] : []),
-            account.currency,
+            accountCurrency,
             settings.currencyCode,
             ...fxCurrencies,
           ]),

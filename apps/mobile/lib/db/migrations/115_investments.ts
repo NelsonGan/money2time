@@ -3,7 +3,9 @@ import type { DbMigration } from './types';
 // Investment accounts (accounts.type = 'investment'). The account row and its
 // ordinary transactions keep the uninvested cash; what it owns is here:
 // - investment_holdings: one thing owned (a stock, a coin, gold), a ledger's
-//   root row, priced in its own currency.
+//   root row, priced in its own currency. `solo` marks one that is its account
+//   rather than one of several in it: gold or EPF kept as an account of its own.
+//   It goes by the account's name and logo.
 // - investment_entries: a holding's dated history. 'buy' and 'sell' move units,
 //   'price' records what one unit was worth that day (or the whole holding,
 //   for one tracked by its worth: unit 'value'). Units, cost, gain and
@@ -29,6 +31,7 @@ const migration115Investments: DbMigration = {
         logo_id TEXT,
         unit TEXT NOT NULL,
         currency TEXT NOT NULL,
+        solo INTEGER NOT NULL DEFAULT 0,
         sort_order INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,

@@ -8,6 +8,7 @@ import {
   type InvestmentTotals,
   investmentTotals,
 } from '~/features/investments/lib/investmentMath';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import type { Account, InvestmentEntry, InvestmentHolding } from '~/types';
 import { convert } from '~/utils/currency';
 
@@ -25,6 +26,8 @@ export interface InvestmentAccountView {
   account: Account;
   /** Most valuable first. */
   holdings: HoldingView[];
+  /** The account is one investment on its own, not a broker holding several. */
+  solo: boolean;
   totals: InvestmentTotals;
   cash: number;
   /** Cash and holdings together. */
@@ -66,6 +69,7 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
       views.set(account.id, {
         account,
         holdings,
+        solo: soloHoldingOf(account.id, investmentHoldings) !== null,
         totals: investmentTotals(account, investmentHoldings, entriesByHolding, toCurrency),
         cash: balance?.cash ?? 0,
         balance: balance?.balance ?? 0,

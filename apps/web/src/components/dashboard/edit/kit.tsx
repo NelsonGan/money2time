@@ -729,7 +729,11 @@ export function accountSections(model: Model, keep?: (string | null | undefined)
   return sections;
 }
 
-/** The app's account picker: grouped tiles with balances, an eye to hide them. */
+/**
+ * The app's account picker: grouped tiles with balances, an eye to hide them.
+ * An investment on its own is left out, as in the app: money goes into it
+ * through its own page there, which says what it bought.
+ */
 export function AccountPickerSheet({
   value,
   onChange,
@@ -752,7 +756,7 @@ export function AccountPickerSheet({
   const sections = useMemo(
     () =>
       accountSections(model, [value])
-        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => !filter || filter(account) || account.id === value) }))
+        .map((section) => ({ ...section, accounts: section.accounts.filter((account) => (!account.investment?.solo && (!filter || filter(account))) || account.id === value) }))
         .filter((section) => section.accounts.length),
     [model, value, filter],
   );

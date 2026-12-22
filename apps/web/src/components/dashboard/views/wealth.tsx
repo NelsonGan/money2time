@@ -358,10 +358,12 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
             </li>
           );
         })}
-        <li className="flex items-center justify-between gap-3 py-3 text-[14px] font-bold text-foreground">
-          {t("cash")}
-          <span className="tabular font-extrabold">{money(investment.cash)}</span>
-        </li>
+        {investment.solo && investment.cash === 0 ? null : (
+          <li className="flex items-center justify-between gap-3 py-3 text-[14px] font-bold text-foreground">
+            {t("cash")}
+            <span className="tabular font-extrabold">{money(investment.cash)}</span>
+          </li>
+        )}
       </ul>
     </Card>
   );

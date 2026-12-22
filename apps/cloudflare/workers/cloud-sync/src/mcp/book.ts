@@ -372,7 +372,11 @@ export async function loadBook(
         imply(row.currency, num(row.to_amount) / amount, day);
     }
   }
-  const holdings = readHoldings(parse(holdingRows).filter(inLedger), parse(holdingEntryRows));
+  const holdings = readHoldings(
+    parse(holdingRows).filter(inLedger),
+    parse(holdingEntryRows),
+    new Map(accounts.map((account) => [account.id, account.name])),
+  );
   const foreign = new Set(
     [...accounts, ...holdings].map((a) => a.currency).filter((c) => c !== currency),
   );

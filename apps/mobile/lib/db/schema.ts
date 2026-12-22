@@ -865,6 +865,8 @@ export const investmentHoldingsTable = sqliteTable('investment_holdings', {
   unit: text('unit').notNull(),
   // The currency it is priced in, which need not be the account's.
   currency: text('currency').notNull(),
+  // It is its account, rather than one of several in it.
+  solo: integer('solo', { mode: 'boolean' }).notNull().default(false),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

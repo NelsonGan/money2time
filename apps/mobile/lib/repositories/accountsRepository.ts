@@ -17,7 +17,11 @@ import { computeAccountBalance } from '~/utils/accountBalances';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
-import { investmentsRepository } from './investmentsRepository';
+import {
+  type InvestmentHoldingInput,
+  type InvestmentOpening,
+  investmentsRepository,
+} from './investmentsRepository';
 import { serializeLoanRateChanges, toAccount } from './mappers';
 import { forgetDeletedTradeTransfers } from './tradeTransfers';
 
@@ -140,6 +144,27 @@ class AccountsRepository {
       .run();
 
     return id;
+  }
+
+  /**
+   * Adds an investment that is an account of its own, with nothing else in it.
+   * `opening` is told the account, for the transfer that pays for it.
+   */
+  createSoloInvestment(
+    account: CreateAccountInput,
+    holding: Omit<InvestmentHoldingInput, 'accountId'>,
+    opening: (accountId: string) => InvestmentOpening,
+  ): string {
+    let holdingId = '';
+    getSQLite().withTransactionSync(() => {
+      const accountId = this.create(account);
+      holdingId = investmentsRepository.insertHolding(
+        { ...holding, accountId },
+        true,
+        opening(accountId),
+      );
+    });
+    return holdingId;
   }
 
   update(id: string, input: Partial<CreateAccountInput>) {

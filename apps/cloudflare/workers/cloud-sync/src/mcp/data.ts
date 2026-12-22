@@ -187,7 +187,7 @@ const guidance: Partial<Record<Table, string>> = {
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   investment_holdings:
-    'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries.',
+    'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account.',
   investment_entries:
     'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked.',
   recurring_rules:

@@ -12,6 +12,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { CashRow } from '~/features/investments/components/CashRow';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { PriceChart } from '~/features/investments/components/PriceChart';
@@ -37,6 +38,8 @@ interface InvestmentDetailScreenProps {
   onOpenEntry: (type: InvestmentEntryType, entryId?: string) => void;
   /** Fill in what it was worth on earlier days. */
   onAddPastPrices: () => void;
+  /** The account's own transactions, for one that is its own account and was sent money. */
+  onOpenCash: (accountId: string) => void;
 }
 
 /** One holding: its worth, how its price moved, and every buy, sale and price. */
@@ -46,6 +49,7 @@ export function InvestmentDetailScreen({
   onEdit,
   onOpenEntry,
   onAddPastPrices,
+  onOpenCash,
 }: InvestmentDetailScreenProps) {
   const { settings, currentMonthWage, isLoading } = useApp();
   const themeColors = useThemeColors();
@@ -68,7 +72,7 @@ export function InvestmentDetailScreen({
   if (!found) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
   const {
-    view: { account },
+    view: { account, solo, cash },
     item,
   } = found;
   const { holding, position } = item;
@@ -233,6 +237,15 @@ export function InvestmentDetailScreen({
             {I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')}
           </Text>
         </Button>
+
+        {/* Its account's balance counts this money, so it has to show here. */}
+        {solo && cash !== 0 ? (
+          <CashRow
+            amount={money(cash, account.currency)}
+            negative={cash < 0}
+            onPress={() => onOpenCash(account.id)}
+          />
+        ) : null}
 
         <View className="mb-2 mt-6 min-h-9 flex-row items-center justify-between gap-3 px-1">
           <Text variant="label" tone="muted">

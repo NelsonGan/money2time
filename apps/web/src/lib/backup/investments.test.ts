@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { holdingPosition, holdingsByAccount, investmentTotals } from "./investments.ts";
+import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals } from "./investments.ts";
 import type { InvestmentEntryRow } from "./types.ts";
 
 let seq = 0;
@@ -55,4 +55,16 @@ test("something tracked by its worth keeps the worth typed for a day", () => {
   );
   // The deposit behind it deleted since, a worth has nothing left to be of.
   assert.equal(holdingPosition({ unit: "value" }, entries.slice(1, 2)).value, 0);
+});
+
+test("an investment on its own goes by its account's name; a broker's holdings keep theirs", () => {
+  const row = (id: string, solo: number) => ({ id, account_id: "a", kind: "metal", name: "Gold", unit: "gram", currency: "MYR", solo });
+  const account = { name: "Grandma's bars", logo_id: "metal/gold" };
+  const own = accountHoldings(account, holdingsByAccount([row("g", 1)], []).get("a")!);
+  assert.equal(own.solo, true);
+  assert.deepEqual([own.holdings[0].name, own.holdings[0].logoId], ["Grandma's bars", "metal/gold"]);
+  const broker = accountHoldings(account, holdingsByAccount([row("g", 1), row("s", 0)], []).get("a")!);
+  assert.equal(broker.solo, false);
+  assert.equal(broker.holdings[0].name, "Gold");
+  assert.equal(accountHoldings(account, []).solo, false);
 });

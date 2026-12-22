@@ -3,7 +3,11 @@ import './global.css';
 // OS may invoke it before any React component renders.
 import './services/autoBackupTaskRegistration';
 
-import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import {
+  CommonActions,
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
@@ -116,6 +120,7 @@ import { InsightsDrilldownScreen, InsightsScreen } from '~/features/insights/scr
 import { useCanStartInstalmentPlan } from '~/features/instalments/hooks/useCanStartInstalmentPlan';
 import { InstalmentPlanScreen } from '~/features/instalments/screens/InstalmentPlanScreen';
 import { InstalmentPlansScreen } from '~/features/instalments/screens/InstalmentPlansScreen';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import {
   AddInvestmentScreen,
   InvestmentAccountScreen,
@@ -543,6 +548,7 @@ function MainShellScreen({
     items,
     budgetTemplates,
     accounts,
+    investmentHoldings,
     accountGroups,
     updateQuickEntryPrefs,
     toggleHideAccountBalances,
@@ -922,11 +928,14 @@ function MainShellScreen({
   const openAccountDetail = useCallback(
     (accountId: string) => {
       const account = accounts.find((item) => item.id === accountId);
-      navigation.navigate(account?.type === 'investment' ? 'InvestmentAccount' : 'AccountDetail', {
-        accountId,
-      });
+      // An investment on its own opens as what it is; a broker lists what it holds.
+      const solo = soloHoldingOf(accountId, investmentHoldings);
+      if (solo) navigation.navigate('InvestmentDetail', { holdingId: solo.id });
+      else if (account?.type === 'investment')
+        navigation.navigate('InvestmentAccount', { accountId });
+      else navigation.navigate('AccountDetail', { accountId });
     },
-    [accounts, navigation],
+    [accounts, investmentHoldings, navigation],
   );
   const openGoalDetail = useCallback(
     (accountId: string) => {
@@ -2236,13 +2245,13 @@ function InvestmentAccountRouteScreen({
 }
 
 function AddInvestmentRouteScreen({ route, navigation }: RootStackRouteProps<'AddInvestment'>) {
-  const { accountId } = route.params;
+  const { params } = route;
   return (
     <AddInvestmentScreen
-      accountId={accountId}
+      accountId={'accountId' in params ? params.accountId : undefined}
       onClose={() => navigation.goBack()}
       // Replaces the list, so saving lands back on the account.
-      onPick={(choice) => navigation.replace('InvestmentEditor', { accountId, ...choice })}
+      onPick={(choice) => navigation.replace('InvestmentEditor', { ...params, ...choice })}
     />
   );
 }
@@ -2255,6 +2264,20 @@ function InvestmentEditorRouteScreen({
     <InvestmentEditorScreen
       {...route.params}
       onClose={() => navigation.goBack()}
+      onAdded={(holdingId) => {
+        if (!('accountGroup' in route.params)) {
+          navigation.goBack();
+          return;
+        }
+        // An account of its own opens, in place of the new-account form behind this.
+        navigation.dispatch((state) => {
+          const routes = [
+            ...state.routes.slice(0, -1).filter(({ name }) => name !== 'AccountEditor'),
+            { name: 'InvestmentDetail', params: { holdingId } },
+          ];
+          return CommonActions.reset({ ...state, routes, index: routes.length - 1 });
+        });
+      }}
       onOpenLogoPicker={(session) => {
         setPendingAccountLogoPicker(session);
         navigation.navigate('AccountLogoPicker');
@@ -2277,6 +2300,7 @@ function InvestmentDetailRouteScreen({
         navigation.navigate('InvestmentEntry', { holdingId, type, entryId })
       }
       onAddPastPrices={() => navigation.navigate('PastPrices', { holdingId })}
+      onOpenCash={(accountId) => navigation.navigate('AccountDetail', { accountId })}
     />
   );
 }
@@ -2517,6 +2541,7 @@ function AccountEditorRouteScreen({ route, navigation }: RootStackRouteProps<'Ac
         if (type === 'investment') navigation.replace('InvestmentAccount', { accountId });
         else navigation.goBack();
       }}
+      onAddSoloInvestment={(accountGroup) => navigation.navigate('AddInvestment', { accountGroup })}
       onOpenMultiCurrency={() => navigation.navigate('SettingsMultiCurrency')}
       onOpenLogoPicker={(session) => {
         setPendingAccountLogoPicker(session);

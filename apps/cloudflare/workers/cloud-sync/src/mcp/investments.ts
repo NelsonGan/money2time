@@ -20,8 +20,15 @@ const UNIT_EPSILON = 1e-9;
 const num = (value: unknown) => Number(value) || 0;
 const day = (entry: Raw) => String(entry.date ?? '').slice(0, 10);
 
-/** Live holdings with their entries, oldest first; a price saved with a trade comes after it. */
-export function readHoldings(holdings: Raw[], entries: Raw[]): InvestmentHolding[] {
+/**
+ * Live holdings with their entries, oldest first; a price saved with a trade
+ * comes after it. One that is its account goes by the account's name.
+ */
+export function readHoldings(
+  holdings: Raw[],
+  entries: Raw[],
+  accountNames: ReadonlyMap<string, string>,
+): InvestmentHolding[] {
   const rank = (entry: Raw) => (entry.type === 'buy' || entry.type === 'sell' ? 0 : 1);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...entries].sort(
@@ -40,7 +47,7 @@ export function readHoldings(holdings: Raw[], entries: Raw[]): InvestmentHolding
   return holdings.map((row) => ({
     id: String(row.id),
     accountId: String(row.account_id),
-    name: String(row.name ?? ''),
+    name: (row.solo ? accountNames.get(String(row.account_id)) : null) ?? String(row.name ?? ''),
     symbol: typeof row.symbol === 'string' ? row.symbol : null,
     kind: String(row.kind ?? 'other'),
     unit: String(row.unit ?? 'unit'),

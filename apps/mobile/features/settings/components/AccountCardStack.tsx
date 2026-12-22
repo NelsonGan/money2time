@@ -756,12 +756,20 @@ function StackCard({
         {/* Peek row */}
         <View style={[styles.peekRow, { height: peekHeight }]}>
           <View style={styles.iconBadge}>
-            <AccountLogo
-              logoId={account.logoId}
-              type={account.type}
-              goalEmoji={account.goalEmoji}
-              size={34}
-            />
+            {investment?.solo ? (
+              <InvestmentLogo
+                logoId={account.logoId ?? null}
+                kind={investment.holdings[0]!.holding.kind}
+                size={34}
+              />
+            ) : (
+              <AccountLogo
+                logoId={account.logoId}
+                type={account.type}
+                goalEmoji={account.goalEmoji}
+                size={34}
+              />
+            )}
           </View>
           <View style={styles.peekNameCol}>
             <Text
@@ -1116,13 +1124,18 @@ function StackCard({
 
               {investment && investmentGain ? (
                 <View style={[styles.loanBlock, styles.loanBlockSpacing]}>
-                  <AllocationBar
-                    slices={allocationOf(
-                      heldInvestments.map(({ holding, value }) => ({ kind: holding.kind, value })),
-                      investment.cash,
-                    )}
-                    legend={false}
-                  />
+                  {investment.solo ? null : (
+                    <AllocationBar
+                      slices={allocationOf(
+                        heldInvestments.map(({ holding, value }) => ({
+                          kind: holding.kind,
+                          value,
+                        })),
+                        investment.cash,
+                      )}
+                      legend={false}
+                    />
+                  )}
                   <View style={styles.loanRow}>
                     {(
                       [
@@ -1175,7 +1188,11 @@ function StackCard({
                 >
                   <Text variant="bodyStrong" style={{ color: palette.accent, fontSize: 13 }}>
                     {I18n.t(
-                      investment ? 'investments.view_holdings' : 'accounts.view_transactions',
+                      !investment
+                        ? 'accounts.view_transactions'
+                        : investment.solo
+                          ? 'investments.view_investment'
+                          : 'investments.view_holdings',
                     )}
                   </Text>
                 </Pressable>

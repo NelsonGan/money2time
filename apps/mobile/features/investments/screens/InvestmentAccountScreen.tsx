@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil, Plus } from 'lucide-react-native';
+import { Pencil, Plus } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import {
   Button,
-  CategoryEmoji,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
@@ -15,6 +14,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
+import { CashRow } from '~/features/investments/components/CashRow';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import {
@@ -180,25 +180,7 @@ export function InvestmentAccountScreen({
           </Section>
         ) : null}
 
-        <Pressable
-          onPress={() => {
-            void triggerHaptic('selection');
-            onOpenCash();
-          }}
-          accessibilityRole="button"
-          className="mt-4 flex-row items-center gap-3 rounded-[20px] border border-border/40 bg-card px-4 py-3.5 active:opacity-80"
-        >
-          <View className="h-10 w-10 items-center justify-center">
-            <CategoryEmoji icon="cash" size={32} />
-          </View>
-          <Text variant="bodyStrong" className="flex-1">
-            {I18n.t('investments.cash')}
-          </Text>
-          <Text variant="mono" className={cash < 0 ? 'text-destructive' : undefined}>
-            {money(cash)}
-          </Text>
-          <ChevronRight size={16} color={themeColors.textMuted} />
-        </Pressable>
+        <CashRow amount={money(cash)} negative={cash < 0} onPress={onOpenCash} />
 
         {sold.length > 0 ? (
           <Section title={String(I18n.t('investments.sold'))}>{sold.map(renderHolding)}</Section>

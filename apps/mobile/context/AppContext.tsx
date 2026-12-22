@@ -136,6 +136,7 @@ import {
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
 import { groupEntriesByHolding, investmentTotals } from '~/features/investments/lib/investmentMath';
+import { soloHoldingOf, withAccountNames } from '~/features/investments/lib/soloInvestments';
 import {
   type InvestmentTradeDraft,
   planTradeMoney,
@@ -865,11 +866,13 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   investmentHoldings: InvestmentHolding[];
   investmentEntries: InvestmentEntry[];
   /**
-   * Add a holding with what is owned of it. `priceNow` is what a unit is worth
-   * today, null when that is what it cost.
+   * Add a holding with what is owned of it, to an account or (`accountId` null)
+   * as an account of its own. `priceNow` is what a unit is worth today, null
+   * when that is what it cost.
    */
   addInvestment: (
-    holding: InvestmentHoldingInput,
+    holding: Omit<InvestmentHoldingInput, 'accountId'>,
+    into: { accountId: string } | { accountId: null; accountGroup: string | null },
     trade: InvestmentTradeDraft,
     priceNow: number | null,
   ) => string;
@@ -2153,7 +2156,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
   const taxClaims = useStableData(taxClaimsState);
   const [investmentHoldingsState, setInvestmentHoldings] = useState<InvestmentHolding[]>([]);
-  const investmentHoldings = useStableData(investmentHoldingsState);
+  const holdingRows = useStableData(investmentHoldingsState);
+  const investmentHoldings = useMemo(
+    () => withAccountNames(holdingRows, accounts),
+    [accounts, holdingRows],
+  );
   const [investmentEntriesState, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
   const investmentEntries = useStableData(investmentEntriesState);
   const investmentEntriesRef = useRef<InvestmentEntry[]>(investmentEntries);
@@ -3109,10 +3116,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    */
   const buildInvestmentTrade = useCallback(
     (
-      holding: Pick<InvestmentHolding, 'accountId' | 'name' | 'unit' | 'currency'>,
+      holding: Pick<InvestmentHolding, 'name' | 'unit' | 'currency'>,
+      account: Pick<Account, 'id' | 'currency'> | undefined,
       draft: InvestmentTradeDraft,
     ): InvestmentTradeInput => {
-      const account = accounts.find((a) => a.id === holding.accountId);
       if (!account) throw new Error('Investment account not found');
       const figures = tradeInHoldingCurrency(draft, holding, rateTableRef.current);
       if (!figures) throw new Error('No rate for the typed currency');
@@ -3143,35 +3150,68 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addInvestment = useCallback<AppContextValue['addInvestment']>(
-    (holding, draft, priceNow) => {
-      const trade = buildInvestmentTrade(holding, draft);
+    (holding, into, draft, priceNow) => {
+      const openingIn = (account: Pick<Account, 'id' | 'currency'> | undefined) => ({
+        trade: buildInvestmentTrade(holding, account, draft),
+        price: priceNow,
+        priceDate: dayKeyFromDateLocal(new Date()),
+      });
+      const solo = into.accountId === null;
       const id = runMutation(
-        () =>
-          investmentsRepository.createHolding(holding, {
-            trade,
-            price: priceNow,
-            priceDate: dayKeyFromDateLocal(new Date()),
-          }),
+        () => {
+          if (into.accountId !== null) {
+            const { accountId } = into;
+            return investmentsRepository.createHolding(
+              { ...holding, accountId },
+              openingIn(accounts.find((a) => a.id === accountId)),
+            );
+          }
+          const currency = reportingCurrencyRef.current;
+          return accountsRepository.createSoloInvestment(
+            {
+              name: holding.name,
+              type: 'investment',
+              logoId: holding.logoId,
+              accountGroup: into.accountGroup,
+              currency,
+              startingBalance: 0,
+              includeInTotals: true,
+            },
+            holding,
+            (accountId) => openingIn({ id: accountId, currency }),
+          );
+        },
         {
           refresh: () => {
+            if (solo) refreshAccountsAndGroups({ withBalances: false });
             refreshInvestments();
-            if (trade.transfer) refreshTransactions();
+            // Reads balances too, which a new account needs a row in.
+            if (solo || draft.moneyAccountId) refreshTransactions();
           },
         },
       );
+      if (solo) void trackEvent(AnalyticsEvents.ACCOUNT_CREATED, { type: 'investment' });
       void trackEvent(AnalyticsEvents.INVESTMENT_ADDED, {
+        solo,
         kind: holding.kind,
         trackedBy: holding.unit === 'value' ? 'value' : 'units',
         fromCatalog: isInvestmentAsset(holding),
         moneyFrom: !draft.moneyAccountId
           ? 'none'
-          : draft.moneyAccountId === holding.accountId
+          : draft.moneyAccountId === into.accountId
             ? 'account_cash'
             : 'other_account',
       });
       return id;
     },
-    [buildInvestmentTrade, refreshInvestments, refreshTransactions, runMutation],
+    [
+      accounts,
+      buildInvestmentTrade,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
   );
 
   const updateInvestment = useCallback<AppContextValue['updateInvestment']>(
@@ -3180,14 +3220,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runMutation(() => investmentsRepository.updateHolding(id, updates), {
         refresh: refreshInvestments,
       });
+      if (before && soloHoldingOf(before.accountId, investmentHoldings)) {
+        // Its name and logo are its account's (`withAccountNames`), which also
+        // sweeps a dropped upload.
+        const { name, logoId } = updates;
+        updateAccount(before.accountId, {
+          ...(name !== undefined ? { name } : {}),
+          ...(logoId !== undefined ? { logoId } : {}),
+        });
+        return;
+      }
       if (before && 'logoId' in updates) sweepIfCustomAssetDropped(before.logoId, updates.logoId);
     },
-    [investmentHoldings, refreshInvestments, runMutation],
+    [investmentHoldings, refreshInvestments, runMutation, updateAccount],
   );
 
   const deleteInvestment = useCallback<AppContextValue['deleteInvestment']>(
     (id) => {
       const before = investmentHoldings.find((holding) => holding.id === id);
+      if (before && soloHoldingOf(before.accountId, investmentHoldings)) {
+        // It is the account: deleting that takes its history and transfers too.
+        deleteAccount(before.accountId);
+        return;
+      }
       const movedMoney = investmentEntries.some(
         (entry) => entry.holdingId === id && entry.transactionId,
       );
@@ -3199,14 +3254,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
       if (before) sweepIfCustomAssetDropped(before.logoId, null);
     },
-    [investmentEntries, investmentHoldings, refreshInvestments, refreshTransactions, runMutation],
+    [
+      deleteAccount,
+      investmentEntries,
+      investmentHoldings,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
   );
 
   const saveInvestmentTrade = useCallback<AppContextValue['saveInvestmentTrade']>(
     (holdingId, draft, entryId) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
       if (!holding) return;
-      const trade = buildInvestmentTrade(holding, draft);
+      const trade = buildInvestmentTrade(
+        holding,
+        accounts.find((a) => a.id === holding.accountId),
+        draft,
+      );
       const hadTransfer = investmentEntries.some(
         (entry) => entry.id === entryId && entry.transactionId,
       );
@@ -3224,6 +3290,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [
+      accounts,
       buildInvestmentTrade,
       investmentEntries,
       investmentHoldings,

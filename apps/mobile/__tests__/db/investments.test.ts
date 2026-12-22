@@ -101,6 +101,47 @@ describe('investments storage', () => {
     ]);
   });
 
+  it('adds an investment as an account of its own, paid for from a bank', () => {
+    const id = accountsRepository.createSoloInvestment(
+      {
+        name: 'Gold bars',
+        type: 'investment',
+        currency: 'MYR',
+        startingBalance: 0,
+        includeInTotals: true,
+      },
+      {
+        kind: 'metal',
+        name: 'Gold bars',
+        symbol: 'XAU',
+        logoId: null,
+        unit: 'gram',
+        currency: 'MYR',
+      },
+      (accountId) => {
+        const { transfer, ...paid } = paidFromBank(4000);
+        return {
+          trade: { ...paid, transfer: { ...transfer!, toAccountId: accountId } },
+          price: 420,
+          priceDate: '2026-12-20',
+        };
+      },
+    );
+    const [holding] = investmentsRepository.listHoldings();
+    const account = accountsRepository.getById(holding!.accountId)!;
+    expect(holding).toMatchObject({ id, solo: true, name: 'Gold bars' });
+    expect(account).toMatchObject({ name: 'Gold bars', type: 'investment' });
+    expect(entries()).toHaveLength(2);
+    expect(ledgerBalance(bank)).toBe(1000);
+    expect(ledgerBalance(account.id)! + investmentsRepository.cashDelta(account.id)).toBe(0);
+
+    // Deleting it is deleting its account: the bank has its money back.
+    accountsRepository.softDelete(account.id);
+    expect(investmentsRepository.listHoldings()).toEqual([]);
+    expect(entries()).toEqual([]);
+    expect(ledgerBalance(bank)).toBe(5000);
+  });
+
   it('keeps one typed price a day, the last one, and leaves a feed’s alone', () => {
     const holdingId = addGold();
     app.connection.exec(`

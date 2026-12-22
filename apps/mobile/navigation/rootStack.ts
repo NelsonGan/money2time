@@ -87,10 +87,16 @@ export type RootStackParamList = {
   GoalDetail: { accountId: string };
   /** An investment account: its holdings. Its cash movements stay on AccountDetail. */
   InvestmentAccount: { accountId: string };
-  /** Pick what to add; InvestmentEditor then asks how much of it. */
-  AddInvestment: { accountId: string };
-  /** Add a holding to `accountId` (from the list, or typed), or edit one (`holdingId`). */
-  InvestmentEditor: { accountId: string; assetId?: string; name?: string } | { holdingId: string };
+  /**
+   * Pick what to add; InvestmentEditor then asks how much of it. With no
+   * `accountId` it becomes an account of its own, in `accountGroup`.
+   */
+  AddInvestment: { accountId: string } | { accountGroup: string | null };
+  /** Add what was picked or typed to an account or on its own, or edit a holding (`holdingId`). */
+  InvestmentEditor:
+    | { accountId: string; assetId?: string; name?: string }
+    | { accountGroup: string | null; assetId?: string; name?: string }
+    | { holdingId: string };
   InvestmentDetail: { holdingId: string };
   /** Record a buy, sale or price, or correct one (`entryId`). */
   InvestmentEntry: { holdingId: string; type: InvestmentEntryType; entryId?: string };

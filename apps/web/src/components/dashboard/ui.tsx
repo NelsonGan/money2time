@@ -347,6 +347,9 @@ export function AccountLogo({ logoId, name, size = 32 }: { logoId: string | null
     if (url) return <img src={url} alt="" width={size} height={size} className="shrink-0 rounded-[28%] object-cover" style={{ width: size, height: size }} />;
   } else if (logoId && ACCOUNT_LOGOS.has(logoId)) {
     return <img src={`/dashboard-assets/accounts/${logoId}.webp`} alt="" width={size} height={size} className="shrink-0 rounded-[28%] object-cover" style={{ width: size, height: size }} draggable={false} />;
+  } else if (logoId && INVESTMENT_LOGOS.has(logoId)) {
+    // An investment on its own wears what it is: a coin, a share, gold.
+    return <img src={`/dashboard-assets/investments/${logoId}.webp`} alt="" width={size} height={size} className="shrink-0 rounded-[24%] object-cover" style={{ width: size, height: size }} draggable={false} />;
   }
   return <Lettermark text={name} size={size} color="#6B7A77" />;
 }

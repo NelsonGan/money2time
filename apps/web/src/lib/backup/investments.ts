@@ -73,6 +73,7 @@ export type InvestmentHolding = {
   unit: string;
   logoId: string | null;
   currency: string;
+  solo: boolean;
   entries: InvestmentEntryRow[];
 };
 
@@ -94,6 +95,7 @@ export function holdingsByAccount(holdings: readonly InvestmentHoldingRow[], ent
       unit: row.unit,
       logoId: row.logo_id ?? null,
       currency: row.currency,
+      solo: !!row.solo,
       entries: entriesOf.get(row.id) ?? [],
     };
     const list = byAccount.get(row.account_id);
@@ -101,6 +103,16 @@ export function holdingsByAccount(holdings: readonly InvestmentHoldingRow[], ent
     else byAccount.set(row.account_id, [holding]);
   }
   return byAccount;
+}
+
+/**
+ * What an account owns, and whether it is one investment on its own rather than
+ * a broker. That one goes by the account's name and logo, as in the app.
+ */
+export function accountHoldings(account: { name: string; logo_id?: string | null }, holdings: InvestmentHolding[]): { solo: boolean; holdings: InvestmentHolding[] } {
+  const [only] = holdings;
+  if (holdings.length !== 1 || !only?.solo) return { solo: false, holdings };
+  return { solo: true, holdings: [{ ...only, name: account.name, logoId: account.logo_id ?? null }] };
 }
 
 /** Converts between two currencies, giving the amount back as it is without a rate. */

@@ -72,6 +72,8 @@ export type InvestmentHoldingRow = Row & {
   /** `value` when it is tracked by what it is worth rather than by units. */
   unit: string;
   currency: string;
+  /** It is its account (gold kept on its own), not one of several in a broker's. */
+  solo?: number | boolean | null;
 };
 
 /** A dated buy, sale or price of a holding. */

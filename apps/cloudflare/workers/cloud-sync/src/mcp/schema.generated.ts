@@ -553,6 +553,7 @@ export const schema = {
       "logo_id": [ "text", false ],
       "unit": [ "text", true ],
       "currency": [ "text", true ],
+      "solo": [ "integer", true, 0 ],
       "sort_order": [ "integer", true, 0 ],
       "created_at": [ "text", true ],
       "updated_at": [ "text", true ],

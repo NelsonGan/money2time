@@ -69,9 +69,12 @@ import {
 import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
+import { INVESTMENT_ASSETS } from '~/constants/investmentAssets';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
+import { InvestmentShapeCards } from '~/features/investments/components/InvestmentShapeCards';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -657,11 +660,13 @@ function AccountEditorSheet({
   account,
   presetGroupName = null,
   currentBalance,
+  isSoloInvestment = false,
   defaultCurrencyCode: propDefaultCurrencyCode,
   accountGroups,
   onClose,
   onSave,
   onDelete,
+  onAddSoloInvestment,
   onOpenMultiCurrency,
   onOpenLogoPicker,
   onOpenCardDesignPicker,
@@ -669,11 +674,14 @@ function AccountEditorSheet({
   account: Account | null;
   presetGroupName?: string | null;
   currentBalance: number;
+  /** The account is one investment, not a broker, so it has no cash of its own. */
+  isSoloInvestment?: boolean;
   defaultCurrencyCode: string;
   accountGroups: AccountGroup[];
   onClose: () => void;
   onSave: (input: AccountEditorInput) => void;
   onDelete?: () => void;
+  onAddSoloInvestment?: (accountGroup: string | null) => void;
   onOpenMultiCurrency?: () => void;
   onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
   onOpenCardDesignPicker: (session: CardDesignPickerSession) => void;
@@ -1214,7 +1222,10 @@ function AccountEditorSheet({
     ],
   );
 
-  const logoMeta = getAccountLogoMeta(logoId);
+  // An investment on its own wears what it is rather than an institution's logo.
+  const logoName =
+    getAccountLogoMeta(logoId)?.name ??
+    INVESTMENT_ASSETS.find((asset) => logoId && asset.logoId === logoId)?.name;
   const archiveLabel = String(
     I18n.t(account?.type === 'loan' ? 'accounts.loan.archive_action' : 'accounts.archive_action'),
   );
@@ -1686,6 +1697,13 @@ function AccountEditorSheet({
                 </View>
               )}
             </View>
+            {!isEdit && type === 'investment' && onAddSoloInvestment ? (
+              <InvestmentShapeCards
+                onPickSolo={() =>
+                  onAddSoloInvestment(accountGroupNameById.get(accountGroupId) ?? null)
+                }
+              />
+            ) : null}
             <Input
               ref={form.field('name')}
               label={I18n.t('accounts.account_name')}
@@ -1722,11 +1740,11 @@ function AccountEditorSheet({
                 <AccountLogo logoId={logoId} type={isEdit ? account.type : type} size={36} />
                 <Text
                   variant="body"
-                  tone={logoMeta ? undefined : 'muted'}
+                  tone={logoName ? undefined : 'muted'}
                   numberOfLines={1}
                   className="flex-1"
                 >
-                  {logoMeta ? logoMeta.name : I18n.t('accounts.logo.add')}
+                  {logoName ?? I18n.t('accounts.logo.add')}
                 </Text>
                 {logoId ? (
                   <Pressable
@@ -2206,8 +2224,9 @@ function AccountEditorSheet({
             ) : null}
 
             {/* A new loan's balance comes from the contract, so the field only
-                appears on an existing one, for reconciliation. */}
-            {isNewLoan ? null : (
+                appears on an existing one, for reconciliation. An investment
+                on its own has no cash to type. */}
+            {isNewLoan || isSoloInvestment ? null : (
               <Input
                 ref={form.field('balance')}
                 required
@@ -2419,6 +2438,7 @@ export function AccountEditorScreen({
   presetGroupName = null,
   onClose,
   onCreated,
+  onAddSoloInvestment,
   onOpenMultiCurrency,
   onOpenLogoPicker,
   onOpenCardDesignPicker,
@@ -2428,6 +2448,8 @@ export function AccountEditorScreen({
   onClose: () => void;
   /** Leaves the editor once an account has been made; `onClose` when left out. */
   onCreated?: (accountId: string, type: AccountType) => void;
+  /** Leaves the form to add an investment that is an account of its own, in this group. */
+  onAddSoloInvestment?: (accountGroup: string | null) => void;
   onOpenMultiCurrency?: () => void;
   onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
   onOpenCardDesignPicker: (session: CardDesignPickerSession) => void;
@@ -2436,6 +2458,7 @@ export function AccountEditorScreen({
     accounts,
     accountGroups,
     settings,
+    investmentHoldings,
     currentMonthWage,
     createAccount,
     updateAccount,
@@ -2818,6 +2841,18 @@ export function AccountEditorScreen({
   return (
     <AccountEditorSheet
       account={account}
+      onAddSoloInvestment={
+        onAddSoloInvestment &&
+        ((group) =>
+          onAddSoloInvestment(
+            // Its own form has no group to pick, so it joins the other investments.
+            group ??
+              accounts.find((item) => item.type === 'investment' && item.accountGroup)
+                ?.accountGroup ??
+              null,
+          ))
+      }
+      isSoloInvestment={account !== null && soloHoldingOf(account.id, investmentHoldings) !== null}
       presetGroupName={presetGroupName}
       currentBalance={currentBalance}
       defaultCurrencyCode={settings.currencyCode}

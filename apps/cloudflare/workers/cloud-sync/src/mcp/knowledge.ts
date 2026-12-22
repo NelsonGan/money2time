@@ -1025,7 +1025,7 @@ export const topics: Topic[] = [
   {
     id: 'investment-accounts',
     title: 'How do I track investments like stocks, crypto or gold?',
-    where: 'Accounts tab > + (New Account) > Investment, then tap the account > View holdings',
+    where: 'Accounts tab > + (New Account) > Investment, then Broker or On its own',
     keywords: [
       'invest',
       'investment',
@@ -1045,8 +1045,9 @@ export const topics: Topic[] = [
       'profit and loss',
     ],
     facts: [
-      'Create an account of type Investment for each place you hold investments, such as a broker, an exchange or a gold account. Its page shows the total value, the gain, how it splits by kind, every holding, and the cash not yet invested.',
-      'Tap + beside Holdings to add one. Pick from the list (popular stocks, ETFs, crypto, gold, silver and funds, with logos) or tap Add something else and type any name.',
+      'After choosing Investment, pick Broker for a place that holds many investments (a broker, an exchange, a wallet), or On its own for a single one kept as its own account, such as gold bars, EPF or a fund.',
+      'The page of a broker shows the total value, the gain, how it splits by kind, every holding, and the cash not yet invested. An investment on its own opens straight on its chart, figures and history, and has no cash.',
+      'Tap + beside Holdings to add one to a broker. Pick from the list (popular stocks, ETFs, crypto, gold, silver and funds, with logos) or tap Add something else and type any name.',
       'Holdings are counted in shares, coins, grams, ounces or units, or tracked by Total value for things without units, such as a robo-advisor, EPF or a property.',
       'Prices are typed in by you; the app does not fetch market prices. Update prices lists every holding of the account on one page, and Oldest price shows how out of date they are.',
       'Past prices can be added too. Change the date on Update prices to record every holding on an earlier day, or open a holding and tap Past prices beside History to fill in several dates at once. The price chart and Asset history use them.',
@@ -1055,7 +1056,7 @@ export const topics: Topic[] = [
       'Paid from says where the money for a purchase came from: Not tracked, the cash in the investment account, or another account, which makes a transfer for you. Selling asks the same with Paid to.',
       'The gain compares what a holding is worth with its average cost, fees included. Gain from sales is shown separately once you sell.',
       'Investment accounts count as Assets in Net Assets and in Asset history, at the last price known in each month. They count toward the free account limit.',
-      'To record a dividend, add an income entry to the investment account. It goes into its cash.',
+      'To record a dividend, add an income entry to the broker account. It goes into its cash. For an investment on its own, add it to the account that received it.',
     ],
   },
   {
@@ -4118,12 +4119,11 @@ export const topics: Topic[] = [
       'mutual fund',
     ],
     facts: [
-      'No. There are no stock prices, portfolio holdings or market values, and no crypto currencies.',
-      'You can add an account for an investment or brokerage and update its balance yourself, so it counts in Net Assets.',
-      'Log money moved into it as a transfer.',
-      'When you type a new balance, choose Record as account difference so the change stays out of your income and spending charts.',
+      'Yes. An Investment account tracks stocks, ETFs, crypto, gold, silver, funds, retirement savings and property: what you own, what it cost, what it is worth and the gain.',
+      'Prices are not fetched. You type the current price, or past ones, whenever you like, in any currency.',
+      'See How do I track investments like stocks, crypto or gold?',
     ],
-    tutorials: ['accounts', 'fix-a-balance', 'transfers'],
+    tutorials: ['accounts'],
   },
   {
     id: 'can-use-apple-watch',

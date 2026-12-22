@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { CategoryEmoji } from '~/components/ui/CategoryEmoji';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
-import { resolveAccountLogoSource } from '~/constants/accountLogos';
+import { resolveInvestmentLogoSource } from '~/constants/investmentAssets';
 import { forgetCustomLogoUri, getCustomLogoUri, isCustomLogoId } from '~/services/userAssets';
 import type { AccountType } from '~/types';
 
@@ -75,7 +75,8 @@ export const AccountLogo = React.memo(function AccountLogoImpl({
       );
     }
   } else {
-    const source = resolveAccountLogoSource(logoId);
+    // An investment on its own wears what it is: a coin, a share, gold.
+    const source = resolveInvestmentLogoSource(logoId);
     if (source) {
       return (
         <Image

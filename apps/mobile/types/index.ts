@@ -651,6 +651,8 @@ export interface InvestmentHolding {
   unit: InvestmentUnit;
   /** The currency it is priced in, which need not be the account's. */
   currency: string;
+  /** It is its account, rather than one of several in it: see `soloHoldingOf`. */
+  solo: boolean;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;

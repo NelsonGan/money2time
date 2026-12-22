@@ -25,6 +25,13 @@ export interface InvestmentTradeInput {
   transfer: CreateTransactionInput | null;
 }
 
+/** What is owned of a new holding, and what it is worth now when that is not what it cost. */
+export interface InvestmentOpening {
+  trade: InvestmentTradeInput;
+  price: number | null;
+  priceDate: string;
+}
+
 /** What one unit of a holding was worth on a day. */
 export interface InvestmentPriceInput {
   holdingId: string;
@@ -65,35 +72,11 @@ class InvestmentsRepository {
       .map(toInvestmentEntry);
   }
 
-  /** Adds a holding with what is owned of it, and what it is worth now when that is not what it cost. */
-  createHolding(
-    input: InvestmentHoldingInput,
-    opening: { trade: InvestmentTradeInput; price: number | null; priceDate: string },
-  ): string {
-    const id = newId();
+  /** Adds a holding to an account. */
+  createHolding(input: InvestmentHoldingInput, opening: InvestmentOpening): string {
+    let id = '';
     getSQLite().withTransactionSync(() => {
-      const db = getDb();
-      const now = nowIso();
-      const last = db
-        .select({ max: sql<number>`coalesce(max(${investmentHoldingsTable.sortOrder}), -1)` })
-        .from(investmentHoldingsTable)
-        .where(eq(investmentHoldingsTable.accountId, input.accountId))
-        .get();
-      db.insert(investmentHoldingsTable)
-        .values({
-          ...input,
-          id,
-          ledgerId: getActiveLedgerId(),
-          sortOrder: (last?.max ?? -1) + 1,
-          createdAt: now,
-          updatedAt: now,
-          deletedAt: null,
-        })
-        .run();
-      this.insertTrade(id, opening.trade, now);
-      if (opening.price !== null) {
-        this.insertPrice({ holdingId: id, price: opening.price, date: opening.priceDate }, now);
-      }
+      id = this.insertHolding(input, false, opening);
     });
     return id;
   }
@@ -329,6 +312,35 @@ class InvestmentsRepository {
       .where(and(eq(investmentEntriesTable.id, id), isNull(investmentEntriesTable.deletedAt)))
       .get();
     return row ? toInvestmentEntry(row) : null;
+  }
+
+  /** `createHolding`, inside a transaction the caller has open. */
+  insertHolding(input: InvestmentHoldingInput, solo: boolean, opening: InvestmentOpening): string {
+    const db = getDb();
+    const id = newId();
+    const now = nowIso();
+    const last = db
+      .select({ max: sql<number>`coalesce(max(${investmentHoldingsTable.sortOrder}), -1)` })
+      .from(investmentHoldingsTable)
+      .where(eq(investmentHoldingsTable.accountId, input.accountId))
+      .get();
+    db.insert(investmentHoldingsTable)
+      .values({
+        ...input,
+        id,
+        ledgerId: getActiveLedgerId(),
+        solo,
+        sortOrder: (last?.max ?? -1) + 1,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      })
+      .run();
+    this.insertTrade(id, opening.trade, now);
+    if (opening.price !== null) {
+      this.insertPrice({ holdingId: id, price: opening.price, date: opening.priceDate }, now);
+    }
+    return id;
   }
 
   private insertTrade(holdingId: string, trade: InvestmentTradeInput, now: string) {

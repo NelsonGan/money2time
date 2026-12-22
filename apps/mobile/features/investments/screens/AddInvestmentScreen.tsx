@@ -26,17 +26,19 @@ export function AddInvestmentScreen({
   onClose,
   onPick,
 }: {
-  accountId: string;
+  /** The account it goes in; left out for one that will be an account of its own. */
+  accountId?: string;
   onClose: () => void;
   /** An asset from the list, or a name typed for something that is not on it. */
   onPick: (choice: { assetId: string } | { name: string }) => void;
 }) {
-  const { accounts } = useApp();
+  const { accounts, settings } = useApp();
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<InvestmentKind | null>(null);
-  const currency = accounts.find((account) => account.id === accountId)?.currency;
+  const currency =
+    accounts.find((account) => account.id === accountId)?.currency ?? settings.currencyCode;
   const assets = useMemo(
     () => searchInvestmentAssets(query, { kind, currency }),
     [currency, kind, query],

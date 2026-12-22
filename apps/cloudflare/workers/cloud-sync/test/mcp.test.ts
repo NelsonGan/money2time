@@ -2136,7 +2136,34 @@ test('an investment account counts its cash and its holdings at the last recorde
   entry('nov', { type: 'price', date: '2026-11-20', price: 150 });
   entry('gone', { type: 'price', date: '2026-11-25', price: 9, deleted_at: '2026-11-26' });
 
+  // Gold kept as an account of its own, renamed since it was added.
+  f.seed('accounts', 'bars', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Home gold',
+    include_in_totals: 0,
+  });
+  f.seed('investment_holdings', 'gold', {
+    ledger_id: 'default',
+    account_id: 'bars',
+    kind: 'metal',
+    name: 'Gold',
+    unit: 'gram',
+    currency: 'MYR',
+    solo: 1,
+  });
+  f.seed('investment_entries', 'bought', {
+    holding_id: 'gold',
+    type: 'buy',
+    date: '2026-10-05',
+    quantity: 10,
+    price: 500,
+  });
+
   const now = await call('account_balances');
+  const bars = now.accounts.find((a: { id: string }) => a.id === 'bars');
+  assert.equal(bars.investment.holdings[0].name, 'Home gold');
   const broker = now.accounts.find((a: { id: string }) => a.id === 'broker');
   // 200 left in cash, and two shares at 150 USD, four ringgit to the dollar.
   assert.equal(broker.balance, 1400);

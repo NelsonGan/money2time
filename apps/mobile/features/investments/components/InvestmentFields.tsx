@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { DatePickerModal } from '~/components/datePicker';
 import { SelectField, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { Account } from '~/types';
@@ -75,32 +76,39 @@ export function MoneyAccountField({
   value,
   onChange,
 }: {
-  account: Account;
+  /** The account it is in, whose cash can pay; null for one that has none of its own. */
+  account: Account | null;
   type: 'buy' | 'sell';
   value: string | null;
   onChange: (accountId: string | null) => void;
 }) {
-  const { accounts } = useApp();
-  const options = useMemo(
-    () => [
+  const { accounts, investmentHoldings } = useApp();
+  const options = useMemo(() => {
+    const solo = soloAccountIds(investmentHoldings);
+    return [
       { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
-      {
-        value: account.id,
-        label: String(I18n.t('investments.account_cash', { name: account.name })),
-      },
+      ...(account
+        ? [
+            {
+              value: account.id,
+              label: String(I18n.t('investments.account_cash', { name: account.name })),
+            },
+          ]
+        : []),
       ...accounts
         .filter(
           (other) =>
-            other.id !== account.id &&
+            other.id !== account?.id &&
+            // An investment on its own has no cash to pay with.
+            !solo.has(other.id) &&
             // The one already picked stays, even archived since.
             (other.id === value ||
               ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&
                 !isAccountArchived(other))),
         )
         .map((other) => ({ value: other.id, label: other.name })),
-    ],
-    [account, accounts, value],
-  );
+    ];
+  }, [account, accounts, investmentHoldings, value]);
   return (
     <SelectField
       label={String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'))}

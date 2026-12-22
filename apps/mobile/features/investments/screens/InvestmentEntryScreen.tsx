@@ -95,7 +95,7 @@ function EntryForm({
   } = useApp();
   const themeColors = useThemeColors();
   const form = useFormValidation();
-  const { account, cash } = view;
+  const { account, cash, solo } = view;
   const { holding, entries } = item;
   const entry = entries.find(({ id }) => id === entryId) ?? null;
   const byValue = holding.unit === 'value';
@@ -118,7 +118,7 @@ function EntryForm({
   const [fee, setFee] = useState(entry?.fee ? decimalInputValue(entry.fee) : '');
   const [moneyAccountId, setMoneyAccountId] = useState<string | null>(
     // A new trade uses the cash sitting in the account, when there is some.
-    entry ? savedMoneyAccount : cash > 0 || type === 'sell' ? account.id : null,
+    entry ? savedMoneyAccount : cash > 0 || (type === 'sell' && !solo) ? account.id : null,
   );
 
   // The holding as it stood that day without this line, which is what the line
@@ -334,7 +334,8 @@ function EntryForm({
           <PastDateField value={date} onChange={setDate} />
           {type !== 'price' ? (
             <MoneyAccountField
-              account={account}
+              // On its own it keeps no cash, unless some was moved into it.
+              account={solo && cash === 0 && moneyAccountId !== account.id ? null : account}
               type={type}
               value={moneyAccountId}
               onChange={setMoneyAccountId}
