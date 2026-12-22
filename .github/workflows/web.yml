@@ -25,7 +25,6 @@ on:
       - '.github/actions/node-deps/**'
       # The dashboard bundles tax rules, receipt parsing and issuer artwork metadata.
       - 'apps/mobile/features/investments/lib/treemap.ts'
-      - 'apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json'
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
@@ -43,10 +42,11 @@ on:
       # (`src/lib/album/album.test.ts`), so a change to them runs its tests.
       - 'apps/mobile/features/albums/lib/groupDebts.ts'
       - 'apps/mobile/features/albums/lib/groupPlan.ts'
+      # The ledger the dashboard's money put in is tested on, with the app's.
+      - 'apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json'
       # The Tax relief page runs the app's tax rules (`src/lib/tax/engine.ts`)
       # and shows its line names (`src/lib/tax/copy.test.ts` checks the copy).
       - 'apps/mobile/features/investments/lib/treemap.ts'
-      - 'apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json'
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
