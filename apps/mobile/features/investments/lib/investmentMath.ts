@@ -45,11 +45,15 @@ export interface HoldingPosition {
 export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly T[]): T[] {
   const rank = (entry: T) =>
     entry.type === 'dividend' ? 0 : entry.type === 'price' ? 3 : leaving(entry) > 0 ? 2 : 1;
+  // Days and moments compare as they are written; a locale's order is much slower.
+  const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...entries].sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || rank(a) - rank(b),
+    (a, b) => by(a.date, b.date) || by(a.createdAt, b.createdAt) || rank(a) - rank(b),
   );
 }
+
+/** Histories already put in order: a chart asks for the same one at every point it draws. */
+const inOrder = new WeakMap<readonly PositionEntry[], readonly PositionEntry[]>();
 
 /** How many units a line takes out, if it does. */
 function leaving({ type, quantity }: Pick<PositionEntry, 'type' | 'quantity'>): number {
@@ -98,7 +102,12 @@ export function holdingPosition(
   entries: readonly PositionEntry[],
   untilDay?: string,
 ): HoldingPosition {
-  return replay(holding, sortInvestmentEntries(entries), untilDay);
+  let ordered = inOrder.get(entries);
+  if (!ordered) {
+    ordered = sortInvestmentEntries(entries);
+    inOrder.set(entries, ordered);
+  }
+  return replay(holding, ordered, untilDay);
 }
 
 /** What is held at one point of the walk, and the last price known, none of them rounded. */

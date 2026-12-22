@@ -12,16 +12,14 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { InsightCard } from '~/features/insights/components/InsightCard';
-import { TrendLineChart } from '~/features/insights/components/TrendLineChart';
 import { GainBars } from '~/features/investments/components/GainBars';
 import { HoldingsHeatmap } from '~/features/investments/components/HoldingsHeatmap';
 import { PastDateField } from '~/features/investments/components/InvestmentFields';
-import { KindAreaChart } from '~/features/investments/components/KindAreaChart';
 import { PayoutBars } from '~/features/investments/components/PayoutBars';
 import { Segments } from '~/features/investments/components/Segments';
+import { WorthCard } from '~/features/investments/components/WorthCard';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
-import { ALLOCATION_COLORS } from '~/features/investments/lib/investmentFormat';
 import {
   daysOf,
   firstOwned,
@@ -31,27 +29,20 @@ import {
   worthOnDays,
 } from '~/features/investments/lib/investmentInsights';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
-import { INVESTMENT_KINDS, type InvestmentKind } from '~/types';
-import { withColorAlpha } from '~/utils/color';
 import { convert, currencySymbolForCode } from '~/utils/currency';
 import {
   dateFromDayKeyLocal,
   dayKeyFromDateLocal,
   formatCompactCurrency,
-  formatShortDate,
   normalizeMoneyAmount,
 } from '~/utils/formatters';
 
-const CHART_HEIGHT = 240;
 const RANGES = ['m3', 'm6', 'y1', 'all', 'custom'] as const;
 type Range = (typeof RANGES)[number];
 /** The last year, to the day. */
 const YEAR_DAYS = 365;
-/** Past this many days apart, the points are told by month and year. */
-const LONG_STEP_DAYS = 25;
 
 /** How investments have done: over time, one against another, and what they paid out. */
 export function InvestmentInsightsScreen({
@@ -67,14 +58,10 @@ export function InvestmentInsightsScreen({
   const { settings, isLoading, rateTable } = useApp();
   const { money } = useInvestmentMoney();
   const accounts = useInvestmentAccounts();
-  const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const [range, setRange] = useState<Range>('y1');
   const [custom, setCustom] = useState<Period | null>(null);
-  const [byKind, setByKind] = useState(false);
-  const [picked, setPicked] = useState<string | null>(null);
   const [scrubbing, setScrubbing] = useState(false);
-  const [width, setWidth] = useState(0);
 
   const own = accountId ? accounts.get(accountId) : undefined;
   useDismissWhenMissing(accountId !== undefined && !own && !isLoading, onClose);
@@ -127,28 +114,6 @@ export function InvestmentInsightsScreen({
   const compact = (amount: number) =>
     formatCompactCurrency(amount, currencySymbolForCode(currency));
   const made = normalizeMoneyAmount(results.reduce((sum, result) => sum + result.made, 0));
-  const longSteps =
-    points.length > 1 &&
-    (Date.parse(points[1]!.day) - Date.parse(points[0]!.day)) / 86_400_000 >= LONG_STEP_DAYS;
-  const labelOf = (day: string) =>
-    new Intl.DateTimeFormat(
-      settings.locale,
-      longSteps ? { month: 'short', year: '2-digit' } : { month: 'short', day: 'numeric' },
-    ).format(dateFromDayKeyLocal(day));
-  const labels = points.map(({ day }) => labelOf(day));
-  const selected = Math.max(
-    0,
-    points.findIndex(({ day }) => day === picked) >= 0
-      ? points.findIndex(({ day }) => day === picked)
-      : points.length - 1,
-  );
-  const shown = points[selected];
-  const kinds = INVESTMENT_KINDS.filter((kind) =>
-    points.some((point) => (point.byKind[kind] ?? 0) > 0),
-  ).sort(
-    (a: InvestmentKind, b: InvestmentKind) =>
-      (points.at(-1)?.byKind[b] ?? 0) - (points.at(-1)?.byKind[a] ?? 0),
-  );
   const signed = (amount: number) => money(normalizeMoneyAmount(amount), currency, true);
 
   return (
@@ -190,7 +155,6 @@ export function InvestmentInsightsScreen({
           }))}
           value={range}
           onChange={(value) => {
-            setPicked(null);
             // Its own dates start as the ones on screen.
             if (value === 'custom') setCustom((current) => current ?? period);
             setRange(value);
@@ -204,7 +168,6 @@ export function InvestmentInsightsScreen({
                   label={String(I18n.t(end === 'from' ? 'albums.start_date' : 'albums.end_date'))}
                   value={period[end]}
                   onChange={(day) => {
-                    setPicked(null);
                     // One past the other takes it along.
                     setCustom(
                       end === 'from'
@@ -225,111 +188,7 @@ export function InvestmentInsightsScreen({
         ) : null}
 
         {points.length > 1 ? (
-          <InsightCard
-            title={String(I18n.t('investments.worth_over_time'))}
-            metaNode={
-              kinds.length > 1 ? (
-                <Segments
-                  options={[
-                    { value: 'total', label: String(I18n.t('investments.total')) },
-                    { value: 'kind', label: String(I18n.t('investments.by_type')) },
-                  ]}
-                  value={byKind ? 'kind' : 'total'}
-                  onChange={(value) => setByKind(value === 'kind')}
-                />
-              ) : undefined
-            }
-          >
-            <Text variant="caption" tone="muted">
-              {I18n.t('investments.gain')}
-            </Text>
-            <Text
-              variant="monoLg"
-              className={made > 0 ? 'text-success' : made < 0 ? 'text-destructive' : undefined}
-              adjustsFontSizeToFit
-              numberOfLines={1}
-            >
-              {signed(made)}
-            </Text>
-            <View
-              className="mt-2"
-              onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-              style={{ minHeight: CHART_HEIGHT }}
-            >
-              {width === 0 ? null : byKind && kinds.length > 1 ? (
-                <KindAreaChart
-                  points={points}
-                  kinds={kinds}
-                  labels={labels}
-                  width={width}
-                  height={CHART_HEIGHT}
-                  selected={selected}
-                  onSelect={(index) => setPicked(points[index]!.day)}
-                  onScrub={setScrubbing}
-                  formatAxisValue={compact}
-                />
-              ) : (
-                <TrendLineChart
-                  buckets={points.map(({ day }, index) => ({
-                    key: day,
-                    label: labels[index]!,
-                    title: formatShortDate(day, settings.locale),
-                  }))}
-                  series={[
-                    {
-                      key: 'invested',
-                      label: String(I18n.t('investments.money_put_in')),
-                      color: themeColors.textMuted,
-                      values: points.map(({ invested }) => invested),
-                    },
-                    {
-                      key: 'worth',
-                      label: String(I18n.t('investments.worth')),
-                      color: themeColors.primary,
-                      values: points.map(({ worth }) => worth),
-                    },
-                  ]}
-                  width={width}
-                  height={CHART_HEIGHT}
-                  selectedKey={shown?.day ?? null}
-                  onSelectKey={setPicked}
-                  onScrubStart={() => setScrubbing(true)}
-                  onGestureEnd={() => setScrubbing(false)}
-                  formatValue={(value) => money(value, currency)}
-                  formatAxisValue={compact}
-                  gridColor={withColorAlpha(themeColors.border, 0.9)}
-                  labelColor={themeColors.textMuted}
-                  surfaceColor={themeColors.card}
-                  tooltipBackground={themeColors.card}
-                  tooltipTextColor={themeColors.text}
-                  // The gap between the two is the gain; from zero it would be a hair.
-                  zeroBased={false}
-                  accessibilityLabel={String(I18n.t('investments.worth_over_time'))}
-                />
-              )}
-            </View>
-            {byKind && kinds.length > 1 && shown ? (
-              <View className="mt-3 gap-2">
-                <Text variant="caption" tone="muted">
-                  {formatShortDate(shown.day, settings.locale)}
-                </Text>
-                {kinds.map((kind) => (
-                  <View key={kind} className="flex-row items-center gap-2">
-                    <View
-                      className="h-2.5 w-2.5 rounded-[4px]"
-                      style={{ backgroundColor: ALLOCATION_COLORS[kind] }}
-                    />
-                    <Text variant="body" className="flex-1 text-[14px]" numberOfLines={1}>
-                      {I18n.t(`investments.kind.${kind}`)}
-                    </Text>
-                    <Text variant="mono" className="text-[14px]">
-                      {money(shown.byKind[kind] ?? 0, currency)}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-          </InsightCard>
+          <WorthCard points={points} made={made} currency={currency} onScrub={setScrubbing} />
         ) : null}
 
         {held.length > 0 ? (

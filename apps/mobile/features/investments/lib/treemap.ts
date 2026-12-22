@@ -1,4 +1,4 @@
-export interface TreemapRect {
+interface TreemapRect {
   x: number;
   y: number;
   width: number;

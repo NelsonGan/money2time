@@ -7,7 +7,7 @@ import type { HoldingResult } from '~/features/investments/lib/investmentInsight
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 
-export interface GainBar extends HoldingResult {
+interface GainBar extends HoldingResult {
   madeText: string;
 }
 

@@ -13,7 +13,7 @@ const GAP = 4;
 /** A gain or loss this big or bigger has the deepest colour. */
 const DEEPEST = 0.3;
 
-export interface HeatmapTile {
+interface HeatmapTile {
   id: string;
   name: string;
   worth: number;
