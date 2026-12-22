@@ -53,7 +53,7 @@ export function AssetsHeader({
   onLongPress,
   longPressLabel,
   stats,
-  hidden = false,
+  hidden,
   onToggleHidden,
   toggleLabel,
 }: {
@@ -67,10 +67,9 @@ export function AssetsHeader({
   /** Names the long press for screen readers. */
   longPressLabel?: string;
   stats: readonly AssetsHeaderStat[];
-  hidden?: boolean;
-  /** Omitted on pages whose amounts are never masked. */
-  onToggleHidden?: () => void;
-  toggleLabel?: string;
+  hidden: boolean;
+  onToggleHidden: () => void;
+  toggleLabel: string;
 }) {
   const chrome = useAssetsPane();
   const themeColors = useThemeColors();
@@ -164,22 +163,20 @@ export function AssetsHeader({
             </Text>
           </View>
         ))}
-        {onToggleHidden ? (
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onToggleHidden();
-            }}
-            // The glyph is small; the area a thumb gets is not.
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 16 }}
-            accessibilityRole="button"
-            accessibilityLabel={toggleLabel}
-            style={styles.eye}
-            className="active:opacity-60"
-          >
-            <ToggleIcon size={17} color={themeColors.textMuted} strokeWidth={2.2} />
-          </Pressable>
-        ) : null}
+        <Pressable
+          onPress={() => {
+            void triggerHaptic('selection');
+            onToggleHidden();
+          }}
+          // The glyph is small; the area a thumb gets is not.
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 16 }}
+          accessibilityRole="button"
+          accessibilityLabel={toggleLabel}
+          style={styles.eye}
+          className="active:opacity-60"
+        >
+          <ToggleIcon size={17} color={themeColors.textMuted} strokeWidth={2.2} />
+        </Pressable>
       </View>
     </View>
   );

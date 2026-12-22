@@ -27,7 +27,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { AssetsHeader } from '~/features/items/components/AssetsHeader';
+import { AssetsHeader, balancesEye } from '~/features/items/components/AssetsHeader';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -56,6 +56,7 @@ interface ItemsScreenProps {
 }
 
 const ITEM_CARD_GAP = 10;
+const MASKED_VALUE = '••••';
 
 // Lets the drag handle fill the card's full height (it's a flex child of the
 // row), giving a tall, easy-to-grab target.
@@ -73,13 +74,15 @@ function formatMoney(value: number, currency: string, settings: UserSettings): s
 function DailyValue({
   item,
   settings,
+  hidden,
   variant = 'subheading',
 }: {
   item: ItemWithStats;
   settings: UserSettings;
+  hidden: boolean;
   variant?: React.ComponentProps<typeof Text>['variant'];
 }) {
-  const showTime = settings.displayMode === 'time' && item.dailyWorkHours != null;
+  const showTime = !hidden && settings.displayMode === 'time' && item.dailyWorkHours != null;
   if (showTime) {
     return (
       <TimeValueInline
@@ -92,7 +95,7 @@ function DailyValue({
   }
   return (
     <Text variant={variant} numberOfLines={1} className="text-primary">
-      {formatMoney(item.dailyCost, item.currency, settings)}
+      {hidden ? MASKED_VALUE : formatMoney(item.dailyCost, item.currency, settings)}
     </Text>
   );
 }
@@ -142,12 +145,15 @@ function IconStat({
 function ItemCard({
   item,
   settings,
+  hidden,
   themeColors,
   width,
   onPress,
 }: {
   item: ItemWithStats;
   settings: UserSettings;
+  /** The eye masks what the item cost, not what it is. */
+  hidden: boolean;
   themeColors: ReturnType<typeof useThemeColors>;
   width: number;
   onPress: () => void;
@@ -189,7 +195,7 @@ function ItemCard({
           </View>
 
           <View className="mt-1 flex-row items-baseline gap-1">
-            <DailyValue item={item} settings={settings} variant="heading" />
+            <DailyValue item={item} settings={settings} hidden={hidden} variant="heading" />
             <Text variant="caption" tone="muted">
               {I18n.t('items.per_day')}
             </Text>
@@ -209,7 +215,9 @@ function ItemCard({
               className="flex-1"
               icon={Wallet}
               themeColors={themeColors}
-              value={formatMoney(item.purchasePrice, item.currency, settings)}
+              value={
+                hidden ? MASKED_VALUE : formatMoney(item.purchasePrice, item.currency, settings)
+              }
             />
             <View className="h-3.5 w-px bg-border/50" />
             <IconStat
@@ -244,7 +252,9 @@ export function ItemsScreen({
   embedded = false,
   safeAreaEdges = ['top'],
 }: ItemsScreenProps) {
-  const { items, settings, rateTable, reorderItems } = useApp();
+  const { items, settings, rateTable, reorderItems, toggleHideAccountBalances } = useApp();
+  // The saved eye, shared with the other assets pages.
+  const hidden = settings.hideAccountBalances;
   const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
@@ -284,13 +294,17 @@ export function ItemsScreen({
   }, [items, rateTable, settings.currencyCode]);
 
   const showTime = settings.displayMode === 'time' && summary.hasWage;
-  const dailyCost = showTime
-    ? formatHours(summary.dailyWork, settings)
-    : formatMoney(summary.dailyCost, settings.currencyCode, settings);
+  const dailyCost = hidden
+    ? MASKED_VALUE
+    : showTime
+      ? formatHours(summary.dailyWork, settings)
+      : formatMoney(summary.dailyCost, settings.currencyCode, settings);
   const header = (
     <AssetsHeader
       label={String(I18n.t('items.summary_total_value'))}
-      value={formatMoney(summary.totalValue, settings.currencyCode, settings)}
+      value={
+        hidden ? MASKED_VALUE : formatMoney(summary.totalValue, settings.currencyCode, settings)
+      }
       stats={[
         {
           icon: showTime ? Clock : CalendarClock,
@@ -298,6 +312,7 @@ export function ItemsScreen({
         },
         { icon: Package, text: `${I18n.t('items.summary_counts')} ${items.length}` },
       ]}
+      {...balancesEye(hidden, toggleHideAccountBalances)}
     />
   );
 
@@ -361,6 +376,7 @@ export function ItemsScreen({
                   key={item.id}
                   item={item}
                   settings={settings}
+                  hidden={hidden}
                   themeColors={themeColors}
                   width={cardWidth}
                   onPress={() => onOpenItem(item.id)}

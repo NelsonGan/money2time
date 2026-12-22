@@ -1096,17 +1096,9 @@ function MainShellScreen({
     () => <ItemsScreen embedded safeAreaEdges={[]} onOpenItem={openItemEditor} />,
     [openItemEditor],
   );
-  // The Accounts and Goals eye. Saved as a setting so it survives a restart.
-  const hideAccountBalances = settings.hideAccountBalances;
   const renderAssetsGoals = useCallback(
-    () => (
-      <GoalsScreen
-        hideBalances={hideAccountBalances}
-        onOpenGoal={openGoalDetail}
-        onOpenGoalEditor={openGoalEditor}
-      />
-    ),
-    [hideAccountBalances, openGoalDetail, openGoalEditor],
+    () => <GoalsScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
+    [openGoalDetail, openGoalEditor],
   );
   const assetsGoalsActions = useMemo(
     () => <AddGoalButton onOpenGoalEditor={openGoalEditor} />,

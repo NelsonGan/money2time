@@ -26,8 +26,6 @@ const GOAL_CARD_GAP = 10;
 const MASKED_VALUE = '••••';
 
 interface GoalsScreenProps {
-  /** The saved eye, shared with the Accounts and Investments panes. */
-  hideBalances: boolean;
   onOpenGoal: (accountId: string) => void;
   onOpenGoalEditor: (params?: { accountId?: string }) => void;
 }
@@ -37,8 +35,10 @@ interface GoalsScreenProps {
  * Items pane's structure — pinned header over an inset scroll of cards,
  * EmptyState when there is nothing yet — so switching sub-tabs lines up.
  */
-export function GoalsScreen({ hideBalances, onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
+export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
   const { settings, currentMonthWage, convertToReporting, toggleHideAccountBalances } = useApp();
+  // The saved eye, shared with the other assets pages.
+  const hideBalances = settings.hideAccountBalances;
   const inAssetsTab = useAssetsPane() !== null;
   const { active, archived } = useGoals();
   const { checkLimit } = useProGate();
@@ -87,8 +87,7 @@ export function GoalsScreen({ hideBalances, onOpenGoal, onOpenGoalEditor }: Goal
         { icon: Target, text: count(String(I18n.t('goals.summary_active')), active.length) },
         { icon: CircleCheck, text: count(String(I18n.t('goals.pace_achieved')), achievedCount) },
       ]}
-      // On its own in the bottom bar the page always shows its amounts.
-      {...(inAssetsTab ? balancesEye(hideBalances, toggleHideAccountBalances) : null)}
+      {...balancesEye(hideBalances, toggleHideAccountBalances)}
     />
   );
 

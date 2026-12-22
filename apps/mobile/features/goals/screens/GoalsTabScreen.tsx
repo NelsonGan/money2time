@@ -27,11 +27,7 @@ export function GoalsTabScreen({ onOpenGoal, onOpenGoalEditor }: GoalsTabScreenP
           rightAccessory={<AddGoalButton onOpenGoalEditor={onOpenGoalEditor} />}
         />
       </View>
-      <GoalsScreen
-        hideBalances={false}
-        onOpenGoal={onOpenGoal}
-        onOpenGoalEditor={onOpenGoalEditor}
-      />
+      <GoalsScreen onOpenGoal={onOpenGoal} onOpenGoalEditor={onOpenGoalEditor} />
     </SettingsPageLayout>
   );
 }
