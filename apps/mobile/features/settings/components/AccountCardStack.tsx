@@ -938,9 +938,16 @@ function StackCard({
                 {formatBalance(normalizedBalance)}
               </Text>
             )}
-            {investmentGain?.gainRatio != null && !hideBalances ? (
-              <Text style={[styles.peekSubValue, { color: gainColor }, palette.textShadow]}>
-                {formatGainRatio(investmentGain.gainRatio)}
+            {investmentGain?.gainRatio != null ? (
+              <Text
+                style={[
+                  styles.peekSubValue,
+                  // The mask does not tell a gain from a loss.
+                  { color: hideBalances ? palette.meta : gainColor },
+                  palette.textShadow,
+                ]}
+              >
+                {hideBalances ? MASKED_BALANCE_VALUE : formatGainRatio(investmentGain.gainRatio)}
               </Text>
             ) : null}
           </View>
