@@ -124,9 +124,9 @@ import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
 import {
   AddInvestmentScreen,
   InvestmentAccountScreen,
+  InvestmentContributionScreen,
   InvestmentDetailScreen,
   InvestmentEditorScreen,
-  InvestmentContributionScreen,
   InvestmentEntryScreen,
   InvestmentInsightsScreen,
   InvestmentMoveScreen,

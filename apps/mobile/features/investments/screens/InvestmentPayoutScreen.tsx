@@ -4,10 +4,10 @@ import { Input, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
 import {
+  DayField,
   IncomeCategoryField,
   KEPT_IN,
   MoneyAccountField,
-  DayField,
   REINVESTED,
 } from '~/features/investments/components/InvestmentFields';
 import { PriceInput } from '~/features/investments/components/PriceInput';

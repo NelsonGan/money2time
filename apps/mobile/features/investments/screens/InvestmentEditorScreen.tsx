@@ -16,7 +16,7 @@ import {
 import { INVESTMENT_ASSETS, INVESTMENT_KIND_UNITS } from '~/constants/investmentAssets';
 import { useApp } from '~/context/AppContext';
 import { AutoPriceRow } from '~/features/investments/components/AutoPriceRow';
-import { MoneyAccountField, DayField } from '~/features/investments/components/InvestmentFields';
+import { DayField, MoneyAccountField } from '~/features/investments/components/InvestmentFields';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import {
   KEYBOARD_FOOTER_OFFSET,

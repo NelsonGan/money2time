@@ -25,7 +25,9 @@ export interface HoldingPosition {
   value: number;
   /** Everything it has paid out: dividends, interest, rent. */
   income: number;
-  /** The part of `income` earned by the units still held: a sale takes its share along. */
+  /** The part of `income` that left it: what was kept in is in `value` already. */
+  paidOut: number;
+  /** The part of `paidOut` earned by the units still held: a sale takes its share along. */
   incomeHeld: number;
   /** `value` and `incomeHeld` over `invested`. */
   gain: number;
@@ -146,6 +148,7 @@ function replay<T extends PositionEntry>(
   let price = 0;
   let priceDate: string | null = null;
   let income = 0;
+  let paidOut = 0;
   let incomeHeld = 0;
   let realisedGain = 0;
   let cashDelta = 0;
@@ -178,8 +181,12 @@ function replay<T extends PositionEntry>(
       realisedGain += gone * entry.price - entry.fee - cost;
     } else if (entry.type === 'dividend') {
       income += entry.price;
-      if (byWorth && isKeptIn(entry)) quantity += entry.quantity;
-      else if (quantity > 0) incomeHeld += entry.price;
+      if (byWorth && isKeptIn(entry)) {
+        quantity += entry.quantity;
+      } else {
+        paidOut += entry.price;
+        if (quantity > 0) incomeHeld += entry.price;
+      }
     } else if (entry.type === 'split') {
       if (entry.quantity > 0 && entry.price > 0) {
         quantity = (quantity * entry.quantity) / entry.price;
@@ -223,6 +230,7 @@ function replay<T extends PositionEntry>(
     priceDate,
     value,
     income: normalizeMoneyAmount(income),
+    paidOut: normalizeMoneyAmount(paidOut),
     incomeHeld,
     gain,
     gainRatio: invested > 0 ? gain / invested : null,

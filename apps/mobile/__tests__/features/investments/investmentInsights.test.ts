@@ -24,9 +24,9 @@ const entry = (type: string, date: string, quantity: number, price: number, fee 
   moveIncome: null,
   createdAt: `${date}T0${seq % 10}:00:00Z`,
 });
-const view = (name: string, kind: string, currency: string, entries: object[]) => {
+const view = (name: string, kind: string, currency: string, entries: object[], unit = 'share') => {
   const account = { id: name, type: 'investment', currency: 'MYR', startingBalance: 0 };
-  const holding = { id: name, name, kind, unit: 'share', currency, accountId: name };
+  const holding = { id: name, name, kind, unit, currency, accountId: name };
   return {
     account,
     holdings: [{ holding, entries }],
@@ -99,6 +99,24 @@ describe('investment insights', () => {
     ]);
     expect(results[0]!.ratio).toBeCloseTo(2780 / 9240, 6);
     expect(results[1]!.ratio).toBeCloseTo(-0.1, 6);
+  });
+
+  it('counts a payout kept in once, as a gain and as a payout', () => {
+    const epf = view(
+      'epf',
+      'retirement',
+      'MYR',
+      [entry('buy', '2026-01-10', 10000, 1), entry('dividend', '2026-03-01', 500, 500)],
+      'value',
+    );
+    expect(resultsOver([epf], year, 'MYR', convert)).toMatchObject([
+      { worth: 10500, made: 500, ratio: 0.05 },
+    ]);
+    expect(payoutsOver([epf], year, 'MYR', convert).total).toBe(500);
+    expect(worthOnDays([epf], ['2026-12-22'], 'MYR', convert)[0]).toMatchObject({
+      worth: 10500,
+      invested: 10000,
+    });
   });
 
   it('measures only what happened in the period', () => {

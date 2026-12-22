@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Input, Text, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
-import { MoneyAccountField, DayField } from '~/features/investments/components/InvestmentFields';
+import { DayField, MoneyAccountField } from '~/features/investments/components/InvestmentFields';
 import { PriceInput } from '~/features/investments/components/PriceInput';
 import { RepeatField } from '~/features/investments/components/RepeatField';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
