@@ -701,6 +701,28 @@ describe('backup and restore across ledgers', () => {
     });
   });
 
+  it('gives the Web Dashboard the market prices of what follows one there', async () => {
+    addWorkLedger();
+    const holding = (id: string, ledger: string, asset: string, source: string) =>
+      `INSERT INTO investment_holdings (id, ledger_id, account_id, kind, name, unit, currency,
+        asset_id, price_source, created_at, updated_at) VALUES ('${id}', '${ledger}', 'broker',
+        'stock', '${id}', 'share', 'USD', '${asset}', '${source}', '${NOW}', '${NOW}');`;
+    const price = (asset: string) =>
+      `INSERT INTO market_prices (asset_id, day, price, currency, as_of)
+        VALUES ('${asset}', '2026-12-21', 100, 'USD', '${NOW}');`;
+    harness.connection.exec(
+      [
+        holding('followed', 'work', 'stock/apple', 'auto'),
+        holding('typed', 'work', 'stock/tesla', 'manual'),
+        holding('elsewhere', DEFAULT_LEDGER_ID, 'stock/nvidia', 'auto'),
+        ...['stock/apple', 'stock/tesla', 'stock/nvidia'].map(price),
+      ].join('\n'),
+    );
+    setActiveLedgerId('work');
+    const { tables } = await buildBackupData({ openLedgerOnly: true });
+    expect(tables.market_prices?.map((row) => row.asset_id)).toEqual(['stock/apple']);
+  });
+
   it('keeps the dashboard on the ledger open when its tables were read', async () => {
     addWorkLedger();
     setActiveLedgerId('work');

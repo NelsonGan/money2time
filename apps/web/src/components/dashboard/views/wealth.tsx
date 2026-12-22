@@ -22,7 +22,7 @@ import { usePaywall } from "../paywall";
 import { FREE_MAX_ACCOUNTS } from "../pro-limits";
 import { offersEdits, useDashboard, useFormat, useMonthLabels, hoursAt } from "../state";
 import { AccountLogo, Card, ClayImg, Delta, Empty, InvestmentLogo, Kpi, Pill, RankRow, useAccountTypeLabel } from "../ui";
-import { holdingPosition } from "@/lib/backup/investments";
+import { holdingPosition, type InvestmentHolding } from "@/lib/backup/investments";
 import { withPaybackRows } from "@/lib/backup/paybacks";
 
 import { TxList } from "./transactions";
@@ -308,11 +308,21 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
   const tc = useTranslations("dashboard.common");
   const { model, hidden } = useDashboard();
   const f = useFormat();
-  const money = (value: number) => (account.currency === model.currency ? f.money(value) : f.foreign(value, account.currency));
-  const units = new Intl.NumberFormat(f.locale, { maximumFractionDigits: 8 });
+  const money = (value: number) => f.moneyIn(value, account.currency);
+  const number = new Intl.NumberFormat(f.locale, { maximumFractionDigits: 8 });
+  // Counted in a sign everyone reads, as in the app: 15 g, 0.02 BTC, 25.
+  const units = (quantity: number, { unit, symbol }: InvestmentHolding) => {
+    const sign = unit === "gram" ? "g" : unit === "ounce" ? "oz" : unit === "coin" ? symbol : null;
+    return sign ? `${number.format(quantity)} ${sign}` : number.format(quantity);
+  };
   // A coin worth a fraction of a cent needs the digits that tell it from zero.
-  const unitPrice = (price: number, currency: string) =>
-    price > 0 && price < 1 ? `${currency} ${new Intl.NumberFormat(f.locale, { maximumSignificantDigits: 4 }).format(price)}` : f.foreign(price, currency);
+  const unitPrice = (price: number, currency: string) => {
+    if (price <= 0 || price >= 1) return f.moneyIn(price, currency);
+    const digits = { maximumSignificantDigits: 4 };
+    if (currency === model.currency) return `${model.symbol}${new Intl.NumberFormat(f.locale, digits).format(price)}`;
+    const style = /^[A-Z]{3}$/.test(currency) ? ({ style: "currency", currency } as const) : null;
+    return new Intl.NumberFormat(f.locale, { ...style, ...digits }).format(price);
+  };
   const holdings = investment.holdings
     .map((holding) => {
       const position = holdingPosition(holding, holding.entries);
@@ -320,6 +330,7 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
     })
     .filter(({ position }) => position.quantity > 0)
     .sort((a, b) => b.value - a.value);
+  const plus = (gain: number) => (gain > 0 && !hidden ? "+" : "");
   const change = (gain: number, invested: number) => (invested > 0 ? f.percent(gain / invested) : null);
   const tone = (gain: number) => (gain > 0 ? "text-success" : gain < 0 ? "text-error" : "text-foreground-muted");
   const total = change(investment.gain, investment.invested);
@@ -333,9 +344,9 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
         </p>
         <p>
           {t("gain")}
-          <span className={`tabular block text-[17px] font-extrabold ${tone(investment.gain)}`}>
-            {money(investment.gain)}
-            {total ? <span className="ml-1.5 text-[13px]">{total}</span> : null}
+          <span className={`tabular flex flex-wrap items-baseline gap-x-1.5 text-[17px] font-extrabold ${tone(investment.gain)}`}>
+            <span>{plus(investment.gain) + money(investment.gain)}</span>
+            {total ? <span className="text-[13px]">{total}</span> : null}
           </span>
         </p>
         {investment.income > 0 ? (
@@ -356,12 +367,15 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                 <p className="truncate text-[14px] font-bold text-foreground">{holding.name}</p>
                 <p className="truncate text-[12px] text-foreground-soft">
                   {/* Units and a public price tell the worth that is hidden. */}
-                  {holding.unit === "value" || hidden ? kind : `${units.format(position.quantity)} × ${unitPrice(position.price, holding.currency)}`}
+                  {holding.unit === "value" || hidden ? kind : `${units(position.quantity, holding)} × ${unitPrice(position.price, holding.currency)}`}
                 </p>
               </div>
               <div className="shrink-0 text-right">
                 <p className="tabular text-[14px] font-extrabold text-foreground">{money(value)}</p>
-                {percent ? <p className={`tabular text-[12px] font-bold ${tone(position.gain)}`}>{percent}</p> : null}
+                {percent ? <p className={`tabular text-[12px] font-bold ${tone(position.gain)}`}>
+                    {plus(position.gain)}
+                    {percent}
+                  </p> : null}
               </div>
             </li>
           );
