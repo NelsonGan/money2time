@@ -23,9 +23,13 @@ import {
  *
  * A single investment's own page keeps what its units cost. Added to others it
  * counts like a portfolio, or a gain that moved with units would be there twice.
+ * Income recorded in its account is money put in as well, as an employer's EPF
+ * contribution is, unless it is a dividend of its own; a balance adjustment
+ * corrects what was put in, and an expense, such as a fee, is a loss. Only the
+ * app adds single investments up this way: the other two show them at cost.
  *
  * The Web Dashboard (apps/web/src/lib/backup/investments.ts) and the
- * assistant's tools (cloud-sync/src/mcp/investments.ts) count it the same way,
+ * assistant's tools (cloud-sync/src/mcp/investments.ts) count a portfolio the same way,
  * and all three are tested on apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json.
  */
 
@@ -96,6 +100,8 @@ function worthOnArrival(holding: Holding, entry: Entry, entries: readonly Entry[
 /** Everything an account's cash and money put in are worked out from. */
 export interface MoneySource {
   account: Pick<Account, 'id' | 'type' | 'currency' | 'startingBalance'>;
+  /** The account is one investment on its own. */
+  solo: boolean;
   /** The ones that touch the account. */
   transactions: readonly PortfolioTransaction[];
   /** The income dividends were recorded as, by id, wherever it was paid. */
@@ -107,6 +113,22 @@ export interface MoneySource {
   moves: ReadonlyMap<string, number>;
   currencyOf: (accountId: string) => string | undefined;
   convert: ConvertAmount;
+}
+
+/** The income an account's own dividends were paid into its cash as. */
+export function dividendsPaidIn({
+  account,
+  holdings,
+  entriesByHolding,
+  incomes,
+}: MoneySource): PortfolioTransaction[] {
+  return holdings
+    .filter(({ accountId }) => accountId === account.id)
+    .flatMap(({ id }) => entriesByHolding.get(id) ?? [])
+    .flatMap(({ type, transactionId }) => {
+      const income = type === 'dividend' ? incomes.get(transactionId ?? '') : undefined;
+      return income?.accountId === account.id ? [income] : [];
+    });
 }
 
 /** What a dividend took out of the account: nothing when it was paid into its cash. */
@@ -127,7 +149,8 @@ function paidOutside(source: MoneySource, holding: Holding, entry: Entry): numbe
 
 /**
  * The money put into an account by the end of `untilDay` (all of it when left
- * out). `transferred` is its starting balance and transfers, in less out, by then.
+ * out). `transferred` is its starting balance and transfers, in less out, by
+ * then; for a single investment, its other income and adjustments too.
  */
 export function moneyPutIn(source: MoneySource, transferred: number, untilDay?: string): number {
   const { account, holdings, entriesByHolding, moves, convert } = source;
@@ -159,16 +182,19 @@ export function moneyOn(
   source: MoneySource,
   day: string,
 ): { cash: number; balance: number; putIn: number } {
-  const { account, transactions, holdings, entriesByHolding, convert } = source;
+  const { account, solo, transactions, holdings, entriesByHolding, convert } = source;
   let cash = account.startingBalance;
   let transferred = account.startingBalance;
+  const paidIn = new Set(solo ? dividendsPaidIn(source).map(({ id }) => id) : []);
   for (const transaction of transactions) {
+    const { id, type } = transaction;
+    const putsIn = type === 'transfer' || (solo && type !== 'expense' && !paidIn.has(id));
     if (dayKeyFromIsoLocal(transaction.date) > day) continue;
     for (const { accountId, bucket, amount } of balanceMovements(transaction)) {
       if (accountId !== account.id) continue;
       const delta = balanceDelta(account.type, bucket, amount);
       cash += delta;
-      if (transaction.type === 'transfer') transferred += delta;
+      if (putsIn) transferred += delta;
     }
   }
   const totals = investmentTotals(account, holdings, entriesByHolding, convert, day);

@@ -96,11 +96,11 @@ function useLedger(tables: Tables, ringgitPerDollar = 4) {
       toCurrency,
     );
     let cash = account.startingBalance + cashDelta;
-    const moved = { transfersIn: 0, transfersOut: 0 };
+    const moved = { transfersIn: 0, transfersOut: 0, expense: 0 };
     for (const { accountId, bucket, amount } of transactions.flatMap(balanceMovements)) {
       if (accountId !== account.id) continue;
       cash += balanceDelta(account.type, bucket, amount);
-      if (bucket === 'transfersIn' || bucket === 'transfersOut') moved[bucket] += amount;
+      if (bucket in moved) moved[bucket as keyof typeof moved] += amount;
     }
     return { accountId: account.id, cash, balance: normalizeMoneyAmount(cash + value), ...moved };
   });
@@ -235,6 +235,87 @@ describe('money put in', () => {
     expect([after!.worth, after!.invested]).toEqual([600, 490]);
     const june = { from: '2026-06-01', to: '2026-06-30' };
     expect(madeOver(own, june, 'MYR', toCurrency)).toBe(10);
+  });
+
+  it('counts what an employer pays into a single investment as money put in', () => {
+    const own = { account_id: 'epf', currency: 'MYR' };
+    const income = (id: string, date: string, amount: number) => ({
+      ...own,
+      id,
+      type: 'income',
+      date,
+      amount,
+    });
+    const line = (id: string, type: string, date: string, quantity: number, more: Row) => ({
+      id,
+      holding_id: 'epf-savings',
+      type,
+      date,
+      quantity,
+      price: 1,
+      fee: 0,
+      cash_amount: null,
+      created_at: `${date}T00:00:00Z`,
+      ...more,
+    });
+    const { views, toCurrency } = useLedger({
+      ...tables,
+      accounts: [
+        ...tables.accounts,
+        { id: 'epf', type: 'investment', name: 'EPF', currency: 'MYR', starting_balance: 0 },
+      ],
+      transactions: [
+        ...tables.transactions,
+        income('jan', '2026-01-01', 3000),
+        income('feb', '2026-02-01', 3000),
+        // A dividend recorded as income too, and taken out again as it was kept in.
+        income('declared', '2026-03-01', 200),
+        { ...income('kept', '2026-03-01', -200), type: 'balance_adjustment' },
+        // One paid into the account's cash is a gain, not money put in, from the
+        // day it arrived though its line says another.
+        income('paid', '2026-03-28', 50),
+        // A fee is a loss, not money taken out.
+        { ...income('fee', '2026-05-01', 10), type: 'expense' },
+      ],
+      investment_holdings: [
+        ...tables.investment_holdings,
+        { ...own, id: 'epf-savings', name: 'EPF', kind: 'retirement', unit: 'value', solo: 1 },
+      ],
+      investment_entries: [
+        ...tables.investment_entries,
+        line('b1', 'buy', '2026-01-01', 3000, { cash_amount: -3000 }),
+        line('b2', 'buy', '2026-02-01', 3000, { cash_amount: -3000 }),
+        line('d1', 'dividend', '2026-03-01', 200, { price: 200 }),
+        line('d2', 'dividend', '2026-04-01', 0, { price: 50, transaction_id: 'paid' }),
+      ],
+    });
+    const epf = views.get('epf')!;
+    expect(epf.totals).toMatchObject({ invested: 6000, gain: 250 });
+    expect(overviewOf([epf], 'MYR', toCurrency)).toMatchObject({
+      balance: 6240,
+      invested: 6000,
+      gain: 240,
+    });
+    const days = [
+      '2026-01-01',
+      '2026-02-01',
+      '2026-03-01',
+      '2026-03-28',
+      '2026-04-01',
+      '2026-05-01',
+    ];
+    expect(
+      worthOnDays([epf], days, 'MYR', toCurrency).map(({ worth, invested }) => [worth, invested]),
+    ).toEqual([
+      [3000, 3000],
+      [6000, 6000],
+      [6200, 6000],
+      [6250, 6000],
+      [6250, 6000],
+      [6240, 6000],
+    ]);
+    const all = { from: '2026-01-01', to: '2026-12-22' };
+    expect(madeOver([epf], all, 'MYR', toCurrency)).toBe(240);
   });
 
   it('tells no loss while a new transfer waits for its balance', () => {
