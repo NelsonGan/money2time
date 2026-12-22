@@ -1,0 +1,244 @@
+diff --git a/android/core/src/main/java/com/hotupdater/BuiltInAssetResolver.kt b/android/core/src/main/java/com/hotupdater/BuiltInAssetResolver.kt
+index bc411706c083d78450a7cfc3af6f3d2c18517341..092bdc81a4f8d87d3172d4e14cd686dbde307e91 100644
+--- a/android/core/src/main/java/com/hotupdater/BuiltInAssetResolver.kt
++++ b/android/core/src/main/java/com/hotupdater/BuiltInAssetResolver.kt
+@@ -40,6 +40,9 @@ interface BuiltInAssetResolver {
+         assetPath: String,
+         expectedHash: String,
+     ): String? = null
++
++    /** Ends a run of copies: persists what they found, once for all of them. */
++    fun finishCopies() = Unit
+ }
+ 
+ internal class AndroidBuiltInAssetResolver(
+@@ -61,6 +64,14 @@ internal class AndroidBuiltInAssetResolver(
+     private var cachedPackageIdentity: String? = null
+     private var cachedIndex: CachedIndex? = null
+ 
++    // Whether cachedIndex holds locators its file does not.
++    private var indexNeedsSave = false
++
++    // Opening an APK reads its whole directory, so a run of copies opens each
++    // one once: the first copy starts the run and finishCopies closes them.
++    // Null outside a run, where every read opens and closes its own.
++    private var openApks: MutableMap<String, ZipFile>? = null
++
+     /** Source hashes the native build recorded, by asset path. */
+     private val sourceHashes: Map<String, String> by lazy { readSourceHashes() }
+ 
+@@ -75,6 +86,7 @@ internal class AndroidBuiltInAssetResolver(
+         synchronized(lock) {
+             val normalizedPath = RelativePathResolver.normalizeRelativePath(assetPath) ?: return@synchronized false
+             val packageIdentity = packageIdentity() ?: return@synchronized false
++            if (openApks == null) openApks = mutableMapOf()
+             val index = readIndex(packageIdentity)
+             val cachedLocator = index.locators[normalizedPath]
+             if (cachedLocator != null && copyLocatorIfMatches(cachedLocator, expectedHash, destination)) {
+@@ -85,10 +97,31 @@ internal class AndroidBuiltInAssetResolver(
+             if (!copyLocatorIfMatches(locator, expectedHash, destination)) return@synchronized false
+ 
+             index.locators[normalizedPath] = locator
+-            writeIndex(index)
++            indexNeedsSave = true
+             true
+         }
+ 
++    override fun finishCopies() =
++        synchronized(lock) {
++            // Writing the whole index after every file made a first update
++            // rewrite it thousands of times.
++            if (indexNeedsSave) cachedIndex?.let(::writeIndex)
++            indexNeedsSave = false
++            openApks?.values?.forEach { runCatching { it.close() } }
++            openApks = null
++        }
++
++    /** The run's open [apk], or null outside a run. */
++    private fun sharedApk(apk: File): ZipFile? = openApks?.getOrPut(apk.absolutePath) { ZipFile(apk) }
++
++    private fun hasEntry(
++        apk: File,
++        entry: String,
++    ): Boolean {
++        val shared = sharedApk(apk) ?: return ZipFile(apk).use { it.getEntry(entry) != null }
++        return shared.getEntry(entry) != null
++    }
++
+     override fun copyIfSourceMatches(
+         assetPath: String,
+         expectedHash: String,
+@@ -98,6 +131,7 @@ internal class AndroidBuiltInAssetResolver(
+             val normalizedPath = RelativePathResolver.normalizeRelativePath(assetPath) ?: return@synchronized null
+             if (!sourceHashes[normalizedPath].equals(expectedHash, ignoreCase = true)) return@synchronized null
+             val packageIdentity = packageIdentity() ?: return@synchronized null
++            if (openApks == null) openApks = mutableMapOf()
+             // Resolved again, never from the cached index in app storage.
+             val locator = resolveLocator(normalizedPath) ?: return@synchronized null
+             val packagedHash = copyLocator(locator, destination) { true } ?: return@synchronized null
+@@ -105,7 +139,7 @@ internal class AndroidBuiltInAssetResolver(
+ 
+             val index = readIndex(packageIdentity)
+             index.locators[normalizedPath] = locator
+-            writeIndex(index)
++            indexNeedsSave = true
+             packagedHash
+         }
+ 
+@@ -156,7 +190,9 @@ internal class AndroidBuiltInAssetResolver(
+             emptyMap()
+         }
+ 
+-    override fun readAsset(assetPath: String): ByteArray? = resolveLocator(assetPath)?.let(::openLocator)?.use { it.readBytes() }
++    // Under the lock, so finishCopies cannot close an APK it is reading.
++    override fun readAsset(assetPath: String): ByteArray? =
++        synchronized(lock) { resolveLocator(assetPath)?.let(::openLocator)?.use { it.readBytes() } }
+ 
+     private fun resolveLocator(assetPath: String): String? {
+         if (assetPath == artifactEntryPath) {
+@@ -205,9 +241,7 @@ internal class AndroidBuiltInAssetResolver(
+             val entry = value.string?.toString() ?: return null
+             installedApks().firstNotNullOfOrNull { apk ->
+                 try {
+-                    ZipFile(apk).use { zip ->
+-                        if (zip.getEntry(entry) == null) null else "zip:${apk.absolutePath}!$entry"
+-                    }
++                    if (hasEntry(apk, entry)) "zip:${apk.absolutePath}!$entry" else null
+                 } catch (_: Exception) {
+                     null
+                 }
+@@ -288,10 +322,11 @@ internal class AndroidBuiltInAssetResolver(
+                     if (separator < 0) return null
+                     val apk = File(locator.substring(4, separator))
+                     if (installedApks().none { it.absolutePath == apk.absolutePath }) return null
+-                    val zip = ZipFile(apk)
++                    val shared = sharedApk(apk)
++                    val zip = shared ?: ZipFile(apk)
+                     val entry =
+                         zip.getEntry(locator.substring(separator + 1)) ?: run {
+-                            zip.close()
++                            if (shared == null) zip.close()
+                             return null
+                         }
+                     val stream = zip.getInputStream(entry)
+@@ -306,7 +341,7 @@ internal class AndroidBuiltInAssetResolver(
+ 
+                         override fun close() {
+                             stream.close()
+-                            zip.close()
++                            if (shared == null) zip.close()
+                         }
+                     }
+                 }
+diff --git a/android/core/src/main/java/com/hotupdater/BundleFileStorageService.kt b/android/core/src/main/java/com/hotupdater/BundleFileStorageService.kt
+index 8ea96e7665526bc2b0c726e3f652561c6010ad03..2da89e5d18125eabdfa982f981ec92e5b05f705e 100644
+--- a/android/core/src/main/java/com/hotupdater/BundleFileStorageService.kt
++++ b/android/core/src/main/java/com/hotupdater/BundleFileStorageService.kt
+@@ -3169,6 +3169,7 @@ class BundleFileStorageService(
+                 }
+             throw classifyUpdateFailure(failure, UpdateFailureStage.DOWNLOAD, resource = null)
+         } finally {
++            builtInAssetResolver.finishCopies()
+             synchronized(releaseStateLock) {
+                 if (activeStagingBundleId == bundleId) activeStagingBundleId = null
+             }
+diff --git a/ios/HotUpdater/Internal/Core/BuiltInAssetResolver.swift b/ios/HotUpdater/Internal/Core/BuiltInAssetResolver.swift
+index 288c7b91417174c9040f4ee0de9b1029c33bab1b..698fe58ee6369f9a79758b5a11b23687d0404034 100644
+--- a/ios/HotUpdater/Internal/Core/BuiltInAssetResolver.swift
++++ b/ios/HotUpdater/Internal/Core/BuiltInAssetResolver.swift
+@@ -3,6 +3,12 @@ import Foundation
+ protocol BuiltInAssetResolver: AnyObject {
+     func use(bundle: Bundle, embedded: URL?)
+     func copyIfMatches(assetPath: String, expectedHash: String, destination: String) -> Bool
++    /// Persists what the copies found, once for all of them.
++    func saveIndex()
++}
++
++extension BuiltInAssetResolver {
++    func saveIndex() {}
+ }
+ 
+ final class IOSBuiltInAssetResolver: BuiltInAssetResolver {
+@@ -27,6 +33,8 @@ final class IOSBuiltInAssetResolver: BuiltInAssetResolver {
+     // written: one OTA's copies share one lookup and one read of the index.
+     private var cachedPackageIdentity: (bundlePath: String, identity: String)?
+     private var cachedIndex: CachedIndex?
++    // Whether `cachedIndex` holds locators its file does not.
++    private var indexNeedsSave = false
+ 
+     init(cacheURL: URL, defaultBundle: @escaping () -> Bundle = { RuntimeConfiguration.shared.bundle },
+          artifactEntryPath: String,
+@@ -56,9 +64,9 @@ final class IOSBuiltInAssetResolver: BuiltInAssetResolver {
+             return false
+         }
+         let packageIdentity = packageIdentity(for: bundle)
+-        var index = readIndex(packageIdentity: packageIdentity)
++        loadIndex(packageIdentity: packageIdentity)
+ 
+-        if let cachedLocator = index.locators[assetPath],
++        if let cachedLocator = cachedIndex?.locators[assetPath],
+            copyLocatorIfMatches(
+             cachedLocator,
+             expectedHash: expectedHash,
+@@ -76,11 +84,21 @@ final class IOSBuiltInAssetResolver: BuiltInAssetResolver {
+             return false
+         }
+ 
+-        index.locators[assetPath] = locator
+-        writeIndex(index)
++        // Written by saveIndex: writing the whole index after every file made
++        // a first update rewrite it thousands of times.
++        cachedIndex?.locators[assetPath] = locator
++        indexNeedsSave = true
+         return true
+     }
+ 
++    func saveIndex() {
++        lock.lock()
++        defer { lock.unlock() }
++        guard indexNeedsSave, let cachedIndex else { return }
++        writeIndex(cachedIndex)
++        indexNeedsSave = false
++    }
++
+     private func resolveLocator(assetPath: String) -> String? {
+         if assetPath == artifactEntryPath {
+             guard let bundleURL = launchEmbeddedURL ?? embeddedURL(bundle),
+@@ -190,13 +208,12 @@ final class IOSBuiltInAssetResolver: BuiltInAssetResolver {
+         ].joined(separator: "|")
+     }
+ 
+-    private func readIndex(packageIdentity: String) -> CachedIndex {
++    private func loadIndex(packageIdentity: String) {
+         if let cachedIndex, cachedIndex.packageIdentity == packageIdentity {
+-            return cachedIndex
++            return
+         }
+-        let index = readIndexFile(packageIdentity: packageIdentity)
+-        cachedIndex = index
+-        return index
++        cachedIndex = readIndexFile(packageIdentity: packageIdentity)
++        indexNeedsSave = false
+     }
+ 
+     private func readIndexFile(packageIdentity: String) -> CachedIndex {
+@@ -214,7 +231,6 @@ final class IOSBuiltInAssetResolver: BuiltInAssetResolver {
+     }
+ 
+     private func writeIndex(_ index: CachedIndex) {
+-        cachedIndex = index
+         do {
+             try FileManager.default.createDirectory(
+                 at: cacheURL.deletingLastPathComponent(),
+diff --git a/ios/HotUpdater/Internal/Core/BundleFileStorageService.swift b/ios/HotUpdater/Internal/Core/BundleFileStorageService.swift
+index bef16b841a0f0195d2f8784e4a996b5d87993bfd..7b8558a50459c41ff17c608b6910906760592604 100644
+--- a/ios/HotUpdater/Internal/Core/BundleFileStorageService.swift
++++ b/ios/HotUpdater/Internal/Core/BundleFileStorageService.swift
+@@ -3492,6 +3492,7 @@ class BundleFileStorageService: BundleStorageService {
+                 currentBundleId: currentBundleId,
+                 tempDirectory: tempDirectory
+             )
++            builtInAssetResolver.saveIndex()
+             if shouldUseArchive(
+                 archive: targetManifest.archive,
+                 archiveUrl: archiveUrl,
