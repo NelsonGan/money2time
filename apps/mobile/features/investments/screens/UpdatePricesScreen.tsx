@@ -165,7 +165,6 @@ export function UpdatePricesScreen({
                       setCurrencies((current) => ({ ...current, [holding.id]: currency }))
                     }
                     holdingCurrency={holding.currency}
-                    accountCurrency={account.currency}
                     value={typed[holding.id] ?? ''}
                     onChangeText={(text) =>
                       setTyped((current) => ({ ...current, [holding.id]: text }))

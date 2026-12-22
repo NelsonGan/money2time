@@ -225,8 +225,8 @@ class InvestmentsRepository {
 
   /**
    * Corrects a price where it stands, so it stays before anything recorded
-   * after it that day. A day keeps one typed price: moved onto a day that has
-   * one, it takes its place.
+   * after it that day. Moved to another day, it is the last word on that one,
+   * and takes the place of a price already typed for it.
    */
   correctPrice(entryId: string, price: number, date: string) {
     getSQLite().withTransactionSync(() => {
@@ -234,7 +234,8 @@ class InvestmentsRepository {
       if (entry?.type !== 'price') return;
       const db = getDb();
       const now = nowIso();
-      if (entry.date !== date) {
+      const moved = entry.date !== date;
+      if (moved) {
         db.update(investmentEntriesTable)
           .set({ deletedAt: now, updatedAt: now })
           .where(
@@ -249,7 +250,7 @@ class InvestmentsRepository {
           .run();
       }
       db.update(investmentEntriesTable)
-        .set({ price, date, updatedAt: now })
+        .set({ price, date, updatedAt: now, ...(moved ? { createdAt: now } : {}) })
         .where(eq(investmentEntriesTable.id, entryId))
         .run();
     });

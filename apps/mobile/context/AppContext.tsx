@@ -136,8 +136,11 @@ import {
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
 import { groupEntriesByHolding, investmentTotals } from '~/features/investments/lib/investmentMath';
-import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
-import { type InvestmentTradeDraft, planTradeMoney } from '~/features/investments/lib/tradeMoney';
+import {
+  type InvestmentTradeDraft,
+  planTradeMoney,
+  tradeInHoldingCurrency,
+} from '~/features/investments/lib/tradeMoney';
 import { computeItemStats } from '~/features/items/utils';
 import { type StarterAccountSeed } from '~/features/onboarding/lib/starterAccounts';
 import { requestAutomationTag } from '~/features/places/lib/automationTag';
@@ -3106,25 +3109,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    */
   const buildInvestmentTrade = useCallback(
     (
-      holding: Pick<InvestmentHolding, 'accountId' | 'name' | 'currency'>,
+      holding: Pick<InvestmentHolding, 'accountId' | 'name' | 'unit' | 'currency'>,
       draft: InvestmentTradeDraft,
     ): InvestmentTradeInput => {
       const account = accounts.find((a) => a.id === holding.accountId);
       if (!account) throw new Error('Investment account not found');
-      const { moneyAccountId, currency, ...trade } = draft;
-      const price = priceInCurrency(draft.price, currency, holding.currency, rateTableRef.current);
-      const fee = priceInCurrency(draft.fee, currency, holding.currency, rateTableRef.current);
-      if (price === null || fee === null) throw new Error('No rate for the typed currency');
+      const figures = tradeInHoldingCurrency(draft, holding, rateTableRef.current);
+      if (!figures) throw new Error('No rate for the typed currency');
       const { cashAmount, transfer } = planTradeMoney(
         draft,
         account,
-        accounts.find((a) => a.id === moneyAccountId) ?? null,
+        accounts.find((a) => a.id === draft.moneyAccountId) ?? null,
         (amount, from, to) => convert(amount, from, to, rateTableRef.current).value,
       );
       return {
-        ...trade,
-        price,
-        fee: normalizeMoneyAmount(fee),
+        type: draft.type,
+        date: draft.date,
+        ...figures,
         cashAmount,
         transfer: transfer && {
           ...transfer,

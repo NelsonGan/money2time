@@ -87,7 +87,8 @@ export function holdingPosition(
         quantity = 0;
         invested = 0;
       }
-    } else if (byWorth) {
+    } else if (byWorth && (quantity > 0 || invested > 0)) {
+      // Once it has all been taken out, there is nothing left to be worth that.
       quantity = entry.price;
     }
     price = byWorth ? 1 : entry.price;
@@ -117,7 +118,8 @@ export function holdingPosition(
  * The holding just before one line of its history: what a purchase, a sale or
  * a worth is applied to. A new line goes after everything on its day; one
  * being corrected (`entry`) keeps its place among them, so it is not measured
- * against what was recorded after it.
+ * against what was recorded after it. A price moved to another day is that
+ * day's last word, as a new one is.
  */
 export function positionBefore<T extends PositionEntry & { id: string }>(
   holding: Pick<InvestmentHolding, 'unit'>,
@@ -125,9 +127,12 @@ export function positionBefore<T extends PositionEntry & { id: string }>(
   date: string,
   entry: T | null,
 ): HoldingPosition {
-  if (!entry) return holdingPosition(holding, entries, date);
+  const others = entries.filter(({ id }) => id !== entry?.id);
+  if (!entry || (entry.type === 'price' && entry.date !== date)) {
+    return holdingPosition(holding, others, date);
+  }
   const moved = { ...entry, date };
-  const ordered = sortInvestmentEntries([...entries.filter(({ id }) => id !== entry.id), moved]);
+  const ordered = sortInvestmentEntries([...others, moved]);
   return holdingPosition(holding, ordered.slice(0, ordered.indexOf(moved)));
 }
 

@@ -2167,4 +2167,24 @@ test('an investment account counts its cash and its holdings at the last recorde
     history.accounts.find((a: { id: string }) => a.id === 'broker').balances,
     [1000, 1400, 1400],
   );
+  // A price only says what something is worth: it cannot move the account's cash.
+  await assert.rejects(
+    call('write_changes', {
+      changes: [
+        {
+          table: 'investment_entries',
+          op: 'create',
+          values: {
+            holding_id: 'apple',
+            type: 'price',
+            date: '2026-12-01',
+            quantity: 0,
+            price: 160,
+            cash_amount: -100,
+          },
+        },
+      ],
+    }),
+    /moves no money/,
+  );
 });

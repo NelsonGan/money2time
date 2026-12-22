@@ -335,6 +335,11 @@ function validateRow(table: Table, row: Row) {
       row.type === 'price' ? !Number(row.quantity) : Number(row.quantity) > 0,
       'A buy or sell needs a quantity above zero, a price row a quantity of 0',
     );
+    check(
+      row.type !== 'price' ||
+        (!Number(row.fee ?? 0) && row.cash_amount == null && row.transaction_id == null),
+      'A price row moves no money: leave out fee, cash_amount and transaction_id',
+    );
   }
   if (table === 'exchange_rates')
     check(row.source === 'manual' && Number(row.rate) > 0, 'Only positive manual rates sync');

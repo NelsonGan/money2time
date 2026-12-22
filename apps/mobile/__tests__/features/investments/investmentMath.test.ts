@@ -163,6 +163,16 @@ describe('something tracked by its worth', () => {
     expect(holdingPosition(worth, backdated)).toMatchObject({ value: 1100, gain: 50 });
   });
 
+  it('stays empty when the money behind a later worth is gone', () => {
+    const [deposit, typed] = start();
+    expect(holdingPosition(worth, [typed!])).toMatchObject({ value: 0, gain: 0 });
+    const withdrawn = [deposit!, sell('2026-01-20', 1000, 1), typed!];
+    expect(holdingPosition(worth, withdrawn)).toMatchObject({ value: 0, gain: 0 });
+    // Worth nothing for a while is not the same: the money is still in it.
+    const recovered = [deposit!, price('2026-01-20', 0), typed!];
+    expect(holdingPosition(worth, recovered)).toMatchObject({ value: 1100, gain: 100 });
+  });
+
   it('previews a typed worth as it is, and a typed price by the units held', () => {
     expect(worthAtPrice(worth, { quantity: 1000 }, 1250.5)).toBe(1250.5);
     expect(worthAtPrice(shares, { quantity: 3 }, 1.111)).toBe(3.33);
@@ -264,5 +274,10 @@ describe('positionBefore', () => {
     expect(positionBefore(shares, day, '2026-01-10', null).quantity).toBe(11);
     expect(positionBefore(shares, day, '2026-01-09', sale).quantity).toBe(0);
     expect(positionBefore(shares, day, '2026-01-11', sale).quantity).toBe(15);
+  });
+
+  it('puts a price moved to another day after everything on it', () => {
+    const early = price('2026-01-01', 105, { createdAt: '2026-01-01T00:00:00.000Z' });
+    expect(positionBefore(shares, [early, ...day], '2026-01-10', early).quantity).toBe(11);
   });
 });

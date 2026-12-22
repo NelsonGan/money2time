@@ -69,7 +69,7 @@ export function position(holding: InvestmentHolding, until?: string) {
     cash += num(entry.cash_amount);
     if (entry.type === 'buy') {
       quantity += units;
-      invested += units * price + num(entry.fee);
+      invested += units * num(entry.price) + num(entry.fee);
     } else if (entry.type === 'sell') {
       const sold = Math.min(units, quantity);
       invested -= quantity > 0 ? (invested * sold) / quantity : 0;
@@ -78,7 +78,7 @@ export function position(holding: InvestmentHolding, until?: string) {
         quantity = 0;
         invested = 0;
       }
-    } else if (byWorth) {
+    } else if (byWorth && (quantity > 0 || invested > 0)) {
       quantity = num(entry.price);
     }
   }

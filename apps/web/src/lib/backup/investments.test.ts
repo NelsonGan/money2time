@@ -53,4 +53,6 @@ test("something tracked by its worth keeps the worth typed for a day", () => {
     [holdingPosition({ unit: "value" }, entries, "2026-02-28").value, holdingPosition({ unit: "value" }, entries).value, holdingPosition({ unit: "value" }, entries).gain],
     [1100, 1600, 100],
   );
+  // The deposit behind it deleted since, a worth has nothing left to be of.
+  assert.equal(holdingPosition({ unit: "value" }, entries.slice(1, 2)).value, 0);
 });

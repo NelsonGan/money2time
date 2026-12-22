@@ -41,24 +41,10 @@ export function PastPricesScreen({
   const { isLoading } = useApp();
   const found = useHolding(holdingId);
   useDismissWhenMissing(found === null && !isLoading, onClose);
-  return found ? (
-    <PastPricesForm
-      item={found.item}
-      accountCurrency={found.view.account.currency}
-      onClose={onClose}
-    />
-  ) : null;
+  return found ? <PastPricesForm item={found.item} onClose={onClose} /> : null;
 }
 
-function PastPricesForm({
-  item,
-  accountCurrency,
-  onClose,
-}: {
-  item: HoldingView;
-  accountCurrency: string;
-  onClose: () => void;
-}) {
+function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => void }) {
   const { rateTable, setInvestmentPrices } = useApp();
   const themeColors = useThemeColors();
   const form = useFormValidation();
@@ -146,7 +132,6 @@ function PastPricesForm({
                     currency={currency}
                     onCurrencyChange={setCurrency}
                     holdingCurrency={holding.currency}
-                    accountCurrency={accountCurrency}
                     value={row.text}
                     onChangeText={(text) => change(row.id, { text })}
                     known={byValue ? known.value : known.price}

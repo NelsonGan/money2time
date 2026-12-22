@@ -136,10 +136,6 @@ export function InvestmentAccountScreen({
               <View className="mt-5">
                 <AllocationBar slices={slices} />
               </View>
-            </>
-          ) : null}
-          {held.length > 0 ? (
-            <>
               <Button className="mt-5" onPress={onUpdatePrices}>
                 <Text>{I18n.t('investments.update_prices')}</Text>
               </Button>

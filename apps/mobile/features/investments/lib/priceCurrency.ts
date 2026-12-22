@@ -16,3 +16,14 @@ export function priceInCurrency(
   const rate = resolveRate(from, to, rateTable);
   return rate === null ? null : Number((price * rate).toPrecision(10));
 }
+
+/**
+ * What a price can be typed in, or a holding priced in: any currency there is a
+ * rate to bring home with. Not only the ones added in Settings, which are for
+ * accounts and entries; `own` is offered with or without a rate.
+ */
+export function priceCurrencies(own: string, rateTable: RateTable): string[] {
+  return [...new Set([own, rateTable.base, ...Object.keys(rateTable.rates)])].filter(
+    (code) => resolveRate(code, own, rateTable) !== null,
+  );
+}

@@ -1,5 +1,9 @@
-import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
-import { type InvestmentTradeDraft, planTradeMoney } from '~/features/investments/lib/tradeMoney';
+import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import {
+  type InvestmentTradeDraft,
+  planTradeMoney,
+  tradeInHoldingCurrency,
+} from '~/features/investments/lib/tradeMoney';
 
 const convert = (amount: number, from: string, to: string) =>
   from === to ? amount : from === 'USD' ? amount * 4 : amount / 4;
@@ -95,13 +99,40 @@ describe('planTradeMoney', () => {
   });
 });
 
-describe('priceInCurrency', () => {
-  const rateTable = { base: 'MYR', rates: { MYR: 1, USD: 0.25 }, asOfDate: null };
+const rateTable = { base: 'MYR', rates: { MYR: 1, USD: 0.25 }, asOfDate: null };
 
+describe('tradeInHoldingCurrency', () => {
+  it('converts the price of something counted, and the amount of something that is not', () => {
+    const typed = { quantity: 3, price: 1000, fee: 10, currency: 'MYR' };
+    expect(tradeInHoldingCurrency(typed, { unit: 'share', currency: 'USD' }, rateTable)).toEqual({
+      quantity: 3,
+      price: 250,
+      fee: 2.5,
+    });
+    const deposit = { quantity: 1000, price: 1, fee: 0, currency: 'MYR' };
+    expect(tradeInHoldingCurrency(deposit, { unit: 'value', currency: 'USD' }, rateTable)).toEqual({
+      quantity: 250,
+      price: 1,
+      fee: 0,
+    });
+  });
+
+  it('gives nothing without a rate', () => {
+    const typed = { quantity: 1, price: 1, fee: 0, currency: 'JPY' };
+    expect(tradeInHoldingCurrency(typed, { unit: 'value', currency: 'USD' }, rateTable)).toBeNull();
+  });
+});
+
+describe('priceInCurrency', () => {
   it('brings a typed price into the holding’s currency, keeping small ones', () => {
     expect(priceInCurrency(960, 'MYR', 'USD', rateTable)).toBe(240);
     expect(priceInCurrency(240, 'USD', 'USD', rateTable)).toBe(240);
     expect(priceInCurrency(0.00004, 'MYR', 'USD', rateTable)).toBe(0.00001);
     expect(priceInCurrency(1, 'JPY', 'USD', rateTable)).toBeNull();
+  });
+
+  it('offers every currency with a rate, and its own even without one', () => {
+    expect(priceCurrencies('USD', rateTable)).toEqual(['USD', 'MYR']);
+    expect(priceCurrencies('JPY', rateTable)).toEqual(['JPY']);
   });
 });

@@ -1,3 +1,4 @@
+import { holdingPosition } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { setActiveLedgerId } from '~/lib/db/ledgerScope';
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
@@ -126,10 +127,13 @@ describe('investments storage', () => {
       price: 565,
       createdAt: recorded.createdAt,
     });
+    // Moved, it is the last word on its new day, after a purchase already there.
+    investmentsRepository.saveTrade(holdingId, trade({ date: '2026-12-05', price: 480 }));
     investmentsRepository.correctPrice(recorded.id, 505, '2026-12-05');
     expect(entries().filter((entry) => entry.type === 'price')).toEqual([
       expect.objectContaining({ id: recorded.id, date: '2026-12-05', price: 505 }),
     ]);
+    expect(holdingPosition({ unit: 'gram' }, entries(), '2026-12-05').price).toBe(505);
   });
 
   it('knows what trades did to an account’s cash', () => {

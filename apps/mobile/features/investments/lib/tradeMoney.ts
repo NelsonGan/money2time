@@ -1,6 +1,8 @@
-import type { Account } from '~/types';
+import type { Account, InvestmentHolding, RateTable } from '~/types';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import { type ConvertAmount, tradeTotal } from './investmentMath';
+import { priceInCurrency } from './priceCurrency';
 
 /** A buy or a sale as the form has it. */
 export interface InvestmentTradeDraft {
@@ -18,6 +20,26 @@ export interface InvestmentTradeDraft {
    * tracked, as for something owned since before the app.
    */
   moneyAccountId: string | null;
+}
+
+/**
+ * A trade's figures in the currency its holding is counted in; null without a
+ * rate. Something tracked by its worth is counted in money at a price of 1, so
+ * there it is the amount that converts.
+ */
+export function tradeInHoldingCurrency(
+  draft: Pick<InvestmentTradeDraft, 'quantity' | 'price' | 'fee' | 'currency'>,
+  holding: Pick<InvestmentHolding, 'unit' | 'currency'>,
+  rateTable: RateTable,
+): { quantity: number; price: number; fee: number } | null {
+  const inHolding = (amount: number) =>
+    priceInCurrency(amount, draft.currency, holding.currency, rateTable);
+  const byValue = holding.unit === 'value';
+  const quantity = byValue ? inHolding(draft.quantity) : draft.quantity;
+  const price = byValue ? draft.price : inHolding(draft.price);
+  const fee = inHolding(draft.fee);
+  if (quantity === null || price === null || fee === null) return null;
+  return { quantity, price, fee: normalizeMoneyAmount(fee) };
 }
 
 /** The transfer between the investment account and the account that paid or was paid. */

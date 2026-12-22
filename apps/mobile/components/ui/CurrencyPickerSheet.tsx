@@ -29,6 +29,8 @@ interface CurrencyPickerSheetProps {
   excludeCodes?: string[];
   /** When set, show only these codes (e.g. the account-currency picker). */
   restrictToCodes?: readonly string[];
+  /** The likely picks, listed first in this order rather than under their letter. */
+  pinnedCodes?: readonly string[];
   /** Footer action rendered below the list (e.g. "Add subcurrency"). */
   footer?: React.ReactNode;
   title?: string;
@@ -47,6 +49,7 @@ export function CurrencyPickerSheet({
   selectedCode,
   excludeCodes,
   restrictToCodes,
+  pinnedCodes,
   footer,
   title,
 }: CurrencyPickerSheetProps) {
@@ -72,17 +75,22 @@ export function CurrencyPickerSheet({
       return c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q);
     }).sort((a, b) => a.code.localeCompare(b.code));
 
+    const pinned = (pinnedCodes ?? []).flatMap(
+      (code) => matches.find((c) => c.code === code) ?? [],
+    );
     const buckets = new Map<string, CurrencySection['data']>();
     for (const c of matches) {
+      if (pinned.includes(c)) continue;
       const letter = c.code[0]?.toUpperCase() ?? '#';
       const list = buckets.get(letter) ?? [];
       list.push(c);
       buckets.set(letter, list);
     }
-    return Array.from(buckets.entries())
+    const byLetter = Array.from(buckets.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([letter, data]) => ({ title: letter, data }));
-  }, [excludeSet, query, restrictSet]);
+    return pinned.length > 0 ? [{ title: '', data: pinned }, ...byLetter] : byLetter;
+  }, [excludeSet, pinnedCodes, query, restrictSet]);
 
   const handleSelect = (code: string) => {
     void triggerHaptic('selection');
@@ -165,11 +173,13 @@ export function CurrencyPickerSheet({
                 paddingBottom: Math.max(insets.bottom, 16) + 16,
               }}
               stickySectionHeadersEnabled={false}
-              renderSectionHeader={({ section }) => (
-                <Text variant="caption" tone="muted" className="mt-3 mb-1 px-1 uppercase">
-                  {section.title}
-                </Text>
-              )}
+              renderSectionHeader={({ section }) =>
+                section.title ? (
+                  <Text variant="caption" tone="muted" className="mt-3 mb-1 px-1 uppercase">
+                    {section.title}
+                  </Text>
+                ) : null
+              }
               renderItem={({ item }) => {
                 const isSelected = item.code === selectedCode;
                 return (

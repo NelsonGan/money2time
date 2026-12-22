@@ -25,6 +25,7 @@ import {
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
 import { parseDecimal } from '~/features/investments/lib/investmentFormat';
+import { priceCurrencies } from '~/features/investments/lib/priceCurrency';
 import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -170,8 +171,8 @@ function EditorForm({
         style: 'destructive',
         onPress: () => {
           void triggerHaptic('warning');
+          // Gone, it closes the screen itself (useDismissWhenMissing).
           deleteInvestment(holding.id);
-          onClose();
         },
       },
     ]);
@@ -239,6 +240,7 @@ function EditorForm({
                   icon: <InvestmentLogo logoId={null} kind={option} size={26} />,
                 }))}
                 optionsLayout="list"
+                listItemAlignment="center"
               />
               {hasSymbol ? (
                 <Input
@@ -375,11 +377,12 @@ function EditorForm({
           setShowCurrencyPicker(false);
         }}
         selectedCode={currency}
-        restrictToCodes={[
+        restrictToCodes={priceCurrencies(account.currency, rateTable)}
+        pinnedCodes={[
           ...new Set([
+            ...(asset?.currency ? [asset.currency] : []),
             account.currency,
             settings.currencyCode,
-            ...(asset?.currency ? [asset.currency] : []),
             ...fxCurrencies,
           ]),
         ]}

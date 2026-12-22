@@ -53,7 +53,7 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
         quantity = 0;
         invested = 0;
       }
-    } else if (byWorth) {
+    } else if (byWorth && (quantity > 0 || invested > 0)) {
       quantity = entry.price;
     }
     price = byWorth ? 1 : entry.price;

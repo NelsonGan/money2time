@@ -56,8 +56,11 @@ interface InvestmentEntryScreenProps {
 export function InvestmentEntryScreen(props: InvestmentEntryScreenProps) {
   const { isLoading } = useApp();
   const found = useHolding(props.holdingId);
-  useDismissWhenMissing(found === null && !isLoading, props.onClose);
-  return found ? <EntryForm {...props} view={found.view} item={found.item} /> : null;
+  const missing =
+    !found ||
+    (props.entryId !== undefined && !found.item.entries.some(({ id }) => id === props.entryId));
+  useDismissWhenMissing(missing && !isLoading, props.onClose);
+  return missing ? null : <EntryForm {...props} view={found.view} item={found.item} />;
 }
 
 /** The account that paid or was paid, read back off the transfer; null when the money is not tracked. */
@@ -127,6 +130,7 @@ function EntryForm({
   // Tracked by its worth, units are money, so they are counted in the holding's.
   const typedQuantity = byValue ? inHolding(typedAmount) : parseDecimal(quantity);
   const typedPrice = !byValue ? parseDecimal(price) : type === 'price' ? typedAmount : 1;
+  const priceInHolding = inHolding(typedPrice);
   const typedFee = fee.trim() ? parseDecimal(fee) : 0;
 
   const required = (value: number | null, text: string) =>
@@ -145,7 +149,7 @@ function EntryForm({
   const errors = byValue
     ? {
         amount:
-          required(typedAmount, amount) ||
+          required(typedQuantity, amount) ||
           oversold ||
           (type === 'price' && before.quantity <= 0 && I18n.t('investments.nothing_held')),
       }
@@ -153,31 +157,31 @@ function EntryForm({
         quantity: type !== 'price' && (required(typedQuantity, quantity) || oversold),
         // A share can become worthless, so a price of nothing is a price.
         price:
-          typedPrice === null
+          priceInHolding === null
             ? required(null, price)
-            : typedPrice < 0 && I18n.t('form_errors.amount_invalid'),
+            : priceInHolding < 0 && I18n.t('form_errors.amount_invalid'),
         fee: (typedFee === null || typedFee < 0) && I18n.t('form_errors.amount_invalid'),
       };
 
   const handleSave = () => {
-    if (!form.validate(errors) || typedPrice === null) return;
+    if (!form.validate(errors) || typedPrice === null || priceInHolding === null) return;
     if (type === 'price') {
-      const priceInHolding = inHolding(typedPrice);
-      if (priceInHolding === null) return;
       if (entry) correctInvestmentPrice(entry.id, priceInHolding, date);
       else setInvestmentPrices([{ holdingId, price: priceInHolding, date }]);
     } else {
+      // An amount is passed on as it was typed, so that is what the bank pays.
+      const units = byValue ? typedAmount : typedQuantity;
+      if (units === null) return;
+      const held = byValue ? units : before.quantity;
       saveInvestmentTrade(
         holdingId,
         {
           type,
           date,
-          quantity:
-            type === 'sell' ? Math.min(typedQuantity ?? 0, before.quantity) : (typedQuantity ?? 0),
+          quantity: type === 'sell' ? Math.min(units, held) : units,
           price: typedPrice,
           fee: typedFee ?? 0,
-          // An amount already counted in the holding's currency stays in it.
-          currency: byValue ? holding.currency : currency,
+          currency,
           moneyAccountId,
         },
         entry?.id,
@@ -199,8 +203,8 @@ function EntryForm({
           style: 'destructive',
           onPress: () => {
             void triggerHaptic('warning');
+            // Gone, it closes the screen itself (useDismissWhenMissing).
             deleteInvestmentEntry(entry.id);
-            onClose();
           },
         },
       ],
@@ -223,7 +227,6 @@ function EntryForm({
     currency,
     onCurrencyChange: setCurrency,
     holdingCurrency: holding.currency,
-    accountCurrency: account.currency,
   };
   const isToday = date === dayKeyFromDateLocal(new Date());
   const total =

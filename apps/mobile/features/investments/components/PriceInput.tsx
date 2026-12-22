@@ -9,11 +9,11 @@ import {
   formatUnitPrice,
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
-import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { currencySymbolForCode, resolveRate } from '~/utils/currency';
+import { currencySymbolForCode } from '~/utils/currency';
 
 interface PriceInputProps extends Omit<
   React.ComponentProps<typeof Input>,
@@ -25,7 +25,6 @@ interface PriceInputProps extends Omit<
   currency: string;
   onCurrencyChange: (currency: string) => void;
   holdingCurrency: string;
-  accountCurrency: string;
   /** The last known figure, in the holding's currency, shown while nothing is typed. */
   known: number;
 }
@@ -40,24 +39,20 @@ export function PriceInput({
   currency,
   onCurrencyChange,
   holdingCurrency,
-  accountCurrency,
   known,
   ...input
 }: PriceInputProps) {
-  const { settings, fxCurrencies, rateTable } = useApp();
+  const { fxCurrencies, rateTable, settings } = useApp();
   const themeColors = useThemeColors();
   const [open, setOpen] = useState(false);
   const codes = useMemo(
-    () =>
-      [
-        ...new Set([holdingCurrency, accountCurrency, settings.currencyCode, ...fxCurrencies]),
-      ].filter((code) => resolveRate(code, holdingCurrency, rateTable) !== null),
-    [accountCurrency, fxCurrencies, holdingCurrency, rateTable, settings.currencyCode],
+    () => priceCurrencies(holdingCurrency, rateTable),
+    [holdingCurrency, rateTable],
   );
 
   const typed = parseDecimal(value);
   const converted =
-    typed !== null && currency !== holdingCurrency
+    typed !== null && typed >= 0 && currency !== holdingCurrency
       ? priceInCurrency(typed, currency, holdingCurrency, rateTable)
       : null;
   const knownHere = priceInCurrency(known, holdingCurrency, currency, rateTable) ?? 0;
@@ -111,6 +106,7 @@ export function PriceInput({
         }}
         selectedCode={currency}
         restrictToCodes={codes}
+        pinnedCodes={[...new Set([holdingCurrency, settings.currencyCode, ...fxCurrencies])]}
         title={String(I18n.t('accounts.currency'))}
       />
     </>

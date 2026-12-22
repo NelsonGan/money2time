@@ -108,6 +108,7 @@ export function MoneyAccountField({
       onChange={(next) => onChange(next === NOT_TRACKED ? null : next)}
       options={options}
       optionsLayout="list"
+      listItemAlignment="center"
     />
   );
 }
