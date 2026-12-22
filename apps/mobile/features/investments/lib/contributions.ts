@@ -6,7 +6,12 @@ import type {
   RecurringTransactionRule,
 } from '~/types';
 import { convert, resolveRate } from '~/utils/currency';
-import { nextRunAfter, type RepeatingPattern, runDayOf } from '~/utils/recurringRules';
+import {
+  effectiveAnchorDay,
+  nextRunAfter,
+  type RepeatingPattern,
+  runDayOf,
+} from '~/utils/recurringRules';
 
 import { convertToday, type InvestmentTradeDraft, planTradeMoney } from './tradeMoney';
 
@@ -21,12 +26,18 @@ export function contributionAfter(
   return startDate === null ? null : { ...money, ...every, anchorDay, startDate };
 }
 
+/** The day of the month every step keeps: a start that is not on its anchor was moved, and the move wins. */
+function anchorOf(startDate: string, anchorDay: number | null): number | null {
+  const start = runDayOf(startDate);
+  return start && effectiveAnchorDay(start, anchorDay);
+}
+
 /** Every day it has fallen due up to `today`, added already or not, and the next one. */
 export function dueContributions(
   { pattern, interval, anchorDay, startDate }: InvestmentContribution,
   today: string,
 ): { days: string[]; nextDate: string } {
-  const anchor = anchorDay ?? runDayOf(startDate)?.day ?? null;
+  const anchor = anchorOf(startDate, anchorDay);
   const days: string[] = [];
   let next = startDate;
   while (next <= today) {
@@ -48,12 +59,17 @@ export function contributionFrom(
   added: ReadonlySet<string>,
   today: string,
 ): InvestmentContribution {
+  const { pattern, interval } = contribution;
+  const anchorDay = anchorOf(contribution.startDate, contribution.anchorDay);
   const { days, nextDate } = dueContributions(contribution, today);
-  return {
-    ...contribution,
-    anchorDay: contribution.anchorDay ?? runDayOf(contribution.startDate)?.day ?? null,
-    startDate: days.find((day) => !added.has(day)) ?? nextDate,
-  };
+  let startDate = days.find((day) => !added.has(day)) ?? nextDate;
+  // A phone in a time zone ahead can have added tomorrow's already.
+  while (added.has(startDate)) {
+    const after = nextRunAfter(startDate, pattern, interval, anchorDay);
+    if (after === null) break;
+    startDate = after;
+  }
+  return { ...contribution, anchorDay, startDate };
 }
 
 /** What counts toward the free limit on recurring entries: the rules, and these. */

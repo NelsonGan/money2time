@@ -249,7 +249,7 @@ class AccountsRepository {
         if (holdings.find(({ id }) => id === reached)?.contribution) {
           throw new Error(I18n.t('investments.both_repeat'));
         }
-        investmentsRepository.setContribution(source.id, null);
+        investmentsRepository.setContribution(source.id, null, moveId);
         investmentsRepository.setContribution(reached, source.contribution);
       }
       if (from.emptied) this.update(from.emptied, { archivedAt: recordedAt });
@@ -266,7 +266,7 @@ class AccountsRepository {
       const now = nowIso();
       const sqlite = getSQLite();
       const lines = investmentsRepository.moveLines(moveId);
-      this.returnContribution(lines);
+      this.returnContribution(moveId, lines);
       for (const line of lines) investmentsRepository.updateEntry(line.id, { deletedAt: now }, now);
       for (const line of lines) {
         if (line.type !== 'move') continue;
@@ -296,22 +296,21 @@ class AccountsRepository {
     });
   }
 
-  /** Gives a contribution that went with a move back to the holding it left, which still has its id. */
-  private returnContribution(lines: readonly InvestmentEntry[]) {
-    const side = (leaving: boolean) =>
-      lines.find((line) => line.type === 'move' && line.quantity < 0 === leaving)?.holdingId;
-    const from = side(true);
-    const holdings = investmentsRepository.listHoldings();
-    const reached = holdings.find(({ id }) => id === side(false));
-    const left = getSQLite().getFirstSync<{ id: string; amount: number | null }>(
-      'SELECT COALESCE(repeat_id, id) AS id, repeat_amount AS amount FROM investment_holdings WHERE id = ?',
-      [from ?? ''],
+  /** Gives a contribution back to the holding it left with this move. */
+  private returnContribution(moveId: string, lines: readonly InvestmentEntry[]) {
+    const left = getSQLite().getFirstSync<{ id: string }>(
+      `SELECT id FROM investment_holdings
+       WHERE repeat_move_id = ? AND repeat_amount IS NULL AND deleted_at IS NULL AND ledger_id = ?`,
+      [moveId, getActiveLedgerId()],
     );
-    const contribution = reached?.contribution;
-    if (!from || !contribution || !left || left.amount !== null) return;
-    if (left.id !== contribution.id) return;
+    const reached = investmentsRepository
+      .listHoldings()
+      .find(({ id }) =>
+        lines.some((line) => line.type === 'move' && line.quantity > 0 && line.holdingId === id),
+      );
+    if (!left || !reached?.contribution) return;
+    investmentsRepository.setContribution(left.id, reached.contribution);
     investmentsRepository.setContribution(reached.id, null);
-    investmentsRepository.setContribution(from, contribution);
   }
 
   update(id: string, input: Partial<CreateAccountInput>) {

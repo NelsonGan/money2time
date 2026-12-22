@@ -2451,6 +2451,20 @@ test('a payout kept in needs something tracked by its worth, and a contribution 
     'conflict',
   );
   assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  // One that moved away left its id here: the new one has its own.
+  const idOf = async () =>
+    (await call('read_rows', { table: 'investment_holdings', where: { id: 'epf' } })).rows[0].data
+      .repeat_id;
+  const first = await idOf();
+  const none = Object.fromEntries(
+    ['amount', 'account_id', 'pattern', 'interval', 'anchor_day', 'start_date'].map((field) => [
+      `repeat_${field}`,
+      null,
+    ]),
+  );
+  assert.equal(await apply(await repeat('epf', none)), 'applied');
+  assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  assert.ok(first && (await idOf()) !== first);
   // From the old start, weekly ones would be added for days long past.
   assert.equal(await refused(await repeat('epf', { repeat_pattern: 'weekly' })), true);
   assert.equal(

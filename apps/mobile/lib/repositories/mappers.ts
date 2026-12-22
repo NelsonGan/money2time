@@ -323,6 +323,7 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
   const {
     ledgerId: _ledgerId,
     repeatId,
+    repeatMoveId: _repeatMoveId,
     repeatAmount: amount,
     repeatAccountId,
     repeatPattern,

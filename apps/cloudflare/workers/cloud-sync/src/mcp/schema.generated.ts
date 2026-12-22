@@ -562,6 +562,7 @@ export const schema = {
       "updated_at": [ "text", true ],
       "deleted_at": [ "text", false ],
       "repeat_id": [ "text", false ],
+      "repeat_move_id": [ "text", false ],
       "repeat_amount": [ "real", false ],
       "repeat_account_id": [ "text", false ],
       "repeat_pattern": [ "text", false ],

@@ -878,6 +878,7 @@ export const investmentHoldingsTable = sqliteTable('investment_holdings', {
   priceSource: text('price_source').notNull().default('manual'),
   // Money put in by itself (migration 116); a null amount for none.
   repeatId: text('repeat_id'),
+  repeatMoveId: text('repeat_move_id'),
   repeatAmount: real('repeat_amount'),
   repeatAccountId: text('repeat_account_id'),
   repeatPattern: text('repeat_pattern'),

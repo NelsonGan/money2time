@@ -300,12 +300,63 @@ describe('moved to another account', () => {
     expect(of(epf)).toMatchObject(goesOn);
   });
 
+  it('comes back with the move it went with, not one before it', () => {
+    repeat();
+    const { from, to } = move(400);
+    accountsRepository.moveInvestment(
+      { holdingId: epf, quantity: 600, date: '2026-10-02' },
+      { holdingId: to()!.id, price: null },
+    );
+    const [first, second] = ['2026-10-01', '2026-10-02'].map(
+      (day) => entries().find((line) => line.type === 'move' && line.date === day)!.moveId!,
+    );
+    accountsRepository.undoInvestmentMove(first!);
+    expect(to()?.contribution).toMatchObject(goesOn);
+    expect(from()?.contribution).toBeNull();
+    accountsRepository.undoInvestmentMove(second!);
+    expect(from()?.contribution).toMatchObject(goesOn);
+  });
+
+  it('comes back in a copy of the ledger too', () => {
+    repeat();
+    move(1000);
+    let made = 0;
+    app.db.runSync(
+      "INSERT INTO ledgers (id, name, created_at, updated_at) VALUES ('copy', 'Copy', 'x', 'x')",
+    );
+    copyLedgerRows(app.db as never, 'default', 'copy', () => `new${(made += 1)}`, '2026-12-22');
+    setActiveLedgerId('copy');
+    accountsRepository.undoInvestmentMove(entries().find(({ type }) => type === 'move')!.moveId!);
+    expect(investmentsRepository.listHoldings().map(({ contribution }) => contribution)).toEqual([
+      expect.objectContaining({ amount: 100, startDate: '2026-10-25' }),
+    ]);
+  });
+
   it('stays while some of it does', () => {
     repeat();
     const { from, to } = move(400);
     expect(from()?.contribution).toMatchObject({ amount: 100 });
     expect(to()?.contribution).toBeNull();
   });
+});
+
+it('drops a transfer the purchase that won does not name, but not one the user made theirs', () => {
+  repeat({ moneyAccountId: bank });
+  run('2026-11-25');
+  const [october, november] = ['2026-10-25', '2026-11-25'].map((day) =>
+    contributionEntryId('c1', day),
+  );
+  // Cloud Sync brought both purchases from a phone where they were not tracked.
+  app.db.runSync(
+    "UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL WHERE id LIKE 'ic:%'",
+  );
+  app.db.runSync("UPDATE transactions SET updated_at = '2027-01-01' WHERE id = ?", [
+    `${november}:transfer`,
+  ]);
+  expect(run('2026-11-25')).toBe(true);
+  expect(transactionsRepository.getById(`${october}:transfer`)).toBeNull();
+  expect(transactionsRepository.getById(`${november}:transfer`)).not.toBeNull();
+  expect(balance(bank).balance).toBe(4900);
 });
 
 it('waits, still due, for an account that has not arrived and for a rate', () => {

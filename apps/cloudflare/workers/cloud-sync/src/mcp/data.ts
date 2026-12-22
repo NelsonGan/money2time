@@ -139,6 +139,7 @@ const reserved = new Set([
   'album_member_id',
   'settlement_id',
   'repeat_id',
+  'repeat_move_id',
 ]);
 const operations = ['create', 'update', 'delete', 'restore'];
 // Keep the values advertised to clients and accepted on writes together.
@@ -594,6 +595,15 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
           if (before[field])
             check(Object.hasOwn(values, field), 'Convert ' + field + ' to the new currency');
         }
+      }
+      // Started anew, it is not the one this holding had, which may go on elsewhere.
+      if (
+        table === 'investment_holdings' &&
+        after.repeat_amount != null &&
+        before?.repeat_amount == null
+      ) {
+        after.repeat_id = crypto.randomUUID();
+        after.repeat_move_id = null;
       }
       validateRow(table, after, before);
       // From its old start, another rhythm would add days long past.

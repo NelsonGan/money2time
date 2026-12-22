@@ -146,12 +146,13 @@ class InvestmentsRepository {
     });
   }
 
-  /** Sets what is put into a holding by itself, or stops it (null), its id still kept. */
-  setContribution(id: string, contribution: InvestmentContribution | null) {
+  /** Sets what is put into a holding by itself, or stops it (null): `moveId` when it went with a move. */
+  setContribution(id: string, contribution: InvestmentContribution | null, moveId?: string) {
     getDb()
       .update(investmentHoldingsTable)
       .set({
-        ...(contribution ? { repeatId: contribution.id } : {}),
+        repeatId: contribution?.id ?? null,
+        repeatMoveId: moveId ?? null,
         repeatAmount: contribution?.amount ?? null,
         repeatAccountId: contribution?.moneyAccountId ?? null,
         repeatPattern: contribution?.pattern ?? null,

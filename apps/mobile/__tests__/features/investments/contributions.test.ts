@@ -51,6 +51,21 @@ describe('money an investment is given by itself', () => {
     expect(contributionFrom(contribution, all, '2026-02-28').startDate).toBe('2026-03-31');
   });
 
+  it('keeps the day it was moved to, over an anchor left from before', () => {
+    const moved = { ...money, ...monthly, anchorDay: 1, startDate: '2026-01-31' };
+    expect(dueContributions(moved, '2026-03-31').days).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+    ]);
+  });
+
+  it('goes on after one a phone in a time zone ahead has added', () => {
+    const contribution = { ...money, ...monthly, anchorDay: 25, startDate: '2026-11-25' };
+    const added = new Set(['2026-11-25', '2026-12-25']);
+    expect(contributionFrom(contribution, added, '2026-12-24').startDate).toBe('2027-01-25');
+  });
+
   it('goes on for years of daily ones', () => {
     const daily = { ...money, pattern: 'daily', interval: 1, anchorDay: 1 } as const;
     const { days, nextDate } = dueContributions(

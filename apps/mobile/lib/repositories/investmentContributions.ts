@@ -4,7 +4,7 @@ import { GENERATED_ID } from '~/features/cloudSync/lib/rowCodec';
 import { contributionTrade, dueContributions } from '~/features/investments/lib/contributions';
 import { withAccountNames } from '~/features/investments/lib/soloInvestments';
 import { getDb, getSQLite } from '~/lib/db/client';
-import { inActiveLedger } from '~/lib/db/ledgerScope';
+import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { accountsTable, investmentEntriesTable, transactionsTable } from '~/lib/db/schema';
 import type { Account, InvestmentHolding } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
@@ -26,6 +26,8 @@ import { transactionsRepository } from './transactionsRepository';
 export function contributionEntryId(contributionId: string, day: string): string {
   return `${GENERATED_ID}${contributionId}:${day}`;
 }
+
+const TRANSFER_SUFFIX = ':transfer';
 
 /** A long history is filled in over several runs, so none of them holds the app up. */
 const MOST_AT_ONCE = 400;
@@ -56,8 +58,9 @@ export function runDueContributions(
   noteFor: (holding: InvestmentHolding) => string,
   today: string = dayKeyFromDateLocal(new Date()),
 ): boolean {
+  let changed = dropUnclaimedTransfers();
   const holdings = investmentsRepository.listHoldings().filter(({ contribution }) => contribution);
-  if (holdings.length === 0) return false;
+  if (holdings.length === 0) return changed;
   const reporting = ledgersRepository.activeReportingCurrency().code;
   const rateTable = buildRateTable(reporting, exchangeRatesRepository.listByBase(reporting));
   const accounts = accountsById(
@@ -66,7 +69,7 @@ export function runDueContributions(
       ...(contribution?.moneyAccountId ? [contribution.moneyAccountId] : []),
     ]),
   );
-  let changed = false;
+  let room = MOST_AT_ONCE;
 
   for (const holding of withAccountNames(holdings, [...accounts.values()])) {
     const contribution = holding.contribution!;
@@ -83,13 +86,14 @@ export function runDueContributions(
     const added = contributionDaysAdded(contribution.id);
     const days = dueContributions(contribution, today)
       .days.filter((day) => !added.has(day))
-      .slice(0, MOST_AT_ONCE);
+      .slice(0, room);
     if (days.length === 0) continue;
     const trades = days.flatMap((day) => {
       const trade = contributionTrade(holding, account, payer, contribution.amount, day, rateTable);
       return trade ? [trade] : [];
     });
     if (trades.length < days.length) continue;
+    room -= days.length;
 
     getSQLite().withTransactionSync(() => {
       for (const { currency: _currency, moneyAccountId: _payer, transfer, ...trade } of trades) {
@@ -105,6 +109,25 @@ export function runDueContributions(
     changed = true;
   }
   return changed;
+}
+
+/**
+ * Two phones can add the same one differently, one paid by a bank and one not
+ * tracked since the schedule was changed. Cloud Sync keeps one of the two rows,
+ * and a transfer it does not name moved no money. One the user has touched is
+ * theirs.
+ */
+function dropUnclaimedTransfers(): boolean {
+  const unclaimed = getSQLite().getAllSync<{ id: string }>(
+    `SELECT tx.id FROM transactions AS tx
+     JOIN investment_entries AS entry ON tx.id = entry.id || '${TRANSFER_SUFFIX}'
+     WHERE tx.id >= '${GENERATED_ID}' AND tx.id < '${GENERATED_ID.replace(':', ';')}'
+       AND tx.deleted_at IS NULL AND tx.ledger_id = ? AND tx.type = 'transfer'
+       AND tx.updated_at = tx.created_at AND entry.transaction_id IS NOT tx.id`,
+    [getActiveLedgerId()],
+  );
+  transactionsRepository.softDeleteMany(unclaimed.map(({ id }) => id));
+  return unclaimed.length > 0;
 }
 
 type Contributed = NonNullable<ReturnType<typeof contributionTrade>>;
@@ -136,7 +159,7 @@ function add(
   transfer: (NonNullable<Contributed['transfer']> & { note: string }) | null,
 ) {
   const db = getDb();
-  const transactionId = transfer ? `${id}:transfer` : null;
+  const transactionId = transfer ? `${id}${TRANSFER_SUFFIX}` : null;
   if (transfer && transactionId) {
     // Its other half can have arrived from another phone first.
     const paid = db
