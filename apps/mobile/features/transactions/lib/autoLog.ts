@@ -88,6 +88,8 @@ export interface AutoLogPendingScan {
   createdAt: string;
   /** Absolute path of the queued image inside the App Group container. */
   path: string;
+  /** The account preset on the shortcut's action, when there is one. */
+  accountId?: string;
 }
 
 /**
@@ -117,6 +119,7 @@ export function parseAutoLogPendingScansJson(raw: string | null | undefined): Au
       id: row.id,
       createdAt: typeof row.createdAt === 'string' ? row.createdAt : new Date().toISOString(),
       path: row.path,
+      accountId: typeof row.accountId === 'string' && row.accountId ? row.accountId : undefined,
     });
   }
   return entries;

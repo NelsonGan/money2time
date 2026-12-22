@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "6d8f973758ef61624cc676854cf70294befc4a307af8f830e396b8454a1c1411",
+    "hash": "ace1c3132040ccd10ce64f6fd9528c2f583f3e3d25bcc013891719ad643474f8",
     "sources": [
       {
         "type": "contents",
@@ -1149,7 +1149,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeAutoLog.js",
         "reasons": ["extra-source"],
-        "hash": "1c46a4e3b3802cd2657b2a273f43788a6b19585a60b7c6ab16a5a4467707a0d5"
+        "hash": "814ecb1138cdd10f59f46b6dbe5118ec8dcf6027a2ecf7dde57121d37f85e148"
       },
       {
         "type": "file",
@@ -1185,7 +1185,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "f17b1ec4dba56cdcd7acfe93a2007a53c2a2a28e593f90a4360674f3e206c17a",
+    "hash": "65ff4fa83495a45986dfad2fb1ee54e196b1304d45e63102bdaa79b9fd7e6f0f",
     "sources": [
       {
         "type": "contents",
@@ -2300,7 +2300,7 @@
         "type": "file",
         "filePath": "plugins/withMoney2TimeAutoLog.js",
         "reasons": ["extra-source"],
-        "hash": "1c46a4e3b3802cd2657b2a273f43788a6b19585a60b7c6ab16a5a4467707a0d5"
+        "hash": "814ecb1138cdd10f59f46b6dbe5118ec8dcf6027a2ecf7dde57121d37f85e148"
       },
       {
         "type": "file",

@@ -202,6 +202,23 @@ describe('resolveScannedToDraft', () => {
     expect(resolveScannedToDraft(scanned({ date: null }), BASE_CTX).date).toBe(today);
   });
 
+  it('uses the account set on the Log Screenshot action over a detected one', () => {
+    const yen = acct({ id: 'a3', name: 'Yen wallet', currency: 'JPY' });
+    const ctx = { ...BASE_CTX, accounts: [...ACCOUNTS, yen], presetAccountId: 'a3' };
+    const draft = resolveScannedToDraft(scanned({ account: ACCOUNTS[0].name }), ctx);
+    expect(draft.accountId).toBe('a3');
+    expect(draft.currency).toBe('JPY');
+  });
+
+  it('ignores a set account that is archived or not in the open ledger', () => {
+    const old = acct({ id: 'a3', name: 'Old card', archivedAt: '2026-01-01' });
+    for (const presetAccountId of ['a3', 'elsewhere']) {
+      const ctx = { ...BASE_CTX, accounts: [...ACCOUNTS, old], presetAccountId };
+      const draft = resolveScannedToDraft(scanned({ account: ACCOUNTS[1].name }), ctx);
+      expect(draft.accountId).toBe(ACCOUNTS[1].id);
+    }
+  });
+
   it('uses an existing chosen account', () => {
     const draft = resolveScannedToDraft(scanned({}), {
       ...BASE_CTX,

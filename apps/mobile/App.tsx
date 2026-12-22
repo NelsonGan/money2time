@@ -2084,6 +2084,7 @@ function ScreenshotScanSync() {
             // the user looked at the payment. A shared image can be any age
             // (a receipt from lunch shared at home), so it is never tagged.
             Platform.OS === 'ios' ? entry.createdAt : undefined,
+            entry.accountId,
           );
         } catch (error) {
           // Couldn't even read/store the shot — report for visibility and drop

@@ -468,6 +468,7 @@ export const topics: Topic[] = [
       'iPhone only. Back Tap on any payment or receipt screen and Money2Time captures it and reads the amount, merchant and account.',
       'Install the shortcut from the Automation page, then set it as a Back Tap action in iPhone Settings > Accessibility > Touch > Back Tap.',
       'The first time it runs, tap Always Allow so it can read the screenshot.',
+      'To always use one account, edit the shortcut and set Account on its Log Screenshot action. Left empty, the account is read from the screenshot, else your default account is used.',
       'Save screenshot as receipt keeps the screenshot attached to the entry. It is off by default.',
       `It uses the same scan allowance as receipt scanning: ${limits.FREE_MAX_RECEIPT_SCANS} in total on the free plan, unlimited with Pro.`,
     ],
