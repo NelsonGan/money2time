@@ -54,14 +54,19 @@ const styles = StyleSheet.create({
   paneHidden: { opacity: 0 },
 });
 
+/** Skips the page itself when only the selected tab changed. */
+const PaneBody = React.memo(function PaneBodyImpl({ render }: { render: () => React.ReactNode }) {
+  return <>{render()}</>;
+});
+
 function MountedPane({
   active,
   chrome,
-  children,
+  render,
 }: {
   active: boolean;
   chrome: AssetsPaneChrome;
-  children: React.ReactNode;
+  render: () => React.ReactNode;
 }) {
   // Mount on first activation and keep mounted so the pane's state (e.g. the
   // accounts month pager) survives a tab switch. Hidden panes stay laid out but
@@ -77,7 +82,9 @@ function MountedPane({
       style={[styles.pane, active ? styles.paneVisible : styles.paneHidden]}
     >
       {hasBeenActiveRef.current ? (
-        <AssetsPaneProvider value={chrome}>{children}</AssetsPaneProvider>
+        <AssetsPaneProvider value={chrome}>
+          <PaneBody render={render} />
+        </AssetsPaneProvider>
       ) : null}
     </View>
   );
@@ -180,18 +187,18 @@ export function AssetsTab({
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: topInset }}>
       <View className="flex-1">
-        <MountedPane active={tab === 'accounts'} chrome={chromeFor('accounts')}>
-          {renderAccounts()}
-        </MountedPane>
-        <MountedPane active={tab === 'investments'} chrome={chromeFor('investments')}>
-          {renderInvestments()}
-        </MountedPane>
-        <MountedPane active={tab === 'goals'} chrome={chromeFor('goals')}>
-          {renderGoals()}
-        </MountedPane>
-        <MountedPane active={tab === 'items'} chrome={chromeFor('items')}>
-          {renderItems()}
-        </MountedPane>
+        <MountedPane
+          active={tab === 'accounts'}
+          chrome={chromeFor('accounts')}
+          render={renderAccounts}
+        />
+        <MountedPane
+          active={tab === 'investments'}
+          chrome={chromeFor('investments')}
+          render={renderInvestments}
+        />
+        <MountedPane active={tab === 'goals'} chrome={chromeFor('goals')} render={renderGoals} />
+        <MountedPane active={tab === 'items'} chrome={chromeFor('items')} render={renderItems} />
       </View>
     </View>
   );
