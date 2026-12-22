@@ -2638,6 +2638,7 @@ const fil = {
     moved_out: 'Inilipat palabas {{quantity}}',
     delete_entry_income: 'Buburahin din ang entry ng kita na kasama nito.',
     delete_entry_move: 'Babalik ang mga unit sa pinanggalingan.',
+    move_used: 'Naibenta o nailipat na ang ilan sa mga unit na ito. Burahin muna iyon.',
     payout: {
       dividend: 'Dibidendo',
       interest: 'Interes',

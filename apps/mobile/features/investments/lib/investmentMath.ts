@@ -35,16 +35,23 @@ export interface HoldingPosition {
 }
 
 /**
- * Oldest first. Entries of one day keep the order they were recorded in, and
- * a price recorded with a trade (both saved in the same instant when a holding
- * is added) comes after it.
+ * Oldest first. Entries of one day keep the order they were recorded in. Of
+ * those saved in the same instant, a dividend comes before the purchase it was
+ * put back into, and a price after the trade it was recorded with.
  */
 export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly T[]): T[] {
-  const rank = (entry: T) => (entry.type === 'price' ? 1 : 0);
+  const rank = ({ type }: T) => (type === 'dividend' ? 0 : type === 'price' ? 2 : 1);
   return [...entries].sort(
     (a, b) =>
       a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || rank(a) - rank(b),
   );
+}
+
+/** Units got for nothing: a bonus share, an airdrop, a staking reward. */
+export function isFreeUnits(
+  entry: Pick<PositionEntry, 'type' | 'price' | 'fee' | 'cashAmount'>,
+): boolean {
+  return entry.type === 'buy' && entry.price === 0 && entry.fee === 0 && entry.cashAmount === null;
 }
 
 /**
@@ -131,7 +138,7 @@ export function holdingPosition(
         quantity += entry.quantity;
         invested += entry.quantity * entry.price;
       }
-    } else if (byWorth && (quantity > 0 || invested > 0)) {
+    } else if (entry.type === 'price' && byWorth && (quantity > 0 || invested > 0)) {
       // Once it has all been taken out, there is nothing left to be worth that.
       quantity = entry.price;
     }
@@ -179,7 +186,7 @@ export function priceHistory(
   const byWorth = holding.unit === 'value';
   const byDay = new Map<string, number>();
   for (const entry of sortInvestmentEntries(entries)) {
-    if (entry.type === 'split' && entry.quantity > 0) {
+    if (entry.type === 'split' && entry.quantity > 0 && entry.price > 0) {
       for (const [day, price] of byDay) byDay.set(day, (price * entry.price) / entry.quantity);
     } else if (byWorth && entry.type !== 'dividend') {
       byDay.set(entry.date, holdingPosition(holding, entries, entry.date).value);
@@ -210,6 +217,28 @@ export function positionBefore<T extends PositionEntry & { id: string }>(
   const moved = { ...entry, date };
   const ordered = sortInvestmentEntries([...others, moved]);
   return holdingPosition(holding, ordered.slice(0, ordered.indexOf(moved)));
+}
+
+/** What was typed back from a rounded figure is still all of it. */
+export const UNIT_TOLERANCE = 1e-6;
+
+/**
+ * Whether some line sells or moves out more than there is by then: what is left
+ * of a history when a purchase or an arrival it counted on is taken away, or a
+ * sale is put in before it.
+ */
+export function takesMoreThanHeld(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+): boolean {
+  const ordered = sortInvestmentEntries(entries);
+  return ordered.some((entry, index) => {
+    const leaving =
+      entry.type === 'sell' ? entry.quantity : entry.type === 'move' ? -entry.quantity : 0;
+    if (leaving <= 0) return false;
+    const { quantity } = holdingPosition(holding, ordered.slice(0, index));
+    return leaving > quantity * (1 + UNIT_TOLERANCE) + UNIT_EPSILON;
+  });
 }
 
 /** Converts between currencies, giving the amount back as it is without a rate. */

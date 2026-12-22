@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Input, SelectField, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
-import { PastDateField } from '~/features/investments/components/InvestmentFields';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
 import type {
@@ -16,19 +15,21 @@ import {
   formatQuantity,
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
-import { holdingPosition } from '~/features/investments/lib/investmentMath';
+import { UNIT_TOLERANCE } from '~/features/investments/lib/investmentMath';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
-import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
+import { formatAmount } from '~/utils/formatters';
 
 const SINGLE = '__single__';
-/** All of it typed back from a rounded figure is still all of it. */
-const ALL_TOLERANCE = 1e-6;
 
-/** Takes some or all of a holding to another account, with what it cost. */
+/**
+ * Takes some or all of a holding to another account today, with what it cost.
+ * There is no date to pick: moving changes nothing in total, and one put before
+ * a later sale could take units that were already gone.
+ */
 export function InvestmentMoveScreen({
   holdingId,
   onClose,
@@ -45,7 +46,7 @@ export function InvestmentMoveScreen({
 
 function MoveForm({
   view,
-  item: { holding, entries, position },
+  item: { holding, position },
   onClose,
   onMoved,
 }: {
@@ -61,10 +62,7 @@ function MoveForm({
   const byValue = holding.unit === 'value';
   const [target, setTarget] = useState(portfolios[0]?.id ?? SINGLE);
   const [quantity, setQuantity] = useState(decimalInputValue(position.quantity));
-  const [date, setDate] = useState(dayKeyFromDateLocal(new Date()));
 
-  // No more than was held that day, nor than is left of it now.
-  const available = Math.min(position.quantity, holdingPosition(holding, entries, date).quantity);
   const typed = parseDecimal(quantity);
   const errors = {
     quantity:
@@ -72,11 +70,11 @@ function MoveForm({
         ? I18n.t(quantity.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
         : typed <= 0
           ? I18n.t('form_errors.amount_positive')
-          : typed > available * (1 + ALL_TOLERANCE) &&
+          : typed > position.quantity * (1 + UNIT_TOLERANCE) &&
             I18n.t('investments.only_have', {
               quantity: byValue
-                ? formatAmount(available, settings, { currencyCode: holding.currency })
-                : formatQuantity(available, holding),
+                ? formatAmount(position.quantity, settings, { currencyCode: holding.currency })
+                : formatQuantity(position.quantity, holding),
             }),
   };
 
@@ -84,10 +82,9 @@ function MoveForm({
     if (!form.validate(errors) || typed === null) return;
     const single = target === SINGLE;
     if (single && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
-    const all = typed >= position.quantity * (1 - ALL_TOLERANCE);
+    const all = typed >= position.quantity * (1 - UNIT_TOLERANCE);
     moveInvestment(holding.id, {
-      quantity: Math.min(typed, available),
-      date,
+      quantity: Math.min(typed, position.quantity),
       accountId: single ? null : target,
     });
     void triggerHaptic('success');
@@ -132,7 +129,6 @@ function MoveForm({
         onChangeText={setQuantity}
         placeholder="0"
       />
-      <PastDateField value={date} onChange={setDate} />
     </EntryFormLayout>
   );
 }

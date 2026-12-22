@@ -2641,6 +2641,7 @@ const de = {
     moved_out: '{{quantity}} abgegangen',
     delete_entry_income: 'Der dazu erstellte Einnahmeneintrag wird ebenfalls gelöscht.',
     delete_entry_move: 'Die Anteile gehen dorthin zurück, wo sie herkamen.',
+    move_used: 'Ein Teil davon wurde seitdem verkauft oder verschoben. Lösche das zuerst.',
     payout: {
       dividend: 'Dividende',
       interest: 'Zinsen',

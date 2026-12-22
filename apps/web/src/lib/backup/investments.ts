@@ -24,9 +24,9 @@ export type HoldingPosition = {
   cashDelta: number;
 };
 
-/** Oldest first; a price recorded in the same instant as a trade comes after it. */
+/** Oldest first; in the same instant a dividend, the trades, then a price. */
 function inOrder(entries: readonly InvestmentEntryRow[]) {
-  const rank = (entry: InvestmentEntryRow) => (entry.type === "price" ? 1 : 0);
+  const rank = ({ type }: InvestmentEntryRow) => (type === "dividend" ? 0 : type === "price" ? 2 : 1);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));
 }
@@ -91,7 +91,7 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
       price = byWorth ? 1 : entry.price;
       priceDate = entry.date;
     }
-    cashDelta += entry.cash_amount ?? 0;
+    if (entry.type === "buy" || entry.type === "sell") cashDelta += entry.cash_amount ?? 0;
   }
   const value = cents(quantity * price);
   invested = cents(invested);

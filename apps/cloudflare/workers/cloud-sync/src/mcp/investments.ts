@@ -30,7 +30,7 @@ export function readHoldings(
   entries: Raw[],
   accountNames: ReadonlyMap<string, string>,
 ): InvestmentHolding[] {
-  const rank = (entry: Raw) => (entry.type === 'price' ? 1 : 0);
+  const rank = ({ type }: Raw) => (type === 'dividend' ? 0 : type === 'price' ? 2 : 1);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...entries].sort(
     (a, b) =>
@@ -95,7 +95,7 @@ export function position(holding: InvestmentHolding, until?: string) {
     if (until !== undefined && day(entry) > until) break;
     const units = num(entry.quantity);
     const at = num(entry.price);
-    cash += num(entry.cash_amount);
+    if (entry.type === 'buy' || entry.type === 'sell') cash += num(entry.cash_amount);
     if (entry.type === 'buy') {
       quantity += units;
       invested += units * at + num(entry.fee);

@@ -2618,6 +2618,8 @@ const pl = {
     moved_out: 'Przeniesiono stąd {{quantity}}',
     delete_entry_income: 'Powiązany wpis przychodu też zostanie usunięty.',
     delete_entry_move: 'Jednostki wrócą tam, skąd przyszły.',
+    move_used:
+      'Część tych jednostek została później sprzedana lub przeniesiona. Najpierw usuń tamten wpis.',
     payout: {
       dividend: 'Dywidenda',
       interest: 'Odsetki',

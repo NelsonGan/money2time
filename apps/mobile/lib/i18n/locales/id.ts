@@ -2620,6 +2620,7 @@ const id = {
     moved_out: 'Dipindahkan keluar {{quantity}}',
     delete_entry_income: 'Entri pemasukan yang dibuat bersamanya juga dihapus.',
     delete_entry_move: 'Unitnya kembali ke tempat asalnya.',
+    move_used: 'Sebagian unit ini sudah dijual atau dipindahkan. Hapus itu dulu.',
     payout: {
       dividend: 'Dividen',
       interest: 'Bunga',

@@ -911,10 +911,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
     entryId?: string,
   ) => void;
   /** Take units, with what they cost, to another account or (`accountId` null) one of their own. */
-  moveInvestment: (
-    holdingId: string,
-    move: { quantity: number; date: string; accountId: string | null },
-  ) => void;
+  moveInvestment: (holdingId: string, move: { quantity: number; accountId: string | null }) => void;
   /** Removes a line of a holding's history with the transfer or income made with it; a move, both its lines. */
   deleteInvestmentEntry: (id: string) => void;
   setInvestmentPrices: (prices: readonly InvestmentPriceInput[]) => void;
@@ -3373,20 +3370,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reinvested !== null
           ? account
           : (accounts.find((item) => item.id === draft.moneyAccountId) ?? null);
+      const income = current?.transactionId
+        ? transactionsRepository.getById(current.transactionId)
+        : null;
       const received = receiver
         ? payoutReceived(
             draft,
             holding.currency,
             receiver,
-            current && {
-              amount: current.price,
-              income: current.transactionId
-                ? transactionsRepository.getById(current.transactionId)
-                : null,
-            },
+            current && { amount: current.price, income },
             (value, from, to) => convert(value, from, to, rateTableRef.current).value,
           )
         : 0;
+      // Corrected, it stays counted in Income at the rate of when it was paid.
+      const counted =
+        receiver &&
+        (income?.fxRate &&
+        income.currency === receiver.currency &&
+        income.reportingCurrency === reportingCurrencyRef.current
+          ? {
+              reportingCurrency: income.reportingCurrency,
+              reportingAmount: normalizeMoneyAmount(received * income.fxRate),
+              fxRate: income.fxRate,
+            }
+          : buildSnapshot('income', received, receiver.currency));
       const name = I18n.t(`investments.payout.${paidOutName(holding)}`);
       runMutation(
         () =>
@@ -3400,7 +3407,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 amount: received,
                 currency: receiver.currency,
                 accountAmount: null,
-                ...buildSnapshot('income', received, receiver.currency),
+                ...counted,
                 accountId: receiver.id,
                 categoryId: draft.categoryId,
                 date: dateForNewTransaction(draft.date),
@@ -3460,21 +3467,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const moveInvestment = useCallback<AppContextValue['moveInvestment']>(
-    (holdingId, { quantity, date, accountId }) => {
+    (holdingId, { quantity, accountId }) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
       if (!holding) return;
       const entriesByHolding = groupEntriesByHolding(investmentEntries);
       const entriesOf = (id: string) => entriesByHolding.get(id) ?? [];
-      const before = holdingPosition(holding, entriesOf(holdingId), date);
+      const before = holdingPosition(holding, entriesOf(holdingId));
       const price = holding.unit === 'value' ? null : before.price;
+      const date = dayKeyFromDateLocal(new Date());
       const from = {
         holdingId,
         quantity,
         cost: before.averageCost,
         date,
         emptied:
-          soloHoldingOf(holding.accountId, investmentHoldings) &&
-          quantity >= holdingPosition(holding, entriesOf(holdingId)).quantity
+          soloHoldingOf(holding.accountId, investmentHoldings) && quantity >= before.quantity
             ? holding.accountId
             : undefined,
       };
@@ -3490,7 +3497,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runMutation(
         () => {
           if (same) {
-            const there = holdingPosition(same, entriesOf(same.id), date);
+            const there = holdingPosition(same, entriesOf(same.id));
             // The fresher price of the two is what all of it is worth.
             const fresher = (before.priceDate ?? '') > (there.priceDate ?? '');
             accountsRepository.moveInvestment(from, {
@@ -3538,10 +3545,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const deleteInvestmentEntry = useCallback<AppContextValue['deleteInvestmentEntry']>(
     (id) => {
       if (investmentEntries.some((entry) => entry.id === id && entry.type === 'move')) {
-        // An account made for the units can go with it, and one it emptied come back.
+        // An account made for the units can go with it, with anything else
+        // recorded in it, and one it emptied come back.
         runMutation(() => accountsRepository.undoInvestmentMove(id), {
           refresh: () => {
-            refreshAccountsAndGroups();
+            refreshAccountsAndGroups({ withBalances: false });
+            refreshTransactions();
+            refreshRecurringRules();
             refreshInvestments();
           },
         });
@@ -3559,6 +3569,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       investmentEntries,
       refreshAccountsAndGroups,
       refreshInvestments,
+      refreshRecurringRules,
       refreshTransactions,
       runMutation,
     ],

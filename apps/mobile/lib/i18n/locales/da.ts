@@ -2613,6 +2613,7 @@ const da = {
     moved_out: '{{quantity}} flyttet ud',
     delete_entry_income: 'Indtægten, der blev oprettet med den, slettes også.',
     delete_entry_move: 'Enhederne går tilbage til, hvor de kom fra.',
+    move_used: 'Nogle af dem er solgt eller flyttet siden. Slet det først.',
     payout: {
       dividend: 'Udbytte',
       interest: 'Renter',

@@ -37,6 +37,7 @@ import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
+  isFreeUnits,
   priceHistory,
   sortInvestmentEntries,
   tradeTotal,
@@ -183,7 +184,7 @@ export function InvestmentDetailScreen({
         };
       default: {
         const bought = entry.type === 'buy';
-        if (bought && entry.price === 0 && !byValue) {
+        if (isFreeUnits(entry) && !byValue) {
           return {
             icon: Gift,
             title: String(I18n.t('investments.got_free', { quantity: units })),

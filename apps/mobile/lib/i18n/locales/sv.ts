@@ -2611,6 +2611,7 @@ const sv = {
     moved_out: '{{quantity}} flyttades ut',
     delete_entry_income: 'Inkomsten som skapades med den tas också bort.',
     delete_entry_move: 'Andelarna går tillbaka dit de kom ifrån.',
+    move_used: 'En del av dem har sålts eller flyttats sedan dess. Ta bort det först.',
     payout: {
       dividend: 'Utdelning',
       interest: 'Ränta',

@@ -2609,6 +2609,7 @@ const nb = {
     moved_out: '{{quantity}} flyttet ut',
     delete_entry_income: 'Inntekten som ble laget med den, slettes også.',
     delete_entry_move: 'Andelene går tilbake dit de kom fra.',
+    move_used: 'Noen av dem er solgt eller flyttet siden. Slett det først.',
     payout: {
       dividend: 'Utbytte',
       interest: 'Renter',

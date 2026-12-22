@@ -24,7 +24,7 @@ import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryK
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 interface InvestmentPayoutScreenProps {
   holdingId: string;
@@ -103,10 +103,12 @@ function PayoutForm({
   const reinvests = paidTo === REINVESTED;
   const typedAmount = parseDecimal(amount);
   const typedUnits = parseDecimal(units);
-  const inHolding =
+  const converted =
     typedAmount === null
       ? null
       : priceInCurrency(typedAmount, currency, holding.currency, rateTable);
+  // Less than a cent is nothing paid.
+  const inHolding = converted === null ? null : normalizeMoneyAmount(converted);
   const positive = (value: number | null, text: string) =>
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
@@ -142,7 +144,7 @@ function PayoutForm({
       form={form}
       onClose={onClose}
       onSave={handleSave}
-      onDelete={entry ? () => confirmDelete(entry) : undefined}
+      onDelete={entry && entries.length > 1 ? () => confirmDelete(entry) : undefined}
     >
       <PriceInput
         ref={form.field('amount')}

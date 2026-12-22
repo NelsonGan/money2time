@@ -243,10 +243,10 @@ class AccountsRepository {
         );
         if (!holding) continue;
         if (line.quantity < 0) {
+          // Only what the move itself put away: the two were stamped together.
           sqlite.runSync(
-            `UPDATE accounts SET archived_at = NULL, updated_at = ?
-             WHERE id = ? AND archived_at IS NOT NULL`,
-            [now, holding.account_id],
+            `UPDATE accounts SET archived_at = NULL, updated_at = ? WHERE id = ? AND archived_at = ?`,
+            [now, holding.account_id, line.createdAt],
           );
         } else if (holding.lines === 0) {
           if (holding.solo) this.softDelete(holding.account_id);

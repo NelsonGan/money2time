@@ -2593,6 +2593,7 @@ const vi = {
     moved_out: 'Chuyển ra {{quantity}}',
     delete_entry_income: 'Khoản thu được tạo cùng cũng bị xóa.',
     delete_entry_move: 'Các đơn vị trở về nơi ban đầu.',
+    move_used: 'Một phần đã được bán hoặc chuyển đi sau đó. Hãy xóa mục đó trước.',
     payout: {
       dividend: 'Cổ tức',
       interest: 'Tiền lãi',

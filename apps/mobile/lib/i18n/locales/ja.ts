@@ -2594,6 +2594,7 @@ const ja = {
     moved_out: '{{quantity}} を移出',
     delete_entry_income: '一緒に作成された収入の記録も削除されます。',
     delete_entry_move: '元の口座に戻ります。',
+    move_used: 'この後に売却または移動した分があります。先にそちらを削除してください。',
     payout: {
       dividend: '配当',
       interest: '利息',

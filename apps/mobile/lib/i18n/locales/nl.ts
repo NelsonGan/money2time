@@ -2631,6 +2631,7 @@ const nl = {
     moved_out: '{{quantity}} vertrokken',
     delete_entry_income: 'De bijbehorende inkomsten worden ook verwijderd.',
     delete_entry_move: 'De eenheden gaan terug naar waar ze vandaan kwamen.',
+    move_used: 'Een deel is sindsdien verkocht of verplaatst. Verwijder dat eerst.',
     payout: {
       dividend: 'Dividend',
       interest: 'Rente',

@@ -2579,6 +2579,7 @@ const ko = {
     moved_out: '{{quantity}} 나감',
     delete_entry_income: '함께 만든 수입 기록도 삭제됩니다.',
     delete_entry_move: '원래 있던 곳으로 돌아갑니다.',
+    move_used: '이후 일부를 매도하거나 옮겼습니다. 그 기록을 먼저 삭제하세요.',
     payout: {
       dividend: '배당금',
       interest: '이자',

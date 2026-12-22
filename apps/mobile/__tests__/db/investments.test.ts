@@ -355,6 +355,18 @@ describe('investments storage', () => {
       expect(ledgerBalance(bank)).toBe(5000);
     });
 
+    it('goes with the investment account, though a bank received it', () => {
+      const id = addGold();
+      investmentsRepository.savePayout(id, {
+        date: '2026-12-10',
+        amount: 40,
+        income: income(40),
+        reinvest: null,
+      });
+      accountsRepository.softDelete(broker);
+      expect(ledgerBalance(bank)).toBe(5000);
+    });
+
     it('passes through the investment account’s cash when it buys more', () => {
       const id = addGold();
       investmentsRepository.savePayout(id, {
@@ -461,6 +473,35 @@ describe('investments storage', () => {
       expect(accountsRepository.getById(accountId)!.archivedAt).toBeNull();
       expect(investmentsRepository.listHoldings().map((holding) => holding.id)).toEqual([solo]);
       expect(of(solo).quantity).toBe(10);
+    });
+
+    it('is undone in its own ledger only, and leaves a portfolio archived by hand alone', () => {
+      const id = addGold();
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 4, cost: 400, date: '2026-12-21' },
+        { account: own, holding: details, price: 400 },
+      );
+      accountsRepository.update(broker, { archivedAt: '2026-12-22T00:00:00.000Z' });
+      const lines = entries().filter((entry) => entry.type === 'move');
+      // The same two lines, as a copy of the whole ledger has them.
+      app.db.runSync(
+        `INSERT INTO investment_holdings (id, ledger_id, account_id, kind, name, unit, currency, created_at, updated_at)
+         VALUES ('copied', 'other', 'x', 'metal', 'Gold', 'gram', 'MYR', '', '')`,
+      );
+      for (const { quantity, price, date, createdAt } of lines) {
+        app.db.runSync(
+          `INSERT INTO investment_entries (id, holding_id, type, date, quantity, price, created_at, updated_at)
+           VALUES (?, 'copied', 'move', ?, ?, ?, ?, ?)`,
+          [`copy${quantity}`, date, quantity, price, createdAt, createdAt],
+        );
+      }
+      accountsRepository.undoInvestmentMove(lines[0]!.id);
+      expect(of(id).quantity).toBe(10);
+      expect(accountsRepository.getById(broker)!.archivedAt).toBe('2026-12-22T00:00:00.000Z');
+      const copies = app.db.getAllSync<{ deleted_at: string | null }>(
+        `SELECT deleted_at FROM investment_entries WHERE holding_id = 'copied'`,
+      );
+      expect(copies.map((row) => row.deleted_at)).toEqual([null, null]);
     });
 
     it('joins the same thing already there, which stays when it is undone', () => {

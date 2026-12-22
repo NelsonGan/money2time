@@ -81,7 +81,7 @@ function SplitForm({
       form={form}
       onClose={onClose}
       onSave={handleSave}
-      onDelete={entry ? () => confirmDelete(entry) : undefined}
+      onDelete={entry && entries.length > 1 ? () => confirmDelete(entry) : undefined}
     >
       <View className="flex-row gap-3">
         <View className="flex-1">

@@ -2619,6 +2619,7 @@ const tr = {
     moved_out: '{{quantity}} gitti',
     delete_entry_income: 'Onunla oluşturulan gelir kaydı da silinir.',
     delete_entry_move: 'Birimler geldikleri yere döner.',
+    move_used: 'Bu birimlerin bir kısmı sonradan satıldı veya taşındı. Önce onu silin.',
     payout: {
       dividend: 'Temettü',
       interest: 'Faiz',

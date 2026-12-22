@@ -2616,6 +2616,7 @@ const it = {
     moved_out: '{{quantity}} in uscita',
     delete_entry_income: "Viene eliminata anche l'entrata creata con esso.",
     delete_entry_move: 'Le unità tornano da dove venivano.',
+    move_used: 'Parte di queste unità è stata venduta o spostata in seguito. Elimina prima quella.',
     payout: {
       dividend: 'Dividendo',
       interest: 'Interessi',

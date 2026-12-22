@@ -2511,6 +2511,7 @@ const zh = {
     moved_out: '转出 {{quantity}}',
     delete_entry_income: '随之生成的收入记录也会删除。',
     delete_entry_move: '这些份额会回到原来的账户。',
+    move_used: '其中部分份额之后已卖出或转走，请先删除那条记录。',
     payout: {
       dividend: '股息',
       interest: '利息',

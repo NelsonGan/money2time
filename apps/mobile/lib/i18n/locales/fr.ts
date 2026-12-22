@@ -2632,6 +2632,7 @@ const fr = {
     moved_out: '{{quantity}} transférés ailleurs',
     delete_entry_income: 'Le revenu créé avec est aussi supprimé.',
     delete_entry_move: "Les parts retournent d'où elles venaient.",
+    move_used: "Une partie a été vendue ou déplacée depuis. Supprimez d'abord cette opération.",
     payout: {
       dividend: 'Dividende',
       interest: 'Intérêts',

@@ -2573,6 +2573,7 @@ const th = {
     moved_out: 'ย้ายออก {{quantity}}',
     delete_entry_income: 'รายการรายรับที่สร้างไว้ด้วยกันจะถูกลบด้วย',
     delete_entry_move: 'หน่วยจะกลับไปยังที่เดิม',
+    move_used: 'บางหน่วยถูกขายหรือย้ายไปแล้ว ลบรายการนั้นก่อน',
     payout: {
       dividend: 'เงินปันผล',
       interest: 'ดอกเบี้ย',

@@ -2618,6 +2618,7 @@ const pt = {
     moved_out: 'Saída de {{quantity}}',
     delete_entry_income: 'A receita criada com ele também é excluída.',
     delete_entry_move: 'As unidades voltam para onde estavam.',
+    move_used: 'Parte dessas unidades foi vendida ou movida depois. Exclua isso primeiro.',
     payout: {
       dividend: 'Dividendo',
       interest: 'Juros',

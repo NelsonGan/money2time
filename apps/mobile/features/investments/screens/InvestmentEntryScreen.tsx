@@ -20,7 +20,13 @@ import {
   formatQuantity,
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
-import { positionBefore, tradeTotal } from '~/features/investments/lib/investmentMath';
+import {
+  isFreeUnits,
+  positionBefore,
+  takesMoreThanHeld,
+  tradeTotal,
+  UNIT_TOLERANCE,
+} from '~/features/investments/lib/investmentMath';
 import { payoutOf } from '~/features/investments/lib/payouts';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { I18n } from '~/lib/i18n';
@@ -28,9 +34,6 @@ import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
-
-/** A sale of everything typed back from a rounded figure is still everything. */
-const SELL_TOLERANCE = 1e-6;
 
 interface InvestmentEntryScreenProps {
   holdingId: string;
@@ -91,7 +94,7 @@ function EntryForm({
   const { account, cash, solo } = view;
   const { holding, entries } = item;
   const byValue = holding.unit === 'value';
-  const isFree = free || (entry?.type === 'buy' && entry.price === 0 && entry.cashAmount === null);
+  const isFree = free || (entry !== null && isFreeUnits(entry));
 
   const savedMoneyAccount = useMoneyAccountOf(entry, account.id);
   const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
@@ -142,14 +145,31 @@ function EntryForm({
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
       : value <= 0 && I18n.t('form_errors.amount_positive');
+  // A sale leaves enough for what was sold or moved after it, too.
+  const leavesTooLittle = (units: number) =>
+    units > before.quantity * (1 + UNIT_TOLERANCE) ||
+    takesMoreThanHeld(holding, [
+      ...entries.filter(({ id }) => id !== entry?.id),
+      {
+        type: 'sell',
+        date,
+        quantity: units,
+        price: 0,
+        fee: 0,
+        cashAmount: null,
+        createdAt: entry?.createdAt ?? new Date().toISOString(),
+      },
+    ]);
+  const most = Math.min(before.quantity, entry ? before.quantity : item.position.quantity);
   const oversold =
     type === 'sell' &&
     typedQuantity !== null &&
-    typedQuantity > before.quantity * (1 + SELL_TOLERANCE) &&
+    typedQuantity > 0 &&
+    leavesTooLittle(typedQuantity) &&
     I18n.t('investments.only_have', {
       quantity: byValue
-        ? formatAmount(before.value, settings, { currencyCode: holding.currency })
-        : formatQuantity(before.quantity, holding),
+        ? formatAmount(most, settings, { currencyCode: holding.currency })
+        : formatQuantity(most, holding),
     });
   const errors = byValue
     ? {

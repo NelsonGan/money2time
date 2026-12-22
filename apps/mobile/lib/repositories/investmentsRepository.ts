@@ -217,6 +217,11 @@ class InvestmentsRepository {
       .from(investmentEntriesTable)
       .where(
         and(
+          // A copy of the ledger has the same two lines, made at the same time.
+          inArray(
+            investmentEntriesTable.holdingId,
+            this.listHoldings().map((holding) => holding.id),
+          ),
           eq(investmentEntriesTable.type, 'move'),
           eq(investmentEntriesTable.createdAt, entry.createdAt),
           inArray(investmentEntriesTable.quantity, [entry.quantity, -entry.quantity]),
@@ -312,7 +317,7 @@ class InvestmentsRepository {
   cashDelta(accountId: string): number {
     const row = getSQLite().getFirstSync<{ total: number | null }>(
       `SELECT SUM(cash_amount) AS total FROM investment_entries
-       WHERE deleted_at IS NULL AND holding_id IN (
+       WHERE deleted_at IS NULL AND type IN ('buy', 'sell') AND holding_id IN (
          SELECT id FROM investment_holdings WHERE account_id = ? AND deleted_at IS NULL
        )`,
       [accountId],
@@ -338,6 +343,13 @@ class InvestmentsRepository {
   softDeleteByAccountId(accountId: string) {
     const now = nowIso();
     const sqlite = getSQLite();
+    // A dividend paid to a bank names this account nowhere, so it goes here.
+    const linked = sqlite.getAllSync<{ id: string }>(
+      `SELECT transaction_id AS id FROM investment_entries
+       WHERE deleted_at IS NULL AND transaction_id IS NOT NULL
+         AND holding_id IN (SELECT id FROM investment_holdings WHERE account_id = ?)`,
+      [accountId],
+    );
     sqlite.runSync(
       `UPDATE investment_entries SET deleted_at = ?, updated_at = ?
        WHERE deleted_at IS NULL
@@ -349,6 +361,7 @@ class InvestmentsRepository {
        WHERE deleted_at IS NULL AND account_id = ?`,
       [now, now, accountId],
     );
+    transactionsRepository.softDeleteMany(linked.map(({ id }) => id));
   }
 
   /** The account changed currency: what trades did to its cash moves with it. Prices keep their own. */

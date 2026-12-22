@@ -5,6 +5,7 @@ import {
   monthEndsWithoutPrice,
   positionBefore,
   priceHistory,
+  takesMoreThanHeld,
   worthAtPrice,
 } from '~/features/investments/lib/investmentMath';
 import type { InvestmentEntry } from '~/types';
@@ -230,6 +231,24 @@ describe('a split', () => {
       { date: '2026-02-01', price: 12 },
       { date: '2026-04-01', price: 14 },
     ]);
+  });
+});
+
+describe('takesMoreThanHeld', () => {
+  it('finds a sale or a move that counted on units no longer there', () => {
+    const arrived = move('2026-01-01', 10, 100);
+    const history = [arrived, sell('2026-02-01', 10, 150)];
+    expect(takesMoreThanHeld(shares, history)).toBe(false);
+    expect(takesMoreThanHeld(shares, history.slice(1))).toBe(true);
+    // A sale put in before one already recorded leaves too little for it.
+    expect(takesMoreThanHeld(shares, [...history, sell('2026-01-15', 1, 100)])).toBe(true);
+    // In the units of the day: ten became a hundred before they were sold.
+    const after = [
+      buy('2026-01-01', 10, 100),
+      split('2026-01-15', 10, 1),
+      sell('2026-02-01', 100, 9),
+    ];
+    expect(takesMoreThanHeld(shares, after)).toBe(false);
   });
 });
 
