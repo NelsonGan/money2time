@@ -78,6 +78,16 @@ export function getCardDesignTemplate(id?: string | null): CardDesignTemplate | 
   return TEMPLATE_BY_ID.get(id) ?? getIssuerCard(id) ?? null;
 }
 
+// Even a motif can identify one bank. Keep the whole issuer catalogue indistinguishable.
+export function cardDesignAnalytics(id: string | null) {
+  const template = getCardDesignTemplate(id);
+  return {
+    designKind: id == null ? 'plain' : template ? 'template' : 'custom',
+    genre: template?.genre ?? 'none',
+    design: template?.genre === 'issuer' ? 'issuer' : (template?.id ?? 'none'),
+  };
+}
+
 export function templatesForGenre(genre: CardDesignGenre): CardDesignTemplate[] {
   return CARD_DESIGN_TEMPLATES.filter((template) => template.genre === genre);
 }

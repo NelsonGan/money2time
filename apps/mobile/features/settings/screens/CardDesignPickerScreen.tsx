@@ -14,10 +14,16 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { AccountLogo, Button, Input, Text } from '~/components/ui';
 import { SettingsHeader } from '~/components/ui/settings';
-import { ACCOUNT_LOGOS, getAccountLogoMeta, searchAccountLogos } from '~/constants/accountLogos';
+import {
+  ACCOUNT_LOGOS,
+  getAccountLogoMeta,
+  regionToCountrySlug,
+  searchAccountLogos,
+} from '~/constants/accountLogos';
 import {
   CARD_DESIGN_ASPECT_RATIO,
   CARD_DESIGN_GENRES,
+  cardDesignAnalytics,
   type CardDesignAppearance,
   type CardDesignGenre,
   customCardDesignTextTone,
@@ -26,7 +32,7 @@ import {
   templatesForGenre,
 } from '~/constants/cardDesigns';
 import { spacing } from '~/constants/designSystem';
-import { cardsForLogo } from '~/constants/issuerCards';
+import { cardsForLogo, getIssuerCard, initialCardFilter } from '~/constants/issuerCards';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
@@ -41,7 +47,7 @@ import { CardDesignCropModal } from '~/features/settings/components/CardDesignCr
 import type { CardDesignPickerSession } from '~/features/settings/lib/cardDesignPickerBridge';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { I18n } from '~/lib/i18n';
+import { getDeviceRegionCode, I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
@@ -119,7 +125,12 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
   const [selected, setSelected] = useState<string | null>(session.selectedDesign);
   const logo = getAccountLogoMeta(session.logoId);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>(() =>
+    initialCardFilter(session.selectedDesign, session.logoId),
+  );
+  const savedLogo = session.selectedDesign
+    ? getIssuerCard(session.selectedDesign)?.logoId
+    : undefined;
   const [uploads, setUploads] = useState<{ id: string; uri: string }[]>([]);
   const [cropUri, setCropUri] = useState<string | null>(null);
 
@@ -172,7 +183,12 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
       );
     if (filter === 'suggested') return logo ? issuerRows(logo.id) : [];
     if (filter === 'issuer') {
-      const matches = query.trim() ? searchAccountLogos(query) : ACCOUNT_LOGOS;
+      const country = logo?.country ?? regionToCountrySlug(getDeviceRegionCode());
+      const rank = (item: (typeof ACCOUNT_LOGOS)[number]) =>
+        item.id === savedLogo ? 0 : item.country === country ? 1 : 2;
+      const matches = query.trim()
+        ? searchAccountLogos(query)
+        : [...ACCOUNT_LOGOS].sort((a, b) => rank(a) - rank(b));
       return matches.flatMap(({ id, name, countryName }): Row[] => [
         { kind: 'header', key: id, label: `${name} · ${countryName}`, logoId: id },
         ...issuerRows(id),
@@ -203,7 +219,7 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
       result.push(...chunk(genreTiles(genre), genre));
     }
     return result;
-  }, [filter, uploads, logo, query]);
+  }, [filter, uploads, logo, query, savedLogo]);
 
   // Resolved every render (a map lookup, or one cached stat for an upload) so
   // deleting the selected upload drops its preview straight away.
@@ -265,13 +281,7 @@ export function CardDesignPickerScreen({ session, onClose }: CardDesignPickerScr
   const handleApply = useCallback(() => {
     if (selected !== session.selectedDesign) {
       session.onSelect(selected);
-      const template = getCardDesignTemplate(selected);
-      void trackEvent(AnalyticsEvents.ACCOUNT_CARD_DESIGN_CHOSEN, {
-        designKind: selected == null ? 'plain' : template ? 'template' : 'custom',
-        genre: template?.genre ?? 'none',
-        // Do not send the account's institution in analytics.
-        design: template?.genre === 'issuer' ? template.motif : (template?.id ?? 'none'),
-      });
+      void trackEvent(AnalyticsEvents.ACCOUNT_CARD_DESIGN_CHOSEN, cardDesignAnalytics(selected));
     }
     void triggerHaptic('success');
     onClose();

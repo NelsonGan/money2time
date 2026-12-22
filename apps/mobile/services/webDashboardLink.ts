@@ -121,7 +121,8 @@ type TransferMeta = {
    * edit may name a budget's currency; `credit-due-days-after`, that an
    * account edit may set `creditDueDaysAfterStatement`; `shared-albums`, that
    * it takes `module:albumbill` edits; `ended-album-delete`, that it deletes
-   * an album no longer shared. Absent from an older app.
+   * an album no longer shared; `issuer-cards`, that it accepts bank and
+   * wallet artwork. Absent from an older app.
    */
   features?: WantFeature[];
   /**
@@ -414,6 +415,7 @@ type SessionEvents = {
  * - `counted-transfer-rules`: changes nothing in what is sent; named so the
  *   phone's `meta.features` tells a page that a recurring transfer rule may
  *   carry `countsAsExpense` and its category.
+ * - `issuer-cards`: accepts bank and wallet design ids in account edits.
  * - `income-transfers`: accepts `countsAsIncome` on transfers and their rules.
  */
 export const WANT_FEATURES = [
@@ -421,6 +423,7 @@ export const WANT_FEATURES = [
   'budget-currencies',
   'counted-transfer-rules',
   'income-transfers',
+  'issuer-cards',
   'credit-due-days-after',
   'ended-album-delete',
   'shared-albums',

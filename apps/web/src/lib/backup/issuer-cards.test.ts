@@ -2,8 +2,15 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 
-import { ACCOUNT_LOGOS } from "./assets.generated.ts";
+import { ACCOUNT_LOGOS, SUBSCRIPTION_LOGOS } from "./assets.generated.ts";
 import { cardsForLogo, getIssuerCard } from "./issuer-cards.ts";
+import { ACCOUNT_LOGO_NAMES, SUBSCRIPTION_LOGO_NAMES } from "./logo-names.generated.ts";
+
+test("suggestions use the full display name for every bundled logo, including apostrophes", () => {
+  assert.equal(ACCOUNT_LOGO_NAMES["malaysia/touch-n-go-ewallet"], "Touch 'n Go eWallet");
+  for (const id of ACCOUNT_LOGOS) assert.ok(ACCOUNT_LOGO_NAMES[id], id);
+  for (const id of SUBSCRIPTION_LOGOS) assert.ok(SUBSCRIPTION_LOGO_NAMES[id], id);
+});
 
 test("the dashboard can display and reselect every bank and wallet design stored by the phone", () => {
   const motifs = new Set<string>();

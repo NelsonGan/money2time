@@ -1108,6 +1108,8 @@ export const topics: Topic[] = [
     title: 'Change how an account card looks (card designs)',
     where: 'Accounts tab > tap an account > gear (Edit Account) > Card design',
     keywords: [
+      'bank card design',
+      'wallet suggestions',
       'card skin',
       'card background',
       'theme for card',
@@ -1116,7 +1118,9 @@ export const topics: Topic[] = [
       'card colour',
     ],
     facts: [
-      "Card design puts artwork behind the account's card on the Accounts tab. There are 74 built-in designs in genres such as Mascot, Minimal, Gradient, Luxury, Texture, Marble & stone, Pattern, Nature, Space, Abstract art, Anime, Retro and Cute. Built-in designs are free.",
+      "Card design puts artwork behind the account's card on the Accounts tab. Built-in designs are free, including Banks & wallets, Mascot, Minimal, Gradient, Marble & stone, Nature and other styles.",
+      'Choose a built-in bank or wallet logo, then open Card design and tap the suggestion button named for it (for example, For Maybank) to see four matching designs. Tap a design to preview it, tap Use this design, then save the account.',
+      'With any logo or no logo, open Banks & wallets to browse or search for a bank or wallet. Choosing artwork leaves your logo unchanged.',
       'Plain color is the default look. Remove card design goes back to it.',
       'Upload your own photo or artwork is part of Pro. You crop it to the card shape and choose Light text or Dark text, then Save design.',
       'Deleting an uploaded design sends any cards using it back to their plain color.',
@@ -1136,7 +1140,7 @@ export const topics: Topic[] = [
     facts: [
       'No. There is no colour picker for accounts or categories.',
       "An account's plain card colour is set automatically from its type and place in the list; an account left out of totals gets a grey card.",
-      'To change how an account looks, use Card design (74 built-in designs, or your own image with Pro) and a Logo. To change how a category looks, change its icon: illustrated Icons, any Emoji, or your own image with Pro.',
+      'To change how an account looks, use Card design (free built-in designs or your own image with Pro) and a Logo. To change how a category looks, change its icon: illustrated Icons, any Emoji, or your own image with Pro.',
     ],
     tutorials: ['categories'],
   },

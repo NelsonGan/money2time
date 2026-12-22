@@ -201,17 +201,20 @@ ${patterns.map(({ icon, pattern }) => `  [${JSON.stringify(icon)}, ${pattern.toS
 function logoNames(app) {
   const read = (file, countryName) => {
     const source = readFileSync(join(app, "constants", file), "utf8");
+    // The generator emits JSON strings. Prettier switches most of them to
+    // single quotes but leaves names like "Touch 'n Go eWallet" double quoted.
+    const displayName = (match) => match[3] ? JSON.parse(match[3]) : match[2].replace(/\\(['\\])/g, "$1");
     const names = {};
-    for (const match of source.matchAll(/\{\s*id: '([^']+)',\s*slug: '[^']*',\s*name: '((?:[^'\\]|\\.)*)'/g)) {
-      names[match[1]] = match[2].replace(/\\'/g, "'");
+    for (const match of source.matchAll(/\{\s*id: '([^']+)',\s*slug: '[^']*',\s*name: (?:'((?:[^'\\]|\\.)*)'|("(?:[^"\\]|\\.)*"))/g)) {
+      names[match[1]] = displayName(match);
     }
     must(Object.keys(names).length, `logo names in constants/${file}`);
     const start = source.indexOf(`export const ${countryName}`);
     must(start !== -1, `${countryName} in constants/${file}`);
     const list = source.slice(start);
-    const countries = [...list.slice(0, list.indexOf("];")).matchAll(/\{\s*slug: '([^']+)',\s*name: '((?:[^'\\]|\\.)*)'/g)].map((m) => ({
+    const countries = [...list.slice(0, list.indexOf("];")).matchAll(/\{\s*slug: '([^']+)',\s*name: (?:'((?:[^'\\]|\\.)*)'|("(?:[^"\\]|\\.)*"))/g)].map((m) => ({
       slug: m[1],
-      name: m[2].replace(/\\'/g, "'"),
+      name: displayName(m),
     }));
     must(countries.length, `${countryName} entries in constants/${file}`);
     return { names, countries };

@@ -6,8 +6,8 @@
 // https://wise.com/us/card/ and https://nubank.com.br/nu/cartao (digital cards)
 import sharp from 'sharp';
 
-// Keep these lists in order: a logo's four slots are stable across regenerations.
-// Pick one surface per family, independently of the logo's position in the catalogue.
+// These families assign motifs only to new logos. Existing assignments are
+// pinned in issuer-card-motifs.txt because the motif is part of the saved id.
 const families = [
   ['silk', 'beams', 'glass', 'fold', 'dots'],
   ['earth', 'eclipse', 'peaks', 'wave', 'ship'],
@@ -131,7 +131,7 @@ async function logoColour(file) {
   return best ? best.sum.map((v) => Math.round(v / best.count)) : [61, 68, 86];
 }
 
-export async function issuerStyles(logoId, file) {
+export async function issuerStyles(logoId, file, pinned) {
   const [country, brand] = logoId.split('/');
   const colour = await logoColour(file);
   const mix = (target, weight) =>
@@ -156,7 +156,11 @@ export async function issuerStyles(logoId, file) {
   return families.map((family, index) => {
     const fallback =
       country === 'japan' && index === 1 ? 'fuji' : family[(seed >>> (index * 8)) % family.length];
-    const [motif, from, to] = (choices?.[index] ?? fallback).split(' ');
+    const [chosen, from, to] = (choices?.[index] ?? '').split(' ');
+    const motif = pinned?.[index] ?? (chosen || fallback);
+    if (chosen && chosen !== motif) {
+      throw new Error(`Cannot replace saved motif ${motif} for ${logoId} with ${chosen}`);
+    }
     return { motif, colors: from ? [from, to] : gradients[index] };
   });
 }

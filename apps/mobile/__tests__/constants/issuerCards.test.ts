@@ -1,10 +1,14 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { ACCOUNT_LOGOS } from '~/constants/accountLogos';
-import { getCardDesignTemplate, resolveCardDesignAppearance } from '~/constants/cardDesigns';
+import {
+  cardDesignAnalytics,
+  getCardDesignTemplate,
+  resolveCardDesignAppearance,
+} from '~/constants/cardDesigns';
 import { CARD_MOTIFS } from '~/constants/cardDesigns.generated';
-import { cardsForLogo } from '~/constants/issuerCards';
+import { cardsForLogo, initialCardFilter } from '~/constants/issuerCards';
 import { ISSUER_STYLES } from '~/constants/issuerStyles.generated';
 
 describe('bank and wallet artwork', () => {
@@ -39,6 +43,37 @@ describe('bank and wallet artwork', () => {
         true,
       );
     }
+  });
+
+  it('resolves every saved id from the append-only motif list', () => {
+    const list = readFileSync(resolve(__dirname, '../../scripts/issuer-card-motifs.txt'), 'utf8');
+    const lines = list.trim().split(/\r?\n/);
+    expect(lines).toHaveLength(ACCOUNT_LOGOS.length);
+    for (const line of lines) {
+      const [logo, ...motifs] = line.split(' ');
+      const ids = motifs.map((motif) => `issuer/${logo.replace('/', '-')}-${motif}`);
+      expect(cardsForLogo(logo).map((card) => card.id)).toEqual(ids);
+    }
+  });
+
+  it('keeps the bank and artwork out of the apply event', () => {
+    const anonymous = { designKind: 'template', genre: 'issuer', design: 'issuer' };
+    for (const logo of ACCOUNT_LOGOS) {
+      for (const card of cardsForLogo(logo.id))
+        expect(cardDesignAnalytics(card.id)).toEqual(anonymous);
+    }
+    expect(cardDesignAnalytics('marble/black').design).toBe('marble/black');
+    expect(cardDesignAnalytics(null).designKind).toBe('plain');
+    expect(cardDesignAnalytics('custom:card-designs/my.jpg').design).toBe('none');
+  });
+
+  it('reopens saved bank designs in the tab where they are visible', () => {
+    const saved = 'issuer/malaysia-maybank-tiger';
+    expect(initialCardFilter(saved, 'malaysia/maybank')).toBe('suggested');
+    expect(initialCardFilter(saved, 'singapore/grabpay')).toBe('issuer');
+    expect(initialCardFilter(saved, null)).toBe('issuer');
+    expect(initialCardFilter('marble/black', null)).toBe('all');
+    expect(initialCardFilter(null, 'malaysia/maybank')).toBe('all');
   });
 
   it('restores a saved design without needing the original account logo or an uploaded file', () => {

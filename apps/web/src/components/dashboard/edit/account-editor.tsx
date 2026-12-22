@@ -1,11 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useDeferredValue, useId, useMemo, useState, type FormEvent } from "react";
 
 import { ACCOUNT_LOGOS } from "@/lib/backup/assets.generated";
 import { CARD_DESIGN_GENRES, CARD_DESIGNS } from "@/lib/backup/card-designs.generated";
-import { cardsForLogo, getIssuerCard, type IssuerCard } from "@/lib/backup/issuer-cards";
+import { cardsForLogo, getIssuerCard, initialCardFilter, type IssuerCard } from "@/lib/backup/issuer-cards";
 import { ACCOUNT_LOGO_COUNTRIES, ACCOUNT_LOGO_NAMES } from "@/lib/backup/logo-names.generated";
 import type { Account, AccountGroup } from "@/lib/backup/model";
 import type { AccountFields } from "@/lib/cloud/edits";
@@ -543,7 +543,7 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
       </form>
 
       {logoPicker ? <AccountLogoPickerSheet value={draft.logoId} onChange={(logoId) => set({ logoId })} onClose={() => setLogoPicker(false)} /> : null}
-      {designPicker ? <CardDesignPickerSheet logoId={draft.logoId} value={draft.cardDesign} onChange={(cardDesign) => set({ cardDesign })} onClose={() => setDesignPicker(false)} /> : null}
+      {designPicker ? <CardDesignPickerSheet key={String(link.issuerCards)} issuerCards={link.issuerCards} logoId={draft.logoId} value={draft.cardDesign} onChange={(cardDesign) => set({ cardDesign })} onClose={() => setDesignPicker(false)} /> : null}
     </Sheet>
   );
 }
@@ -559,23 +559,26 @@ const ACCOUNT_CATALOG = logoCatalog(ACCOUNT_LOGOS, ACCOUNT_LOGO_NAMES);
 const DEFAULT_COUNTRY = "united-states";
 
 /** Share country selection and worldwide search between logos and card artwork. */
-function useLogoBrowser(value: string | null) {
+function useLogoBrowser(value: string | null, pinnedId?: string) {
   const t = useTranslations("dashboard.edit.account");
   const tr = useTranslations("dashboard.edit.rule");
   const f = useFormat();
   const countries = useMemo(() => logoCountries(ACCOUNT_CATALOG, ACCOUNT_LOGO_COUNTRIES, f.locale, tr("global")), [f.locale, tr]);
   const [query, setQuery] = useState("");
+  const search = useDeferredValue(query.trim());
   const [country, setCountry] = useState(() => {
     const slugs = countries.map((item) => item.slug);
-    const current = value?.split("/")[0];
+    const current = (pinnedId ?? value)?.split("/")[0];
     return current && slugs.includes(current) ? current : browserCountry(slugs, DEFAULT_COUNTRY);
   });
   const logos = useMemo(
     () =>
-      query.trim()
-        ? searchLogos(ACCOUNT_CATALOG, query, ACCOUNT_LOGO_COUNTRIES)
-        : ACCOUNT_CATALOG.filter((entry) => entry.country === country).sort((a, b) => a.name.localeCompare(b.name, f.locale)),
-    [query, country, f.locale],
+      search
+        ? searchLogos(ACCOUNT_CATALOG, search, ACCOUNT_LOGO_COUNTRIES)
+        : ACCOUNT_CATALOG.filter((entry) => entry.country === country).sort(
+            (a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId) || a.name.localeCompare(b.name, f.locale),
+          ),
+    [search, country, f.locale, pinnedId],
   );
   const filters = (
     <div className="mb-4 flex flex-wrap gap-2">
@@ -775,12 +778,23 @@ function CardThumb({ id, width }: { id: string | null; width: number }) {
 }
 
 /** The app's card design library: the plain card, then every built-in design by genre. */
-function CardDesignPickerSheet({ logoId, value, onChange, onClose }: { logoId: string | null; value: string | null; onChange: (id: string | null) => void; onClose: () => void }) {
+function CardDesignPickerSheet({ issuerCards, logoId, value, onChange, onClose }: {
+  issuerCards: boolean;
+  logoId: string | null;
+  value: string | null;
+  onChange: (id: string | null) => void;
+  onClose: () => void;
+}) {
   const t = useTranslations("dashboard.edit.account");
-  const [genre, setGenre] = useState<string>("all");
-  const { logos, filters, countries } = useLogoBrowser(logoId);
-  const suggested = cardsForLogo(logoId);
-  const tabs = ["all", ...(suggested.length ? ["suggested"] : []), "issuer", ...CARD_DESIGN_GENRES];
+  const tc = useTranslations("dashboard.common");
+  const [genre, setGenre] = useState<string>(() => issuerCards ? initialCardFilter(value, logoId) : "all");
+  const saved = value ? getIssuerCard(value) : undefined;
+  const { logos, filters, countries } = useLogoBrowser(logoId, saved?.logoId);
+  // A single letter can match nearly the entire catalogue. Expand only the current result set.
+  const [expanded, setExpanded] = useState<typeof logos | null>(null);
+  const visible = expanded === logos ? logos : logos.slice(0, 20);
+  const suggested = issuerCards ? cardsForLogo(logoId) : [];
+  const tabs = ["all", ...(suggested.length ? ["suggested"] : []), ...(issuerCards ? ["issuer"] : []), ...CARD_DESIGN_GENRES];
   const designs = genre === "all" ? CARD_DESIGNS : CARD_DESIGNS.filter((design) => design.genre === genre);
   const pick = (id: string | null) => {
     onChange(id);
@@ -830,7 +844,7 @@ function CardDesignPickerSheet({ logoId, value, onChange, onClose }: { logoId: s
         <>
           {filters}
           {logos.length === 0 ? <p className="py-6 text-center text-[13px] text-foreground-muted">{t("logoNoResults")}</p> : null}
-          {logos.map(({ id, name, country }) => (
+          {visible.map(({ id, name, country }) => (
             <section key={id} className="mb-4">
               <h3 className="mb-1 flex items-center gap-2 text-[13px] font-bold text-foreground-soft">
                 <AccountLogo logoId={id} name={name} size={20} />
@@ -839,6 +853,11 @@ function CardDesignPickerSheet({ logoId, value, onChange, onClose }: { logoId: s
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{cardsForLogo(id).map(issuerTile)}</div>
             </section>
           ))}
+          {visible.length < logos.length ? (
+            <button type="button" onClick={() => setExpanded(logos)} className="w-full rounded-xl bg-background-subtle py-3 text-sm font-bold text-primary-dark">
+              {tc("viewAll")} ({logos.length})
+            </button>
+          ) : null}
         </>
       ) : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
