@@ -2633,7 +2633,7 @@ const tr = {
       stock: 'Hisseler',
       etf: "ETF'ler",
       crypto: 'Kripto',
-      metal: 'Altın ve gümüş',
+      metal: 'Değerli metaller',
       fund: 'Fonlar',
       retirement: 'Emeklilik',
       bond: 'Tahvil ve mevduat',

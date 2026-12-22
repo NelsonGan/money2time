@@ -2623,7 +2623,7 @@ const nb = {
       stock: 'Aksjer',
       etf: 'ETF-er',
       crypto: 'Krypto',
-      metal: 'Gull og sølv',
+      metal: 'Edle metaller',
       fund: 'Fond',
       retirement: 'Pensjon',
       bond: 'Obligasjoner og innskudd',

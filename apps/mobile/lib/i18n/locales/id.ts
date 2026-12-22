@@ -2634,7 +2634,7 @@ const id = {
       stock: 'Saham',
       etf: 'ETF',
       crypto: 'Kripto',
-      metal: 'Emas & perak',
+      metal: 'Logam mulia',
       fund: 'Dana',
       retirement: 'Pensiun',
       bond: 'Obligasi & deposito',

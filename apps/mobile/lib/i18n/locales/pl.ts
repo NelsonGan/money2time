@@ -2632,7 +2632,7 @@ const pl = {
       stock: 'Akcje',
       etf: 'ETF-y',
       crypto: 'Krypto',
-      metal: 'Złoto i srebro',
+      metal: 'Metale szlachetne',
       fund: 'Fundusze',
       retirement: 'Emerytura',
       bond: 'Obligacje i lokaty',

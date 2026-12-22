@@ -2634,7 +2634,7 @@ const es = {
       stock: 'Acciones',
       etf: 'ETF',
       crypto: 'Cripto',
-      metal: 'Oro y plata',
+      metal: 'Metales preciosos',
       fund: 'Fondos',
       retirement: 'Jubilación',
       bond: 'Bonos y depósitos',

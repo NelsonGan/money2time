@@ -2652,7 +2652,7 @@ const fil = {
       stock: 'Mga stock',
       etf: 'Mga ETF',
       crypto: 'Crypto',
-      metal: 'Ginto at pilak',
+      metal: 'Mahahalagang metal',
       fund: 'Mga pondo',
       retirement: 'Pagreretiro',
       bond: 'Mga bond at deposito',

@@ -58,6 +58,21 @@ export function isInvestmentAsset(holding: {
   );
 }
 
+/** As people type a name: "hermes" for Hermès, "loreal" for L'Oréal. */
+function plain(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f'’]/g, '')
+    .toLowerCase();
+}
+
+const PLAIN_NAMES = new Map(
+  INVESTMENT_ASSETS.map(({ id, name, aka = '' }) => [
+    id,
+    { words: plain(name), others: plain(aka) },
+  ]),
+);
+
 /**
  * The picker's list. With nothing typed: the popular few, then what is priced
  * in the account's own currency (its home market), then the rest. Typing
@@ -68,16 +83,17 @@ export function searchInvestmentAssets(
   query: string,
   { kind = null, currency = null }: { kind?: InvestmentKind | null; currency?: string | null } = {},
 ): InvestmentAsset[] {
-  const text = query.trim().toLowerCase();
-  const rank = ({ name, symbol, popular, currency: priced }: InvestmentAsset): number | null => {
+  const text = plain(query.trim());
+  const rank = ({ id, symbol, popular, currency: priced }: InvestmentAsset): number | null => {
     if (!text) return popular ? 0 : currency !== null && priced === currency ? 1 : 2;
     const ticker = symbol?.toLowerCase() ?? '';
-    const words = name.toLowerCase();
+    const { words, others } = PLAIN_NAMES.get(id)!;
     if (ticker === text) return 0;
     if (words.startsWith(text)) return 1;
     if (ticker.startsWith(text) || words.split(/[\s(]+/).some((word) => word.startsWith(text))) {
       return 2;
     }
+    if (others.startsWith(text) || others.includes(` ${text}`)) return 2;
     return words.includes(text) ? 3 : null;
   };
   return INVESTMENT_ASSETS.filter((asset) => !kind || asset.kind === kind)

@@ -100,7 +100,8 @@
       "kind": "stock",
       "currency": "USD",
       "domain": "google.com",
-      "search": "Google"
+      "search": "Google",
+      "aka": "Google YouTube"
     },
     {
       "id": "stock/meta",
@@ -108,7 +109,8 @@
       "symbol": "META",
       "kind": "stock",
       "currency": "USD",
-      "domain": "meta.com"
+      "domain": "meta.com",
+      "aka": "Facebook Instagram WhatsApp"
     },
     {
       "id": "stock/berkshire-hathaway",
@@ -400,7 +402,9 @@
       "name": "TSMC",
       "symbol": "TSM",
       "kind": "stock",
-      "currency": "USD"
+      "currency": "USD",
+      "domain": "tsmc.com",
+      "search": "tsmc.com"
     },
     {
       "id": "stock/samsung-electronics",
@@ -474,7 +478,8 @@
       "symbol": "SE",
       "kind": "stock",
       "currency": "USD",
-      "domain": "sea.com"
+      "domain": "sea.com",
+      "aka": "Shopee Garena"
     },
     {
       "id": "stock/maybank",
@@ -612,7 +617,7 @@
       "kind": "stock",
       "currency": "IDR",
       "domain": "bri.co.id",
-      "search": "Bank Rakyat Indonesia"
+      "search": "bri.co.id"
     },
     {
       "id": "stock/telkom-indonesia",
@@ -677,7 +682,8 @@
       "symbol": "MC",
       "kind": "stock",
       "currency": "EUR",
-      "domain": "lvmh.com"
+      "domain": "lvmh.com",
+      "aka": "Louis Vuitton Dior"
     },
     {
       "id": "stock/novo-nordisk",
@@ -758,7 +764,8 @@
       "symbol": "GLD",
       "kind": "etf",
       "currency": "USD",
-      "logo": "etf/spdr-s-and-p-500-etf"
+      "logo": "etf/spdr-s-and-p-500-etf",
+      "aka": "commodity"
     },
     {
       "id": "etf/invesco-qqq",
@@ -766,7 +773,8 @@
       "symbol": "QQQ",
       "kind": "etf",
       "currency": "USD",
-      "domain": "invesco.com"
+      "domain": "invesco.com",
+      "aka": "NASDAQ 100"
     },
     {
       "id": "etf/ishares-core-s-and-p-500",
@@ -931,8 +939,8 @@
     },
     {
       "id": "crypto/toncoin",
-      "name": "Toncoin",
-      "symbol": "TON",
+      "name": "Gram (Toncoin)",
+      "symbol": "GRAM",
       "kind": "crypto",
       "currency": "USD"
     },
@@ -1075,7 +1083,8 @@
       "name": "Amanah Saham (ASNB)",
       "symbol": null,
       "kind": "fund",
-      "currency": "MYR"
+      "currency": "MYR",
+      "aka": "ASB ASM"
     },
     {
       "id": "retirement/epf-kwsp",
@@ -1084,6 +1093,3239 @@
       "kind": "retirement",
       "currency": "MYR",
       "logo": "malaysia/epf-kwsp"
+    },
+    {
+      "id": "stock/spacex",
+      "name": "SpaceX",
+      "symbol": "SPCX",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "spacex.com"
+    },
+    {
+      "id": "stock/anthropic",
+      "name": "Anthropic",
+      "symbol": "ANT",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "anthropic.com"
+    },
+    {
+      "id": "stock/micron",
+      "name": "Micron",
+      "symbol": "MU",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "micron.com"
+    },
+    {
+      "id": "stock/cisco",
+      "name": "Cisco",
+      "symbol": "CSCO",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "cisco.com"
+    },
+    {
+      "id": "stock/ibm",
+      "name": "IBM",
+      "symbol": "IBM",
+      "kind": "stock",
+      "currency": "USD",
+      "commons": "IBM logo.svg"
+    },
+    {
+      "id": "stock/qualcomm",
+      "name": "Qualcomm",
+      "symbol": "QCOM",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "qualcomm.com"
+    },
+    {
+      "id": "stock/arm",
+      "name": "Arm",
+      "symbol": "ARM",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "arm.com"
+    },
+    {
+      "id": "stock/texas-instruments",
+      "name": "Texas Instruments",
+      "symbol": "TXN",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "ti.com"
+    },
+    {
+      "id": "stock/applied-materials",
+      "name": "Applied Materials",
+      "symbol": "AMAT",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "appliedmaterials.com"
+    },
+    {
+      "id": "stock/lam-research",
+      "name": "Lam Research",
+      "symbol": "LRCX",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "lamresearch.com"
+    },
+    {
+      "id": "stock/marvell",
+      "name": "Marvell",
+      "symbol": "MRVL",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "marvell.com"
+    },
+    {
+      "id": "stock/super-micro",
+      "name": "Super Micro",
+      "symbol": "SMCI",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "supermicro.com",
+      "search": "supermicro.com"
+    },
+    {
+      "id": "stock/dell",
+      "name": "Dell",
+      "symbol": "DELL",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "dell.com"
+    },
+    {
+      "id": "stock/sandisk",
+      "name": "Sandisk",
+      "symbol": "SNDK",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "sandisk.com"
+    },
+    {
+      "id": "stock/palo-alto-networks",
+      "name": "Palo Alto Networks",
+      "symbol": "PANW",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "paloaltonetworks.com"
+    },
+    {
+      "id": "stock/crowdstrike",
+      "name": "CrowdStrike",
+      "symbol": "CRWD",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "crowdstrike.com"
+    },
+    {
+      "id": "stock/cloudflare",
+      "name": "Cloudflare",
+      "symbol": "NET",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "cloudflare.com"
+    },
+    {
+      "id": "stock/snowflake",
+      "name": "Snowflake",
+      "symbol": "SNOW",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "snowflake.com"
+    },
+    {
+      "id": "stock/servicenow",
+      "name": "ServiceNow",
+      "symbol": "NOW",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "servicenow.com"
+    },
+    {
+      "id": "stock/intuit",
+      "name": "Intuit",
+      "symbol": "INTU",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "intuit.com"
+    },
+    {
+      "id": "stock/applovin",
+      "name": "AppLovin",
+      "symbol": "APP",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "applovin.com"
+    },
+    {
+      "id": "stock/coreweave",
+      "name": "CoreWeave",
+      "symbol": "CRWV",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "coreweave.com"
+    },
+    {
+      "id": "stock/strategy",
+      "name": "Strategy (MicroStrategy)",
+      "symbol": "MSTR",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "microstrategy.com",
+      "search": "MicroStrategy"
+    },
+    {
+      "id": "stock/circle",
+      "name": "Circle",
+      "symbol": "CRCL",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "circle.com"
+    },
+    {
+      "id": "stock/sofi",
+      "name": "SoFi",
+      "symbol": "SOFI",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "united-states/sofi"
+    },
+    {
+      "id": "stock/block",
+      "name": "Block",
+      "symbol": "XYZ",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "block.xyz",
+      "aka": "Square Cash App"
+    },
+    {
+      "id": "stock/rocket-lab",
+      "name": "Rocket Lab",
+      "symbol": "RKLB",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "rocketlabusa.com",
+      "search": "Rocket Lab"
+    },
+    {
+      "id": "stock/ionq",
+      "name": "IonQ",
+      "symbol": "IONQ",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "ionq.com",
+      "search": "ionq.com"
+    },
+    {
+      "id": "stock/reddit",
+      "name": "Reddit",
+      "symbol": "RDDT",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "reddit.com"
+    },
+    {
+      "id": "stock/roblox",
+      "name": "Roblox",
+      "symbol": "RBLX",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "roblox.com"
+    },
+    {
+      "id": "stock/pinterest",
+      "name": "Pinterest",
+      "symbol": "PINS",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "pinterest.com"
+    },
+    {
+      "id": "stock/snap",
+      "name": "Snap",
+      "symbol": "SNAP",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "snapchat.com",
+      "search": "Snapchat",
+      "aka": "Snapchat"
+    },
+    {
+      "id": "stock/zoom",
+      "name": "Zoom",
+      "symbol": "ZM",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "zoom.com",
+      "search": "Zoom"
+    },
+    {
+      "id": "stock/doordash",
+      "name": "DoorDash",
+      "symbol": "DASH",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "doordash.com"
+    },
+    {
+      "id": "stock/booking-holdings",
+      "name": "Booking Holdings",
+      "symbol": "BKNG",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "booking.com",
+      "search": "Booking.com",
+      "aka": "Agoda Priceline"
+    },
+    {
+      "id": "stock/ebay",
+      "name": "eBay",
+      "symbol": "EBAY",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "ebay.com"
+    },
+    {
+      "id": "stock/gamestop",
+      "name": "GameStop",
+      "symbol": "GME",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "gamestop.com"
+    },
+    {
+      "id": "stock/rivian",
+      "name": "Rivian",
+      "symbol": "RIVN",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "rivian.com"
+    },
+    {
+      "id": "stock/ford",
+      "name": "Ford",
+      "symbol": "F",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "ford.com"
+    },
+    {
+      "id": "stock/general-motors",
+      "name": "General Motors",
+      "symbol": "GM",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "gm.com"
+    },
+    {
+      "id": "stock/bank-of-america",
+      "name": "Bank of America",
+      "symbol": "BAC",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "united-states/bank-of-america"
+    },
+    {
+      "id": "stock/wells-fargo",
+      "name": "Wells Fargo",
+      "symbol": "WFC",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "united-states/wells-fargo"
+    },
+    {
+      "id": "stock/goldman-sachs",
+      "name": "Goldman Sachs",
+      "symbol": "GS",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "united-states/goldman-sachs"
+    },
+    {
+      "id": "stock/morgan-stanley",
+      "name": "Morgan Stanley",
+      "symbol": "MS",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "united-states/morgan-stanley"
+    },
+    {
+      "id": "stock/citigroup",
+      "name": "Citigroup",
+      "symbol": "C",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "citi.com",
+      "search": "Citi"
+    },
+    {
+      "id": "stock/charles-schwab",
+      "name": "Charles Schwab",
+      "symbol": "SCHW",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "united-states/charles-schwab"
+    },
+    {
+      "id": "stock/american-express",
+      "name": "American Express",
+      "symbol": "AXP",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "global/american-express"
+    },
+    {
+      "id": "stock/blackrock",
+      "name": "BlackRock",
+      "symbol": "BLK",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "blackrock.com"
+    },
+    {
+      "id": "stock/procter-and-gamble",
+      "name": "Procter & Gamble",
+      "symbol": "PG",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "pg.com",
+      "aka": "P&G"
+    },
+    {
+      "id": "stock/home-depot",
+      "name": "Home Depot",
+      "symbol": "HD",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "homedepot.com",
+      "search": "The Home Depot"
+    },
+    {
+      "id": "stock/lowes",
+      "name": "Lowe's",
+      "symbol": "LOW",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "lowes.com"
+    },
+    {
+      "id": "stock/target",
+      "name": "Target",
+      "symbol": "TGT",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "target.com"
+    },
+    {
+      "id": "stock/chipotle",
+      "name": "Chipotle",
+      "symbol": "CMG",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "chipotle.com"
+    },
+    {
+      "id": "stock/philip-morris",
+      "name": "Philip Morris",
+      "symbol": "PM",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "pmi.com",
+      "search": "Philip Morris International"
+    },
+    {
+      "id": "stock/unitedhealth",
+      "name": "UnitedHealth",
+      "symbol": "UNH",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "unitedhealthgroup.com",
+      "search": "UnitedHealth Group"
+    },
+    {
+      "id": "stock/abbvie",
+      "name": "AbbVie",
+      "symbol": "ABBV",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "abbvie.com"
+    },
+    {
+      "id": "stock/merck",
+      "name": "Merck",
+      "symbol": "MRK",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "merck.com"
+    },
+    {
+      "id": "stock/pfizer",
+      "name": "Pfizer",
+      "symbol": "PFE",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "pfizer.com"
+    },
+    {
+      "id": "stock/moderna",
+      "name": "Moderna",
+      "symbol": "MRNA",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "modernatx.com"
+    },
+    {
+      "id": "stock/chevron",
+      "name": "Chevron",
+      "symbol": "CVX",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "chevron.com"
+    },
+    {
+      "id": "stock/caterpillar",
+      "name": "Caterpillar",
+      "symbol": "CAT",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "caterpillar.com"
+    },
+    {
+      "id": "stock/ge-aerospace",
+      "name": "GE Aerospace",
+      "symbol": "GE",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "geaerospace.com"
+    },
+    {
+      "id": "stock/ge-vernova",
+      "name": "GE Vernova",
+      "symbol": "GEV",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "gevernova.com"
+    },
+    {
+      "id": "stock/rtx",
+      "name": "RTX",
+      "symbol": "RTX",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "rtx.com"
+    },
+    {
+      "id": "stock/lockheed-martin",
+      "name": "Lockheed Martin",
+      "symbol": "LMT",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "lockheedmartin.com"
+    },
+    {
+      "id": "stock/verizon",
+      "name": "Verizon",
+      "symbol": "VZ",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "verizon.com"
+    },
+    {
+      "id": "stock/at-and-t",
+      "name": "AT&T",
+      "symbol": "T",
+      "kind": "stock",
+      "currency": "USD",
+      "commons": "AT&T logo 2016.svg"
+    },
+    {
+      "id": "stock/t-mobile-us",
+      "name": "T-Mobile US",
+      "symbol": "TMUS",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "t-mobile.com",
+      "search": "T-Mobile"
+    },
+    {
+      "id": "stock/realty-income",
+      "name": "Realty Income",
+      "symbol": "O",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "realtyincome.com",
+      "aka": "REIT"
+    },
+    {
+      "id": "stock/delta-air-lines",
+      "name": "Delta Air Lines",
+      "symbol": "DAL",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "delta.com"
+    },
+    {
+      "id": "stock/marriott",
+      "name": "Marriott",
+      "symbol": "MAR",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "marriott.com"
+    },
+    {
+      "id": "stock/mercadolibre",
+      "name": "MercadoLibre",
+      "symbol": "MELI",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "mercadolibre.com",
+      "search": "mercadolibre.com"
+    },
+    {
+      "id": "stock/nubank",
+      "name": "Nubank",
+      "symbol": "NU",
+      "kind": "stock",
+      "currency": "USD",
+      "logo": "brazil/nubank"
+    },
+    {
+      "id": "stock/pdd",
+      "name": "PDD (Pinduoduo, Temu)",
+      "symbol": "PDD",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "temu.com",
+      "search": "Temu"
+    },
+    {
+      "id": "stock/jd-com",
+      "name": "JD.com",
+      "symbol": "9618",
+      "kind": "stock",
+      "currency": "HKD",
+      "logo": "china/jdcom"
+    },
+    {
+      "id": "stock/meituan",
+      "name": "Meituan",
+      "symbol": "3690",
+      "kind": "stock",
+      "currency": "HKD",
+      "logo": "china/meituan"
+    },
+    {
+      "id": "stock/baidu",
+      "name": "Baidu",
+      "symbol": "9888",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "baidu.com"
+    },
+    {
+      "id": "stock/netease",
+      "name": "NetEase",
+      "symbol": "9999",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "netease.com",
+      "search": "NetEase"
+    },
+    {
+      "id": "stock/nio",
+      "name": "NIO",
+      "symbol": "NIO",
+      "kind": "stock",
+      "currency": "USD",
+      "domain": "nio.com"
+    },
+    {
+      "id": "stock/li-auto",
+      "name": "Li Auto",
+      "symbol": "2015",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "lixiang.com",
+      "search": "Li Auto"
+    },
+    {
+      "id": "stock/xpeng",
+      "name": "XPeng",
+      "symbol": "9868",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "xpeng.com",
+      "search": "XPeng"
+    },
+    {
+      "id": "stock/pop-mart",
+      "name": "Pop Mart",
+      "symbol": "9992",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "popmart.com",
+      "search": "Pop Mart"
+    },
+    {
+      "id": "stock/lenovo",
+      "name": "Lenovo",
+      "symbol": "0992",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "lenovo.com"
+    },
+    {
+      "id": "stock/aia",
+      "name": "AIA",
+      "symbol": "1299",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "aia.com"
+    },
+    {
+      "id": "stock/hsbc",
+      "name": "HSBC",
+      "symbol": "0005",
+      "kind": "stock",
+      "currency": "HKD",
+      "logo": "united-states/hsbc"
+    },
+    {
+      "id": "stock/hong-kong-exchanges",
+      "name": "Hong Kong Exchanges",
+      "symbol": "0388",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "hkex.com.hk",
+      "search": "HKEX",
+      "aka": "HKEX"
+    },
+    {
+      "id": "stock/china-mobile",
+      "name": "China Mobile",
+      "symbol": "0941",
+      "kind": "stock",
+      "currency": "HKD",
+      "domain": "chinamobileltd.com",
+      "search": "China Mobile"
+    },
+    {
+      "id": "stock/icbc",
+      "name": "ICBC",
+      "symbol": "1398",
+      "kind": "stock",
+      "currency": "HKD",
+      "logo": "china/icbc"
+    },
+    {
+      "id": "stock/china-construction-bank",
+      "name": "China Construction Bank",
+      "symbol": "0939",
+      "kind": "stock",
+      "currency": "HKD",
+      "logo": "china/china-construction-bank"
+    },
+    {
+      "id": "stock/ping-an",
+      "name": "Ping An",
+      "symbol": "2318",
+      "kind": "stock",
+      "currency": "HKD",
+      "logo": "china/ping-an-bank"
+    },
+    {
+      "id": "stock/kweichow-moutai",
+      "name": "Kweichow Moutai",
+      "symbol": "600519",
+      "kind": "stock",
+      "currency": "CNY",
+      "domain": "moutaichina.com",
+      "search": "Moutai"
+    },
+    {
+      "id": "stock/catl",
+      "name": "CATL",
+      "symbol": "300750",
+      "kind": "stock",
+      "currency": "CNY",
+      "domain": "catl.com"
+    },
+    {
+      "id": "stock/china-merchants-bank",
+      "name": "China Merchants Bank",
+      "symbol": "600036",
+      "kind": "stock",
+      "currency": "CNY",
+      "logo": "china/china-merchants-bank"
+    },
+    {
+      "id": "stock/tsmc-taiwan",
+      "name": "TSMC (Taiwan)",
+      "symbol": "2330",
+      "kind": "stock",
+      "currency": "TWD",
+      "logo": "stock/tsmc"
+    },
+    {
+      "id": "stock/foxconn",
+      "name": "Foxconn (Hon Hai)",
+      "symbol": "2317",
+      "kind": "stock",
+      "currency": "TWD",
+      "domain": "foxconn.com",
+      "search": "Foxconn"
+    },
+    {
+      "id": "stock/mediatek",
+      "name": "MediaTek",
+      "symbol": "2454",
+      "kind": "stock",
+      "currency": "TWD",
+      "domain": "mediatek.com"
+    },
+    {
+      "id": "stock/fubon-financial",
+      "name": "Fubon Financial",
+      "symbol": "2881",
+      "kind": "stock",
+      "currency": "TWD",
+      "logo": "taiwan/fubon-bank"
+    },
+    {
+      "id": "stock/cathay-financial",
+      "name": "Cathay Financial",
+      "symbol": "2882",
+      "kind": "stock",
+      "currency": "TWD",
+      "logo": "taiwan/cathay-united-bank"
+    },
+    {
+      "id": "stock/mitsubishi-ufj",
+      "name": "Mitsubishi UFJ",
+      "symbol": "8306",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "mufg.jp",
+      "search": "MUFG",
+      "aka": "MUFG"
+    },
+    {
+      "id": "stock/fast-retailing",
+      "name": "Fast Retailing (Uniqlo)",
+      "symbol": "9983",
+      "kind": "stock",
+      "currency": "JPY",
+      "commons": "UNIQLO logo.svg"
+    },
+    {
+      "id": "stock/honda",
+      "name": "Honda",
+      "symbol": "7267",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "honda.com"
+    },
+    {
+      "id": "stock/hitachi",
+      "name": "Hitachi",
+      "symbol": "6501",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "hitachi.com"
+    },
+    {
+      "id": "stock/tokyo-electron",
+      "name": "Tokyo Electron",
+      "symbol": "8035",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "tel.com",
+      "search": "tel.com"
+    },
+    {
+      "id": "stock/mitsubishi-corporation",
+      "name": "Mitsubishi Corporation",
+      "symbol": "8058",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "mitsubishicorp.com",
+      "search": "Mitsubishi Corporation"
+    },
+    {
+      "id": "stock/ntt",
+      "name": "NTT",
+      "symbol": "9432",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "group.ntt",
+      "search": "NTT"
+    },
+    {
+      "id": "stock/kddi",
+      "name": "KDDI",
+      "symbol": "9433",
+      "kind": "stock",
+      "currency": "JPY",
+      "domain": "kddi.com"
+    },
+    {
+      "id": "stock/lg-energy-solution",
+      "name": "LG Energy Solution",
+      "symbol": "373220",
+      "kind": "stock",
+      "currency": "KRW",
+      "domain": "lgensol.com",
+      "search": "LG Energy Solution"
+    },
+    {
+      "id": "stock/lg-electronics",
+      "name": "LG Electronics",
+      "symbol": "066570",
+      "kind": "stock",
+      "currency": "KRW",
+      "domain": "lg.com",
+      "search": "LG"
+    },
+    {
+      "id": "stock/kia",
+      "name": "Kia",
+      "symbol": "000270",
+      "kind": "stock",
+      "currency": "KRW",
+      "domain": "kia.com"
+    },
+    {
+      "id": "stock/naver",
+      "name": "Naver",
+      "symbol": "035420",
+      "kind": "stock",
+      "currency": "KRW",
+      "domain": "naver.com"
+    },
+    {
+      "id": "stock/kakao",
+      "name": "Kakao",
+      "symbol": "035720",
+      "kind": "stock",
+      "currency": "KRW",
+      "domain": "kakaocorp.com",
+      "search": "Kakao"
+    },
+    {
+      "id": "stock/kb-financial",
+      "name": "KB Financial",
+      "symbol": "105560",
+      "kind": "stock",
+      "currency": "KRW",
+      "logo": "south-korea/kb-kookmin-bank"
+    },
+    {
+      "id": "stock/shinhan-financial",
+      "name": "Shinhan Financial",
+      "symbol": "055550",
+      "kind": "stock",
+      "currency": "KRW",
+      "logo": "south-korea/shinhan-bank"
+    },
+    {
+      "id": "stock/hong-leong-bank",
+      "name": "Hong Leong Bank",
+      "symbol": "5819",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "malaysia/hong-leong-bank"
+    },
+    {
+      "id": "stock/rhb-bank",
+      "name": "RHB Bank",
+      "symbol": "1066",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "malaysia/rhb-bank"
+    },
+    {
+      "id": "stock/ambank",
+      "name": "AmBank",
+      "symbol": "1015",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "malaysia/ambank"
+    },
+    {
+      "id": "stock/press-metal",
+      "name": "Press Metal",
+      "symbol": "8869",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "pressmetal.com",
+      "search": "Press Metal"
+    },
+    {
+      "id": "stock/petronas-gas",
+      "name": "Petronas Gas",
+      "symbol": "6033",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "stock/petronas-chemicals"
+    },
+    {
+      "id": "stock/petronas-dagangan",
+      "name": "Petronas Dagangan",
+      "symbol": "5681",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "stock/petronas-chemicals"
+    },
+    {
+      "id": "stock/celcomdigi",
+      "name": "CelcomDigi",
+      "symbol": "6947",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "celcomdigi.com"
+    },
+    {
+      "id": "stock/telekom-malaysia",
+      "name": "Telekom Malaysia",
+      "symbol": "4863",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "tm.com.my",
+      "search": "tm.com.my",
+      "aka": "TM Unifi"
+    },
+    {
+      "id": "stock/ytl",
+      "name": "YTL",
+      "symbol": "4677",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "ytl.com",
+      "search": "YTL"
+    },
+    {
+      "id": "stock/ytl-power",
+      "name": "YTL Power",
+      "symbol": "6742",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "stock/ytl"
+    },
+    {
+      "id": "stock/gamuda",
+      "name": "Gamuda",
+      "symbol": "5398",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "gamuda.com.my",
+      "search": "Gamuda"
+    },
+    {
+      "id": "stock/genting",
+      "name": "Genting",
+      "symbol": "3182",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "genting.com",
+      "search": "Genting"
+    },
+    {
+      "id": "stock/nestle-malaysia",
+      "name": "Nestle (Malaysia)",
+      "symbol": "4707",
+      "kind": "stock",
+      "currency": "MYR",
+      "logo": "stock/nestle"
+    },
+    {
+      "id": "stock/mr-diy",
+      "name": "MR DIY",
+      "symbol": "5296",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "mrdiy.com",
+      "search": "MR DIY"
+    },
+    {
+      "id": "stock/99-speed-mart",
+      "name": "99 Speed Mart",
+      "symbol": "5326",
+      "kind": "stock",
+      "currency": "MYR",
+      "domain": "99speedmart.com.my",
+      "search": "99 Speedmart"
+    },
+    {
+      "id": "stock/singapore-exchange",
+      "name": "Singapore Exchange",
+      "symbol": "S68",
+      "kind": "stock",
+      "currency": "SGD",
+      "domain": "sgx.com",
+      "search": "SGX"
+    },
+    {
+      "id": "stock/st-engineering",
+      "name": "ST Engineering",
+      "symbol": "S63",
+      "kind": "stock",
+      "currency": "SGD"
+    },
+    {
+      "id": "stock/keppel",
+      "name": "Keppel",
+      "symbol": "BN4",
+      "kind": "stock",
+      "currency": "SGD",
+      "domain": "keppel.com",
+      "search": "Keppel"
+    },
+    {
+      "id": "stock/sembcorp",
+      "name": "Sembcorp",
+      "symbol": "U96",
+      "kind": "stock",
+      "currency": "SGD",
+      "domain": "sembcorp.com"
+    },
+    {
+      "id": "stock/capitaland-investment",
+      "name": "CapitaLand Investment",
+      "symbol": "9CI",
+      "kind": "stock",
+      "currency": "SGD",
+      "domain": "capitaland.com",
+      "search": "CapitaLand"
+    },
+    {
+      "id": "stock/capitaland-integrated-commercial-trust",
+      "name": "CapitaLand Integrated Commercial Trust",
+      "symbol": "C38U",
+      "kind": "stock",
+      "currency": "SGD",
+      "logo": "stock/capitaland-investment",
+      "aka": "CICT REIT"
+    },
+    {
+      "id": "stock/capitaland-ascendas-reit",
+      "name": "CapitaLand Ascendas REIT",
+      "symbol": "A17U",
+      "kind": "stock",
+      "currency": "SGD",
+      "logo": "stock/capitaland-investment"
+    },
+    {
+      "id": "stock/mapletree-logistics-trust",
+      "name": "Mapletree Logistics Trust",
+      "symbol": "M44U",
+      "kind": "stock",
+      "currency": "SGD",
+      "domain": "mapletree.com.sg",
+      "search": "Mapletree"
+    },
+    {
+      "id": "stock/bank-mandiri",
+      "name": "Bank Mandiri",
+      "symbol": "BMRI",
+      "kind": "stock",
+      "currency": "IDR",
+      "logo": "indonesia/bank-mandiri"
+    },
+    {
+      "id": "stock/bni",
+      "name": "BNI",
+      "symbol": "BBNI",
+      "kind": "stock",
+      "currency": "IDR",
+      "logo": "indonesia/bank-negara-indonesia"
+    },
+    {
+      "id": "stock/astra-international",
+      "name": "Astra International",
+      "symbol": "ASII",
+      "kind": "stock",
+      "currency": "IDR",
+      "domain": "astra.co.id",
+      "search": "astra.co.id"
+    },
+    {
+      "id": "stock/goto",
+      "name": "GoTo",
+      "symbol": "GOTO",
+      "kind": "stock",
+      "currency": "IDR",
+      "domain": "gotocompany.com",
+      "search": "GoTo",
+      "aka": "Gojek Tokopedia"
+    },
+    {
+      "id": "stock/unilever-indonesia",
+      "name": "Unilever Indonesia",
+      "symbol": "UNVR",
+      "kind": "stock",
+      "currency": "IDR",
+      "logo": "stock/unilever"
+    },
+    {
+      "id": "stock/ptt",
+      "name": "PTT",
+      "symbol": "PTT",
+      "kind": "stock",
+      "currency": "THB",
+      "domain": "pttplc.com",
+      "search": "PTT"
+    },
+    {
+      "id": "stock/cp-all",
+      "name": "CP All (7-Eleven)",
+      "symbol": "CPALL",
+      "kind": "stock",
+      "currency": "THB",
+      "domain": "7eleven.co.th",
+      "search": "7eleven.co.th"
+    },
+    {
+      "id": "stock/ais",
+      "name": "AIS",
+      "symbol": "ADVANC",
+      "kind": "stock",
+      "currency": "THB",
+      "domain": "ais.th",
+      "search": "AIS Thailand"
+    },
+    {
+      "id": "stock/airports-of-thailand",
+      "name": "Airports of Thailand",
+      "symbol": "AOT",
+      "kind": "stock",
+      "currency": "THB",
+      "domain": "airportthai.co.th",
+      "search": "Airports of Thailand"
+    },
+    {
+      "id": "stock/delta-electronics-thailand",
+      "name": "Delta Electronics (Thailand)",
+      "symbol": "DELTA",
+      "kind": "stock",
+      "currency": "THB",
+      "domain": "delta-electronics.com",
+      "search": "Delta Electronics"
+    },
+    {
+      "id": "stock/kasikornbank",
+      "name": "Kasikornbank",
+      "symbol": "KBANK",
+      "kind": "stock",
+      "currency": "THB",
+      "logo": "thailand/kasikornbank"
+    },
+    {
+      "id": "stock/bdo-unibank",
+      "name": "BDO Unibank",
+      "symbol": "BDO",
+      "kind": "stock",
+      "currency": "PHP",
+      "logo": "philippines/bdo-unibank"
+    },
+    {
+      "id": "stock/bpi",
+      "name": "BPI",
+      "symbol": "BPI",
+      "kind": "stock",
+      "currency": "PHP",
+      "logo": "philippines/bpi"
+    },
+    {
+      "id": "stock/sm-investments",
+      "name": "SM Investments",
+      "symbol": "SM",
+      "kind": "stock",
+      "currency": "PHP",
+      "domain": "sminvestments.com",
+      "search": "SM Investments"
+    },
+    {
+      "id": "stock/ayala-corporation",
+      "name": "Ayala Corporation",
+      "symbol": "AC",
+      "kind": "stock",
+      "currency": "PHP",
+      "domain": "ayala.com",
+      "search": "Ayala Corporation"
+    },
+    {
+      "id": "stock/jollibee",
+      "name": "Jollibee",
+      "symbol": "JFC",
+      "kind": "stock",
+      "currency": "PHP",
+      "domain": "jollibee.com",
+      "search": "Jollibee"
+    },
+    {
+      "id": "stock/pldt",
+      "name": "PLDT",
+      "symbol": "TEL",
+      "kind": "stock",
+      "currency": "PHP",
+      "domain": "pldt.com",
+      "search": "PLDT"
+    },
+    {
+      "id": "stock/vingroup",
+      "name": "Vingroup",
+      "symbol": "VIC",
+      "kind": "stock",
+      "currency": "VND",
+      "domain": "vingroup.net",
+      "search": "Vingroup"
+    },
+    {
+      "id": "stock/vietcombank",
+      "name": "Vietcombank",
+      "symbol": "VCB",
+      "kind": "stock",
+      "currency": "VND",
+      "logo": "vietnam/vietcombank"
+    },
+    {
+      "id": "stock/fpt",
+      "name": "FPT",
+      "symbol": "FPT",
+      "kind": "stock",
+      "currency": "VND",
+      "domain": "fpt.vn",
+      "search": "FPT"
+    },
+    {
+      "id": "stock/vinamilk",
+      "name": "Vinamilk",
+      "symbol": "VNM",
+      "kind": "stock",
+      "currency": "VND",
+      "domain": "vinamilk.com.vn",
+      "search": "Vinamilk"
+    },
+    {
+      "id": "stock/hoa-phat",
+      "name": "Hoa Phat",
+      "symbol": "HPG",
+      "kind": "stock",
+      "currency": "VND",
+      "domain": "hoaphat.com.vn",
+      "search": "Hoa Phat"
+    },
+    {
+      "id": "stock/icici-bank",
+      "name": "ICICI Bank",
+      "symbol": "ICICIBANK",
+      "kind": "stock",
+      "currency": "INR",
+      "logo": "india/icici-bank"
+    },
+    {
+      "id": "stock/state-bank-of-india",
+      "name": "State Bank of India",
+      "symbol": "SBIN",
+      "kind": "stock",
+      "currency": "INR",
+      "logo": "india/state-bank-of-india"
+    },
+    {
+      "id": "stock/bharti-airtel",
+      "name": "Bharti Airtel",
+      "symbol": "BHARTIARTL",
+      "kind": "stock",
+      "currency": "INR",
+      "domain": "airtel.com",
+      "search": "Airtel"
+    },
+    {
+      "id": "stock/itc",
+      "name": "ITC",
+      "symbol": "ITC",
+      "kind": "stock",
+      "currency": "INR",
+      "domain": "itcportal.com",
+      "search": "ITC Limited"
+    },
+    {
+      "id": "stock/larsen-and-toubro",
+      "name": "Larsen & Toubro",
+      "symbol": "LT",
+      "kind": "stock",
+      "currency": "INR",
+      "domain": "larsentoubro.com",
+      "search": "Larsen & Toubro"
+    },
+    {
+      "id": "stock/hindustan-unilever",
+      "name": "Hindustan Unilever",
+      "symbol": "HINDUNILVR",
+      "kind": "stock",
+      "currency": "INR",
+      "logo": "stock/unilever"
+    },
+    {
+      "id": "stock/bajaj-finance",
+      "name": "Bajaj Finance",
+      "symbol": "BAJFINANCE",
+      "kind": "stock",
+      "currency": "INR",
+      "logo": "india/bajaj-finserv"
+    },
+    {
+      "id": "stock/wipro",
+      "name": "Wipro",
+      "symbol": "WIPRO",
+      "kind": "stock",
+      "currency": "INR",
+      "domain": "wipro.com"
+    },
+    {
+      "id": "stock/eternal",
+      "name": "Eternal (Zomato)",
+      "symbol": "ETERNAL",
+      "kind": "stock",
+      "currency": "INR",
+      "domain": "zomato.com",
+      "search": "Zomato"
+    },
+    {
+      "id": "stock/maruti-suzuki",
+      "name": "Maruti Suzuki",
+      "symbol": "MARUTI",
+      "kind": "stock",
+      "currency": "INR",
+      "domain": "marutisuzuki.com",
+      "search": "Maruti Suzuki"
+    },
+    {
+      "id": "stock/bhp",
+      "name": "BHP",
+      "symbol": "BHP",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "bhp.com"
+    },
+    {
+      "id": "stock/commonwealth-bank",
+      "name": "Commonwealth Bank",
+      "symbol": "CBA",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "commbank.com.au",
+      "search": "CommBank",
+      "aka": "CommBank"
+    },
+    {
+      "id": "stock/csl",
+      "name": "CSL",
+      "symbol": "CSL",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "csl.com",
+      "search": "CSL"
+    },
+    {
+      "id": "stock/westpac",
+      "name": "Westpac",
+      "symbol": "WBC",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "westpac.com.au",
+      "search": "Westpac"
+    },
+    {
+      "id": "stock/national-australia-bank",
+      "name": "National Australia Bank",
+      "symbol": "NAB",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "nab.com.au",
+      "search": "NAB",
+      "aka": "NAB"
+    },
+    {
+      "id": "stock/anz",
+      "name": "ANZ",
+      "symbol": "ANZ",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "anz.com",
+      "search": "ANZ"
+    },
+    {
+      "id": "stock/macquarie",
+      "name": "Macquarie",
+      "symbol": "MQG",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "macquarie.com"
+    },
+    {
+      "id": "stock/wesfarmers",
+      "name": "Wesfarmers",
+      "symbol": "WES",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "wesfarmers.com.au",
+      "search": "Wesfarmers"
+    },
+    {
+      "id": "stock/woolworths",
+      "name": "Woolworths",
+      "symbol": "WOW",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "woolworths.com.au",
+      "search": "Woolworths"
+    },
+    {
+      "id": "stock/telstra",
+      "name": "Telstra",
+      "symbol": "TLS",
+      "kind": "stock",
+      "currency": "AUD",
+      "domain": "telstra.com.au",
+      "search": "Telstra"
+    },
+    {
+      "id": "stock/royal-bank-of-canada",
+      "name": "Royal Bank of Canada",
+      "symbol": "RY",
+      "kind": "stock",
+      "currency": "CAD",
+      "domain": "rbc.com",
+      "search": "RBC"
+    },
+    {
+      "id": "stock/td-bank",
+      "name": "TD Bank",
+      "symbol": "TD",
+      "kind": "stock",
+      "currency": "CAD",
+      "logo": "united-states/td-bank"
+    },
+    {
+      "id": "stock/enbridge",
+      "name": "Enbridge",
+      "symbol": "ENB",
+      "kind": "stock",
+      "currency": "CAD",
+      "domain": "enbridge.com"
+    },
+    {
+      "id": "stock/brookfield",
+      "name": "Brookfield",
+      "symbol": "BN",
+      "kind": "stock",
+      "currency": "CAD",
+      "domain": "brookfield.com"
+    },
+    {
+      "id": "stock/canadian-national-railway",
+      "name": "Canadian National Railway",
+      "symbol": "CNR",
+      "kind": "stock",
+      "currency": "CAD",
+      "domain": "cn.ca",
+      "search": "cn.ca"
+    },
+    {
+      "id": "stock/bp",
+      "name": "BP",
+      "symbol": "BP",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "bp.com"
+    },
+    {
+      "id": "stock/unilever",
+      "name": "Unilever",
+      "symbol": "ULVR",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "unilever.com"
+    },
+    {
+      "id": "stock/rolls-royce",
+      "name": "Rolls-Royce",
+      "symbol": "RR",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "rolls-royce.com",
+      "search": "Rolls-Royce"
+    },
+    {
+      "id": "stock/rio-tinto",
+      "name": "Rio Tinto",
+      "symbol": "RIO",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "riotinto.com"
+    },
+    {
+      "id": "stock/gsk",
+      "name": "GSK",
+      "symbol": "GSK",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "gsk.com"
+    },
+    {
+      "id": "stock/barclays",
+      "name": "Barclays",
+      "symbol": "BARC",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "barclays.com",
+      "search": "Barclays"
+    },
+    {
+      "id": "stock/lloyds-banking-group",
+      "name": "Lloyds Banking Group",
+      "symbol": "LLOY",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "lloydsbank.com",
+      "search": "Lloyds Bank"
+    },
+    {
+      "id": "stock/british-american-tobacco",
+      "name": "British American Tobacco",
+      "symbol": "BATS",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "bat.com",
+      "search": "bat.com"
+    },
+    {
+      "id": "stock/tesco",
+      "name": "Tesco",
+      "symbol": "TSCO",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "tesco.com"
+    },
+    {
+      "id": "stock/vodafone",
+      "name": "Vodafone",
+      "symbol": "VOD",
+      "kind": "stock",
+      "currency": "GBP",
+      "domain": "vodafone.com"
+    },
+    {
+      "id": "stock/siemens",
+      "name": "Siemens",
+      "symbol": "SIE",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "siemens.com"
+    },
+    {
+      "id": "stock/allianz",
+      "name": "Allianz",
+      "symbol": "ALV",
+      "kind": "stock",
+      "currency": "EUR",
+      "commons": "Allianz.svg"
+    },
+    {
+      "id": "stock/deutsche-telekom",
+      "name": "Deutsche Telekom",
+      "symbol": "DTE",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "telekom.com",
+      "search": "Deutsche Telekom"
+    },
+    {
+      "id": "stock/bmw",
+      "name": "BMW",
+      "symbol": "BMW",
+      "kind": "stock",
+      "currency": "EUR",
+      "commons": "BMW.svg"
+    },
+    {
+      "id": "stock/mercedes-benz",
+      "name": "Mercedes-Benz",
+      "symbol": "MBG",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "mercedes-benz.com"
+    },
+    {
+      "id": "stock/volkswagen",
+      "name": "Volkswagen",
+      "symbol": "VOW3",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "volkswagen.com",
+      "search": "Volkswagen"
+    },
+    {
+      "id": "stock/rheinmetall",
+      "name": "Rheinmetall",
+      "symbol": "RHM",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "rheinmetall.com"
+    },
+    {
+      "id": "stock/adidas",
+      "name": "Adidas",
+      "symbol": "ADS",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "adidas.com"
+    },
+    {
+      "id": "stock/basf",
+      "name": "BASF",
+      "symbol": "BAS",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "basf.com"
+    },
+    {
+      "id": "stock/infineon",
+      "name": "Infineon",
+      "symbol": "IFX",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "infineon.com"
+    },
+    {
+      "id": "stock/hermes",
+      "name": "Hermès",
+      "symbol": "RMS",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "hermes.com",
+      "search": "Hermes"
+    },
+    {
+      "id": "stock/loreal",
+      "name": "L'Oréal",
+      "symbol": "OR",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "loreal.com",
+      "search": "L'Oreal"
+    },
+    {
+      "id": "stock/totalenergies",
+      "name": "TotalEnergies",
+      "symbol": "TTE",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "totalenergies.com"
+    },
+    {
+      "id": "stock/airbus",
+      "name": "Airbus",
+      "symbol": "AIR",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "airbus.com"
+    },
+    {
+      "id": "stock/schneider-electric",
+      "name": "Schneider Electric",
+      "symbol": "SU",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "se.com",
+      "search": "Schneider Electric"
+    },
+    {
+      "id": "stock/bnp-paribas",
+      "name": "BNP Paribas",
+      "symbol": "BNP",
+      "kind": "stock",
+      "currency": "EUR",
+      "logo": "france/bnp-paribas"
+    },
+    {
+      "id": "stock/sanofi",
+      "name": "Sanofi",
+      "symbol": "SAN",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "sanofi.com"
+    },
+    {
+      "id": "stock/inditex",
+      "name": "Inditex (Zara)",
+      "symbol": "ITX",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "zara.com",
+      "search": "Zara"
+    },
+    {
+      "id": "stock/banco-santander",
+      "name": "Banco Santander",
+      "symbol": "SAN",
+      "kind": "stock",
+      "currency": "EUR",
+      "logo": "spain/santander"
+    },
+    {
+      "id": "stock/iberdrola",
+      "name": "Iberdrola",
+      "symbol": "IBE",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "iberdrola.com",
+      "search": "Iberdrola"
+    },
+    {
+      "id": "stock/bbva",
+      "name": "BBVA",
+      "symbol": "BBVA",
+      "kind": "stock",
+      "currency": "EUR",
+      "logo": "spain/bbva"
+    },
+    {
+      "id": "stock/telefonica",
+      "name": "Telefónica",
+      "symbol": "TEF",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "telefonica.com",
+      "search": "Telefonica"
+    },
+    {
+      "id": "stock/ferrari",
+      "name": "Ferrari",
+      "symbol": "RACE",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "ferrari.com"
+    },
+    {
+      "id": "stock/enel",
+      "name": "Enel",
+      "symbol": "ENEL",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "enel.com"
+    },
+    {
+      "id": "stock/intesa-sanpaolo",
+      "name": "Intesa Sanpaolo",
+      "symbol": "ISP",
+      "kind": "stock",
+      "currency": "EUR",
+      "logo": "italy/intesa-sanpaolo"
+    },
+    {
+      "id": "stock/unicredit",
+      "name": "UniCredit",
+      "symbol": "UCG",
+      "kind": "stock",
+      "currency": "EUR",
+      "logo": "italy/unicredit"
+    },
+    {
+      "id": "stock/eni",
+      "name": "Eni",
+      "symbol": "ENI",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "eni.com"
+    },
+    {
+      "id": "stock/adyen",
+      "name": "Adyen",
+      "symbol": "ADYEN",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "adyen.com"
+    },
+    {
+      "id": "stock/ing",
+      "name": "ING",
+      "symbol": "INGA",
+      "kind": "stock",
+      "currency": "EUR",
+      "logo": "netherlands/ing"
+    },
+    {
+      "id": "stock/heineken",
+      "name": "Heineken",
+      "symbol": "HEIA",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "heineken.com"
+    },
+    {
+      "id": "stock/nokia",
+      "name": "Nokia",
+      "symbol": "NOKIA",
+      "kind": "stock",
+      "currency": "EUR",
+      "domain": "nokia.com"
+    },
+    {
+      "id": "stock/nestle",
+      "name": "Nestlé",
+      "symbol": "NESN",
+      "kind": "stock",
+      "currency": "CHF",
+      "domain": "nestle.com",
+      "search": "Nestle"
+    },
+    {
+      "id": "stock/roche",
+      "name": "Roche",
+      "symbol": "ROG",
+      "kind": "stock",
+      "currency": "CHF",
+      "domain": "roche.com"
+    },
+    {
+      "id": "stock/novartis",
+      "name": "Novartis",
+      "symbol": "NOVN",
+      "kind": "stock",
+      "currency": "CHF",
+      "domain": "novartis.com"
+    },
+    {
+      "id": "stock/ubs",
+      "name": "UBS",
+      "symbol": "UBSG",
+      "kind": "stock",
+      "currency": "CHF",
+      "domain": "ubs.com"
+    },
+    {
+      "id": "stock/volvo",
+      "name": "Volvo",
+      "symbol": "VOLV B",
+      "kind": "stock",
+      "currency": "SEK",
+      "domain": "volvogroup.com",
+      "search": "Volvo Group"
+    },
+    {
+      "id": "stock/ericsson",
+      "name": "Ericsson",
+      "symbol": "ERIC B",
+      "kind": "stock",
+      "currency": "SEK",
+      "domain": "ericsson.com"
+    },
+    {
+      "id": "stock/investor-ab",
+      "name": "Investor AB",
+      "symbol": "INVE B",
+      "kind": "stock",
+      "currency": "SEK",
+      "domain": "investorab.com",
+      "search": "Investor AB"
+    },
+    {
+      "id": "stock/h-and-m",
+      "name": "H&M",
+      "symbol": "HM B",
+      "kind": "stock",
+      "currency": "SEK",
+      "domain": "hm.com",
+      "search": "H&M"
+    },
+    {
+      "id": "stock/swedbank",
+      "name": "Swedbank",
+      "symbol": "SWED A",
+      "kind": "stock",
+      "currency": "SEK",
+      "logo": "sweden/swedbank"
+    },
+    {
+      "id": "stock/equinor",
+      "name": "Equinor",
+      "symbol": "EQNR",
+      "kind": "stock",
+      "currency": "NOK",
+      "domain": "equinor.com"
+    },
+    {
+      "id": "stock/dnb",
+      "name": "DNB",
+      "symbol": "DNB",
+      "kind": "stock",
+      "currency": "NOK",
+      "logo": "norway/dnb"
+    },
+    {
+      "id": "stock/telenor",
+      "name": "Telenor",
+      "symbol": "TEL",
+      "kind": "stock",
+      "currency": "NOK",
+      "domain": "telenor.com",
+      "search": "Telenor"
+    },
+    {
+      "id": "stock/maersk",
+      "name": "Maersk",
+      "symbol": "MAERSK B",
+      "kind": "stock",
+      "currency": "DKK",
+      "domain": "maersk.com"
+    },
+    {
+      "id": "stock/vestas",
+      "name": "Vestas",
+      "symbol": "VWS",
+      "kind": "stock",
+      "currency": "DKK",
+      "domain": "vestas.com"
+    },
+    {
+      "id": "stock/danske-bank",
+      "name": "Danske Bank",
+      "symbol": "DANSKE",
+      "kind": "stock",
+      "currency": "DKK",
+      "logo": "denmark/danske-bank"
+    },
+    {
+      "id": "stock/orlen",
+      "name": "Orlen",
+      "symbol": "PKN",
+      "kind": "stock",
+      "currency": "PLN",
+      "domain": "orlen.pl",
+      "search": "Orlen"
+    },
+    {
+      "id": "stock/pko-bank-polski",
+      "name": "PKO Bank Polski",
+      "symbol": "PKO",
+      "kind": "stock",
+      "currency": "PLN",
+      "domain": "pkobp.pl",
+      "search": "PKO Bank Polski"
+    },
+    {
+      "id": "stock/allegro",
+      "name": "Allegro",
+      "symbol": "ALE",
+      "kind": "stock",
+      "currency": "PLN",
+      "domain": "allegro.eu",
+      "search": "Allegro"
+    },
+    {
+      "id": "stock/cd-projekt",
+      "name": "CD Projekt",
+      "symbol": "CDR",
+      "kind": "stock",
+      "currency": "PLN",
+      "domain": "cdprojekt.com",
+      "search": "CD Projekt"
+    },
+    {
+      "id": "stock/turkish-airlines",
+      "name": "Turkish Airlines",
+      "symbol": "THYAO",
+      "kind": "stock",
+      "currency": "TRY",
+      "domain": "turkishairlines.com",
+      "search": "Turkish Airlines"
+    },
+    {
+      "id": "stock/koc-holding",
+      "name": "Koç Holding",
+      "symbol": "KCHOL",
+      "kind": "stock",
+      "currency": "TRY",
+      "domain": "koc.com.tr",
+      "search": "Koc Holding"
+    },
+    {
+      "id": "stock/aselsan",
+      "name": "Aselsan",
+      "symbol": "ASELS",
+      "kind": "stock",
+      "currency": "TRY",
+      "domain": "aselsan.com",
+      "search": "Aselsan"
+    },
+    {
+      "id": "stock/garanti-bbva",
+      "name": "Garanti BBVA",
+      "symbol": "GARAN",
+      "kind": "stock",
+      "currency": "TRY",
+      "logo": "turkey/garanti-bbva"
+    },
+    {
+      "id": "stock/akbank",
+      "name": "Akbank",
+      "symbol": "AKBNK",
+      "kind": "stock",
+      "currency": "TRY",
+      "logo": "turkey/akbank"
+    },
+    {
+      "id": "stock/itau-unibanco",
+      "name": "Itaú Unibanco",
+      "symbol": "ITUB4",
+      "kind": "stock",
+      "currency": "BRL",
+      "domain": "itau.com.br",
+      "search": "Itau"
+    },
+    {
+      "id": "stock/banco-do-brasil",
+      "name": "Banco do Brasil",
+      "symbol": "BBAS3",
+      "kind": "stock",
+      "currency": "BRL",
+      "logo": "brazil/banco-do-brasil"
+    },
+    {
+      "id": "stock/bradesco",
+      "name": "Bradesco",
+      "symbol": "BBDC4",
+      "kind": "stock",
+      "currency": "BRL",
+      "logo": "brazil/bradesco"
+    },
+    {
+      "id": "stock/ambev",
+      "name": "Ambev",
+      "symbol": "ABEV3",
+      "kind": "stock",
+      "currency": "BRL",
+      "domain": "ambev.com.br",
+      "search": "Ambev"
+    },
+    {
+      "id": "stock/weg",
+      "name": "WEG",
+      "symbol": "WEGE3",
+      "kind": "stock",
+      "currency": "BRL",
+      "domain": "weg.net",
+      "search": "WEG"
+    },
+    {
+      "id": "stock/america-movil",
+      "name": "América Móvil",
+      "symbol": "AMX",
+      "kind": "stock",
+      "currency": "MXN",
+      "domain": "americamovil.com",
+      "search": "America Movil"
+    },
+    {
+      "id": "stock/walmart-de-mexico",
+      "name": "Walmart de México",
+      "symbol": "WALMEX",
+      "kind": "stock",
+      "currency": "MXN",
+      "logo": "stock/walmart"
+    },
+    {
+      "id": "stock/saudi-aramco",
+      "name": "Saudi Aramco",
+      "symbol": "2222",
+      "kind": "stock",
+      "currency": "SAR",
+      "domain": "aramco.com",
+      "search": "Aramco"
+    },
+    {
+      "id": "etf/vanguard-growth",
+      "name": "Vanguard Growth",
+      "symbol": "VUG",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-value",
+      "name": "Vanguard Value",
+      "symbol": "VTV",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-information-technology",
+      "name": "Vanguard Information Technology",
+      "symbol": "VGT",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-dividend-appreciation",
+      "name": "Vanguard Dividend Appreciation",
+      "symbol": "VIG",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-high-dividend-yield",
+      "name": "Vanguard High Dividend Yield",
+      "symbol": "VYM",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-developed-markets",
+      "name": "Vanguard Developed Markets",
+      "symbol": "VEA",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-emerging-markets",
+      "name": "Vanguard Emerging Markets",
+      "symbol": "VWO",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-total-international-stock",
+      "name": "Vanguard Total International Stock",
+      "symbol": "VXUS",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-total-bond-market",
+      "name": "Vanguard Total Bond Market",
+      "symbol": "BND",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-real-estate",
+      "name": "Vanguard Real Estate",
+      "symbol": "VNQ",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/invesco-nasdaq-100",
+      "name": "Invesco NASDAQ 100",
+      "symbol": "QQQM",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/invesco-qqq"
+    },
+    {
+      "id": "etf/invesco-s-and-p-500-equal-weight",
+      "name": "Invesco S&P 500 Equal Weight",
+      "symbol": "RSP",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/invesco-qqq"
+    },
+    {
+      "id": "etf/state-street-s-and-p-500",
+      "name": "State Street S&P 500",
+      "symbol": "SPYM",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/spdr-s-and-p-500-etf"
+    },
+    {
+      "id": "etf/spdr-dow-jones-industrial-average",
+      "name": "SPDR Dow Jones Industrial Average",
+      "symbol": "DIA",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/spdr-s-and-p-500-etf"
+    },
+    {
+      "id": "etf/technology-select-sector-spdr",
+      "name": "Technology Select Sector SPDR",
+      "symbol": "XLK",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/spdr-s-and-p-500-etf"
+    },
+    {
+      "id": "etf/financial-select-sector-spdr",
+      "name": "Financial Select Sector SPDR",
+      "symbol": "XLF",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/spdr-s-and-p-500-etf"
+    },
+    {
+      "id": "etf/energy-select-sector-spdr",
+      "name": "Energy Select Sector SPDR",
+      "symbol": "XLE",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/spdr-s-and-p-500-etf"
+    },
+    {
+      "id": "etf/ishares-russell-2000",
+      "name": "iShares Russell 2000",
+      "symbol": "IWM",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-core-msci-emerging-markets",
+      "name": "iShares Core MSCI Emerging Markets",
+      "symbol": "IEMG",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-core-us-aggregate-bond",
+      "name": "iShares Core US Aggregate Bond",
+      "symbol": "AGG",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-20-year-treasury-bond",
+      "name": "iShares 20+ Year Treasury Bond",
+      "symbol": "TLT",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-0-3-month-treasury-bond",
+      "name": "iShares 0-3 Month Treasury Bond",
+      "symbol": "SGOV",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-semiconductor",
+      "name": "iShares Semiconductor",
+      "symbol": "SOXX",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-ethereum-trust",
+      "name": "iShares Ethereum Trust",
+      "symbol": "ETHA",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-msci-japan",
+      "name": "iShares MSCI Japan",
+      "symbol": "EWJ",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/fidelity-wise-origin-bitcoin",
+      "name": "Fidelity Wise Origin Bitcoin",
+      "symbol": "FBTC",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/fidelity"
+    },
+    {
+      "id": "etf/schwab-us-large-cap-growth",
+      "name": "Schwab US Large-Cap Growth",
+      "symbol": "SCHG",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "united-states/charles-schwab"
+    },
+    {
+      "id": "etf/vaneck-semiconductor",
+      "name": "VanEck Semiconductor",
+      "symbol": "SMH",
+      "kind": "etf",
+      "currency": "USD",
+      "domain": "vaneck.com",
+      "search": "VanEck"
+    },
+    {
+      "id": "etf/jpmorgan-equity-premium-income",
+      "name": "JPMorgan Equity Premium Income",
+      "symbol": "JEPI",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "stock/jpmorgan-chase"
+    },
+    {
+      "id": "etf/jpmorgan-nasdaq-equity-premium-income",
+      "name": "JPMorgan Nasdaq Equity Premium Income",
+      "symbol": "JEPQ",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "stock/jpmorgan-chase"
+    },
+    {
+      "id": "etf/proshares-ultrapro-qqq",
+      "name": "ProShares UltraPro QQQ",
+      "symbol": "TQQQ",
+      "kind": "etf",
+      "currency": "USD",
+      "domain": "proshares.com",
+      "search": "ProShares"
+    },
+    {
+      "id": "etf/kraneshares-csi-china-internet",
+      "name": "KraneShares CSI China Internet",
+      "symbol": "KWEB",
+      "kind": "etf",
+      "currency": "USD",
+      "domain": "kraneshares.com",
+      "search": "KraneShares"
+    },
+    {
+      "id": "etf/ishares-gold-trust",
+      "name": "iShares Gold Trust",
+      "symbol": "IAU",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-silver-trust",
+      "name": "iShares Silver Trust",
+      "symbol": "SLV",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/ishares-core-s-and-p-500",
+      "aka": "commodity"
+    },
+    {
+      "id": "etf/vaneck-gold-miners",
+      "name": "VanEck Gold Miners",
+      "symbol": "GDX",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/vaneck-semiconductor"
+    },
+    {
+      "id": "etf/united-states-oil-fund",
+      "name": "United States Oil Fund",
+      "symbol": "USO",
+      "kind": "etf",
+      "currency": "USD",
+      "domain": "uscfinvestments.com",
+      "search": "USCF",
+      "aka": "crude commodity"
+    },
+    {
+      "id": "etf/invesco-db-commodity-index",
+      "name": "Invesco DB Commodity Index",
+      "symbol": "DBC",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/invesco-qqq",
+      "aka": "commodities"
+    },
+    {
+      "id": "etf/united-states-copper-index-fund",
+      "name": "United States Copper Index Fund",
+      "symbol": "CPER",
+      "kind": "etf",
+      "currency": "USD",
+      "logo": "etf/united-states-oil-fund"
+    },
+    {
+      "id": "etf/abrdn-physical-platinum",
+      "name": "abrdn Physical Platinum",
+      "symbol": "PPLT",
+      "kind": "etf",
+      "currency": "USD",
+      "domain": "aberdeeninvestments.com",
+      "search": "Aberdeen Investments"
+    },
+    {
+      "id": "etf/vanguard-ftse-all-world-acc-xetra",
+      "name": "Vanguard FTSE All-World (Acc, Xetra)",
+      "symbol": "VWCE",
+      "kind": "etf",
+      "currency": "EUR",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-s-and-p-500-acc",
+      "name": "Vanguard S&P 500 (Acc)",
+      "symbol": "VUAA",
+      "kind": "etf",
+      "currency": "EUR",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/ishares-core-s-and-p-500-acc-xetra",
+      "name": "iShares Core S&P 500 (Acc, Xetra)",
+      "symbol": "SXR8",
+      "kind": "etf",
+      "currency": "EUR",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-core-msci-world-acc",
+      "name": "iShares Core MSCI World (Acc)",
+      "symbol": "EUNL",
+      "kind": "etf",
+      "currency": "EUR",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-core-msci-em-imi-acc",
+      "name": "iShares Core MSCI EM IMI (Acc)",
+      "symbol": "IS3N",
+      "kind": "etf",
+      "currency": "EUR",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-nasdaq-100-acc",
+      "name": "iShares NASDAQ 100 (Acc)",
+      "symbol": "SXRV",
+      "kind": "etf",
+      "currency": "EUR",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/vanguard-s-and-p-500-london",
+      "name": "Vanguard S&P 500 (London)",
+      "symbol": "VUSA",
+      "kind": "etf",
+      "currency": "GBP",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-ftse-all-world-london",
+      "name": "Vanguard FTSE All-World (London)",
+      "symbol": "VWRP",
+      "kind": "etf",
+      "currency": "GBP",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/xetra-gold",
+      "name": "Xetra-Gold",
+      "symbol": "4GLD",
+      "kind": "etf",
+      "currency": "EUR",
+      "domain": "xetra-gold.com",
+      "search": "Xetra-Gold"
+    },
+    {
+      "id": "etf/tracker-fund-of-hong-kong",
+      "name": "Tracker Fund of Hong Kong",
+      "symbol": "2800",
+      "kind": "etf",
+      "currency": "HKD",
+      "domain": "trahk.com.hk",
+      "search": "trahk.com.hk"
+    },
+    {
+      "id": "etf/spdr-sti-etf",
+      "name": "SPDR STI ETF",
+      "symbol": "ES3",
+      "kind": "etf",
+      "currency": "SGD",
+      "logo": "etf/spdr-s-and-p-500-etf"
+    },
+    {
+      "id": "etf/yuanta-taiwan-50",
+      "name": "Yuanta Taiwan 50",
+      "symbol": "0050",
+      "kind": "etf",
+      "currency": "TWD",
+      "logo": "taiwan/yuanta-bank"
+    },
+    {
+      "id": "etf/yuanta-high-dividend",
+      "name": "Yuanta High Dividend",
+      "symbol": "0056",
+      "kind": "etf",
+      "currency": "TWD",
+      "logo": "taiwan/yuanta-bank"
+    },
+    {
+      "id": "etf/cathay-sustainability-high-dividend",
+      "name": "Cathay Sustainability High Dividend",
+      "symbol": "00878",
+      "kind": "etf",
+      "currency": "TWD",
+      "logo": "taiwan/cathay-united-bank"
+    },
+    {
+      "id": "etf/kodex-200",
+      "name": "KODEX 200",
+      "symbol": "069500",
+      "kind": "etf",
+      "currency": "KRW"
+    },
+    {
+      "id": "etf/tiger-us-s-and-p500",
+      "name": "TIGER US S&P500",
+      "symbol": "360750",
+      "kind": "etf",
+      "currency": "KRW",
+      "logo": "south-korea/mirae-asset"
+    },
+    {
+      "id": "etf/nippon-india-nifty-50-bees",
+      "name": "Nippon India Nifty 50 BeES",
+      "symbol": "NIFTYBEES",
+      "kind": "etf",
+      "currency": "INR"
+    },
+    {
+      "id": "etf/vanguard-australian-shares",
+      "name": "Vanguard Australian Shares",
+      "symbol": "VAS",
+      "kind": "etf",
+      "currency": "AUD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/vanguard-msci-international-shares",
+      "name": "Vanguard MSCI International Shares",
+      "symbol": "VGS",
+      "kind": "etf",
+      "currency": "AUD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/betashares-nasdaq-100",
+      "name": "Betashares Nasdaq 100",
+      "symbol": "NDQ",
+      "kind": "etf",
+      "currency": "AUD",
+      "domain": "betashares.com.au",
+      "search": "Betashares"
+    },
+    {
+      "id": "etf/vanguard-s-and-p-500-canada",
+      "name": "Vanguard S&P 500 (Canada)",
+      "symbol": "VFV",
+      "kind": "etf",
+      "currency": "CAD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/ishares-core-equity-portfolio",
+      "name": "iShares Core Equity Portfolio",
+      "symbol": "XEQT",
+      "kind": "etf",
+      "currency": "CAD",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/vanguard-all-equity-portfolio",
+      "name": "Vanguard All-Equity Portfolio",
+      "symbol": "VEQT",
+      "kind": "etf",
+      "currency": "CAD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "etf/ishares-ibovespa",
+      "name": "iShares Ibovespa",
+      "symbol": "BOVA11",
+      "kind": "etf",
+      "currency": "BRL",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "etf/ishares-s-and-p-500-brazil",
+      "name": "iShares S&P 500 (Brazil)",
+      "symbol": "IVVB11",
+      "kind": "etf",
+      "currency": "BRL",
+      "logo": "etf/ishares-core-s-and-p-500"
+    },
+    {
+      "id": "crypto/hyperliquid",
+      "name": "Hyperliquid",
+      "symbol": "HYPE",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "hyperliquid.xyz"
+    },
+    {
+      "id": "crypto/zcash",
+      "name": "Zcash",
+      "symbol": "ZEC",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/dai",
+      "name": "Dai",
+      "symbol": "DAI",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/unus-sed-leo",
+      "name": "UNUS SED LEO",
+      "symbol": "LEO",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/bittensor",
+      "name": "Bittensor",
+      "symbol": "TAO",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/cronos",
+      "name": "Cronos",
+      "symbol": "CRO",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/quant",
+      "name": "Quant",
+      "symbol": "QNT",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/okb",
+      "name": "OKB",
+      "symbol": "OKB",
+      "kind": "crypto",
+      "currency": "USD",
+      "logo": "global/okx"
+    },
+    {
+      "id": "crypto/bitget-token",
+      "name": "Bitget Token",
+      "symbol": "BGB",
+      "kind": "crypto",
+      "currency": "USD",
+      "logo": "global/bitget"
+    },
+    {
+      "id": "crypto/kucoin-token",
+      "name": "KuCoin Token",
+      "symbol": "KCS",
+      "kind": "crypto",
+      "currency": "USD",
+      "logo": "global/kucoin"
+    },
+    {
+      "id": "crypto/ethena",
+      "name": "Ethena",
+      "symbol": "ENA",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "ethena.fi"
+    },
+    {
+      "id": "crypto/worldcoin",
+      "name": "Worldcoin",
+      "symbol": "WLD",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "world.org",
+      "search": "World"
+    },
+    {
+      "id": "crypto/internet-computer",
+      "name": "Internet Computer",
+      "symbol": "ICP",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/ethereum-classic",
+      "name": "Ethereum Classic",
+      "symbol": "ETC",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/ondo",
+      "name": "Ondo",
+      "symbol": "ONDO",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "ondo.foundation",
+      "search": "Ondo Finance"
+    },
+    {
+      "id": "crypto/mantle",
+      "name": "Mantle",
+      "symbol": "MNT",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/jupiter",
+      "name": "Jupiter",
+      "symbol": "JUP",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/pi-network",
+      "name": "Pi Network",
+      "symbol": "PI",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/kaspa",
+      "name": "Kaspa",
+      "symbol": "KAS",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/render",
+      "name": "Render",
+      "symbol": "RENDER",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "rendernetwork.com",
+      "search": "Render Network"
+    },
+    {
+      "id": "crypto/injective",
+      "name": "Injective",
+      "symbol": "INJ",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "injective.com"
+    },
+    {
+      "id": "crypto/xdc-network",
+      "name": "XDC Network",
+      "symbol": "XDC",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/pancakeswap",
+      "name": "PancakeSwap",
+      "symbol": "CAKE",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/filecoin",
+      "name": "Filecoin",
+      "symbol": "FIL",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/vechain",
+      "name": "VeChain",
+      "symbol": "VET",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/dash",
+      "name": "Dash",
+      "symbol": "DASH",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/stacks",
+      "name": "Stacks",
+      "symbol": "STX",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/optimism",
+      "name": "Optimism",
+      "symbol": "OP",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/artificial-superintelligence-alliance",
+      "name": "Artificial Superintelligence Alliance",
+      "symbol": "FET",
+      "kind": "crypto",
+      "currency": "USD",
+      "aka": "Fetch.ai ASI"
+    },
+    {
+      "id": "crypto/the-graph",
+      "name": "The Graph",
+      "symbol": "GRT",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/tezos",
+      "name": "Tezos",
+      "symbol": "XTZ",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/lido-dao",
+      "name": "Lido DAO",
+      "symbol": "LDO",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/celestia",
+      "name": "Celestia",
+      "symbol": "TIA",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/sei",
+      "name": "Sei",
+      "symbol": "SEI",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/starknet",
+      "name": "Starknet",
+      "symbol": "STRK",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/the-sandbox",
+      "name": "The Sandbox",
+      "symbol": "SAND",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/decentraland",
+      "name": "Decentraland",
+      "symbol": "MANA",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/axie-infinity",
+      "name": "Axie Infinity",
+      "symbol": "AXS",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/chiliz",
+      "name": "Chiliz",
+      "symbol": "CHZ",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/bonk",
+      "name": "Bonk",
+      "symbol": "BONK",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "bonkcoin.com",
+      "search": "Bonk"
+    },
+    {
+      "id": "crypto/pump-fun",
+      "name": "Pump.fun",
+      "symbol": "PUMP",
+      "kind": "crypto",
+      "currency": "USD",
+      "domain": "pump.fun"
+    },
+    {
+      "id": "crypto/tether-gold",
+      "name": "Tether Gold",
+      "symbol": "XAUT",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/pax-gold",
+      "name": "PAX Gold",
+      "symbol": "PAXG",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "crypto/paypal-usd",
+      "name": "PayPal USD",
+      "symbol": "PYUSD",
+      "kind": "crypto",
+      "currency": "USD"
+    },
+    {
+      "id": "metal/platinum",
+      "name": "Platinum",
+      "symbol": "XPT",
+      "kind": "metal",
+      "currency": null
+    },
+    {
+      "id": "metal/palladium",
+      "name": "Palladium",
+      "symbol": "XPD",
+      "kind": "metal",
+      "currency": null
+    },
+    {
+      "id": "bond/us-treasury-bonds",
+      "name": "US Treasury bonds",
+      "symbol": null,
+      "kind": "bond",
+      "currency": "USD",
+      "aka": "T-bills Treasuries"
+    },
+    {
+      "id": "bond/us-i-bonds",
+      "name": "US I Bonds",
+      "symbol": null,
+      "kind": "bond",
+      "currency": "USD"
+    },
+    {
+      "id": "bond/singapore-savings-bonds",
+      "name": "Singapore Savings Bonds",
+      "symbol": null,
+      "kind": "bond",
+      "currency": "SGD"
+    },
+    {
+      "id": "bond/uk-premium-bonds",
+      "name": "UK Premium Bonds",
+      "symbol": null,
+      "kind": "bond",
+      "currency": "GBP"
+    },
+    {
+      "id": "fund/vanguard-500-index-admiral",
+      "name": "Vanguard 500 Index (Admiral)",
+      "symbol": "VFIAX",
+      "kind": "fund",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "fund/vanguard-total-stock-market-admiral",
+      "name": "Vanguard Total Stock Market (Admiral)",
+      "symbol": "VTSAX",
+      "kind": "fund",
+      "currency": "USD",
+      "logo": "united-states/vanguard"
+    },
+    {
+      "id": "fund/fidelity-500-index",
+      "name": "Fidelity 500 Index",
+      "symbol": "FXAIX",
+      "kind": "fund",
+      "currency": "USD",
+      "logo": "united-states/fidelity"
+    },
+    {
+      "id": "fund/schwab-s-and-p-500-index",
+      "name": "Schwab S&P 500 Index",
+      "symbol": "SWPPX",
+      "kind": "fund",
+      "currency": "USD",
+      "logo": "united-states/charles-schwab"
+    },
+    {
+      "id": "fund/acorns",
+      "name": "Acorns",
+      "symbol": null,
+      "kind": "fund",
+      "currency": "USD",
+      "logo": "united-states/acorns"
+    },
+    {
+      "id": "fund/bibit",
+      "name": "Bibit",
+      "symbol": null,
+      "kind": "fund",
+      "currency": "IDR",
+      "logo": "indonesia/bibit"
+    },
+    {
+      "id": "fund/public-mutual",
+      "name": "Public Mutual",
+      "symbol": null,
+      "kind": "fund",
+      "currency": "MYR",
+      "logo": "malaysia/public-bank"
+    },
+    {
+      "id": "fund/tabung-haji",
+      "name": "Tabung Haji",
+      "symbol": null,
+      "kind": "fund",
+      "currency": "MYR",
+      "domain": "tabunghaji.gov.my",
+      "search": "Tabung Haji",
+      "aka": "TH"
+    },
+    {
+      "id": "fund/emaxis-slim-all-country",
+      "name": "eMAXIS Slim All Country",
+      "symbol": null,
+      "kind": "fund",
+      "currency": "JPY",
+      "logo": "stock/mitsubishi-ufj"
+    },
+    {
+      "id": "fund/emaxis-slim-us-equity-s-and-p-500",
+      "name": "eMAXIS Slim US Equity (S&P 500)",
+      "symbol": null,
+      "kind": "fund",
+      "currency": "JPY",
+      "logo": "stock/mitsubishi-ufj"
+    },
+    {
+      "id": "retirement/cpf",
+      "name": "CPF",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "SGD",
+      "logo": "singapore/cpf-board",
+      "aka": "Central Provident Fund"
+    },
+    {
+      "id": "retirement/401-k",
+      "name": "401(k)",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "USD"
+    },
+    {
+      "id": "retirement/roth-ira",
+      "name": "Roth IRA",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "USD"
+    },
+    {
+      "id": "retirement/traditional-ira",
+      "name": "Traditional IRA",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "USD"
+    },
+    {
+      "id": "retirement/private-retirement-scheme-prs",
+      "name": "Private Retirement Scheme (PRS)",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "MYR"
+    },
+    {
+      "id": "retirement/superannuation",
+      "name": "Superannuation",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "AUD",
+      "aka": "Super"
+    },
+    {
+      "id": "retirement/sipp",
+      "name": "SIPP",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "GBP",
+      "aka": "Self-invested personal pension"
+    },
+    {
+      "id": "retirement/rrsp",
+      "name": "RRSP",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "CAD"
+    },
+    {
+      "id": "retirement/tfsa",
+      "name": "TFSA",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "CAD"
+    },
+    {
+      "id": "retirement/mpf",
+      "name": "MPF",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "HKD",
+      "aka": "Mandatory Provident Fund"
+    },
+    {
+      "id": "retirement/ideco",
+      "name": "iDeCo",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "JPY"
+    },
+    {
+      "id": "retirement/ppf",
+      "name": "PPF",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "INR",
+      "aka": "Public Provident Fund"
+    },
+    {
+      "id": "retirement/nps",
+      "name": "NPS",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "INR",
+      "aka": "National Pension System"
+    },
+    {
+      "id": "retirement/pag-ibig-mp2",
+      "name": "Pag-IBIG MP2",
+      "symbol": null,
+      "kind": "retirement",
+      "currency": "PHP"
     }
   ]
 }

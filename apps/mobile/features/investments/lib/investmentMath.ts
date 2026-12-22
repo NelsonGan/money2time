@@ -101,10 +101,11 @@ export function holdingPosition(
   return replay(holding, sortInvestmentEntries(entries), untilDay);
 }
 
-/** What is held at one point of the walk, neither figure rounded. */
+/** What is held at one point of the walk, and the last price known, none of them rounded. */
 interface Held {
   quantity: number;
   invested: number;
+  price: number;
 }
 
 /**
@@ -147,7 +148,7 @@ function replay<T extends PositionEntry>(
 
   for (const entry of ordered) {
     if (untilDay !== undefined && entry.date > untilDay) break;
-    const before = { quantity, invested };
+    const before = { quantity, invested, price };
     if (entry.type === 'buy') {
       quantity += entry.quantity;
       invested += entry.quantity * entry.price + entry.fee;
@@ -297,6 +298,24 @@ export function gainByLine<T extends PositionEntry & { id: string }>(
     }
   }
   return gains;
+}
+
+/**
+ * How far each typed price is from the one known before it, by its line's id:
+ * a split in between is not a change. Something with no unit has `gainByLine`.
+ */
+export function priceChangeByLine<T extends PositionEntry & { id: string }>(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly T[],
+): ReadonlyMap<string, number> {
+  const changes = new Map<string, number>();
+  if (holding.unit === 'value') return changes;
+  replay(holding, sortInvestmentEntries(entries), undefined, (entry, before) => {
+    if (entry.type === 'price' && before.price > 0) {
+      changes.set(entry.id, entry.price / before.price - 1);
+    }
+  });
+  return changes;
 }
 
 /**

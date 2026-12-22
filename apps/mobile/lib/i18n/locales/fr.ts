@@ -2646,7 +2646,7 @@ const fr = {
       stock: 'Actions',
       etf: 'ETF',
       crypto: 'Crypto',
-      metal: 'Or et argent',
+      metal: 'Métaux précieux',
       fund: 'Fonds',
       retirement: 'Retraite',
       bond: 'Obligations et dépôts',

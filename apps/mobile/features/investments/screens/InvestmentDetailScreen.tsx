@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   Pencil,
   Plus,
+  RefreshCw,
   Split,
   TrendingUp,
 } from 'lucide-react-native';
@@ -16,7 +17,6 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  Button,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
@@ -24,9 +24,11 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { ActionCircles, type CircleAction } from '~/features/investments/components/ActionCircles';
 import { CashRow } from '~/features/investments/components/CashRow';
 import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
+import { HistoryRow } from '~/features/investments/components/HistoryRow';
 import {
   type HoldingMenuItem,
   HoldingMenuSheet,
@@ -37,14 +39,12 @@ import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
-import {
-  formatGain,
-  formatQuantity,
-  formatUnitPrice,
-} from '~/features/investments/lib/investmentFormat';
+import type { EntryTone } from '~/features/investments/lib/entryTone';
+import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
   gainByLine,
   isFreeUnits,
+  priceChangeByLine,
   priceHistory,
   sortInvestmentEntries,
   tradeTotal,
@@ -103,6 +103,10 @@ export function InvestmentDetailScreen({
     () => gainByLine(found?.item.holding ?? { unit: 'unit' }, found?.item.entries ?? []),
     [found],
   );
+  const changes = useMemo(
+    () => priceChangeByLine(found?.item.holding ?? { unit: 'unit' }, found?.item.entries ?? []),
+    [found],
+  );
   const prices = useMemo(
     () => (found ? priceHistory(found.item.holding, found.item.entries) : []),
     [found],
@@ -140,12 +144,13 @@ export function InvestmentDetailScreen({
   const payout = payoutOf(holding);
   const describe = (
     entry: InvestmentEntry,
-  ): { icon: LucideIcon; title: string; amount?: string; earned?: boolean } => {
+  ): { icon: LucideIcon; tone: EntryTone; title: string; amount?: string } => {
     const units = formatQuantity(Math.abs(entry.quantity), holding);
     switch (entry.type) {
       case 'price':
         return {
           icon: TrendingUp,
+          tone: 'note',
           title: String(
             I18n.t(byValue ? 'investments.value_updated' : 'investments.price_updated'),
           ),
@@ -156,13 +161,14 @@ export function InvestmentDetailScreen({
       case 'dividend':
         return {
           icon: Coins,
+          tone: 'paid',
           title: String(I18n.t(`investments.payout.${paidOutName(holding)}`)),
           amount: money(entry.price, holding.currency, true),
-          earned: true,
         };
       case 'split':
         return {
           icon: Split,
+          tone: 'note',
           title: String(
             I18n.t('investments.split_line', {
               to: formatQuantity(entry.quantity, { unit: 'unit', symbol: null }),
@@ -173,6 +179,7 @@ export function InvestmentDetailScreen({
       case 'move':
         return {
           icon: ArrowRightLeft,
+          tone: 'note',
           title: String(
             I18n.t(entry.quantity > 0 ? 'investments.moved_in' : 'investments.moved_out', {
               quantity: byValue ? money(Math.abs(entry.quantity), holding.currency) : units,
@@ -184,6 +191,7 @@ export function InvestmentDetailScreen({
         if (isFreeUnits(entry)) {
           return {
             icon: Gift,
+            tone: 'paid',
             title: String(
               byValue
                 ? I18n.t('investments.payout.rewards')
@@ -193,15 +201,18 @@ export function InvestmentDetailScreen({
         }
         const amount = money(tradeTotal({ ...entry, type: entry.type }), holding.currency);
         const icon = bought ? ArrowDownLeft : ArrowUpRight;
+        const tone = bought ? 'in' : 'out';
         if (byValue) {
           return {
             icon,
+            tone,
             title: String(I18n.t(bought ? 'investments.money_added' : 'investments.money_taken')),
             amount,
           };
         }
         return {
           icon,
+          tone,
           title: String(
             I18n.t(bought ? 'investments.bought_units' : 'investments.sold_units', {
               quantity: units,
@@ -219,13 +230,42 @@ export function InvestmentDetailScreen({
     if (entry.type === 'move') confirmDelete(entry);
     else onOpenEntry(entry.type, entry.id);
   };
-  const act = (type: 'buy' | 'sell' | 'price' | 'dividend') => {
-    void triggerHaptic('selection');
-    if (type === 'dividend' && payout === 'rewards') onAddFreeUnits();
-    else onOpenEntry(type);
-  };
-
   const holds = position.quantity > 0;
+  const actions: CircleAction[] = [
+    {
+      key: 'buy',
+      label: String(I18n.t(byValue ? 'investments.add_money' : 'investments.buy')),
+      icon: ArrowDownLeft,
+      tone: 'in',
+      onPress: () => onOpenEntry('buy'),
+    },
+    {
+      key: 'sell',
+      label: String(I18n.t(byValue ? 'investments.take_out' : 'investments.sell')),
+      icon: ArrowUpRight,
+      tone: 'out',
+      disabled: !holds,
+      onPress: () => onOpenEntry('sell'),
+    },
+    ...(payout
+      ? [
+          {
+            key: 'payout',
+            label: String(I18n.t(`investments.payout.${payout}`)),
+            icon: payout === 'rewards' ? Gift : Coins,
+            tone: 'paid' as const,
+            onPress: () => (payout === 'rewards' ? onAddFreeUnits() : onOpenEntry('dividend')),
+          },
+        ]
+      : []),
+    {
+      key: 'price',
+      label: String(I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')),
+      icon: RefreshCw,
+      disabled: !holds,
+      onPress: () => onOpenEntry('price'),
+    },
+  ];
   const menu: HoldingMenuItem[] = [];
   if (!byValue && payout !== 'rewards') {
     menu.push({
@@ -297,6 +337,8 @@ export function InvestmentDetailScreen({
           ) : null}
         </View>
 
+        <ActionCircles actions={actions} />
+
         {prices.length > 1 ? (
           <View className="mt-5">
             <PriceChart points={prices} locale={settings.locale} />
@@ -325,44 +367,6 @@ export function InvestmentDetailScreen({
           realisedGain={position.realisedGain}
           money={(amount) => money(amount, holding.currency, true)}
         />
-
-        <View className="mt-5 flex-row gap-2.5">
-          <Button variant="secondary" className="h-[48px] flex-1 px-2" onPress={() => act('buy')}>
-            <Text numberOfLines={1}>
-              {I18n.t(byValue ? 'investments.add_money' : 'investments.buy')}
-            </Text>
-          </Button>
-          <Button
-            variant="secondary"
-            className="h-[48px] flex-1 px-2"
-            onPress={() => act('sell')}
-            disabled={position.quantity <= 0}
-          >
-            <Text numberOfLines={1}>
-              {I18n.t(byValue ? 'investments.take_out' : 'investments.sell')}
-            </Text>
-          </Button>
-        </View>
-        <View className="mt-2.5 flex-row gap-2.5">
-          {payout ? (
-            <Button
-              variant="secondary"
-              className="h-[48px] flex-1 px-2"
-              onPress={() => act('dividend')}
-            >
-              <Text numberOfLines={1}>{I18n.t(`investments.payout.${payout}`)}</Text>
-            </Button>
-          ) : null}
-          <Button
-            className="h-[48px] flex-1 px-2"
-            onPress={() => act('price')}
-            disabled={position.quantity <= 0}
-          >
-            <Text numberOfLines={1}>
-              {I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')}
-            </Text>
-          </Button>
-        </View>
 
         {/* Its account's balance counts this money, so it has to show here. */}
         {solo && cash !== 0 ? (
@@ -410,47 +414,22 @@ export function InvestmentDetailScreen({
         </View>
         <View className="overflow-hidden rounded-[20px] border border-border/40 bg-card">
           {[...history].reverse().map((entry, index) => {
-            const { icon: Icon, title, amount, earned } = describe(entry);
             const gained = gains.get(entry.id);
             return (
-              <Pressable
+              <HistoryRow
                 key={entry.id}
+                {...describe(entry)}
+                date={formatShortDate(entry.date, settings.locale)}
+                gain={
+                  gained && {
+                    amount: money(gained.gain, holding.currency, true),
+                    up: gained.gain > 0,
+                  }
+                }
+                ratio={gained ? gained.ratio : changes.get(entry.id)}
+                first={index === 0}
                 onPress={() => open(entry)}
-                accessibilityRole="button"
-                className={`flex-row items-center gap-3 px-4 py-3 active:bg-secondary/40 ${index > 0 ? 'border-t border-border/30' : ''}`}
-              >
-                <View
-                  className={`h-9 w-9 items-center justify-center rounded-full ${entry.type === 'price' ? 'bg-primary/10' : 'bg-secondary/60'}`}
-                >
-                  <Icon
-                    size={17}
-                    color={entry.type === 'price' ? themeColors.primary : themeColors.textMuted}
-                  />
-                </View>
-                <View className="min-w-0 flex-1">
-                  <Text variant="bodyStrong" className="text-[15px]" numberOfLines={1}>
-                    {title}
-                  </Text>
-                  <Text variant="caption" tone="muted">
-                    {formatShortDate(entry.date, settings.locale)}
-                  </Text>
-                </View>
-                <View className="items-end">
-                  {amount ? (
-                    <Text variant="mono" className={`text-[15px] ${earned ? 'text-success' : ''}`}>
-                      {amount}
-                    </Text>
-                  ) : null}
-                  {gained ? (
-                    <Text
-                      variant="caption"
-                      className={gained.gain > 0 ? 'text-success' : 'text-destructive'}
-                    >
-                      {formatGain(money(gained.gain, holding.currency, true), gained.ratio)}
-                    </Text>
-                  ) : null}
-                </View>
-              </Pressable>
+              />
             );
           })}
         </View>

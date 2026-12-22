@@ -2627,7 +2627,7 @@ const da = {
       stock: 'Aktier',
       etf: "ETF'er",
       crypto: 'Krypto',
-      metal: 'Guld og sølv',
+      metal: 'Ædelmetaller',
       fund: 'Fonde',
       retirement: 'Pension',
       bond: 'Obligationer og indlån',

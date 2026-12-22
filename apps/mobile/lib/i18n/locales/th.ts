@@ -2587,7 +2587,7 @@ const th = {
       stock: 'หุ้น',
       etf: 'ETF',
       crypto: 'คริปโต',
-      metal: 'ทองและเงิน',
+      metal: 'โลหะมีค่า',
       fund: 'กองทุน',
       retirement: 'เกษียณ',
       bond: 'พันธบัตรและเงินฝาก',

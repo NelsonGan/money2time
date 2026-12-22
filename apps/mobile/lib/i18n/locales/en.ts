@@ -2594,7 +2594,7 @@ const en = {
       stock: 'Stocks',
       etf: 'ETFs',
       crypto: 'Crypto',
-      metal: 'Gold & silver',
+      metal: 'Precious metals',
       fund: 'Funds',
       retirement: 'Retirement',
       bond: 'Bonds & deposits',

@@ -2655,7 +2655,7 @@ const de = {
       stock: 'Aktien',
       etf: 'ETFs',
       crypto: 'Krypto',
-      metal: 'Gold & Silber',
+      metal: 'Edelmetalle',
       fund: 'Fonds',
       retirement: 'Altersvorsorge',
       bond: 'Anleihen & Einlagen',

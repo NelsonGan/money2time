@@ -2607,7 +2607,7 @@ const vi = {
       stock: 'Cổ phiếu',
       etf: 'ETF',
       crypto: 'Tiền mã hóa',
-      metal: 'Vàng & bạc',
+      metal: 'Kim loại quý',
       fund: 'Quỹ',
       retirement: 'Hưu trí',
       bond: 'Trái phiếu & tiền gửi',

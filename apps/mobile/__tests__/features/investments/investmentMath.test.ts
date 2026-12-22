@@ -7,6 +7,7 @@ import {
   leavingWith,
   monthEndsWithoutPrice,
   positionBefore,
+  priceChangeByLine,
   priceHistory,
   takesMoreThanHeld,
   withTypedPrices,
@@ -350,6 +351,29 @@ describe('gainByLine', () => {
     expect(takesMoreThanHeld(worth, lines)).toBe(false);
     // Walked again for every line, this took minutes.
     expect(performance.now() - start).toBeLessThan(5000);
+  });
+});
+
+describe('priceChangeByLine', () => {
+  it('compares each typed price with the last one known, whatever said it', () => {
+    const first = price('2026-02-01', 110);
+    const afterSale = price('2026-04-01', 96);
+    const afterSplit = price('2026-06-01', 12);
+    const lines = [
+      buy('2026-01-01', 10, 100),
+      first,
+      sell('2026-03-01', 1, 120),
+      afterSale,
+      split('2026-05-01', 10, 1),
+      afterSplit,
+    ];
+    const changes = priceChangeByLine(shares, lines);
+    expect(changes.size).toBe(3);
+    expect(changes.get(first.id)).toBeCloseTo(0.1);
+    expect(changes.get(afterSale.id)).toBeCloseTo(-0.2);
+    // 96 became 9.60 in the split.
+    expect(changes.get(afterSplit.id)).toBeCloseTo(0.25);
+    expect(priceChangeByLine(worth, lines).size).toBe(0);
   });
 });
 

@@ -2630,7 +2630,7 @@ const it = {
       stock: 'Azioni',
       etf: 'ETF',
       crypto: 'Cripto',
-      metal: 'Oro e argento',
+      metal: 'Metalli preziosi',
       fund: 'Fondi',
       retirement: 'Pensione',
       bond: 'Obbligazioni e depositi',

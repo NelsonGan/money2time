@@ -2636,7 +2636,7 @@ const ms = {
       stock: 'Saham',
       etf: 'ETF',
       crypto: 'Kripto',
-      metal: 'Emas & perak',
+      metal: 'Logam berharga',
       fund: 'Dana',
       retirement: 'Persaraan',
       bond: 'Bon & deposit',

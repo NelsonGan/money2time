@@ -2593,7 +2593,7 @@ const ko = {
       stock: '주식',
       etf: 'ETF',
       crypto: '암호화폐',
-      metal: '금·은',
+      metal: '귀금속',
       fund: '펀드',
       retirement: '연금',
       bond: '채권·예금',

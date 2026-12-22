@@ -2525,7 +2525,7 @@ const zh = {
       stock: '股票',
       etf: 'ETF',
       crypto: '加密货币',
-      metal: '黄金和白银',
+      metal: '贵金属',
       fund: '基金',
       retirement: '退休金',
       bond: '债券和存款',

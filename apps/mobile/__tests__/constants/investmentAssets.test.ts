@@ -36,10 +36,38 @@ describe('investment asset catalogue', () => {
     expect(names('ma')[0]).toBe('Mastercard');
     expect(names('may')[0]).toBe('Maybank');
     expect(names('1155')).toEqual(['Maybank']);
+    expect(names('hermes')[0]).toBe('Hermès');
+    expect(names('loreal')[0]).toBe("L'Oréal");
+    expect(names("mcdonald's")[0]).toBe("McDonald's");
+    expect(names('toncoin')).toEqual(['Gram (Toncoin)']);
+    expect(names('google')).toEqual(['Alphabet']);
+    expect(names('shopee')).toEqual(['Sea']);
+    expect(names('oil')[0]).toBe('United States Oil Fund');
     expect(names('no such thing')).toEqual([]);
     expect(searchInvestmentAssets('gold', { kind: 'metal' }).map((asset) => asset.id)).toEqual([
       'metal/gold',
     ]);
+  });
+
+  it('lists no ticker twice in one currency, but for the two that share one', () => {
+    const seen = new Map<string, string[]>();
+    for (const { kind, symbol, currency, name } of INVESTMENT_ASSETS) {
+      if (!symbol) continue;
+      const key = `${kind} ${symbol} ${currency}`;
+      seen.set(key, [...(seen.get(key) ?? []), name]);
+    }
+    // Paris and Madrid both have a SAN.
+    expect([...seen.values()].filter((names) => names.length > 1)).toEqual([
+      ['Sanofi', 'Banco Santander'],
+    ]);
+  });
+
+  it('covers every kind there is something to pick for', () => {
+    const count = (kind: string) => INVESTMENT_ASSETS.filter((asset) => asset.kind === kind).length;
+    expect(count('stock')).toBeGreaterThan(200);
+    expect(count('crypto')).toBeGreaterThan(60);
+    expect(count('etf')).toBeGreaterThan(60);
+    expect(count('metal')).toBe(4);
   });
 
   it('opens on the popular few, then the account’s own market', () => {

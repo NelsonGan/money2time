@@ -8,7 +8,10 @@
 // key. Only a hit on the asset's own domain is accepted: its search also returns
 // unrelated companies with a similar name.
 //
-// Coins come from the MIT-licensed @web3icons/core package. It is not a
+// A `commons` file name takes the official mark from Wikimedia Commons instead,
+// for the few that search does not know.
+//
+// Coins without a `domain` come from the MIT-licensed @web3icons/core package. It is not a
 // dependency: `npm pack @web3icons/core`, unpack it anywhere, and pass its
 // `dist/svgs/tokens/background` folder as --tokens. Toncoin is only under
 // `networks/background/ton`: copy it in as TON.svg.js first.
@@ -65,6 +68,25 @@ async function companyLogo(asset) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+async function commonsLogo(asset) {
+  const file = encodeURIComponent(asset.commons);
+  const response = await fetch(
+    `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=960`,
+    { headers: { 'User-Agent': 'logo-fetch/1.0' }, signal: AbortSignal.timeout(20_000) },
+  );
+  if (!response.ok) throw new Error(`Commons ${response.status}`);
+  const image = await sharp(Buffer.from(await response.arrayBuffer()))
+    .trim()
+    .toBuffer();
+  // Room around it: these come cut to their edges.
+  const pad = 40;
+  return sharp(image)
+    .resize(512 - pad * 2, 512 - pad * 2, { fit: 'contain', background: '#ffffff00' })
+    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: '#ffffff00' })
+    .png()
+    .toBuffer();
+}
+
 async function coinLogo(asset) {
   if (!tokensDir) throw new Error('pass --tokens to fetch coins');
   // The package ships each SVG as a string in a module; read it, never run it.
@@ -78,11 +100,15 @@ const { assets } = JSON.parse(await fs.readFile(CATALOG, 'utf8'));
 const failed = [];
 for (const asset of assets) {
   if (asset.logo || (only && asset.id !== only)) continue;
-  if (asset.kind !== 'crypto' && !asset.domain) continue;
+  if (asset.kind !== 'crypto' && !asset.domain && !asset.commons) continue;
   const file = path.join(OUT, `${asset.id}.png`);
   if (!force && existsSync(file)) continue;
   try {
-    const source = asset.kind === 'crypto' ? await coinLogo(asset) : await companyLogo(asset);
+    const source = asset.commons
+      ? await commonsLogo(asset)
+      : asset.domain
+        ? await companyLogo(asset)
+        : await coinLogo(asset);
     await fs.mkdir(path.dirname(file), { recursive: true });
     await sharp(source, { density: 300 })
       // On white, or a dark mark on a transparent tile vanishes in dark mode.
@@ -94,6 +120,6 @@ for (const asset of assets) {
   } catch (error) {
     failed.push(`${asset.id}: ${error.message}`);
   }
-  if (asset.kind !== 'crypto') await sleep(400);
+  if (asset.domain || asset.commons) await sleep(400);
 }
 if (failed.length) console.log(`\n${failed.length} missing:\n  ${failed.join('\n  ')}`);

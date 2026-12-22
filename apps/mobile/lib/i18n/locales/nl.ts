@@ -2645,7 +2645,7 @@ const nl = {
       stock: 'Aandelen',
       etf: "ETF's",
       crypto: 'Crypto',
-      metal: 'Goud & zilver',
+      metal: 'Edelmetalen',
       fund: 'Fondsen',
       retirement: 'Pensioen',
       bond: "Obligaties & deposito's",

@@ -2625,7 +2625,7 @@ const sv = {
       stock: 'Aktier',
       etf: 'ETF:er',
       crypto: 'Krypto',
-      metal: 'Guld och silver',
+      metal: 'Ädelmetaller',
       fund: 'Fonder',
       retirement: 'Pension',
       bond: 'Obligationer och sparande',

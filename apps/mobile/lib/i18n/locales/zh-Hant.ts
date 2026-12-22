@@ -2525,7 +2525,7 @@ const zhHant = {
       stock: '股票',
       etf: 'ETF',
       crypto: '加密貨幣',
-      metal: '黃金與白銀',
+      metal: '貴金屬',
       fund: '基金',
       retirement: '退休金',
       bond: '債券與存款',

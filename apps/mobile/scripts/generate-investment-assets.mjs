@@ -27,7 +27,8 @@ const rows = assets.map((asset) => {
   }
   if (!logoId) console.log(`  ${asset.id} has no logo, uses its kind's icon`);
   const { id, name, symbol, kind, currency } = asset;
-  return { id, name, symbol, kind, currency, logoId, popular: asset.popular ?? false };
+  const row = { id, name, symbol, kind, currency, logoId, popular: asset.popular ?? false };
+  return asset.aka ? { ...row, aka: asset.aka } : row;
 });
 const tiles = rows.filter((row) => row.logoId === row.id).map((row) => row.id);
 
@@ -47,6 +48,8 @@ export interface InvestmentAsset {
   logoId: string | null;
   /** Heads the list, before what is priced in the account's own currency. */
   popular: boolean;
+  /** Other names it is searched by: Google for Alphabet. */
+  aka?: string;
 }
 
 export const INVESTMENT_LOGO_SOURCES: Record<string, ImageSourcePropType> = {

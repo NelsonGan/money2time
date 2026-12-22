@@ -2632,7 +2632,7 @@ const pt = {
       stock: 'Ações',
       etf: 'ETFs',
       crypto: 'Cripto',
-      metal: 'Ouro e prata',
+      metal: 'Metais preciosos',
       fund: 'Fundos',
       retirement: 'Reforma',
       bond: 'Obrigações e depósitos',
