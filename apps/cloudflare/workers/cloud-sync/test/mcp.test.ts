@@ -3377,9 +3377,9 @@ test('a negative amount the phone holds can be corrected, and an error names its
     currency: 'MYR',
     account_id: 'cash',
     date: '2026-12-10',
-    amount: -274.85,
+    amount: -40,
     reporting_currency: 'MYR',
-    reporting_amount: -274.85,
+    reporting_amount: -40,
     fx_rate: 1,
     recurrence_interval: 1,
   });
@@ -3404,9 +3404,9 @@ test('a negative amount the phone holds can be corrected, and an error names its
   });
   await propose(change('settled', { account_id: 'usd', account_amount: 0 }));
   await assert.rejects(propose(change('settled', { amount: -50 })), /Invalid amount -50/);
-  const { changes } = await propose(change('refunded', { amount: -425.76 }));
-  assert.equal(changes[0].after.amount, -425.76);
-  assert.equal(changes[0].after.reporting_amount, -425.76);
+  const { changes } = await propose(change('refunded', { amount: -65 }));
+  assert.equal(changes[0].after.amount, -65);
+  assert.equal(changes[0].after.reporting_amount, -65);
   assert.equal(
     (await propose(change('refunded', { note: 'Taken back' }))).changes[0].after.note,
     'Taken back',

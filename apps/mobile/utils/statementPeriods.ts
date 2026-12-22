@@ -93,17 +93,17 @@ export function statementPeriodAnchor(statementDay: number, now: Date): Date {
 }
 
 /**
- * The month a period is picked by: the one it starts in. That is the month of
- * the statement before it, except on day 31, which starts each one on the 1st
- * of the next. A shorter month's end starts a period on the 1st now and then;
- * it keeps the month of its statement, so every period has a month of its own.
+ * The month a period is picked by: the one it starts in. From day 28 on, a
+ * period starts at the very end of a month or, after a short one, on the 1st
+ * of the next, so it goes by the month it closes in, which most of it is in.
+ * Every period has a month of its own either way.
  */
 export function statementPeriodMonth(
   anchor: Date,
   statementDay: number,
 ): { year: number; monthIndex: number } {
-  const start = statementDay >= 31 ? addCalendarDays(anchor, 1) : anchor;
-  return { year: start.getFullYear(), monthIndex: start.getMonth() };
+  const month = statementDay >= 28 ? shiftStatementDate(anchor, statementDay, 1) : anchor;
+  return { year: month.getFullYear(), monthIndex: month.getMonth() };
 }
 
 /** The period after the statement of `anchor`, or `offset` periods from it. */

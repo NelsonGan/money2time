@@ -79,7 +79,7 @@ beforeEach(() => {
     DELETE FROM accounts;
     INSERT INTO accounts (id, ledger_id, name, type, currency, starting_balance, credit_statement_day, created_at, updated_at) VALUES
       ('bank', 'default', 'Bank', 'debit', 'MYR', 1000, NULL, '${STAMP}', '${STAMP}'),
-      ('card', 'default', 'CIMB', 'credit', 'MYR', 0, 19, '${STAMP}', '${STAMP}');
+      ('card', 'default', 'Visa', 'credit', 'MYR', 0, 19, '${STAMP}', '${STAMP}');
     INSERT INTO albums (id, ledger_id, name, is_active, sort_order, created_at, updated_at)
       VALUES ('${GROUP}', 'default', 'Bali trip', 1, 0, '${STAMP}', '${STAMP}');
   `);

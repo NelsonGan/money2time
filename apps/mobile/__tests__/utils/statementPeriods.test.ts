@@ -136,6 +136,28 @@ describe('statementPeriodFromAnchor', () => {
     expect(picked(31, new Date(2027, 0, 5))).toEqual({ year: 2027, monthIndex: 0 });
   });
 
+  it.each([1, 19, 27, 28, 29, 30, 31])('gives each period of day %i a month of its own', (day) => {
+    let anchor = statementPeriodAnchor(day, new Date(2026, 0, 15));
+    const first = statementPeriodMonth(anchor, day);
+    for (let offset = 0; offset < 30; offset += 1) {
+      const { start, end } = statementPeriodFromAnchor(anchor, day, 0);
+      const { year, monthIndex } = statementPeriodMonth(anchor, day);
+      expect(year * 12 + monthIndex).toBe(first.year * 12 + first.monthIndex + offset);
+      // One it has days in.
+      expect([start.getMonth(), end.getMonth()]).toContain(monthIndex);
+      anchor = end;
+    }
+  });
+
+  it('opens March for a period of March after a short February', () => {
+    const now = new Date(2026, 2, 18);
+    for (const day of [28, 29, 30, 31])
+      expect(statementPeriodMonth(statementPeriodAnchor(day, now), day)).toEqual({
+        year: 2026,
+        monthIndex: 2,
+      });
+  });
+
   it('shows the period today is in, which on a statement day closes today', () => {
     const shown = (now: Date) => {
       const { start, end } = statementPeriodFromAnchor(statementPeriodAnchor(19, now), 19, 0);
