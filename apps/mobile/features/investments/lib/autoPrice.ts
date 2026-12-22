@@ -1,5 +1,6 @@
 import { INVESTMENT_ASSETS, type InvestmentAsset } from '~/constants/investmentAssets';
 import type { InvestmentEntry, InvestmentHolding, MarketPrice, RateTable } from '~/types';
+import { addDaysToDayKey } from '~/utils/recurringRules';
 
 import { priceInCurrency } from './priceCurrency';
 
@@ -107,7 +108,7 @@ export function newestPrice(
   return newest;
 }
 
-/** The assets that are followed, each from the day the first of it was owned. */
+/** The assets that are followed, each from the day before the first of it was owned. */
 export function followedAssets(
   holdings: readonly InvestmentHolding[],
   entries: readonly Pick<InvestmentEntry, 'holdingId' | 'date'>[],
@@ -121,7 +122,7 @@ export function followedAssets(
     if (known === undefined || day < known) first.set(holding.assetId!, day);
   }
   return [...first]
-    .map(([assetId, day]) => ({ assetId, since: day }))
+    .map(([assetId, day]) => ({ assetId, since: addDaysToDayKey(day, -1) }))
     .sort((a, b) => a.assetId.localeCompare(b.assetId));
 }
 
@@ -138,7 +139,8 @@ function firstDays(entries: readonly Pick<InvestmentEntry, 'holdingId' | 'date'>
 /**
  * The history of every holding, with the market's prices joined to the ones that
  * follow it, from the day each was first owned. On a day with a typed price too,
- * the market's counts.
+ * the market's counts. A market's day can start later than the user's, so the day
+ * before's stands in for a first day without one.
  */
 export function withMarketPrices(
   holdings: readonly InvestmentHolding[],
@@ -158,7 +160,10 @@ export function withMarketPrices(
   const joined = following.flatMap((holding): InvestmentEntry[] => {
     const first = since.get(holding.id);
     if (first === undefined) return [];
-    return (byAsset.get(holding.assetId!) ?? []).flatMap((quote) => {
+    const quotes = byAsset.get(holding.assetId!) ?? [];
+    const before = quotes.some(({ day }) => day === first) ? null : addDaysToDayKey(first, -1);
+    return quotes.flatMap((found) => {
+      const quote = found.day === before ? { ...found, day: first } : found;
       const price = quote.day >= first ? marketPriceFor(holding, quote, rateTable) : null;
       return price === null
         ? []

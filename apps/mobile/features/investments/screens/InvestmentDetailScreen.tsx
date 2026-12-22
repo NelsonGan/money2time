@@ -103,8 +103,7 @@ export function InvestmentDetailScreen({
   );
   // The market's prices are in the chart; a line each would bury what the user did.
   const history = useMemo(
-    () =>
-      sortInvestmentEntries(found?.item.entries ?? []).filter((entry) => !isJoinedPrice(entry)),
+    () => sortInvestmentEntries(found?.item.entries ?? []).filter((entry) => !isJoinedPrice(entry)),
     [found],
   );
   const gains = useMemo(

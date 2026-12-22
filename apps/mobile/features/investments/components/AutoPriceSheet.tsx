@@ -9,7 +9,6 @@ import type { InvestmentAsset } from '~/constants/investmentAssets';
 import { useApp } from '~/context/AppContext';
 import { AutoPriceRow } from '~/features/investments/components/AutoPriceRow';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
-import { PriceCredit } from '~/features/investments/components/PriceCredit';
 import { useMarketSnapshot } from '~/features/investments/hooks/useMarketPrices';
 import { followsMarket, marketPriceFor, newestPrice } from '~/features/investments/lib/autoPrice';
 import { formatPriceTime, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
@@ -95,7 +94,7 @@ export function AutoPriceSheet({
           value={on}
           onChange={(next) => followMarketPrice(holding.id, next ? asset.id : null)}
         />
-        <View className="mb-4 mt-3 rounded-[20px] border border-border/40 bg-card">
+        <View className="mt-3 rounded-[20px] border border-border/40 bg-card">
           {rows.map(({ label, value }, index) => (
             <View
               key={label}
@@ -108,7 +107,6 @@ export function AutoPriceSheet({
             </View>
           ))}
         </View>
-        {latest ? <PriceCredit provider={latest.provider} /> : null}
       </View>
     </BottomSheetModal>
   );

@@ -46,7 +46,7 @@ async function openProviders(env: Env, fetcher: typeof fetch, now: number) {
       // Called through a function of its own: the runtime's `fetch` refuses to run
       // as a method of another object.
       fetch: (input, init) => fetcher(input, init),
-      maySpend: (spent.get(id) ?? 0) < allowance,
+      maySpend: () => (spent.get(id) ?? 0) + count.credit < allowance,
       count: (kind) => void (count[kind] += 1),
     };
   });
@@ -111,11 +111,10 @@ export async function syncLatest(
   }
 
   // One no newer than what is stored would only be written again.
-  await storePrices(
-    env.DB,
-    [...good.values()].filter(({ assetId, quote }) => quote.asOf > (last.get(assetId)?.asOf ?? 0)),
-    now,
+  const fresh = [...good.values()].filter(
+    ({ assetId, quote }) => quote.asOf > (last.get(assetId)?.asOf ?? 0),
   );
+  await storePrices(env.DB, fresh, now);
   for (const [assetId, price] of holds) {
     if (good.has(assetId)) continue;
     const before = held.get(assetId);
@@ -129,7 +128,7 @@ export async function syncLatest(
     startedAt: now,
     finishedAt: Math.max(now, Date.now()),
     asked: wanted.size,
-    stored: good.size,
+    stored: fresh.length,
     held: waiting,
     missing: wanted.size - good.size - waiting,
     error: errors.length > 0 ? errors.join('; ').slice(0, 500) : null,

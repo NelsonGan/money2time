@@ -419,9 +419,7 @@ function EditorForm({
                 currencySymbol={currencySymbol}
                 value={cost}
                 onChangeText={setCost}
-                placeholder={
-                  (follows ? decimalInputValue(priceNow!) : worth.trim()) || '0.00'
-                }
+                placeholder={(follows ? decimalInputValue(priceNow!) : worth.trim()) || '0.00'}
               />
               <PastDateField value={date} onChange={setDate} />
               <MoneyAccountField

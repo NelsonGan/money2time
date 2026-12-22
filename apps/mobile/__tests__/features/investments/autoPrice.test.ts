@@ -94,7 +94,7 @@ describe('which investments follow the market', () => {
     expect(assetAfterEdit(holding({ symbol: null }), {})).toBe('stock/apple');
   });
 
-  it('names each asset once, from the first day any of it was owned', () => {
+  it('names each asset once, from the day before any of it was owned', () => {
     const second = holding({ id: 'h2' });
     const typed = holding({ id: 'h3', priceSource: 'manual' });
     const entries = [
@@ -103,7 +103,7 @@ describe('which investments follow the market', () => {
       entry('buy', '2025-01-01', 1, 1, { holdingId: 'h3' }),
     ];
     expect(followedAssets([holding(), second, typed], entries)).toEqual([
-      { assetId: 'stock/apple', since: '2026-01-01' },
+      { assetId: 'stock/apple', since: '2025-12-31' },
     ]);
   });
 });
@@ -145,6 +145,16 @@ describe('the market joined to a holding’s history', () => {
       '2026-01-31',
       '2026-02-01',
     ]);
+  });
+
+  it('has the day before stand in for a first day the market has not started', () => {
+    const today = entry('buy', '2026-02-02', 10, 100);
+    const worth = (found: MarketPrice[]) =>
+      currentPosition(holding(), withMarketPrices([holding()], [today], found, rates));
+    expect(worth(prices)).toMatchObject({ value: 1200, priceDate: '2026-02-02' });
+    expect(worth([...prices, market('2026-02-02', 125)]).value).toBe(1250);
+    // Any older says nothing about what was bought since.
+    expect(worth(prices.slice(0, 2)).value).toBe(1000);
   });
 
   it('leaves the others, and one with its price typed, as they are', () => {

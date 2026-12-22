@@ -110,8 +110,6 @@ export type InvestmentHolding = {
   currency: string;
   solo: boolean;
   entries: InvestmentEntryRow[];
-  /** Who its price comes from (`coingecko`), for one that follows the market. */
-  provider: string | null;
 };
 
 const GRAMS_PER_OUNCE = 31.1034768;
@@ -125,19 +123,24 @@ function followedAsset({ price_source, asset_id, kind, unit }: InvestmentHolding
 /**
  * The market's prices of a holding that follows them, as lines of its history,
  * as the app joins them (lib/autoPrice.ts): from the day it was first owned,
- * each the last word on its day, in the holding's currency at today's rate.
+ * each the last word on its day, in the holding's currency at today's rate. A
+ * market's day can start later than the user's, so the day before's stands in
+ * for a first day without one.
  */
 function marketEntries(row: InvestmentHoldingRow, own: readonly InvestmentEntryRow[], prices: readonly MarketPriceRow[], rate: Rate) {
   const asset = followedAsset(row);
   if (!asset || own.length === 0) return [];
   const since = own.reduce((first, { date }) => (date < first ? date : first), own[0]!.date);
   const units = row.kind === "metal" && row.unit === "gram" ? GRAMS_PER_OUNCE : 1;
-  return prices.flatMap((quote) => {
-    const at = quote.asset_id === asset && quote.day >= since ? rate(quote.currency, row.currency) : null;
+  const quotes = prices.filter((quote) => quote.asset_id === asset);
+  const before = quotes.some(({ day }) => day === since) ? null : new Date(Date.parse(since) - 86_400_000).toISOString().slice(0, 10);
+  return quotes.flatMap((found) => {
+    const quote = found.day === before ? { ...found, day: since } : found;
+    const at = quote.day >= since ? rate(quote.currency, row.currency) : null;
     if (at === null) return [];
     const price = Number(((quote.price * at) / units).toPrecision(10));
     const entry: InvestmentEntryRow = { id: `market:${row.id}:${quote.day}`, holding_id: row.id, type: "price", date: quote.day, quantity: 0, price, created_at: "9999-12-31T23:59:59.999Z" };
-    return [{ entry, provider: quote.provider ?? null }];
+    return [entry];
   });
 }
 
@@ -170,8 +173,7 @@ export function holdingsByAccount(
       logoId: row.logo_id ?? null,
       currency: row.currency,
       solo: !!row.solo,
-      entries: market.length > 0 ? [...own, ...market.map(({ entry }) => entry)] : own,
-      provider: market.at(-1)?.provider ?? null,
+      entries: market.length > 0 ? [...own, ...market] : own,
     };
     const list = byAccount.get(row.account_id);
     if (list) list.push(holding);

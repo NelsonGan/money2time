@@ -73,10 +73,7 @@ describe('investment asset catalogue', () => {
   it('follows the market for what the market-data Worker prices, in a unit with a price', () => {
     const tracked = INVESTMENT_ASSETS.filter((asset) => asset.tracked);
     const priced = readFileSync(
-      path.resolve(
-        __dirname,
-        '../../../cloudflare/workers/market-data/src/catalog.generated.ts',
-      ),
+      path.resolve(__dirname, '../../../cloudflare/workers/market-data/src/catalog.generated.ts'),
       'utf8',
     ).matchAll(/^ {6}id: '(.+)',$/gm);
     expect(tracked.map(({ id }) => id).sort()).toEqual([...priced].map(([, id]) => id).sort());

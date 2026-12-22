@@ -13,6 +13,7 @@
 import type { GroupDb } from '../albumGroups';
 import { check } from './input';
 import {
+  dayBefore,
   type InvestmentHolding,
   joinMarketPrices,
   type MarketRpc,
@@ -390,7 +391,10 @@ export async function loadBook(
       ? await options.market
           .daily(
             [...new Set(following.map(({ follows }) => follows!))],
-            following.map(({ entries }) => String(entries[0]!.date).slice(0, 10)).sort()[0]!,
+            // A day more than owned: see `joinMarketPrices`.
+            dayBefore(
+              following.map(({ entries }) => String(entries[0]!.date).slice(0, 10)).sort()[0]!,
+            ),
             '9999-12-31',
           )
           .catch(() => [])

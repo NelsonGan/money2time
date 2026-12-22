@@ -7,11 +7,6 @@ export interface ProviderSecrets {
   COINGECKO_API_KEY?: string;
 }
 
-/** How a provider is credited wherever its prices show. */
-export const PROVIDER_CREDITS: Record<string, { name: string; url: string }> = {
-  coingecko: { name: 'CoinGecko', url: 'https://www.coingecko.com' },
-};
-
 export function createProviders(
   secrets: ProviderSecrets,
   contextOf: (provider: string) => ProviderContext,

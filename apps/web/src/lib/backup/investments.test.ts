@@ -106,14 +106,18 @@ test("a holding that follows the market is worth its price there, as in the app"
   const rate = (from: string, to: string) => (from === to ? 1 : 4);
   const worth = (holding: object, found = prices, at: (from: string, to: string) => number | null = rate) => {
     const [only] = holdingsByAccount([{ ...row, ...holding }], entries, found, at).get("a")!;
-    return [holdingPosition(only!, only!.entries).value, only!.provider];
+    return holdingPosition(only!, only!.entries).value;
   };
-  assert.deepEqual(worth({}), [8000, "coingecko"]);
-  assert.deepEqual(worth({ unit: "ounce" }), [248827.81, "coingecko"]);
+  assert.equal(worth({}), 8000);
+  assert.equal(worth({ unit: "ounce" }), 248827.81);
   const [gold] = holdingsByAccount([row], entries, prices, rate).get("a")!;
   assert.equal(holdingPosition(gold!, gold!.entries, "2026-06-30").value, 4000);
+  // The market's day can start later than the user's: the day before stands in, and none older.
+  assert.equal(worth({}, [quote("2026-06-09", 3110.34768)], rate), 90);
+  const first = (day: string) => holdingPosition(gold!, holdingsByAccount([row], entries.slice(0, 1), [quote(day, 3110.34768)], rate).get("a")![0]!.entries).value;
+  assert.deepEqual([first("2026-06-09"), first("2026-06-08")], [4000, 3000]);
   // Typed, of another kind now, without a rate, or from an app that has none: as typed.
   for (const typed of [worth({ price_source: "manual" }), worth({ kind: "stock" }), worth({}, prices, () => null), worth({}, [])]) {
-    assert.deepEqual(typed, [90, null]);
+    assert.equal(typed, 90);
   }
 });

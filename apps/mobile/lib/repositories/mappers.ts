@@ -87,8 +87,12 @@ import type {
   UserSettings,
   WeekStartsOn,
 } from '~/types';
-import { INVESTMENT_KINDS, INVESTMENT_UNITS,
-NO_TRANSACTION_LOCATION,  PRICE_SOURCES } from '~/types';
+import {
+  INVESTMENT_KINDS,
+  INVESTMENT_UNITS,
+  NO_TRANSACTION_LOCATION,
+  PRICE_SOURCES,
+} from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
 import { assetRefsInColumnValue } from '~/utils/receiptList';
 import { isAnchorDay } from '~/utils/recurringRules';

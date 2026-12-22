@@ -21,8 +21,8 @@ export interface InvestmentHolding {
   currency: string;
   /** The listed asset whose market price it follows; null when prices are typed. */
   follows: string | null;
-  /** Who the market's prices in `entries` came from, once there are any. */
-  credit?: string;
+  /** Whether `entries` has the market's prices in it. */
+  live?: boolean;
   entries: Raw[];
 }
 
@@ -43,8 +43,9 @@ export function followedAsset({ price_source, asset_id, kind, unit }: Raw): stri
 /**
  * Joins the market's prices to a holding that follows them, as the app does
  * (lib/autoPrice.ts): from the day it was first owned, each the last word on its
- * day, in the holding's currency at today's rate. Without a rate it keeps the
- * prices it has.
+ * day, in the holding's currency at today's rate. A market's day can start later
+ * than the user's, so the day before's stands in for a first day without one.
+ * Without a rate it keeps the prices it has.
  */
 export function joinMarketPrices(
   holding: InvestmentHolding,
@@ -54,7 +55,11 @@ export function joinMarketPrices(
   const since = holding.entries[0] && day(holding.entries[0]);
   if (!holding.follows || !since) return holding;
   const units = holding.kind === 'metal' && holding.unit === 'gram' ? GRAMS_PER_OUNCE : 1;
-  const own = prices.filter((price) => price.assetId === holding.follows && price.day >= since);
+  const all = prices.filter((price) => price.assetId === holding.follows);
+  const before = all.some((price) => price.day === since) ? null : dayBefore(since);
+  const own = all
+    .map((price) => (price.day === before ? { ...price, day: since } : price))
+    .filter((price) => price.day >= since);
   const joined = own.flatMap((quote): Raw[] => {
     const at = rate(quote.currency, holding.currency);
     if (at === null) return [];
@@ -64,7 +69,7 @@ export function joinMarketPrices(
   if (joined.length === 0) return holding;
   return {
     ...holding,
-    credit: own[0]!.provider,
+    live: true,
     // Stable, and they come last: after everything recorded on their day.
     entries: [...holding.entries, ...joined].sort((a, b) =>
       day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0,
@@ -72,6 +77,8 @@ export function joinMarketPrices(
   };
 }
 
+export const dayBefore = (of: string) =>
+  new Date(Date.parse(of) - 86_400_000).toISOString().slice(0, 10);
 const day = (entry: Raw) => String(entry.date ?? '').slice(0, 10);
 
 /**

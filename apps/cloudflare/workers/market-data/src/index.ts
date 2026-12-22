@@ -12,7 +12,6 @@
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
-import { PROVIDER_CREDITS } from './providers/index';
 import { readDaily, readLatest } from './store';
 import { syncHistory, syncLatest } from './sync';
 import type { DailyPrice, Env, LatestPrice } from './types';
@@ -35,13 +34,8 @@ export class MarketData extends WorkerEntrypoint<Env> {
 
   async daily(assetIds: string[], from: string, to: string): Promise<DailyPrice[]> {
     if (!DAY.test(from) || !DAY.test(to)) return [];
-    const ids = assetIds.filter((id) => ASSET.test(id)).slice(0, 200);
-    const days = ids.length > 0 ? await readDaily(this.env.DB, ids, from, to) : [];
-    // By name: they are to be credited wherever the prices are shown.
-    return days.map((day) => ({
-      ...day,
-      provider: PROVIDER_CREDITS[day.provider]?.name ?? day.provider,
-    }));
+    const ids = assetIds.filter((id) => ASSET.test(id));
+    return ids.length > 0 ? readDaily(this.env.DB, ids, from, to) : [];
   }
 }
 
@@ -78,13 +72,7 @@ async function latest(env: Env, ctx: ExecutionContext): Promise<Response> {
   const cached = await cache?.match(key);
   if (cached) return new Response(cached.body, { headers: { 'Content-Type': 'application/json' } });
   const prices = await readLatest(env.DB);
-  const providers = [...new Set(Object.values(prices).map(({ provider }) => provider))];
-  const body = JSON.stringify({
-    providers: Object.fromEntries(
-      providers.flatMap((id) => (PROVIDER_CREDITS[id] ? [[id, PROVIDER_CREDITS[id]]] : [])),
-    ),
-    prices,
-  });
+  const body = JSON.stringify({ prices });
   if (cache && Object.keys(prices).length > 0) {
     ctx.waitUntil(
       cache.put(

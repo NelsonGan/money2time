@@ -321,7 +321,6 @@ test('the app reads prices with a signed request, and nobody else does', async (
     providers: Record<string, { name: string }>;
     prices: Record<string, { price: number; firstDay: string; unit: string }>;
   };
-  assert.equal(latest.providers.coingecko!.name, 'CoinGecko');
   assert.deepEqual(latest.prices['stock/apple'], {
     price: 343,
     currency: 'USD',

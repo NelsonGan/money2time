@@ -30,8 +30,10 @@ describe('synced tables', () => {
     const start = source.indexOf('tables: {');
     const body = source.slice(start, source.indexOf('\n    },', start));
     const backupTables = [...body.matchAll(/^\s{6}([a-z_]+)(?::|,$)/gm)].map((m) => m[1]);
+    // Market prices are exported for the Web Dashboard, but every phone fetches its own.
+    const exportedOnly = ['market_prices'];
     // A shared album's group syncs but is not the user's data to back up.
-    expect([...SYNC_TABLES].sort()).toEqual(
+    expect([...SYNC_TABLES, ...exportedOnly].sort()).toEqual(
       [...new Set(backupTables), ...GROUP_SYNC_TABLES].sort(),
     );
   });

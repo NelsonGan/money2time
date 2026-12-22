@@ -384,9 +384,7 @@ function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
       tables.market_prices,
       'asset_id',
       new Set(
-        investmentHoldings
-          .filter((row) => row.price_source === 'auto')
-          .map((row) => row.asset_id),
+        investmentHoldings.filter((row) => row.price_source === 'auto').map((row) => row.asset_id),
       ),
     ),
     ledgers: ledger ? [ledger] : [],

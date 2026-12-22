@@ -139,7 +139,7 @@ import { useMarketPrices } from '~/features/investments/hooks/useMarketPrices';
 import {
   assetAfterEdit,
   followsMarket,
-  hasLivePrice,
+  isJoinedPrice,
   pricesToKeep,
 } from '~/features/investments/lib/autoPrice';
 import {
@@ -3563,8 +3563,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             const fresher = (before.priceDate ?? '') > (there.priceDate ?? '');
             accountsRepository.moveInvestment(from, {
               holdingId: same.id,
-              // One that follows the market has its own.
-              price: fresher && !followsMarket(same) ? price : null,
+              price: fresher ? price : null,
             });
             return;
           }
@@ -3579,7 +3578,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               includeInTotals: true,
             },
             holding: details,
-            price: hasLivePrice(entriesOf(holdingId)) ? null : price,
+            // Today's market price comes along by itself; an older one would not.
+            price: entriesOf(holdingId).some((entry) => isJoinedPrice(entry) && entry.date === date)
+              ? null
+              : price,
           });
         },
         {

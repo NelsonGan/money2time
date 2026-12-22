@@ -10,14 +10,14 @@
 import { marketPricesRepository } from '~/lib/repositories/marketPricesRepository';
 import { sendSigned, signingHeaders } from '~/services/requestSigning';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
+import { addDaysToDayKey } from '~/utils/recurringRules';
 
 const DEFAULT_BASE_URL = 'https://workers-market-data.money2time.com';
 const TIMEOUT_MS = 15_000;
 /** The Worker's prices change once an hour. */
 const FRESH_MS = 30 * 60_000;
-/** Markets close for a long weekend; a gap no longer than that is not one. */
-const GAP_DAYS = 5;
-const DAY_MS = 86_400_000;
+/** A stock can go without a price for a long weekend; only a longer gap was missed. */
+const GAP_DAYS = 3;
 
 export interface MarketQuote {
   price: number;
@@ -31,12 +31,10 @@ export interface MarketQuote {
 
 export interface MarketSnapshot {
   fetchedAt: number;
-  /** Who the prices come from, to be credited where they show. */
-  providers: Record<string, { name: string; url: string }>;
   prices: Record<string, MarketQuote>;
 }
 
-/** An asset the user follows, and the day they first owned it. */
+/** An asset the user follows, and the first day its price is wanted for. */
 export interface FollowedAsset {
   assetId: string;
   since: string;
@@ -84,7 +82,6 @@ function readSnapshot(body: Record<string, unknown>): MarketSnapshot {
   }
   return {
     fetchedAt: Date.now(),
-    providers: (body.providers ?? {}) as MarketSnapshot['providers'],
     prices,
   };
 }
@@ -108,38 +105,24 @@ export async function loadMarketSnapshot({ force = false } = {}): Promise<Market
   return running;
 }
 
-/** Named here too, to be credited while the Worker cannot be reached. */
-const PROVIDERS: MarketSnapshot['providers'] = {
-  coingecko: { name: 'CoinGecko', url: 'https://www.coingecko.com' },
-};
-
-/** Who a price came from, by the id kept with it. */
-export function marketProvider(id: string): { name: string; url: string } | null {
-  return snapshot?.providers[id] ?? PROVIDERS[id] ?? null;
-}
-
-const addDays = (day: string, count: number) =>
-  new Date(Date.parse(day) + count * DAY_MS).toISOString().slice(0, 10);
-
 /**
- * The days to ask for so an asset is known from `since`: those before the first
- * one kept (when the Worker has them by now), or since the last one. Null when
- * nothing is missing.
+ * The days to ask for so an asset is known from `since` to yesterday: from the
+ * first gap among the ones kept, be it before them (the Worker has more by now),
+ * between them (a download that failed) or after. Null when nothing is missing.
  */
 export function missingDays(
   kept: readonly string[],
   { since, firstDay, today }: { since: string; firstDay: string; today: string },
 ): { from: string; to: string } | null {
   const start = since > firstDay ? since : firstDay;
-  const yesterday = addDays(today, -1);
+  const yesterday = addDaysToDayKey(today, -1);
   if (start > yesterday) return null;
-  const past = kept.filter((day) => day < today).sort();
-  const first = past[0];
-  if (first === undefined || first > addDays(start, GAP_DAYS)) {
-    return { from: start, to: yesterday };
+  let next = start;
+  for (const day of kept.filter((it) => it >= start && it < today).sort()) {
+    if (day > addDaysToDayKey(next, GAP_DAYS)) break;
+    next = addDaysToDayKey(day, 1);
   }
-  const last = past.at(-1)!;
-  return last < yesterday ? { from: addDays(last, 1), to: yesterday } : null;
+  return next <= yesterday ? { from: next, to: yesterday } : null;
 }
 
 /** Assets whose missing days were asked for, and on which day, so an empty answer is not asked again. */
@@ -185,7 +168,7 @@ export async function fillMissingDays(
     if (!quote) continue;
     const { firstDay, provider } = quote;
     const range = missingDays(kept.get(assetId) ?? [], { since, firstDay, today });
-    const asked = `${today} ${range?.from} ${firstDay}`;
+    const asked = `${today} ${since} ${firstDay}`;
     if (!range || filled.get(assetId) === asked) continue;
     const query = `?asset=${encodeURIComponent(assetId)}&from=${range.from}&to=${range.to}`;
     // A gap that could not be filled is tried again next time; today's price stands.

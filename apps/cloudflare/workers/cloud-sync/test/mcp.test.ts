@@ -2101,7 +2101,7 @@ test('an investment with an automatic price is worth what the market says', asyn
   t.after(f.close);
   const asked: unknown[] = [];
   let down = false;
-  const gold = { assetId: 'metal/gold', currency: 'USD', provider: 'CoinGecko' };
+  const gold = { assetId: 'metal/gold', currency: 'USD', provider: 'coingecko' };
   Object.assign(f.env, {
     MARKET: {
       daily: async (...args: unknown[]) => {
@@ -2164,14 +2164,14 @@ test('an investment with an automatic price is worth what the market says', asyn
     unit: 'gram',
     // Dollars an ounce, in ringgit a gram.
     last_price: 800,
-    price_from: 'Powered by CoinGecko',
+    automatic_price: true,
     price_date: '2026-12-01',
     value: 8000,
     invested: 3000,
     income: 0,
     gain: 5000,
   });
-  assert.deepEqual(asked[0], [['metal/gold'], '2026-10-05', '9999-12-31']);
+  assert.deepEqual(asked[0], [['metal/gold'], '2026-10-04', '9999-12-31']);
   const history = await call('balance_history', { fromMonth: '2026-10', toMonth: '2026-12' });
   assert.deepEqual(
     history.accounts.find((a: { id: string }) => a.id === 'bars').balances,

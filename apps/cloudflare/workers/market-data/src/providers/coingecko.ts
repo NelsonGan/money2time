@@ -53,7 +53,7 @@ export function coingecko(context: ProviderContext, apiKey: string | undefined):
    */
   async function get(path: string): Promise<unknown> {
     let reason = '';
-    for (const withKey of apiKey && context.maySpend ? [false, true] : [false]) {
+    for (const withKey of apiKey && context.maySpend() ? [false, true] : [false]) {
       try {
         const response = await send(path, withKey);
         if (response.ok) return await response.json();

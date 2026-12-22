@@ -14,7 +14,9 @@ const view = (
 ) =>
   ({
     account: { id: currency, currency },
-    holdings: [{ holding: { kind: 'stock', assetId: 'stock/apple' }, live, position: { quantity }, value }],
+    holdings: [
+      { holding: { kind: 'stock', assetId: 'stock/apple' }, live, position: { quantity }, value },
+    ],
     totals: { gain: value - invested, invested, income: 10, realisedGain: 5 },
     cash,
     balance: value + cash,

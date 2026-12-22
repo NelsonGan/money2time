@@ -650,7 +650,7 @@ export interface MarketPrice {
   day: string;
   price: number;
   currency: string;
-  /** Who it came from, to be credited. */
+  /** Who it came from, by the Worker's name for them. */
   provider: string;
   /** When the provider saw it. */
   asOf: string;

@@ -36,8 +36,8 @@ export interface PriceProvider {
 /** How a provider reaches the network and accounts for it. */
 export interface ProviderContext {
   fetch: typeof fetch;
-  /** Whether the month's allowance still has credits; without, only keyless requests are sent. */
-  maySpend: boolean;
+  /** Whether the month's allowance still has a credit; without, only keyless requests are sent. */
+  maySpend(): boolean;
   /** Counts a request, against the plan's credits when it was sent with a key. */
   count(kind: 'free' | 'credit'): void;
 }
