@@ -120,6 +120,12 @@ const PEEK_HEIGHT = 54;
  * left to pay, the label saying so, and the monthly instalment.
  */
 const LOAN_PEEK_HEIGHT = 66;
+/**
+ * A card with a note and a third line under it (holding logos, or a credit
+ * card's or loan's chips) needs room for all three, with the same space above
+ * and below as a two-line card.
+ */
+const THREE_LINE_PEEK_HEIGHT = 74;
 const CARD_BODY_HEIGHT = 80;
 const EXPANDED_DEBIT_HEIGHT = 195;
 const EXPANDED_CREDIT_HEIGHT = 302;
@@ -133,7 +139,17 @@ const CARD_BORDER_WIDTH = 1.5;
 export const COLLAPSED_CARD_HEIGHT = PEEK_HEIGHT + CARD_BODY_HEIGHT;
 const MASKED_BALANCE_VALUE = '••••';
 
-function peekHeightOf(account: Account) {
+function heldInvestmentsOf(investment: InvestmentAccountView | null) {
+  return (investment?.holdings ?? []).filter(({ position }) => position.quantity > 0);
+}
+
+function peekHeightOf(account: Account, investment: InvestmentAccountView | null) {
+  const hasThirdLine =
+    account.type === 'loan' ||
+    (account.type === 'credit' &&
+      (account.creditStatementDay != null || account.creditDueDay != null)) ||
+    heldInvestmentsOf(investment).length > 1;
+  if (account.note && hasThirdLine) return THREE_LINE_PEEK_HEIGHT;
   return account.type === 'loan' ? LOAN_PEEK_HEIGHT : PEEK_HEIGHT;
 }
 
@@ -144,11 +160,12 @@ function peekHeightOf(account: Account) {
  * `onExpandedLayout`), since what a card shows varies with its data, the
  * locale and the text size.
  */
-function getExpandedHeight(account: Account) {
-  if (account.type === 'credit') return EXPANDED_CREDIT_HEIGHT;
-  if (account.type === 'loan') return EXPANDED_LOAN_HEIGHT + LOAN_PEEK_HEIGHT - PEEK_HEIGHT;
-  if (account.type === 'investment') return EXPANDED_INVESTMENT_HEIGHT;
-  return EXPANDED_DEBIT_HEIGHT;
+function getExpandedHeight(account: Account, peekHeight: number) {
+  const extraPeek = peekHeight - PEEK_HEIGHT;
+  if (account.type === 'credit') return EXPANDED_CREDIT_HEIGHT + extraPeek;
+  if (account.type === 'loan') return EXPANDED_LOAN_HEIGHT + extraPeek;
+  if (account.type === 'investment') return EXPANDED_INVESTMENT_HEIGHT + extraPeek;
+  return EXPANDED_DEBIT_HEIGHT + extraPeek;
 }
 
 interface CardPalette {
@@ -498,7 +515,7 @@ function StackCard({
   const normalizedBalance = normalizeMoneyAmount(balance);
   const isCredit = account.type === 'credit';
   const isLoan = account.type === 'loan';
-  const peekHeight = peekHeightOf(account);
+  const peekHeight = peekHeightOf(account, investment);
   const collapsedHeight = peekHeight + CARD_BODY_HEIGHT;
   const targetHeight = isExpanded ? expandedHeight : collapsedHeight;
 
@@ -701,9 +718,7 @@ function StackCard({
     settings.locale,
   ]);
 
-  const heldInvestments = (investment?.holdings ?? []).filter(
-    ({ position }) => position.quantity > 0,
-  );
+  const heldInvestments = heldInvestmentsOf(investment);
   const investmentGain = investment && heldInvestments.length > 0 ? investment.totals : null;
   const gainColor =
     investmentGain && investmentGain.gain < 0
@@ -1293,9 +1308,14 @@ function SectionStack({
         : { ...current, [accountId]: height },
     );
   }, []);
+  const collapsedPeekOf = useCallback(
+    (account: Account) => peekHeightOf(account, investmentByAccountId.get(account.id) ?? null),
+    [investmentByAccountId],
+  );
   const expandedHeightOf = useCallback(
-    (account: Account) => measuredHeights[account.id] ?? getExpandedHeight(account),
-    [measuredHeights],
+    (account: Account) =>
+      measuredHeights[account.id] ?? getExpandedHeight(account, collapsedPeekOf(account)),
+    [collapsedPeekOf, measuredHeights],
   );
 
   const { positions, containerHeight } = useMemo(() => {
@@ -1306,7 +1326,7 @@ function SectionStack({
       if (expandedLocalIndex === i) {
         y += expandedHeightOf(section.accounts[i]!);
       } else {
-        y += peekHeightOf(section.accounts[i]!);
+        y += collapsedPeekOf(section.accounts[i]!);
       }
     }
     const lastIsExpanded = expandedLocalIndex === section.accounts.length - 1;
@@ -1314,7 +1334,7 @@ function SectionStack({
       y += CARD_BODY_HEIGHT;
     }
     return { positions: pos, containerHeight: y };
-  }, [section.accounts, expandedLocalIndex, expandedHeightOf]);
+  }, [section.accounts, expandedLocalIndex, collapsedPeekOf, expandedHeightOf]);
 
   return (
     <AnimatedContainer targetHeight={containerHeight}>
