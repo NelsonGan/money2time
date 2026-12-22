@@ -1078,7 +1078,10 @@ with the D1 database `money2time-d1-market-data`
   `apps/mobile`, with `ONCHAIN_API_URL` and `ONCHAIN_API_KEY` set to the
   Worker's: it finds them in the price API, adds their rows and writes the app's
   list and the Worker's `src/catalog.generated.ts`. After editing the table by
-  hand, run `node scripts/generate-investment-assets.mjs`. A deposit, savings
+  hand, run `node scripts/generate-investment-assets.mjs`. The logo comes from the
+  `domain`, `logo`, `commons` or `image` cell
+  (`scripts/fetch-investment-logos.mjs`); look at each one it fetches. Only what no
+  one brand stands for, such as a Roth IRA, goes without. A deposit, savings
   account or money market fund has an `earns` cell: what it is and how often it
   pays (`deposit:maturity`, `savings:daily`), which its form starts from. Rates
   are never in the table: they change, so the user types them. The Worker fills its

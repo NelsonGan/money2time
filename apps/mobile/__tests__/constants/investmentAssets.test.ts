@@ -4,6 +4,7 @@ import path from 'node:path';
 import { getInvestingLogos, INVESTING_LOGO_IDS } from '~/constants/accountLogos';
 import {
   INVESTMENT_ASSETS,
+  investmentLogoName,
   resolveInvestmentLogoSource,
   searchInvestmentAssets,
 } from '~/constants/investmentAssets';
@@ -29,6 +30,39 @@ describe('investment asset catalogue', () => {
     );
     expect(Object.keys(INVESTMENT_LOGO_SOURCES).sort()).toEqual(files.sort());
     expect(existsSync(path.join(LOGOS, 'metal/gold.png'))).toBe(true);
+  });
+
+  it('has a logo for everything but what no one brand stands for', () => {
+    const without = INVESTMENT_ASSETS.filter((asset) => !asset.logoId).map((asset) => asset.id);
+    expect(without.sort()).toEqual([
+      'bond/sukuk',
+      'retirement/401-k',
+      'retirement/403-b',
+      'retirement/fhsa',
+      'retirement/hsa',
+      'retirement/lifetime-isa',
+      'retirement/ppf',
+      'retirement/roth-ira',
+      'retirement/rrsp',
+      'retirement/sipp',
+      'retirement/srs',
+      'retirement/stocks-and-shares-isa',
+      'retirement/superannuation',
+      'retirement/tfsa',
+      'retirement/traditional-ira',
+      'savings/fixed-deposit',
+      'savings/high-yield-savings',
+      'savings/lep-livret-depargne-populaire',
+      'savings/livret-a',
+      'savings/money-market-fund',
+    ]);
+  });
+
+  it('names a shared logo after the asset that wears it', () => {
+    expect(investmentLogoName('fund/sspn-prime', 'SSPN Plus')).toBe('SSPN Plus');
+    expect(investmentLogoName('fund/sspn-prime', 'For the kids')).toBe('SSPN Prime');
+    expect(investmentLogoName('stock/apple')).toBe('Apple');
+    expect(investmentLogoName(null)).toBeUndefined();
   });
 
   it('finds by ticker first, then by name', () => {
