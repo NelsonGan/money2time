@@ -17,6 +17,8 @@ export interface HoldingPosition {
   invested: number;
   /** `invested` per unit; 0 with nothing held. */
   averageCost: number;
+  /** What each unit held has paid out. */
+  averageIncome: number;
   /** What one unit was last known to be worth, and the day that was. */
   price: number;
   priceDate: string | null;
@@ -38,14 +40,20 @@ export interface HoldingPosition {
 /**
  * Oldest first. Entries of one day keep the order they were recorded in. Of
  * those saved in the same instant, a dividend comes before the purchase it was
- * put back into, and a price after the trade it was recorded with.
+ * put back into, units arrive before any leave, and a price is last.
  */
 export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly T[]): T[] {
-  const rank = ({ type }: T) => (type === 'dividend' ? 0 : type === 'price' ? 2 : 1);
+  const rank = (entry: T) =>
+    entry.type === 'dividend' ? 0 : entry.type === 'price' ? 3 : leaving(entry) > 0 ? 2 : 1;
   return [...entries].sort(
     (a, b) =>
       a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || rank(a) - rank(b),
   );
+}
+
+/** How many units a line takes out, if it does. */
+function leaving({ type, quantity }: Pick<PositionEntry, 'type' | 'quantity'>): number {
+  return type === 'sell' ? quantity : type === 'move' ? Math.max(0, -quantity) : 0;
 }
 
 /** Units got for nothing: a bonus share, an airdrop, a staking reward. */
@@ -156,6 +164,7 @@ export function holdingPosition(
   }
 
   const averageCost = quantity > 0 ? invested / quantity : 0;
+  const averageIncome = quantity > 0 ? incomeHeld / quantity : 0;
   const value = normalizeMoneyAmount(quantity * price);
   invested = normalizeMoneyAmount(invested);
   incomeHeld = normalizeMoneyAmount(incomeHeld);
@@ -164,6 +173,7 @@ export function holdingPosition(
     quantity,
     invested,
     averageCost,
+    averageIncome,
     price,
     priceDate,
     value,
@@ -221,8 +231,10 @@ export function positionBefore<T extends PositionEntry & { id: string }>(
   return holdingPosition(holding, ordered.slice(0, ordered.indexOf(moved)));
 }
 
-/** What was typed back from a rounded figure is still all of it. */
-export const UNIT_TOLERANCE = 1e-6;
+/** A figure typed back from a rounded one can be off by this and still be all of it. */
+export function roundingSlack(holding: Pick<InvestmentHolding, 'unit'>, held: number): number {
+  return holding.unit === 'value' ? 0.005 : held * 1e-6 + UNIT_EPSILON;
+}
 
 /**
  * Whether some line sells or moves out more than there is by then: what is left
@@ -235,11 +247,10 @@ export function takesMoreThanHeld(
 ): boolean {
   const ordered = sortInvestmentEntries(entries);
   return ordered.some((entry, index) => {
-    const leaving =
-      entry.type === 'sell' ? entry.quantity : entry.type === 'move' ? -entry.quantity : 0;
-    if (leaving <= 0) return false;
+    const gone = leaving(entry);
+    if (gone === 0) return false;
     const { quantity } = holdingPosition(holding, ordered.slice(0, index));
-    return leaving > quantity * (1 + UNIT_TOLERANCE) + UNIT_EPSILON;
+    return gone > quantity + roundingSlack(holding, quantity);
   });
 }
 
@@ -252,37 +263,40 @@ export function breaksHistory(
   return takesMoreThanHeld(holding, after) && !takesMoreThanHeld(holding, before);
 }
 
-/** Whether a worth typed for a day is less than what was taken out after it. */
-export function worthTooLow(
+/** Whether worths typed for some days leave less than what was taken out after them. */
+export function worthsTooLow(
   holding: Pick<InvestmentHolding, 'unit'>,
   entries: readonly PositionEntry[],
-  date: string,
-  worth: number,
+  typed: readonly { date: string; price: number }[],
 ): boolean {
   if (holding.unit !== 'value') return false;
-  const typed = {
+  const createdAt = new Date().toISOString();
+  const lines = typed.map(({ date, price }) => ({
     type: 'price' as const,
     date,
     quantity: 0,
-    price: worth,
+    price,
     fee: 0,
     cashAmount: null,
-  };
-  return breaksHistory(holding, entries, [
-    ...entries,
-    { ...typed, createdAt: new Date().toISOString() },
-  ]);
+    createdAt,
+  }));
+  return breaksHistory(holding, entries, [...entries, ...lines]);
 }
 
-/** What `units` take along when they leave a history as it stands: their cost each, and what they paid out. */
+/**
+ * What `units` take along when they leave a history as it stands: their cost
+ * each, and what they paid out, neither rounded, so moving a holding out bit by
+ * bit loses nothing. Null when it does not have them, as when some of its
+ * history has yet to arrive from another phone.
+ */
 export function leavingWith(
   holding: Pick<InvestmentHolding, 'unit'>,
   entries: readonly PositionEntry[],
   units: number,
-): { cost: number; income: number } {
-  const { quantity, averageCost, incomeHeld } = holdingPosition(holding, entries);
-  const share = quantity > 0 ? Math.min(1, units / quantity) : 0;
-  return { cost: averageCost, income: normalizeMoneyAmount(incomeHeld * share) };
+): { cost: number; income: number } | null {
+  const { quantity, averageCost, averageIncome } = holdingPosition(holding, entries);
+  if (quantity <= 0 || units > quantity + roundingSlack(holding, quantity)) return null;
+  return { cost: averageCost, income: averageIncome * Math.min(units, quantity) };
 }
 
 const positions = new WeakMap<

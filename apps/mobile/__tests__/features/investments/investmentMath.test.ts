@@ -9,7 +9,7 @@ import {
   priceHistory,
   takesMoreThanHeld,
   worthAtPrice,
-  worthTooLow,
+  worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
 import type { InvestmentEntry } from '~/types';
 
@@ -252,9 +252,30 @@ describe('takesMoreThanHeld', () => {
 
   it('refuses a worth less than what was taken out after it', () => {
     const held = [buy('2026-01-01', 1000, 1), sell('2026-03-01', 800, 1)];
-    expect(worthTooLow(worth, held, '2026-02-01', 500)).toBe(true);
-    expect(worthTooLow(worth, held, '2026-02-01', 900)).toBe(false);
-    expect(worthTooLow(shares, held, '2026-02-01', 0)).toBe(false);
+    const on = (date: string, amount: number) => ({ date, price: amount });
+    expect(worthsTooLow(worth, held, [on('2026-02-01', 500)])).toBe(true);
+    expect(worthsTooLow(worth, held, [on('2026-02-01', 900)])).toBe(false);
+    expect(worthsTooLow(shares, held, [on('2026-02-01', 0)])).toBe(false);
+    // Typed together, only the last one before it counts.
+    const both = [on('2026-01-31', 500), on('2026-02-28', 900)];
+    expect(worthsTooLow(worth, held, both)).toBe(false);
+  });
+
+  it('forgives a rounded figure, not half a ringgit', () => {
+    const held = buy('2026-01-01', 1_000_000, 1);
+    expect(takesMoreThanHeld(worth, [held, sell('2026-02-01', 1_000_000.004, 1)])).toBe(false);
+    expect(takesMoreThanHeld(worth, [held, sell('2026-02-01', 1_000_000.5, 1)])).toBe(true);
+  });
+
+  it('takes units that arrive and leave in the same instant as passing through', () => {
+    const now = { createdAt: '2026-12-01T00:00:00.000Z' };
+    const [out, back] = [move('2026-03-01', -4, 100), move('2026-03-01', 4, 100)];
+    const through = [
+      { ...out, ...now },
+      { ...back, ...now },
+    ];
+    expect(takesMoreThanHeld(shares, through)).toBe(false);
+    expect(holdingPosition(shares, through).quantity).toBe(0);
   });
 
   it('finds a sale or a move that counted on units no longer there', () => {
@@ -277,8 +298,10 @@ describe('takesMoreThanHeld', () => {
 describe('units moved to another account', () => {
   it('takes what it had paid out along, so the gain is the same on both sides', () => {
     const held = [buy('2026-01-01', 10, 100), dividend('2026-02-01', 50)];
-    const { cost, income } = leavingWith(shares, held, 4);
+    const { cost, income } = leavingWith(shares, held, 4)!;
     expect({ cost, income }).toEqual({ cost: 100, income: 20 });
+    // Not all of its history is here yet.
+    expect(leavingWith(shares, held, 11)).toBeNull();
     const left = holdingPosition(shares, [...held, move('2026-03-01', -4, cost, income)]);
     const arrived = holdingPosition(shares, [move('2026-03-01', 4, cost, income)]);
     const gain = ({ value, invested, incomeHeld }: typeof left) => value + incomeHeld - invested;

@@ -14,6 +14,7 @@ import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
+import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 
@@ -72,7 +73,7 @@ export function EntryFormLayout({
         <View className="gap-4">{children}</View>
       </FormScrollView>
       <KeyboardFooter>
-        <SettingsActionBar onCancel={onClose} onSave={onSave} />
+        <SettingsActionBar onCancel={onClose} onSave={() => saveOrExplain(onSave)} />
       </KeyboardFooter>
     </SafeAreaView>
   );

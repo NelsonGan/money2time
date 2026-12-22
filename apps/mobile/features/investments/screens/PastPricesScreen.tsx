@@ -22,7 +22,7 @@ import { typedPrice } from '~/features/investments/lib/investmentFormat';
 import {
   holdingPosition,
   monthEndsWithoutPrice,
-  worthTooLow,
+  worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
@@ -77,6 +77,14 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
         price: typed === null ? null : figureInHolding(typed, currency, holding, rateTable),
       };
     });
+  // Judged together: a low worth is fine when a later one here is above it.
+  const tooLow = (typed: typeof filled) =>
+    worthsTooLow(
+      holding,
+      entries,
+      typed.flatMap(({ date, price }) => (price === null ? [] : [{ date, price }])),
+    );
+  const allTooLow = tooLow(filled);
   const errors = Object.fromEntries(
     filled.map((row) => [
       row.id,
@@ -86,7 +94,7 @@ function PastPricesForm({ item, onClose }: { item: HoldingView; onClose: () => v
           (byValue &&
             holdingPosition(holding, entries, row.date).quantity <= 0 &&
             I18n.t('investments.nothing_held')) ||
-          (worthTooLow(holding, entries, row.date, row.price) && I18n.t('investments.move_used')),
+          (allTooLow && tooLow([row]) && I18n.t('investments.move_used')),
     ]),
   );
 

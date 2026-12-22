@@ -576,6 +576,63 @@ describe('investments storage', () => {
       expect(of(last).invested).toBeCloseTo(8000);
     });
 
+    it('loses nothing when a holding moves out bit by bit', () => {
+      const id = addGold();
+      investmentsRepository.savePayout(id, {
+        date: '2026-12-05',
+        amount: 0.5,
+        income: null,
+        reinvest: null,
+      });
+      const there = addGold(trade({ quantity: 5, price: 300 }));
+      for (let count = 0; count < 10; count += 1) {
+        accountsRepository.moveInvestment(
+          { holdingId: id, quantity: 1, date: '2026-12-21' },
+          { holdingId: there, price: null },
+        );
+      }
+      expect(of(id)).toMatchObject({ quantity: 0, incomeHeld: 0 });
+      expect(of(there)).toMatchObject({ quantity: 15, invested: 5500, incomeHeld: 0.5 });
+    });
+
+    it('follows a correction through any number of moves, however small the price', () => {
+      const id = addGold(trade({ quantity: 1e9, price: 1e-8 }));
+      const other = addGold(trade({ quantity: 1, price: 0 }));
+      jest.useFakeTimers({ now: Date.now() });
+      for (let count = 0; count < 41; count += 1) {
+        jest.advanceTimersByTime(1000);
+        const [from, to] = count % 2 === 0 ? [id, other] : [other, id];
+        accountsRepository.moveInvestment(
+          { holdingId: from, quantity: 1e9, date: '2026-12-21' },
+          { holdingId: to, price: null },
+        );
+      }
+      jest.useRealTimers();
+      expect(of(other).invested).toBeCloseTo(10);
+      const bought = entries().find((entry) => entry.holdingId === id && entry.type === 'buy')!;
+      investmentsRepository.saveTrade(id, trade({ quantity: 1e9, price: 1.05e-8 }), bought.id);
+      expect(of(other).invested).toBeCloseTo(10.5);
+    });
+
+    it('corrects the other line of a move when it arrives from another phone later', () => {
+      const id = addGold();
+      const there = addGold(trade({ quantity: 5, price: 300 }));
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 4, date: '2026-12-21' },
+        { holdingId: there, price: null },
+      );
+      const arrived = sideOf(there).id;
+      const bought = entries().find((entry) => entry.holdingId === id && entry.type === 'buy')!;
+      const hide = (at: string | null) =>
+        app.db.runSync('UPDATE investment_entries SET deleted_at = ? WHERE id = ?', [at, arrived]);
+      hide('2026-12-21T00:00:00.000Z');
+      investmentsRepository.saveTrade(id, trade({ price: 500 }), bought.id);
+      hide(null);
+      expect(sideOf(there).price).toBe(400);
+      investmentsRepository.setPrices([{ holdingId: id, price: 510, date: '2026-12-21' }]);
+      expect(sideOf(there).price).toBe(500);
+    });
+
     it('takes the price it brought along back, unless the user typed over it', () => {
       const id = addGold(trade(), 560);
       const there = addGold(trade({ quantity: 5, price: 300 }));

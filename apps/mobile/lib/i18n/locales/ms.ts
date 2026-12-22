@@ -2624,7 +2624,7 @@ const ms = {
     moved_out: 'Dipindah keluar {{quantity}}',
     delete_entry_income: 'Entri pendapatan yang dibuat bersamanya turut dipadam.',
     delete_entry_move: 'Unit itu kembali ke tempat asalnya.',
-    move_used: 'Sebahagian unit ini telah dijual atau dipindahkan. Padam yang itu dahulu.',
+    move_used: 'Sebahagiannya telah dijual atau dipindahkan. Padam yang itu dahulu.',
     payout: {
       dividend: 'Dividen',
       interest: 'Faedah',

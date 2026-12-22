@@ -2304,6 +2304,12 @@ test('units bring what they had paid out along, and amounts round as the app doe
   const arrived = at('unit', { type: 'move', quantity: 4, price: 100, move_income: 20 });
   assert.deepEqual([arrived.income, arrived.incomeHeld, arrived.gain], [0, 20, 20]);
   assert.equal(at('unit', { type: 'buy', quantity: 1, price: 1.005 }).value, 1);
+  // Saved in the same instant, units arrive before they leave again.
+  const through = [
+    { type: 'move', quantity: -4, price: 100 },
+    { type: 'move', quantity: 4, price: 100 },
+  ];
+  assert.equal(at('unit', ...through).quantity, 0);
 });
 
 test('an investment on its own goes by its account until anything else is in there', () => {
@@ -2377,6 +2383,7 @@ test('dividends, splits and moves are worked out as the app does, and checked be
   await assert.rejects(write({ type: 'move', quantity: 0, move_id: 'm' }), /not zero/);
   await assert.rejects(write({ type: 'move', quantity: 1, transaction_id: 'x' }), /transaction_id/);
   await assert.rejects(write({ type: 'move', quantity: 1 }), /same move_id/);
+  await assert.rejects(write({ type: 'move', quantity: 1, move_id: ' ' }), /same move_id/);
   await assert.rejects(write({ type: 'dividend', move_income: 5 }), /move_income/);
   await assert.rejects(write({ type: 'buy', quantity: 1, cash_amount: 5 }), /below zero/);
   await assert.rejects(write({ type: 'buy', quantity: 1, transaction_id: 'x' }), /its cash_amount/);
@@ -2429,7 +2436,7 @@ test('an investment and the money it moved are changed together or not at all', 
     table,
     id,
     op,
-    rev: (await call('read_rows', { table, where: { id } })).rows[0].rev,
+    rev: (await call('read_rows', { table, where: { id }, includeDeleted: true })).rows[0].rev,
     ...(values && { values }),
   });
   const outcome = async (...changes: object[]) => {
@@ -2455,6 +2462,45 @@ test('an investment and the money it moved are changed together or not at all', 
     'conflict',
   );
 
+  // Nor can it come back pointing elsewhere, or be leaned on while deleted.
+  const gone = { deleted_at: '2026-12-02T00:00:00.000Z' };
+  f.seed('transactions', 'old', {
+    ...transfer,
+    ...gone,
+    from_account_id: 'broker',
+    to_account_id: 'cash',
+  });
+  f.seed('investment_entries', 'orphan', {
+    holding_id: 'apple',
+    type: 'buy',
+    date: '2026-12-01',
+    quantity: 1,
+    price: 100,
+    fee: 0,
+    cash_amount: -100,
+    transaction_id: 'old',
+  });
+  assert.equal(await outcome(await change('transactions', 'old', 'restore')), 'conflict');
+  assert.equal(
+    await outcome(await change('investment_entries', 'orphan', 'update', { cash_amount: -90 })),
+    'conflict',
+  );
+  // Money paid out is income under a category.
+  f.seed('transactions', 'plain', {
+    ...own,
+    type: 'income',
+    amount: 9,
+    date: '2026-12-01',
+    account_id: 'cash',
+    recurrence_interval: 1,
+  });
+  assert.equal(
+    await outcome(
+      line('paid', { type: 'dividend', quantity: 0, price: 9, transaction_id: 'plain' }),
+    ),
+    'conflict',
+  );
+
   const moved = { type: 'move', move_id: 'm', move_income: 5 };
   const left = line('left', { ...moved, quantity: -1 });
   const arrived = line('arrived', { ...moved, quantity: 1 }, 'more');
@@ -2463,13 +2509,18 @@ test('an investment and the money it moved are changed together or not at all', 
     await outcome(left, { ...arrived, values: { ...arrived.values, price: 90 } }),
     'conflict',
   );
-  assert.equal(await outcome(left, arrived), 'applied');
+  const worth = { type: 'price', quantity: 0, price: 200, move_id: 'm' };
+  // The price that came along is for the units that arrived, not any others.
+  assert.equal(await outcome(left, arrived, line('worth', worth)), 'conflict');
+  assert.equal(await outcome(left, arrived, line('worth', worth, 'more')), 'applied');
   assert.equal(await outcome(await change('investment_entries', 'left', 'delete')), 'conflict');
+  const both = [
+    await change('investment_entries', 'left', 'delete'),
+    await change('investment_entries', 'arrived', 'delete'),
+  ];
+  assert.equal(await outcome(...both), 'conflict');
   assert.equal(
-    await outcome(
-      await change('investment_entries', 'left', 'delete'),
-      await change('investment_entries', 'arrived', 'delete'),
-    ),
+    await outcome(...both, await change('investment_entries', 'worth', 'delete')),
     'applied',
   );
   await assert.rejects(

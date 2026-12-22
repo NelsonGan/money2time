@@ -86,7 +86,10 @@ export function InvestmentDetailScreen({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const confirmDelete = useDeleteEntry();
-  const { portfolios, canBeSingle } = useMoveTargets(found?.view ?? null);
+  const { portfolios, canBeSingle } = useMoveTargets(
+    found?.view ?? null,
+    found?.item.holding ?? null,
+  );
   const history = useMemo(() => (found ? sortInvestmentEntries(found.item.entries) : []), [found]);
   const prices = useMemo(
     () => (found ? priceHistory(found.item.holding, found.item.entries) : []),

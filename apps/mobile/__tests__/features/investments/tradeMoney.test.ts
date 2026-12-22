@@ -158,6 +158,21 @@ describe('convertAsTraded', () => {
     });
   });
 
+  it('keeps each side of a transfer corrected by hand apart from the cash', () => {
+    const sold = { type: 'sell' as const, quantity: 1, price: 25, fee: 0, cashAmount: 100 };
+    const paidOut = { fromAccountId: 'broker', toAccountId: 'bank', amount: 90, toAmount: null };
+    const again = trade({ type: 'sell', quantity: 1, price: 25, fee: 0 });
+    expect(planTradeMoney(again, broker, bank, asTradedFrom(sold, bank, paidOut))).toMatchObject({
+      cashAmount: 100,
+      transfer: { amount: 90 },
+    });
+
+    const paid = { fromAccountId: 'usd', toAccountId: 'broker', amount: 200, toAmount: 880 };
+    expect(
+      planTradeMoney(trade({ fee: 0 }), broker, usdBank, asTradedFrom(bought, usdBank, paid)),
+    ).toMatchObject({ cashAmount: -900, transfer: { amount: 200, toAmount: 880 } });
+  });
+
   it('uses today’s rate for money that never moved', () => {
     const untracked = { ...bought, cashAmount: null };
     const asTraded = asTradedFrom(untracked, bank, null);

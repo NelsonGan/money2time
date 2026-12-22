@@ -13,6 +13,7 @@ import {
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { accountsTable, recurringRulesTable, transactionsTable } from '~/lib/db/schema';
+import { I18n } from '~/lib/i18n';
 import type { Account, AccountBalance, LoanInterestModel, LoanRateChange } from '~/types';
 import { computeAccountBalance } from '~/utils/accountBalances';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
@@ -193,17 +194,20 @@ class AccountsRepository {
         'holdingId' in into
           ? holdings.some((holding) => holding.id === into.holdingId)
           : typeof into.account !== 'string' || this.getById(into.account) !== null;
-      if (!source || !found) throw new Error('The other side of the move is gone');
+      const along =
+        source && leavingWith(source, investmentsRepository.listEntries([source]), from.quantity);
+      if (!along || !found) throw new Error(I18n.t('errors.generic_operation_failed'));
 
       const recordedAt = nowIso();
       const { date, quantity } = from;
-      const { cost, income } = leavingWith(
-        source,
-        investmentsRepository.listEntries([source]),
-        quantity,
-      );
       const moveId = newId();
-      const line = { type: 'move' as const, date, price: cost, moveId, moveIncome: income };
+      const line = {
+        type: 'move' as const,
+        date,
+        price: along.cost,
+        moveId,
+        moveIncome: along.income,
+      };
       investmentsRepository.insertEntry(
         from.holdingId,
         { ...line, quantity: -quantity },

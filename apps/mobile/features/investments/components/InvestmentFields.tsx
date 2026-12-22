@@ -11,13 +11,14 @@ import {
   Text,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { Account } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { resolveRate } from '~/utils/currency';
-import { dayKeyFromDateLocal, formatRelativeDate, formatShortDate } from '~/utils/formatters';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 /** A day up to today: nothing here can have happened later. */
 export function PastDateField({
@@ -35,11 +36,7 @@ export function PastDateField({
   const { settings } = useApp();
   const themeColors = useThemeColors();
   const [open, setOpen] = useState(false);
-  // A day this year reads as "Oct 31"; an older one needs its year, spoken too.
-  const shown =
-    value.slice(0, 4) === dayKeyFromDateLocal(new Date()).slice(0, 4)
-      ? formatRelativeDate(value, settings.locale)
-      : formatShortDate(value, settings.locale);
+  const shown = formatPastDay(value, settings.locale);
   return (
     <View>
       {labelled ? (

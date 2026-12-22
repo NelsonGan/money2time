@@ -227,30 +227,41 @@ class InvestmentsRepository {
   }
 
   /**
-   * Keeps what moved units cost true to the history they left: correcting a
-   * purchase corrects it wherever its units went since, and so does a dividend
-   * for what they had paid out. In a transaction the caller has open.
+   * Keeps what moved units cost true to the history they left (`holdingId`'s):
+   * correcting a purchase corrects it wherever its units went since, and so
+   * does a dividend for what they had paid out. In a transaction the caller has
+   * open.
    */
   settleMoves(holdingId: string, now: string) {
-    const queue = [holdingId];
-    // Every step goes forward in time, so this ends; the cap is for a history
-    // put out of order by hand.
-    for (let step = 0; queue.length > 0 && step < 200; step += 1) {
-      const id = queue.shift()!;
-      const holding = this.listHoldings().find((item) => item.id === id);
-      if (!holding) continue;
-      const entries = sortInvestmentEntries(this.entriesOf(id));
-      entries.forEach((line, index) => {
-        if (line.type !== 'move' || line.quantity >= 0 || !line.moveId) return;
-        const { cost, income } = leavingWith(holding, entries.slice(0, index), -line.quantity);
-        if (Math.abs(cost - line.price) < 1e-9 && income === (line.moveIncome ?? 0)) return;
-        for (const side of this.moveLines(line.moveId)) {
-          if (side.type !== 'move') continue;
-          this.updateEntry(side.id, { price: cost, moveIncome: income }, now);
-          if (side.holdingId !== id) queue.push(side.holdingId);
+    const entries = this.listEntries();
+    const moves = entries.filter((entry) => entry.type === 'move' && entry.moveId);
+    if (moves.length === 0) return;
+    const holdings = new Map(this.listHoldings().map((holding) => [holding.id, holding]));
+    const changed = new Set([holdingId]);
+    let known: number;
+    do {
+      known = changed.size;
+      // Oldest first, so units moved on again find their cost already right.
+      // Another round is for moves of the same instant, in either order.
+      for (const line of sortInvestmentEntries(moves)) {
+        const holding = holdings.get(line.holdingId);
+        if (line.quantity >= 0 || !holding || !changed.has(holding.id)) continue;
+        const history = sortInvestmentEntries(
+          entries.filter((entry) => entry.holdingId === holding.id),
+        );
+        const along = leavingWith(holding, history.slice(0, history.indexOf(line)), -line.quantity);
+        if (!along) continue;
+        for (const side of moves) {
+          if (side.moveId !== line.moveId) continue;
+          // Its other line can have arrived from another phone since, still as it was.
+          if (side.price === along.cost && (side.moveIncome ?? 0) === along.income) continue;
+          side.price = along.cost;
+          side.moveIncome = along.income;
+          this.updateEntry(side.id, { price: along.cost, moveIncome: along.income }, now);
+          changed.add(side.holdingId);
         }
-      });
-    }
+      }
+    } while (changed.size > known);
   }
 
   /** Removes an entry, and the transfer or income that goes with it. */

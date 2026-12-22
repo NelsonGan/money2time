@@ -6,11 +6,12 @@ import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
 import { GainPill } from '~/features/investments/components/GainPill';
+import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { formatAmount, formatRelativeDate } from '~/utils/formatters';
+import { formatAmount } from '~/utils/formatters';
 
 const MASKED = '••••';
 
@@ -50,18 +51,16 @@ export function InvestmentSummary({
           <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
             {money(balance)}
           </Text>
+          {/* Hidden balances hide whether they are up or down, too. */}
+          {hideBalances || (gain === 0 && gainRatio === null) ? null : (
+            <View className="mt-2.5">
+              <GainPill amount={money(gain, true)} ratio={gainRatio} />
+            </View>
+          )}
           {slices.length > 0 ? (
-            <>
-              {/* Hidden balances hide whether they are up or down, too. */}
-              {hideBalances || (gain === 0 && gainRatio === null) ? null : (
-                <View className="mt-2.5">
-                  <GainPill amount={money(gain, true)} ratio={gainRatio} />
-                </View>
-              )}
-              <View className="mt-5">
-                <AllocationBar slices={slices} />
-              </View>
-            </>
+            <View className="mt-5">
+              <AllocationBar slices={slices} />
+            </View>
           ) : null}
         </View>
         {hasPrices ? (
@@ -80,7 +79,7 @@ export function InvestmentSummary({
             {oldestPriceDate ? (
               <Text variant="caption" tone="muted" className="shrink" numberOfLines={1}>
                 {I18n.t('investments.oldest_price', {
-                  date: formatRelativeDate(oldestPriceDate, settings.locale),
+                  date: formatPastDay(oldestPriceDate, settings.locale),
                 })}
               </Text>
             ) : null}

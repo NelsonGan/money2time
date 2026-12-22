@@ -26,6 +26,7 @@ import {
 } from '~/features/investments/components/KeyboardFooter';
 import { parseDecimal } from '~/features/investments/lib/investmentFormat';
 import { priceCurrencies } from '~/features/investments/lib/priceCurrency';
+import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import type { AccountLogoPickerSession } from '~/features/settings/lib/accountLogoPickerBridge';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
@@ -393,7 +394,7 @@ function EditorForm({
         </View>
       </FormScrollView>
       <KeyboardFooter>
-        <SettingsActionBar onCancel={onClose} onSave={handleSave} />
+        <SettingsActionBar onCancel={onClose} onSave={() => saveOrExplain(handleSave)} />
       </KeyboardFooter>
       <CurrencyPickerSheet
         visible={showCurrencyPicker}

@@ -19,23 +19,22 @@ import {
 } from '~/features/investments/components/KeyboardFooter';
 import { PriceInput } from '~/features/investments/components/PriceInput';
 import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
-import { formatUnitPrice, typedPrice } from '~/features/investments/lib/investmentFormat';
+import {
+  formatPastDay,
+  formatUnitPrice,
+  typedPrice,
+} from '~/features/investments/lib/investmentFormat';
 import {
   holdingPosition,
   worthAtPrice,
-  worthTooLow,
+  worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { convert } from '~/utils/currency';
-import {
-  dayKeyFromDateLocal,
-  formatAmount,
-  formatRelativeDate,
-  normalizeMoneyAmount,
-} from '~/utils/formatters';
+import { dayKeyFromDateLocal, formatAmount, normalizeMoneyAmount } from '~/utils/formatters';
 
 const SCROLL_CONTENT = { paddingHorizontal: 20, paddingBottom: 40 } as const;
 
@@ -102,7 +101,8 @@ export function UpdatePricesScreen({
       item.holding.id,
       price === null
         ? I18n.t('form_errors.amount_invalid')
-        : worthTooLow(item.holding, item.entries, date, price) && I18n.t('investments.move_used'),
+        : worthsTooLow(item.holding, item.entries, [{ date, price }]) &&
+          I18n.t('investments.move_used'),
     ]),
   );
 
@@ -167,6 +167,7 @@ export function UpdatePricesScreen({
           {held.map((item) => {
             const { holding, position } = item;
             const byValue = holding.unit === 'value';
+            const error = form.errorFor(errors[holding.id]);
             return (
               <React.Fragment key={holding.id}>
                 {item.heading ? (
@@ -174,7 +175,7 @@ export function UpdatePricesScreen({
                     {item.heading}
                   </Text>
                 ) : null}
-                <View className="flex-row items-start gap-3">
+                <View className="flex-row items-start gap-2.5">
                   <InvestmentLogo logoId={holding.logoId} kind={holding.kind} size={42} />
                   <View className="min-w-0 flex-1 pt-0.5">
                     <Text variant="bodyStrong" numberOfLines={1}>
@@ -182,12 +183,12 @@ export function UpdatePricesScreen({
                     </Text>
                     <Text variant="caption" tone="muted" numberOfLines={1}>
                       {position.priceDate
-                        ? formatRelativeDate(position.priceDate, settings.locale)
+                        ? formatPastDay(position.priceDate, settings.locale)
                         : null}
                       {byValue ? '' : ` · ${formatUnitPrice(position.price, holding.currency)}`}
                     </Text>
                   </View>
-                  <View className="w-[152px]">
+                  <View className="w-[156px]">
                     <PriceInput
                       ref={form.field(holding.id)}
                       currency={currencies[holding.id] ?? holding.currency}
@@ -200,13 +201,18 @@ export function UpdatePricesScreen({
                         setTyped((current) => ({ ...current, [holding.id]: text }))
                       }
                       known={byValue ? position.value : position.price}
-                      invalid={!!form.errorFor(errors[holding.id])}
+                      invalid={!!error}
                       accessibilityLabel={`${holding.name}, ${I18n.t(
                         byValue ? 'investments.worth_then' : 'investments.price_then',
                       )}`}
                     />
                   </View>
                 </View>
+                {error ? (
+                  <Text variant="caption" className="-mt-2 text-right text-destructive">
+                    {error}
+                  </Text>
+                ) : null}
               </React.Fragment>
             );
           })}

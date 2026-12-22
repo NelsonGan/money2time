@@ -1,5 +1,6 @@
 import type { InvestmentHolding, InvestmentKind } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
+import { dayKeyFromDateLocal, formatRelativeDate, formatShortDate } from '~/utils/formatters';
 
 const QUANTITY = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
 
@@ -53,6 +54,13 @@ export function parseDecimal(text: string): number | null {
 export function typedPrice(holding: Pick<InvestmentHolding, 'unit'>, text: string): number | null {
   const typed = parseDecimal(text);
   return typed === null || typed < 0 || (typed === 0 && holding.unit === 'value') ? null : typed;
+}
+
+/** A day gone by: "Today", "Oct 31", or with its year when that is an earlier one. */
+export function formatPastDay(day: string, locale: string): string {
+  return day.slice(0, 4) === dayKeyFromDateLocal(new Date()).slice(0, 4)
+    ? formatRelativeDate(day, locale)
+    : formatShortDate(day, locale);
 }
 
 /** A number back into a field, without float noise or an exponent. */

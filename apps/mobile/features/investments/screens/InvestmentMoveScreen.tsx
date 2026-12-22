@@ -15,7 +15,7 @@ import {
   formatQuantity,
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
-import { UNIT_TOLERANCE } from '~/features/investments/lib/investmentMath';
+import { roundingSlack } from '~/features/investments/lib/investmentMath';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
@@ -58,25 +58,23 @@ function MoveForm({
   const { accounts, settings, moveInvestment } = useApp();
   const { checkLimit } = useProGate();
   const form = useFormValidation();
-  const { portfolios, canBeSingle } = useMoveTargets(view);
+  const { portfolios, canBeSingle } = useMoveTargets(view, holding);
   const byValue = holding.unit === 'value';
-  const [picked, setPicked] = useState<string | null>(null);
-  // One picked and since deleted or archived, on another phone, is no target.
-  const target =
-    picked !== null &&
-    (picked === SINGLE ? canBeSingle : portfolios.some(({ id }) => id === picked))
-      ? picked
-      : (portfolios[0]?.id ?? SINGLE);
+  const [target, setTarget] = useState(portfolios[0]?.id ?? SINGLE);
+  // It can be deleted or archived since, on another phone: that asks again.
+  const canGoThere = target === SINGLE ? canBeSingle : portfolios.some(({ id }) => id === target);
   const [quantity, setQuantity] = useState(decimalInputValue(position.quantity));
 
   const typed = parseDecimal(quantity);
+  const slack = roundingSlack(holding, position.quantity);
   const errors = {
+    target: !canGoThere && I18n.t('transactions.editor.choose_account'),
     quantity:
       typed === null
         ? I18n.t(quantity.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
         : typed <= 0
           ? I18n.t('form_errors.amount_positive')
-          : typed > position.quantity * (1 + UNIT_TOLERANCE) &&
+          : typed > position.quantity + slack &&
             I18n.t('investments.only_have', {
               quantity: byValue
                 ? formatAmount(position.quantity, settings, { currencyCode: holding.currency })
@@ -88,7 +86,7 @@ function MoveForm({
     if (!form.validate(errors) || typed === null) return;
     const single = target === SINGLE;
     if (single && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
-    const all = typed >= position.quantity * (1 - UNIT_TOLERANCE);
+    const all = typed >= position.quantity - slack;
     moveInvestment(holding.id, {
       quantity: Math.min(typed, position.quantity),
       accountId: single ? null : target,
@@ -108,7 +106,8 @@ function MoveForm({
       <SelectField
         label={String(I18n.t('investments.move_to'))}
         value={target}
-        onChange={setPicked}
+        error={form.errorFor(errors.target)}
+        onChange={setTarget}
         options={[
           ...portfolios.map((account) => ({ value: account.id, label: account.name })),
           ...(canBeSingle

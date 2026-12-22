@@ -24,8 +24,8 @@ import {
   breaksHistory,
   isFreeUnits,
   positionBefore,
+  roundingSlack,
   tradeTotal,
-  UNIT_TOLERANCE,
 } from '~/features/investments/lib/investmentMath';
 import { payoutOf } from '~/features/investments/lib/payouts';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
@@ -171,7 +171,7 @@ function EntryForm({
     type === 'sell' &&
     typedQuantity !== null &&
     typedQuantity > 0 &&
-    (typedQuantity > before.quantity * (1 + UNIT_TOLERANCE) || breaksLater) &&
+    (typedQuantity > before.quantity + roundingSlack(holding, before.quantity) || breaksLater) &&
     I18n.t('investments.only_have', {
       quantity: byValue
         ? formatAmount(most, settings, { currencyCode: holding.currency })

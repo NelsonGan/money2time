@@ -2513,7 +2513,7 @@ const zhHant = {
     moved_out: '轉出 {{quantity}}',
     delete_entry_income: '隨之產生的收入記錄也會刪除。',
     delete_entry_move: '這些單位會回到原來的帳戶。',
-    move_used: '其中部分單位之後已賣出或轉走，請先刪除那筆記錄。',
+    move_used: '其中一部分之後已賣出或轉走，請先刪除那筆記錄。',
     payout: {
       dividend: '股息',
       interest: '利息',

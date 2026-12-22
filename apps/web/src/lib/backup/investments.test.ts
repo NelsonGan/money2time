@@ -87,6 +87,9 @@ test("units bring what they had paid out along, and amounts round as the app doe
   const arrived = holdingPosition(shares, [entry("move", "2026-04-01", 4, 100, { move_income: 20 })]);
   assert.deepEqual([arrived.income, arrived.incomeHeld, arrived.gain], [0, 20, 20]);
   assert.equal(holdingPosition(shares, [entry("buy", "2026-01-01", 1, 1.005)]).value, 1);
+  // Saved in the same instant, units arrive before they leave again.
+  const now = { created_at: "2026-12-01T00:00:00Z" };
+  assert.equal(holdingPosition(shares, [entry("move", "2026-04-01", -4, 100, now), entry("move", "2026-04-01", 4, 100, now)]).quantity, 0);
 });
 
 test("a kind of line from a newer app changes nothing", () => {

@@ -3147,7 +3147,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // would take as many dollars. The forms offer no account without one.
   const convertOrThrow = useCallback((amount: number, from: string, to: string) => {
     const { value, rateUsed } = convert(amount, from, to, rateTableRef.current);
-    if (from !== to && rateUsed === null) throw new Error(`No rate from ${from} to ${to}`);
+    if (from !== to && rateUsed === null) {
+      throw new Error(`${I18n.t('albums.rates.no_rate')} (${from} → ${to})`);
+    }
     return value;
   }, []);
 
@@ -3480,7 +3482,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (holdingId, { quantity, accountId }) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
       const target = accounts.find((item) => item.id === accountId);
-      if (!holding || (accountId !== null && (!target || isAccountArchived(target)))) return;
+      if (!holding || (accountId !== null && (!target || isAccountArchived(target)))) {
+        throw new Error(I18n.t('errors.generic_operation_failed'));
+      }
       const entriesByHolding = groupEntriesByHolding(investmentEntries);
       const entriesOf = (id: string) => entriesByHolding.get(id) ?? [];
       const before = holdingPosition(holding, entriesOf(holdingId));
@@ -3554,8 +3558,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteInvestmentEntry = useCallback<AppContextValue['deleteInvestmentEntry']>(
     (id) => {
-      const entry = investmentEntries.find((item) => item.id === id);
-      const moveId = entry?.type === 'move' ? entry.moveId : null;
+      const line = investmentEntries.find((item) => item.id === id);
+      const moveId = line?.type === 'move' ? line.moveId : null;
       if (moveId) {
         // An account made for the units can go with it, with anything else
         // recorded in it, and one it emptied come back.

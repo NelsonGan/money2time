@@ -68,9 +68,13 @@ export interface TradeTransfer {
 
 type MoneyAccount = Pick<Account, 'id' | 'currency'>;
 
-/** What a trade's total comes to in the investment account, and in the account that pays or is paid. */
+/** What a trade's total comes to. */
 export interface TradeConversion {
+  /** In the investment account's cash. */
   account: (total: number) => number;
+  /** On the investment account's side of the transfer: the same, unless it was corrected by hand. */
+  arrived: (total: number) => number;
+  /** In the account that pays or is paid. */
   money: (total: number) => number;
 }
 
@@ -81,8 +85,10 @@ export function convertToday(
   moneyAccount: MoneyAccount | null,
   convert: ConvertAmount,
 ): TradeConversion {
+  const inAccount = (total: number) => convert(total, currency, account.currency);
   return {
-    account: (total) => convert(total, currency, account.currency),
+    account: inAccount,
+    arrived: inAccount,
     money: (total) => convert(total, currency, (moneyAccount ?? account).currency),
   };
 }
@@ -109,22 +115,20 @@ export function convertAsTraded(
       ? Math.abs(tradeTotal({ ...entry, type: entry.type }))
       : 0;
   if (!entry.cashAmount || total === 0) return today;
-  const paid =
-    transfer?.fromAccountId === moneyAccount?.id && transfer?.toAccountId === account.id
-      ? transfer.amount
-      : transfer?.toAccountId === moneyAccount?.id && transfer?.fromAccountId === account.id
-        ? (transfer.toAmount ?? transfer.amount)
-        : null;
   const inAccount = inProportion(Math.abs(entry.cashAmount), total);
+  const paid = transfer?.fromAccountId === moneyAccount?.id && transfer?.toAccountId === account.id;
+  const received =
+    transfer?.toAccountId === moneyAccount?.id && transfer?.fromAccountId === account.id;
+  if (transfer && (paid || received)) {
+    const sent = inProportion(transfer.amount, total);
+    const got = inProportion(transfer.toAmount ?? transfer.amount, total);
+    return { account: inAccount, arrived: paid ? got : sent, money: paid ? sent : got };
+  }
   return {
     account: inAccount,
-    money:
-      paid !== null
-        ? inProportion(paid, total)
-        : // Both sides of a transfer in one currency are the same amount.
-          moneyAccount?.currency === account.currency
-          ? inAccount
-          : today.money,
+    arrived: inAccount,
+    // Both sides of a transfer in one currency are the same amount.
+    money: moneyAccount?.currency === account.currency ? inAccount : today.money,
   };
 }
 
@@ -178,7 +182,7 @@ export function planTradeMoney(
   const cashAmount = -inAccount;
   if (moneyAccount.id === account.id) return { cashAmount, transfer: null };
 
-  const here = { ...account, amount: Math.abs(inAccount) };
+  const here = { ...account, amount: Math.abs(into.arrived(total)) };
   const there = { ...moneyAccount, amount: Math.abs(into.money(total)) };
   const [from, to] = inAccount > 0 ? [there, here] : [here, there];
   return {

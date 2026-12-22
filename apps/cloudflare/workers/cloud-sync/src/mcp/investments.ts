@@ -21,8 +21,8 @@ const num = (value: unknown) => Number(value) || 0;
 const day = (entry: Raw) => String(entry.date ?? '').slice(0, 10);
 
 /**
- * Live holdings with their entries, oldest first; a price saved with a trade
- * comes after it. One that is its account, with nothing else in it, goes by the
+ * Live holdings with their entries, oldest first; of one instant, what comes in
+ * is before what leaves, and a price saved with a trade comes after it. One that is its account, with nothing else in it, goes by the
  * account's name.
  */
 export function readHoldings(
@@ -30,7 +30,10 @@ export function readHoldings(
   entries: Raw[],
   accountNames: ReadonlyMap<string, string>,
 ): InvestmentHolding[] {
-  const rank = ({ type }: Raw) => (type === 'dividend' ? 0 : type === 'price' ? 2 : 1);
+  const leaves = ({ type, quantity }: Raw) =>
+    type === 'sell' || (type === 'move' && num(quantity) < 0);
+  const rank = (entry: Raw) =>
+    entry.type === 'dividend' ? 0 : entry.type === 'price' ? 3 : leaves(entry) ? 2 : 1;
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...entries].sort(
     (a, b) =>

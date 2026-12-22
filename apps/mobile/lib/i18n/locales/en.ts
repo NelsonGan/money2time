@@ -2582,7 +2582,7 @@ const en = {
     moved_out: 'Moved out {{quantity}}',
     delete_entry_income: 'The income entry made with it is deleted too.',
     delete_entry_move: 'The units go back to where they came from.',
-    move_used: 'Some of these units were sold or moved since. Delete that first.',
+    move_used: 'Some of it was sold or moved since. Delete that first.',
     payout: {
       dividend: 'Dividend',
       interest: 'Interest',
