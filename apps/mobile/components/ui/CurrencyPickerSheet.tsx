@@ -163,6 +163,8 @@ export function CurrencyPickerSheet({
                       setQuery('');
                     }}
                     hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={I18n.t('common.clear')}
                   >
                     <X size={16} color={themeColors.textMuted} />
                   </Pressable>
