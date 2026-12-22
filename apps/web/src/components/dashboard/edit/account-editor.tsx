@@ -826,11 +826,11 @@ function creditPayable(account: Account, txs: { type: string; date: Date; accoun
   let delta = 0;
   for (const tx of txs) {
     if (tx.date < cycleStart) continue;
-    // Payments settle the statement first.
+    // Payments, and refunds or cashback logged on the card, settle the statement first.
     if (tx.type === "transfer" && tx.toAccountId === account.id) continue;
+    if (tx.type === "income" && tx.accountId === account.id) continue;
     const own = convert(Math.abs(tx.originalAmount), tx.currency);
     if (tx.type === "expense" && tx.accountId === account.id) delta += own;
-    else if (tx.type === "income" && tx.accountId === account.id) delta -= own;
     else if (tx.type === "transfer" && tx.fromAccountId === account.id) delta += Math.abs(tx.originalAmount);
     else if (tx.type === "balance_adjustment" && tx.accountId === account.id) delta += convert(tx.originalAmount, tx.currency);
   }
@@ -852,8 +852,8 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
   const formId = useId();
   const isLoan = account.type === "loan";
 
-  // Never from another debt, a goal, or anything archived.
-  const fromOk = (other: Account) => other.id !== account.id && !other.liability && other.type !== "goal" && !other.goal?.archived && !other.loan?.archived;
+  // From a bank account or another card; never a loan, a goal, or anything archived.
+  const fromOk = (other: Account) => other.id !== account.id && (!other.liability || other.type === "credit") && other.type !== "goal" && !other.goal?.archived && !other.loan?.archived;
   const payable = useMemo(() => {
     if (isLoan) {
       const remaining = Math.max(0, account.balance);
@@ -881,7 +881,8 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
     const value = from && from.currency !== account.currency ? convertAmount(model, payable, account.currency, from.currency) : payable;
     return value !== null ? formatAmountInput(Math.round(value * 100) / 100, f.locale) : "";
   };
-  const firstFrom = lastFrom ?? model.accounts.find(fromOk)?.id ?? null;
+  // A card is offered but never the default, as in the app.
+  const firstFrom = lastFrom ?? (model.accounts.find((other) => fromOk(other) && !other.liability) ?? model.accounts.find(fromOk))?.id ?? null;
   const [fromId, setFromId] = useState<string | null>(firstFrom);
   const [amount, setAmount] = useState(() => suggest(firstFrom));
   const [note, setNote] = useState(() => t("paidNote", { name: account.name }));

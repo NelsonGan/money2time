@@ -1708,6 +1708,9 @@ const nl = {
     show_transaction_account: 'Rekening tonen bij transacties',
     show_transaction_account_help:
       'Toont de rekening waarvan of waarnaar elke transactie ging. Overboekingen tonen altijd de betrokken rekeningen.',
+    show_transaction_person: 'Naam tonen bij transacties',
+    show_transaction_person_help:
+      'Toont in een gedeeld boek de naam van de persoon bij wie elke transactie hoort. De foto op het pictogram is altijd zichtbaar.',
     show_transaction_time: 'Tijd tonen bij transacties',
     show_transaction_time_help:
       'Toont hoe laat elke transactie plaatsvond. Items die alleen met een dag zijn opgeslagen, tonen geen tijd.',

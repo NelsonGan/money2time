@@ -11,6 +11,7 @@ import {
   getCreditCycleDates,
   getCurrentStatementCycleStart,
   isDueDaysAfterStatement,
+  monthCycleRangeLabel,
   nextDueDateAfterStatement,
   nextOccurrenceOfMonthDay,
   statementPeriodFromAnchor,
@@ -499,6 +500,29 @@ describe('creditDeltaForAccountTransaction', () => {
   });
 });
 
+describe('monthCycleRangeLabel', () => {
+  it('is null when months are calendar months', () => {
+    expect(monthCycleRangeLabel('2026-11', 1, 'en')).toBeNull();
+    expect(monthCycleRangeLabel('2028-02', { defaultDay: 1, overrides: {} }, 'en')).toBeNull();
+  });
+
+  it('gives the days a payday month covers', () => {
+    expect(monthCycleRangeLabel('2026-11', 25, 'en')).toBe('Nov 25 – Dec 24');
+    expect(monthCycleRangeLabel('2026-12', 27, 'en')).toBe('Dec 27 – Jan 26');
+  });
+
+  it('shows on a calendar-start month cut short by the next one', () => {
+    const cycle = { defaultDay: 1, overrides: { '2026-12': 5 } };
+    expect(monthCycleRangeLabel('2026-10', cycle, 'en')).toBeNull();
+    expect(monthCycleRangeLabel('2026-11', cycle, 'en')).toBe('Nov 1 – Dec 4');
+    expect(monthCycleRangeLabel('2026-12', cycle, 'en')).toBe('Dec 5 – Dec 31');
+  });
+
+  it('is null for a malformed key', () => {
+    expect(monthCycleRangeLabel('nope', 25, 'en')).toBeNull();
+  });
+});
+
 describe('computeCreditCycleSummary', () => {
   const account = { id: CARD_ID, creditStatementDay: 14 };
   const now = new Date(2026, 4, 20); // May 20, cycle started May 14
@@ -579,6 +603,59 @@ describe('computeCreditCycleSummary', () => {
       outstanding: 30,
       payable: 0,
       earlierPayable: 0,
+    });
+  });
+
+  describe('a refund or cashback logged on the card', () => {
+    const charge = (day: number, amount: number) =>
+      makeCardTx({
+        date: new Date(2026, 4, day).toISOString(),
+        type: 'expense',
+        amount,
+        accountId: CARD_ID,
+      });
+    const refund = (day: number, amount: number) =>
+      makeCardTx({
+        date: new Date(2026, 4, day).toISOString(),
+        type: 'income',
+        amount,
+        accountId: CARD_ID,
+      });
+
+    it('comes off the billed statement first, as a payment does', () => {
+      const txns = [charge(5, 1000), charge(16, 200), refund(18, 50)];
+      expect(computeCreditCycleSummary(account, txns, 1150, now)).toEqual({
+        outstanding: 200,
+        payable: 950,
+        earlierPayable: 0,
+      });
+    });
+
+    it('comes off new spending once the statement is paid', () => {
+      const txns = [charge(16, 200), refund(18, 50)];
+      expect(computeCreditCycleSummary(account, txns, 150, now)).toEqual({
+        outstanding: 150,
+        payable: 0,
+        earlierPayable: 0,
+      });
+    });
+
+    it('spills over to new spending when larger than the statement', () => {
+      const txns = [charge(5, 100), charge(16, 200), refund(18, 150)];
+      expect(computeCreditCycleSummary(account, txns, 150, now)).toEqual({
+        outstanding: 150,
+        payable: 0,
+        earlierPayable: 0,
+      });
+    });
+
+    it('lowers the bill it was credited before', () => {
+      const txns = [charge(5, 80), refund(10, 20)];
+      expect(computeCreditCycleSummary(account, txns, 60, now)).toEqual({
+        outstanding: 0,
+        payable: 60,
+        earlierPayable: 0,
+      });
     });
   });
 

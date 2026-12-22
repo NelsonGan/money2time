@@ -1679,6 +1679,9 @@ const vi = {
     show_transaction_account: 'Hiển thị tài khoản trên giao dịch',
     show_transaction_account_help:
       'Hiển thị tài khoản chi hoặc nhận của mỗi giao dịch. Chuyển khoản luôn hiển thị các tài khoản liên quan.',
+    show_transaction_person: 'Hiển thị tên trên giao dịch',
+    show_transaction_person_help:
+      'Trong sổ dùng chung, hiển thị tên của người sở hữu mỗi giao dịch. Ảnh trên biểu tượng luôn hiển thị.',
     show_transaction_time: 'Hiển thị giờ trên giao dịch',
     show_transaction_time_help:
       'Hiển thị giờ diễn ra mỗi giao dịch. Mục chỉ lưu theo ngày sẽ không hiển thị giờ.',

@@ -1694,6 +1694,9 @@ const sv = {
     show_transaction_account: 'Visa konto på transaktioner',
     show_transaction_account_help:
       'Visar kontot varje transaktion betalades från eller in på. Överföringar visar alltid kontona de gick mellan.',
+    show_transaction_person: 'Visa namn på transaktioner',
+    show_transaction_person_help:
+      'Visar i en delad kassabok namnet på personen som varje transaktion tillhör. Bilden på ikonen visas alltid.',
     show_transaction_time: 'Visa tid på transaktioner',
     show_transaction_time_help:
       'Visar vilken tid varje transaktion skedde. Poster sparade med bara en dag visar ingen tid.',

@@ -174,6 +174,11 @@ export function financialMonthRange(monthKey: string, cycle: MonthCycle) {
   return { start, end };
 }
 
+/** Whether a month's range is just the calendar month, 1st to last day. */
+export function isCalendarMonth(start: Date, end: Date): boolean {
+  return start.getDate() === 1 && dayKeyOf(end) === dayKeyOf(new Date(start.getFullYear(), start.getMonth() + 1, 0));
+}
+
 /** Every local day from `start` to `end`, inclusive, as day keys. */
 export function dayRange(start: Date, end: Date): string[] {
   const keys: string[] = [];

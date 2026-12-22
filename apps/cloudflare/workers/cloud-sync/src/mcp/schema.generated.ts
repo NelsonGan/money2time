@@ -38,7 +38,8 @@ export const schema = {
       "highlight_recurring_transactions": [ "integer", true, 0 ],
       "hide_net_assets": [ "integer", true, 0 ],
       "split_presets_json": [ "text", false ],
-      "show_transaction_time": [ "integer", true, 0 ]
+      "show_transaction_time": [ "integer", true, 0 ],
+      "show_transaction_person": [ "integer", true, 1 ]
     },
     "unique": []
   },

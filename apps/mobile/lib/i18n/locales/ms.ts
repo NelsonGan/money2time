@@ -1700,6 +1700,9 @@ const ms = {
     show_transaction_account: 'Tunjukkan akaun pada transaksi',
     show_transaction_account_help:
       'Menunjukkan akaun asal atau tujuan setiap transaksi. Pindahan sentiasa menunjukkan akaun yang terlibat.',
+    show_transaction_person: 'Tunjukkan nama pada transaksi',
+    show_transaction_person_help:
+      'Dalam buku dikongsi, menunjukkan nama pemilik setiap transaksi. Foto pada ikon sentiasa kelihatan.',
     show_transaction_time: 'Tunjukkan masa pada transaksi',
     show_transaction_time_help:
       'Menunjukkan masa setiap transaksi berlaku. Catatan yang disimpan dengan hari sahaja tidak menunjukkan masa.',

@@ -19,6 +19,7 @@ import { TabletContentContainer } from '~/components/layout/TabletContentContain
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
 import { FilterIconButton } from '~/components/navigation/FilterIconButton';
 import { IN_OUT_VALUE_TEXT_PROPS, InOutHeader } from '~/components/navigation/InOutHeader';
+import { MonthCapsuleLabel } from '~/components/navigation/MonthCapsuleLabel';
 import {
   AccountPickerSheet,
   CategoryPickerSheet,
@@ -99,6 +100,7 @@ import {
 } from '~/utils/selectionFilter';
 import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { whenSplashHidden } from '~/utils/splashState';
+import { monthCycleRangeLabel } from '~/utils/statementPeriods';
 import { groupLedgerMonths, transactionsForIds } from '~/utils/transactions';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
 
@@ -792,6 +794,11 @@ export function CalendarScreen({
   // right. On one pane it follows whichever pager is showing.
   const headerFollowsList = viewMode === 'day' || twoPane !== null;
   const displayedMonthLabel = headerFollowsList ? activeListMonthLabel : activeMonthLabel;
+  const displayedMonthRange = monthCycleRangeLabel(
+    financialMonthKeyForDate(headerFollowsList ? activeListMonthDate : activeMonthDate, monthCycle),
+    monthCycle,
+    activeLocale,
+  );
 
   // Build month data (header summary + month grid). `activeMonthData` is the
   // grid month; `activeListMonthData` feeds the list-view summary. Each month's
@@ -1832,13 +1839,16 @@ export function CalendarScreen({
                             setIsMonthPickerOpen(true);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel={displayedMonthLabel}
+                          accessibilityLabel={[displayedMonthLabel, displayedMonthRange]
+                            .filter(Boolean)
+                            .join(', ')}
                           accessibilityHint={I18n.t('settings.select_year_month')}
                           className="px-2 active:opacity-80"
                         >
-                          <Text variant="bodyStrong" className="text-foreground tracking-tight">
-                            {displayedMonthLabel}
-                          </Text>
+                          <MonthCapsuleLabel
+                            label={displayedMonthLabel}
+                            rangeLabel={displayedMonthRange}
+                          />
                         </Pressable>
                       </View>
                       <Pressable

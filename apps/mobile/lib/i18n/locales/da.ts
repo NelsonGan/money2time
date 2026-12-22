@@ -1696,6 +1696,9 @@ const da = {
     show_transaction_account: 'Vis konto på transaktioner',
     show_transaction_account_help:
       'Viser kontoen, hver transaktion blev betalt fra eller ind på. Overførsler viser altid de konti, de flyttede mellem.',
+    show_transaction_person: 'Vis navn på transaktioner',
+    show_transaction_person_help:
+      'Viser i et delt regnskab navnet på den person, hver transaktion tilhører. Billedet på ikonet vises altid.',
     show_transaction_time: 'Vis tidspunkt på transaktioner',
     show_transaction_time_help:
       'Viser tidspunktet, hver transaktion skete. Poster gemt kun med en dag viser intet tidspunkt.',

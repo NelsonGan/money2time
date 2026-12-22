@@ -1693,6 +1693,9 @@ const nb = {
     show_transaction_account: 'Vis konto på transaksjoner',
     show_transaction_account_help:
       'Viser kontoen hver transaksjon ble betalt fra eller inn på. Overføringer viser alltid kontoene de gikk mellom.',
+    show_transaction_person: 'Vis navn på transaksjoner',
+    show_transaction_person_help:
+      'Viser i et delt regnskap navnet på personen hver transaksjon tilhører. Bildet på ikonet vises alltid.',
     show_transaction_time: 'Vis klokkeslett på transaksjoner',
     show_transaction_time_help:
       'Viser klokkeslettet hver transaksjon skjedde. Oppføringer lagret bare med en dag viser ikke klokkeslett.',

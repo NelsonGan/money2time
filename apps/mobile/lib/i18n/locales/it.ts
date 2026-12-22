@@ -1696,6 +1696,9 @@ const it = {
     show_transaction_account: 'Mostra il conto nelle transazioni',
     show_transaction_account_help:
       'Mostra il conto da cui o su cui è avvenuta ogni transazione. I trasferimenti mostrano sempre i conti coinvolti.',
+    show_transaction_person: 'Mostra il nome nelle transazioni',
+    show_transaction_person_help:
+      'In un registro condiviso, mostra il nome della persona a cui appartiene ogni transazione. La foto sull’icona è sempre visibile.',
     show_transaction_time: 'Mostra l’ora nelle transazioni',
     show_transaction_time_help:
       'Mostra l’ora in cui è avvenuta ogni transazione. Le voci salvate solo con un giorno non mostrano l’ora.',

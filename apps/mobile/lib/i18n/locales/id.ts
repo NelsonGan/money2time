@@ -1698,6 +1698,9 @@ const id = {
     show_transaction_account: 'Tampilkan akun di transaksi',
     show_transaction_account_help:
       'Menampilkan akun asal atau tujuan setiap transaksi. Transfer selalu menampilkan akun yang terlibat.',
+    show_transaction_person: 'Tampilkan nama di transaksi',
+    show_transaction_person_help:
+      'Di buku bersama, menampilkan nama pemilik setiap transaksi. Foto di ikon selalu tampil.',
     show_transaction_time: 'Tampilkan waktu di transaksi',
     show_transaction_time_help:
       'Menampilkan jam terjadinya setiap transaksi. Entri yang disimpan hanya dengan tanggal tidak menampilkan waktu.',

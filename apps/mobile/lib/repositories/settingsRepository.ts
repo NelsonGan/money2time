@@ -177,6 +177,7 @@ class SettingsRepository {
         | 'reimbursementsCountAsExpense'
         | 'showTransactionAccount'
         | 'showTransactionTime'
+        | 'showTransactionPerson'
         | 'showAccountPickerBalances'
         | 'hideAccountBalances'
         | 'hideNetAssets'
@@ -479,6 +480,7 @@ class SettingsRepository {
         reimbursementsCountAsExpense: true,
         showTransactionAccount: true,
         showTransactionTime: false,
+        showTransactionPerson: true,
         showAccountPickerBalances: true,
         hideAccountBalances: false,
         hideNetAssets: false,

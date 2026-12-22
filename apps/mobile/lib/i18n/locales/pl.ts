@@ -1699,6 +1699,9 @@ const pl = {
     show_transaction_account: 'Pokazuj konto przy transakcjach',
     show_transaction_account_help:
       'Pokazuje konto, z którego lub na które poszła każda transakcja. Przelewy zawsze pokazują konta, między którymi przeszły.',
+    show_transaction_person: 'Pokazuj imię przy transakcjach',
+    show_transaction_person_help:
+      'W udostępnionej księdze pokazuje imię osoby, do której należy każda transakcja. Zdjęcie na ikonie jest zawsze widoczne.',
     show_transaction_time: 'Pokazuj godzinę przy transakcjach',
     show_transaction_time_help:
       'Pokazuje, o której godzinie odbyła się każda transakcja. Wpisy zapisane tylko z dniem nie pokazują godziny.',

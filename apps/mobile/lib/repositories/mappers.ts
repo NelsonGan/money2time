@@ -1384,6 +1384,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     reimbursementsCountAsExpense: row.reimbursementsCountAsExpense ?? true,
     showTransactionAccount: row.showTransactionAccount ?? true,
     showTransactionTime: row.showTransactionTime ?? false,
+    showTransactionPerson: row.showTransactionPerson ?? true,
     showAccountPickerBalances: row.showAccountPickerBalances ?? true,
     hideAccountBalances: row.hideAccountBalances ?? false,
     hideNetAssets: row.hideNetAssets ?? false,

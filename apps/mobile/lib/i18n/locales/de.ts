@@ -1713,6 +1713,9 @@ const de = {
     show_transaction_account: 'Konto bei Buchungen anzeigen',
     show_transaction_account_help:
       'Zeigt das Konto, von dem oder auf das jede Buchung lief. Überweisungen zeigen immer die beteiligten Konten.',
+    show_transaction_person: 'Namen bei Buchungen anzeigen',
+    show_transaction_person_help:
+      'Zeigt in einem geteilten Buch den Namen der Person, zu der jede Buchung gehört. Das Foto am Symbol ist immer zu sehen.',
     show_transaction_time: 'Uhrzeit bei Buchungen anzeigen',
     show_transaction_time_help:
       'Zeigt, um wie viel Uhr jede Buchung stattfand. Einträge, die nur mit einem Tag gespeichert sind, zeigen keine Uhrzeit.',

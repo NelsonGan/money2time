@@ -1701,6 +1701,9 @@ const es = {
     show_transaction_account: 'Mostrar cuenta en transacciones',
     show_transaction_account_help:
       'Muestra la cuenta desde o hacia la que se hizo cada transacción. Las transferencias siempre muestran las cuentas entre las que se movió el dinero.',
+    show_transaction_person: 'Mostrar nombre en transacciones',
+    show_transaction_person_help:
+      'En un libro compartido, muestra el nombre de la persona a la que pertenece cada transacción. La foto del icono siempre se ve.',
     show_transaction_time: 'Mostrar hora en transacciones',
     show_transaction_time_help:
       'Muestra la hora en que ocurrió cada transacción. Las entradas guardadas solo con un día no muestran hora.',

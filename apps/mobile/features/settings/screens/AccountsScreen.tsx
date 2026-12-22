@@ -176,6 +176,7 @@ import {
   getCurrentStatementCycleStart,
   isDueDaysAfterStatement,
   MAX_DUE_DAYS_AFTER_STATEMENT,
+  monthCycleRangeLabel,
   nextDueDateAfterStatement,
   nextOccurrenceOfMonthDay,
   statementPeriodFromAnchor,
@@ -3050,14 +3051,12 @@ export function PayCreditCardScreen({
   const isLoan = account?.type === 'loan';
   const fromAccounts = useMemo(
     () =>
-      account
-        ? accounts.filter((a) => a.id !== accountId && canPayLiabilityByHandFrom(account.type, a))
-        : [],
+      account ? accounts.filter((a) => a.id !== accountId && canPayLiabilityByHandFrom(a)) : [],
     [account, accounts, accountId],
   );
   // With no payment to remember yet, a loan opens on the account its recurring
   // repayment uses, else on the first account that is not a card: a card is
-  // offered for a loan, but charging it should be picked, never a default.
+  // offered, but charging it should be picked, never a default.
   const fallbackFromAccountId = useMemo(() => {
     const ruleSource = isLoan
       ? recurringRules.find((rule) => isRepaymentRule(rule, accountId))?.fromAccountId
@@ -3772,12 +3771,15 @@ export function AccountsScreen({
       return {
         key: period.key,
         label: formatStatementRangeSublabel(period.start, endInclusive, activeLocale),
+        rangeLabel: null,
       };
     }
     const monthDate = addFinancialMonths(pagerAnchorDate, activePagerOffset, monthCycle);
+    const key = financialMonthKeyForDate(monthDate, monthCycle);
     return {
-      key: financialMonthKeyForDate(monthDate, monthCycle),
+      key,
       label: formatMonthYearLabel(monthDate, activeLocale),
+      rangeLabel: monthCycleRangeLabel(key, monthCycle, activeLocale),
     };
   }, [
     activeLocale,
@@ -4770,6 +4772,7 @@ export function AccountsScreen({
           ) : (
             <MonthControlsHeader
               monthLabel={activePagerPeriod.label}
+              monthRangeLabel={activePagerPeriod.rangeLabel}
               onPrevMonth={() => scrollToRelativePage(-1)}
               onNextMonth={() => scrollToRelativePage(1)}
               onMonthPress={() => setIsMonthPickerOpen(true)}

@@ -1713,6 +1713,9 @@ const fil = {
     show_transaction_account: 'Ipakita ang account sa mga transaksyon',
     show_transaction_account_help:
       'Ipinapakita ang account kung saan galing o pumasok ang bawat transaksyon. Laging ipinapakita ng mga transfer ang mga account na pinaglipatan.',
+    show_transaction_person: 'Ipakita ang pangalan sa mga transaksyon',
+    show_transaction_person_help:
+      'Sa shared ledger, ipinapakita ang pangalan ng taong may-ari ng bawat transaksyon. Laging nakikita ang litrato sa icon.',
     show_transaction_time: 'Ipakita ang oras sa mga transaksyon',
     show_transaction_time_help:
       'Ipinapakita ang oras kung kailan nangyari ang bawat transaksyon. Walang oras na ipinapakita sa mga entry na araw lang ang naka-save.',

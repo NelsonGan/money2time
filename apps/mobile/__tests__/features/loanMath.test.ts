@@ -565,33 +565,20 @@ describe('canPayLoanFrom', () => {
 });
 
 describe('canPayLiabilityByHandFrom', () => {
-  it('pays a loan from a bank account, a card or savings', () => {
-    expect(canPayLiabilityByHandFrom('loan', { type: 'debit' })).toBe(true);
-    expect(canPayLiabilityByHandFrom('loan', { type: 'credit' })).toBe(true);
-    expect(canPayLiabilityByHandFrom('loan', { type: 'goal' })).toBe(true);
-    expect(canPayLiabilityByHandFrom('loan', { type: 'loan' })).toBe(false);
-  });
-
-  it('pays a card from a bank account or savings, never another card or a loan', () => {
-    expect(canPayLiabilityByHandFrom('credit', { type: 'debit' })).toBe(true);
-    expect(canPayLiabilityByHandFrom('credit', { type: 'goal' })).toBe(true);
-    expect(canPayLiabilityByHandFrom('credit', { type: 'credit' })).toBe(false);
-    expect(canPayLiabilityByHandFrom('credit', { type: 'loan' })).toBe(false);
+  it('pays a card or loan from a bank account, a card or savings, never a loan', () => {
+    expect(canPayLiabilityByHandFrom({ type: 'debit' })).toBe(true);
+    expect(canPayLiabilityByHandFrom({ type: 'credit' })).toBe(true);
+    expect(canPayLiabilityByHandFrom({ type: 'goal' })).toBe(true);
+    expect(canPayLiabilityByHandFrom({ type: 'loan' })).toBe(false);
   });
 
   it('never offers an archived goal', () => {
-    expect(canPayLiabilityByHandFrom('loan', { type: 'goal', goalArchivedAt: '2026-01-01' })).toBe(
-      false,
-    );
+    expect(canPayLiabilityByHandFrom({ type: 'goal', goalArchivedAt: '2026-01-01' })).toBe(false);
   });
 
   it('never offers an archived bank account or card', () => {
-    expect(canPayLiabilityByHandFrom('loan', { type: 'debit', archivedAt: '2026-01-01' })).toBe(
-      false,
-    );
-    expect(canPayLiabilityByHandFrom('loan', { type: 'credit', archivedAt: '2026-01-01' })).toBe(
-      false,
-    );
+    expect(canPayLiabilityByHandFrom({ type: 'debit', archivedAt: '2026-01-01' })).toBe(false);
+    expect(canPayLiabilityByHandFrom({ type: 'credit', archivedAt: '2026-01-01' })).toBe(false);
   });
 });
 

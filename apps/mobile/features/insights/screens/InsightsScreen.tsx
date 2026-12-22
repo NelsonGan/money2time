@@ -241,6 +241,7 @@ import {
   type SelectionFilterMode,
 } from '~/utils/selectionFilter';
 import { countsAsExpenseRow } from '~/utils/spending';
+import { monthCycleRangeLabel } from '~/utils/statementPeriods';
 import { compareText } from '~/utils/transactionSorting';
 
 import type { InsightsDrilldownPayload } from './InsightsDrilldownScreen';
@@ -2601,6 +2602,11 @@ export function InsightsScreen({
   // Budget is a month pager shown in place of the period pager, so the header
   // drives it through this handle.
   const [monthPagerLabel, setMonthPagerLabel] = useState('');
+  const [monthPagerRange, setMonthPagerRange] = useState<string | null>(null);
+  const handleMonthPagerLabelChange = useCallback((label: string, rangeLabel: string | null) => {
+    setMonthPagerLabel(label);
+    setMonthPagerRange(rangeLabel);
+  }, []);
   // Dims the header's arrow at the pager's first or last month.
   const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
     atStart: false,
@@ -4210,6 +4216,14 @@ export function InsightsScreen({
     () => periodLabel(displayPeriodPreset, headerPreviewRange, activeLocale),
     [activeLocale, displayPeriodPreset, headerPreviewRange],
   );
+  const activePeriodRange =
+    displayPeriodPreset === 'month'
+      ? monthCycleRangeLabel(
+          financialMonthKeyForDate(headerPreviewPeriodState.anchorDate, monthCycle),
+          monthCycle,
+          activeLocale,
+        )
+      : null;
 
   const renderValueNode = useCallback(
     (
@@ -6838,6 +6852,7 @@ export function InsightsScreen({
                       {isReviewView ? null : (
                         <InsightPeriodSwitcher
                           label={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
+                          rangeLabel={isMonthPagerView ? monthPagerRange : activePeriodRange}
                           onPrevious={
                             isMonthPagerView
                               ? () => monthPagerRef.current?.scrollToRelative(-1)
@@ -6966,7 +6981,7 @@ export function InsightsScreen({
                     onOpenBudgetEditor={onOpenPeriodBudgetEditor}
                     onCreateCustomBudget={onCreateCustomBudget}
                     onOpenDrilldown={onOpenDrilldown}
-                    onActiveMonthLabelChange={setMonthPagerLabel}
+                    onActiveMonthLabelChange={handleMonthPagerLabelChange}
                     onEdgesChange={handleMonthPagerEdgesChange}
                   />
                 </TransactionsKeptBy>

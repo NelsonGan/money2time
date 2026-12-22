@@ -1668,6 +1668,9 @@ const ko = {
     show_transaction_account: '거래에 계좌 표시',
     show_transaction_account_help:
       '각 거래의 출금 또는 입금 계좌를 표시합니다. 이체는 항상 오간 계좌를 표시합니다.',
+    show_transaction_person: '거래에 이름 표시',
+    show_transaction_person_help:
+      '공유 가계부에서 각 거래가 누구의 것인지 이름을 표시합니다. 아이콘의 사진은 항상 표시됩니다.',
     show_transaction_time: '거래에 시간 표시',
     show_transaction_time_help:
       '각 거래가 발생한 시간을 표시합니다. 날짜만 저장된 항목에는 시간이 표시되지 않습니다.',

@@ -460,7 +460,7 @@ const TransactionItemBody = memo(
       parts.filter((part): part is string => Boolean(part && part.trim().length > 0)).join(' · ');
 
     // In a shared ledger every row says whose it is: a photo on the icon and
-    // the first name on this line.
+    // the first name on this line (which Display can hide).
     const ledgerPeople = useOpenLedgerPeople();
     const person = ledgerPeople ? ledgerPeople.personFor(transaction.memberId) : null;
 
@@ -483,7 +483,10 @@ const TransactionItemBody = memo(
             : null;
     // Where it happened is not on the row: the entry and the map say it.
     const subtitlePrimary = person
-      ? joinSubtitleParts(subtitleBase, shortName(person.name))
+      ? joinSubtitleParts(
+          subtitleBase,
+          appSettings.showTransactionPerson ? shortName(person.name) : null,
+        )
       : billSide
         ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
           showDateInSubtitle
