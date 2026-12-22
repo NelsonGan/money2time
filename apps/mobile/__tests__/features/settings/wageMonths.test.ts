@@ -1,6 +1,7 @@
 import {
   hasHourlyRate,
   latestWageEntry,
+  rateChangePercent,
   sameWageConfig,
   wageConfigOf,
 } from '~/features/settings/lib/wageMonths';
@@ -61,5 +62,13 @@ describe('wageMonths', () => {
     expect(sameWageConfig(config, { ...config })).toBe(true);
     expect(sameWageConfig(config, { ...config, workdaysPerWeek: 4 })).toBe(false);
     expect(sameWageConfig(config, { ...config, wageType: 'yearly' })).toBe(false);
+  });
+
+  it('shows a change only against an earlier month, and only when it rounds to a percent', () => {
+    expect(rateChangePercent(22, 20)).toBe(10);
+    expect(rateChangePercent(18, 20)).toBe(-10);
+    expect(rateChangePercent(21.57, 21.64)).toBeNull();
+    expect(rateChangePercent(20, undefined)).toBeNull();
+    expect(rateChangePercent(20, 0)).toBeNull();
   });
 });

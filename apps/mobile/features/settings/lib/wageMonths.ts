@@ -1,5 +1,13 @@
-import type { MonthlyWageSettings, WageConfig } from '~/types';
+import { I18n } from '~/lib/i18n';
+import type { MonthlyWageSettings, WageConfig, WageType } from '~/types';
 import { computeHourlyRates, normalizeMoneyAmount, normalizeMonthKey } from '~/utils/formatters';
+
+/** The "/hr", "/mo" or "/yr" after a pay amount. */
+export const WAGE_SUFFIX_KEY: Record<WageType, string> = {
+  hourly: 'settings.hourly_suffix_hourly',
+  monthly: 'settings.hourly_suffix_monthly',
+  yearly: 'settings.hourly_suffix_yearly',
+};
 
 /** "March 2026" for `2026-03`, or the key itself when it is not a month. */
 export function formatMonthLabel(monthKey: string, locale: string): string {
@@ -60,4 +68,18 @@ export function latestWageEntry(history: MonthlyWageSettings[]): MonthlyWageSett
     (latest, item) => (!latest || item.month > latest.month ? item : latest),
     undefined,
   );
+}
+
+/** "37.5h", to two decimals at most. */
+export function formatHours(hours: number): string {
+  return `${Math.round(hours * 100) / 100}${I18n.t('common.hour_unit')}`;
+}
+
+/**
+ * The whole-percent change of an hourly value from the month before it, or null
+ * when there is nothing to show: no month before, or a change under half a percent.
+ */
+export function rateChangePercent(rate: number, previousRate: number | undefined): number | null {
+  if (!previousRate || previousRate <= 0) return null;
+  return Math.round(((rate - previousRate) / previousRate) * 100) || null;
 }

@@ -93,7 +93,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Read your true hourly rate",
-        "The big number at the top is what you actually earn per hour. Show as reads it per week, month, or year instead, and the timeline below tracks how it has moved month to month."
+        "The big number at the top is what you actually earn per hour. Under it is the same income per week, month, and year, then the pay and hours it comes from. Tap any of them to change it."
       ],
       [
         "Enter what you earn",
@@ -283,11 +283,11 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Add the month it changed",
-        "The timeline holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year’s pay."
+        "History holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year’s pay."
       ],
       [
         "Enter the new figure",
-        "One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and the timeline shows the jump."
+        "One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and History shows the jump."
       ]
     ]
   },
