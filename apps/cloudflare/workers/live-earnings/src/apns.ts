@@ -32,6 +32,12 @@ const HOST: Record<ApnsEnvironment, string> = {
 
 const TOKEN_TTL_MS = 50 * 60 * 1000;
 
+/**
+ * How long Apple has to answer one push. The pushes of a tick are awaited
+ * together, so without a limit one hung connection holds up every card.
+ */
+export const APNS_TIMEOUT_MS = 10_000;
+
 let cachedToken: { jwt: string; issuedAt: number; keyId: string } | null = null;
 
 function base64Url(bytes: Uint8Array): string {
@@ -139,7 +145,7 @@ export interface ApnsPushResult {
 }
 
 /**
- * The result of a push Apple never answered (a dropped connection, DNS). It is
+ * The result of a push Apple never answered (dropped connection, timeout). It is
  * returned, not thrown: the pushes of a tick go out together, and one that
  * threw would end the window for every other card.
  */
@@ -208,6 +214,7 @@ export async function pushLiveActivity(args: {
         'content-type': 'application/json',
       },
       body: JSON.stringify({ aps }),
+      signal: AbortSignal.timeout(APNS_TIMEOUT_MS),
     });
   } catch (error) {
     return unanswered(error);
@@ -336,6 +343,7 @@ export async function startLiveActivity(args: {
         'content-type': 'application/json',
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(APNS_TIMEOUT_MS),
     });
   } catch (error) {
     return unanswered(error);

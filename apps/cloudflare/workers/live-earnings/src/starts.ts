@@ -43,6 +43,13 @@ export const MAX_STARTS_PER_WINDOW = 500;
 export const START_CONCURRENCY = 25;
 
 /**
+ * When to stop starting new chunks. The push window waits for this pass, so a
+ * slow Apple must not freeze the cards already running, nor let the pass run
+ * into the next minute's and start a shift twice.
+ */
+export const START_PASS_BUDGET_MS = 15_000;
+
+/**
  * How long a schedule survives without the app confirming it.
  *
  * The app re-registers on every foreground, so a row that has gone quiet for
@@ -126,6 +133,11 @@ export async function runScheduledStarts(deps: StartsPassDeps): Promise<void> {
   // window that follows. Chunked rather than all at once for the same reason
   // the window has a budget - a Worker invocation is capped on subrequests.
   for (let index = 0; index < due.length; index += START_CONCURRENCY) {
+    if (now() - at > START_PASS_BUDGET_MS) {
+      // Left armed, so the next minute's pass picks them up.
+      console.warn(`live-earnings: starts ran long; ${due.length - index} still due`);
+      break;
+    }
     await prepareProviderToken(credentials, at);
     await Promise.all(
       due

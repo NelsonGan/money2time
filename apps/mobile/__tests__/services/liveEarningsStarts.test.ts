@@ -11,6 +11,7 @@ import {
   type ScheduleRow,
   START_CONCURRENCY,
   START_GRACE_MS,
+  START_PASS_BUDGET_MS,
 } from '../../../cloudflare/workers/live-earnings/src/starts';
 
 /**
@@ -308,6 +309,30 @@ describe('scheduled start pass', () => {
     // The failed one stays due, so the next minute retries it.
     expect(rearmed).toHaveLength(START_CONCURRENCY);
     expect(rearmed).not.toContain('token-0');
+    warn.mockRestore();
+  });
+
+  it('stops a slow pass in time for the running cards, leaving the rest due', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const rows = Array.from({ length: START_CONCURRENCY * 2 }, (_, i) =>
+      scheduleRow({ push_to_start_token: `token-${i}` }),
+    );
+    const { store, statements } = fakeStore(rows);
+    const sent = stubApns();
+    // The first chunk alone outlasts the time the pass is given.
+    let clock = MONDAY_9AM_KL;
+    const answer = global.fetch;
+    global.fetch = jest.fn(async (...args: Parameters<typeof fetch>) => {
+      clock = MONDAY_9AM_KL + START_PASS_BUDGET_MS + 1;
+      return answer(...args);
+    }) as unknown as typeof fetch;
+    await runScheduledStarts({ store, credentials: credentials(), now: () => clock });
+
+    expect(sent).toHaveLength(START_CONCURRENCY);
+    expect(statements.filter((s) => s.sql.includes('UPDATE live_activity_schedules'))).toHaveLength(
+      START_CONCURRENCY,
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('still due'));
     warn.mockRestore();
   });
 
