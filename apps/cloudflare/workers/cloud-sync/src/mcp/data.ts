@@ -15,7 +15,9 @@ import { affectsAmounts, prepareAmounts } from './amounts';
 import {
   check,
   InputError,
+  naming,
   object,
+  recordOf,
   type Input,
   type Value,
   type Row,
@@ -23,6 +25,7 @@ import {
   type Plan,
   type Change,
 } from './input';
+import { refuseGroupEdits } from './groupRows';
 import { schema } from './schema.generated';
 
 type Statement = Parameters<GroupDb['transaction']>[0][number];
@@ -71,6 +74,10 @@ export async function readRows(db: GroupDb, input: Input) {
         )),
     'Unknown field in fields. Fields of ' + table + ': ' + Object.keys(fieldsOf(table)).join(', '),
   );
+  // A phone leaves out what was never set, so a field asked for by name says so:
+  // null, or what the phone takes it as.
+  const unset = (field: string, data: Row) =>
+    data[field] === undefined ? (fieldsOf(table)[field][2] ?? null) : data[field];
   // Only the requested columns, plus id so each row can still be addressed.
   const pick = fields && new Set<string>(['id', ...(fields as string[])]);
   let sql = 'SELECT row_id,data,rev FROM sync_rows WHERE table_name=? AND row_id>?';
@@ -87,8 +94,10 @@ export async function readRows(db: GroupDb, input: Input) {
         ': ' +
         Object.keys(fieldsOf(table)).join(', '),
     );
-    sql += ' AND json_extract(data,?) IS ?';
-    args.push('$.' + column, value);
+    // As it reads: a phone leaves out what was never set.
+    const fallback = fieldsOf(table)[column][2] ?? null;
+    sql += ' AND COALESCE(json_extract(data,?),?) IS ?';
+    args.push('$.' + column, fallback, value);
   }
   for (const [op, date] of [
     ['>=', fromDate],
@@ -111,7 +120,9 @@ export async function readRows(db: GroupDb, input: Input) {
     const data = visible(table, JSON.parse(String(row.data)));
     return {
       rev: row.rev,
-      data: pick ? Object.fromEntries(Object.entries(data).filter(([k]) => pick.has(k))) : data,
+      data: pick
+        ? Object.fromEntries([...pick].filter((k) => k !== 'rev').map((k) => [k, unset(k, data)]))
+        : data,
     };
   });
   return { rows, next: page.length > limit ? page[limit - 1].row_id : null };
@@ -198,7 +209,7 @@ const guidance: Partial<Record<Table, string>> = {
   albums: `A trip. icon takes what a category icon does, and cover_photo_uri a picture from ${ADD_PICTURE} (use trip_cover).`,
   items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}.`,
   transactions:
-    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns.',
+    'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns. A bill with an album_group_id, and the payments of its shares, belong to a trip shared with others: the app writes their amount, date, note, category and shares from the trip, so change those in the trip in the app.',
   tax_claims:
     'To attach receipt files, call upload_receipts first, then set receipt_uri to the first path and extra_receipt_uris to a JSON array of the rest.',
   investment_holdings:
@@ -309,7 +320,21 @@ function validateValue(table: Table, field: string, value: unknown, columns: Fie
     );
 }
 
-function validateRow(table: Table, row: Row) {
+/**
+ * The phone can hold a negative amount (money taken back out of an income, say),
+ * or 0 (a bill paid back in full), so one it already holds can be corrected or kept.
+ */
+function validAmount(row: Row, before: Row | null) {
+  const amount = Number(row.amount);
+  if (amount > 0) return true;
+  return (
+    before !== null &&
+    before.type === row.type &&
+    (amount === before.amount || (amount < 0 && Number(before.amount) < 0))
+  );
+}
+
+function validateRow(table: Table, row: Row, before: Row | null) {
   if (table === 'settings') {
     if (row.first_day_of_month != null)
       check(
@@ -399,8 +424,8 @@ function validateRow(table: Table, row: Row) {
     check(row.source === 'manual' && Number(row.rate) > 0, 'Only positive manual rates sync');
   if (table === 'transactions' || table === 'recurring_rules') {
     check(
-      Number(row.amount) > 0 || (row.type === 'balance_adjustment' && table === 'transactions'),
-      'Invalid amount',
+      validAmount(row, before) || (row.type === 'balance_adjustment' && table === 'transactions'),
+      `Invalid amount ${row.amount}: use one above zero, and type for the direction (expense for money out, income for money in). Only an entry that already has a negative amount can keep one`,
     );
     check(
       !row.counts_as_income || (row.type === 'transfer' && !row.counts_as_expense),
@@ -416,7 +441,11 @@ function validateRow(table: Table, row: Row) {
         'Select two different accounts',
       );
     } else {
-      check(row.account_id, 'Select an account');
+      // A bill someone else paid is on no account until the user pays their share.
+      check(
+        row.account_id || (before && before.account_id == null && before.type === row.type),
+        'Select an account',
+      );
       check(
         row.from_account_id == null && row.to_account_id == null && row.to_amount == null,
         'Clear transfer fields for non-transfers',
@@ -443,7 +472,7 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
     'Propose between 1 and 20 changes',
   );
   const seen = new Set<string>();
-  const items = input.map((item) => {
+  const readItem = (item: unknown) => {
     check(
       object(item) &&
         Object.keys(item).every((k) => ['id', 'table', 'op', 'rev', 'values'].includes(k)),
@@ -469,14 +498,20 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
       check(!Object.keys(values).length, 'Unexpected values');
     if (op === 'update') check(Object.keys(values).length, 'Supply changed fields');
     return { op, table, id, values, rev };
-  });
+  };
+  const items = input.map((item, index) =>
+    naming(
+      `Change ${index + 1}${object(item) && typeof item.id === 'string' ? ` (${String(item.table)} ${item.id})` : ''}`,
+      () => readItem(item),
+    ),
+  );
   const current = await db.queryAll(
     items.map(({ table, id }) => ({
       sql: 'SELECT data,rev FROM sync_rows WHERE table_name=? AND row_id=?',
       args: [table, id],
     })),
   );
-  const changes = items.map(({ op, table, id, values, rev }, index) => {
+  const readChange = ({ op, table, id, values, rev }: (typeof items)[number], index: number) => {
     const existing = current[index][0];
     check((existing?.rev ?? null) === rev, 'Stale revision. Read again.');
     const before: Row | null = existing ? JSON.parse(String(existing.data)) : null;
@@ -538,7 +573,7 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
             check(Object.hasOwn(values, field), 'Convert ' + field + ' to the new currency');
         }
       }
-      validateRow(table, after);
+      validateRow(table, after, before);
       // One that already follows an asset the list has since lost can still be edited.
       if (
         table === 'investment_holdings' &&
@@ -555,7 +590,9 @@ export async function plan(db: GroupDb, input: unknown): Promise<Plan> {
       }
     }
     return { table, id, op, rev, before, after };
-  });
+  };
+  const changes = items.map((item, index) => naming(recordOf(item), () => readChange(item, index)));
+  await refuseGroupEdits(db, changes, (change, run) => naming(recordOf(change), run));
   const { short } = await investmentHistory(db, changes);
   check(
     !short,
@@ -910,6 +947,13 @@ export async function apply(db: GroupDb, { changes, dependencies }: Plan) {
   // Its history can have changed on a phone since this was proposed.
   const { short, unchanged } = await investmentHistory(db, changes);
   if (short) return false;
+  // Nor may its bill have joined a shared trip, or been paid there, since.
+  try {
+    await refuseGroupEdits(db, changes, (_, run) => run());
+  } catch (error) {
+    if (error instanceof InputError) return false;
+    throw error;
+  }
   const now = Date.now(),
     stamp = new Date(now).toISOString();
   // Nor may it change between that check and this write.

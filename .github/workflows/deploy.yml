@@ -195,8 +195,9 @@ jobs:
   #
   # Both jobs run inside apps/mobile. They also read the Workers (jest, the
   # typecheck and ESLint's import rules follow the tests' imports into
-  # apps/cloudflare/workers/*/src), but never apps/web/ or apps/app-studio/,
-  # so a PR confined to those two has nothing to run here.
+  # apps/cloudflare/workers/*/src). Of apps/web/ jest reads a few files it checks
+  # the app against, and of apps/app-studio/ nothing, so a PR confined to those
+  # two runs nothing here.
   checks:
     name: Checks
     needs: changes
@@ -210,7 +211,8 @@ jobs:
         working-directory: apps/mobile
     steps:
       # Only what the checks read: the app, the Workers its tests import, the
-      # website's copy of the category keywords (syncCategoryKeywords.test.ts),
+      # website's code two of them check against (syncCategoryKeywords.test.ts and
+      # mcpBalances.test.ts),
       # the agent skills (.claude/ and its generated .agents/ copy, which
       # agentInstructions.test.ts checks), and .github/ plus the root files
       # (README.md and the other docs prettier and the analytics test read,
@@ -226,7 +228,7 @@ jobs:
             .github
             apps/cloudflare
             apps/mobile
-            apps/web/src/lib/album/keywords
+            apps/web/src/lib
             patches
 
       - name: Set up dependencies
