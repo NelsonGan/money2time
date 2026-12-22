@@ -9,7 +9,8 @@ import { formatAmount } from '~/utils/formatters';
  * hours it is brought to that first, and one with no rate stays money.
  */
 export function useInvestmentMoney(): {
-  money: (amount: number, currency: string, showSign?: boolean) => string;
+  /** `compact` is short, for a chart: RM64.6K. */
+  money: (amount: number, currency: string, showSign?: boolean, compact?: boolean) => string;
   /** Amounts read as hours, where the same worth in two currencies is the same. */
   inHours: boolean;
 } {
@@ -17,15 +18,15 @@ export function useInvestmentMoney(): {
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
   const inHours = settings.displayMode === 'time' && trueHourlyRate > 0;
   const money = useCallback(
-    (amount: number, currency: string, showSign = false) => {
+    (amount: number, currency: string, showSign = false, compact = false) => {
       const rate = inHours ? resolveRate(currency, settings.currencyCode, rateTable) : null;
       return rate === null
         ? formatAmount(
             amount,
             { ...settings, displayMode: 'money' },
-            { showSign, currencyCode: currency },
+            { showSign, compact, currencyCode: currency },
           )
-        : formatAmount(amount * rate, settings, { showSign, trueHourlyRate });
+        : formatAmount(amount * rate, settings, { showSign, compact, trueHourlyRate });
     },
     [inHours, rateTable, settings, trueHourlyRate],
   );

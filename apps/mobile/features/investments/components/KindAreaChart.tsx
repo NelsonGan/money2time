@@ -33,6 +33,7 @@ export function KindAreaChart({
   onSelect,
   onScrub,
   formatAxisValue,
+  accessibilityValue,
 }: {
   points: readonly InsightPoint[];
   /** From the bottom up. */
@@ -45,6 +46,8 @@ export function KindAreaChart({
   /** While a finger is dragging along it, the page must not scroll. */
   onScrub: (scrubbing: boolean) => void;
   formatAxisValue: (value: number) => string;
+  /** The day picked and what each kind was worth, read out. */
+  accessibilityValue: string;
 }) {
   const themeColors = useThemeColors();
   const plotWidth = Math.max(0, width - AXIS_WIDTH);
@@ -111,7 +114,19 @@ export function KindAreaChart({
   const labelStep = axisLabelStep([...labels], plotWidth);
   const guideX = bucketCenterX(selected, points.length, plotWidth);
   return (
-    <View style={{ width, height }} pointerEvents="box-only" {...responder.panHandlers}>
+    <View
+      style={{ width, height }}
+      pointerEvents="box-only"
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityValue={{ text: accessibilityValue }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={({ nativeEvent }) => {
+        const next = selected + (nativeEvent.actionName === 'increment' ? 1 : -1);
+        if (next >= 0 && next < points.length) onSelect(next);
+      }}
+      {...responder.panHandlers}
+    >
       <Svg width={plotWidth} height={height - LABELS_HEIGHT}>
         {scale.ticks.map((tick) => (
           <Line

@@ -2,6 +2,7 @@ import type { InvestmentAccountView } from '~/features/investments/hooks/useInve
 import {
   daysOf,
   firstOwned,
+  moveGains,
   payoutsOver,
   resultsOver,
   worthOnDays,
@@ -98,6 +99,54 @@ describe('investment insights', () => {
     expect(resultsOver([gold], { from: '2026-01-01', to: '2026-02-01' }, 'MYR', convert)).toEqual(
       [],
     );
+  });
+
+  it('counts what the first day brought, and free units sold', () => {
+    const paid = view('paid', 'stock', 'MYR', [
+      entry('buy', '2026-01-01', 1, 10),
+      entry('dividend', '2026-06-01', 0, 5),
+      entry('sell', '2026-06-01', 1, 12),
+    ]);
+    const june = { from: '2026-06-01', to: '2026-06-30' };
+    expect(resultsOver([paid], june, 'MYR', convert)).toMatchObject([
+      { worth: 0, made: 7, ratio: 0.7 },
+    ]);
+    expect(payoutsOver([paid], june, 'MYR', convert).total).toBe(5);
+    const free = view('free', 'stock', 'MYR', [
+      entry('buy', '2026-06-02', 1, 0),
+      entry('sell', '2026-06-05', 1, 20),
+    ]);
+    expect(resultsOver([free], june, 'MYR', convert)).toMatchObject([
+      { worth: 0, made: 20, ratio: null },
+    ]);
+  });
+
+  it('takes a move for neither a gain nor a loss', () => {
+    const move = (units: number) => ({ ...entry('move', '2026-06-10', units, 10), moveId: 'm' });
+    const left = view('left', 'stock', 'MYR', [
+      entry('buy', '2026-01-01', 2, 10),
+      entry('price', '2026-05-01', 0, 15),
+      move(-1),
+    ]);
+    const arrived = view('arrived', 'stock', 'MYR', [move(1), entry('price', '2026-06-11', 0, 18)]);
+    const june = { from: '2026-06-01', to: '2026-06-30' };
+    const gains = moveGains([left, arrived]);
+    expect([...gains]).toEqual([['m', 5]]);
+    expect(
+      resultsOver([left, arrived], june, 'MYR', convert, gains).map(({ holding, made, ratio }) => [
+        holding.id,
+        made,
+        ratio,
+      ]),
+    ).toEqual([
+      ['arrived', 3, 0.2],
+      ['left', 0, 0],
+    ]);
+    // Over all there is, the gain goes with the units, as on the total card.
+    const all = { from: '2026-01-01', to: '2026-06-30' };
+    expect(resultsOver([left, arrived], all, 'MYR', convert).map(({ made }) => made)).toEqual([
+      8, 5,
+    ]);
   });
 
   it('tells payouts by month, and by year when there are more', () => {

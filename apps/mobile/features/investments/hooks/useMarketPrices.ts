@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { followedAssets, withMarketPrices } from '~/features/investments/lib/autoPrice';
+import { useStableData } from '~/hooks/useStableData';
 import { marketPricesRepository } from '~/lib/repositories/marketPricesRepository';
 import {
   fillMissingDays,
@@ -30,7 +31,9 @@ export function useMarketPrices(
   /** Fetches them now (`force`), or if they are due. */
   refresh: (options?: { force?: boolean }) => Promise<void>;
 } {
-  const [prices, setPrices] = useState<MarketPrice[]>([]);
+  const [read, setPrices] = useState<MarketPrice[]>([]);
+  // Read again on every return to the app, though nothing may have changed.
+  const prices = useStableData(read);
   // As text, so a change to anything else about the holdings asks for nothing.
   const followedKey = useMemo(
     () => JSON.stringify(followedAssets(holdings, entries)),

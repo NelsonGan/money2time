@@ -14,8 +14,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { INVESTMENT_KINDS } from '~/types';
 import { withColorAlpha } from '~/utils/color';
-import { currencySymbolForCode } from '~/utils/currency';
-import { dateFromDayKeyLocal, formatCompactCurrency, formatShortDate } from '~/utils/formatters';
+import { dateFromDayKeyLocal, formatShortDate } from '~/utils/formatters';
 
 const HEIGHT = 240;
 /** Points this many days apart or more are told by month and year. */
@@ -89,8 +88,7 @@ export function WorthCard({
   const selected = at >= 0 ? at : points.length - 1;
   const shown = points[selected]!;
   const stacked = byKind && kinds.length > 1;
-  const compact = (amount: number) =>
-    formatCompactCurrency(amount, currencySymbolForCode(currency));
+  const compact = (amount: number) => money(amount, currency, false, true);
   return (
     <InsightCard
       title={String(I18n.t('investments.worth_over_time'))}
@@ -134,6 +132,12 @@ export function WorthCard({
             onSelect={(index) => setPicked(points[index]!.day)}
             onScrub={onScrub}
             formatAxisValue={compact}
+            accessibilityValue={`${buckets[selected]!.title}, ${kinds
+              .map(
+                (kind) =>
+                  `${I18n.t(`investments.kind.${kind}`)} ${money(shown.byKind[kind] ?? 0, currency)}`,
+              )
+              .join(', ')}`}
           />
         ) : (
           <TrendLineChart

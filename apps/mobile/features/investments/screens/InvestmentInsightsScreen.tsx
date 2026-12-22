@@ -23,6 +23,7 @@ import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMo
 import {
   daysOf,
   firstOwned,
+  moveGains,
   payoutsOver,
   type Period,
   resultsOver,
@@ -31,13 +32,8 @@ import {
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
-import { convert, currencySymbolForCode } from '~/utils/currency';
-import {
-  dateFromDayKeyLocal,
-  dayKeyFromDateLocal,
-  formatCompactCurrency,
-  normalizeMoneyAmount,
-} from '~/utils/formatters';
+import { convert } from '~/utils/currency';
+import { dateFromDayKeyLocal, dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 const RANGES = ['m3', 'm6', 'y1', 'all', 'custom'] as const;
 type Range = (typeof RANGES)[number];
@@ -86,7 +82,12 @@ export function InvestmentInsightsScreen({
     if (range === 'custom' && custom) return custom;
     const back = dateFromDayKeyLocal(today);
     if (range === 'y1') back.setDate(back.getDate() - YEAR_DAYS);
-    else if (range !== 'all') back.setMonth(back.getMonth() - (range === 'm3' ? 3 : 6));
+    else if (range !== 'all') {
+      const day = back.getDate();
+      back.setMonth(back.getMonth() - (range === 'm3' ? 3 : 6));
+      // May 31 less three months is the end of February, not early March.
+      if (back.getDate() !== day) back.setDate(0);
+    }
     return { from: range === 'all' && first ? first : dayKeyFromDateLocal(back), to: today };
   }, [custom, first, range, today]);
   // Before the first purchase there is nothing to draw.
@@ -102,8 +103,18 @@ export function InvestmentInsightsScreen({
     [currency, drawn, toCurrency, views],
   );
   const results = useMemo(
-    () => (drawn ? resultsOver(views, drawn, currency, toCurrency) : []),
-    [currency, drawn, toCurrency, views],
+    () =>
+      drawn
+        ? resultsOver(
+            views,
+            drawn,
+            currency,
+            toCurrency,
+            // Over all there is, it agrees with the total card.
+            drawn.from === first ? undefined : moveGains([...accounts.values()]),
+          )
+        : [],
+    [accounts, currency, drawn, first, toCurrency, views],
   );
   const payouts = useMemo(
     () => (drawn ? payoutsOver(views, drawn, currency, toCurrency) : { total: 0, bars: [] }),
@@ -111,8 +122,7 @@ export function InvestmentInsightsScreen({
   );
   const held = results.filter(({ worth }) => worth > 0);
 
-  const compact = (amount: number) =>
-    formatCompactCurrency(amount, currencySymbolForCode(currency));
+  const compact = (amount: number) => money(amount, currency, false, true);
   const made = normalizeMoneyAmount(results.reduce((sum, result) => sum + result.made, 0));
   const signed = (amount: number) => money(normalizeMoneyAmount(amount), currency, true);
 

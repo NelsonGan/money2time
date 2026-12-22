@@ -6,7 +6,7 @@ import type { InvestmentHolding, InvestmentKind } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import { addDaysToDayKey } from '~/utils/recurringRules';
 
-import { type ConvertAmount, holdingPosition } from './investmentMath';
+import { type ConvertAmount, holdingPosition, positionBefore } from './investmentMath';
 
 /** How many steps the chart takes from its first day to its last. */
 const STEPS = 12;
@@ -101,12 +101,36 @@ export interface HoldingResult {
   ratio: number | null;
 }
 
-/** How each holding did in a period, best first; ones not owned in it are left out. */
+/**
+ * What units had gained when they moved to another account, in their currency, by
+ * the move. The cost goes along, so in the account they left that gain is gone.
+ */
+export function moveGains(views: readonly InvestmentAccountView[]): ReadonlyMap<string, number> {
+  const gains = new Map<string, number>();
+  for (const { holdings } of views) {
+    for (const { holding, entries } of holdings) {
+      for (const entry of entries) {
+        if (entry.type !== 'move' || !entry.moveId || entry.quantity >= 0) continue;
+        const { price } = positionBefore(holding, entries, entry.date, entry);
+        gains.set(entry.moveId, -entry.quantity * (price - entry.price));
+      }
+    }
+  }
+  return gains;
+}
+
+/**
+ * How each holding did in a period, best first; ones that had no part in it are
+ * left out. With `moved`, a move is neither a gain nor a loss: each account has
+ * what the units made while they were there. Without, their gain goes with them,
+ * as it does on the total card.
+ */
 export function resultsOver(
   views: readonly InvestmentAccountView[],
   { from, to }: Period,
   currency: string,
   convert: ConvertAmount,
+  moved?: ReadonlyMap<string, number>,
 ): HoldingResult[] {
   return views
     .flatMap((view) =>
@@ -121,20 +145,20 @@ export function resultsOver(
         };
         // One first bought in the period is measured from its purchase.
         const owned = entries.some(({ date }) => date < from);
-        const start = owned ? madeBy(from) : { value: 0, made: 0 };
+        const start = owned ? madeBy(addDaysToDayKey(from, -1)) : { value: 0, made: 0 };
         const end = madeBy(to);
-        const putIn = entries.reduce(
-          (sum, { type, date, quantity, price, fee }) =>
-            date <= to &&
-            (owned ? date > from : true) &&
-            (type === 'buy' || (type === 'move' && quantity > 0))
-              ? sum + here(quantity * price + fee)
-              : sum,
-          0,
-        );
-        const made = normalizeMoneyAmount(end.made - start.made);
-        const base = start.value + putIn;
-        if (end.value <= 0 && base <= 0) return [];
+        let made = end.made - start.made;
+        let base = start.value;
+        for (const { type, date, quantity, price, fee, moveId } of entries) {
+          if (date < from || date > to) continue;
+          if (type === 'buy') base += here(quantity * price + fee);
+          if (type !== 'move') continue;
+          const gained = here(moved?.get(moveId ?? '') ?? 0);
+          made += quantity < 0 ? gained : -gained;
+          if (quantity > 0) base += here(quantity * price) + gained;
+        }
+        made = normalizeMoneyAmount(made);
+        if (end.value <= 0 && base <= 0 && made === 0) return [];
         return [{ holding, worth: end.value, made, ratio: base > 0 ? made / base : null }];
       }),
     )
