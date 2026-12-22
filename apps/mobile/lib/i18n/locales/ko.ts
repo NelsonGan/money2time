@@ -2460,6 +2460,7 @@ const ko = {
     archive_action: '계좌 보관',
     archive_hint:
       '계좌 목록과 계좌 선택에서 숨깁니다. 거래는 유지되고 반복 거래는 일시 중지됩니다.',
+    hide_totals: '합계 숨기기',
     hide_net_assets: '순자산 숨기기',
     show_net_assets: '순자산 보기',
     show_balances: '잔액 표시',

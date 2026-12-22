@@ -2517,6 +2517,7 @@ const fil = {
     archive_action: 'I-archive ang account',
     archive_hint:
       'Itinatago ito sa iyong mga account at pagpili ng account. Nananatili ang mga transaksyon nito, at naka-pause ang mga paulit-ulit na entry nito.',
+    hide_totals: 'Itago ang mga kabuuan',
     hide_net_assets: 'Itago ang net assets',
     show_net_assets: 'Ipakita ang net assets',
     show_balances: 'Ipakita ang mga balanse',

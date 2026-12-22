@@ -27,7 +27,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { AssetsHeader, balancesEye } from '~/features/items/components/AssetsHeader';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -36,6 +36,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { ItemWithStats, UserSettings } from '~/types';
 import { cn } from '~/utils';
+import { amountMaskOf } from '~/utils/amountMask';
 import { withColorAlpha } from '~/utils/color';
 import { convert } from '~/utils/currency';
 import {
@@ -252,9 +253,9 @@ export function ItemsScreen({
   embedded = false,
   safeAreaEdges = ['top'],
 }: ItemsScreenProps) {
-  const { items, settings, rateTable, reorderItems, toggleHideAccountBalances } = useApp();
-  // The saved eye, shared with the other assets pages.
-  const hidden = settings.hideAccountBalances;
+  const { items, settings, rateTable, reorderItems } = useApp();
+  const mask = amountMaskOf(settings);
+  const hideTotals = mask !== 'none';
   const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
@@ -294,7 +295,7 @@ export function ItemsScreen({
   }, [items, rateTable, settings.currencyCode]);
 
   const showTime = settings.displayMode === 'time' && summary.hasWage;
-  const dailyCost = hidden
+  const dailyCost = hideTotals
     ? MASKED_VALUE
     : showTime
       ? formatHours(summary.dailyWork, settings)
@@ -303,7 +304,7 @@ export function ItemsScreen({
     <AssetsHeader
       label={String(I18n.t('items.summary_total_value'))}
       value={
-        hidden ? MASKED_VALUE : formatMoney(summary.totalValue, settings.currencyCode, settings)
+        hideTotals ? MASKED_VALUE : formatMoney(summary.totalValue, settings.currencyCode, settings)
       }
       stats={[
         {
@@ -312,7 +313,6 @@ export function ItemsScreen({
         },
         { icon: Package, text: `${I18n.t('items.summary_counts')} ${items.length}` },
       ]}
-      {...balancesEye(hidden, toggleHideAccountBalances)}
     />
   );
 
@@ -376,7 +376,7 @@ export function ItemsScreen({
                   key={item.id}
                   item={item}
                   settings={settings}
-                  hidden={hidden}
+                  hidden={mask === 'all'}
                   themeColors={themeColors}
                   width={cardWidth}
                   onPress={() => onOpenItem(item.id)}

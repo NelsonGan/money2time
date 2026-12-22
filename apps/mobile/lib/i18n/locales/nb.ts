@@ -2490,6 +2490,7 @@ const nb = {
     archive_action: 'Arkiver konto',
     archive_hint:
       'Skjuler den fra kontoene og kontovelgerne. Transaksjonene beholdes, og de faste postene settes på pause.',
+    hide_totals: 'Skjul totaler',
     hide_net_assets: 'Skjul nettoformue',
     show_net_assets: 'Vis nettoformue',
     show_balances: 'Vis saldoer',

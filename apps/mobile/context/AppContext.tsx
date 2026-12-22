@@ -404,6 +404,7 @@ import {
   type WeekStartsOn,
 } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { nextAmountMask } from '~/utils/amountMask';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import {
   buildRateTable,
@@ -1150,10 +1151,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   updateWageConfigForMonth: (month: string, config: WageConfig) => void;
   deleteWageConfigForMonth: (month: string) => void;
   toggleDisplayMode: () => void;
-  /** Flip the assets-page eye (settings.hideAccountBalances), from the stored value. */
-  toggleHideAccountBalances: () => void;
-  /** Flip the Net Assets card's own eye (settings.hideNetAssets), from the stored value. */
-  toggleHideNetAssets: () => void;
+  /** Move the assets pages' eye one step: hide the totals, hide every amount, show all. */
+  cycleAmountMask: () => void;
   canUseTimeDisplayMode: boolean;
 
   getAccountById: (id: string) => Account | undefined;
@@ -8463,22 +8462,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   // Reads the stored value, not the rendered one, so two quick taps on the eye
-  // flip it twice instead of writing the same value twice.
-  const toggleHideAccountBalances = useCallback(() => {
-    const next = !settingsRepository.get().hideAccountBalances;
+  // move it two steps instead of writing the same one twice.
+  const cycleAmountMask = useCallback(() => {
+    const next = nextAmountMask(settingsRepository.get());
     runMutation(
       () => {
-        settingsRepository.updateSettings({ hideAccountBalances: next });
-      },
-      { refresh: refreshSettings },
-    );
-  }, [refreshSettings, runMutation]);
-
-  const toggleHideNetAssets = useCallback(() => {
-    const next = !settingsRepository.get().hideNetAssets;
-    runMutation(
-      () => {
-        settingsRepository.updateSettings({ hideNetAssets: next });
+        settingsRepository.updateSettings(next);
       },
       { refresh: refreshSettings },
     );
@@ -9717,8 +9706,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             updateWageConfigForMonth,
             deleteWageConfigForMonth,
             toggleDisplayMode,
-            toggleHideAccountBalances,
-            toggleHideNetAssets,
+            cycleAmountMask,
             canUseTimeDisplayMode,
             getAccountById,
             getCategoryById,
@@ -9899,8 +9887,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateWageConfigForMonth,
       deleteWageConfigForMonth,
       toggleDisplayMode,
-      toggleHideAccountBalances,
-      toggleHideNetAssets,
+      cycleAmountMask,
       canUseTimeDisplayMode,
       getAccountById,
       getCategoryById,

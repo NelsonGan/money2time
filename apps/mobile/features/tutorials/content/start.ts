@@ -99,7 +99,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-2',
         title: 'Accounts holds your money',
-        body: 'Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your balances when someone is looking over your shoulder.',
+        body: 'Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder.',
       },
       {
         image: 'find-your-way-around-3',

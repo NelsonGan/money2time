@@ -2475,6 +2475,7 @@ const ja = {
     hide_archived_action: 'アーカイブを隠す',
     archive_action: '口座をアーカイブ',
     archive_hint: '口座一覧と口座の選択から隠します。取引は残り、定期取引は一時停止されます。',
+    hide_totals: '合計を非表示',
     hide_net_assets: '純資産を隠す',
     show_net_assets: '純資産を表示',
     show_balances: '残高を表示',

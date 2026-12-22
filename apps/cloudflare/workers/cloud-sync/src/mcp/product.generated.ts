@@ -135,7 +135,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Accounts holds your money",
-        "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your balances when someone is looking over your shoulder."
+        "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder."
       ],
       [
         "Insights explains it",
@@ -677,7 +677,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "See where you stand",
-        "The Accounts tab totals everything you own and everything you owe into one net figure. The eye under it hides your balances."
+        "The Accounts tab totals everything you own and everything you owe into one net figure. Tap the eye once to hide that figure, twice to hide every amount."
       ],
       [
         "Open Accounts in Settings",

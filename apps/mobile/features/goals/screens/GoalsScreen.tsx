@@ -15,11 +15,12 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { GoalCard } from '~/features/goals/components/GoalCard';
 import { useGoals } from '~/features/goals/useGoals';
-import { AssetsHeader, balancesEye, useAssetsPane } from '~/features/items/components/AssetsHeader';
+import { AssetsHeader, useAssetsPane } from '~/features/items/components/AssetsHeader';
 import { useProGate } from '~/hooks/useProGate';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { amountMaskOf } from '~/utils/amountMask';
 import { formatAmount } from '~/utils/formatters';
 
 const GOAL_CARD_GAP = 10;
@@ -36,9 +37,9 @@ interface GoalsScreenProps {
  * EmptyState when there is nothing yet — so switching sub-tabs lines up.
  */
 export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
-  const { settings, currentMonthWage, convertToReporting, toggleHideAccountBalances } = useApp();
-  // The saved eye, shared with the other assets pages.
-  const hideBalances = settings.hideAccountBalances;
+  const { settings, currentMonthWage, convertToReporting } = useApp();
+  const mask = amountMaskOf(settings);
+  const hideBalances = mask === 'all';
   const inAssetsTab = useAssetsPane() !== null;
   const { active, archived } = useGoals();
   const { checkLimit } = useProGate();
@@ -71,23 +72,23 @@ export function GoalsScreen({ onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) 
     onOpenGoalEditor();
   };
 
-  const totalSavedLabel = hideBalances
-    ? MASKED_VALUE
-    : formatAmount(totalSaved, settings, {
-        trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-      });
+  const totalSavedLabel =
+    mask !== 'none'
+      ? MASKED_VALUE
+      : formatAmount(totalSaved, settings, {
+          trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
+        });
 
   const count = (label: string, value: number) => `${label} ${value}`;
   const header = (
     <AssetsHeader
       label={String(I18n.t('goals.summary_total_saved'))}
       value={totalSavedLabel}
-      timeValue={settings.displayMode === 'time' && !hideBalances}
+      timeValue={settings.displayMode === 'time' && mask === 'none'}
       stats={[
         { icon: Target, text: count(String(I18n.t('goals.summary_active')), active.length) },
         { icon: CircleCheck, text: count(String(I18n.t('goals.pace_achieved')), achievedCount) },
       ]}
-      {...balancesEye(hideBalances, toggleHideAccountBalances)}
     />
   );
 

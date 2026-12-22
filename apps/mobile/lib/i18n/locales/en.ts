@@ -2457,6 +2457,7 @@ const en = {
     archive_action: 'Archive account',
     archive_hint:
       'Hides it from your accounts and account pickers. Its transactions are kept, and its recurring entries are paused.',
+    hide_totals: 'Hide totals',
     hide_net_assets: 'Hide net assets',
     show_net_assets: 'Show net assets',
     show_balances: 'Show balances',

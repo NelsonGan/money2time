@@ -2389,6 +2389,7 @@ const zhHant = {
     hide_archived_action: '隱藏已封存',
     archive_action: '封存帳戶',
     archive_hint: '將它從帳戶列表和帳戶選擇中隱藏。交易會保留，定期記錄會暫停。',
+    hide_totals: '隱藏總額',
     hide_net_assets: '隱藏淨資產',
     show_net_assets: '顯示淨資產',
     show_balances: '顯示餘額',

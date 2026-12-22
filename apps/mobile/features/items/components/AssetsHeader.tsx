@@ -1,15 +1,17 @@
-import { ChevronRight, Clock, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, Clock, Eye, EyeClosed, EyeOff, type LucideIcon } from 'lucide-react-native';
 import React, { createContext, useContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { Text } from '~/components/ui';
+import { useApp } from '~/context/AppContext';
 import { headlineFontSize } from '~/features/items/lib/headlineFontSize';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { type AmountMask, amountMaskOf } from '~/utils/amountMask';
 
 /** What the assets tab puts around a page's figure: its buttons and the tabs. */
 export interface AssetsPaneChrome {
@@ -35,6 +37,13 @@ export interface AssetsHeaderStat {
   accessibilityLabel?: string;
 }
 
+/** The eye in each state, and what the next tap on it does. */
+const EYE: Record<AmountMask, { icon: LucideIcon; action: string }> = {
+  none: { icon: Eye, action: 'accounts.hide_totals' },
+  totals: { icon: EyeClosed, action: 'accounts.hide_balances' },
+  all: { icon: EyeOff, action: 'accounts.show_balances' },
+};
+
 const SIDE_WIDTH = 40;
 const SIDE_GAP = 10;
 const PAGE_PADDING = 20;
@@ -50,12 +59,7 @@ export function AssetsHeader({
   negative = false,
   timeValue = false,
   onPress,
-  onLongPress,
-  longPressLabel,
   stats,
-  hidden,
-  onToggleHidden,
-  toggleLabel,
 }: {
   label: string;
   value: string;
@@ -63,15 +67,10 @@ export function AssetsHeader({
   /** The figure is hours of work, so a clock goes in front of it. */
   timeValue?: boolean;
   onPress?: () => void;
-  onLongPress?: () => void;
-  /** Names the long press for screen readers. */
-  longPressLabel?: string;
   stats: readonly AssetsHeaderStat[];
-  hidden: boolean;
-  onToggleHidden: () => void;
-  toggleLabel: string;
 }) {
   const chrome = useAssetsPane();
+  const { settings, cycleAmountMask } = useApp();
   const themeColors = useThemeColors();
   const { width: frameWidth, onFold = false } = useContentFrame();
   const { maxWidth } = useWideTabColumns();
@@ -90,7 +89,7 @@ export function AssetsHeader({
     error: themeColors.error,
     muted: themeColors.textMuted,
   };
-  const ToggleIcon = hidden ? EyeOff : Eye;
+  const { icon: EyeIcon, action } = EYE[amountMaskOf(settings)];
 
   const figure = (
     <View style={split ? styles.half : null}>
@@ -105,23 +104,9 @@ export function AssetsHeader({
                 }
               : undefined
           }
-          onLongPress={
-            onLongPress
-              ? () => {
-                  void triggerHaptic('medium');
-                  onLongPress();
-                }
-              : undefined
-          }
-          disabled={!onPress && !onLongPress}
+          disabled={!onPress}
           accessibilityRole={onPress ? 'button' : undefined}
           accessibilityLabel={`${label}, ${value}`}
-          accessibilityActions={
-            onLongPress ? [{ name: 'longpress', label: longPressLabel }] : undefined
-          }
-          onAccessibilityAction={({ nativeEvent }) => {
-            if (nativeEvent.actionName === 'longpress') onLongPress?.();
-          }}
           className="min-w-0 flex-1 items-center active:opacity-70"
         >
           <View className="flex-row items-center gap-1">
@@ -166,16 +151,16 @@ export function AssetsHeader({
         <Pressable
           onPress={() => {
             void triggerHaptic('selection');
-            onToggleHidden();
+            cycleAmountMask();
           }}
           // The glyph is small; the area a thumb gets is not.
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 16 }}
           accessibilityRole="button"
-          accessibilityLabel={toggleLabel}
+          accessibilityLabel={I18n.t(action)}
           style={styles.eye}
           className="active:opacity-60"
         >
-          <ToggleIcon size={17} color={themeColors.textMuted} strokeWidth={2.2} />
+          <EyeIcon size={17} color={themeColors.textMuted} strokeWidth={2.2} />
         </Pressable>
       </View>
     </View>
@@ -191,15 +176,6 @@ export function AssetsHeader({
       </TabletContentContainer>
     </View>
   );
-}
-
-/** Props for the eye that masks every balance, shared by the assets pages. */
-export function balancesEye(hidden: boolean, onToggleHidden: () => void) {
-  return {
-    hidden,
-    onToggleHidden,
-    toggleLabel: String(I18n.t(hidden ? 'accounts.show_balances' : 'accounts.hide_balances')),
-  };
 }
 
 const styles = StyleSheet.create({

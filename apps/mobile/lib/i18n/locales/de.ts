@@ -2521,6 +2521,7 @@ const de = {
     archive_action: 'Konto archivieren',
     archive_hint:
       'Blendet es in deinen Konten und der Kontoauswahl aus. Seine Buchungen bleiben, und seine wiederkehrenden Buchungen werden pausiert.',
+    hide_totals: 'Summen ausblenden',
     hide_net_assets: 'Nettovermögen ausblenden',
     show_net_assets: 'Nettovermögen anzeigen',
     show_balances: 'Salden anzeigen',

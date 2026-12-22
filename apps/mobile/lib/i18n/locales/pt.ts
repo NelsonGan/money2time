@@ -2499,6 +2499,7 @@ const pt = {
     archive_action: 'Arquivar conta',
     archive_hint:
       'Oculta-a das suas contas e dos seletores de conta. As transações são mantidas e os lançamentos recorrentes são pausados.',
+    hide_totals: 'Ocultar totais',
     hide_net_assets: 'Ocultar patrimônio líquido',
     show_net_assets: 'Mostrar patrimônio líquido',
     show_balances: 'Mostrar saldos',

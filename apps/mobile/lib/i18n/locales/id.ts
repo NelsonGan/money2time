@@ -2501,6 +2501,7 @@ const id = {
     archive_action: 'Arsipkan akun',
     archive_hint:
       'Menyembunyikannya dari akun dan pemilih akun. Transaksinya tetap tersimpan, dan transaksi berulangnya dijeda.',
+    hide_totals: 'Sembunyikan total',
     hide_net_assets: 'Sembunyikan aset bersih',
     show_net_assets: 'Tampilkan aset bersih',
     show_balances: 'Tampilkan saldo',

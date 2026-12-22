@@ -74,7 +74,7 @@ import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMo
 import { formatGain } from '~/features/investments/lib/investmentFormat';
 import { overviewOf } from '~/features/investments/lib/investmentOverview';
 import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
-import { AssetsHeader, balancesEye } from '~/features/items/components/AssetsHeader';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -150,6 +150,7 @@ import {
 import { cn } from '~/utils';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { flowTypeForBalanceDelta, isLiabilityAccountType } from '~/utils/accountBalances';
+import { amountMaskOf } from '~/utils/amountMask';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
 import { convert, currencyNameForCode, currencySymbolForCode } from '~/utils/currency';
@@ -3498,9 +3499,7 @@ export function AccountsScreen({
     reorderAccounts,
     reorderAccountGroups,
     renameAccountGroup,
-    toggleHideAccountBalances,
     rateTable,
-    toggleHideNetAssets,
     updateTransactionsBulk,
   } = useApp();
   const monthCycle = monthCycleOf(settings);
@@ -3554,9 +3553,8 @@ export function AccountsScreen({
   // The overview follows the saved eye, shared with the assets page. An
   // account's detail has no eye and always shows its numbers.
   const hideAccountBalances = settings.hideAccountBalances && !selectedAccount;
-  // Holding the Net Assets figure masks just its totals; the eye masks
-  // everything, those included.
-  const hideNetAssetsOnly = settings.hideNetAssets && !hideAccountBalances;
+  // The eye's first step masks just the figures at the top of the page.
+  const hideTotals = amountMaskOf(settings) !== 'none';
   const edgeSwipeBackHandler = useCallback(() => {
     if (addTransactionAccountId) {
       setAddTransactionAccountId(null);
@@ -4775,30 +4773,27 @@ export function AccountsScreen({
     />
   );
 
-  const netAssetsToggleLabel = String(
-    I18n.t(hideNetAssetsOnly ? 'accounts.show_net_assets' : 'accounts.hide_net_assets'),
-  );
   const summaryValue = (amount: number) =>
-    hideNetAssetsOnly ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount);
+    hideTotals ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount);
   const { gain, gainRatio } = investmentsOverview;
   const overviewHeader = investmentsOnly ? (
     <AssetsHeader
       label={String(I18n.t('investments.total_value'))}
       value={
-        hideAccountBalances
+        hideTotals
           ? MASKED_BALANCE_VALUE
           : investmentMoney.money(investmentsOverview.balance, investmentsOverview.currency)
       }
-      timeValue={investmentMoney.inHours && !hideAccountBalances}
+      timeValue={investmentMoney.inHours && !hideTotals}
       // With nothing bought yet there is nothing to look into.
       onPress={
         investmentsOverview.slices.some(({ kind }) => kind !== 'cash')
           ? onOpenInvestmentInsights
           : undefined
       }
-      // Hidden balances hide whether they are up or down, too.
+      // Hidden totals hide whether they are up or down, too.
       stats={
-        hideAccountBalances || (gain === 0 && gainRatio === null)
+        hideTotals || (gain === 0 && gainRatio === null)
           ? []
           : [
               {
@@ -4811,18 +4806,14 @@ export function AccountsScreen({
               },
             ]
       }
-      {...balancesEye(hideAccountBalances, toggleHideAccountBalances)}
     />
   ) : (
     <AssetsHeader
       label={String(I18n.t('accounts.net_assets'))}
       value={summaryValue(total)}
-      negative={total < 0}
-      timeValue={settings.displayMode === 'time' && !hideAccountBalances && !hideNetAssetsOnly}
+      negative={total < 0 && !hideTotals}
+      timeValue={settings.displayMode === 'time' && !hideTotals}
       onPress={onOpenNetAssetsInsight}
-      // Holding the figure masks just these totals, not the cards below.
-      onLongPress={hideAccountBalances ? undefined : toggleHideNetAssets}
-      longPressLabel={netAssetsToggleLabel}
       stats={[
         {
           icon: ArrowUpRight,
@@ -4837,10 +4828,6 @@ export function AccountsScreen({
           accessibilityLabel: `${I18n.t('accounts.debt')}, ${summaryValue(debtTotal)}`,
         },
       ]}
-      // While only the totals are masked, the eye brings those back.
-      {...(hideNetAssetsOnly
-        ? { hidden: true, onToggleHidden: toggleHideNetAssets, toggleLabel: netAssetsToggleLabel }
-        : balancesEye(hideAccountBalances, toggleHideAccountBalances))}
     />
   );
 
