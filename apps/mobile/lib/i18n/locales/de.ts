@@ -188,6 +188,29 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Anlagen, Tags und mehr',
+      investments: {
+        title: 'Behalte deine Anlagen im Blick',
+        body: 'Füge Aktien, Krypto, Gold, Fonds und Altersvorsorge hinzu, und sie zählen zum Nettovermögen. Beliebte Anlagen folgen dem Marktpreis von selbst. Gewinne, Dividenden und Diagramme siehst du im neuen Tab Anlagen.',
+      },
+      tags: {
+        title: 'Gib deinen Buchungen Tags',
+        body: 'Schreib einen Tag wie #reisen in eine Buchung oder tippe auf einen Vorschlag. Buchungen mit Tags findest du über die Suche im Kalender oder auf der Seite Tags in den Einstellungen.',
+      },
+      bankDesigns: {
+        title: 'Ein Kartendesign für deine Bank',
+        body: 'Jedes integrierte Bank- und Wallet-Logo hat jetzt vier kostenlose Designs in seinen eigenen Farben. Bearbeite ein Konto und tippe auf Kartendesign, um eins auszuwählen.',
+      },
+      billReminders: {
+        title: 'Kartenerinnerungen, wie du willst',
+        body: 'Wähle die Tage vor der Rechnung und die genaue Uhrzeit, für alle Karten oder für jede einzeln. Standard sind jetzt 3 Tage und 1 Tag vorher. Du findest Kartenrechnung fällig unter Einstellungen › Benachrichtigungen.',
+      },
+      loansAhead: {
+        title: 'Kredit im Voraus bezahlt?',
+        body: 'Zusätzliche Zahlungen decken jetzt deine nächsten Raten. Der Kredit zeigt, bis wann du bezahlt hast, statt überfällig zu sein, auf einer übersichtlicheren Karte.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'KI-Assistenten, Belege und mehr',
       mcp: {
@@ -605,6 +628,8 @@ const de = {
       open_display_settings: 'Anzeige öffnen',
       open_mcp: 'MCP einrichten',
       open_receipts: 'Belege öffnen',
+      open_investments: 'Anlagen öffnen',
+      open_notifications: 'Benachrichtigungen öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',

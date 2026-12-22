@@ -3944,6 +3944,10 @@ function AppContent() {
           requestOpenTab('settings');
           requestOpenSettingsScreen('Receipts');
         }}
+        onOpenNotifications={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('Notifications');
+        }}
       />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}

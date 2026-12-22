@@ -159,6 +159,29 @@ const zh = {
     },
   },
   news: {
+    investments_tags_cards_loans: {
+      title: '投资、标签等新功能',
+      investments: {
+        title: '记录你的投资',
+        body: '添加股票、加密货币、黄金、基金和退休金，它们会计入“净资产”。热门品种会自动跟随市场价格。在新的“投资”标签页查看收益、股息和图表。',
+      },
+      tags: {
+        title: '给交易加标签',
+        body: '记账时输入 #旅行 这样的标签，或点击推荐的标签。在“日历”里搜索，或在“设置”的“标签”页面，就能找到带标签的交易。',
+      },
+      bankDesigns: {
+        title: '为你的银行选卡面',
+        body: '每个内置的银行和钱包标志现在都有四款免费卡面，采用它自己的配色。编辑账户并点击“卡面设计”即可选择。',
+      },
+      billReminders: {
+        title: '信用卡提醒，由你设定',
+        body: '选择还款日前几天、几点提醒，可以统一设置，也可以每张卡单独设置。默认改为提前 3 天和提前 1 天。在“设置”›“通知”中找到“信用卡还款日”。',
+      },
+      loansAhead: {
+        title: '贷款提前还了？',
+        body: '多还的钱现在会抵扣接下来的分期。贷款会显示已还至哪一天，而不是逾期，贷款卡片也更清晰。',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI 助手、收据等新功能',
       mcp: {
@@ -576,6 +599,8 @@ const zh = {
       open_display_settings: '打开显示设置',
       open_mcp: '设置 MCP',
       open_receipts: '打开收据',
+      open_investments: '打开投资',
+      open_notifications: '打开通知',
       open_share_earn: '免费获取 Pro',
       open_quick_entry_settings: '打开快速记账设置',
       open_auto_log: '设置自动化',

@@ -187,6 +187,29 @@ const es = {
       'Este tipo de cambio puede ser distinto al original. Las cuentas, los movimientos y los presupuestos conservarán sus importes y monedas.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Inversiones, etiquetas y más',
+      investments: {
+        title: 'Sigue tus inversiones',
+        body: 'Añade acciones, cripto, oro, fondos y ahorros para la jubilación, y contarán en Activos netos. Las más populares siguen solas el precio de mercado. Mira ganancias, dividendos y gráficos en la nueva pestaña Inversiones.',
+      },
+      tags: {
+        title: 'Etiqueta tus transacciones',
+        body: 'Escribe una etiqueta como #viajes en una entrada o toca una sugerida. Encuentra las transacciones etiquetadas con la búsqueda de Calendario o en la página Etiquetas de Ajustes.',
+      },
+      bankDesigns: {
+        title: 'Un diseño de tarjeta para tu banco',
+        body: 'Cada logo de banco y monedero incluido tiene ahora cuatro diseños gratis con sus propios colores. Edita una cuenta y toca Diseño de tarjeta para elegir uno.',
+      },
+      billReminders: {
+        title: 'Recordatorios de tarjeta a tu manera',
+        body: 'Elige los días antes del vencimiento y la hora exacta, para todas tus tarjetas o para cada una. Ahora, por defecto, son 3 días y 1 día antes. Busca Vencimiento de tarjeta en Ajustes › Notificaciones.',
+      },
+      loansAhead: {
+        title: '¿Pagaste un préstamo por adelantado?',
+        body: 'Los pagos extra ahora cubren tus próximas cuotas. El préstamo muestra hasta qué fecha está pagado en vez de aparecer vencido, en una tarjeta más clara.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Asistentes de IA, recibos y más',
       mcp: {
@@ -604,6 +627,8 @@ const es = {
       open_display_settings: 'Abrir Pantalla',
       open_mcp: 'Configurar MCP',
       open_receipts: 'Abrir Recibos',
+      open_investments: 'Abrir Inversiones',
+      open_notifications: 'Abrir Notificaciones',
       open_share_earn: 'Consigue Pro gratis',
       open_quick_entry_settings: 'Abrir ajustes de Entrada rápida',
       open_auto_log: 'Configurar automatizaciones',

@@ -187,6 +187,29 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Placements, tags et plus',
+      investments: {
+        title: 'Suivez vos placements',
+        body: 'Ajoutez actions, cryptos, or, fonds et épargne retraite : ils comptent dans vos Actifs nets. Les plus courants suivent seuls le prix du marché. Retrouvez gains, dividendes et graphiques dans le nouvel onglet Placements.',
+      },
+      tags: {
+        title: 'Ajoutez des tags à vos transactions',
+        body: 'Saisissez un tag comme #voyage dans une entrée, ou touchez une suggestion. Retrouvez les transactions avec la recherche du Calendrier, ou sur la page Tags des Réglages.',
+      },
+      bankDesigns: {
+        title: 'Un design de carte pour votre banque',
+        body: 'Chaque logo de banque et de portefeuille intégré a maintenant quatre designs gratuits à ses couleurs. Modifiez un compte et touchez Design de la carte pour en choisir un.',
+      },
+      billReminders: {
+        title: 'Rappels de carte à votre façon',
+        body: 'Choisissez les jours avant l’échéance et l’heure exacte, pour toutes vos cartes ou pour chacune. Par défaut, c’est maintenant 3 jours et 1 jour avant. Retrouvez Échéance de carte dans Réglages › Notifications.',
+      },
+      loansAhead: {
+        title: 'Un prêt payé d’avance ?',
+        body: 'Les remboursements supplémentaires couvrent maintenant vos prochaines mensualités. Le prêt affiche la date jusqu’à laquelle vous avez payé au lieu d’être en retard, sur une carte plus claire.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Assistants IA, reçus et plus',
       mcp: {
@@ -604,6 +627,8 @@ const fr = {
       open_display_settings: 'Ouvrir Affichage',
       open_mcp: 'Configurer MCP',
       open_receipts: 'Ouvrir Reçus',
+      open_investments: 'Ouvrir Placements',
+      open_notifications: 'Ouvrir Notifications',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',

@@ -53,8 +53,61 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces transfer recognition after AI assistants and before receipts and albums on both platforms', () => {
+  it('announces investments, tags, card designs, bill reminders and loans on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'investments_tags_cards_loans_2026_12',
+      i18nKey: 'investments_tags_cards_loans',
+      announcementNumber: 32,
+      pages: [
+        { key: 'investments', visual: 'investments', cta: 'openInvestments' },
+        { key: 'tags', visual: 'transactionTags', cta: 'openAddTransaction' },
+        { key: 'bankDesigns', visual: 'bankDesigns', cta: 'openAccounts' },
+        { key: 'billReminders', visual: 'billReminders', cta: 'openNotifications' },
+        { key: 'loansAhead', visual: 'loansAhead' },
+      ],
+    });
+    expect(latest.pages.at(-1)!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(5);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(5);
+  });
+
+  it('uses the real feature labels in every language for announcement 32', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.investments_tags_cards_loans;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(news.investments.body, [
+        strings.accounts.net_assets,
+        strings.assets.tab_investments,
+      ]);
+      // The showcase searches for the second example tag, so the copy names it.
+      expectNames(news.tags.body, [
+        strings.transactions.tags.examples.split(' ')[1],
+        strings.nav.tab_calendar,
+        strings.transactions.tags.title,
+        strings.nav.tab_settings,
+      ]);
+      expectNames(news.bankDesigns.body, [strings.accounts.card_design.label]);
+      expectNames(news.billReminders.body, [
+        strings.notifications.bill_due.label,
+        strings.nav.tab_settings,
+        strings.notifications.title,
+      ]);
+      expectNames(strings.news.cta.open_investments, [strings.assets.tab_investments]);
+      expectNames(strings.news.cta.open_notifications, [strings.notifications.title]);
+      expect(news.loansAhead.body.trim()).not.toBe('');
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces transfer recognition after AI assistants and before receipts and albums on both platforms', () => {
+    const latest = getFeatureAnnouncementById('assistants_receipts_albums_2026_12')!;
     expect(latest).toMatchObject({
       id: 'assistants_receipts_albums_2026_12',
       i18nKey: 'assistants_receipts_albums',

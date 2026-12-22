@@ -186,6 +186,29 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Mga investment, tag at iba pa',
+      investments: {
+        title: 'Subaybayan ang mga investment mo',
+        body: 'Magdagdag ng stocks, crypto, ginto, pondo at ipon sa pagreretiro, at kasama na sila sa Netong asset. Kusang sumusunod sa presyo sa merkado ang mga sikat. Tingnan ang kita, dibidendo at mga chart sa bagong tab na Mga investment.',
+      },
+      tags: {
+        title: 'Lagyan ng tag ang mga transaksyon',
+        body: 'Mag-type ng tag gaya ng #biyahe sa isang entry, o i-tap ang iminumungkahi. Hanapin ang mga transaksyong may tag gamit ang search sa Kalendaryo, o sa page na Mga tag sa Mga setting.',
+      },
+      bankDesigns: {
+        title: 'Disenyo ng card para sa bangko mo',
+        body: 'May apat na libreng disenyo na sa sariling kulay ang bawat kasamang logo ng bangko at wallet. I-edit ang isang account at i-tap ang Disenyo ng card para pumili.',
+      },
+      billReminders: {
+        title: 'Paalala sa card, ayon sa gusto mo',
+        body: 'Piliin ang mga araw bago ang bayarin at ang eksaktong oras, para sa lahat ng card o sa bawat isa. Ang default na ngayon ay 3 araw at 1 araw bago. Hanapin ang Bayarin sa card sa Mga setting › Mga notification.',
+      },
+      loansAhead: {
+        title: 'Nagbayad nang maaga sa utang?',
+        body: 'Sinasagot na ng dagdag na bayad ang mga susunod mong hulog. Ipinapakita ng utang kung hanggang kailan ka bayad sa halip na overdue, sa mas malinaw na card.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Mga AI assistant, resibo at iba pa',
       mcp: {
@@ -603,6 +626,8 @@ const fil = {
       open_display_settings: 'Buksan ang Display',
       open_mcp: 'I-set up ang MCP',
       open_receipts: 'Buksan ang Mga Resibo',
+      open_investments: 'Buksan ang Mga investment',
+      open_notifications: 'Buksan ang Mga notification',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',

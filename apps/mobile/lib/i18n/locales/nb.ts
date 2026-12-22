@@ -186,6 +186,29 @@ const nb = {
       'Denne kursen kan avvike fra de opprinnelige kursene. Kontoer, poster og budsjetter beholder beløp og valuta.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investeringer, tagger og mer',
+      investments: {
+        title: 'Følg investeringene dine',
+        body: 'Legg til aksjer, krypto, gull, fond og pensjon, så teller de med i Netto eiendeler. De populære følger markedsprisen av seg selv. Se gevinst, utbytte og grafer i den nye fanen Investeringer.',
+      },
+      tags: {
+        title: 'Sett tagger på transaksjonene',
+        body: 'Skriv en tagg som #reise i en oppføring, eller trykk på et forslag. Finn transaksjoner med tagger via søket i Kalender eller på siden Tagger i Innstillinger.',
+      },
+      bankDesigns: {
+        title: 'Et kortdesign for banken din',
+        body: 'Alle innebygde bank- og lommeboklogoer har nå fire gratis design i sine egne farger. Rediger en konto og trykk på Kortdesign for å velge et.',
+      },
+      billReminders: {
+        title: 'Kortpåminnelser på din måte',
+        body: 'Velg dagene før regningen og nøyaktig tidspunkt, for alle kortene eller for hvert enkelt. Standard er nå 3 dager og 1 dag før. Finn Kortregning forfaller i Innstillinger › Varsler.',
+      },
+      loansAhead: {
+        title: 'Betalt forskudd på et lån?',
+        body: 'Ekstra innbetalinger dekker nå de neste avdragene. Lånet viser datoen du har betalt frem til i stedet for å stå som forfalt, på et tydeligere lånekort.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'KI-assistenter, kvitteringer og mer',
       mcp: {
@@ -603,6 +626,8 @@ const nb = {
       open_display_settings: 'Åpne Visning',
       open_mcp: 'Sett opp MCP',
       open_receipts: 'Åpne Kvitteringer',
+      open_investments: 'Åpne Investeringer',
+      open_notifications: 'Åpne Varsler',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åpne innstillinger for Hurtigregistrering',
       open_auto_log: 'Sett opp automatiseringer',

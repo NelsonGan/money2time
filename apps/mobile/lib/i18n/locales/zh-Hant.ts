@@ -159,6 +159,29 @@ const zhHant = {
     },
   },
   news: {
+    investments_tags_cards_loans: {
+      title: '投資、標籤等新功能',
+      investments: {
+        title: '記錄你的投資',
+        body: '加入股票、加密貨幣、黃金、基金和退休金，它們會計入「淨資產」。熱門標的會自動跟隨市場價格。在新的「投資」分頁查看收益、股息和圖表。',
+      },
+      tags: {
+        title: '為交易加上標籤',
+        body: '記帳時輸入 #旅行 這樣的標籤，或點選建議的標籤。在「日曆」裡搜尋，或在「設定」的「標籤」頁面，就能找到有標籤的交易。',
+      },
+      bankDesigns: {
+        title: '為你的銀行選卡面',
+        body: '每個內建的銀行和錢包標誌現在都有四款免費卡面，採用它自己的配色。編輯帳戶並點選「卡面設計」即可選擇。',
+      },
+      billReminders: {
+        title: '信用卡提醒，由你設定',
+        body: '選擇繳款日前幾天、幾點提醒，可以統一設定，也可以每張卡單獨設定。預設改為提前 3 天和提前 1 天。在「設定」›「通知」中找到「信用卡繳款日」。',
+      },
+      loansAhead: {
+        title: '貸款提前還了？',
+        body: '多還的錢現在會抵扣接下來的分期。貸款會顯示已還至哪一天，而不是逾期，貸款卡片也更清楚。',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI 助理、收據等新功能',
       mcp: {
@@ -576,6 +599,8 @@ const zhHant = {
       open_display_settings: '開啟顯示設定',
       open_mcp: '設定 MCP',
       open_receipts: '開啟收據',
+      open_investments: '開啟投資',
+      open_notifications: '開啟通知',
       open_share_earn: '免費取得 Pro',
       open_quick_entry_settings: '開啟快速記帳設定',
       open_auto_log: '設定自動化',

@@ -185,6 +185,29 @@ const vi = {
       'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Đầu tư, thẻ và hơn thế',
+      investments: {
+        title: 'Theo dõi các khoản đầu tư',
+        body: 'Thêm cổ phiếu, tiền mã hóa, vàng, quỹ và tiền hưu trí, tất cả được tính vào Tài sản ròng. Các mã phổ biến tự cập nhật theo giá thị trường. Xem lãi, cổ tức và biểu đồ trong tab Đầu tư mới.',
+      },
+      tags: {
+        title: 'Gắn thẻ cho giao dịch',
+        body: 'Nhập thẻ như #du_lịch khi ghi giao dịch, hoặc chạm vào thẻ gợi ý. Tìm giao dịch có gắn thẻ bằng ô tìm kiếm trong Lịch, hoặc ở trang Thẻ trong Cài đặt.',
+      },
+      bankDesigns: {
+        title: 'Thiết kế thẻ cho ngân hàng của bạn',
+        body: 'Mỗi logo ngân hàng và ví có sẵn nay có bốn thiết kế miễn phí theo màu riêng. Sửa một tài khoản và chạm Thiết kế thẻ để chọn.',
+      },
+      billReminders: {
+        title: 'Nhắc hạn thẻ theo ý bạn',
+        body: 'Chọn số ngày trước hạn và giờ chính xác, cho mọi thẻ hoặc từng thẻ. Mặc định nay là trước 3 ngày và trước 1 ngày. Tìm Hạn thanh toán thẻ trong Cài đặt › Thông báo.',
+      },
+      loansAhead: {
+        title: 'Đã trả trước khoản vay?',
+        body: 'Tiền trả thêm nay được tính cho các kỳ tiếp theo. Khoản vay hiện ngày bạn đã trả đến thay vì báo quá hạn, trên một thẻ dễ đọc hơn.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Trợ lý AI, biên lai và hơn thế',
       mcp: {
@@ -602,6 +625,8 @@ const vi = {
       open_display_settings: 'Mở Hiển thị',
       open_mcp: 'Thiết lập MCP',
       open_receipts: 'Mở Biên lai',
+      open_investments: 'Mở Đầu tư',
+      open_notifications: 'Mở Thông báo',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',

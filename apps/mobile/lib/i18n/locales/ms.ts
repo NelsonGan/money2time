@@ -185,6 +185,29 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Pelaburan, tag dan banyak lagi',
+      investments: {
+        title: 'Jejaki pelaburan anda',
+        body: 'Tambah saham, kripto, emas, dana dan simpanan persaraan, dan semuanya dikira dalam Aset Bersih. Yang popular mengikut harga pasaran secara automatik. Lihat untung, dividen dan carta di tab Pelaburan yang baharu.',
+      },
+      tags: {
+        title: 'Letak tag pada transaksi',
+        body: 'Taip tag seperti #perjalanan dalam entri, atau ketik cadangan. Cari transaksi bertag dengan carian di Kalendar, atau di halaman Tag dalam Tetapan.',
+      },
+      bankDesigns: {
+        title: 'Reka bentuk kad untuk bank anda',
+        body: 'Setiap logo bank dan dompet terbina kini ada empat reka bentuk percuma dalam warnanya sendiri. Edit akaun dan ketik Reka bentuk kad untuk memilih.',
+      },
+      billReminders: {
+        title: 'Peringatan bil kad ikut cara anda',
+        body: 'Pilih berapa hari sebelum bil dan masa yang tepat, untuk semua kad atau setiap kad. Lalainya kini 3 hari dan 1 hari sebelum. Cari Bil kad perlu dibayar di Tetapan › Pemberitahuan.',
+      },
+      loansAhead: {
+        title: 'Bayar pinjaman lebih awal?',
+        body: 'Bayaran lebihan kini menampung ansuran seterusnya. Pinjaman menunjukkan tarikh anda sudah bayar, bukannya tertunggak, pada kad yang lebih jelas.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Pembantu AI, resit dan banyak lagi',
       mcp: {
@@ -602,6 +625,8 @@ const ms = {
       open_display_settings: 'Buka Paparan',
       open_mcp: 'Sediakan MCP',
       open_receipts: 'Buka Resit',
+      open_investments: 'Buka Pelaburan',
+      open_notifications: 'Buka Pemberitahuan',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',

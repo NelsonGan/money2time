@@ -13,6 +13,7 @@ import {
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { consumeInvestmentsRequest } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 
 type AssetsTabName = 'accounts' | 'investments' | 'goals' | 'items';
@@ -109,7 +110,10 @@ export function AssetsTab({
   );
 
   useEffect(() => {
-    if (resetToAccountsToken !== undefined) handleTabChange('accounts');
+    // Opening the page starts on Accounts, unless a link asked for Investments.
+    if (resetToAccountsToken !== undefined) {
+      handleTabChange(consumeInvestmentsRequest() ? 'investments' : 'accounts');
+    }
   }, [handleTabChange, resetToAccountsToken]);
 
   const topInset = insets.top;

@@ -23,6 +23,7 @@ import { I18n } from '~/lib/i18n';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
+import { requestOpenInvestments } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
@@ -103,6 +104,13 @@ import {
   TransactionTimeShowcase,
 } from './GroupsTimesReceiptsShowcases';
 import { IconStyleShowcase } from './IconStyleShowcase';
+import {
+  BankDesignsShowcase,
+  BillRemindersShowcase,
+  InvestmentsShowcase,
+  LoansAheadShowcase,
+  TransactionTagsShowcase,
+} from './InvestmentsTagsCardsLoansShowcases';
 import { ItemsShowcase } from './ItemsShowcase';
 import { LiveEarningsShowcase } from './LiveEarningsShowcase';
 import { LoanAccountShowcase } from './LoanAccountShowcase';
@@ -199,6 +207,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenMcp?: () => void;
   /** Open the Receipts page, where Export lives. */
   onOpenReceipts?: () => void;
+  /** Open Settings > Notifications, where card bill reminders are set. */
+  onOpenNotifications?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -282,6 +292,7 @@ export function FeatureAnnouncementModal({
   onOpenDisplaySettings,
   onOpenMcp,
   onOpenReceipts,
+  onOpenNotifications,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
@@ -372,6 +383,9 @@ export function FeatureAnnouncementModal({
     // Its page only shows in a build with Cloud Sync (see the pages above).
     openMcp: onOpenMcp,
     openReceipts: onOpenReceipts,
+    openNotifications: onOpenNotifications,
+    // A tab inside the Accounts page, reached through its bridge.
+    openInvestments: requestOpenInvestments,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -534,7 +548,17 @@ export function FeatureAnnouncementModal({
                 </View>
               ) : null}
               <View style={styles.showcaseSlot}>
-                {page.visual === 'mcpAssistants' ? (
+                {page.visual === 'investments' ? (
+                  <InvestmentsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'transactionTags' ? (
+                  <TransactionTagsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'bankDesigns' ? (
+                  <BankDesignsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'billReminders' ? (
+                  <BillRemindersShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'loansAhead' ? (
+                  <LoansAheadShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'mcpAssistants' ? (
                   <McpAssistantsShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'notificationTransfers' ? (
                   <NotificationTransfersShowcase width={Math.round(showcaseWidth * 0.92)} />

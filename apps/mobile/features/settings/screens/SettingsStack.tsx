@@ -474,6 +474,7 @@ export function SettingsStack({
               onOpenDisplaySettings={() => props.navigation.navigate('DisplaySettings')}
               onOpenMcp={() => props.navigation.navigate('Mcp')}
               onOpenReceipts={() => props.navigation.navigate('Receipts')}
+              onOpenNotifications={() => props.navigation.navigate('Notifications')}
             />
           );
         }}

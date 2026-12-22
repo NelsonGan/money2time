@@ -184,6 +184,29 @@ const ko = {
       '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: '투자, 태그 등',
+      investments: {
+        title: '투자를 한눈에 관리하세요',
+        body: '주식, 암호화폐, 금, 펀드, 연금을 추가하면 순자산에 포함돼요. 인기 종목은 시장 가격을 자동으로 따라가요. 수익, 배당금, 차트는 새로운 투자 탭에서 확인하세요.',
+      },
+      tags: {
+        title: '거래에 태그를 달아 보세요',
+        body: '거래를 입력할 때 #여행 같은 태그를 쓰거나 추천 태그를 누르세요. 태그한 거래는 캘린더의 검색이나 설정의 태그 페이지에서 찾을 수 있어요.',
+      },
+      bankDesigns: {
+        title: '내 은행에 어울리는 카드 디자인',
+        body: '기본 제공되는 모든 은행과 지갑 로고에 고유한 색상의 무료 디자인이 네 가지씩 생겼어요. 계좌를 편집하고 카드 디자인을 눌러 골라 보세요.',
+      },
+      billReminders: {
+        title: '내 방식대로 받는 카드 대금 알림',
+        body: '납부일 며칠 전, 몇 시에 알릴지 모든 카드에 한 번에 또는 카드별로 정하세요. 이제 기본값은 3일 전과 1일 전이에요. 설정 › 알림에서 카드 대금 납부일을 찾아보세요.',
+      },
+      loansAhead: {
+        title: '대출을 미리 갚았나요?',
+        body: '추가로 갚은 금액이 이제 다음 회차를 채워요. 연체로 표시되는 대신 언제까지 납부했는지 보여 주고, 대출 카드도 더 보기 쉬워졌어요.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI 어시스턴트, 영수증 등',
       mcp: {
@@ -601,6 +624,8 @@ const ko = {
       open_display_settings: '화면 설정 열기',
       open_mcp: 'MCP 설정',
       open_receipts: '영수증 열기',
+      open_investments: '투자 열기',
+      open_notifications: '알림 열기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',

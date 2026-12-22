@@ -187,6 +187,29 @@ const it = {
       'Questo tasso può differire da quelli originali. Conti, movimenti e budget manterranno importi e valute originali.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investimenti, tag e altro',
+      investments: {
+        title: 'Segui i tuoi investimenti',
+        body: 'Aggiungi azioni, cripto, oro, fondi e risparmi per la pensione: contano nel Patrimonio netto. I più diffusi seguono da soli il prezzo di mercato. Guarda guadagni, dividendi e grafici nella nuova scheda Investimenti.',
+      },
+      tags: {
+        title: 'Aggiungi tag alle transazioni',
+        body: 'Scrivi un tag come #viaggi in una voce, o tocca un suggerimento. Trova le transazioni con tag dalla ricerca in Calendario o nella pagina Tag in Impostazioni.',
+      },
+      bankDesigns: {
+        title: 'Un design della carta per la tua banca',
+        body: 'Ogni logo di banca e portafoglio incluso ha ora quattro design gratuiti nei suoi colori. Modifica un conto e tocca Design della carta per sceglierne uno.',
+      },
+      billReminders: {
+        title: 'Promemoria carta, a modo tuo',
+        body: 'Scegli i giorni prima della scadenza e l’ora esatta, per tutte le carte o per ognuna. Ora di base sono 3 giorni e 1 giorno prima. Trovi Scadenza carta in Impostazioni › Notifiche.',
+      },
+      loansAhead: {
+        title: 'Hai pagato un prestito in anticipo?',
+        body: 'I rimborsi extra ora coprono le prossime rate. Il prestito mostra fino a quale data hai pagato invece di risultare scaduto, su una scheda più chiara.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Assistenti IA, ricevute e altro',
       mcp: {
@@ -604,6 +627,8 @@ const it = {
       open_display_settings: 'Apri Visualizzazione',
       open_mcp: 'Configura MCP',
       open_receipts: 'Apri Ricevute',
+      open_investments: 'Apri Investimenti',
+      open_notifications: 'Apri Notifiche',
       open_share_earn: 'Ottieni Pro gratis',
       open_quick_entry_settings: 'Apri le impostazioni di Inserimento rapido',
       open_auto_log: 'Configura le automazioni',

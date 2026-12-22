@@ -186,6 +186,29 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investimentos, tags e mais',
+      investments: {
+        title: 'Acompanhe seus investimentos',
+        body: 'Adicione ações, cripto, ouro, fundos e aposentadoria, e eles contam em Ativos líquidos. Os mais populares seguem o preço de mercado sozinhos. Veja ganhos, dividendos e gráficos na nova aba Investimentos.',
+      },
+      tags: {
+        title: 'Coloque tags nas transações',
+        body: 'Digite uma tag como #viagem em um lançamento ou toque em uma sugestão. Encontre transações com tags pela busca em Calendário ou na página Tags em Configurações.',
+      },
+      bankDesigns: {
+        title: 'Um design de cartão para o seu banco',
+        body: 'Cada logo de banco e carteira do app agora tem quatro designs grátis nas próprias cores. Edite uma conta e toque em Design do cartão para escolher um.',
+      },
+      billReminders: {
+        title: 'Lembretes de cartão do seu jeito',
+        body: 'Escolha os dias antes da fatura e o horário exato, para todos os cartões ou para cada um. O padrão agora é 3 dias e 1 dia antes. Veja Vencimento do cartão em Configurações › Notificações.',
+      },
+      loansAhead: {
+        title: 'Adiantou um empréstimo?',
+        body: 'Pagamentos extras agora cobrem as próximas prestações. O empréstimo mostra até que data está pago em vez de aparecer em atraso, em um cartão mais claro.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Assistentes de IA, recibos e mais',
       mcp: {
@@ -603,6 +626,8 @@ const pt = {
       open_display_settings: 'Abrir Exibição',
       open_mcp: 'Configurar MCP',
       open_receipts: 'Abrir Recibos',
+      open_investments: 'Abrir Investimentos',
+      open_notifications: 'Abrir Notificações',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',

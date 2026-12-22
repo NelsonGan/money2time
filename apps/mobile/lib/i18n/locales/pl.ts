@@ -186,6 +186,29 @@ const pl = {
       'Ten kurs może różnić się od pierwotnych kursów. Konta, wpisy i budżety zachowają pierwotne kwoty i waluty.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Inwestycje, tagi i więcej',
+      investments: {
+        title: 'Śledź swoje inwestycje',
+        body: 'Dodaj akcje, krypto, złoto, fundusze i oszczędności emerytalne, a wliczą się w Aktywa netto. Popularne same podążają za ceną rynkową. Zyski, dywidendy i wykresy zobaczysz w nowej karcie Inwestycje.',
+      },
+      tags: {
+        title: 'Oznaczaj transakcje tagami',
+        body: 'Wpisz tag, na przykład #podróże, albo stuknij podpowiedź. Oznaczone transakcje znajdziesz przez wyszukiwarkę w zakładce Kalendarz albo na stronie Tagi w sekcji Ustawienia.',
+      },
+      bankDesigns: {
+        title: 'Wygląd karty dla Twojego banku',
+        body: 'Każde wbudowane logo banku i portfela ma teraz cztery darmowe wzory w swoich kolorach. Edytuj konto i stuknij Wygląd karty, aby wybrać jeden z nich.',
+      },
+      billReminders: {
+        title: 'Przypomnienia o karcie po Twojemu',
+        body: 'Wybierz, ile dni przed spłatą i o której dokładnie godzinie, dla wszystkich kart lub dla każdej osobno. Domyślnie to teraz 3 dni i 1 dzień przed. Termin spłaty karty znajdziesz w Ustawienia › Powiadomienia.',
+      },
+      loansAhead: {
+        title: 'Kredyt spłacany z góry?',
+        body: 'Dodatkowe wpłaty pokrywają teraz kolejne raty. Kredyt pokazuje, do kiedy jest opłacony, zamiast widnieć jako zaległy, a jego karta jest czytelniejsza.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Asystenci AI, paragony i więcej',
       mcp: {
@@ -603,6 +626,8 @@ const pl = {
       open_display_settings: 'Otwórz Wyświetlanie',
       open_mcp: 'Skonfiguruj MCP',
       open_receipts: 'Otwórz Paragony',
+      open_investments: 'Otwórz Inwestycje',
+      open_notifications: 'Otwórz Powiadomienia',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',
