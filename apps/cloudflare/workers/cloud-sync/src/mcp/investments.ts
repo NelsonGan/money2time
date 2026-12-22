@@ -30,7 +30,7 @@ export function readHoldings(
   entries: Raw[],
   accountNames: ReadonlyMap<string, string>,
 ): InvestmentHolding[] {
-  const rank = (entry: Raw) => (entry.type === 'buy' || entry.type === 'sell' ? 0 : 1);
+  const rank = (entry: Raw) => (entry.type === 'price' ? 1 : 0);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const sorted = [...entries].sort(
     (a, b) =>
@@ -66,6 +66,9 @@ export function readHoldings(
  * A holding on a day, in its own currency; `cash` is what its trades did to
  * the account's. With no unit to count (`unit: 'value'`), it is money: trades
  * move amounts at a price of 1, and a price is the whole of what it was worth.
+ * What it pays out (`dividend`, all of it in `price`) counts in the gain; a
+ * `split` turns every `price` units into `quantity`; units that `move` take
+ * their cost with them.
  */
 export function position(holding: InvestmentHolding, until?: string) {
   const byWorth = holding.unit === 'value';
@@ -73,32 +76,69 @@ export function position(holding: InvestmentHolding, until?: string) {
   let invested = 0;
   let price = 0;
   let priceDay: string | null = null;
+  let income = 0;
+  let incomeHeld = 0;
   let cash = 0;
+  // Units that leave take their share of the cost, and of what they paid out.
+  const release = (units: number) => {
+    const share = quantity > 0 ? Math.min(units, quantity) / quantity : 0;
+    quantity -= Math.min(units, quantity);
+    invested -= invested * share;
+    incomeHeld -= incomeHeld * share;
+    if (quantity < UNIT_EPSILON) {
+      quantity = 0;
+      invested = 0;
+      incomeHeld = 0;
+    }
+  };
   for (const entry of holding.entries) {
     if (until !== undefined && day(entry) > until) break;
     const units = num(entry.quantity);
-    // Units got for nothing (a bonus share) say nothing about what one is worth.
-    if (byWorth || entry.type !== 'buy' || num(entry.price) > 0 || priceDay === null) {
-      price = byWorth ? 1 : num(entry.price);
-      priceDay = day(entry);
-    }
+    const at = num(entry.price);
     cash += num(entry.cash_amount);
     if (entry.type === 'buy') {
       quantity += units;
-      invested += units * num(entry.price) + num(entry.fee);
+      invested += units * at + num(entry.fee);
     } else if (entry.type === 'sell') {
-      const sold = Math.min(units, quantity);
-      invested -= quantity > 0 ? (invested * sold) / quantity : 0;
-      quantity -= sold;
-      if (quantity < UNIT_EPSILON) {
-        quantity = 0;
-        invested = 0;
+      release(units);
+    } else if (entry.type === 'dividend') {
+      income += at;
+      if (quantity > 0) incomeHeld += at;
+    } else if (entry.type === 'split') {
+      if (units > 0 && at > 0) {
+        quantity = (quantity * units) / at;
+        price = (price * at) / units;
       }
-    } else if (byWorth && (quantity > 0 || invested > 0)) {
-      quantity = num(entry.price);
+    } else if (entry.type === 'move') {
+      if (units < 0) release(-units);
+      else {
+        quantity += units;
+        invested += units * at;
+      }
+    } else if (entry.type === 'price' && byWorth && (quantity > 0 || invested > 0)) {
+      quantity = at;
+    }
+    // Units got for nothing (a bonus share) say nothing about what one is worth.
+    // Until a price is known, what the units cost stands in for one.
+    const says =
+      entry.type === 'price' || entry.type === 'sell' || (entry.type === 'buy' && at > 0);
+    if (says || (priceDay === null && (entry.type === 'buy' || entry.type === 'move'))) {
+      price = byWorth ? 1 : at;
+      priceDay = day(entry);
     }
   }
   const value = money(quantity * price);
   invested = money(invested);
-  return { quantity, price, priceDay, cash, value, invested, gain: money(value - invested) };
+  incomeHeld = money(incomeHeld);
+  return {
+    quantity,
+    price,
+    priceDay,
+    cash,
+    value,
+    invested,
+    income: money(income),
+    incomeHeld,
+    gain: money(value - invested + incomeHeld),
+  };
 }

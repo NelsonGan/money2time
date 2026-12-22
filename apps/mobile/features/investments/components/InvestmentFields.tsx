@@ -3,7 +3,13 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { DatePickerModal } from '~/components/datePicker';
-import { SelectField, Text } from '~/components/ui';
+import {
+  buildCategoryPickerOptions,
+  CategoryEmoji,
+  CategoryPickerSheet,
+  SelectField,
+  Text,
+} from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -65,6 +71,8 @@ export function PastDateField({
 }
 
 const NOT_TRACKED = 'none';
+/** Chosen instead of an account: what was paid out bought more at once. */
+export const REINVESTED = 'reinvested';
 
 /**
  * Where a purchase was paid from, or a sale paid to: the investment account's
@@ -75,18 +83,24 @@ export function MoneyAccountField({
   type,
   value,
   onChange,
+  canReinvest = false,
 }: {
   /** The account it is in, whose cash can pay; null for one that has none of its own. */
   account: Account | null;
   type: 'buy' | 'sell';
   value: string | null;
   onChange: (accountId: string | null) => void;
+  /** Offers `REINVESTED` too. */
+  canReinvest?: boolean;
 }) {
   const { accounts, investmentHoldings } = useApp();
   const options = useMemo(() => {
     const solo = soloAccountIds(investmentHoldings);
     return [
       { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
+      ...(canReinvest
+        ? [{ value: REINVESTED, label: String(I18n.t('investments.reinvested')) }]
+        : []),
       ...(account
         ? [
             {
@@ -108,7 +122,7 @@ export function MoneyAccountField({
         )
         .map((other) => ({ value: other.id, label: other.name })),
     ];
-  }, [account, accounts, investmentHoldings, value]);
+  }, [account, accounts, canReinvest, investmentHoldings, value]);
   return (
     <SelectField
       label={String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'))}
@@ -118,5 +132,61 @@ export function MoneyAccountField({
       optionsLayout="list"
       listItemAlignment="center"
     />
+  );
+}
+
+/** The income category money paid out is filed under. */
+export function IncomeCategoryField({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (categoryId: string) => void;
+}) {
+  const { categories } = useApp();
+  const themeColors = useThemeColors();
+  const [open, setOpen] = useState(false);
+  const income = useMemo(
+    () => categories.filter((category) => category.type === 'income'),
+    [categories],
+  );
+  const options = useMemo(() => buildCategoryPickerOptions(income), [income]);
+  const picked = income.find((category) => category.id === value);
+  const label = String(I18n.t('transactions.editor.category'));
+  return (
+    <View>
+      <Text variant="label" tone="muted" className="mb-2.5 px-1">
+        {label}
+      </Text>
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${picked?.name ?? I18n.t('transactions.editor.choose_category')}`}
+        className="h-[54px] flex-row items-center gap-3 rounded-[22px] border border-border/30 bg-card px-4"
+      >
+        {picked ? <CategoryEmoji icon={picked.icon} size={22} /> : null}
+        <Text
+          variant="body"
+          tone={picked ? undefined : 'muted'}
+          numberOfLines={1}
+          className="flex-1"
+        >
+          {picked?.name ?? I18n.t('transactions.editor.choose_category')}
+        </Text>
+        <ChevronRight size={16} color={themeColors.textMuted} />
+      </Pressable>
+      <CategoryPickerSheet
+        allowParentSelection
+        visible={open}
+        onClose={() => setOpen(false)}
+        parents={options.parents}
+        childByParent={options.childByParent}
+        selectedCategoryId={value}
+        onSelect={(categoryId) => {
+          onChange(categoryId);
+          setOpen(false);
+        }}
+      />
+    </View>
   );
 }

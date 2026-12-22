@@ -305,6 +305,7 @@ export function AccountsView() {
 /** What an investment account owns, as the app's own page lists it. Prices are kept in the app. */
 function HoldingsCard({ account, investment }: { account: Account; investment: NonNullable<Account["investment"]> }) {
   const t = useTranslations("dashboard.accounts.investment");
+  const tc = useTranslations("dashboard.common");
   const { model } = useDashboard();
   const f = useFormat();
   const money = (value: number) => (account.currency === model.currency ? f.money(value) : f.foreign(value, account.currency));
@@ -337,6 +338,12 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
             {total ? <span className="ml-1.5 text-[13px]">{total}</span> : null}
           </span>
         </p>
+        {investment.income > 0 ? (
+          <p>
+            {tc("income")}
+            <span className="tabular block text-[17px] font-extrabold text-foreground">{money(investment.income)}</span>
+          </p>
+        ) : null}
       </div>
       <ul className="divide-y divide-border/60">
         {holdings.map(({ holding, position, value }) => {

@@ -89,6 +89,7 @@ export function UpdatePricesScreen({
     convert(normalizeMoneyAmount(amount), currency, account.currency, rateTable).value;
   let worth = 0;
   let invested = 0;
+  let income = 0;
   for (const item of held) {
     const price = updates.find((update) => update.item === item)?.price ?? null;
     worth += inAccount(
@@ -96,8 +97,9 @@ export function UpdatePricesScreen({
       item.holding.currency,
     );
     invested += inAccount(item.position.invested, item.holding.currency);
+    income += inAccount(item.position.incomeHeld, item.holding.currency);
   }
-  const gain = normalizeMoneyAmount(worth - invested);
+  const gain = normalizeMoneyAmount(worth - invested + income);
   const money = (amount: number, showSign = false) =>
     formatAmount(amount, settings, {
       showSign,

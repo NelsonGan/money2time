@@ -214,7 +214,7 @@ export type Account = {
   goal: { target: number; targetDate: string | null; achieved: boolean; archived: boolean; coverUri: string | null; emoji: string | null } | null;
   loan: (LoanProgress & { interestCharged: number; monthlyPayment: number | null; rate: number | null; startDate: string | null; archived: boolean }) | null;
   /** An investment account: its uninvested cash, what it owns (`solo`: it is that one thing), and how that has done. In its own currency. */
-  investment: { solo: boolean; cash: number; value: number; invested: number; gain: number; holdings: InvestmentHolding[] } | null;
+  investment: { solo: boolean; cash: number; value: number; invested: number; income: number; gain: number; holdings: InvestmentHolding[] } | null;
   /** `dueDaysAfter` set: due that many days after each statement, not on `dueDay`. */
   creditLimitDays: { statementDay: number | null; dueDay: number | null; dueDaysAfter: number | null } | null;
   txCount: number;

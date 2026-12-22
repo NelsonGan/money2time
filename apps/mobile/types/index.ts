@@ -659,16 +659,34 @@ export interface InvestmentHolding {
   deletedAt: string | null;
 }
 
-export type InvestmentEntryType = 'buy' | 'sell' | 'price';
+/**
+ * What a line of a holding's history can be:
+ * - `buy` and `sell` move units for money (`quantity` at `price` each);
+ * - `price` is what a unit was worth that day;
+ * - `dividend` is money it paid out (interest and rent too): `price` is all of
+ *   it, `quantity` 0, and the income entry it made is `transactionId`;
+ * - `split` turns every `price` units into `quantity` (10 for 1: 10 and 1);
+ * - `move` takes units to another account, or brings them from one: `quantity`
+ *   is below or above zero, and `price` what each had cost.
+ */
+export const INVESTMENT_ENTRY_TYPES = [
+  'buy',
+  'sell',
+  'price',
+  'dividend',
+  'split',
+  'move',
+] as const;
+export type InvestmentEntryType = (typeof INVESTMENT_ENTRY_TYPES)[number];
 
-/** One line of a holding's history: units bought or sold, or what a unit was worth that day. */
+/** One line of a holding's history. */
 export interface InvestmentEntry {
   id: string;
   holdingId: string;
   type: InvestmentEntryType;
   /** Local day, YYYY-MM-DD. */
   date: string;
-  /** Units moved, or the amount of money when tracked by worth; 0 on a price. */
+  /** Units moved, or the amount of money when tracked by worth; see `INVESTMENT_ENTRY_TYPES`. */
   quantity: number;
   /**
    * Per unit, in the holding's currency. Tracked by worth: 1 on a trade, and
@@ -678,7 +696,7 @@ export interface InvestmentEntry {
   fee: number;
   /** Signed change to the account's cash, in the account's currency; null when the money is not tracked. */
   cashAmount: number | null;
-  /** The transfer that brought the money from, or took it to, another account. */
+  /** The transfer that brought the money from, or took it to, another account; a dividend's income. */
   transactionId: string | null;
   /** Who wrote the row: `manual`, or a price feed's own name. */
   source: string;

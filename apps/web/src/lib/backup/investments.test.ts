@@ -22,7 +22,7 @@ const shares = { unit: "share" };
 
 test("a sale takes its share of the average cost, as in the app", () => {
   const position = holdingPosition(shares, [entry("buy", "2026-01-01", 10, 100), entry("buy", "2026-02-01", 10, 200), entry("sell", "2026-03-01", 5, 300, { fee: 10 })]);
-  assert.deepEqual(position, { quantity: 15, invested: 2250, price: 300, priceDate: "2026-03-01", value: 4500, gain: 2250, cashDelta: 0 });
+  assert.deepEqual(position, { quantity: 15, invested: 2250, price: 300, priceDate: "2026-03-01", value: 4500, income: 0, incomeHeld: 0, gain: 2250, cashDelta: 0 });
 });
 
 test("a month reads the last price known by its end", () => {
@@ -49,7 +49,7 @@ test("holdings add up in the account's currency, with what they did to its cash"
     [entry("buy", "2026-06-01", 2, 100, { holding_id: "apple", cash_amount: -800 }), entry("buy", "2026-06-15", 10, 400, { holding_id: "gold" }), entry("price", "2026-07-01", 0, 150, { holding_id: "apple" })],
   ).get("a")!;
   const convert = (amount: number, from: string, to: string) => (from === to ? amount : amount * 4);
-  assert.deepEqual(investmentTotals(holdings, "MYR", convert), { value: 5200, invested: 4800, gain: 400, cashDelta: -800 });
+  assert.deepEqual(investmentTotals(holdings, "MYR", convert), { value: 5200, invested: 4800, income: 0, gain: 400, cashDelta: -800 });
 });
 
 test("something tracked by its worth keeps the worth typed for a day", () => {
@@ -72,4 +72,19 @@ test("an investment on its own goes by its account's name; a broker's holdings k
   assert.equal(broker.solo, false);
   assert.equal(broker.holdings[0].name, "Gold");
   assert.equal(accountHoldings(account, []).solo, false);
+});
+
+test("what an investment pays out counts in its gain, and a split changes only its units", () => {
+  const paid = [entry("buy", "2026-01-01", 10, 100), entry("dividend", "2026-02-01", 0, 50), entry("split", "2026-03-01", 10, 1)];
+  const position = holdingPosition(shares, paid);
+  assert.deepEqual([position.quantity, position.price, position.value, position.income, position.gain], [100, 10, 1000, 50, 50]);
+  // Nine tenths moved to another account take their cost and their share of what was paid.
+  const moved = holdingPosition(shares, [...paid, entry("move", "2026-04-01", -90, 10)]);
+  assert.deepEqual([moved.quantity, moved.invested, moved.income, moved.gain], [10, 100, 50, 5]);
+});
+
+test("a kind of line from a newer app changes nothing", () => {
+  const entries = [entry("buy", "2026-01-01", 10, 100), entry("merger", "2026-02-01", 3, 7)];
+  assert.equal(holdingPosition(shares, entries).value, 1000);
+  assert.equal(holdingPosition({ unit: "value" }, [entry("buy", "2026-01-01", 500, 1), entry("merger", "2026-02-01", 3, 7)]).value, 500);
 });

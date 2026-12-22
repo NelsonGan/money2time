@@ -5,13 +5,7 @@ import {
 } from '@react-navigation/native-stack';
 
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
-import type {
-  BudgetPeriod,
-  CategoryType,
-  InvestmentEntryType,
-  TransactionSentiment,
-  TransactionType,
-} from '~/types';
+import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
 
 export interface AddTransactionInitialValues {
   type?: TransactionType;
@@ -98,8 +92,19 @@ export type RootStackParamList = {
     | { accountGroup: string | null; assetId?: string; name?: string }
     | { holdingId: string };
   InvestmentDetail: { holdingId: string };
-  /** Record a buy, sale or price, or correct one (`entryId`). */
-  InvestmentEntry: { holdingId: string; type: InvestmentEntryType; entryId?: string };
+  /** Record a buy, sale or price, or correct one (`entryId`). `free`: units got for nothing. */
+  InvestmentEntry: {
+    holdingId: string;
+    type: 'buy' | 'sell' | 'price';
+    entryId?: string;
+    free?: boolean;
+  };
+  /** Record a dividend, interest or rent, or correct one (`entryId`). */
+  InvestmentPayout: { holdingId: string; entryId?: string };
+  /** Record a split, or correct one (`entryId`). */
+  InvestmentSplit: { holdingId: string; entryId?: string };
+  /** Take some or all of a holding to another account. */
+  InvestmentMove: { holdingId: string };
   UpdatePrices: { accountId: string };
   /** Fill in a holding's prices on several earlier days at once. */
   PastPrices: { holdingId: string };

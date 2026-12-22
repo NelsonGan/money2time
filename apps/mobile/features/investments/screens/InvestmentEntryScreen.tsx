@@ -1,30 +1,19 @@
-import { Trash2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
-import {
-  FormScrollView,
-  Input,
-  SettingsActionBar,
-  SettingsHeader,
-  Text,
-  useFormValidation,
-} from '~/components/ui';
+import { Input, Text, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
 import {
   MoneyAccountField,
   PastDateField,
 } from '~/features/investments/components/InvestmentFields';
-import {
-  KEYBOARD_FOOTER_OFFSET,
-  KeyboardFooter,
-} from '~/features/investments/components/KeyboardFooter';
 import { PriceInput } from '~/features/investments/components/PriceInput';
-import {
-  type HoldingView,
-  type InvestmentAccountView,
-  useHolding,
+import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
+import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
+import type {
+  HoldingView,
+  InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import {
   decimalInputValue,
@@ -32,35 +21,36 @@ import {
   parseDecimal,
 } from '~/features/investments/lib/investmentFormat';
 import { positionBefore, tradeTotal } from '~/features/investments/lib/investmentMath';
+import { payoutOf } from '~/features/investments/lib/payouts';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
-import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import type { InvestmentEntry, InvestmentEntryType } from '~/types';
+import type { InvestmentEntry } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
 
-const SCROLL_CONTENT = { padding: 20, paddingBottom: 40 } as const;
 /** A sale of everything typed back from a rounded figure is still everything. */
 const SELL_TOLERANCE = 1e-6;
 
 interface InvestmentEntryScreenProps {
   holdingId: string;
-  type: InvestmentEntryType;
+  type: 'buy' | 'sell' | 'price';
   entryId?: string;
+  /** Units got for nothing: a bonus share, an airdrop, a staking reward. Asks only how many. */
+  free?: boolean;
   onClose: () => void;
 }
 
 /** Records, or corrects, one line of a holding's history: a buy, a sale or a price. */
-export function InvestmentEntryScreen(props: InvestmentEntryScreenProps) {
-  const { isLoading } = useApp();
-  const found = useHolding(props.holdingId);
-  const missing =
-    !found ||
-    (props.entryId !== undefined && !found.item.entries.some(({ id }) => id === props.entryId));
-  useDismissWhenMissing(missing && !isLoading, props.onClose);
-  return missing ? null : <EntryForm {...props} view={found.view} item={found.item} />;
+export function InvestmentEntryScreen({
+  holdingId,
+  type,
+  entryId,
+  free,
+  onClose,
+}: InvestmentEntryScreenProps) {
+  const found = useHoldingEntry(holdingId, entryId, onClose);
+  return found ? <EntryForm {...found} type={type} free={free} onClose={onClose} /> : null;
 }
 
 /** The account that paid or was paid, read back off the transfer; null when the money is not tracked. */
@@ -77,28 +67,31 @@ function useMoneyAccountOf(entry: InvestmentEntry | null, accountId: string): st
 }
 
 function EntryForm({
-  holdingId,
-  type,
-  entryId,
-  onClose,
   view,
   item,
-}: InvestmentEntryScreenProps & { view: InvestmentAccountView; item: HoldingView }) {
+  entry,
+  type,
+  free = false,
+  onClose,
+}: Pick<InvestmentEntryScreenProps, 'type' | 'free' | 'onClose'> & {
+  view: InvestmentAccountView;
+  item: HoldingView;
+  entry: InvestmentEntry | null;
+}) {
   const {
     settings,
     currentMonthWage,
     rateTable,
     saveInvestmentTrade,
-    deleteInvestmentEntry,
     setInvestmentPrices,
     correctInvestmentPrice,
   } = useApp();
-  const themeColors = useThemeColors();
   const form = useFormValidation();
+  const confirmDelete = useDeleteEntry();
   const { account, cash, solo } = view;
   const { holding, entries } = item;
-  const entry = entries.find(({ id }) => id === entryId) ?? null;
   const byValue = holding.unit === 'value';
+  const isFree = free || (entry?.type === 'buy' && entry.price === 0 && entry.cashAmount === null);
 
   const savedMoneyAccount = useMoneyAccountOf(entry, account.id);
   const [date, setDate] = useState(entry?.date ?? dayKeyFromDateLocal(new Date()));
@@ -118,7 +111,13 @@ function EntryForm({
   const [fee, setFee] = useState(entry?.fee ? decimalInputValue(entry.fee) : '');
   const [moneyAccountId, setMoneyAccountId] = useState<string | null>(
     // A new trade uses the cash sitting in the account, when there is some.
-    entry ? savedMoneyAccount : cash > 0 || (type === 'sell' && !solo) ? account.id : null,
+    isFree
+      ? null
+      : entry
+        ? savedMoneyAccount
+        : cash > 0 || (type === 'sell' && !solo)
+          ? account.id
+          : null,
   );
 
   // The holding as it stood that day without this line, which is what the line
@@ -129,7 +128,13 @@ function EntryForm({
   const typedAmount = parseDecimal(amount);
   // Tracked by its worth, units are money, so they are counted in the holding's.
   const typedQuantity = byValue ? inHolding(typedAmount) : parseDecimal(quantity);
-  const typedPrice = !byValue ? parseDecimal(price) : type === 'price' ? typedAmount : 1;
+  const typedPrice = isFree
+    ? 0
+    : !byValue
+      ? parseDecimal(price)
+      : type === 'price'
+        ? typedAmount
+        : 1;
   const priceInHolding = inHolding(typedPrice);
   const typedFee = fee.trim() ? parseDecimal(fee) : 0;
 
@@ -167,13 +172,13 @@ function EntryForm({
     if (!form.validate(errors) || typedPrice === null || priceInHolding === null) return;
     if (type === 'price') {
       if (entry) correctInvestmentPrice(entry.id, priceInHolding, date);
-      else setInvestmentPrices([{ holdingId, price: priceInHolding, date }]);
+      else setInvestmentPrices([{ holdingId: holding.id, price: priceInHolding, date }]);
     } else {
       // An amount is passed on as it was typed, so that is what the bank pays.
       const units = byValue ? typedAmount : typedQuantity;
       if (units === null) return;
       saveInvestmentTrade(
-        holdingId,
+        holding.id,
         {
           type,
           date,
@@ -190,28 +195,11 @@ function EntryForm({
     onClose();
   };
 
-  const handleDelete = () => {
-    if (!entry) return;
-    Alert.alert(
-      I18n.t('investments.delete_entry_title'),
-      entry.transactionId ? I18n.t('investments.delete_entry_transfer') : undefined,
-      [
-        { text: I18n.t('common.cancel'), style: 'cancel' },
-        {
-          text: I18n.t('common.delete'),
-          style: 'destructive',
-          onPress: () => {
-            void triggerHaptic('warning');
-            // Gone, it closes the screen itself (useDismissWhenMissing).
-            deleteInvestmentEntry(entry.id);
-          },
-        },
-      ],
-    );
-  };
-
-  const title =
-    type === 'price'
+  const title = isFree
+    ? payoutOf(holding) === 'rewards'
+      ? 'investments.payout.rewards'
+      : 'investments.free_units'
+    : type === 'price'
       ? byValue
         ? 'investments.update_value'
         : 'investments.update_price'
@@ -229,135 +217,110 @@ function EntryForm({
   };
   const isToday = date === dayKeyFromDateLocal(new Date());
   const total =
-    type !== 'price' && !byValue && typedQuantity !== null && typedPrice !== null
+    type !== 'price' && !isFree && !byValue && typedQuantity !== null && typedPrice !== null
       ? tradeTotal({ type, quantity: typedQuantity, price: typedPrice, fee: typedFee ?? 0 })
       : null;
   // The only entry is what makes the holding exist; deleting it is deleting that.
   const canDelete = entry !== null && entries.length > 1;
 
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <SettingsHeader
-        className="px-5 pt-5 pb-3"
-        onBack={onClose}
-        title={I18n.t(title)}
-        subtitle={
-          <Text variant="caption" tone="muted" className="text-center" numberOfLines={1}>
-            {holding.name}
-          </Text>
-        }
-        rightAccessory={
-          canDelete ? (
-            <Pressable
-              onPress={handleDelete}
-              hitSlop={8}
-              className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t('common.delete')}
-            >
-              <Trash2 size={18} color={themeColors.coral} />
-            </Pressable>
-          ) : undefined
-        }
-      />
-      <FormScrollView
-        form={form}
-        bottomOffset={KEYBOARD_FOOTER_OFFSET}
-        contentContainerStyle={SCROLL_CONTENT}
-      >
-        <View className="gap-4">
-          {byValue ? (
-            <PriceInput
-              {...priceField}
-              ref={form.field('amount')}
-              label={I18n.t(
-                type !== 'price'
-                  ? 'investments.amount'
-                  : isToday
-                    ? 'investments.worth_now'
-                    : 'investments.worth_then',
-              )}
+    <EntryFormLayout
+      title={String(I18n.t(title))}
+      holdingName={holding.name}
+      form={form}
+      onClose={onClose}
+      onSave={handleSave}
+      onDelete={entry && canDelete ? () => confirmDelete(entry) : undefined}
+    >
+      {byValue ? (
+        <PriceInput
+          {...priceField}
+          ref={form.field('amount')}
+          label={I18n.t(
+            type !== 'price'
+              ? 'investments.amount'
+              : isToday
+                ? 'investments.worth_now'
+                : 'investments.worth_then',
+          )}
+          required
+          error={form.errorFor(errors.amount)}
+          value={amount}
+          onChangeText={setAmount}
+          known={type === 'price' ? before.value : 0}
+          autoFocus={!entry}
+        />
+      ) : (
+        <>
+          {type !== 'price' ? (
+            <Input
+              ref={form.field('quantity')}
+              label={I18n.t(`investments.unit.${holding.unit}`)}
               required
-              error={form.errorFor(errors.amount)}
-              value={amount}
-              onChangeText={setAmount}
-              known={type === 'price' ? before.value : 0}
+              error={form.errorFor(errors.quantity)}
+              variant="numeric"
+              value={quantity}
+              onChangeText={setQuantity}
+              placeholder="0"
               autoFocus={!entry}
             />
-          ) : (
-            <>
-              {type !== 'price' ? (
-                <Input
-                  ref={form.field('quantity')}
-                  label={I18n.t(`investments.unit.${holding.unit}`)}
-                  required
-                  error={form.errorFor(errors.quantity)}
-                  variant="numeric"
-                  value={quantity}
-                  onChangeText={setQuantity}
-                  placeholder="0"
-                  autoFocus={!entry}
-                />
-              ) : null}
-              <PriceInput
-                {...priceField}
-                ref={form.field('price')}
-                label={I18n.t(
-                  type !== 'price'
-                    ? 'investments.price_each'
-                    : isToday
-                      ? 'investments.price_now'
-                      : 'investments.price_then',
-                )}
-                required
-                error={form.errorFor(errors.price)}
-                value={price}
-                onChangeText={setPrice}
-                known={before.price}
-                autoFocus={!entry && type === 'price'}
-              />
-              {type !== 'price' ? (
-                <Input
-                  ref={form.field('fee')}
-                  label={I18n.t('investments.fee')}
-                  error={form.errorFor(errors.fee)}
-                  variant="currency"
-                  currencySymbol={currencySymbolForCode(currency)}
-                  value={fee}
-                  onChangeText={setFee}
-                  placeholder="0.00"
-                />
-              ) : null}
-            </>
+          ) : null}
+          {isFree ? null : (
+            <PriceInput
+              {...priceField}
+              ref={form.field('price')}
+              label={I18n.t(
+                type !== 'price'
+                  ? 'investments.price_each'
+                  : isToday
+                    ? 'investments.price_now'
+                    : 'investments.price_then',
+              )}
+              required
+              error={form.errorFor(errors.price)}
+              value={price}
+              onChangeText={setPrice}
+              known={before.price}
+              autoFocus={!entry && type === 'price'}
+            />
           )}
-          <PastDateField value={date} onChange={setDate} />
-          {type !== 'price' ? (
-            <MoneyAccountField
-              // On its own it keeps no cash, unless some was moved into it.
-              account={solo && cash === 0 && moneyAccountId !== account.id ? null : account}
-              type={type}
-              value={moneyAccountId}
-              onChange={setMoneyAccountId}
+          {type !== 'price' && !isFree ? (
+            <Input
+              ref={form.field('fee')}
+              label={I18n.t('investments.fee')}
+              error={form.errorFor(errors.fee)}
+              variant="currency"
+              currencySymbol={currencySymbolForCode(currency)}
+              value={fee}
+              onChangeText={setFee}
+              placeholder="0.00"
             />
           ) : null}
-          {total !== null ? (
-            <View className="mt-1 flex-row items-center justify-between px-1">
-              <Text variant="label" tone="muted">
-                {I18n.t('investments.total')}
-              </Text>
-              <Text variant="monoLg">
-                {formatAmount(total, settings, {
-                  currencyCode: currency,
-                  trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-                })}
-              </Text>
-            </View>
-          ) : null}
+        </>
+      )}
+      <PastDateField value={date} onChange={setDate} />
+      {type !== 'price' && !isFree ? (
+        <MoneyAccountField
+          // On its own it keeps no cash, unless some was moved into it.
+          account={solo && cash === 0 && moneyAccountId !== account.id ? null : account}
+          type={type}
+          value={moneyAccountId}
+          onChange={setMoneyAccountId}
+        />
+      ) : null}
+      {total !== null ? (
+        <View className="mt-1 flex-row items-center justify-between px-1">
+          <Text variant="label" tone="muted">
+            {I18n.t('investments.total')}
+          </Text>
+          <Text variant="monoLg">
+            {formatAmount(total, settings, {
+              currencyCode: currency,
+              trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
+            })}
+          </Text>
         </View>
-      </FormScrollView>
-      <KeyboardFooter>
-        <SettingsActionBar onCancel={onClose} onSave={handleSave} />
-      </KeyboardFooter>
-    </SafeAreaView>
+      ) : null}
+    </EntryFormLayout>
   );
 }

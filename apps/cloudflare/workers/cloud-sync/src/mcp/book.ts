@@ -522,17 +522,21 @@ export function investmentsOf(book: Book, account: Account, until?: string) {
       const own = position(holding, until);
       return { holding, own, value: convert(book, own.value, holding.currency, account.currency) };
     });
+  const total = (figure: 'invested' | 'income' | 'incomeHeld') =>
+    cents(
+      items.reduce(
+        (sum, { own, holding }) =>
+          sum + convert(book, own[figure], holding.currency, account.currency),
+        0,
+      ),
+    );
   return {
     items,
     cash: items.reduce((sum, { own }) => sum + own.cash, 0),
     value: cents(items.reduce((sum, { value }) => sum + value, 0)),
-    invested: cents(
-      items.reduce(
-        (sum, { own, holding }) =>
-          sum + convert(book, own.invested, holding.currency, account.currency),
-        0,
-      ),
-    ),
+    invested: total('invested'),
+    income: total('income'),
+    incomeHeld: total('incomeHeld'),
   };
 }
 

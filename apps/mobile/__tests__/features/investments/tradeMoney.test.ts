@@ -2,6 +2,7 @@ import { priceCurrencies, priceInCurrency } from '~/features/investments/lib/pri
 import {
   convertAsTraded,
   type InvestmentTradeDraft,
+  payoutReceived,
   planTradeMoney,
   tradeInHoldingCurrency,
 } from '~/features/investments/lib/tradeMoney';
@@ -130,6 +131,26 @@ describe('convertAsTraded', () => {
     const untracked = { ...bought, cashAmount: null };
     const asTraded = convertAsTraded(untracked, 'USD', broker, bank, null, convert);
     expect(planTradeMoney(trade({ fee: 0 }), broker, bank, asTraded).cashAmount).toBe(-800);
+  });
+});
+
+describe('payoutReceived', () => {
+  const paid = { amount: 100, currency: 'USD' };
+
+  it('is what was typed, in the currency of the account it went to', () => {
+    expect(payoutReceived(paid, 'USD', bank, null, convert)).toBe(400);
+    expect(payoutReceived({ amount: 437.21, currency: 'MYR' }, 'USD', bank, null, convert)).toBe(
+      437.21,
+    );
+  });
+
+  it('keeps the rate it was paid at when it is corrected, unless it went elsewhere', () => {
+    const income = { accountId: 'bank', amount: 450, accountAmount: null };
+    const current = { amount: 100, income };
+    expect(payoutReceived(paid, 'USD', bank, current, convert)).toBe(450);
+    expect(payoutReceived({ ...paid, amount: 200 }, 'USD', bank, current, convert)).toBe(900);
+    const other = { id: 'other', currency: 'MYR' };
+    expect(payoutReceived(paid, 'USD', other, current, convert)).toBe(400);
   });
 });
 

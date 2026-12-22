@@ -4,6 +4,7 @@ import {
   investmentTotals,
   monthEndsWithoutPrice,
   positionBefore,
+  priceHistory,
   worthAtPrice,
 } from '~/features/investments/lib/investmentMath';
 import type { InvestmentEntry } from '~/types';
@@ -35,6 +36,13 @@ const sell = (date: string, quantity: number, price: number, more = {}) =>
   entry({ type: 'sell', date, quantity, price, ...more });
 const price = (date: string, value: number, more = {}) =>
   entry({ type: 'price', date, price: value, ...more });
+
+const dividend = (date: string, amount: number, more = {}) =>
+  entry({ type: 'dividend', date, price: amount, ...more });
+const split = (date: string, to: number, from: number) =>
+  entry({ type: 'split', date, quantity: to, price: from });
+const move = (date: string, quantity: number, cost: number) =>
+  entry({ type: 'move', date, quantity, price: cost });
 
 beforeEach(() => {
   seq = 0;
@@ -145,6 +153,118 @@ describe('holdingPosition', () => {
   });
 });
 
+describe('money paid out', () => {
+  it('counts in the gain, and leaves units, cost and price as they were', () => {
+    const held = [buy('2026-01-01', 10, 100), price('2026-02-01', 110), dividend('2026-03-01', 25)];
+    expect(holdingPosition(shares, held)).toMatchObject({
+      quantity: 10,
+      invested: 1000,
+      price: 110,
+      priceDate: '2026-02-01',
+      value: 1100,
+      income: 25,
+      gain: 125,
+      gainRatio: 0.125,
+    });
+  });
+
+  it('goes with the units that are sold, but stays in what was ever received', () => {
+    const held = [
+      buy('2026-01-01', 10, 100),
+      dividend('2026-02-01', 50),
+      sell('2026-03-01', 9, 100),
+    ];
+    // One share left has earned its own 5, not the 50 all ten did.
+    expect(holdingPosition(shares, held)).toMatchObject({ income: 50, incomeHeld: 5, gain: 5 });
+    // Paid after everything was sold, it is income of nothing that is held.
+    const late = [...held, sell('2026-04-01', 1, 100), dividend('2026-05-01', 8)];
+    expect(holdingPosition(shares, late)).toMatchObject({ income: 58, incomeHeld: 0, gain: 0 });
+  });
+
+  it('put back into more units gains what was paid out, once', () => {
+    const reinvested = [
+      buy('2026-01-01', 10, 100),
+      dividend('2026-02-01', 50),
+      buy('2026-02-01', 0.5, 100),
+    ];
+    expect(holdingPosition(shares, reinvested)).toMatchObject({
+      quantity: 10.5,
+      invested: 1050,
+      value: 1050,
+      gain: 50,
+    });
+    // The same for something with no units, whether or not its worth is typed after.
+    const fund = [buy('2026-01-01', 1000, 1), dividend('2026-02-01', 50), buy('2026-02-01', 50, 1)];
+    expect(holdingPosition(worth, fund)).toMatchObject({ value: 1050, gain: 50 });
+    const typed = [...fund, price('2026-03-01', 1050)];
+    expect(holdingPosition(worth, typed)).toMatchObject({ value: 1050, gain: 50 });
+  });
+});
+
+describe('a split', () => {
+  it('changes units and price together, so worth and cost stay', () => {
+    const held = [buy('2026-01-01', 10, 100), price('2026-02-01', 120)];
+    const after = holdingPosition(shares, [...held, split('2026-03-01', 10, 1)]);
+    expect(after).toMatchObject({ quantity: 100, price: 12, value: 1200, invested: 1000 });
+    expect(after.averageCost).toBe(10);
+    // Fewer units, exactly: a third of 300 is 100, not 99.99.
+    const merged = [buy('2026-01-01', 300, 1), split('2026-03-01', 1, 3)];
+    expect(holdingPosition(shares, merged)).toMatchObject({ quantity: 100, price: 3 });
+    // The past is still told in the units of its time.
+    expect(
+      holdingPosition(shares, [...held, split('2026-03-01', 10, 1)], '2026-02-28'),
+    ).toMatchObject({ quantity: 10, price: 120 });
+  });
+
+  it('brings earlier prices to today’s units for the chart', () => {
+    const history = [
+      buy('2026-01-01', 10, 100),
+      dividend('2026-01-15', 5),
+      price('2026-02-01', 120),
+      split('2026-03-01', 10, 1),
+      price('2026-04-01', 13),
+      price('2026-04-01', 14),
+    ];
+    expect(priceHistory(shares, history)).toEqual([
+      { date: '2026-01-01', price: 10 },
+      { date: '2026-02-01', price: 12 },
+      { date: '2026-04-01', price: 14 },
+    ]);
+  });
+});
+
+describe('units moved to another account', () => {
+  it('leave with their cost and arrive with it, and nothing is gained', () => {
+    const from = [
+      buy('2026-01-01', 10, 100),
+      price('2026-02-01', 150),
+      move('2026-03-01', -4, 100),
+    ];
+    expect(holdingPosition(shares, from)).toMatchObject({
+      quantity: 6,
+      invested: 600,
+      value: 900,
+      realisedGain: 0,
+    });
+    const to = [move('2026-03-01', 4, 100), price('2026-03-01', 150)];
+    expect(holdingPosition(shares, to)).toMatchObject({ quantity: 4, invested: 400, value: 600 });
+  });
+
+  it('works for something with no units: its worth moves, its cost in proportion', () => {
+    const from = [
+      buy('2026-01-01', 1000, 1),
+      price('2026-02-01', 1200),
+      move('2026-03-01', -600, 1000 / 1200),
+    ];
+    expect(holdingPosition(worth, from)).toMatchObject({ value: 600, invested: 500, gain: 100 });
+    expect(holdingPosition(worth, [move('2026-03-01', 600, 1000 / 1200)])).toMatchObject({
+      value: 600,
+      invested: 500,
+      gain: 100,
+    });
+  });
+});
+
 describe('something tracked by its worth', () => {
   // 1,000 in, and worth 1,100 by February: ahead by 100.
   const start = () => [buy('2026-01-01', 1000, 1), price('2026-02-01', 1100)];
@@ -209,6 +329,8 @@ describe('investmentTotals', () => {
     expect(investmentTotals(account, holdings, entries, convert)).toEqual({
       value: 5200,
       invested: 4800,
+      income: 0,
+      realisedGain: 0,
       gain: 400,
       gainRatio: 400 / 4800,
       cashDelta: -800,
@@ -250,7 +372,7 @@ describe('allocationOf', () => {
 });
 
 describe('monthEndsWithoutPrice', () => {
-  const recorded = [{ date: '2026-11-20' }, { date: '2026-09-30' }];
+  const recorded = [price('2026-11-20', 10), price('2026-09-30', 9)];
 
   it('offers finished months that have no price, newest first, across a new year', () => {
     expect(monthEndsWithoutPrice(recorded, '2027-01-10', 4)).toEqual([
@@ -260,6 +382,11 @@ describe('monthEndsWithoutPrice', () => {
       '2026-07-31',
     ]);
     expect(monthEndsWithoutPrice([], '2028-03-31', 1)).toEqual(['2028-02-29']);
+  });
+
+  it('counts a month with only a dividend or a split as missing a price', () => {
+    const paid = [dividend('2026-11-20', 5), split('2026-11-21', 2, 1)];
+    expect(monthEndsWithoutPrice(paid, '2026-12-22', 1)).toEqual(['2026-11-30']);
   });
 
   it('never repeats a month already on the form', () => {

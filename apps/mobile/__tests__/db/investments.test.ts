@@ -313,6 +313,171 @@ describe('investments storage', () => {
     expect(entries()[0]).toMatchObject({ cashAmount: -1000, price: 400 });
   });
 
+  describe('money paid out', () => {
+    const income = (amount: number, accountId = bank) => ({
+      type: 'income' as const,
+      amount,
+      currency: 'MYR',
+      accountId,
+      categoryId: null,
+      date: '2026-12-10',
+      note: 'Dividend, Gold',
+    });
+
+    it('is an income entry of the account that received it, corrected and deleted with it', () => {
+      const id = addGold();
+      const payout = { date: '2026-12-10', amount: 40, income: income(40), reinvest: null };
+      investmentsRepository.savePayout(id, payout);
+      const paid = () => entries().find((entry) => entry.type === 'dividend');
+      expect(paid()).toMatchObject({ price: 40, quantity: 0, cashAmount: null });
+      expect(ledgerBalance(bank)).toBe(5040);
+
+      const transactionId = paid()!.transactionId!;
+      transactionsRepository.update(transactionId, { note: 'Year end' });
+      investmentsRepository.savePayout(
+        id,
+        { ...payout, amount: 45, income: income(45) },
+        paid()!.id,
+      );
+      expect(paid()).toMatchObject({ price: 45, transactionId });
+      expect(transactionsRepository.getById(transactionId)).toMatchObject({
+        amount: 45,
+        note: 'Year end',
+      });
+
+      // The income deleted on its own leaves the dividend in the history.
+      transactionsRepository.softDelete(transactionId);
+      expect(paid()).toMatchObject({ price: 45, transactionId: null });
+      investmentsRepository.savePayout(id, payout, paid()!.id);
+      expect(ledgerBalance(bank)).toBe(5040);
+      investmentsRepository.deleteEntry(paid()!.id);
+      expect(paid()).toBeUndefined();
+      expect(ledgerBalance(bank)).toBe(5000);
+    });
+
+    it('passes through the investment account’s cash when it buys more', () => {
+      const id = addGold();
+      investmentsRepository.savePayout(id, {
+        date: '2026-12-10',
+        amount: 40,
+        income: income(40, broker),
+        reinvest: trade({ date: '2026-12-10', quantity: 0.1, cashAmount: -40 }),
+      });
+      expect(holdingPosition({ unit: 'gram' }, entries())).toMatchObject({
+        quantity: 10.1,
+        invested: 4040,
+        income: 40,
+      });
+      expect(ledgerBalance(broker)! + investmentsRepository.cashDelta(broker)).toBe(0);
+    });
+
+    it('stays, as no income, when transactions are cleared or its income becomes an expense', () => {
+      const id = addGold();
+      const payout = { date: '2026-12-10', amount: 40, income: income(40), reinvest: null };
+      investmentsRepository.savePayout(id, payout);
+      const paid = () => entries().find((entry) => entry.type === 'dividend')!;
+      transactionsRepository.update(paid().transactionId!, { type: 'expense' });
+      expect(paid()).toMatchObject({ price: 40, transactionId: null });
+      investmentsRepository.savePayout(id, payout, paid().id);
+      investmentsRepository.forgetTradeMoney();
+      expect(paid()).toMatchObject({ price: 40, transactionId: null });
+    });
+  });
+
+  it('records a split and corrects it', () => {
+    const id = addGold();
+    investmentsRepository.saveSplit(id, { date: '2026-12-10', from: 1, to: 10 });
+    const line = entries().find((entry) => entry.type === 'split')!;
+    expect(line).toMatchObject({ quantity: 10, price: 1, cashAmount: null });
+    investmentsRepository.saveSplit(id, { date: '2026-12-11', from: 1, to: 5 }, line.id);
+    expect(holdingPosition({ unit: 'gram' }, entries())).toMatchObject({ quantity: 50, price: 80 });
+  });
+
+  it('leaves alone a kind of line a newer app wrote', () => {
+    const id = addGold();
+    investmentsRepository.insertEntry(
+      id,
+      { type: 'merger' as never, date: '2026-12-12', price: 3 },
+      '2026-12-12T00:00:00.000Z',
+    );
+    expect(entries()).toHaveLength(1);
+  });
+
+  describe('a move', () => {
+    const details = {
+      kind: 'metal' as const,
+      name: 'Gold',
+      symbol: 'XAU',
+      logoId: 'metal/gold',
+      unit: 'gram' as const,
+      currency: 'MYR',
+    };
+    const own = {
+      name: 'Gold',
+      type: 'investment' as const,
+      currency: 'MYR',
+      startingBalance: 0,
+      includeInTotals: true,
+      logoId: 'metal/gold',
+    };
+    const of = (holdingId: string) =>
+      holdingPosition(
+        { unit: 'gram' },
+        entries().filter((entry) => entry.holdingId === holdingId),
+      );
+
+    it('makes units a single investment, and takes it back whole', () => {
+      const id = addGold(trade(), 560);
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 4, cost: 400, date: '2026-12-21' },
+        { account: own, holding: details, price: 560 },
+      );
+      const made = investmentsRepository.listHoldings().find((holding) => holding.id !== id)!;
+      expect(made).toMatchObject({ solo: true, logoId: null });
+      expect(of(id)).toMatchObject({ quantity: 6, value: 3360, realisedGain: 0 });
+      expect(of(made.id)).toMatchObject({ quantity: 4, invested: 1600, value: 2240 });
+
+      const arrived = entries().find((entry) => entry.type === 'move' && entry.quantity > 0)!;
+      accountsRepository.undoInvestmentMove(arrived.id);
+      expect(of(id)).toMatchObject({ quantity: 10, value: 5600 });
+      expect(investmentsRepository.listHoldings().map((holding) => holding.id)).toEqual([id]);
+      expect(accountsRepository.getById(made.accountId)).toBeNull();
+    });
+
+    it('archives a single investment it empties, and brings it back when undone', () => {
+      const solo = accountsRepository.createSoloInvestment(own, details, () => ({
+        trade: trade(),
+        price: null,
+        priceDate: '2026-12-01',
+      }));
+      const { accountId } = investmentsRepository.listHoldings()[0]!;
+      accountsRepository.moveInvestment(
+        { holdingId: solo, quantity: 10, cost: 400, date: '2026-12-21', emptied: accountId },
+        { account: broker, holding: details, price: 400 },
+      );
+      expect(accountsRepository.getById(accountId)!.archivedAt).not.toBeNull();
+      const left = entries().find((entry) => entry.type === 'move' && entry.quantity < 0)!;
+      accountsRepository.undoInvestmentMove(left.id);
+      expect(accountsRepository.getById(accountId)!.archivedAt).toBeNull();
+      expect(investmentsRepository.listHoldings().map((holding) => holding.id)).toEqual([solo]);
+      expect(of(solo).quantity).toBe(10);
+    });
+
+    it('joins the same thing already there, which stays when it is undone', () => {
+      const id = addGold();
+      const there = addGold(trade({ quantity: 5, price: 300 }));
+      accountsRepository.moveInvestment(
+        { holdingId: id, quantity: 5, cost: 400, date: '2026-12-21' },
+        { holdingId: there, price: null },
+      );
+      expect(of(there)).toMatchObject({ quantity: 10, invested: 3500 });
+      const arrived = entries().find((entry) => entry.type === 'move' && entry.quantity > 0)!;
+      accountsRepository.undoInvestmentMove(arrived.id);
+      expect(of(there)).toMatchObject({ quantity: 5, invested: 1500 });
+      expect(of(id).quantity).toBe(10);
+    });
+  });
+
   it('shows only the open ledger’s holdings', () => {
     addGold();
     setActiveLedgerId('other');

@@ -168,6 +168,94 @@ class AccountsRepository {
     return holdingId;
   }
 
+  /**
+   * Takes units from one holding to another, with what they cost: into a
+   * holding already there, a new one in an account, or an account made for them.
+   * A single investment left with nothing (`emptied`) is archived.
+   */
+  moveInvestment(
+    from: { holdingId: string; quantity: number; cost: number; date: string; emptied?: string },
+    into:
+      | { holdingId: string; price: number | null }
+      | {
+          account: string | CreateAccountInput;
+          holding: Omit<InvestmentHoldingInput, 'accountId'>;
+          price: number | null;
+        },
+  ) {
+    getSQLite().withTransactionSync(() => {
+      const recordedAt = nowIso();
+      const { date, quantity, cost } = from;
+      const line = { type: 'move' as const, date, price: cost };
+      investmentsRepository.insertEntry(
+        from.holdingId,
+        { ...line, quantity: -quantity },
+        recordedAt,
+      );
+      if ('holdingId' in into) {
+        investmentsRepository.insertEntry(into.holdingId, { ...line, quantity }, recordedAt);
+        if (into.price !== null) {
+          const price = { type: 'price' as const, date, price: into.price };
+          investmentsRepository.insertEntry(into.holdingId, price, recordedAt);
+        }
+      } else {
+        const solo = typeof into.account !== 'string';
+        investmentsRepository.insertHolding(
+          {
+            ...into.holding,
+            ...(solo ? { logoId: null } : {}),
+            accountId: typeof into.account === 'string' ? into.account : this.create(into.account),
+          },
+          solo,
+          {
+            trade: { ...line, quantity, fee: 0, cashAmount: null, transfer: null },
+            price: into.price,
+            priceDate: date,
+            recordedAt,
+          },
+        );
+      }
+      if (from.emptied) this.update(from.emptied, { archivedAt: recordedAt });
+    });
+  }
+
+  /**
+   * Takes a move back: both its lines go, a holding that only it brought units
+   * to goes with them, and a single investment it emptied is back in use.
+   */
+  undoInvestmentMove(entryId: string) {
+    getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      const sqlite = getSQLite();
+      for (const line of investmentsRepository.moveLines(entryId)) {
+        sqlite.runSync(
+          'UPDATE investment_entries SET deleted_at = ?, updated_at = ? WHERE id = ?',
+          [now, now, line.id],
+        );
+        const holding = sqlite.getFirstSync<{ account_id: string; solo: number; lines: number }>(
+          `SELECT account_id, solo, (
+             SELECT COUNT(*) FROM investment_entries AS entry
+             WHERE entry.holding_id = holding.id AND entry.deleted_at IS NULL
+               AND entry.type NOT IN ('price', 'split')
+           ) AS lines
+           FROM investment_holdings AS holding WHERE holding.id = ?`,
+          [line.holdingId],
+        );
+        if (!holding) continue;
+        if (line.quantity < 0) {
+          sqlite.runSync(
+            `UPDATE accounts SET archived_at = NULL, updated_at = ?
+             WHERE id = ? AND archived_at IS NOT NULL`,
+            [now, holding.account_id],
+          );
+        } else if (holding.lines === 0) {
+          if (holding.solo) this.softDelete(holding.account_id);
+          else investmentsRepository.retireHolding(line.holdingId, now);
+        }
+      }
+    });
+  }
+
   update(id: string, input: Partial<CreateAccountInput>) {
     const db = getDb();
     const { loanRateChanges, ...columns } = input;

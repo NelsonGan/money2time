@@ -62,7 +62,11 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
             position,
             value,
             // As `investmentTotals` does, so a page and its card agree to the cent.
-            gain: normalizeMoneyAmount(value - invested),
+            gain: normalizeMoneyAmount(
+              value -
+                invested +
+                toCurrency(position.incomeHeld, holding.currency, account.currency),
+            ),
           };
         })
         .sort((a, b) => b.value - a.value);

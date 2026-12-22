@@ -8,12 +8,15 @@ import type { DbMigration } from './types';
 //   It goes by the account's name and logo.
 // - investment_entries: a holding's dated history. 'buy' and 'sell' move units,
 //   'price' records what one unit was worth that day (or the whole holding,
-//   for one tracked by its worth: unit 'value'). Units, cost, gain and
+//   for one tracked by its worth: unit 'value'), 'dividend' what it paid out,
+//   'split' a change of units, 'move' units taken to or from another account
+//   (INVESTMENT_ENTRY_TYPES in types/index.ts). Units, cost, gain and
 //   every month's value are worked out from these, never stored
 //   (features/investments/lib/investmentMath.ts).
 //   `cash_amount` is what a trade did to the account's cash, in the account's
 //   currency (null when the money is not tracked), and `transaction_id` the
-//   transfer that paid for it from, or paid it out to, another account.
+//   transfer that paid for it from, or paid it out to, another account, or the
+//   income a dividend was recorded as.
 //   `source` says who wrote the row: 'manual' today. A price feed can add
 //   'price' rows of its own beside the typed ones without a schema change.
 const migration115Investments: DbMigration = {

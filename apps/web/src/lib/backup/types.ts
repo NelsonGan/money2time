@@ -76,10 +76,10 @@ export type InvestmentHoldingRow = Row & {
   solo?: number | boolean | null;
 };
 
-/** A dated buy, sale or price of a holding. */
+/** A dated line of a holding: see `holdingPosition` for what each type does. */
 export type InvestmentEntryRow = Row & {
   holding_id: string;
-  type: "buy" | "sell" | "price" | (string & {});
+  type: "buy" | "sell" | "price" | "dividend" | "split" | "move" | (string & {});
   date: string;
   quantity?: number | null;
   price: number;

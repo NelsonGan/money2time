@@ -134,7 +134,7 @@ const choices: Record<string, readonly Value[]> = {
     'other',
   ],
   'investment_holdings.unit': ['share', 'coin', 'gram', 'ounce', 'unit', 'value'],
-  'investment_entries.type': ['buy', 'sell', 'price'],
+  'investment_entries.type': ['buy', 'sell', 'price', 'dividend', 'split', 'move'],
   'investment_entries.source': ['manual'],
   'categories.type': ['expense', 'income'],
   'transactions.type': ['income', 'expense', 'transfer', 'balance_adjustment'],
@@ -190,7 +190,7 @@ const guidance: Partial<Record<Table, string>> = {
   investment_holdings:
     'One thing an investment account owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account.',
   investment_entries:
-    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money from or to another account: change the two together.',
+    'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy, null when the money is not tracked. transaction_id is the transfer that moved the money from or to another account: change the two together. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, both with the cost per unit as price.',
   recurring_rules:
     'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date.',
   monthly_budgets:
@@ -332,14 +332,27 @@ function validateRow(table: Table, row: Row) {
   if (table === 'investment_entries') {
     check(validDay(row.date), 'Use YYYY-MM-DD for date');
     check(Number(row.price) >= 0 && Number(row.fee ?? 0) >= 0, 'Invalid price or fee');
+    const units = Number(row.quantity);
+    const trades = row.type === 'buy' || row.type === 'sell';
     check(
-      row.type === 'price' ? !Number(row.quantity) : Number(row.quantity) > 0,
-      'A buy or sell needs a quantity above zero, a price row a quantity of 0',
+      row.type === 'price' || row.type === 'dividend'
+        ? !units
+        : row.type === 'move'
+          ? units !== 0
+          : units > 0,
+      'A buy, sell or split needs a quantity above zero, a move one that is not zero, a price or dividend a quantity of 0',
     );
     check(
-      row.type !== 'price' ||
-        (!Number(row.fee ?? 0) && row.cash_amount == null && row.transaction_id == null),
-      'A price row moves no money: leave out fee, cash_amount and transaction_id',
+      (row.type !== 'dividend' && row.type !== 'split') || Number(row.price) > 0,
+      'A dividend needs the amount paid out as price, a split the old number of units as price',
+    );
+    check(
+      trades || (!Number(row.fee ?? 0) && row.cash_amount == null),
+      'Only a buy or sell has a fee or cash_amount',
+    );
+    check(
+      trades || row.type === 'dividend' || row.transaction_id == null,
+      'A price, split or move has no transaction_id',
     );
   }
   if (table === 'exchange_rates')

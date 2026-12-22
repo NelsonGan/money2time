@@ -20,7 +20,11 @@ export interface HoldingPosition {
   price: number;
   priceDate: string | null;
   value: number;
-  /** `value` over `invested`. */
+  /** Everything it has paid out: dividends, interest, rent. */
+  income: number;
+  /** The part of `income` earned by the units still held: a sale takes its share along. */
+  incomeHeld: number;
+  /** `value` and `incomeHeld` over `invested`. */
   gain: number;
   /** `gain` as a share of `invested`; null when the units cost nothing. */
   gainRatio: number | null;
@@ -44,11 +48,25 @@ export function sortInvestmentEntries<T extends PositionEntry>(entries: readonly
 }
 
 /**
+ * Whether a line says what a unit is worth. Units got for nothing (a bonus
+ * share) do not, and neither does money paid out.
+ */
+function saysPrice(entry: Pick<PositionEntry, 'type' | 'price'>): boolean {
+  return (
+    entry.type === 'price' || entry.type === 'sell' || (entry.type === 'buy' && entry.price > 0)
+  );
+}
+
+/**
  * Walks a holding's history up to and including `untilDay` (all of it when
  * left out). Cost is the average-cost method: a sale takes its share of the
  * cost with it, so what is left keeps the same cost per unit. A trade is also
- * a price seen that day, so a purchase never shows a gain of its own; units got
- * for nothing leave the last price as it was.
+ * a price seen that day, so a purchase never shows a gain of its own.
+ *
+ * What it pays out (`dividend`) counts in the gain and changes neither units,
+ * cost nor price. A `split` changes the units and the price together, so the
+ * worth and the cost stay. Units that `move` to another account leave with
+ * their cost and make no gain.
  *
  * Something with no unit to count (`unit: 'value'`, a robo-advisor or a house)
  * holds money instead: trades move amounts at a price of 1, and a `price` is
@@ -69,8 +87,27 @@ export function holdingPosition(
   let invested = 0;
   let price = 0;
   let priceDate: string | null = null;
+  let income = 0;
+  let incomeHeld = 0;
   let realisedGain = 0;
   let cashDelta = 0;
+
+  // Units that leave take their share of the cost, and of what they paid out.
+  // More than is held (a purchase deleted since) takes what there is.
+  const release = (units: number) => {
+    const gone = Math.min(units, quantity);
+    const share = quantity > 0 ? gone / quantity : 0;
+    const cost = invested * share;
+    quantity -= gone;
+    invested -= cost;
+    incomeHeld -= incomeHeld * share;
+    if (quantity < UNIT_EPSILON) {
+      quantity = 0;
+      invested = 0;
+      incomeHeld = 0;
+    }
+    return { gone, cost };
+  };
 
   for (const entry of sortInvestmentEntries(entries)) {
     if (untilDay !== undefined && entry.date > untilDay) break;
@@ -78,22 +115,31 @@ export function holdingPosition(
       quantity += entry.quantity;
       invested += entry.quantity * entry.price + entry.fee;
     } else if (entry.type === 'sell') {
-      // More sold than held (a purchase deleted since) sells what there is.
-      const sold = Math.min(entry.quantity, quantity);
-      const cost = quantity > 0 ? (invested * sold) / quantity : 0;
-      realisedGain += sold * entry.price - entry.fee - cost;
-      quantity -= sold;
-      invested -= cost;
-      if (quantity < UNIT_EPSILON) {
-        quantity = 0;
-        invested = 0;
+      const { gone, cost } = release(entry.quantity);
+      realisedGain += gone * entry.price - entry.fee - cost;
+    } else if (entry.type === 'dividend') {
+      income += entry.price;
+      if (quantity > 0) incomeHeld += entry.price;
+    } else if (entry.type === 'split') {
+      if (entry.quantity > 0 && entry.price > 0) {
+        quantity = (quantity * entry.quantity) / entry.price;
+        price = (price * entry.price) / entry.quantity;
+      }
+    } else if (entry.type === 'move') {
+      if (entry.quantity < 0) release(-entry.quantity);
+      else {
+        quantity += entry.quantity;
+        invested += entry.quantity * entry.price;
       }
     } else if (byWorth && (quantity > 0 || invested > 0)) {
       // Once it has all been taken out, there is nothing left to be worth that.
       quantity = entry.price;
     }
-    // Units got for nothing (a bonus share) say nothing about what one is worth.
-    if (byWorth || entry.type !== 'buy' || entry.price > 0 || priceDate === null) {
+    // Until a price is known, what the units cost stands in for one.
+    if (
+      saysPrice(entry) ||
+      (priceDate === null && (entry.type === 'buy' || entry.type === 'move'))
+    ) {
       price = byWorth ? 1 : entry.price;
       priceDate = entry.date;
     }
@@ -103,7 +149,8 @@ export function holdingPosition(
   const averageCost = quantity > 0 ? invested / quantity : 0;
   const value = normalizeMoneyAmount(quantity * price);
   invested = normalizeMoneyAmount(invested);
-  const gain = normalizeMoneyAmount(value - invested);
+  incomeHeld = normalizeMoneyAmount(incomeHeld);
+  const gain = normalizeMoneyAmount(value - invested + incomeHeld);
   return {
     quantity,
     invested,
@@ -111,11 +158,36 @@ export function holdingPosition(
     price,
     priceDate,
     value,
+    income: normalizeMoneyAmount(income),
+    incomeHeld,
     gain,
     gainRatio: invested > 0 ? gain / invested : null,
     realisedGain: normalizeMoneyAmount(realisedGain),
     cashDelta,
   };
+}
+
+/**
+ * The prices a chart joins, oldest first and the last of each day: or, for
+ * something with no unit, its worth. Prices from before a split are brought to
+ * today's units, or the split would look like a crash.
+ */
+export function priceHistory(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly PositionEntry[],
+): { date: string; price: number }[] {
+  const byWorth = holding.unit === 'value';
+  const byDay = new Map<string, number>();
+  for (const entry of sortInvestmentEntries(entries)) {
+    if (entry.type === 'split' && entry.quantity > 0) {
+      for (const [day, price] of byDay) byDay.set(day, (price * entry.price) / entry.quantity);
+    } else if (byWorth && entry.type !== 'dividend') {
+      byDay.set(entry.date, holdingPosition(holding, entries, entry.date).value);
+    } else if (!byWorth && saysPrice(entry)) {
+      byDay.set(entry.date, entry.price);
+    }
+  }
+  return [...byDay].map(([date, price]) => ({ date, price }));
 }
 
 /**
@@ -150,8 +222,12 @@ export interface InvestmentTotals {
   /** What the holdings are worth. */
   value: number;
   invested: number;
+  /** What is still held is worth, and has paid out, over what it cost. */
   gain: number;
   gainRatio: number | null;
+  /** Everything paid out, and every gain taken by selling, whether still held or not. */
+  income: number;
+  realisedGain: number;
   /** What the trades did to the cash its transactions add up to. */
   cashDelta: number;
 }
@@ -170,18 +246,33 @@ export function investmentTotals(
 ): InvestmentTotals {
   let value = 0;
   let invested = 0;
+  let incomeHeld = 0;
+  let income = 0;
+  let realisedGain = 0;
   let cashDelta = 0;
   for (const holding of holdings) {
     if (holding.accountId !== account.id) continue;
     const position = holdingPosition(holding, entriesByHolding.get(holding.id) ?? [], untilDay);
-    value += convert(position.value, holding.currency, account.currency);
-    invested += convert(position.invested, holding.currency, account.currency);
+    const here = (amount: number) => convert(amount, holding.currency, account.currency);
+    value += here(position.value);
+    invested += here(position.invested);
+    incomeHeld += here(position.incomeHeld);
+    income += here(position.income);
+    realisedGain += here(position.realisedGain);
     cashDelta += position.cashDelta;
   }
   value = normalizeMoneyAmount(value);
   invested = normalizeMoneyAmount(invested);
-  const gain = normalizeMoneyAmount(value - invested);
-  return { value, invested, gain, gainRatio: invested > 0 ? gain / invested : null, cashDelta };
+  const gain = normalizeMoneyAmount(value - invested + incomeHeld);
+  return {
+    value,
+    invested,
+    gain,
+    gainRatio: invested > 0 ? gain / invested : null,
+    income: normalizeMoneyAmount(income),
+    realisedGain: normalizeMoneyAmount(realisedGain),
+    cashDelta,
+  };
 }
 
 export function groupEntriesByHolding<T extends { holdingId: string }>(
@@ -221,12 +312,12 @@ export function worthAtPrice(
  * with no price recorded in them. Never one in `skip` (already on the form).
  */
 export function monthEndsWithoutPrice(
-  entries: readonly Pick<InvestmentEntry, 'date'>[],
+  entries: readonly Pick<InvestmentEntry, 'date' | 'type' | 'price'>[],
   today: string,
   count: number,
   skip: readonly string[] = [],
 ): string[] {
-  const priced = new Set(entries.map((entry) => entry.date.slice(0, 7)));
+  const priced = new Set(entries.filter(saysPrice).map((entry) => entry.date.slice(0, 7)));
   const taken = new Set(skip.map((day) => day.slice(0, 7)));
   const days: string[] = [];
   let year = Number(today.slice(0, 4));

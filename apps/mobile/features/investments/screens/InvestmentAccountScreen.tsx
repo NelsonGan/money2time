@@ -80,6 +80,10 @@ export function InvestmentAccountScreen({
       currencyCode: account.currency,
       trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
     });
+  const earned = [
+    { label: 'insights.filters.income', amount: totals.income },
+    { label: 'investments.realised', amount: totals.realisedGain },
+  ].filter(({ amount }) => amount !== 0);
   const held = holdings.filter(({ position }) => position.quantity > 0);
   const sold = holdings.filter(({ position }) => position.quantity <= 0);
 
@@ -149,6 +153,24 @@ export function InvestmentAccountScreen({
             </>
           ) : null}
         </View>
+
+        {earned.length > 0 ? (
+          <View className="mt-4 flex-row rounded-[20px] border border-border/40 bg-card">
+            {earned.map(({ label, amount }, index) => (
+              <View
+                key={label}
+                className={`flex-1 px-4 py-3.5 ${index > 0 ? 'border-l border-border/30' : ''}`}
+              >
+                <Text variant="label" tone="muted" numberOfLines={1}>
+                  {I18n.t(label)}
+                </Text>
+                <Text variant="mono" className="mt-1.5" adjustsFontSizeToFit numberOfLines={1}>
+                  {money(amount, true)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         {holdings.length === 0 ? (
           <EmptyState

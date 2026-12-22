@@ -72,12 +72,13 @@ function loanInfo(account: Account, balance: number, book: Book) {
 
 /** What an investment account owns, for its line in the balances. */
 function investmentInfo(book: Book, account: Account, balance: number) {
-  const { items, value, invested } = investmentsOf(book, account);
+  const { items, value, invested, income, incomeHeld } = investmentsOf(book, account);
   return {
     cash: cents(balance - value),
     holdings_value: value,
     invested,
-    gain: cents(value - invested),
+    income,
+    gain: cents(value - invested + incomeHeld),
     holdings: items
       .filter(({ own }) => own.quantity > 0)
       .sort((a, b) => b.value - a.value)
@@ -94,6 +95,7 @@ function investmentInfo(book: Book, account: Account, balance: number) {
         price_date: own.priceDay,
         value: own.value,
         invested: own.invested,
+        income: own.income,
         gain: own.gain,
       })),
   };

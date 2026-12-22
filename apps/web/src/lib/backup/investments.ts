@@ -15,6 +15,10 @@ export type HoldingPosition = {
   price: number;
   priceDate: string | null;
   value: number;
+  /** Everything it has paid out, and the part of it earned by the units still held. */
+  income: number;
+  incomeHeld: number;
+  /** `value` and `incomeHeld` over `invested`. */
   gain: number;
   /** What the trades did to the account's cash, in the account's currency. */
   cashDelta: number;
@@ -22,14 +26,17 @@ export type HoldingPosition = {
 
 /** Oldest first; a price recorded in the same instant as a trade comes after it. */
 function inOrder(entries: readonly InvestmentEntryRow[]) {
-  const rank = (entry: InvestmentEntryRow) => (entry.type === "buy" || entry.type === "sell" ? 0 : 1);
+  const rank = (entry: InvestmentEntryRow) => (entry.type === "price" ? 1 : 0);
   const by = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...entries].sort((a, b) => by(a.date, b.date) || by(a.created_at ?? "", b.created_at ?? "") || rank(a) - rank(b));
 }
 
 /**
  * With no unit to count (`unit: "value"`), a holding is money: trades move
- * amounts at a price of 1, and a price is the whole of what it was worth.
+ * amounts at a price of 1, and a price is the whole of what it was worth. What
+ * it pays out (`dividend`, all of it in `price`) counts in the gain; a `split`
+ * turns every `price` units into `quantity`; units that `move` take their cost
+ * with them. A kind of line from a newer app changes nothing.
  */
 export function holdingPosition(holding: { unit: string }, entries: readonly InvestmentEntryRow[], untilDay?: string): HoldingPosition {
   const byWorth = holding.unit === "value";
@@ -37,7 +44,21 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
   let invested = 0;
   let price = 0;
   let priceDate: string | null = null;
+  let income = 0;
+  let incomeHeld = 0;
   let cashDelta = 0;
+  // Units that leave take their share of the cost, and of what they paid out.
+  const release = (units: number) => {
+    const share = quantity > 0 ? Math.min(units, quantity) / quantity : 0;
+    quantity -= Math.min(units, quantity);
+    invested -= invested * share;
+    incomeHeld -= incomeHeld * share;
+    if (quantity < UNIT_EPSILON) {
+      quantity = 0;
+      invested = 0;
+      incomeHeld = 0;
+    }
+  };
   for (const entry of inOrder(entries)) {
     if (untilDay !== undefined && entry.date > untilDay) break;
     const units = entry.quantity ?? 0;
@@ -45,19 +66,28 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
       quantity += units;
       invested += units * entry.price + (entry.fee ?? 0);
     } else if (entry.type === "sell") {
-      const sold = Math.min(units, quantity);
-      const cost = quantity > 0 ? (invested * sold) / quantity : 0;
-      quantity -= sold;
-      invested -= cost;
-      if (quantity < UNIT_EPSILON) {
-        quantity = 0;
-        invested = 0;
+      release(units);
+    } else if (entry.type === "dividend") {
+      income += entry.price;
+      if (quantity > 0) incomeHeld += entry.price;
+    } else if (entry.type === "split") {
+      if (units > 0 && entry.price > 0) {
+        quantity = (quantity * units) / entry.price;
+        price = (price * entry.price) / units;
       }
-    } else if (byWorth && (quantity > 0 || invested > 0)) {
+    } else if (entry.type === "move") {
+      if (units < 0) release(-units);
+      else {
+        quantity += units;
+        invested += units * entry.price;
+      }
+    } else if (entry.type === "price" && byWorth && (quantity > 0 || invested > 0)) {
       quantity = entry.price;
     }
     // Units got for nothing (a bonus share) say nothing about what one is worth.
-    if (byWorth || entry.type !== "buy" || entry.price > 0 || priceDate === null) {
+    // Until a price is known, what the units cost stands in for one.
+    const says = entry.type === "price" || entry.type === "sell" || (entry.type === "buy" && entry.price > 0);
+    if (says || (priceDate === null && (entry.type === "buy" || entry.type === "move"))) {
       price = byWorth ? 1 : entry.price;
       priceDate = entry.date;
     }
@@ -65,7 +95,8 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
   }
   const value = cents(quantity * price);
   invested = cents(invested);
-  return { quantity, invested, price, priceDate, value, gain: cents(value - invested), cashDelta };
+  incomeHeld = cents(incomeHeld);
+  return { quantity, invested, price, priceDate, value, income: cents(income), incomeHeld, gain: cents(value - invested + incomeHeld), cashDelta };
 }
 
 export type InvestmentHolding = {
@@ -125,15 +156,19 @@ export type ConvertAmount = (amount: number, from: string, to: string) => number
 export function investmentTotals(holdings: readonly InvestmentHolding[], currency: string, convert: ConvertAmount, untilDay?: string) {
   let value = 0;
   let invested = 0;
+  let income = 0;
+  let incomeHeld = 0;
   let cashDelta = 0;
   for (const holding of holdings) {
     const position = holdingPosition(holding, holding.entries, untilDay);
     value += convert(position.value, holding.currency, currency);
     invested += convert(position.invested, holding.currency, currency);
+    income += convert(position.income, holding.currency, currency);
+    incomeHeld += convert(position.incomeHeld, holding.currency, currency);
     cashDelta += position.cashDelta;
   }
   // Rounded first, as in the app, so the three always add up as shown.
   value = cents(value);
   invested = cents(invested);
-  return { value, invested, gain: cents(value - invested), cashDelta };
+  return { value, invested, income: cents(income), gain: cents(value - invested + incomeHeld), cashDelta };
 }

@@ -1,5 +1,17 @@
-import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, TrendingUp } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import {
+  ArrowDownLeft,
+  ArrowRightLeft,
+  ArrowUpRight,
+  Coins,
+  Ellipsis,
+  Gift,
+  type LucideIcon,
+  Pencil,
+  Plus,
+  Split,
+  TrendingUp,
+} from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,15 +26,22 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { CashRow } from '~/features/investments/components/CashRow';
 import { GainPill } from '~/features/investments/components/GainPill';
+import {
+  type HoldingMenuItem,
+  HoldingMenuSheet,
+} from '~/features/investments/components/HoldingMenuSheet';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { PriceChart } from '~/features/investments/components/PriceChart';
+import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
 import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
-  holdingPosition,
+  priceHistory,
   sortInvestmentEntries,
   tradeTotal,
 } from '~/features/investments/lib/investmentMath';
+import { paidOutName, payoutOf } from '~/features/investments/lib/payouts';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -35,7 +54,10 @@ interface InvestmentDetailScreenProps {
   onClose: () => void;
   onEdit: () => void;
   /** Record a new entry, or open one from the history (`entryId`). */
-  onOpenEntry: (type: InvestmentEntryType, entryId?: string) => void;
+  onOpenEntry: (type: Exclude<InvestmentEntryType, 'move'>, entryId?: string) => void;
+  /** Record units got for nothing. */
+  onAddFreeUnits: () => void;
+  onMove: () => void;
   /** Fill in what it was worth on earlier days. */
   onAddPastPrices: () => void;
   /** The account's own transactions, for one that is its own account and was sent money. */
@@ -48,6 +70,8 @@ export function InvestmentDetailScreen({
   onClose,
   onEdit,
   onOpenEntry,
+  onAddFreeUnits,
+  onMove,
   onAddPastPrices,
   onOpenCash,
 }: InvestmentDetailScreenProps) {
@@ -59,16 +83,14 @@ export function InvestmentDetailScreen({
 
   useDismissWhenMissing(found == null && !isLoading, onClose);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const confirmDelete = useDeleteEntry();
+  const { portfolios, canBeSingle } = useMoveTargets(found?.view ?? null);
   const history = useMemo(() => (found ? sortInvestmentEntries(found.item.entries) : []), [found]);
-  // The last price of each day, or the worth of something with no price.
-  const prices = useMemo(() => {
-    if (!found) return [];
-    const { holding, entries } = found.item;
-    return [...new Set(history.map((entry) => entry.date))].map((date) => {
-      const { price, value } = holdingPosition(holding, entries, date);
-      return { date, price: holding.unit === 'value' ? value : price };
-    });
-  }, [found, history]);
+  const prices = useMemo(
+    () => (found ? priceHistory(found.item.holding, found.item.entries) : []),
+    [found],
+  );
   if (!found) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
   const {
@@ -104,6 +126,12 @@ export function InvestmentDetailScreen({
         },
         { label: 'investments.invested', value: money(position.invested, holding.currency) },
       ];
+  if (position.income > 0) {
+    figures.push({
+      label: 'insights.filters.income',
+      value: money(position.income, holding.currency),
+    });
+  }
   if (position.realisedGain !== 0) {
     figures.push({
       label: 'investments.realised',
@@ -111,37 +139,116 @@ export function InvestmentDetailScreen({
     });
   }
 
-  const describe = (entry: InvestmentEntry): { title: string; amount: string } => {
-    if (entry.type === 'price') {
-      return {
-        title: String(I18n.t(byValue ? 'investments.value_updated' : 'investments.price_updated')),
-        amount: byValue
-          ? money(entry.price, holding.currency)
-          : formatUnitPrice(entry.price, holding.currency),
-      };
+  const payout = payoutOf(holding);
+  const describe = (
+    entry: InvestmentEntry,
+  ): { icon: LucideIcon; title: string; amount?: string; earned?: boolean } => {
+    const units = formatQuantity(Math.abs(entry.quantity), holding);
+    switch (entry.type) {
+      case 'price':
+        return {
+          icon: TrendingUp,
+          title: String(
+            I18n.t(byValue ? 'investments.value_updated' : 'investments.price_updated'),
+          ),
+          amount: byValue
+            ? money(entry.price, holding.currency)
+            : formatUnitPrice(entry.price, holding.currency),
+        };
+      case 'dividend':
+        return {
+          icon: Coins,
+          title: String(I18n.t(`investments.payout.${paidOutName(holding)}`)),
+          amount: money(entry.price, holding.currency, true),
+          earned: true,
+        };
+      case 'split':
+        return {
+          icon: Split,
+          title: String(
+            I18n.t('investments.split_line', {
+              to: formatQuantity(entry.quantity, { unit: 'unit', symbol: null }),
+              from: formatQuantity(entry.price, { unit: 'unit', symbol: null }),
+            }),
+          ),
+        };
+      case 'move':
+        return {
+          icon: ArrowRightLeft,
+          title: String(
+            I18n.t(entry.quantity > 0 ? 'investments.moved_in' : 'investments.moved_out', {
+              quantity: byValue ? money(Math.abs(entry.quantity), holding.currency) : units,
+            }),
+          ),
+        };
+      default: {
+        const bought = entry.type === 'buy';
+        if (bought && entry.price === 0 && !byValue) {
+          return {
+            icon: Gift,
+            title: String(I18n.t('investments.got_free', { quantity: units })),
+          };
+        }
+        const amount = money(tradeTotal({ ...entry, type: entry.type }), holding.currency);
+        const icon = bought ? ArrowDownLeft : ArrowUpRight;
+        if (byValue) {
+          return {
+            icon,
+            title: String(I18n.t(bought ? 'investments.money_added' : 'investments.money_taken')),
+            amount,
+          };
+        }
+        return {
+          icon,
+          title: String(
+            I18n.t(bought ? 'investments.bought_units' : 'investments.sold_units', {
+              quantity: units,
+            }),
+          ),
+          amount,
+        };
+      }
     }
-    const bought = entry.type === 'buy';
-    const total = money(tradeTotal({ ...entry, type: bought ? 'buy' : 'sell' }), holding.currency);
-    if (byValue) {
-      return {
-        title: String(I18n.t(bought ? 'investments.money_added' : 'investments.money_taken')),
-        amount: total,
-      };
-    }
-    return {
-      title: String(
-        I18n.t(bought ? 'investments.bought_units' : 'investments.sold_units', {
-          quantity: formatQuantity(entry.quantity, holding),
-        }),
-      ),
-      amount: total,
-    };
   };
 
-  const act = (type: InvestmentEntryType, entryId?: string) => {
+  const open = (entry: InvestmentEntry) => {
     void triggerHaptic('selection');
-    onOpenEntry(type, entryId);
+    // A move has another line in the other account, so it is taken back or kept.
+    if (entry.type === 'move') confirmDelete(entry);
+    else onOpenEntry(entry.type, entry.id);
   };
+  const act = (type: 'buy' | 'sell' | 'price' | 'dividend') => {
+    void triggerHaptic('selection');
+    if (type === 'dividend' && payout === 'rewards') onAddFreeUnits();
+    else onOpenEntry(type);
+  };
+
+  const holds = position.quantity > 0;
+  const menu: HoldingMenuItem[] = [];
+  if (!byValue && payout !== 'rewards') {
+    menu.push({
+      key: 'free',
+      label: String(I18n.t('investments.free_units')),
+      icon: Gift,
+      onPress: onAddFreeUnits,
+    });
+  }
+  if (!byValue && holds && holding.kind !== 'metal') {
+    menu.push({
+      key: 'split',
+      label: String(I18n.t('investments.split')),
+      icon: Split,
+      onPress: () => onOpenEntry('split'),
+    });
+  }
+  if (holds && (canBeSingle || portfolios.length > 0)) {
+    menu.push({
+      key: 'move',
+      label: String(I18n.t('investments.move')),
+      icon: ArrowRightLeft,
+      onPress: onMove,
+    });
+  }
 
   return (
     <SettingsPageLayout>
@@ -228,15 +335,26 @@ export function InvestmentDetailScreen({
             </Text>
           </Button>
         </View>
-        <Button
-          className="mt-2.5 h-[50px]"
-          onPress={() => act('price')}
-          disabled={position.quantity <= 0}
-        >
-          <Text numberOfLines={1}>
-            {I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')}
-          </Text>
-        </Button>
+        <View className="mt-2.5 flex-row gap-2.5">
+          {payout ? (
+            <Button
+              variant="secondary"
+              className="h-[48px] flex-1 px-2"
+              onPress={() => act('dividend')}
+            >
+              <Text numberOfLines={1}>{I18n.t(`investments.payout.${payout}`)}</Text>
+            </Button>
+          ) : null}
+          <Button
+            className="h-[48px] flex-1 px-2"
+            onPress={() => act('price')}
+            disabled={position.quantity <= 0}
+          >
+            <Text numberOfLines={1}>
+              {I18n.t(byValue ? 'investments.update_value' : 'investments.update_price')}
+            </Text>
+          </Button>
+        </View>
 
         {/* Its account's balance counts this money, so it has to show here. */}
         {solo && cash !== 0 ? (
@@ -251,34 +369,44 @@ export function InvestmentDetailScreen({
           <Text variant="label" tone="muted">
             {I18n.t('investments.history')}
           </Text>
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onAddPastPrices();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            className="shrink flex-row items-center gap-1 rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
-          >
-            <Plus size={14} strokeWidth={2.6} color={themeColors.primary} />
-            <Text variant="caption" tone="primary" numberOfLines={1}>
-              {I18n.t('investments.past_prices')}
-            </Text>
-          </Pressable>
+          <View className="shrink flex-row items-center gap-2">
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                onAddPastPrices();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              className="shrink flex-row items-center gap-1 rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
+            >
+              <Plus size={14} strokeWidth={2.6} color={themeColors.primary} />
+              <Text variant="caption" tone="primary" numberOfLines={1}>
+                {I18n.t('investments.past_prices')}
+              </Text>
+            </Pressable>
+            {menu.length > 0 ? (
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  setMenuOpen(true);
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={String(I18n.t('tax_relief.more_actions'))}
+                className="h-8 w-8 items-center justify-center rounded-full bg-primary/15 active:opacity-70"
+              >
+                <Ellipsis size={16} strokeWidth={2.6} color={themeColors.primary} />
+              </Pressable>
+            ) : null}
+          </View>
         </View>
         <View className="overflow-hidden rounded-[20px] border border-border/40 bg-card">
           {[...history].reverse().map((entry, index) => {
-            const { title, amount } = describe(entry);
-            const Icon =
-              entry.type === 'price'
-                ? TrendingUp
-                : entry.type === 'buy'
-                  ? ArrowDownLeft
-                  : ArrowUpRight;
+            const { icon: Icon, title, amount, earned } = describe(entry);
             return (
               <Pressable
                 key={entry.id}
-                onPress={() => act(entry.type, entry.id)}
+                onPress={() => open(entry)}
                 accessibilityRole="button"
                 className={`flex-row items-center gap-3 px-4 py-3 active:bg-secondary/40 ${index > 0 ? 'border-t border-border/30' : ''}`}
               >
@@ -298,14 +426,22 @@ export function InvestmentDetailScreen({
                     {formatShortDate(entry.date, settings.locale)}
                   </Text>
                 </View>
-                <Text variant="mono" className="text-[15px]">
-                  {amount}
-                </Text>
+                {amount ? (
+                  <Text variant="mono" className={`text-[15px] ${earned ? 'text-success' : ''}`}>
+                    {amount}
+                  </Text>
+                ) : null}
               </Pressable>
             );
           })}
         </View>
       </ScrollView>
+      <HoldingMenuSheet
+        visible={menuOpen}
+        title={holding.name}
+        items={menu}
+        onClose={() => setMenuOpen(false)}
+      />
     </SettingsPageLayout>
   );
 }

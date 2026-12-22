@@ -323,7 +323,7 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
 }
 
 export function toInvestmentEntry(row: InvestmentEntryRow): InvestmentEntry {
-  return { ...row, type: oneOf(['buy', 'sell', 'price'], row.type, 'price') };
+  return { ...row, type: row.type as InvestmentEntry['type'] };
 }
 
 export function toAlbum(row: AlbumRow): Album {

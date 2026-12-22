@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { investmentEntriesTable, investmentHoldingsTable } from '~/lib/db/schema';
-import type { InvestmentEntry, InvestmentHolding } from '~/types';
+import { INVESTMENT_ENTRY_TYPES, type InvestmentEntry, type InvestmentHolding } from '~/types';
 import { dateKeepingTimeOfDay } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
@@ -15,9 +15,12 @@ export type InvestmentHoldingInput = Pick<
   'accountId' | 'kind' | 'name' | 'symbol' | 'logoId' | 'unit' | 'currency'
 >;
 
-/** A buy or a sale, with the transfer that moves its money when another account pays or is paid. */
+/**
+ * A buy or a sale, with the transfer that moves its money when another account
+ * pays or is paid; or units brought from another account, which move none.
+ */
 export interface InvestmentTradeInput {
-  type: 'buy' | 'sell';
+  type: 'buy' | 'sell' | 'move';
   date: string;
   quantity: number;
   price: number;
@@ -31,6 +34,17 @@ export interface InvestmentOpening {
   trade: InvestmentTradeInput;
   price: number | null;
   priceDate: string;
+  /** When it is recorded; the two lines of a move share it (`moveLines`). */
+  recordedAt?: string;
+}
+
+/** Money a holding paid out, with the income entry it is when an account received it. */
+export interface InvestmentPayoutInput {
+  date: string;
+  amount: number;
+  income: CreateTransactionInput | null;
+  /** The purchase it was put back into at once. */
+  reinvest: InvestmentTradeInput | null;
 }
 
 /** What one unit of a holding was worth on a day. */
@@ -67,6 +81,9 @@ class InvestmentsRepository {
             investmentEntriesTable.holdingId,
             holdings.map((holding) => holding.id),
           ),
+          // A kind of line from a newer app is left alone: read as any other, it
+          // would be a wrong price or a wrong sale.
+          inArray(investmentEntriesTable.type, [...INVESTMENT_ENTRY_TYPES]),
         ),
       )
       .all()
@@ -105,16 +122,7 @@ class InvestmentsRepository {
       transactionsRepository.softDeleteMany(
         entries.flatMap((entry) => (entry.transactionId ? [entry.transactionId] : [])),
       );
-      db.update(investmentEntriesTable)
-        .set({ deletedAt: now, updatedAt: now })
-        .where(
-          and(eq(investmentEntriesTable.holdingId, id), isNull(investmentEntriesTable.deletedAt)),
-        )
-        .run();
-      db.update(investmentHoldingsTable)
-        .set({ deletedAt: now, updatedAt: now })
-        .where(eq(investmentHoldingsTable.id, id))
-        .run();
+      this.retireHolding(id, now);
     });
   }
 
@@ -160,7 +168,66 @@ class InvestmentsRepository {
     });
   }
 
-  /** Removes an entry, and the transfer that paid for it or was paid by it. */
+  /** Records money paid out, or corrects a line of it (`entryId`), with its income entry. */
+  savePayout(holdingId: string, payout: InvestmentPayoutInput, entryId?: string) {
+    getSQLite().withTransactionSync(() => {
+      const now = nowIso();
+      const { date, amount, income, reinvest } = payout;
+      const current = entryId ? this.getEntry(entryId) : null;
+      const linked = current?.transactionId
+        ? transactionsRepository.getById(current.transactionId)
+        : null;
+      let transactionId: string | null = null;
+      if (linked && income) {
+        // Corrected in place, so what the user wrote on it stays.
+        const { note: _note, ...money } = income;
+        transactionsRepository.update(linked.id, {
+          ...money,
+          date: dateKeepingTimeOfDay(date, linked.date),
+        });
+        transactionId = linked.id;
+      } else {
+        if (linked) transactionsRepository.softDelete(linked.id);
+        if (income) transactionId = transactionsRepository.create(income);
+      }
+      const columns = { type: 'dividend' as const, date, price: amount, transactionId };
+      if (current) this.updateEntry(current.id, columns, now);
+      else this.insertEntry(holdingId, columns, now);
+      if (reinvest) this.insertTrade(holdingId, reinvest, now);
+    });
+  }
+
+  /** Records every `from` units becoming `to`, or corrects a line of it (`entryId`). */
+  saveSplit(
+    holdingId: string,
+    { date, from, to }: { date: string; from: number; to: number },
+    entryId?: string,
+  ) {
+    const columns = { type: 'split' as const, date, quantity: to, price: from };
+    if (entryId) this.updateEntry(entryId, columns, nowIso());
+    else this.insertEntry(holdingId, columns, nowIso());
+  }
+
+  /** The two lines of a move: units leaving one holding and arriving in another. */
+  moveLines(entryId: string): InvestmentEntry[] {
+    const entry = this.getEntry(entryId);
+    if (entry?.type !== 'move') return [];
+    return getDb()
+      .select()
+      .from(investmentEntriesTable)
+      .where(
+        and(
+          eq(investmentEntriesTable.type, 'move'),
+          eq(investmentEntriesTable.createdAt, entry.createdAt),
+          inArray(investmentEntriesTable.quantity, [entry.quantity, -entry.quantity]),
+          isNull(investmentEntriesTable.deletedAt),
+        ),
+      )
+      .all()
+      .map(toInvestmentEntry);
+  }
+
+  /** Removes an entry, and the transfer or income that goes with it. */
   deleteEntry(id: string) {
     getSQLite().withTransactionSync(() => {
       const entry = this.getEntry(id);
@@ -253,6 +320,20 @@ class InvestmentsRepository {
     return row?.total ?? 0;
   }
 
+  /** Takes a holding and its lines away, in a transaction the caller has open. */
+  retireHolding(id: string, now: string) {
+    const sqlite = getSQLite();
+    for (const [table, column] of [
+      ['investment_entries', 'holding_id'],
+      ['investment_holdings', 'id'],
+    ]) {
+      sqlite.runSync(
+        `UPDATE ${table} SET deleted_at = ?, updated_at = ? WHERE ${column} = ? AND deleted_at IS NULL`,
+        [now, now, id],
+      );
+    }
+  }
+
   /** Retires what an account owned, when the account itself is deleted. */
   softDeleteByAccountId(accountId: string) {
     const now = nowIso();
@@ -301,7 +382,7 @@ class InvestmentsRepository {
   forgetTradeMoney() {
     getSQLite().runSync(
       `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL, updated_at = ?
-       WHERE cash_amount IS NOT NULL
+       WHERE (cash_amount IS NOT NULL OR transaction_id IS NOT NULL)
          AND holding_id IN (SELECT id FROM investment_holdings WHERE ledger_id = ?)`,
       [nowIso(), getActiveLedgerId()],
     );
@@ -320,7 +401,7 @@ class InvestmentsRepository {
   insertHolding(input: InvestmentHoldingInput, solo: boolean, opening: InvestmentOpening): string {
     const db = getDb();
     const id = newId();
-    const now = nowIso();
+    const now = opening.recordedAt ?? nowIso();
     const last = db
       .select({ max: sql<number>`coalesce(max(${investmentHoldingsTable.sortOrder}), -1)` })
       .from(investmentHoldingsTable)
@@ -347,13 +428,31 @@ class InvestmentsRepository {
 
   private insertTrade(holdingId: string, trade: InvestmentTradeInput, now: string) {
     const { transfer, ...columns } = trade;
+    const transactionId = transfer ? transactionsRepository.create(transfer) : null;
+    this.insertEntry(holdingId, { ...columns, transactionId }, now);
+  }
+
+  private insertPrice({ holdingId, date, price }: InvestmentPriceInput, now: string) {
+    this.insertEntry(holdingId, { type: 'price', date, price }, now);
+  }
+
+  /** One line of a holding's history, in a transaction the caller has open if it writes more. */
+  insertEntry(
+    holdingId: string,
+    columns: Pick<InvestmentEntry, 'type' | 'date' | 'price'> &
+      Partial<Pick<InvestmentEntry, 'quantity' | 'fee' | 'cashAmount' | 'transactionId'>>,
+    now: string,
+  ) {
     getDb()
       .insert(investmentEntriesTable)
       .values({
+        quantity: 0,
+        fee: 0,
+        cashAmount: null,
+        transactionId: null,
         ...columns,
         id: newId(),
         holdingId,
-        transactionId: transfer ? transactionsRepository.create(transfer) : null,
         source: 'manual',
         createdAt: now,
         updatedAt: now,
@@ -362,24 +461,11 @@ class InvestmentsRepository {
       .run();
   }
 
-  private insertPrice(input: InvestmentPriceInput, now: string) {
+  private updateEntry(id: string, columns: Partial<InvestmentEntry>, now: string) {
     getDb()
-      .insert(investmentEntriesTable)
-      .values({
-        id: newId(),
-        holdingId: input.holdingId,
-        type: 'price',
-        date: input.date,
-        quantity: 0,
-        price: input.price,
-        fee: 0,
-        cashAmount: null,
-        transactionId: null,
-        source: 'manual',
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      })
+      .update(investmentEntriesTable)
+      .set({ ...columns, updatedAt: now })
+      .where(eq(investmentEntriesTable.id, id))
       .run();
   }
 }

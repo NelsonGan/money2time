@@ -2172,6 +2172,7 @@ test('an investment account counts its cash and its holdings at the last recorde
     cash: 200,
     holdings_value: 1200,
     invested: 800,
+    income: 0,
     gain: 400,
     holdings: [
       {
@@ -2186,6 +2187,7 @@ test('an investment account counts its cash and its holdings at the last recorde
         price_date: '2026-11-20',
         value: 300,
         invested: 200,
+        income: 0,
         gain: 100,
       },
     ],
@@ -2213,7 +2215,7 @@ test('an investment account counts its cash and its holdings at the last recorde
         },
       ],
     }),
-    /moves no money/,
+    /Only a buy or sell has a fee or cash_amount/,
   );
 });
 
@@ -2298,4 +2300,65 @@ test('an investment on its own goes by its account until anything else is in the
     readHoldings([row('gold', 1), row('more', 0)], [], names).map(({ name }) => name),
     ['Gold', 'Gold'],
   );
+});
+
+test('dividends, splits and moves are worked out as the app does, and checked before they are written', async (t) => {
+  const line = (type: string, date: string, quantity: number, price: number) => ({
+    holding_id: 'h',
+    type,
+    date,
+    quantity,
+    price,
+  });
+  const [holding] = readHoldings(
+    [{ id: 'h', account_id: 'a', name: 'Apple', unit: 'share' }],
+    [
+      line('buy', '2026-01-01', 10, 100),
+      line('dividend', '2026-02-01', 0, 50),
+      line('split', '2026-03-01', 10, 1),
+      line('move', '2026-04-01', -90, 10),
+      line('merger', '2026-05-01', 3, 7),
+    ],
+    new Map(),
+  );
+  const { quantity, price, invested, income, gain } = position(holding);
+  assert.deepEqual(
+    { quantity, price, invested, income, gain },
+    {
+      quantity: 10,
+      price: 10,
+      invested: 100,
+      income: 50,
+      gain: 5,
+    },
+  );
+
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('investment_holdings', 'apple', {
+    ledger_id: 'default',
+    account_id: 'cash',
+    kind: 'stock',
+    name: 'Apple',
+    unit: 'share',
+    currency: 'MYR',
+  });
+  const write = (values: object) =>
+    call('write_changes', {
+      changes: [
+        {
+          table: 'investment_entries',
+          op: 'create',
+          values: { holding_id: 'apple', date: '2026-12-01', quantity: 0, price: 1, ...values },
+        },
+      ],
+    });
+  await assert.rejects(write({ type: 'dividend', quantity: 2 }), /quantity of 0/);
+  await assert.rejects(write({ type: 'dividend', price: 0 }), /amount paid out as price/);
+  await assert.rejects(write({ type: 'split', quantity: 0 }), /quantity above zero/);
+  await assert.rejects(write({ type: 'move', quantity: 0 }), /not zero/);
+  await assert.rejects(write({ type: 'move', quantity: 1, transaction_id: 'x' }), /transaction_id/);
+  assert.equal((await write({ type: 'dividend', price: 12.5 })).status, 'pending');
+  assert.equal((await write({ type: 'move', quantity: -3 })).status, 'pending');
 });

@@ -41,6 +41,20 @@ export function tradeInHoldingCurrency(
   return { quantity, price, fee: normalizeMoneyAmount(fee) };
 }
 
+/** Money a holding paid out, as the form has it. */
+export interface InvestmentPayoutDraft {
+  /** Local day, YYYY-MM-DD. */
+  date: string;
+  /** All of it, in `currency`. */
+  amount: number;
+  currency: string;
+  /** The account that received it, as income; null when it is not tracked. */
+  moneyAccountId: string | null;
+  categoryId: string | null;
+  /** Units bought with it at once, from the investment account's own cash; null when it was paid out. */
+  reinvestedUnits: number | null;
+}
+
 /** The transfer between the investment account and the account that paid or was paid. */
 export interface TradeTransfer {
   fromAccountId: string;
@@ -68,7 +82,10 @@ export function convertAsTraded(
   transfer: Pick<Transaction, 'fromAccountId' | 'toAccountId' | 'amount' | 'toAmount'> | null,
   convert: ConvertAmount,
 ): ConvertAmount {
-  const total = entry.type === 'price' ? 0 : Math.abs(tradeTotal({ ...entry, type: entry.type }));
+  const total =
+    entry.type === 'buy' || entry.type === 'sell'
+      ? Math.abs(tradeTotal({ ...entry, type: entry.type }))
+      : 0;
   if (!entry.cashAmount || total === 0) return convert;
   const moved = new Map<string, number>();
   if (transfer && moneyAccount) {
@@ -79,12 +96,53 @@ export function convertAsTraded(
     }
   }
   moved.set(account.currency, Math.abs(entry.cashAmount));
+  return atSettledRate(total, holdingCurrency, moved, convert);
+}
+
+/**
+ * Converts from `currency` at the rate `total` was settled at (`moved`: what it
+ * came to, by currency), and anything else with `convert`.
+ */
+function atSettledRate(
+  total: number,
+  currency: string,
+  moved: ReadonlyMap<string, number>,
+  convert: ConvertAmount,
+): ConvertAmount {
   return (amount, from, to) => {
-    const settled = from === holdingCurrency && from !== to ? moved.get(to) : undefined;
+    const settled = from === currency && from !== to ? moved.get(to) : undefined;
     return settled === undefined
       ? convert(amount, from, to)
       : normalizeMoneyAmount((amount * settled) / total);
   };
+}
+
+/**
+ * What a payout comes to in the account that received it. One being corrected
+ * (`current`, with the income it was recorded as) keeps the rate it was paid
+ * at, as a trade does.
+ */
+export function payoutReceived(
+  draft: Pick<InvestmentPayoutDraft, 'amount' | 'currency'>,
+  holdingCurrency: string,
+  account: MoneyAccount,
+  current: {
+    amount: number;
+    income: Pick<Transaction, 'accountId' | 'amount' | 'accountAmount'> | null;
+  } | null,
+  convert: ConvertAmount,
+): number {
+  const paid = current?.income?.accountId === account.id ? current.income : null;
+  const converted =
+    current && paid && current.amount > 0
+      ? atSettledRate(
+          current.amount,
+          holdingCurrency,
+          new Map([[account.currency, paid.accountAmount ?? paid.amount]]),
+          convert,
+        )
+      : convert;
+  return normalizeMoneyAmount(converted(draft.amount, draft.currency, account.currency));
 }
 
 /**

@@ -5,7 +5,8 @@ import { getSQLite } from '~/lib/db/client';
  * own, or with the other account), made an expense or income, or pointed at
  * other accounts. The trade is then not paid for from anywhere. Left as it was,
  * it would go on taking cash that never arrived, and the account would show
- * less than nothing.
+ * less than nothing. A dividend whose income entry is gone, or is no longer
+ * income, stays in the holding's history without one.
  */
 export function forgetLostTradeTransfers(now: string): void {
   getSQLite().runSync(
@@ -21,6 +22,7 @@ export function forgetLostTradeTransfers(now: string): void {
            AND (tx.type <> 'transfer' OR tx.to_account_id IS NOT holding.account_id))
          OR (entry.cash_amount > 0
            AND (tx.type <> 'transfer' OR tx.from_account_id IS NOT holding.account_id))
+         OR (entry.type = 'dividend' AND tx.type <> 'income')
        )
      )`,
     [now],
