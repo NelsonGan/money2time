@@ -141,8 +141,13 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
     />
   );
 
+  const handleClose = () => {
+    void triggerHaptic('selection');
+    onClose();
+  };
+
   const sheetContent = (
-    <Pressable style={styles.backdrop} onPress={onClose}>
+    <Pressable style={styles.backdrop} onPress={handleClose}>
       <Pressable onPress={(e) => e.stopPropagation()} style={[styles.sheet, sheetColumnStyle]}>
         <View className="bg-card rounded-t-[28px] flex-1">
           <View className="px-5 pt-5 pb-5 flex-row items-center gap-2">
@@ -166,7 +171,7 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
             ) : null}
             <View className="flex-1" />
             <Pressable
-              onPress={onClose}
+              onPress={handleClose}
               accessibilityRole="button"
               accessibilityLabel={I18n.t('common.close')}
               hitSlop={8}
@@ -187,7 +192,7 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
   }
 
   return (
-    <ThemeModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <ThemeModal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
       {sheetContent}
     </ThemeModal>
   );

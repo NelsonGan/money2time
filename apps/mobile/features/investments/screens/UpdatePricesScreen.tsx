@@ -32,9 +32,11 @@ import {
   worthsTooLow,
 } from '~/features/investments/lib/investmentMath';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
+import { saveOrExplain } from '~/features/investments/lib/saveOrExplain';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { convert } from '~/utils/currency';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
@@ -142,6 +144,7 @@ export function UpdatePricesScreen({
         price === null ? [] : [{ holdingId: item.holding.id, price, date }],
       ),
     );
+    void triggerHaptic('success');
     onClose();
   };
 
@@ -253,7 +256,7 @@ export function UpdatePricesScreen({
       <KeyboardFooter>
         <SettingsActionBar
           onCancel={onClose}
-          onSave={handleSave}
+          onSave={() => saveOrExplain(handleSave)}
           saveDisabled={updates.length === 0}
         />
       </KeyboardFooter>
