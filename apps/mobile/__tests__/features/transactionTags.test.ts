@@ -180,4 +180,21 @@ describe('transaction tags', () => {
     expect(search('C#').map((r) => r.id)).toEqual(['4']);
     expect(search('').map((r) => r.id)).toEqual(['1', '2', '3', '4']);
   });
+
+  it('finds a # written in a title or note, not only a tag', () => {
+    const row = (id: string, note: string, tags: string | null, details: string | null = null) =>
+      ({ id, type: 'expense', amount: 10, note, details, tags }) as TransactionWithRelations;
+    const search = createCalendarSearch([
+      row('title', 'Hotel #Trip', null),
+      row('tagged', 'Hotel', '#trip'),
+      row('room', 'Room #5', null),
+      row('details', 'Taxi', '#work', 'for #trip2025'),
+      row('plain', 'trip', null),
+    ]);
+    const ids = (query: string) => search(query).map(({ id }) => id);
+    expect(ids('#trip')).toEqual(['title', 'tagged', 'details']);
+    expect(ids('#trip #work')).toEqual(['details']);
+    expect(ids('#5')).toEqual(['room']);
+    expect(ids('room #5')).toEqual(['room']);
+  });
 });

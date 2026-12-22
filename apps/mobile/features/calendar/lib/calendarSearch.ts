@@ -20,7 +20,6 @@ function parseSearchQuery(raw: string) {
 /** One search session over the filtered ledger, already newest first. */
 export function createCalendarSearch(rows: TransactionWithRelations[]) {
   let text: string[] | undefined;
-  let tagLists: (string[] | null)[] | undefined;
   let previous:
     | { textQuery: string; hashTokens: string[]; amount: AmountQuery | null; indices: number[] }
     | undefined;
@@ -32,17 +31,12 @@ export function createCalendarSearch(rows: TransactionWithRelations[]) {
       return rows;
     }
 
-    if (textQuery) {
-      text ??= rows.map((tx) => {
-        let value = transactionSearchText(tx);
-        if (tx.categoryName) value += `\n${tx.categoryName.normalize().toLowerCase()}`;
-        if (tx.categoryParentName) value += `\n${tx.categoryParentName.normalize().toLowerCase()}`;
-        return value;
-      });
-    }
-    if (hashTokens.length > 0) {
-      tagLists ??= rows.map((tx) => (tx.tags ? tx.tags.split(' ') : null));
-    }
+    text ??= rows.map((tx) => {
+      let value = transactionSearchText(tx);
+      if (tx.categoryName) value += `\n${tx.categoryName.normalize().toLowerCase()}`;
+      if (tx.categoryParentName) value += `\n${tx.categoryParentName.normalize().toLowerCase()}`;
+      return value;
+    });
     const amount = textQuery ? parseAmountQuery(textQuery) : null;
     const matchesAmount = amount && amountMatcher(amount);
     // A longer text query can only narrow a match. Amounts can widen it:
@@ -61,16 +55,11 @@ export function createCalendarSearch(rows: TransactionWithRelations[]) {
     const count = candidates?.length ?? rows.length;
     for (let i = 0; i < count; i += 1) {
       const index = candidates ? candidates[i] : i;
-      if (hashTokens.length > 0) {
-        const rowTags = tagLists![index];
-        if (
-          !rowTags ||
-          !hashTokens.every((token) => rowTags.some((tag) => tag.startsWith(token)))
-        ) {
-          continue;
-        }
-      }
-      if (!textQuery || text![index].includes(textQuery) || matchesAmount?.(rows[index])) {
+      // The text holds the entry's tags, and any # written in a title or note:
+      // those stay there, so "#5" still finds "Room #5".
+      const rowText = text[index];
+      if (!hashTokens.every((token) => rowText.includes(token))) continue;
+      if (!textQuery || rowText.includes(textQuery) || matchesAmount?.(rows[index])) {
         indices.push(index);
         results.push(rows[index]);
       }

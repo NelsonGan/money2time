@@ -284,6 +284,26 @@ export function movedUnits(holdings: readonly InvestmentHolding[]): Map<string, 
 }
 
 /**
+ * What a move's units were worth when the account they left is gone: the market's
+ * price that day, or the one that came along. With neither they joined more of the
+ * same, whose own price was the fresher one. What they cost is the last resort.
+ */
+function worthOnArrival(holding: InvestmentHolding, entry: Raw): number {
+  const units = Math.abs(num(entry.quantity));
+  if (holding.unit === 'value') return money(units);
+  const known =
+    holding.entries.find((other) => other.market && day(other) === day(entry)) ??
+    holding.entries.find(
+      (other) => other.type === 'price' && other.move_id && other.move_id === entry.move_id,
+    );
+  const { price, priceDay } = position({
+    ...holding,
+    entries: holding.entries.slice(0, holding.entries.indexOf(entry)),
+  });
+  return money(units * (known ? num(known.price) : priceDay === null ? num(entry.price) : price));
+}
+
+/**
  * What a holding's lines put into its portfolio from outside, less what they took
  * out, in the account's currency (`here`), as the app counts it (its
  * lib/moneyPutIn.ts): trades with no money tracked, dividends not paid into the
@@ -308,13 +328,9 @@ export function putInByLines(
     else if (keptIn(entry)) continue;
     else if (entry.type === 'dividend') putIn -= paidOut(entry.transaction_id) ?? here(at);
     else if (entry.type === 'move') {
-      // The account they left can be gone: the price that came along stands in.
-      const along = holding.entries.find(
-        (other) => other.type === 'price' && other.move_id && other.move_id === entry.move_id,
-      );
-      const each = holding.unit === 'value' ? 1 : num((along ?? entry).price);
       putIn +=
-        Math.sign(units) * here(moves.get(String(entry.move_id)) ?? money(Math.abs(units) * each));
+        Math.sign(units) *
+        here(moves.get(String(entry.move_id)) ?? worthOnArrival(holding, entry));
     }
   }
   return putIn;

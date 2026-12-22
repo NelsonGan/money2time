@@ -3584,3 +3584,66 @@ test('write_changes only names the confirmation its connection has', async (t) =
   assert.deepEqual([full.named, full.there], [false, false]);
   assert.match(full.description, /save immediately/);
 });
+
+test('something tracked by its worth is bought and sold in money, not units', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'savings', { ...own, type: 'investment', name: 'Savings' });
+  for (const [id, unit] of [
+    ['epf', 'value'],
+    ['fund', 'unit'],
+  ])
+    f.seed('investment_holdings', id, {
+      ...own,
+      account_id: 'savings',
+      kind: 'retirement',
+      name: id,
+      unit,
+    });
+  const line = (id: string, values: object, holding_id = 'epf') => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, type: 'buy', date: '2026-01-05', quantity: 5000, price: 1, ...values },
+  });
+  const save = async (change: object) => {
+    const { id } = await call('write_changes', { changes: [change] });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const refused = (change: object) => assert.rejects(save(change), /"epf" has unit value/);
+  // One EPF at 5,000 would be worth 1, at a loss of 4,999.
+  await refused(line('one', { quantity: 1, price: 5000 }));
+  assert.equal(await save(line('in', {})), 'applied');
+  assert.equal(await save(line('gift', { quantity: 10, price: 0 })), 'applied');
+  await refused(line('out', { type: 'sell', quantity: 1, price: 100 }));
+  await refused(line('split', { type: 'split', quantity: 10, price: 1 }));
+  const { rev } = (await call('read_rows', { table: 'investment_entries', where: { id: 'in' } }))
+    .rows[0];
+  const edit = { table: 'investment_entries', op: 'update', id: 'in', rev };
+  await refused({ ...edit, values: { price: 3 } });
+  assert.equal(await save({ ...edit, values: { quantity: 6000 } }), 'applied');
+  assert.equal(await save(line('units', { quantity: 1, price: 5000 }, 'fund')), 'applied');
+});
+
+test('tags are written as the app reads them, and anything it would not show is refused', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const tag = async (tags: string | null) => {
+    const { rev } = (await call('read_rows', { table: 'transactions', where: { id: 'lunch' } }))
+      .rows[0];
+    const { id } = await call('write_changes', {
+      changes: [{ table: 'transactions', op: 'update', id: 'lunch', rev, values: { tags } }],
+    });
+    assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'applied');
+    return (await call('read_rows', { table: 'transactions', where: { id: 'lunch' } })).rows[0].data
+      .tags;
+  };
+  assert.equal(await tag('#Work  #work #客户 #काम'), '#work #客户 #काम');
+  for (const wrong of ['work trip', '#a,#b', '#work trip', '#'])
+    await assert.rejects(tag(wrong), /hashtags separated by spaces/);
+  assert.equal(await tag(''), null);
+  assert.equal(await tag(null), null);
+});

@@ -272,6 +272,22 @@ export function movedUnits(holdings: Iterable<InvestmentHolding>): MovedUnits {
   return moves;
 }
 
+/**
+ * What a move's units were worth when the account they left is gone: the market's
+ * price that day, or the one that came along. With neither they joined more of the
+ * same, whose own price was the fresher one. What they cost is the last resort.
+ */
+function worthOnArrival(holding: InvestmentHolding, entry: InvestmentEntryRow): number {
+  const units = Math.abs(entry.quantity ?? 0);
+  if (holding.unit === "value") return money(units);
+  const ordered = inOrder(holding.entries);
+  const known =
+    ordered.find(({ id, date }) => id.startsWith(MARKET_ID) && date === entry.date) ??
+    ordered.find((other) => other.type === "price" && !!other.move_id && other.move_id === entry.move_id);
+  const { price, priceDate } = holdingPosition(holding, ordered.slice(0, ordered.indexOf(entry)));
+  return money(units * (known?.price ?? (priceDate === null ? entry.price : price)));
+}
+
 type IncomeRow = { account_id?: string | null; amount?: number | null; account_amount?: number | null; currency?: string | null; reporting_amount?: number | null; reporting_currency?: string | null };
 
 /**
@@ -309,10 +325,7 @@ export function moneyPutIn(
         else if (income?.reporting_currency === account.currency && income.reporting_amount != null) putIn -= income.reporting_amount;
         else putIn -= here(entry.price);
       } else if (entry.type === "move") {
-        // The account they left can be gone: the price that came along stands in.
-        const along = holding.entries.find((other) => other.type === "price" && !!other.move_id && other.move_id === entry.move_id);
-        const each = holding.unit === "value" ? 1 : (along?.price ?? entry.price);
-        putIn += Math.sign(units) * here(moves.get(entry.move_id ?? "") ?? money(Math.abs(units) * each));
+        putIn += Math.sign(units) * here(moves.get(entry.move_id ?? "") ?? worthOnArrival(holding, entry));
       }
     }
   }
