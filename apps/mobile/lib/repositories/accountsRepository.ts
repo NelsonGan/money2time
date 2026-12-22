@@ -148,7 +148,8 @@ class AccountsRepository {
 
   /**
    * Adds an investment that is an account of its own, with nothing else in it.
-   * `opening` is told the account, for the transfer that pays for it.
+   * `opening` is told the account, for the transfer that pays for it. The logo
+   * is kept on the account alone, so replacing an upload leaves no second use.
    */
   createSoloInvestment(
     account: CreateAccountInput,
@@ -159,7 +160,7 @@ class AccountsRepository {
     getSQLite().withTransactionSync(() => {
       const accountId = this.create(account);
       holdingId = investmentsRepository.insertHolding(
-        { ...holding, accountId },
+        { ...holding, logoId: null, accountId },
         true,
         opening(accountId),
       );

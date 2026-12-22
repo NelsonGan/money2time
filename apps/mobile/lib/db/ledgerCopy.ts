@@ -458,9 +458,13 @@ export function isCopiedAccount(
   },
   parts: ReadonlySet<LedgerCopyPart>,
   loanBalances: ReadonlyMap<string, number>,
+  soloInvestments: ReadonlySet<string>,
 ): boolean {
   const part = copyPartOfAccountType(account.type);
   if (!part || !parts.has(part)) return false;
+  // Gold kept on its own is what is owned, which is history: without it only a
+  // broker's empty account would be left.
+  if (soloInvestments.has(account.id)) return false;
   // An archived everyday account is history, like an archived goal or loan.
   if (account.archivedAt != null) return false;
   if (part === 'goals') return account.goalArchivedAt == null;
@@ -479,6 +483,8 @@ export interface LedgerPartsCopy {
   currency: { from: string; to: string };
   /** What each of the source's loans still owes: a copied loan starts there. */
   loanBalances: ReadonlyMap<string, number>;
+  /** The source's accounts that are one investment each (`soloAccountIds`), which stay behind. */
+  soloInvestments: ReadonlySet<string>;
   /** Now, as an ISO instant: copied rows are created now, overdue rules move past it. */
   nowIso: string;
   /** Today's day key: a copied loan's balance is as of today, anchored on its last rest. */
@@ -527,6 +533,7 @@ export function ledgerPartsCopySpecs(copy: LedgerPartsCopy): TableSpec[] {
           },
           parts,
           copy.loanBalances,
+          copy.soloInvestments,
         ),
       adjust: fresh((account, source) => {
         if (account.type === 'loan') {

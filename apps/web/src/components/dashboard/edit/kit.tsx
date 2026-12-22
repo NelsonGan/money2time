@@ -664,15 +664,6 @@ export function CategoryPickerSheet({ type, value, onChange, onClose }: { type: 
 
 // ----------------------------------------------------------------- accounts --
 
-/**
- * The account a new entry starts on, as the app picks it (`pickDefaultAccountId`):
- * the first everyday account in use. A goal, a loan or an archived account is
- * only ever where an entry goes because someone picked it, so there may be none.
- */
-export function firstAccount(accounts: Account[]): Account | null {
-  return accounts.find((account) => account.type !== "goal" && account.type !== "loan" && !account.archived) ?? null;
-}
-
 type RuleRow = RecurringRuleRow & { to_amount?: number | null };
 
 /** Active transfers paying into an account, as stored. */

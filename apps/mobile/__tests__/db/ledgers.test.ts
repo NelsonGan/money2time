@@ -440,6 +440,7 @@ describe('ledgersRepository on SQLite', () => {
         ]),
         currency: { from: 'USD', to: 'EUR' },
         loanBalances: new Map([['work-loan', 7500]]),
+        soloInvestments: new Set(),
         nowIso: NOW,
         today: '2026-10-28',
       }),

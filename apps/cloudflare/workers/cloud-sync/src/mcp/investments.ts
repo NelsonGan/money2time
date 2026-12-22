@@ -22,7 +22,8 @@ const day = (entry: Raw) => String(entry.date ?? '').slice(0, 10);
 
 /**
  * Live holdings with their entries, oldest first; a price saved with a trade
- * comes after it. One that is its account goes by the account's name.
+ * comes after it. One that is its account, with nothing else in it, goes by the
+ * account's name.
  */
 export function readHoldings(
   holdings: Raw[],
@@ -44,10 +45,15 @@ export function readHoldings(
     if (list) list.push(entry);
     else entriesOf.set(id, [entry]);
   }
+  const held = new Map<unknown, number>();
+  for (const row of holdings) held.set(row.account_id, (held.get(row.account_id) ?? 0) + 1);
   return holdings.map((row) => ({
     id: String(row.id),
     accountId: String(row.account_id),
-    name: (row.solo ? accountNames.get(String(row.account_id)) : null) ?? String(row.name ?? ''),
+    name:
+      (row.solo && held.get(row.account_id) === 1
+        ? accountNames.get(String(row.account_id))
+        : null) ?? String(row.name ?? ''),
     symbol: typeof row.symbol === 'string' ? row.symbol : null,
     kind: String(row.kind ?? 'other'),
     unit: String(row.unit ?? 'unit'),

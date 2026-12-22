@@ -4,6 +4,7 @@ import { TransferReporting } from "./transfer-reporting";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
+import { firstAccount } from "@/lib/backup/default-account";
 import { SUBSCRIPTION_LOGOS } from "@/lib/backup/assets.generated";
 import { SUBSCRIPTION_LOGO_COUNTRIES, SUBSCRIPTION_LOGO_NAMES } from "@/lib/backup/logo-names.generated";
 import type { RecurringRule } from "@/lib/backup/model";
@@ -32,7 +33,6 @@ import {
   isDayKey,
   phoneToday,
   useEditRun,
-  firstAccount,
   settledAmount,
 } from "./kit";
 import { browserCountry, byGlobal, logoCatalog, logoCountries, normalize, searchLogos, type LogoEntry } from "./logo-catalog";

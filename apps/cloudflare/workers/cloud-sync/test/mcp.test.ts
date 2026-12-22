@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
+import { readHoldings } from '../src/mcp/investments.ts';
 import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
 import { fixture, origin } from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
@@ -2213,5 +2214,18 @@ test('an investment account counts its cash and its holdings at the last recorde
       ],
     }),
     /moves no money/,
+  );
+});
+
+test('an investment on its own goes by its account until anything else is in there', () => {
+  const row = (id: string, solo: number) => ({ id, account_id: 'bars', name: 'Gold', solo });
+  const names = new Map([['bars', 'Home gold']]);
+  assert.deepEqual(
+    readHoldings([row('gold', 1)], [], names).map(({ name }) => name),
+    ['Home gold'],
+  );
+  assert.deepEqual(
+    readHoldings([row('gold', 1), row('more', 0)], [], names).map(({ name }) => name),
+    ['Gold', 'Gold'],
   );
 });

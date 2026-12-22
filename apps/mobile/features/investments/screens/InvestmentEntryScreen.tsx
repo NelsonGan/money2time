@@ -172,13 +172,12 @@ function EntryForm({
       // An amount is passed on as it was typed, so that is what the bank pays.
       const units = byValue ? typedAmount : typedQuantity;
       if (units === null) return;
-      const held = byValue ? units : before.quantity;
       saveInvestmentTrade(
         holdingId,
         {
           type,
           date,
-          quantity: type === 'sell' ? Math.min(units, held) : units,
+          quantity: type === 'sell' && !byValue ? Math.min(units, before.quantity) : units,
           price: typedPrice,
           fee: typedFee ?? 0,
           currency,

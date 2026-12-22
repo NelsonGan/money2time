@@ -4,6 +4,7 @@ import { TransferReporting } from "./transfer-reporting";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent } from "react";
 
+import { firstAccount } from "@/lib/backup/default-account";
 import type { Account, Model, Tx } from "@/lib/backup/model";
 import type { Sentiment, TxFields, TxType } from "@/lib/cloud/edits";
 
@@ -36,7 +37,6 @@ import {
   isDayKey,
   phoneToday,
   useEditRun,
-  firstAccount,
   settledAmount,
 } from "./kit";
 import { ClaimBack } from "./claim-back";

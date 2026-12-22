@@ -136,7 +136,11 @@ import {
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
 import { groupEntriesByHolding, investmentTotals } from '~/features/investments/lib/investmentMath';
-import { soloHoldingOf, withAccountNames } from '~/features/investments/lib/soloInvestments';
+import {
+  soloAccountIds,
+  soloHoldingOf,
+  withAccountNames,
+} from '~/features/investments/lib/soloInvestments';
 import {
   type InvestmentTradeDraft,
   planTradeMoney,
@@ -1806,6 +1810,7 @@ function createLedgerRows(
           ? accountsRepository.getBalances().map((row) => [row.accountId, row.balance])
           : [],
       ),
+      soloInvestments: soloAccountIds(investmentsRepository.listHoldings()),
     };
   });
   // The month cycle is the ledger's own from the start (migration 076).
@@ -1825,6 +1830,7 @@ function createLedgerRows(
       parts: choice.parts,
       currency: { from: source.currency, to: input.currencyCode },
       loanBalances: source.loanBalances,
+      soloInvestments: source.soloInvestments,
       nowIso: now,
       today: dayKeyFromDateLocal(new Date()),
     }),
@@ -3183,10 +3189,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         },
         {
           refresh: () => {
-            if (solo) refreshAccountsAndGroups({ withBalances: false });
+            const moved = draft.moneyAccountId && draft.moneyAccountId !== into.accountId;
+            // A new account needs a row in the balances; with a transfer,
+            // refreshTransactions reads those too.
+            if (solo) refreshAccountsAndGroups({ withBalances: !moved });
             refreshInvestments();
-            // Reads balances too, which a new account needs a row in.
-            if (solo || draft.moneyAccountId) refreshTransactions();
+            if (moved) refreshTransactions();
           },
         },
       );
@@ -3217,17 +3225,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const updateInvestment = useCallback<AppContextValue['updateInvestment']>(
     (id, updates) => {
       const before = investmentHoldings.find((holding) => holding.id === id);
-      runMutation(() => investmentsRepository.updateHolding(id, updates), {
+      const solo = before && soloHoldingOf(before.accountId, investmentHoldings);
+      // The name and logo of one on its own are its account's (`withAccountNames`).
+      const { name, logoId, ...own } = updates;
+      runMutation(() => investmentsRepository.updateHolding(id, solo ? own : updates), {
         refresh: refreshInvestments,
       });
-      if (before && soloHoldingOf(before.accountId, investmentHoldings)) {
-        // Its name and logo are its account's (`withAccountNames`), which also
-        // sweeps a dropped upload.
-        const { name, logoId } = updates;
-        updateAccount(before.accountId, {
-          ...(name !== undefined ? { name } : {}),
-          ...(logoId !== undefined ? { logoId } : {}),
-        });
+      if (solo) {
+        if (name !== undefined || logoId !== undefined) {
+          updateAccount(solo.accountId, {
+            ...(name !== undefined ? { name } : {}),
+            ...(logoId !== undefined ? { logoId } : {}),
+          });
+        }
         return;
       }
       if (before && 'logoId' in updates) sweepIfCustomAssetDropped(before.logoId, updates.logoId);

@@ -106,6 +106,7 @@ describe('investments storage', () => {
       {
         name: 'Gold bars',
         type: 'investment',
+        logoId: 'custom:account-logos/bars.png',
         currency: 'MYR',
         startingBalance: 0,
         includeInTotals: true,
@@ -114,7 +115,7 @@ describe('investments storage', () => {
         kind: 'metal',
         name: 'Gold bars',
         symbol: 'XAU',
-        logoId: null,
+        logoId: 'custom:account-logos/bars.png',
         unit: 'gram',
         currency: 'MYR',
       },
@@ -129,8 +130,13 @@ describe('investments storage', () => {
     );
     const [holding] = investmentsRepository.listHoldings();
     const account = accountsRepository.getById(holding!.accountId)!;
-    expect(holding).toMatchObject({ id, solo: true, name: 'Gold bars' });
-    expect(account).toMatchObject({ name: 'Gold bars', type: 'investment' });
+    expect(account).toMatchObject({
+      name: 'Gold bars',
+      type: 'investment',
+      logoId: 'custom:account-logos/bars.png',
+    });
+    // One use of an upload, so replacing it on the account frees the file.
+    expect(holding).toMatchObject({ id, solo: true, name: 'Gold bars', logoId: null });
     expect(entries()).toHaveLength(2);
     expect(ledgerBalance(bank)).toBe(1000);
     expect(ledgerBalance(account.id)! + investmentsRepository.cashDelta(account.id)).toBe(0);
