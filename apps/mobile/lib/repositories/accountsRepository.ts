@@ -1,5 +1,6 @@
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 
+import { earnsInterest, rateOn } from '~/features/investments/lib/interestLines';
 import { holdingPosition, leavingWith } from '~/features/investments/lib/investmentMath';
 import {
   accrueReducingBalance,
@@ -200,8 +201,8 @@ class AccountsRepository {
         'holdingId' in into
           ? holdings.some((holding) => holding.id === into.holdingId)
           : typeof into.account !== 'string' || this.getById(into.account) !== null;
-      const along =
-        source && leavingWith(source, investmentsRepository.listEntries([source]), from.quantity);
+      const history = source ? investmentsRepository.historyOf(source) : [];
+      const along = source && leavingWith(source, history, from.quantity);
       if (!source || !along || !found) throw new Error(I18n.t('errors.generic_operation_failed'));
 
       const recordedAt = nowIso();
@@ -244,7 +245,13 @@ class AccountsRepository {
           },
         );
       }
-      const left = holdingPosition(source, investmentsRepository.listEntries([source])).quantity;
+      const left = holdingPosition(source, investmentsRepository.historyOf(source)).quantity;
+      if (!('holdingId' in into) && earnsInterest(source)) {
+        // It goes on earning at the rate it did, with what it had not been paid yet.
+        const rate = { type: 'rate' as const, date, price: rateOn(history, date), moveId };
+        investmentsRepository.insertEntry(reached, rate, recordedAt);
+      }
+      investmentsRepository.settleMoves(source.id, recordedAt);
       if (source.contribution && left <= 0) {
         if (holdings.find(({ id }) => id === reached)?.contribution) {
           throw new Error(I18n.t('investments.both_repeat'));
@@ -262,7 +269,7 @@ class AccountsRepository {
    * with the money that was added to it by itself.
    */
   undoInvestmentMove(moveId: string) {
-    getSQLite().withTransactionSync(() => {
+    const undo = () => {
       const now = nowIso();
       const sqlite = getSQLite();
       const lines = investmentsRepository.moveLines(moveId);
@@ -274,7 +281,7 @@ class AccountsRepository {
           `SELECT account_id, solo, (
              SELECT COUNT(*) FROM investment_entries AS entry
              WHERE entry.holding_id = holding.id AND entry.deleted_at IS NULL
-               AND entry.type NOT IN ('price', 'split')
+               AND entry.type NOT IN ('price', 'split', 'rate')
            ) AS lines
            FROM investment_holdings AS holding WHERE holding.id = ?`,
           [line.holdingId],
@@ -293,7 +300,8 @@ class AccountsRepository {
         }
         investmentsRepository.settleMoves(line.holdingId, now);
       }
-    });
+    };
+    getSQLite().withTransactionSync(() => investmentsRepository.refuseShortfalls(undo));
   }
 
   /** Gives a contribution back to the holding it left with this move. */

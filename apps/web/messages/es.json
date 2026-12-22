@@ -1375,14 +1375,17 @@
         "heatmap": "Mapa de calor",
         "cash": "Efectivo",
         "nextContribution": "Próxima aportación: {amount}, {date}",
+        "interestRate": "{rate} al año",
+        "matures": "Vence el {date}",
         "kinds": {
           "stock": "Acciones",
           "etf": "ETF",
           "crypto": "Cripto",
           "metal": "Metales preciosos",
+          "savings": "Ahorro y depósitos",
           "fund": "Fondos",
           "retirement": "Jubilación",
-          "bond": "Bonos y depósitos",
+          "bond": "Bonos",
           "property": "Inmuebles",
           "other": "Otros"
         }

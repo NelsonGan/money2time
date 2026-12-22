@@ -2380,6 +2380,114 @@ test('a currency change converts what trades did to the cash of the account too'
   );
 });
 
+test('a deposit an assistant adds earns interest by itself, as in the app', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  f.seed('accounts', 'savings', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Savings',
+  });
+  const apply = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const refused = async (change: object) => {
+    const res = await rpc('tools/call', {
+      name: 'write_changes',
+      arguments: { changes: [change] },
+    });
+    return (await res.json()).result.isError;
+  };
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const holding = (id: string, interest: object) => ({
+    table: 'investment_holdings',
+    op: 'create',
+    id,
+    values: {
+      ledger_id: 'default',
+      account_id: 'savings',
+      currency: 'MYR',
+      kind: 'savings',
+      name: id,
+      unit: 'value',
+      ...interest,
+    },
+  });
+  const line = (id: string, holding_id: string, values: object) => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, date: ago(10), quantity: 0, ...values },
+  });
+  assert.equal(
+    await apply(
+      holding('pocket', { interest_every: 'daily' }),
+      line('in', 'pocket', { type: 'buy', quantity: 10_000, price: 1 }),
+      line('rate', 'pocket', { type: 'rate', price: 3.65 }),
+    ),
+    'applied',
+  );
+  const { accounts } = await call('account_balances', {});
+  const { investment } = accounts.find(({ id }: { id: string }) => id === 'savings');
+  assert.equal(investment.holdings_value, 10_010);
+  assert.deepEqual(investment.holdings[0].interest, {
+    yearly_rate_percent: 3.65,
+    rate_is_yield: false,
+    paid: 'daily',
+    earned_not_paid_yet: 0,
+  });
+
+  assert.equal(
+    await refused(holding('flag', { interest_every: 'daily', interest_paid_out: 7 })),
+    true,
+  );
+  assert.equal(
+    await refused(holding('no-term', { interest_every: 'daily', interest_renews: 1 })),
+    true,
+  );
+  // A term needs both its days, a payment at its end needs a term, and only money earns.
+  assert.equal(await refused(holding('half', { interest_every: 'maturity' })), true);
+  assert.equal(
+    await refused(
+      holding('back', {
+        interest_every: 'maturity',
+        interest_start_date: ago(0),
+        interest_matures_on: ago(30),
+      }),
+    ),
+    true,
+  );
+  assert.equal(await refused(holding('units', { interest_every: 'daily', unit: 'unit' })), true);
+  assert.equal(await refused(line('slip', 'pocket', { type: 'rate', price: 355 })), true);
+
+  // One rate a day, and only where it earns.
+  assert.equal(await apply(line('twice', 'pocket', { type: 'rate', price: 5 })), 'conflict');
+  assert.equal(await apply(holding('plain', {})), 'applied');
+  assert.equal(await apply(line('idle', 'plain', { type: 'rate', price: 5 })), 'conflict');
+  // What it earned can be taken out, and no more than that.
+  const out = (id: string, quantity: number) =>
+    line(id, 'pocket', { type: 'sell', date: ago(0), quantity, price: 1 });
+  assert.equal(await apply(out('all', 10_010)), 'applied');
+  assert.equal(await refused(out('more', 50)), true);
+  // Paid once a month instead, that money would not have been there.
+  const { rows } = await call('read_rows', {
+    table: 'investment_holdings',
+    where: { id: 'pocket' },
+  });
+  const monthly = (interest_every: string) => ({
+    table: 'investment_holdings',
+    op: 'update',
+    id: 'pocket',
+    rev: rows[0].rev,
+    values: { interest_every },
+  });
+  assert.equal(await refused(monthly('yearly')), true);
+  assert.equal(await refused({ ...monthly('daily'), values: { interest_tax: 0 } }), false);
+});
+
 test('a payout kept in needs something tracked by its worth, and a contribution all its fields', async (t) => {
   const f = fixture();
   t.after(f.close);

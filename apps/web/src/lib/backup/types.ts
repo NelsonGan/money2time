@@ -83,6 +83,14 @@ export type InvestmentHoldingRow = Row & {
   repeat_interval?: number | null;
   repeat_anchor_day?: number | null;
   repeat_start_date?: string | null;
+  /** Interest it earns by itself (app migration 117): how often, on what terms. Null for none, absent from an older app. */
+  interest_every?: string | null;
+  interest_effective?: number | boolean | null;
+  interest_tax?: number | null;
+  interest_paid_out?: number | boolean | null;
+  interest_start_date?: string | null;
+  interest_matures_on?: string | null;
+  interest_renews?: number | boolean | null;
 };
 
 /** What a followed asset was worth on a day, as the phone downloaded it. */
@@ -96,7 +104,7 @@ export type MarketPriceRow = {
 /** A dated line of a holding: see `holdingPosition` for what each type does. */
 export type InvestmentEntryRow = Row & {
   holding_id: string;
-  type: "buy" | "sell" | "price" | "dividend" | "split" | "move" | (string & {});
+  type: "buy" | "sell" | "price" | "dividend" | "split" | "move" | "rate" | (string & {});
   date: string;
   quantity?: number | null;
   price: number;

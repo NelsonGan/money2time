@@ -1,7 +1,7 @@
 // Read tools that answer questions from the whole history in one call, so an
 // assistant never pages every transaction: month-end balances, current
 // balances with net worth, spending summaries and transaction search.
-import type { MarketRpc } from './investments';
+import { interestNow, type MarketRpc } from './investments';
 import type { GroupDb } from '../albumGroups';
 import {
   cents,
@@ -94,24 +94,28 @@ function investmentInfo(book: Book, account: Account, balance: number) {
     holdings: items
       .filter(({ own }) => own.quantity > 0)
       .sort((a, b) => b.value - a.value)
-      .map(({ holding, own }) => ({
-        id: holding.id,
-        name: holding.name,
-        symbol: holding.symbol,
-        kind: holding.kind,
-        currency: holding.currency,
-        // Tracked by what it is worth, its units mean nothing to the user.
-        ...(holding.unit === 'value'
-          ? {}
-          : { units: own.quantity, unit: holding.unit, last_price: own.price }),
-        ...(holding.follows ? { automatic_price: holding.live === true } : {}),
-        price_date: own.priceDay,
-        value: own.value,
-        invested: own.invested,
-        income: own.income,
-        gain: own.gain,
-        gain_from_sales: own.realised,
-      })),
+      .map(({ holding, own }) => {
+        const interest = interestNow(holding, book.today);
+        return {
+          id: holding.id,
+          name: holding.name,
+          symbol: holding.symbol,
+          kind: holding.kind,
+          currency: holding.currency,
+          // Tracked by what it is worth, its units mean nothing to the user.
+          ...(holding.unit === 'value'
+            ? {}
+            : { units: own.quantity, unit: holding.unit, last_price: own.price }),
+          ...(holding.follows ? { automatic_price: holding.live === true } : {}),
+          ...(interest ? { interest } : {}),
+          price_date: own.priceDay,
+          value: own.value,
+          invested: own.invested,
+          income: own.income,
+          gain: own.gain,
+          gain_from_sales: own.realised,
+        };
+      }),
     // Nothing is left of these but what they made.
     ...(sold.length > 0
       ? {

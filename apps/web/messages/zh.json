@@ -1375,14 +1375,17 @@
         "heatmap": "热力图",
         "cash": "现金",
         "nextContribution": "下次投入: {amount}, {date}",
+        "interestRate": "年利率 {rate}",
+        "matures": "{date} 到期",
         "kinds": {
           "stock": "股票",
           "etf": "ETF",
           "crypto": "加密货币",
           "metal": "贵金属",
+          "savings": "储蓄和存款",
           "fund": "基金",
           "retirement": "退休金",
-          "bond": "债券和存款",
+          "bond": "债券",
           "property": "房产",
           "other": "其他"
         }

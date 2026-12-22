@@ -157,3 +157,25 @@ test("the next contribution steps as the app does, back to its day after Februar
   // Moved off its anchor, it keeps the day it was moved to.
   assert.equal(nextContribution({ ...monthly, anchorDay: 1, startDate: "2026-12-29" }, "2026-12-29"), "2027-01-29");
 });
+
+test("interest is worked out to the day of the backup, as in the app", () => {
+  const row = { id: "h", account_id: "a", name: "Pocket", kind: "savings", unit: "value", currency: "MYR", interest_every: "daily" };
+  const lines = [entry("buy", "2026-01-06", 10_000, 1), entry("rate", "2026-01-06", 0, 3.65)];
+  const [pocket] = holdingsByAccount([row], lines, [], undefined, "2026-01-16").get("a")!;
+  const position = holdingPosition(pocket!, pocket!.entries);
+  assert.deepEqual([position.value, position.gain, position.income], [10_010, 10, 10]);
+  assert.equal(holdingPosition(pocket!, pocket!.entries, "2026-01-08").value, 10_002);
+  assert.deepEqual(pocket!.interest, { rate: 3.65, maturesOn: null });
+
+  const deposit = { ...row, interest_every: "maturity", interest_start_date: "2026-01-06", interest_matures_on: "2026-07-06", interest_renews: 1 };
+  const [held] = holdingsByAccount([deposit], lines, [], undefined, "2026-07-06").get("a")!;
+  assert.equal(holdingPosition(held!, held!.entries).value, 10_181);
+  assert.equal(held!.interest?.maturesOn, "2027-01-06");
+
+  // From an older app, or in a way only a newer one knows, it is money that earns nothing.
+  for (const other of [{ ...row, interest_every: null }, { ...row, interest_every: "hourly" }]) {
+    const [plain] = holdingsByAccount([other], lines, [], undefined, "2026-01-16").get("a")!;
+    assert.equal(holdingPosition(plain!, plain!.entries).value, 10_000);
+    assert.equal(plain!.interest, null);
+  }
+});

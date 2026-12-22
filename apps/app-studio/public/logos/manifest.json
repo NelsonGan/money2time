@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-25T02:19:29.539Z",
+  "generatedAt": "2026-12-22T14:59:44.125Z",
   "size": 256,
   "countries": {
     "united-states": {
@@ -21,6 +21,34 @@
           "logoType": "icon"
         },
         {
+          "name": "Alliant Credit Union",
+          "slug": "alliant-credit-union",
+          "domain": "alliantcreditunion.org",
+          "file": "alliant-credit-union.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ally Bank",
+          "slug": "ally-bank",
+          "domain": "ally.com",
+          "file": "ally-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Apple Savings",
+          "slug": "apple-savings",
+          "domain": "apple.com",
+          "file": "apple-savings.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Axos Bank",
+          "slug": "axos-bank",
+          "domain": "axosbank.com",
+          "file": "axos-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Bank of America",
           "slug": "bank-of-america",
           "domain": "bankofamerica.com",
@@ -28,10 +56,38 @@
           "logoType": "icon"
         },
         {
+          "name": "Barclays US",
+          "slug": "barclays-us",
+          "domain": "barclays.com",
+          "file": "barclays-us.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bask Bank",
+          "slug": "bask-bank",
+          "domain": "baskbank.com",
+          "file": "bask-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Betterment",
           "slug": "betterment",
           "domain": "betterment.com",
           "file": "betterment.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bread Savings",
+          "slug": "bread-savings",
+          "domain": "breadfinancial.com",
+          "file": "bread-savings.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CIT Bank",
+          "slug": "cit-bank",
+          "domain": "cit.com",
+          "file": "cit-bank.png",
           "logoType": "icon"
         },
         {
@@ -70,6 +126,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Citibank",
+          "slug": "citibank",
+          "domain": "citi.com",
+          "file": "citibank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Citizens Bank",
           "slug": "citizens-bank",
           "domain": "citizensbank.com",
@@ -98,6 +161,34 @@
           "logoType": "icon"
         },
         {
+          "name": "Edward Jones",
+          "slug": "edward-jones",
+          "domain": "edwardjones.com",
+          "file": "edward-jones.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ellevest",
+          "slug": "ellevest",
+          "domain": "ellevest.com",
+          "file": "ellevest.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Empower",
+          "slug": "empower",
+          "domain": "empower.com",
+          "file": "empower.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "EverBank",
+          "slug": "everbank",
+          "domain": "everbank.com",
+          "file": "everbank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Fidelity",
           "slug": "fidelity",
           "domain": "fidelity.com",
@@ -109,6 +200,20 @@
           "slug": "fifth-third-bank",
           "domain": "53.com",
           "file": "fifth-third-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Firstrade",
+          "slug": "firstrade",
+          "domain": "firstrade.com",
+          "file": "firstrade.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fundrise",
+          "slug": "fundrise",
+          "domain": "fundrise.com",
+          "file": "fundrise.png",
           "logoType": "icon"
         },
         {
@@ -130,6 +235,13 @@
           "slug": "keybank",
           "domain": "key.com",
           "file": "keybank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "LendingClub",
+          "slug": "lendingclub",
+          "domain": "lendingclub.com",
+          "file": "lendingclub.png",
           "logoType": "icon"
         },
         {
@@ -168,10 +280,38 @@
           "logoType": "icon"
         },
         {
+          "name": "PenFed",
+          "slug": "penfed",
+          "domain": "penfed.org",
+          "file": "penfed.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Principal",
+          "slug": "principal",
+          "domain": "principal.com",
+          "file": "principal.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Public",
           "slug": "public",
           "domain": "public.com",
           "file": "public.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Raymond James",
+          "slug": "raymond-james",
+          "domain": "raymondjames.com",
+          "file": "raymond-james.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Regions Bank",
+          "slug": "regions-bank",
+          "domain": "regions.com",
+          "file": "regions-bank.png",
           "logoType": "icon"
         },
         {
@@ -189,10 +329,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Stash",
+          "slug": "stash",
+          "domain": "stash.com",
+          "file": "stash.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Synchrony",
           "slug": "synchrony",
           "domain": "synchrony.com",
           "file": "synchrony.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "T. Rowe Price",
+          "slug": "t-rowe-price",
+          "domain": "troweprice.com",
+          "file": "t-rowe-price.png",
           "logoType": "icon"
         },
         {
@@ -210,6 +364,20 @@
           "logoType": "icon"
         },
         {
+          "name": "TIAA",
+          "slug": "tiaa",
+          "domain": "tiaa.org",
+          "file": "tiaa.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TreasuryDirect",
+          "slug": "treasurydirect",
+          "domain": "treasurydirect.gov",
+          "file": "treasurydirect.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Truist",
           "slug": "truist",
           "domain": "truist.com",
@@ -217,10 +385,31 @@
           "logoType": "icon"
         },
         {
+          "name": "U.S. Bank",
+          "slug": "us-bank",
+          "domain": "usbank.bank",
+          "file": "us-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "UFB Direct",
+          "slug": "ufb-direct",
+          "domain": "ufbdirect.com",
+          "file": "ufb-direct.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Vanguard",
           "slug": "vanguard",
           "domain": "vanguard.com",
           "file": "vanguard.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Varo Bank",
+          "slug": "varo-bank",
+          "domain": "varomoney.com",
+          "file": "varo-bank.png",
           "logoType": "icon"
         },
         {
@@ -249,6 +438,13 @@
           "slug": "zelle",
           "domain": "zellepay.com",
           "file": "zelle.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "tastytrade",
+          "slug": "tastytrade",
+          "domain": "tastytrade.com",
+          "file": "tastytrade.png",
           "logoType": "icon"
         }
       ]
@@ -349,10 +545,38 @@
           "logoType": "icon"
         },
         {
+          "name": "East Money",
+          "slug": "east-money",
+          "domain": "eastmoney.com",
+          "file": "east-money.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Flush",
+          "slug": "flush",
+          "domain": "10jqka.com.cn",
+          "file": "flush.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Guotai Junan",
+          "slug": "guotai-junan",
+          "domain": "gtja.com",
+          "file": "guotai-junan.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Hua Xia Bank",
           "slug": "hua-xia-bank",
           "domain": "hxb.com.cn",
           "file": "hua-xia-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Huatai Securities",
+          "slug": "huatai-securities",
+          "domain": "htsc.com.cn",
+          "file": "huatai-securities.png",
           "logoType": "icon"
         },
         {
@@ -402,6 +626,13 @@
           "slug": "tencent",
           "domain": "tencent.com",
           "file": "tencent.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tianhong Asset Management",
+          "slug": "tianhong-asset-management",
+          "domain": "thfund.com.cn",
+          "file": "tianhong-asset-management.png",
           "logoType": "icon"
         },
         {
@@ -495,10 +726,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Bank Simpanan Nasional",
+          "slug": "bank-simpanan-nasional",
+          "domain": "bsn.com.my",
+          "file": "bank-simpanan-nasional.png",
+          "logoType": "icon"
+        },
+        {
           "name": "BigPay",
           "slug": "bigpay",
           "domain": "bigpayme.com",
           "file": "bigpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Boost",
+          "slug": "boost",
+          "domain": "myboost.co",
+          "file": "boost.png",
           "logoType": "icon"
         },
         {
@@ -523,10 +768,24 @@
           "logoType": "icon"
         },
         {
-          "name": "GrabPay",
-          "slug": "grabpay",
-          "domain": "grab.com",
-          "file": "grabpay.png",
+          "name": "Eastspring",
+          "slug": "eastspring",
+          "domain": "eastspring.com",
+          "file": "eastspring.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "FSMOne Malaysia",
+          "slug": "fsmone-malaysia",
+          "domain": "fsmone.com.my",
+          "file": "fsmone-malaysia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Funding Societies",
+          "slug": "funding-societies",
+          "domain": "fundingsocieties.com",
+          "file": "funding-societies.png",
           "logoType": "icon"
         },
         {
@@ -534,6 +793,20 @@
           "slug": "gxbank",
           "domain": "gxbank.my",
           "file": "gxbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "GrabPay",
+          "slug": "grabpay",
+          "domain": "grab.com",
+          "file": "grabpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HSBC Malaysia",
+          "slug": "hsbc-malaysia",
+          "domain": "hsbc.com",
+          "file": "hsbc-malaysia.png",
           "logoType": "icon"
         },
         {
@@ -551,10 +824,10 @@
           "logoType": "icon"
         },
         {
-          "name": "HSBC Malaysia",
-          "slug": "hsbc-malaysia",
-          "domain": "hsbc.com",
-          "file": "hsbc-malaysia.png",
+          "name": "KAF Digital Bank",
+          "slug": "kaf-digital-bank",
+          "domain": "kafdigitalbank.com.my",
+          "file": "kaf-digital-bank.png",
           "logoType": "icon"
         },
         {
@@ -565,10 +838,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Kenanga Digital Investing",
+          "slug": "kenanga-digital-investing",
+          "domain": "digitalinvesting.com.my",
+          "file": "kenanga-digital-investing.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Kuwait Finance House",
           "slug": "kuwait-finance-house",
           "domain": "kfh.com.my",
           "file": "kuwait-finance-house.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MIDF",
+          "slug": "midf",
+          "domain": "midf.com.my",
+          "file": "midf.png",
           "logoType": "icon"
         },
         {
@@ -579,10 +866,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Mplus",
+          "slug": "mplus",
+          "domain": "mplusonline.com",
+          "file": "mplus.png",
+          "logoType": "icon"
+        },
+        {
           "name": "OCBC Malaysia",
           "slug": "ocbc-malaysia",
           "domain": "ocbc.com",
           "file": "ocbc-malaysia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Principal Malaysia",
+          "slug": "principal-malaysia",
+          "domain": "principal.com",
+          "file": "principal-malaysia.png",
           "logoType": "icon"
         },
         {
@@ -600,10 +901,10 @@
           "logoType": "icon"
         },
         {
-          "name": "Rakuten Trade",
-          "slug": "rakuten-trade",
-          "domain": "rakutentrade.my",
-          "file": "rakuten-trade.png",
+          "name": "Public Mutual",
+          "slug": "public-mutual",
+          "domain": "publicmutual.com.my",
+          "file": "public-mutual.png",
           "logoType": "icon"
         },
         {
@@ -611,6 +912,13 @@
           "slug": "rhb-bank",
           "domain": "rhbgroup.com",
           "file": "rhb-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Rakuten Trade",
+          "slug": "rakuten-trade",
+          "domain": "rakutentrade.my",
+          "file": "rakuten-trade.png",
           "logoType": "icon"
         },
         {
@@ -639,6 +947,13 @@
           "slug": "stashaway",
           "domain": "stashaway.com",
           "file": "stashaway.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tabung Haji",
+          "slug": "tabung-haji",
+          "domain": "tabunghaji.gov.my",
+          "file": "tabung-haji.png",
           "logoType": "icon"
         },
         {
@@ -676,10 +991,24 @@
       "locale": "es",
       "brands": [
         {
+          "name": "Actinver",
+          "slug": "actinver",
+          "domain": "actinver.com",
+          "file": "actinver.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Afirme",
           "slug": "afirme",
           "domain": "afirme.com",
           "file": "afirme.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Afore XXI Banorte",
+          "slug": "afore-xxi-banorte",
+          "domain": "xxi-banorte.com",
+          "file": "afore-xxi-banorte.png",
           "logoType": "icon"
         },
         {
@@ -690,6 +1019,13 @@
           "logoType": "icon"
         },
         {
+          "name": "BBVA México",
+          "slug": "bbva-mexico",
+          "domain": "bbva.com",
+          "file": "bbva-mexico.png",
+          "logoType": "icon"
+        },
+        {
           "name": "BanBajío",
           "slug": "banbajio",
           "domain": "banbajio.com",
@@ -697,17 +1033,24 @@
           "logoType": "icon"
         },
         {
-          "name": "Banco Azteca",
-          "slug": "banco-azteca",
-          "domain": "bancoazteca.com",
-          "file": "banco-azteca.png",
-          "logoType": "icon"
-        },
-        {
           "name": "BanCoppel",
           "slug": "bancoppel",
           "domain": "bancoppel.com",
           "file": "bancoppel.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banamex",
+          "slug": "banamex",
+          "domain": "banamex.com",
+          "file": "banamex.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banco Azteca",
+          "slug": "banco-azteca",
+          "domain": "bancoazteca.com",
+          "file": "banco-azteca.png",
           "logoType": "icon"
         },
         {
@@ -722,6 +1065,69 @@
           "slug": "banregio",
           "domain": "banregio.com",
           "file": "banregio.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bitso",
+          "slug": "bitso",
+          "domain": "bitso.com",
+          "file": "bitso.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CashI",
+          "slug": "cashi",
+          "domain": "cashi.com.mx",
+          "file": "cashi.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Clip",
+          "slug": "clip",
+          "domain": "clip.mx",
+          "file": "clip.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Compartamos Banco",
+          "slug": "compartamos-banco",
+          "domain": "compartamos.com.mx",
+          "file": "compartamos-banco.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "DiDi Finanzas",
+          "slug": "didi-finanzas",
+          "domain": "didiglobal.com",
+          "file": "didi-finanzas.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Finsus",
+          "slug": "finsus",
+          "domain": "finsus.mx",
+          "file": "finsus.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fintual",
+          "slug": "fintual",
+          "domain": "fintual.cl",
+          "file": "fintual.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Flink",
+          "slug": "flink",
+          "domain": "miflink.com",
+          "file": "flink.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "GBM",
+          "slug": "gbm",
+          "domain": "gbm.com",
+          "file": "gbm.png",
           "logoType": "icon"
         },
         {
@@ -746,6 +1152,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Kubo Financiero",
+          "slug": "kubo-financiero",
+          "domain": "kubofinanciero.com",
+          "file": "kubo-financiero.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kuspit",
+          "slug": "kuspit",
+          "domain": "kuspit.com",
+          "file": "kuspit.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Mercado Pago",
           "slug": "mercado-pago",
           "domain": "mercadopago.com.br",
@@ -767,6 +1187,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Plata",
+          "slug": "plata",
+          "domain": "platacard.mx",
+          "file": "plata.png",
+          "logoType": "icon"
+        },
+        {
           "name": "RappiCard",
           "slug": "rappicard",
           "domain": "rappicard.mx",
@@ -785,6 +1212,13 @@
           "slug": "scotiabank-mexico",
           "domain": "scotiabank.com",
           "file": "scotiabank-mexico.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Spin by OXXO",
+          "slug": "spin-by-oxxo",
+          "domain": "spinbyoxxo.com.mx",
+          "file": "spin-by-oxxo.png",
           "logoType": "icon"
         },
         {
@@ -815,6 +1249,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Andbank",
+          "slug": "andbank",
+          "domain": "andbank.com",
+          "file": "andbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BBVA",
+          "slug": "bbva",
+          "domain": "bbva.es",
+          "file": "bbva.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca March",
+          "slug": "banca-march",
+          "domain": "bancamarch.es",
+          "file": "banca-march.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Banco Pichincha España",
           "slug": "banco-pichincha-espana",
           "domain": "bancopichincha.es",
@@ -836,10 +1291,10 @@
           "logoType": "icon"
         },
         {
-          "name": "BBVA",
-          "slug": "bbva",
-          "domain": "bbva.es",
-          "file": "bbva.png",
+          "name": "Bit2Me",
+          "slug": "bit2me",
+          "domain": "bit2me.com",
+          "file": "bit2me.png",
           "logoType": "icon"
         },
         {
@@ -871,6 +1326,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Finect",
+          "slug": "finect",
+          "domain": "finect.com",
+          "file": "finect.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Finizens",
+          "slug": "finizens",
+          "domain": "finizens.com",
+          "file": "finizens.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ING España",
+          "slug": "ing-espana",
+          "domain": "ing.com",
+          "file": "ing-espana.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Ibercaja",
           "slug": "ibercaja",
           "domain": "ibercaja.es",
@@ -885,10 +1361,10 @@
           "logoType": "icon"
         },
         {
-          "name": "ING España",
-          "slug": "ing-espana",
-          "domain": "ing.com",
-          "file": "ing-espana.png",
+          "name": "Indexa Capital",
+          "slug": "indexa-capital",
+          "domain": "indexacapital.com",
+          "file": "indexa-capital.png",
           "logoType": "icon"
         },
         {
@@ -913,10 +1389,38 @@
           "logoType": "icon"
         },
         {
+          "name": "Pibank",
+          "slug": "pibank",
+          "domain": "pibank.co",
+          "file": "pibank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Renta 4",
+          "slug": "renta-4",
+          "domain": "r4.com",
+          "file": "renta-4.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Santander",
           "slug": "santander",
           "domain": "santander.com",
           "file": "santander.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Singular Bank",
+          "slug": "singular-bank",
+          "domain": "singularbank.com",
+          "file": "singular-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tesoro Público",
+          "slug": "tesoro-publico",
+          "domain": "tesoro.es",
+          "file": "tesoro-publico.png",
           "logoType": "icon"
         },
         {
@@ -932,6 +1436,13 @@
           "domain": "wizink.es",
           "file": "wizink.png",
           "logoType": "icon"
+        },
+        {
+          "name": "inbestMe",
+          "slug": "inbestme",
+          "domain": "inbestme.com",
+          "file": "inbestme.png",
+          "logoType": "icon"
         }
       ]
     },
@@ -939,6 +1450,27 @@
       "name": "Brazil",
       "locale": "pt",
       "brands": [
+        {
+          "name": "Agibank",
+          "slug": "agibank",
+          "domain": "agibank.com.br",
+          "file": "agibank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Avenue",
+          "slug": "avenue",
+          "domain": "avenue.us",
+          "file": "avenue.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BTG Pactual",
+          "slug": "btg-pactual",
+          "domain": "btgpactual.com",
+          "file": "btg-pactual.png",
+          "logoType": "icon"
+        },
         {
           "name": "Banco BMG",
           "slug": "banco-bmg",
@@ -961,10 +1493,10 @@
           "logoType": "icon"
         },
         {
-          "name": "Banco do Brasil",
-          "slug": "banco-do-brasil",
-          "domain": "bb.com.br",
-          "file": "banco-do-brasil.png",
+          "name": "Banco Inter",
+          "slug": "banco-inter",
+          "domain": "bancointer.com.br",
+          "file": "banco-inter.png",
           "logoType": "icon"
         },
         {
@@ -989,6 +1521,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Banco Votorantim (BV)",
+          "slug": "banco-votorantim-bv",
+          "domain": "bv.com.br",
+          "file": "banco-votorantim-bv.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banco do Brasil",
+          "slug": "banco-do-brasil",
+          "domain": "bb.com.br",
+          "file": "banco-do-brasil.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Banrisul",
           "slug": "banrisul",
           "domain": "banrisul.com.br",
@@ -1000,13 +1546,6 @@
           "slug": "bradesco",
           "domain": "bradesco.com.br",
           "file": "bradesco.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "BTG Pactual",
-          "slug": "btg-pactual",
-          "domain": "btgpactual.com",
-          "file": "btg-pactual.png",
           "logoType": "icon"
         },
         {
@@ -1024,10 +1563,45 @@
           "logoType": "icon"
         },
         {
+          "name": "Clear",
+          "slug": "clear",
+          "domain": "clear.com.br",
+          "file": "clear.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Foxbit",
           "slug": "foxbit",
           "domain": "foxbit.com.br",
           "file": "foxbit.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Guide Investimentos",
+          "slug": "guide-investimentos",
+          "domain": "guide.com.br",
+          "file": "guide-investimentos.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Itaú Unibanco",
+          "slug": "itau-unibanco",
+          "domain": "itau.com.br",
+          "file": "itau-unibanco.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kinvo",
+          "slug": "kinvo",
+          "domain": "kinvo.com.br",
+          "file": "kinvo.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Magalu Pay",
+          "slug": "magalu-pay",
+          "domain": "magazineluiza.com.br",
+          "file": "magalu-pay.png",
           "logoType": "icon"
         },
         {
@@ -1052,6 +1626,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Nomad",
+          "slug": "nomad",
+          "domain": "nomadglobal.com",
+          "file": "nomad.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Novadax",
+          "slug": "novadax",
+          "domain": "novadax.com.br",
+          "file": "novadax.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "NuInvest",
+          "slug": "nuinvest",
+          "domain": "nuinvest.com.br",
+          "file": "nuinvest.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Nubank",
           "slug": "nubank",
           "domain": "nubank.com.br",
@@ -1070,6 +1665,13 @@
           "slug": "picpay",
           "domain": "picpay.com",
           "file": "picpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Rico",
+          "slug": "rico",
+          "domain": "rico.com.vc",
+          "file": "rico.png",
           "logoType": "icon"
         },
         {
@@ -1094,6 +1696,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Tesouro Direto",
+          "slug": "tesouro-direto",
+          "domain": "tesourodireto.com.br",
+          "file": "tesouro-direto.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Toro Investimentos",
+          "slug": "toro-investimentos",
+          "domain": "toroinvestimentos.com.br",
+          "file": "toro-investimentos.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Warren",
+          "slug": "warren",
+          "domain": "warren.com.br",
+          "file": "warren.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Will Bank",
           "slug": "will-bank",
           "domain": "willbank.com.br",
@@ -1105,6 +1728,13 @@
           "slug": "xp-investimentos",
           "domain": "xpi.com.br",
           "file": "xp-investimentos.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ágora",
+          "slug": "agora",
+          "domain": "agorainvest.com.br",
+          "file": "agora.png",
           "logoType": "icon"
         }
       ]
@@ -1121,10 +1751,38 @@
           "logoType": "icon"
         },
         {
+          "name": "Banco BPI",
+          "slug": "banco-bpi",
+          "domain": "bancobpi.pt",
+          "file": "banco-bpi.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banco Best",
+          "slug": "banco-best",
+          "domain": "bancobest.pt",
+          "file": "banco-best.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Banco CTT",
           "slug": "banco-ctt",
           "domain": "bancoctt.pt",
           "file": "banco-ctt.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banco Finantia",
+          "slug": "banco-finantia",
+          "domain": "finantia.es",
+          "file": "banco-finantia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banco Invest",
+          "slug": "banco-invest",
+          "domain": "bancoinvest.pt",
+          "file": "banco-invest.png",
           "logoType": "icon"
         },
         {
@@ -1149,6 +1807,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Casa de Investimentos",
+          "slug": "casa-de-investimentos",
+          "domain": "casadeinvestimentos.pt",
+          "file": "casa-de-investimentos.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Cofidis",
           "slug": "cofidis",
           "domain": "cofidis.fr",
@@ -1167,6 +1832,13 @@
           "slug": "eurobic",
           "domain": "eurobic.pt",
           "file": "eurobic.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Golden SGF",
+          "slug": "golden-sgf",
+          "domain": "goldensgf.pt",
+          "file": "golden-sgf.png",
           "logoType": "icon"
         },
         {
@@ -1218,6 +1890,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Advanzia Bank",
+          "slug": "advanzia-bank",
+          "domain": "advanzia.com",
+          "file": "advanzia-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Allianz",
+          "slug": "allianz",
+          "domain": "allianz.de",
+          "file": "allianz.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bitcoin.de",
+          "slug": "bitcoinde",
+          "domain": "bitcoin.de",
+          "file": "bitcoinde.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Bitpanda",
           "slug": "bitpanda",
           "domain": "bitpanda.com",
@@ -1225,10 +1918,10 @@
           "logoType": "icon"
         },
         {
-          "name": "comdirect",
-          "slug": "comdirect",
-          "domain": "comdirect.de",
-          "file": "comdirect.png",
+          "name": "C24 Bank",
+          "slug": "c24-bank",
+          "domain": "c24.de",
+          "file": "c24-bank.png",
           "logoType": "icon"
         },
         {
@@ -1246,13 +1939,6 @@
           "logoType": "icon"
         },
         {
-          "name": "Deutsche Bank",
-          "slug": "deutsche-bank",
-          "domain": "db.com",
-          "file": "deutsche-bank.png",
-          "logoType": "icon"
-        },
-        {
           "name": "DKB",
           "slug": "dkb",
           "domain": "dkb.de",
@@ -1260,10 +1946,38 @@
           "logoType": "icon"
         },
         {
+          "name": "DWS",
+          "slug": "dws",
+          "domain": "dws.com",
+          "file": "dws.png",
+          "logoType": "icon"
+        },
+        {
           "name": "DZ Bank",
           "slug": "dz-bank",
           "domain": "dzbank.com",
           "file": "dz-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Deka",
+          "slug": "deka",
+          "domain": "deka.de",
+          "file": "deka.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Deutsche Bank",
+          "slug": "deutsche-bank",
+          "domain": "db.com",
+          "file": "deutsche-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Growney",
+          "slug": "growney",
+          "domain": "growney.de",
+          "file": "growney.png",
           "logoType": "icon"
         },
         {
@@ -1288,6 +2002,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Openbank Germany",
+          "slug": "openbank-germany",
+          "domain": "openbank.es",
+          "file": "openbank-germany.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Oskar",
+          "slug": "oskar",
+          "domain": "oskar.de",
+          "file": "oskar.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Postbank",
           "slug": "postbank",
           "domain": "postbank.de",
@@ -1295,10 +2023,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Renault Bank direkt",
+          "slug": "renault-bank-direkt",
+          "domain": "renault-bank-direkt.de",
+          "file": "renault-bank-direkt.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Santander Deutschland",
+          "slug": "santander-deutschland",
+          "domain": "santander.com",
+          "file": "santander-deutschland.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Scalable Capital",
           "slug": "scalable-capital",
           "domain": "scalable.capital",
           "file": "scalable-capital.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Smartbroker",
+          "slug": "smartbroker",
+          "domain": "smartbrokerplus.de",
+          "file": "smartbroker.png",
           "logoType": "icon"
         },
         {
@@ -1328,6 +2077,55 @@
           "domain": "traderepublic.com",
           "file": "trade-republic.png",
           "logoType": "icon"
+        },
+        {
+          "name": "Vivid",
+          "slug": "vivid",
+          "domain": "vivid.money",
+          "file": "vivid.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Volkswagen Bank",
+          "slug": "volkswagen-bank",
+          "domain": "volkswagenbank.de",
+          "file": "volkswagen-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "comdirect",
+          "slug": "comdirect",
+          "domain": "comdirect.de",
+          "file": "comdirect.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "finanzen.net zero",
+          "slug": "finanzennet-zero",
+          "domain": "finanzen.net",
+          "file": "finanzennet-zero.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "flatex",
+          "slug": "flatex",
+          "domain": "flatex.de",
+          "file": "flatex.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "justTRADE",
+          "slug": "justtrade",
+          "domain": "justtrade.com",
+          "file": "justtrade.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "quirion",
+          "slug": "quirion",
+          "domain": "quirion.de",
+          "file": "quirion.png",
+          "logoType": "icon"
         }
       ]
     },
@@ -1340,6 +2138,20 @@
           "slug": "axa-banque",
           "domain": "axa-banque.fr",
           "file": "axa-banque.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Amundi",
+          "slug": "amundi",
+          "domain": "amundi.com",
+          "file": "amundi.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BNP Paribas",
+          "slug": "bnp-paribas",
+          "domain": "bnpparibas.de",
+          "file": "bnp-paribas.png",
           "logoType": "icon"
         },
         {
@@ -1357,17 +2169,31 @@
           "logoType": "icon"
         },
         {
-          "name": "BNP Paribas",
-          "slug": "bnp-paribas",
-          "domain": "bnpparibas.de",
-          "file": "bnp-paribas.png",
-          "logoType": "icon"
-        },
-        {
           "name": "Boursorama",
           "slug": "boursorama",
           "domain": "boursorama.com",
           "file": "boursorama.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CIC",
+          "slug": "cic",
+          "domain": "cic.fr",
+          "file": "cic.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Caisse d'Épargne",
+          "slug": "caisse-depargne",
+          "domain": "caisse-epargne.fr",
+          "file": "caisse-depargne.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Cashbee",
+          "slug": "cashbee",
+          "domain": "cashbee.fr",
+          "file": "cashbee.png",
           "logoType": "icon"
         },
         {
@@ -1378,6 +2204,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Crédit Mutuel",
+          "slug": "credit-mutuel",
+          "domain": "creditmutuel.com",
+          "file": "credit-mutuel.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Crédit du Nord",
           "slug": "credit-du-nord",
           "domain": "creditdunord.fr",
@@ -1385,10 +2218,10 @@
           "logoType": "icon"
         },
         {
-          "name": "Crédit Mutuel",
-          "slug": "credit-mutuel",
-          "domain": "creditmutuel.com",
-          "file": "credit-mutuel.png",
+          "name": "Distingo Bank",
+          "slug": "distingo-bank",
+          "domain": "distingobank.fr",
+          "file": "distingo-bank.png",
           "logoType": "icon"
         },
         {
@@ -1399,17 +2232,17 @@
           "logoType": "icon"
         },
         {
+          "name": "Goodvest",
+          "slug": "goodvest",
+          "domain": "goodvest.fr",
+          "file": "goodvest.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Hello bank!",
           "slug": "hello-bank",
           "domain": "hellobank.com",
           "file": "hello-bank.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "La Banque Postale",
-          "slug": "la-banque-postale",
-          "domain": "labanquepostale.com",
-          "file": "la-banque-postale.png",
           "logoType": "icon"
         },
         {
@@ -1420,10 +2253,31 @@
           "logoType": "icon"
         },
         {
+          "name": "La Banque Postale",
+          "slug": "la-banque-postale",
+          "domain": "labanquepostale.com",
+          "file": "la-banque-postale.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Linxea",
+          "slug": "linxea",
+          "domain": "linxea.com",
+          "file": "linxea.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Lydia",
           "slug": "lydia",
           "domain": "lydia-app.com",
           "file": "lydia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Mon Petit Placement",
+          "slug": "mon-petit-placement",
+          "domain": "monpetitplacement.fr",
+          "file": "mon-petit-placement.png",
           "logoType": "icon"
         },
         {
@@ -1434,10 +2288,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Nalo",
+          "slug": "nalo",
+          "domain": "nalo.fr",
+          "file": "nalo.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Nickel",
           "slug": "nickel",
           "domain": "nickel.eu",
           "file": "nickel.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Paymium",
+          "slug": "paymium",
+          "domain": "paymium.com",
+          "file": "paymium.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Placement-direct",
+          "slug": "placement-direct",
+          "domain": "placement-direct.fr",
+          "file": "placement-direct.png",
           "logoType": "icon"
         },
         {
@@ -1448,10 +2323,38 @@
           "logoType": "icon"
         },
         {
+          "name": "Ramify",
+          "slug": "ramify",
+          "domain": "ramify.fr",
+          "file": "ramify.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Saxo Banque France",
+          "slug": "saxo-banque-france",
+          "domain": "home.saxo",
+          "file": "saxo-banque-france.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Société Générale",
           "slug": "societe-generale",
           "domain": "societegenerale.ci",
           "file": "societe-generale.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Swile",
+          "slug": "swile",
+          "domain": "swile.co",
+          "file": "swile.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Yomoni",
+          "slug": "yomoni",
+          "domain": "yomoni.fr",
+          "file": "yomoni.png",
           "logoType": "icon"
         }
       ]
@@ -1461,24 +2364,10 @@
       "locale": "it",
       "brands": [
         {
-          "name": "Banca Mediolanum",
-          "slug": "banca-mediolanum",
-          "domain": "bancamediolanum.it",
-          "file": "banca-mediolanum.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "Banca Popolare di Sondrio",
-          "slug": "banca-popolare-di-sondrio",
-          "domain": "popso.it",
-          "file": "banca-popolare-di-sondrio.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "Banca Sella",
-          "slug": "banca-sella",
-          "domain": "bancasella.com",
-          "file": "banca-sella.png",
+          "name": "Azimut",
+          "slug": "azimut",
+          "domain": "azimut.it",
+          "file": "azimut.png",
           "logoType": "icon"
         },
         {
@@ -1496,10 +2385,80 @@
           "logoType": "icon"
         },
         {
+          "name": "Banca Aidexa",
+          "slug": "banca-aidexa",
+          "domain": "aidexa.it",
+          "file": "banca-aidexa.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca Generali",
+          "slug": "banca-generali",
+          "domain": "bancagenerali.com",
+          "file": "banca-generali.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca Ifis",
+          "slug": "banca-ifis",
+          "domain": "bancaifis.it",
+          "file": "banca-ifis.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca Mediolanum",
+          "slug": "banca-mediolanum",
+          "domain": "bancamediolanum.it",
+          "file": "banca-mediolanum.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca Popolare di Sondrio",
+          "slug": "banca-popolare-di-sondrio",
+          "domain": "popso.it",
+          "file": "banca-popolare-di-sondrio.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca Progetto",
+          "slug": "banca-progetto",
+          "domain": "bancaprogetto.it",
+          "file": "banca-progetto.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banca Sella",
+          "slug": "banca-sella",
+          "domain": "bancasella.com",
+          "file": "banca-sella.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banco BPM",
+          "slug": "banco-bpm",
+          "domain": "bancobpm.it",
+          "file": "banco-bpm.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Buddybank",
           "slug": "buddybank",
           "domain": "buddybank.com",
           "file": "buddybank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CheBanca!",
+          "slug": "chebanca",
+          "domain": "chebanca.it",
+          "file": "chebanca.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Conio",
+          "slug": "conio",
+          "domain": "conio.com",
+          "file": "conio.png",
           "logoType": "icon"
         },
         {
@@ -1510,6 +2469,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Crédit Agricole Italia",
+          "slug": "credit-agricole-italia",
+          "domain": "credit-agricole.fr",
+          "file": "credit-agricole-italia.png",
+          "logoType": "icon"
+        },
+        {
           "name": "FinecoBank",
           "slug": "finecobank",
           "domain": "finecobank.com",
@@ -1517,10 +2483,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Gimme5",
+          "slug": "gimme5",
+          "domain": "gimme5.app",
+          "file": "gimme5.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Hype",
           "slug": "hype",
           "domain": "hype.it",
           "file": "hype.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "IBL Banca",
+          "slug": "ibl-banca",
+          "domain": "iblbanca.it",
+          "file": "ibl-banca.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ING Italy",
+          "slug": "ing-italy",
+          "domain": "ing.com",
+          "file": "ing-italy.png",
           "logoType": "icon"
         },
         {
@@ -1542,6 +2529,13 @@
           "slug": "mediobanca",
           "domain": "mediobanca.com",
           "file": "mediobanca.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Moneyfarm",
+          "slug": "moneyfarm",
+          "domain": "moneyfarm.com",
+          "file": "moneyfarm.png",
           "logoType": "icon"
         },
         {
@@ -1585,6 +2579,13 @@
           "domain": "widiba.it",
           "file": "widiba.png",
           "logoType": "icon"
+        },
+        {
+          "name": "Young Platform",
+          "slug": "young-platform",
+          "domain": "youngplatform.com",
+          "file": "young-platform.png",
+          "logoType": "icon"
         }
       ]
     },
@@ -1593,10 +2594,10 @@
       "locale": "hi",
       "brands": [
         {
-          "name": "Angel One",
-          "slug": "angel-one",
-          "domain": "angelone.in",
-          "file": "angel-one.png",
+          "name": "5paisa",
+          "slug": "5paisa",
+          "domain": "5paisa.com",
+          "file": "5paisa.png",
           "logoType": "icon"
         },
         {
@@ -1607,10 +2608,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Amazon Pay",
+          "slug": "amazon-pay",
+          "domain": "amazon.com",
+          "file": "amazon-pay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Angel One",
+          "slug": "angel-one",
+          "domain": "angelone.in",
+          "file": "angel-one.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Axis Bank",
           "slug": "axis-bank",
           "domain": "axisbank.com",
           "file": "axis-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BHIM",
+          "slug": "bhim",
+          "domain": "bhimupi.org.in",
+          "file": "bhim.png",
           "logoType": "icon"
         },
         {
@@ -1642,13 +2664,6 @@
           "logoType": "icon"
         },
         {
-          "name": "BHIM",
-          "slug": "bhim",
-          "domain": "bhimupi.org.in",
-          "file": "bhim.png",
-          "logoType": "icon"
-        },
-        {
           "name": "Canara Bank",
           "slug": "canara-bank",
           "domain": "canarabank.com",
@@ -1663,6 +2678,13 @@
           "logoType": "icon"
         },
         {
+          "name": "CoinSwitch",
+          "slug": "coinswitch",
+          "domain": "coinswitch.co",
+          "file": "coinswitch.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Cred",
           "slug": "cred",
           "domain": "cred.club",
@@ -1670,10 +2692,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Dhan",
+          "slug": "dhan",
+          "domain": "dhan.co",
+          "file": "dhan.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ET Money",
+          "slug": "et-money",
+          "domain": "etmoney.com",
+          "file": "et-money.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Federal Bank",
           "slug": "federal-bank",
           "domain": "federalbank.co.in",
           "file": "federal-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fi Money",
+          "slug": "fi-money",
+          "domain": "fi.money",
+          "file": "fi-money.png",
           "logoType": "icon"
         },
         {
@@ -1691,10 +2734,31 @@
           "logoType": "icon"
         },
         {
+          "name": "HDFC Mutual Fund",
+          "slug": "hdfc-mutual-fund",
+          "domain": "hdfcfund.com",
+          "file": "hdfc-mutual-fund.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HDFC Securities",
+          "slug": "hdfc-securities",
+          "domain": "hdfcsec.com",
+          "file": "hdfc-securities.png",
+          "logoType": "icon"
+        },
+        {
           "name": "ICICI Bank",
           "slug": "icici-bank",
           "domain": "icicibank.com",
           "file": "icici-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ICICI Direct",
+          "slug": "icici-direct",
+          "domain": "icicidirect.com",
+          "file": "icici-direct.png",
           "logoType": "icon"
         },
         {
@@ -1712,10 +2776,31 @@
           "logoType": "icon"
         },
         {
+          "name": "INDmoney",
+          "slug": "indmoney",
+          "domain": "indmoney.com",
+          "file": "indmoney.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "India Post",
+          "slug": "india-post",
+          "domain": "indiapost.gov.in",
+          "file": "india-post.png",
+          "logoType": "icon"
+        },
+        {
           "name": "IndusInd Bank",
           "slug": "indusind-bank",
           "domain": "indusind.com",
           "file": "indusind-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Jupiter",
+          "slug": "jupiter",
+          "domain": "jupiter.money",
+          "file": "jupiter.png",
           "logoType": "icon"
         },
         {
@@ -1726,6 +2811,34 @@
           "logoType": "icon"
         },
         {
+          "name": "Kotak Securities",
+          "slug": "kotak-securities",
+          "domain": "kotaksecurities.com",
+          "file": "kotak-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kuvera",
+          "slug": "kuvera",
+          "domain": "kuvera.in",
+          "file": "kuvera.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "LIC",
+          "slug": "lic",
+          "domain": "licindia.in",
+          "file": "lic.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Mahindra Finance",
+          "slug": "mahindra-finance",
+          "domain": "mahindrafinance.com",
+          "file": "mahindra-finance.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Mobikwik",
           "slug": "mobikwik",
           "domain": "mobikwik.com",
@@ -1733,10 +2846,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Nippon India Mutual Fund",
+          "slug": "nippon-india-mutual-fund",
+          "domain": "nipponindiaim.in",
+          "file": "nippon-india-mutual-fund.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Paytm",
           "slug": "paytm",
           "domain": "paytm.com",
           "file": "paytm.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Paytm Money",
+          "slug": "paytm-money",
+          "domain": "paytmmoney.com",
+          "file": "paytm-money.png",
           "logoType": "icon"
         },
         {
@@ -1754,10 +2881,45 @@
           "logoType": "icon"
         },
         {
+          "name": "SBI Mutual Fund",
+          "slug": "sbi-mutual-fund",
+          "domain": "sbimf.com",
+          "file": "sbi-mutual-fund.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Shriram Finance",
+          "slug": "shriram-finance",
+          "domain": "shriramfinance.in",
+          "file": "shriram-finance.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Smallcase",
+          "slug": "smallcase",
+          "domain": "smallcase.com",
+          "file": "smallcase.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Stable Money",
+          "slug": "stable-money",
+          "domain": "stablemoney.in",
+          "file": "stable-money.png",
+          "logoType": "icon"
+        },
+        {
           "name": "State Bank of India",
           "slug": "state-bank-of-india",
           "domain": "sbi.co.in",
           "file": "state-bank-of-india.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ujjivan Small Finance Bank",
+          "slug": "ujjivan-small-finance-bank",
+          "domain": "ujjivansfb.in",
+          "file": "ujjivan-small-finance-bank.png",
           "logoType": "icon"
         },
         {
@@ -1786,6 +2948,13 @@
           "slug": "yes-bank",
           "domain": "yesbank.in",
           "file": "yes-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ZebPay",
+          "slug": "zebpay",
+          "domain": "zebpay.com",
+          "file": "zebpay.png",
           "logoType": "icon"
         },
         {
@@ -1865,6 +3034,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Bank Rakyat Indonesia",
+          "slug": "bank-rakyat-indonesia",
+          "domain": "bri.co.id",
+          "file": "bank-rakyat-indonesia.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Bank Syariah Indonesia",
           "slug": "bank-syariah-indonesia",
           "domain": "bankbsi.co.id",
@@ -1886,6 +3062,13 @@
           "logoType": "icon"
         },
         {
+          "name": "IPOT",
+          "slug": "ipot",
+          "domain": "indopremier.com",
+          "file": "ipot.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Indodax",
           "slug": "indodax",
           "domain": "indodax.com",
@@ -1900,10 +3083,38 @@
           "logoType": "icon"
         },
         {
+          "name": "Maybank Indonesia",
+          "slug": "maybank-indonesia",
+          "domain": "maybank.com",
+          "file": "maybank-indonesia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Mirae Asset Sekuritas",
+          "slug": "mirae-asset-sekuritas",
+          "domain": "miraeasset.com",
+          "file": "mirae-asset-sekuritas.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nanovest",
+          "slug": "nanovest",
+          "domain": "nanovest.io",
+          "file": "nanovest.png",
+          "logoType": "icon"
+        },
+        {
           "name": "OCBC Indonesia",
           "slug": "ocbc-indonesia",
           "domain": "ocbc.id",
           "file": "ocbc-indonesia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "OVO",
+          "slug": "ovo",
+          "domain": "ovo.id",
+          "file": "ovo.png",
           "logoType": "icon"
         },
         {
@@ -1914,10 +3125,31 @@
           "logoType": "icon"
         },
         {
+          "name": "SeaBank Indonesia",
+          "slug": "seabank-indonesia",
+          "domain": "seabank.co.id",
+          "file": "seabank-indonesia.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Stockbit",
           "slug": "stockbit",
           "domain": "stockbit.com",
           "file": "stockbit.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Superbank",
+          "slug": "superbank",
+          "domain": "superbank.id",
+          "file": "superbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tokocrypto",
+          "slug": "tokocrypto",
+          "domain": "tokocrypto.com",
+          "file": "tokocrypto.png",
           "logoType": "icon"
         }
       ]
@@ -1934,17 +3166,17 @@
           "logoType": "icon"
         },
         {
-          "name": "bitFlyer",
-          "slug": "bitflyer",
-          "domain": "bitflyer.com",
-          "file": "bitflyer.png",
-          "logoType": "icon"
-        },
-        {
           "name": "Coincheck",
           "slug": "coincheck",
           "domain": "coincheck.com",
           "file": "coincheck.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "JCB",
+          "slug": "jcb",
+          "domain": "jcb.com",
+          "file": "jcb.png",
           "logoType": "icon"
         },
         {
@@ -1955,10 +3187,24 @@
           "logoType": "icon"
         },
         {
-          "name": "JCB",
-          "slug": "jcb",
-          "domain": "jcb.com",
-          "file": "jcb.png",
+          "name": "LINE Pay",
+          "slug": "line-pay",
+          "domain": "line.me",
+          "file": "line-pay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MUFG Bank",
+          "slug": "mufg-bank",
+          "domain": "mufg.jp",
+          "file": "mufg-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Matsui Securities",
+          "slug": "matsui-securities",
+          "domain": "matsui.co.jp",
+          "file": "matsui-securities.png",
           "logoType": "icon"
         },
         {
@@ -2004,10 +3250,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Rakuten Securities",
+          "slug": "rakuten-securities",
+          "domain": "rakuten-sec.co.jp",
+          "file": "rakuten-securities.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Resona Bank",
           "slug": "resona-bank",
           "domain": "resonabank.co.jp",
           "file": "resona-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "SBI Securities",
+          "slug": "sbi-securities",
+          "domain": "sbisec.co.jp",
+          "file": "sbi-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "SBI Shinsei Bank",
+          "slug": "sbi-shinsei-bank",
+          "domain": "sbishinseibank.co.jp",
+          "file": "sbi-shinsei-bank.png",
           "logoType": "icon"
         },
         {
@@ -2018,10 +3285,45 @@
           "logoType": "icon"
         },
         {
+          "name": "SMBC",
+          "slug": "smbc",
+          "domain": "smbc.co.jp",
+          "file": "smbc.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Seven Bank",
+          "slug": "seven-bank",
+          "domain": "sevenbank.co.jp",
+          "file": "seven-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Sony Bank",
+          "slug": "sony-bank",
+          "domain": "sonybank.jp",
+          "file": "sony-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "WAON",
           "slug": "waon",
           "domain": "waon.net",
           "file": "waon.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "WealthNavi",
+          "slug": "wealthnavi",
+          "domain": "wealthnavi.com",
+          "file": "wealthnavi.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "bitFlyer",
+          "slug": "bitflyer",
+          "domain": "bitflyer.com",
+          "file": "bitflyer.png",
           "logoType": "icon"
         }
       ]
@@ -2045,6 +3347,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Citibank Korea",
+          "slug": "citibank-korea",
+          "domain": "citibank.com",
+          "file": "citibank-korea.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Coinone",
+          "slug": "coinone",
+          "domain": "coinone.co.kr",
+          "file": "coinone.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Daegu Bank (iM Bank)",
+          "slug": "daegu-bank-im-bank",
+          "domain": "imbank.com",
+          "file": "daegu-bank-im-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Hana Bank",
           "slug": "hana-bank",
           "domain": "kebhana.us",
@@ -2059,10 +3382,10 @@
           "logoType": "icon"
         },
         {
-          "name": "KakaoBank",
-          "slug": "kakaobank",
-          "domain": "kakaobank.com",
-          "file": "kakaobank.png",
+          "name": "K bank",
+          "slug": "k-bank",
+          "domain": "kbanknow.com",
+          "file": "k-bank.png",
           "logoType": "icon"
         },
         {
@@ -2073,10 +3396,59 @@
           "logoType": "icon"
         },
         {
+          "name": "KB Securities",
+          "slug": "kb-securities",
+          "domain": "kbsec.com.vn",
+          "file": "kb-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "KakaoBank",
+          "slug": "kakaobank",
+          "domain": "kakaobank.com",
+          "file": "kakaobank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kiwoom Securities",
+          "slug": "kiwoom-securities",
+          "domain": "kiwoom.com",
+          "file": "kiwoom-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Korbit",
+          "slug": "korbit",
+          "domain": "korbit.ai",
+          "file": "korbit.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Meritz Securities",
+          "slug": "meritz-securities",
+          "domain": "meritz.net",
+          "file": "meritz-securities.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Mirae Asset",
           "slug": "mirae-asset",
           "domain": "miraeasset.com",
           "file": "mirae-asset.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "NH Investment & Securities",
+          "slug": "nh-investment-securities",
+          "domain": "nhqv.com",
+          "file": "nh-investment-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Naver Pay",
+          "slug": "naver-pay",
+          "domain": "naver.com",
+          "file": "naver-pay.png",
           "logoType": "icon"
         },
         {
@@ -2087,10 +3459,10 @@
           "logoType": "icon"
         },
         {
-          "name": "Shinhan Bank",
-          "slug": "shinhan-bank",
-          "domain": "shinhan.com.kh",
-          "file": "shinhan-bank.png",
+          "name": "Payco",
+          "slug": "payco",
+          "domain": "payco.com",
+          "file": "payco.png",
           "logoType": "icon"
         },
         {
@@ -2098,6 +3470,20 @@
           "slug": "ssgpay",
           "domain": "ssgpay.com",
           "file": "ssgpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Samsung Pay",
+          "slug": "samsung-pay",
+          "domain": "samsung.com",
+          "file": "samsung-pay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Shinhan Bank",
+          "slug": "shinhan-bank",
+          "domain": "shinhan.com.kh",
+          "file": "shinhan-bank.png",
           "logoType": "icon"
         },
         {
@@ -2119,6 +3505,13 @@
           "slug": "toss-bank",
           "domain": "tossbank.com",
           "file": "toss-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Toss Securities",
+          "slug": "toss-securities",
+          "domain": "tossinvest.com",
+          "file": "toss-securities.png",
           "logoType": "icon"
         },
         {
@@ -2163,10 +3556,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Danica",
+          "slug": "danica",
+          "domain": "danica.dk",
+          "file": "danica.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Danske Bank",
           "slug": "danske-bank",
           "domain": "danskebank.com",
           "file": "danske-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Handelsbanken Danmark",
+          "slug": "handelsbanken-danmark",
+          "domain": "handelsbanken.se",
+          "file": "handelsbanken-danmark.png",
           "logoType": "icon"
         },
         {
@@ -2184,6 +3591,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Merkur Andelskasse",
+          "slug": "merkur-andelskasse",
+          "domain": "merkur.dk",
+          "file": "merkur-andelskasse.png",
+          "logoType": "icon"
+        },
+        {
           "name": "MobilePay",
           "slug": "mobilepay",
           "domain": "mobilepay.dk",
@@ -2198,10 +3612,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Nordnet Denmark",
+          "slug": "nordnet-denmark",
+          "domain": "nordnet.se",
+          "file": "nordnet-denmark.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Nykredit",
           "slug": "nykredit",
           "domain": "nykredit.dk",
           "file": "nykredit.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PFA",
+          "slug": "pfa",
+          "domain": "pfa.dk",
+          "file": "pfa.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PensionDanmark",
+          "slug": "pensiondanmark",
+          "domain": "pensiondanmark.com",
+          "file": "pensiondanmark.png",
           "logoType": "icon"
         },
         {
@@ -2212,6 +3647,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Saxo Bank",
+          "slug": "saxo-bank",
+          "domain": "home.saxo",
+          "file": "saxo-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Spar Nord",
           "slug": "spar-nord",
           "domain": "sparnord.dk",
@@ -2219,10 +3661,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Sparinvest",
+          "slug": "sparinvest",
+          "domain": "sparinvest.dk",
+          "file": "sparinvest.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Sydbank",
           "slug": "sydbank",
           "domain": "sydbank.dk",
           "file": "sydbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Velliv",
+          "slug": "velliv",
+          "domain": "velliv.dk",
+          "file": "velliv.png",
           "logoType": "icon"
         }
       ]
@@ -2232,6 +3688,13 @@
       "locale": "nb",
       "brands": [
         {
+          "name": "BN Bank",
+          "slug": "bn-bank",
+          "domain": "bnbank.no",
+          "file": "bn-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Bank Norwegian",
           "slug": "bank-norwegian",
           "domain": "banknorwegian.no",
@@ -2239,10 +3702,17 @@
           "logoType": "icon"
         },
         {
-          "name": "BN Bank",
-          "slug": "bn-bank",
-          "domain": "bnbank.no",
-          "file": "bn-bank.png",
+          "name": "Bulder Bank",
+          "slug": "bulder-bank",
+          "domain": "bulder.no",
+          "file": "bulder-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "DNB",
+          "slug": "dnb",
+          "domain": "dnb.no",
+          "file": "dnb.png",
           "logoType": "icon"
         },
         {
@@ -2253,10 +3723,10 @@
           "logoType": "icon"
         },
         {
-          "name": "DNB",
-          "slug": "dnb",
-          "domain": "dnb.no",
-          "file": "dnb.png",
+          "name": "Firi",
+          "slug": "firi",
+          "domain": "firi.com",
+          "file": "firi.png",
           "logoType": "icon"
         },
         {
@@ -2281,6 +3751,27 @@
           "logoType": "icon"
         },
         {
+          "name": "Kron",
+          "slug": "kron",
+          "domain": "kron.no",
+          "file": "kron.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Landkreditt Bank",
+          "slug": "landkreditt-bank",
+          "domain": "landkreditt.no",
+          "file": "landkreditt-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Morrow Bank",
+          "slug": "morrow-bank",
+          "domain": "morrowbank.no",
+          "file": "morrow-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Nordea Norge",
           "slug": "nordea-norge",
           "domain": "nordea.no",
@@ -2288,10 +3779,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Nordnet Norway",
+          "slug": "nordnet-norway",
+          "domain": "nordnet.se",
+          "file": "nordnet-norway.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Sbanken",
           "slug": "sbanken",
           "domain": "sbanken.no",
           "file": "sbanken.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Skagen",
+          "slug": "skagen",
+          "domain": "skagenfondene.no",
+          "file": "skagen.png",
           "logoType": "icon"
         },
         {
@@ -2343,24 +3848,24 @@
           "logoType": "icon"
         },
         {
-          "name": "bunq",
-          "slug": "bunq",
-          "domain": "bunq.com",
-          "file": "bunq.png",
+          "name": "Bitvavo",
+          "slug": "bitvavo",
+          "domain": "bitvavo.com",
+          "file": "bitvavo.png",
           "logoType": "icon"
         },
         {
-          "name": "de Volksbank",
-          "slug": "de-volksbank",
-          "domain": "devolksbank.nl",
-          "file": "de-volksbank.png",
+          "name": "Bux",
+          "slug": "bux",
+          "domain": "getbux.com",
+          "file": "bux.png",
           "logoType": "icon"
         },
         {
-          "name": "iDEAL",
-          "slug": "ideal",
-          "domain": "ideal.es",
-          "file": "ideal.png",
+          "name": "Centraal Beheer",
+          "slug": "centraal-beheer",
+          "domain": "centraalbeheer.nl",
+          "file": "centraal-beheer.png",
           "logoType": "icon"
         },
         {
@@ -2375,6 +3880,27 @@
           "slug": "knab",
           "domain": "knab.nl",
           "file": "knab.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Meesman",
+          "slug": "meesman",
+          "domain": "meesman.nl",
+          "file": "meesman.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nationale-Nederlanden",
+          "slug": "nationale-nederlanden",
+          "domain": "nn.nl",
+          "file": "nationale-nederlanden.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Peaks",
+          "slug": "peaks",
+          "domain": "peaks.com",
+          "file": "peaks.png",
           "logoType": "icon"
         },
         {
@@ -2411,6 +3937,27 @@
           "domain": "triodos.com",
           "file": "triodos-bank.png",
           "logoType": "icon"
+        },
+        {
+          "name": "bunq",
+          "slug": "bunq",
+          "domain": "bunq.com",
+          "file": "bunq.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "de Volksbank",
+          "slug": "de-volksbank",
+          "domain": "devolksbank.nl",
+          "file": "de-volksbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "iDEAL",
+          "slug": "ideal",
+          "domain": "ideal.es",
+          "file": "ideal.png",
+          "logoType": "icon"
         }
       ]
     },
@@ -2426,6 +3973,13 @@
           "logoType": "icon"
         },
         {
+          "name": "BLIK",
+          "slug": "blik",
+          "domain": "blik.com",
+          "file": "blik.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Bank Millennium",
           "slug": "bank-millennium",
           "domain": "bankmillennium.pl",
@@ -2433,10 +3987,17 @@
           "logoType": "icon"
         },
         {
-          "name": "BLIK",
-          "slug": "blik",
-          "domain": "blik.com",
-          "file": "blik.png",
+          "name": "Bank Pekao",
+          "slug": "bank-pekao",
+          "domain": "pekao.com.pl",
+          "file": "bank-pekao.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bossa",
+          "slug": "bossa",
+          "domain": "bossa.com.ar",
+          "file": "bossa.png",
           "logoType": "icon"
         },
         {
@@ -2447,6 +4008,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Credit Agricole Polska",
+          "slug": "credit-agricole-polska",
+          "domain": "credit-agricole.fr",
+          "file": "credit-agricole-polska.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Finax",
+          "slug": "finax",
+          "domain": "finax.eu",
+          "file": "finax.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Getin Bank",
           "slug": "getin-bank",
           "domain": "getinbank.pl",
@@ -2454,10 +4029,24 @@
           "logoType": "icon"
         },
         {
-          "name": "mBank",
-          "slug": "mbank",
-          "domain": "mbank.pl",
-          "file": "mbank.png",
+          "name": "ING Bank Śląski",
+          "slug": "ing-bank-slaski",
+          "domain": "ing.com",
+          "file": "ing-bank-slaski.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Inbank",
+          "slug": "inbank",
+          "domain": "inbank.eu",
+          "file": "inbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kanga Exchange",
+          "slug": "kanga-exchange",
+          "domain": "kanga.exchange",
+          "file": "kanga-exchange.png",
           "logoType": "icon"
         },
         {
@@ -2465,6 +4054,34 @@
           "slug": "nest-bank",
           "domain": "nestbank.pl",
           "file": "nest-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Noble Securities",
+          "slug": "noble-securities",
+          "domain": "noblesecurities.pl",
+          "file": "noble-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Obligacje Skarbowe",
+          "slug": "obligacje-skarbowe",
+          "domain": "obligacjeskarbowe.pl",
+          "file": "obligacje-skarbowe.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PKO Bank Polski",
+          "slug": "pko-bank-polski",
+          "domain": "pkobp.pl",
+          "file": "pko-bank-polski.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PZU",
+          "slug": "pzu",
+          "domain": "pzu.pl",
+          "file": "pzu.png",
           "logoType": "icon"
         },
         {
@@ -2487,6 +4104,34 @@
           "domain": "przelewy24.pl",
           "file": "przelewy24.png",
           "logoType": "icon"
+        },
+        {
+          "name": "Santander Bank Polska",
+          "slug": "santander-bank-polska",
+          "domain": "santander.com",
+          "file": "santander-bank-polska.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "VeloBank",
+          "slug": "velobank",
+          "domain": "velobank.pl",
+          "file": "velobank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Zonda",
+          "slug": "zonda",
+          "domain": "zondacrypto.com",
+          "file": "zonda.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "mBank",
+          "slug": "mbank",
+          "domain": "mbank.pl",
+          "file": "mbank.png",
+          "logoType": "icon"
         }
       ]
     },
@@ -2499,6 +4144,20 @@
           "slug": "alfa-bank",
           "domain": "alfabank.com",
           "file": "alfa-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BCS",
+          "slug": "bcs",
+          "domain": "bcs.ru",
+          "file": "bcs.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Finam",
+          "slug": "finam",
+          "domain": "finam.ru",
+          "file": "finam.png",
           "logoType": "icon"
         },
         {
@@ -2530,6 +4189,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Ozon Bank",
+          "slug": "ozon-bank",
+          "domain": "ozon.ru",
+          "file": "ozon-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Pochta Bank",
+          "slug": "pochta-bank",
+          "domain": "pochtabank.ru",
+          "file": "pochta-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Rosbank",
           "slug": "rosbank",
           "domain": "rosbank.ru",
@@ -2551,6 +4224,13 @@
           "logoType": "icon"
         },
         {
+          "name": "T-Bank (Tinkoff)",
+          "slug": "t-bank-tinkoff",
+          "domain": "tinkoff.ru",
+          "file": "t-bank-tinkoff.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Uralsib",
           "slug": "uralsib",
           "domain": "uralsib.com",
@@ -2562,6 +4242,20 @@
           "slug": "vtb",
           "domain": "vtb.com",
           "file": "vtb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Wildberries Bank",
+          "slug": "wildberries-bank",
+          "domain": "wildberries.ru",
+          "file": "wildberries-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Yandex Pay",
+          "slug": "yandex-pay",
+          "domain": "yandex.com",
+          "file": "yandex-pay.png",
           "logoType": "icon"
         },
         {
@@ -2578,10 +4272,31 @@
       "locale": "sv",
       "brands": [
         {
+          "name": "AMF",
+          "slug": "amf",
+          "domain": "amf.se",
+          "file": "amf.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Alecta",
+          "slug": "alecta",
+          "domain": "alecta.se",
+          "file": "alecta.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Avanza",
           "slug": "avanza",
           "domain": "avanza.se",
           "file": "avanza.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Folksam",
+          "slug": "folksam",
+          "domain": "folksam.se",
+          "file": "folksam.png",
           "logoType": "icon"
         },
         {
@@ -2592,6 +4307,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Hoist Finance",
+          "slug": "hoist-finance",
+          "domain": "hoistfinance.com",
+          "file": "hoist-finance.png",
+          "logoType": "icon"
+        },
+        {
           "name": "ICA Banken",
           "slug": "ica-banken",
           "domain": "icabanken.se",
@@ -2599,10 +4321,45 @@
           "logoType": "icon"
         },
         {
+          "name": "Levler",
+          "slug": "levler",
+          "domain": "levler.se",
+          "file": "levler.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Lysa",
+          "slug": "lysa",
+          "domain": "lysa.se",
+          "file": "lysa.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Länsförsäkringar",
           "slug": "lansforsakringar",
           "domain": "lansforsakringar.se",
           "file": "lansforsakringar.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Marginalen Bank",
+          "slug": "marginalen-bank",
+          "domain": "marginalen.se",
+          "file": "marginalen-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Montrose",
+          "slug": "montrose",
+          "domain": "montrose.io",
+          "file": "montrose.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nordax",
+          "slug": "nordax",
+          "domain": "nordax.se",
+          "file": "nordax.png",
           "logoType": "icon"
         },
         {
@@ -2620,6 +4377,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Norion Bank",
+          "slug": "norion-bank",
+          "domain": "norionbank.se",
+          "file": "norion-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Opti",
+          "slug": "opti",
+          "domain": "opti.global",
+          "file": "opti.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Resurs Bank",
           "slug": "resurs-bank",
           "domain": "resursbank.fi",
@@ -2627,10 +4398,24 @@
           "logoType": "icon"
         },
         {
+          "name": "SAVR",
+          "slug": "savr",
+          "domain": "savr.com",
+          "file": "savr.png",
+          "logoType": "icon"
+        },
+        {
           "name": "SBAB",
           "slug": "sbab",
           "domain": "sbab.se",
           "file": "sbab.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Safello",
+          "slug": "safello",
+          "domain": "safello.com",
+          "file": "safello.png",
           "logoType": "icon"
         },
         {
@@ -2689,6 +4474,34 @@
           "logoType": "icon"
         },
         {
+          "name": "Bualuang Securities",
+          "slug": "bualuang-securities",
+          "domain": "bualuang.co.th",
+          "file": "bualuang-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CIMB Thai",
+          "slug": "cimb-thai",
+          "domain": "cimbthai.com",
+          "file": "cimb-thai.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Dime!",
+          "slug": "dime",
+          "domain": "dime.co.th",
+          "file": "dime.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Finnomena",
+          "slug": "finnomena",
+          "domain": "finnomena.com",
+          "file": "finnomena.png",
+          "logoType": "icon"
+        },
+        {
           "name": "GHB",
           "slug": "ghb",
           "domain": "ghbank.co.th",
@@ -2703,10 +4516,31 @@
           "logoType": "icon"
         },
         {
+          "name": "InnovestX",
+          "slug": "innovestx",
+          "domain": "innovestx.co.th",
+          "file": "innovestx.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Jitta",
+          "slug": "jitta",
+          "domain": "jitta.com",
+          "file": "jitta.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Kasikornbank",
           "slug": "kasikornbank",
           "domain": "kasikornbank.com",
           "file": "kasikornbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kept by krungsri",
+          "slug": "kept-by-krungsri",
+          "domain": "keptbykrungsri.com",
+          "file": "kept-by-krungsri.png",
           "logoType": "icon"
         },
         {
@@ -2731,10 +4565,52 @@
           "logoType": "icon"
         },
         {
+          "name": "LINE BK",
+          "slug": "line-bk",
+          "domain": "linebk.com",
+          "file": "line-bk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Liberator",
+          "slug": "liberator",
+          "domain": "liberator.co.th",
+          "file": "liberator.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Robowealth",
+          "slug": "robowealth",
+          "domain": "robowealth.co.th",
+          "file": "robowealth.png",
+          "logoType": "icon"
+        },
+        {
           "name": "ShopeePay Thailand",
           "slug": "shopeepay-thailand",
           "domain": "shopeepay.co.th",
           "file": "shopeepay-thailand.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Siam Commercial Bank",
+          "slug": "siam-commercial-bank",
+          "domain": "scb.co.th",
+          "file": "siam-commercial-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TTB Bank",
+          "slug": "ttb-bank",
+          "domain": "ttbbank.com",
+          "file": "ttb-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tisco Bank",
+          "slug": "tisco-bank",
+          "domain": "tisco.co.th",
+          "file": "tisco-bank.png",
           "logoType": "icon"
         },
         {
@@ -2745,10 +4621,10 @@
           "logoType": "icon"
         },
         {
-          "name": "TTB Bank",
-          "slug": "ttb-bank",
-          "domain": "ttbbank.com",
-          "file": "ttb-bank.png",
+          "name": "UOB Thailand",
+          "slug": "uob-thailand",
+          "domain": "uob.com",
+          "file": "uob-thailand.png",
           "logoType": "icon"
         }
       ]
@@ -2769,6 +4645,20 @@
           "slug": "albaraka-turk",
           "domain": "albaraka.com.tr",
           "file": "albaraka-turk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bitci",
+          "slug": "bitci",
+          "domain": "bitci.com",
+          "file": "bitci.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Colendi",
+          "slug": "colendi",
+          "domain": "colendi.com",
+          "file": "colendi.png",
           "logoType": "icon"
         },
         {
@@ -2800,6 +4690,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Garanti BBVA Yatırım",
+          "slug": "garanti-bbva-yat-r-m",
+          "domain": "garantibbvayatirim.com.tr",
+          "file": "garanti-bbva-yat-r-m.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Gedik Yatırım",
+          "slug": "gedik-yat-r-m",
+          "domain": "gedik.com",
+          "file": "gedik-yat-r-m.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Halkbank",
           "slug": "halkbank",
           "domain": "halkbank.com.tr",
@@ -2811,20 +4715,6 @@
           "slug": "ing-turkiye",
           "domain": "ing.com.tr",
           "file": "ing-turkiye.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "ininal",
-          "slug": "ininal",
-          "domain": "ininal.com",
-          "file": "ininal.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "İşbank",
-          "slug": "isbank",
-          "domain": "isbank.com.tr",
-          "file": "isbank.png",
           "logoType": "icon"
         },
         {
@@ -2842,10 +4732,31 @@
           "logoType": "icon"
         },
         {
+          "name": "N Kolay",
+          "slug": "n-kolay",
+          "domain": "nkolay.com",
+          "file": "n-kolay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ON Dijital",
+          "slug": "on-dijital",
+          "domain": "on.com.tr",
+          "file": "on-dijital.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Odeabank",
           "slug": "odeabank",
           "domain": "odeabank.com.tr",
           "file": "odeabank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Osmanlı Yatırım",
+          "slug": "osmanl-yat-r-m",
+          "domain": "osmanlimenkul.com.tr",
+          "file": "osmanl-yat-r-m.png",
           "logoType": "icon"
         },
         {
@@ -2870,17 +4781,24 @@
           "logoType": "icon"
         },
         {
-          "name": "Şekerbank",
-          "slug": "sekerbank",
-          "domain": "sekerbank.com.tr",
-          "file": "sekerbank.png",
-          "logoType": "icon"
-        },
-        {
           "name": "TEB",
           "slug": "teb",
           "domain": "teb.com.tr",
           "file": "teb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TOM Bank",
+          "slug": "tom-bank",
+          "domain": "tombank.com.tr",
+          "file": "tom-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tera Yatırım",
+          "slug": "tera-yat-r-m",
+          "domain": "terayatirim.com",
+          "file": "tera-yat-r-m.png",
           "logoType": "icon"
         },
         {
@@ -2905,10 +4823,45 @@
           "logoType": "icon"
         },
         {
+          "name": "Yapı Kredi Yatırım",
+          "slug": "yap-kredi-yat-r-m",
+          "domain": "ykyatirim.com.tr",
+          "file": "yap-kredi-yat-r-m.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Ziraat Bankası",
           "slug": "ziraat-bankas",
           "domain": "ziraatbank.com.tr",
           "file": "ziraat-bankas.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ininal",
+          "slug": "ininal",
+          "domain": "ininal.com",
+          "file": "ininal.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "İş Yatırım",
+          "slug": "is-yat-r-m",
+          "domain": "isyatirim.com.tr",
+          "file": "is-yat-r-m.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "İşbank",
+          "slug": "isbank",
+          "domain": "isbank.com.tr",
+          "file": "isbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Şekerbank",
+          "slug": "sekerbank",
+          "domain": "sekerbank.com.tr",
+          "file": "sekerbank.png",
           "logoType": "icon"
         }
       ]
@@ -2932,10 +4885,31 @@
           "logoType": "icon"
         },
         {
+          "name": "Concord bank",
+          "slug": "concord-bank",
+          "domain": "concord.tech",
+          "file": "concord-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Credit Agricole Ukraine",
           "slug": "credit-agricole-ukraine",
           "domain": "credit-agricole.ua",
           "file": "credit-agricole-ukraine.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Globus Bank",
+          "slug": "globus-bank",
+          "domain": "globusbank.com",
+          "file": "globus-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ICU",
+          "slug": "icu",
+          "domain": "icu.ua",
+          "file": "icu.png",
           "logoType": "icon"
         },
         {
@@ -2946,17 +4920,24 @@
           "logoType": "icon"
         },
         {
-          "name": "monobank",
-          "slug": "monobank",
-          "domain": "monobank.ua",
-          "file": "monobank.png",
+          "name": "Kuna",
+          "slug": "kuna",
+          "domain": "kuna.io",
+          "file": "kuna.png",
           "logoType": "icon"
         },
         {
-          "name": "Privat24",
-          "slug": "privat24",
-          "domain": "privat24.ua",
-          "file": "privat24.png",
+          "name": "OTP Bank Ukraine",
+          "slug": "otp-bank-ukraine",
+          "domain": "otpbank.hu",
+          "file": "otp-bank-ukraine.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Oschadbank",
+          "slug": "oschadbank",
+          "domain": "oschadbank.ua",
+          "file": "oschadbank.png",
           "logoType": "icon"
         },
         {
@@ -2964,6 +4945,13 @@
           "slug": "pumb",
           "domain": "pumb.ua",
           "file": "pumb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Privat24",
+          "slug": "privat24",
+          "domain": "privat24.ua",
+          "file": "privat24.png",
           "logoType": "icon"
         },
         {
@@ -2988,6 +4976,13 @@
           "logoType": "icon"
         },
         {
+          "name": "UkrSibbank",
+          "slug": "ukrsibbank",
+          "domain": "ukrsibbank.com",
+          "file": "ukrsibbank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Ukreximbank",
           "slug": "ukreximbank",
           "domain": "eximb.com",
@@ -3002,10 +4997,31 @@
           "logoType": "icon"
         },
         {
-          "name": "UkrSibbank",
-          "slug": "ukrsibbank",
-          "domain": "ukrsibbank.com",
-          "file": "ukrsibbank.png",
+          "name": "Universal Bank (mono)",
+          "slug": "universal-bank-mono",
+          "domain": "universalbank.com.ua",
+          "file": "universal-bank-mono.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "WhiteBIT",
+          "slug": "whitebit",
+          "domain": "whitebit.com",
+          "file": "whitebit.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "izibank",
+          "slug": "izibank",
+          "domain": "izibank.com.ua",
+          "file": "izibank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "monobank",
+          "slug": "monobank",
+          "domain": "monobank.ua",
+          "file": "monobank.png",
           "logoType": "icon"
         }
       ]
@@ -3022,10 +5038,38 @@
           "logoType": "icon"
         },
         {
+          "name": "Agribank",
+          "slug": "agribank",
+          "domain": "agribank.com",
+          "file": "agribank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "BIDV",
           "slug": "bidv",
           "domain": "bidv.com.vn",
           "file": "bidv.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Cake by VPBank",
+          "slug": "cake-by-vpbank",
+          "domain": "cake.vn",
+          "file": "cake-by-vpbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "DNSE",
+          "slug": "dnse",
+          "domain": "dnse.com.vn",
+          "file": "dnse.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Dragon Capital",
+          "slug": "dragon-capital",
+          "domain": "dragoncapital.com",
+          "file": "dragon-capital.png",
           "logoType": "icon"
         },
         {
@@ -3036,10 +5080,52 @@
           "logoType": "icon"
         },
         {
+          "name": "Fmarket",
+          "slug": "fmarket",
+          "domain": "fmarket.vn",
+          "file": "fmarket.png",
+          "logoType": "icon"
+        },
+        {
           "name": "HDBank",
           "slug": "hdbank",
           "domain": "hdbank.com.vn",
           "file": "hdbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HSC",
+          "slug": "hsc",
+          "domain": "hsc.fr",
+          "file": "hsc.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Infina",
+          "slug": "infina",
+          "domain": "infina.net",
+          "file": "infina.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Liobank",
+          "slug": "liobank",
+          "domain": "liobank.vn",
+          "file": "liobank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MB Bank",
+          "slug": "mb-bank",
+          "domain": "mbbank.com.vn",
+          "file": "mb-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MSB",
+          "slug": "msb",
+          "domain": "msb.com.vn",
+          "file": "msb.png",
           "logoType": "icon"
         },
         {
@@ -3054,6 +5140,20 @@
           "slug": "nam-a-bank",
           "domain": "namabank.com.vn",
           "file": "nam-a-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "OCB",
+          "slug": "ocb",
+          "domain": "ocb.com.vn",
+          "file": "ocb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "SHB",
+          "slug": "shb",
+          "domain": "shb.com.vn",
+          "file": "shb.png",
           "logoType": "icon"
         },
         {
@@ -3078,10 +5178,17 @@
           "logoType": "icon"
         },
         {
-          "name": "Techcombank",
-          "slug": "techcombank",
-          "domain": "techcombank.com.vn",
-          "file": "techcombank.png",
+          "name": "TCBS",
+          "slug": "tcbs",
+          "domain": "tcbs.com.vn",
+          "file": "tcbs.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TNEX",
+          "slug": "tnex",
+          "domain": "tnex.com.vn",
+          "file": "tnex.png",
           "logoType": "icon"
         },
         {
@@ -3089,6 +5196,48 @@
           "slug": "tpbank",
           "domain": "tpb.vn",
           "file": "tpbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Techcombank",
+          "slug": "techcombank",
+          "domain": "techcombank.com.vn",
+          "file": "techcombank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tikop",
+          "slug": "tikop",
+          "domain": "tikop.vn",
+          "file": "tikop.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Timo",
+          "slug": "timo",
+          "domain": "timo.vn",
+          "file": "timo.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "VIB",
+          "slug": "vib",
+          "domain": "vib.com.vn",
+          "file": "vib.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "VNPay",
+          "slug": "vnpay",
+          "domain": "vnpay.vn",
+          "file": "vnpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "VPBank",
+          "slug": "vpbank",
+          "domain": "vpbank.com",
+          "file": "vpbank.png",
           "logoType": "icon"
         },
         {
@@ -3113,20 +5262,6 @@
           "logoType": "icon"
         },
         {
-          "name": "VNPay",
-          "slug": "vnpay",
-          "domain": "vnpay.vn",
-          "file": "vnpay.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "VPBank",
-          "slug": "vpbank",
-          "domain": "vpbank.com",
-          "file": "vpbank.png",
-          "logoType": "icon"
-        },
-        {
           "name": "ZaloPay",
           "slug": "zalopay",
           "domain": "zalopay.com.vn",
@@ -3139,6 +5274,13 @@
       "name": "Philippines",
       "locale": "fil",
       "brands": [
+        {
+          "name": "ATRAM",
+          "slug": "atram",
+          "domain": "atram.com.ph",
+          "file": "atram.png",
+          "logoType": "icon"
+        },
         {
           "name": "BDO Unibank",
           "slug": "bdo-unibank",
@@ -3154,10 +5296,24 @@
           "logoType": "icon"
         },
         {
-          "name": "China Bank",
-          "slug": "china-bank",
-          "domain": "chinabank.ph",
-          "file": "china-bank.png",
+          "name": "BPI Direct BanKo",
+          "slug": "bpi-direct-banko",
+          "domain": "banko.com.ph",
+          "file": "bpi-direct-banko.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BPI Trade",
+          "slug": "bpi-trade",
+          "domain": "bpitrade.com",
+          "file": "bpi-trade.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CIMB Philippines",
+          "slug": "cimb-philippines",
+          "domain": "cimbbank.com.ph",
+          "file": "cimb-philippines.png",
           "logoType": "icon"
         },
         {
@@ -3165,6 +5321,34 @@
           "slug": "col-financial",
           "domain": "colfinancial.com",
           "file": "col-financial.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "China Bank",
+          "slug": "china-bank",
+          "domain": "chinabank.ph",
+          "file": "china-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Coins.ph",
+          "slug": "coinsph",
+          "domain": "coins.ph",
+          "file": "coinsph.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "DragonFi",
+          "slug": "dragonfi",
+          "domain": "dragonfi.ph",
+          "file": "dragonfi.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "First Metro Securities",
+          "slug": "first-metro-securities",
+          "domain": "firstmetrosec.com.ph",
+          "file": "first-metro-securities.png",
           "logoType": "icon"
         },
         {
@@ -3189,6 +5373,20 @@
           "logoType": "icon"
         },
         {
+          "name": "Landbank",
+          "slug": "landbank",
+          "domain": "landbank.com.tw",
+          "file": "landbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MariBank Philippines",
+          "slug": "maribank-philippines",
+          "domain": "maribank.ph",
+          "file": "maribank-philippines.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Maya",
           "slug": "maya",
           "domain": "maya.ph",
@@ -3200,6 +5398,20 @@
           "slug": "metrobank",
           "domain": "metrobank.com.ph",
           "file": "metrobank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "OwnBank",
+          "slug": "ownbank",
+          "domain": "ownbank.com",
+          "file": "ownbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PDAX",
+          "slug": "pdax",
+          "domain": "pdax.ph",
+          "file": "pdax.png",
           "logoType": "icon"
         },
         {
@@ -3231,10 +5443,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Salmon Bank",
+          "slug": "salmon-bank",
+          "domain": "salmon.com.ua",
+          "file": "salmon-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Security Bank",
           "slug": "security-bank",
           "domain": "securitybank.com",
           "file": "security-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Seedbox",
+          "slug": "seedbox",
+          "domain": "seedbox.fr",
+          "file": "seedbox.png",
           "logoType": "icon"
         },
         {
@@ -3249,6 +5475,13 @@
           "slug": "tonik",
           "domain": "tonikbank.com",
           "file": "tonik.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "UNO Digital Bank",
+          "slug": "uno-digital-bank",
+          "domain": "uno.app",
+          "file": "uno-digital-bank.png",
           "logoType": "icon"
         },
         {
@@ -3290,6 +5523,13 @@
           "slug": "binance",
           "domain": "binance.com",
           "file": "binance.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bitfinex",
+          "slug": "bitfinex",
+          "domain": "bitfinex.com",
+          "file": "bitfinex.png",
           "logoType": "icon"
         },
         {
@@ -3342,10 +5582,10 @@
           "logoType": "icon"
         },
         {
-          "name": "eToro",
-          "slug": "etoro",
-          "domain": "etoro.com",
-          "file": "etoro.png",
+          "name": "Exodus",
+          "slug": "exodus",
+          "domain": "exodus.com",
+          "file": "exodus.png",
           "logoType": "icon"
         },
         {
@@ -3360,6 +5600,13 @@
           "slug": "gemini",
           "domain": "gemini.com",
           "file": "gemini.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Google Pay",
+          "slug": "google-pay",
+          "domain": "google.com",
+          "file": "google-pay.png",
           "logoType": "icon"
         },
         {
@@ -3412,6 +5659,13 @@
           "logoType": "icon"
         },
         {
+          "name": "MEXC",
+          "slug": "mexc",
+          "domain": "mexc.com",
+          "file": "mexc.png",
+          "logoType": "icon"
+        },
+        {
           "name": "Mastercard",
           "slug": "mastercard",
           "domain": "mastercard.com",
@@ -3423,20 +5677,6 @@
           "slug": "metamask",
           "domain": "metamask.io",
           "file": "metamask.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "MEXC",
-          "slug": "mexc",
-          "domain": "mexc.com",
-          "file": "mexc.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "moomoo",
-          "slug": "moomoo",
-          "domain": "moomoo.com",
-          "file": "moomoo.png",
           "logoType": "icon"
         },
         {
@@ -3454,6 +5694,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Nexo",
+          "slug": "nexo",
+          "domain": "nexo.com",
+          "file": "nexo.png",
+          "logoType": "icon"
+        },
+        {
           "name": "OKX",
           "slug": "okx",
           "domain": "okx.com",
@@ -3461,17 +5708,17 @@
           "logoType": "icon"
         },
         {
-          "name": "Payoneer",
-          "slug": "payoneer",
-          "domain": "payoneer.com",
-          "file": "payoneer.png",
-          "logoType": "icon"
-        },
-        {
           "name": "PayPal",
           "slug": "paypal",
           "domain": "paypal.com",
           "file": "paypal.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Payoneer",
+          "slug": "payoneer",
+          "domain": "payoneer.com",
+          "file": "payoneer.png",
           "logoType": "icon"
         },
         {
@@ -3486,6 +5733,13 @@
           "slug": "plus500",
           "domain": "plus500.com",
           "file": "plus500.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Raisin",
+          "slug": "raisin",
+          "domain": "raisin.com",
+          "file": "raisin.png",
           "logoType": "icon"
         },
         {
@@ -3521,6 +5775,13 @@
           "slug": "stripe",
           "domain": "stripe.com",
           "file": "stripe.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Swissquote",
+          "slug": "swissquote",
+          "domain": "swissquote.com",
+          "file": "swissquote.png",
           "logoType": "icon"
         },
         {
@@ -3585,6 +5846,20 @@
           "domain": "xtb.com",
           "file": "xtb.png",
           "logoType": "icon"
+        },
+        {
+          "name": "eToro",
+          "slug": "etoro",
+          "domain": "etoro.com",
+          "file": "etoro.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "moomoo",
+          "slug": "moomoo",
+          "domain": "moomoo.com",
+          "file": "moomoo.png",
+          "logoType": "icon"
         }
       ]
     },
@@ -3607,10 +5882,31 @@
           "logoType": "icon"
         },
         {
+          "name": "AutoWealth",
+          "slug": "autowealth",
+          "domain": "autowealth.sg",
+          "file": "autowealth.png",
+          "logoType": "icon"
+        },
+        {
           "name": "CIMB Singapore",
           "slug": "cimb-singapore",
           "domain": "cimb.com",
           "file": "cimb-singapore.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CPF Board",
+          "slug": "cpf-board",
+          "domain": "cpf.gov.sg",
+          "file": "cpf-board.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Chocolate Finance",
+          "slug": "chocolate-finance",
+          "domain": "chocolatefinance.com",
+          "file": "chocolate-finance.png",
           "logoType": "icon"
         },
         {
@@ -3628,13 +5924,6 @@
           "logoType": "icon"
         },
         {
-          "name": "CPF Board",
-          "slug": "cpf-board",
-          "domain": "cpf.gov.sg",
-          "file": "cpf-board.png",
-          "logoType": "icon"
-        },
-        {
           "name": "DBS Bank",
           "slug": "dbs-bank",
           "domain": "dbs.com",
@@ -3649,10 +5938,17 @@
           "logoType": "icon"
         },
         {
-          "name": "GrabPay",
-          "slug": "grabpay",
-          "domain": "grab.com",
-          "file": "grabpay.png",
+          "name": "FSMOne",
+          "slug": "fsmone",
+          "domain": "fsmone.com.my",
+          "file": "fsmone.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fullerton Fund Management",
+          "slug": "fullerton-fund-management",
+          "domain": "fullertonfund.com",
+          "file": "fullerton-fund-management.png",
           "logoType": "icon"
         },
         {
@@ -3663,10 +5959,31 @@
           "logoType": "icon"
         },
         {
+          "name": "GrabPay",
+          "slug": "grabpay",
+          "domain": "grab.com",
+          "file": "grabpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Great Eastern",
+          "slug": "great-eastern",
+          "domain": "greateasternlife.com",
+          "file": "great-eastern.png",
+          "logoType": "icon"
+        },
+        {
           "name": "HSBC Singapore",
           "slug": "hsbc-singapore",
           "domain": "hsbc.com",
           "file": "hsbc-singapore.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Income Insurance",
+          "slug": "income-insurance",
+          "domain": "income.com.sg",
+          "file": "income-insurance.png",
           "logoType": "icon"
         },
         {
@@ -3705,10 +6022,24 @@
           "logoType": "icon"
         },
         {
+          "name": "POEMS",
+          "slug": "poems",
+          "domain": "poems.com.sg",
+          "file": "poems.png",
+          "logoType": "icon"
+        },
+        {
           "name": "POSB",
           "slug": "posb",
           "domain": "posb.com.sg",
           "file": "posb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Prudential Singapore",
+          "slug": "prudential-singapore",
+          "domain": "prudential.com",
+          "file": "prudential-singapore.png",
           "logoType": "icon"
         },
         {
@@ -3747,10 +6078,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Trust Bank",
+          "slug": "trust-bank",
+          "domain": "trustbank.sg",
+          "file": "trust-bank.png",
+          "logoType": "icon"
+        },
+        {
           "name": "UOB",
           "slug": "uob",
           "domain": "uobgroup.com",
           "file": "uob.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "UOB Kay Hian",
+          "slug": "uob-kay-hian",
+          "domain": "uobkayhian.com",
+          "file": "uob-kay-hian.png",
           "logoType": "icon"
         },
         {
@@ -3774,13 +6119,6 @@
           "logoType": "icon"
         },
         {
-          "name": "Bank of Taiwan",
-          "slug": "bank-of-taiwan",
-          "domain": "bot.com.tw",
-          "file": "bank-of-taiwan.png",
-          "logoType": "icon"
-        },
-        {
           "name": "Bank SinoPac",
           "slug": "bank-sinopac",
           "domain": "sinopac.com",
@@ -3788,10 +6126,24 @@
           "logoType": "icon"
         },
         {
+          "name": "Bank of Taiwan",
+          "slug": "bank-of-taiwan",
+          "domain": "bot.com.tw",
+          "file": "bank-of-taiwan.png",
+          "logoType": "icon"
+        },
+        {
           "name": "BitoPro",
           "slug": "bitopro",
           "domain": "bitopro.com",
           "file": "bitopro.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CTBC Bank",
+          "slug": "ctbc-bank",
+          "domain": "ctbcbank.com",
+          "file": "ctbc-bank.png",
           "logoType": "icon"
         },
         {
@@ -3806,13 +6158,6 @@
           "slug": "chang-hwa-bank",
           "domain": "bankchb.com",
           "file": "chang-hwa-bank.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "CTBC Bank",
-          "slug": "ctbc-bank",
-          "domain": "ctbcbank.com",
-          "file": "ctbc-bank.png",
           "logoType": "icon"
         },
         {
@@ -3851,6 +6196,13 @@
           "logoType": "icon"
         },
         {
+          "name": "Fubon Securities",
+          "slug": "fubon-securities",
+          "domain": "fubon.com",
+          "file": "fubon-securities.png",
+          "logoType": "icon"
+        },
+        {
           "name": "HSBC Taiwan",
           "slug": "hsbc-taiwan",
           "domain": "hsbc.com",
@@ -3862,13 +6214,6 @@
           "slug": "hua-nan-bank",
           "domain": "hncb.com.tw",
           "file": "hua-nan-bank.png",
-          "logoType": "icon"
-        },
-        {
-          "name": "icash Pay",
-          "slug": "icash-pay",
-          "domain": "icashpay.com.tw",
-          "file": "icash-pay.png",
           "logoType": "icon"
         },
         {
@@ -3886,17 +6231,17 @@
           "logoType": "icon"
         },
         {
-          "name": "Land Bank of Taiwan",
-          "slug": "land-bank-of-taiwan",
-          "domain": "landbank.com.tw",
-          "file": "land-bank-of-taiwan.png",
-          "logoType": "icon"
-        },
-        {
           "name": "LINE Pay",
           "slug": "line-pay",
           "domain": "line.me",
           "file": "line-pay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Land Bank of Taiwan",
+          "slug": "land-bank-of-taiwan",
+          "domain": "landbank.com.tw",
+          "file": "land-bank-of-taiwan.png",
           "logoType": "icon"
         },
         {
@@ -3974,6 +6319,1932 @@
           "slug": "yuanta-bank",
           "domain": "yuantabank.com.tw",
           "file": "yuanta-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "icash Pay",
+          "slug": "icash-pay",
+          "domain": "icashpay.com.tw",
+          "file": "icash-pay.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "united-kingdom": {
+      "name": "United Kingdom",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "AJ Bell",
+          "slug": "aj-bell",
+          "domain": "ajbell.co.uk",
+          "file": "aj-bell.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Aldermore",
+          "slug": "aldermore",
+          "domain": "aldermore.co.uk",
+          "file": "aldermore.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "American Express UK",
+          "slug": "american-express-uk",
+          "domain": "americanexpress.com",
+          "file": "american-express-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Atom bank",
+          "slug": "atom-bank",
+          "domain": "atombank.co.uk",
+          "file": "atom-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Aviva",
+          "slug": "aviva",
+          "domain": "aviva.com",
+          "file": "aviva.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Barclays",
+          "slug": "barclays",
+          "domain": "barclays.com",
+          "file": "barclays.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Chase UK",
+          "slug": "chase-uk",
+          "domain": "chase.com",
+          "file": "chase-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Chip",
+          "slug": "chip",
+          "domain": "getchip.uk",
+          "file": "chip.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Curve",
+          "slug": "curve",
+          "domain": "curve.com",
+          "file": "curve.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fidelity UK",
+          "slug": "fidelity-uk",
+          "domain": "fidelity.com",
+          "file": "fidelity-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ford Money",
+          "slug": "ford-money",
+          "domain": "fordmoney.co.uk",
+          "file": "ford-money.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Freetrade",
+          "slug": "freetrade",
+          "domain": "freetrade.io",
+          "file": "freetrade.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HSBC UK",
+          "slug": "hsbc-uk",
+          "domain": "hsbc.com",
+          "file": "hsbc-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Halifax",
+          "slug": "halifax",
+          "domain": "halifax.co.uk",
+          "file": "halifax.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Hargreaves Lansdown",
+          "slug": "hargreaves-lansdown",
+          "domain": "hl.co.uk",
+          "file": "hargreaves-lansdown.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kroo",
+          "slug": "kroo",
+          "domain": "kroo.com",
+          "file": "kroo.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Legal & General",
+          "slug": "legal-general",
+          "domain": "legalandgeneral.co",
+          "file": "legal-general.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Lloyds Bank",
+          "slug": "lloyds-bank",
+          "domain": "lloydsbank.com",
+          "file": "lloyds-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Marcus UK",
+          "slug": "marcus-uk",
+          "domain": "marcus.com",
+          "file": "marcus-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Metro Bank",
+          "slug": "metro-bank",
+          "domain": "metrobankonline.co.uk",
+          "file": "metro-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Moneybox",
+          "slug": "moneybox",
+          "domain": "moneyboxapp.com",
+          "file": "moneybox.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Monzo",
+          "slug": "monzo",
+          "domain": "monzo.com",
+          "file": "monzo.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "NS&I",
+          "slug": "ns-i",
+          "domain": "nsandi.com",
+          "file": "ns-i.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "NatWest",
+          "slug": "natwest",
+          "domain": "natwest.com",
+          "file": "natwest.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nationwide",
+          "slug": "nationwide",
+          "domain": "nationwide.com",
+          "file": "nationwide.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nest Pensions",
+          "slug": "nest-pensions",
+          "domain": "nestpensions.org.uk",
+          "file": "nest-pensions.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nutmeg",
+          "slug": "nutmeg",
+          "domain": "nutmeg.com",
+          "file": "nutmeg.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "OakNorth",
+          "slug": "oaknorth",
+          "domain": "oaknorth.co.uk",
+          "file": "oaknorth.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Oxbury",
+          "slug": "oxbury",
+          "domain": "oxbury.com",
+          "file": "oxbury.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Paragon Bank",
+          "slug": "paragon-bank",
+          "domain": "paragonbank.bank",
+          "file": "paragon-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Penfold",
+          "slug": "penfold",
+          "domain": "getpenfold.com",
+          "file": "penfold.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PensionBee",
+          "slug": "pensionbee",
+          "domain": "pensionbee.com",
+          "file": "pensionbee.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Plum",
+          "slug": "plum",
+          "domain": "withplum.com",
+          "file": "plum.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Royal Bank of Scotland",
+          "slug": "royal-bank-of-scotland",
+          "domain": "rbs.co.uk",
+          "file": "royal-bank-of-scotland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Santander UK",
+          "slug": "santander-uk",
+          "domain": "santander.com",
+          "file": "santander-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Shawbrook",
+          "slug": "shawbrook",
+          "domain": "shawbrook.co.uk",
+          "file": "shawbrook.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Skipton Building Society",
+          "slug": "skipton-building-society",
+          "domain": "skipton.co.uk",
+          "file": "skipton-building-society.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Starling Bank",
+          "slug": "starling-bank",
+          "domain": "starlingbank.com",
+          "file": "starling-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TSB",
+          "slug": "tsb",
+          "domain": "tsb.co.uk",
+          "file": "tsb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tandem",
+          "slug": "tandem",
+          "domain": "tandem.co.uk",
+          "file": "tandem.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tembo",
+          "slug": "tembo",
+          "domain": "tembomoney.com",
+          "file": "tembo.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tesco Bank",
+          "slug": "tesco-bank",
+          "domain": "tescobank.com",
+          "file": "tesco-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "The Co-operative Bank",
+          "slug": "the-co-operative-bank",
+          "domain": "co-operativebank.co.uk",
+          "file": "the-co-operative-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Vanguard UK",
+          "slug": "vanguard-uk",
+          "domain": "vanguardinvestor.co.uk",
+          "file": "vanguard-uk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Virgin Money",
+          "slug": "virgin-money",
+          "domain": "virginmoney.com",
+          "file": "virgin-money.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Wealthify",
+          "slug": "wealthify",
+          "domain": "wealthify.com",
+          "file": "wealthify.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Yorkshire Building Society",
+          "slug": "yorkshire-building-society",
+          "domain": "ybs.co.uk",
+          "file": "yorkshire-building-society.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Zopa",
+          "slug": "zopa",
+          "domain": "zopa.com",
+          "file": "zopa.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "first direct",
+          "slug": "first-direct",
+          "domain": "firstdirect.com",
+          "file": "first-direct.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "interactive investor",
+          "slug": "interactive-investor",
+          "domain": "ii.co.uk",
+          "file": "interactive-investor.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "australia": {
+      "name": "Australia",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "AMP",
+          "slug": "amp",
+          "domain": "amp.com.au",
+          "file": "amp.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ANZ",
+          "slug": "anz",
+          "domain": "anz.com",
+          "file": "anz.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Afterpay",
+          "slug": "afterpay",
+          "domain": "afterpay.com",
+          "file": "afterpay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Australian Retirement Trust",
+          "slug": "australian-retirement-trust",
+          "domain": "australianretirementtrust.com.au",
+          "file": "australian-retirement-trust.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "AustralianSuper",
+          "slug": "australiansuper",
+          "domain": "australiansuper.com",
+          "file": "australiansuper.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Aware Super",
+          "slug": "aware-super",
+          "domain": "aware.com.au",
+          "file": "aware-super.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BOQ",
+          "slug": "boq",
+          "domain": "boq.com.au",
+          "file": "boq.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bankwest",
+          "slug": "bankwest",
+          "domain": "bankwest.com.au",
+          "file": "bankwest.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bendigo Bank",
+          "slug": "bendigo-bank",
+          "domain": "bendigobank.com.au",
+          "file": "bendigo-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Betashares",
+          "slug": "betashares",
+          "domain": "betashares.com.au",
+          "file": "betashares.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CMC Markets",
+          "slug": "cmc-markets",
+          "domain": "cmcmarkets.com",
+          "file": "cmc-markets.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Cbus",
+          "slug": "cbus",
+          "domain": "cbussuper.com.au",
+          "file": "cbus.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CoinSpot",
+          "slug": "coinspot",
+          "domain": "coinspot.com.au",
+          "file": "coinspot.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Commonwealth Bank",
+          "slug": "commonwealth-bank",
+          "domain": "commbank.com.au",
+          "file": "commonwealth-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Great Southern Bank",
+          "slug": "great-southern-bank",
+          "domain": "greatsouthernbank.com.au",
+          "file": "great-southern-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HESTA",
+          "slug": "hesta",
+          "domain": "hesta.com.au",
+          "file": "hesta.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HSBC Australia",
+          "slug": "hsbc-australia",
+          "domain": "hsbc.com",
+          "file": "hsbc-australia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Hostplus",
+          "slug": "hostplus",
+          "domain": "hostplus.com.au",
+          "file": "hostplus.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ING Australia",
+          "slug": "ing-australia",
+          "domain": "ing.com",
+          "file": "ing-australia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Judo Bank",
+          "slug": "judo-bank",
+          "domain": "judo.bank",
+          "file": "judo-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ME Bank",
+          "slug": "me-bank",
+          "domain": "mebank.com.au",
+          "file": "me-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Macquarie",
+          "slug": "macquarie",
+          "domain": "macquarie.com",
+          "file": "macquarie.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "NAB",
+          "slug": "nab",
+          "domain": "nab.com.au",
+          "file": "nab.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Pearler",
+          "slug": "pearler",
+          "domain": "pearler.com",
+          "file": "pearler.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Rabobank Australia",
+          "slug": "rabobank-australia",
+          "domain": "rabobank.com",
+          "file": "rabobank-australia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Raiz",
+          "slug": "raiz",
+          "domain": "raizinvest.com.au",
+          "file": "raiz.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Rest Super",
+          "slug": "rest-super",
+          "domain": "rest.com.au",
+          "file": "rest-super.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "SelfWealth",
+          "slug": "selfwealth",
+          "domain": "selfwealth.com.au",
+          "file": "selfwealth.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Spaceship",
+          "slug": "spaceship",
+          "domain": "spaceship.com.au",
+          "file": "spaceship.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "St.George Bank",
+          "slug": "stgeorge-bank",
+          "domain": "stgeorge.com.au",
+          "file": "stgeorge-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Stake",
+          "slug": "stake",
+          "domain": "hellostake.com",
+          "file": "stake.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Stockspot",
+          "slug": "stockspot",
+          "domain": "stockspot.com.au",
+          "file": "stockspot.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Suncorp Bank",
+          "slug": "suncorp-bank",
+          "domain": "suncorpbank.com.au",
+          "file": "suncorp-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Superhero",
+          "slug": "superhero",
+          "domain": "superhero.com.au",
+          "file": "superhero.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Swyftx",
+          "slug": "swyftx",
+          "domain": "swyftx.com",
+          "file": "swyftx.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ubank",
+          "slug": "ubank",
+          "domain": "ubank.com.au",
+          "file": "ubank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "UniSuper",
+          "slug": "unisuper",
+          "domain": "unisuper.com.au",
+          "file": "unisuper.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Up",
+          "slug": "up",
+          "domain": "up.com.au",
+          "file": "up.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Vanguard Australia",
+          "slug": "vanguard-australia",
+          "domain": "vanguard.com",
+          "file": "vanguard-australia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Westpac",
+          "slug": "westpac",
+          "domain": "westpac.com.au",
+          "file": "westpac.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Zip",
+          "slug": "zip",
+          "domain": "zip.co",
+          "file": "zip.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "nabtrade",
+          "slug": "nabtrade",
+          "domain": "nabtrade.com.au",
+          "file": "nabtrade.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "new-zealand": {
+      "name": "New Zealand",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "ANZ New Zealand",
+          "slug": "anz-new-zealand",
+          "domain": "anz.com",
+          "file": "anz-new-zealand.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ASB Bank",
+          "slug": "asb-bank",
+          "domain": "asb.co.nz",
+          "file": "asb-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BNZ",
+          "slug": "bnz",
+          "domain": "bnz.co.nz",
+          "file": "bnz.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Easy Crypto",
+          "slug": "easy-crypto",
+          "domain": "easycrypto.com",
+          "file": "easy-crypto.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fisher Funds",
+          "slug": "fisher-funds",
+          "domain": "fisherfunds.co.nz",
+          "file": "fisher-funds.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Hatch",
+          "slug": "hatch",
+          "domain": "hatchinvest.nz",
+          "file": "hatch.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Heartland Bank",
+          "slug": "heartland-bank",
+          "domain": "heartland.co.nz",
+          "file": "heartland-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "InvestNow",
+          "slug": "investnow",
+          "domain": "investnow.co.nz",
+          "file": "investnow.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kernel",
+          "slug": "kernel",
+          "domain": "kernelwealth.co.nz",
+          "file": "kernel.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Kiwibank",
+          "slug": "kiwibank",
+          "domain": "kiwibank.co.nz",
+          "file": "kiwibank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Milford",
+          "slug": "milford",
+          "domain": "milfordasset.com",
+          "file": "milford.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Rabobank New Zealand",
+          "slug": "rabobank-new-zealand",
+          "domain": "rabobank.com",
+          "file": "rabobank-new-zealand.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Sharesies",
+          "slug": "sharesies",
+          "domain": "sharesies.nz",
+          "file": "sharesies.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Simplicity",
+          "slug": "simplicity",
+          "domain": "simplicity.kiwi",
+          "file": "simplicity.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Squirrel",
+          "slug": "squirrel",
+          "domain": "squirrel.co.nz",
+          "file": "squirrel.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TSB New Zealand",
+          "slug": "tsb-new-zealand",
+          "domain": "tsb.co.nz",
+          "file": "tsb-new-zealand.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Westpac New Zealand",
+          "slug": "westpac-new-zealand",
+          "domain": "westpac.com.au",
+          "file": "westpac-new-zealand.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "canada": {
+      "name": "Canada",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "ATB Financial",
+          "slug": "atb-financial",
+          "domain": "atb.com.bo",
+          "file": "atb-financial.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BMO",
+          "slug": "bmo",
+          "domain": "bmo.com",
+          "file": "bmo.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bitbuy",
+          "slug": "bitbuy",
+          "domain": "bitbuy.ca",
+          "file": "bitbuy.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CI Direct Investing",
+          "slug": "ci-direct-investing",
+          "domain": "cidirectinvesting.com",
+          "file": "ci-direct-investing.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "CIBC",
+          "slug": "cibc",
+          "domain": "cibc.com",
+          "file": "cibc.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Canada Life",
+          "slug": "canada-life",
+          "domain": "canadalife.com",
+          "file": "canada-life.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Canadian Tire Bank",
+          "slug": "canadian-tire-bank",
+          "domain": "canadiantire.ca",
+          "file": "canadian-tire-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Desjardins",
+          "slug": "desjardins",
+          "domain": "desjardins.com",
+          "file": "desjardins.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "EQ Bank",
+          "slug": "eq-bank",
+          "domain": "eqbank.ca",
+          "file": "eq-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Interac",
+          "slug": "interac",
+          "domain": "interac.ca",
+          "file": "interac.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "KOHO",
+          "slug": "koho",
+          "domain": "koho.ca",
+          "file": "koho.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Laurentian Bank",
+          "slug": "laurentian-bank",
+          "domain": "laurentianbank.ca",
+          "file": "laurentian-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Manulife",
+          "slug": "manulife",
+          "domain": "manulife.ca",
+          "file": "manulife.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Moka",
+          "slug": "moka",
+          "domain": "moka.ai",
+          "file": "moka.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "National Bank of Canada",
+          "slug": "national-bank-of-canada",
+          "domain": "nbc.ca",
+          "file": "national-bank-of-canada.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Neo Financial",
+          "slug": "neo-financial",
+          "domain": "neofinancial.com",
+          "file": "neo-financial.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Newton",
+          "slug": "newton",
+          "domain": "newton.university",
+          "file": "newton.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Oaken Financial",
+          "slug": "oaken-financial",
+          "domain": "oaken.com",
+          "file": "oaken-financial.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PC Financial",
+          "slug": "pc-financial",
+          "domain": "pcfinancial.ca",
+          "file": "pc-financial.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Qtrade",
+          "slug": "qtrade",
+          "domain": "qtrade.ca",
+          "file": "qtrade.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Questrade",
+          "slug": "questrade",
+          "domain": "questrade.com",
+          "file": "questrade.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "RBC",
+          "slug": "rbc",
+          "domain": "rbcroyalbank.com",
+          "file": "rbc.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Scotiabank",
+          "slug": "scotiabank",
+          "domain": "scotiabank.com",
+          "file": "scotiabank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Shakepay",
+          "slug": "shakepay",
+          "domain": "shakepay.com",
+          "file": "shakepay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Simplii Financial",
+          "slug": "simplii-financial",
+          "domain": "simplii.com",
+          "file": "simplii-financial.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Sun Life",
+          "slug": "sun-life",
+          "domain": "sunlife.co.uk",
+          "file": "sun-life.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TD Canada Trust",
+          "slug": "td-canada-trust",
+          "domain": "td.com",
+          "file": "td-canada-trust.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tangerine",
+          "slug": "tangerine",
+          "domain": "tangerine.ca",
+          "file": "tangerine.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Vancity",
+          "slug": "vancity",
+          "domain": "vancity.com",
+          "file": "vancity.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Wealthsimple",
+          "slug": "wealthsimple",
+          "domain": "wealthsimple.com",
+          "file": "wealthsimple.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "hong-kong": {
+      "name": "Hong Kong",
+      "locale": "zh",
+      "brands": [
+        {
+          "name": "AIA",
+          "slug": "aia",
+          "domain": "aia.com",
+          "file": "aia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "AlipayHK",
+          "slug": "alipayhk",
+          "domain": "alipayhk.com",
+          "file": "alipayhk.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bank of China (Hong Kong)",
+          "slug": "bank-of-china-hong-kong",
+          "domain": "bochk.com",
+          "file": "bank-of-china-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bank of East Asia",
+          "slug": "bank-of-east-asia",
+          "domain": "hkbea.com",
+          "file": "bank-of-east-asia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bright Smart Securities",
+          "slug": "bright-smart-securities",
+          "domain": "bsgroup.com.hk",
+          "file": "bright-smart-securities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "China CITIC Bank International",
+          "slug": "china-citic-bank-international",
+          "domain": "cncbinternational.com",
+          "file": "china-citic-bank-international.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Citibank Hong Kong",
+          "slug": "citibank-hong-kong",
+          "domain": "citibank.com",
+          "file": "citibank-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "DBS Hong Kong",
+          "slug": "dbs-hong-kong",
+          "domain": "dbs.com",
+          "file": "dbs-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Dah Sing Bank",
+          "slug": "dah-sing-bank",
+          "domain": "dahsing.com",
+          "file": "dah-sing-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Fusion Bank",
+          "slug": "fusion-bank",
+          "domain": "fusionbank.com",
+          "file": "fusion-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Futu",
+          "slug": "futu",
+          "domain": "futunn.com",
+          "file": "futu.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HSBC Hong Kong",
+          "slug": "hsbc-hong-kong",
+          "domain": "hsbc.com",
+          "file": "hsbc-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Hang Seng Bank",
+          "slug": "hang-seng-bank",
+          "domain": "hangseng.com",
+          "file": "hang-seng-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "HashKey Exchange",
+          "slug": "hashkey-exchange",
+          "domain": "hashkey.com",
+          "file": "hashkey-exchange.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Manulife Hong Kong",
+          "slug": "manulife-hong-kong",
+          "domain": "manulife.ca",
+          "file": "manulife-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Mox Bank",
+          "slug": "mox-bank",
+          "domain": "mox.com",
+          "file": "mox-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Octopus",
+          "slug": "octopus",
+          "domain": "octopus.energy",
+          "file": "octopus.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Standard Chartered Hong Kong",
+          "slug": "standard-chartered-hong-kong",
+          "domain": "sc.com",
+          "file": "standard-chartered-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "StashAway Hong Kong",
+          "slug": "stashaway-hong-kong",
+          "domain": "stashaway.com",
+          "file": "stashaway-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Syfe Hong Kong",
+          "slug": "syfe-hong-kong",
+          "domain": "syfe.com",
+          "file": "syfe-hong-kong.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "WeLab Bank",
+          "slug": "welab-bank",
+          "domain": "welab.co",
+          "file": "welab-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ZA Bank",
+          "slug": "za-bank",
+          "domain": "za.group",
+          "file": "za-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "livi bank",
+          "slug": "livi-bank",
+          "domain": "livibank.com",
+          "file": "livi-bank.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "ireland": {
+      "name": "Ireland",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "AIB",
+          "slug": "aib",
+          "domain": "aib.ie",
+          "file": "aib.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "An Post Money",
+          "slug": "an-post-money",
+          "domain": "anpost.com",
+          "file": "an-post-money.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Avant Money",
+          "slug": "avant-money",
+          "domain": "avantmoney.ie",
+          "file": "avant-money.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bank of Ireland",
+          "slug": "bank-of-ireland",
+          "domain": "bankofireland.com",
+          "file": "bank-of-ireland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Davy",
+          "slug": "davy",
+          "domain": "davy.ie",
+          "file": "davy.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Irish Life",
+          "slug": "irish-life",
+          "domain": "irishlife.ie",
+          "file": "irish-life.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Permanent TSB",
+          "slug": "permanent-tsb",
+          "domain": "permanenttsb.ie",
+          "file": "permanent-tsb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Zurich Ireland",
+          "slug": "zurich-ireland",
+          "domain": "zurich.com",
+          "file": "zurich-ireland.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "switzerland": {
+      "name": "Switzerland",
+      "locale": "de",
+      "brands": [
+        {
+          "name": "Alpian",
+          "slug": "alpian",
+          "domain": "alpian.com",
+          "file": "alpian.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bitcoin Suisse",
+          "slug": "bitcoin-suisse",
+          "domain": "bitcoinsuisse.com",
+          "file": "bitcoin-suisse.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Migros Bank",
+          "slug": "migros-bank",
+          "domain": "migrosbank.ch",
+          "file": "migros-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "PostFinance",
+          "slug": "postfinance",
+          "domain": "postfinance.ch",
+          "file": "postfinance.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Raiffeisen Switzerland",
+          "slug": "raiffeisen-switzerland",
+          "domain": "raiffeisen.ch",
+          "file": "raiffeisen-switzerland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Relai",
+          "slug": "relai",
+          "domain": "relai.app",
+          "file": "relai.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Selma",
+          "slug": "selma",
+          "domain": "selma.se",
+          "file": "selma.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TWINT",
+          "slug": "twint",
+          "domain": "twint.ch",
+          "file": "twint.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "True Wealth",
+          "slug": "true-wealth",
+          "domain": "truewealth.ch",
+          "file": "true-wealth.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "UBS",
+          "slug": "ubs",
+          "domain": "ubs.com",
+          "file": "ubs.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "VIAC",
+          "slug": "viac",
+          "domain": "viac.ch",
+          "file": "viac.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Yuh",
+          "slug": "yuh",
+          "domain": "yuh.com",
+          "file": "yuh.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Zürcher Kantonalbank",
+          "slug": "zurcher-kantonalbank",
+          "domain": "zkb.ch",
+          "file": "zurcher-kantonalbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "finpension",
+          "slug": "finpension",
+          "domain": "finpension.ch",
+          "file": "finpension.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "frankly",
+          "slug": "frankly",
+          "domain": "frankly.ch",
+          "file": "frankly.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "neon Switzerland",
+          "slug": "neon-switzerland",
+          "domain": "neon-free.ch",
+          "file": "neon-switzerland.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "austria": {
+      "name": "Austria",
+      "locale": "de",
+      "brands": [
+        {
+          "name": "BAWAG",
+          "slug": "bawag",
+          "domain": "bawag.at",
+          "file": "bawag.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bank Austria",
+          "slug": "bank-austria",
+          "domain": "bankaustria.at",
+          "file": "bank-austria.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Dadat",
+          "slug": "dadat",
+          "domain": "dad.at",
+          "file": "dadat.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Erste Bank",
+          "slug": "erste-bank",
+          "domain": "erstegroup.com",
+          "file": "erste-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Flatex",
+          "slug": "flatex",
+          "domain": "flatex.de",
+          "file": "flatex.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Generali",
+          "slug": "generali",
+          "domain": "generali.com",
+          "file": "generali.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Hypo Tirol",
+          "slug": "hypo-tirol",
+          "domain": "hypotirol.com",
+          "file": "hypo-tirol.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Oberbank",
+          "slug": "oberbank",
+          "domain": "oberbank.at",
+          "file": "oberbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Raiffeisen Austria",
+          "slug": "raiffeisen-austria",
+          "domain": "raiffeisen.at",
+          "file": "raiffeisen-austria.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Volksbank",
+          "slug": "volksbank",
+          "domain": "volksbank.at",
+          "file": "volksbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "easybank",
+          "slug": "easybank",
+          "domain": "easybank.at",
+          "file": "easybank.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "belgium": {
+      "name": "Belgium",
+      "locale": "nl",
+      "brands": [
+        {
+          "name": "Argenta",
+          "slug": "argenta",
+          "domain": "argenta.be",
+          "file": "argenta.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BNP Paribas Fortis",
+          "slug": "bnp-paribas-fortis",
+          "domain": "bnpparibasfortis.com",
+          "file": "bnp-paribas-fortis.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Belfius",
+          "slug": "belfius",
+          "domain": "belfius.com",
+          "file": "belfius.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Beobank",
+          "slug": "beobank",
+          "domain": "beobank.be",
+          "file": "beobank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bolero",
+          "slug": "bolero",
+          "domain": "bolero.be",
+          "file": "bolero.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Crelan",
+          "slug": "crelan",
+          "domain": "crelan.be",
+          "file": "crelan.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "ING Belgium",
+          "slug": "ing-belgium",
+          "domain": "ing.com",
+          "file": "ing-belgium.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "KBC",
+          "slug": "kbc",
+          "domain": "kbc.com",
+          "file": "kbc.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Keytrade Bank",
+          "slug": "keytrade-bank",
+          "domain": "keytradebank.be",
+          "file": "keytrade-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MeDirect",
+          "slug": "medirect",
+          "domain": "medirect.be",
+          "file": "medirect.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Payconiq",
+          "slug": "payconiq",
+          "domain": "payconiq.com",
+          "file": "payconiq.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "VDK Bank",
+          "slug": "vdk-bank",
+          "domain": "vdk.be",
+          "file": "vdk-bank.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "finland": {
+      "name": "Finland",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "Aktia",
+          "slug": "aktia",
+          "domain": "aktia.fi",
+          "file": "aktia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Danske Bank Finland",
+          "slug": "danske-bank-finland",
+          "domain": "danskebank.com",
+          "file": "danske-bank-finland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Evli",
+          "slug": "evli",
+          "domain": "evli.com",
+          "file": "evli.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "MobilePay Finland",
+          "slug": "mobilepay-finland",
+          "domain": "mobilepay.dk",
+          "file": "mobilepay-finland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nordea Finland",
+          "slug": "nordea-finland",
+          "domain": "nordea.com",
+          "file": "nordea-finland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nordnet Finland",
+          "slug": "nordnet-finland",
+          "domain": "nordnet.se",
+          "file": "nordnet-finland.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "POP Pankki",
+          "slug": "pop-pankki",
+          "domain": "poppankki.fi",
+          "file": "pop-pankki.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "S-Pankki",
+          "slug": "s-pankki",
+          "domain": "s-pankki.fi",
+          "file": "s-pankki.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Säästöpankki",
+          "slug": "saastopankki",
+          "domain": "saastopankki.fi",
+          "file": "saastopankki.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Ålandsbanken",
+          "slug": "alandsbanken",
+          "domain": "alandsbanken.ax",
+          "file": "alandsbanken.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "united-arab-emirates": {
+      "name": "United Arab Emirates",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "Abu Dhabi Commercial Bank",
+          "slug": "abu-dhabi-commercial-bank",
+          "domain": "adcb.com",
+          "file": "abu-dhabi-commercial-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Abu Dhabi Islamic Bank",
+          "slug": "abu-dhabi-islamic-bank",
+          "domain": "adib.ae",
+          "file": "abu-dhabi-islamic-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Baraka",
+          "slug": "baraka",
+          "domain": "getbaraka.com",
+          "file": "baraka.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "BitOasis",
+          "slug": "bitoasis",
+          "domain": "bitoasis.net",
+          "file": "bitoasis.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Careem Pay",
+          "slug": "careem-pay",
+          "domain": "careem.com",
+          "file": "careem-pay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Commercial Bank of Dubai",
+          "slug": "commercial-bank-of-dubai",
+          "domain": "cbd.ae",
+          "file": "commercial-bank-of-dubai.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Dubai Islamic Bank",
+          "slug": "dubai-islamic-bank",
+          "domain": "dib.ae",
+          "file": "dubai-islamic-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Emirates NBD",
+          "slug": "emirates-nbd",
+          "domain": "emiratesnbd.com",
+          "file": "emirates-nbd.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "First Abu Dhabi Bank",
+          "slug": "first-abu-dhabi-bank",
+          "domain": "bankfab.com",
+          "file": "first-abu-dhabi-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Mashreq",
+          "slug": "mashreq",
+          "domain": "mashreq.com",
+          "file": "mashreq.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "National Bonds",
+          "slug": "national-bonds",
+          "domain": "nationalbonds.ae",
+          "file": "national-bonds.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "RAKBANK",
+          "slug": "rakbank",
+          "domain": "rakbank.ae",
+          "file": "rakbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Sarwa",
+          "slug": "sarwa",
+          "domain": "sarwa.co",
+          "file": "sarwa.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "StashAway MENA",
+          "slug": "stashaway-mena",
+          "domain": "stashaway.com",
+          "file": "stashaway-mena.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Wio Bank",
+          "slug": "wio-bank",
+          "domain": "wio.io",
+          "file": "wio-bank.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "saudi-arabia": {
+      "name": "Saudi Arabia",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "Al Rajhi Bank Saudi Arabia",
+          "slug": "al-rajhi-bank-saudi-arabia",
+          "domain": "alrajhibank.com.sa",
+          "file": "al-rajhi-bank-saudi-arabia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Alinma Bank",
+          "slug": "alinma-bank",
+          "domain": "alinma.com",
+          "file": "alinma-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Arab National Bank",
+          "slug": "arab-national-bank",
+          "domain": "anb.com.sa",
+          "file": "arab-national-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bank Albilad",
+          "slug": "bank-albilad",
+          "domain": "bankalbilad.com",
+          "file": "bank-albilad.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Banque Saudi Fransi",
+          "slug": "banque-saudi-fransi",
+          "domain": "alfransi.com.sa",
+          "file": "banque-saudi-fransi.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "D360 Bank",
+          "slug": "d360-bank",
+          "domain": "d360.com",
+          "file": "d360-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Derayah",
+          "slug": "derayah",
+          "domain": "derayah.cc",
+          "file": "derayah.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Riyad Bank",
+          "slug": "riyad-bank",
+          "domain": "riyadbank.com",
+          "file": "riyad-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "SAB",
+          "slug": "sab",
+          "domain": "sab.com",
+          "file": "sab.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "STC Pay",
+          "slug": "stc-pay",
+          "domain": "stcpay.com.bh",
+          "file": "stc-pay.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Saudi National Bank",
+          "slug": "saudi-national-bank",
+          "domain": "alahli.com",
+          "file": "saudi-national-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Tamara",
+          "slug": "tamara",
+          "domain": "tamara.co",
+          "file": "tamara.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "urpay",
+          "slug": "urpay",
+          "domain": "urpay.sa",
+          "file": "urpay.png",
+          "logoType": "icon"
+        }
+      ]
+    },
+    "south-africa": {
+      "name": "South Africa",
+      "locale": "en",
+      "brands": [
+        {
+          "name": "10X Investments",
+          "slug": "10x-investments",
+          "domain": "10x.co.za",
+          "file": "10x-investments.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "African Bank",
+          "slug": "african-bank",
+          "domain": "africanbank.co.za",
+          "file": "african-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Allan Gray",
+          "slug": "allan-gray",
+          "domain": "allangray.co.za",
+          "file": "allan-gray.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Bank Zero",
+          "slug": "bank-zero",
+          "domain": "bankzero.co.za",
+          "file": "bank-zero.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Capitec",
+          "slug": "capitec",
+          "domain": "capitecbank.co.za",
+          "file": "capitec.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Discovery Bank",
+          "slug": "discovery-bank",
+          "domain": "discovery.co.za",
+          "file": "discovery-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "EasyEquities",
+          "slug": "easyequities",
+          "domain": "easyequities.co.za",
+          "file": "easyequities.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "FNB",
+          "slug": "fnb",
+          "domain": "fnb.co.za",
+          "file": "fnb.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Investec",
+          "slug": "investec",
+          "domain": "investec.com",
+          "file": "investec.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Nedbank",
+          "slug": "nedbank",
+          "domain": "nedbank.co.za",
+          "file": "nedbank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Old Mutual",
+          "slug": "old-mutual",
+          "domain": "oldmutual.com",
+          "file": "old-mutual.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Satrix",
+          "slug": "satrix",
+          "domain": "satrix.co.za",
+          "file": "satrix.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "SnapScan",
+          "slug": "snapscan",
+          "domain": "snapscan.co.za",
+          "file": "snapscan.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Standard Bank",
+          "slug": "standard-bank",
+          "domain": "standardbank.com",
+          "file": "standard-bank.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "Sygnia",
+          "slug": "sygnia",
+          "domain": "sygnia.co",
+          "file": "sygnia.png",
+          "logoType": "icon"
+        },
+        {
+          "name": "TymeBank",
+          "slug": "tymebank",
+          "domain": "tymebank.co.za",
+          "file": "tymebank.png",
           "logoType": "icon"
         }
       ]

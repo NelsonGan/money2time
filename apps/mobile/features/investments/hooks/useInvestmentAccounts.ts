@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import { hasLivePrice } from '~/features/investments/lib/autoPrice';
+import { type Earning, earningOf } from '~/features/investments/lib/interestLines';
 import {
   currentPosition,
   groupEntriesByHolding,
@@ -27,6 +28,8 @@ export interface HoldingView {
   entries: InvestmentEntry[];
   /** Its price is the market's now, so there is none to type. */
   live: boolean;
+  /** The holding again when it earns interest by itself, so its worth is not typed either. */
+  earning: Earning | null;
   /** In the holding's own currency. */
   position: HoldingPosition;
   /** `position.value` and `position.gain` in the account's currency. */
@@ -97,6 +100,7 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
             holding,
             entries,
             live: hasLivePrice(entries),
+            earning: earningOf(holding, entries),
             position,
             value,
             // As `investmentTotals` does, so a page and its card agree to the cent.
@@ -109,8 +113,10 @@ export function useInvestmentAccounts(): ReadonlyMap<string, InvestmentAccountVi
         })
         .sort((a, b) => b.value - a.value);
       const balance = accountBalances.find((item) => item.accountId === account.id);
-      const priceDates = holdings.flatMap(({ live, position }) =>
-        !live && position.quantity > 0 && position.priceDate ? [position.priceDate] : [],
+      const priceDates = holdings.flatMap(({ live, earning, position }) =>
+        !live && !earning && position.quantity > 0 && position.priceDate
+          ? [position.priceDate]
+          : [],
       );
       const solo = soloHoldingOf(account.id, investmentHoldings) !== null;
       const source: MoneySource = {

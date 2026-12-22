@@ -1,3 +1,4 @@
+import { accrueSaved, hasMatured, savedTerms, termOn } from "../../../../mobile/features/investments/lib/interest.ts";
 import { money } from "./loans.ts";
 import type { InvestmentEntryRow, InvestmentHoldingRow, MarketPriceRow } from "./types";
 
@@ -57,7 +58,8 @@ export function holdingPosition(holding: { unit: string }, entries: readonly Inv
     quantity -= Math.min(units, quantity);
     invested -= invested * share;
     incomeHeld -= incomeHeld * share;
-    if (quantity < UNIT_EPSILON) {
+    // Of money, less than half a cent is what a long row of interest leaves in the sum.
+    if (quantity < (byWorth ? 0.005 : UNIT_EPSILON)) {
       quantity = 0;
       invested = 0;
       incomeHeld = 0;
@@ -143,6 +145,8 @@ export type InvestmentHolding = {
   solo: boolean;
   /** Money put in by itself, in the holding's currency. */
   contribution: Contribution | null;
+  /** What it earns by itself today: its yearly rate in percent, and the day its term ends, still to come. */
+  interest: { rate: number; maturesOn: string | null } | null;
   entries: InvestmentEntryRow[];
 };
 
@@ -180,6 +184,23 @@ function marketEntries(row: InvestmentHoldingRow, own: readonly InvestmentEntryR
   });
 }
 
+/**
+ * The interest of a holding that earns it by itself, as lines of its history up to
+ * `today`, worked out by the app's own code (its lib/interestLines.ts joins them the
+ * same way): first thing on their day, so a worth typed that day has them already.
+ */
+function interestOf(row: InvestmentHoldingRow, own: readonly InvestmentEntryRow[], today: string) {
+  const terms = savedTerms(row);
+  if (!terms || !own.some(({ type }) => type === "rate")) return null;
+  const { payments, rate } = accrueSaved(terms, inOrder(own), today);
+  return {
+    now: { rate, maturesOn: hasMatured(terms, today) ? null : (termOn(terms, today)?.end ?? null) },
+    entries: payments.map(
+      ({ date, amount }): InvestmentEntryRow => ({ id: `interest:${row.id}:${date}`, holding_id: row.id, type: "dividend", date, quantity: terms.paidOut ? 0 : amount, price: amount, created_at: "" }),
+    ),
+  };
+}
+
 /** What one unit of a currency is in another; null when there is no rate. */
 export type Rate = (from: string, to: string) => number | null;
 
@@ -189,6 +210,7 @@ export function holdingsByAccount(
   entries: readonly InvestmentEntryRow[],
   prices: readonly MarketPriceRow[] = [],
   rate: Rate = () => null,
+  today: string = new Date().toISOString().slice(0, 10),
 ): Map<string, InvestmentHolding[]> {
   const entriesOf = new Map<string, InvestmentEntryRow[]>();
   for (const entry of entries) {
@@ -200,6 +222,7 @@ export function holdingsByAccount(
   for (const row of holdings) {
     const own = entriesOf.get(row.id) ?? [];
     const market = marketEntries(row, own, prices, rate);
+    const interest = interestOf(row, own, today);
     const holding: InvestmentHolding = {
       id: row.id,
       name: row.name,
@@ -210,7 +233,8 @@ export function holdingsByAccount(
       currency: row.currency,
       solo: !!row.solo,
       contribution: contributionOf(row),
-      entries: market.length > 0 ? [...own, ...market] : own,
+      interest: interest?.now ?? null,
+      entries: market.length > 0 || interest ? [...own, ...market, ...(interest?.entries ?? [])] : own,
     };
     const list = byAccount.get(row.account_id);
     if (list) list.push(holding);

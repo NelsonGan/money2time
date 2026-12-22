@@ -1375,14 +1375,17 @@
         "heatmap": "हीटमैप",
         "cash": "नकद",
         "nextContribution": "अगला योगदान: {amount}, {date}",
+        "interestRate": "{rate} सालाना",
+        "matures": "{date} को परिपक्व",
         "kinds": {
           "stock": "शेयर",
           "etf": "ETF",
           "crypto": "क्रिप्टो",
           "metal": "कीमती धातुएँ",
+          "savings": "बचत और जमा",
           "fund": "फंड",
           "retirement": "रिटायरमेंट",
-          "bond": "बॉन्ड और जमा",
+          "bond": "बॉन्ड",
           "property": "प्रॉपर्टी",
           "other": "अन्य"
         }

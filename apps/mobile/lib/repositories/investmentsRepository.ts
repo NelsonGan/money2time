@@ -1,17 +1,35 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { MARKET_SOURCE } from '~/features/investments/lib/autoPrice';
-import { leavingWith, sortInvestmentEntries } from '~/features/investments/lib/investmentMath';
+import { INTEREST_SOURCE, type InterestTerms } from '~/features/investments/lib/interest';
+import {
+  earnsInterest,
+  interestLeft,
+  onlyCarries,
+  rateOn,
+  withInterest,
+} from '~/features/investments/lib/interestLines';
+import {
+  groupEntriesByHolding,
+  leavingWith,
+  shortLines,
+  sortInvestmentEntries,
+} from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { investmentEntriesTable, investmentHoldingsTable } from '~/lib/db/schema';
+import { I18n } from '~/lib/i18n';
 import {
   INVESTMENT_ENTRY_TYPES,
   type InvestmentContribution,
   type InvestmentEntry,
   type InvestmentHolding,
 } from '~/types';
-import { dateKeepingTimeOfDay, normalizeMoneyAmount } from '~/utils/formatters';
+import {
+  dateKeepingTimeOfDay,
+  dayKeyFromDateLocal,
+  normalizeMoneyAmount,
+} from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
 import { toInvestmentEntry, toInvestmentHolding } from './mappers';
@@ -29,7 +47,23 @@ export type InvestmentHoldingInput = Pick<
   | 'currency'
   | 'assetId'
   | 'priceSource'
->;
+> &
+  Partial<Pick<InvestmentHolding, 'interest'>>;
+
+/** The columns of a holding's input: its interest is spread over several. */
+function holdingColumns<T extends Partial<InvestmentHoldingInput>>({ interest, ...columns }: T) {
+  if (interest === undefined) return columns;
+  return {
+    ...columns,
+    interestEvery: interest?.every ?? null,
+    interestEffective: interest?.effective ?? false,
+    interestTax: interest?.tax || null,
+    interestPaidOut: interest?.paidOut ?? false,
+    interestStartDate: interest?.startDate ?? null,
+    interestMaturesOn: interest?.maturesOn ?? null,
+    interestRenews: interest?.renews ?? false,
+  };
+}
 
 /**
  * A buy or a sale, with the transfer that moves its money when another account
@@ -52,6 +86,8 @@ export interface InvestmentOpening {
   trade: InvestmentTradeInput;
   price: number | null;
   priceDate: string;
+  /** The yearly rate it earns from the day it was bought, in percent. */
+  rate?: number | null;
   /** When it is recorded, for one line of a move: the other is stamped the same. */
   recordedAt?: string;
 }
@@ -64,9 +100,17 @@ interface InvestmentPayoutInput {
   keptIn?: boolean;
   /** Stands in for now in the order of its day. */
   recordedAt?: string;
+  /** It is what the bank paid in place of interest worked out for that day. */
+  standsIn?: boolean;
   income: CreateTransactionInput | null;
   /** The purchase it was put back into at once. */
   reinvest: InvestmentTradeInput | null;
+}
+
+/** The yearly rate a holding earns from a day on, in percent. */
+interface RateInput {
+  date: string;
+  rate: number;
 }
 
 /** What one unit of a holding was worth on a day. */
@@ -131,7 +175,7 @@ class InvestmentsRepository {
       const now = nowIso();
       getDb()
         .update(investmentHoldingsTable)
-        .set({ ...input, updatedAt: now })
+        .set({ ...holdingColumns(input), updatedAt: now })
         .where(and(eq(investmentHoldingsTable.id, id), isNull(investmentHoldingsTable.deletedAt)))
         .run();
       if (keep.length === 0) return;
@@ -188,7 +232,7 @@ class InvestmentsRepository {
 
   /** Records a buy or a sale, or rewrites one (`entryId`), with the transfer that goes with it. */
   saveTrade(holdingId: string, trade: InvestmentTradeInput, entryId?: string) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       const now = nowIso();
       const current = entryId ? this.getEntry(entryId) : null;
       if (!current) {
@@ -240,9 +284,9 @@ class InvestmentsRepository {
 
   /** Records money paid out, or corrects a line of it (`entryId`), with its income entry. */
   savePayout(holdingId: string, payout: InvestmentPayoutInput, entryId?: string) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       const now = nowIso();
-      const { date, amount, keptIn, recordedAt, income, reinvest } = payout;
+      const { date, amount, keptIn, recordedAt, standsIn, income, reinvest } = payout;
       const current = entryId ? this.getEntry(entryId) : null;
       const linked = current?.transactionId
         ? transactionsRepository.getById(current.transactionId)
@@ -267,6 +311,7 @@ class InvestmentsRepository {
         price: amount,
         transactionId,
         ...(recordedAt ? { createdAt: recordedAt } : {}),
+        ...(standsIn ? { source: INTEREST_SOURCE } : {}),
       };
       if (current) this.updateEntry(current.id, columns, now);
       else this.insertEntry(holdingId, columns, now);
@@ -288,6 +333,100 @@ class InvestmentsRepository {
       else this.insertEntry(holdingId, columns, now);
       this.settleMoves(holdingId, now);
     });
+  }
+
+  /**
+   * Sets how a holding earns interest, with its first `rate` when it has none. A
+   * term moved to another day takes the rate it began with along.
+   */
+  saveInterest(id: string, interest: InterestTerms, rate: RateInput | null) {
+    const from = this.listHoldings().find((holding) => holding.id === id)?.interest?.startDate;
+    this.changeInterest(id, (now) => {
+      getDb()
+        .update(investmentHoldingsTable)
+        .set({ ...holdingColumns({ interest }), updatedAt: now })
+        .where(eq(investmentHoldingsTable.id, id))
+        .run();
+      if (rate) this.insertEntry(id, { type: 'rate', date: rate.date, price: rate.rate }, now);
+      const to = interest.startDate;
+      if (!from || !to || from === to) return;
+      const rates = this.ratesOf(id);
+      const began = rates.find((entry) => entry.date === from && !entry.moveId);
+      // One recorded for the new day already is the one from then on.
+      const taken = rates.some((entry) => entry.date === to && !entry.moveId);
+      if (began) this.updateEntry(began.id, taken ? { deletedAt: now } : { date: to }, now);
+    });
+  }
+
+  /**
+   * Records the yearly rate it earns from a day on, or corrects a line of it
+   * (`entryId`). A day has one. The line that came with a move has the interest
+   * that moved (`quantity`), so it stays, and on its day.
+   */
+  saveRate(id: string, { date, rate }: RateInput, entryId?: string) {
+    this.changeInterest(id, (now) => {
+      const rates = this.ratesOf(id);
+      const current = rates.find((entry) => entry.id === entryId);
+      if (current?.moveId && !onlyCarries(current, rates)) {
+        this.updateEntry(current.id, { price: rate }, now);
+        return;
+      }
+      const own = current?.moveId ? undefined : current;
+      const there = rates.find((entry) => !entry.moveId && entry.date === date && entry !== own);
+      if (there) {
+        this.updateEntry(there.id, { price: rate }, now);
+        if (own) this.updateEntry(own.id, { deletedAt: now }, now);
+      } else if (own) this.updateEntry(own.id, { date, price: rate }, now);
+      else this.insertEntry(id, { type: 'rate', date, price: rate }, now);
+    });
+  }
+
+  private ratesOf(holdingId: string) {
+    return this.entriesOf(holdingId).filter((entry) => entry.type === 'rate');
+  }
+
+  /** Changes what a holding earns, and what moved from it with that. */
+  private changeInterest(id: string, change: (now: string) => void) {
+    this.write(() => {
+      const now = nowIso();
+      change(now);
+      this.settleMoves(id, now);
+    });
+  }
+
+  /** A transaction that leaves no sale or move short (`refuseShortfalls`). */
+  private write(change: () => void) {
+    getSQLite().withTransactionSync(() => this.refuseShortfalls(change));
+  }
+
+  /**
+   * Makes a change, in a transaction the caller has open, and refuses it when a
+   * sale or a move of any holding is short after it that was not before. Interest
+   * is worked out again wherever the change reaches, which a form cannot see: it
+   * only checks the holding it is about.
+   */
+  refuseShortfalls(change: () => void) {
+    const short = (): string[] => {
+      const holdings = this.listHoldings();
+      if (!holdings.some(earnsInterest)) return [];
+      const today = dayKeyFromDateLocal(new Date());
+      const byHolding = groupEntriesByHolding(
+        withInterest(holdings, this.listEntries(holdings), today),
+      );
+      return holdings.flatMap((holding) =>
+        shortLines(holding, byHolding.get(holding.id) ?? []).map(({ id }) => id),
+      );
+    };
+    const before = short();
+    change();
+    if (short().some((id) => !before.includes(id))) {
+      throw new Error(I18n.t('investments.move_used'));
+    }
+  }
+
+  /** A holding's history with the interest it earned by itself, as every page shows it. */
+  historyOf(holding: InvestmentHolding, entries = this.listEntries([holding])): InvestmentEntry[] {
+    return withInterest([holding], entries, dayKeyFromDateLocal(new Date()));
   }
 
   /** What one move wrote in the open ledger: units leaving, units arriving, and the price that came along. */
@@ -327,7 +466,10 @@ class InvestmentsRepository {
         const holding = holdings.get(line.holdingId);
         if (line.quantity >= 0 || !holding || !stale.has(holding.id)) continue;
         const history = sortInvestmentEntries(
-          entries.filter((entry) => entry.holdingId === holding.id),
+          this.historyOf(
+            holding,
+            entries.filter((entry) => entry.holdingId === holding.id),
+          ),
         );
         const along = leavingWith(holding, history.slice(0, history.indexOf(line)), -line.quantity);
         if (!along) continue;
@@ -340,13 +482,36 @@ class InvestmentsRepository {
           stale.add(side.holdingId);
           settled = false;
         }
+        // Interest not paid yet moved too, when all of it did: with the rate that came along,
+        // or on a line of its own beside the rates there already.
+        const quantity = interestLeft(holding, history, line);
+        const carried = entries.find(
+          ({ type, moveId }) => type === 'rate' && moveId === line.moveId,
+        );
+        if (carried ? carried.quantity === quantity : quantity === 0) continue;
+        if (!carried) {
+          const reached = moves.find((side) => side.moveId === line.moveId && side.quantity > 0);
+          const there = reached && holdings.get(reached.holdingId);
+          if (!there || !earnsInterest(there)) continue;
+          const { date, moveId, createdAt } = line;
+          const own = entries.filter((entry) => entry.holdingId === there.id);
+          const rate = { type: 'rate' as const, date, price: rateOn(own, date), quantity, moveId };
+          this.insertEntry(there.id, { ...rate, createdAt }, now);
+          // Again with it there, and for what moved on from there since.
+          for (const id of [holdingId, there.id]) this.settleMoves(id, now);
+          return;
+        }
+        carried.quantity = quantity;
+        this.updateEntry(carried.id, { quantity }, now);
+        stale.add(carried.holdingId);
+        settled = false;
       }
     }
   }
 
   /** Removes an entry, and the transfer or income that goes with it. */
   deleteEntry(id: string) {
-    getSQLite().withTransactionSync(() => {
+    this.write(() => {
       const now = nowIso();
       forgetLostTradeTransfers(now);
       const entry = this.getEntry(id);
@@ -529,7 +694,7 @@ class InvestmentsRepository {
       .get();
     db.insert(investmentHoldingsTable)
       .values({
-        ...input,
+        ...holdingColumns(input),
         id,
         ledgerId: getActiveLedgerId(),
         solo,
@@ -540,6 +705,9 @@ class InvestmentsRepository {
       })
       .run();
     this.insertTrade(id, opening.trade, now);
+    if (opening.rate != null) {
+      this.insertEntry(id, { type: 'rate', date: opening.trade.date, price: opening.rate }, now);
+    }
     if (opening.price !== null) {
       const { moveId } = opening.trade;
       const price = { type: 'price' as const, date: opening.priceDate, price: opening.price };

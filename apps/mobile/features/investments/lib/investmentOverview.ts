@@ -60,7 +60,7 @@ export function overviewOf(
       sum(({ cash }) => cash),
     ),
     hasPrices: priced.some(({ holdings }) =>
-      holdings.some(({ live, position }) => !live && position.quantity > 0),
+      holdings.some(({ live, earning, position }) => !live && !earning && position.quantity > 0),
     ),
     liveAssetIds: priced.flatMap(({ holdings }) =>
       holdings.flatMap(({ holding, live, position }) =>

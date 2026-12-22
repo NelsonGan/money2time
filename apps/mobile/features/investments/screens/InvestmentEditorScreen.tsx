@@ -16,12 +16,14 @@ import {
 import { INVESTMENT_ASSETS, INVESTMENT_KIND_UNITS } from '~/constants/investmentAssets';
 import { useApp } from '~/context/AppContext';
 import { AutoPriceRow } from '~/features/investments/components/AutoPriceRow';
+import { InterestFields } from '~/features/investments/components/InterestFields';
 import { DayField, MoneyAccountField } from '~/features/investments/components/InvestmentFields';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import {
   KEYBOARD_FOOTER_OFFSET,
   KeyboardFooter,
 } from '~/features/investments/components/KeyboardFooter';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { useMarketSnapshot } from '~/features/investments/hooks/useMarketPrices';
 import {
   assetAfterEdit,
@@ -29,6 +31,12 @@ import {
   followsMarket,
   marketPriceFor,
 } from '~/features/investments/lib/autoPrice';
+import {
+  draftTerms,
+  interestErrors,
+  newInterest,
+  worthAtMaturity,
+} from '~/features/investments/lib/interestForm';
 import {
   decimalInputValue,
   formatPriceTime,
@@ -52,7 +60,7 @@ import {
 } from '~/types';
 import { cn } from '~/utils';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
-import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromDateLocal, formatShortDate, normalizeMoneyAmount } from '~/utils/formatters';
 
 /** Shares, coins and units differ in name only; a gram, an ounce or a whole worth do not. */
 const isCount = (unit: InvestmentUnit) => unit === 'share' || unit === 'coin' || unit === 'unit';
@@ -108,6 +116,7 @@ function EditorForm({
   } = useApp();
   const canAddAccount = useNewAccountGate();
   const themeColors = useThemeColors();
+  const { money } = useInvestmentMoney();
   const form = useFormValidation();
   const asset = useMemo(() => INVESTMENT_ASSETS.find((item) => item.id === assetId), [assetId]);
   const start = holding ?? asset;
@@ -135,8 +144,14 @@ function EditorForm({
   const [date, setDate] = useState(dayKeyFromDateLocal(new Date()));
   const [moneyAccountId, setMoneyAccountId] = useState<string | null>(null);
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
+  const [interest, setInterest] = useState(() =>
+    newInterest(asset?.pays ?? 'monthly', currency, asset?.product === 'deposit'),
+  );
 
   const byValue = unit === 'value';
+  // Money that earns interest is worth what was put in, and that.
+  const isSavings = kind === 'savings';
+  const asksInterest = !holding && byValue && (isSavings || kind === 'bond');
   // Picked from the list, its name and kind are known; there is no need to ask.
   const asksWhat = holding !== null || !asset;
   const hasSymbol = kind === 'stock' || kind === 'etf' || kind === 'crypto';
@@ -158,11 +173,14 @@ function EditorForm({
   const typedQuantity = parseDecimal(quantity);
   const typedWorth = follows ? marketPrice : parseDecimal(worth);
   // Left out, what it cost is what it is worth: a purchase made today.
-  const typedCost = cost.trim() ? parseDecimal(cost) : typedWorth;
+  const typedCost = cost.trim() && !isSavings ? parseDecimal(cost) : typedWorth;
   const amountError = (value: number | null, text: string) =>
     value === null
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
       : value <= 0 && I18n.t('form_errors.amount_positive');
+  // Savings can be left as they are; a deposit without its rate would say nothing.
+  const fixed = interest.term !== null;
+  const badInterest = interestErrors(interest, date, fixed);
   const errors = {
     name: !name.trim() && I18n.t('form_errors.name_required'),
     ...(holding
@@ -172,11 +190,23 @@ function EditorForm({
           worth: !follows && amountError(typedWorth, worth),
           // Free shares cost nothing, so zero is fine for something counted.
           cost:
+            !isSavings &&
             cost.trim() &&
             (typedCost === null || typedCost < 0 || (byValue && typedCost === 0)) &&
             I18n.t('form_errors.amount_invalid'),
+          ...(asksInterest ? badInterest : {}),
         }),
   };
+
+  const rate = asksInterest ? parseDecimal(interest.rate) : null;
+  const terms = draftTerms(interest, date);
+  const maturity =
+    rate !== null &&
+    typedCost !== null &&
+    typedCost > 0 &&
+    !Object.values(badInterest).some(Boolean)
+      ? worthAtMaturity(terms, rate, typedCost)
+      : null;
 
   // Its history is in its unit, so it can only become what is counted the same way.
   const kinds = INVESTMENT_KINDS.filter(
@@ -225,13 +255,18 @@ function EditorForm({
         ...details,
         unit,
         currency,
+        interest: rate === null ? null : terms,
       },
       account ? { accountId: account.id } : { accountId: null, accountGroup },
       { ...trade, type: 'buy', date, fee: 0, currency, moneyAccountId },
       // A purchase made today at today's price already says what it is worth.
-      follows || (typedWorth === typedCost && date === dayKeyFromDateLocal(new Date()))
+      follows ||
+        isSavings ||
+        // Money that earns is worth what was put in and its interest, unless more was typed.
+        (typedWorth === typedCost && (rate !== null || date === dayKeyFromDateLocal(new Date())))
         ? null
         : typedWorth,
+      rate,
     );
     void triggerHaptic('success');
     if (onAdded) onAdded(id);
@@ -302,7 +337,11 @@ function EditorForm({
           <Pressable
             onPress={() => {
               void triggerHaptic('selection');
-              onOpenLogoPicker({ selectedLogoId: logoId, onSelect: setLogoId, investing: true });
+              onOpenLogoPicker({
+                selectedLogoId: logoId,
+                onSelect: setLogoId,
+                investing: !isSavings,
+              });
             }}
             className="items-center gap-2"
             accessibilityRole="button"
@@ -393,7 +432,7 @@ function EditorForm({
                   {byValue ? (
                     <Input
                       ref={form.field('worth')}
-                      label={I18n.t('investments.worth_now')}
+                      label={I18n.t(isSavings ? 'investments.amount' : 'investments.worth_now')}
                       required
                       error={form.errorFor(errors.worth)}
                       variant="currency"
@@ -447,22 +486,35 @@ function EditorForm({
                   placeholder="0.00"
                 />
               )}
-              <Input
-                ref={form.field('cost')}
-                label={I18n.t(byValue ? 'investments.money_put_in' : 'investments.average_cost')}
-                error={form.errorFor(errors.cost)}
-                variant="currency"
-                currencySymbol={currencySymbol}
-                value={cost}
-                onChangeText={setCost}
-                placeholder={
-                  (follows
-                    ? decimalInputValue(
-                        marketPrice >= 1 ? normalizeMoneyAmount(marketPrice) : marketPrice,
-                      )
-                    : worth.trim()) || '0.00'
-                }
-              />
+              {isSavings ? null : (
+                <Input
+                  ref={form.field('cost')}
+                  label={I18n.t(byValue ? 'investments.money_put_in' : 'investments.average_cost')}
+                  error={form.errorFor(errors.cost)}
+                  variant="currency"
+                  currencySymbol={currencySymbol}
+                  value={cost}
+                  onChangeText={setCost}
+                  placeholder={
+                    (follows
+                      ? decimalInputValue(
+                          marketPrice >= 1 ? normalizeMoneyAmount(marketPrice) : marketPrice,
+                        )
+                      : worth.trim()) || '0.00'
+                  }
+                />
+              )}
+              {asksInterest ? (
+                <InterestFields
+                  draft={interest}
+                  onChange={setInterest}
+                  startDate={date}
+                  currency={currency}
+                  form={form}
+                  errors={badInterest}
+                  rateRequired={fixed}
+                />
+              ) : null}
               <DayField value={date} onChange={setDate} />
               <MoneyAccountField
                 account={account}
@@ -471,6 +523,16 @@ function EditorForm({
                 value={moneyAccountId}
                 onChange={setMoneyAccountId}
               />
+              {maturity !== null && terms.maturesOn ? (
+                <View className="flex-row items-center justify-between gap-3 rounded-[18px] bg-primary/10 px-4 py-3">
+                  <Text variant="body" tone="muted" className="shrink" numberOfLines={1}>
+                    {formatShortDate(terms.maturesOn, settings.locale)}
+                  </Text>
+                  <Text variant="monoLg" tone="primary" numberOfLines={1}>
+                    {money(maturity, currency)}
+                  </Text>
+                </View>
+              ) : null}
             </>
           )}
         </View>

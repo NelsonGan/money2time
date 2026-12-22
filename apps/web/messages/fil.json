@@ -1375,14 +1375,17 @@
         "heatmap": "Heatmap",
         "cash": "Cash",
         "nextContribution": "Susunod na hulog: {amount}, {date}",
+        "interestRate": "{rate} kada taon",
+        "matures": "Magma-mature sa {date}",
         "kinds": {
           "stock": "Mga stock",
           "etf": "Mga ETF",
           "crypto": "Crypto",
           "metal": "Mahahalagang metal",
+          "savings": "Ipon at deposito",
           "fund": "Mga pondo",
           "retirement": "Pagreretiro",
-          "bond": "Mga bond at deposito",
+          "bond": "Mga bond",
           "property": "Ari-arian",
           "other": "Iba pa"
         }

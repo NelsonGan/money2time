@@ -15,6 +15,7 @@ import type {
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
 import { contributionAfter, countRepeating } from '~/features/investments/lib/contributions';
+import { canDeleteEntry } from '~/features/investments/lib/interestLines';
 import {
   decimalInputValue,
   formatQuantity,
@@ -158,7 +159,9 @@ function EntryForm({
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
       : value <= 0 && I18n.t('form_errors.amount_positive');
   // What was sold or moved after this line still has to be there.
+  // Interest goes with it, so saving checks one that earns.
   const breaksLater =
+    !item.earning &&
     typedQuantity !== null &&
     priceInHolding !== null &&
     breaksHistory(holding, entries, [
@@ -272,7 +275,7 @@ function EntryForm({
       ? tradeTotal({ type, quantity: typedQuantity, price: typedPrice, fee: typedFee ?? 0 })
       : null;
   // The only entry is what makes the holding exist; deleting it is deleting that.
-  const canDelete = entry !== null && entries.length > 1;
+  const canDelete = entry !== null && canDeleteEntry(entries, entry);
 
   return (
     <EntryFormLayout

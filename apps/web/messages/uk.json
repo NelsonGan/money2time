@@ -1375,14 +1375,17 @@
         "heatmap": "Теплова карта",
         "cash": "Гроші",
         "nextContribution": "Наступний внесок: {amount}, {date}",
+        "interestRate": "{rate} річних",
+        "matures": "Строк до {date}",
         "kinds": {
           "stock": "Акції",
           "etf": "ETF",
           "crypto": "Криптовалюта",
           "metal": "Дорогоцінні метали",
+          "savings": "Заощадження та вклади",
           "fund": "Фонди",
           "retirement": "Пенсія",
-          "bond": "Облігації та вклади",
+          "bond": "Облігації",
           "property": "Нерухомість",
           "other": "Інше"
         }

@@ -8,6 +8,8 @@ import {
   searchInvestmentAssets,
 } from '~/constants/investmentAssets';
 import { INVESTMENT_LOGO_SOURCES } from '~/constants/investmentAssets.generated';
+import { INTEREST_SCHEDULES } from '~/features/investments/lib/interest';
+import { CURRENCY_COUNTRY } from '~/features/onboarding/lib/starterAccounts';
 import { INVESTMENT_KINDS } from '~/types';
 
 const LOGOS = path.resolve(__dirname, '../../assets/investment-logos');
@@ -40,7 +42,10 @@ describe('investment asset catalogue', () => {
     expect(names("mcdonald's")[0]).toBe("McDonald's");
     expect(names('toncoin')).toEqual(['Gram (Toncoin)']);
     expect(names('google')).toEqual(['Alphabet']);
-    expect(names('shopee')).toEqual(['Sea']);
+    expect(names('shopee')).toEqual(['ShopeePay Money+', 'Sea']);
+    expect(names('hysa')[0]).toBe('High-yield savings');
+    expect(names('mmf')[0]).toBe('Money market fund');
+    expect(names('gxbank')).toEqual(['GXBank']);
     expect(names('oil')[0]).toBe('United States Oil Fund');
     expect(names('asb')[0]).toBe('ASB (Amanah Saham Bumiputera)');
     expect(names('kwsp')).toEqual(['EPF (KWSP)']);
@@ -83,6 +88,22 @@ describe('investment asset catalogue', () => {
     expect(tracked.map(({ id }) => id)).toEqual(
       expect.arrayContaining(['stock/apple', 'crypto/bitcoin', 'metal/gold', 'metal/silver']),
     );
+  });
+
+  it('offers savings and deposits in every currency the app has banks for, any bank’s first', () => {
+    const savings = searchInvestmentAssets('', { kind: 'savings', currency: 'MYR' });
+    expect(savings.slice(0, 3).map(({ id }) => id)).toEqual([
+      'savings/fixed-deposit',
+      'savings/high-yield-savings',
+      'savings/money-market-fund',
+    ]);
+    expect(savings[3]!.currency).toBe('MYR');
+    for (const { product, pays } of savings) {
+      expect(product).toBeDefined();
+      expect(INTEREST_SCHEDULES).toContain(pays);
+    }
+    const currencies = new Set(savings.map(({ currency }) => currency));
+    for (const code of Object.keys(CURRENCY_COUNTRY)) expect(currencies).toContain(code);
   });
 
   it('opens on the popular few, then the account’s own market', () => {

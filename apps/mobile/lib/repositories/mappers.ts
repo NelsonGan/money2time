@@ -11,6 +11,7 @@ import {
   GROUP_SETTLEMENT_ID,
   isAlbumCategoryKey,
 } from '~/features/albums/lib/groupPlan';
+import { INTEREST_SCHEDULES } from '~/features/investments/lib/interest';
 import { storedTags } from '~/features/transactions/lib/tags';
 import { DEFAULT_LEDGER_ID } from '~/lib/db/ledgerScope';
 import type {
@@ -330,8 +331,16 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
     repeatInterval,
     repeatAnchorDay,
     repeatStartDate: startDate,
+    interestEvery,
+    interestEffective: effective,
+    interestTax: tax,
+    interestPaidOut: paidOut,
+    interestStartDate,
+    interestMaturesOn: maturesOn,
+    interestRenews: renews,
     ...holding
   } = row;
+  const every = INTEREST_SCHEDULES.find((known) => known === interestEvery);
   const pattern = REPEATING_PATTERNS.find((known) => known === repeatPattern);
   return {
     ...holding,
@@ -346,6 +355,18 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
             interval: Math.max(1, repeatInterval ?? 1),
             anchorDay: repeatAnchorDay,
             startDate,
+          }
+        : null,
+    interest:
+      every && row.unit === 'value'
+        ? {
+            every,
+            effective,
+            tax: tax ?? 0,
+            paidOut,
+            startDate: interestStartDate,
+            maturesOn,
+            renews,
           }
         : null,
     // A kind or unit from a newer app version still lists and counts.

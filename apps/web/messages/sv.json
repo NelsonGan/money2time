@@ -1375,14 +1375,17 @@
         "heatmap": "Värmekarta",
         "cash": "Kontanter",
         "nextContribution": "Nästa insättning: {amount}, {date}",
+        "interestRate": "{rate} per år",
+        "matures": "Förfaller {date}",
         "kinds": {
           "stock": "Aktier",
           "etf": "ETF:er",
           "crypto": "Krypto",
           "metal": "Ädelmetaller",
+          "savings": "Sparande och inlåning",
           "fund": "Fonder",
           "retirement": "Pension",
-          "bond": "Obligationer och sparande",
+          "bond": "Obligationer",
           "property": "Fastigheter",
           "other": "Övrigt"
         }

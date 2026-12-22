@@ -136,6 +136,8 @@ import {
 } from '~/features/instalments/lib/instalmentPlan';
 import { useMarketPrices } from '~/features/investments/hooks/useMarketPrices';
 import { followsMarket, isJoinedPrice, pricesToKeep } from '~/features/investments/lib/autoPrice';
+import type { InterestTerms } from '~/features/investments/lib/interest';
+import { withInterest } from '~/features/investments/lib/interestLines';
 import {
   groupEntriesByHolding,
   holdingPosition,
@@ -241,6 +243,7 @@ import {
 } from '~/features/transactions/lib/transferFee';
 import { normalizeLiveEarningsSchedule } from '~/features/widgets/lib/liveEarningsSchedule';
 import { useStableData } from '~/hooks/useStableData';
+import { useToday } from '~/hooks/useToday';
 import { getDb, getSQLite, initializeDatabase } from '~/lib/db/client';
 import {
   copyLedgerRows,
@@ -899,6 +902,8 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
     into: { accountId: string } | { accountId: null; accountGroup: string | null },
     trade: InvestmentTradeDraft,
     priceNow: number | null,
+    /** The yearly rate it earns from that day on, in percent. */
+    rate?: number | null,
   ) => string;
   updateInvestment: (
     id: string,
@@ -917,6 +922,18 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   saveInvestmentContribution: (
     holdingId: string,
     contribution: InvestmentContribution | null,
+  ) => void;
+  /** Sets how a holding earns interest by itself, with its first `rate` when it has none. */
+  saveInvestmentInterest: (
+    holdingId: string,
+    interest: InterestTerms,
+    rate: { date: string; rate: number } | null,
+  ) => void;
+  /** Record the yearly rate it earns from a day on, or correct one (`entryId`). */
+  saveInvestmentRate: (
+    holdingId: string,
+    rate: { date: string; rate: number },
+    entryId?: string,
   ) => void;
   /** Record every `from` units becoming `to`, or correct it (`entryId`). */
   saveInvestmentSplit: (
@@ -2316,10 +2333,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [rateTableState, setRateTable] = useState<RateTable>(() => emptyRateTable());
   const rateTable = useStableData(rateTableState);
   const {
-    entries: investmentEntries,
+    entries: pricedInvestmentEntries,
     prices: marketPrices,
     refresh: refreshMarketPricesIfDue,
   } = useMarketPrices(investmentHoldings, investmentEntryRows, rateTable);
+  const currentDay = useToday();
+  const investmentEntries = useMemo(
+    () => withInterest(investmentHoldings, pricedInvestmentEntries, currentDay),
+    [investmentHoldings, pricedInvestmentEntries, currentDay],
+  );
   const refreshMarketPrices = useCallback(
     () => refreshMarketPricesIfDue({ force: true }),
     [refreshMarketPricesIfDue],
@@ -3254,11 +3276,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addInvestment = useCallback<AppContextValue['addInvestment']>(
-    (holding, into, draft, priceNow) => {
+    (holding, into, draft, priceNow, rate = null) => {
       const openingIn = (account: Pick<Account, 'id' | 'currency'> | undefined) => ({
         trade: buildInvestmentTrade(holding, account, draft),
         price: priceNow,
         priceDate: dayKeyFromDateLocal(new Date()),
+        rate,
       });
       const solo = into.accountId === null;
       const id = runMutation(
@@ -3303,6 +3326,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         trackedBy: holding.unit === 'value' ? 'value' : 'units',
         fromCatalog: holding.assetId !== null,
         pricing: holding.priceSource,
+        interest: rate === null ? 'none' : (holding.interest?.every ?? 'none'),
         moneyFrom: !draft.moneyAccountId
           ? 'none'
           : draft.moneyAccountId === into.accountId
@@ -3437,6 +3461,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [investmentHoldings, runMutation],
   );
 
+  const saveInvestmentInterest = useCallback<AppContextValue['saveInvestmentInterest']>(
+    (holdingId, interest, rate) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      runMutation(() => investmentsRepository.saveInterest(holdingId, interest, rate), {
+        refresh: refreshInvestments,
+      });
+      void trackEvent(AnalyticsEvents.INVESTMENT_INTEREST_SAVED, {
+        action: rate ? 'started' : 'changed',
+        every: interest.every,
+        fixedTerm: interest.maturesOn !== null,
+        ...(holding ? { kind: holding.kind } : {}),
+      });
+    },
+    [investmentHoldings, refreshInvestments, runMutation],
+  );
+
+  const saveInvestmentRate = useCallback<AppContextValue['saveInvestmentRate']>(
+    (holdingId, rate, entryId) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      runMutation(() => investmentsRepository.saveRate(holdingId, rate, entryId), {
+        refresh: refreshInvestments,
+      });
+      void trackEvent(AnalyticsEvents.INVESTMENT_INTEREST_SAVED, {
+        action: 'rate',
+        ...(holding?.interest
+          ? { every: holding.interest.every, fixedTerm: holding.interest.maturesOn !== null }
+          : {}),
+        ...(holding ? { kind: holding.kind } : {}),
+      });
+    },
+    [investmentHoldings, refreshInvestments, runMutation],
+  );
+
   const saveInvestmentPayout = useCallback<AppContextValue['saveInvestmentPayout']>(
     (holdingId, draft, entryId) => {
       const holding = investmentHoldings.find((item) => item.id === holdingId);
@@ -3488,6 +3545,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               amount,
               keptIn: draft.keptIn,
               recordedAt: draft.recordedAt,
+              standsIn: draft.standsIn,
               income: receiver && {
                 type: 'income',
                 amount: received,
@@ -3586,8 +3644,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         investmentHoldings.find(
           (other) => other.accountId === accountId && isSameInvestment(other, holding),
         );
-      const { kind, name, symbol, logoId, unit, currency, assetId, priceSource } = holding;
-      const details = { kind, name, symbol, logoId, unit, currency, assetId, priceSource };
+      const {
+        kind,
+        name,
+        symbol,
+        logoId,
+        unit,
+        currency,
+        assetId,
+        priceSource,
+        interest = null,
+      } = holding;
+      const details = {
+        kind,
+        name,
+        symbol,
+        logoId,
+        unit,
+        currency,
+        assetId,
+        priceSource,
+        interest,
+      };
       const source = accounts.find((item) => item.id === holding.accountId);
       runMutation(
         () => {
@@ -9697,6 +9775,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             saveInvestmentTrade,
             saveInvestmentPayout,
             saveInvestmentContribution,
+            saveInvestmentInterest,
+            saveInvestmentRate,
             saveInvestmentSplit,
             moveInvestment,
             deleteInvestmentEntry,
@@ -9879,6 +9959,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveInvestmentTrade,
       saveInvestmentPayout,
       saveInvestmentContribution,
+      saveInvestmentInterest,
+      saveInvestmentRate,
       saveInvestmentSplit,
       moveInvestment,
       deleteInvestmentEntry,

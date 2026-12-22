@@ -20,6 +20,7 @@ import {
   useInvestmentAccounts,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { interestSummary } from '~/features/investments/lib/interestSummary';
 import {
   formatGainRatio,
   formatQuantity,
@@ -28,6 +29,7 @@ import {
 import { overviewOf } from '~/features/investments/lib/investmentOverview';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useToday } from '~/hooks/useToday';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
@@ -54,7 +56,8 @@ export function InvestmentAccountScreen({
   onOpenInsights,
   onOpenCash,
 }: InvestmentAccountScreenProps) {
-  const { isLoading } = useApp();
+  const { isLoading, settings } = useApp();
+  const today = useToday();
   const investmentMoney = useInvestmentMoney();
   const view = useInvestmentAccounts().get(accountId) ?? null;
   const themeColors = useThemeColors();
@@ -78,6 +81,8 @@ export function InvestmentAccountScreen({
     <HoldingRow
       key={item.holding.id}
       item={item}
+      today={today}
+      locale={settings.locale}
       value={money(item.value)}
       divided={index > 0}
       onPress={() => {
@@ -190,20 +195,25 @@ function Section({
 
 function HoldingRow({
   item,
+  today,
+  locale,
   value,
   divided,
   onPress,
 }: {
   item: HoldingView;
+  today: string;
+  locale: string;
   value: string;
   divided: boolean;
   onPress: () => void;
 }) {
-  const { holding, position } = item;
+  const { holding, earning, position } = item;
   const ratio = position.quantity > 0 ? position.gainRatio : null;
   // A thing tracked by its worth has no units to show; its kind says more.
-  const detail =
-    holding.unit === 'value'
+  const detail = earning
+    ? interestSummary(earning, item.entries, today, locale)
+    : holding.unit === 'value'
       ? String(I18n.t(`investments.kind.${holding.kind}`))
       : `${formatQuantity(position.quantity, holding)} × ${formatUnitPrice(position.price, holding.currency)}`;
   return (

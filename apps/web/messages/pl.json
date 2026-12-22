@@ -1375,14 +1375,17 @@
         "heatmap": "Mapa cieplna",
         "cash": "Gotówka",
         "nextContribution": "Następna wpłata: {amount}, {date}",
+        "interestRate": "{rate} rocznie",
+        "matures": "Koniec {date}",
         "kinds": {
           "stock": "Akcje",
           "etf": "ETF-y",
           "crypto": "Krypto",
           "metal": "Metale szlachetne",
+          "savings": "Oszczędności i lokaty",
           "fund": "Fundusze",
           "retirement": "Emerytura",
-          "bond": "Obligacje i lokaty",
+          "bond": "Obligacje",
           "property": "Nieruchomości",
           "other": "Inne"
         }

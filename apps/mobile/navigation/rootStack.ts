@@ -110,7 +110,15 @@ export type RootStackParamList = {
     free?: boolean;
   };
   /** Record a dividend, interest or rent, or correct one (`entryId`). */
-  InvestmentPayout: { holdingId: string; entryId?: string };
+  InvestmentPayout: {
+    holdingId: string;
+    entryId?: string;
+    due?: { date: string; amount: number };
+  };
+  /** Set how an investment earns interest by itself. */
+  InvestmentInterest: { holdingId: string };
+  /** Record the rate it earns from a day on, or correct one (`entryId`). */
+  InvestmentRate: { holdingId: string; entryId?: string };
   /** Record a split, or correct one (`entryId`). */
   InvestmentContribution: { holdingId: string };
   InvestmentSplit: { holdingId: string; entryId?: string };

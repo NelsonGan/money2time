@@ -382,6 +382,12 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                     {/* Units and a public price tell the worth that is hidden. */}
                     {holding.unit === "value" || hidden ? kind : `${units(position.quantity, holding)} × ${unitPrice(position.price, holding.currency)}`}
                   </p>
+                  {holding.interest ? (
+                    <p className="text-[12px] text-foreground-soft">
+                      {t("interestRate", { rate: f.rate(holding.interest.rate) })}
+                      {holding.interest.maturesOn ? ` · ${t("matures", { date: f.day(holding.interest.maturesOn, "short") })}` : null}
+                    </p>
+                  ) : null}
                   {holding.contribution ? (
                     <p className="text-[12px] text-foreground-soft">
                       {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(model.today)), "short") })}

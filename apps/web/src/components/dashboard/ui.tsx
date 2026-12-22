@@ -360,6 +360,7 @@ const INVESTMENT_KIND_ICONS: Record<string, string> = {
   etf: "investment-chart",
   crypto: "crypto-coin",
   metal: "coins",
+  savings: "piggy-bank",
   fund: "savings-jar",
   retirement: "retirement",
   bond: "bonds",

@@ -53,7 +53,8 @@ export function HistoryRow({
   /** That gain, or a price's change since the one before it, as a share. */
   ratio?: number | null;
   first: boolean;
-  onPress: () => void;
+  /** Left out for a line that only tells. */
+  onPress?: () => void;
 }) {
   const themeColors = useThemeColors();
   // Under a tenth of a percent there is no change to show.
@@ -61,7 +62,8 @@ export function HistoryRow({
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
       className={cn(
         'flex-row items-center gap-3 px-4 py-3.5 active:bg-secondary/40',
         !first && 'border-t border-border/30',

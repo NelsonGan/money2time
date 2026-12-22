@@ -1375,14 +1375,17 @@
         "heatmap": "Heatmap",
         "cash": "Cash",
         "nextContribution": "Next contribution: {amount}, {date}",
+        "interestRate": "{rate} a year",
+        "matures": "Matures {date}",
         "kinds": {
           "stock": "Stocks",
           "etf": "ETFs",
           "crypto": "Crypto",
           "metal": "Precious metals",
+          "savings": "Savings & deposits",
           "fund": "Funds",
           "retirement": "Retirement",
-          "bond": "Bonds & deposits",
+          "bond": "Bonds",
           "property": "Property",
           "other": "Other"
         }
