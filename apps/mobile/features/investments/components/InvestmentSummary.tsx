@@ -4,13 +4,14 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
-import { GainPill } from '~/features/investments/components/GainPill';
 import { PricesRow } from '~/features/investments/components/PricesRow';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { formatGain } from '~/features/investments/lib/investmentFormat';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { cn } from '~/utils';
 
 const MASKED = '••••';
 
@@ -56,11 +57,16 @@ export function InvestmentSummary({
         </Text>
         {/* Hidden balances hide whether they are up or down, too. */}
         {hideBalances || (gain === 0 && gainRatio === null) ? null : (
-          <View className="mt-2.5 flex-row flex-wrap items-center gap-x-3 gap-y-1.5">
-            <GainPill amount={money(gain, true)} ratio={gainRatio} />
-            <Text variant="caption" tone="muted">
-              {I18n.t('investments.invested')} {money(invested)}
-            </Text>
+          <View className="mt-4 flex-row border-t border-border/40 pt-4">
+            <Figure label={String(I18n.t('investments.invested'))} value={money(invested)} />
+            <View className="mx-4 w-px bg-border/40" />
+            <Figure
+              label={String(I18n.t('investments.gain'))}
+              value={formatGain(money(gain, true), gainRatio)}
+              tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
+              // It has the percent to fit too.
+              className="flex-[1.35]"
+            />
           </View>
         )}
         {slices.length > 0 ? (
@@ -70,6 +76,36 @@ export function InvestmentSummary({
         ) : null}
       </Pressable>
       <PricesRow overview={overview} onUpdatePrices={onUpdatePrices} />
+    </View>
+  );
+}
+
+/** One of the two figures the total is made of; a long one shrinks to its half. */
+function Figure({
+  label,
+  value,
+  tone,
+  className,
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+  className?: string;
+}) {
+  return (
+    <View className={cn('min-w-0 flex-1', className)}>
+      <Text variant="caption" tone="muted" numberOfLines={1}>
+        {label}
+      </Text>
+      <Text
+        variant="bodyStrong"
+        className={cn('mt-0.5', tone)}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
