@@ -2335,6 +2335,8 @@ const ms = {
       text_light: 'Teks cerah',
       text_dark: 'Teks gelap',
       save: 'Simpan reka bentuk',
+      suggested: 'Untuk {{name}}',
+      genre_issuer: 'Bank & e-dompet',
       genre_mascot: 'Maskot',
       genre_minimal: 'Minimal',
       genre_gradient: 'Gradien',

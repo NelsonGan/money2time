@@ -1826,6 +1826,8 @@
         "loanDue": "Kwota do zapłaty",
         "paidNote": "Zapłacono: {name}",
         "paymentNotePlaceholder": "Notatka płatności",
+        "cardDesignSuggested": "Dla {name}",
+        "genre_issuer": "Banki i portfele",
         "genre_mascot": "Maskotka",
         "genre_minimal": "Minimalizm",
         "genre_gradient": "Gradient",

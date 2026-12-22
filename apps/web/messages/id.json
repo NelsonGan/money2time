@@ -1826,6 +1826,8 @@
         "loanDue": "Jumlah tagihan",
         "paidNote": "Dibayar: {name}",
         "paymentNotePlaceholder": "Catatan pembayaran",
+        "cardDesignSuggested": "Untuk {name}",
+        "genre_issuer": "Bank & dompet digital",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalis",
         "genre_gradient": "Gradasi",

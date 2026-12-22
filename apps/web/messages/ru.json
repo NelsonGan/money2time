@@ -1826,6 +1826,8 @@
         "loanDue": "Сумма к оплате",
         "paidNote": "Оплачено: {name}",
         "paymentNotePlaceholder": "Заметка к оплате",
+        "cardDesignSuggested": "Для {name}",
+        "genre_issuer": "Банки и кошельки",
         "genre_mascot": "Маскот",
         "genre_minimal": "Минимализм",
         "genre_gradient": "Градиент",

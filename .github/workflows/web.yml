@@ -23,12 +23,13 @@ on:
       - 'pnpm-workspace.yaml'
       - '.github/workflows/web.yml'
       - '.github/actions/node-deps/**'
-      # The dashboard bundles the app's tax rules and its receipt-list
-      # reader, so a change to them redeploys it.
+      # The dashboard bundles tax rules, receipt parsing and issuer artwork metadata.
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
       - 'apps/mobile/utils/receiptList.ts'
+      - 'apps/mobile/constants/issuerCards.ts'
+      - 'apps/mobile/constants/issuerStyles.generated.ts'
   pull_request:
     paths:
       - 'apps/web/**'
@@ -48,6 +49,8 @@ on:
       - 'apps/mobile/lib/i18n/locales/**'
       # How a backup row lists its receipts (`src/lib/backup/receipts.ts`).
       - 'apps/mobile/utils/receiptList.ts'
+      - 'apps/mobile/constants/issuerCards.ts'
+      - 'apps/mobile/constants/issuerStyles.generated.ts'
   workflow_dispatch:
 
 # A newer push to a pull request replaces its older run. Production deploys
@@ -96,6 +99,8 @@ jobs:
             /apps/mobile/features/taxRelief/
             /apps/mobile/lib/i18n/locales/
             /apps/mobile/utils/receiptList.ts
+            /apps/mobile/constants/issuerCards.ts
+            /apps/mobile/constants/issuerStyles.generated.ts
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps

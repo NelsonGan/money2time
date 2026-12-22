@@ -5,6 +5,7 @@ import { useId, useMemo, useState, type FormEvent } from "react";
 
 import { ACCOUNT_LOGOS } from "@/lib/backup/assets.generated";
 import { CARD_DESIGN_GENRES, CARD_DESIGNS } from "@/lib/backup/card-designs.generated";
+import { cardsForLogo, getIssuerCard, type IssuerCard } from "@/lib/backup/issuer-cards";
 import { ACCOUNT_LOGO_COUNTRIES, ACCOUNT_LOGO_NAMES } from "@/lib/backup/logo-names.generated";
 import type { Account, AccountGroup } from "@/lib/backup/model";
 import type { AccountFields } from "@/lib/cloud/edits";
@@ -312,7 +313,12 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
   const flowIsIncome = prompt?.kind === "balance" ? (account?.liability ? prompt.delta < 0 : prompt.delta >= 0) : true;
   const logoLabel = logoName(draft.logoId);
   const design = draft.cardDesign ? DESIGN_BY_ID.get(draft.cardDesign) : undefined;
-  const designLabel = !draft.cardDesign ? t("cardDesignPlain") : design ? t(`genre_${design.genre}`) : draft.cardDesign.startsWith("custom:") ? t("cardDesignUploads") : t("cardDesignPlain");
+  const issuer = draft.cardDesign ? getIssuerCard(draft.cardDesign) : undefined;
+  const designLabel = issuer
+    ? logoName(issuer.logoId)
+    : design
+      ? t(`genre_${design.genre}`)
+      : draft.cardDesign?.startsWith("custom:") ? t("cardDesignUploads") : t("cardDesignPlain");
   const typeLabel = (type: string) => (type === "debit" ? t("typeDebit") : type === "credit" ? t("typeCredit") : tc.has(`accountTypes.${type}`) ? tc(`accountTypes.${type}`) : type);
 
   if (ownEditor && account?.type === "loan") return <LoanEditor account={account} onClose={onClose} />;
@@ -537,7 +543,7 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
       </form>
 
       {logoPicker ? <AccountLogoPickerSheet value={draft.logoId} onChange={(logoId) => set({ logoId })} onClose={() => setLogoPicker(false)} /> : null}
-      {designPicker ? <CardDesignPickerSheet value={draft.cardDesign} onChange={(cardDesign) => set({ cardDesign })} onClose={() => setDesignPicker(false)} /> : null}
+      {designPicker ? <CardDesignPickerSheet logoId={draft.logoId} value={draft.cardDesign} onChange={(cardDesign) => set({ cardDesign })} onClose={() => setDesignPicker(false)} /> : null}
     </Sheet>
   );
 }
@@ -552,8 +558,8 @@ function TypeIcon({ type }: { type: string }) {
 const ACCOUNT_CATALOG = logoCatalog(ACCOUNT_LOGOS, ACCOUNT_LOGO_NAMES);
 const DEFAULT_COUNTRY = "united-states";
 
-/** The app's logo library: browse by country, or search every bank and wallet. */
-export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: string | null; onChange: (logoId: string | null) => void; onClose: () => void }) {
+/** Share country selection and worldwide search between logos and card artwork. */
+function useLogoBrowser(value: string | null) {
   const t = useTranslations("dashboard.edit.account");
   const tr = useTranslations("dashboard.edit.rule");
   const f = useFormat();
@@ -571,6 +577,36 @@ export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: st
         : ACCOUNT_CATALOG.filter((entry) => entry.country === country).sort((a, b) => a.name.localeCompare(b.name, f.locale)),
     [query, country, f.locale],
   );
+  const filters = (
+    <div className="mb-4 flex flex-wrap gap-2">
+      <label className="flex h-11 min-w-[200px] flex-1 items-center gap-2 rounded-2xl border border-border bg-background-subtle/60 px-3.5 focus-within:border-primary focus-within:bg-card">
+        <ClayImg name="ui/search" size={18} />
+        <span className="sr-only">{t("logoSearch")}</span>
+        <input
+          data-autofocus
+          type="search"
+          value={query}
+          placeholder={t("logoSearch")}
+          onChange={(event) => setQuery(event.target.value)}
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground-muted"
+        />
+      </label>
+      <Select aria-label={t("logoCountry")} value={country} disabled={Boolean(query.trim())} onChange={(event) => setCountry(event.target.value)} className="w-[200px]">
+        {countries.map((item) => (
+          <option key={item.slug} value={item.slug}>
+            {item.label}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+  return { logos, filters, countries };
+}
+
+/** The app's logo library: browse by country, or search every bank and wallet. */
+export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: string | null; onChange: (logoId: string | null) => void; onClose: () => void }) {
+  const t = useTranslations("dashboard.edit.account");
+  const { logos, filters } = useLogoBrowser(value);
   const pick = (logoId: string | null) => {
     onChange(logoId);
     onClose();
@@ -590,27 +626,7 @@ export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: st
       }
     >
       <p className="-mt-2 mb-3 text-[13px] text-foreground-soft">{t("logoChooseSubtitle")}</p>
-      <div className="mb-4 flex flex-wrap gap-2">
-        <label className="flex h-11 min-w-[200px] flex-1 items-center gap-2 rounded-2xl border border-border bg-background-subtle/60 px-3.5 focus-within:border-primary focus-within:bg-card">
-          <ClayImg name="ui/search" size={18} />
-          <span className="sr-only">{t("logoSearch")}</span>
-          <input
-            data-autofocus
-            type="search"
-            value={query}
-            placeholder={t("logoSearch")}
-            onChange={(event) => setQuery(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground-muted"
-          />
-        </label>
-        <Select aria-label={t("logoCountry")} value={country} disabled={Boolean(query.trim())} onChange={(event) => setCountry(event.target.value)} className="w-[200px]">
-          {countries.map((item) => (
-            <option key={item.slug} value={item.slug}>
-              {item.label}
-            </option>
-          ))}
-        </Select>
-      </div>
+      {filters}
       {logos.length ? (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {logos.map(({ id, name }) => {
@@ -743,6 +759,13 @@ function GroupForm({ group, onClose }: { group: AccountGroup | null; onClose: ()
 function CardThumb({ id, width }: { id: string | null; width: number }) {
   const design = id ? DESIGN_BY_ID.get(id) : undefined;
   const height = Math.round(width / 1.6);
+  const issuer = id ? getIssuerCard(id) : undefined;
+  if (issuer) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- shared relief over the issuer's colours
+      <img src={`/dashboard-assets/card-motifs/${issuer.motif}.webp`} alt="" width={width} height={height} loading="lazy" draggable={false} className="shrink-0 rounded-[6px] object-cover" style={{ width, height, background: `linear-gradient(to right, ${issuer.colors.join(",")})` }} />
+    );
+  }
   return design ? (
     // eslint-disable-next-line @next/next/no-img-element -- small static artwork
     <img src={`/dashboard-assets/card-designs/${design.id}.webp`} alt="" width={width} height={height} draggable={false} className="shrink-0 rounded-[6px] object-cover" style={{ width, height }} />
@@ -752,9 +775,12 @@ function CardThumb({ id, width }: { id: string | null; width: number }) {
 }
 
 /** The app's card design library: the plain card, then every built-in design by genre. */
-function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | null; onChange: (id: string | null) => void; onClose: () => void }) {
+function CardDesignPickerSheet({ logoId, value, onChange, onClose }: { logoId: string | null; value: string | null; onChange: (id: string | null) => void; onClose: () => void }) {
   const t = useTranslations("dashboard.edit.account");
   const [genre, setGenre] = useState<string>("all");
+  const { logos, filters, countries } = useLogoBrowser(logoId);
+  const suggested = cardsForLogo(logoId);
+  const tabs = ["all", ...(suggested.length ? ["suggested"] : []), "issuer", ...CARD_DESIGN_GENRES];
   const designs = genre === "all" ? CARD_DESIGNS : CARD_DESIGNS.filter((design) => design.genre === genre);
   const pick = (id: string | null) => {
     onChange(id);
@@ -762,6 +788,14 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
   };
   const tile = (active: boolean) =>
     `flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border p-2 text-center transition-colors ${active ? "border-primary/40 bg-primary/15" : "border-transparent bg-background-subtle/70 hover:bg-background-subtle"}`;
+  const issuerTile = (card: IssuerCard) => {
+    const label = t("cardDesignTemplate", { genre: logoName(card.logoId) ?? t("genre_issuer"), number: card.number });
+    return (
+      <button key={card.id} type="button" aria-pressed={card.id === value} aria-label={label} title={label} onClick={() => pick(card.id)} className={tile(card.id === value)}>
+        <CardThumb id={card.id} width={140} />
+      </button>
+    );
+  };
   return (
     <Sheet
       wide
@@ -776,7 +810,7 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
       }
     >
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
-        {["all", ...CARD_DESIGN_GENRES].map((item) => (
+        {tabs.map((item) => (
           <button
             key={item}
             type="button"
@@ -786,11 +820,29 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
               genre === item ? "border-primary/50 bg-primary/15 text-primary-dark" : "border-border bg-card text-foreground-soft hover:text-foreground"
             }`}
           >
-            {item === "all" ? t("cardDesignAll") : t(`genre_${item}`)}
+            {item === "all" ? t("cardDesignAll") : item === "suggested" ? (
+              <><span aria-hidden="true">✧ </span>{t("cardDesignSuggested", { name: logoName(logoId) ?? "" })}</>
+            ) : t(`genre_${item}`)}
           </button>
         ))}
       </div>
+      {genre === "issuer" ? (
+        <>
+          {filters}
+          {logos.length === 0 ? <p className="py-6 text-center text-[13px] text-foreground-muted">{t("logoNoResults")}</p> : null}
+          {logos.map(({ id, name, country }) => (
+            <section key={id} className="mb-4">
+              <h3 className="mb-1 flex items-center gap-2 text-[13px] font-bold text-foreground-soft">
+                <AccountLogo logoId={id} name={name} size={20} />
+                {name} · {countries.find((entry) => entry.slug === country)?.label}
+              </h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{cardsForLogo(id).map(issuerTile)}</div>
+            </section>
+          ))}
+        </>
+      ) : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {genre === "suggested" ? suggested.map(issuerTile) : null}
         {genre === "all" ? (
           <button type="button" aria-pressed={!value} onClick={() => pick(null)} className={tile(!value)}>
             <CardThumb id={null} width={140} />

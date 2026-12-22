@@ -1826,6 +1826,8 @@
         "loanDue": "Importo dovuto",
         "paidNote": "Pagato: {name}",
         "paymentNotePlaceholder": "Nota pagamento",
+        "cardDesignSuggested": "Per {name}",
+        "genre_issuer": "Banche e portafogli",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimal",
         "genre_gradient": "Sfumatura",

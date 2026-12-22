@@ -2334,6 +2334,8 @@ const tr = {
       text_light: 'Açık yazı',
       text_dark: 'Koyu yazı',
       save: 'Tasarımı kaydet',
+      suggested: '{{name}} için',
+      genre_issuer: 'Bankalar ve cüzdanlar',
       genre_mascot: 'Maskot',
       genre_minimal: 'Minimal',
       genre_gradient: 'Gradyan',

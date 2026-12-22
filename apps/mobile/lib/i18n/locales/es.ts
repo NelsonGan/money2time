@@ -2333,6 +2333,8 @@ const es = {
       text_light: 'Texto claro',
       text_dark: 'Texto oscuro',
       save: 'Guardar diseño',
+      suggested: 'Para {{name}}',
+      genre_issuer: 'Bancos y billeteras',
       genre_mascot: 'Mascota',
       genre_minimal: 'Minimalista',
       genre_gradient: 'Degradado',

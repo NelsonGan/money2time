@@ -20,6 +20,7 @@
  *                                                (constants/itemIcons.generated.ts)
  *   src/lib/backup/logo-names.generated.ts    <- the names and countries of the account and
  *                                                subscription logos (constants/*Logos.generated.ts)
+ *   public/dashboard-assets/card-motifs/     <- assets/card-motifs/ (layered over issuer colours)
  *   public/dashboard-assets/card-designs/<genre>/<name>.webp
  *                                             <- assets/card-designs/<genre>/<name>.webp
  *   src/lib/backup/card-designs.generated.ts  <- the built-in card designs, their genres in the
@@ -286,6 +287,13 @@ ${kept.map((entry) => `  ${JSON.stringify(entry)},`).join("\n")}
  * CARD_DESIGN_GENRES order. Uploaded designs stay in the app.
  */
 async function cardDesigns(app) {
+  const motifs = join(app, "assets/card-motifs");
+  const motifDir = join(ROOT, "public/dashboard-assets/card-motifs");
+  rmSync(motifDir, { recursive: true, force: true });
+  mkdirSync(motifDir, { recursive: true });
+  for (const file of readdirSync(motifs).filter((name) => name.endsWith(".webp"))) {
+    await sharp(join(motifs, file)).resize(320, 200).webp({ quality: 80, alphaQuality: 75, effort: 6 }).toFile(join(motifDir, file));
+  }
   const sourceDir = join(app, "assets/card-designs");
   const outDir = join(ROOT, "public/dashboard-assets/card-designs");
   const genresSource = readFileSync(join(app, "constants/cardDesigns.ts"), "utf8");

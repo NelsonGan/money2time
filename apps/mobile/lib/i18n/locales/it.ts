@@ -2327,6 +2327,8 @@ const it = {
       text_light: 'Testo chiaro',
       text_dark: 'Testo scuro',
       save: 'Salva design',
+      suggested: 'Per {{name}}',
+      genre_issuer: 'Banche e portafogli',
       genre_mascot: 'Mascotte',
       genre_minimal: 'Minimal',
       genre_gradient: 'Sfumatura',

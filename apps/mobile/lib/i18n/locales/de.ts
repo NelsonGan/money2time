@@ -2352,6 +2352,8 @@ const de = {
       text_light: 'Heller Text',
       text_dark: 'Dunkler Text',
       save: 'Design speichern',
+      suggested: 'Für {{name}}',
+      genre_issuer: 'Banken & Wallets',
       genre_mascot: 'Maskottchen',
       genre_minimal: 'Minimalistisch',
       genre_gradient: 'Verlauf',

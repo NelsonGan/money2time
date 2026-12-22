@@ -2328,6 +2328,8 @@ const uk = {
       text_light: 'Світлий текст',
       text_dark: 'Темний текст',
       save: 'Зберегти дизайн',
+      suggested: 'Для {{name}}',
+      genre_issuer: 'Банки й гаманці',
       genre_mascot: 'Маскот',
       genre_minimal: 'Мінімалізм',
       genre_gradient: 'Градієнт',

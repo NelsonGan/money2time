@@ -1826,6 +1826,8 @@
         "loanDue": "Сума до сплати",
         "paidNote": "Сплачено: {name}",
         "paymentNotePlaceholder": "Нотатка до оплати",
+        "cardDesignSuggested": "Для {name}",
+        "genre_issuer": "Банки й гаманці",
         "genre_mascot": "Маскот",
         "genre_minimal": "Мінімалізм",
         "genre_gradient": "Градієнт",

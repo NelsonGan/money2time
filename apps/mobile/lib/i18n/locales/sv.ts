@@ -2324,6 +2324,8 @@ const sv = {
       text_light: 'Ljus text',
       text_dark: 'Mörk text',
       save: 'Spara design',
+      suggested: 'För {{name}}',
+      genre_issuer: 'Banker och plånböcker',
       genre_mascot: 'Maskot',
       genre_minimal: 'Minimalistiskt',
       genre_gradient: 'Gradient',

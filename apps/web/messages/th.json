@@ -1826,6 +1826,8 @@
         "loanDue": "ยอดที่ต้องชำระ",
         "paidNote": "จ่ายแล้ว: {name}",
         "paymentNotePlaceholder": "หมายเหตุการชำระ",
+        "cardDesignSuggested": "สำหรับ {name}",
+        "genre_issuer": "ธนาคารและกระเป๋าเงิน",
         "genre_mascot": "มาสคอต",
         "genre_minimal": "มินิมอล",
         "genre_gradient": "ไล่สี",

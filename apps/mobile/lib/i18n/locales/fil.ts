@@ -2351,6 +2351,8 @@ const fil = {
       text_light: 'Maliwanag na text',
       text_dark: 'Madilim na text',
       save: 'I-save ang disenyo',
+      suggested: 'Para sa {{name}}',
+      genre_issuer: 'Mga bangko at e-wallet',
       genre_mascot: 'Mascot',
       genre_minimal: 'Minimal',
       genre_gradient: 'Gradient',

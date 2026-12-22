@@ -1,6 +1,7 @@
 import type { ImageRequireSource } from 'react-native';
 
-import { CARD_DESIGN_TEMPLATES } from './cardDesigns.generated';
+import { CARD_DESIGN_TEMPLATES, CARD_MOTIFS } from './cardDesigns.generated';
+import { getIssuerCard, type IssuerCard } from './issuerCards';
 
 /**
  * Artwork behind an account's card on the Accounts screen.
@@ -72,9 +73,9 @@ export const CUSTOM_CARD_DESIGN_SCRIM: Record<CardTextTone, number> = {
 
 const TEMPLATE_BY_ID = new Map(CARD_DESIGN_TEMPLATES.map((template) => [template.id, template]));
 
-export function getCardDesignTemplate(id?: string | null): CardDesignTemplate | null {
+export function getCardDesignTemplate(id?: string | null): CardDesignTemplate | IssuerCard | null {
   if (!id) return null;
-  return TEMPLATE_BY_ID.get(id) ?? null;
+  return TEMPLATE_BY_ID.get(id) ?? getIssuerCard(id) ?? null;
 }
 
 export function templatesForGenre(genre: CardDesignGenre): CardDesignTemplate[] {
@@ -104,6 +105,7 @@ export type CardDesignSource = ImageRequireSource | { uri: string };
 
 export interface CardDesignAppearance {
   source: CardDesignSource;
+  colors?: [string, string];
   textTone: CardTextTone;
   scrim: number;
 }
@@ -126,5 +128,9 @@ export function resolveCardDesignAppearance(
   }
   const template = getCardDesignTemplate(value);
   if (!template) return null;
+  if (template.genre === 'issuer') {
+    const { motif, colors, textTone, scrim } = template;
+    return { source: CARD_MOTIFS[motif], colors, textTone, scrim };
+  }
   return { source: template.source, textTone: template.textTone, scrim: template.scrim };
 }

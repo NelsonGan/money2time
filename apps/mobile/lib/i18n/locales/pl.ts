@@ -2332,6 +2332,8 @@ const pl = {
       text_light: 'Jasny tekst',
       text_dark: 'Ciemny tekst',
       save: 'Zapisz wzór',
+      suggested: 'Dla {{name}}',
+      genre_issuer: 'Banki i portfele',
       genre_mascot: 'Maskotka',
       genre_minimal: 'Minimalizm',
       genre_gradient: 'Gradient',

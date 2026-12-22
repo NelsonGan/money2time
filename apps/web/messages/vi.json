@@ -1826,6 +1826,8 @@
         "loanDue": "Số tiền phải trả",
         "paidNote": "Đã trả: {name}",
         "paymentNotePlaceholder": "Ghi chú thanh toán",
+        "cardDesignSuggested": "Dành cho {name}",
+        "genre_issuer": "Ngân hàng và ví",
         "genre_mascot": "Linh vật",
         "genre_minimal": "Tối giản",
         "genre_gradient": "Chuyển màu",

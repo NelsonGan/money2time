@@ -1826,6 +1826,8 @@
         "loanDue": "支払額",
         "paidNote": "支払い: {name}",
         "paymentNotePlaceholder": "支払いメモ",
+        "cardDesignSuggested": "{name} 向け",
+        "genre_issuer": "銀行・ウォレット",
         "genre_mascot": "マスコット",
         "genre_minimal": "ミニマル",
         "genre_gradient": "グラデーション",

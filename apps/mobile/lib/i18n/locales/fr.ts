@@ -2344,6 +2344,8 @@ const fr = {
       text_light: 'Texte clair',
       text_dark: 'Texte foncé',
       save: 'Enregistrer le design',
+      suggested: 'Pour {{name}}',
+      genre_issuer: 'Banques et portefeuilles',
       genre_mascot: 'Mascotte',
       genre_minimal: 'Minimaliste',
       genre_gradient: 'Dégradé',

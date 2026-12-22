@@ -2291,6 +2291,8 @@ const th = {
       text_light: 'ตัวอักษรสีอ่อน',
       text_dark: 'ตัวอักษรสีเข้ม',
       save: 'บันทึกดีไซน์',
+      suggested: 'สำหรับ {{name}}',
+      genre_issuer: 'ธนาคารและกระเป๋าเงิน',
       genre_mascot: 'มาสคอต',
       genre_minimal: 'มินิมอล',
       genre_gradient: 'ไล่สี',

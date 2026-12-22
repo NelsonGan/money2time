@@ -2289,6 +2289,8 @@ const en = {
       text_light: 'Light text',
       text_dark: 'Dark text',
       save: 'Save design',
+      suggested: 'For {{name}}',
+      genre_issuer: 'Banks & wallets',
       genre_mascot: 'Mascot',
       genre_minimal: 'Minimal',
       genre_gradient: 'Gradient',

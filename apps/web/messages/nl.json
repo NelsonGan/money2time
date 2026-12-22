@@ -1826,6 +1826,8 @@
         "loanDue": "Te betalen bedrag",
         "paidNote": "Betaald: {name}",
         "paymentNotePlaceholder": "Betalingsnotitie",
+        "cardDesignSuggested": "Voor {name}",
+        "genre_issuer": "Banken en wallets",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimalistisch",
         "genre_gradient": "Kleurverloop",

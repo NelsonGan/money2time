@@ -2329,6 +2329,8 @@ const ru = {
       text_light: 'Светлый текст',
       text_dark: 'Тёмный текст',
       save: 'Сохранить дизайн',
+      suggested: 'Для {{name}}',
+      genre_issuer: 'Банки и кошельки',
       genre_mascot: 'Маскот',
       genre_minimal: 'Минимализм',
       genre_gradient: 'Градиент',

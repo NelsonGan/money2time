@@ -1826,6 +1826,8 @@
         "loanDue": "Halagang babayaran",
         "paidNote": "Bayad: {name}",
         "paymentNotePlaceholder": "Note ng bayad",
+        "cardDesignSuggested": "Para sa {name}",
+        "genre_issuer": "Mga bangko at e-wallet",
         "genre_mascot": "Mascot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradient",
