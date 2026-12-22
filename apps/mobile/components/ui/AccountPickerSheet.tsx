@@ -24,13 +24,27 @@ interface AccountPickerSheetBaseProps {
   accounts: Account[];
   accountGroups: AccountGroup[];
   disabledId?: string | null;
+  /** Defaults to "Accounts". */
+  title?: string;
+  /** Lists an investment on its own too, for a caller that has already left out those it cannot use. */
+  includeSolo?: boolean;
   /** Render as an absolute-fill View instead of a native Modal (for use inside another modal). */
   overlay?: boolean;
 }
 
+/** Something to pick that is not an account, such as "Not tracked". */
+export interface AccountPickerChoice {
+  value: string;
+  label: string;
+  icon: React.ReactNode;
+}
+
 interface AccountPickerSheetSingleProps extends AccountPickerSheetBaseProps {
   selectedAccountId: string | null;
+  /** Given a choice's `value` when one of `choices` is picked. */
   onSelect: (accountId: string) => void;
+  /** Shown above the accounts. */
+  choices?: AccountPickerChoice[];
   selectedIds?: never;
   onToggleSelect?: never;
 }
@@ -42,9 +56,13 @@ interface AccountPickerSheetMultiProps extends AccountPickerSheetBaseProps {
   onClear?: () => void;
   selectedAccountId?: never;
   onSelect?: never;
+  choices?: never;
 }
 
 export type AccountPickerSheetProps = AccountPickerSheetSingleProps | AccountPickerSheetMultiProps;
+
+/** Size of the icon in each tile, for a caller drawing its own `choices`. */
+export const ACCOUNT_PICKER_ICON_SIZE = 28;
 
 const styles = StyleSheet.create({
   backdrop: {
@@ -97,7 +115,66 @@ function useAccountBalanceLabel(enabled: boolean) {
   );
 }
 
+interface PickerTileProps {
+  icon: React.ReactNode;
+  label: string;
+  labelLines?: number;
+  isSelected: boolean;
+  isDisabled?: boolean;
+  onPress: () => void;
+  /** Lines under the label. */
+  children?: React.ReactNode;
+}
+
+function PickerTile({
+  icon,
+  label,
+  labelLines = 1,
+  isSelected,
+  isDisabled = false,
+  onPress,
+  children,
+}: PickerTileProps) {
+  const themeColors = useThemeColors();
+  return (
+    <View className="w-1/2 px-1 mb-2">
+      <Pressable
+        onPress={onPress}
+        disabled={isDisabled}
+        style={({ pressed }) => ({
+          opacity: isDisabled ? 0.45 : pressed ? 0.6 : 1,
+        })}
+        className={cn(
+          'rounded-2xl px-3 py-3 flex-row items-center gap-2',
+          isSelected
+            ? 'bg-primary/15 border border-primary/30'
+            : isDisabled
+              ? 'bg-secondary/20 border border-transparent'
+              : 'bg-secondary/40 border border-transparent',
+        )}
+      >
+        {icon}
+        <View className="flex-1">
+          <Text
+            variant="body"
+            numberOfLines={labelLines}
+            className={cn(
+              isSelected && 'text-primary font-medium',
+              isDisabled && !isSelected && 'text-muted-foreground',
+            )}
+          >
+            {label}
+          </Text>
+          {children}
+        </View>
+        {isSelected ? <Check size={14} color={themeColors.primary} /> : null}
+      </Pressable>
+    </View>
+  );
+}
+
 interface AccountPickerSectionsProps {
+  choices?: AccountPickerChoice[];
   sections: { key: string; label: string; accounts: Account[] }[];
   showBalances: boolean;
   /** Space below the last row, so it can scroll clear of the home indicator. */
@@ -108,6 +185,7 @@ interface AccountPickerSectionsProps {
 }
 
 function AccountPickerSections({
+  choices,
   sections,
   showBalances,
   bottomInset,
@@ -115,7 +193,6 @@ function AccountPickerSections({
   isAccountSelected,
   onPressAccount,
 }: AccountPickerSectionsProps) {
-  const themeColors = useThemeColors();
   const balanceLabel = useAccountBalanceLabel(showBalances);
 
   return (
@@ -124,8 +201,22 @@ function AccountPickerSections({
       contentContainerStyle={{ paddingBottom: bottomInset }}
       showsVerticalScrollIndicator={false}
     >
+      {choices?.length ? (
+        <View className="flex-row flex-wrap -mx-1">
+          {choices.map((choice) => (
+            <PickerTile
+              key={choice.value}
+              icon={choice.icon}
+              label={choice.label}
+              labelLines={2}
+              isSelected={isAccountSelected(choice.value)}
+              onPress={() => onPressAccount(choice.value)}
+            />
+          ))}
+        </View>
+      ) : null}
       {sections.map((section, sectionIndex) => (
-        <View key={section.key} className={cn(sectionIndex > 0 && 'mt-4')}>
+        <View key={section.key} className={cn((sectionIndex > 0 || !!choices?.length) && 'mt-4')}>
           {section.label ? (
             <Text variant="caption" tone="muted" className="mb-2 px-1 uppercase">
               {section.label}
@@ -133,66 +224,38 @@ function AccountPickerSections({
           ) : null}
           <View className="flex-row flex-wrap -mx-1">
             {section.accounts.map((acct) => {
-              const isSelected = isAccountSelected(acct.id);
-              const isDisabled = disabledId === acct.id;
               const balance = balanceLabel(acct);
               return (
-                <View key={acct.id} className="w-1/2 px-1 mb-2">
-                  <Pressable
-                    onPress={() => {
-                      if (isDisabled) return;
-                      onPressAccount(acct.id);
-                    }}
-                    disabled={isDisabled}
-                    style={({ pressed }) => ({
-                      opacity: isDisabled ? 0.45 : pressed ? 0.6 : 1,
-                    })}
-                    className={cn(
-                      'rounded-2xl px-3 py-3 flex-row items-center gap-2',
-                      isSelected
-                        ? 'bg-primary/15 border border-primary/30'
-                        : isDisabled
-                          ? 'bg-secondary/20 border border-transparent'
-                          : 'bg-secondary/40 border border-transparent',
-                    )}
-                  >
+                <PickerTile
+                  key={acct.id}
+                  icon={
                     <AccountLogo
                       logoId={acct.logoId}
                       type={acct.type}
                       goalEmoji={acct.goalEmoji}
-                      size={28}
+                      size={ACCOUNT_PICKER_ICON_SIZE}
                     />
-                    <View className="flex-1">
-                      <Text
-                        variant="body"
-                        numberOfLines={1}
-                        className={cn(
-                          isSelected && 'text-primary font-medium',
-                          isDisabled && !isSelected && 'text-muted-foreground',
-                        )}
-                      >
-                        {acct.name}
-                      </Text>
-                      {acct.note ? (
-                        <Text variant="caption" tone="muted" numberOfLines={1}>
-                          {acct.note}
-                        </Text>
-                      ) : null}
-                      {balance ? (
-                        <Text
-                          variant="caption"
-                          numberOfLines={1}
-                          className={
-                            balance.negative ? 'text-destructive' : 'text-muted-foreground'
-                          }
-                        >
-                          {balance.text}
-                        </Text>
-                      ) : null}
-                    </View>
-                    {isSelected ? <Check size={14} color={themeColors.primary} /> : null}
-                  </Pressable>
-                </View>
+                  }
+                  label={acct.name}
+                  isSelected={isAccountSelected(acct.id)}
+                  isDisabled={disabledId === acct.id}
+                  onPress={() => onPressAccount(acct.id)}
+                >
+                  {acct.note ? (
+                    <Text variant="caption" tone="muted" numberOfLines={1}>
+                      {acct.note}
+                    </Text>
+                  ) : null}
+                  {balance ? (
+                    <Text
+                      variant="caption"
+                      numberOfLines={1}
+                      className={balance.negative ? 'text-destructive' : 'text-muted-foreground'}
+                    >
+                      {balance.text}
+                    </Text>
+                  ) : null}
+                </PickerTile>
               );
             })}
           </View>
@@ -204,7 +267,17 @@ function AccountPickerSections({
 
 export function AccountPickerSheet(props: AccountPickerSheetProps) {
   const sheetColumnStyle = useSheetColumnStyle();
-  const { visible, onClose, accounts, accountGroups, disabledId, overlay = false } = props;
+  const {
+    visible,
+    onClose,
+    accounts,
+    accountGroups,
+    disabledId,
+    title,
+    choices,
+    includeSolo = false,
+    overlay = false,
+  } = props;
   const isMultiSelect = 'selectedIds' in props && props.selectedIds !== undefined;
   const selectedIdSet = useMemo(
     () => new Set(isMultiSelect ? props.selectedIds : []),
@@ -233,6 +306,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
     }
   };
 
+  const hasChoices = !!choices?.length;
   const sections = useMemo(() => {
     type Section = { key: string; label: string; accounts: Account[] };
     const groupNames = new Set(accountGroups.map((g) => g.name));
@@ -244,7 +318,9 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
       const isSelected = account.id === singleSelectedId || selectedIdSet.has(account.id);
       // An investment on its own takes money through its own Buy or Add money,
       // which says what it bought; a filter still lists it.
-      if (soloInvestments.has(account.id) && !isMultiSelect && !isSelected) continue;
+      if (soloInvestments.has(account.id) && !includeSolo && !isMultiSelect && !isSelected) {
+        continue;
+      }
       if (account.type === 'goal') {
         // Archived goals drop out (a currently selected one stays visible);
         // active goals sit under their own pinned section, never a bank group.
@@ -285,7 +361,13 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
     if (ungrouped && ungrouped.length > 0) {
       out.push({
         key: '__ungrouped__',
-        label: out.length > 0 ? String(I18n.t('common.ungrouped')) : '',
+        label:
+          out.length > 0
+            ? String(I18n.t('common.ungrouped'))
+            : // Tells them apart from the choices above.
+              hasChoices
+              ? String(I18n.t('accounts.title'))
+              : '',
         accounts: ungrouped,
       });
     }
@@ -304,7 +386,16 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
       });
     }
     return out;
-  }, [accounts, accountGroups, investmentHoldings, isMultiSelect, selectedIdSet, singleSelectedId]);
+  }, [
+    accounts,
+    accountGroups,
+    hasChoices,
+    includeSolo,
+    investmentHoldings,
+    isMultiSelect,
+    selectedIdSet,
+    singleSelectedId,
+  ]);
 
   // A hidden overlay renders nothing, so don't build its rows either. Hosts keep
   // the picker mounted and re-render it with their own state (the quick-add
@@ -324,7 +415,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
         <View className="bg-card rounded-t-[28px] flex-1">
           <View className="px-5 pt-5 pb-5 flex-row items-center gap-2">
             <Text variant="subheading" numberOfLines={1} className="shrink">
-              {I18n.t('accounts.title')}
+              {title ?? I18n.t('accounts.title')}
             </Text>
             {/* Hides the balances outright rather than masking them, so the
                 tiles go back to one line. The choice is saved for every
@@ -371,6 +462,7 @@ export function AccountPickerSheet(props: AccountPickerSheetProps) {
             </Pressable>
           </View>
           <AccountPickerSections
+            choices={choices}
             sections={sections}
             showBalances={showBalances}
             bottomInset={Math.max(insets.bottom, 16) + 8}

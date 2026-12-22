@@ -1,22 +1,26 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, CircleSlash, type LucideIcon, Repeat } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { DatePickerModal } from '~/components/datePicker';
 import {
+  ACCOUNT_PICKER_ICON_SIZE,
+  AccountLogo,
+  type AccountPickerChoice,
+  AccountPickerSheet,
   buildCategoryPickerOptions,
   CategoryEmoji,
   CategoryPickerSheet,
-  SelectField,
   Text,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
 import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import type { Account } from '~/types';
+import type { Account, InvestmentHolding } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
@@ -83,6 +87,24 @@ export const REINVESTED = 'reinvested';
 /** Chosen instead of an account: it was never paid out, as EPF credits its dividend. */
 export const KEPT_IN = 'kept_in';
 
+/** Stands where an account's logo does, for a choice that is not an account. */
+function ChoiceIcon({ icon: Icon }: { icon: LucideIcon }) {
+  const themeColors = useThemeColors();
+  return (
+    <View
+      className="items-center justify-center bg-secondary"
+      // The corners AccountLogo gives a logo.
+      style={{
+        width: ACCOUNT_PICKER_ICON_SIZE,
+        height: ACCOUNT_PICKER_ICON_SIZE,
+        borderRadius: Math.round(ACCOUNT_PICKER_ICON_SIZE * 0.22),
+      }}
+    >
+      <Icon size={16} color={themeColors.textMuted} />
+    </View>
+  );
+}
+
 /**
  * Where a purchase was paid from, or a sale paid to: the investment account's
  * own cash, another account, or nowhere the app should touch.
@@ -105,54 +127,111 @@ export function MoneyAccountField({
   onChange: (accountId: string | null) => void;
   /** Offers `REINVESTED` too, through the investment account's cash, kept in this currency. */
   reinvestsIn?: string;
-  /** Offers `KEPT_IN` first, in the investment of this name. */
-  keptIn?: string;
+  /** Offers `KEPT_IN` first, in this investment. */
+  keptIn?: Pick<InvestmentHolding, 'name' | 'logoId' | 'kind'>;
 }) {
-  const { accounts, investmentHoldings, rateTable } = useApp();
-  const options = useMemo(() => {
+  const { accounts, accountGroups, investmentHoldings, rateTable } = useApp();
+  const themeColors = useThemeColors();
+  const [open, setOpen] = useState(false);
+  const choices = useMemo(() => {
+    const list: AccountPickerChoice[] = [];
+    if (keptIn) {
+      list.push({
+        value: KEPT_IN,
+        label: String(I18n.t('investments.kept_in', { name: keptIn.name })),
+        icon: (
+          <InvestmentLogo
+            logoId={keptIn.logoId}
+            kind={keptIn.kind}
+            size={ACCOUNT_PICKER_ICON_SIZE}
+          />
+        ),
+      });
+    }
+    list.push({
+      value: NOT_TRACKED,
+      label: String(I18n.t('investments.not_tracked')),
+      icon: <ChoiceIcon icon={CircleSlash} />,
+    });
+    if (reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null) {
+      list.push({
+        value: REINVESTED,
+        label: String(I18n.t('investments.reinvested')),
+        icon: <ChoiceIcon icon={Repeat} />,
+      });
+    }
+    return list;
+  }, [currency, keptIn, rateTable, reinvestsIn]);
+  const payable = useMemo(() => {
     const solo = soloAccountIds(investmentHoldings);
     const pays = (other: Account) => resolveRate(currency, other.currency, rateTable) !== null;
     const own = account && (pays(account) || value === account.id) ? account : null;
     return [
-      ...(keptIn
-        ? [{ value: KEPT_IN, label: String(I18n.t('investments.kept_in', { name: keptIn })) }]
-        : []),
-      { value: NOT_TRACKED, label: String(I18n.t('investments.not_tracked')) },
-      ...(reinvestsIn && resolveRate(currency, reinvestsIn, rateTable) !== null
-        ? [{ value: REINVESTED, label: String(I18n.t('investments.reinvested')) }]
-        : []),
       ...(own
-        ? [
-            {
-              value: own.id,
-              label: String(I18n.t('investments.account_cash', { name: own.name })),
-            },
-          ]
+        ? [{ ...own, name: String(I18n.t('investments.account_cash', { name: own.name })) }]
         : []),
-      ...accounts
-        .filter(
-          (other) =>
-            other.id !== account?.id &&
-            // An investment on its own has no cash to pay with.
-            !solo.has(other.id) &&
-            // The one already picked stays, even archived since.
-            (other.id === value ||
-              ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&
-                !isAccountArchived(other) &&
-                pays(other))),
-        )
-        .map((other) => ({ value: other.id, label: other.name })),
+      ...accounts.filter(
+        (other) =>
+          other.id !== account?.id &&
+          // An investment on its own has no cash to pay with.
+          !solo.has(other.id) &&
+          // The one already picked stays, even archived since.
+          (other.id === value ||
+            ((other.type === 'debit' || other.type === 'goal' || other.type === 'investment') &&
+              !isAccountArchived(other) &&
+              pays(other))),
+      ),
     ];
-  }, [account, accounts, currency, investmentHoldings, keptIn, rateTable, reinvestsIn, value]);
+  }, [account, accounts, currency, investmentHoldings, rateTable, value]);
+  const label = String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'));
+  const selected = value ?? NOT_TRACKED;
+  const choice = choices.find((item) => item.value === selected);
+  const picked = payable.find(({ id }) => id === selected);
+  const shown = choice?.label ?? picked?.name ?? String(I18n.t('ui.select.placeholder'));
   return (
-    <SelectField
-      label={String(I18n.t(type === 'buy' ? 'investments.paid_from' : 'investments.paid_to'))}
-      value={value ?? NOT_TRACKED}
-      onChange={(next) => onChange(next === NOT_TRACKED ? null : next)}
-      options={options}
-      optionsLayout="list"
-      listItemAlignment="center"
-    />
+    <View>
+      <Text variant="label" tone="muted" className="mb-2.5 px-1">
+        {label}
+      </Text>
+      <Pressable
+        onPress={() => {
+          void triggerHaptic('selection');
+          setOpen(true);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${shown}`}
+        className="h-[54px] flex-row items-center gap-3 rounded-[22px] border border-border/30 bg-card px-4"
+      >
+        {choice?.icon ??
+          (picked ? (
+            <AccountLogo
+              logoId={picked.logoId}
+              type={picked.type}
+              goalEmoji={picked.goalEmoji}
+              size={ACCOUNT_PICKER_ICON_SIZE}
+            />
+          ) : null)}
+        <Text variant="body" numberOfLines={1} className="flex-1">
+          {shown}
+        </Text>
+        <ChevronRight size={16} color={themeColors.textMuted} />
+      </Pressable>
+      <AccountPickerSheet
+        title={label}
+        visible={open}
+        onClose={() => setOpen(false)}
+        choices={choices}
+        accounts={payable}
+        accountGroups={accountGroups}
+        // The investment account's own cash can pay even when it stands alone.
+        includeSolo
+        selectedAccountId={selected}
+        onSelect={(next) => {
+          onChange(next === NOT_TRACKED ? null : next);
+          setOpen(false);
+        }}
+      />
+    </View>
   );
 }
 
