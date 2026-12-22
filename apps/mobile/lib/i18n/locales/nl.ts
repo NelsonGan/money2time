@@ -187,6 +187,29 @@ const nl = {
       'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Beleggingen, tags en meer',
+      investments: {
+        title: 'Volg je beleggingen',
+        body: 'Voeg aandelen, crypto, goud, fondsen en pensioen toe en ze tellen mee in Nettobezittingen. Populaire beleggingen volgen vanzelf de marktprijs. Bekijk winst, dividend en grafieken op het nieuwe tabblad Beleggingen.',
+      },
+      tags: {
+        title: 'Geef je transacties tags',
+        body: 'Typ een tag zoals #reizen bij een transactie of tik op een suggestie. Vind transacties met tags via de zoekfunctie in Agenda of op de pagina Tags in Instellingen.',
+      },
+      bankDesigns: {
+        title: 'Een kaartontwerp voor je bank',
+        body: 'Elk ingebouwd bank- en walletlogo heeft nu vier gratis ontwerpen in de eigen kleuren. Bewerk een rekening en tik op Kaartontwerp om er een te kiezen.',
+      },
+      billReminders: {
+        title: 'Kaartherinneringen op jouw manier',
+        body: 'Kies de dagen vóór de afschrijving en het exacte tijdstip, voor al je kaarten of per kaart. Standaard is dat nu 3 dagen en 1 dag ervoor. Je vindt Kaartafschrijving in Instellingen › Meldingen.',
+      },
+      loansAhead: {
+        title: 'Vooruitbetaald op een lening?',
+        body: 'Extra aflossingen dekken nu je volgende termijnen. De lening toont tot welke datum je hebt betaald in plaats van achterstallig te zijn, op een duidelijkere kaart.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI-assistenten, bonnen en meer',
       mcp: {
@@ -604,6 +627,8 @@ const nl = {
       open_display_settings: 'Weergave openen',
       open_mcp: 'MCP instellen',
       open_receipts: 'Bonnen openen',
+      open_investments: 'Beleggingen openen',
+      open_notifications: 'Meldingen openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',

@@ -186,6 +186,29 @@ const da = {
       'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investeringer, tags og mere',
+      investments: {
+        title: 'Følg dine investeringer',
+        body: 'Tilføj aktier, krypto, guld, fonde og pension, så tæller de med i Nettoaktiver. De populære følger selv markedsprisen. Se gevinster, udbytte og grafer på den nye fane Investeringer.',
+      },
+      tags: {
+        title: 'Sæt tags på dine transaktioner',
+        body: 'Skriv et tag som #rejser i en postering, eller tryk på et forslag. Find transaktioner med tags via søgningen i Kalender eller på siden Tags i Indstillinger.',
+      },
+      bankDesigns: {
+        title: 'Et kortdesign til din bank',
+        body: 'Alle indbyggede bank- og walletlogoer har nu fire gratis design i deres egne farver. Rediger en konto, og tryk på Kortdesign for at vælge et.',
+      },
+      billReminders: {
+        title: 'Kortpåmindelser på din måde',
+        body: 'Vælg dagene før regningen og det præcise tidspunkt, for alle dine kort eller for hvert enkelt. Standarden er nu 3 dage og 1 dag før. Find Kortregning forfalder i Indstillinger › Notifikationer.',
+      },
+      loansAhead: {
+        title: 'Betalt forud på et lån?',
+        body: 'Ekstra betalinger dækker nu dine næste afdrag. Lånet viser den dato, du har betalt frem til, i stedet for at stå som forfaldent, på et tydeligere lånekort.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI-assistenter, kvitteringer og mere',
       mcp: {
@@ -603,6 +626,8 @@ const da = {
       open_display_settings: 'Åbn Visning',
       open_mcp: 'Opsæt MCP',
       open_receipts: 'Åbn Kvitteringer',
+      open_investments: 'Åbn Investeringer',
+      open_notifications: 'Åbn Notifikationer',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',

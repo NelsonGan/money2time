@@ -184,6 +184,29 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investasi, tag, dan lainnya',
+      investments: {
+        title: 'Pantau investasimu',
+        body: 'Tambahkan saham, kripto, emas, reksa dana, dan tabungan pensiun, lalu semuanya dihitung dalam Aset Bersih. Yang populer mengikuti harga pasar secara otomatis. Lihat keuntungan, dividen, dan grafik di tab Investasi yang baru.',
+      },
+      tags: {
+        title: 'Beri tag pada transaksimu',
+        body: 'Ketik tag seperti #perjalanan di entri, atau ketuk saran yang muncul. Temukan transaksi bertag lewat pencarian di Kalender, atau di halaman Tag di Pengaturan.',
+      },
+      bankDesigns: {
+        title: 'Desain kartu untuk bankmu',
+        body: 'Setiap logo bank dan dompet bawaan kini punya empat desain gratis dengan warnanya sendiri. Edit akun dan ketuk Desain kartu untuk memilihnya.',
+      },
+      billReminders: {
+        title: 'Pengingat kartu sesuai keinginanmu',
+        body: 'Pilih berapa hari sebelum tagihan dan jam tepatnya, untuk semua kartu atau tiap kartu. Bawaannya kini 3 hari dan 1 hari sebelumnya. Cari Tagihan kartu jatuh tempo di Pengaturan › Notifikasi.',
+      },
+      loansAhead: {
+        title: 'Bayar pinjaman lebih awal?',
+        body: 'Pembayaran ekstra kini menutup angsuran berikutnya. Pinjaman menampilkan sampai tanggal berapa sudah lunas, bukan telat, di kartu yang lebih jelas.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Asisten AI, struk, dan lainnya',
       mcp: {
@@ -601,6 +624,8 @@ const id = {
       open_display_settings: 'Buka Tampilan',
       open_mcp: 'Atur MCP',
       open_receipts: 'Buka Struk',
+      open_investments: 'Buka Investasi',
+      open_notifications: 'Buka Notifikasi',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',

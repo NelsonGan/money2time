@@ -163,6 +163,29 @@ const en = {
     },
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investments, tags and more',
+      investments: {
+        title: 'Track your investments',
+        body: 'Add stocks, crypto, gold, funds and retirement savings, and they count in Net Assets. Popular ones follow the market price by themselves. See gains, dividends and charts in the new Investments tab.',
+      },
+      tags: {
+        title: 'Tag your transactions',
+        body: 'Type a tag like #travel in an entry, or tap a suggested one. Find tagged transactions with the search in Calendar, or on the Tags page in Settings.',
+      },
+      bankDesigns: {
+        title: 'A card design for your bank',
+        body: 'Every built-in bank and wallet logo now has four free designs in its own colors. Edit an account and tap Card design to pick one.',
+      },
+      billReminders: {
+        title: 'Card bill reminders, your way',
+        body: 'Choose the days before the bill and the exact time, for all your cards or for each one. The default is now 3 days and 1 day before. Find Card bill due in Settings › Notifications.',
+      },
+      loansAhead: {
+        title: 'Paid ahead on a loan?',
+        body: 'Extra repayments now cover your next instalments. The loan shows the date you are paid up to instead of overdue, on a clearer loan card.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI assistants, receipts and more',
       mcp: {
@@ -591,6 +614,8 @@ const en = {
       open_display_settings: 'Open Display settings',
       open_mcp: 'Set up MCP',
       open_receipts: 'Open Receipts',
+      open_investments: 'Open Investments',
+      open_notifications: 'Open Notifications',
     },
     showcase: {
       account_note_joint: 'Joint household card',

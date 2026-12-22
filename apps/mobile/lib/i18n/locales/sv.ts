@@ -187,6 +187,29 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Investeringar, taggar och mer',
+      investments: {
+        title: 'Följ dina investeringar',
+        body: 'Lägg till aktier, krypto, guld, fonder och pension så räknas de med i Nettotillgångar. Populära investeringar följer marknadspriset av sig själva. Se vinster, utdelning och diagram på nya fliken Investeringar.',
+      },
+      tags: {
+        title: 'Tagga dina transaktioner',
+        body: 'Skriv en tagg som #resa i en post, eller tryck på ett förslag. Hitta taggade transaktioner med sökningen i Kalender eller på sidan Taggar i Inställningar.',
+      },
+      bankDesigns: {
+        title: 'En kortdesign för din bank',
+        body: 'Varje inbyggd bank- och plånbokslogga har nu fyra gratis designer i sina egna färger. Redigera ett konto och tryck på Kortdesign för att välja en.',
+      },
+      billReminders: {
+        title: 'Kortpåminnelser på ditt sätt',
+        body: 'Välj dagarna före fakturan och exakt tid, för alla kort eller för varje kort. Standard är nu 3 dagar och 1 dag innan. Du hittar Kortfaktura förfaller i Inställningar › Notiser.',
+      },
+      loansAhead: {
+        title: 'Betalat i förväg på ett lån?',
+        body: 'Extra betalningar täcker nu dina nästa avbetalningar. Lånet visar vilket datum du har betalat till i stället för att stå som förfallet, på ett tydligare lånekort.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'AI-assistenter, kvitton och mer',
       mcp: {
@@ -604,6 +627,8 @@ const sv = {
       open_display_settings: 'Öppna Visning',
       open_mcp: 'Ställ in MCP',
       open_receipts: 'Öppna Kvitton',
+      open_investments: 'Öppna Investeringar',
+      open_notifications: 'Öppna Notiser',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',

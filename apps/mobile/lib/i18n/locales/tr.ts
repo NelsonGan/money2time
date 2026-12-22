@@ -186,6 +186,29 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    investments_tags_cards_loans: {
+      title: 'Yatırımlar, etiketler ve daha fazlası',
+      investments: {
+        title: 'Yatırımlarını takip et',
+        body: 'Hisse, kripto, altın, fon ve emeklilik birikimi ekle, Net Varlıklar içinde sayılsınlar. Popüler olanlar piyasa fiyatını kendiliğinden izler. Kazanç, temettü ve grafikler yeni Yatırımlar sekmesinde.',
+      },
+      tags: {
+        title: 'İşlemlerini etiketle',
+        body: 'Kayda #seyahat gibi bir etiket yaz ya da önerilene dokun. Etiketli işlemleri Takvim aramasında ya da Ayarlar içindeki Etiketler sayfasında bul.',
+      },
+      bankDesigns: {
+        title: 'Bankana özel kart tasarımı',
+        body: 'Uygulamadaki her banka ve cüzdan logosunun artık kendi renklerinde dört ücretsiz tasarımı var. Seçmek için bir hesabı düzenle ve Kart tasarımı satırına dokun.',
+      },
+      billReminders: {
+        title: 'Kart hatırlatıcıları senin istediğin gibi',
+        body: 'Ödemeden kaç gün önce ve tam saat kaçta hatırlatılacağını tüm kartlar için ya da kart kart seç. Varsayılan artık 3 gün ve 1 gün önce. Kart ödeme günü, Ayarlar › Bildirimler içinde.',
+      },
+      loansAhead: {
+        title: 'Krediyi önceden mi ödedin?',
+        body: 'Fazladan ödemeler artık sonraki taksitlerini karşılıyor. Kredi, gecikmiş görünmek yerine hangi tarihe kadar ödendiğini daha anlaşılır bir kartta gösteriyor.',
+      },
+    },
     assistants_receipts_albums: {
       title: 'Yapay zekâ asistanları, fişler ve daha fazlası',
       mcp: {
@@ -603,6 +626,8 @@ const tr = {
       open_display_settings: "Görünüm'ü aç",
       open_mcp: 'MCP’yi kur',
       open_receipts: 'Fişler’i aç',
+      open_investments: 'Yatırımlar sayfasını aç',
+      open_notifications: 'Bildirimler sayfasını aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
