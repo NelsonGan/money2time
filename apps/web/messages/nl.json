@@ -1377,6 +1377,7 @@
         "nextContribution": "Volgende inleg: {amount}, {date}",
         "interestRate": "{rate} per jaar",
         "matures": "Loopt af op {date}",
+        "matured": "Afgelopen op {date}",
         "kinds": {
           "stock": "Aandelen",
           "etf": "ETF's",

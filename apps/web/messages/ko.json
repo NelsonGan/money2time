@@ -1377,6 +1377,7 @@
         "nextContribution": "다음 납입: {amount}, {date}",
         "interestRate": "연 {rate}",
         "matures": "{date} 만기",
+        "matured": "{date} 만기됨",
         "kinds": {
           "stock": "주식",
           "etf": "ETF",

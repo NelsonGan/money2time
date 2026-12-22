@@ -1377,6 +1377,7 @@
         "nextContribution": "Nästa insättning: {amount}, {date}",
         "interestRate": "{rate} per år",
         "matures": "Förfaller {date}",
+        "matured": "Förföll {date}",
         "kinds": {
           "stock": "Aktier",
           "etf": "ETF:er",

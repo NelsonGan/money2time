@@ -1377,6 +1377,7 @@
         "nextContribution": "Next contribution: {amount}, {date}",
         "interestRate": "{rate} a year",
         "matures": "Matures {date}",
+        "matured": "Matured {date}",
         "kinds": {
           "stock": "Stocks",
           "etf": "ETFs",
