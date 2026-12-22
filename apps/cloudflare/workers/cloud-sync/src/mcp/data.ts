@@ -1,6 +1,6 @@
 // Only user rows cross the MCP boundary. Sync metadata, device preferences,
 // other people's databases, media storage and credentials stay private.
-import { iconKindOf, iconValue } from './icons';
+import { ADD_PICTURE, iconKindOf, iconValue } from './icons';
 import {
   assetLogo,
   followedAsset,
@@ -193,13 +193,10 @@ function options(table: Table, field: string) {
   return choices[table + '.' + field] ?? choices[field];
 }
 const guidance: Partial<Record<Table, string>> = {
-  accounts:
-    'When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, upload_images gives a path for goal_cover_uri.',
-  categories:
-    'icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from upload_images. Choose one that fits the name; an empty text is no icon.',
-  albums:
-    'A trip. icon takes what a category icon does, and cover_photo_uri a picture from upload_images (use trip_cover).',
-  items: 'icon_id is an id from find_icons (kind item_icon) or a picture from upload_images.',
+  accounts: `When changing currency, convert the starting balance, goal or loan amounts, every affected transaction and the cash_amount of every investment entry of the account in the same batch. For a large history use the app currency editor. logo_id is the logo of its bank or broker, and for an investment on its own that of what it is: look it up with find_icons, as for card_design (the art on its card) and goal_emoji (the icon of a goal). For a photo of a goal, ${ADD_PICTURE} gives a path for goal_cover_uri.`,
+  categories: `icon is an id from find_icons (kind category_icon), an emoji such as emoji:🍜, or a picture from ${ADD_PICTURE}. Choose one that fits the name; an empty text is no icon.`,
+  albums: `A trip. icon takes what a category icon does, and cover_photo_uri a picture from ${ADD_PICTURE} (use trip_cover).`,
+  items: `icon_id is an id from find_icons (kind item_icon) or a picture from ${ADD_PICTURE}.`,
   transactions:
     'Use local dates and major currency units. Income and expenses use account_id. For a different account currency supply account_amount. For a different ledger currency supply reporting_amount or fx_rate. When the currencies match, one conversion suffices. Transfers use from_account_id and to_account_id with the source currency and to_amount for a different destination currency. To attach receipt files, call upload_receipts, then set receipt_uri and extra_receipt_uris (a JSON array) to the paths it returns.',
   tax_claims:
@@ -208,8 +205,7 @@ const guidance: Partial<Record<Table, string>> = {
     'One thing an account of type investment owns, priced in its own currency. Units, cost and worth come from its investment_entries. unit value means it has no units and is tracked by its total worth: see investment_entries. solo 1 means it is the account rather than one of several in a broker: the account then holds nothing else, and its own name and logo are the ones shown, so rename the account and set logo_id on it too. logo_id is filled in for an asset_id of the list in the app; for anything else find one with find_icons (kind investment_logo), or leave it out for the icon of its kind. To take it to another account, record a move instead of changing account_id. price_source auto has its price follow the market: asset_id is then one of market_assets below, such as stock/apple (the ticker beside it is not part of the id), with the same kind, and a unit other than value. Anything not listed there has no market price: use manual and record price rows. The market price is converted to the currency of the holding. For auto, do not record price rows; when changing it to manual, also create a price row with its current price.',
   investment_entries:
     'A dated buy or sell (quantity, price per unit, fee) or a price (quantity 0), in the currency of the holding. To record a new price, create a price row for that day. When the unit of the holding is value, a buy or sell has the amount of money as quantity and 1 as price, and the price of a price row is the total worth that day. cash_amount is the signed change to the cash of the account in its currency: negative for a buy (quantity times price, plus the fee), positive for a sell (less the fee), null when the money is not tracked. A sell or move cannot take more than is held on its day, and a purchase cannot be deleted, reduced or dated later while a later sell or move needs its units: change those in the same batch. transaction_id is the transfer that moved the money, into this account for a negative cash_amount and out of it for a positive one: change the two together, and use a transaction for one entry only. A dividend is money paid out (interest and rent too): price is all of it, quantity 0, and transaction_id the income entry it was recorded as, if any, which needs a category_id. A split turns every price units into quantity: 10 for 1 is quantity 10, price 1. A move takes units to another account at what they cost: one row with a quantity below zero, and one above zero in the other holding, which has the same unit and currency, on the same date, both with the cost per unit as price, what those units had paid out as move_income, and one new move_id of your own. A price row for the units that arrived can carry the move_id too. Create, change or delete them together, and when you correct what was bought or paid out before a move, correct its price and move_income too.',
-  recurring_rules:
-    'Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date. logo_id is the logo of a subscription such as Netflix, from find_icons (kind subscription_logo) or upload_images.',
+  recurring_rules: `Income and expenses require both account_id and category_id. Transfers use from_account_id and to_account_id. Set the first occurrence in next_run_date. logo_id is the logo of a subscription such as Netflix, from find_icons (kind subscription_logo) or ${ADD_PICTURE}.`,
   monthly_budgets:
     'Use month for the period key: YYYY-MM-DD for a week start, YYYY-MM for a month, YYYY for a year.',
   monthly_wage_settings: 'Use YYYY-MM for month. Provide both base and true hourly rates.',

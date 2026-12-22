@@ -52,6 +52,20 @@ export const UPLOAD_FOLDERS: Record<string, string> = {
   trip_cover: 'album-covers',
   goal_cover: 'goal-covers',
 };
+/** The photo columns upload_images also fills. */
+const COVERS: Partial<Record<Table, Record<string, string>>> = {
+  albums: { cover_photo_uri: UPLOAD_FOLDERS.trip_cover },
+  accounts: { goal_cover_uri: UPLOAD_FOLDERS.goal_cover },
+};
+/** The folder a picture for this column is kept in, when an assistant may set one there. */
+export function pictureFolder(table: Table, field: string): string | undefined {
+  const kind = iconKindOf(table, field);
+  if (!kind) return COVERS[table]?.[field];
+  return NO_PICTURES.has(table) ? undefined : UPLOAD_FOLDERS[kind];
+}
+/** For a chat that connected before upload_images existed and still lists the older tools. */
+export const ADD_PICTURE =
+  'upload_images (if you do not have that tool, upload_receipts takes a jpg, png or webp for this too)';
 const CUSTOM = 'custom:';
 const iconFolders = new Set(Object.values(FOLDERS));
 /** A stored file as a row names it: an icon with its prefix, a photo by its bare path. */
@@ -176,7 +190,7 @@ export function iconValue(table: Table, kind: IconKind, value: string): string {
       (similar.length > 0 ? `Did you mean ${similar.join(', ')}? ` : '') +
       `Look it up with find_icons (kind ${kind})` +
       (kind === 'category_icon' ? ', use an emoji' : '') +
-      (pictures && kind in UPLOAD_FOLDERS ? ', or add a picture with upload_images' : ''),
+      (pictures && kind in UPLOAD_FOLDERS ? `, or add a picture with ${ADD_PICTURE}` : ''),
   );
 }
 
@@ -226,6 +240,6 @@ export async function findIcons(db: GroupDb, input: Input) {
       (drawn === 'category_icon'
         ? ' Any emoji works too, as emoji:🍜. Keep to the style the other icons of the user have.'
         : '') +
-      (drawn in UPLOAD_FOLDERS ? ' For a picture of their own, use upload_images.' : ''),
+      (drawn in UPLOAD_FOLDERS ? ` For a picture of their own, use ${ADD_PICTURE}.` : ''),
   };
 }

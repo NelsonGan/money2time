@@ -16,6 +16,7 @@ import type { Env } from '../env';
 import { json } from '../http';
 import {
   deleteMedia,
+  isValidAssetPath,
   MAX_MEDIA_BYTES,
   mediaKey,
   storeMedia,
@@ -25,14 +26,16 @@ import {
 import { uploadPageHtml } from '../pages';
 import { open } from '../secretBox';
 import { digest, existingCloud, random } from './access';
-import { customPath, iconKindOf, refOf, UPLOAD_FOLDERS } from './icons';
-import { check, type Change, type Plan, type Table } from './input';
+import { customPath, iconKindOf, pictureFolder, refOf, UPLOAD_FOLDERS } from './icons';
+import { check, object, type Change, type Plan, type Table } from './input';
 import type { Grant } from './reviews';
 
 const lifetime = 60 * 60 * 1000;
 const MAX_FILES = 20;
 /** Live reservations per connection, so a looping agent cannot fill the media quota. */
 const MAX_LIVE = 100;
+const TOO_MANY =
+  'Too many open uploads. Attach the files already uploaded, or wait an hour for older links to expire.';
 
 const isJpeg = (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 // HEIF brands a photo (not a video or an AVIF) is written with.
@@ -95,10 +98,7 @@ export async function reserveUploads(env: Env, grant: Grant, files: unknown, use
   )
     .bind(grant.id, now)
     .first<{ n: number }>();
-  check(
-    (live?.n ?? 0) + reserved.length <= MAX_LIVE,
-    'Too many open uploads. Attach the files already uploaded, or wait an hour for older links to expire.',
-  );
+  check((live?.n ?? 0) + reserved.length <= MAX_LIVE, TOO_MANY);
   const secret = random();
   const link = await digest(secret);
   const expires = now + lifetime;
@@ -124,10 +124,138 @@ export async function reserveUploads(env: Env, grant: Grant, files: unknown, use
       'Otherwise ask the user to choose the files in the Money2Time upload box shown with this result. A file they attached to this chat cannot be passed on, so they pick it again there. ' +
       'If no box appears, give them the link to open in a browser instead. Wait until they say the files are uploaded. ' +
       (use === undefined
-        ? 'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, on a transaction or a tax claim. '
+        ? 'Then attach the paths with write_changes: receipt_uri takes the first and extra_receipt_uris a JSON array of the rest, on a transaction or a tax claim. A jpg, png or webp can also be set as a logo, icon or cover: write its path in that field. '
         : 'Then set each path with write_changes exactly as given, in the field it is for. ') +
       'A write naming a file that is not uploaded yet is refused.',
   };
+}
+
+/** A receipt picture a write puts where a logo, icon or cover goes, and the path its copy gets. */
+interface PictureCopy {
+  receipt: string;
+  path: string;
+  name: string;
+  uploadedAt: number;
+}
+
+/**
+ * Chat apps keep the tool list a chat connected with, so one from before
+ * upload_images sends a logo through upload_receipts. A write that names such
+ * a picture where a logo, icon or cover goes gets a copy of it in that
+ * column's folder, where the phone looks for it. This names the copies in the
+ * changes and stores nothing: copyPictures does, once plan() accepts them.
+ * A receipt the user does not have is left for plan() to refuse.
+ */
+export async function receiptPictures(env: Env, user: string, changes: unknown) {
+  const copies = new Map<string, PictureCopy>();
+  // plan() refuses a batch of another size; do not look its files up first.
+  if (!Array.isArray(changes) || changes.length > 20) return { changes, copies: [] };
+  const named: unknown[] = [];
+  for (const change of changes) {
+    if (!object(change) || !object(change.values)) {
+      named.push(change);
+      continue;
+    }
+    const values = { ...change.values };
+    for (const [field, value] of Object.entries(values)) {
+      const folder = pictureFolder(change.table as Table, field);
+      if (!folder || typeof value !== 'string') continue;
+      const receipt = customPath(value) ?? value;
+      if (!receipt.startsWith('receipts/') || !isValidAssetPath(receipt)) continue;
+      const key = folder + ' ' + receipt;
+      const copy = copies.get(key) ?? (await pictureCopy(env, user, receipt, folder));
+      if (!copy) continue;
+      copies.set(key, copy);
+      values[field] = refOf(copy.path);
+    }
+    named.push({ ...change, values });
+  }
+  return { changes: named, copies: [...copies.values()] };
+}
+
+/** Not a link's digest, so no upload page lists a copy or can replace it. */
+const COPY = 'copy:';
+
+async function pictureCopy(
+  env: Env,
+  user: string,
+  receipt: string,
+  folder: string,
+): Promise<PictureCopy | null> {
+  const upload = await env.AUTH_DB.prepare(
+    'SELECT name,uploaded_at FROM mcp_uploads WHERE user_id=? AND path=?',
+  )
+    .bind(user, receipt)
+    .first<{ name: string; uploaded_at: number | null }>();
+  const stored = await withR2Retry(() => env.MEDIA.head(mediaKey(userSpace(user), receipt)));
+  if (!upload && !stored) return null;
+  const name = upload?.name ?? fileOf(receipt);
+  const ext = extensionOf(receipt);
+  check(
+    kindOf(receipt) && pictures.has(kindOf(receipt)!.ext),
+    `${name} cannot be drawn there. Use a jpg, png or webp.`,
+  );
+  check(
+    stored,
+    `Not uploaded: ${receipt}. Upload the file to its uploadUrl, or ask the user to pick it in the upload box or at the link, then send the changes again. If the link has expired, ask for a new one with upload_receipts.`,
+  );
+  // Zero for a receipt no open link can replace any more. One replaced since
+  // it was copied has a new time, and gets a new copy.
+  const uploadedAt = upload?.uploaded_at ?? 0;
+  const made = await env.AUTH_DB.prepare(
+    'SELECT path FROM mcp_uploads WHERE link=? AND user_id=? AND uploaded_at=? AND expires_at>? AND path LIKE ?',
+  )
+    .bind(COPY + receipt, user, uploadedAt, Date.now(), folder + '/%')
+    .first<{ path: string }>();
+  return {
+    receipt,
+    path: made?.path ?? `${folder}/${crypto.randomUUID()}.${ext}`,
+    name,
+    uploadedAt,
+  };
+}
+
+/**
+ * Stores the copies an accepted write names. Each is an upload like any other:
+ * the write locks it, and the daily sweep deletes one no write holds.
+ */
+export async function copyPictures(env: Env, grant: Grant, copies: PictureCopy[]) {
+  const space = userSpace(grant.user_id);
+  for (const { receipt, path, name, uploadedAt } of copies) {
+    if (await withR2Retry(() => env.MEDIA.head(mediaKey(space, path)))) continue;
+    const now = Date.now();
+    // Recorded before it is stored, so the sweep finds it whatever fails next.
+    const recorded = await env.AUTH_DB.prepare(
+      `INSERT INTO mcp_uploads (link,path,user_id,grant_id,name,sort_order,uploaded_at,expires_at)
+       SELECT ?,?,?,?,?,0,?,? WHERE (SELECT count(*) FROM mcp_uploads WHERE grant_id=? AND expires_at>?)<?
+       ON CONFLICT (link,path) DO NOTHING`,
+    )
+      .bind(
+        COPY + receipt,
+        path,
+        grant.user_id,
+        grant.id,
+        name,
+        uploadedAt,
+        now + lifetime,
+        grant.id,
+        now,
+        MAX_LIVE,
+      )
+      .run();
+    if (!recorded.meta.changes) {
+      const known = await env.AUTH_DB.prepare('SELECT 1 FROM mcp_uploads WHERE link=? AND path=?')
+        .bind(COPY + receipt, path)
+        .first();
+      check(known, TOO_MANY);
+    }
+    const file = await withR2Retry(() => env.MEDIA.get(mediaKey(space, receipt)));
+    check(file, `Not uploaded: ${receipt}. Upload it again with upload_receipts.`);
+    check(
+      await storeMedia(env, space, path, await file.arrayBuffer()),
+      'Cloud storage for this account is full.',
+    );
+  }
 }
 
 /** The image and receipt paths a row names. */
@@ -299,9 +427,13 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
   if (!match || (!page && !list && !put)) return json({ error: 'not_found' }, 404);
   const now = Date.now();
   const link = await digest(match[1]);
-  // Only a live connection that may write can receive files.
+  // Only a live connection that may write can receive files. A receipt picture
+  // is held while a write holds its copy, as replacing it would change nothing.
   const { results: slots } = await env.AUTH_DB.prepare(
-    `SELECT u.path,u.name,u.uploaded_at,u.proposed_at,u.user_id FROM mcp_uploads u
+    `SELECT u.path,u.name,u.uploaded_at,u.user_id,
+       COALESCE(u.proposed_at,(SELECT max(c.proposed_at) FROM mcp_uploads c
+         WHERE c.link='copy:'||u.path AND c.user_id=u.user_id)) AS proposed_at
+     FROM mcp_uploads u
      JOIN mcp_grants g ON g.id=u.grant_id AND g.user_id=u.user_id
      WHERE u.link=? AND u.expires_at>? AND g.expires_at>? AND g.mode<>'read'
      ORDER BY u.sort_order`,
