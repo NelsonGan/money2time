@@ -61,7 +61,7 @@ const read = <T>(rows: Row[]) =>
         }) as T,
     );
 
-function open(tables: Tables, ringgitPerDollar = 4) {
+function useLedger(tables: Tables, ringgitPerDollar = 4) {
   const accounts = read<Account>(tables.accounts);
   const transactions = read<Transaction>(tables.transactions);
   const holdings = read<InvestmentHolding>(tables.investment_holdings).map((holding) => ({
@@ -112,7 +112,7 @@ describe('money put in', () => {
   it.each(fixture.expected)(
     'is what came from outside, with a dollar at $ringgitPerDollar',
     ({ ringgitPerDollar, accounts }) => {
-      const { views } = open(tables, ringgitPerDollar);
+      const { views } = useLedger(tables, ringgitPerDollar);
       expect(Object.fromEntries([...views].map(([id, view]) => [id, figures(view)]))).toEqual(
         accounts,
       );
@@ -120,13 +120,13 @@ describe('money put in', () => {
   );
 
   it('has a ratio only when some is still in', () => {
-    const { views } = open(tables);
+    const { views } = useLedger(tables);
     expect(views.get('reinvested')!.totals.gainRatio).toBeCloseTo(25400 / 50000, 10);
     expect(views.get('leftAhead')!.totals.gainRatio).toBeNull();
   });
 
   it('leaves each holding as it was', () => {
-    const { views } = open(tables);
+    const { views } = useLedger(tables);
     const microsoft = views
       .get('reinvested')!
       .holdings.find(({ holding }) => holding.id === 'microsoft')!;
@@ -134,7 +134,7 @@ describe('money put in', () => {
   });
 
   it('is drawn day by day beside the worth, cash in both', () => {
-    const { views, toCurrency } = open(tables, 5);
+    const { views, toCurrency } = useLedger(tables, 5);
     const own = [views.get('reinvested')!];
     const days = ['2026-01-01', '2026-01-02', '2026-03-02', '2026-03-03', '2026-05-01'];
     expect(worthOnDays(own, days, 'MYR', toCurrency)).toEqual([
@@ -147,7 +147,7 @@ describe('money put in', () => {
   });
 
   it('makes what the card says over all there is', () => {
-    const { views, toCurrency, all } = open(tables);
+    const { views, toCurrency, all } = useLedger(tables);
     for (const id of ['reinvested', 'abroad', 'leftAhead', 'reachedBehind']) {
       const own = [views.get(id)!];
       const period = { from: firstOwned(own)!, to: '2026-12-22' };
@@ -157,7 +157,7 @@ describe('money put in', () => {
   });
 
   it('adds portfolios up after converting each', () => {
-    const { views, toCurrency } = open(tables);
+    const { views, toCurrency } = useLedger(tables);
     const both = [views.get('reinvested')!, views.get('leftBehind')!];
     // 25,400 less 200, on 50,000 and 680.
     const total = overviewOf(both, 'MYR', toCurrency);
@@ -167,7 +167,7 @@ describe('money put in', () => {
   });
 
   it('counts a gain once when units leave a portfolio for an account of their own', () => {
-    const { views, toCurrency, all } = open({
+    const { views, toCurrency, all } = useLedger({
       ...tables,
       investment_holdings: tables.investment_holdings.map((row) =>
         row.id === 'tesla2' ? { ...row, solo: 1 } : row,
