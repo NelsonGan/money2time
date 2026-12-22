@@ -186,6 +186,72 @@ export function holdingPosition(
   };
 }
 
+/** What one line of a history gained or lost, and as a share of what it cost. */
+export interface LineGain {
+  gain: number;
+  ratio: number | null;
+}
+
+/**
+ * The gain or loss of each line that made one, by its id. Units bought, or
+ * brought from another account, gain on what of them is still held, and a sale
+ * is what it made: so the lines add up to the holding's own gain (less what it
+ * paid out) and to its realised gain. Something with no unit gains when it is
+ * found to be worth more or less, so there it is the worths that have one.
+ */
+export function gainByLine<T extends PositionEntry & { id: string }>(
+  holding: Pick<InvestmentHolding, 'unit'>,
+  entries: readonly T[],
+): ReadonlyMap<string, LineGain> {
+  const gains = new Map<string, LineGain>();
+  const put = (id: string, gain: number, cost: number) => {
+    const rounded = normalizeMoneyAmount(gain);
+    if (rounded !== 0) gains.set(id, { gain: rounded, ratio: cost > 0 ? gain / cost : null });
+  };
+  const ordered = sortInvestmentEntries(entries);
+  if (holding.unit === 'value') {
+    ordered.forEach((entry, index) => {
+      if (entry.type !== 'price') return;
+      const before = holdingPosition(holding, ordered.slice(0, index));
+      if (before.quantity > 0) put(entry.id, entry.price - before.quantity, before.quantity);
+    });
+    return gains;
+  }
+  let lots: { id: string; units: number; cost: number }[] = [];
+  const held = () => lots.reduce((sum, { units }) => sum + units, 0);
+  const cost = () => lots.reduce((sum, lot) => sum + lot.cost, 0);
+  for (const entry of ordered) {
+    const gone = leaving(entry);
+    if (gone > 0) {
+      // At average cost, a sale takes the same share of every purchase.
+      const share = held() > 0 ? Math.min(1, gone / held()) : 0;
+      if (entry.type === 'sell') {
+        const sold = held() * share;
+        put(entry.id, sold * entry.price - entry.fee - cost() * share, cost() * share);
+      }
+      lots = lots.map((lot) => ({
+        ...lot,
+        units: lot.units * (1 - share),
+        cost: lot.cost * (1 - share),
+      }));
+    } else if (entry.type === 'buy' || entry.type === 'move') {
+      const { id, quantity, price, fee } = entry;
+      lots.push({ id, units: quantity, cost: quantity * price + fee });
+    } else if (entry.type === 'split' && entry.quantity > 0 && entry.price > 0) {
+      const ratio = entry.quantity / entry.price;
+      lots = lots.map((lot) => ({ ...lot, units: lot.units * ratio }));
+    }
+  }
+  const { quantity, price } = holdingPosition(holding, ordered);
+  // Once it has all gone there is no gain left on what was bought.
+  if (quantity > 0) {
+    for (const lot of lots) {
+      if (lot.units > 0) put(lot.id, lot.units * price - lot.cost, lot.cost);
+    }
+  }
+  return gains;
+}
+
 /**
  * The prices a chart joins, oldest first and the last of each day: or, for
  * something with no unit, its worth. Prices from before a split are brought to

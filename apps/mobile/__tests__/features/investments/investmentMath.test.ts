@@ -1,6 +1,7 @@
 import {
   allocationOf,
   breaksHistory,
+  gainByLine,
   holdingPosition,
   investmentTotals,
   leavingWith,
@@ -239,6 +240,68 @@ describe('a split', () => {
       { date: '2026-01-01', price: 10 },
       { date: '2026-02-01', price: 12 },
       { date: '2026-04-01', price: 14 },
+    ]);
+  });
+});
+
+describe('gainByLine', () => {
+  it('gives each purchase the gain of what is left of it, and each sale its own', () => {
+    const first = buy('2026-01-01', 15, 188.2);
+    const second = buy('2026-02-01', 10, 208.7);
+    const sold = sell('2026-03-01', 5, 240);
+    const paid = dividend('2026-03-02', 9);
+    const later = price('2026-04-01', 232.1);
+    const lines = [first, second, sold, paid, later];
+    const gains = gainByLine(shares, lines);
+    expect(gains.get(sold.id)).toEqual({ gain: 218, ratio: 218 / 982 });
+    // Four fifths of each are left.
+    expect(gains.get(first.id)!.gain).toBeCloseTo(12 * (232.1 - 188.2));
+    expect(gains.get(second.id)!.gain).toBeCloseTo(8 * (232.1 - 208.7));
+    expect(gains.get(first.id)!.ratio).toBeCloseTo(232.1 / 188.2 - 1);
+    expect([...gains.keys()].sort()).toEqual([first.id, second.id, sold.id].sort());
+  });
+
+  it('adds up to the gain of the holding, through splits, moves and losses', () => {
+    const lines = [
+      buy('2026-01-01', 10, 100, { fee: 5 }),
+      buy('2026-01-05', 1, 0),
+      move('2026-01-10', 4, 80, 12),
+      sell('2026-02-01', 3, 90, { fee: 2 }),
+      split('2026-03-01', 10, 1),
+      buy('2026-03-05', 20, 12),
+      move('2026-04-01', -30, 9),
+      sell('2026-04-10', 25, 7),
+      price('2026-05-01', 6.5),
+    ];
+    const { value, invested, realisedGain } = holdingPosition(shares, lines);
+    const gains = gainByLine(shares, lines);
+    const sum = (...types: string[]) =>
+      lines
+        .filter(({ type }) => types.includes(type))
+        .reduce((total, { id }) => total + (gains.get(id)?.gain ?? 0), 0);
+    expect(sum('buy', 'move')).toBeCloseTo(value - invested, 1);
+    expect(sum('sell')).toBeCloseTo(realisedGain, 1);
+  });
+
+  it('says nothing of a purchase that is all sold, or has not moved', () => {
+    const bought = buy('2026-01-01', 2, 50);
+    expect(gainByLine(shares, [bought]).size).toBe(0);
+    const sold = sell('2026-02-01', 2, 40);
+    expect([...gainByLine(shares, [bought, sold])]).toEqual([
+      [sold.id, { gain: -20, ratio: -0.2 }],
+    ]);
+  });
+
+  it('gives something with no units a gain when its worth changes', () => {
+    const [put, first, more, second] = [
+      buy('2026-01-01', 1000, 1),
+      price('2026-02-01', 1100),
+      buy('2026-02-10', 400, 1),
+      price('2026-03-01', 1425),
+    ];
+    expect([...gainByLine(worth, [put!, first!, more!, second!])]).toEqual([
+      [first!.id, { gain: 100, ratio: 0.1 }],
+      [second!.id, { gain: -75, ratio: -0.05 }],
     ]);
   });
 });

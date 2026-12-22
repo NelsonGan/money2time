@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { Text } from '~/components/ui';
-import { formatGainRatio } from '~/features/investments/lib/investmentFormat';
+import { formatGain } from '~/features/investments/lib/investmentFormat';
 import { cn } from '~/utils';
 
 /** A gain or loss as money and percent, green or red; plain when there is none. */
@@ -26,8 +26,7 @@ export function GainPill({ amount, ratio }: { amount: string; ratio: number | nu
           tone === 'flat' && 'text-muted-foreground',
         )}
       >
-        {/* The amount carries the sign for both. */}
-        {ratio == null ? amount : `${amount} · ${formatGainRatio(ratio).replace(/^[+-]/, '')}`}
+        {formatGain(amount, ratio)}
       </Text>
     </View>
   );

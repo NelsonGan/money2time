@@ -39,6 +39,11 @@ export function formatGainRatio(ratio: number): string {
   return `${sign}${size >= 1000 ? QUANTITY.format(Math.round(size)) : size.toFixed(1)}%`;
 }
 
+/** `+RM658.50 · 23.3%`: the amount carries the sign for both. */
+export function formatGain(amount: string, ratio: number | null): string {
+  return ratio === null ? amount : `${amount} · ${formatGainRatio(ratio).replace(/^[+-]/, '')}`;
+}
+
 /** A typed number, with either decimal mark; null when it is not one. */
 export function parseDecimal(text: string): number | null {
   const trimmed = text.trim().replace(',', '.');

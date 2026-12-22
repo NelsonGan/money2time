@@ -36,8 +36,13 @@ import { PriceChart } from '~/features/investments/components/PriceChart';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHolding } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useMoveTargets } from '~/features/investments/hooks/useMoveTargets';
-import { formatQuantity, formatUnitPrice } from '~/features/investments/lib/investmentFormat';
 import {
+  formatGain,
+  formatQuantity,
+  formatUnitPrice,
+} from '~/features/investments/lib/investmentFormat';
+import {
+  gainByLine,
   isFreeUnits,
   priceHistory,
   sortInvestmentEntries,
@@ -92,6 +97,10 @@ export function InvestmentDetailScreen({
     found?.item.holding ?? null,
   );
   const history = useMemo(() => (found ? sortInvestmentEntries(found.item.entries) : []), [found]);
+  const gains = useMemo(
+    () => gainByLine(found?.item.holding ?? { unit: 'unit' }, found?.item.entries ?? []),
+    [found],
+  );
   const prices = useMemo(
     () => (found ? priceHistory(found.item.holding, found.item.entries) : []),
     [found],
@@ -402,6 +411,7 @@ export function InvestmentDetailScreen({
         <View className="overflow-hidden rounded-[20px] border border-border/40 bg-card">
           {[...history].reverse().map((entry, index) => {
             const { icon: Icon, title, amount, earned } = describe(entry);
+            const gained = gains.get(entry.id);
             return (
               <Pressable
                 key={entry.id}
@@ -425,11 +435,21 @@ export function InvestmentDetailScreen({
                     {formatShortDate(entry.date, settings.locale)}
                   </Text>
                 </View>
-                {amount ? (
-                  <Text variant="mono" className={`text-[15px] ${earned ? 'text-success' : ''}`}>
-                    {amount}
-                  </Text>
-                ) : null}
+                <View className="items-end">
+                  {amount ? (
+                    <Text variant="mono" className={`text-[15px] ${earned ? 'text-success' : ''}`}>
+                      {amount}
+                    </Text>
+                  ) : null}
+                  {gained ? (
+                    <Text
+                      variant="caption"
+                      className={gained.gain > 0 ? 'text-success' : 'text-destructive'}
+                    >
+                      {formatGain(money(gained.gain, holding.currency, true), gained.ratio)}
+                    </Text>
+                  ) : null}
+                </View>
               </Pressable>
             );
           })}
