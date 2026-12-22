@@ -876,6 +876,15 @@ export const investmentHoldingsTable = sqliteTable('investment_holdings', {
   assetId: text('asset_id'),
   // 'manual', or 'auto' when it follows that asset's market price.
   priceSource: text('price_source').notNull().default('manual'),
+  // Money put in by itself (migration 116); a null amount for none.
+  repeatId: text('repeat_id'),
+  repeatMoveId: text('repeat_move_id'),
+  repeatAmount: real('repeat_amount'),
+  repeatAccountId: text('repeat_account_id'),
+  repeatPattern: text('repeat_pattern'),
+  repeatInterval: integer('repeat_interval'),
+  repeatAnchorDay: integer('repeat_anchor_day'),
+  repeatStartDate: text('repeat_start_date'),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

@@ -1373,6 +1373,7 @@
         "gain": "Gain",
         "heatmap": "Carte thermique",
         "cash": "Liquidités",
+        "nextContribution": "Prochain versement: {amount}, {date}",
         "kinds": {
           "stock": "Actions",
           "etf": "ETF",

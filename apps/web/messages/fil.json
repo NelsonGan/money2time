@@ -1373,6 +1373,7 @@
         "gain": "Kita",
         "heatmap": "Heatmap",
         "cash": "Cash",
+        "nextContribution": "Susunod na hulog: {amount}, {date}",
         "kinds": {
           "stock": "Mga stock",
           "etf": "Mga ETF",

@@ -13,7 +13,7 @@ export function EarnedRows({
   realisedGain,
   money,
 }: {
-  holding: Pick<InvestmentHolding, 'kind' | 'unit'>;
+  holding: Pick<InvestmentHolding, 'kind' | 'unit' | 'assetId'>;
   income: number;
   realisedGain: number;
   /** An amount with its sign. */

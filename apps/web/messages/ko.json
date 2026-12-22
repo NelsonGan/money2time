@@ -1373,6 +1373,7 @@
         "gain": "수익",
         "heatmap": "히트맵",
         "cash": "현금",
+        "nextContribution": "다음 납입: {amount}, {date}",
         "kinds": {
           "stock": "주식",
           "etf": "ETF",

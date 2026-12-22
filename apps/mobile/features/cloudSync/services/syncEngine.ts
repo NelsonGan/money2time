@@ -56,6 +56,7 @@ import {
   deletedElsewhere,
   diffRevs,
   encodeRow,
+  generatedElsewhere,
   makeRev,
   type RevEntry,
   type Row,
@@ -1666,7 +1667,12 @@ export class SyncEngine {
             'SELECT rev FROM sync_row_meta WHERE table_name = ? AND row_id = ? AND channel = ?',
             [table, id, this.channel],
           )?.rev;
-          if (!restoring && before && deletedElsewhere(seen ?? null, before, local)) {
+          if (
+            !restoring &&
+            before &&
+            (deletedElsewhere(seen ?? null, before, local) ||
+              (!seen && generatedElsewhere(JSON.parse(before.data) as Row, local)))
+          ) {
             adopted.push({ table, id, data: before.data });
             results.push({ table, id, seq: entry.seq, rev: before.rev });
             continue;
@@ -1871,10 +1877,10 @@ export class SyncEngine {
   /** Whether this phone's copy of a row was edited after the pulled one. */
   private localIsNewer(table: string, row: Row): boolean {
     if (typeof row.updated_at !== 'string' || !localColumns(table).has('updated_at')) return false;
-    const local = getSQLite().getFirstSync<{ updated_at: string | null }>(
-      `SELECT updated_at FROM "${table}" WHERE id = ?`,
-      [String(row.id ?? '')],
-    );
+    const local = getSQLite().getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [
+      String(row.id ?? ''),
+    ]);
+    if (local && generatedElsewhere(row, local)) return false;
     return typeof local?.updated_at === 'string' && local.updated_at > row.updated_at;
   }
 

@@ -3,7 +3,13 @@ import { balanceDelta, balanceMovements } from '~/utils/accountBalances';
 import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 
 import { isJoinedPrice } from './autoPrice';
-import { type ConvertAmount, investmentTotals, positionBefore, tradeTotal } from './investmentMath';
+import {
+  type ConvertAmount,
+  investmentTotals,
+  isKeptIn,
+  positionBefore,
+  tradeTotal,
+} from './investmentMath';
 
 /**
  * What a portfolio gained is what it is worth, cash and all, less the money put
@@ -137,7 +143,8 @@ export function moneyPutIn(source: MoneySource, transferred: number, untilDay?: 
         const total = here(tradeTotal({ ...entry, type }));
         putIn += type === 'buy' ? total : -total;
       } else if (type === 'dividend') {
-        putIn -= paidOutside(source, holding, entry);
+        // Kept in, it never left.
+        if (!isKeptIn(entry)) putIn -= paidOutside(source, holding, entry);
       } else if (type === 'move') {
         const worth = moves.get(entry.moveId ?? '') ?? worthOnArrival(holding, entry, entries);
         putIn += Math.sign(entry.quantity) * here(worth);

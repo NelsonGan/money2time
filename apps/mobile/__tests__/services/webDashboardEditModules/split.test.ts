@@ -97,6 +97,7 @@ function lookup(
     accountGroups: [],
     categories: [category('food', 'expense'), category('salary', 'income')],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR'],

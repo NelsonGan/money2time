@@ -2380,6 +2380,99 @@ test('a currency change converts what trades did to the cash of the account too'
   );
 });
 
+test('a payout kept in needs something tracked by its worth, and a contribution all its fields', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  f.seed('accounts', 'savings', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Savings',
+  });
+  const holding = { ledger_id: 'default', account_id: 'savings', currency: 'MYR' };
+  f.seed('investment_holdings', 'epf', {
+    ...holding,
+    kind: 'retirement',
+    name: 'EPF',
+    unit: 'value',
+  });
+  f.seed('investment_holdings', 'fund', { ...holding, kind: 'fund', name: 'Fund', unit: 'unit' });
+  const apply = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const refused = async (change: object) => {
+    const res = await rpc('tools/call', {
+      name: 'write_changes',
+      arguments: { changes: [change] },
+    });
+    return (await res.json()).result.isError;
+  };
+  const paid = (id: string, holding_id: string, quantity: number) => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, type: 'dividend', date: '2026-03-01', price: 500, quantity },
+  });
+  assert.equal(await apply(paid('kept', 'epf', 500)), 'applied');
+  assert.equal(await apply(paid('units', 'fund', 500)), 'conflict');
+  assert.equal(await apply(paid('out', 'fund', 0)), 'applied');
+  assert.equal(await refused(paid('part', 'epf', 200)), true);
+
+  const repeat = async (id: string, values: object) => ({
+    table: 'investment_holdings',
+    op: 'update',
+    id,
+    rev: (await call('read_rows', { table: 'investment_holdings', where: { id } })).rows[0].rev,
+    values,
+  });
+  const monthly = {
+    repeat_amount: 1200,
+    repeat_pattern: 'monthly',
+    repeat_interval: 1,
+    repeat_start_date: '2027-01-25',
+  };
+  assert.equal(await refused(await repeat('epf', { repeat_amount: 1200 })), true);
+  assert.equal(await refused(await repeat('fund', monthly)), true);
+  assert.equal(
+    await apply(await repeat('epf', { ...monthly, repeat_account_id: 'nobody' })),
+    'conflict',
+  );
+  f.seed('accounts', 'closed', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Closed',
+    archived_at: '2026-01-01T00:00:00.000Z',
+  });
+  assert.equal(
+    await apply(await repeat('epf', { ...monthly, repeat_account_id: 'closed' })),
+    'conflict',
+  );
+  assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  // One that moved away left its id here: the new one has its own.
+  const idOf = async () =>
+    (await call('read_rows', { table: 'investment_holdings', where: { id: 'epf' } })).rows[0].data
+      .repeat_id;
+  const first = await idOf();
+  const none = Object.fromEntries(
+    ['amount', 'account_id', 'pattern', 'interval', 'anchor_day', 'start_date'].map((field) => [
+      `repeat_${field}`,
+      null,
+    ]),
+  );
+  assert.equal(await apply(await repeat('epf', none)), 'applied');
+  assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  assert.ok(first && (await idOf()) !== first);
+  // From the old start, weekly ones would be added for days long past.
+  assert.equal(await refused(await repeat('epf', { repeat_pattern: 'weekly' })), true);
+  assert.equal(
+    await apply(await repeat('epf', { repeat_pattern: 'weekly', repeat_start_date: '2027-02-01' })),
+    'applied',
+  );
+});
+
 test('units got for nothing keep the last price of a holding', () => {
   const buy = (date: string, quantity: number, price: number) => ({
     holding_id: 'gold',

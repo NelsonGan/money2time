@@ -1373,6 +1373,7 @@
         "gain": "กำไร",
         "heatmap": "ฮีตแมป",
         "cash": "เงินสด",
+        "nextContribution": "เงินสมทบครั้งถัดไป: {amount}, {date}",
         "kinds": {
           "stock": "หุ้น",
           "etf": "ETF",

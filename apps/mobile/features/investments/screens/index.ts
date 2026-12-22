@@ -1,5 +1,6 @@
 export { AddInvestmentScreen } from './AddInvestmentScreen';
 export { InvestmentAccountScreen } from './InvestmentAccountScreen';
+export { InvestmentContributionScreen } from './InvestmentContributionScreen';
 export { InvestmentDetailScreen } from './InvestmentDetailScreen';
 export { InvestmentEditorScreen } from './InvestmentEditorScreen';
 export { InvestmentEntryScreen } from './InvestmentEntryScreen';

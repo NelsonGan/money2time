@@ -1373,6 +1373,7 @@
         "gain": "Untung",
         "heatmap": "Peta haba",
         "cash": "Tunai",
+        "nextContribution": "Caruman seterusnya: {amount}, {date}",
         "kinds": {
           "stock": "Saham",
           "etf": "ETF",

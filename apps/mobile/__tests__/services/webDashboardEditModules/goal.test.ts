@@ -64,6 +64,7 @@ function lookup(patch: Partial<EditLookup> = {}): EditLookup {
     accountGroups: [],
     categories: [],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map([['trip', 400]]),
     reportingCurrency: 'MYR',
     currencies: ['MYR', 'USD'],

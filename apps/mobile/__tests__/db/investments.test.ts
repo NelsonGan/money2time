@@ -390,6 +390,35 @@ describe('investments storage', () => {
       expect(ledgerBalance(bank)).toBe(5000);
     });
 
+    it('is no money kept in once the entry an older app gave it is gone', () => {
+      const id = addGold();
+      const paid = () => entries().find((entry) => entry.type === 'dividend')!;
+      const payout = { date: '2026-12-10', amount: 40, income: income(40), reinvest: null };
+      investmentsRepository.savePayout(id, payout);
+      investmentsRepository.updateEntry(paid().id, { quantity: 40 }, '2026-12-11');
+      investmentsRepository.forgetTradeMoney();
+      expect(paid()).toMatchObject({ price: 40, quantity: 0, transactionId: null });
+      investmentsRepository.savePayout(id, payout, paid().id);
+      investmentsRepository.updateEntry(paid().id, { quantity: 40 }, '2026-12-11');
+      transactionsRepository.softDelete(paid().transactionId!);
+      expect(paid()).toMatchObject({ price: 40, quantity: 0, transactionId: null });
+    });
+
+    it('stays in when it is kept there, and leaves for a bank when corrected', () => {
+      const id = addGold();
+      const kept = { date: '2026-12-10', amount: 40, keptIn: true, income: null, reinvest: null };
+      investmentsRepository.savePayout(id, kept);
+      const paid = () => entries().find((entry) => entry.type === 'dividend')!;
+      expect(paid()).toMatchObject({ price: 40, quantity: 40, transactionId: null });
+      investmentsRepository.savePayout(
+        id,
+        { ...kept, keptIn: false, income: income(40) },
+        paid().id,
+      );
+      expect(paid()).toMatchObject({ price: 40, quantity: 0 });
+      expect(ledgerBalance(bank)).toBe(5040);
+    });
+
     it('passes through the investment account’s cash when it buys more', () => {
       const id = addGold();
       investmentsRepository.savePayout(id, {

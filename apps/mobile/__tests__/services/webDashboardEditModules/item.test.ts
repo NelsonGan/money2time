@@ -33,6 +33,7 @@ function lookup(items: Item[], isPro = false): EditLookup {
     accountGroups: [],
     categories: [],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR', 'USD'],

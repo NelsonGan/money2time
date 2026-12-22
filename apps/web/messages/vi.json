@@ -1373,6 +1373,7 @@
         "gain": "Lãi",
         "heatmap": "Bản đồ nhiệt",
         "cash": "Tiền mặt",
+        "nextContribution": "Lần góp tiếp theo: {amount}, {date}",
         "kinds": {
           "stock": "Cổ phiếu",
           "etf": "ETF",

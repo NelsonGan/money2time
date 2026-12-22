@@ -1373,6 +1373,7 @@
         "gain": "Gevinst",
         "heatmap": "Heatmap",
         "cash": "Kontanter",
+        "nextContribution": "Næste indbetaling: {amount}, {date}",
         "kinds": {
           "stock": "Aktier",
           "etf": "ETF'er",

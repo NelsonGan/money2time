@@ -5,7 +5,12 @@ import { leavingWith, sortInvestmentEntries } from '~/features/investments/lib/i
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { investmentEntriesTable, investmentHoldingsTable } from '~/lib/db/schema';
-import { INVESTMENT_ENTRY_TYPES, type InvestmentEntry, type InvestmentHolding } from '~/types';
+import {
+  INVESTMENT_ENTRY_TYPES,
+  type InvestmentContribution,
+  type InvestmentEntry,
+  type InvestmentHolding,
+} from '~/types';
 import { dateKeepingTimeOfDay, normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 
@@ -55,6 +60,10 @@ export interface InvestmentOpening {
 interface InvestmentPayoutInput {
   date: string;
   amount: number;
+  /** It stayed in the holding, which is worth that much more. */
+  keptIn?: boolean;
+  /** Stands in for now in the order of its day. */
+  recordedAt?: string;
   income: CreateTransactionInput | null;
   /** The purchase it was put back into at once. */
   reinvest: InvestmentTradeInput | null;
@@ -137,6 +146,34 @@ class InvestmentsRepository {
     });
   }
 
+  /** Sets what is put into a holding by itself, or stops it (null): `moveId` when it went with a move. */
+  setContribution(id: string, contribution: InvestmentContribution | null, moveId?: string) {
+    getDb()
+      .update(investmentHoldingsTable)
+      .set({
+        repeatId: contribution?.id ?? null,
+        repeatMoveId: moveId ?? null,
+        repeatAmount: contribution?.amount ?? null,
+        repeatAccountId: contribution?.moneyAccountId ?? null,
+        repeatPattern: contribution?.pattern ?? null,
+        repeatInterval: contribution?.interval ?? null,
+        repeatAnchorDay: contribution?.anchorDay ?? null,
+        repeatStartDate: contribution?.startDate ?? null,
+        updatedAt: nowIso(),
+      })
+      .where(and(eq(investmentHoldingsTable.id, id), isNull(investmentHoldingsTable.deletedAt)))
+      .run();
+  }
+
+  /** Stops what an account pays into holdings by itself, when it is deleted. */
+  stopContributionsFrom(accountId: string) {
+    for (const holding of this.listHoldings()) {
+      if (holding.contribution?.moneyAccountId === accountId) {
+        this.setContribution(holding.id, null);
+      }
+    }
+  }
+
   /** Removes a holding as if it had never been bought: its history and the transfers that paid for it go too. */
   deleteHolding(id: string) {
     getSQLite().withTransactionSync(() => {
@@ -205,7 +242,7 @@ class InvestmentsRepository {
   savePayout(holdingId: string, payout: InvestmentPayoutInput, entryId?: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
-      const { date, amount, income, reinvest } = payout;
+      const { date, amount, keptIn, recordedAt, income, reinvest } = payout;
       const current = entryId ? this.getEntry(entryId) : null;
       const linked = current?.transactionId
         ? transactionsRepository.getById(current.transactionId)
@@ -223,7 +260,14 @@ class InvestmentsRepository {
         if (linked) transactionsRepository.softDelete(linked.id);
         if (income) transactionId = transactionsRepository.create(income);
       }
-      const columns = { type: 'dividend' as const, date, price: amount, transactionId };
+      const columns = {
+        type: 'dividend' as const,
+        date,
+        quantity: keptIn ? amount : 0,
+        price: amount,
+        transactionId,
+        ...(recordedAt ? { createdAt: recordedAt } : {}),
+      };
       if (current) this.updateEntry(current.id, columns, now);
       else this.insertEntry(holdingId, columns, now);
       if (reinvest) this.insertTrade(holdingId, reinvest, now);
@@ -451,7 +495,9 @@ class InvestmentsRepository {
    */
   forgetTradeMoney() {
     getSQLite().runSync(
-      `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL, updated_at = ?
+      `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL,
+       -- As in tradeTransfers.ts: money that had an entry went out.
+       quantity = CASE WHEN type = 'dividend' THEN 0 ELSE quantity END, updated_at = ?
        WHERE (cash_amount IS NOT NULL OR transaction_id IS NOT NULL)
          AND holding_id IN (SELECT id FROM investment_holdings WHERE ledger_id = ?)`,
       [nowIso(), getActiveLedgerId()],
@@ -519,7 +565,15 @@ class InvestmentsRepository {
       Partial<
         Pick<
           InvestmentEntry,
-          'quantity' | 'fee' | 'cashAmount' | 'transactionId' | 'moveId' | 'moveIncome' | 'source'
+          | 'id'
+          | 'createdAt'
+          | 'quantity'
+          | 'fee'
+          | 'cashAmount'
+          | 'transactionId'
+          | 'moveId'
+          | 'moveIncome'
+          | 'source'
         >
       >,
     now: string,
@@ -534,10 +588,10 @@ class InvestmentsRepository {
         moveId: null,
         moveIncome: null,
         source: 'manual',
-        ...columns,
         id: newId(),
-        holdingId,
         createdAt: now,
+        ...columns,
+        holdingId,
         updatedAt: now,
         deletedAt: null,
       })

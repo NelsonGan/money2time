@@ -438,3 +438,44 @@ describe('planLedgerCopy part payments', () => {
     expect(copies.get('q1')!.part_of_split_id).toBeNull();
   });
 });
+
+describe('money an investment is given by itself', () => {
+  const copyOf = (payer: string | null) => {
+    const rows: Record<string, Row[]> = {
+      accounts: [{ id: 'epf', ledger_id: 'src' }, ...(payer === 'bank' ? [{ id: 'bank' }] : [])],
+      investment_holdings: [
+        {
+          id: 'h1',
+          account_id: 'epf',
+          repeat_id: 'c1',
+          repeat_amount: 100,
+          repeat_account_id: payer,
+          repeat_pattern: 'monthly',
+          repeat_interval: 1,
+          repeat_anchor_day: null,
+          repeat_start_date: '2020-01-31',
+        },
+      ],
+    };
+    let made = 0;
+    return planLedgerCopy(
+      (spec) => rows[spec.table] ?? [],
+      'copy',
+      () => `new${(made += 1)}`,
+      'now',
+    ).find(({ table }) => table === 'investment_holdings')!.rows[0]!;
+  };
+
+  it('goes on under its own id, from the account that was copied', () => {
+    expect(copyOf('bank')).toMatchObject({
+      repeat_id: null,
+      repeat_amount: 100,
+      repeat_account_id: expect.stringMatching(/^new/),
+    });
+    expect(copyOf(null)).toMatchObject({ repeat_amount: 100, repeat_account_id: null });
+  });
+
+  it('stops when the account that pays is not copied', () => {
+    expect(copyOf('gone')).toMatchObject({ repeat_amount: null, repeat_start_date: null });
+  });
+});

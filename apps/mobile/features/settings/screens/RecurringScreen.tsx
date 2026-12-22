@@ -17,6 +17,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { countRepeating } from '~/features/investments/lib/contributions';
 import {
   RecurringCommitmentCard,
   type RecurringCommitmentCardProps,
@@ -139,6 +140,7 @@ export function RecurringScreen({
     settings,
     accounts,
     recurringRules: storedRules,
+    investmentHoldings,
     deleteRecurringRule,
     getCategoryById,
     getTrueHourlyRateForDate,
@@ -302,9 +304,9 @@ export function RecurringScreen({
   }, [rulesByDay, todayKey]);
 
   const openCreate = useCallback(() => {
-    if (!checkLimit('recurring', recurringRules.length)) return;
+    if (!checkLimit('recurring', countRepeating(recurringRules, investmentHoldings))) return;
     onOpenEditor();
-  }, [checkLimit, onOpenEditor, recurringRules.length]);
+  }, [checkLimit, investmentHoldings, onOpenEditor, recurringRules]);
 
   const openEdit = useCallback((id: string) => onOpenEditor(id), [onOpenEditor]);
 

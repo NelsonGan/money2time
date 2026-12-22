@@ -4,11 +4,9 @@ import { View } from 'react-native';
 import { Input, Text, useFormValidation } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { EntryFormLayout } from '~/features/investments/components/EntryFormLayout';
-import {
-  MoneyAccountField,
-  PastDateField,
-} from '~/features/investments/components/InvestmentFields';
+import { DayField, MoneyAccountField } from '~/features/investments/components/InvestmentFields';
 import { PriceInput } from '~/features/investments/components/PriceInput';
+import { RepeatField } from '~/features/investments/components/RepeatField';
 import { useDeleteEntry } from '~/features/investments/hooks/useDeleteEntry';
 import { useHoldingEntry } from '~/features/investments/hooks/useHoldingEntry';
 import type {
@@ -16,6 +14,7 @@ import type {
   InvestmentAccountView,
 } from '~/features/investments/hooks/useInvestmentAccounts';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { contributionAfter, countRepeating } from '~/features/investments/lib/contributions';
 import {
   decimalInputValue,
   formatQuantity,
@@ -30,11 +29,14 @@ import {
 } from '~/features/investments/lib/investmentMath';
 import { payoutOf } from '~/features/investments/lib/payouts';
 import { figureInHolding } from '~/features/investments/lib/priceCurrency';
+import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
+import { newId } from '~/utils/id';
+import { type RecurrenceFrequency, storedRecurrenceOf } from '~/utils/recurringRules';
 
 interface InvestmentEntryScreenProps {
   holdingId: string;
@@ -82,8 +84,17 @@ function EntryForm({
   item: HoldingView;
   entry: InvestmentEntry | null;
 }) {
-  const { settings, rateTable, saveInvestmentTrade, setInvestmentPrices, correctInvestmentPrice } =
-    useApp();
+  const {
+    settings,
+    rateTable,
+    recurringRules,
+    investmentHoldings,
+    saveInvestmentTrade,
+    saveInvestmentContribution,
+    setInvestmentPrices,
+    correctInvestmentPrice,
+  } = useApp();
+  const { checkLimit } = useProGate();
   const { money } = useInvestmentMoney();
   const form = useFormValidation();
   const confirmDelete = useDeleteEntry();
@@ -119,6 +130,10 @@ function EntryForm({
           ? account.id
           : null,
   );
+
+  // Money can go on being added by itself; one that is already is changed on its own page.
+  const canRepeat = byValue && type === 'buy' && !isFree && entry === null && !holding.contribution;
+  const [repeat, setRepeat] = useState<RecurrenceFrequency | null>(null);
 
   // The holding as it stood that day without this line, which is what the line
   // is applied to.
@@ -201,6 +216,9 @@ function EntryForm({
       // An amount is passed on as it was typed, so that is what the bank pays.
       const units = byValue ? typedAmount : typedQuantity;
       if (units === null) return;
+      // Counted with the recurring entries it is one of.
+      const repeating = countRepeating(recurringRules, investmentHoldings);
+      if (repeat && !checkLimit('recurring', repeating)) return;
       saveInvestmentTrade(
         holding.id,
         {
@@ -214,6 +232,15 @@ function EntryForm({
         },
         entry?.id,
       );
+      const contribution =
+        repeat && typedQuantity !== null
+          ? contributionAfter(date, storedRecurrenceOf(repeat, 1), {
+              id: newId(),
+              amount: typedQuantity,
+              moneyAccountId,
+            })
+          : null;
+      if (contribution) saveInvestmentContribution(holding.id, contribution);
     }
     void triggerHaptic('success');
     onClose();
@@ -322,7 +349,8 @@ function EntryForm({
           ) : null}
         </>
       )}
-      <PastDateField value={date} onChange={setDate} />
+      <DayField value={date} onChange={setDate} />
+      {canRepeat ? <RepeatField value={repeat} onChange={setRepeat} canStop /> : null}
       {type !== 'price' && !isFree ? (
         <MoneyAccountField
           // On its own it keeps no cash, unless some was moved into it.

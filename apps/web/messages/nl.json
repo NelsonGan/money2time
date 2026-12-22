@@ -1373,6 +1373,7 @@
         "gain": "Winst",
         "heatmap": "Heatmap",
         "cash": "Contant",
+        "nextContribution": "Volgende inleg: {amount}, {date}",
         "kinds": {
           "stock": "Aandelen",
           "etf": "ETF's",

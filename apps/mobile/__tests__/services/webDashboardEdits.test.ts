@@ -107,6 +107,7 @@ function lookup(patch: Partial<EditLookup> = {}): EditLookup {
       category('salary', 'income'),
     ],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map([['myr', 100]]),
     reportingCurrency: 'MYR',
     currencies: ['MYR', 'USD'],
@@ -1024,7 +1025,22 @@ describe('recurring rules', () => {
         ],
         {
           isPro: false,
-          recurringRules: Array.from({ length: 5 }, (_, index) => rule(`r${index}`)),
+          // Money an investment is given by itself counts with them.
+          recurringRules: Array.from({ length: 4 }, (_, index) => rule(`r${index}`)),
+          investmentHoldings: [
+            {
+              contribution: {
+                id: 'c1',
+                amount: 100,
+                moneyAccountId: null,
+                pattern: 'monthly',
+                interval: 1,
+                anchorDay: 1,
+                startDate: '2027-01-01',
+              },
+            },
+            { contribution: null },
+          ],
         },
       ),
     ).toEqual({ error: 'pro_required', feature: 'recurring' });

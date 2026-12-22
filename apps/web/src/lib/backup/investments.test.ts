@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import shared from "../../../../cloudflare/workers/cloud-sync/test/moneyPutIn.json" with { type: "json" };
-import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits } from "./investments.ts";
+import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, nextContribution } from "./investments.ts";
 import type { InvestmentEntryRow } from "./types.ts";
 
 let seq = 0;
@@ -144,4 +144,16 @@ test("money put in is what came from outside, as in the app", () => {
       assert.equal(moneyPutIn({ id, currency: "MYR" }, transferred, owned.get(id)!, moves, (key) => byId.get(key), currencyOf, convert), expected.invested, `${id} at ${ringgitPerDollar}`);
     }
   }
+});
+
+test("the next contribution steps as the app does, back to its day after February", () => {
+  const monthly = { amount: 100, pattern: "monthly", interval: 1, anchorDay: 31, startDate: "2026-01-31" };
+  assert.equal(nextContribution(monthly, "2025-12-31"), "2026-01-31");
+  assert.equal(nextContribution(monthly, "2026-01-31"), "2026-02-28");
+  assert.equal(nextContribution(monthly, "2026-02-28"), "2026-03-31");
+  assert.equal(nextContribution({ ...monthly, interval: 3 }, "2026-02-01"), "2026-04-30");
+  assert.equal(nextContribution({ ...monthly, pattern: "yearly" }, "2026-06-01"), "2027-01-31");
+  assert.equal(nextContribution({ ...monthly, pattern: "weekly" }, "2026-02-07"), "2026-02-14");
+  // Moved off its anchor, it keeps the day it was moved to.
+  assert.equal(nextContribution({ ...monthly, anchorDay: 1, startDate: "2026-12-29" }, "2026-12-29"), "2027-01-29");
 });

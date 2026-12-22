@@ -1373,6 +1373,7 @@
         "gain": "Zysk",
         "heatmap": "Mapa cieplna",
         "cash": "Gotówka",
+        "nextContribution": "Następna wpłata: {amount}, {date}",
         "kinds": {
           "stock": "Akcje",
           "etf": "ETF-y",

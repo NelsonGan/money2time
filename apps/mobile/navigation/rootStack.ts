@@ -112,6 +112,7 @@ export type RootStackParamList = {
   /** Record a dividend, interest or rent, or correct one (`entryId`). */
   InvestmentPayout: { holdingId: string; entryId?: string };
   /** Record a split, or correct one (`entryId`). */
+  InvestmentContribution: { holdingId: string };
   InvestmentSplit: { holdingId: string; entryId?: string };
   /** Take some or all of a holding to another account. */
   InvestmentMove: { holdingId: string };

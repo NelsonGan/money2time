@@ -1373,6 +1373,7 @@
         "gain": "損益",
         "heatmap": "ヒートマップ",
         "cash": "現金",
+        "nextContribution": "次回の積立: {amount}, {date}",
         "kinds": {
           "stock": "株式",
           "etf": "ETF",

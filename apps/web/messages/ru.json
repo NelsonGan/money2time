@@ -1373,6 +1373,7 @@
         "gain": "Прибыль",
         "heatmap": "Тепловая карта",
         "cash": "Деньги",
+        "nextContribution": "Следующий взнос: {amount}, {date}",
         "kinds": {
           "stock": "Акции",
           "etf": "ETF",

@@ -27,6 +27,7 @@
 
 import { getCardDesignTemplate } from '~/constants/cardDesigns';
 import { PRO_LIMITS } from '~/constants/proLimits';
+import { countRepeating } from '~/features/investments/lib/contributions';
 import { ownTransferRuleReporting, transferRuleReporting } from '~/features/loans/lib/loanMath';
 import {
   countAccountsTowardFreeLimit,
@@ -36,6 +37,7 @@ import type {
   Account,
   AccountGroup,
   Category,
+  InvestmentHolding,
   RecurringTransactionRule,
   TransactionSentiment,
   TransactionWithRelations,
@@ -256,6 +258,8 @@ export type EditLookup = {
   accountGroups: AccountGroup[];
   categories: Category[];
   recurringRules: RecurringTransactionRule[];
+  /** Money added to investments by itself counts toward the free limit on rules. */
+  investmentHoldings: readonly Pick<InvestmentHolding, 'contribution'>[];
   /** Each account's balance now, in its own currency. */
   balances: Map<string, number>;
   reportingCurrency: string;
@@ -1187,7 +1191,10 @@ function planRule(
   steps: EditStep[],
 ): Result<number> {
   if (op.op === 'create') {
-    const live = ctx.recurringRules.filter((rule) => !rule.deletedAt).length;
+    const live = countRepeating(
+      ctx.recurringRules.filter((rule) => !rule.deletedAt),
+      ctx.investmentHoldings,
+    );
     if (!ctx.isPro && live + ctx.created.rules >= PRO_LIMITS.FREE_MAX_RECURRING_RULES) {
       return refuse('pro_required', 'recurring');
     }

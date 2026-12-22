@@ -153,9 +153,9 @@ export function resultsOver(
         const { holding, entries } = item;
         const here = toPage(view, item, currency, convert);
         const madeBy = (day: string) => {
-          const { value, invested, income, realisedGain } = holdingPosition(holding, entries, day);
+          const { value, invested, paidOut, realisedGain } = holdingPosition(holding, entries, day);
           // Each brought over by itself, as the card's figures are, so they agree to the cent.
-          const made = here(value) - here(invested) + here(income) + here(realisedGain);
+          const made = here(value) - here(invested) + here(paidOut) + here(realisedGain);
           return { value: here(value), made };
         };
         // One first bought in the period is measured from its purchase.

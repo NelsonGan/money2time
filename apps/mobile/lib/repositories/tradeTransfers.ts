@@ -10,7 +10,9 @@ import { getSQLite } from '~/lib/db/client';
  */
 export function forgetLostTradeTransfers(now: string): void {
   getSQLite().runSync(
-    `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL, updated_at = ?
+    `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL,
+       -- Money that had an entry went out: a quantity left on it is not money kept in.
+       quantity = CASE WHEN type = 'dividend' THEN 0 ELSE quantity END, updated_at = ?
      WHERE id IN (
        SELECT entry.id FROM investment_entries AS entry
        JOIN investment_holdings AS holding ON holding.id = entry.holding_id

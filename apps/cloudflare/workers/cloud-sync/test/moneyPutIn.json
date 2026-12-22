@@ -136,6 +136,15 @@
         "currency": "MYR",
         "starting_balance": 0,
         "include_in_totals": 1
+      },
+      {
+        "id": "keptIn",
+        "ledger_id": "default",
+        "name": "keptIn",
+        "type": "investment",
+        "currency": "MYR",
+        "starting_balance": 0,
+        "include_in_totals": 1
       }
     ],
     "transactions": [
@@ -268,6 +277,15 @@
         "reporting_currency": "MYR",
         "reporting_amount": 32,
         "fx_rate": 4
+      },
+      {
+        "id": "epfPaid",
+        "ledger_id": "default",
+        "type": "income",
+        "date": "2026-06-10T12:00:00",
+        "amount": 70,
+        "currency": "MYR",
+        "account_id": "bank"
       }
     ],
     "investment_holdings": [
@@ -413,6 +431,16 @@
         "kind": "stock",
         "unit": "share",
         "currency": "USD",
+        "solo": 0
+      },
+      {
+        "id": "epf",
+        "ledger_id": "default",
+        "account_id": "keptIn",
+        "name": "epf",
+        "kind": "retirement",
+        "unit": "value",
+        "currency": "MYR",
         "solo": 0
       }
     ],
@@ -873,6 +901,73 @@
         "cash_amount": null,
         "created_at": "2026-01-01T00:00:40.000Z",
         "move_id": "cents"
+      },
+      {
+        "id": "kept1",
+        "holding_id": "epf",
+        "type": "buy",
+        "date": "2026-01-05",
+        "quantity": 10000,
+        "price": 1,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:01.000Z"
+      },
+      {
+        "id": "kept2",
+        "holding_id": "epf",
+        "type": "dividend",
+        "date": "2026-03-01",
+        "quantity": 500,
+        "price": 500,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:02.000Z"
+      },
+      {
+        "id": "kept3",
+        "holding_id": "epf",
+        "type": "price",
+        "date": "2026-04-01",
+        "quantity": 0,
+        "price": 10700,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:03.000Z"
+      },
+      {
+        "id": "kept4",
+        "holding_id": "epf",
+        "type": "dividend",
+        "date": "2026-05-01",
+        "quantity": 300,
+        "price": 300,
+        "fee": 0,
+        "cash_amount": null,
+        "created_at": "2026-01-02T00:00:04.000Z"
+      },
+      {
+        "id": "kept5",
+        "holding_id": "epf",
+        "type": "dividend",
+        "fee": 0,
+        "cash_amount": null,
+        "date": "2026-06-01",
+        "quantity": 50,
+        "price": 80,
+        "created_at": "2026-01-02T00:00:05.000Z"
+      },
+      {
+        "id": "kept6",
+        "holding_id": "epf",
+        "type": "dividend",
+        "fee": 0,
+        "cash_amount": null,
+        "date": "2026-06-10",
+        "quantity": 70,
+        "price": 70,
+        "created_at": "2026-01-02T00:00:06.000Z",
+        "transaction_id": "epfPaid"
       }
     ],
     "market_prices": [
@@ -967,6 +1062,11 @@
           "balance": 600,
           "invested": 500,
           "gain": 100
+        },
+        "keptIn": {
+          "balance": 11080,
+          "invested": 9930,
+          "gain": 1150
         }
       }
     },
@@ -1037,6 +1137,11 @@
           "balance": 600,
           "invested": 500,
           "gain": 100
+        },
+        "keptIn": {
+          "balance": 11080,
+          "invested": 9930,
+          "gain": 1150
         }
       }
     }
