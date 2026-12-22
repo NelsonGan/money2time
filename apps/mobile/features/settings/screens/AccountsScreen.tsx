@@ -4996,7 +4996,7 @@ export function AccountsScreen({
         }}
       />
     ) : (
-      <View className="mb-6 mt-3">
+      <View className="mb-6">
         <InvestmentSummary
           overview={investmentsOverview}
           hideBalances={hideAccountBalances}

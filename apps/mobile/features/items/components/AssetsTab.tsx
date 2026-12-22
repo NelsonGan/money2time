@@ -1,18 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
+import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import { AddIconButton } from '~/components/ui/AddIconButton';
 import { Button } from '~/components/ui/button';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import {
-  type AssetsTab as AssetsTabName,
-  AssetsTabBar,
-} from '~/features/items/components/AssetsTabBar';
+  type InsightSubTabOption,
+  InsightSubTabs,
+} from '~/features/insights/components/InsightSubTabs';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
+
+type AssetsTabName = 'accounts' | 'investments' | 'goals' | 'items';
 
 interface AssetsTabProps {
   /**
@@ -129,29 +132,52 @@ export function AssetsTab({
     </Button>
   );
 
+  const tabs: (InsightSubTabOption & { value: AssetsTabName })[] = [
+    { value: 'accounts', label: String(I18n.t('assets.tab_accounts')), icon: 'settings/accounts' },
+    {
+      value: 'investments',
+      label: String(I18n.t('assets.tab_investments')),
+      icon: 'settings/investments',
+    },
+    {
+      value: 'goals',
+      label: String(I18n.t('assets.tab_goals')),
+      icon: 'insights/piggy-bank-coins',
+    },
+    { value: 'items', label: String(I18n.t('assets.tab_items')), icon: 'settings/items' },
+  ];
+
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: topInset }}>
-      <TabletContentContainer maxWidth={wideMaxWidth}>
-        <View className="flex-row items-center justify-between pr-5 pt-2">
-          <AssetsTabBar
-            active={tab}
-            onChange={handleTabChange}
-            tabs={[
-              { value: 'accounts', label: I18n.t('assets.tab_accounts') },
-              { value: 'investments', label: I18n.t('assets.tab_investments') },
-              { value: 'goals', label: I18n.t('assets.tab_goals') },
-              { value: 'items', label: I18n.t('assets.tab_items') },
-            ]}
+      <MonthControlsHeader
+        title={tabs.find(({ value }) => value === tab)?.label}
+        monthLabel=""
+        onPrevMonth={() => {}}
+        onNextMonth={() => {}}
+        hideNavigation
+        contentMaxWidth={wideMaxWidth}
+        showAccent={false}
+        subNavigation={
+          <InsightSubTabs
+            options={tabs}
+            selectedValue={tab}
+            onSelect={(next) => {
+              if (next === tab) return;
+              void triggerHaptic('selection');
+              handleTabChange(next as AssetsTabName);
+            }}
           />
-          {tab === 'items' ? (
+        }
+        actions={
+          tab === 'items' ? (
             <AddIconButton onPress={onAddItem} accessibilityLabel={I18n.t('items.add')} />
           ) : tab === 'goals' ? (
-            <View className="flex-row items-center gap-2">
+            <>
               {balancesToggle}
               {goalsActions}
-            </View>
+            </>
           ) : (
-            <View className="flex-row items-center gap-2">
+            <>
               <Button
                 size="icon"
                 variant="secondary"
@@ -169,10 +195,10 @@ export function AssetsTab({
                 onPress={tab === 'investments' ? onAddInvestment : onAddAccount}
                 accessibilityLabel={I18n.t('accounts.new_account')}
               />
-            </View>
-          )}
-        </View>
-      </TabletContentContainer>
+            </>
+          )
+        }
+      />
 
       <View className="flex-1">
         <MountedPane active={tab === 'accounts'}>{renderAccounts()}</MountedPane>

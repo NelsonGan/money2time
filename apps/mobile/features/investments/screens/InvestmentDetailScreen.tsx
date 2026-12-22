@@ -25,6 +25,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { CashRow } from '~/features/investments/components/CashRow';
+import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
 import {
   type HoldingMenuItem,
@@ -130,18 +131,6 @@ export function InvestmentDetailScreen({
         },
         { label: 'investments.invested', value: money(position.invested, holding.currency) },
       ];
-  if (position.income > 0) {
-    figures.push({
-      label: 'insights.filters.income',
-      value: money(position.income, holding.currency),
-    });
-  }
-  if (position.realisedGain !== 0) {
-    figures.push({
-      label: 'investments.realised',
-      value: money(position.realisedGain, holding.currency, true),
-    });
-  }
 
   const payout = payoutOf(holding);
   const describe = (
@@ -321,6 +310,12 @@ export function InvestmentDetailScreen({
             </View>
           ))}
         </View>
+
+        <EarnedRows
+          income={position.income}
+          realisedGain={position.realisedGain}
+          money={(amount) => money(amount, holding.currency, true)}
+        />
 
         <View className="mt-5 flex-row gap-2.5">
           <Button variant="secondary" className="h-[48px] flex-1 px-2" onPress={() => act('buy')}>

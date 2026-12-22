@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
+import { EarnedRows } from '~/features/investments/components/EarnedRows';
 import { GainPill } from '~/features/investments/components/GainPill';
 import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
@@ -36,11 +37,6 @@ export function InvestmentSummary({
           currencyCode: currency,
           trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
         });
-  const earned = [
-    { label: 'insights.filters.income', amount: overview.income },
-    { label: 'investments.realised', amount: overview.realisedGain },
-  ].filter(({ amount }) => amount !== 0);
-
   return (
     <>
       <View className="overflow-hidden rounded-[24px] border border-border/40 bg-card">
@@ -88,23 +84,12 @@ export function InvestmentSummary({
         ) : null}
       </View>
 
-      {earned.length > 0 ? (
-        <View className="mt-4 flex-row rounded-[20px] border border-border/40 bg-card">
-          {earned.map(({ label, amount }, index) => (
-            <View
-              key={label}
-              className={`flex-1 px-4 py-3.5 ${index > 0 ? 'border-l border-border/30' : ''}`}
-            >
-              <Text variant="label" tone="muted" numberOfLines={1}>
-                {I18n.t(label)}
-              </Text>
-              <Text variant="mono" className="mt-1.5" adjustsFontSizeToFit numberOfLines={1}>
-                {money(amount, true)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
+      <EarnedRows
+        income={overview.income}
+        realisedGain={overview.realisedGain}
+        money={(amount) => money(amount, true)}
+        hidden={hideBalances}
+      />
     </>
   );
 }
