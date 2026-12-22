@@ -4,9 +4,9 @@ import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
 import { AllocationBar } from '~/features/investments/components/AllocationBar';
+import { GainPill } from '~/features/investments/components/GainPill';
 import { PricesRow } from '~/features/investments/components/PricesRow';
 import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
-import { formatGain } from '~/features/investments/lib/investmentFormat';
 import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -52,9 +52,12 @@ export function InvestmentSummary({
           </Text>
           {opens ? <ChevronRight size={18} color={themeColors.textMuted} /> : null}
         </View>
-        <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
-          {money(balance)}
-        </Text>
+        <View className="mt-1 flex-row items-center gap-2.5">
+          <Text variant="title" className="shrink" adjustsFontSizeToFit numberOfLines={1}>
+            {money(balance)}
+          </Text>
+          {hideBalances || gainRatio === null ? null : <GainPill ratio={gainRatio} />}
+        </View>
         {/* Hidden balances hide whether they are up or down, too. */}
         {hideBalances || (gain === 0 && gainRatio === null) ? null : (
           <View className="mt-4 flex-row border-t border-border/40 pt-4">
@@ -62,10 +65,8 @@ export function InvestmentSummary({
             <View className="mx-4 w-px bg-border/40" />
             <Figure
               label={String(I18n.t('investments.gain'))}
-              value={formatGain(money(gain, true), gainRatio)}
+              value={money(gain, true)}
               tone={gain > 0 ? 'text-success' : gain < 0 ? 'text-destructive' : undefined}
-              // It has the percent to fit too.
-              className="flex-[1.35]"
             />
           </View>
         )}
@@ -81,19 +82,9 @@ export function InvestmentSummary({
 }
 
 /** One of the two figures the total is made of; a long one shrinks to its half. */
-function Figure({
-  label,
-  value,
-  tone,
-  className,
-}: {
-  label: string;
-  value: string;
-  tone?: string;
-  className?: string;
-}) {
+function Figure({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <View className={cn('min-w-0 flex-1', className)}>
+    <View className="min-w-0 flex-1">
       <Text variant="caption" tone="muted" numberOfLines={1}>
         {label}
       </Text>
