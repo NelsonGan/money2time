@@ -149,6 +149,7 @@ const flags = new Set([
   'highlight_recurring_transactions',
   'hide_net_assets',
   'show_transaction_time',
+  'show_transaction_person',
   'include_in_totals',
   'loan_count_as_expense',
   'is_default',

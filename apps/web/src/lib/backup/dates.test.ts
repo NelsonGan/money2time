@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { dayKeyOf, parseLocalDate, setPhoneTimeZone } from "./dates.ts";
+import { dayKeyOf, financialMonthRange, isCalendarMonth, parseLocalDate, setPhoneTimeZone } from "./dates.ts";
 
 afterEach(() => setPhoneTimeZone(null));
 
@@ -35,4 +35,16 @@ test("text that is not a date is no date", () => {
   assert.equal(parseLocalDate("soon"), null);
   assert.equal(parseLocalDate(""), null);
   assert.equal(parseLocalDate(null), null);
+});
+
+test("a month is a calendar month only when it runs from the 1st to its last day", () => {
+  const whole = (key: string, cycle: Parameters<typeof financialMonthRange>[1]) => {
+    const { start, end } = financialMonthRange(key, cycle);
+    return isCalendarMonth(start, end);
+  };
+  assert.equal(whole("2026-11", { defaultDay: 1, overrides: {} }), true);
+  assert.equal(whole("2028-02", { defaultDay: 1, overrides: {} }), true);
+  assert.equal(whole("2026-11", { defaultDay: 25, overrides: {} }), false);
+  // Starts on the 1st but runs into a December pinned to the 5th.
+  assert.equal(whole("2026-11", { defaultDay: 1, overrides: { "2026-12": 5 } }), false);
 });

@@ -27,6 +27,7 @@ import {
   updateHomeSummaryPreference,
 } from '~/features/calendar/lib/calendarPreferences';
 import { IconStylePreview } from '~/features/settings/components/IconStylePreview';
+import { useSharedLedgers } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getLocaleLabel, I18n, orderedLocales, setAppLocale, SUPPORTED_LOCALES } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -48,6 +49,7 @@ export function DisplaySettingsScreen({
 }: DisplaySettingsScreenProps) {
   const { settings, updateSettings, calendarPreferencesJson, updateCalendarPreferencesJson } =
     useApp();
+  const hasSharedLedger = useSharedLedgers().length > 0;
   const bottomNavInset = useSettingsBottomNavInset();
   const resolvedTheme = useResolvedTheme();
   const themeColors = useThemeColors();
@@ -224,6 +226,13 @@ export function DisplaySettingsScreen({
     if (next === settings.showTransactionTime) return;
     void triggerHaptic('selection');
     updateSettings({ showTransactionTime: next });
+  };
+
+  const handleShowTransactionPersonChange = (value: string) => {
+    const next = value === 'show';
+    if (next === settings.showTransactionPerson) return;
+    void triggerHaptic('selection');
+    updateSettings({ showTransactionPerson: next });
   };
 
   const weekStartsOnOptions = useMemo(
@@ -447,6 +456,16 @@ export function DisplaySettingsScreen({
                 onChange={handleShowTransactionTimeChange}
                 infoTooltip={I18n.t('settings.show_transaction_time_help')}
               />
+              {/* Only a shared ledger's rows name a person. */}
+              {hasSharedLedger ? (
+                <SelectField
+                  label={I18n.t('settings.show_transaction_person')}
+                  value={settings.showTransactionPerson ? 'show' : 'hide'}
+                  options={visibilityOptions}
+                  onChange={handleShowTransactionPersonChange}
+                  infoTooltip={I18n.t('settings.show_transaction_person_help')}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </View>

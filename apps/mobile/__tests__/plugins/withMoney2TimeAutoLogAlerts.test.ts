@@ -7,6 +7,7 @@ import { parseIosPendingAlertsJson } from '~/features/autoLog/lib/captureQueue';
 const plugin = require('../../plugins/withMoney2TimeAutoLog.js') as {
   LOG_PAYMENT_ALERT_INTENT_SWIFT: string;
   LOG_CARD_PAYMENT_INTENT_SWIFT: string;
+  SCAN_SCREENSHOT_INTENT_SWIFT: string;
   AUTO_LOG_STORE_SWIFT: string;
   AUTO_LOG_ENTITIES_SWIFT: string;
   PENDING_ALERTS_KEY: string;
@@ -89,6 +90,23 @@ describe('Log Notification (withMoney2TimeAutoLog)', () => {
       expect(pendingAlert).toContain(`var ${field}`);
     }
     expect(store).toContain(`static let pendingAlertsKey = "${plugin.PENDING_ALERTS_KEY}"`);
+  });
+});
+
+describe('Log Screenshot (withMoney2TimeAutoLog)', () => {
+  const swift = plugin.SCAN_SCREENSHOT_INTENT_SWIFT;
+  const store = plugin.AUTO_LOG_STORE_SWIFT;
+
+  it('keeps the struct and screenshot input that existing shortcuts are bound to', () => {
+    expect(swift).toContain('struct ScanScreenshotIntent: AppIntent {');
+    expect(swift).toContain('var screenshot: IntentFile\n');
+  });
+
+  it('takes an optional account, so a shortcut saved without one still runs', () => {
+    expect(swift).toContain('var account: AutoLogAccountEntity?');
+    expect(swift).toContain('accountId: account?.id');
+    const pendingScan = store.slice(store.indexOf('struct PendingScan'));
+    expect(pendingScan.slice(0, pendingScan.indexOf('}'))).toContain('var accountId: String?');
   });
 });
 

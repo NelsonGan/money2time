@@ -88,13 +88,13 @@ const TYPE_TINT: Record<TxType, string> = {
   balance_adjustment: "text-foreground",
 };
 
-/** A new entry's account, as the app's editor picks it: Quick Entry's default (even with Quick Entry off), else the first. */
+/** A new entry's account, as the app's editor picks it: Quick Entry's default (even with Quick Entry off) unless archived, else the first. */
 function entryAccount(model: Model): Account | null {
   try {
     const json = (model.raw.settings?.[0] as { quick_entry_prefs_json?: string | null } | undefined)?.quick_entry_prefs_json;
     const id = json ? (JSON.parse(json) as { defaultAccountId?: unknown }).defaultAccountId : null;
     const picked = typeof id === "string" ? model.accountById.get(id) : undefined;
-    if (picked) return picked;
+    if (picked && !picked.archived) return picked;
   } catch {
     // Unreadable prefs: the app falls back the same way.
   }

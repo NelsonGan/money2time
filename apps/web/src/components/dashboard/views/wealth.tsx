@@ -184,7 +184,7 @@ export function AccountsView() {
                       <button
                         type="button"
                         onClick={() => setSelectedId(account.id)}
-                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors ${selected?.id === account.id ? "bg-primary-soft" : "hover:bg-background-subtle"}`}
+                        className={`@container flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors ${selected?.id === account.id ? "bg-primary-soft" : "hover:bg-background-subtle"}`}
                       >
                         <AccountLogo logoId={account.logoId} name={account.name} size={34} />
                         <div className="min-w-0 flex-1">
@@ -201,7 +201,10 @@ export function AccountsView() {
                             {!account.includeInTotals ? <Pill>{t("notInTotals")}</Pill> : null}
                           </p>
                         </div>
-                        <Sparkline values={history.get(account.id)?.slice(-12) ?? []} color={account.liability ? EXPENSE_COLOR : INCOME_COLOR} />
+                        {/* Only where the row has room: it must not squeeze the name out. */}
+                        <span className="hidden shrink-0 @[400px]:block">
+                          <Sparkline values={history.get(account.id)?.slice(-12) ?? []} color={account.liability ? EXPENSE_COLOR : INCOME_COLOR} />
+                        </span>
                         <div className="w-[112px] shrink-0 text-right">
                           <p className={`tabular text-[14px] font-extrabold ${account.liability && account.pageBalance > 0 ? "text-error" : "text-foreground"}`}>
                             {account.currency !== model.currency ? f.foreign(account.pageBalance, account.currency) : f.money(account.pageBalance)}

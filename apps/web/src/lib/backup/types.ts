@@ -58,6 +58,8 @@ export type AccountRow = Row & {
   loan_interest_model?: string | null;
   loan_ledger_anchor_date?: string | null;
   loan_rate_changes_json?: string | null;
+  /** An everyday account's archive stamp (app migration 080); goals and loans keep their own. */
+  archived_at?: string | null;
 };
 
 export type AccountGroupRow = Row & { name: string; sort_order?: number | null };

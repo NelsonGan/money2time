@@ -1707,6 +1707,9 @@ const fr = {
     show_transaction_account: 'Afficher le compte sur les transactions',
     show_transaction_account_help:
       'Affiche le compte débité ou crédité pour chaque transaction. Les virements affichent toujours les comptes concernés.',
+    show_transaction_person: 'Afficher le nom sur les transactions',
+    show_transaction_person_help:
+      'Dans un carnet partagé, affiche le nom de la personne à qui appartient chaque transaction. La photo sur l’icône reste toujours visible.',
     show_transaction_time: 'Afficher l’heure sur les transactions',
     show_transaction_time_help:
       'Affiche l’heure de chaque transaction. Les entrées enregistrées avec seulement un jour n’affichent pas d’heure.',

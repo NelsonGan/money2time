@@ -81,6 +81,7 @@ import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { dateFromDayKeyLocal, dayKeyFromDateLocal } from '~/utils/formatters';
+import { monthCycleRangeLabel } from '~/utils/statementPeriods';
 
 /** "RM180 left" / "RM40 over". */
 function leftLabel(remaining: number, settings: UserSettings): string {
@@ -442,7 +443,7 @@ interface BudgetPagerViewProps {
   onOpenDrilldown: (payload: InsightsDrilldownPayload) => void;
   /** Reports the active month's label so the embedding host (Insights) can
    *  drive the pager from its own header controls. */
-  onActiveMonthLabelChange?: (label: string) => void;
+  onActiveMonthLabelChange?: (label: string, rangeLabel: string | null) => void;
   /** Reports whether the pager is at its first or last month, for the header's arrows. */
   onEdgesChange?: (edges: MonthPagerEdges) => void;
 }
@@ -657,9 +658,11 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
 
     const monthLabel = monthKeyLabel(activeMonth, settings.locale);
 
+    const monthRange = monthCycleRangeLabel(activeMonth, monthCycle, settings.locale);
+
     useEffect(() => {
-      onActiveMonthLabelChange?.(monthLabel);
-    }, [monthLabel, onActiveMonthLabelChange]);
+      onActiveMonthLabelChange?.(monthLabel, monthRange);
+    }, [monthLabel, monthRange, onActiveMonthLabelChange]);
 
     // Always route through the picker (even with one template) so the Custom
     // one-off option is always reachable. With no template of that period,

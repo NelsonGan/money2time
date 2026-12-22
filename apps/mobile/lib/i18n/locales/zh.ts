@@ -1625,6 +1625,8 @@ const zh = {
     home_summary_right: '首页右侧卡片',
     show_transaction_account: '在交易中显示账户',
     show_transaction_account_help: '显示每笔交易的付款或入账账户。转账始终显示转出和转入的账户。',
+    show_transaction_person: '在交易中显示名字',
+    show_transaction_person_help: '在共享账本中，显示每笔交易属于谁。图标上的头像始终显示。',
     show_transaction_time: '在交易中显示时间',
     show_transaction_time_help: '显示每笔交易发生的时间。只保存日期的记录不会显示时间。',
     first_day_of_week: '每周首日',

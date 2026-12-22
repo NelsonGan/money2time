@@ -102,6 +102,8 @@ export type Tx = {
   reimbursed: boolean;
   countsAsExpense: boolean;
   toAmount: number | null;
+  /** The value saved in the account's currency, for a row entered in another one. */
+  accountAmount?: number | null;
   /**
    * The app keeps this amount in step with something else: a refund follows
    * its expense, and a split bill's amount changes only with its shares (in
@@ -186,6 +188,8 @@ export type Account = {
   currency: string;
   logoId: string | null;
   includeInTotals: boolean;
+  /** Hidden from pickers and defaults, whatever its type (the app's `isAccountArchived`). */
+  archived: boolean;
   liability: boolean;
   /** In the account's own currency; positive means money owed for liabilities. */
   balance: number;
@@ -623,6 +627,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       reimbursed: !!row.reimbursed_at,
       countsAsExpense: row.counts_as_expense === 1,
       toAmount: row.to_amount ?? null,
+      accountAmount: row.account_amount ?? null,
       recurring: isRecurringRun(row, planRuleIds),
       ...(row.album_group_id ? { albumGroupId: row.album_group_id } : null),
       ...(albumByTx.has(row.id) ? { albumId: albumByTx.get(row.id) } : null),
@@ -784,6 +789,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       currency: accountCurrency,
       logoId: row.logo_id ?? null,
       includeInTotals: row.include_in_totals !== 0,
+      archived: !!row.archived_at || (row.type === "loan" && !!row.loan_archived_at) || (row.type === "goal" && !!row.goal_archived_at),
       liability,
       balance,
       balanceBase,

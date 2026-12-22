@@ -50,6 +50,7 @@ const baseSettings: UserSettings = {
   reimbursementsCountAsExpense: true,
   showTransactionAccount: true,
   showTransactionTime: false,
+  showTransactionPerson: true,
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   hideNetAssets: false,

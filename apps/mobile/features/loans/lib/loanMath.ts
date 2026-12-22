@@ -662,23 +662,19 @@ export function canPayLoanFrom(account: { type: AccountType }): boolean {
 
 /**
  * Whether the Pay sheet of a card or loan offers `source` to pay it by hand.
- * A loan takes what can fund its repayment (see {@link canPayLoanFrom}); a
- * card takes a bank account, never another card or a loan. Either can also be
- * paid once from savings, so a live goal is offered too. An archived account
- * never is.
+ * Both take what can fund a loan's repayment (see {@link canPayLoanFrom}): a
+ * bank account or another card, since a pay-later account is often settled by
+ * card. Either can also be paid once from savings, so a live goal is offered
+ * too. Another loan or an archived account never is.
  */
-export function canPayLiabilityByHandFrom(
-  liabilityType: AccountType,
-  source: {
-    type: AccountType;
-    archivedAt?: string | null;
-    goalArchivedAt?: string | null;
-    loanArchivedAt?: string | null;
-  },
-): boolean {
+export function canPayLiabilityByHandFrom(source: {
+  type: AccountType;
+  archivedAt?: string | null;
+  goalArchivedAt?: string | null;
+  loanArchivedAt?: string | null;
+}): boolean {
   if (isAccountArchived(source)) return false;
-  if (source.type === 'goal') return true;
-  return liabilityType === 'loan' ? canPayLoanFrom(source) : source.type === 'debit';
+  return source.type === 'goal' || canPayLoanFrom(source);
 }
 
 /**

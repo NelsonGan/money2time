@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
-import { dayKeyOf, financialMonthKey, financialMonthRange, parseLocalDate, shiftMonthKey } from "@/lib/backup/dates";
+import { dayKeyOf, financialMonthKey, financialMonthRange, isCalendarMonth, parseLocalDate, shiftMonthKey } from "@/lib/backup/dates";
 
 import { dailyFlows, weekdayIndex, weekdayLabels } from "../aggregate";
 import { CalendarHeatmap, heatColor } from "../charts/calendar-heatmap";
@@ -22,6 +22,8 @@ export function CalendarView() {
   const [picked, setPicked] = useState<{ base: string; month: string } | null>(null);
   const month = picked && picked.base === resolved.focus ? picked.month : resolved.focus;
   const { start, end } = useMemo(() => financialMonthRange(month, model.cycle), [month, model.cycle]);
+  // A payday month is named after the month it starts in, so say which days it covers, as the app does.
+  const covers = isCalendarMonth(start, end) ? null : `${f.day(dayKeyOf(start), "short")} – ${f.day(dayKeyOf(end), "short")}`;
   const todayKey = dayKeyOf(model.today);
 
   const days = useMemo(() => dailyFlows(model.txs, start, end), [model.txs, start, end]);
@@ -87,7 +89,7 @@ export function CalendarView() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <Card title={f.monthLong(month)} subtitle={t("monthSubtitle")}>
+        <Card title={f.monthLong(month)} subtitle={covers ? `${covers} · ${t("monthSubtitle")}` : t("monthSubtitle")}>
           <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {labels.map((label) => (
               <p key={label} className="pb-1 text-center text-[11.5px] font-bold uppercase tracking-[0.06em] text-foreground-muted">

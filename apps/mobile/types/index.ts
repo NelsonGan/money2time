@@ -368,6 +368,8 @@ export interface UserSettings {
   showTransactionAccount: boolean;
   /** Whether transaction rows show the time they happened, when they have one. Off by default. */
   showTransactionTime: boolean;
+  /** Whether rows in a shared ledger name whose entry it is (the photo on the icon stays). */
+  showTransactionPerson: boolean;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */

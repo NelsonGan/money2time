@@ -278,6 +278,8 @@ enum AutoLogStore {
     var id: String
     var createdAt: String
     var filename: String
+    /// The account preset on the action. Optional: older entries have none.
+    var accountId: String?
   }
 
   /// One alert queued by LogPaymentAlertIntent: raw text only. Parsing lives in
@@ -382,7 +384,9 @@ enum AutoLogStore {
   /// File first, entry second, so a crash in between orphans a file (harmless)
   /// rather than queueing an entry whose image does not exist.
   @discardableResult
-  static func enqueueScreenshot(data: Data, fileExtension: String) -> String? {
+  static func enqueueScreenshot(
+    data: Data, fileExtension: String, accountId: String?
+  ) -> String? {
     guard let dir = scansDirectory() else { return nil }
     let id = UUID().uuidString
     let filename = "\\(id).\\(fileExtension)"
@@ -393,7 +397,9 @@ enum AutoLogStore {
     }
     var entries = loadPendingScans()
     entries.append(
-      PendingScan(id: id, createdAt: isoFormatter.string(from: Date()), filename: filename)
+      PendingScan(
+        id: id, createdAt: isoFormatter.string(from: Date()), filename: filename,
+        accountId: accountId)
     )
     savePendingScans(entries)
     return id
@@ -1076,7 +1082,7 @@ struct ScanScreenshotIntent: AppIntent {
   static var title: LocalizedStringResource = "Log Screenshot"
 
   static var description = IntentDescription(
-    "Send a payment screenshot to Money2Time. The app reads the amount, merchant and account from it and logs the transaction automatically.",
+    "Send a payment screenshot to Money2Time. The app reads the amount, merchant and account from it and logs the transaction automatically. Set an Account to always use that one.",
     categoryName: "Transactions"
   )
 
@@ -1091,8 +1097,15 @@ struct ScanScreenshotIntent: AppIntent {
   @Parameter(title: "Screenshot", supportedTypeIdentifiers: ["public.image"])
   var screenshot: IntentFile
 
+  /// Optional: left empty, the app detects the account from the screenshot.
+  /// Shortcuts saved before it existed run with it empty.
+  @Parameter(title: "Account")
+  var account: AutoLogAccountEntity?
+
   static var parameterSummary: some ParameterSummary {
-    Summary("Log transaction from \\(\\.$screenshot)")
+    Summary("Log transaction from \\(\\.$screenshot)") {
+      \\.$account
+    }
   }
 
   func perform() async throws -> some IntentResult {
@@ -1114,7 +1127,10 @@ struct ScanScreenshotIntent: AppIntent {
     let ext = (screenshot.filename as NSString).pathExtension.lowercased()
     let safeExt = ["jpg", "jpeg", "png", "heic", "webp"].contains(ext) ? ext : "jpg"
 
-    guard AutoLogStore.enqueueScreenshot(data: data, fileExtension: safeExt) != nil else {
+    guard
+      AutoLogStore.enqueueScreenshot(
+        data: data, fileExtension: safeExt, accountId: account?.id) != nil
+    else {
       throw AutoLogError.screenshotFailed
     }
     return .result()
@@ -1328,6 +1344,7 @@ class Money2TimeAutoLog: NSObject {
       let id: String
       let createdAt: String
       let path: String
+      let accountId: String?
     }
 
     guard let dir = AutoLogStore.scansDirectory() else {
@@ -1338,7 +1355,8 @@ class Money2TimeAutoLog: NSObject {
       EnrichedScan(
         id: entry.id,
         createdAt: entry.createdAt,
-        path: dir.appendingPathComponent(entry.filename).path
+        path: dir.appendingPathComponent(entry.filename).path,
+        accountId: entry.accountId
       )
     }
     guard
@@ -1602,6 +1620,7 @@ module.exports.PENDING_ALERTS_KEY = PENDING_ALERTS_KEY;
 module.exports.LOG_PAYMENT_ALERT_INTENT_SWIFT = LOG_PAYMENT_ALERT_INTENT_SWIFT;
 module.exports.AUTO_LOG_STORE_SWIFT = AUTO_LOG_STORE_SWIFT;
 module.exports.LOG_CARD_PAYMENT_INTENT_SWIFT = LOG_CARD_PAYMENT_INTENT_SWIFT;
+module.exports.SCAN_SCREENSHOT_INTENT_SWIFT = SCAN_SCREENSHOT_INTENT_SWIFT;
 module.exports.AUTO_LOG_ENTITIES_SWIFT = AUTO_LOG_ENTITIES_SWIFT;
 module.exports.LIMIT_BLOCKED_KEY = LIMIT_BLOCKED_KEY;
 module.exports.AUTO_LOG_MODULE_SWIFT = AUTO_LOG_MODULE_SWIFT;

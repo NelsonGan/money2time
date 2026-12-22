@@ -47,6 +47,7 @@ const VALID_ROW = {
   reimbursementsCountAsExpense: true,
   showTransactionAccount: true,
   showTransactionTime: false,
+  showTransactionPerson: true,
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   highlightRecurringTransactions: false,

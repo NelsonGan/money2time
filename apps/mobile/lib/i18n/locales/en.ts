@@ -1670,6 +1670,9 @@ const en = {
     show_transaction_account: 'Show account on transactions',
     show_transaction_account_help:
       'Shows the account each transaction was paid from or into. Transfers always show the accounts they moved between.',
+    show_transaction_person: 'Show name on transactions',
+    show_transaction_person_help:
+      'In a shared ledger, shows the name of the person each transaction belongs to. The photo on the icon always shows.',
     show_transaction_time: 'Show time on transactions',
     show_transaction_time_help:
       'Shows the time each transaction happened. Entries saved with only a day show no time.',

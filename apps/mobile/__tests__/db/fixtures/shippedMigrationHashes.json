@@ -108,5 +108,6 @@
   "110_tax_claim_amounts.ts": "3a8d759d735a453f965d544c8b81492a2f2f07cbcd7ab03fce00e8800d708b23",
   "111_drop_deleted_group_debts.ts": "8b2861dd78380b320a4f48b7185b8ba51a640c8d02ac2e9761b057ecdcf3ebc1",
   "112_transfer_income.ts": "0864ca1b3dafd6cc947582353d6771b0f51a6246d3de32af3d89daab19f13d10",
-  "113_transaction_tags.ts": "0c66432c565d2014084a5d0b2c8eb4de051cb6c22ac43bf925904ed3c3b73367"
+  "113_transaction_tags.ts": "0c66432c565d2014084a5d0b2c8eb4de051cb6c22ac43bf925904ed3c3b73367",
+  "114_show_transaction_person.ts": "5fcc61a0e468f09fe018f6e3edcaddd9f99b5054f8f4c414a3cce9536038feff"
 }

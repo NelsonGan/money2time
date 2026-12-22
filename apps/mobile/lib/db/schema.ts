@@ -341,6 +341,10 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionTime: integer('show_transaction_time', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // Migration 114: whether rows in a shared ledger name whose entry it is. On by default.
+  showTransactionPerson: integer('show_transaction_person', { mode: 'boolean' })
+    .notNull()
+    .default(true),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()

@@ -1,5 +1,5 @@
 import type { Account, MonthCycleInput, TransactionType, TransactionWithRelations } from '~/types';
-import { financialMonthKeyForIso } from '~/utils/financialMonth';
+import { financialMonthKeyForIso, financialMonthRange } from '~/utils/financialMonth';
 import {
   dayKeyFromDateLocal,
   monthKeyFromDateLocal,
@@ -31,6 +31,24 @@ export function formatStatementRangeSublabel(
 ): string {
   const formatter = getRangeFormatter(locale);
   return `${formatter.format(start)} – ${formatter.format(endInclusive)}`;
+}
+
+/**
+ * The days a financial month covers ("Nov 25 – Dec 24"), shown under its name:
+ * a month is named after the one it starts in, so on a payday cycle most of
+ * "November" falls in December. Null when it is just the calendar month.
+ */
+export function monthCycleRangeLabel(
+  monthKey: string,
+  cycle: MonthCycleInput,
+  locale: string,
+): string | null {
+  const { start, endInclusive } = financialMonthRange(monthKey, cycle);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(endInclusive.getTime())) return null;
+  const isCalendarMonth =
+    start.getDate() === 1 &&
+    endInclusive.getTime() === new Date(start.getFullYear(), start.getMonth() + 1, 0).getTime();
+  return isCalendarMonth ? null : formatStatementRangeSublabel(start, endInclusive, locale);
 }
 
 export function formatStatementDateLabel(date: Date, locale: string): string {
@@ -317,11 +335,18 @@ export function creditDeltaForAccountTransaction(
   return 0;
 }
 
+/**
+ * Money paid into a card: a transfer to it, or a refund or cashback logged on
+ * it as income. Either settles the billed statement before newer spending.
+ */
 export function isCreditPaymentTransaction(
-  tx: { type: TransactionType; toAccountId?: string | null },
+  tx: { type: TransactionType; accountId?: string | null; toAccountId?: string | null },
   creditAccountId: string,
 ) {
-  return tx.type === 'transfer' && tx.toAccountId === creditAccountId;
+  return (
+    (tx.type === 'transfer' && tx.toAccountId === creditAccountId) ||
+    (tx.type === 'income' && tx.accountId === creditAccountId)
+  );
 }
 
 /**
@@ -353,7 +378,7 @@ export function computeCreditCycleSummary(
   let previousCycleDelta = 0;
   txns.forEach((tx) => {
     if (tx.date < previousCycleStartIso) return;
-    // Credit-card payments should settle statement payable first.
+    // Payments and refunds settle the statement payable first.
     if (isCreditPaymentTransaction(tx, account.id)) return;
     const delta = creditDeltaForAccountTransaction(tx, account.id);
     if (tx.date < currentCycleStartIso) previousCycleDelta += delta;
