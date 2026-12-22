@@ -19,7 +19,7 @@ const asset = (id: string, ref: string, more: Partial<CatalogAsset> = {}): Catal
   name: id,
   symbol: null,
   unit: 'share',
-  sources: [['coingecko', ref]],
+  sources: [['onchain', ref]],
   ...more,
 });
 const catalog = (version: string, ...assets: CatalogAsset[]) => ({ version, assets });
@@ -29,8 +29,8 @@ const SMALL = catalog(
   asset('stock/apple', 'rwa:apple'),
 );
 
-/** CoinGecko, as far as this Worker knows it. */
-function gecko(
+/** The on-chain price API, as far as this Worker knows it. */
+function priceApi(
   prices: Record<string, number>,
   options: { asOf?: number; refuse?: (withKey: boolean) => number | null } = {},
 ) {
@@ -55,12 +55,12 @@ function gecko(
 }
 const envWith = (more: Partial<Env> = {}) => {
   const { d1, db } = testD1();
-  return { env: { DB: d1, ...more } as Env, db };
+  return { env: { DB: d1, ONCHAIN_API_URL: 'https://prices.test/v1', ...more } as Env, db };
 };
 
 test('two requests price everything, stored as the current price and the day’s', async () => {
   const { env, db } = envWith();
-  const { fetcher, calls } = gecko({ bitcoin: 87000, apple: 343.98 });
+  const { fetcher, calls } = priceApi({ bitcoin: 87000, apple: 343.98 });
   const report = await syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL });
   assert.deepEqual([report.asked, report.stored, report.missing, report.error], [2, 2, 0, null]);
   assert.equal(calls.length, 2);
@@ -70,8 +70,8 @@ test('two requests price everything, stored as the current price and the day’s
       .all()
       .map((row) => Object.values(row as object)),
     [
-      ['crypto/bitcoin', 87000, '2026-12-22 06:06:00', 'coingecko', 'coin:bitcoin', 1],
-      ['stock/apple', 343.98, '2026-12-22 06:06:00', 'coingecko', 'rwa:apple', 1],
+      ['crypto/bitcoin', 87000, '2026-12-22 06:06:00', 'onchain', 'coin:bitcoin', 1],
+      ['stock/apple', 343.98, '2026-12-22 06:06:00', 'onchain', 'rwa:apple', 1],
     ],
   );
   assert.deepEqual(
@@ -85,9 +85,9 @@ test('two requests price everything, stored as the current price and the day’s
     ],
   );
   // Later that day the row is the later price; the next day has one of its own.
-  const later = gecko({ bitcoin: 88000, apple: 344 }, { asOf: NOW + HOUR });
+  const later = priceApi({ bitcoin: 88000, apple: 344 }, { asOf: NOW + HOUR });
   await syncLatest(env, { now: NOW + HOUR, fetch: later.fetcher, catalog: SMALL });
-  const next = gecko({ bitcoin: 90000 }, { asOf: NOW + 24 * HOUR });
+  const next = priceApi({ bitcoin: 90000 }, { asOf: NOW + 24 * HOUR });
   await syncLatest(env, { now: NOW + 24 * HOUR, fetch: next.fetcher, catalog: SMALL });
   const days = db
     .prepare(`SELECT day, price FROM daily_prices WHERE asset_id = 'crypto/bitcoin' ORDER BY day`)
@@ -102,13 +102,13 @@ test('two requests price everything, stored as the current price and the day’s
 });
 
 test('credits are spent only when asking for free is refused, and never past the allowance', async () => {
-  const { env, db } = envWith({ COINGECKO_API_KEY: 'CG-test', MONTHLY_CREDITS: '2' });
-  const free = gecko({ bitcoin: 1, apple: 1 });
+  const { env, db } = envWith({ ONCHAIN_API_KEY: 'key-test', MONTHLY_CREDITS: '2' });
+  const free = priceApi({ bitcoin: 1, apple: 1 });
   await syncLatest(env, { now: NOW, fetch: free.fetcher, catalog: SMALL });
   assert.ok(free.calls.every(({ key }) => !key));
 
   const refuse = (withKey: boolean) => (withKey ? null : 429);
-  const paid = gecko({ bitcoin: 1.1, apple: 1.1 }, { asOf: NOW + HOUR, refuse });
+  const paid = priceApi({ bitcoin: 1.1, apple: 1.1 }, { asOf: NOW + HOUR, refuse });
   const report = await syncLatest(env, { now: NOW + HOUR, fetch: paid.fetcher, catalog: SMALL });
   assert.equal(report.stored, 2);
   assert.deepEqual(
@@ -120,7 +120,7 @@ test('credits are spent only when asking for free is refused, and never past the
     { month: '2026-12', free: 4, credits: 2 },
   );
 
-  const over = gecko({ bitcoin: 1.2, apple: 1.2 }, { asOf: NOW + 2 * HOUR, refuse });
+  const over = priceApi({ bitcoin: 1.2, apple: 1.2 }, { asOf: NOW + 2 * HOUR, refuse });
   const spent = await syncLatest(env, { now: NOW + 2 * HOUR, fetch: over.fetcher, catalog: SMALL });
   assert.ok(over.calls.every(({ key }) => !key));
   assert.equal(spent.stored, 0);
@@ -134,7 +134,7 @@ test('credits are spent only when asking for free is refused, and never past the
 
 test('a token nobody has traded for days, or a figure that is none, prices nothing', async () => {
   const { env } = envWith();
-  const old = gecko({ bitcoin: 87000, apple: 343 }, { asOf: NOW - 5 * 24 * HOUR });
+  const old = priceApi({ bitcoin: 87000, apple: 343 }, { asOf: NOW - 5 * 24 * HOUR });
   assert.equal(
     (await syncLatest(env, { now: NOW, fetch: old.fetcher, catalog: SMALL })).missing,
     2,
@@ -151,7 +151,7 @@ test('a price far from the last waits until it has lasted', async () => {
   const run = (price: number, at: number) =>
     syncLatest(env, {
       now: at,
-      fetch: gecko({ bitcoin: 1, apple: price }, { asOf: at }).fetcher,
+      fetch: priceApi({ bitcoin: 1, apple: price }, { asOf: at }).fetcher,
       catalog: SMALL,
     });
   const current = () =>
@@ -178,15 +178,15 @@ test('the next provider is asked for what the first could not price', async () =
     asset('stock/apple', '', {
       sources: [
         ['someone-else', 'AAPL'],
-        ['coingecko', 'rwa:apple'],
+        ['onchain', 'rwa:apple'],
       ],
     }),
   );
-  const { fetcher } = gecko({ apple: 343 });
+  const { fetcher } = priceApi({ apple: 343 });
   await syncLatest(env, { now: NOW, fetch: fetcher, catalog: two });
   assert.deepEqual(
     { ...db.prepare('SELECT provider, price FROM latest_prices').get() },
-    { provider: 'coingecko', price: 343 },
+    { provider: 'onchain', price: 343 },
   );
 });
 
@@ -194,13 +194,13 @@ test('the catalogue is taken in when it changes, and what left it is no longer s
   const { env, db } = envWith();
   await syncLatest(env, {
     now: NOW,
-    fetch: gecko({ bitcoin: 1, apple: 2 }).fetcher,
+    fetch: priceApi({ bitcoin: 1, apple: 2 }).fetcher,
     catalog: SMALL,
   });
   const less = catalog('v2', asset('stock/apple', 'rwa:apple-inc'));
   await syncLatest(env, {
     now: NOW + HOUR,
-    fetch: gecko({ 'apple-inc': 2.1 }, { asOf: NOW + HOUR }).fetcher,
+    fetch: priceApi({ 'apple-inc': 2.1 }, { asOf: NOW + HOUR }).fetcher,
     catalog: less,
   });
   assert.deepEqual(
@@ -222,7 +222,7 @@ test('history is queued for all, fetched a little at a time, and never over a li
   const { env, db } = envWith({ HISTORY_PER_RUN: '0' });
   await syncLatest(env, {
     now: NOW,
-    fetch: gecko({ bitcoin: 87000, apple: 343 }).fetcher,
+    fetch: priceApi({ bitcoin: 87000, apple: 343 }).fetcher,
     catalog: SMALL,
   });
   assert.equal(await syncHistory(env, { now: NOW }), null);
@@ -250,7 +250,7 @@ test('history is queued for all, fetched a little at a time, and never over a li
   }) as typeof fetch;
   // A day seen live is kept as it was.
   db.prepare(
-    `INSERT INTO daily_prices VALUES ('stock/apple', '2026-12-21', 339.5, 'USD', 'coingecko', 'live', 0)`,
+    `INSERT INTO daily_prices VALUES ('stock/apple', '2026-12-21', 339.5, 'USD', 'onchain', 'live', 0)`,
   ).run();
   const first = await syncHistory({ ...env, HISTORY_PER_RUN: '1' }, { now: NOW, fetch: history });
   const second = await syncHistory({ ...env, HISTORY_PER_RUN: '5' }, { now: NOW, fetch: history });
@@ -281,7 +281,7 @@ test('history that ends nowhere near today’s price is refused, and tried a few
   const { env, db } = envWith({ HISTORY_PER_RUN: '5' });
   await syncLatest(env, {
     now: NOW,
-    fetch: gecko({ bitcoin: 87000 }).fetcher,
+    fetch: priceApi({ bitcoin: 87000 }).fetcher,
     catalog: catalog('v1', SMALL.assets[0]!),
   });
   const wrong = (async () =>
@@ -301,7 +301,7 @@ test('the app reads prices with a signed request, and nobody else does', async (
   const { env } = envWith({ MONEY2TIME_REQUEST_SIGNING_KEY: secret });
   await syncLatest(env, {
     now: NOW,
-    fetch: gecko({ bitcoin: 87000, apple: 343 }).fetcher,
+    fetch: priceApi({ bitcoin: 87000, apple: 343 }).fetcher,
     catalog: SMALL,
   });
   const ask = (path: string, sign = true) => {
@@ -342,7 +342,7 @@ test('the app reads prices with a signed request, and nobody else does', async (
   assert.equal(rpc.length, 1);
 });
 
-test('the real catalogue fits CoinGecko’s two requests', () => {
+test('the real catalogue fits two requests', () => {
   const refs = CATALOG.assets.flatMap(({ sources }) => sources.map(([, ref]) => ref));
   assert.ok(refs.every((ref) => /^(coin|rwa):[a-z0-9-]+$/.test(ref)));
   assert.equal(new Set(refs).size, refs.length);
@@ -352,8 +352,8 @@ test('the real catalogue fits CoinGecko’s two requests', () => {
 });
 
 test('credits spent are counted even when the prices cannot be stored', async () => {
-  const { env, db } = envWith({ COINGECKO_API_KEY: 'CG-test' });
-  const { fetcher } = gecko(
+  const { env, db } = envWith({ ONCHAIN_API_KEY: 'key-test' });
+  const { fetcher } = priceApi(
     { bitcoin: 87000, apple: 340 },
     { refuse: (withKey) => (withKey ? null : 429) },
   );
@@ -367,4 +367,12 @@ test('credits spent are counted even when the prices cannot be stored', async ()
       credits: 2,
     },
   );
+});
+
+test('without the address of the price API nothing is asked for, and the run says so', async () => {
+  const { env } = envWith({ ONCHAIN_API_URL: undefined });
+  const { fetcher, calls } = priceApi({ bitcoin: 87000 });
+  const report = await syncLatest(env, { now: NOW, fetch: fetcher, catalog: SMALL });
+  assert.deepEqual([report.stored, report.error], [0, 'ONCHAIN_API_URL is not set']);
+  assert.equal(calls.length, 0);
 });

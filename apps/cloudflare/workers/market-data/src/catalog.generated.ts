@@ -2,7 +2,7 @@
 import type { CatalogAsset } from './types';
 
 export const CATALOG: { version: string; assets: CatalogAsset[] } = {
-  version: 'e7e8049736e7d7cd',
+  version: '5df5b93f4def739d',
   assets: [
     {
       id: 'crypto/bitcoin',
@@ -10,7 +10,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bitcoin',
       symbol: 'BTC',
       unit: 'coin',
-      sources: [['coingecko', 'coin:bitcoin']],
+      sources: [['onchain', 'coin:bitcoin']],
     },
     {
       id: 'stock/apple',
@@ -18,7 +18,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Apple',
       symbol: 'AAPL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:apple']],
+      sources: [['onchain', 'rwa:apple']],
     },
     {
       id: 'metal/gold',
@@ -26,7 +26,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Gold',
       symbol: 'XAU',
       unit: 'ounce',
-      sources: [['coingecko', 'rwa:gold']],
+      sources: [['onchain', 'rwa:gold']],
     },
     {
       id: 'stock/nvidia',
@@ -34,7 +34,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'NVIDIA',
       symbol: 'NVDA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nvidia']],
+      sources: [['onchain', 'rwa:nvidia']],
     },
     {
       id: 'crypto/ethereum',
@@ -42,7 +42,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Ethereum',
       symbol: 'ETH',
       unit: 'coin',
-      sources: [['coingecko', 'coin:ethereum']],
+      sources: [['onchain', 'coin:ethereum']],
     },
     {
       id: 'etf/vanguard-s-and-p-500-etf',
@@ -50,7 +50,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard S&P 500 ETF',
       symbol: 'VOO',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-s-p-500-etf']],
+      sources: [['onchain', 'rwa:vanguard-s-p-500-etf']],
     },
     {
       id: 'stock/tesla',
@@ -58,7 +58,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Tesla',
       symbol: 'TSLA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:tesla']],
+      sources: [['onchain', 'rwa:tesla']],
     },
     {
       id: 'metal/silver',
@@ -66,7 +66,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Silver',
       symbol: 'XAG',
       unit: 'ounce',
-      sources: [['coingecko', 'rwa:silver']],
+      sources: [['onchain', 'rwa:silver']],
     },
     {
       id: 'stock/microsoft',
@@ -74,7 +74,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Microsoft',
       symbol: 'MSFT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:microsoft']],
+      sources: [['onchain', 'rwa:microsoft']],
     },
     {
       id: 'crypto/solana',
@@ -82,7 +82,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Solana',
       symbol: 'SOL',
       unit: 'coin',
-      sources: [['coingecko', 'coin:solana']],
+      sources: [['onchain', 'coin:solana']],
     },
     {
       id: 'stock/amazon',
@@ -90,7 +90,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Amazon',
       symbol: 'AMZN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:amazon']],
+      sources: [['onchain', 'rwa:amazon']],
     },
     {
       id: 'stock/alphabet',
@@ -98,7 +98,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Alphabet',
       symbol: 'GOOGL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:alphabet-class-a']],
+      sources: [['onchain', 'rwa:alphabet-class-a']],
     },
     {
       id: 'stock/meta',
@@ -106,7 +106,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Meta',
       symbol: 'META',
       unit: 'share',
-      sources: [['coingecko', 'rwa:meta-platforms']],
+      sources: [['onchain', 'rwa:meta-platforms']],
     },
     {
       id: 'stock/berkshire-hathaway',
@@ -114,7 +114,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Berkshire Hathaway',
       symbol: 'BRK.B',
       unit: 'share',
-      sources: [['coingecko', 'rwa:berkshire-hathaway']],
+      sources: [['onchain', 'rwa:berkshire-hathaway']],
     },
     {
       id: 'stock/broadcom',
@@ -122,7 +122,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Broadcom',
       symbol: 'AVGO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:broadcom']],
+      sources: [['onchain', 'rwa:broadcom']],
     },
     {
       id: 'stock/netflix',
@@ -130,7 +130,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Netflix',
       symbol: 'NFLX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:netflix']],
+      sources: [['onchain', 'rwa:netflix']],
     },
     {
       id: 'stock/amd',
@@ -138,7 +138,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'AMD',
       symbol: 'AMD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:amd']],
+      sources: [['onchain', 'rwa:amd']],
     },
     {
       id: 'stock/intel',
@@ -146,7 +146,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Intel',
       symbol: 'INTC',
       unit: 'share',
-      sources: [['coingecko', 'rwa:intel']],
+      sources: [['onchain', 'rwa:intel']],
     },
     {
       id: 'stock/palantir',
@@ -154,7 +154,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Palantir',
       symbol: 'PLTR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:palantir-technologies']],
+      sources: [['onchain', 'rwa:palantir-technologies']],
     },
     {
       id: 'stock/oracle',
@@ -162,7 +162,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Oracle',
       symbol: 'ORCL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:oracle']],
+      sources: [['onchain', 'rwa:oracle']],
     },
     {
       id: 'stock/salesforce',
@@ -170,7 +170,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Salesforce',
       symbol: 'CRM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:salesforce']],
+      sources: [['onchain', 'rwa:salesforce']],
     },
     {
       id: 'stock/adobe',
@@ -178,7 +178,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Adobe',
       symbol: 'ADBE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:adobe']],
+      sources: [['onchain', 'rwa:adobe']],
     },
     {
       id: 'stock/coinbase',
@@ -186,7 +186,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Coinbase',
       symbol: 'COIN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:coinbase']],
+      sources: [['onchain', 'rwa:coinbase']],
     },
     {
       id: 'stock/robinhood',
@@ -194,7 +194,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Robinhood',
       symbol: 'HOOD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:robinhood-markets']],
+      sources: [['onchain', 'rwa:robinhood-markets']],
     },
     {
       id: 'stock/paypal',
@@ -202,7 +202,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'PayPal',
       symbol: 'PYPL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:paypal']],
+      sources: [['onchain', 'rwa:paypal']],
     },
     {
       id: 'stock/visa',
@@ -210,7 +210,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Visa',
       symbol: 'V',
       unit: 'share',
-      sources: [['coingecko', 'rwa:visa']],
+      sources: [['onchain', 'rwa:visa']],
     },
     {
       id: 'stock/mastercard',
@@ -218,7 +218,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Mastercard',
       symbol: 'MA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:mastercard']],
+      sources: [['onchain', 'rwa:mastercard']],
     },
     {
       id: 'stock/jpmorgan-chase',
@@ -226,7 +226,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'JPMorgan Chase',
       symbol: 'JPM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:jpmorgan-chase']],
+      sources: [['onchain', 'rwa:jpmorgan-chase']],
     },
     {
       id: 'stock/costco',
@@ -234,7 +234,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Costco',
       symbol: 'COST',
       unit: 'share',
-      sources: [['coingecko', 'rwa:costco']],
+      sources: [['onchain', 'rwa:costco']],
     },
     {
       id: 'stock/walmart',
@@ -242,7 +242,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Walmart',
       symbol: 'WMT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:walmart']],
+      sources: [['onchain', 'rwa:walmart']],
     },
     {
       id: 'stock/coca-cola',
@@ -250,7 +250,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Coca-Cola',
       symbol: 'KO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:coca-cola']],
+      sources: [['onchain', 'rwa:coca-cola']],
     },
     {
       id: 'stock/pepsico',
@@ -258,7 +258,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'PepsiCo',
       symbol: 'PEP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:pepsico']],
+      sources: [['onchain', 'rwa:pepsico']],
     },
     {
       id: 'stock/mcdonalds',
@@ -266,7 +266,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: "McDonald's",
       symbol: 'MCD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:mcdonald-s']],
+      sources: [['onchain', 'rwa:mcdonald-s']],
     },
     {
       id: 'stock/starbucks',
@@ -274,7 +274,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Starbucks',
       symbol: 'SBUX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:starbucks']],
+      sources: [['onchain', 'rwa:starbucks']],
     },
     {
       id: 'stock/nike',
@@ -282,7 +282,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Nike',
       symbol: 'NKE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nike']],
+      sources: [['onchain', 'rwa:nike']],
     },
     {
       id: 'stock/disney',
@@ -290,7 +290,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Disney',
       symbol: 'DIS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:disney']],
+      sources: [['onchain', 'rwa:disney']],
     },
     {
       id: 'stock/eli-lilly',
@@ -298,7 +298,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Eli Lilly',
       symbol: 'LLY',
       unit: 'share',
-      sources: [['coingecko', 'rwa:eli-lilly']],
+      sources: [['onchain', 'rwa:eli-lilly']],
     },
     {
       id: 'stock/johnson-and-johnson',
@@ -306,7 +306,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Johnson & Johnson',
       symbol: 'JNJ',
       unit: 'share',
-      sources: [['coingecko', 'rwa:johnson-johnson']],
+      sources: [['onchain', 'rwa:johnson-johnson']],
     },
     {
       id: 'stock/exxonmobil',
@@ -314,7 +314,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ExxonMobil',
       symbol: 'XOM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:exxon-mobil']],
+      sources: [['onchain', 'rwa:exxon-mobil']],
     },
     {
       id: 'stock/boeing',
@@ -322,7 +322,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Boeing',
       symbol: 'BA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:boeing']],
+      sources: [['onchain', 'rwa:boeing']],
     },
     {
       id: 'stock/uber',
@@ -330,7 +330,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Uber',
       symbol: 'UBER',
       unit: 'share',
-      sources: [['coingecko', 'rwa:uber']],
+      sources: [['onchain', 'rwa:uber']],
     },
     {
       id: 'stock/spotify',
@@ -338,7 +338,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Spotify',
       symbol: 'SPOT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:spotify']],
+      sources: [['onchain', 'rwa:spotify']],
     },
     {
       id: 'stock/shopify',
@@ -346,7 +346,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Shopify',
       symbol: 'SHOP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:shopify']],
+      sources: [['onchain', 'rwa:shopify']],
     },
     {
       id: 'stock/airbnb',
@@ -354,7 +354,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Airbnb',
       symbol: 'ABNB',
       unit: 'share',
-      sources: [['coingecko', 'rwa:airbnb']],
+      sources: [['onchain', 'rwa:airbnb']],
     },
     {
       id: 'stock/alibaba',
@@ -362,7 +362,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Alibaba',
       symbol: 'BABA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:alibaba']],
+      sources: [['onchain', 'rwa:alibaba']],
     },
     {
       id: 'stock/tencent',
@@ -370,7 +370,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Tencent',
       symbol: '0700',
       unit: 'share',
-      sources: [['coingecko', 'rwa:tencent']],
+      sources: [['onchain', 'rwa:tencent']],
     },
     {
       id: 'stock/xiaomi',
@@ -378,7 +378,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Xiaomi',
       symbol: '1810',
       unit: 'share',
-      sources: [['coingecko', 'rwa:xiaomi']],
+      sources: [['onchain', 'rwa:xiaomi']],
     },
     {
       id: 'stock/byd',
@@ -386,7 +386,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'BYD',
       symbol: '1211',
       unit: 'share',
-      sources: [['coingecko', 'rwa:byd']],
+      sources: [['onchain', 'rwa:byd']],
     },
     {
       id: 'stock/tsmc',
@@ -394,7 +394,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'TSMC',
       symbol: 'TSM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:taiwan-semiconductor-manufacturing']],
+      sources: [['onchain', 'rwa:taiwan-semiconductor-manufacturing']],
     },
     {
       id: 'stock/sony',
@@ -402,7 +402,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Sony',
       symbol: '6758',
       unit: 'share',
-      sources: [['coingecko', 'rwa:sony-group']],
+      sources: [['onchain', 'rwa:sony-group']],
     },
     {
       id: 'stock/grab',
@@ -410,7 +410,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Grab',
       symbol: 'GRAB',
       unit: 'share',
-      sources: [['coingecko', 'rwa:grab-holdings']],
+      sources: [['onchain', 'rwa:grab-holdings']],
     },
     {
       id: 'stock/asml',
@@ -418,7 +418,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ASML',
       symbol: 'ASML',
       unit: 'share',
-      sources: [['coingecko', 'rwa:asml-holding-nv']],
+      sources: [['onchain', 'rwa:asml-holding-nv']],
     },
     {
       id: 'stock/novo-nordisk',
@@ -426,7 +426,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Novo Nordisk',
       symbol: 'NOVO B',
       unit: 'share',
-      sources: [['coingecko', 'rwa:novo-nordisk']],
+      sources: [['onchain', 'rwa:novo-nordisk']],
     },
     {
       id: 'etf/vanguard-total-stock-market',
@@ -434,7 +434,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Total Stock Market',
       symbol: 'VTI',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-total-stock-market-etf']],
+      sources: [['onchain', 'rwa:vanguard-total-stock-market-etf']],
     },
     {
       id: 'etf/vanguard-total-world-stock',
@@ -442,7 +442,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Total World Stock',
       symbol: 'VT',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-total-world']],
+      sources: [['onchain', 'rwa:vanguard-total-world']],
     },
     {
       id: 'etf/spdr-s-and-p-500-etf',
@@ -450,7 +450,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SPDR S&P 500 ETF',
       symbol: 'SPY',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:spdr-s-p-500-etf-trust']],
+      sources: [['onchain', 'rwa:spdr-s-p-500-etf-trust']],
     },
     {
       id: 'etf/spdr-gold-shares',
@@ -458,7 +458,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SPDR Gold Shares',
       symbol: 'GLD',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:spdr-gold-shares']],
+      sources: [['onchain', 'rwa:spdr-gold-shares']],
     },
     {
       id: 'etf/invesco-qqq',
@@ -466,7 +466,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Invesco QQQ',
       symbol: 'QQQ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:invesco-qqq-etf']],
+      sources: [['onchain', 'rwa:invesco-qqq-etf']],
     },
     {
       id: 'etf/ishares-core-s-and-p-500',
@@ -474,7 +474,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Core S&P 500',
       symbol: 'IVV',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-core-s-p-500-etf']],
+      sources: [['onchain', 'rwa:ishares-core-s-p-500-etf']],
     },
     {
       id: 'etf/ishares-bitcoin-trust',
@@ -482,7 +482,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Bitcoin Trust',
       symbol: 'IBIT',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-bitcoin-trust']],
+      sources: [['onchain', 'rwa:ishares-bitcoin-trust']],
     },
     {
       id: 'etf/schwab-us-dividend-equity',
@@ -490,7 +490,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Schwab US Dividend Equity',
       symbol: 'SCHD',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:schwab-us-dividend-equity-etf']],
+      sources: [['onchain', 'rwa:schwab-us-dividend-equity-etf']],
     },
     {
       id: 'etf/ark-innovation',
@@ -498,7 +498,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ARK Innovation',
       symbol: 'ARKK',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ark-innovation-etf']],
+      sources: [['onchain', 'rwa:ark-innovation-etf']],
     },
     {
       id: 'crypto/tether',
@@ -506,7 +506,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Tether',
       symbol: 'USDT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:tether']],
+      sources: [['onchain', 'coin:tether']],
     },
     {
       id: 'crypto/usd-coin',
@@ -514,7 +514,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'USD Coin',
       symbol: 'USDC',
       unit: 'coin',
-      sources: [['coingecko', 'coin:usd-coin']],
+      sources: [['onchain', 'coin:usd-coin']],
     },
     {
       id: 'crypto/bnb',
@@ -522,7 +522,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'BNB',
       symbol: 'BNB',
       unit: 'coin',
-      sources: [['coingecko', 'coin:binancecoin']],
+      sources: [['onchain', 'coin:binancecoin']],
     },
     {
       id: 'crypto/xrp',
@@ -530,7 +530,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'XRP',
       symbol: 'XRP',
       unit: 'coin',
-      sources: [['coingecko', 'coin:ripple']],
+      sources: [['onchain', 'coin:ripple']],
     },
     {
       id: 'crypto/cardano',
@@ -538,7 +538,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Cardano',
       symbol: 'ADA',
       unit: 'coin',
-      sources: [['coingecko', 'coin:cardano']],
+      sources: [['onchain', 'coin:cardano']],
     },
     {
       id: 'crypto/dogecoin',
@@ -546,7 +546,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Dogecoin',
       symbol: 'DOGE',
       unit: 'coin',
-      sources: [['coingecko', 'coin:dogecoin']],
+      sources: [['onchain', 'coin:dogecoin']],
     },
     {
       id: 'crypto/tron',
@@ -554,7 +554,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'TRON',
       symbol: 'TRX',
       unit: 'coin',
-      sources: [['coingecko', 'coin:tron']],
+      sources: [['onchain', 'coin:tron']],
     },
     {
       id: 'crypto/avalanche',
@@ -562,7 +562,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Avalanche',
       symbol: 'AVAX',
       unit: 'coin',
-      sources: [['coingecko', 'coin:avalanche-2']],
+      sources: [['onchain', 'coin:avalanche-2']],
     },
     {
       id: 'crypto/polkadot',
@@ -570,7 +570,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Polkadot',
       symbol: 'DOT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:polkadot']],
+      sources: [['onchain', 'coin:polkadot']],
     },
     {
       id: 'crypto/chainlink',
@@ -578,7 +578,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Chainlink',
       symbol: 'LINK',
       unit: 'coin',
-      sources: [['coingecko', 'coin:chainlink']],
+      sources: [['onchain', 'coin:chainlink']],
     },
     {
       id: 'crypto/litecoin',
@@ -586,7 +586,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Litecoin',
       symbol: 'LTC',
       unit: 'coin',
-      sources: [['coingecko', 'coin:litecoin']],
+      sources: [['onchain', 'coin:litecoin']],
     },
     {
       id: 'crypto/bitcoin-cash',
@@ -594,7 +594,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bitcoin Cash',
       symbol: 'BCH',
       unit: 'coin',
-      sources: [['coingecko', 'coin:bitcoin-cash']],
+      sources: [['onchain', 'coin:bitcoin-cash']],
     },
     {
       id: 'crypto/stellar',
@@ -602,7 +602,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Stellar',
       symbol: 'XLM',
       unit: 'coin',
-      sources: [['coingecko', 'coin:stellar']],
+      sources: [['onchain', 'coin:stellar']],
     },
     {
       id: 'crypto/shiba-inu',
@@ -610,7 +610,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Shiba Inu',
       symbol: 'SHIB',
       unit: 'coin',
-      sources: [['coingecko', 'coin:shiba-inu']],
+      sources: [['onchain', 'coin:shiba-inu']],
     },
     {
       id: 'crypto/polygon',
@@ -618,7 +618,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Polygon',
       symbol: 'POL',
       unit: 'coin',
-      sources: [['coingecko', 'coin:polygon-ecosystem-token']],
+      sources: [['onchain', 'coin:polygon-ecosystem-token']],
     },
     {
       id: 'crypto/toncoin',
@@ -626,7 +626,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Gram (Toncoin)',
       symbol: 'GRAM',
       unit: 'coin',
-      sources: [['coingecko', 'coin:the-open-network']],
+      sources: [['onchain', 'coin:the-open-network']],
     },
     {
       id: 'crypto/sui',
@@ -634,7 +634,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Sui',
       symbol: 'SUI',
       unit: 'coin',
-      sources: [['coingecko', 'coin:sui']],
+      sources: [['onchain', 'coin:sui']],
     },
     {
       id: 'crypto/near-protocol',
@@ -642,7 +642,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'NEAR Protocol',
       symbol: 'NEAR',
       unit: 'coin',
-      sources: [['coingecko', 'coin:near']],
+      sources: [['onchain', 'coin:near']],
     },
     {
       id: 'crypto/uniswap',
@@ -650,7 +650,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Uniswap',
       symbol: 'UNI',
       unit: 'coin',
-      sources: [['coingecko', 'coin:uniswap']],
+      sources: [['onchain', 'coin:uniswap']],
     },
     {
       id: 'crypto/cosmos',
@@ -658,7 +658,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Cosmos',
       symbol: 'ATOM',
       unit: 'coin',
-      sources: [['coingecko', 'coin:cosmos']],
+      sources: [['onchain', 'coin:cosmos']],
     },
     {
       id: 'crypto/hedera',
@@ -666,7 +666,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Hedera',
       symbol: 'HBAR',
       unit: 'coin',
-      sources: [['coingecko', 'coin:hedera-hashgraph']],
+      sources: [['onchain', 'coin:hedera-hashgraph']],
     },
     {
       id: 'crypto/monero',
@@ -674,7 +674,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Monero',
       symbol: 'XMR',
       unit: 'coin',
-      sources: [['coingecko', 'coin:monero']],
+      sources: [['onchain', 'coin:monero']],
     },
     {
       id: 'crypto/aptos',
@@ -682,7 +682,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Aptos',
       symbol: 'APT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:aptos']],
+      sources: [['onchain', 'coin:aptos']],
     },
     {
       id: 'crypto/arbitrum',
@@ -690,7 +690,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Arbitrum',
       symbol: 'ARB',
       unit: 'coin',
-      sources: [['coingecko', 'coin:arbitrum']],
+      sources: [['onchain', 'coin:arbitrum']],
     },
     {
       id: 'crypto/pepe',
@@ -698,7 +698,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Pepe',
       symbol: 'PEPE',
       unit: 'coin',
-      sources: [['coingecko', 'coin:pepe']],
+      sources: [['onchain', 'coin:pepe']],
     },
     {
       id: 'crypto/aave',
@@ -706,7 +706,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Aave',
       symbol: 'AAVE',
       unit: 'coin',
-      sources: [['coingecko', 'coin:aave']],
+      sources: [['onchain', 'coin:aave']],
     },
     {
       id: 'crypto/algorand',
@@ -714,7 +714,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Algorand',
       symbol: 'ALGO',
       unit: 'coin',
-      sources: [['coingecko', 'coin:algorand']],
+      sources: [['onchain', 'coin:algorand']],
     },
     {
       id: 'stock/spacex',
@@ -722,7 +722,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SpaceX',
       symbol: 'SPCX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:spacex']],
+      sources: [['onchain', 'rwa:spacex']],
     },
     {
       id: 'stock/anthropic',
@@ -730,7 +730,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Anthropic',
       symbol: 'ANT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:anthropic']],
+      sources: [['onchain', 'rwa:anthropic']],
     },
     {
       id: 'stock/micron',
@@ -738,7 +738,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Micron',
       symbol: 'MU',
       unit: 'share',
-      sources: [['coingecko', 'rwa:micron-technology']],
+      sources: [['onchain', 'rwa:micron-technology']],
     },
     {
       id: 'stock/cisco',
@@ -746,7 +746,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Cisco',
       symbol: 'CSCO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:cisco-systems']],
+      sources: [['onchain', 'rwa:cisco-systems']],
     },
     {
       id: 'stock/ibm',
@@ -754,7 +754,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'IBM',
       symbol: 'IBM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:ibm']],
+      sources: [['onchain', 'rwa:ibm']],
     },
     {
       id: 'stock/qualcomm',
@@ -762,7 +762,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Qualcomm',
       symbol: 'QCOM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:qualcomm']],
+      sources: [['onchain', 'rwa:qualcomm']],
     },
     {
       id: 'stock/arm',
@@ -770,7 +770,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Arm',
       symbol: 'ARM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:arm-holdings-plc']],
+      sources: [['onchain', 'rwa:arm-holdings-plc']],
     },
     {
       id: 'stock/texas-instruments',
@@ -778,7 +778,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Texas Instruments',
       symbol: 'TXN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:texas-instruments']],
+      sources: [['onchain', 'rwa:texas-instruments']],
     },
     {
       id: 'stock/applied-materials',
@@ -786,7 +786,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Applied Materials',
       symbol: 'AMAT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:applied-materials']],
+      sources: [['onchain', 'rwa:applied-materials']],
     },
     {
       id: 'stock/lam-research',
@@ -794,7 +794,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Lam Research',
       symbol: 'LRCX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:lam-research']],
+      sources: [['onchain', 'rwa:lam-research']],
     },
     {
       id: 'stock/marvell',
@@ -802,7 +802,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Marvell',
       symbol: 'MRVL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:marvell-technology']],
+      sources: [['onchain', 'rwa:marvell-technology']],
     },
     {
       id: 'stock/super-micro',
@@ -810,7 +810,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Super Micro',
       symbol: 'SMCI',
       unit: 'share',
-      sources: [['coingecko', 'rwa:super-micro-computer']],
+      sources: [['onchain', 'rwa:super-micro-computer']],
     },
     {
       id: 'stock/dell',
@@ -818,7 +818,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Dell',
       symbol: 'DELL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:dell']],
+      sources: [['onchain', 'rwa:dell']],
     },
     {
       id: 'stock/sandisk',
@@ -826,7 +826,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Sandisk',
       symbol: 'SNDK',
       unit: 'share',
-      sources: [['coingecko', 'rwa:sandisk']],
+      sources: [['onchain', 'rwa:sandisk']],
     },
     {
       id: 'stock/palo-alto-networks',
@@ -834,7 +834,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Palo Alto Networks',
       symbol: 'PANW',
       unit: 'share',
-      sources: [['coingecko', 'rwa:palo-alto-networks']],
+      sources: [['onchain', 'rwa:palo-alto-networks']],
     },
     {
       id: 'stock/crowdstrike',
@@ -842,7 +842,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'CrowdStrike',
       symbol: 'CRWD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:crowdstrike']],
+      sources: [['onchain', 'rwa:crowdstrike']],
     },
     {
       id: 'stock/cloudflare',
@@ -850,7 +850,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Cloudflare',
       symbol: 'NET',
       unit: 'share',
-      sources: [['coingecko', 'rwa:cloudflare']],
+      sources: [['onchain', 'rwa:cloudflare']],
     },
     {
       id: 'stock/snowflake',
@@ -858,7 +858,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Snowflake',
       symbol: 'SNOW',
       unit: 'share',
-      sources: [['coingecko', 'rwa:snowflake']],
+      sources: [['onchain', 'rwa:snowflake']],
     },
     {
       id: 'stock/servicenow',
@@ -866,7 +866,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ServiceNow',
       symbol: 'NOW',
       unit: 'share',
-      sources: [['coingecko', 'rwa:servicenow']],
+      sources: [['onchain', 'rwa:servicenow']],
     },
     {
       id: 'stock/intuit',
@@ -874,7 +874,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Intuit',
       symbol: 'INTU',
       unit: 'share',
-      sources: [['coingecko', 'rwa:intuit']],
+      sources: [['onchain', 'rwa:intuit']],
     },
     {
       id: 'stock/applovin',
@@ -882,7 +882,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'AppLovin',
       symbol: 'APP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:applovin']],
+      sources: [['onchain', 'rwa:applovin']],
     },
     {
       id: 'stock/coreweave',
@@ -890,7 +890,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'CoreWeave',
       symbol: 'CRWV',
       unit: 'share',
-      sources: [['coingecko', 'rwa:coreweave']],
+      sources: [['onchain', 'rwa:coreweave']],
     },
     {
       id: 'stock/strategy',
@@ -898,7 +898,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Strategy (MicroStrategy)',
       symbol: 'MSTR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:microstrategy']],
+      sources: [['onchain', 'rwa:microstrategy']],
     },
     {
       id: 'stock/circle',
@@ -906,7 +906,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Circle',
       symbol: 'CRCL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:circle-internet-group']],
+      sources: [['onchain', 'rwa:circle-internet-group']],
     },
     {
       id: 'stock/sofi',
@@ -914,7 +914,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SoFi',
       symbol: 'SOFI',
       unit: 'share',
-      sources: [['coingecko', 'rwa:sofi-technologies']],
+      sources: [['onchain', 'rwa:sofi-technologies']],
     },
     {
       id: 'stock/rocket-lab',
@@ -922,7 +922,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Rocket Lab',
       symbol: 'RKLB',
       unit: 'share',
-      sources: [['coingecko', 'rwa:rocket-lab']],
+      sources: [['onchain', 'rwa:rocket-lab']],
     },
     {
       id: 'stock/ionq',
@@ -930,7 +930,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'IonQ',
       symbol: 'IONQ',
       unit: 'share',
-      sources: [['coingecko', 'rwa:ionq']],
+      sources: [['onchain', 'rwa:ionq']],
     },
     {
       id: 'stock/reddit',
@@ -938,7 +938,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Reddit',
       symbol: 'RDDT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:reddit']],
+      sources: [['onchain', 'rwa:reddit']],
     },
     {
       id: 'stock/roblox',
@@ -946,7 +946,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Roblox',
       symbol: 'RBLX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:roblox']],
+      sources: [['onchain', 'rwa:roblox']],
     },
     {
       id: 'stock/snap',
@@ -954,7 +954,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Snap',
       symbol: 'SNAP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:snap']],
+      sources: [['onchain', 'rwa:snap']],
     },
     {
       id: 'stock/zoom',
@@ -962,7 +962,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Zoom',
       symbol: 'ZM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:zoom']],
+      sources: [['onchain', 'rwa:zoom']],
     },
     {
       id: 'stock/doordash',
@@ -970,7 +970,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'DoorDash',
       symbol: 'DASH',
       unit: 'share',
-      sources: [['coingecko', 'rwa:doordash']],
+      sources: [['onchain', 'rwa:doordash']],
     },
     {
       id: 'stock/booking-holdings',
@@ -978,7 +978,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Booking Holdings',
       symbol: 'BKNG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:booking']],
+      sources: [['onchain', 'rwa:booking']],
     },
     {
       id: 'stock/ebay',
@@ -986,7 +986,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'eBay',
       symbol: 'EBAY',
       unit: 'share',
-      sources: [['coingecko', 'rwa:ebay']],
+      sources: [['onchain', 'rwa:ebay']],
     },
     {
       id: 'stock/gamestop',
@@ -994,7 +994,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'GameStop',
       symbol: 'GME',
       unit: 'share',
-      sources: [['coingecko', 'rwa:gamestop']],
+      sources: [['onchain', 'rwa:gamestop']],
     },
     {
       id: 'stock/rivian',
@@ -1002,7 +1002,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Rivian',
       symbol: 'RIVN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:rivian-automotive']],
+      sources: [['onchain', 'rwa:rivian-automotive']],
     },
     {
       id: 'stock/ford',
@@ -1010,7 +1010,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Ford',
       symbol: 'F',
       unit: 'share',
-      sources: [['coingecko', 'rwa:ford-motor']],
+      sources: [['onchain', 'rwa:ford-motor']],
     },
     {
       id: 'stock/general-motors',
@@ -1018,7 +1018,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'General Motors',
       symbol: 'GM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:general-motors']],
+      sources: [['onchain', 'rwa:general-motors']],
     },
     {
       id: 'stock/bank-of-america',
@@ -1026,7 +1026,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bank of America',
       symbol: 'BAC',
       unit: 'share',
-      sources: [['coingecko', 'rwa:bank-of-america']],
+      sources: [['onchain', 'rwa:bank-of-america']],
     },
     {
       id: 'stock/wells-fargo',
@@ -1034,7 +1034,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Wells Fargo',
       symbol: 'WFC',
       unit: 'share',
-      sources: [['coingecko', 'rwa:wells-fargo']],
+      sources: [['onchain', 'rwa:wells-fargo']],
     },
     {
       id: 'stock/goldman-sachs',
@@ -1042,7 +1042,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Goldman Sachs',
       symbol: 'GS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:goldman-sachs']],
+      sources: [['onchain', 'rwa:goldman-sachs']],
     },
     {
       id: 'stock/morgan-stanley',
@@ -1050,7 +1050,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Morgan Stanley',
       symbol: 'MS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:morgan-stanley']],
+      sources: [['onchain', 'rwa:morgan-stanley']],
     },
     {
       id: 'stock/citigroup',
@@ -1058,7 +1058,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Citigroup',
       symbol: 'C',
       unit: 'share',
-      sources: [['coingecko', 'rwa:citigroup']],
+      sources: [['onchain', 'rwa:citigroup']],
     },
     {
       id: 'stock/american-express',
@@ -1066,7 +1066,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'American Express',
       symbol: 'AXP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:american-express']],
+      sources: [['onchain', 'rwa:american-express']],
     },
     {
       id: 'stock/blackrock',
@@ -1074,7 +1074,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'BlackRock',
       symbol: 'BLK',
       unit: 'share',
-      sources: [['coingecko', 'rwa:blackrock-inc']],
+      sources: [['onchain', 'rwa:blackrock-inc']],
     },
     {
       id: 'stock/procter-and-gamble',
@@ -1082,7 +1082,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Procter & Gamble',
       symbol: 'PG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:procter-gamble']],
+      sources: [['onchain', 'rwa:procter-gamble']],
     },
     {
       id: 'stock/home-depot',
@@ -1090,7 +1090,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Home Depot',
       symbol: 'HD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:home-depot']],
+      sources: [['onchain', 'rwa:home-depot']],
     },
     {
       id: 'stock/target',
@@ -1098,7 +1098,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Target',
       symbol: 'TGT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:target']],
+      sources: [['onchain', 'rwa:target']],
     },
     {
       id: 'stock/chipotle',
@@ -1106,7 +1106,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Chipotle',
       symbol: 'CMG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:chipotle']],
+      sources: [['onchain', 'rwa:chipotle']],
     },
     {
       id: 'stock/philip-morris',
@@ -1114,7 +1114,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Philip Morris',
       symbol: 'PM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:philip-morris']],
+      sources: [['onchain', 'rwa:philip-morris']],
     },
     {
       id: 'stock/unitedhealth',
@@ -1122,7 +1122,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'UnitedHealth',
       symbol: 'UNH',
       unit: 'share',
-      sources: [['coingecko', 'rwa:unitedhealth']],
+      sources: [['onchain', 'rwa:unitedhealth']],
     },
     {
       id: 'stock/abbvie',
@@ -1130,7 +1130,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'AbbVie',
       symbol: 'ABBV',
       unit: 'share',
-      sources: [['coingecko', 'rwa:abbvie']],
+      sources: [['onchain', 'rwa:abbvie']],
     },
     {
       id: 'stock/merck',
@@ -1138,7 +1138,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Merck',
       symbol: 'MRK',
       unit: 'share',
-      sources: [['coingecko', 'rwa:merck']],
+      sources: [['onchain', 'rwa:merck']],
     },
     {
       id: 'stock/pfizer',
@@ -1146,7 +1146,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Pfizer',
       symbol: 'PFE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:pfizer']],
+      sources: [['onchain', 'rwa:pfizer']],
     },
     {
       id: 'stock/moderna',
@@ -1154,7 +1154,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Moderna',
       symbol: 'MRNA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:moderna']],
+      sources: [['onchain', 'rwa:moderna']],
     },
     {
       id: 'stock/chevron',
@@ -1162,7 +1162,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Chevron',
       symbol: 'CVX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:chevron']],
+      sources: [['onchain', 'rwa:chevron']],
     },
     {
       id: 'stock/caterpillar',
@@ -1170,7 +1170,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Caterpillar',
       symbol: 'CAT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:caterpillar']],
+      sources: [['onchain', 'rwa:caterpillar']],
     },
     {
       id: 'stock/ge-aerospace',
@@ -1178,7 +1178,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'GE Aerospace',
       symbol: 'GE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:general-electric']],
+      sources: [['onchain', 'rwa:general-electric']],
     },
     {
       id: 'stock/ge-vernova',
@@ -1186,7 +1186,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'GE Vernova',
       symbol: 'GEV',
       unit: 'share',
-      sources: [['coingecko', 'rwa:ge-vernova']],
+      sources: [['onchain', 'rwa:ge-vernova']],
     },
     {
       id: 'stock/rtx',
@@ -1194,7 +1194,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'RTX',
       symbol: 'RTX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:rtx']],
+      sources: [['onchain', 'rwa:rtx']],
     },
     {
       id: 'stock/lockheed-martin',
@@ -1202,7 +1202,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Lockheed Martin',
       symbol: 'LMT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:lockheed']],
+      sources: [['onchain', 'rwa:lockheed']],
     },
     {
       id: 'stock/verizon',
@@ -1210,7 +1210,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Verizon',
       symbol: 'VZ',
       unit: 'share',
-      sources: [['coingecko', 'rwa:verizon']],
+      sources: [['onchain', 'rwa:verizon']],
     },
     {
       id: 'stock/at-and-t',
@@ -1218,7 +1218,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'AT&T',
       symbol: 'T',
       unit: 'share',
-      sources: [['coingecko', 'rwa:at-t']],
+      sources: [['onchain', 'rwa:at-t']],
     },
     {
       id: 'stock/realty-income',
@@ -1226,7 +1226,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Realty Income',
       symbol: 'O',
       unit: 'share',
-      sources: [['coingecko', 'rwa:realty-income']],
+      sources: [['onchain', 'rwa:realty-income']],
     },
     {
       id: 'stock/delta-air-lines',
@@ -1234,7 +1234,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Delta Air Lines',
       symbol: 'DAL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:delta-air-lines']],
+      sources: [['onchain', 'rwa:delta-air-lines']],
     },
     {
       id: 'stock/marriott',
@@ -1242,7 +1242,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Marriott',
       symbol: 'MAR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:marriott-international']],
+      sources: [['onchain', 'rwa:marriott-international']],
     },
     {
       id: 'stock/mercadolibre',
@@ -1250,7 +1250,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'MercadoLibre',
       symbol: 'MELI',
       unit: 'share',
-      sources: [['coingecko', 'rwa:mercadolibre']],
+      sources: [['onchain', 'rwa:mercadolibre']],
     },
     {
       id: 'stock/nubank',
@@ -1258,7 +1258,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Nubank',
       symbol: 'NU',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nu']],
+      sources: [['onchain', 'rwa:nu']],
     },
     {
       id: 'stock/pdd',
@@ -1266,7 +1266,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'PDD (Pinduoduo, Temu)',
       symbol: 'PDD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:pdd-holdings']],
+      sources: [['onchain', 'rwa:pdd-holdings']],
     },
     {
       id: 'stock/nio',
@@ -1274,7 +1274,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'NIO',
       symbol: 'NIO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nio']],
+      sources: [['onchain', 'rwa:nio']],
     },
     {
       id: 'stock/pop-mart',
@@ -1282,7 +1282,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Pop Mart',
       symbol: '9992',
       unit: 'share',
-      sources: [['coingecko', 'rwa:pop-mart-international']],
+      sources: [['onchain', 'rwa:pop-mart-international']],
     },
     {
       id: 'stock/nokia',
@@ -1290,7 +1290,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Nokia',
       symbol: 'NOKIA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nokia']],
+      sources: [['onchain', 'rwa:nokia']],
     },
     {
       id: 'etf/vanguard-value',
@@ -1298,7 +1298,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Value',
       symbol: 'VTV',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-value-etf']],
+      sources: [['onchain', 'rwa:vanguard-value-etf']],
     },
     {
       id: 'etf/vanguard-information-technology',
@@ -1306,7 +1306,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Information Technology',
       symbol: 'VGT',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-information-technology-etf']],
+      sources: [['onchain', 'rwa:vanguard-information-technology-etf']],
     },
     {
       id: 'etf/vanguard-dividend-appreciation',
@@ -1314,7 +1314,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Dividend Appreciation',
       symbol: 'VIG',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-dividend-appreciation-etf']],
+      sources: [['onchain', 'rwa:vanguard-dividend-appreciation-etf']],
     },
     {
       id: 'etf/vanguard-high-dividend-yield',
@@ -1322,7 +1322,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard High Dividend Yield',
       symbol: 'VYM',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-high-dividend-yield-etf']],
+      sources: [['onchain', 'rwa:vanguard-high-dividend-yield-etf']],
     },
     {
       id: 'etf/vanguard-emerging-markets',
@@ -1330,7 +1330,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Emerging Markets',
       symbol: 'VWO',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-ftse-emerging-markets-etf']],
+      sources: [['onchain', 'rwa:vanguard-ftse-emerging-markets-etf']],
     },
     {
       id: 'etf/vanguard-total-international-stock',
@@ -1338,7 +1338,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Total International Stock',
       symbol: 'VXUS',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-total-international-stock-etf']],
+      sources: [['onchain', 'rwa:vanguard-total-international-stock-etf']],
     },
     {
       id: 'etf/vanguard-real-estate',
@@ -1346,7 +1346,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vanguard Real Estate',
       symbol: 'VNQ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vanguard-real-estate-etf']],
+      sources: [['onchain', 'rwa:vanguard-real-estate-etf']],
     },
     {
       id: 'etf/invesco-nasdaq-100',
@@ -1354,7 +1354,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Invesco NASDAQ 100',
       symbol: 'QQQM',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:invesco-nasdaq-100-etf']],
+      sources: [['onchain', 'rwa:invesco-nasdaq-100-etf']],
     },
     {
       id: 'etf/state-street-s-and-p-500',
@@ -1362,7 +1362,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'State Street S&P 500',
       symbol: 'SPYM',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:state-street-spdr-portfolio-s-p-500-etf']],
+      sources: [['onchain', 'rwa:state-street-spdr-portfolio-s-p-500-etf']],
     },
     {
       id: 'etf/spdr-dow-jones-industrial-average',
@@ -1370,7 +1370,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SPDR Dow Jones Industrial Average',
       symbol: 'DIA',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:state-street-spdr-dow-jones-industrial-average-etf-trust']],
+      sources: [['onchain', 'rwa:state-street-spdr-dow-jones-industrial-average-etf-trust']],
     },
     {
       id: 'etf/technology-select-sector-spdr',
@@ -1378,7 +1378,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Technology Select Sector SPDR',
       symbol: 'XLK',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:state-street-technology-select-sector-spdr-etf']],
+      sources: [['onchain', 'rwa:state-street-technology-select-sector-spdr-etf']],
     },
     {
       id: 'etf/energy-select-sector-spdr',
@@ -1386,7 +1386,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Energy Select Sector SPDR',
       symbol: 'XLE',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:state-street-energy-select-sector-spdr-fund']],
+      sources: [['onchain', 'rwa:state-street-energy-select-sector-spdr-fund']],
     },
     {
       id: 'etf/ishares-russell-2000',
@@ -1394,7 +1394,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Russell 2000',
       symbol: 'IWM',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-russell-2000-etf']],
+      sources: [['onchain', 'rwa:ishares-russell-2000-etf']],
     },
     {
       id: 'etf/ishares-core-msci-emerging-markets',
@@ -1402,7 +1402,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Core MSCI Emerging Markets',
       symbol: 'IEMG',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-core-msci-emerging-markets-etf']],
+      sources: [['onchain', 'rwa:ishares-core-msci-emerging-markets-etf']],
     },
     {
       id: 'etf/ishares-core-us-aggregate-bond',
@@ -1410,7 +1410,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Core US Aggregate Bond',
       symbol: 'AGG',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-core-us-aggregate-bond-etf']],
+      sources: [['onchain', 'rwa:ishares-core-us-aggregate-bond-etf']],
     },
     {
       id: 'etf/ishares-20-year-treasury-bond',
@@ -1418,7 +1418,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares 20+ Year Treasury Bond',
       symbol: 'TLT',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-20-year-treasury-bond-etf']],
+      sources: [['onchain', 'rwa:ishares-20-year-treasury-bond-etf']],
     },
     {
       id: 'etf/ishares-0-3-month-treasury-bond',
@@ -1426,7 +1426,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares 0-3 Month Treasury Bond',
       symbol: 'SGOV',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-0-3-month-treasury-bond-etf']],
+      sources: [['onchain', 'rwa:ishares-0-3-month-treasury-bond-etf']],
     },
     {
       id: 'etf/ishares-semiconductor',
@@ -1434,7 +1434,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Semiconductor',
       symbol: 'SOXX',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-semiconductor-etf']],
+      sources: [['onchain', 'rwa:ishares-semiconductor-etf']],
     },
     {
       id: 'etf/ishares-ethereum-trust',
@@ -1442,7 +1442,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Ethereum Trust',
       symbol: 'ETHA',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-ethereum-trust']],
+      sources: [['onchain', 'rwa:ishares-ethereum-trust']],
     },
     {
       id: 'etf/ishares-msci-japan',
@@ -1450,7 +1450,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares MSCI Japan',
       symbol: 'EWJ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-msci-japan-etf']],
+      sources: [['onchain', 'rwa:ishares-msci-japan-etf']],
     },
     {
       id: 'etf/vaneck-semiconductor',
@@ -1458,7 +1458,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'VanEck Semiconductor',
       symbol: 'SMH',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vaneck-semiconductor-etf']],
+      sources: [['onchain', 'rwa:vaneck-semiconductor-etf']],
     },
     {
       id: 'etf/jpmorgan-equity-premium-income',
@@ -1466,7 +1466,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'JPMorgan Equity Premium Income',
       symbol: 'JEPI',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:jpmorgan-equity-premium-income-etf']],
+      sources: [['onchain', 'rwa:jpmorgan-equity-premium-income-etf']],
     },
     {
       id: 'etf/jpmorgan-nasdaq-equity-premium-income',
@@ -1474,7 +1474,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'JPMorgan Nasdaq Equity Premium Income',
       symbol: 'JEPQ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:jpmorgan-nasdaq-equity-premium-income-etf']],
+      sources: [['onchain', 'rwa:jpmorgan-nasdaq-equity-premium-income-etf']],
     },
     {
       id: 'etf/proshares-ultrapro-qqq',
@@ -1482,7 +1482,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ProShares UltraPro QQQ',
       symbol: 'TQQQ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:proshares-ultrapro-qqq']],
+      sources: [['onchain', 'rwa:proshares-ultrapro-qqq']],
     },
     {
       id: 'etf/kraneshares-csi-china-internet',
@@ -1490,7 +1490,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'KraneShares CSI China Internet',
       symbol: 'KWEB',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:kraneshares-csi-china-internet-etf']],
+      sources: [['onchain', 'rwa:kraneshares-csi-china-internet-etf']],
     },
     {
       id: 'etf/ishares-gold-trust',
@@ -1498,7 +1498,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Gold Trust',
       symbol: 'IAU',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-gold-trust']],
+      sources: [['onchain', 'rwa:ishares-gold-trust']],
     },
     {
       id: 'etf/ishares-silver-trust',
@@ -1506,7 +1506,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Silver Trust',
       symbol: 'SLV',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-silver-trust']],
+      sources: [['onchain', 'rwa:ishares-silver-trust']],
     },
     {
       id: 'etf/vaneck-gold-miners',
@@ -1514,7 +1514,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'VanEck Gold Miners',
       symbol: 'GDX',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:vaneck-gold-miners-etf']],
+      sources: [['onchain', 'rwa:vaneck-gold-miners-etf']],
     },
     {
       id: 'etf/united-states-oil-fund',
@@ -1522,7 +1522,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'United States Oil Fund',
       symbol: 'USO',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:united-states-oil-fund']],
+      sources: [['onchain', 'rwa:united-states-oil-fund']],
     },
     {
       id: 'etf/abrdn-physical-platinum',
@@ -1530,7 +1530,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'abrdn Physical Platinum',
       symbol: 'PPLT',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:abrdn-physical-platinum-shares-etf']],
+      sources: [['onchain', 'rwa:abrdn-physical-platinum-shares-etf']],
     },
     {
       id: 'crypto/hyperliquid',
@@ -1538,7 +1538,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Hyperliquid',
       symbol: 'HYPE',
       unit: 'coin',
-      sources: [['coingecko', 'coin:hyperliquid']],
+      sources: [['onchain', 'coin:hyperliquid']],
     },
     {
       id: 'crypto/zcash',
@@ -1546,7 +1546,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Zcash',
       symbol: 'ZEC',
       unit: 'coin',
-      sources: [['coingecko', 'coin:zcash']],
+      sources: [['onchain', 'coin:zcash']],
     },
     {
       id: 'crypto/dai',
@@ -1554,7 +1554,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Dai',
       symbol: 'DAI',
       unit: 'coin',
-      sources: [['coingecko', 'coin:dai']],
+      sources: [['onchain', 'coin:dai']],
     },
     {
       id: 'crypto/unus-sed-leo',
@@ -1562,7 +1562,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'UNUS SED LEO',
       symbol: 'LEO',
       unit: 'coin',
-      sources: [['coingecko', 'coin:leo-token']],
+      sources: [['onchain', 'coin:leo-token']],
     },
     {
       id: 'crypto/bittensor',
@@ -1570,7 +1570,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bittensor',
       symbol: 'TAO',
       unit: 'coin',
-      sources: [['coingecko', 'coin:bittensor']],
+      sources: [['onchain', 'coin:bittensor']],
     },
     {
       id: 'crypto/cronos',
@@ -1578,7 +1578,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Cronos',
       symbol: 'CRO',
       unit: 'coin',
-      sources: [['coingecko', 'coin:crypto-com-chain']],
+      sources: [['onchain', 'coin:crypto-com-chain']],
     },
     {
       id: 'crypto/quant',
@@ -1586,7 +1586,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Quant',
       symbol: 'QNT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:quant-network']],
+      sources: [['onchain', 'coin:quant-network']],
     },
     {
       id: 'crypto/okb',
@@ -1594,7 +1594,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'OKB',
       symbol: 'OKB',
       unit: 'coin',
-      sources: [['coingecko', 'coin:okb']],
+      sources: [['onchain', 'coin:okb']],
     },
     {
       id: 'crypto/bitget-token',
@@ -1602,7 +1602,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bitget Token',
       symbol: 'BGB',
       unit: 'coin',
-      sources: [['coingecko', 'coin:bitget-token']],
+      sources: [['onchain', 'coin:bitget-token']],
     },
     {
       id: 'crypto/kucoin-token',
@@ -1610,7 +1610,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'KuCoin Token',
       symbol: 'KCS',
       unit: 'coin',
-      sources: [['coingecko', 'coin:kucoin-shares']],
+      sources: [['onchain', 'coin:kucoin-shares']],
     },
     {
       id: 'crypto/ethena',
@@ -1618,7 +1618,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Ethena',
       symbol: 'ENA',
       unit: 'coin',
-      sources: [['coingecko', 'coin:ethena']],
+      sources: [['onchain', 'coin:ethena']],
     },
     {
       id: 'crypto/worldcoin',
@@ -1626,7 +1626,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Worldcoin',
       symbol: 'WLD',
       unit: 'coin',
-      sources: [['coingecko', 'coin:worldcoin-wld']],
+      sources: [['onchain', 'coin:worldcoin-wld']],
     },
     {
       id: 'crypto/internet-computer',
@@ -1634,7 +1634,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Internet Computer',
       symbol: 'ICP',
       unit: 'coin',
-      sources: [['coingecko', 'coin:internet-computer']],
+      sources: [['onchain', 'coin:internet-computer']],
     },
     {
       id: 'crypto/ethereum-classic',
@@ -1642,7 +1642,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Ethereum Classic',
       symbol: 'ETC',
       unit: 'coin',
-      sources: [['coingecko', 'coin:ethereum-classic']],
+      sources: [['onchain', 'coin:ethereum-classic']],
     },
     {
       id: 'crypto/ondo',
@@ -1650,7 +1650,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Ondo',
       symbol: 'ONDO',
       unit: 'coin',
-      sources: [['coingecko', 'coin:ondo-finance']],
+      sources: [['onchain', 'coin:ondo-finance']],
     },
     {
       id: 'crypto/mantle',
@@ -1658,7 +1658,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Mantle',
       symbol: 'MNT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:mantle']],
+      sources: [['onchain', 'coin:mantle']],
     },
     {
       id: 'crypto/jupiter',
@@ -1666,7 +1666,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Jupiter',
       symbol: 'JUP',
       unit: 'coin',
-      sources: [['coingecko', 'coin:jupiter-exchange-solana']],
+      sources: [['onchain', 'coin:jupiter-exchange-solana']],
     },
     {
       id: 'crypto/pi-network',
@@ -1674,7 +1674,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Pi Network',
       symbol: 'PI',
       unit: 'coin',
-      sources: [['coingecko', 'coin:pi-network']],
+      sources: [['onchain', 'coin:pi-network']],
     },
     {
       id: 'crypto/kaspa',
@@ -1682,7 +1682,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Kaspa',
       symbol: 'KAS',
       unit: 'coin',
-      sources: [['coingecko', 'coin:kaspa']],
+      sources: [['onchain', 'coin:kaspa']],
     },
     {
       id: 'crypto/render',
@@ -1690,7 +1690,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Render',
       symbol: 'RENDER',
       unit: 'coin',
-      sources: [['coingecko', 'coin:render-token']],
+      sources: [['onchain', 'coin:render-token']],
     },
     {
       id: 'crypto/injective',
@@ -1698,7 +1698,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Injective',
       symbol: 'INJ',
       unit: 'coin',
-      sources: [['coingecko', 'coin:injective-protocol']],
+      sources: [['onchain', 'coin:injective-protocol']],
     },
     {
       id: 'crypto/xdc-network',
@@ -1706,7 +1706,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'XDC Network',
       symbol: 'XDC',
       unit: 'coin',
-      sources: [['coingecko', 'coin:xdce-crowd-sale']],
+      sources: [['onchain', 'coin:xdce-crowd-sale']],
     },
     {
       id: 'crypto/pancakeswap',
@@ -1714,7 +1714,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'PancakeSwap',
       symbol: 'CAKE',
       unit: 'coin',
-      sources: [['coingecko', 'coin:pancakeswap-token']],
+      sources: [['onchain', 'coin:pancakeswap-token']],
     },
     {
       id: 'crypto/filecoin',
@@ -1722,7 +1722,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Filecoin',
       symbol: 'FIL',
       unit: 'coin',
-      sources: [['coingecko', 'coin:filecoin']],
+      sources: [['onchain', 'coin:filecoin']],
     },
     {
       id: 'crypto/vechain',
@@ -1730,7 +1730,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'VeChain',
       symbol: 'VET',
       unit: 'coin',
-      sources: [['coingecko', 'coin:vechain']],
+      sources: [['onchain', 'coin:vechain']],
     },
     {
       id: 'crypto/dash',
@@ -1738,7 +1738,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Dash',
       symbol: 'DASH',
       unit: 'coin',
-      sources: [['coingecko', 'coin:dash']],
+      sources: [['onchain', 'coin:dash']],
     },
     {
       id: 'crypto/stacks',
@@ -1746,7 +1746,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Stacks',
       symbol: 'STX',
       unit: 'coin',
-      sources: [['coingecko', 'coin:blockstack']],
+      sources: [['onchain', 'coin:blockstack']],
     },
     {
       id: 'crypto/optimism',
@@ -1754,7 +1754,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Optimism',
       symbol: 'OP',
       unit: 'coin',
-      sources: [['coingecko', 'coin:optimism']],
+      sources: [['onchain', 'coin:optimism']],
     },
     {
       id: 'crypto/artificial-superintelligence-alliance',
@@ -1762,7 +1762,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Artificial Superintelligence Alliance',
       symbol: 'FET',
       unit: 'coin',
-      sources: [['coingecko', 'coin:fetch-ai']],
+      sources: [['onchain', 'coin:fetch-ai']],
     },
     {
       id: 'crypto/the-graph',
@@ -1770,7 +1770,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'The Graph',
       symbol: 'GRT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:the-graph']],
+      sources: [['onchain', 'coin:the-graph']],
     },
     {
       id: 'crypto/tezos',
@@ -1778,7 +1778,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Tezos',
       symbol: 'XTZ',
       unit: 'coin',
-      sources: [['coingecko', 'coin:tezos']],
+      sources: [['onchain', 'coin:tezos']],
     },
     {
       id: 'crypto/lido-dao',
@@ -1786,7 +1786,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Lido DAO',
       symbol: 'LDO',
       unit: 'coin',
-      sources: [['coingecko', 'coin:lido-dao']],
+      sources: [['onchain', 'coin:lido-dao']],
     },
     {
       id: 'crypto/celestia',
@@ -1794,7 +1794,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Celestia',
       symbol: 'TIA',
       unit: 'coin',
-      sources: [['coingecko', 'coin:celestia']],
+      sources: [['onchain', 'coin:celestia']],
     },
     {
       id: 'crypto/sei',
@@ -1802,7 +1802,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Sei',
       symbol: 'SEI',
       unit: 'coin',
-      sources: [['coingecko', 'coin:sei-network']],
+      sources: [['onchain', 'coin:sei-network']],
     },
     {
       id: 'crypto/starknet',
@@ -1810,7 +1810,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Starknet',
       symbol: 'STRK',
       unit: 'coin',
-      sources: [['coingecko', 'coin:starknet']],
+      sources: [['onchain', 'coin:starknet']],
     },
     {
       id: 'crypto/the-sandbox',
@@ -1818,7 +1818,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'The Sandbox',
       symbol: 'SAND',
       unit: 'coin',
-      sources: [['coingecko', 'coin:the-sandbox']],
+      sources: [['onchain', 'coin:the-sandbox']],
     },
     {
       id: 'crypto/decentraland',
@@ -1826,7 +1826,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Decentraland',
       symbol: 'MANA',
       unit: 'coin',
-      sources: [['coingecko', 'coin:decentraland']],
+      sources: [['onchain', 'coin:decentraland']],
     },
     {
       id: 'crypto/axie-infinity',
@@ -1834,7 +1834,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Axie Infinity',
       symbol: 'AXS',
       unit: 'coin',
-      sources: [['coingecko', 'coin:axie-infinity']],
+      sources: [['onchain', 'coin:axie-infinity']],
     },
     {
       id: 'crypto/chiliz',
@@ -1842,7 +1842,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Chiliz',
       symbol: 'CHZ',
       unit: 'coin',
-      sources: [['coingecko', 'coin:chiliz']],
+      sources: [['onchain', 'coin:chiliz']],
     },
     {
       id: 'crypto/bonk',
@@ -1850,7 +1850,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bonk',
       symbol: 'BONK',
       unit: 'coin',
-      sources: [['coingecko', 'coin:bonk']],
+      sources: [['onchain', 'coin:bonk']],
     },
     {
       id: 'crypto/pump-fun',
@@ -1858,7 +1858,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Pump.fun',
       symbol: 'PUMP',
       unit: 'coin',
-      sources: [['coingecko', 'coin:pump-fun']],
+      sources: [['onchain', 'coin:pump-fun']],
     },
     {
       id: 'crypto/tether-gold',
@@ -1866,7 +1866,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Tether Gold',
       symbol: 'XAUT',
       unit: 'coin',
-      sources: [['coingecko', 'coin:tether-gold']],
+      sources: [['onchain', 'coin:tether-gold']],
     },
     {
       id: 'crypto/pax-gold',
@@ -1874,7 +1874,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'PAX Gold',
       symbol: 'PAXG',
       unit: 'coin',
-      sources: [['coingecko', 'coin:pax-gold']],
+      sources: [['onchain', 'coin:pax-gold']],
     },
     {
       id: 'crypto/paypal-usd',
@@ -1882,7 +1882,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'PayPal USD',
       symbol: 'PYUSD',
       unit: 'coin',
-      sources: [['coingecko', 'coin:paypal-usd']],
+      sources: [['onchain', 'coin:paypal-usd']],
     },
     {
       id: 'stock/take-two',
@@ -1890,7 +1890,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Take-Two',
       symbol: 'TTWO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:take-two-interactive-software']],
+      sources: [['onchain', 'rwa:take-two-interactive-software']],
     },
     {
       id: 'stock/nebius',
@@ -1898,7 +1898,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Nebius',
       symbol: 'NBIS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nebius-group']],
+      sources: [['onchain', 'rwa:nebius-group']],
     },
     {
       id: 'stock/hims-and-hers',
@@ -1906,7 +1906,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Hims & Hers',
       symbol: 'HIMS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:hims-hers-health']],
+      sources: [['onchain', 'rwa:hims-hers-health']],
     },
     {
       id: 'stock/bitmine',
@@ -1914,7 +1914,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'BitMine',
       symbol: 'BMNR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:bitmine-immersion-technologies']],
+      sources: [['onchain', 'rwa:bitmine-immersion-technologies']],
     },
     {
       id: 'stock/bloom-energy',
@@ -1922,7 +1922,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Bloom Energy',
       symbol: 'BE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:bloom-energy']],
+      sources: [['onchain', 'rwa:bloom-energy']],
     },
     {
       id: 'stock/ast-spacemobile',
@@ -1930,7 +1930,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'AST SpaceMobile',
       symbol: 'ASTS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:ast-spacemobile']],
+      sources: [['onchain', 'rwa:ast-spacemobile']],
     },
     {
       id: 'stock/amc-entertainment',
@@ -1938,7 +1938,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'AMC Entertainment',
       symbol: 'AMC',
       unit: 'share',
-      sources: [['coingecko', 'rwa:amc-entertainment']],
+      sources: [['onchain', 'rwa:amc-entertainment']],
     },
     {
       id: 'stock/lumentum',
@@ -1946,7 +1946,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Lumentum',
       symbol: 'LITE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:lumentum']],
+      sources: [['onchain', 'rwa:lumentum']],
     },
     {
       id: 'stock/cerebras',
@@ -1954,7 +1954,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Cerebras',
       symbol: 'CBRS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:cerebras-systems']],
+      sources: [['onchain', 'rwa:cerebras-systems']],
     },
     {
       id: 'stock/iren',
@@ -1962,7 +1962,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'IREN',
       symbol: 'IREN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:iren']],
+      sources: [['onchain', 'rwa:iren']],
     },
     {
       id: 'stock/trump-media',
@@ -1970,7 +1970,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Trump Media',
       symbol: 'DJT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:trump-media-technology-group']],
+      sources: [['onchain', 'rwa:trump-media-technology-group']],
     },
     {
       id: 'stock/coherent',
@@ -1978,7 +1978,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Coherent',
       symbol: 'COHR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:coherent']],
+      sources: [['onchain', 'rwa:coherent']],
     },
     {
       id: 'stock/astera-labs',
@@ -1986,7 +1986,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Astera Labs',
       symbol: 'ALAB',
       unit: 'share',
-      sources: [['coingecko', 'rwa:astera-labs']],
+      sources: [['onchain', 'rwa:astera-labs']],
     },
     {
       id: 'stock/seagate',
@@ -1994,7 +1994,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Seagate',
       symbol: 'STX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:seagate']],
+      sources: [['onchain', 'rwa:seagate']],
     },
     {
       id: 'stock/accenture',
@@ -2002,7 +2002,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Accenture',
       symbol: 'ACN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:accenture']],
+      sources: [['onchain', 'rwa:accenture']],
     },
     {
       id: 'stock/vertiv',
@@ -2010,7 +2010,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vertiv',
       symbol: 'VRT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:vertiv']],
+      sources: [['onchain', 'rwa:vertiv']],
     },
     {
       id: 'stock/applied-digital',
@@ -2018,7 +2018,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Applied Digital',
       symbol: 'APLD',
       unit: 'share',
-      sources: [['coingecko', 'rwa:applied-digital']],
+      sources: [['onchain', 'rwa:applied-digital']],
     },
     {
       id: 'stock/mp-materials',
@@ -2026,7 +2026,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'MP Materials',
       symbol: 'MP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:mp-materials']],
+      sources: [['onchain', 'rwa:mp-materials']],
     },
     {
       id: 'stock/credo',
@@ -2034,7 +2034,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Credo',
       symbol: 'CRDO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:credo-technology-group-holding']],
+      sources: [['onchain', 'rwa:credo-technology-group-holding']],
     },
     {
       id: 'stock/oklo',
@@ -2042,7 +2042,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Oklo',
       symbol: 'OKLO',
       unit: 'share',
-      sources: [['coingecko', 'rwa:oklo']],
+      sources: [['onchain', 'rwa:oklo']],
     },
     {
       id: 'stock/rigetti',
@@ -2050,7 +2050,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Rigetti',
       symbol: 'RGTI',
       unit: 'share',
-      sources: [['coingecko', 'rwa:rigetti-computing']],
+      sources: [['onchain', 'rwa:rigetti-computing']],
     },
     {
       id: 'stock/riot-platforms',
@@ -2058,7 +2058,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Riot Platforms',
       symbol: 'RIOT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:riot-platforms']],
+      sources: [['onchain', 'rwa:riot-platforms']],
     },
     {
       id: 'stock/arista',
@@ -2066,7 +2066,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Arista',
       symbol: 'ANET',
       unit: 'share',
-      sources: [['coingecko', 'rwa:arista-networks']],
+      sources: [['onchain', 'rwa:arista-networks']],
     },
     {
       id: 'stock/western-digital',
@@ -2074,7 +2074,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Western Digital',
       symbol: 'WDC',
       unit: 'share',
-      sources: [['coingecko', 'rwa:western-digital']],
+      sources: [['onchain', 'rwa:western-digital']],
     },
     {
       id: 'stock/d-wave-quantum',
@@ -2082,7 +2082,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'D-Wave Quantum',
       symbol: 'QBTS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:d-wave-quantum']],
+      sources: [['onchain', 'rwa:d-wave-quantum']],
     },
     {
       id: 'stock/corning',
@@ -2090,7 +2090,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Corning',
       symbol: 'GLW',
       unit: 'share',
-      sources: [['coingecko', 'rwa:corning']],
+      sources: [['onchain', 'rwa:corning']],
     },
     {
       id: 'stock/conocophillips',
@@ -2098,7 +2098,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ConocoPhillips',
       symbol: 'COP',
       unit: 'share',
-      sources: [['coingecko', 'rwa:conocophillips']],
+      sources: [['onchain', 'rwa:conocophillips']],
     },
     {
       id: 'stock/futu',
@@ -2106,7 +2106,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Futu (Moomoo)',
       symbol: 'FUTU',
       unit: 'share',
-      sources: [['coingecko', 'rwa:futu-holdings']],
+      sources: [['onchain', 'rwa:futu-holdings']],
     },
     {
       id: 'stock/globalfoundries',
@@ -2114,7 +2114,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'GlobalFoundries',
       symbol: 'GFS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:globalfoundries']],
+      sources: [['onchain', 'rwa:globalfoundries']],
     },
     {
       id: 'stock/vistra',
@@ -2122,7 +2122,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Vistra',
       symbol: 'VST',
       unit: 'share',
-      sources: [['coingecko', 'rwa:vistra']],
+      sources: [['onchain', 'rwa:vistra']],
     },
     {
       id: 'stock/mara',
@@ -2130,7 +2130,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'MARA',
       symbol: 'MARA',
       unit: 'share',
-      sources: [['coingecko', 'rwa:mara-holdings']],
+      sources: [['onchain', 'rwa:mara-holdings']],
     },
     {
       id: 'stock/newmont',
@@ -2138,7 +2138,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Newmont',
       symbol: 'NEM',
       unit: 'share',
-      sources: [['coingecko', 'rwa:newmont']],
+      sources: [['onchain', 'rwa:newmont']],
     },
     {
       id: 'stock/freeport-mcmoran',
@@ -2146,7 +2146,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Freeport-McMoRan',
       symbol: 'FCX',
       unit: 'share',
-      sources: [['coingecko', 'rwa:freeport-mcmoran']],
+      sources: [['onchain', 'rwa:freeport-mcmoran']],
     },
     {
       id: 'stock/eaton',
@@ -2154,7 +2154,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Eaton',
       symbol: 'ETN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:eaton']],
+      sources: [['onchain', 'rwa:eaton']],
     },
     {
       id: 'stock/regeneron',
@@ -2162,7 +2162,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Regeneron',
       symbol: 'REGN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:regeneron-pharmaceuticals']],
+      sources: [['onchain', 'rwa:regeneron-pharmaceuticals']],
     },
     {
       id: 'stock/soundhound-ai',
@@ -2170,7 +2170,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SoundHound AI',
       symbol: 'SOUN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:soundhound-ai']],
+      sources: [['onchain', 'rwa:soundhound-ai']],
     },
     {
       id: 'stock/coupang',
@@ -2178,7 +2178,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Coupang',
       symbol: 'CPNG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:coupang']],
+      sources: [['onchain', 'rwa:coupang']],
     },
     {
       id: 'stock/intuitive-surgical',
@@ -2186,7 +2186,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Intuitive Surgical',
       symbol: 'ISRG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:intuitive-surgical']],
+      sources: [['onchain', 'rwa:intuitive-surgical']],
     },
     {
       id: 'stock/analog-devices',
@@ -2194,7 +2194,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Analog Devices',
       symbol: 'ADI',
       unit: 'share',
-      sources: [['coingecko', 'rwa:analog-devices']],
+      sources: [['onchain', 'rwa:analog-devices']],
     },
     {
       id: 'stock/american-airlines',
@@ -2202,7 +2202,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'American Airlines',
       symbol: 'AAL',
       unit: 'share',
-      sources: [['coingecko', 'rwa:american-airlines-group']],
+      sources: [['onchain', 'rwa:american-airlines-group']],
     },
     {
       id: 'stock/nuscale-power',
@@ -2210,7 +2210,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'NuScale Power',
       symbol: 'SMR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:nuscale-power']],
+      sources: [['onchain', 'rwa:nuscale-power']],
     },
     {
       id: 'stock/plug-power',
@@ -2218,7 +2218,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Plug Power',
       symbol: 'PLUG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:plug-power']],
+      sources: [['onchain', 'rwa:plug-power']],
     },
     {
       id: 'stock/archer-aviation',
@@ -2226,7 +2226,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Archer Aviation',
       symbol: 'ACHR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:archer-aviation']],
+      sources: [['onchain', 'rwa:archer-aviation']],
     },
     {
       id: 'stock/amgen',
@@ -2234,7 +2234,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Amgen',
       symbol: 'AMGN',
       unit: 'share',
-      sources: [['coingecko', 'rwa:amgen']],
+      sources: [['onchain', 'rwa:amgen']],
     },
     {
       id: 'stock/constellation-energy',
@@ -2242,7 +2242,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Constellation Energy',
       symbol: 'CEG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:constellation-energy']],
+      sources: [['onchain', 'rwa:constellation-energy']],
     },
     {
       id: 'stock/abbott',
@@ -2250,7 +2250,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Abbott',
       symbol: 'ABT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:abbott']],
+      sources: [['onchain', 'rwa:abbott']],
     },
     {
       id: 'stock/joby-aviation',
@@ -2258,7 +2258,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Joby Aviation',
       symbol: 'JOBY',
       unit: 'share',
-      sources: [['coingecko', 'rwa:joby-aviation']],
+      sources: [['onchain', 'rwa:joby-aviation']],
     },
     {
       id: 'stock/blackberry',
@@ -2266,7 +2266,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'BlackBerry',
       symbol: 'BB',
       unit: 'share',
-      sources: [['coingecko', 'rwa:blackberry']],
+      sources: [['onchain', 'rwa:blackberry']],
     },
     {
       id: 'stock/fortinet',
@@ -2274,7 +2274,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Fortinet',
       symbol: 'FTNT',
       unit: 'share',
-      sources: [['coingecko', 'rwa:fortinet']],
+      sources: [['onchain', 'rwa:fortinet']],
     },
     {
       id: 'stock/draftkings',
@@ -2282,7 +2282,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'DraftKings',
       symbol: 'DKNG',
       unit: 'share',
-      sources: [['coingecko', 'rwa:draftkings']],
+      sources: [['onchain', 'rwa:draftkings']],
     },
     {
       id: 'stock/hewlett-packard-enterprise',
@@ -2290,7 +2290,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Hewlett Packard Enterprise',
       symbol: 'HPE',
       unit: 'share',
-      sources: [['coingecko', 'rwa:hewlett-packard-enterprise']],
+      sources: [['onchain', 'rwa:hewlett-packard-enterprise']],
     },
     {
       id: 'stock/interactive-brokers',
@@ -2298,7 +2298,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Interactive Brokers',
       symbol: 'IBKR',
       unit: 'share',
-      sources: [['coingecko', 'rwa:interactive-brokers-group']],
+      sources: [['onchain', 'rwa:interactive-brokers-group']],
     },
     {
       id: 'stock/mongodb',
@@ -2306,7 +2306,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'MongoDB',
       symbol: 'MDB',
       unit: 'share',
-      sources: [['coingecko', 'rwa:mongodb']],
+      sources: [['onchain', 'rwa:mongodb']],
     },
     {
       id: 'stock/honeywell',
@@ -2314,7 +2314,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Honeywell',
       symbol: 'HON',
       unit: 'share',
-      sources: [['coingecko', 'rwa:honeywell']],
+      sources: [['onchain', 'rwa:honeywell']],
     },
     {
       id: 'stock/synopsys',
@@ -2322,7 +2322,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Synopsys',
       symbol: 'SNPS',
       unit: 'share',
-      sources: [['coingecko', 'rwa:synopsys']],
+      sources: [['onchain', 'rwa:synopsys']],
     },
     {
       id: 'etf/proshares-ultrapro-short-qqq',
@@ -2330,7 +2330,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'ProShares UltraPro Short QQQ',
       symbol: 'SQQQ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:proshares-ultrapro-short-qqq']],
+      sources: [['onchain', 'rwa:proshares-ultrapro-short-qqq']],
     },
     {
       id: 'etf/ishares-china-large-cap',
@@ -2338,7 +2338,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares China Large-Cap',
       symbol: 'FXI',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-china-large-cap-etf']],
+      sources: [['onchain', 'rwa:ishares-china-large-cap-etf']],
     },
     {
       id: 'etf/ishares-msci-south-korea',
@@ -2346,7 +2346,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares MSCI South Korea',
       symbol: 'EWY',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-msci-south-korea-etf']],
+      sources: [['onchain', 'rwa:ishares-msci-south-korea-etf']],
     },
     {
       id: 'etf/ishares-msci-taiwan',
@@ -2354,7 +2354,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares MSCI Taiwan',
       symbol: 'EWT',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-msci-taiwan-etf']],
+      sources: [['onchain', 'rwa:ishares-msci-taiwan-etf']],
     },
     {
       id: 'etf/ishares-msci-india',
@@ -2362,7 +2362,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares MSCI India',
       symbol: 'INDA',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-msci-india-etf']],
+      sources: [['onchain', 'rwa:ishares-msci-india-etf']],
     },
     {
       id: 'etf/ishares-msci-brazil',
@@ -2370,7 +2370,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares MSCI Brazil',
       symbol: 'EWZ',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-msci-brazil-etf']],
+      sources: [['onchain', 'rwa:ishares-msci-brazil-etf']],
     },
     {
       id: 'etf/ishares-core-msci-eafe',
@@ -2378,7 +2378,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares Core MSCI EAFE',
       symbol: 'IEFA',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-core-msci-eafe-etf']],
+      sources: [['onchain', 'rwa:ishares-core-msci-eafe-etf']],
     },
     {
       id: 'etf/ishares-7-10-year-treasury-bond',
@@ -2386,7 +2386,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'iShares 7-10 Year Treasury Bond',
       symbol: 'IEF',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:ishares-7-10-year-treasury-bond-etf']],
+      sources: [['onchain', 'rwa:ishares-7-10-year-treasury-bond-etf']],
     },
     {
       id: 'etf/spdr-1-3-month-t-bill',
@@ -2394,7 +2394,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'SPDR 1-3 Month T-Bill',
       symbol: 'BIL',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:spdr-bloomberg-1-3-month-t-bill-etf']],
+      sources: [['onchain', 'rwa:spdr-bloomberg-1-3-month-t-bill-etf']],
     },
     {
       id: 'etf/utilities-select-sector-spdr',
@@ -2402,7 +2402,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Utilities Select Sector SPDR',
       symbol: 'XLU',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:utilities-select-sector-spdr-fund']],
+      sources: [['onchain', 'rwa:utilities-select-sector-spdr-fund']],
     },
     {
       id: 'etf/invesco-s-and-p-500-momentum',
@@ -2410,7 +2410,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Invesco S&P 500 Momentum',
       symbol: 'SPMO',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:invesco-s-p-500-momentum-etf']],
+      sources: [['onchain', 'rwa:invesco-s-p-500-momentum-etf']],
     },
     {
       id: 'etf/global-x-copper-miners',
@@ -2418,7 +2418,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Global X Copper Miners',
       symbol: 'COPX',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:global-x-copper-miners-etf']],
+      sources: [['onchain', 'rwa:global-x-copper-miners-etf']],
     },
     {
       id: 'etf/global-x-uranium',
@@ -2426,7 +2426,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'Global X Uranium',
       symbol: 'URA',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:global-x-uranium-etf']],
+      sources: [['onchain', 'rwa:global-x-uranium-etf']],
     },
     {
       id: 'etf/united-states-natural-gas-fund',
@@ -2434,7 +2434,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'United States Natural Gas Fund',
       symbol: 'UNG',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:us-natural-gas-fund']],
+      sources: [['onchain', 'rwa:us-natural-gas-fund']],
     },
     {
       id: 'etf/first-trust-nasdaq-cybersecurity',
@@ -2442,7 +2442,7 @@ export const CATALOG: { version: string; assets: CatalogAsset[] } = {
       name: 'First Trust NASDAQ Cybersecurity',
       symbol: 'CIBR',
       unit: 'unit',
-      sources: [['coingecko', 'rwa:first-trust-nasdaq-cybersecurity-etf']],
+      sources: [['onchain', 'rwa:first-trust-nasdaq-cybersecurity-etf']],
     },
   ],
 };

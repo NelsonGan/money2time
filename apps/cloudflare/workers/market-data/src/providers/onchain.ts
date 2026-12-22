@@ -1,7 +1,9 @@
-// CoinGecko: coins, and the stocks, funds and metals that trade as tokens ("real
-// world assets"). A token's price is not the exchange's: it follows it within a
+// On-chain prices: coins, and the stocks, funds and metals that trade as tokens
+// ("real world assets"). A token's price is not the exchange's: it follows it within a
 // percent or so while the token trades, which is why one that has stopped
 // trading is too old to use (maxAgeMs).
+//
+// The API's address and key are secrets of the Worker (wrangler.toml).
 //
 // References are "coin:<id>" and "rwa:<id>". Each kind takes up to 250 in one
 // request, and a request is one credit whatever it returns, so all of them
@@ -15,7 +17,6 @@ import {
   type ProviderQuote,
 } from './types';
 
-const BASE_URL = 'https://api.coingecko.com/api/v3';
 const PER_REQUEST = 250;
 const TIMEOUT_MS = 20_000;
 const HOUR = 3_600_000;
@@ -34,10 +35,14 @@ function parseRef(ref: string): { kind: Kind; id: string } | null {
 const record = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 
-export function coingecko(context: ProviderContext, apiKey: string | undefined): PriceProvider {
+export function onchain(
+  context: ProviderContext,
+  baseUrl: string | undefined,
+  apiKey: string | undefined,
+): PriceProvider {
   async function send(path: string, withKey: boolean): Promise<Response> {
     context.count(withKey ? 'credit' : 'free');
-    return context.fetch(`${BASE_URL}${path}`, {
+    return context.fetch(`${baseUrl}${path}`, {
       headers: {
         Accept: 'application/json',
         'User-Agent': 'market-data/1.0',
@@ -52,6 +57,7 @@ export function coingecko(context: ProviderContext, apiKey: string | undefined):
    * that is refused: the free allowance is shared by everyone on the same address.
    */
   async function get(path: string): Promise<unknown> {
+    if (!baseUrl) throw new ProviderError('ONCHAIN_API_URL is not set');
     let reason = '';
     for (const withKey of apiKey && context.maySpend() ? [false, true] : [false]) {
       try {
@@ -65,14 +71,14 @@ export function coingecko(context: ProviderContext, apiKey: string | undefined):
         reason = error instanceof Error ? error.message : String(error);
       }
     }
-    throw new ProviderError(`CoinGecko ${path.split('?')[0]}: ${reason}`);
+    throw new ProviderError(`onchain ${path.split('?')[0]}: ${reason}`);
   }
 
   async function markets(kind: Kind, ids: readonly string[]): Promise<ProviderQuote[]> {
     const query = new URLSearchParams({ ids: ids.join(','), per_page: String(PER_REQUEST) });
     if (kind === 'coin') query.set('vs_currency', 'usd');
     const rows = await get(`${LIST_PATH[kind]}?${query}`);
-    if (!Array.isArray(rows)) throw new ProviderError(`CoinGecko ${LIST_PATH[kind]}: not a list`);
+    if (!Array.isArray(rows)) throw new ProviderError(`onchain ${LIST_PATH[kind]}: not a list`);
     return rows.flatMap((row) => {
       const { id, tokenized_market_data: tokenized, ...own } = record(row);
       const figures = kind === 'rwa' ? record(tokenized) : own;
@@ -89,13 +95,13 @@ export function coingecko(context: ProviderContext, apiKey: string | undefined):
     const { tokens } = record(await get(`/rwas/${encodeURIComponent(rwaId)}?tokens=true`));
     const first = record((Array.isArray(tokens) ? tokens : [])[0]);
     if (typeof first.id !== 'string') {
-      throw new ProviderError(`CoinGecko ${rwaId}: no token with a history`);
+      throw new ProviderError(`onchain ${rwaId}: no token with a history`);
     }
     return first.id;
   }
 
   return {
-    id: 'coingecko',
+    id: 'onchain',
 
     // Coins trade every minute. Stock tokens can rest over a long weekend.
     maxAgeMs: (ref) => (ref.startsWith('coin:') ? DAY : 4 * DAY),

@@ -1069,23 +1069,22 @@ with the D1 database `money2time-d1-market-data`
 (`apps/cloudflare/d1/market-data/schema.sql`).
 
 - **The table of assets.** `apps/mobile/scripts/data/investment-assets.csv` has
-  a row for everything the app offers; one with a `coingecko` cell
+  a row for everything the app offers; one with an `onchain` cell
   (`coin:bitcoin`, `rwa:apple`) has its price fetched. To add some, run
   `node scripts/add-investment-asset.mjs stock:PLTR crypto:PEPE` in
-  `apps/mobile`: it finds them at CoinGecko, adds their rows and writes the
-  app's list and the Worker's `src/catalog.generated.ts`. After editing the
-  table by hand, run `node scripts/generate-investment-assets.mjs`. The Worker
+  `apps/mobile`, with `ONCHAIN_API_URL` set to the Worker's: it finds them in
+  the price API, adds their rows and writes the app's list and the Worker's
+  `src/catalog.generated.ts`. After editing the table by hand, run `node scripts/generate-investment-assets.mjs`. The Worker
   fills its `assets` table from it on its next run; in D1,
   `SELECT * FROM tracked_assets` shows each with its last price.
 - **Prices.** An hourly cron asks for all of them in a few requests and stores
-  the current price and the day's (`latest_prices`, `daily_prices`). CoinGecko
-  sells stocks, ETFs and metals as tokenized assets, so those are the token's
+  the current price and the day's (`latest_prices`, `daily_prices`). The API
+  has stocks, ETFs and metals as tokenized assets, so those are the token's
   price, usually within about 1% of the exchange's. A price that is too old is
   refused, and a sudden jump is held until it lasts six hours
   (`src/quality.ts`).
-- **Credits.** Requests go without a key first. The key (a Demo one: 10,000
-  credits a month, a request is one) is used only when CoinGecko refuses, and
-  not past `MONTHLY_CREDITS`. `provider_usage` counts both, `sync_runs` keeps
+- **Credits.** Requests go without a key first. The key (10,000 credits a
+  month, a request is one) is used only when that is refused, and not past `MONTHLY_CREDITS`. `provider_usage` counts both, `sync_runs` keeps
   30 days of runs.
 - **Who reads it.** The app (`services/marketPrices.ts`) downloads every
   current price at once, so the request does not say what someone owns, and one
@@ -1107,11 +1106,12 @@ with the D1 database `money2time-d1-market-data`
   `HISTORY_PER_RUN` in `wrangler.toml` above `"0"` to work through them, that
   many assets an hour at about two requests each. The app picks the days up by
   itself.
-- **Terms.** CoinGecko's API terms ask for a visible credit where its prices
+- **Terms.** The price API's terms ask for a visible credit where its prices
   show, and for a paid plan for commercial use. The app shows no credit, by
   choice (2026-12-22).
 - **Deploy.** CI applies the schema and deploys on merge like the other Workers.
-  Secrets: `COINGECKO_API_KEY` and `MONEY2TIME_REQUEST_SIGNING_KEY`.
+  Secrets: `ONCHAIN_API_URL`, `ONCHAIN_API_KEY` and
+  `MONEY2TIME_REQUEST_SIGNING_KEY`. Without the first, no price is fetched.
 
 ### Live-earnings Worker
 

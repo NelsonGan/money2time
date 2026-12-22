@@ -9,7 +9,7 @@ const FILE = path.resolve(
   '../data/investment-assets.csv',
 );
 /** Columns that say what a price provider calls the asset; empty where it has no price. */
-export const PROVIDERS = ['coingecko'];
+export const PROVIDERS = ['onchain'];
 const COLUMNS = [
   ...['kind', 'symbol', 'name', 'currency', ...PROVIDERS, 'popular', 'id', 'aka'],
   ...['domain', 'logo', 'commons', 'search'],

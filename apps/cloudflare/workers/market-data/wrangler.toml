@@ -29,7 +29,7 @@ name = "LIMITER"
 namespace_id = "2412"
 simple = { limit = 60, period = 60 }
 
-# Hourly: two requests to CoinGecko cover every asset.
+# Hourly: two requests cover every asset.
 [triggers]
 crons = ["7 * * * *"]
 
@@ -37,12 +37,13 @@ crons = ["7 * * * *"]
 # Assets whose past year is fetched per hourly run (about two requests each).
 # "0" only queues them.
 HISTORY_PER_RUN = "0"
-# CoinGecko's Demo plan has 10,000 credits a month. Past this, requests go
+# The price API's plan has 10,000 credits a month. Past this, requests go
 # without the key.
 MONTHLY_CREDITS = "9000"
 
 # Secrets (wrangler secret put):
-#   COINGECKO_API_KEY              optional; a Demo key, used only when a request
-#                                  without one is refused
+#   ONCHAIN_API_URL                where the price API is, up to its version
+#   ONCHAIN_API_KEY                optional; used only when a request without it is
+#                                  refused
 #   MONEY2TIME_REQUEST_SIGNING_KEY shared secret the app signs requests with
 #                                  (same value as EXPO_PUBLIC_REQUEST_SIGNING_KEY)

@@ -1,4 +1,4 @@
-kind,symbol,name,currency,coingecko,popular,id,aka,domain,logo,commons,search
+kind,symbol,name,currency,onchain,popular,id,aka,domain,logo,commons,search
 crypto,BTC,Bitcoin,USD,coin:bitcoin,yes,crypto/bitcoin,,,,,
 stock,AAPL,Apple,USD,rwa:apple,yes,stock/apple,,apple.com,,,
 metal,XAU,Gold,,rwa:gold,yes,metal/gold,,,,,
