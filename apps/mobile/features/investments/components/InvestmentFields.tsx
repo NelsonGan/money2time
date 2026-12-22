@@ -15,6 +15,7 @@ import { formatPastDay } from '~/features/investments/lib/investmentFormat';
 import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 import type { Account } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { resolveRate } from '~/utils/currency';
@@ -45,7 +46,10 @@ export function PastDateField({
         </Text>
       ) : null}
       <Pressable
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setOpen(true);
+        }}
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${shown}`}
         className="h-[54px] flex-row items-center justify-between rounded-[22px] border border-border/30 bg-card px-4"
@@ -167,7 +171,10 @@ export function IncomeCategoryField({
         {label}
       </Text>
       <Pressable
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setOpen(true);
+        }}
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${picked?.name ?? I18n.t('transactions.editor.choose_category')}`}
         className="h-[54px] flex-row items-center gap-3 rounded-[22px] border border-border/30 bg-card px-4"

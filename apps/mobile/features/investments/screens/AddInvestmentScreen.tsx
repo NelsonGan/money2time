@@ -110,7 +110,10 @@ export function AddInvestmentScreen({
         />
         {query ? (
           <Pressable
-            onPress={() => setQuery('')}
+            onPress={() => {
+              void triggerHaptic('selection');
+              setQuery('');
+            }}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={String(I18n.t('common.clear'))}

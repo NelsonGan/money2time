@@ -35,6 +35,7 @@ import { figureInHolding } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { convert } from '~/utils/currency';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
@@ -142,6 +143,7 @@ export function UpdatePricesScreen({
         price === null ? [] : [{ holdingId: item.holding.id, price, date }],
       ),
     );
+    void triggerHaptic('success');
     onClose();
   };
 

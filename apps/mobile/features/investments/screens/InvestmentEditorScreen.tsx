@@ -214,6 +214,7 @@ function EditorForm({
     };
     if (holding) {
       updateInvestment(holding.id, details);
+      void triggerHaptic('success');
       onClose();
       return;
     }
@@ -243,6 +244,7 @@ function EditorForm({
 
   const handleDelete = () => {
     if (!holding) return;
+    void triggerHaptic('warning');
     Alert.alert(I18n.t('investments.delete_title'), I18n.t('investments.delete_message'), [
       { text: I18n.t('common.cancel'), style: 'cancel' },
       {
@@ -422,7 +424,10 @@ function EditorForm({
                     {I18n.t('accounts.currency')}
                   </Text>
                   <Pressable
-                    onPress={() => setShowCurrencyPicker(true)}
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      setShowCurrencyPicker(true);
+                    }}
                     accessibilityRole="button"
                     accessibilityLabel={`${I18n.t('accounts.currency')}, ${currency}`}
                     className="h-[54px] flex-row items-center justify-between rounded-[22px] border border-border/30 bg-card px-4"
