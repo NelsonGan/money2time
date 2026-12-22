@@ -174,17 +174,17 @@ import {
   creditDeltaForAccountTransaction,
   creditDueColumns,
   type CreditSummary,
-  DAY_IN_MS,
   DEFAULT_DUE_DAYS_AFTER_STATEMENT,
   formatStatementDateLabel,
   formatStatementRangeSublabel,
-  getCurrentStatementCycleStart,
   isDueDaysAfterStatement,
   MAX_DUE_DAYS_AFTER_STATEMENT,
   monthCycleRangeLabel,
   nextDueDateAfterStatement,
   nextOccurrenceOfMonthDay,
+  statementPeriodAnchor,
   statementPeriodFromAnchor,
+  statementPeriodMonth,
 } from '~/utils/statementPeriods';
 import { storedDateNow } from '~/utils/transactionDate';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
@@ -3605,7 +3605,7 @@ export function AccountsScreen({
   const pagerAnchorDate = useMemo(() => {
     const now = new Date();
     if (usesStatementPeriods && selectedAccountStatementDay != null) {
-      return getCurrentStatementCycleStart(selectedAccountStatementDay, now);
+      return statementPeriodAnchor(selectedAccountStatementDay, now);
     }
     return financialMonthAnchorForToday(monthCycle);
   }, [selectedAccountStatementDay, usesStatementPeriods, monthCycle]);
@@ -3675,10 +3675,9 @@ export function AccountsScreen({
         selectedAccountStatementDay,
         activePagerOffset,
       );
-      const endInclusive = new Date(period.end.getTime() - DAY_IN_MS);
       return {
         key: period.key,
-        label: formatStatementRangeSublabel(period.start, endInclusive, activeLocale),
+        label: formatStatementRangeSublabel(period.start, period.end, activeLocale),
         rangeLabel: null,
       };
     }
@@ -3701,10 +3700,10 @@ export function AccountsScreen({
   // the month it starts in, a financial month by its key.
   const pagerAnchorMonth = useMemo(
     () =>
-      usesStatementPeriods
-        ? { year: pagerAnchorDate.getFullYear(), monthIndex: pagerAnchorDate.getMonth() }
+      selectedAccountStatementDay != null
+        ? statementPeriodMonth(pagerAnchorDate, selectedAccountStatementDay)
         : yearMonthFromKey(financialMonthKeyForDate(pagerAnchorDate, monthCycle)),
-    [pagerAnchorDate, monthCycle, usesStatementPeriods],
+    [pagerAnchorDate, monthCycle, selectedAccountStatementDay],
   );
   const activePagerMonth = useMemo(
     () => shiftYearMonth(pagerAnchorMonth, activePagerOffset),

@@ -3337,3 +3337,236 @@ test('a chat without upload_images can set a logo, icon or cover from an upload_
     /if you do not have that tool, upload_receipts/,
   );
 });
+
+test('an edit the app would undo from a shared trip is refused, and what is the user’s own is saved', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR', recurrence_interval: 1 };
+  f.seed('accounts', 'bank', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Bank',
+  });
+  f.seed('albums', 'bali', { ledger_id: 'default', name: 'Bali trip' });
+  const bill = { ...own, type: 'expense', amount: 60, date: '2026-12-09', album_group_id: 'bali' };
+  f.seed('transactions', 'dinner', { ...bill, account_id: 'cash' });
+  f.seed('transactions', 'theirs', { ...bill, account_id: null });
+  f.seed('transaction_splits', 'payer', { transaction_id: 'theirs', is_payer: 1, amount: 0 });
+  const payback = {
+    ...own,
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'bank',
+    amount: 30,
+    date: '2026-12-19',
+  };
+  f.seed('transactions', 'dinner:t:s1', payback);
+  f.seed('transaction_splits', 'share', {
+    transaction_id: 'dinner',
+    paid_transaction_id: 'dinner:t:s1',
+    settlement_id: 's1',
+    amount: 30,
+  });
+  // The same outside a shared trip is an ordinary split bill.
+  f.seed('transactions', 'lunch-paid', payback);
+  f.seed('transaction_splits', 'lunch-share', {
+    transaction_id: 'lunch',
+    paid_transaction_id: 'lunch-paid',
+    amount: 30,
+  });
+  const propose = (table: string, id: string, values?: object, op = 'update') =>
+    call('write_changes', {
+      changes: [{ table, op, id, rev: 'old', ...(values ? { values } : {}) }],
+    });
+  await assert.rejects(
+    propose('transactions', 'dinner:t:s1', { date: '2026-12-09' }),
+    /transactions dinner:t:s1: Kept by the shared trip "Bali trip".*\(date\).*undone and recorded again/,
+  );
+  await assert.rejects(propose('transactions', 'dinner', { amount: 50 }), /this bill again/);
+  await assert.rejects(propose('transactions', 'theirs', { account_id: 'cash' }), /account_id/);
+  await assert.rejects(propose('transactions', 'dinner:t:s1', undefined, 'delete'), /delete/);
+  await assert.rejects(propose('transaction_splits', 'share', { amount: 20 }), /splits share/);
+  // A part the user paid is an expense the app keeps in the trip.
+  f.seed('transactions', 'theirs:x:s2', { ...bill, album_group_id: null, account_id: 'cash' });
+  f.seed('transaction_splits', 'part', {
+    transaction_id: 'theirs',
+    paid_transaction_id: 'theirs:x:s2',
+    settlement_id: 's2',
+    amount: 0,
+  });
+  f.seed('transaction_splits', 'me', { transaction_id: 'dinner', is_self: 1, amount: 30 });
+  f.seed('transaction_splits', 'unpaid', { transaction_id: 'dinner', amount: 30 });
+  for (const [id, transaction_id] of [
+    ['in-trip', 'theirs:x:s2'],
+    ['not-in-trip', 'dinner:t:s1'],
+  ])
+    f.seed('album_transactions', id, { album_id: 'bali', transaction_id });
+  await assert.rejects(propose('album_transactions', 'in-trip', undefined, 'delete'), /delete/);
+  // Undone in the trip: its share no longer names it.
+  f.seed('transactions', 'dinner:t:undone', { ...payback, deleted_at: '2026-12-20' });
+  await assert.rejects(
+    propose('transactions', 'dinner:t:undone', undefined, 'restore'),
+    /Kept by the shared trip/,
+  );
+  await assert.rejects(
+    propose('transactions', 'dinner', { album_category_icon: 'emoji:🍜' }),
+    /album_category_icon/,
+  );
+  // The app only keeps an account where the user's money goes.
+  // Moving a share onto a bill of the trip is for the trip too.
+  await assert.rejects(
+    propose('transaction_splits', 'lunch-share', { transaction_id: 'dinner' }),
+    /transaction_id/,
+  );
+  for (const [id, payback_account_id] of [
+    ['me', 'bank'],
+    ['payer', 'bank'],
+  ])
+    await assert.rejects(propose('transaction_splits', id, { payback_account_id }), /payback/);
+  for (const [table, id, values] of [
+    ['transaction_splits', 'unpaid', { payback_account_id: 'bank' }],
+    ['transaction_splits', 'me', { person_name: 'Myself' }],
+    ['album_transactions', 'in-trip', { sort_order: 2 }],
+    ['transactions', 'theirs', { details: 'Their treat' }],
+    ['transaction_splits', 'part', { payback_account_id: 'bank' }],
+    ['transactions', 'dinner', { account_id: 'bank' }],
+    ['transactions', 'dinner:t:s1', { details: 'By transfer' }],
+    ['transaction_splits', 'share', { payback_account_id: 'bank' }],
+    ['transactions', 'lunch-paid', { date: '2026-12-09' }],
+  ] as const)
+    assert.equal((await propose(table, id, values)).status, 'pending', id);
+
+  // It joins the trip while the change waits for the user.
+  const { id } = await propose('transactions', 'lunch-paid', { date: '2026-12-09' });
+  f.cloud.exec(
+    "UPDATE sync_rows SET data=json_set(data,'$.album_group_id','bali') WHERE row_id='lunch'",
+  );
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'conflict');
+});
+
+test('a negative amount the phone holds can be corrected, and an error names its record', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('transactions', 'refunded', {
+    ledger_id: 'default',
+    type: 'income',
+    currency: 'MYR',
+    account_id: 'cash',
+    date: '2026-12-10',
+    amount: -40,
+    reporting_currency: 'MYR',
+    reporting_amount: -40,
+    fx_rate: 1,
+    recurrence_interval: 1,
+  });
+  const change = (id: string, values: object) => ({
+    table: 'transactions',
+    op: 'update',
+    id,
+    rev: 'old',
+    values,
+  });
+  const propose = (...changes: object[]) => call('write_changes', { changes });
+  // A bill paid back in full holds 0: it can move account, not turn negative.
+  f.seed('accounts', 'usd', { ledger_id: 'default', type: 'debit', currency: 'USD', name: 'USD' });
+  f.seed('transactions', 'settled', {
+    ledger_id: 'default',
+    type: 'expense',
+    currency: 'MYR',
+    account_id: 'cash',
+    date: '2026-12-10',
+    amount: 0,
+    recurrence_interval: 1,
+  });
+  await propose(change('settled', { account_id: 'usd', account_amount: 0 }));
+  await assert.rejects(propose(change('settled', { amount: -50 })), /Invalid amount -50/);
+  const { changes } = await propose(change('refunded', { amount: -65 }));
+  assert.equal(changes[0].after.amount, -65);
+  assert.equal(changes[0].after.reporting_amount, -65);
+  assert.equal(
+    (await propose(change('refunded', { note: 'Taken back' }))).changes[0].after.note,
+    'Taken back',
+  );
+  await assert.rejects(
+    propose(change('refunded', { amount: -1 }), change('lunch', { amount: -5 })),
+    /transactions lunch: Invalid amount -5: use one above zero/,
+  );
+  await assert.rejects(
+    propose(change('refunded', { amount: -1 }), { ...change('lunch', { amount: 5 }), rev: '' }),
+    /Change 2 \(transactions lunch\): Read the row/,
+  );
+});
+
+test('a field that was never set is told as such when asked for', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const { rows } = await call('read_rows', {
+    table: 'accounts',
+    fields: ['name', 'credit_due_days_after_statement', 'include_in_totals'],
+  });
+  assert.deepEqual(rows[0], {
+    rev: 'old',
+    data: {
+      id: 'cash',
+      name: 'Cash',
+      credit_due_days_after_statement: null,
+      include_in_totals: 1,
+    },
+  });
+  // A filter finds it by what it reads as.
+  const found = async (where: object) =>
+    (await call('read_rows', { table: 'accounts', where })).rows.length;
+  assert.equal(await found({ include_in_totals: 1 }), 1);
+  assert.equal(await found({ include_in_totals: 0 }), 0);
+  assert.equal(await found({ credit_due_day: null }), 1);
+});
+
+test('a card is billed for the day it is where the user is', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T17:00:00Z') });
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'card', { ...own, type: 'credit', name: 'Card', credit_statement_day: 19 });
+  const spent = { ...own, type: 'expense', account_id: 'card', amount: 60, date: '2026-12-09' };
+  f.seed('transactions', 'dinner', spent);
+  const card = async (args = {}) => {
+    const { accounts } = await call('account_balances', args);
+    return accounts.find(({ id }: { id: string }) => id === 'card');
+  };
+  // 1 AM on December 19 in Kuala Lumpur, still the 18th in UTC.
+  const there = await card({ today: '2026-12-19' });
+  assert.deepEqual([there.last_statement_date, there.payable], ['2026-12-19', 60]);
+  const utc = await card();
+  assert.deepEqual([utc.last_statement_date, utc.payable], ['2026-11-19', 0]);
+  await assert.rejects(card({ today: '2026-12-25' }), /2026-12-18 in UTC/);
+});
+
+test('write_changes only names the confirmation its connection has', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { id, rpc } = await connected(f);
+  const listed = async () => {
+    const { tools } = (await (await rpc('tools/list')).json()).result;
+    const { description } = tools.find((tool: { name: string }) => tool.name === 'write_changes');
+    return {
+      named: description.includes('confirm_changes'),
+      there: tools.some((tool: { name: string }) => tool.name === 'confirm_changes'),
+      description,
+    };
+  };
+  const confirm = await listed();
+  assert.deepEqual([confirm.named, confirm.there], [true, true]);
+  await f.post(
+    '/v1/mcp',
+    { kind: 'connections', action: 'set_mode', account: 'lee', id, mode: 'full' },
+    'session-lee',
+  );
+  const full = await listed();
+  assert.deepEqual([full.named, full.there], [false, false]);
+  assert.match(full.description, /save immediately/);
+});

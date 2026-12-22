@@ -10,6 +10,16 @@ export function check(valid: unknown, message = 'Invalid arguments'): asserts va
   if (!valid) throw new InputError(message);
 }
 
+/** Runs a check of one record of a batch, naming the record in what it says is wrong. */
+export function naming<T>(record: string, run: () => T): T {
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof InputError) throw new InputError(`${record}: ${error.message}`);
+    throw error;
+  }
+}
+
 export function object(value: unknown): value is Input {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -21,6 +31,7 @@ export interface Change {
   before: Row | null;
   after: Row | null;
 }
+export const recordOf = ({ table, id }: Pick<Change, 'table' | 'id'>) => `${table} ${id}`;
 export interface Plan {
   changes: Change[];
   dependencies: { table: Table; id: string; rev: string }[];

@@ -4,7 +4,7 @@ import { creditPayable, lastPaidFrom } from "./card-bill.ts";
 
 type Tx = Parameters<typeof creditPayable>[1][number];
 
-const now = new Date(2026, 4, 20); // The cycle started May 14.
+const now = new Date(2026, 4, 20); // The last statement was on May 14.
 const card = (balance: number, statementDay: number | null = 14) => ({ id: "card", balance, statementDay });
 const tx = (type: string, day: number, originalAmount: number, over: Partial<Tx> = {}): Tx => ({
   type,
@@ -48,4 +48,16 @@ test("the last payment source skips a friend's payback", () => {
   const payment = tx("transfer", 2, 500, { fromAccountId: "bank", toAccountId: "card" });
   assert.equal(lastPaidFrom("card", [payback, payment]), "bank");
   assert.equal(lastPaidFrom("card", [payback]), null);
+});
+
+test("the statement day's own spending is on that statement", () => {
+  assert.equal(creditPayable(card(110), [tx("expense", 14, 80), tx("expense", 15, 30)], now), 80);
+});
+
+test("a friend's payback counts on the day of the bill it is for", () => {
+  // 90 charged on May 9, 30 of it paid back into the bank on May 16.
+  const payback = tx("transfer", 16, 30, { fromAccountId: "card", toAccountId: "bank", payback: "transfer" });
+  const bill = tx("expense", 9, 60);
+  assert.equal(creditPayable(card(90), [bill, { ...payback, billedDate: bill.date }], now), 90);
+  assert.equal(creditPayable(card(90), [bill, payback], now), 60);
 });
