@@ -345,6 +345,11 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionPerson: integer('show_transaction_person', { mode: 'boolean' })
     .notNull()
     .default(true),
+  // Whether the Accounts page lists investments too, besides their own tab. On
+  // by default.
+  showInvestmentsInAccounts: integer('show_investments_in_accounts', { mode: 'boolean' })
+    .notNull()
+    .default(true),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()

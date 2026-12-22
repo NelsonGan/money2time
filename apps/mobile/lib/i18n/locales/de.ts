@@ -2563,6 +2563,8 @@ const de = {
     edit: 'Investition bearbeiten',
     empty_title: 'Hier ist noch nichts',
     empty_message: 'Füge hinzu, was dieses Konto enthält, und aktualisiere die Preise jederzeit.',
+    tab_empty: 'Deine Aktien, Kryptowährungen, dein Gold und deine Fonds erscheinen hier.',
+    show_in_accounts: 'In Konten anzeigen',
     search_placeholder: 'Apple, BTC, Gold suchen',
     all: 'Alle',
     total_value: 'Gesamtwert',
@@ -3699,6 +3701,7 @@ const de = {
   },
   assets: {
     tab_accounts: 'Konten',
+    tab_investments: 'Anlagen',
     tab_goals: 'Ziele',
     tab_items: 'Artikel',
   },

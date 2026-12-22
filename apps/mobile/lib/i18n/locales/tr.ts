@@ -2542,6 +2542,8 @@ const tr = {
     edit: 'Yatırımı düzenle',
     empty_title: 'Burada henüz bir şey yok',
     empty_message: 'Bu hesapta olanları ekleyin, fiyatlarını istediğiniz zaman güncelleyin.',
+    tab_empty: 'Hisse, kripto, altın ve fonların burada görünür.',
+    show_in_accounts: 'Hesaplarda göster',
     search_placeholder: 'Apple, BTC, altın ara',
     all: 'Tümü',
     total_value: 'Toplam değer',
@@ -3657,6 +3659,7 @@ const tr = {
   },
   assets: {
     tab_accounts: 'Hesaplar',
+    tab_investments: 'Yatırımlar',
     tab_goals: 'Hedefler',
     tab_items: 'Eşyalar',
   },

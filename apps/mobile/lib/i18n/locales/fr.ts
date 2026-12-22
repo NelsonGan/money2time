@@ -2555,6 +2555,8 @@ const fr = {
     empty_title: 'Rien ici pour l’instant',
     empty_message:
       'Ajoutez ce que contient ce compte, puis mettez à jour les prix quand vous voulez.',
+    tab_empty: 'Vos actions, cryptos, or et fonds apparaissent ici.',
+    show_in_accounts: 'Afficher dans Comptes',
     search_placeholder: 'Rechercher Apple, BTC, or',
     all: 'Tout',
     total_value: 'Valeur totale',
@@ -3690,6 +3692,7 @@ const fr = {
   },
   assets: {
     tab_accounts: 'Comptes',
+    tab_investments: 'Placements',
     tab_goals: 'Objectifs',
     tab_items: 'Objets',
   },

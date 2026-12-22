@@ -2519,6 +2519,8 @@ const hi = {
     edit: 'निवेश संपादित करें',
     empty_title: 'यहाँ अभी कुछ नहीं है',
     empty_message: 'इस खाते में जो है उसे जोड़ें, फिर जब चाहें कीमतें अपडेट करें।',
+    tab_empty: 'आपके शेयर, क्रिप्टो, सोना और फंड यहाँ दिखेंगे।',
+    show_in_accounts: 'खातों में दिखाएँ',
     search_placeholder: 'Apple, BTC, सोना खोजें',
     all: 'सभी',
     total_value: 'कुल मूल्य',
@@ -3633,6 +3635,7 @@ const hi = {
   },
   assets: {
     tab_accounts: 'खाते',
+    tab_investments: 'निवेश',
     tab_goals: 'लक्ष्य',
     tab_items: 'चीज़ें',
   },

@@ -2503,6 +2503,8 @@ const en = {
     edit: 'Edit investment',
     empty_title: 'Nothing here yet',
     empty_message: 'Add what this account holds, then update its prices whenever you like.',
+    tab_empty: 'Stocks, crypto, gold and funds you own show here.',
+    show_in_accounts: 'Show in Accounts',
     search_placeholder: 'Search Apple, BTC, gold',
     all: 'All',
     total_value: 'Total value',
@@ -3635,6 +3637,7 @@ const en = {
   },
   assets: {
     tab_accounts: 'Accounts',
+    tab_investments: 'Investments',
     tab_goals: 'Goals',
     tab_items: 'Items',
   },

@@ -2516,6 +2516,8 @@ const vi = {
     edit: 'Sửa khoản đầu tư',
     empty_title: 'Chưa có gì ở đây',
     empty_message: 'Thêm những gì tài khoản này đang giữ, rồi cập nhật giá bất cứ lúc nào.',
+    tab_empty: 'Cổ phiếu, tiền số, vàng và quỹ bạn có sẽ hiện ở đây.',
+    show_in_accounts: 'Hiện trong Tài khoản',
     search_placeholder: 'Tìm Apple, BTC, vàng',
     all: 'Tất cả',
     total_value: 'Tổng giá trị',
@@ -3627,6 +3629,7 @@ const vi = {
   },
   assets: {
     tab_accounts: 'Tài khoản',
+    tab_investments: 'Đầu tư',
     tab_goals: 'Mục tiêu',
     tab_items: 'Vật dụng',
   },

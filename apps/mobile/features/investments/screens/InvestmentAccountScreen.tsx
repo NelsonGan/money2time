@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import {
-  Button,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
@@ -13,10 +12,9 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { AllocationBar } from '~/features/investments/components/AllocationBar';
 import { CashRow } from '~/features/investments/components/CashRow';
-import { GainPill } from '~/features/investments/components/GainPill';
 import { InvestmentLogo } from '~/features/investments/components/InvestmentLogo';
+import { InvestmentSummary } from '~/features/investments/components/InvestmentSummary';
 import {
   type HoldingView,
   useInvestmentAccounts,
@@ -26,12 +24,12 @@ import {
   formatQuantity,
   formatUnitPrice,
 } from '~/features/investments/lib/investmentFormat';
-import { allocationOf } from '~/features/investments/lib/investmentMath';
+import { overviewOf } from '~/features/investments/lib/investmentOverview';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { formatAmount, formatRelativeDate } from '~/utils/formatters';
+import { formatAmount } from '~/utils/formatters';
 
 interface InvestmentAccountScreenProps {
   accountId: string;
@@ -61,29 +59,19 @@ export function InvestmentAccountScreen({
 
   useDismissWhenMissing(view == null && !isLoading, onClose);
 
-  const slices = useMemo(
-    () =>
-      view
-        ? allocationOf(
-            view.holdings.map(({ holding, value }) => ({ kind: holding.kind, value })),
-            view.cash,
-          )
-        : [],
+  const overview = useMemo(
+    () => view && overviewOf([view], view.account.currency, (amount) => amount),
     [view],
   );
-  if (!view) return <SettingsPageLayout>{null}</SettingsPageLayout>;
+  if (!view || !overview) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
-  const { account, holdings, totals, cash, balance, oldestPriceDate } = view;
+  const { account, holdings, cash } = view;
   const money = (amount: number, showSign = false) =>
     formatAmount(amount, settings, {
       showSign,
       currencyCode: account.currency,
       trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
     });
-  const earned = [
-    { label: 'insights.filters.income', amount: totals.income },
-    { label: 'investments.realised', amount: totals.realisedGain },
-  ].filter(({ amount }) => amount !== 0);
   const held = holdings.filter(({ position }) => position.quantity > 0);
   const sold = holdings.filter(({ position }) => position.quantity <= 0);
 
@@ -125,52 +113,7 @@ export function InvestmentAccountScreen({
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="rounded-[24px] border border-border/40 bg-card p-5">
-          <Text variant="label" tone="muted">
-            {I18n.t('investments.total_value')}
-          </Text>
-          <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
-            {money(balance)}
-          </Text>
-          {held.length > 0 ? (
-            <>
-              <View className="mt-2.5">
-                <GainPill amount={money(totals.gain, true)} ratio={totals.gainRatio} />
-              </View>
-              <View className="mt-5">
-                <AllocationBar slices={slices} />
-              </View>
-              <Button className="mt-5" onPress={onUpdatePrices}>
-                <Text>{I18n.t('investments.update_prices')}</Text>
-              </Button>
-              {oldestPriceDate ? (
-                <Text variant="caption" tone="muted" className="mt-3 text-center">
-                  {I18n.t('investments.oldest_price', {
-                    date: formatRelativeDate(oldestPriceDate, settings.locale),
-                  })}
-                </Text>
-              ) : null}
-            </>
-          ) : null}
-        </View>
-
-        {earned.length > 0 ? (
-          <View className="mt-4 flex-row rounded-[20px] border border-border/40 bg-card">
-            {earned.map(({ label, amount }, index) => (
-              <View
-                key={label}
-                className={`flex-1 px-4 py-3.5 ${index > 0 ? 'border-l border-border/30' : ''}`}
-              >
-                <Text variant="label" tone="muted" numberOfLines={1}>
-                  {I18n.t(label)}
-                </Text>
-                <Text variant="mono" className="mt-1.5" adjustsFontSizeToFit numberOfLines={1}>
-                  {money(amount, true)}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        <InvestmentSummary overview={overview} onUpdatePrices={onUpdatePrices} />
 
         {holdings.length === 0 ? (
           <EmptyState

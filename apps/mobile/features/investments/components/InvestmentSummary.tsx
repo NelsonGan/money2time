@@ -1,0 +1,92 @@
+import React from 'react';
+import { View } from 'react-native';
+
+import { Button, Text } from '~/components/ui';
+import { useApp } from '~/context/AppContext';
+import { AllocationBar } from '~/features/investments/components/AllocationBar';
+import { GainPill } from '~/features/investments/components/GainPill';
+import type { InvestmentOverview } from '~/features/investments/lib/investmentOverview';
+import { I18n } from '~/lib/i18n';
+import { formatAmount, formatRelativeDate } from '~/utils/formatters';
+
+const MASKED = '••••';
+
+/** What investments come to: one portfolio's, or everything on the Investments tab. */
+export function InvestmentSummary({
+  overview,
+  hideBalances = false,
+  onUpdatePrices,
+}: {
+  overview: InvestmentOverview;
+  hideBalances?: boolean;
+  onUpdatePrices: () => void;
+}) {
+  const { settings, currentMonthWage } = useApp();
+  const { currency, balance, gain, gainRatio, slices, holds, oldestPriceDate } = overview;
+  const money = (amount: number, showSign = false) =>
+    hideBalances
+      ? MASKED
+      : formatAmount(amount, settings, {
+          showSign,
+          currencyCode: currency,
+          trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
+        });
+  const earned = [
+    { label: 'insights.filters.income', amount: overview.income },
+    { label: 'investments.realised', amount: overview.realisedGain },
+  ].filter(({ amount }) => amount !== 0);
+
+  return (
+    <>
+      <View className="rounded-[24px] border border-border/40 bg-card p-5">
+        <Text variant="label" tone="muted">
+          {I18n.t('investments.total_value')}
+        </Text>
+        <Text variant="title" className="mt-1" adjustsFontSizeToFit numberOfLines={1}>
+          {money(balance)}
+        </Text>
+        {holds ? (
+          <>
+            {/* Hidden balances hide whether they are up or down, too. */}
+            {hideBalances ? null : (
+              <View className="mt-2.5">
+                <GainPill amount={money(gain, true)} ratio={gainRatio} />
+              </View>
+            )}
+            <View className="mt-5">
+              <AllocationBar slices={slices} />
+            </View>
+            <Button className="mt-5" onPress={onUpdatePrices}>
+              <Text>{I18n.t('investments.update_prices')}</Text>
+            </Button>
+            {oldestPriceDate ? (
+              <Text variant="caption" tone="muted" className="mt-3 text-center">
+                {I18n.t('investments.oldest_price', {
+                  date: formatRelativeDate(oldestPriceDate, settings.locale),
+                })}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
+      </View>
+
+      {earned.length > 0 ? (
+        <View className="mt-4 flex-row rounded-[20px] border border-border/40 bg-card">
+          {earned.map(({ label, amount }, index) => (
+            <View
+              key={label}
+              className={`flex-1 px-4 py-3.5 ${index > 0 ? 'border-l border-border/30' : ''}`}
+            >
+              <Text variant="label" tone="muted" numberOfLines={1}>
+                {I18n.t(label)}
+              </Text>
+              <Text variant="mono" className="mt-1.5" adjustsFontSizeToFit numberOfLines={1}>
+                {money(amount, true)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </>
+  );
+}

@@ -2554,6 +2554,8 @@ const nl = {
     edit: 'Belegging bewerken',
     empty_title: 'Nog niets hier',
     empty_message: 'Voeg toe wat op deze rekening staat en werk de prijzen bij wanneer je wilt.',
+    tab_empty: 'Je aandelen, crypto, goud en fondsen staan hier.',
+    show_in_accounts: 'Tonen bij Rekeningen',
     search_placeholder: 'Zoek Apple, BTC, goud',
     all: 'Alles',
     total_value: 'Totale waarde',
@@ -3686,6 +3688,7 @@ const nl = {
   },
   assets: {
     tab_accounts: 'Rekeningen',
+    tab_investments: 'Beleggingen',
     tab_goals: 'Doelen',
     tab_items: 'Items',
   },

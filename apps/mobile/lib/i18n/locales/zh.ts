@@ -2434,6 +2434,8 @@ const zh = {
     edit: '编辑投资',
     empty_title: '这里还没有内容',
     empty_message: '添加此账户持有的资产，之后随时更新价格。',
+    tab_empty: '你持有的股票、加密货币、黄金和基金会显示在这里。',
+    show_in_accounts: '在账户中显示',
     search_placeholder: '搜索 Apple、BTC、黄金',
     all: '全部',
     total_value: '总价值',
@@ -3509,6 +3511,7 @@ const zh = {
   },
   assets: {
     tab_accounts: '账户',
+    tab_investments: '投资',
     tab_goals: '目标',
     tab_items: '物品',
   },

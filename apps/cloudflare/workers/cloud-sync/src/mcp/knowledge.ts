@@ -1025,7 +1025,7 @@ export const topics: Topic[] = [
   {
     id: 'investment-accounts',
     title: 'How do I track investments like stocks, crypto or gold?',
-    where: 'Accounts tab > + (New Account) > Investment, then Portfolio or Single investment',
+    where: 'Accounts tab > Investments > +, then Portfolio or Single investment',
     keywords: [
       'invest',
       'investment',
@@ -1068,6 +1068,7 @@ export const topics: Topic[] = [
       'Move takes some or all of an investment to another portfolio, or makes it a single investment, with what it cost. No gain or loss is recorded. A single investment moved out entirely is archived.',
       'The gain compares what a holding is worth, and what it has paid out, with its average cost, fees included. Income and Gain from sales are also shown on their own.',
       'Prices from before a split are shown in today units on the chart. A past price is typed as it was on that day.',
+      'The Investments tab beside Accounts lists only investments, with their total value, gain, split and Update prices for all of them at once. Its gear, and Investments in Settings, has Show in Accounts: turned off, investments show only on their own tab and still count in Net Assets.',
       'Investment accounts count as Assets in Net Assets and in Asset history, at the last price known in each month. They count toward the free account limit.',
     ],
   },

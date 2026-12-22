@@ -1,3 +1,4 @@
+import { addColumnIfMissing } from './helpers';
 import type { DbMigration } from './types';
 
 // Investment accounts (accounts.type = 'investment'). The account row and its
@@ -19,6 +20,8 @@ import type { DbMigration } from './types';
 //   income a dividend was recorded as.
 //   `source` says who wrote the row: 'manual' today. A price feed can add
 //   'price' rows of its own beside the typed ones without a schema change.
+// - settings.show_investments_in_accounts: whether the Accounts page lists them
+//   too, or only the Investments tab beside it does. On by default.
 const migration115Investments: DbMigration = {
   version: 115,
   name: '115_investments',
@@ -62,6 +65,12 @@ const migration115Investments: DbMigration = {
         ON investment_entries(holding_id, date)
         WHERE deleted_at IS NULL;
     `);
+    addColumnIfMissing(
+      db,
+      'settings',
+      'show_investments_in_accounts',
+      'INTEGER NOT NULL DEFAULT 1',
+    );
   },
 };
 

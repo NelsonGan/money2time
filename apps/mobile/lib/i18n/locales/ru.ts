@@ -2536,6 +2536,8 @@ const ru = {
     edit: 'Изменить инвестицию',
     empty_title: 'Здесь пока пусто',
     empty_message: 'Добавьте то, что есть на этом счёте, и обновляйте цены когда удобно.',
+    tab_empty: 'Здесь будут ваши акции, криптовалюта, золото и фонды.',
+    show_in_accounts: 'Показывать в счетах',
     search_placeholder: 'Поиск: Apple, BTC, золото',
     all: 'Все',
     total_value: 'Общая стоимость',
@@ -3655,6 +3657,7 @@ const ru = {
   },
   assets: {
     tab_accounts: 'Счета',
+    tab_investments: 'Инвестиции',
     tab_goals: 'Цели',
     tab_items: 'Вещи',
   },

@@ -1,0 +1,54 @@
+import { WalletCards } from 'lucide-react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+
+import {
+  SettingsHeader,
+  SettingsPageLayout,
+  Text,
+  useSettingsBottomNavInset,
+} from '~/components/ui';
+import { useApp } from '~/context/AppContext';
+import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
+import { triggerHaptic } from '~/services/haptics';
+
+const styles = StyleSheet.create({ content: { paddingBottom: 48 } });
+
+/** Preferences for investments, from the gear on their tab and from Settings. */
+export function InvestmentSettingsScreen({ onBack }: { onBack: () => void }) {
+  const { settings, updateSettings } = useApp();
+  const themeColors = useThemeColors();
+  const bottomNavInset = useSettingsBottomNavInset();
+  const label = String(I18n.t('investments.show_in_accounts'));
+  return (
+    <SettingsPageLayout>
+      <ScrollView className="flex-1" contentContainerStyle={[styles.content, bottomNavInset]}>
+        <View className="px-5">
+          <SettingsHeader
+            className="px-0 pt-5 pb-3"
+            onBack={onBack}
+            title={I18n.t('assets.tab_investments')}
+          />
+          <View className="mt-4 flex-row items-center gap-3 rounded-2xl border border-border/30 bg-card px-4 py-3.5">
+            <View className="h-10 w-10 items-center justify-center rounded-[14px] bg-primary/10">
+              <WalletCards size={18} color={themeColors.primary} />
+            </View>
+            <Text variant="body" className="min-w-0 flex-1">
+              {label}
+            </Text>
+            <Switch
+              value={settings.showInvestmentsInAccounts}
+              onValueChange={(value) => {
+                void triggerHaptic('selection');
+                updateSettings({ showInvestmentsInAccounts: value });
+              }}
+              accessibilityLabel={label}
+              trackColor={{ false: themeColors.border, true: themeColors.primary }}
+            />
+          </View>
+        </View>
+      </ScrollView>
+    </SettingsPageLayout>
+  );
+}

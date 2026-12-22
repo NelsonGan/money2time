@@ -2434,6 +2434,8 @@ const zhHant = {
     edit: '編輯投資',
     empty_title: '這裡還沒有內容',
     empty_message: '新增此帳戶持有的資產，之後隨時更新價格。',
+    tab_empty: '你持有的股票、加密貨幣、黃金和基金會顯示在這裡。',
+    show_in_accounts: '在帳戶中顯示',
     search_placeholder: '搜尋 Apple、BTC、黃金',
     all: '全部',
     total_value: '總價值',
@@ -3510,6 +3512,7 @@ const zhHant = {
   },
   assets: {
     tab_accounts: '帳戶',
+    tab_investments: '投資',
     tab_goals: '目標',
     tab_items: '物品',
   },

@@ -2545,6 +2545,8 @@ const ms = {
     empty_title: 'Belum ada apa-apa di sini',
     empty_message:
       'Tambah apa yang ada dalam akaun ini, kemudian kemas kini harganya bila-bila masa.',
+    tab_empty: 'Saham, kripto, emas dan dana anda dipaparkan di sini.',
+    show_in_accounts: 'Tunjuk dalam Akaun',
     search_placeholder: 'Cari Apple, BTC, emas',
     all: 'Semua',
     total_value: 'Jumlah nilai',
@@ -3672,6 +3674,7 @@ const ms = {
   },
   assets: {
     tab_accounts: 'Akaun',
+    tab_investments: 'Pelaburan',
     tab_goals: 'Matlamat',
     tab_items: 'Item',
   },

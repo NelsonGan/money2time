@@ -87,6 +87,7 @@ interface SettingsScreenProps {
   onOpenHourlyValue: () => void;
   onOpenAccountSettings: () => void;
   onOpenAccounts: () => void;
+  onOpenInvestments: () => void;
   onOpenItems: () => void;
   onOpenAlbums: () => void;
   onOpenGroups: () => void;
@@ -130,6 +131,7 @@ export function SettingsScreen({
   onOpenHourlyValue,
   onOpenAccountSettings,
   onOpenAccounts,
+  onOpenInvestments,
   onOpenItems,
   onOpenAlbums,
   onOpenGroups,
@@ -611,6 +613,11 @@ export function SettingsScreen({
                   icon={<ClayIcon name="settings/accounts" size={34} flatSize={20} />}
                   label={I18n.t('settings.accounts')}
                   onPress={onOpenAccounts}
+                />
+                <SettingsGridTile
+                  icon={<ClayIcon name="settings/investments" size={34} flatSize={20} />}
+                  label={I18n.t('assets.tab_investments')}
+                  onPress={onOpenInvestments}
                 />
                 <SettingsGridTile
                   icon={<ClayIcon name="settings/items" size={34} flatSize={20} />}

@@ -2536,6 +2536,8 @@ const da = {
     edit: 'Rediger investering',
     empty_title: 'Intet her endnu',
     empty_message: 'Tilføj det, kontoen indeholder, og opdater priserne, når du vil.',
+    tab_empty: 'Dine aktier, krypto, guld og fonde vises her.',
+    show_in_accounts: 'Vis i Konti',
     search_placeholder: 'Søg Apple, BTC, guld',
     all: 'Alle',
     total_value: 'Samlet værdi',
@@ -3651,6 +3653,7 @@ const da = {
   },
   assets: {
     tab_accounts: 'Konti',
+    tab_investments: 'Investeringer',
     tab_goals: 'Mål',
     tab_items: 'Ting',
   },

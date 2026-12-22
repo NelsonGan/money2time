@@ -5,7 +5,13 @@ import {
 } from '@react-navigation/native-stack';
 
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
-import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
+import type {
+  AccountType,
+  BudgetPeriod,
+  CategoryType,
+  TransactionSentiment,
+  TransactionType,
+} from '~/types';
 
 export interface AddTransactionInitialValues {
   type?: TransactionType;
@@ -75,7 +81,9 @@ export type RootStackParamList = {
   // than params, so the route stays serializable.
   ReceiptSplit: undefined;
   AccountDetail: { accountId: string };
-  AccountEditor: { accountId?: string; presetGroupName?: string } | undefined;
+  AccountEditor:
+    | { accountId?: string; presetGroupName?: string; presetType?: AccountType }
+    | undefined;
   // Savings-goal create/edit form and full-page goal view.
   GoalEditor: { accountId?: string } | undefined;
   GoalDetail: { accountId: string };
@@ -105,7 +113,8 @@ export type RootStackParamList = {
   InvestmentSplit: { holdingId: string; entryId?: string };
   /** Take some or all of a holding to another account. */
   InvestmentMove: { holdingId: string };
-  UpdatePrices: { accountId: string };
+  /** One account's prices, or every investment's with no `accountId`. */
+  UpdatePrices: { accountId: string } | undefined;
   /** Fill in a holding's prices on several earlier days at once. */
   PastPrices: { holdingId: string };
   // Full-page account logo picker. Its selected id + onSelect callback ride a
@@ -125,6 +134,8 @@ export type RootStackParamList = {
   RecurringEditor: { ruleId?: string } | undefined;
   SettingsRecurring: undefined;
   SettingsRecurringSettings: undefined;
+  /** Investment settings, from the gear on their tab. */
+  SettingsInvestments: undefined;
   SettingsInstalments: undefined;
   InstalmentPlan: { planId: string };
   SettingsAccounts: undefined;

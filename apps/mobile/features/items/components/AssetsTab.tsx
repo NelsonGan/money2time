@@ -16,12 +16,16 @@ import { I18n } from '~/lib/i18n';
 
 interface AssetsTabProps {
   /**
-   * Whether balances are masked on the Accounts and Goals sub-tabs. The host
+   * Whether balances are masked on every sub-tab but Items. The host
    * passes the saved setting, so the eye's choice survives a restart.
    */
   hideBalances: boolean;
   onToggleBalances: () => void;
   renderAccounts: () => React.ReactNode;
+  /** Only the investment accounts, which Accounts can list too. */
+  renderInvestments: () => React.ReactNode;
+  onOpenInvestmentSettings: () => void;
+  onAddInvestment: () => void;
   /** Savings-goals pane; shares the balance-visibility toggle with Accounts. */
   renderGoals: () => React.ReactNode;
   renderItems: () => React.ReactNode;
@@ -67,9 +71,9 @@ function MountedPane({ active, children }: { active: boolean; children: React.Re
 }
 
 /**
- * Host for the assets page. Renders an underline tab bar (Accounts | Goals |
- * Items) and, on its top-right, the actions for the active tab — the accounts
- * settings + eye + add buttons on Accounts, the eye + add-goal buttons on
+ * Host for the assets page. Renders an underline tab bar (Accounts |
+ * Investments | Goals | Items) and, on its top-right, the actions for the
+ * active tab — settings + eye + add on Accounts and Investments, the eye + add-goal buttons on
  * Goals, the add button on Items. Sub-screens stay mounted so
  * their state (month pager, scroll) survives a tab switch. Child screens
  * manage their own content but not the top safe-area inset — this host
@@ -79,6 +83,9 @@ export function AssetsTab({
   hideBalances,
   onToggleBalances,
   renderAccounts,
+  renderInvestments,
+  onOpenInvestmentSettings,
+  onAddInvestment,
   renderGoals,
   renderItems,
   onAddItem,
@@ -106,7 +113,7 @@ export function AssetsTab({
   // The header spans the same wide column as the page under it.
   const { maxWidth: wideMaxWidth } = useWideTabColumns();
 
-  // Shared by the Accounts and Goals sub-tabs, which share the visibility state.
+  // Shared by the sub-tabs with balances, which share the visibility state.
   const balancesToggle = (
     <Button
       size="icon"
@@ -131,6 +138,7 @@ export function AssetsTab({
             onChange={handleTabChange}
             tabs={[
               { value: 'accounts', label: I18n.t('assets.tab_accounts') },
+              { value: 'investments', label: I18n.t('assets.tab_investments') },
               { value: 'goals', label: I18n.t('assets.tab_goals') },
               { value: 'items', label: I18n.t('assets.tab_items') },
             ]}
@@ -149,14 +157,16 @@ export function AssetsTab({
                 variant="secondary"
                 haptic="selection"
                 className="h-10 w-10 rounded-full"
-                accessibilityLabel={I18n.t('settings.account_settings')}
-                onPress={onOpenAccountSettings}
+                accessibilityLabel={I18n.t(
+                  tab === 'investments' ? 'settings.title' : 'settings.account_settings',
+                )}
+                onPress={tab === 'investments' ? onOpenInvestmentSettings : onOpenAccountSettings}
               >
                 <ClayIcon name="ui/settings" size={24} flatSize={18} />
               </Button>
               {balancesToggle}
               <AddIconButton
-                onPress={onAddAccount}
+                onPress={tab === 'investments' ? onAddInvestment : onAddAccount}
                 accessibilityLabel={I18n.t('accounts.new_account')}
               />
             </View>
@@ -166,6 +176,7 @@ export function AssetsTab({
 
       <View className="flex-1">
         <MountedPane active={tab === 'accounts'}>{renderAccounts()}</MountedPane>
+        <MountedPane active={tab === 'investments'}>{renderInvestments()}</MountedPane>
         <MountedPane active={tab === 'goals'}>{renderGoals()}</MountedPane>
         <MountedPane active={tab === 'items'}>{renderItems()}</MountedPane>
       </View>

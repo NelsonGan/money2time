@@ -1408,6 +1408,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     showTransactionAccount: row.showTransactionAccount ?? true,
     showTransactionTime: row.showTransactionTime ?? false,
     showTransactionPerson: row.showTransactionPerson ?? true,
+    showInvestmentsInAccounts: row.showInvestmentsInAccounts ?? true,
     showAccountPickerBalances: row.showAccountPickerBalances ?? true,
     hideAccountBalances: row.hideAccountBalances ?? false,
     hideNetAssets: row.hideNetAssets ?? false,

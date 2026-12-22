@@ -5,6 +5,7 @@ import { PaymentAlertSourceScreen } from '~/features/autoLog/screens/PaymentAler
 import { PaymentAlertsSettingsScreen } from '~/features/autoLog/screens/PaymentAlertsSettingsScreen';
 import { AccountScreen } from '~/features/cloudSync/screens/AccountScreen';
 import { CloudSyncScreen } from '~/features/cloudSync/screens/CloudSyncScreen';
+import { InvestmentSettingsScreen } from '~/features/investments/screens/InvestmentSettingsScreen';
 import { ItemsScreen } from '~/features/items/screens';
 import { LedgerEditorScreen } from '~/features/ledgers/screens/LedgerEditorScreen';
 import { LedgersScreen } from '~/features/ledgers/screens/LedgersScreen';
@@ -125,6 +126,7 @@ function SettingsHomeRoute({
       onOpenHourlyValue={() => navigation.navigate('HourlyValue')}
       onOpenAccountSettings={() => navigation.navigate('AccountSettings')}
       onOpenAccounts={() => navigation.navigate('Accounts')}
+      onOpenInvestments={() => navigation.navigate('Investments')}
       onOpenItems={() => navigation.navigate('Items')}
       onOpenAlbums={() => requestOpenAlbumsTab('albums')}
       onOpenGroups={() => requestOpenAlbumsTab('groups')}
@@ -373,6 +375,12 @@ export function SettingsStack({
               useNativeBackGesture
             />
           );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Investments">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return <InvestmentSettingsScreen onBack={() => props.navigation.goBack()} />;
         }}
       </SettingsStackNavigator.Screen>
       <SettingsStackNavigator.Screen name="RecurringSettings">

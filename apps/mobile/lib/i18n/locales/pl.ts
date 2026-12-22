@@ -2541,6 +2541,8 @@ const pl = {
     edit: 'Edytuj inwestycję',
     empty_title: 'Jeszcze nic tu nie ma',
     empty_message: 'Dodaj, co jest na tym koncie, a potem aktualizuj ceny, kiedy chcesz.',
+    tab_empty: 'Tu pojawią się Twoje akcje, kryptowaluty, złoto i fundusze.',
+    show_in_accounts: 'Pokaż w Kontach',
     search_placeholder: 'Szukaj: Apple, BTC, złoto',
     all: 'Wszystko',
     total_value: 'Łączna wartość',
@@ -3664,6 +3666,7 @@ const pl = {
   },
   assets: {
     tab_accounts: 'Konta',
+    tab_investments: 'Inwestycje',
     tab_goals: 'Cele',
     tab_items: 'Przedmioty',
   },

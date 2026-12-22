@@ -76,6 +76,8 @@ export interface LoanCardSummary {
 }
 
 interface AccountCardStackProps {
+  /** Scrolls with the cards, above them. */
+  header?: React.ReactNode;
   accounts: Account[];
   /** Archived loans, kept out of the stack until the user asks to see them. */
   archivedAccounts?: Account[];
@@ -1455,6 +1457,7 @@ export function AccountCardStack({
   onRenderBalanceNode,
   columns = 1,
   contentMaxWidth,
+  header,
 }: AccountCardStackProps) {
   const resolvedTheme = useResolvedTheme();
   const isDark = resolvedTheme === 'dark';
@@ -1647,6 +1650,7 @@ export function AccountCardStack({
       onScroll={reportBottomNavScroll}
       scrollEventThrottle={32}
     >
+      {header}
       {sectionColumns ? (
         <View style={styles.columns}>
           {sectionColumns.map((column, columnIndex) => (

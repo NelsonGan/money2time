@@ -2496,6 +2496,8 @@ const th = {
     edit: 'แก้ไขการลงทุน',
     empty_title: 'ยังไม่มีอะไรที่นี่',
     empty_message: 'เพิ่มสิ่งที่มีในบัญชีนี้ แล้วอัปเดตราคาได้ทุกเมื่อ',
+    tab_empty: 'หุ้น คริปโต ทอง และกองทุนที่คุณถือจะแสดงที่นี่',
+    show_in_accounts: 'แสดงในบัญชี',
     search_placeholder: 'ค้นหา Apple, BTC, ทอง',
     all: 'ทั้งหมด',
     total_value: 'มูลค่ารวม',
@@ -3588,6 +3590,7 @@ const th = {
   },
   assets: {
     tab_accounts: 'บัญชี',
+    tab_investments: 'การลงทุน',
     tab_goals: 'เป้าหมาย',
     tab_items: 'ของใช้',
   },

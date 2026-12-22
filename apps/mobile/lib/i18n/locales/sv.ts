@@ -2534,6 +2534,8 @@ const sv = {
     edit: 'Redigera investering',
     empty_title: 'Inget här ännu',
     empty_message: 'Lägg till det kontot innehåller och uppdatera priserna när du vill.',
+    tab_empty: 'Dina aktier, krypto, guld och fonder visas här.',
+    show_in_accounts: 'Visa i Konton',
     search_placeholder: 'Sök Apple, BTC, guld',
     all: 'Alla',
     total_value: 'Totalt värde',
@@ -3650,6 +3652,7 @@ const sv = {
   },
   assets: {
     tab_accounts: 'Konton',
+    tab_investments: 'Investeringar',
     tab_goals: 'Mål',
     tab_items: 'Föremål',
   },

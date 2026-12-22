@@ -2532,6 +2532,8 @@ const nb = {
     edit: 'Rediger investering',
     empty_title: 'Ingenting her ennå',
     empty_message: 'Legg til det kontoen inneholder, og oppdater prisene når du vil.',
+    tab_empty: 'Aksjene, kryptoen, gullet og fondene dine vises her.',
+    show_in_accounts: 'Vis i Kontoer',
     search_placeholder: 'Søk Apple, BTC, gull',
     all: 'Alle',
     total_value: 'Total verdi',
@@ -3650,6 +3652,7 @@ const nb = {
   },
   assets: {
     tab_accounts: 'Kontoer',
+    tab_investments: 'Investeringer',
     tab_goals: 'Mål',
     tab_items: 'Gjenstander',
   },

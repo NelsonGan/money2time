@@ -2543,6 +2543,8 @@ const id = {
     edit: 'Edit investasi',
     empty_title: 'Belum ada apa-apa di sini',
     empty_message: 'Tambahkan isi akun ini, lalu perbarui harganya kapan saja.',
+    tab_empty: 'Saham, kripto, emas, dan reksa dana Anda tampil di sini.',
+    show_in_accounts: 'Tampilkan di Akun',
     search_placeholder: 'Cari Apple, BTC, emas',
     all: 'Semua',
     total_value: 'Total nilai',
@@ -3663,6 +3665,7 @@ const id = {
   },
   assets: {
     tab_accounts: 'Akun',
+    tab_investments: 'Investasi',
     tab_goals: 'Target',
     tab_items: 'Barang',
   },

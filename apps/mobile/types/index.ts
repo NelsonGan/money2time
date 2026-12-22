@@ -370,6 +370,8 @@ export interface UserSettings {
   showTransactionTime: boolean;
   /** Whether rows in a shared ledger name whose entry it is (the photo on the icon stays). */
   showTransactionPerson: boolean;
+  /** The Accounts page lists investments too, besides their own tab. */
+  showInvestmentsInAccounts: boolean;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */

@@ -2534,6 +2534,8 @@ const uk = {
     edit: 'Редагувати інвестицію',
     empty_title: 'Тут поки що порожньо',
     empty_message: 'Додайте те, що є на цьому рахунку, і оновлюйте ціни коли зручно.',
+    tab_empty: 'Тут з’являться ваші акції, криптовалюта, золото та фонди.',
+    show_in_accounts: 'Показувати в рахунках',
     search_placeholder: 'Пошук: Apple, BTC, золото',
     all: 'Усі',
     total_value: 'Загальна вартість',
@@ -3654,6 +3656,7 @@ const uk = {
   },
   assets: {
     tab_accounts: 'Рахунки',
+    tab_investments: 'Інвестиції',
     tab_goals: 'Цілі',
     tab_items: 'Речі',
   },

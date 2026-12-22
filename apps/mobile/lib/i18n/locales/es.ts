@@ -2542,6 +2542,8 @@ const es = {
     edit: 'Editar inversión',
     empty_title: 'Aún no hay nada aquí',
     empty_message: 'Añade lo que tiene esta cuenta y actualiza los precios cuando quieras.',
+    tab_empty: 'Aquí aparecen tus acciones, criptomonedas, oro y fondos.',
+    show_in_accounts: 'Mostrar en Cuentas',
     search_placeholder: 'Busca Apple, BTC, oro',
     all: 'Todo',
     total_value: 'Valor total',
@@ -3668,6 +3670,7 @@ const es = {
   },
   assets: {
     tab_accounts: 'Cuentas',
+    tab_investments: 'Inversiones',
     tab_goals: 'Metas',
     tab_items: 'Objetos',
   },

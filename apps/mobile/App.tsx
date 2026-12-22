@@ -129,6 +129,7 @@ import {
   InvestmentEntryScreen,
   InvestmentMoveScreen,
   InvestmentPayoutScreen,
+  InvestmentSettingsScreen,
   InvestmentSplitScreen,
   PastPricesScreen,
   UpdatePricesScreen,
@@ -310,6 +311,7 @@ import {
   writeMoney2TimeWidgetSnapshot,
 } from '~/services/widgetSnapshot';
 import type {
+  AccountType,
   AddButtonAction,
   BudgetPeriod,
   CategoryType,
@@ -1112,7 +1114,7 @@ function MainShellScreen({
   );
 
   const openAccountEditor = useCallback(
-    (params?: { accountId?: string; presetGroupName?: string }) => {
+    (params?: { accountId?: string; presetGroupName?: string; presetType?: AccountType }) => {
       if (!params?.accountId && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) {
         return;
       }
@@ -1123,6 +1125,15 @@ function MainShellScreen({
   const openNewAccount = useCallback(() => {
     openAccountEditor();
   }, [openAccountEditor]);
+  const openNewInvestment = useCallback(
+    () => openAccountEditor({ presetType: 'investment' }),
+    [openAccountEditor],
+  );
+  const openInvestmentSettings = useCallback(
+    () => navigation.navigate('SettingsInvestments'),
+    [navigation],
+  );
+  const openUpdateAllPrices = useCallback(() => navigation.navigate('UpdatePrices'), [navigation]);
   const openPayCreditCard = useCallback(
     (payAccountId: string) => {
       navigation.navigate('PayCreditCard', { accountId: payAccountId });
@@ -1166,6 +1177,20 @@ function MainShellScreen({
       openAccountGroupEditor,
       openNetAssetsInsight,
     ],
+  );
+  const renderAssetsInvestments = useCallback(
+    () => (
+      <MemoAccountsScreen
+        investmentsOnly
+        safeAreaEdges={[]}
+        hideOverviewHeader
+        scrollToTopToken={accountsScrollTopToken}
+        onOpenAccount={openAccountDetail}
+        onOpenAccountEditor={openAccountEditor}
+        onUpdatePrices={openUpdateAllPrices}
+      />
+    ),
+    [accountsScrollTopToken, openAccountDetail, openAccountEditor, openUpdateAllPrices],
   );
   const openCategoryEditor = useCallback(
     (params?: { categoryId?: string; parentId?: string; type?: CategoryType }) => {
@@ -1333,6 +1358,9 @@ function MainShellScreen({
               onOpenAccountSettings={openAccountSettings}
               onAddAccount={openNewAccount}
               renderAccounts={renderAssetsAccounts}
+              renderInvestments={renderAssetsInvestments}
+              onOpenInvestmentSettings={openInvestmentSettings}
+              onAddInvestment={openNewInvestment}
               renderGoals={renderAssetsGoals}
               goalsActions={assetsGoalsActions}
               renderItems={renderAssetsItems}
@@ -2342,7 +2370,7 @@ function InvestmentMoveRouteScreen({ route, navigation }: RootStackRouteProps<'I
 
 function UpdatePricesRouteScreen({ route, navigation }: RootStackRouteProps<'UpdatePrices'>) {
   return (
-    <UpdatePricesScreen accountId={route.params.accountId} onClose={() => navigation.goBack()} />
+    <UpdatePricesScreen accountId={route.params?.accountId} onClose={() => navigation.goBack()} />
   );
 }
 
@@ -2566,6 +2594,7 @@ function AccountEditorRouteScreen({ route, navigation }: RootStackRouteProps<'Ac
     <AccountEditorScreen
       accountId={route.params?.accountId}
       presetGroupName={route.params?.presetGroupName}
+      presetType={route.params?.presetType}
       onClose={() => navigation.goBack()}
       // A new investment account is empty until something is added to it.
       onCreated={(accountId, type) => {
@@ -2943,6 +2972,12 @@ function SettingsRecurringSettingsRouteScreen({
   navigation,
 }: RootStackRouteProps<'SettingsRecurringSettings'>) {
   return <RecurringSettingsScreen onBack={() => navigation.goBack()} />;
+}
+
+function SettingsInvestmentsRouteScreen({
+  navigation,
+}: RootStackRouteProps<'SettingsInvestments'>) {
+  return <InvestmentSettingsScreen onBack={() => navigation.goBack()} />;
 }
 
 function SettingsHourlyValueRouteScreen({
@@ -3687,6 +3722,10 @@ function AppContent() {
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
+            <RootStack.Screen
+              name="SettingsInvestments"
+              component={SettingsInvestmentsRouteScreen}
+            />
             <RootStack.Screen
               name="SettingsRecurringSettings"
               component={SettingsRecurringSettingsRouteScreen}

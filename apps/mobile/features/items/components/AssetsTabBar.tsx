@@ -7,7 +7,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 
-export type AssetsTab = 'accounts' | 'goals' | 'items';
+export type AssetsTab = 'accounts' | 'investments' | 'goals' | 'items';
 
 interface AssetsTabBarProps {
   active: AssetsTab;
@@ -15,7 +15,7 @@ interface AssetsTabBarProps {
   tabs: { value: AssetsTab; label: string }[];
 }
 
-/** Underline tab bar that switches the assets page between accounts and items. */
+/** Underline tab bar that switches the assets page between its sub-tabs. */
 export function AssetsTabBar({ active, onChange, tabs }: AssetsTabBarProps) {
   const themeColors = useThemeColors();
   const { width: screenWidth } = useContentFrame();

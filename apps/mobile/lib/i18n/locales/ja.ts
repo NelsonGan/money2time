@@ -2517,6 +2517,8 @@ const ja = {
     edit: '投資を編集',
     empty_title: 'まだ何もありません',
     empty_message: 'この口座で保有しているものを追加して、いつでも価格を更新できます。',
+    tab_empty: '保有する株式、暗号資産、金、ファンドがここに表示されます。',
+    show_in_accounts: '口座にも表示',
     search_placeholder: 'Apple、BTC、金を検索',
     all: 'すべて',
     total_value: '評価額合計',
@@ -3629,6 +3631,7 @@ const ja = {
   },
   assets: {
     tab_accounts: '口座',
+    tab_investments: '投資',
     tab_goals: '目標',
     tab_items: 'アイテム',
   },

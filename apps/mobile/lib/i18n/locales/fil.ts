@@ -2560,6 +2560,8 @@ const fil = {
     empty_title: 'Wala pang laman dito',
     empty_message:
       'Idagdag ang laman ng account na ito, tapos i-update ang mga presyo kahit kailan.',
+    tab_empty: 'Dito lalabas ang mga stock, crypto, ginto at pondo mo.',
+    show_in_accounts: 'Ipakita sa Mga Account',
     search_placeholder: 'Hanapin ang Apple, BTC, ginto',
     all: 'Lahat',
     total_value: 'Kabuuang halaga',
@@ -3695,6 +3697,7 @@ const fil = {
   },
   assets: {
     tab_accounts: 'Mga account',
+    tab_investments: 'Mga investment',
     tab_goals: 'Mga Goal',
     tab_items: 'Mga item',
   },

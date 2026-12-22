@@ -2502,6 +2502,8 @@ const ko = {
     edit: '투자 편집',
     empty_title: '아직 아무것도 없어요',
     empty_message: '이 계좌에 보유한 자산을 추가하고 언제든지 가격을 업데이트하세요.',
+    tab_empty: '보유한 주식, 암호화폐, 금, 펀드가 여기에 표시됩니다.',
+    show_in_accounts: '계좌에도 표시',
     search_placeholder: 'Apple, BTC, 금 검색',
     all: '전체',
     total_value: '총 평가액',
@@ -3602,6 +3604,7 @@ const ko = {
   },
   assets: {
     tab_accounts: '계좌',
+    tab_investments: '투자',
     tab_goals: '목표',
     tab_items: '물건',
   },

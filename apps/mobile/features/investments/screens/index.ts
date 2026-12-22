@@ -5,6 +5,7 @@ export { InvestmentEditorScreen } from './InvestmentEditorScreen';
 export { InvestmentEntryScreen } from './InvestmentEntryScreen';
 export { InvestmentMoveScreen } from './InvestmentMoveScreen';
 export { InvestmentPayoutScreen } from './InvestmentPayoutScreen';
+export { InvestmentSettingsScreen } from './InvestmentSettingsScreen';
 export { InvestmentSplitScreen } from './InvestmentSplitScreen';
 export { PastPricesScreen } from './PastPricesScreen';
 export { UpdatePricesScreen } from './UpdatePricesScreen';

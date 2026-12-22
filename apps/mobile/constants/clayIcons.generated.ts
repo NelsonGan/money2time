@@ -68,6 +68,7 @@ export const CLAY_ICON_SOURCES = {
   'settings/groups': require('../assets/clay-icons/settings/groups.png'),
   'settings/hourly-value': require('../assets/clay-icons/settings/hourly-value.png'),
   'settings/instalments': require('../assets/clay-icons/settings/instalments.png'),
+  'settings/investments': require('../assets/clay-icons/settings/investments.png'),
   'settings/items': require('../assets/clay-icons/settings/items.png'),
   'settings/mcp': require('../assets/clay-icons/settings/mcp.png'),
   'settings/news': require('../assets/clay-icons/settings/news.png'),
