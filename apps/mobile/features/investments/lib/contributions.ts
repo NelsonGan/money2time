@@ -10,14 +10,11 @@ import { nextRunAfter, type RepeatingPattern, runDayOf } from '~/utils/recurring
 
 import { convertToday, type InvestmentTradeDraft, planTradeMoney } from './tradeMoney';
 
-/** More days than any schedule has: fifty years of daily ones. */
-const MOST_DAYS = 20_000;
-
 /** One that follows money added on `date`, which is the first of them. */
 export function contributionAfter(
   date: string,
   every: { pattern: RepeatingPattern; interval: number },
-  money: Pick<InvestmentContribution, 'amount' | 'moneyAccountId'>,
+  money: Pick<InvestmentContribution, 'id' | 'amount' | 'moneyAccountId'>,
 ): InvestmentContribution | null {
   const anchorDay = runDayOf(date)?.day ?? null;
   const startDate = nextRunAfter(date, every.pattern, every.interval, anchorDay);
@@ -32,7 +29,7 @@ export function dueContributions(
   const anchor = anchorDay ?? runDayOf(startDate)?.day ?? null;
   const days: string[] = [];
   let next = startDate;
-  while (next <= today && days.length < MOST_DAYS) {
+  while (next <= today) {
     const after = nextRunAfter(next, pattern, interval, anchor);
     if (after === null) break;
     days.push(next);
@@ -42,17 +39,20 @@ export function dueContributions(
 }
 
 /**
- * The same one from its next day on: for a holding with another id, whose
- * entries do not say which days were added already.
+ * The same one from the first day still to be added (`added` are those that
+ * ever were), or its next day when all are: to go on with another rhythm, or in
+ * a copy of the ledger, without repeating or missing any.
  */
 export function contributionFrom(
   contribution: InvestmentContribution,
+  added: ReadonlySet<string>,
   today: string,
 ): InvestmentContribution {
+  const { days, nextDate } = dueContributions(contribution, today);
   return {
     ...contribution,
     anchorDay: contribution.anchorDay ?? runDayOf(contribution.startDate)?.day ?? null,
-    startDate: dueContributions(contribution, today).nextDate,
+    startDate: days.find((day) => !added.has(day)) ?? nextDate,
   };
 }
 

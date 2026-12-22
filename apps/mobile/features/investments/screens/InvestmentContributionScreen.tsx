@@ -17,6 +17,7 @@ import { decimalInputValue, parseDecimal } from '~/features/investments/lib/inve
 import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
 import { useDismissWhenMissing } from '~/hooks/useDismissWhenMissing';
 import { I18n } from '~/lib/i18n';
+import { contributionDaysAdded } from '~/lib/repositories/investmentContributions';
 import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentContribution } from '~/types';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
@@ -59,9 +60,13 @@ function ContributionForm({
   const [every, setEvery] = useState(() =>
     recurrenceFrequencyOf(contribution.pattern, contribution.interval),
   );
-  // From its next day on: what was added already stays as it was.
+  // From the first day still to be added on: what was added already stays as it was.
   const [upcoming] = useState(() =>
-    contributionFrom(contribution, dayKeyFromDateLocal(new Date())),
+    contributionFrom(
+      contribution,
+      contributionDaysAdded(contribution.id),
+      dayKeyFromDateLocal(new Date()),
+    ),
   );
   const [nextDate, setNextDate] = useState(upcoming.startDate);
   const [moneyAccountId, setMoneyAccountId] = useState(contribution.moneyAccountId);
@@ -80,12 +85,16 @@ function ContributionForm({
   const handleSave = () => {
     if (!form.validate(errors) || inHolding === null) return;
     saveInvestmentContribution(holding.id, {
+      id: contribution.id,
       amount: inHolding,
       moneyAccountId,
       ...storedRecurrenceOf(every.frequency, every.interval),
-      // Left where it was, the 31st stays the 31st after a February.
+      // Left where it was, the 31st stays the 31st after a February. Weeks have no such day.
       anchorDay:
-        nextDate === upcoming.startDate ? upcoming.anchorDay : (runDayOf(nextDate)?.day ?? null),
+        nextDate === upcoming.startDate &&
+        (contribution.pattern === 'monthly' || contribution.pattern === 'yearly')
+          ? upcoming.anchorDay
+          : (runDayOf(nextDate)?.day ?? null),
       startDate: nextDate,
     });
     void triggerHaptic('success');

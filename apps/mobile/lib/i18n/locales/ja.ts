@@ -2625,6 +2625,7 @@ const ja = {
     in_value_title: 'この日は{{amount}}と入力済みです。これはすでに含まれていますか？',
     in_value: '含まれている',
     not_in_value: '加える',
+    both_repeat: '両方に自動の積立があります。先にどちらかを止めてください。',
     free_units: '無償の口数',
     got_free: '{{quantity}} を無償取得',
     split: '株式分割',

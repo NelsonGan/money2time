@@ -1,5 +1,6 @@
 import { and, eq, gte, inArray, lt } from 'drizzle-orm';
 
+import { GENERATED_ID } from '~/features/cloudSync/lib/rowCodec';
 import { contributionTrade, dueContributions } from '~/features/investments/lib/contributions';
 import { withAccountNames } from '~/features/investments/lib/soloInvestments';
 import { getDb, getSQLite } from '~/lib/db/client';
@@ -18,12 +19,16 @@ import { toAccount } from './mappers';
 import { transactionsRepository } from './transactionsRepository';
 
 /**
- * Named after its holding and day, so two phones that both add one (Cloud Sync)
- * write the same row, and one deleted since is not added again.
+ * Named after its contribution and day, so two phones that both add one (Cloud
+ * Sync) write the same row, wherever the investment was moved meanwhile, and one
+ * deleted since is not added again.
  */
-export function contributionEntryId(holdingId: string, day: string): string {
-  return `ic:${holdingId}:${day}`;
+export function contributionEntryId(contributionId: string, day: string): string {
+  return `${GENERATED_ID}${contributionId}:${day}`;
 }
+
+/** A long history is filled in over several runs, so none of them holds the app up. */
+const MOST_AT_ONCE = 400;
 
 /** The open ledger's accounts by id, deleted ones too: one missing may be yet to arrive from another phone. */
 function accountsById(ids: string[]): Map<string, Account> {
@@ -75,8 +80,10 @@ export function runDueContributions(
       continue;
     }
     if (!account || (contribution.moneyAccountId && !payer)) continue;
-    const added = daysAdded(holding.id);
-    const days = dueContributions(contribution, today).days.filter((day) => !added.has(day));
+    const added = contributionDaysAdded(contribution.id);
+    const days = dueContributions(contribution, today)
+      .days.filter((day) => !added.has(day))
+      .slice(0, MOST_AT_ONCE);
     if (days.length === 0) continue;
     const trades = days.flatMap((day) => {
       const trade = contributionTrade(holding, account, payer, contribution.amount, day, rateTable);
@@ -86,7 +93,12 @@ export function runDueContributions(
 
     getSQLite().withTransactionSync(() => {
       for (const { currency: _currency, moneyAccountId: _payer, transfer, ...trade } of trades) {
-        add(holding.id, trade, transfer && { ...transfer, note: noteFor(holding) });
+        add(
+          holding.id,
+          contributionEntryId(contribution.id, trade.date),
+          trade,
+          transfer && { ...transfer, note: noteFor(holding) },
+        );
       }
       investmentsRepository.settleMoves(holding.id, nowIso());
     });
@@ -98,8 +110,8 @@ export function runDueContributions(
 type Contributed = NonNullable<ReturnType<typeof contributionTrade>>;
 
 /** The days one was ever added on, those deleted since too. */
-function daysAdded(holdingId: string): ReadonlySet<string> {
-  const prefix = contributionEntryId(holdingId, '');
+export function contributionDaysAdded(contributionId: string): ReadonlySet<string> {
+  const prefix = contributionEntryId(contributionId, '');
   return new Set(
     getDb()
       .select({ id: investmentEntriesTable.id })
@@ -119,11 +131,11 @@ function daysAdded(holdingId: string): ReadonlySet<string> {
 /** Writes one contribution, with the transfer that pays for it. */
 function add(
   holdingId: string,
+  id: string,
   trade: Omit<Contributed, 'currency' | 'moneyAccountId' | 'transfer'>,
   transfer: (NonNullable<Contributed['transfer']> & { note: string }) | null,
 ) {
   const db = getDb();
-  const id = contributionEntryId(holdingId, trade.date);
   const transactionId = transfer ? `${id}:transfer` : null;
   if (transfer && transactionId) {
     // Its other half can have arrived from another phone first.

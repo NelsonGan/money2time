@@ -2672,6 +2672,7 @@ const de = {
     in_value_title: 'Für diesen Tag hast du {{amount}} eingegeben. Ist das schon enthalten?',
     in_value: 'Schon enthalten',
     not_in_value: 'Hinzufügen',
+    both_repeat: 'Beide haben eine wiederkehrende Einzahlung. Beende zuerst eine davon.',
     free_units: 'Kostenlose Anteile',
     got_free: '{{quantity}} kostenlos erhalten',
     split: 'Aktiensplit',

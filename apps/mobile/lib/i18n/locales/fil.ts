@@ -2669,6 +2669,7 @@ const fil = {
     in_value_title: '{{amount}} ang inilagay mo para sa araw na ito. Kasama na ba ito roon?',
     in_value: 'Kasama na',
     not_in_value: 'Idagdag',
+    both_repeat: 'Parehong may umuulit na hulog. Ihinto muna ang isa.',
     free_units: 'Libreng unit',
     got_free: 'Nakakuha ng {{quantity}} nang libre',
     split: 'Stock split',

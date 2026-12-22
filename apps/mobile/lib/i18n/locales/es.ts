@@ -2651,6 +2651,7 @@ const es = {
     in_value_title: 'Pusiste {{amount}} para este día. ¿Ya lo incluye?',
     in_value: 'Ya incluido',
     not_in_value: 'Sumarlo',
+    both_repeat: 'Ambas tienen una aportación periódica. Detén una primero.',
     free_units: 'Unidades gratis',
     got_free: '{{quantity}} recibidas gratis',
     split: 'División de acciones',

@@ -4,6 +4,9 @@ import type { DbMigration } from './types';
 // Money put into an investment by itself: a monthly EPF contribution, say. It is
 // part of the holding, which has one or none; `repeat_amount` is null for none.
 // The phone adds each as it falls due (lib/repositories/investmentContributions.ts).
+// - `repeat_id`: names what it adds, on every phone alike, and goes with it when all
+//   of the investment moves. The holding it left keeps it, so taking the move back
+//   finds it. Null is the holding's own id.
 // - `repeat_amount`: how much, in the holding's currency.
 // - `repeat_account_id`: the account that pays; null when that is not tracked.
 // - `repeat_pattern`, `repeat_interval`, `repeat_anchor_day`: as on recurring_rules; without an
@@ -18,6 +21,7 @@ const migration: DbMigration = {
   version: 116,
   name: '116_investment_contributions',
   up(db) {
+    addColumnIfMissing(db, 'investment_holdings', 'repeat_id', 'TEXT');
     addColumnIfMissing(db, 'investment_holdings', 'repeat_amount', 'REAL');
     addColumnIfMissing(db, 'investment_holdings', 'repeat_account_id', 'TEXT');
     addColumnIfMissing(db, 'investment_holdings', 'repeat_pattern', 'TEXT');

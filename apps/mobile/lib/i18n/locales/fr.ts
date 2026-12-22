@@ -2663,6 +2663,7 @@ const fr = {
     in_value_title: 'Vous avez saisi {{amount}} pour ce jour. Est-ce déjà compris ?',
     in_value: 'Déjà compris',
     not_in_value: 'L’ajouter',
+    both_repeat: 'Les deux ont un versement régulier. Arrêtez-en un d’abord.',
     free_units: 'Parts gratuites',
     got_free: '{{quantity}} reçus gratuitement',
     split: "Division d'actions",

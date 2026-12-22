@@ -2640,6 +2640,7 @@ const nb = {
     in_value_title: 'Du skrev {{amount}} for denne dagen. Er dette allerede med?',
     in_value: 'Allerede med',
     not_in_value: 'Legg det til',
+    both_repeat: 'Begge har et gjentakende innskudd. Stopp det ene først.',
     free_units: 'Gratis andeler',
     got_free: 'Fikk {{quantity}} gratis',
     split: 'Aksjesplitt',

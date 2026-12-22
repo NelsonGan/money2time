@@ -2542,6 +2542,7 @@ const zh = {
     in_value_title: '您为这一天输入了 {{amount}}。这笔已包含在内吗？',
     in_value: '已包含',
     not_in_value: '加上去',
+    both_repeat: '两者都有定期投入，请先停止其中一个。',
     free_units: '赠送份额',
     got_free: '获赠 {{quantity}}',
     split: '拆股',

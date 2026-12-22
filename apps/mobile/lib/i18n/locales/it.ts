@@ -2647,6 +2647,7 @@ const it = {
     in_value_title: 'Per questo giorno hai inserito {{amount}}. È già compreso?',
     in_value: 'Già compreso',
     not_in_value: 'Aggiungilo',
+    both_repeat: 'Entrambi hanno un versamento ricorrente. Interrompine prima uno.',
     free_units: 'Unità gratuite',
     got_free: '{{quantity}} ricevuti gratis',
     split: 'Frazionamento azionario',

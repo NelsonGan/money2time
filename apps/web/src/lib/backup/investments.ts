@@ -116,6 +116,8 @@ function contributionOf(row: InvestmentHoldingRow): Contribution | null {
 /** The first day after `today` it falls due, as the app steps it (its lib/contributions.ts). */
 export function nextContribution({ startDate, pattern, interval, anchorDay }: Contribution, today: string): string {
   const [year, month, day] = startDate.split("-").map(Number);
+  // A start that is not on its anchor was moved, and the move wins (the app's effectiveAnchorDay).
+  const anchor = Math.min(anchorDay, new Date(Date.UTC(year, month, 0)).getUTCDate()) === day ? anchorDay : day;
   const key = (at: number) => new Date(at).toISOString().slice(0, 10);
   for (let step = 0; ; step += interval) {
     let next: string;
@@ -124,7 +126,7 @@ export function nextContribution({ startDate, pattern, interval, anchorDay }: Co
     } else {
       const months = month - 1 + step * (pattern === "yearly" ? 12 : 1);
       const last = new Date(Date.UTC(year, months + 1, 0)).getUTCDate();
-      next = key(Date.UTC(year, months, step === 0 ? day : Math.min(anchorDay, last)));
+      next = key(Date.UTC(year, months, Math.min(anchor, last)));
     }
     if (next > today) return next;
   }

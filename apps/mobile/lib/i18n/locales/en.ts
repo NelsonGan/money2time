@@ -2611,6 +2611,7 @@ const en = {
     in_value_title: 'You typed {{amount}} for this day. Is this already in it?',
     in_value: 'Already in it',
     not_in_value: 'Add it',
+    both_repeat: 'Both have a repeating contribution. Stop one of them first.',
     free_units: 'Free units',
     got_free: 'Got {{quantity}} free',
     split: 'Stock split',

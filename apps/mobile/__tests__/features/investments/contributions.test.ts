@@ -6,7 +6,7 @@ import {
 } from '~/features/investments/lib/contributions';
 import { buildRateTable } from '~/utils/currency';
 
-const money = { amount: 500, moneyAccountId: null };
+const money = { id: 'c1', amount: 500, moneyAccountId: null };
 const monthly = { pattern: 'monthly', interval: 1 } as const;
 
 describe('money an investment is given by itself', () => {
@@ -43,10 +43,12 @@ describe('money an investment is given by itself', () => {
       '2026-02-28',
       '2026-03-31',
     ]);
-    expect(contributionFrom(contribution, '2026-02-28')).toMatchObject({
+    expect(contributionFrom(contribution, new Set(['2026-01-31']), '2026-03-31')).toMatchObject({
       anchorDay: 31,
-      startDate: '2026-03-31',
+      startDate: '2026-02-28',
     });
+    const all = new Set(['2026-01-31', '2026-02-28']);
+    expect(contributionFrom(contribution, all, '2026-02-28').startDate).toBe('2026-03-31');
   });
 
   it('goes on for years of daily ones', () => {

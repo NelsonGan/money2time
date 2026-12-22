@@ -2649,6 +2649,7 @@ const pt = {
     in_value_title: 'Você digitou {{amount}} para este dia. Isto já está incluído?',
     in_value: 'Já incluído',
     not_in_value: 'Somar',
+    both_repeat: 'Ambos têm um aporte recorrente. Pare um deles primeiro.',
     free_units: 'Unidades grátis',
     got_free: 'Recebeu {{quantity}} grátis',
     split: 'Desdobramento de ações',

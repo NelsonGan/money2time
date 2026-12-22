@@ -7,7 +7,6 @@ import {
   planLedgerCopy,
   withCopyNeeds,
 } from '~/lib/db/ledgerCopy';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 type Row = Record<string, unknown>;
 
@@ -448,6 +447,7 @@ describe('money an investment is given by itself', () => {
         {
           id: 'h1',
           account_id: 'epf',
+          repeat_id: 'c1',
           repeat_amount: 100,
           repeat_account_id: payer,
           repeat_pattern: 'monthly',
@@ -466,11 +466,12 @@ describe('money an investment is given by itself', () => {
     ).find(({ table }) => table === 'investment_holdings')!.rows[0]!;
   };
 
-  it('goes on from its next day, so nothing already there is added again', () => {
-    const { repeat_start_date: start, ...copy } = copyOf('bank');
-    expect(String(start) > dayKeyFromDateLocal(new Date())).toBe(true);
-    expect(copy).toMatchObject({ repeat_amount: 100, repeat_anchor_day: 31 });
-    expect(copy.repeat_account_id).toMatch(/^new/);
+  it('goes on under its own id, from the account that was copied', () => {
+    expect(copyOf('bank')).toMatchObject({
+      repeat_id: null,
+      repeat_amount: 100,
+      repeat_account_id: expect.stringMatching(/^new/),
+    });
     expect(copyOf(null)).toMatchObject({ repeat_amount: 100, repeat_account_id: null });
   });
 

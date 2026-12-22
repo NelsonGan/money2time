@@ -656,6 +656,8 @@ export interface MarketPrice {
 
 /** Money put into a holding by itself, such as EPF from a salary (lib/contributions). */
 export interface InvestmentContribution {
+  /** Names what it adds, on every phone alike, and stays when the investment moves. */
+  id: string;
   /** In the holding's currency. */
   amount: number;
   /** The account that pays; null when that is not tracked. */

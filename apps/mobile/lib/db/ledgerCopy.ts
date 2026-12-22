@@ -19,6 +19,7 @@
  * keeps a file while any row still names it.
  */
 
+import { GENERATED_ID } from '~/features/cloudSync/lib/rowCodec';
 import { contributionFrom } from '~/features/investments/lib/contributions';
 import { lastLoanRestOnOrBefore, loanLedgerAnchor } from '~/features/loans/lib/loanMath';
 import type { InvestmentContribution, RecurrencePattern } from '~/types';
@@ -107,29 +108,40 @@ function keepPartPaymentsTogether(copies: Row[], sources: Row[]): void {
 const REPEAT_COLUMNS = ['amount', 'account_id', 'pattern', 'interval', 'anchor_day', 'start_date'];
 
 /**
- * Money added to an investment by itself goes on in the copy from its next day,
- * so none the source already has is added again. Without the account that pays
+ * Money added to an investment by itself goes on in the copy, under an id of its
+ * own (`contributionGoesOn` says from which day). Without the account that pays
  * it stops, as a recurring rule does: it would become money from nowhere.
  */
 function copyContribution(copy: Row, source: Row): void {
-  if (source.repeat_amount == null) return;
-  if (source.repeat_account_id != null && copy.repeat_account_id == null) {
-    for (const column of REPEAT_COLUMNS) copy[`repeat_${column}`] = null;
-    return;
-  }
+  copy.repeat_id = null;
+  if (source.repeat_account_id == null || copy.repeat_account_id != null) return;
+  for (const column of REPEAT_COLUMNS) copy[`repeat_${column}`] = null;
+}
+
+/** A holding to copy, its contribution starting on the first day the source has yet to add. */
+function contributionGoesOn(row: Row, sqlite: SqliteLike): Row {
+  if (row.repeat_amount == null || row.repeat_start_date == null) return row;
+  const id = String(row.repeat_id ?? row.id);
+  const prefix = `${GENERATED_ID}${id}:`;
+  const added = sqlite.getAllSync<{ id: string }>(
+    // `;` comes right after `:`, so this is every id that starts with it.
+    'SELECT id FROM investment_entries WHERE id >= ? AND id < ?',
+    [prefix, `${GENERATED_ID}${id};`],
+  );
   const { startDate, anchorDay } = contributionFrom(
     {
-      amount: Number(source.repeat_amount),
+      id,
+      amount: Number(row.repeat_amount),
       moneyAccountId: null,
-      pattern: source.repeat_pattern as InvestmentContribution['pattern'],
-      interval: Number(source.repeat_interval) || 1,
-      anchorDay: source.repeat_anchor_day == null ? null : Number(source.repeat_anchor_day),
-      startDate: String(source.repeat_start_date),
+      pattern: row.repeat_pattern as InvestmentContribution['pattern'],
+      interval: Number(row.repeat_interval) || 1,
+      anchorDay: row.repeat_anchor_day == null ? null : Number(row.repeat_anchor_day),
+      startDate: String(row.repeat_start_date),
     },
+    new Set(added.map((entry) => entry.id.slice(prefix.length))),
     dayKeyFromDateLocal(new Date()),
   );
-  copy.repeat_start_date = startDate;
-  copy.repeat_anchor_day = anchorDay;
+  return { ...row, repeat_start_date: startDate, repeat_anchor_day: anchorDay };
 }
 
 /** Parents before children, so a child's parent is already planned. */
@@ -382,10 +394,13 @@ export function copyLedgerRows(
     (spec) => {
       const scope = rowsOfSource(spec, sourceLedgerId);
       const live = spec.withDeleted ? '' : ' AND deleted_at IS NULL';
-      return sqlite.getAllSync<Row>(
+      const rows = sqlite.getAllSync<Row>(
         `SELECT * FROM ${spec.table} WHERE ${scope.where}${live}`,
         scope.params,
       );
+      return spec.table === 'investment_holdings'
+        ? rows.map((row) => contributionGoesOn(row, sqlite))
+        : rows;
     },
     targetLedgerId,
     newId,

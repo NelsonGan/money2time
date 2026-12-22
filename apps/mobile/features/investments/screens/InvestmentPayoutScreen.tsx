@@ -35,6 +35,7 @@ import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
 import { resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import { nowIso } from '~/utils/id';
 
 interface InvestmentPayoutScreenProps {
   holdingId: string;
@@ -137,14 +138,27 @@ function PayoutForm({
       ? I18n.t(text.trim() ? 'form_errors.amount_invalid' : 'form_errors.amount_required')
       : value <= 0 && I18n.t('form_errors.amount_positive');
   // What was taken out after this line may be what it left there.
-  const usedSince =
+  const breaksLater = (recordedAt?: string) =>
     entry !== null &&
     inHolding !== null &&
     breaksHistory(holding, entries, [
       ...entries.filter(({ id }) => id !== entry.id),
-      { ...entry, date, quantity: keptIn ? inHolding : 0, price: inHolding },
-    ]) &&
-    I18n.t('investments.move_used');
+      {
+        ...entry,
+        date,
+        quantity: keptIn ? inHolding : 0,
+        price: inHolding,
+        transactionId: null,
+        createdAt: recordedAt ?? entry.createdAt,
+      },
+    ]);
+  // A worth typed for that day may have it already, which only the user knows.
+  const typed = sortInvestmentEntries(entries)
+    .filter((line) => line.type === 'price' && line.date === date && !isJoinedPrice(line))
+    .at(-1);
+  const wasKeptThen = entry !== null && isKeptIn(entry) && entry.date === date;
+  const asks = keptIn && typed !== undefined && !wasKeptThen;
+  const usedSince = !asks && breaksLater() && I18n.t('investments.move_used');
   const errors = {
     amount: positive(inHolding, amount) || usedSince,
     units: reinvests && positive(typedUnits, units),
@@ -158,6 +172,7 @@ function PayoutForm({
 
   const save = (recordedAt?: string) => {
     if (typedAmount === null) return;
+    if (recordedAt && breaksLater(recordedAt)) throw new Error(I18n.t('investments.move_used'));
     saveInvestmentPayout(
       holding.id,
       {
@@ -178,12 +193,6 @@ function PayoutForm({
 
   const handleSave = () => {
     if (!form.validate(errors)) return;
-    // A worth typed that day, before this, may have it already.
-    const typed = sortInvestmentEntries(entries)
-      .filter((line) => line.type === 'price' && line.date === date && !isJoinedPrice(line))
-      .at(-1);
-    const added = entry !== null && isKeptIn(entry) && entry.date === date;
-    const asks = keptIn && !added && typed && (!entry || entry.createdAt > typed.createdAt);
     if (!asks) {
       save();
       return;
@@ -197,7 +206,11 @@ function PayoutForm({
           text: I18n.t('investments.in_value'),
           onPress: () => saveOrExplain(() => save(typed.createdAt)),
         },
-        { text: I18n.t('investments.not_in_value'), onPress: () => saveOrExplain(() => save()) },
+        {
+          text: I18n.t('investments.not_in_value'),
+          // The last thing that day, so it comes on top of it.
+          onPress: () => saveOrExplain(() => save(nowIso())),
+        },
       ],
       { cancelable: true },
     );

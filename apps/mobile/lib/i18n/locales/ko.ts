@@ -2610,6 +2610,7 @@ const ko = {
     in_value_title: '이날 {{amount}}을(를) 입력했어요. 이미 포함된 금액인가요?',
     in_value: '이미 포함됨',
     not_in_value: '더하기',
+    both_repeat: '둘 다 반복 납입이 있어요. 먼저 하나를 중지하세요.',
     free_units: '무상 수량',
     got_free: '{{quantity}} 무상 취득',
     split: '주식 분할',

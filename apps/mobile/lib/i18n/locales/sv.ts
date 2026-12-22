@@ -2642,6 +2642,7 @@ const sv = {
     in_value_title: 'Du skrev {{amount}} för den här dagen. Ingår detta redan?',
     in_value: 'Ingår redan',
     not_in_value: 'Lägg till',
+    both_repeat: 'Båda har en återkommande insättning. Stoppa en av dem först.',
     free_units: 'Gratis andelar',
     got_free: 'Fick {{quantity}} gratis',
     split: 'Aktiesplit',

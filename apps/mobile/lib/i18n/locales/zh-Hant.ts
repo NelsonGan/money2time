@@ -2542,6 +2542,7 @@ const zhHant = {
     in_value_title: '您為這一天輸入了 {{amount}}。這筆已包含在內嗎？',
     in_value: '已包含',
     not_in_value: '加上去',
+    both_repeat: '兩者都有定期供款，請先停止其中一個。',
     free_units: '贈送單位',
     got_free: '獲贈 {{quantity}}',
     split: '股票分割',

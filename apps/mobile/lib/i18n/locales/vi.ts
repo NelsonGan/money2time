@@ -2624,6 +2624,7 @@ const vi = {
     in_value_title: 'Bạn đã nhập {{amount}} cho ngày này. Khoản này đã nằm trong đó chưa?',
     in_value: 'Đã có trong đó',
     not_in_value: 'Cộng thêm',
+    both_repeat: 'Cả hai đều có khoản góp định kỳ. Hãy dừng một khoản trước.',
     free_units: 'Đơn vị miễn phí',
     got_free: 'Nhận miễn phí {{quantity}}',
     split: 'Chia tách cổ phiếu',

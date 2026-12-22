@@ -1030,6 +1030,7 @@ describe('recurring rules', () => {
           investmentHoldings: [
             {
               contribution: {
+                id: 'c1',
                 amount: 100,
                 moneyAccountId: null,
                 pattern: 'monthly',

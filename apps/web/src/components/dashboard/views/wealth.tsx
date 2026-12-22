@@ -383,7 +383,7 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                   </p>
                   {holding.contribution ? (
                     <p className="text-[12px] text-foreground-soft">
-                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(new Date())), "short") })}
+                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(model.today)), "short") })}
                     </p>
                   ) : null}
                 </div>

@@ -2662,6 +2662,7 @@ const nl = {
     in_value_title: 'Je hebt {{amount}} ingevuld voor deze dag. Zit dit er al in?',
     in_value: 'Zit er al in',
     not_in_value: 'Optellen',
+    both_repeat: 'Beide hebben een terugkerende inleg. Stop er eerst één.',
     free_units: 'Gratis eenheden',
     got_free: '{{quantity}} gratis gekregen',
     split: 'Aandelensplitsing',

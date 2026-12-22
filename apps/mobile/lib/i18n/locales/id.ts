@@ -2651,6 +2651,7 @@ const id = {
     in_value_title: 'Anda mengisi {{amount}} untuk hari ini. Apakah ini sudah termasuk?',
     in_value: 'Sudah termasuk',
     not_in_value: 'Tambahkan',
+    both_repeat: 'Keduanya punya setoran berulang. Hentikan salah satunya dulu.',
     free_units: 'Unit gratis',
     got_free: 'Dapat {{quantity}} gratis',
     split: 'Pemecahan saham',

@@ -2653,6 +2653,7 @@ const ms = {
     in_value_title: 'Anda memasukkan {{amount}} untuk hari ini. Adakah ini sudah termasuk?',
     in_value: 'Sudah termasuk',
     not_in_value: 'Tambahkan',
+    both_repeat: 'Kedua-duanya ada caruman berulang. Hentikan satu dahulu.',
     free_units: 'Unit percuma',
     got_free: 'Dapat {{quantity}} percuma',
     split: 'Pecahan saham',

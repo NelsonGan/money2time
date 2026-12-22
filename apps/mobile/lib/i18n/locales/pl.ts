@@ -2649,6 +2649,7 @@ const pl = {
     in_value_title: 'Na ten dzień wpisano {{amount}}. Czy ta kwota jest już wliczona?',
     in_value: 'Już wliczona',
     not_in_value: 'Dodaj ją',
+    both_repeat: 'Obie mają cykliczną wpłatę. Najpierw zatrzymaj jedną z nich.',
     free_units: 'Darmowe jednostki',
     got_free: 'Otrzymano {{quantity}} za darmo',
     split: 'Podział akcji',

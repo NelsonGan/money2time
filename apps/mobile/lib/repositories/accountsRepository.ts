@@ -1,6 +1,5 @@
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 
-import { contributionFrom } from '~/features/investments/lib/contributions';
 import { holdingPosition, leavingWith } from '~/features/investments/lib/investmentMath';
 import {
   accrueReducingBalance,
@@ -15,7 +14,13 @@ import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId, inActiveLedger } from '~/lib/db/ledgerScope';
 import { accountsTable, recurringRulesTable, transactionsTable } from '~/lib/db/schema';
 import { I18n } from '~/lib/i18n';
-import type { Account, AccountBalance, LoanInterestModel, LoanRateChange } from '~/types';
+import type {
+  Account,
+  AccountBalance,
+  InvestmentEntry,
+  LoanInterestModel,
+  LoanRateChange,
+} from '~/types';
 import { computeAccountBalance } from '~/utils/accountBalances';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
@@ -200,7 +205,6 @@ class AccountsRepository {
       if (!source || !along || !found) throw new Error(I18n.t('errors.generic_operation_failed'));
 
       const recordedAt = nowIso();
-      const today = dayKeyFromDateLocal(new Date());
       const { date, quantity } = from;
       const moveId = newId();
       const line = {
@@ -242,14 +246,11 @@ class AccountsRepository {
       }
       const left = holdingPosition(source, investmentsRepository.listEntries([source])).quantity;
       if (source.contribution && left <= 0) {
-        investmentsRepository.setContribution(source.id, null);
-        // One already there keeps its own.
-        if (!holdings.find(({ id }) => id === reached)?.contribution) {
-          investmentsRepository.setContribution(
-            reached,
-            contributionFrom(source.contribution, today),
-          );
+        if (holdings.find(({ id }) => id === reached)?.contribution) {
+          throw new Error(I18n.t('investments.both_repeat'));
         }
+        investmentsRepository.setContribution(source.id, null);
+        investmentsRepository.setContribution(reached, source.contribution);
       }
       if (from.emptied) this.update(from.emptied, { archivedAt: recordedAt });
     });
@@ -263,13 +264,9 @@ class AccountsRepository {
   undoInvestmentMove(moveId: string) {
     getSQLite().withTransactionSync(() => {
       const now = nowIso();
-      const today = dayKeyFromDateLocal(new Date());
       const sqlite = getSQLite();
       const lines = investmentsRepository.moveLines(moveId);
-      const holdings = investmentsRepository.listHoldings();
-      const left = holdings.find(({ id }) =>
-        lines.some((line) => line.quantity < 0 && line.holdingId === id),
-      );
+      this.returnContribution(lines);
       for (const line of lines) investmentsRepository.updateEntry(line.id, { deletedAt: now }, now);
       for (const line of lines) {
         if (line.type !== 'move') continue;
@@ -290,10 +287,6 @@ class AccountsRepository {
             [now, holding.account_id, line.createdAt],
           );
         } else if (holding.lines === 0) {
-          const contribution = holdings.find(({ id }) => id === line.holdingId)?.contribution;
-          if (left && !left.contribution && contribution) {
-            investmentsRepository.setContribution(left.id, contributionFrom(contribution, today));
-          }
           if (holding.solo) this.softDelete(holding.account_id);
           else investmentsRepository.retireHolding(line.holdingId, now);
           continue;
@@ -301,6 +294,24 @@ class AccountsRepository {
         investmentsRepository.settleMoves(line.holdingId, now);
       }
     });
+  }
+
+  /** Gives a contribution that went with a move back to the holding it left, which still has its id. */
+  private returnContribution(lines: readonly InvestmentEntry[]) {
+    const side = (leaving: boolean) =>
+      lines.find((line) => line.type === 'move' && line.quantity < 0 === leaving)?.holdingId;
+    const from = side(true);
+    const holdings = investmentsRepository.listHoldings();
+    const reached = holdings.find(({ id }) => id === side(false));
+    const left = getSQLite().getFirstSync<{ id: string; amount: number | null }>(
+      'SELECT COALESCE(repeat_id, id) AS id, repeat_amount AS amount FROM investment_holdings WHERE id = ?',
+      [from ?? ''],
+    );
+    const contribution = reached?.contribution;
+    if (!from || !contribution || !left || left.amount !== null) return;
+    if (left.id !== contribution.id) return;
+    investmentsRepository.setContribution(reached.id, null);
+    investmentsRepository.setContribution(from, contribution);
   }
 
   update(id: string, input: Partial<CreateAccountInput>) {

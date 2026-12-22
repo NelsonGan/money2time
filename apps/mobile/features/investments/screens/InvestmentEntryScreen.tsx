@@ -35,6 +35,7 @@ import { triggerHaptic } from '~/services/haptics';
 import type { InvestmentEntry } from '~/types';
 import { currencySymbolForCode, resolveRate } from '~/utils/currency';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
+import { newId } from '~/utils/id';
 import { type RecurrenceFrequency, storedRecurrenceOf } from '~/utils/recurringRules';
 
 interface InvestmentEntryScreenProps {
@@ -234,6 +235,7 @@ function EntryForm({
       const contribution =
         repeat && typedQuantity !== null
           ? contributionAfter(date, storedRecurrenceOf(repeat, 1), {
+              id: newId(),
               amount: typedQuantity,
               moneyAccountId,
             })

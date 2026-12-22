@@ -322,6 +322,7 @@ const REPEATING_PATTERNS = ['daily', 'weekly', 'monthly', 'yearly'] as const;
 export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHolding {
   const {
     ledgerId: _ledgerId,
+    repeatId,
     repeatAmount: amount,
     repeatAccountId,
     repeatPattern,
@@ -337,6 +338,7 @@ export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHoldin
     contribution:
       amount !== null && amount > 0 && pattern && startDate && row.unit === 'value'
         ? {
+            id: repeatId ?? row.id,
             amount,
             moneyAccountId: repeatAccountId,
             pattern,

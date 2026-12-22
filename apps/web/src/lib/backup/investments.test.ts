@@ -154,4 +154,6 @@ test("the next contribution steps as the app does, back to its day after Februar
   assert.equal(nextContribution({ ...monthly, interval: 3 }, "2026-02-01"), "2026-04-30");
   assert.equal(nextContribution({ ...monthly, pattern: "yearly" }, "2026-06-01"), "2027-01-31");
   assert.equal(nextContribution({ ...monthly, pattern: "weekly" }, "2026-02-07"), "2026-02-14");
+  // Moved off its anchor, it keeps the day it was moved to.
+  assert.equal(nextContribution({ ...monthly, anchorDay: 1, startDate: "2026-12-29" }, "2026-12-29"), "2027-01-29");
 });

@@ -1,6 +1,6 @@
-import { dueContributions } from '~/features/investments/lib/contributions';
 import { holdingPosition } from '~/features/investments/lib/investmentMath';
 import { getDb, getSQLite } from '~/lib/db/client';
+import { copyLedgerRows } from '~/lib/db/ledgerCopy';
 import { setActiveLedgerId } from '~/lib/db/ledgerScope';
 import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import {
@@ -10,7 +10,6 @@ import {
 import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 import type { InvestmentContribution } from '~/types';
-import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
@@ -77,6 +76,7 @@ beforeEach(() => {
 afterEach(() => app.close());
 
 const schedule = {
+  id: 'c1',
   amount: 100,
   moneyAccountId: null,
   pattern: 'monthly',
@@ -116,11 +116,20 @@ it('adds every one that fell due, each on its day, and only once', () => {
 it('writes the row another phone would, and never one deleted since', () => {
   repeat();
   run('2026-10-25');
-  const id = contributionEntryId(epf, '2026-10-25');
+  const id = contributionEntryId('c1', '2026-10-25');
   expect(entries().some((entry) => entry.id === id)).toBe(true);
   investmentsRepository.deleteEntry(id);
   run('2026-10-25');
   expect(entries().map(({ date }) => date)).toEqual(['2026-09-25']);
+});
+
+it('fills in a long history over several runs', () => {
+  repeat({ pattern: 'daily', anchorDay: null, startDate: '2025-09-01' });
+  expect(run('2026-10-25')).toBe(true);
+  expect(entries()).toHaveLength(401);
+  expect(run('2026-10-25')).toBe(true);
+  expect(entries()).toHaveLength(421);
+  expect(run('2026-10-25')).toBe(false);
 });
 
 it('leaves the investment as it was, so an offline phone undoes no change of another', () => {
@@ -178,7 +187,7 @@ it('stops at once when the account that pays is deleted', () => {
 it('does not come back from a transfer whose delete arrived first', () => {
   repeat({ moneyAccountId: bank });
   run('2026-10-25');
-  const id = contributionEntryId(epf, '2026-10-25');
+  const id = contributionEntryId('c1', '2026-10-25');
   investmentsRepository.deleteEntry(id);
   app.db.runSync('DELETE FROM investment_entries WHERE id = ?', [id]);
   repeat({ moneyAccountId: bank });
@@ -198,7 +207,7 @@ describe('moved to another account', () => {
     assetId: null,
     priceSource: 'manual',
   } as const;
-  const move = (quantity: number) => {
+  const move = (quantity: number, date = '2026-10-01') => {
     const account = accountsRepository.create({
       name: 'Other',
       type: 'investment',
@@ -207,7 +216,7 @@ describe('moved to another account', () => {
       startingBalance: 0,
     });
     accountsRepository.moveInvestment(
-      { holdingId: epf, quantity, date: '2026-10-01' },
+      { holdingId: epf, quantity, date },
       { account, holding, price: null },
     );
     const at = (id: string) =>
@@ -215,15 +224,7 @@ describe('moved to another account', () => {
     return { from: () => at(savings), to: () => at(account) };
   };
 
-  // From its next day, so what was added before the move is not added again.
-  const goesOn = {
-    amount: 100,
-    anchorDay: 25,
-    startDate: dueContributions(
-      { ...schedule, startDate: '2026-10-25' },
-      dayKeyFromDateLocal(new Date()),
-    ).nextDate,
-  };
+  const goesOn = { id: 'c1', amount: 100, startDate: '2026-10-25' };
 
   it('goes on where all of it went, and back when the move is undone', () => {
     repeat();
@@ -233,6 +234,70 @@ describe('moved to another account', () => {
     accountsRepository.undoInvestmentMove(entries().find(({ type }) => type === 'move')!.moveId!);
     expect(to()).toBeUndefined();
     expect(from()?.contribution).toMatchObject(goesOn);
+  });
+
+  it('is the same one on a phone that has not heard of the move', () => {
+    repeat();
+    run('2026-10-25');
+    const { to } = move(1100, '2026-10-26');
+    expect(to()?.contribution?.id).toBe('c1');
+    // What the other phone added on the old holding is what this one would.
+    expect(run('2026-10-25')).toBe(false);
+    run('2026-11-25');
+    expect(entries().some(({ id }) => id === contributionEntryId('c1', '2026-11-25'))).toBe(true);
+  });
+
+  it('comes back from an investment that was there before, and not from another move', () => {
+    const there = accountsRepository.create({
+      name: 'Other',
+      type: 'investment',
+      currency: 'MYR',
+      includeInTotals: true,
+      startingBalance: 0,
+    });
+    const opening = {
+      trade: {
+        type: 'buy' as const,
+        date: '2026-09-01',
+        quantity: 50,
+        price: 1,
+        fee: 0,
+        cashAmount: null,
+        transfer: null,
+      },
+      price: null,
+      priceDate: '2026-09-01',
+    };
+    const other = investmentsRepository.createHolding({ ...holding, accountId: there }, opening);
+    const third = investmentsRepository.createHolding({ ...holding, accountId: savings }, opening);
+    const of = (id: string) =>
+      investmentsRepository.listHoldings().find((item) => item.id === id)?.contribution;
+    const into = { holdingId: other, price: null };
+    const moveId = (holdingId: string) =>
+      entries().find((line) => line.type === 'move' && line.holdingId === holdingId)!.moveId!;
+    repeat();
+    accountsRepository.moveInvestment({ holdingId: epf, quantity: 1000, date: '2026-10-01' }, into);
+    accountsRepository.moveInvestment({ holdingId: third, quantity: 50, date: '2026-10-02' }, into);
+    accountsRepository.undoInvestmentMove(moveId(third));
+    expect(of(other)).toMatchObject(goesOn);
+    expect(of(third)).toBeNull();
+    accountsRepository.undoInvestmentMove(moveId(epf));
+    expect(of(other)).toBeNull();
+    expect(of(epf)).toMatchObject(goesOn);
+
+    // With one on both sides neither is dropped unasked.
+    investmentsRepository.setContribution(other, {
+      ...schedule,
+      id: 'c2',
+      startDate: '2026-10-25',
+    });
+    expect(() =>
+      accountsRepository.moveInvestment(
+        { holdingId: epf, quantity: 1000, date: '2026-10-03' },
+        into,
+      ),
+    ).toThrow();
+    expect(of(epf)).toMatchObject(goesOn);
   });
 
   it('stays while some of it does', () => {
@@ -258,4 +323,17 @@ it('waits, still due, for an account that has not arrived and for a rate', () =>
   repeat({ moneyAccountId: abroad });
   expect(run('2026-12-22')).toBe(false);
   expect(entries()).toHaveLength(1);
+});
+
+it('goes on in a copy of the ledger from the first day not yet added', () => {
+  repeat();
+  run('2026-10-25');
+  investmentsRepository.deleteEntry(contributionEntryId('c1', '2026-10-25'));
+  let made = 0;
+  copyLedgerRows(app.db as never, 'default', 'copy', () => `new${(made += 1)}`, '2026-12-22');
+  expect(
+    app.db.getFirstSync(
+      "SELECT repeat_id, repeat_start_date FROM investment_holdings WHERE ledger_id = 'copy'",
+    ),
+  ).toEqual({ repeat_id: null, repeat_start_date: '2026-11-25' });
 });

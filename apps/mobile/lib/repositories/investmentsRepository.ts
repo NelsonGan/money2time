@@ -146,11 +146,12 @@ class InvestmentsRepository {
     });
   }
 
-  /** Sets what is put into a holding by itself, or stops it (null). */
+  /** Sets what is put into a holding by itself, or stops it (null), its id still kept. */
   setContribution(id: string, contribution: InvestmentContribution | null) {
     getDb()
       .update(investmentHoldingsTable)
       .set({
+        ...(contribution ? { repeatId: contribution.id } : {}),
         repeatAmount: contribution?.amount ?? null,
         repeatAccountId: contribution?.moneyAccountId ?? null,
         repeatPattern: contribution?.pattern ?? null,
@@ -493,7 +494,9 @@ class InvestmentsRepository {
    */
   forgetTradeMoney() {
     getSQLite().runSync(
-      `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL, updated_at = ?
+      `UPDATE investment_entries SET cash_amount = NULL, transaction_id = NULL,
+       -- As in tradeTransfers.ts: money that had an entry went out.
+       quantity = CASE WHEN type = 'dividend' THEN 0 ELSE quantity END, updated_at = ?
        WHERE (cash_amount IS NOT NULL OR transaction_id IS NOT NULL)
          AND holding_id IN (SELECT id FROM investment_holdings WHERE ledger_id = ?)`,
       [nowIso(), getActiveLedgerId()],

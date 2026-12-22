@@ -2650,6 +2650,7 @@ const tr = {
     in_value_title: 'Bu gün için {{amount}} girdiniz. Bu tutar zaten dahil mi?',
     in_value: 'Zaten dahil',
     not_in_value: 'Ekle',
+    both_repeat: 'İkisinde de tekrarlayan katkı var. Önce birini durdurun.',
     free_units: 'Ücretsiz birimler',
     got_free: '{{quantity}} ücretsiz alındı',
     split: 'Hisse bölünmesi',

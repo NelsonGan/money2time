@@ -2644,6 +2644,7 @@ const da = {
     in_value_title: 'Du skrev {{amount}} for denne dag. Er dette allerede med?',
     in_value: 'Allerede med',
     not_in_value: 'Læg det til',
+    both_repeat: 'Begge har en gentaget indbetaling. Stop en af dem først.',
     free_units: 'Gratis enheder',
     got_free: 'Fik {{quantity}} gratis',
     split: 'Aktiesplit',

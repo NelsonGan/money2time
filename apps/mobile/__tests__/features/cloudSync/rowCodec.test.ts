@@ -4,6 +4,7 @@ import {
   deletedElsewhere,
   diffRevs,
   encodeRow,
+  generatedElsewhere,
   makeRev,
   sameExceptUpdatedAt,
 } from '~/features/cloudSync/lib/rowCodec';
@@ -175,13 +176,6 @@ describe('deletedElsewhere', () => {
     expect(deletedElsewhere('a', tombstone, live)).toBe(true);
   });
 
-  it('wins over a contribution this phone made too, before it ever saw it', () => {
-    const id = 'ic:epf:2026-10-25';
-    const gone = { ...tombstone, data: JSON.stringify({ id, deleted_at: '2026-10-29' }) };
-    expect(deletedElsewhere(null, gone, { id, deleted_at: null })).toBe(true);
-    expect(deletedElsewhere(null, tombstone, live)).toBe(false);
-  });
-
   it('keeps a row missing from the cloud copy (its ledger was shared meanwhile)', () => {
     expect(deletedElsewhere('a', undefined, live)).toBe(false);
   });
@@ -213,5 +207,27 @@ describe('sameExceptUpdatedAt', () => {
   it('treats a row without updated_at, or unreadable JSON, as changed', () => {
     expect(sameExceptUpdatedAt('{"id":"a","n":1}', '{"id":"a","n":2}')).toBe(false);
     expect(sameExceptUpdatedAt('not json', 'not json either')).toBe(false);
+  });
+});
+
+describe('generatedElsewhere', () => {
+  const at = '2026-10-29T00:00:00.000Z';
+  const here = { id: 'ic:c1:2026-10-25', created_at: at, updated_at: at, deleted_at: null };
+  const cloud = { id: here.id, deleted_at: null };
+
+  it('keeps what was corrected or deleted elsewhere over one only added here', () => {
+    expect(generatedElsewhere(cloud, here)).toBe(true);
+    expect(generatedElsewhere({ ...cloud, deleted_at: at }, here)).toBe(true);
+  });
+
+  it('sends one edited here too, unless it was deleted elsewhere', () => {
+    const edited = { ...here, updated_at: '2026-10-30T00:00:00.000Z' };
+    expect(generatedElsewhere(cloud, edited)).toBe(false);
+    expect(generatedElsewhere({ ...cloud, deleted_at: at }, edited)).toBe(true);
+    expect(generatedElsewhere(cloud, { ...here, deleted_at: at })).toBe(false);
+  });
+
+  it('is about contributions alone', () => {
+    expect(generatedElsewhere({ id: 'r1', deleted_at: at }, { ...here, id: 'r1' })).toBe(false);
   });
 });

@@ -127,6 +127,7 @@ const reserved = new Set([
   'album_group_id',
   'album_member_id',
   'settlement_id',
+  'repeat_id',
 ]);
 const operations = ['create', 'update', 'delete', 'restore'];
 // Keep the values advertised to clients and accepted on writes together.
