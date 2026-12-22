@@ -11,7 +11,7 @@ import {
   monthKeyFromDateLocal,
   monthKeyFromIsoLocal,
 } from '~/utils/formatters';
-import { dateOfStoredDate } from '~/utils/transactionDate';
+import { dateOfStoredDate, toStoredDate } from '~/utils/transactionDate';
 
 /** The days one statement bills, both ends included: it closes on its own date (`end`). */
 export interface StatementPeriod {
@@ -295,7 +295,7 @@ type BilledTransaction = Pick<TransactionWithRelations, 'type' | 'date'> & {
   id?: string;
   accountId?: string | null;
   fromAccountId?: string | null;
-  splits?: readonly Pick<TransactionSplit, 'paidTransactionId'>[] | null;
+  splits?: readonly Pick<TransactionSplit, 'paidAt' | 'paidTransactionId'>[] | null;
 };
 
 /**
@@ -310,8 +310,8 @@ function billedDates(
 ): (transaction: BilledTransaction) => string {
   const bills = new Map<string, BilledTransaction>();
   for (const bill of transactions) {
-    for (const { paidTransactionId } of bill.splits ?? []) {
-      if (paidTransactionId) bills.set(paidTransactionId, bill);
+    for (const { paidAt, paidTransactionId } of bill.splits ?? []) {
+      if (paidAt && paidTransactionId) bills.set(paidTransactionId, bill);
     }
   }
   return (transaction) => {
@@ -329,10 +329,10 @@ export function bucketTransactionsByAccountPeriod(
   monthCycle: MonthCycleInput = 1,
 ): Map<string, TransactionWithRelations[]> {
   const map = new Map<string, TransactionWithRelations[]>();
-  const billedOn = billedDates(transactions);
+  const billedOn = statementDay != null ? billedDates(transactions) : null;
   transactions.forEach((transaction) => {
     const key =
-      statementDay != null
+      statementDay != null && billedOn
         ? statementPeriodKeyForTransactionDate(billedOn(transaction), statementDay)
         : financialMonthKeyForIso(transaction.date, monthCycle);
     const list = map.get(key);
@@ -444,7 +444,8 @@ export function computeCreditCycleSummary(
   let cycleDelta = 0;
   let previousCycleDelta = 0;
   txns.forEach((tx) => {
-    const date = billedOn(tx);
+    // An instant an older version stored is on the day it was here.
+    const date = toStoredDate(billedOn(tx));
     if (date < previousCycleStartIso) return;
     // Payments and refunds settle the statement payable first.
     if (isCreditPaymentTransaction(tx, account.id)) return;

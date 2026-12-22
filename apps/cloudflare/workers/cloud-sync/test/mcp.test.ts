@@ -3336,6 +3336,11 @@ test('an edit the app would undo from a shared trip is refused, and what is the 
     /album_category_icon/,
   );
   // The app only keeps an account where the user's money goes.
+  // Moving a share onto a bill of the trip is for the trip too.
+  await assert.rejects(
+    propose('transaction_splits', 'lunch-share', { transaction_id: 'dinner' }),
+    /transaction_id/,
+  );
   for (const [id, payback_account_id] of [
     ['me', 'bank'],
     ['payer', 'bank'],
@@ -3343,6 +3348,9 @@ test('an edit the app would undo from a shared trip is refused, and what is the 
     await assert.rejects(propose('transaction_splits', id, { payback_account_id }), /payback/);
   for (const [table, id, values] of [
     ['transaction_splits', 'unpaid', { payback_account_id: 'bank' }],
+    ['transaction_splits', 'me', { person_name: 'Myself' }],
+    ['album_transactions', 'in-trip', { sort_order: 2 }],
+    ['transactions', 'theirs', { details: 'Their treat' }],
     ['transaction_splits', 'part', { payback_account_id: 'bank' }],
     ['transactions', 'dinner', { account_id: 'bank' }],
     ['transactions', 'dinner:t:s1', { details: 'By transfer' }],
@@ -3350,6 +3358,13 @@ test('an edit the app would undo from a shared trip is refused, and what is the 
     ['transactions', 'lunch-paid', { date: '2026-12-09' }],
   ] as const)
     assert.equal((await propose(table, id, values)).status, 'pending', id);
+
+  // It joins the trip while the change waits for the user.
+  const { id } = await propose('transactions', 'lunch-paid', { date: '2026-12-09' });
+  f.cloud.exec(
+    "UPDATE sync_rows SET data=json_set(data,'$.album_group_id','bali') WHERE row_id='lunch'",
+  );
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'conflict');
 });
 
 test('a negative amount the phone holds can be corrected, and an error names its record', async (t) => {
@@ -3423,6 +3438,33 @@ test('a field that was never set is told as such when asked for', async (t) => {
       include_in_totals: 1,
     },
   });
+  // A filter finds it by what it reads as.
+  const found = async (where: object) =>
+    (await call('read_rows', { table: 'accounts', where })).rows.length;
+  assert.equal(await found({ include_in_totals: 1 }), 1);
+  assert.equal(await found({ include_in_totals: 0 }), 0);
+  assert.equal(await found({ credit_due_day: null }), 1);
+});
+
+test('a card is billed for the day it is where the user is', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T17:00:00Z') });
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'card', { ...own, type: 'credit', name: 'Card', credit_statement_day: 19 });
+  const spent = { ...own, type: 'expense', account_id: 'card', amount: 60, date: '2026-12-09' };
+  f.seed('transactions', 'dinner', spent);
+  const card = async (args = {}) => {
+    const { accounts } = await call('account_balances', args);
+    return accounts.find(({ id }: { id: string }) => id === 'card');
+  };
+  // 1 AM on December 19 in Kuala Lumpur, still the 18th in UTC.
+  const there = await card({ today: '2026-12-19' });
+  assert.deepEqual([there.last_statement_date, there.payable], ['2026-12-19', 60]);
+  const utc = await card();
+  assert.deepEqual([utc.last_statement_date, utc.payable], ['2026-11-19', 0]);
+  await assert.rejects(card({ today: '2026-12-25' }), /2026-12-18 in UTC/);
 });
 
 test('write_changes only names the confirmation its connection has', async (t) => {

@@ -610,6 +610,17 @@ describe('computeCreditCycleSummary', () => {
     ).toMatchObject({ payable: 80, outstanding: 30 });
   });
 
+  it('bills an instant an older version stored on its day here, as its period does', () => {
+    // Half past midnight on May 15, the day after the statement.
+    const date = new Date(2026, 4, 15, 0, 30).toISOString();
+    const late = makeCardTx({ date, amount: 30, accountId: CARD_ID });
+    expect(computeCreditCycleSummary(account, [late], 30, now)).toMatchObject({
+      outstanding: 30,
+      payable: 0,
+    });
+    expect([...bucketTransactionsByAccountPeriod([late], 14).keys()]).toEqual(['2026-06']);
+  });
+
   describe("a friend's payback into another account", () => {
     // RM90 charged on May 9; Aisha paid RM30 of it into the bank on May 16.
     const bill = makeCardTx({
@@ -617,7 +628,9 @@ describe('computeCreditCycleSummary', () => {
       date: '2026-05-09',
       amount: 60,
       accountId: CARD_ID,
-      splits: [{ paidTransactionId: 'payback' }] as TransactionWithRelations['splits'],
+      splits: [
+        { paidAt: '2026-05-16', paidTransactionId: 'payback' },
+      ] as TransactionWithRelations['splits'],
     });
     const payback = makeCardTx({
       id: 'payback',
@@ -636,6 +649,17 @@ describe('computeCreditCycleSummary', () => {
       });
       const periods = bucketTransactionsByAccountPeriod([bill, payback], 14);
       expect([...periods.keys()]).toEqual(['2026-05']);
+    });
+
+    it('does not follow a share that is unpaid again', () => {
+      const unpaid = {
+        ...bill,
+        splits: [{ paidAt: null, paidTransactionId: 'payback' }],
+      } as TransactionWithRelations;
+      expect(computeCreditCycleSummary(account, [unpaid, payback], 90, now)).toMatchObject({
+        outstanding: 30,
+        payable: 60,
+      });
     });
 
     it('leaves any other transfer out of the card on its own day', () => {

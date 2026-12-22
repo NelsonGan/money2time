@@ -1345,7 +1345,7 @@ export const topics: Topic[] = [
       "When a friend pays back their share of a bill charged to the card into another account, the share still counts in the statement of the bill's own date, as the bank charged it.",
       'A refund or cashback logged as income on the card lowers Balance Payable first, like a payment, then Outstanding Balance.',
       'View Transactions on a credit card is browsed by statement period; swipe to see other periods.',
-      'The Card bill due reminder in Settings > Preferences > Notifications arrives the day before a card bill is due.',
+      'The Card bill due reminder in Settings > Preferences > Notifications arrives 3 days and 1 day before a card bill is due, or on the days you pick for each card.',
       "A credit card's balance is what you owe, so it shows as a positive number and counts as Debt in Net Assets. Spending raises it and a payment lowers it. A minus sign means you paid in more than you owed, or the starting balance was typed as a negative number; edit the account and enter what you owe without a minus.",
       'Tap Pay on the expanded card to open Pay credit card. Pay from is the account the money leaves (a bank account, another card or savings), and Amount starts at the Balance Payable: lower it for a part payment. It is saved as a transfer, so it is not counted as spending again.',
       'Pay only records the payment in Money2Time. It does not move any money: pay the card the way you usually do, then record it here with Pay.',

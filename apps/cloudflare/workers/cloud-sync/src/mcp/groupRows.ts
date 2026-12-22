@@ -21,10 +21,18 @@ interface Kept {
 /** The bill whose payment has this id (`linkedIdFor` in the app's sync): undone, nothing else names it. */
 const billOfPayment = (id: string) => /^(.+):[tx]:/.exec(id)?.[1] ?? null;
 
-/** Whether the user's pick of an account for a share stays: the app clears it where no money of theirs goes. */
-const keepsAccount = (before: Row | null, after: Row | null, owed: boolean) =>
-  !before?.is_self &&
-  (before?.settlement_id != null || (!owed && after?.payback_account_id != null));
+/**
+ * Whether the app leaves the user's change to a share of a bill: the word their
+ * own share goes by, and where a friend's money goes, which it clears where
+ * none of theirs does.
+ */
+function keepsShare(field: string, before: Row | null, after: Row | null, owed: boolean) {
+  if (before?.is_self) return field === 'person_name' && after?.person_name != null;
+  return (
+    field === 'payback_account_id' &&
+    (before?.settlement_id != null || (!owed && after?.payback_account_id != null))
+  );
+}
 
 export async function refuseGroupEdits(
   db: GroupDb,
@@ -80,13 +88,17 @@ export async function refuseGroupEdits(
     });
   for (const change of changes) {
     const { table, op, before, after } = change;
+    // A row moved between entries answers to both. The app only puts the expense
+    // of a part paid in the trip, and shares no payment's entry.
     const entry = entriesOf(change)
       .map((id) => kept.get(id))
-      .find((found) => found !== undefined);
+      .find(
+        (found) =>
+          found !== undefined &&
+          !(table === 'transaction_splits' && found.payment) &&
+          !(table === 'album_transactions' && found.payment === 'transfer'),
+      );
     if (!entry) continue;
-    // The app only puts the expense of a part paid in the trip, and shares no payment's entry.
-    if (table === 'transaction_splits' && entry.payment) continue;
-    if (table === 'album_transactions' && entry.payment === 'transfer') continue;
     const changed = Object.keys({ ...before, ...after }).filter(
       (field) => (before?.[field] ?? null) !== (after?.[field] ?? null),
     );
@@ -100,9 +112,9 @@ export async function refuseGroupEdits(
                 (CATEGORY.includes(field) && before?.type === 'expense') ||
                 (ACCOUNTS.includes(field) && (entry.payment || entry.owed)),
             )
-          : changed.filter(
-              (field) => field !== 'payback_account_id' || !keepsAccount(before, after, entry.owed),
-            );
+          : table === 'album_transactions'
+            ? changed.filter((field) => field === 'album_id' || field === 'transaction_id')
+            : changed.filter((field) => !keepsShare(field, before, after, entry.owed));
     within(change, () =>
       check(
         lost.length === 0,

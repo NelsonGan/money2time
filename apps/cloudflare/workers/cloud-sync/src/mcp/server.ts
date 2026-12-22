@@ -318,6 +318,11 @@ const tools = [
         type: 'boolean',
         description: 'Also list archived accounts with no balance.',
       },
+      today: {
+        ...day,
+        description:
+          "The user's local date, YYYY-MM-DD. Give it when you know it: on a card's statement day it decides which statement its spending is on. Defaults to today in UTC.",
+      },
       ledgerId: ledger,
     },
     [],

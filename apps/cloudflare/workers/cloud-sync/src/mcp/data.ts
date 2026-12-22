@@ -94,8 +94,10 @@ export async function readRows(db: GroupDb, input: Input) {
         ': ' +
         Object.keys(fieldsOf(table)).join(', '),
     );
-    sql += ' AND json_extract(data,?) IS ?';
-    args.push('$.' + column, value);
+    // As it reads: a phone leaves out what was never set.
+    const fallback = fieldsOf(table)[column][2] ?? null;
+    sql += ' AND COALESCE(json_extract(data,?),?) IS ?';
+    args.push('$.' + column, fallback, value);
   }
   for (const [op, date] of [
     ['>=', fromDate],
@@ -439,7 +441,11 @@ function validateRow(table: Table, row: Row, before: Row | null) {
         'Select two different accounts',
       );
     } else {
-      check(row.account_id, 'Select an account');
+      // A bill someone else paid is on no account until the user pays their share.
+      check(
+        row.account_id || (before && before.account_id == null && before.type === row.type),
+        'Select an account',
+      );
       check(
         row.from_account_id == null && row.to_account_id == null && row.to_amount == null,
         'Clear transfer fields for non-transfers',
@@ -941,6 +947,13 @@ export async function apply(db: GroupDb, { changes, dependencies }: Plan) {
   // Its history can have changed on a phone since this was proposed.
   const { short, unchanged } = await investmentHistory(db, changes);
   if (short) return false;
+  // Nor may its bill have joined a shared trip, or been paid there, since.
+  try {
+    await refuseGroupEdits(db, changes, (_, run) => run());
+  } catch (error) {
+    if (error instanceof InputError) return false;
+    throw error;
+  }
   const now = Date.now(),
     stamp = new Date(now).toISOString();
   // Nor may it change between that check and this write.

@@ -29,6 +29,7 @@ export async function paybackBills(db: GroupDb, book: Book): Promise<Bills> {
           json_extract(data,'$.transaction_id') AS bill
         FROM sync_rows WHERE table_name='transaction_splits'
           AND json_extract(data,'$.deleted_at') IS NULL
+          AND json_extract(data,'$.paid_at') IS NOT NULL
           AND json_extract(data,'$.paid_transaction_id') IS NOT NULL`,
       args: [],
     },
@@ -45,7 +46,7 @@ export function cardBill(book: Book, account: Account, balance: number, bills: B
   const statementDay = Number(account.raw.credit_statement_day) || 0;
   if (!statementDay) return { last_statement_date: null, payable: 0, outstanding: balance };
   const statement = latestStatement(statementDay, book.today);
-  if (balance < 0) return { last_statement_date: statement, payable: 0, outstanding: balance };
+  if (balance <= 0) return { last_statement_date: statement, payable: 0, outstanding: balance };
   let spent = 0;
   for (const tx of book.txs) {
     // Money paid in settles the statement first, so only what was spent counts.
