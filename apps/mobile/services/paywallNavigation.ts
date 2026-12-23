@@ -1,6 +1,8 @@
 export interface OpenPaywallRequest {
   source: string;
   flashMessage?: string;
+  /** Open the Lifetime sale instead of the ordinary paywall. */
+  lifetimeSale?: boolean;
 }
 
 type Listener = (request: OpenPaywallRequest) => void;
@@ -14,6 +16,12 @@ const listeners = new Set<Listener>();
  */
 export function requestOpenPaywall(source: string, flashMessage?: string): boolean {
   listeners.forEach((listener) => listener({ source, flashMessage }));
+  return listeners.size > 0;
+}
+
+/** Ask the navigator to open the Lifetime sale (`LifetimeSaleScreen`). */
+export function requestOpenLifetimeSale(source: string): boolean {
+  listeners.forEach((listener) => listener({ source, lifetimeSale: true }));
   return listeners.size > 0;
 }
 

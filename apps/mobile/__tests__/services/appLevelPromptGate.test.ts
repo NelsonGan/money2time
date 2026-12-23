@@ -24,6 +24,7 @@ import {
   reportOverlayClosed,
   reportOverlayOpen,
   resetOverlayPresence,
+  subscribeOverlayClosed,
   withReportedOverlay,
 } from '~/services/overlayPresence';
 
@@ -61,6 +62,22 @@ describe('overlayPresence', () => {
     reportOverlayOpen(sheet);
     jest.advanceTimersByTime(OVERLAY_CLOSE_SETTLE_MS * 2);
     expect(isAnyOverlayOpen()).toBe(true);
+  });
+
+  it('tells a waiting prompt once the overlay no longer counts', () => {
+    const seen: boolean[] = [];
+    const stop = subscribeOverlayClosed(() => seen.push(isAnyOverlayOpen()));
+    const sheet = Symbol('sheet');
+    reportOverlayOpen(sheet);
+    reportOverlayClosed(sheet);
+    expect(seen).toEqual([]);
+    jest.advanceTimersByTime(OVERLAY_CLOSE_SETTLE_MS);
+    expect(seen).toEqual([false]);
+    stop();
+    reportOverlayOpen(sheet);
+    reportOverlayClosed(sheet);
+    jest.advanceTimersByTime(OVERLAY_CLOSE_SETTLE_MS);
+    expect(seen).toEqual([false]);
   });
 
   it('counts each overlay on its own', () => {

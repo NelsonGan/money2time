@@ -554,6 +554,19 @@ export function formatWeekdayMonthDay(date: Date, locale?: string): string {
   return formatter.format(date);
 }
 
+const monthDayLongFormatterByLocale = new Map<string, Intl.DateTimeFormat>();
+
+/** Day and full month without the year, e.g. "January 3". Used for a deadline a few days away. */
+export function formatMonthDayLong(date: Date, locale?: string): string {
+  const resolvedLocale = resolveLocale(locale);
+  let formatter = monthDayLongFormatterByLocale.get(resolvedLocale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(resolvedLocale, { month: 'long', day: 'numeric' });
+    monthDayLongFormatterByLocale.set(resolvedLocale, formatter);
+  }
+  return formatter.format(date);
+}
+
 /** Absolute day/month/year, e.g. "9 Jun 2026". Used on shareable receipts. */
 export function formatShortDate(dateString: string, locale?: string): string {
   return getShortDateFormatter(resolveLocale(locale)).format(displayDateOf(dateString));

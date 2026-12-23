@@ -60,6 +60,11 @@ import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitche
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import { ReimbursementTileBadge } from '~/features/reimbursements/components/ReimbursementTileBadge';
+import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
+import {
+  LIFETIME_SALE_SETTINGS_SOURCE,
+  lifetimeSaleLastDay,
+} from '~/features/settings/lib/lifetimeSale';
 import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import { DisplayModeToggle } from '~/features/transactions/components';
 import { SettleUpTileBadge } from '~/features/transactions/components/SettleUpTileBadge';
@@ -73,11 +78,13 @@ import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
 import { isLiveActivityAvailable } from '~/services/liveActivity';
 import { useOtaStatus } from '~/services/otaStatus';
+import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 import { openStoreReviewManually } from '~/services/reviewPrompt';
 import { deleteProfileAvatar, getProfileAvatarUri, saveProfileAvatar } from '~/services/userAssets';
 import { cn } from '~/utils';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
+import { formatMonthDayLong } from '~/utils/formatters';
 
 const DISCORD_BRAND_COLOR = '#5865F2';
 
@@ -174,6 +181,7 @@ export function SettingsScreen({
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
   const { isPro, setDevProOverride } = usePro();
+  const { active: lifetimeSaleActive } = useLifetimeSale();
   const [ledgerSheetVisible, setLedgerSheetVisible] = useState(false);
   // Read when the switcher opens, not on every render, and kept while it
   // fades out so its rows do not flash to zero.
@@ -470,7 +478,8 @@ export function SettingsScreen({
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  onOpenProPaywall('settings_banner');
+                  if (lifetimeSaleActive) requestOpenLifetimeSale(LIFETIME_SALE_SETTINGS_SOURCE);
+                  else onOpenProPaywall('settings_banner');
                 }}
                 className="mt-3 flex-row items-center gap-3 rounded-3xl px-4 py-4 active:scale-[0.98] active:opacity-95"
                 style={[
@@ -492,10 +501,14 @@ export function SettingsScreen({
                     className="text-[15px]"
                     style={{ color: '#fff', fontFamily: FONT.extrabold, fontWeight: '800' }}
                   >
-                    {I18n.t('pro.upgrade')}
+                    {I18n.t(lifetimeSaleActive ? 'pro.lifetime_sale_title' : 'pro.upgrade')}
                   </Text>
                   <Text className="text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
-                    {I18n.t('pro.upgrade_subtitle')}
+                    {lifetimeSaleActive
+                      ? I18n.t('pro.lifetime_sale_ends', {
+                          date: formatMonthDayLong(lifetimeSaleLastDay()),
+                        })
+                      : I18n.t('pro.upgrade_subtitle')}
                   </Text>
                 </View>
               </Pressable>
