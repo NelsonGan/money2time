@@ -1,5 +1,5 @@
 import { Check, Lock } from 'lucide-react-native';
-import React from 'react';
+import React, { startTransition, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
@@ -18,6 +18,10 @@ const COLUMNS = 2;
 const GAP = 12;
 const TILE_PADDING = 10;
 const TILE_BORDER = 2;
+/** The page is about in place by then. */
+const SLIDE_MS = 320;
+/** Leaves room for a few frames between two designs. */
+const NEXT_PRINT_MS = 50;
 
 const NAME_KEYS: Record<RecurringCalendarDesign, string> = {
   spiral: 'recurring.design_spiral',
@@ -47,6 +51,17 @@ export function CalendarDesignPicker({
   onChange: (design: RecurringCalendarDesign) => void;
 }) {
   const colors = useThemeColors();
+  // Six whole calendars would hold up the page as it slides in, so it arrives
+  // with their paper blank and they are printed on it one at a time.
+  const [printed, setPrinted] = useState(0);
+  useEffect(() => {
+    if (printed >= RECURRING_CALENDAR_DESIGNS.length) return undefined;
+    const timer = setTimeout(
+      () => startTransition(() => setPrinted(printed + 1)),
+      printed === 0 ? SLIDE_MS : NEXT_PRINT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [printed]);
   const tileWidth = Math.floor((width - GAP * (COLUMNS - 1)) / COLUMNS);
   return (
     <View
@@ -55,7 +70,7 @@ export function CalendarDesignPicker({
       className="flex-row flex-wrap"
       style={{ gap: GAP }}
     >
-      {RECURRING_CALENDAR_DESIGNS.map((design) => {
+      {RECURRING_CALENDAR_DESIGNS.map((design, index) => {
         const selected = design === value;
         const locked = !isPro && !isFreeCalendarDesign(design);
         const name = I18n.t(NAME_KEYS[design]);
@@ -77,6 +92,7 @@ export function CalendarDesignPicker({
               design={design}
               width={tileWidth - (TILE_PADDING + TILE_BORDER) * 2}
               weekStartsOn={weekStartsOn}
+              isPrinted={index < printed}
             />
             <View className="flex-row items-center justify-between gap-2 px-0.5">
               <Text

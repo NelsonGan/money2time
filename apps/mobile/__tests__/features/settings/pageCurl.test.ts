@@ -1,4 +1,8 @@
-import { curlPose, sheetFoot } from '~/features/settings/components/recurringCalendar/pageCurl';
+import {
+  curlBands,
+  curlPose,
+  sheetFoot,
+} from '~/features/settings/components/recurringCalendar/pageCurl';
 
 const HEIGHT = 315;
 const HEADROOM = 124;
@@ -42,5 +46,47 @@ describe('curlPose', () => {
       expect(Math.abs(after.roll - before.roll)).toBeLessThan(3);
       expect(Math.abs(after.fold - before.fold)).toBeLessThan(0.08);
     });
+  });
+});
+
+describe('curlBands', () => {
+  const WIDTH = 362;
+  const BLEED = 20;
+  const bandsAt = (step: number) =>
+    curlBands(curlPose(step, HEIGHT, HEADROOM), WIDTH, HEIGHT, BLEED);
+
+  it('always holds the foot of the sheet, where the page under it begins to show', () => {
+    steps.forEach((step) => {
+      const foot = sheetFoot(curlPose(step, HEIGHT, HEADROOM), HEIGHT);
+      expect(bandsAt(step).front.top).toBeLessThan(0);
+      expect(bandsAt(step).front.bottom).toBeGreaterThanOrEqual(foot);
+    });
+  });
+
+  it('has no back to draw until the sheet has rolled over', () => {
+    const { back } = bandsAt(0.07);
+    expect(back.top).toBeGreaterThan(back.bottom);
+  });
+
+  it('holds all of the back that stands over the binding', () => {
+    steps.slice(30, 95).forEach((step) => {
+      const { curl, roll, fold } = curlPose(step, HEIGHT, HEADROOM);
+      const freeEdge = 2 * curl + Math.PI * roll - HEIGHT;
+      if (freeEdge < 0) expect(bandsAt(step).back.top).toBeLessThanOrEqual(freeEdge * fold);
+    });
+  });
+
+  it('runs the shader on less than half of the canvas over a turn', () => {
+    const canvas = HEADROOM + HEIGHT;
+    const drawn = steps.map((step) => {
+      const { front, back } = bandsAt(step);
+      return [front, back].reduce(
+        (sum, { top, bottom }) =>
+          sum + Math.max(0, Math.min(bottom, HEIGHT) - Math.max(top, -HEADROOM)),
+        0,
+      );
+    });
+    const share = drawn.reduce((sum, height) => sum + height, 0) / (canvas * 2 * steps.length);
+    expect(share).toBeLessThan(0.5);
   });
 });

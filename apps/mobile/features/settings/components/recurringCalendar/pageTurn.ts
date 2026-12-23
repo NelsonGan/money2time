@@ -19,13 +19,23 @@ export interface PageTurn {
   /** The page `image` is a picture of; null while nothing turns. */
   imageOf: SharedValue<number | null>;
   image: SharedValue<SkImage>;
-  /** 0 to 1 once, when the calendar first appears. */
-  arrival: SharedValue<number>;
-  /** The rule whose row is under a finger: its stickers rise. */
-  touched: SharedValue<string | null>;
   pageHeight: number;
   headroom: number;
 }
 
+/**
+ * What the stickers of one page follow. A value of its own for every page, as
+ * each change here restyles every sticker that reads it: on the pages a turn
+ * does not uncover, `uncovered` stays the same and they are left alone.
+ */
+export interface PageMotion {
+  /** 0 to 1 once, when the calendar first appears. */
+  arrival: SharedValue<number>;
+  /** How far up the page a turning sheet has uncovered it, in points from its top. */
+  uncovered: SharedValue<number>;
+  /** The rule whose row is under a finger: its stickers rise. */
+  touched: SharedValue<string | null>;
+}
+
 /** Null on a calendar that does not turn. */
-export const PageTurnContext = createContext<PageTurn | null>(null);
+export const PageMotionContext = createContext<PageMotion | null>(null);

@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react-native';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '~/components/ui';
@@ -9,7 +9,6 @@ import type {
   RecurringMonth,
 } from '~/features/settings/lib/recurringMonth';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 import { dateFormat } from '~/utils/dateFormat';
 import { dateFromDayKeyLocal } from '~/utils/formatters';
@@ -51,7 +50,8 @@ export interface CalendarPageProps {
   paper: CalendarPaper;
   links: PageLinks;
   artFor: (charge: RecurringCharge) => ChargeArt;
-  onSelectDay: (dayKey: string | null) => void;
+  /** A day with charges was pressed. Null on a preview, which only shows them. */
+  onPressDay: ((dayKey: string) => void) | null;
 }
 
 /** "December" and " 2026" apart, in the order the language writes them. */
@@ -62,9 +62,9 @@ function monthTitle(monthKey: string): { text: string; isYear: boolean }[] {
     .map((part) => ({ text: part.value, isYear: part.type !== 'month' }));
 }
 
-function DayCell({
+/** Drawn again only when something about its own day changes. */
+const DayCell = React.memo(function DayCellImpl({
   day,
-  offset,
   width,
   height,
   top,
@@ -76,7 +76,6 @@ function DayCell({
   onPress,
 }: {
   day: RecurringDay;
-  offset: number;
   width: number;
   height: number;
   top: number;
@@ -85,7 +84,7 @@ function DayCell({
   selected: boolean;
   paper: CalendarPaper;
   artFor: (charge: RecurringCharge) => ChargeArt;
-  onPress: (dayKey: string) => void;
+  onPress: CalendarPageProps['onPressDay'];
 }) {
   const colors = useThemeColors();
   const isSunday = dateFromDayKeyLocal(day.dayKey).getDay() === 0;
@@ -132,7 +131,6 @@ function DayCell({
         <DayStickers
           stuck={stuck}
           size={Math.min(STICKER_SIZE, height - 6)}
-          offset={offset}
           centerY={top + height / 2}
           order={order}
           raised={selected}
@@ -160,7 +158,7 @@ function DayCell({
       ) : null}
     </DayButton>
   );
-}
+});
 
 function GridPage({
   month,
@@ -172,7 +170,7 @@ function GridPage({
   paper,
   links,
   artFor,
-  onSelectDay,
+  onPressDay,
 }: CalendarPageProps) {
   const title = monthTitle(month.monthKey);
   const cellWidth = (width - SIDE * 2) / 7;
@@ -228,7 +226,6 @@ function GridPage({
             <DayCell
               key={day.dayKey}
               day={day}
-              offset={links.offset}
               width={cellWidth}
               height={weekHeight}
               top={HEADER_HEIGHT + weekIndex * weekHeight}
@@ -237,7 +234,7 @@ function GridPage({
               selected={day.dayKey === selectedDayKey}
               paper={paper}
               artFor={artFor}
-              onPress={onSelectDay}
+              onPress={onPressDay}
             />
           ))}
         </View>
@@ -248,16 +245,8 @@ function GridPage({
 
 /** One month of the calendar: every commitment stuck on the day it runs. */
 export const CalendarPage = React.memo(function CalendarPageImpl(props: CalendarPageProps) {
-  const { onSelectDay, selectedDayKey } = props;
-  const pressDay = useCallback(
-    (dayKey: string | null) => {
-      void triggerHaptic('selection');
-      onSelectDay(dayKey === selectedDayKey ? null : dayKey);
-    },
-    [onSelectDay, selectedDayKey],
-  );
   const Page = props.paper.design === 'kuda' ? KudaPage : GridPage;
-  return <Page {...props} onSelectDay={pressDay} />;
+  return <Page {...props} />;
 });
 
 const styles = StyleSheet.create({
