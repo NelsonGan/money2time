@@ -11,9 +11,10 @@ import type { PaywallPlanKind } from './paywallPresentation';
  * Which face of the paywall a visit saw. Only `plans` is a free user who can
  * convert; a subscriber gets the Lifetime upsell, and a Lifetime owner (or a
  * promo grant) the "you're all set" screen, so neither belongs in the
- * denominator of a free-to-paid conversion rate.
+ * denominator of a free-to-paid conversion rate. `lifetime_sale` is the sale's
+ * own screen (`LifetimeSaleScreen`).
  */
-export type PaywallVariant = 'plans' | 'lifetime_upgrade' | 'already_pro';
+export type PaywallVariant = 'plans' | 'lifetime_upgrade' | 'already_pro' | 'lifetime_sale';
 
 export function resolvePaywallVariant(
   isPro: boolean,
