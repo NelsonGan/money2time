@@ -44,7 +44,7 @@ jest.mock('~/lib/repositories/paymentAlertCapturesRepository', () => ({
   },
 }));
 jest.mock('~/lib/repositories/transactionsRepository', () => ({
-  transactionsRepository: { getById: jest.fn() },
+  transactionsRepository: { getById: jest.fn(), getStored: jest.fn() },
 }));
 
 type Row = Record<string, unknown> & { id: string };
@@ -106,17 +106,21 @@ function tap(id: string, minute: number, overrides: Partial<AutoLogPendingEntry>
     date: entry.createdAt,
     accountId: entry.accountId ?? 'amex',
     note: entry.merchant,
+    categoryId: entry.categoryId,
   } as CreateTransactionInput;
-  const check = checkApplePayTap(entry, input, { skipDuplicates, accounts });
+  const check = checkApplePayTap(entry, input, {
+    skipDuplicates,
+    accounts,
+    history: [...history.values()],
+  });
   if (check.action === 'skip') {
     recordApplePayTap(entry, input, {
       status: 'duplicate',
       transactionId: check.transactionId,
       duplicateOf: check.twinCaptureId,
+      loggedAccountId: check.loggedAccountId,
     });
-    if (check.moveToAccountId) {
-      transactions.get(check.transactionId!)!.accountId = check.moveToAccountId;
-    }
+    if (check.edit) Object.assign(transactions.get(check.transactionId!)!, check.edit);
   } else {
     recordApplePayTap(entry, input, { status: 'logged', transactionId: save(input) });
   }
@@ -176,6 +180,9 @@ beforeEach(() => {
   jest
     .mocked(transactionsRepository.getById)
     .mockImplementation((id) => (transactions.get(id) ?? null) as never);
+  jest
+    .mocked(transactionsRepository.getStored)
+    .mockImplementation((id) => (transactions.get(id) ?? null) as never);
   jest.mocked(readNotificationScanHistory).mockImplementation(async () => [...history.values()]);
   jest
     .mocked(recordNotificationScan)
@@ -197,18 +204,40 @@ describe('a card purchase the bank also notifies about', () => {
   it("logs once when the notification is handled first, and moves it to the card's account", async () => {
     notify('alert', 1);
     await review('alert');
-    expect(tap('1', 0)).toMatchObject({ action: 'skip', moveToAccountId: 'amex' });
+    expect(tap('1', 0)).toMatchObject({ action: 'skip', edit: { accountId: 'amex' } });
     expect([...transactions.values()]).toMatchObject([{ accountId: 'amex' }]);
     // The bank's second alert for it is still recognized after the move.
     notify('again', 2);
     expect(await review('again')).toMatchObject({ expense: 0, duplicates: 1 });
+    // So is one that names no shop, still filed under the bank's account.
+    notify('unnamed', 3, 'RM22.00 charged to your card');
+    expect(await review('unnamed', '')).toMatchObject({ expense: 0, duplicates: 1 });
   });
 
   it('leaves the account of an entry the user confirmed or edited', async () => {
     notify('alert', 1);
     await review('alert');
-    transactions.get('tx1')!.updatedAt = at(40);
-    expect(tap('1', 0)).toMatchObject({ action: 'skip', moveToAccountId: null });
+    transactions.get('tx1')!.accountId = 'cash';
+    expect(tap('1', 0)).toMatchObject({ action: 'skip', edit: null });
+  });
+
+  it('moves an entry a location was added to, and takes the category picked for the card', async () => {
+    notify('alert', 1);
+    await review('alert');
+    Object.assign(transactions.get('tx1')!, { updatedAt: at(40), placeName: 'KLCC' });
+    tap('1', 0, { categoryId: 'client-meals' });
+    expect(transactions.get('tx1')).toMatchObject({
+      accountId: 'amex',
+      categoryId: 'client-meals',
+      placeName: 'KLCC',
+    });
+  });
+
+  it('logs once when the notification was logged in another ledger', async () => {
+    notify('alert', 1);
+    await review('alert');
+    jest.mocked(transactionsRepository.getById).mockReturnValue(null);
+    expect(tap('1', 0).action).toBe('skip');
   });
 
   it('keeps two purchases of one amount as two, in either order', async () => {
@@ -277,6 +306,8 @@ describe('settleNotificationsOfCardTaps', () => {
     tap('1', 0);
     notify('other', 1, 'RM22.00 at PETRONAS');
     notify('refund', 1, 'Refund of RM22.00 from MCDONALDS');
+    notify('zwrot', 1, 'Zwrot 22,00 MCDONALDS');
+    notify('iade', 1, 'MCDONALDS 22,00 iade edildi');
     expect(await settle()).toBe(0);
   });
 });

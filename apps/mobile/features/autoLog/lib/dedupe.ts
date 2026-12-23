@@ -43,11 +43,15 @@ function sameMoney(
 }
 
 function normalizedName(text: string | null): string {
-  return (text ?? '')
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+  return (
+    (text ?? '')
+      .normalize('NFKC')
+      .toLowerCase()
+      // "McDonald's" is one word, and vowel signs (Thai, Hindi) are part of theirs.
+      .replace(/['’‘`]/g, '')
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
+      .trim()
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -143,6 +147,8 @@ export interface CardPaymentRef {
   amount: number | null;
   currency: string | null;
   accountId: string | null;
+  /** The account the matched report was first logged to, when that differs. */
+  otherAccountId?: string | null;
   /** The shop, or null when none was read. */
   merchant: string | null;
   /** Already matched to another report of the same purchase. */
@@ -167,23 +173,31 @@ function sameShop(a: string | null, b: string | null): boolean {
   return relatedMerchants(left, right) || (!!brandOf(a) && brandOf(a) === brandOf(b));
 }
 
+/** Scripts written without spaces, or that join endings to a name (Korean). */
+const UNSPACED_SCRIPT =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
+
 /** Whether a notification's text names the shop of a card tap. */
 function textNamesShop(text: string, merchant: string | null): boolean {
   const brand = brandOf(merchant);
-  return !!brand && ` ${normalizedName(text)} `.includes(` ${brand} `);
+  if (!brand) return false;
+  const words = normalizedName(text);
+  return UNSPACED_SCRIPT.test(brand) ? words.includes(brand) : ` ${words} `.includes(` ${brand} `);
 }
 
 /**
  * The other report of the purchase `incoming` describes, if any: the same
  * amount, minutes apart, and the same shop (whichever account each one uses)
- * or the same account. One already matched is offered only with `reuseTaken`:
- * a bank may send two notifications for one tap, but two taps are two payments.
+ * or the same account. A bank may send two notifications for one tap, so a
+ * notification can match a tap already matched; two taps are two payments. A
+ * skipped notification can be undone and a skipped tap cannot, so only a
+ * notification matches on account and amount when the shops read differently.
  * `text` is a notification no shop was read from: it must name the other's.
  */
 export function findCardPaymentMatch<T extends CardPaymentRef>(
   incoming: CardPaymentRef,
   candidates: readonly T[],
-  { reuseTaken, text }: { reuseTaken: boolean; text?: string },
+  { incomingIs, text }: { incomingIs: 'tap' | 'notification'; text?: string },
 ): T | null {
   const at = timeOf(incoming.capturedAt);
   let best: { ref: T; rank: number; gap: number } | null = null;
@@ -191,7 +205,9 @@ export function findCardPaymentMatch<T extends CardPaymentRef>(
     if (ref.captureId === incoming.captureId || !sameMoney(ref, incoming)) continue;
     const gap = Math.abs(timeOf(ref.capturedAt) - at);
     if (gap > CARD_PAYMENT_WINDOW) continue;
-    const sameAccount = !!ref.accountId && ref.accountId === incoming.accountId;
+    const sameAccount =
+      !!incoming.accountId &&
+      (ref.accountId === incoming.accountId || ref.otherAccountId === incoming.accountId);
     const unnamed = !normalizedName(ref.merchant) || !normalizedName(incoming.merchant);
     const shopMatches =
       text === undefined
@@ -200,10 +216,11 @@ export function findCardPaymentMatch<T extends CardPaymentRef>(
     let rank: number;
     if (shopMatches) rank = 0;
     else if (sameAccount && unnamed) rank = 1;
-    else if (sameAccount && gap <= CARD_PAYMENT_CLOSE_WINDOW) rank = 2;
+    else if (incomingIs === 'notification' && sameAccount && gap <= CARD_PAYMENT_CLOSE_WINDOW)
+      rank = 2;
     else continue;
     if (ref.taken) {
-      if (!reuseTaken || rank === 2) continue;
+      if (incomingIs === 'tap' || rank === 2) continue;
       rank += 3;
     }
     if (!best || rank < best.rank || (rank === best.rank && gap < best.gap)) {

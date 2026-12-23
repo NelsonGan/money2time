@@ -406,9 +406,17 @@ function cardTapsNear(capturedAt: string) {
   );
 }
 
-/** Money coming back from the shop: the same name and amount, but not the payment. */
-const REFUND_WORDS =
-  /refund|revers|\bvoid|cancel|cashback|bayaran balik|pengembalian|reembolso|rembours|erstatt|rimbors|возврат|退款|退回|返金|환불|คืนเงิน|hoàn tiền/iu;
+/** Money coming back from the shop, in the app's languages: not the payment itself. */
+const REFUND_WORDS = new RegExp(
+  [
+    'refund|revers|\\bvoid|cancel|cashback|dikembalikan|bayaran balik|pulangan|pengembalian|ibinalik|isinauli',
+    'reembols|devolu|devuelt|reintegr|estorn|rembours|annul|rimbors|storn|erstatt|rückzahl|gutschrift',
+    'terugbetal|terugboek|teruggave|återbetal|tilbagebetal|tilbakebetal|refusjon|zwrot|\\biade',
+    'возврат|возвращ|отмен|повернен|скасован|退款|退回|退货|退貨|撤销|撤銷|返金|払戻|払い戻し|取消|キャンセル',
+    '환불|취소|คืนเงิน|hoàn tiền|hoàn trả|रिफंड|रिफ़ंड|वापस',
+  ].join('|'),
+  'iu',
+);
 
 /**
  * Settle notifications waiting in To review for a payment a card tap already
@@ -450,7 +458,7 @@ export function settleNotificationsOfCardTaps(
             merchant: null,
           },
           taps,
-          { reuseTaken: true, text: entry.text },
+          { incomingIs: 'notification', text: entry.text },
         );
         if (!tap) continue;
         paymentAlertCapturesRepository.update(entry.id, {
@@ -719,7 +727,7 @@ export function applyNotificationAiResults(
                 merchant: note === (stored.sourceLabel ?? entry.sourceLabel) ? null : note,
               },
               cardTapsNear(entry.capturedAt),
-              { reuseTaken: true },
+              { incomingIs: 'notification' },
             )
           : null;
       const twin = !skipsDuplicates

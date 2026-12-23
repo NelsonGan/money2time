@@ -15,6 +15,7 @@ import {
   transactionsRepository,
 } from '~/lib/repositories/transactionsRepository';
 import { reportError } from '~/services/errorReporting';
+import type { NotificationScanHistoryEntry } from '~/services/notificationScanHistory';
 import type {
   Account,
   PaymentAlertCapture,
@@ -39,8 +40,10 @@ export type ApplePayTapCheck =
       action: 'skip';
       twinCaptureId: string;
       transactionId: string | null;
-      /** The card's own account, for an entry auto-review filed under the bank's. */
-      moveToAccountId: string | null;
+      /** The account the notification was logged to. */
+      loggedAccountId: string | null;
+      /** The card's account and picked category, for an entry auto-review logged. */
+      edit: Partial<CreateTransactionInput> | null;
     };
 
 export function applePayCaptureId(entryId: string): string {
@@ -85,7 +88,7 @@ function loggedNotificationPayments(captures: readonly PaymentAlertCapture[]) {
     if (capture.channel === 'apple_pay' || capture.status !== 'logged' || !capture.transactionId) {
       return [];
     }
-    const saved = transactionsRepository.getById(capture.transactionId);
+    const saved = transactionsRepository.getStored(capture.transactionId);
     if (saved?.type !== 'expense') return [];
     return [
       {
@@ -118,6 +121,7 @@ export function cardTapPayments(captures: readonly PaymentAlertCapture[]): CardP
             amount: capture.resolution?.parse.amount ?? null,
             currency: capture.resolution?.currency ?? null,
             accountId: capture.resolution?.accountId ?? null,
+            otherAccountId: capture.resolution?.candidateAccountIds[0] ?? null,
             merchant: capture.resolution?.parse.counterparty ?? null,
             taken: capture.status === 'duplicate' || matched.has(capture.id),
           },
@@ -130,7 +134,11 @@ export function cardTapPayments(captures: readonly PaymentAlertCapture[]): CardP
 export function checkApplePayTap(
   entry: AutoLogPendingEntry,
   input: CreateTransactionInput,
-  options: { skipDuplicates: boolean; accounts: readonly Account[] },
+  options: {
+    skipDuplicates: boolean;
+    accounts: readonly Account[];
+    history: readonly NotificationScanHistoryEntry[];
+  },
 ): ApplePayTapCheck {
   try {
     const id = applePayCaptureId(entry.id);
@@ -140,7 +148,8 @@ export function checkApplePayTap(
         action: 'skip',
         twinCaptureId: stored.id,
         transactionId: stored.transactionId,
-        moveToAccountId: null,
+        loggedAccountId: null,
+        edit: null,
       };
     }
     if (!options.skipDuplicates) return { action: 'log' };
@@ -156,29 +165,45 @@ export function checkApplePayTap(
         merchant: entry.merchant?.trim() || null,
       },
       loggedNotificationPayments(paymentAlertCapturesRepository.listSince(since)),
-      { reuseTaken: false },
+      { incomingIs: 'tap' },
     );
     if (!twin) return { action: 'log' };
-    // The tap names the card; the notification only its app's account. One the
-    // user confirmed or edited keeps the account they left it with.
+    // The tap knows the card, and any category picked for it; auto-review only
+    // had the bank app's account and a guess. What the user confirmed or has
+    // changed since stays theirs.
     const { capture, saved } = twin;
+    const reviewed = options.history.find((row) => row.id === capture.id && row.ai?.applied);
     const currencyOf = (accountId: string | null | undefined) =>
       options.accounts.find((account) => account.id === accountId)?.currency;
-    const untouched =
-      capture.reason === 'auto' &&
-      Date.parse(saved.updatedAt) - Date.parse(saved.createdAt) <= 2000;
-    const moves =
-      untouched &&
-      !!entry.accountId &&
+    const edit: Partial<CreateTransactionInput> = {};
+    if (
+      reviewed &&
+      entry.accountId &&
       entry.accountId === input.accountId &&
       entry.accountId !== saved.accountId &&
+      reviewed.accountId === saved.accountId &&
       !!currencyOf(entry.accountId) &&
-      currencyOf(entry.accountId) === currencyOf(saved.accountId);
+      currencyOf(entry.accountId) === currencyOf(saved.accountId)
+    ) {
+      edit.accountId = entry.accountId;
+    }
+    if (
+      reviewed &&
+      entry.categoryId &&
+      entry.categoryId === input.categoryId &&
+      entry.categoryId !== saved.categoryId &&
+      (reviewed.categoryId ?? null) === saved.categoryId &&
+      // Only in the ledger the card's account and category belong to.
+      !!currencyOf(saved.accountId)
+    ) {
+      edit.categoryId = entry.categoryId;
+    }
     return {
       action: 'skip',
       twinCaptureId: capture.id,
       transactionId: saved.id,
-      moveToAccountId: moves ? entry.accountId : null,
+      loggedAccountId: saved.accountId,
+      edit: Object.keys(edit).length > 0 ? edit : null,
     };
   } catch (error) {
     reportError(error, { scope: 'apple_pay_dedupe' });
@@ -192,7 +217,13 @@ export function recordApplePayTap(
   input: CreateTransactionInput,
   outcome:
     | { status: 'logged'; transactionId: string }
-    | { status: 'duplicate'; transactionId: string | null; duplicateOf: string },
+    | {
+        status: 'duplicate';
+        transactionId: string | null;
+        duplicateOf: string;
+        /** Where the notification had logged it: its next copy still says so. */
+        loggedAccountId: string | null;
+      },
 ): void {
   const id = applePayCaptureId(entry.id);
   const merchant = entry.merchant?.trim() || null;
@@ -203,7 +234,8 @@ export function recordApplePayTap(
     certainty: entry.accountId ? 'certain' : 'guess',
     bindingReason: entry.accountId ? 'preset' : 'default',
     identifier: null,
-    candidateAccountIds: [],
+    candidateAccountIds:
+      outcome.status === 'duplicate' && outcome.loggedAccountId ? [outcome.loggedAccountId] : [],
     categoryId: input.categoryId ?? null,
     categoryOrigin: entry.categoryId ? 'preset' : null,
     draftType: 'expense',

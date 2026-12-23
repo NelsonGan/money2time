@@ -300,6 +300,7 @@ import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigatio
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
+import { readNotificationScanHistory } from '~/services/notificationScanHistory';
 import { startOtaUpdates } from '~/services/otaUpdates';
 import { requestPaymentAlertDrain } from '~/services/paymentAlertsBridge';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
@@ -1997,20 +1998,21 @@ function AutoLogSync() {
         }
 
         // A bank alert for the same purchase may have been logged already.
+        const history = await readNotificationScanHistory(current.settings.appUserId);
         const tapCheck = checkApplePayTap(entry, input, {
           skipDuplicates: current.paymentAlertPrefs.aiReview.skipDuplicates,
           accounts: current.accounts,
+          history,
         });
         if (tapCheck.action === 'skip') {
           recordApplePayTap(entry, input, {
             status: 'duplicate',
             transactionId: tapCheck.transactionId,
             duplicateOf: tapCheck.twinCaptureId,
+            loggedAccountId: tapCheck.loggedAccountId,
           });
-          if (tapCheck.moveToAccountId && tapCheck.transactionId) {
-            current.updateTransaction(tapCheck.transactionId, {
-              accountId: tapCheck.moveToAccountId,
-            });
+          if (tapCheck.edit && tapCheck.transactionId) {
+            current.updateTransaction(tapCheck.transactionId, tapCheck.edit);
           }
           consumed.push(entry.id);
           continue;
