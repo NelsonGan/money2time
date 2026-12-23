@@ -928,7 +928,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open Display",
-        "Settings, then Display. The two day settings are under REGION."
+        "Settings, then Display. The two day settings are under LANGUAGE & REGION."
       ],
       [
         "Open First day of month",

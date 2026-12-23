@@ -25,34 +25,32 @@ export function ProfileAccountRow({ onOpenAccount }: { onOpenAccount: () => void
   const signedOut = status === 'signedOut';
 
   return (
-    <View className="border-t border-border/40">
-      <SettingsRow
-        leading={
-          <View className="w-5 items-center">
-            <CircleUserRound size={17} color={colors.textMuted} />
-          </View>
-        }
-        label={I18n.t('settings.account_title')}
-        accessibilityValue={signedOut ? I18n.t('settings.account_sign_in') : user?.email}
-        onPress={onOpenAccount}
-      >
-        {signedOut ? (
-          <Text variant="body" style={{ color: colors.primary, fontFamily: FONT.semibold }}>
-            {I18n.t('settings.account_sign_in')}
-          </Text>
-        ) : user?.email ? (
-          <Text
-            {...REPLAY_PRIVATE}
-            variant="body"
-            tone="muted"
-            numberOfLines={1}
-            ellipsizeMode="middle"
-            className="max-w-[65%]"
-          >
-            {user.email}
-          </Text>
-        ) : null}
-      </SettingsRow>
-    </View>
+    <SettingsRow
+      leading={
+        <View className="w-5 items-center">
+          <CircleUserRound size={17} color={colors.textMuted} />
+        </View>
+      }
+      label={I18n.t('settings.account_title')}
+      accessibilityValue={signedOut ? I18n.t('settings.account_sign_in') : user?.email}
+      onPress={onOpenAccount}
+    >
+      {signedOut ? (
+        <Text variant="body" style={{ color: colors.primary, fontFamily: FONT.semibold }}>
+          {I18n.t('settings.account_sign_in')}
+        </Text>
+      ) : user?.email ? (
+        <Text
+          {...REPLAY_PRIVATE}
+          variant="body"
+          tone="muted"
+          numberOfLines={1}
+          ellipsizeMode="middle"
+          className="max-w-[65%]"
+        >
+          {user.email}
+        </Text>
+      ) : null}
+    </SettingsRow>
   );
 }

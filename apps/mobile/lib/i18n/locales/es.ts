@@ -241,7 +241,7 @@ const es = {
       },
       transactionTime: {
         title: 'Hora en las transacciones',
-        body: 'Activa Mostrar hora en transacciones en Ajustes › Pantalla para ver cuándo ocurrió cada movimiento. Los de hoy toman la hora en que los guardas, y en la hoja de fecha la pones o la cambias. Al arrastrar una fila para reordenar el día, conserva su hora.',
+        body: 'Activa Mostrar hora en Ajustes › Pantalla para ver cuándo ocurrió cada movimiento. Los de hoy toman la hora en que los guardas, y en la hoja de fecha la pones o la cambias. Al arrastrar una fila para reordenar el día, conserva su hora.',
       },
       receiptZoom: {
         title: 'Amplía los recibos',
@@ -391,7 +391,7 @@ const es = {
       },
       accountLabels: {
         title: 'Ve la cuenta de cada transacción',
-        body: 'Los nombres de las cuentas aparecen ahora en tu lista de transacciones para que veas de dónde vino o adónde fue el dinero. ¿Prefieres una vista más sencilla? Desactiva Mostrar cuenta en transacciones en Ajustes > Pantalla.',
+        body: 'Los nombres de las cuentas aparecen ahora en tu lista de transacciones para que veas de dónde vino o adónde fue el dinero. ¿Prefieres una vista más sencilla? Desactiva Mostrar cuenta en Ajustes > Pantalla.',
       },
       amountSearch: {
         title: 'Busca transacciones por importe',
@@ -1712,8 +1712,9 @@ const es = {
     display_currency_help:
       'La moneda de los totales en Cuentas e Inversiones. Tu moneda principal y tus registros no cambian.',
     display_section_appearance: 'Apariencia',
-    display_section_region: 'Región',
-    display_section_transactions: 'Inicio y transacciones',
+    display_section_region: 'Idioma y región',
+    display_section_home: 'Inicio',
+    display_section_transactions: 'Transacciones',
     display_section_general: 'General',
     search_placeholder: 'Buscar en ajustes',
     theme: 'Tema',
@@ -1736,13 +1737,13 @@ const es = {
     icon_style_flat_description: 'Iconos de línea sencillos',
     home_summary_left: 'Tarjeta de inicio izquierda',
     home_summary_right: 'Tarjeta de inicio derecha',
-    show_transaction_account: 'Mostrar cuenta en transacciones',
+    show_transaction_account: 'Mostrar cuenta',
     show_transaction_account_help:
       'Muestra la cuenta desde o hacia la que se hizo cada transacción. Las transferencias siempre muestran las cuentas entre las que se movió el dinero.',
-    show_transaction_person: 'Mostrar nombre en transacciones',
+    show_transaction_person: 'Mostrar nombre',
     show_transaction_person_help:
       'En un libro compartido, muestra el nombre de la persona a la que pertenece cada transacción. La foto del icono siempre se ve.',
-    show_transaction_time: 'Mostrar hora en transacciones',
+    show_transaction_time: 'Mostrar hora',
     show_transaction_time_help:
       'Muestra la hora en que ocurrió cada transacción. Las entradas guardadas solo con un día no muestran hora.',
     first_day_of_week: 'Primer día de la semana',
@@ -1800,7 +1801,8 @@ const es = {
     },
     section_personal: 'Preferencias',
     section_money: 'Dinero',
-    section_trips: 'Viajes y cuentas',
+    section_trips: 'Viajes y gastos compartidos',
+    section_claims: 'Recibos y reembolsos',
     section_data: 'Datos',
     section_support: 'Ayuda y acerca de',
     profile_member_since: 'Registrando desde {{date}}',

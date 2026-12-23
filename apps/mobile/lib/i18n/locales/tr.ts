@@ -240,7 +240,7 @@ const tr = {
       },
       transactionTime: {
         title: 'İşlemlerde saat',
-        body: "Her kaydın ne zaman olduğunu görmek için Ayarlar › Görünüm'de İşlemlerde saati göster'i aç. Bugünkü yeni kayıtlar kaydettiğin saati alır, tarih sayfasında da saati ayarlar veya değiştirirsin. Günü yeniden sıralamak için bir satırı sürüklemek saatini korur.",
+        body: "Her kaydın ne zaman olduğunu görmek için Ayarlar › Görünüm'de Saati göster'i aç. Bugünkü yeni kayıtlar kaydettiğin saati alır, tarih sayfasında da saati ayarlar veya değiştirirsin. Günü yeniden sıralamak için bir satırı sürüklemek saatini korur.",
       },
       receiptZoom: {
         title: 'Fişleri yakınlaştır',
@@ -1713,8 +1713,9 @@ const tr = {
     display_currency_help:
       'Hesaplar ve Yatırımlar toplamlarının para birimi. Ana para birimin ve kayıtların aynı kalır.',
     display_section_appearance: 'Tema ve simgeler',
-    display_section_region: 'Bölge',
-    display_section_transactions: 'Ana sayfa ve işlemler',
+    display_section_region: 'Dil ve bölge',
+    display_section_home: 'Ana sayfa',
+    display_section_transactions: 'İşlemler',
     display_section_general: 'Genel',
     search_placeholder: 'Ayarlarda ara',
     theme: 'Tema',
@@ -1737,13 +1738,13 @@ const tr = {
     icon_style_flat_description: 'Sade çizgi simgeler',
     home_summary_left: 'Sol ana ekran kartı',
     home_summary_right: 'Sağ ana ekran kartı',
-    show_transaction_account: 'İşlemlerde hesabı göster',
+    show_transaction_account: 'Hesabı göster',
     show_transaction_account_help:
       'Her işlemin hangi hesaptan ya da hesaba yapıldığını gösterir. Transferler her zaman aradaki hesapları gösterir.',
-    show_transaction_person: 'İşlemlerde adı göster',
+    show_transaction_person: 'Adı göster',
     show_transaction_person_help:
       'Paylaşılan bir defterde her işlemin ait olduğu kişinin adını gösterir. Simgedeki fotoğraf her zaman görünür.',
-    show_transaction_time: 'İşlemlerde saati göster',
+    show_transaction_time: 'Saati göster',
     show_transaction_time_help:
       'Her işlemin gerçekleştiği saati gösterir. Yalnızca günle kaydedilen kayıtlarda saat görünmez.',
     first_day_of_week: 'Haftanın ilk günü',
@@ -1801,7 +1802,8 @@ const tr = {
     },
     section_personal: 'Tercihler',
     section_money: 'Para',
-    section_trips: 'Geziler ve hesaplar',
+    section_trips: 'Geziler ve paylaşım',
+    section_claims: 'Fişler ve geri ödemeler',
     section_data: 'Veri',
     section_support: 'Yardım ve hakkında',
     profile_member_since: '{{date}} tarihinden beri takip',

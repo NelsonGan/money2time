@@ -3,6 +3,7 @@ import type { ExchangeRate, MonthlyWageSettings } from '~/types';
 import {
   buildRateTable,
   convert,
+  convertForTotals,
   currencyNameForCode,
   currencySymbolForCode,
   enabledEntryCurrencies,
@@ -351,5 +352,11 @@ describe('the currency totals show in', () => {
     expect(resolveTotalsCurrency('USD', 'MYR', ['MYR', 'USD'])).toBe('USD');
     expect(resolveTotalsCurrency('USD', 'MYR', ['MYR'])).toBe('MYR');
     expect(resolveTotalsCurrency(null, 'MYR', ['MYR', 'USD'])).toBe('MYR');
+  });
+
+  it('counts money with no rate as main currency, whichever currency totals show in', () => {
+    expect(convertForTotals(100, 'XXX', 'MYR', 'MYR', table)).toBe(100);
+    expect(convertForTotals(100, 'XXX', 'USD', 'MYR', table)).toBe(25);
+    expect(convertForTotals(100, 'USD', 'USD', 'MYR', table)).toBe(100);
   });
 });

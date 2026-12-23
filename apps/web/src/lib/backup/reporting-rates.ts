@@ -20,7 +20,12 @@ export function reportingRates(currency: string, rows: ExchangeRateRow[] = []) {
   return rates;
 }
 
-/** The app's `resolveTotalsCurrency`: the picked currency while it is still offered and has a rate. */
-export function totalsCurrency(picked: string | null | undefined, main: string, offered: readonly string[], rates: ReadonlyMap<string, number>) {
-  return picked && offered.includes(picked) && rates.has(picked) ? picked : main;
+/**
+ * The app's `resolveTotalsCurrency`: the picked currency while it is still
+ * offered and has a rate. The app only loads quotes kept against the main
+ * currency, so a reverse one does not count.
+ */
+export function totalsCurrency(picked: string | null | undefined, main: string, offered: readonly string[], rows: ExchangeRateRow[] = []) {
+  const quoted = rows.some((row) => row.base_currency === main && row.quote_currency === picked && row.rate > 0);
+  return picked && offered.includes(picked) && quoted ? picked : main;
 }

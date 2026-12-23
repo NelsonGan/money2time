@@ -158,7 +158,12 @@ import {
 import { amountMaskOf } from '~/utils/amountMask';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
-import { convert, currencyNameForCode, currencySymbolForCode } from '~/utils/currency';
+import {
+  convert,
+  convertForTotals,
+  currencyNameForCode,
+  currencySymbolForCode,
+} from '~/utils/currency';
 import {
   addFinancialMonths,
   financialMonthAnchorForToday,
@@ -4038,23 +4043,23 @@ export function AccountsScreen({
   }, [balanceMap, grossLoanIds, loanSummaryByAccountId]);
 
   // The same balances in the currency of the totals. Straight from each
-  // account's own, so an account already in it adds up to the cent; one with no
-  // rate counts as it is.
+  // account's own, so an account already in it adds up to the cent.
   const { currency: totalsCurrency } = useTotalsCurrency();
   const pageConvertedBalanceMap = useMemo(
     () =>
       new Map(
         accounts.map((account) => [
           account.id,
-          convert(
+          convertForTotals(
             pageBalanceMap.get(account.id) ?? account.startingBalance,
             account.currency,
             totalsCurrency,
+            settings.currencyCode,
             rateTable,
-          ).value,
+          ),
         ]),
       ),
-    [accounts, pageBalanceMap, rateTable, totalsCurrency],
+    [accounts, pageBalanceMap, rateTable, settings.currencyCode, totalsCurrency],
   );
 
   const investmentByAccountId = useInvestmentAccounts();
@@ -4064,11 +4069,11 @@ export function AccountsScreen({
     return overviewOf(
       views.filter(({ account }) => account.includeInTotals),
       totalsCurrency,
-      (amount, from, to) => convert(amount, from, to, rateTable).value,
+      (amount, from, to) => convertForTotals(amount, from, to, settings.currencyCode, rateTable),
       // The accounts Update prices opens with.
       views.filter(({ account }) => !isAccountArchived(account)),
     );
-  }, [investmentByAccountId, investmentsOnly, rateTable, totalsCurrency]);
+  }, [investmentByAccountId, investmentsOnly, rateTable, settings.currencyCode, totalsCurrency]);
 
   const { showInvestmentsInAccounts, includeInvestmentsInTotals } = settings;
   // The Investments tab adds its own up whatever the setting.
@@ -4790,9 +4795,14 @@ export function AccountsScreen({
   const summaryValue = (amount: number) =>
     hideTotals ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount, totalsCurrency);
   const { gainRatio } = investmentsOverview;
+  // A sign can stand for several currencies, so one that was picked is named.
+  const totalLabel = (key: string) =>
+    totalsCurrency === settings.currencyCode
+      ? String(I18n.t(key))
+      : `${I18n.t(key)} · ${totalsCurrency}`;
   const overviewHeader = investmentsOnly ? (
     <AssetsHeader
-      label={String(I18n.t('investments.total_value'))}
+      label={totalLabel('investments.total_value')}
       value={
         hideTotals
           ? MASKED_BALANCE_VALUE
@@ -4824,7 +4834,7 @@ export function AccountsScreen({
     />
   ) : (
     <AssetsHeader
-      label={String(I18n.t('accounts.net_assets'))}
+      label={totalLabel('accounts.net_assets')}
       value={summaryValue(total)}
       negative={total < 0 && !hideTotals}
       timeValue={settings.displayMode === 'time' && trueHourlyRate > 0 && !hideTotals}

@@ -1,11 +1,8 @@
-import * as Clipboard from 'expo-clipboard';
 import {
   AppWindow,
   Calendar,
   CalendarDays,
-  Check,
   Clock,
-  Copy,
   Globe,
   Moon,
   Palette,
@@ -13,14 +10,13 @@ import {
   PanelLeft,
   PanelRight,
   Shapes,
+  Smartphone,
   Sun,
-  SunMoon,
-  UserRound,
   Users,
   Vibrate,
   WalletCards,
 } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { getNavTabMeta, NAV_TAB_META, NavTabGlyph } from '~/components/navigation/NavChrome';
@@ -31,7 +27,6 @@ import {
   SettingsRowsPage,
   SettingsSelectRow,
   SettingsSwitchRow,
-  Text,
 } from '~/components/ui';
 import { appIconById } from '~/constants/appIcons';
 import { getThemeColorSwatch, THEME_COLOR_OPTIONS } from '~/constants/designSystem';
@@ -84,38 +79,10 @@ export function DisplaySettingsScreen({
     [currentLocaleSelection],
   );
   const themeOptions = [
-    { value: 'system' as const, label: I18n.t('settings.theme_system'), icon: SunMoon },
+    { value: 'system' as const, label: I18n.t('settings.theme_system'), icon: Smartphone },
     { value: 'light' as const, label: I18n.t('settings.theme_light'), icon: Sun },
     { value: 'dark' as const, label: I18n.t('settings.theme_dark'), icon: Moon },
   ] satisfies { value: ThemeMode; label: string; icon: typeof Sun }[];
-  const [didCopyUserId, setDidCopyUserId] = useState(false);
-  const appUserId = settings.appUserId?.trim() ? settings.appUserId : null;
-  // Keep the complete app user ID private. The copy action deliberately
-  // exposes only the same suffix that is visible on screen.
-  const appUserIdSuffix = appUserId ? appUserId.slice(-8) : null;
-  const maskedUserId = appUserIdSuffix ? `••••${appUserIdSuffix}` : null;
-  useEffect(() => {
-    if (!didCopyUserId) {
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      setDidCopyUserId(false);
-    }, 1600);
-
-    return () => clearTimeout(timeout);
-  }, [didCopyUserId]);
-
-  const handleCopyUserId = () => {
-    if (!appUserIdSuffix) {
-      return;
-    }
-
-    void Clipboard.setStringAsync(appUserIdSuffix);
-    setDidCopyUserId(true);
-    void triggerHaptic('selection');
-  };
-
   const handleLanguageChange = (nextLocale: string) => {
     if (nextLocale === currentLocaleSelection) {
       return;
@@ -314,7 +281,7 @@ export function DisplaySettingsScreen({
         />
       </SettingsRowGroup>
 
-      <SettingsRowGroup title={I18n.t('settings.display_section_transactions')}>
+      <SettingsRowGroup title={I18n.t('settings.display_section_home')}>
         <SettingsSelectRow
           icon={PanelLeft}
           label={I18n.t('settings.home_summary_left')}
@@ -329,6 +296,9 @@ export function DisplaySettingsScreen({
           options={homeSummaryOptions}
           onChange={(value) => handleHomeSummaryChange('right', value)}
         />
+      </SettingsRowGroup>
+
+      <SettingsRowGroup title={I18n.t('settings.display_section_transactions')}>
         <SettingsSwitchRow
           icon={WalletCards}
           label={I18n.t('settings.show_transaction_account')}
@@ -364,24 +334,6 @@ export function DisplaySettingsScreen({
           onValueChange={(value) => updateSettings({ hapticsEnabled: value })}
         />
         <LocationSettingsRows />
-        <SettingsRow icon={UserRound} label={I18n.t('settings.user_id')}>
-          <Text variant="body" tone="muted" className="shrink" selectable numberOfLines={1}>
-            {maskedUserId ?? I18n.t('settings.user_id_unavailable')}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t(didCopyUserId ? 'common.copied' : 'common.copy')}
-            disabled={!appUserIdSuffix}
-            hitSlop={12}
-            onPress={handleCopyUserId}
-          >
-            {didCopyUserId ? (
-              <Check size={16} color={themeColors.success} strokeWidth={2.25} />
-            ) : (
-              <Copy size={16} color={themeColors.textMuted} strokeWidth={2.1} />
-            )}
-          </Pressable>
-        </SettingsRow>
       </SettingsRowGroup>
     </SettingsRowsPage>
   );

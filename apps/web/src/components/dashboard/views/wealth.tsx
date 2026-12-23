@@ -91,10 +91,10 @@ export function AccountsView() {
   // Display currency.
   const inTotals = model.accounts.filter((a) => a.counted);
   const sumOf = (list: Account[]) =>
-    list.reduce((s, a) => s + model.convert(a.liability ? -a.pageBalance : a.pageBalance, a.currency, model.totalsCurrency), 0);
+    list.reduce((s, a) => s + (a.liability ? -1 : 1) * model.inTotals(a.pageBalance, a.currency), 0);
   const total = (value: number) => f.moneyIn(value, model.totalsCurrency);
   const assets = sumOf(inTotals.filter((a) => !a.liability));
-  const debts = -sumOf(inTotals.filter((a) => a.liability));
+  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s + model.inTotals(a.pageBalance, a.currency), 0);
   const selectedTxs = useMemo(
     () =>
       selected

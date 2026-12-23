@@ -31,6 +31,7 @@ export function Segments<T extends string>({
               onChange(option.value);
             }}
             accessibilityRole="button"
+            hitSlop={{ top: 8, bottom: 8 }}
             accessibilityLabel={option.label}
             accessibilityState={{ selected }}
             className={cn('justify-center rounded-full px-3.5 py-1.5', selected && 'bg-primary')}

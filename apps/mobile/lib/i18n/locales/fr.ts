@@ -241,7 +241,7 @@ const fr = {
       },
       transactionTime: {
         title: 'L’heure des transactions',
-        body: 'Activez Afficher l’heure sur les transactions dans Réglages › Affichage pour voir quand chaque opération a eu lieu. Les nouvelles opérations du jour prennent l’heure de leur enregistrement, et la fiche de date la règle ou la modifie. Glisser une ligne pour réordonner la journée garde son heure.',
+        body: 'Activez Afficher l’heure dans Réglages › Affichage pour voir quand chaque opération a eu lieu. Les nouvelles opérations du jour prennent l’heure de leur enregistrement, et la fiche de date la règle ou la modifie. Glisser une ligne pour réordonner la journée garde son heure.',
       },
       receiptZoom: {
         title: 'Zoomez sur les reçus',
@@ -1718,8 +1718,9 @@ const fr = {
     display_currency_help:
       'La devise des totaux dans Comptes et Placements. Votre devise principale et vos saisies ne changent pas.',
     display_section_appearance: 'Apparence',
-    display_section_region: 'Région',
-    display_section_transactions: 'Accueil et transactions',
+    display_section_region: 'Langue et région',
+    display_section_home: 'Accueil',
+    display_section_transactions: 'Transactions',
     display_section_general: 'Général',
     search_placeholder: 'Rechercher un réglage',
     theme: 'Thème',
@@ -1742,13 +1743,13 @@ const fr = {
     icon_style_flat_description: 'Icônes au trait simples',
     home_summary_left: 'Carte d’accueil de gauche',
     home_summary_right: 'Carte d’accueil de droite',
-    show_transaction_account: 'Afficher le compte sur les transactions',
+    show_transaction_account: 'Afficher le compte',
     show_transaction_account_help:
       'Affiche le compte débité ou crédité pour chaque transaction. Les virements affichent toujours les comptes concernés.',
-    show_transaction_person: 'Afficher le nom sur les transactions',
+    show_transaction_person: 'Afficher le nom',
     show_transaction_person_help:
       'Dans un carnet partagé, affiche le nom de la personne à qui appartient chaque transaction. La photo sur l’icône reste toujours visible.',
-    show_transaction_time: 'Afficher l’heure sur les transactions',
+    show_transaction_time: 'Afficher l’heure',
     show_transaction_time_help:
       'Affiche l’heure de chaque transaction. Les entrées enregistrées avec seulement un jour n’affichent pas d’heure.',
     first_day_of_week: 'Premier jour de la semaine',
@@ -1806,7 +1807,8 @@ const fr = {
     },
     section_personal: 'Préférences',
     section_money: 'Finances',
-    section_trips: 'Voyages et additions',
+    section_trips: 'Voyages et partage',
+    section_claims: 'Reçus et remboursements',
     section_data: 'Données',
     section_support: 'Aide & À propos',
     profile_member_since: 'Suivi depuis {{date}}',

@@ -94,6 +94,7 @@ export function AppLockScreen({ onBack }: AppLockScreenProps) {
       if (busy) return;
 
       if (!next) {
+        void triggerHaptic('selection');
         updateSettings({ biometricLockEnabled: false });
         return;
       }
@@ -166,6 +167,7 @@ export function AppLockScreen({ onBack }: AppLockScreenProps) {
           info={I18n.t('settings.app_lock.toggle_subtitle', { method: biometricLabel })}
           value={enabled}
           disabled={busy || !isPro}
+          silent
           onValueChange={(value) => void handleToggle(value)}
         />
         {enabled ? (

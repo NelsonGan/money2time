@@ -201,7 +201,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenReimbursements?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
-  /** Open Settings > Display, where Show time on transactions lives. */
+  /** Open Settings > Display, where Show time lives. */
   onOpenDisplaySettings?: () => void;
   /** Open Settings > MCP, where an assistant is connected. */
   onOpenMcp?: () => void;

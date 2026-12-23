@@ -241,7 +241,7 @@ const nl = {
       },
       transactionTime: {
         title: 'Tijd bij transacties',
-        body: 'Zet Tijd tonen bij transacties aan in Instellingen › Weergave om te zien wanneer elke boeking was. Nieuwe boekingen van vandaag krijgen de tijd waarop je ze opslaat, en op het datumblad stel je die in of wijzig je die. Sleep je een rij om de dag te herschikken, dan houdt die zijn tijd.',
+        body: 'Zet Tijd tonen aan in Instellingen › Weergave om te zien wanneer elke boeking was. Nieuwe boekingen van vandaag krijgen de tijd waarop je ze opslaat, en op het datumblad stel je die in of wijzig je die. Sleep je een rij om de dag te herschikken, dan houdt die zijn tijd.',
       },
       receiptZoom: {
         title: 'Inzoomen op bonnen',
@@ -1719,8 +1719,9 @@ const nl = {
     display_currency_help:
       'De valuta van de totalen bij Rekeningen en Beleggingen. Je hoofdvaluta en invoer blijven hetzelfde.',
     display_section_appearance: 'Uiterlijk',
-    display_section_region: 'Regio',
-    display_section_transactions: 'Start en transacties',
+    display_section_region: 'Taal & regio',
+    display_section_home: 'Start',
+    display_section_transactions: 'Transacties',
     display_section_general: 'Algemeen',
     search_placeholder: 'Zoek in instellingen',
     theme: 'Thema',
@@ -1743,13 +1744,13 @@ const nl = {
     icon_style_flat_description: 'Eenvoudige lijniconen',
     home_summary_left: 'Linkerkaart op startscherm',
     home_summary_right: 'Rechterkaart op startscherm',
-    show_transaction_account: 'Rekening tonen bij transacties',
+    show_transaction_account: 'Rekening tonen',
     show_transaction_account_help:
       'Toont de rekening waarvan of waarnaar elke transactie ging. Overboekingen tonen altijd de betrokken rekeningen.',
-    show_transaction_person: 'Naam tonen bij transacties',
+    show_transaction_person: 'Naam tonen',
     show_transaction_person_help:
       'Toont in een gedeeld boek de naam van de persoon bij wie elke transactie hoort. De foto op het pictogram is altijd zichtbaar.',
-    show_transaction_time: 'Tijd tonen bij transacties',
+    show_transaction_time: 'Tijd tonen',
     show_transaction_time_help:
       'Toont hoe laat elke transactie plaatsvond. Items die alleen met een dag zijn opgeslagen, tonen geen tijd.',
     first_day_of_week: 'Eerste dag van de week',
@@ -1807,7 +1808,8 @@ const nl = {
     },
     section_personal: 'Voorkeuren',
     section_money: 'Geld',
-    section_trips: 'Reizen en rekeningen',
+    section_trips: 'Reizen & delen',
+    section_claims: 'Bonnen & declaraties',
     section_data: 'Gegevens',
     section_support: 'Help en info',
     profile_member_since: 'Bijhouden sinds {{date}}',

@@ -1,7 +1,16 @@
 import { useIsFocused } from '@react-navigation/native';
 import { Image } from 'expo-image';
-import { Camera, ChevronRight, Code2, Crown, Pencil, RefreshCcw, Tag } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  ChevronRight,
+  Code2,
+  Crown,
+  Pencil,
+  RefreshCcw,
+  Search,
+  Tag,
+} from 'lucide-react-native';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   BackHandler,
@@ -23,7 +32,9 @@ import { DiscordIcon } from '~/components/icons/SocialIcons';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { useBottomNavScrollReporter } from '~/components/navigation/BottomNavMinimize';
 import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
+import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import {
+  HeaderIconButton,
   SETTINGS_FORM_BOTTOM_PADDING,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsGrid,
@@ -37,7 +48,6 @@ import {
 import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { DISCORD_URL } from '~/constants/community';
-import { spacing } from '~/constants/designSystem';
 import { FLAT_CLAIM_BACK, FLAT_WEB_DASHBOARD } from '~/constants/flatIcons';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
@@ -45,8 +55,10 @@ import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useAlbumLists } from '~/features/albums/hooks/useAlbumLists';
 import { useCloudSyncEnabled, useCloudSyncProTag } from '~/features/cloudSync/CloudSyncContext';
 import { CloudSyncProfileRow } from '~/features/cloudSync/components/CloudSyncProfileRow';
+import { useCloudSyncState } from '~/features/cloudSync/components/CloudSyncStateIcon';
 import { CloudSyncTileBadge } from '~/features/cloudSync/components/CloudSyncTileBadge';
 import { ProfileAccountRow } from '~/features/cloudSync/components/ProfileAccountRow';
+import { listAlbumShares } from '~/features/cloudSync/services/sharedLedgerStore';
 import { LedgerProfileRow } from '~/features/ledgers/components/LedgerProfileRow';
 import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitcherSheet';
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
@@ -80,8 +92,11 @@ import { useOtaStatus } from '~/services/otaStatus';
 import { openStoreReviewManually } from '~/services/reviewPrompt';
 import type { OpenableSettingsScreen } from '~/services/settingsNavigation';
 import { setSettingToShow } from '~/services/settingToShow';
+import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import { deleteProfileAvatar, getProfileAvatarUri, saveProfileAvatar } from '~/services/userAssets';
 import { cn } from '~/utils';
+import { isEverydayAccount } from '~/utils/accountBalances';
+import { enabledEntryCurrencies } from '~/utils/currency';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
 
@@ -141,20 +156,13 @@ interface SettingsScreenProps {
   onManageLedgers: () => void;
 }
 
-/** The two lines of a small promo card, with a tag (an ad's) after its name. */
-function PromoText({ title, subtitle, tag }: { title: string; subtitle: string; tag?: string }) {
+/** The two lines of a small promo card. */
+function PromoText({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <View className="min-w-0 flex-1">
-      <View className="flex-row items-center gap-1">
-        <Text variant="bodyStrong" numberOfLines={1} className="flex-1 text-[13px] leading-[17px]">
-          {title}
-        </Text>
-        {tag ? (
-          <Text variant="label" tone="muted" numberOfLines={1} className="text-[9px]">
-            {tag}
-          </Text>
-        ) : null}
-      </View>
+      <Text variant="bodyStrong" numberOfLines={1} className="text-[13px] leading-[17px]">
+        {title}
+      </Text>
       <Text variant="caption" tone="muted" numberOfLines={1} className="text-[11px] leading-[15px]">
         {subtitle}
       </Text>
@@ -204,7 +212,7 @@ export function SettingsScreen({
   onCreateLedger,
   onManageLedgers,
 }: SettingsScreenProps) {
-  const { settings, updateSettings, getLedgerEntryCounts } = useApp();
+  const { settings, updateSettings, getLedgerEntryCounts, accounts, fxCurrencies } = useApp();
   const appVersion = useAppVersionLabel();
   const updateReady = useOtaStatus().phase === 'ready';
 
@@ -217,6 +225,7 @@ export function SettingsScreen({
   const [ledgerEntryCounts, setLedgerEntryCounts] = useState<Record<string, number>>({});
   const cloudSyncEnabled = useCloudSyncEnabled();
   const cloudSyncProTag = useCloudSyncProTag();
+  const cloudSyncOnCard = useCloudSyncState() !== null;
   const { groupsShown } = useAlbumLists();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
@@ -268,20 +277,36 @@ export function SettingsScreen({
   const [search, setSearch] = useState('');
   const { options: currencyOptions } = useTotalsCurrency();
   const hasSharedLedger = useSharedLedgers().length > 0;
+  const entryCurrencyCount = useMemo(
+    () =>
+      enabledEntryCurrencies(
+        settings.currencyCode,
+        fxCurrencies,
+        accounts.filter(isEverydayAccount),
+      ).length,
+    [accounts, fxCurrencies, settings.currencyCode],
+  );
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  useEffect(() => {
+    if (searching) void isSpeechRecognitionAvailable().then(setVoiceSupported);
+  }, [searching]);
+  const showsResults = searching && search.trim().length > 0;
   const closeSearch = useCallback(() => {
     setSearching(false);
     setSearch('');
   }, []);
   // Android's back leaves the search before it leaves the page.
+  // A hidden tab stays mounted and focused, so it must not take it then.
   const isFocused = useIsFocused();
+  const isTabActive = useContext(TabActiveContext);
   useEffect(() => {
-    if (!searching || !isFocused) return undefined;
+    if (!searching || !isFocused || !isTabActive) return undefined;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       closeSearch();
       return true;
     });
     return () => subscription.remove();
-  }, [closeSearch, isFocused, searching]);
+  }, [closeSearch, isFocused, isTabActive, searching]);
 
   const handleJoinDiscord = useCallback(() => {
     void triggerHaptic('selection');
@@ -329,6 +354,10 @@ export function SettingsScreen({
     [reportBottomNavScroll],
   );
 
+  const openLedgers = () => {
+    setLedgerEntryCounts(getLedgerEntryCounts());
+    setLedgerSheetVisible(true);
+  };
   const tile = (
     id: SettingsPageId,
     icon: ClayIconName,
@@ -395,10 +424,15 @@ export function SettingsScreen({
           ? [tile('groups', 'settings/groups', 'albums.tab_groups', onOpenGroups)]
           : []),
         tile('map', 'ui/map', 'locations.map_title', onOpenSpendingMap),
-        tile('receipts', 'settings/receipts', 'receipts.title', onOpenReceipts),
         tile('settleUp', 'settings/settle-up', 'transactions.settleUp.title', onOpenSettleUp, {
           badge: <SettleUpTileBadge />,
         }),
+      ],
+    },
+    {
+      title: String(I18n.t('settings.section_claims')),
+      tiles: [
+        tile('receipts', 'settings/receipts', 'receipts.title', onOpenReceipts),
         tile(
           'reimbursements',
           'money-time/wallet-in',
@@ -412,7 +446,8 @@ export function SettingsScreen({
     {
       title: String(I18n.t('settings.section_data')),
       tiles: [
-        ...(cloudSyncEnabled
+        // On the user card once its state is known.
+        ...(cloudSyncEnabled && !cloudSyncOnCard
           ? [
               tile('cloudSync', 'settings/cloud-sync', 'cloud_sync.tile_label', onOpenCloudSync, {
                 pro: cloudSyncProTag,
@@ -456,12 +491,14 @@ export function SettingsScreen({
       title: String(I18n.t('settings.section_support')),
       tiles: [
         tile('tutorials', 'ui/checklist', 'tutorials.title', onOpenTutorials),
+        tile('contact', 'settings/contact', 'settings.contact.tile', () => setContactVisible(true)),
         tile(
           'pro',
           'settings/pro',
           'pro.manage_subscription',
           isPro ? onOpenProManagement : () => onOpenProPaywall('settings_subscription'),
         ),
+        tile('news', 'settings/news', 'settings.news', onOpenNews),
         tile('replay', 'settings/replay', 'settings.replay_onboarding', () => {
           Alert.alert(I18n.t('settings.replay_title'), I18n.t('settings.replay_message'), [
             { text: I18n.t('common.cancel'), style: 'cancel' },
@@ -471,26 +508,51 @@ export function SettingsScreen({
             },
           ]);
         }),
-        tile('news', 'settings/news', 'settings.news', onOpenNews),
         tile('rate', 'settings/rate', 'settings.rate_app', () => void openStoreReviewManually()),
-        tile('contact', 'settings/contact', 'settings.contact.tile', () => setContactVisible(true)),
       ],
     },
   ];
 
-  const tilesById = new Map(sections.flatMap(({ tiles }) => tiles.map((item) => [item.id, item])));
+  // What the search opens besides the tiles.
+  const settingsTitle = String(I18n.t('settings.title'));
+  const others: SettingsTile[] = [
+    tile('ledger', 'nav/home', 'ledgers.label', openLedgers),
+    ...(cloudSyncEnabled
+      ? [tile('account', 'settings/profile', 'settings.account_title', onOpenAccount)]
+      : []),
+    ...(cloudSyncEnabled && cloudSyncOnCard
+      ? [
+          tile('cloudSync', 'settings/cloud-sync', 'cloud_sync.tile_label', onOpenCloudSync, {
+            pro: cloudSyncProTag,
+          }),
+        ]
+      : []),
+    tile('profile', 'settings/profile', 'settings.profile_edit_name', () => {
+      closeSearch();
+      handleEditName();
+    }),
+    tile('shareEarn', 'settings/share-earn', 'shareEarn.row_label', onOpenShareAndEarn),
+    tile('version', 'settings/news', 'settings.version_page.title', onOpenVersion),
+  ];
+  const tilesById = new Map(
+    [...sections.flatMap(({ tiles }) => tiles), ...others].map((item) => [item.id, item]),
+  );
   const results = search
     ? searchSettings(
         settingsSearchEntries(
-          sections.flatMap(({ title, tiles }) =>
+          [...sections, { title: settingsTitle, tiles: others }].flatMap(({ title, tiles }) =>
             tiles.map(({ id, label }) => ({ id, label, section: title })),
           ),
           {
             ios: Platform.OS === 'ios',
             currencies: currencyOptions.length > 1,
+            entryCurrencies: entryCurrencyCount > 1,
             people: hasSharedLedger,
+            groups: listAlbumShares().length > 0,
+            voice: voiceSupported,
           },
           (key) => String(I18n.t(key)),
+          settings.locale,
         ),
         search,
       )
@@ -511,7 +573,23 @@ export function SettingsScreen({
         onNextMonth={() => {}}
         hideNavigation
         showAccent={false}
-        actions={<DisplayModeToggle />}
+        titleNode={
+          searching ? (
+            <SettingsSearchField value={search} onChangeText={setSearch} onCancel={closeSearch} />
+          ) : undefined
+        }
+        actions={
+          searching ? undefined : (
+            <>
+              <HeaderIconButton
+                onPress={() => setSearching(true)}
+                icon={<Search size={18} color={themeColors.textSoft} />}
+                label={String(I18n.t('settings.search_placeholder'))}
+              />
+              <DisplayModeToggle />
+            </>
+          )
+        }
         contentMaxWidth={wideColumns.maxWidth}
       />
 
@@ -524,16 +602,7 @@ export function SettingsScreen({
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <View style={styles.search}>
-          <SettingsSearchField
-            value={search}
-            active={searching}
-            onChangeText={setSearch}
-            onFocus={() => setSearching(true)}
-            onCancel={closeSearch}
-          />
-        </View>
-        {searching ? (
+        {showsResults ? (
           <View style={styles.contentBody}>
             <SettingsSearchResults
               results={results}
@@ -544,11 +613,14 @@ export function SettingsScreen({
                   <ClayIcon name={found.icon} size={28} flatSize={20} flat={found.flat} />
                 ) : null;
               }}
+              isPro={({ page }) => tilesById.get(page)?.pro === true}
               onOpen={openResult}
             />
           </View>
         ) : null}
-        <View style={[styles.contentBody, isWide && styles.wideBody, searching && styles.hidden]}>
+        <View
+          style={[styles.contentBody, isWide && styles.wideBody, showsResults && styles.hidden]}
+        >
           {/* Two columns (iPad, the open Duo): the profile and its cards in a
               column of their own, the tile sections beside it. Stacked
               everywhere else. */}
@@ -686,15 +758,7 @@ export function SettingsScreen({
               </View>
 
               <View className="mt-3">
-                {/* Each has a line above it, so one that is hidden takes its line along. */}
-                <View className="border-t border-border/40">
-                  <LedgerProfileRow
-                    onPress={() => {
-                      setLedgerEntryCounts(getLedgerEntryCounts());
-                      setLedgerSheetVisible(true);
-                    }}
-                  />
-                </View>
+                <LedgerProfileRow onPress={openLedgers} />
                 <CloudSyncProfileRow onPress={onOpenCloudSync} />
                 <ProfileAccountRow onOpenAccount={onOpenAccount} />
               </View>
@@ -771,7 +835,6 @@ export function SettingsScreen({
                   <PromoText
                     title={I18n.t('news.ricecal.title')}
                     subtitle={I18n.t('news.ricecal.card_subtitle')}
-                    tag={I18n.t('news.badge.ad')}
                   />
                 </Pressable>
               </View>
@@ -826,7 +889,7 @@ export function SettingsScreen({
             ) : null}
           </View>
         </View>
-        {appVersion && !searching ? (
+        {appVersion && !showsResults ? (
           <Pressable
             onPress={() => {
               void triggerHaptic('selection');
@@ -946,11 +1009,6 @@ const WIDE_ASIDE_WIDTH = 380;
 const WIDE_COLUMN_GAP = 24;
 
 const styles = StyleSheet.create({
-  search: {
-    paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
-  },
   hidden: { display: 'none' },
   scrollContent: {
     paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,

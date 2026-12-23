@@ -10,18 +10,14 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { FONT } from '~/utils/fonts';
 
-/** The field at the top of Settings. `active` once it is tapped, until Cancel. */
+/** The search bar that takes the place of the Settings title until Cancel. */
 export function SettingsSearchField({
   value,
-  active,
   onChangeText,
-  onFocus,
   onCancel,
 }: {
   value: string;
-  active: boolean;
   onChangeText: (text: string) => void;
-  onFocus: () => void;
   onCancel: () => void;
 }) {
   const themeColors = useThemeColors();
@@ -30,18 +26,18 @@ export function SettingsSearchField({
   return (
     <View className="flex-row items-center gap-3">
       <View
-        className="h-11 flex-1 flex-row items-center gap-2 rounded-full border bg-card px-3.5"
-        style={{ borderColor: active ? themeColors.primary : themeColors.border }}
+        className="h-10 flex-1 flex-row items-center gap-2 rounded-full border bg-card px-3.5"
+        style={{ borderColor: themeColors.primary }}
       >
-        <Search size={17} color={active ? themeColors.primary : themeColors.textMuted} />
+        <Search size={17} color={themeColors.primary} />
         <TextInput
           ref={inputRef}
           value={value}
           onChangeText={onChangeText}
-          onFocus={onFocus}
+          autoFocus
           placeholder={placeholder}
           accessibilityLabel={placeholder}
-          placeholderTextColor={themeColors.textMuted}
+          placeholderTextColor={themeColors.muted}
           returnKeyType="search"
           autoCapitalize="none"
           autoCorrect={false}
@@ -61,20 +57,18 @@ export function SettingsSearchField({
           </Pressable>
         ) : null}
       </View>
-      {active ? (
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={() => {
-            inputRef.current?.blur();
-            onCancel();
-          }}
-        >
-          <Text variant="body" tone="primary">
-            {I18n.t('common.cancel')}
-          </Text>
-        </Pressable>
-      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        hitSlop={8}
+        onPress={() => {
+          inputRef.current?.blur();
+          onCancel();
+        }}
+      >
+        <Text variant="body" tone="primary">
+          {I18n.t('common.cancel')}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -84,15 +78,17 @@ export function SettingsSearchResults({
   results,
   query,
   iconOf,
+  isPro,
   onOpen,
 }: {
   results: readonly SettingsSearchEntry[];
   query: string;
   iconOf: (entry: SettingsSearchEntry) => React.ReactNode;
+  /** Whether it opens the Pro page, or part of it is Pro. */
+  isPro: (entry: SettingsSearchEntry) => boolean;
   onOpen: (entry: SettingsSearchEntry) => void;
 }) {
   const themeColors = useThemeColors();
-  if (!query.trim()) return null;
   if (results.length === 0) {
     return (
       <Text variant="body" tone="muted" className="mt-8 text-center">
@@ -111,7 +107,7 @@ export function SettingsSearchResults({
             void triggerHaptic('selection');
             onOpen(entry);
           }}
-          className="min-h-[56px] flex-row items-center gap-3 py-2 active:opacity-60"
+          className="min-h-[56px] flex-row items-center gap-3 border-t border-border/40 py-2 active:opacity-60"
         >
           <View className="w-8 items-center">{iconOf(entry)}</View>
           <View className="min-w-0 flex-1">
@@ -122,6 +118,13 @@ export function SettingsSearchResults({
               {entry.path}
             </Text>
           </View>
+          {isPro(entry) ? (
+            <View className="rounded-full bg-accent/20 px-2 py-0.5">
+              <Text variant="label" className="text-[10px]">
+                PRO
+              </Text>
+            </View>
+          ) : null}
           <ChevronRight size={16} color={themeColors.textMuted} />
         </Pressable>
       ))}

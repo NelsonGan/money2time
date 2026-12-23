@@ -12,10 +12,13 @@ test("a currency switch uses the phone's new base even with a newer reverse quot
 });
 
 test("account totals show in the picked currency only while it is offered and has a rate", () => {
-  const rates = new Map([["USD", 0.25]]);
+  const quote = (base_currency: string, quote_currency: string) => ({ id: base_currency + quote_currency, base_currency, quote_currency, rate: 0.25 });
+  const rates = [quote("MYR", "USD"), quote("EUR", "MYR")];
   assert.equal(totalsCurrency("USD", "MYR", ["MYR", "USD"], rates), "USD");
   assert.equal(totalsCurrency("USD", "MYR", ["MYR"], rates), "MYR");
   assert.equal(totalsCurrency("SGD", "MYR", ["MYR", "SGD"], rates), "MYR");
+  // The phone does not read a quote kept the other way round.
+  assert.equal(totalsCurrency("EUR", "MYR", ["MYR", "EUR"], rates), "MYR");
   assert.equal(totalsCurrency(null, "MYR", ["MYR", "USD"], rates), "MYR");
   assert.equal(totalsCurrency(undefined, "MYR", ["MYR"], rates), "MYR");
 });

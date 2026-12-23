@@ -37,9 +37,11 @@ export const topics: Topic[] = [
       'The orange plus adds an entry: Quick entry, Full entry, Scan receipt, Voice entry and Split. The magnifier at the top of the Calendar searches every entry.',
       'Settings > Preferences: Display (theme, language, app icon, bottom bar, display currency, first day of week, haptics, locations), Hourly value, Notifications, Quick Entry, Automation, App Lock, and Widgets on iPhone.',
       'Settings > Money: Accounts, Investments, Items, Budget, Categories, Tags, Recurring transactions, Instalments and Multi currency.',
-      'Settings > Trips and bills: Albums, Groups, Spending map, Receipts, Balances (settle up), Claim back and Tax relief.',
-      'Search settings, at the top of Settings, finds a page or a single setting by name, such as dark, haptics or currency, and opens it with the setting highlighted.',
-      'Settings > Data: Cloud Sync, Statement Import, Data Management (backup, restore, Excel export, reset), Web Dashboard and MCP.',
+      'Settings > Trips & sharing: Albums, Groups, Spending map and Balances (settle up).',
+      'Settings > Receipts & claims: Receipts, Claim back and Tax relief.',
+      'The magnifier at the top of Settings finds a page or a single setting by name, such as dark, haptics or currency, and opens it with the setting highlighted.',
+      'Ledger, Cloud Sync and Account are rows on the user card at the top of Settings.',
+      'Settings > Data: Statement Import, Data Management (backup, restore, Excel export, reset), Web Dashboard and MCP.',
       "Settings > Help & About: Tutorials, Manage Subscription, Replay onboarding, What's New, Rate Money2Time and Contact us. Ledger on the profile card at the top of Settings switches between ledgers.",
     ],
     tutorials: ['find-your-way-around', 'change-the-bottom-bar'],
@@ -248,7 +250,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Tap the date key on the keypad to pick another day. Quick entry has its own date button on the line under the input.',
-      'Times are only shown when Settings > Preferences > Display > Show time on transactions is on.',
+      'Times are only shown when Settings > Preferences > Display > Show time is on.',
       'With it on, a new entry for today gets the time you save it, and the date sheet lets you set or change the time. An entry for another day saves with no time unless you add one.',
       'Editing an entry keeps its time unless you change it.',
       'Group bills in shared albums and instalment plans use a day only, with no time.',
@@ -265,7 +267,7 @@ export const topics: Topic[] = [
       'In Full entry, open the sliders button (Transaction options) and tap Location.',
       'Pick Current location, search for a place, choose from Recent places or Nearby, or drop a pin on the map.',
       'Use Remove location to clear it.',
-      'See tagged spending on the Spending map, from the map button on the Calendar or Settings > Trips and bills > Spending map.',
+      'See tagged spending on the Spending map, from the map button on the Calendar or Settings > Trips & sharing > Spending map.',
       'Place search needs a connection and has a daily limit.',
     ],
     tutorials: ['spending-map'],
@@ -376,7 +378,7 @@ export const topics: Topic[] = [
   {
     id: 'receipts-gallery',
     title: 'The Receipts page: every attached receipt in one place',
-    where: 'Settings > Trips and bills > Receipts',
+    where: 'Settings > Receipts & claims > Receipts',
     keywords: [
       'receipt gallery',
       'all receipts',
@@ -396,7 +398,7 @@ export const topics: Topic[] = [
   {
     id: 'receipts-export-zip',
     title: 'Export receipts as a ZIP file',
-    where: 'Settings > Trips and bills > Receipts > share button',
+    where: 'Settings > Receipts & claims > Receipts > share button',
     keywords: [
       'download receipts',
       'export receipts',
@@ -2164,7 +2166,7 @@ export const topics: Topic[] = [
   {
     id: 'spending-map-details',
     title: 'Spending map: periods, totals and when the button shows',
-    where: 'Calendar tab > map button, or Settings > Trips and bills > Spending map',
+    where: 'Calendar tab > map button, or Settings > Trips & sharing > Spending map',
     keywords: [
       'map',
       'where I spend',
@@ -2180,7 +2182,7 @@ export const topics: Topic[] = [
       'The Spending map shows the places on your transactions as pins, with what you spent at each and a list of places underneath.',
       'Pick Month, Year or All, and move between periods with the arrows. Show all places zooms the map to fit them.',
       'A place where you only received income shows the amount in green.',
-      'The map button on the Calendar appears once Locations is turned on or a transaction has a place. It is also in Settings > Trips and bills > Spending map.',
+      'The map button on the Calendar appears once Locations is turned on or a transaction has a place. It is also in Settings > Trips & sharing > Spending map.',
       'Months follow your month cycle, like the Calendar. The map is free.',
       'Tap a pin, or a place in the list, to see its visits, what you spent there and every transaction at that place. Tap a transaction to open it. A numbered bubble zooms in to the places inside it.',
     ],
@@ -2217,7 +2219,7 @@ export const topics: Topic[] = [
       "Tap a card's eye to hide its amount.",
       'The filter button on the Calendar limits what it shows by accounts, income categories and expense categories, in Exclude or Include mode. Reset clears them.',
       'The header also has search (by text or amount), the Spending map button, and an Activity bell for scans and payment alerts waiting for you.',
-      'Show account on transactions and Show time on transactions in Display change what each row shows. With a shared ledger, Show name on transactions hides or shows whose entry each row is.',
+      'Show account and Show time in Display change what each row shows. With a shared ledger, Show name hides or shows whose entry each row is.',
     ],
     tutorials: ['calendar', 'find-a-transaction'],
   },
@@ -2453,10 +2455,10 @@ export const topics: Topic[] = [
   {
     id: 'display-user-id',
     title: 'Finding your User ID',
-    where: 'Settings > Preferences > Display > User ID',
+    where: 'Settings > Version > User ID',
     keywords: ['user id', 'account id', 'support id', 'customer id'],
     facts: [
-      'Your User ID is at the bottom of Settings > Preferences > Display, partly hidden.',
+      'Your User ID is on the Version page, partly hidden. Tap the version at the bottom of Settings to open it.',
       'Tap the copy button next to it to copy it, for example when contacting support.',
     ],
   },
@@ -2571,7 +2573,7 @@ export const topics: Topic[] = [
     id: 'split-by-item-details',
     title: 'Split by item: people, portions and receipt fixes',
     where:
-      'Plus button > Split tab > Scan to split, or Settings > Trips and bills > Balances > Split a receipt',
+      'Plus button > Split tab > Scan to split, or Settings > Trips & sharing > Balances > Split a receipt',
     keywords: [
       'itemised',
       'itemized receipt',
@@ -2596,7 +2598,7 @@ export const topics: Topic[] = [
   {
     id: 'friend-groups',
     title: 'Friend groups (saved people for splits)',
-    where: 'Settings > Trips and bills > Balances (settle up) > people button at the top',
+    where: 'Settings > Trips & sharing > Balances (settle up) > people button at the top',
     keywords: [
       'split presets',
       'saved group',
@@ -2620,7 +2622,7 @@ export const topics: Topic[] = [
   {
     id: 'balances-overview',
     title: 'Balances: see who owes whom',
-    where: 'Settings > Trips and bills > Balances (settle up)',
+    where: 'Settings > Trips & sharing > Balances (settle up)',
     keywords: [
       'settle up',
       'who owes me',
@@ -2644,7 +2646,7 @@ export const topics: Topic[] = [
       'People you are even with move to a Settled up section.',
       'You can put Balances on the bottom bar from Settings > Preferences > Display > Bottom bar.',
       'With nothing split yet, the page offers Split a receipt to get started.',
-      'There is no Splits tab by default. Split bills you are owed or owe are listed here, in Settings > Trips and bills > Balances. To put Balances in the bottom bar, go to Settings > Preferences > Display > Bottom bar and tap the plus next to Balances under More pages. New splits start from the orange plus > Split tab.',
+      'There is no Splits tab by default. Split bills you are owed or owe are listed here, in Settings > Trips & sharing > Balances. To put Balances in the bottom bar, go to Settings > Preferences > Display > Bottom bar and tap the plus next to Balances under More pages. New splits start from the orange plus > Split tab.',
     ],
     tutorials: ['settle-up'],
   },
@@ -2652,7 +2654,7 @@ export const topics: Topic[] = [
     id: 'balances-part-payments',
     title: 'Record a part payment or undo a payment',
     where:
-      'Settings > Trips and bills > Balances (settle up) > tap a person > tap a bill > Mark paid',
+      'Settings > Trips & sharing > Balances (settle up) > tap a person > tap a bill > Mark paid',
     keywords: [
       'partial payment',
       'paid some back',
@@ -2677,7 +2679,7 @@ export const topics: Topic[] = [
   {
     id: 'settle-up-settings-qr',
     title: 'Settle Up settings: default account and payment QR',
-    where: 'Settings > Trips and bills > Balances (settle up) > gear button (Settle Up settings)',
+    where: 'Settings > Trips & sharing > Balances (settle up) > gear button (Settle Up settings)',
     keywords: [
       'payment QR',
       'DuitNow QR',
@@ -2699,7 +2701,7 @@ export const topics: Topic[] = [
     id: 'send-split-receipt',
     title: 'Send a friend a receipt of what they owe',
     where:
-      'Settings > Trips and bills > Balances (settle up) > tap a person > paper plane next to Settle up',
+      'Settings > Trips & sharing > Balances (settle up) > tap a person > paper plane next to Settle up',
     keywords: [
       'share bill',
       'send bill to friend',
@@ -3064,7 +3066,7 @@ export const topics: Topic[] = [
   {
     id: 'claim-back-pro-and-flow',
     title: 'Claim back (reimbursements): how it works',
-    where: 'Settings > Trips and bills > Claim back',
+    where: 'Settings > Receipts & claims > Claim back',
     keywords: [
       'reimbursement',
       'expense claim',
@@ -3093,7 +3095,7 @@ export const topics: Topic[] = [
     id: 'claim-back-count-as-expense',
     title: 'Do reimbursable expenses count as spending?',
     where:
-      'Settings > Trips and bills > Claim back > gear button (Reimbursement settings) > Count as expense',
+      'Settings > Receipts & claims > Claim back > gear button (Reimbursement settings) > Count as expense',
     keywords: [
       'exclude from spending',
       'reimbursement in budget',
@@ -3111,7 +3113,7 @@ export const topics: Topic[] = [
   {
     id: 'claim-back-export',
     title: 'Export pending claims as a spreadsheet',
-    where: 'Settings > Trips and bills > Claim back > share button at the top',
+    where: 'Settings > Receipts & claims > Claim back > share button at the top',
     keywords: [
       'expense report',
       'excel',
@@ -3140,7 +3142,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-countries-years',
     title: 'Which countries and years does Tax Relief support?',
-    where: 'Settings > Trips and bills > Tax relief',
+    where: 'Settings > Receipts & claims > Tax relief',
     keywords: [
       'LHDN',
       'IRAS',
@@ -3164,7 +3166,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-free-vs-pro',
     title: 'Tax Relief on the free plan vs Pro',
-    where: 'Settings > Trips and bills > Tax relief',
+    where: 'Settings > Receipts & claims > Tax relief',
     keywords: [
       'tax relief limit',
       'tax pro',
@@ -3184,7 +3186,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-profiles',
     title: 'Tax profiles: edit, switch, delete',
-    where: 'Settings > Trips and bills > Tax relief',
+    where: 'Settings > Receipts & claims > Tax relief',
     keywords: [
       'tax profile',
       'change answers',
@@ -3205,7 +3207,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-claims-receipts',
     title: 'Claiming a relief: caps, tagged transactions and receipts',
-    where: 'Settings > Trips and bills > Tax relief > tap a relief',
+    where: 'Settings > Receipts & claims > Tax relief > tap a relief',
     keywords: [
       'tag expense tax',
       'relief cap',
@@ -3227,7 +3229,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-income-estimate',
     title: 'Income & tax paid, and the refund estimate',
-    where: 'Settings > Trips and bills > Tax relief > Income & tax paid',
+    where: 'Settings > Receipts & claims > Tax relief > Income & tax paid',
     keywords: [
       'tax refund estimate',
       'PCB',
@@ -3248,7 +3250,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-filing-reminders',
     title: 'Filing checklist, reminders and filing history',
-    where: 'Settings > Trips and bills > Tax relief > Filing checklist (bottom of the page)',
+    where: 'Settings > Receipts & claims > Tax relief > Filing checklist (bottom of the page)',
     keywords: [
       'tax deadline',
       'e-filing',
@@ -3303,7 +3305,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-overview',
     title: 'Cloud Sync: keep your data the same on all your phones',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'sync',
       'cloud',
@@ -3324,7 +3326,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Cloud Sync keeps a copy of your Money2Time data online so it stays the same on every phone you sign in on.',
-      'Open Settings > Data > Cloud Sync and choose Continue with Apple, Continue with Google or Continue with email. Email sign-in sends a 6-digit code; there is no password.',
+      'Open Settings > Cloud Sync and choose Continue with Apple, Continue with Google or Continue with email. Email sign-in sends a 6-digit code; there is no password.',
       'Continue with Apple is only offered on iPhone and iPad. Google and email work on both iOS and Android.',
       'Syncing your own data needs Pro. Signing in is free, and albums and ledgers others share with you sync without Pro.',
       'Changes reach your other phones within a few seconds while the app is open on both. Otherwise they arrive the next time the app opens. Changes made offline go up once you are back online.',
@@ -3336,7 +3338,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-what-syncs',
     title: 'What Cloud Sync copies, and what stays on each phone',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'what syncs',
       'photos sync',
@@ -3357,7 +3359,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-keep-which-data',
     title: 'Keep which data? The choice when you first turn on Cloud Sync',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'merge',
       'conflict',
@@ -3378,7 +3380,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-pro-on-several-phones',
     title: 'Using Pro on more than one phone',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'pro on two phones',
       'pro not working on new phone',
@@ -3397,7 +3399,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-when-pro-ends',
     title: 'What happens to my synced data when Pro ends?',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: ['subscription expired', 'sync paused', 'cancel pro data', 'lose data', 'renew'],
     facts: [
       'Nothing is deleted. Cloud Sync shows Sync paused and your changes stay on this phone.',
@@ -3415,7 +3417,7 @@ export const topics: Topic[] = [
       'You can use Money2Time without an account. Your data stays on your phone.',
       'Tap Sign in at the bottom of the profile card at the top of Settings to open the Account page. Once signed in, the same spot shows your email.',
       'Signing in is free. It lets you create groups and join ledgers others share with you.',
-      'Signing in does not sync your data. Cloud Sync stays off until you turn it on in Settings > Data > Cloud Sync, and syncing your own data needs Pro.',
+      'Signing in does not sync your data. Cloud Sync stays off until you turn it on in Settings > Cloud Sync, and syncing your own data needs Pro.',
       'The Account page shows your email, your Cloud Sync status, and the Sign out and Delete account buttons.',
     ],
   },
@@ -4098,7 +4100,7 @@ export const topics: Topic[] = [
     facts: [
       'Contact us opens an invitation to the Money2Time Discord community, for questions, bugs and feedback.',
       'You can also use the contact form at money2time.com/contact or email support@money2time.com.',
-      'Your User ID is in Settings > Preferences > Display, with a copy button.',
+      'Your User ID is on the Version page (tap the version at the bottom of Settings), with a copy button.',
     ],
   },
   {
@@ -4664,7 +4666,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-same-entry-two-phones',
     title: 'Edited the same entry on two phones: which change is kept?',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'sync conflict',
       'edited on two phones',
@@ -4732,9 +4734,9 @@ export const topics: Topic[] = [
       'expenses for taxes',
     ],
     facts: [
-      'Tax Relief in Settings > Trips and bills > Tax relief tracks claims and their receipts, for Malaysia and Singapore only.',
+      'Tax Relief in Settings > Receipts & claims > Tax relief tracks claims and their receipts, for Malaysia and Singapore only.',
       'Elsewhere there is no tax-deductible tag. Keep deductible costs in their own category or subcategory, then filter Breakdown to it, or use Export to Excel in Settings > Data > Data Management and filter the Category column.',
-      'For the proof, the share button on Settings > Trips and bills > Receipts exports the receipts listed as a ZIP, with a folder per year and month. Narrow the list first with search and the date range.',
+      'For the proof, the share button on Settings > Receipts & claims > Receipts exports the receipts listed as a ZIP, with a folder per year and month. Narrow the list first with search and the date range.',
     ],
     tutorials: ['tax-relief', 'insights', 'backup'],
   },
@@ -4756,7 +4758,7 @@ export const topics: Topic[] = [
     facts: [
       'There is no account type for money you lent. A Loan account is for money you owe.',
       'To track it as a debt, log the money you handed over as an expense, tap Split, choose Amount, turn Split evenly off, and enter 0 for Me and the full amount for the other person. Balances then shows what they owe you.',
-      'When they pay you back, open Settings > Trips and bills > Balances (settle up), tap the person and the bill, and tap Mark paid. Lower the amount for a part payment; the rest stays owed.',
+      'When they pay you back, open Settings > Trips & sharing > Balances (settle up), tap the person and the bill, and tap Mark paid. Lower the amount for a part payment; the rest stays owed.',
       'Or add a Debit account named for it, such as Lent to Sam, and record a transfer into it. Transfers are not counted as spending, and the account shows what is still out.',
     ],
     tutorials: ['split-a-bill', 'settle-up'],
@@ -4807,7 +4809,7 @@ export const topics: Topic[] = [
   {
     id: 'retirement-funds-epf-cpf',
     title: 'Track EPF, CPF or another retirement fund',
-    where: 'Accounts tab > + (New Account); Settings > Trips and bills > Tax relief',
+    where: 'Accounts tab > + (New Account); Settings > Receipts & claims > Tax relief',
     keywords: [
       'epf',
       'kwsp',
@@ -4825,7 +4827,7 @@ export const topics: Topic[] = [
     facts: [
       'Money2Time does not connect to EPF, CPF or any pension fund, so it cannot read your contributions or balance.',
       'To count the fund in Net Assets, add a Debit account for it from the plus on the Accounts tab and update its balance from your statement. When asked, choose Record as account difference so the change stays out of your income and spending.',
-      'For tax relief in Malaysia or Singapore, open Settings > Trips and bills > Tax relief, tap EPF or CPF (employee), then Add amount with the figure from your statement or EA form. No receipt is needed.',
+      'For tax relief in Malaysia or Singapore, open Settings > Receipts & claims > Tax relief, tap EPF or CPF (employee), then Add amount with the figure from your statement or EA form. No receipt is needed.',
       'In Malaysia, EPF shares one limit with life insurance or takaful, under EPF & life insurance.',
     ],
     tutorials: ['accounts', 'tax-relief', 'fix-a-balance'],

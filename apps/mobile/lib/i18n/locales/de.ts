@@ -242,7 +242,7 @@ const de = {
       },
       transactionTime: {
         title: 'Uhrzeiten bei Buchungen',
-        body: 'Schalte Uhrzeit bei Buchungen anzeigen unter Einstellungen › Anzeige ein, um zu sehen, wann jeder Eintrag war. Neue Einträge von heute bekommen die Uhrzeit, zu der du sie speicherst, und im Datumsblatt stellst du sie ein oder änderst sie. Ziehst du eine Zeile, um den Tag neu zu ordnen, behält sie ihre Uhrzeit.',
+        body: 'Schalte Uhrzeit anzeigen unter Einstellungen › Anzeige ein, um zu sehen, wann jeder Eintrag war. Neue Einträge von heute bekommen die Uhrzeit, zu der du sie speicherst, und im Datumsblatt stellst du sie ein oder änderst sie. Ziehst du eine Zeile, um den Tag neu zu ordnen, behält sie ihre Uhrzeit.',
       },
       receiptZoom: {
         title: 'Belege vergrößern',
@@ -1724,8 +1724,9 @@ const de = {
     display_currency_help:
       'Die Währung der Summen unter Konten und Anlagen. Deine Hauptwährung und Einträge bleiben gleich.',
     display_section_appearance: 'Aussehen',
-    display_section_region: 'Region',
-    display_section_transactions: 'Start und Transaktionen',
+    display_section_region: 'Sprache & Region',
+    display_section_home: 'Startseite',
+    display_section_transactions: 'Buchungen',
     display_section_general: 'Allgemein',
     search_placeholder: 'Einstellungen durchsuchen',
     theme: 'Design',
@@ -1748,13 +1749,13 @@ const de = {
     icon_style_flat_description: 'Schlichte Liniensymbole',
     home_summary_left: 'Linke Karte auf der Startseite',
     home_summary_right: 'Rechte Karte auf der Startseite',
-    show_transaction_account: 'Konto bei Buchungen anzeigen',
+    show_transaction_account: 'Konto anzeigen',
     show_transaction_account_help:
       'Zeigt das Konto, von dem oder auf das jede Buchung lief. Überweisungen zeigen immer die beteiligten Konten.',
-    show_transaction_person: 'Namen bei Buchungen anzeigen',
+    show_transaction_person: 'Namen anzeigen',
     show_transaction_person_help:
       'Zeigt in einem geteilten Buch den Namen der Person, zu der jede Buchung gehört. Das Foto am Symbol ist immer zu sehen.',
-    show_transaction_time: 'Uhrzeit bei Buchungen anzeigen',
+    show_transaction_time: 'Uhrzeit anzeigen',
     show_transaction_time_help:
       'Zeigt, um wie viel Uhr jede Buchung stattfand. Einträge, die nur mit einem Tag gespeichert sind, zeigen keine Uhrzeit.',
     first_day_of_week: 'Erster Wochentag',
@@ -1812,7 +1813,8 @@ const de = {
     },
     section_personal: 'Präferenzen',
     section_money: 'Finanzen',
-    section_trips: 'Reisen und Rechnungen',
+    section_trips: 'Reisen & Teilen',
+    section_claims: 'Belege & Erstattungen',
     section_data: 'Daten',
     section_support: 'Hilfe & Info',
     profile_member_since: 'Erfasst seit {{date}}',

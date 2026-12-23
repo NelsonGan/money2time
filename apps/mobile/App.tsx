@@ -52,6 +52,7 @@ import {
   showsTransactionFab,
 } from '~/components/navigation/navTabs';
 import { SideNavRail } from '~/components/navigation/SideNavRail';
+import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import { TodayJumpFab } from '~/components/navigation/TodayJumpFab';
 import {
   AccountLogoPickerSheet,
@@ -477,7 +478,7 @@ function MountedTab({
         <ColumnGutterProvider gutter={isWide ? slot.right : 0}>
           <ContentFrameProvider width={slot.width} height={frame.height} onFold={fold !== null}>
             <TransactionsWhileVisible key={resetKey} visible={active}>
-              {children}
+              <TabActiveContext.Provider value={active}>{children}</TabActiveContext.Provider>
             </TransactionsWhileVisible>
           </ContentFrameProvider>
         </ColumnGutterProvider>

@@ -6,19 +6,15 @@ import {
   RefreshCw,
 } from 'lucide-react-native';
 import type React from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { FatButton, Text } from '~/components/ui';
-import {
-  SettingsHeader,
-  SettingsLedgeCard,
-  SettingsPageLayout,
-  useSettingsBottomNavInset,
-} from '~/components/ui/settings';
+import { FatButton, SettingsRowGroup, SettingsRowsPage, Text } from '~/components/ui';
+import { SettingsLedgeCard } from '~/components/ui/settings';
 import { APP_ICON_RADIUS, appIconById } from '~/constants/appIcons';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
+import { UserIdRow } from '~/features/settings/components/UserIdRow';
 import { useAppVersionLabel } from '~/hooks/useAppVersionLabel';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -30,9 +26,6 @@ import { withColorAlpha } from '~/utils/color';
 const ICON_SIZE = 84;
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: 48,
-  },
   appIcon: {
     width: ICON_SIZE,
     height: ICON_SIZE,
@@ -61,43 +54,35 @@ interface VersionScreenProps {
 export function VersionScreen({ onBack }: VersionScreenProps) {
   const { settings } = useApp();
   const resolvedTheme = useResolvedTheme();
-  const bottomNavInset = useSettingsBottomNavInset();
   const appVersion = useAppVersionLabel();
   const status = useOtaStatus();
   const icon = appIconById(settings.appIcon);
 
   return (
-    <SettingsPageLayout>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        <View className="px-5">
-          <SettingsHeader
-            className="px-0 pt-5 pb-3"
-            onBack={onBack}
-            title={I18n.t('settings.version_page.title')}
-          />
+    <SettingsRowsPage title={I18n.t('settings.version_page.title')} onBack={onBack}>
+      <View className="mt-4 items-center">
+        <Image
+          source={resolvedTheme === 'dark' ? icon.previewDark : icon.previewLight}
+          style={styles.appIcon}
+          accessibilityIgnoresInvertColors
+        />
+        <Text variant="heading" className="mt-4 text-foreground">
+          Money2Time
+        </Text>
+        {appVersion ? (
+          <Text variant="body" tone="muted" className="mt-1" selectable>
+            {appVersion}
+          </Text>
+        ) : null}
+      </View>
 
-          <View className="mt-4 items-center">
-            <Image
-              source={resolvedTheme === 'dark' ? icon.previewDark : icon.previewLight}
-              style={styles.appIcon}
-              accessibilityIgnoresInvertColors
-            />
-            <Text variant="heading" className="mt-4 text-foreground">
-              Money2Time
-            </Text>
-            {appVersion ? (
-              <Text variant="body" tone="muted" className="mt-1" selectable>
-                {appVersion}
-              </Text>
-            ) : null}
-          </View>
-
-          <SettingsLedgeCard className="mt-8 py-3">
-            <UpdateStatus status={status} />
-          </SettingsLedgeCard>
-        </View>
-      </ScrollView>
-    </SettingsPageLayout>
+      <SettingsLedgeCard className="mt-4 py-3">
+        <UpdateStatus status={status} />
+      </SettingsLedgeCard>
+      <SettingsRowGroup>
+        <UserIdRow />
+      </SettingsRowGroup>
+    </SettingsRowsPage>
   );
 }
 

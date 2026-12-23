@@ -239,7 +239,7 @@ const hi = {
       },
       transactionTime: {
         title: 'लेन-देन पर समय',
-        body: 'हर एंट्री कब हुई यह देखने के लिए सेटिंग्स › डिस्प्ले में लेन-देन पर समय दिखाएँ चालू करें। आज की नई एंट्री को सेव करने का समय मिलता है, और तारीख शीट में आप इसे सेट या बदलते हैं। दिन का क्रम बदलने के लिए किसी पंक्ति को खींचने पर उसका समय नहीं बदलता।',
+        body: 'हर एंट्री कब हुई यह देखने के लिए सेटिंग्स › डिस्प्ले में समय दिखाएँ चालू करें। आज की नई एंट्री को सेव करने का समय मिलता है, और तारीख शीट में आप इसे सेट या बदलते हैं। दिन का क्रम बदलने के लिए किसी पंक्ति को खींचने पर उसका समय नहीं बदलता।',
       },
       receiptZoom: {
         title: 'रसीदों को ज़ूम करें',
@@ -1694,8 +1694,9 @@ const hi = {
     display_currency_help:
       'खातों और निवेश के कुल योग की मुद्रा। आपकी मुख्य मुद्रा और एंट्री वैसी ही रहती हैं।',
     display_section_appearance: 'दिखावट',
-    display_section_region: 'क्षेत्र',
-    display_section_transactions: 'होम और लेनदेन',
+    display_section_region: 'भाषा और क्षेत्र',
+    display_section_home: 'होम',
+    display_section_transactions: 'लेन-देन',
     display_section_general: 'सामान्य',
     search_placeholder: 'सेटिंग्स खोजें',
     theme: 'थीम',
@@ -1718,13 +1719,13 @@ const hi = {
     icon_style_flat_description: 'सरल लाइन आइकन',
     home_summary_left: 'बायां होम कार्ड',
     home_summary_right: 'दायां होम कार्ड',
-    show_transaction_account: 'लेन-देन पर खाता दिखाएँ',
+    show_transaction_account: 'खाता दिखाएँ',
     show_transaction_account_help:
       'हर लेन-देन किस खाते से या किस खाते में हुआ, यह दिखाता है। ट्रांसफ़र हमेशा दोनों खाते दिखाते हैं।',
-    show_transaction_person: 'लेन-देन पर नाम दिखाएँ',
+    show_transaction_person: 'नाम दिखाएँ',
     show_transaction_person_help:
       'साझा बही में, हर लेन-देन जिस व्यक्ति का है उसका नाम दिखाता है। आइकन पर फ़ोटो हमेशा दिखती है।',
-    show_transaction_time: 'लेन-देन पर समय दिखाएँ',
+    show_transaction_time: 'समय दिखाएँ',
     show_transaction_time_help:
       'हर लेन-देन किस समय हुआ, यह दिखाता है। केवल दिन के साथ सहेजी गई एंट्री में समय नहीं दिखता।',
     first_day_of_week: 'सप्ताह का पहला दिन',
@@ -1782,7 +1783,8 @@ const hi = {
     },
     section_personal: 'प्राथमिकताएं',
     section_money: 'पैसा',
-    section_trips: 'यात्राएँ और बिल',
+    section_trips: 'यात्राएँ और साझा खर्च',
+    section_claims: 'रसीदें और दावे',
     section_data: 'डेटा',
     section_support: 'मदद और परिचय',
     profile_member_since: '{{date}} से ट्रैकिंग',

@@ -28,6 +28,8 @@ import {
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
+  ShownSetting,
+  ShownSettingScope,
   Text,
   ThemeModal,
   useSettingsBottomNavInset,
@@ -209,153 +211,165 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Card>
-          <CardContent style={styles.summaryCard}>
-            <Pressable
-              disabled={shared}
-              onPress={() => setMainPickerVisible(true)}
-              style={[styles.mainCurrencyRow, { borderColor: themeColors.border }]}
-            >
-              <View>
-                <Text variant="caption" tone="muted">
-                  {I18n.t('exchange_rates.main_currency')}
-                </Text>
-                <Text variant="friendly">
-                  {reporting} · {currencyNameForCode(reporting)}
-                </Text>
-              </View>
-              {shared ? (
-                <Text variant="caption" tone="muted">
-                  {I18n.t('shared_ledgers.status_shared')}
-                </Text>
-              ) : (
-                <ChevronRight size={18} color={themeColors.textMuted} />
-              )}
-            </Pressable>
-            <View style={styles.summaryRow}>
-              <Text variant="caption" tone="muted">
-                {asOfDate
-                  ? I18n.t('exchange_rates.as_of', { date: asOfDate })
-                  : I18n.t('exchange_rates.never_updated')}
-              </Text>
-              <Pressable
-                onPress={() => void handleRefresh()}
-                disabled={refreshing}
-                style={[styles.refreshButton, { borderColor: themeColors.border }]}
-              >
-                {refreshing ? (
-                  <ActivityIndicator size="small" color={themeColors.primary} />
-                ) : (
-                  <RefreshCw size={14} color={themeColors.primary} />
-                )}
-                <Text variant="caption" style={{ color: themeColors.primary }}>
-                  {I18n.t('exchange_rates.update_rates')}
-                </Text>
-              </Pressable>
-            </View>
-            {settings.lastRateFetchError ? (
-              <Text variant="caption" style={{ color: themeColors.error }}>
-                {settings.lastRateFetchError}
-              </Text>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionTitleRow}>
-              <Text variant="label" className="text-[12px] tracking-widest text-muted-foreground">
-                {I18n.t('exchange_rates.subcurrencies_title')}
-              </Text>
-              <Pressable
-                onPress={handleOpenAddPicker}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('exchange_rates.add_currency')}
-                hitSlop={8}
-                className="flex-row items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 active:opacity-80"
-              >
-                <Plus size={13} color={themeColors.primary} />
-                <Text variant="caption" style={{ color: themeColors.primary }}>
-                  {I18n.t('exchange_rates.add')}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-          {displayCodes.length === 0 ? (
-            <Card>
-              <CardContent>
-                <Text variant="caption" tone="muted">
-                  {I18n.t('exchange_rates.no_foreign_accounts')}
-                </Text>
-              </CardContent>
-            </Card>
-          ) : (
-            <Sortable.Flex
-              activeItemScale={1.02}
-              activeItemShadowOpacity={0.08}
-              customHandle
-              dragActivationDelay={0}
-              flexDirection="column"
-              flexWrap="nowrap"
-              gap={8}
-              inactiveItemOpacity={1}
-              onDragEnd={({ fromIndex, toIndex, order }) => {
-                if (fromIndex === toIndex) return;
-                reorderFxCurrencies(order(displayCodes));
-                void triggerHaptic('selection');
-              }}
-              scrollableRef={scrollRef}
-              width="fill"
-            >
-              {displayCodes.map((code) => {
-                const row = rateByQuote.get(code);
-                const isManual = row?.source === 'manual';
-                return (
-                  <View
-                    key={code}
-                    style={[
-                      styles.itemCard,
-                      {
-                        width: rowWidth,
-                        backgroundColor: themeColors.card,
-                        borderColor: themeColors.border,
-                      },
-                    ]}
-                  >
-                    <Sortable.Handle>
-                      <View
-                        accessible
-                        accessibilityRole="button"
-                        accessibilityLabel={`${I18n.t('common.reorder')} ${code}`}
-                        style={styles.dragHandle}
-                      >
-                        <GripVertical size={16} color={themeColors.textMuted} />
-                      </View>
-                    </Sortable.Handle>
-                    <Pressable
-                      onPress={() => setEditCode(code)}
-                      style={({ pressed }) => [styles.rowPressable, { opacity: pressed ? 0.6 : 1 }]}
-                    >
-                      <View style={styles.rowMain}>
-                        <Text variant="bodyStrong" style={styles.rateCode}>
-                          {code}
-                        </Text>
-                        <Text variant="caption" tone="muted" numberOfLines={1} style={styles.flex1}>
-                          {currencyNameForCode(code)}
-                        </Text>
-                        <View style={styles.rateValue}>
-                          {isManual ? <View style={styles.manualDot} /> : null}
-                          <Text variant="body">{row ? formatFxRate(row.rate) : '—'}</Text>
-                          <ChevronRight size={16} color={themeColors.textMuted} />
-                        </View>
-                      </View>
-                    </Pressable>
+        <ShownSettingScope scrollRef={scrollRef}>
+          <Card>
+            <CardContent style={styles.summaryCard}>
+              <ShownSetting label={I18n.t('exchange_rates.main_currency')}>
+                <Pressable
+                  disabled={shared}
+                  onPress={() => setMainPickerVisible(true)}
+                  style={[styles.mainCurrencyRow, { borderColor: themeColors.border }]}
+                >
+                  <View>
+                    <Text variant="caption" tone="muted">
+                      {I18n.t('exchange_rates.main_currency')}
+                    </Text>
+                    <Text variant="friendly">
+                      {reporting} · {currencyNameForCode(reporting)}
+                    </Text>
                   </View>
-                );
-              })}
-            </Sortable.Flex>
-          )}
-        </View>
+                  {shared ? (
+                    <Text variant="caption" tone="muted">
+                      {I18n.t('shared_ledgers.status_shared')}
+                    </Text>
+                  ) : (
+                    <ChevronRight size={18} color={themeColors.textMuted} />
+                  )}
+                </Pressable>
+              </ShownSetting>
+              <View style={styles.summaryRow}>
+                <Text variant="caption" tone="muted">
+                  {asOfDate
+                    ? I18n.t('exchange_rates.as_of', { date: asOfDate })
+                    : I18n.t('exchange_rates.never_updated')}
+                </Text>
+                <Pressable
+                  onPress={() => void handleRefresh()}
+                  disabled={refreshing}
+                  style={[styles.refreshButton, { borderColor: themeColors.border }]}
+                >
+                  {refreshing ? (
+                    <ActivityIndicator size="small" color={themeColors.primary} />
+                  ) : (
+                    <RefreshCw size={14} color={themeColors.primary} />
+                  )}
+                  <Text variant="caption" style={{ color: themeColors.primary }}>
+                    {I18n.t('exchange_rates.update_rates')}
+                  </Text>
+                </Pressable>
+              </View>
+              {settings.lastRateFetchError ? (
+                <Text variant="caption" style={{ color: themeColors.error }}>
+                  {settings.lastRateFetchError}
+                </Text>
+              ) : null}
+            </CardContent>
+          </Card>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionTitleRow}>
+                <Text variant="label" className="text-[12px] tracking-widest text-muted-foreground">
+                  {I18n.t('exchange_rates.subcurrencies_title')}
+                </Text>
+                <Pressable
+                  onPress={handleOpenAddPicker}
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('exchange_rates.add_currency')}
+                  hitSlop={8}
+                  className="flex-row items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 active:opacity-80"
+                >
+                  <Plus size={13} color={themeColors.primary} />
+                  <Text variant="caption" style={{ color: themeColors.primary }}>
+                    {I18n.t('exchange_rates.add')}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+            {displayCodes.length === 0 ? (
+              <Card>
+                <CardContent>
+                  <Text variant="caption" tone="muted">
+                    {I18n.t('exchange_rates.no_foreign_accounts')}
+                  </Text>
+                </CardContent>
+              </Card>
+            ) : (
+              <Sortable.Flex
+                activeItemScale={1.02}
+                activeItemShadowOpacity={0.08}
+                customHandle
+                dragActivationDelay={0}
+                flexDirection="column"
+                flexWrap="nowrap"
+                gap={8}
+                inactiveItemOpacity={1}
+                onDragEnd={({ fromIndex, toIndex, order }) => {
+                  if (fromIndex === toIndex) return;
+                  reorderFxCurrencies(order(displayCodes));
+                  void triggerHaptic('selection');
+                }}
+                scrollableRef={scrollRef}
+                width="fill"
+              >
+                {displayCodes.map((code) => {
+                  const row = rateByQuote.get(code);
+                  const isManual = row?.source === 'manual';
+                  return (
+                    <View
+                      key={code}
+                      style={[
+                        styles.itemCard,
+                        {
+                          width: rowWidth,
+                          backgroundColor: themeColors.card,
+                          borderColor: themeColors.border,
+                        },
+                      ]}
+                    >
+                      <Sortable.Handle>
+                        <View
+                          accessible
+                          accessibilityRole="button"
+                          accessibilityLabel={`${I18n.t('common.reorder')} ${code}`}
+                          style={styles.dragHandle}
+                        >
+                          <GripVertical size={16} color={themeColors.textMuted} />
+                        </View>
+                      </Sortable.Handle>
+                      <Pressable
+                        onPress={() => setEditCode(code)}
+                        style={({ pressed }) => [
+                          styles.rowPressable,
+                          { opacity: pressed ? 0.6 : 1 },
+                        ]}
+                      >
+                        <View style={styles.rowMain}>
+                          <Text variant="bodyStrong" style={styles.rateCode}>
+                            {code}
+                          </Text>
+                          <Text
+                            variant="caption"
+                            tone="muted"
+                            numberOfLines={1}
+                            style={styles.flex1}
+                          >
+                            {currencyNameForCode(code)}
+                          </Text>
+                          <View style={styles.rateValue}>
+                            {isManual ? <View style={styles.manualDot} /> : null}
+                            <Text variant="body">{row ? formatFxRate(row.rate) : '—'}</Text>
+                            <ChevronRight size={16} color={themeColors.textMuted} />
+                          </View>
+                        </View>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </Sortable.Flex>
+            )}
+          </View>
+        </ShownSettingScope>
       </Animated.ScrollView>
 
       <CurrencyPickerSheet

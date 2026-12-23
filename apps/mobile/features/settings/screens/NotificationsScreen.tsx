@@ -10,7 +10,7 @@ import {
   Users,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Mascot } from '~/components/feedback/Mascot';
@@ -161,7 +161,7 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
   return (
     <SettingsRowsPage title={I18n.t('notifications.title')} onBack={onBack}>
       <View className="items-center">
-        <Mascot size={96} name="phone-check" animate />
+        <Mascot size={72} name="phone-check" animate />
       </View>
 
       {permissionStatus === 'denied' && (
@@ -334,17 +334,23 @@ function NotificationRow({
 }: React.ComponentProps<typeof SettingsSwitchRow> & { onTest: () => void }) {
   const themeColors = useThemeColors();
   return (
-    <View>
-      {/* A row that opens a page explains itself there. */}
-      <SettingsSwitchRow {...row} info={row.onPress ? undefined : info} />
-      {__DEV__ ? (
-        <Text variant="caption" tone="muted" onPress={onTest} className="pb-2">
-          <FlaskConical size={11} color={themeColors.muted} />
-          {'  '}
-          {I18n.t('notifications.send_test')}
-        </Text>
-      ) : null}
-    </View>
+    <SettingsSwitchRow
+      {...row}
+      // A row that opens a page explains itself there.
+      info={row.onPress ? undefined : info}
+      extra={
+        __DEV__ ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('notifications.send_test')}
+            hitSlop={10}
+            onPress={onTest}
+          >
+            <FlaskConical size={14} color={themeColors.textMuted} />
+          </Pressable>
+        ) : null
+      }
+    />
   );
 }
 

@@ -217,7 +217,7 @@ const en = {
       },
       transactionTime: {
         title: 'Times on transactions',
-        body: 'Turn on Show time on transactions in Settings › Display to see when each entry happened. New entries today get the time you save them, and the date sheet sets or changes it. Dragging a row to reorder the day keeps its time.',
+        body: 'Turn on Show time in Settings › Display to see when each entry happened. New entries today get the time you save them, and the date sheet sets or changes it. Dragging a row to reorder the day keeps its time.',
       },
       receiptZoom: {
         title: 'Zoom in on receipts',
@@ -367,7 +367,7 @@ const en = {
       },
       accountLabels: {
         title: 'See the account on each transaction',
-        body: 'Account names now appear in your transaction list, so you can see where money came from or went. Prefer a simpler view? Turn off Show account on transactions in Settings > Display.',
+        body: 'Account names now appear in your transaction list, so you can see where money came from or went. Prefer a simpler view? Turn off Show account in Settings > Display.',
       },
       amountSearch: {
         title: 'Search transactions by amount',
@@ -1679,8 +1679,9 @@ const en = {
     display_currency_help:
       'The currency of the totals on Accounts and Investments. Your main currency and entries stay the same.',
     display_section_appearance: 'Appearance',
-    display_section_region: 'Region',
-    display_section_transactions: 'Home and transactions',
+    display_section_region: 'Language & region',
+    display_section_home: 'Home',
+    display_section_transactions: 'Transactions',
     display_section_general: 'General',
     search_placeholder: 'Search settings',
     theme: 'Theme',
@@ -1703,13 +1704,13 @@ const en = {
     icon_style_flat_description: 'Simple line icons',
     home_summary_left: 'Left home card',
     home_summary_right: 'Right home card',
-    show_transaction_account: 'Show account on transactions',
+    show_transaction_account: 'Show account',
     show_transaction_account_help:
       'Shows the account each transaction was paid from or into. Transfers always show the accounts they moved between.',
-    show_transaction_person: 'Show name on transactions',
+    show_transaction_person: 'Show name',
     show_transaction_person_help:
       'In a shared ledger, shows the name of the person each transaction belongs to. The photo on the icon always shows.',
-    show_transaction_time: 'Show time on transactions',
+    show_transaction_time: 'Show time',
     show_transaction_time_help:
       'Shows the time each transaction happened. Entries saved with only a day show no time.',
     first_day_of_week: 'First day of week',
@@ -1767,7 +1768,8 @@ const en = {
     },
     section_personal: 'Preferences',
     section_money: 'Money',
-    section_trips: 'Trips and bills',
+    section_trips: 'Trips & sharing',
+    section_claims: 'Receipts & claims',
     section_data: 'Data',
     section_support: 'Help & About',
     profile_member_since: 'Tracking since {{date}}',

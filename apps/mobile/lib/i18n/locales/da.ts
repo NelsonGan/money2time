@@ -240,7 +240,7 @@ const da = {
       },
       transactionTime: {
         title: 'Tidspunkt på transaktioner',
-        body: 'Slå Vis tidspunkt på transaktioner til under Indstillinger › Visning for at se, hvornår hver post skete. Nye poster i dag får tidspunktet, hvor du gemmer dem, og datoarket sætter eller ændrer det. Når du trækker en række for at ændre dagens rækkefølge, beholder den sit tidspunkt.',
+        body: 'Slå Vis tidspunkt til under Indstillinger › Visning for at se, hvornår hver post skete. Nye poster i dag får tidspunktet, hvor du gemmer dem, og datoarket sætter eller ændrer det. Når du trækker en række for at ændre dagens rækkefølge, beholder den sit tidspunkt.',
       },
       receiptZoom: {
         title: 'Zoom ind på kvitteringer',
@@ -1707,8 +1707,9 @@ const da = {
     display_currency_help:
       'Valutaen for totalerne på Konti og Investeringer. Din hovedvaluta og dine posteringer ændres ikke.',
     display_section_appearance: 'Udseende',
-    display_section_region: 'Region',
-    display_section_transactions: 'Hjem og transaktioner',
+    display_section_region: 'Sprog og region',
+    display_section_home: 'Hjem',
+    display_section_transactions: 'Transaktioner',
     display_section_general: 'Generelt',
     search_placeholder: 'Søg i indstillinger',
     theme: 'Tema',
@@ -1731,13 +1732,13 @@ const da = {
     icon_style_flat_description: 'Enkle stregikoner',
     home_summary_left: 'Venstre kort på startskærmen',
     home_summary_right: 'Højre kort på startskærmen',
-    show_transaction_account: 'Vis konto på transaktioner',
+    show_transaction_account: 'Vis konto',
     show_transaction_account_help:
       'Viser kontoen, hver transaktion blev betalt fra eller ind på. Overførsler viser altid de konti, de flyttede mellem.',
-    show_transaction_person: 'Vis navn på transaktioner',
+    show_transaction_person: 'Vis navn',
     show_transaction_person_help:
       'Viser i et delt regnskab navnet på den person, hver transaktion tilhører. Billedet på ikonet vises altid.',
-    show_transaction_time: 'Vis tidspunkt på transaktioner',
+    show_transaction_time: 'Vis tidspunkt',
     show_transaction_time_help:
       'Viser tidspunktet, hver transaktion skete. Poster gemt kun med en dag viser intet tidspunkt.',
     first_day_of_week: 'Ugens første dag',
@@ -1795,7 +1796,8 @@ const da = {
     },
     section_personal: 'Præferencer',
     section_money: 'Økonomi',
-    section_trips: 'Rejser og regninger',
+    section_trips: 'Rejser og deling',
+    section_claims: 'Kvitteringer og refusion',
     section_data: 'Data',
     section_support: 'Hjælp og om',
     profile_member_since: 'Registrerer siden {{date}}',

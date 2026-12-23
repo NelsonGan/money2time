@@ -241,7 +241,7 @@ const uk = {
       },
       transactionTime: {
         title: 'Час в операціях',
-        body: 'Увімкніть Показувати час в операціях у Налаштування › Відображення, щоб бачити, коли був кожен запис. Нові записи за сьогодні отримують час збереження, а на аркуші дати його можна задати або змінити. Якщо перетягнути рядок, щоб змінити порядок дня, його час збережеться.',
+        body: 'Увімкніть Показувати час у Налаштування › Відображення, щоб бачити, коли був кожен запис. Нові записи за сьогодні отримують час збереження, а на аркуші дати його можна задати або змінити. Якщо перетягнути рядок, щоб змінити порядок дня, його час збережеться.',
       },
       receiptZoom: {
         title: 'Збільшуйте чеки',
@@ -1706,8 +1706,9 @@ const uk = {
     display_currency_help:
       'Валюта підсумків у розділах рахунків та інвестицій. Основна валюта й записи не змінюються.',
     display_section_appearance: 'Зовнішній вигляд',
-    display_section_region: 'Регіон',
-    display_section_transactions: 'Головна й операції',
+    display_section_region: 'Мова й регіон',
+    display_section_home: 'Головна',
+    display_section_transactions: 'Операції',
     display_section_general: 'Загальні',
     search_placeholder: 'Пошук налаштувань',
     theme: 'Тема',
@@ -1730,13 +1731,13 @@ const uk = {
     icon_style_flat_description: 'Прості лінійні значки',
     home_summary_left: 'Ліва картка на головній',
     home_summary_right: 'Права картка на головній',
-    show_transaction_account: 'Показувати рахунок в операціях',
+    show_transaction_account: 'Показувати рахунок',
     show_transaction_account_help:
       'Показує рахунок, з якого або на який пройшла кожна операція. Перекази завжди показують обидва рахунки.',
-    show_transaction_person: 'Показувати ім’я в операціях',
+    show_transaction_person: 'Показувати ім’я',
     show_transaction_person_help:
       'У спільній книзі показує ім’я людини, якій належить кожна операція. Фото на значку видно завжди.',
-    show_transaction_time: 'Показувати час в операціях',
+    show_transaction_time: 'Показувати час',
     show_transaction_time_help:
       'Показує час кожної операції. У записах, збережених лише з датою, час не показується.',
     first_day_of_week: 'Перший день тижня',
@@ -1794,7 +1795,8 @@ const uk = {
     },
     section_personal: 'Налаштування',
     section_money: 'Фінанси',
-    section_trips: 'Поїздки й рахунки',
+    section_trips: 'Поїздки та спільні витрати',
+    section_claims: 'Чеки та відшкодування',
     section_data: 'Дані',
     section_support: 'Довідка та про застосунок',
     profile_member_since: 'Відстеження з {{date}}',

@@ -239,7 +239,7 @@ const ms = {
       },
       transactionTime: {
         title: 'Masa pada transaksi',
-        body: 'Hidupkan Tunjukkan masa pada transaksi di Tetapan › Paparan untuk melihat bila setiap entri berlaku. Entri baharu hari ini mendapat masa anda menyimpannya, dan helaian tarikh menetapkan atau menukarnya. Menyeret baris untuk menyusun semula hari itu mengekalkan masanya.',
+        body: 'Hidupkan Tunjukkan masa di Tetapan › Paparan untuk melihat bila setiap entri berlaku. Entri baharu hari ini mendapat masa anda menyimpannya, dan helaian tarikh menetapkan atau menukarnya. Menyeret baris untuk menyusun semula hari itu mengekalkan masanya.',
       },
       receiptZoom: {
         title: 'Zum resit',
@@ -1711,8 +1711,9 @@ const ms = {
     display_currency_help:
       'Mata wang bagi jumlah di Akaun dan Pelaburan. Mata wang utama dan rekod anda tidak berubah.',
     display_section_appearance: 'Penampilan',
-    display_section_region: 'Wilayah',
-    display_section_transactions: 'Laman utama dan transaksi',
+    display_section_region: 'Bahasa & wilayah',
+    display_section_home: 'Laman utama',
+    display_section_transactions: 'Transaksi',
     display_section_general: 'Umum',
     search_placeholder: 'Cari tetapan',
     theme: 'Tema',
@@ -1735,13 +1736,13 @@ const ms = {
     icon_style_flat_description: 'Ikon garisan ringkas',
     home_summary_left: 'Kad kiri skrin utama',
     home_summary_right: 'Kad kanan skrin utama',
-    show_transaction_account: 'Tunjukkan akaun pada transaksi',
+    show_transaction_account: 'Tunjukkan akaun',
     show_transaction_account_help:
       'Menunjukkan akaun asal atau tujuan setiap transaksi. Pindahan sentiasa menunjukkan akaun yang terlibat.',
-    show_transaction_person: 'Tunjukkan nama pada transaksi',
+    show_transaction_person: 'Tunjukkan nama',
     show_transaction_person_help:
       'Dalam buku dikongsi, menunjukkan nama pemilik setiap transaksi. Foto pada ikon sentiasa kelihatan.',
-    show_transaction_time: 'Tunjukkan masa pada transaksi',
+    show_transaction_time: 'Tunjukkan masa',
     show_transaction_time_help:
       'Menunjukkan masa setiap transaksi berlaku. Catatan yang disimpan dengan hari sahaja tidak menunjukkan masa.',
     first_day_of_week: 'Hari pertama minggu',
@@ -1799,7 +1800,8 @@ const ms = {
     },
     section_personal: 'Keutamaan',
     section_money: 'Wang',
-    section_trips: 'Perjalanan dan bil',
+    section_trips: 'Perjalanan & perkongsian',
+    section_claims: 'Resit & tuntutan',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Menjejak sejak {{date}}',

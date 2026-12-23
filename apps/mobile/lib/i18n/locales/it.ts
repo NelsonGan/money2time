@@ -241,7 +241,7 @@ const it = {
       },
       transactionTime: {
         title: 'L’ora nelle transazioni',
-        body: 'Attiva Mostra l’ora nelle transazioni in Impostazioni › Visualizzazione per vedere quando è avvenuta ogni voce. Le nuove voci di oggi prendono l’ora in cui le salvi, e nel foglio della data la imposti o la cambi. Trascinare una riga per riordinare la giornata mantiene la sua ora.',
+        body: 'Attiva Mostra l’ora in Impostazioni › Visualizzazione per vedere quando è avvenuta ogni voce. Le nuove voci di oggi prendono l’ora in cui le salvi, e nel foglio della data la imposti o la cambi. Trascinare una riga per riordinare la giornata mantiene la sua ora.',
       },
       receiptZoom: {
         title: 'Ingrandisci le ricevute',
@@ -1707,8 +1707,9 @@ const it = {
     display_currency_help:
       'La valuta dei totali in Conti e Investimenti. La valuta principale e le voci restano uguali.',
     display_section_appearance: 'Aspetto',
-    display_section_region: 'Regione',
-    display_section_transactions: 'Home e transazioni',
+    display_section_region: 'Lingua e regione',
+    display_section_home: 'Home',
+    display_section_transactions: 'Transazioni',
     display_section_general: 'Generali',
     search_placeholder: 'Cerca nelle impostazioni',
     theme: 'Tema',
@@ -1731,13 +1732,13 @@ const it = {
     icon_style_flat_description: 'Icone a linea semplici',
     home_summary_left: 'Scheda sinistra della schermata iniziale',
     home_summary_right: 'Scheda destra della schermata iniziale',
-    show_transaction_account: 'Mostra il conto nelle transazioni',
+    show_transaction_account: 'Mostra il conto',
     show_transaction_account_help:
       'Mostra il conto da cui o su cui è avvenuta ogni transazione. I trasferimenti mostrano sempre i conti coinvolti.',
-    show_transaction_person: 'Mostra il nome nelle transazioni',
+    show_transaction_person: 'Mostra il nome',
     show_transaction_person_help:
       'In un registro condiviso, mostra il nome della persona a cui appartiene ogni transazione. La foto sull’icona è sempre visibile.',
-    show_transaction_time: 'Mostra l’ora nelle transazioni',
+    show_transaction_time: 'Mostra l’ora',
     show_transaction_time_help:
       'Mostra l’ora in cui è avvenuta ogni transazione. Le voci salvate solo con un giorno non mostrano l’ora.',
     first_day_of_week: 'Primo giorno della settimana',
@@ -1795,7 +1796,8 @@ const it = {
     },
     section_personal: 'Preferenze',
     section_money: 'Denaro',
-    section_trips: 'Viaggi e conti',
+    section_trips: 'Viaggi e condivisione',
+    section_claims: 'Ricevute e rimborsi',
     section_data: 'Dati',
     section_support: 'Aiuto e informazioni',
     profile_member_since: 'Monitoraggio da {{date}}',

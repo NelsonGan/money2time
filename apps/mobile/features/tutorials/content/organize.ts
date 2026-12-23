@@ -288,7 +288,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'financial-month-1',
         title: 'Open Display',
-        body: 'Settings, then Display. The two day settings are under REGION.',
+        body: 'Settings, then Display. The two day settings are under LANGUAGE & REGION.',
       },
       {
         image: 'financial-month-2',

@@ -16,23 +16,28 @@ export function CloudSyncProfileRow({ onPress }: { onPress: () => void }) {
   if (!state) return null;
   const { statusText, tone, tint } = state;
   return (
-    <View className="border-t border-border/40">
-      <SettingsRow
-        leading={
-          <View className="w-5 items-center">
-            <CloudSyncStateIcon tone={tone} tint={tint} />
-          </View>
-        }
-        label={I18n.t('cloud_sync.tile_label')}
-        accessibilityValue={statusText ?? undefined}
-        onPress={onPress}
-      >
-        {statusText ? (
-          <Text variant="body" numberOfLines={1} className="max-w-[55%]" style={{ color: tint }}>
-            {statusText}
-          </Text>
-        ) : null}
-      </SettingsRow>
-    </View>
+    <SettingsRow
+      leading={
+        <View className="w-5 items-center">
+          <CloudSyncStateIcon tone={tone} tint={tint} />
+        </View>
+      }
+      label={I18n.t('cloud_sync.tile_label')}
+      accessibilityValue={statusText ?? undefined}
+      onPress={onPress}
+    >
+      {statusText ? (
+        <Text
+          variant="body"
+          tone="muted"
+          numberOfLines={1}
+          className="max-w-[55%]"
+          // The faint grey of its icon is too light for words.
+          style={tone === 'off' ? undefined : { color: tint }}
+        >
+          {statusText}
+        </Text>
+      ) : null}
+    </SettingsRow>
   );
 }

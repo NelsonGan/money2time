@@ -240,7 +240,7 @@ const pl = {
       },
       transactionTime: {
         title: 'Godzina przy transakcjach',
-        body: 'Włącz Pokazuj godzinę przy transakcjach w Ustawienia › Wyświetlanie, aby widzieć, kiedy był każdy wpis. Nowe dzisiejsze wpisy dostają godzinę zapisu, a w arkuszu daty ustawisz ją lub zmienisz. Przeciągnięcie wiersza, by zmienić kolejność dnia, zachowuje jego godzinę.',
+        body: 'Włącz Pokazuj godzinę w Ustawienia › Wyświetlanie, aby widzieć, kiedy był każdy wpis. Nowe dzisiejsze wpisy dostają godzinę zapisu, a w arkuszu daty ustawisz ją lub zmienisz. Przeciągnięcie wiersza, by zmienić kolejność dnia, zachowuje jego godzinę.',
       },
       receiptZoom: {
         title: 'Powiększaj paragony',
@@ -1710,8 +1710,9 @@ const pl = {
     display_currency_help:
       'Waluta sum w Kontach i Inwestycjach. Twoja waluta główna i wpisy się nie zmieniają.',
     display_section_appearance: 'Wygląd',
-    display_section_region: 'Region',
-    display_section_transactions: 'Ekran główny i transakcje',
+    display_section_region: 'Język i region',
+    display_section_home: 'Ekran główny',
+    display_section_transactions: 'Transakcje',
     display_section_general: 'Ogólne',
     search_placeholder: 'Szukaj w ustawieniach',
     theme: 'Motyw',
@@ -1734,13 +1735,13 @@ const pl = {
     icon_style_flat_description: 'Proste ikony liniowe',
     home_summary_left: 'Lewa karta na ekranie głównym',
     home_summary_right: 'Prawa karta na ekranie głównym',
-    show_transaction_account: 'Pokazuj konto przy transakcjach',
+    show_transaction_account: 'Pokazuj konto',
     show_transaction_account_help:
       'Pokazuje konto, z którego lub na które poszła każda transakcja. Przelewy zawsze pokazują konta, między którymi przeszły.',
-    show_transaction_person: 'Pokazuj imię przy transakcjach',
+    show_transaction_person: 'Pokazuj imię',
     show_transaction_person_help:
       'W udostępnionej księdze pokazuje imię osoby, do której należy każda transakcja. Zdjęcie na ikonie jest zawsze widoczne.',
-    show_transaction_time: 'Pokazuj godzinę przy transakcjach',
+    show_transaction_time: 'Pokazuj godzinę',
     show_transaction_time_help:
       'Pokazuje, o której godzinie odbyła się każda transakcja. Wpisy zapisane tylko z dniem nie pokazują godziny.',
     first_day_of_week: 'Pierwszy dzień tygodnia',
@@ -1798,7 +1799,8 @@ const pl = {
     },
     section_personal: 'Preferencje',
     section_money: 'Finanse',
-    section_trips: 'Podróże i rachunki',
+    section_trips: 'Podróże i wspólne wydatki',
+    section_claims: 'Paragony i zwroty',
     section_data: 'Dane',
     section_support: 'Pomoc i informacje',
     profile_member_since: 'Śledzenie od {{date}}',

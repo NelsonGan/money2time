@@ -241,7 +241,7 @@ const sv = {
       },
       transactionTime: {
         title: 'Tid på transaktioner',
-        body: 'Slå på Visa tid på transaktioner under Inställningar › Visning för att se när varje post hände. Nya poster i dag får tiden du sparar dem, och datumbladet ställer in eller ändrar den. Drar du en rad för att ändra dagens ordning behåller den sin tid.',
+        body: 'Slå på Visa tid under Inställningar › Visning för att se när varje post hände. Nya poster i dag får tiden du sparar dem, och datumbladet ställer in eller ändrar den. Drar du en rad för att ändra dagens ordning behåller den sin tid.',
       },
       receiptZoom: {
         title: 'Zooma in på kvitton',
@@ -1705,8 +1705,9 @@ const sv = {
     display_currency_help:
       'Valutan för summorna på Konton och Investeringar. Din huvudvaluta och dina poster ändras inte.',
     display_section_appearance: 'Utseende',
-    display_section_region: 'Region',
-    display_section_transactions: 'Hem och transaktioner',
+    display_section_region: 'Språk och region',
+    display_section_home: 'Hem',
+    display_section_transactions: 'Transaktioner',
     display_section_general: 'Allmänt',
     search_placeholder: 'Sök i inställningar',
     theme: 'Tema',
@@ -1729,13 +1730,13 @@ const sv = {
     icon_style_flat_description: 'Enkla linjeikoner',
     home_summary_left: 'Vänster kort på startskärmen',
     home_summary_right: 'Höger kort på startskärmen',
-    show_transaction_account: 'Visa konto på transaktioner',
+    show_transaction_account: 'Visa konto',
     show_transaction_account_help:
       'Visar kontot varje transaktion betalades från eller in på. Överföringar visar alltid kontona de gick mellan.',
-    show_transaction_person: 'Visa namn på transaktioner',
+    show_transaction_person: 'Visa namn',
     show_transaction_person_help:
       'Visar i en delad kassabok namnet på personen som varje transaktion tillhör. Bilden på ikonen visas alltid.',
-    show_transaction_time: 'Visa tid på transaktioner',
+    show_transaction_time: 'Visa tid',
     show_transaction_time_help:
       'Visar vilken tid varje transaktion skedde. Poster sparade med bara en dag visar ingen tid.',
     first_day_of_week: 'Veckans första dag',
@@ -1793,7 +1794,8 @@ const sv = {
     },
     section_personal: 'Preferenser',
     section_money: 'Pengar',
-    section_trips: 'Resor och notor',
+    section_trips: 'Resor och delning',
+    section_claims: 'Kvitton och ersättning',
     section_data: 'Data',
     section_support: 'Hjälp och om',
     profile_member_since: 'Spårar sedan {{date}}',

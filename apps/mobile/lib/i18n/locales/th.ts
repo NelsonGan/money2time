@@ -237,7 +237,7 @@ const th = {
       },
       transactionTime: {
         title: 'เวลาในรายการ',
-        body: 'เปิด แสดงเวลาในรายการ ที่ การตั้งค่า › การแสดงผล เพื่อดูว่าแต่ละรายการเกิดขึ้นเมื่อไร รายการใหม่ของวันนี้จะได้เวลาที่คุณบันทึก และตั้งหรือเปลี่ยนได้ในแผ่นวันที่ การลากแถวเพื่อจัดลำดับของวันใหม่จะไม่เปลี่ยนเวลาของมัน',
+        body: 'เปิด แสดงเวลา ที่ การตั้งค่า › การแสดงผล เพื่อดูว่าแต่ละรายการเกิดขึ้นเมื่อไร รายการใหม่ของวันนี้จะได้เวลาที่คุณบันทึก และตั้งหรือเปลี่ยนได้ในแผ่นวันที่ การลากแถวเพื่อจัดลำดับของวันใหม่จะไม่เปลี่ยนเวลาของมัน',
       },
       receiptZoom: {
         title: 'ซูมดูใบเสร็จ',
@@ -1679,8 +1679,9 @@ const th = {
     display_currency_help:
       'สกุลเงินของยอดรวมในหน้าบัญชีและการลงทุน สกุลเงินหลักและรายการของคุณไม่เปลี่ยน',
     display_section_appearance: 'รูปลักษณ์',
-    display_section_region: 'ภูมิภาค',
-    display_section_transactions: 'หน้าแรกและธุรกรรม',
+    display_section_region: 'ภาษาและภูมิภาค',
+    display_section_home: 'หน้าแรก',
+    display_section_transactions: 'รายการ',
     display_section_general: 'ทั่วไป',
     search_placeholder: 'ค้นหาการตั้งค่า',
     theme: 'ธีม',
@@ -1703,13 +1704,13 @@ const th = {
     icon_style_flat_description: 'ไอคอนเส้นเรียบง่าย',
     home_summary_left: 'การ์ดหน้าหลักด้านซ้าย',
     home_summary_right: 'การ์ดหน้าหลักด้านขวา',
-    show_transaction_account: 'แสดงบัญชีในรายการ',
+    show_transaction_account: 'แสดงบัญชี',
     show_transaction_account_help:
       'แสดงบัญชีที่แต่ละรายการจ่ายออกหรือรับเข้า การโอนจะแสดงบัญชีต้นทางและปลายทางเสมอ',
-    show_transaction_person: 'แสดงชื่อในรายการ',
+    show_transaction_person: 'แสดงชื่อ',
     show_transaction_person_help:
       'ในสมุดบัญชีที่แชร์ จะแสดงชื่อของคนที่เป็นเจ้าของแต่ละรายการ รูปบนไอคอนจะแสดงเสมอ',
-    show_transaction_time: 'แสดงเวลาในรายการ',
+    show_transaction_time: 'แสดงเวลา',
     show_transaction_time_help:
       'แสดงเวลาที่แต่ละรายการเกิดขึ้น รายการที่บันทึกไว้เพียงวันที่จะไม่แสดงเวลา',
     first_day_of_week: 'วันแรกของสัปดาห์',
@@ -1767,7 +1768,8 @@ const th = {
     },
     section_personal: 'ค่ากำหนด',
     section_money: 'การเงิน',
-    section_trips: 'ทริปและบิล',
+    section_trips: 'ทริปและการแชร์',
+    section_claims: 'ใบเสร็จและการเบิก',
     section_data: 'ข้อมูล',
     section_support: 'ความช่วยเหลือและเกี่ยวกับ',
     profile_member_since: 'บันทึกตั้งแต่ {{date}}',

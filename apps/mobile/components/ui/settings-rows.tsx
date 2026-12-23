@@ -1,13 +1,16 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
+  type StyleProp,
   StyleSheet,
   Switch,
   View,
   type ViewInstance,
+  type ViewStyle,
 } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 
@@ -15,6 +18,7 @@ import { spacing } from '~/constants/designSystem';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
 import { takeSettingToShow } from '~/services/settingToShow';
+import { cn } from '~/utils';
 
 import { InfoTooltipButton } from './info-tooltip';
 import { SelectField } from './select';
@@ -27,17 +31,99 @@ import {
 } from './settings';
 import { Text } from './text';
 
-/** The row the settings search opened the page for, and how to bring it into view. */
+/** The setting the search opened the page for, and how to bring it into view. */
 const ShownSettingContext = createContext<{
   label: string | null;
-  scrollTo: (row: ViewInstance) => void;
+  scrollTo: (target: ViewInstance) => void;
 }>({ label: null, scrollTo: () => {} });
 
-/** Below the top of the page, so the row's group title shows too. */
-const SHOWN_ROW_OFFSET = 60;
+/** Below the top of the page, so the title of its group shows too. */
+const SHOWN_OFFSET = 60;
 /** After the page has slid in. */
-const SHOW_ROW_DELAY_MS = 450;
-const SHOWN_ROW_MS = 1600;
+const SHOW_DELAY_MS = 450;
+const SHOWN_MS = 1600;
+
+/**
+ * The content of a page the settings search can open, inside its scroll view:
+ * scrolls to the `ShownSetting` that was looked for.
+ */
+export function ShownSettingScope({
+  scrollRef,
+  style,
+  children,
+}: {
+  scrollRef: React.RefObject<{
+    scrollTo: (to: { y: number; animated: boolean }) => void;
+  } | null>;
+  style?: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) {
+  const contentRef = useRef<ViewInstance>(null);
+  // Taken once, so coming back to the page later does not point at it again.
+  const [label] = useState(takeSettingToShow);
+  const shown = useMemo(
+    () => ({
+      label,
+      scrollTo: (target: ViewInstance) => {
+        if (!contentRef.current) return;
+        target.measureLayout(contentRef.current, (_x, y) => {
+          scrollRef.current?.scrollTo({ y: Math.max(0, y - SHOWN_OFFSET), animated: true });
+        });
+      },
+    }),
+    [label, scrollRef],
+  );
+  return (
+    <View ref={contentRef} collapsable={false} style={style}>
+      <ShownSettingContext.Provider value={shown}>{children}</ShownSettingContext.Provider>
+    </View>
+  );
+}
+
+/** Something the search can point at by its label: scrolled to, and lit up for a moment. */
+export function ShownSetting({
+  label,
+  className,
+  litClassName = 'inset-0 rounded-2xl',
+  children,
+}: {
+  label: string;
+  className?: string;
+  /** Where the light reaches. */
+  litClassName?: string;
+  children: React.ReactNode;
+}) {
+  const targetRef = useRef<ViewInstance>(null);
+  const shown = useContext(ShownSettingContext);
+  const isShown = shown.label === label;
+  const [lit, setLit] = useState(false);
+
+  useEffect(() => {
+    if (!isShown) return undefined;
+    const start = setTimeout(() => {
+      if (targetRef.current) shown.scrollTo(targetRef.current);
+      setLit(true);
+    }, SHOW_DELAY_MS);
+    const end = setTimeout(() => setLit(false), SHOW_DELAY_MS + SHOWN_MS);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(end);
+    };
+  }, [isShown, shown]);
+
+  return (
+    <View ref={targetRef} collapsable={false} className={className}>
+      {children}
+      {lit ? (
+        <Animated.View
+          exiting={FadeOut.duration(400)}
+          pointerEvents="none"
+          className={cn('absolute bg-primary/15', litClassName)}
+        />
+      ) : null}
+    </View>
+  );
+}
 
 /** A page of settings: its header, then its groups of rows, evenly spaced. */
 export function SettingsRowsPage({
@@ -54,18 +140,6 @@ export function SettingsRowsPage({
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const contentRef = useRef<ViewInstance>(null);
-  // Taken once, so coming back to the page later does not point at it again.
-  const [label] = useState(takeSettingToShow);
-  const [shown] = useState(() => ({
-    label,
-    scrollTo: (row: ViewInstance) => {
-      if (!contentRef.current) return;
-      row.measureLayout(contentRef.current, (_x, y) => {
-        scrollRef.current?.scrollTo({ y: Math.max(0, y - SHOWN_ROW_OFFSET), animated: true });
-      });
-    },
-  }));
   return (
     <SettingsPageLayout>
       <View style={styles.header}>
@@ -78,16 +152,16 @@ export function SettingsRowsPage({
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <View ref={contentRef} collapsable={false} style={styles.groups}>
-          <ShownSettingContext.Provider value={shown}>{children}</ShownSettingContext.Provider>
-        </View>
+        <ShownSettingScope scrollRef={scrollRef} style={styles.groups}>
+          {children}
+        </ShownSettingScope>
       </ScrollView>
       {overlay}
     </SettingsPageLayout>
   );
 }
 
-/** Rows of settings on one card, with a hairline between them. Empty rows are skipped. */
+/** Rows of settings on one card, with a hairline between them. */
 export function SettingsRowGroup({
   title,
   children,
@@ -103,11 +177,8 @@ export function SettingsRowGroup({
         </Text>
       ) : null}
       <View className="overflow-hidden rounded-2xl border border-border/30 bg-card px-4">
-        {React.Children.toArray(children).map((row, index) => (
-          <View key={index} className={index > 0 ? 'border-t border-border/40' : undefined}>
-            {row}
-          </View>
-        ))}
+        {/* Every row draws the line above it; the first one's is pushed out of the card. */}
+        <View className="-mt-px">{children}</View>
       </View>
     </View>
   );
@@ -122,6 +193,8 @@ interface SettingsRowProps {
   info?: string;
   /** What is chosen now, in words. */
   value?: string;
+  /** The same under the label, for a row whose end holds a switch. */
+  detail?: string;
   /** What sits at the end of the row, before the arrow of one that is pressed. */
   children?: React.ReactNode;
   onPress?: () => void;
@@ -138,46 +211,36 @@ export function SettingsRow({
   label,
   info,
   value,
+  detail,
   children,
   onPress,
   trailing,
-  accessibilityValue = value,
+  accessibilityValue = value ?? detail,
 }: SettingsRowProps) {
   const themeColors = useThemeColors();
-  const rowRef = useRef<ViewInstance>(null);
-  const shown = useContext(ShownSettingContext);
-  const isShown = shown.label === label;
   const oneWord = label.length <= 28 && !/\s/.test(label);
-  const [lit, setLit] = useState(false);
-
-  useEffect(() => {
-    if (!isShown) return undefined;
-    const start = setTimeout(() => {
-      if (rowRef.current) shown.scrollTo(rowRef.current);
-      setLit(true);
-    }, SHOW_ROW_DELAY_MS);
-    const end = setTimeout(() => setLit(false), SHOW_ROW_DELAY_MS + SHOWN_ROW_MS);
-    return () => {
-      clearTimeout(start);
-      clearTimeout(end);
-    };
-  }, [isShown, shown]);
-
   const content = (
     <>
       {leading ?? (Icon ? <Icon size={18} color={themeColors.primary} /> : null)}
-      <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
-        <Text
-          variant="body"
-          className="shrink"
-          // One long word would break in the middle, so it shrinks to fit instead.
-          numberOfLines={oneWord ? 1 : 2}
-          adjustsFontSizeToFit={oneWord}
-          minimumFontScale={0.75}
-        >
-          {label}
-        </Text>
-        {info ? <InfoTooltipButton title={label} infoTooltip={info} /> : null}
+      <View className="min-w-0 flex-1">
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            variant="body"
+            className="shrink"
+            // One long word would break in the middle, so it shrinks to fit instead.
+            numberOfLines={oneWord ? 1 : 2}
+            adjustsFontSizeToFit={oneWord}
+            minimumFontScale={0.75}
+          >
+            {label}
+          </Text>
+          {info ? <InfoTooltipButton title={label} infoTooltip={info} /> : null}
+        </View>
+        {detail ? (
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
       {value ? (
         <Text
@@ -185,6 +248,8 @@ export function SettingsRow({
           tone="muted"
           className="max-w-[45%] shrink-0 text-right"
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
         >
           {value}
         </Text>
@@ -195,15 +260,12 @@ export function SettingsRow({
   );
   const className = 'min-h-[46px] flex-1 flex-row items-center gap-3 py-1.5';
   return (
-    <View ref={rowRef} collapsable={false} className="flex-row items-center gap-3">
-      {lit ? (
-        <Animated.View
-          exiting={FadeOut.duration(400)}
-          pointerEvents="none"
-          className="bg-primary/15"
-          style={styles.lit}
-        />
-      ) : null}
+    <ShownSetting
+      label={label}
+      className="flex-row items-center gap-3 border-t border-border/40"
+      // Out to the edges of the card, past its padding.
+      litClassName="-left-4 -right-4 bottom-0 top-0"
+    >
       {onPress ? (
         <Pressable
           accessibilityRole="button"
@@ -221,7 +283,7 @@ export function SettingsRow({
         <View className={className}>{content}</View>
       )}
       {trailing}
-    </View>
+    </ShownSetting>
   );
 }
 
@@ -230,34 +292,43 @@ export function SettingsSwitchRow({
   value,
   onValueChange,
   disabled,
-  detail,
+  silent = false,
+  extra,
   ...row
-}: Pick<SettingsRowProps, 'icon' | 'label' | 'info' | 'onPress'> & {
+}: Pick<SettingsRowProps, 'icon' | 'label' | 'info' | 'detail' | 'onPress'> & {
   value: boolean;
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
-  /** What its details are set to, e.g. a reminder's time. */
-  detail?: string;
+  /** Another control, before the switch. */
+  extra?: React.ReactNode;
+  /** No haptic of its own, when what it turns on gives one. */
+  silent?: boolean;
 }) {
   const themeColors = useThemeColors();
   return (
     <SettingsRow
       {...row}
-      value={detail}
       trailing={
-        <Switch
-          style={styles.switch}
-          accessibilityLabel={row.label}
-          value={value}
-          disabled={disabled}
-          onValueChange={(next) => {
-            void triggerHaptic('selection');
-            onValueChange(next);
-          }}
-          trackColor={{ false: `${themeColors.border}80`, true: themeColors.primary }}
-          // Android's default thumb is the Material accent, not the theme's.
-          thumbColor="#FFFFFF"
-        />
+        <>
+          {extra}
+          <Switch
+            style={styles.switch}
+            accessibilityLabel={row.label}
+            value={value}
+            disabled={disabled}
+            onValueChange={(next) => {
+              if (!silent) void triggerHaptic('selection');
+              onValueChange(next);
+            }}
+            trackColor={{
+              // On Android the white thumb needs a darker track to be seen.
+              false: Platform.OS === 'android' ? themeColors.textMuted : `${themeColors.border}80`,
+              true: themeColors.primary,
+            }}
+            // Android's default thumb is the Material accent, not the theme's.
+            thumbColor="#FFFFFF"
+          />
+        </>
       }
     />
   );
@@ -296,7 +367,12 @@ const styles = StyleSheet.create({
     paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
   },
   groups: { gap: spacing.md },
-  // Out to the edges of the card, past its padding.
-  lit: { ...StyleSheet.absoluteFill, left: -16, right: -16 },
-  switch: { alignSelf: 'center', transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }] },
+  switch: {
+    alignSelf: 'center',
+    // iOS's is large for a one-line row; Android's is small already.
+    // Either way its edge lines up with the arrows of the other rows.
+    ...(Platform.OS === 'ios'
+      ? { transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }], transformOrigin: 'right center' }
+      : { marginRight: -4 }),
+  },
 });

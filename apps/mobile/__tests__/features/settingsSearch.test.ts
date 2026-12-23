@@ -20,9 +20,16 @@ const translate = (locale: Tree) => (key: string) => {
   return text;
 };
 
-const everything = { ios: true, currencies: true, people: true };
+const everything = {
+  ios: true,
+  currencies: true,
+  entryCurrencies: true,
+  people: true,
+  groups: true,
+  voice: true,
+};
 
-function entriesIn(locale: Tree, conditions = everything) {
+function entriesIn(locale: Tree, conditions = everything, code = 'en') {
   const t = translate(locale);
   const pages = [
     {
@@ -41,7 +48,7 @@ function entriesIn(locale: Tree, conditions = everything) {
       section: t('settings.section_money'),
     },
   ];
-  return settingsSearchEntries(pages, conditions, t);
+  return settingsSearchEntries(pages, conditions, t, code);
 }
 
 const find = (query: string, locale: Tree = en) =>
@@ -77,7 +84,9 @@ describe('settings search', () => {
 
   it('needs every word, in any order, and ignores case and spaces', () => {
     expect(find('  CURRENCY display ')).toContain('Display currency');
-    expect(find('currency zebra')).toEqual([]);
+    expect(find('zebra')).toEqual([]);
+    // One word that fits is better than nothing.
+    expect(find('currency zebra')[0]).toBe('Multi currency');
     expect(find('   ')).toEqual([]);
   });
 
@@ -87,11 +96,16 @@ describe('settings search', () => {
   });
 
   it('leaves out settings this phone does not show', () => {
-    const labels = entriesIn(en, { ios: false, currencies: false, people: false }).map(
-      ({ label }) => label,
-    );
+    const labels = entriesIn(en, {
+      ios: false,
+      currencies: false,
+      entryCurrencies: false,
+      people: false,
+      groups: false,
+      voice: false,
+    }).map(({ label }) => label);
     expect(labels).not.toContain('Display currency');
-    expect(labels).not.toContain('Show name on transactions');
+    expect(labels).not.toContain('Show name');
     // Quick Entry has no tile here, so nothing on it is offered.
     expect(labels).not.toContain('Default account');
   });

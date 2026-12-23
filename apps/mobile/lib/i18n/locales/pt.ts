@@ -240,7 +240,7 @@ const pt = {
       },
       transactionTime: {
         title: 'Hora nas transações',
-        body: 'Ative Mostrar hora nas transações em Configurações › Exibição para ver quando cada lançamento aconteceu. Os novos lançamentos de hoje recebem a hora em que você os salva, e a folha de data define ou muda essa hora. Arrastar uma linha para reordenar o dia mantém a hora dela.',
+        body: 'Ative Mostrar hora em Configurações › Exibição para ver quando cada lançamento aconteceu. Os novos lançamentos de hoje recebem a hora em que você os salva, e a folha de data define ou muda essa hora. Arrastar uma linha para reordenar o dia mantém a hora dela.',
       },
       receiptZoom: {
         title: 'Amplie os recibos',
@@ -1712,8 +1712,9 @@ const pt = {
     display_currency_help:
       'A moeda dos totais em Contas e Investimentos. Sua moeda principal e seus lançamentos não mudam.',
     display_section_appearance: 'Aparência',
-    display_section_region: 'Região',
-    display_section_transactions: 'Início e transações',
+    display_section_region: 'Idioma e região',
+    display_section_home: 'Início',
+    display_section_transactions: 'Transações',
     display_section_general: 'Geral',
     search_placeholder: 'Buscar nas configurações',
     theme: 'Tema',
@@ -1736,13 +1737,13 @@ const pt = {
     icon_style_flat_description: 'Ícones de linha simples',
     home_summary_left: 'Cartão esquerdo da tela inicial',
     home_summary_right: 'Cartão direito da tela inicial',
-    show_transaction_account: 'Mostrar conta nas transações',
+    show_transaction_account: 'Mostrar conta',
     show_transaction_account_help:
       'Mostra a conta de origem ou destino de cada transação. Transferências sempre mostram as contas envolvidas.',
-    show_transaction_person: 'Mostrar nome nas transações',
+    show_transaction_person: 'Mostrar nome',
     show_transaction_person_help:
       'Em um livro compartilhado, mostra o nome da pessoa a quem cada transação pertence. A foto no ícone sempre aparece.',
-    show_transaction_time: 'Mostrar hora nas transações',
+    show_transaction_time: 'Mostrar hora',
     show_transaction_time_help:
       'Mostra a hora em que cada transação aconteceu. Registros salvos só com o dia não mostram hora.',
     first_day_of_week: 'Primeiro dia da semana',
@@ -1800,7 +1801,8 @@ const pt = {
     },
     section_personal: 'Preferências',
     section_money: 'Dinheiro',
-    section_trips: 'Viagens e contas',
+    section_trips: 'Viagens e divisão',
+    section_claims: 'Recibos e reembolsos',
     section_data: 'Dados',
     section_support: 'Ajuda e sobre',
     profile_member_since: 'Registrando desde {{date}}',

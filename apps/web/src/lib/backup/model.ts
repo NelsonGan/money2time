@@ -214,8 +214,6 @@ export type Account = {
    * elsewhere keeps the principal, like the app's Insights.
    */
   pageBalance: number;
-  /** `pageBalance` in the main currency, signed like `netBase`. */
-  pageBase: number;
   goal: { target: number; targetDate: string | null; achieved: boolean; archived: boolean; coverUri: string | null; emoji: string | null } | null;
   loan: (LoanProgress & { interestCharged: number; monthlyPayment: number | null; rate: number | null; startDate: string | null; archived: boolean }) | null;
   /**
@@ -408,6 +406,8 @@ export type Model = {
   currencies: string[];
   /** What the account totals show in: the app's Display currency, or the main one. */
   totalsCurrency: string;
+  /** An account's money in `totalsCurrency`; without a rate it counts as main currency, as in the app. */
+  inTotals: (amount: number, from: string) => number;
   /** The backup's tables as the phone sent them, for editors that need a row as stored. */
   raw: BackupFile["tables"];
   /** A shared ledger's people, for showing a page for one of them or split by them; none otherwise. */
@@ -819,11 +819,8 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     const valueBase = balanceBase ?? balance;
     const loan = row.type === "loan" ? loanProgress(row, balance, today) : null;
     // A flat loan's statement carries the interest for the whole term, so the
-    // Accounts page shows what is left to pay, converted at the balance's rate.
+    // Accounts page shows what is left to pay.
     const pageBalance = loan && loan.interestModel === "flat" ? loan.leftToPay : balance;
-    // A settled loan has nothing to convert.
-    const rate = balance !== 0 ? valueBase / balance : 1;
-    const pageValue = pageBalance * rate;
     return {
       id: row.id,
       name: row.name,
@@ -842,7 +839,6 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       balanceBase,
       netBase: liability ? -valueBase : valueBase,
       pageBalance,
-      pageBase: liability ? -pageValue : pageValue,
       goal:
         row.type === "goal" || row.goal_target_amount != null
           ? {
@@ -1172,6 +1168,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   const firstMonth = months.length ? months.reduce((a, b) => (a < b ? a : b)) : currentMonth;
 
   const currencies = [...new Set([currency, ...fxCurrencies(settings.fx_currencies_json), ...accounts.map((a) => a.currency)])];
+  const shownIn = totalsCurrency(settings.totals_currency, currency, currencies, t.exchange_rates);
   return {
     today,
     currency,
@@ -1209,6 +1206,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       .sort((a, b) => a.order - b.order)
       .map(({ id, name, updatedAt }) => ({ id, name, updatedAt })),
     currencies,
-    totalsCurrency: totalsCurrency(settings.totals_currency, currency, currencies, rates),
+    totalsCurrency: shownIn,
+    inTotals: (amount, from) => money(convert(amount, toBase(1, from) === null ? currency : from, shownIn)),
   };
 }

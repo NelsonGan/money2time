@@ -240,7 +240,7 @@ const nb = {
       },
       transactionTime: {
         title: 'Klokkeslett på transaksjoner',
-        body: 'Slå på Vis klokkeslett på transaksjoner under Innstillinger › Visning for å se når hver post skjedde. Nye poster i dag får klokkeslettet du lagrer dem, og datoarket setter eller endrer det. Drar du en rad for å endre rekkefølgen på dagen, beholder den klokkeslettet.',
+        body: 'Slå på Vis klokkeslett under Innstillinger › Visning for å se når hver post skjedde. Nye poster i dag får klokkeslettet du lagrer dem, og datoarket setter eller endrer det. Drar du en rad for å endre rekkefølgen på dagen, beholder den klokkeslettet.',
       },
       receiptZoom: {
         title: 'Zoom inn på kvitteringer',
@@ -1704,8 +1704,9 @@ const nb = {
     display_currency_help:
       'Valutaen for totalene på Kontoer og Investeringer. Hovedvalutaen og postene dine endres ikke.',
     display_section_appearance: 'Utseende',
-    display_section_region: 'Region',
-    display_section_transactions: 'Hjem og transaksjoner',
+    display_section_region: 'Språk og region',
+    display_section_home: 'Hjem',
+    display_section_transactions: 'Transaksjoner',
     display_section_general: 'Generelt',
     search_placeholder: 'Søk i innstillinger',
     theme: 'Tema',
@@ -1728,13 +1729,13 @@ const nb = {
     icon_style_flat_description: 'Enkle strekikoner',
     home_summary_left: 'Venstre kort på startskjermen',
     home_summary_right: 'Høyre kort på startskjermen',
-    show_transaction_account: 'Vis konto på transaksjoner',
+    show_transaction_account: 'Vis konto',
     show_transaction_account_help:
       'Viser kontoen hver transaksjon ble betalt fra eller inn på. Overføringer viser alltid kontoene de gikk mellom.',
-    show_transaction_person: 'Vis navn på transaksjoner',
+    show_transaction_person: 'Vis navn',
     show_transaction_person_help:
       'Viser i et delt regnskap navnet på personen hver transaksjon tilhører. Bildet på ikonet vises alltid.',
-    show_transaction_time: 'Vis klokkeslett på transaksjoner',
+    show_transaction_time: 'Vis klokkeslett',
     show_transaction_time_help:
       'Viser klokkeslettet hver transaksjon skjedde. Oppføringer lagret bare med en dag viser ikke klokkeslett.',
     first_day_of_week: 'Ukens første dag',
@@ -1792,7 +1793,8 @@ const nb = {
     },
     section_personal: 'Preferanser',
     section_money: 'Penger',
-    section_trips: 'Reiser og regninger',
+    section_trips: 'Reiser og deling',
+    section_claims: 'Kvitteringer og refusjon',
     section_data: 'Data',
     section_support: 'Hjelp og om',
     profile_member_since: 'Fører regnskap siden {{date}}',

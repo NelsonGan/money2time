@@ -53,6 +53,8 @@ export {
   SettingsRowsPage,
   SettingsSelectRow,
   SettingsSwitchRow,
+  ShownSetting,
+  ShownSettingScope,
 } from './settings-rows';
 export { SubscriptionLogo } from './SubscriptionLogo';
 export { SubscriptionLogoPickerSheet } from './SubscriptionLogoPickerSheet';

@@ -240,7 +240,7 @@ const ja = {
       },
       transactionTime: {
         title: '取引に時刻',
-        body: '「設定 › 表示」で「取引に時刻を表示」をオンにすると、各取引の時刻がわかります。今日の新しい取引には保存した時刻が入り、日付シートで設定や変更ができます。行をドラッグしてその日の順番を変えても時刻は変わりません。',
+        body: '「設定 › 表示」で「時刻を表示」をオンにすると、各取引の時刻がわかります。今日の新しい取引には保存した時刻が入り、日付シートで設定や変更ができます。行をドラッグしてその日の順番を変えても時刻は変わりません。',
       },
       receiptZoom: {
         title: 'レシートを拡大',
@@ -1693,8 +1693,9 @@ const ja = {
     display_currency: '表示通貨',
     display_currency_help: '口座と投資の合計に使う通貨です。メイン通貨や記録は変わりません。',
     display_section_appearance: '外観',
-    display_section_region: '地域',
-    display_section_transactions: 'ホームと取引',
+    display_section_region: '言語と地域',
+    display_section_home: 'ホーム',
+    display_section_transactions: '取引',
     display_section_general: '一般',
     search_placeholder: '設定を検索',
     theme: 'テーマ',
@@ -1717,13 +1718,13 @@ const ja = {
     icon_style_flat_description: 'シンプルな線のアイコン',
     home_summary_left: 'ホームの左のカード',
     home_summary_right: 'ホームの右のカード',
-    show_transaction_account: '取引に口座を表示',
+    show_transaction_account: '口座を表示',
     show_transaction_account_help:
       '各取引の支払元または入金先の口座を表示します。振替には常に移動元と移動先の口座が表示されます。',
-    show_transaction_person: '取引に名前を表示',
+    show_transaction_person: '名前を表示',
     show_transaction_person_help:
       '共有帳簿で、各取引が誰のものかを名前で表示します。アイコンの写真は常に表示されます。',
-    show_transaction_time: '取引に時刻を表示',
+    show_transaction_time: '時刻を表示',
     show_transaction_time_help:
       '各取引の時刻を表示します。日付だけで保存した記録には時刻は表示されません。',
     first_day_of_week: '週の始まり',
@@ -1781,7 +1782,8 @@ const ja = {
     },
     section_personal: '設定',
     section_money: 'お金',
-    section_trips: '旅行と請求',
+    section_trips: '旅行と共有',
+    section_claims: 'レシートと精算',
     section_data: 'データ',
     section_support: 'ヘルプと情報',
     profile_member_since: '{{date}} から記録中',

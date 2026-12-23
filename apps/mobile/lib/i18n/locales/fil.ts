@@ -240,7 +240,7 @@ const fil = {
       },
       transactionTime: {
         title: 'Oras sa mga transaksyon',
-        body: 'I-on ang Ipakita ang oras sa mga transaksyon sa Mga setting › Display para makita kung kailan nangyari ang bawat entry. Ang mga bagong entry ngayon ay may oras kung kailan mo sila sine-save, at sa date sheet mo ito itinatakda o binabago. Kapag hinila mo ang isang row para ayusin ang araw, nananatili ang oras nito.',
+        body: 'I-on ang Ipakita ang oras sa Mga setting › Display para makita kung kailan nangyari ang bawat entry. Ang mga bagong entry ngayon ay may oras kung kailan mo sila sine-save, at sa date sheet mo ito itinatakda o binabago. Kapag hinila mo ang isang row para ayusin ang araw, nananatili ang oras nito.',
       },
       receiptZoom: {
         title: 'I-zoom ang mga resibo',
@@ -390,7 +390,7 @@ const fil = {
       },
       accountLabels: {
         title: 'Makita ang account ng bawat transaksyon',
-        body: 'Lumalabas na ang pangalan ng account sa listahan ng transaksyon para makita kung saan galing o napunta ang pera. Gusto ng mas simpleng view? I-off ang Ipakita ang account sa mga transaksyon sa Mga setting > Display.',
+        body: 'Lumalabas na ang pangalan ng account sa listahan ng transaksyon para makita kung saan galing o napunta ang pera. Gusto ng mas simpleng view? I-off ang Ipakita ang account sa Mga setting > Display.',
       },
       amountSearch: {
         title: 'Maghanap ng transaksyon ayon sa halaga',
@@ -1724,8 +1724,9 @@ const fil = {
     display_currency_help:
       'Ang currency ng mga kabuuan sa Mga account at Mga investment. Hindi magbabago ang pangunahing currency at mga entry mo.',
     display_section_appearance: 'Itsura',
-    display_section_region: 'Rehiyon',
-    display_section_transactions: 'Home at mga transaksyon',
+    display_section_region: 'Wika at rehiyon',
+    display_section_home: 'Home',
+    display_section_transactions: 'Mga transaksyon',
     display_section_general: 'Pangkalahatan',
     search_placeholder: 'Maghanap sa settings',
     theme: 'Tema',
@@ -1748,13 +1749,13 @@ const fil = {
     icon_style_flat_description: 'Simpleng line icon',
     home_summary_left: 'Kaliwang card sa home',
     home_summary_right: 'Kanang card sa home',
-    show_transaction_account: 'Ipakita ang account sa mga transaksyon',
+    show_transaction_account: 'Ipakita ang account',
     show_transaction_account_help:
       'Ipinapakita ang account kung saan galing o pumasok ang bawat transaksyon. Laging ipinapakita ng mga transfer ang mga account na pinaglipatan.',
-    show_transaction_person: 'Ipakita ang pangalan sa mga transaksyon',
+    show_transaction_person: 'Ipakita ang pangalan',
     show_transaction_person_help:
       'Sa shared ledger, ipinapakita ang pangalan ng taong may-ari ng bawat transaksyon. Laging nakikita ang litrato sa icon.',
-    show_transaction_time: 'Ipakita ang oras sa mga transaksyon',
+    show_transaction_time: 'Ipakita ang oras',
     show_transaction_time_help:
       'Ipinapakita ang oras kung kailan nangyari ang bawat transaksyon. Walang oras na ipinapakita sa mga entry na araw lang ang naka-save.',
     first_day_of_week: 'Unang araw ng linggo',
@@ -1812,7 +1813,8 @@ const fil = {
     },
     section_personal: 'Mga Kagustuhan',
     section_money: 'Pera',
-    section_trips: 'Mga biyahe at bayarin',
+    section_trips: 'Biyahe at hatian',
+    section_claims: 'Mga resibo at claim',
     section_data: 'Data',
     section_support: 'Tulong at Tungkol sa',
     profile_member_since: 'Sinusubaybayan mula {{date}}',

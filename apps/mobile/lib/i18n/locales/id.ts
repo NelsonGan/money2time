@@ -238,7 +238,7 @@ const id = {
       },
       transactionTime: {
         title: 'Waktu di transaksi',
-        body: 'Nyalakan Tampilkan waktu di transaksi di Pengaturan › Tampilan untuk melihat kapan setiap entri terjadi. Entri baru hari ini mendapat waktu saat kamu menyimpannya, dan lembar tanggal mengatur atau mengubahnya. Menyeret baris untuk mengurutkan ulang hari tetap menjaga waktunya.',
+        body: 'Nyalakan Tampilkan waktu di Pengaturan › Tampilan untuk melihat kapan setiap entri terjadi. Entri baru hari ini mendapat waktu saat kamu menyimpannya, dan lembar tanggal mengatur atau mengubahnya. Menyeret baris untuk mengurutkan ulang hari tetap menjaga waktunya.',
       },
       receiptZoom: {
         title: 'Perbesar struk',
@@ -1709,8 +1709,9 @@ const id = {
     display_currency_help:
       'Mata uang untuk total di Akun dan Investasi. Mata uang utama dan catatanmu tetap sama.',
     display_section_appearance: 'Penampilan',
-    display_section_region: 'Wilayah',
-    display_section_transactions: 'Beranda dan transaksi',
+    display_section_region: 'Bahasa & wilayah',
+    display_section_home: 'Beranda',
+    display_section_transactions: 'Transaksi',
     display_section_general: 'Umum',
     search_placeholder: 'Cari pengaturan',
     theme: 'Tema',
@@ -1733,13 +1734,13 @@ const id = {
     icon_style_flat_description: 'Ikon garis sederhana',
     home_summary_left: 'Kartu kiri layar utama',
     home_summary_right: 'Kartu kanan layar utama',
-    show_transaction_account: 'Tampilkan akun di transaksi',
+    show_transaction_account: 'Tampilkan akun',
     show_transaction_account_help:
       'Menampilkan akun asal atau tujuan setiap transaksi. Transfer selalu menampilkan akun yang terlibat.',
-    show_transaction_person: 'Tampilkan nama di transaksi',
+    show_transaction_person: 'Tampilkan nama',
     show_transaction_person_help:
       'Di buku bersama, menampilkan nama pemilik setiap transaksi. Foto di ikon selalu tampil.',
-    show_transaction_time: 'Tampilkan waktu di transaksi',
+    show_transaction_time: 'Tampilkan waktu',
     show_transaction_time_help:
       'Menampilkan jam terjadinya setiap transaksi. Entri yang disimpan hanya dengan tanggal tidak menampilkan waktu.',
     first_day_of_week: 'Hari pertama minggu',
@@ -1797,7 +1798,8 @@ const id = {
     },
     section_personal: 'Preferensi',
     section_money: 'Keuangan',
-    section_trips: 'Perjalanan dan tagihan',
+    section_trips: 'Perjalanan & patungan',
+    section_claims: 'Struk & klaim',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Melacak sejak {{date}}',

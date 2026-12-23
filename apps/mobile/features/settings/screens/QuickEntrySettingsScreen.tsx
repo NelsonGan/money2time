@@ -1,6 +1,6 @@
 import { Coins, Hand, Landmark, Mic, Plus, Pointer } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AddActionSheet } from '~/components/navigation/AddActionSheet';
 import {
@@ -293,6 +293,22 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
             selectedCode={pinnedCurrency ?? settings.currencyCode}
             restrictToCodes={enabledCurrencies}
             title={I18n.t('settings.quick_entry.default_currency_label')}
+            footer={
+              pinnedCurrency ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    updateQuickEntryPrefs({ defaultCurrency: null });
+                    setCurrencyPickerVisible(false);
+                  }}
+                  className="min-h-[44px] items-center justify-center active:opacity-60"
+                >
+                  <Text variant="bodyStrong" tone="primary">
+                    {I18n.t('settings.quick_entry.default_currency_auto')}
+                  </Text>
+                </Pressable>
+              ) : null
+            }
           />
 
           <AddActionSheet
@@ -361,7 +377,10 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
             onPress={() => setCurrencyPickerVisible(true)}
           />
         ) : null}
-        {voiceSupported ? (
+      </SettingsRowGroup>
+
+      {voiceSupported ? (
+        <SettingsRowGroup title={I18n.t('settings.quick_entry.voice.section_title')}>
           <SettingsSwitchRow
             icon={Mic}
             label={I18n.t('settings.quick_entry.voice.skip_confirmation_label')}
@@ -369,8 +388,8 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
             value={quickEntryPrefs.voiceSkipConfirmation}
             onValueChange={(value) => updateQuickEntryPrefs({ voiceSkipConfirmation: value })}
           />
-        ) : null}
-      </SettingsRowGroup>
+        </SettingsRowGroup>
+      ) : null}
 
       {(['expense', 'income'] as const).map((section) => {
         const isIncome = section === 'income';

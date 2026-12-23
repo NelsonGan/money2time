@@ -1,8 +1,16 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { Image } from 'expo-image';
 import { ChevronRight, Trash2 } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { ImportingOverlay } from '~/components/feedback/ImportingOverlay';
 import {
@@ -11,6 +19,8 @@ import {
   SettingsHeader,
   SettingsPageLayout,
   SettingsSection,
+  ShownSetting,
+  ShownSettingScope,
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
@@ -67,43 +77,45 @@ function DataRow({
 }: DataRowProps) {
   const themeColors = useThemeColors();
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      className={cn(
-        'flex-row items-center gap-3 rounded-3xl border border-border/50 bg-card px-4 py-4 shadow-soft-lg',
-        disabled && 'opacity-50',
-      )}
-      accessibilityRole="button"
-    >
-      <View
-        style={[
-          styles.iconContainer,
-          bareIcon
-            ? null
-            : iconColor
-              ? { backgroundColor: `${iconColor}14` }
-              : // A full-bleed logo supplies its own background, which can be pale
-                // enough to disappear into the card. A hairline keeps its edge.
-                { borderWidth: StyleSheet.hairlineWidth, borderColor: themeColors.border },
-        ]}
+    <ShownSetting label={title} litClassName="inset-0 rounded-3xl">
+      <Pressable
+        onPress={onPress}
+        disabled={disabled}
+        className={cn(
+          'flex-row items-center gap-3 rounded-3xl border border-border/50 bg-card px-4 py-4 shadow-soft-lg',
+          disabled && 'opacity-50',
+        )}
+        accessibilityRole="button"
       >
-        {icon}
-      </View>
-      <View style={styles.sectionTextWrap}>
-        <Text variant="caption" className="text-foreground">
-          {title}
-        </Text>
-        <Text variant="caption" tone="muted" className="mt-0.5">
-          {description}
-        </Text>
-      </View>
-      {busy ? (
-        <ActivityIndicator size="small" color={trailingColor} />
-      ) : (
-        <ChevronRight size={16} color={trailingColor} />
-      )}
-    </Pressable>
+        <View
+          style={[
+            styles.iconContainer,
+            bareIcon
+              ? null
+              : iconColor
+                ? { backgroundColor: `${iconColor}14` }
+                : // A full-bleed logo supplies its own background, which can be pale
+                  // enough to disappear into the card. A hairline keeps its edge.
+                  { borderWidth: StyleSheet.hairlineWidth, borderColor: themeColors.border },
+          ]}
+        >
+          {icon}
+        </View>
+        <View style={styles.sectionTextWrap}>
+          <Text variant="caption" className="text-foreground">
+            {title}
+          </Text>
+          <Text variant="caption" tone="muted" className="mt-0.5">
+            {description}
+          </Text>
+        </View>
+        {busy ? (
+          <ActivityIndicator size="small" color={trailingColor} />
+        ) : (
+          <ChevronRight size={16} color={trailingColor} />
+        )}
+      </Pressable>
+    </ShownSetting>
   );
 }
 
@@ -121,6 +133,7 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
   const withNotes = (message: string, ...notes: (string | false)[]) =>
     [message, ...notes.filter((note) => note !== false).map((note) => I18n.t(note))].join('\n\n');
   const bottomNavInset = useSettingsBottomNavInset();
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
   const [exportingKind, setExportingKind] = useState<ExportKind | null>(null);
@@ -291,114 +304,122 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
           title={I18n.t('data_management.title')}
         />
       </View>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        {/* Automatic backups sits above the sections rather than inside one:
+      <ScrollView
+        ref={scrollRef}
+        className="flex-1"
+        contentContainerStyle={[styles.scrollContent, bottomNavInset]}
+      >
+        <ShownSettingScope scrollRef={scrollRef}>
+          {/* Automatic backups sits above the sections rather than inside one:
             it both writes and restores backups, so it belongs to neither, and
             it is a settings screen rather than a one-shot file action. */}
-        {onOpenAutoBackup ? (
-          <View style={styles.leadRow}>
+          {onOpenAutoBackup ? (
+            <View style={styles.leadRow}>
+              <DataRow
+                icon={
+                  <ClayIcon
+                    name="status/cloud-upload"
+                    size={isFlatIcons ? 18 : 34}
+                    flatSize={18}
+                    flatColor={themeColors.primary}
+                  />
+                }
+                iconColor={themeColors.primary}
+                bareIcon={!isFlatIcons}
+                title={I18n.t('auto_backup.entry_title')}
+                description={
+                  settings.autoBackupEnabled
+                    ? I18n.t('auto_backup.entry_enabled')
+                    : I18n.t('auto_backup.entry_disabled')
+                }
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  onOpenAutoBackup();
+                }}
+                trailingColor={themeColors.muted}
+              />
+            </View>
+          ) : null}
+
+          <SettingsSection
+            className="mt-6 gap-3"
+            title={I18n.t('data_management.section_export')}
+            showAccent={false}
+          >
             <DataRow
-              icon={
-                <ClayIcon
-                  name="status/cloud-upload"
-                  size={isFlatIcons ? 18 : 34}
-                  flatSize={18}
-                  flatColor={themeColors.primary}
-                />
-              }
-              iconColor={themeColors.primary}
-              bareIcon={!isFlatIcons}
-              title={I18n.t('auto_backup.entry_title')}
+              icon={<Image source={MONEY2TIME_LOGO} style={styles.brandLogo} accessible={false} />}
+              title={I18n.t('data_management.export_title')}
               description={
-                settings.autoBackupEnabled
-                  ? I18n.t('auto_backup.entry_enabled')
-                  : I18n.t('auto_backup.entry_disabled')
+                exportingKind === 'json'
+                  ? I18n.t('data_management.exporting')
+                  : I18n.t('backup_restore.export_description')
               }
-              onPress={() => {
-                void triggerHaptic('selection');
-                onOpenAutoBackup();
-              }}
+              onPress={() => void handleExport()}
+              disabled={isBusy}
+              busy={exportingKind === 'json'}
               trailingColor={themeColors.muted}
             />
-          </View>
-        ) : null}
 
-        <SettingsSection
-          className="mt-6 gap-3"
-          title={I18n.t('data_management.section_export')}
-          showAccent={false}
-        >
-          <DataRow
-            icon={<Image source={MONEY2TIME_LOGO} style={styles.brandLogo} accessible={false} />}
-            title={I18n.t('data_management.export_title')}
-            description={
-              exportingKind === 'json'
-                ? I18n.t('data_management.exporting')
-                : I18n.t('backup_restore.export_description')
-            }
-            onPress={() => void handleExport()}
-            disabled={isBusy}
-            busy={exportingKind === 'json'}
-            trailingColor={themeColors.muted}
-          />
+            <DataRow
+              icon={<Image source={EXCEL_LOGO} style={styles.glyphLogo} accessible={false} />}
+              iconColor={themeColors.success}
+              title={I18n.t('data_management.export_excel_title')}
+              description={
+                exportingKind === 'excel'
+                  ? I18n.t('data_management.exporting_excel')
+                  : I18n.t('data_management.export_excel_description')
+              }
+              onPress={() => void handleExportExcel()}
+              disabled={isBusy}
+              busy={exportingKind === 'excel'}
+              trailingColor={themeColors.muted}
+            />
+          </SettingsSection>
 
-          <DataRow
-            icon={<Image source={EXCEL_LOGO} style={styles.glyphLogo} accessible={false} />}
-            iconColor={themeColors.success}
-            title={I18n.t('data_management.export_excel_title')}
-            description={
-              exportingKind === 'excel'
-                ? I18n.t('data_management.exporting_excel')
-                : I18n.t('data_management.export_excel_description')
-            }
-            onPress={() => void handleExportExcel()}
-            disabled={isBusy}
-            busy={exportingKind === 'excel'}
-            trailingColor={themeColors.muted}
-          />
-        </SettingsSection>
+          <SettingsSection
+            className="mt-7 gap-3"
+            title={I18n.t('data_management.section_import')}
+            showAccent={false}
+          >
+            <DataRow
+              icon={<Image source={MONEY2TIME_LOGO} style={styles.brandLogo} accessible={false} />}
+              title={I18n.t('data_management.import_title')}
+              description={I18n.t('backup_restore.import_description')}
+              onPress={() => void performImport()}
+              disabled={isBusy}
+              busy={importingSource === 'money2time'}
+              trailingColor={themeColors.muted}
+            />
 
-        <SettingsSection
-          className="mt-7 gap-3"
-          title={I18n.t('data_management.section_import')}
-          showAccent={false}
-        >
-          <DataRow
-            icon={<Image source={MONEY2TIME_LOGO} style={styles.brandLogo} accessible={false} />}
-            title={I18n.t('data_management.import_title')}
-            description={I18n.t('backup_restore.import_description')}
-            onPress={() => void performImport()}
-            disabled={isBusy}
-            busy={importingSource === 'money2time'}
-            trailingColor={themeColors.muted}
-          />
+            <DataRow
+              icon={
+                <Image source={MONEY_MANAGER_LOGO} style={styles.brandLogo} accessible={false} />
+              }
+              title={I18n.t('data_management.import_money_manager_title')}
+              description={I18n.t('data_management.import_money_manager_description')}
+              onPress={handleMoneyManagerImport}
+              disabled={isBusy}
+              busy={importingSource === 'money_manager'}
+              trailingColor={themeColors.muted}
+            />
+          </SettingsSection>
 
-          <DataRow
-            icon={<Image source={MONEY_MANAGER_LOGO} style={styles.brandLogo} accessible={false} />}
-            title={I18n.t('data_management.import_money_manager_title')}
-            description={I18n.t('data_management.import_money_manager_description')}
-            onPress={handleMoneyManagerImport}
-            disabled={isBusy}
-            busy={importingSource === 'money_manager'}
-            trailingColor={themeColors.muted}
-          />
-        </SettingsSection>
-
-        <SettingsSection
-          className="mt-7 gap-3"
-          title={I18n.t('data_management.section_others')}
-          showAccent={false}
-        >
-          <DataRow
-            icon={<Trash2 size={18} color={themeColors.coral} />}
-            iconColor={themeColors.coral}
-            title={I18n.t('settings.reset_data_title')}
-            description={I18n.t('data_management.reset_data_description')}
-            onPress={handleResetAllData}
-            disabled={isBusy}
-            trailingColor={themeColors.coral}
-          />
-        </SettingsSection>
+          <SettingsSection
+            className="mt-7 gap-3"
+            title={I18n.t('data_management.section_others')}
+            showAccent={false}
+          >
+            <DataRow
+              icon={<Trash2 size={18} color={themeColors.coral} />}
+              iconColor={themeColors.coral}
+              title={I18n.t('settings.reset_data_title')}
+              description={I18n.t('data_management.reset_data_description')}
+              onPress={handleResetAllData}
+              disabled={isBusy}
+              trailingColor={themeColors.coral}
+            />
+          </SettingsSection>
+        </ShownSettingScope>
       </ScrollView>
 
       {restoreSheet}

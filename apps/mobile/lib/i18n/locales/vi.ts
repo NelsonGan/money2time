@@ -239,7 +239,7 @@ const vi = {
       },
       transactionTime: {
         title: 'Giờ trên giao dịch',
-        body: 'Bật Hiển thị giờ trên giao dịch trong Cài đặt › Hiển thị để biết mỗi giao dịch diễn ra lúc nào. Giao dịch mới hôm nay lấy giờ bạn lưu, và bảng ngày cho bạn đặt hoặc đổi giờ. Kéo một dòng để sắp lại thứ tự trong ngày vẫn giữ nguyên giờ của nó.',
+        body: 'Bật Hiển thị giờ trong Cài đặt › Hiển thị để biết mỗi giao dịch diễn ra lúc nào. Giao dịch mới hôm nay lấy giờ bạn lưu, và bảng ngày cho bạn đặt hoặc đổi giờ. Kéo một dòng để sắp lại thứ tự trong ngày vẫn giữ nguyên giờ của nó.',
       },
       receiptZoom: {
         title: 'Phóng to biên lai',
@@ -389,7 +389,7 @@ const vi = {
       },
       accountLabels: {
         title: 'Xem tài khoản của từng giao dịch',
-        body: 'Tên tài khoản giờ xuất hiện trong danh sách giao dịch để bạn biết tiền đến từ đâu hoặc đi đâu. Muốn giao diện đơn giản hơn? Tắt Hiển thị tài khoản trên giao dịch trong Cài đặt > Hiển thị.',
+        body: 'Tên tài khoản giờ xuất hiện trong danh sách giao dịch để bạn biết tiền đến từ đâu hoặc đi đâu. Muốn giao diện đơn giản hơn? Tắt Hiển thị tài khoản trong Cài đặt > Hiển thị.',
       },
       amountSearch: {
         title: 'Tìm giao dịch theo số tiền',
@@ -1690,8 +1690,9 @@ const vi = {
     display_currency_help:
       'Loại tiền của tổng số trong Tài khoản và Đầu tư. Tiền tệ chính và các mục của bạn không đổi.',
     display_section_appearance: 'Giao diện',
-    display_section_region: 'Khu vực',
-    display_section_transactions: 'Trang chủ và giao dịch',
+    display_section_region: 'Ngôn ngữ & khu vực',
+    display_section_home: 'Trang chủ',
+    display_section_transactions: 'Giao dịch',
     display_section_general: 'Chung',
     search_placeholder: 'Tìm trong cài đặt',
     theme: 'Giao diện',
@@ -1714,13 +1715,13 @@ const vi = {
     icon_style_flat_description: 'Biểu tượng nét đơn giản',
     home_summary_left: 'Thẻ bên trái màn hình chính',
     home_summary_right: 'Thẻ bên phải màn hình chính',
-    show_transaction_account: 'Hiển thị tài khoản trên giao dịch',
+    show_transaction_account: 'Hiển thị tài khoản',
     show_transaction_account_help:
       'Hiển thị tài khoản chi hoặc nhận của mỗi giao dịch. Chuyển khoản luôn hiển thị các tài khoản liên quan.',
-    show_transaction_person: 'Hiển thị tên trên giao dịch',
+    show_transaction_person: 'Hiển thị tên',
     show_transaction_person_help:
       'Trong sổ dùng chung, hiển thị tên của người sở hữu mỗi giao dịch. Ảnh trên biểu tượng luôn hiển thị.',
-    show_transaction_time: 'Hiển thị giờ trên giao dịch',
+    show_transaction_time: 'Hiển thị giờ',
     show_transaction_time_help:
       'Hiển thị giờ diễn ra mỗi giao dịch. Mục chỉ lưu theo ngày sẽ không hiển thị giờ.',
     first_day_of_week: 'Ngày đầu tuần',
@@ -1778,7 +1779,8 @@ const vi = {
     },
     section_personal: 'Tùy chọn',
     section_money: 'Tài chính',
-    section_trips: 'Chuyến đi và hóa đơn',
+    section_trips: 'Chuyến đi & chia sẻ',
+    section_claims: 'Biên lai & hoàn tiền',
     section_data: 'Dữ liệu',
     section_support: 'Hỗ trợ & Giới thiệu',
     profile_member_since: 'Theo dõi từ {{date}}',
