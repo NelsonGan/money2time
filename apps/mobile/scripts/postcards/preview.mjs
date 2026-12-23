@@ -6,7 +6,7 @@ import { night, reseed } from './draw.mjs';
 import { MARGIN, renderPiece } from './render.mjs';
 
 export const STAGE = { w: 360, h: 190, ground: 10 };
-const NIGHT_SKY = ['#1B2550', '#33406F'];
+const NIGHT_SKY = ['#1B2550', '#36446F'];
 const ORDER = ['sky', 'back', 'fly', 'hero', 'side', 'front', 'ride'];
 
 export async function composeCard(place, mode, scale = 2) {

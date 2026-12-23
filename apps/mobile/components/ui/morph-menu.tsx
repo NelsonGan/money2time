@@ -94,6 +94,8 @@ export const MorphMenuPill = React.forwardRef<
   { label: string; mark?: string; name: string; onPress: () => void }
 >(function MorphMenuPillImpl({ label, mark, name, onPress }, ref) {
   const themeColors = useThemeColors();
+  // CHF and AED are their own symbol: shown, and said, once.
+  const ownMark = mark === label ? undefined : mark;
   return (
     <AnimatedPressable
       ref={ref}
@@ -102,14 +104,14 @@ export const MorphMenuPill = React.forwardRef<
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={name}
-      accessibilityValue={{ text: [mark, label].filter(Boolean).join(' ') }}
+      accessibilityValue={{ text: [ownMark, label].filter(Boolean).join(' ') }}
       // Clipped, for the letters of a longer name leaving a pill that shrinks.
       className="max-w-[210px] flex-row items-center gap-1.5 overflow-hidden rounded-full bg-secondary px-3.5 active:opacity-70"
       style={styles.pill}
     >
-      {mark && mark !== label ? (
+      {ownMark ? (
         <TurningText variant="body" tone="muted" numberOfLines={1}>
-          {mark}
+          {ownMark}
         </TurningText>
       ) : null}
       <Animated.View layout={resize} style={styles.shrink}>

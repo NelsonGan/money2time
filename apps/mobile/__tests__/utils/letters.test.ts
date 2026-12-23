@@ -14,6 +14,7 @@ describe('splitLetters', () => {
 
   it('keeps Thai vowel signs and tone marks on their consonant', () => {
     expect(splitLetters('สวัสดี')).toEqual(['ส', 'วั', 'ส', 'ดี']);
+    expect(splitLetters('น้ำคำ')).toEqual(['น้ำ', 'คำ']);
   });
 
   it('keeps a Hindi conjunct whole', () => {

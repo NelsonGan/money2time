@@ -68,6 +68,9 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   const [addPickerVisible, setAddPickerVisible] = useState(false);
   const [editCode, setEditCode] = useState<string | null>(null);
   const shared = useSharedLedger(activeLedger.id) !== null;
+  // A shared ledger's currency is not one person's to change. Closed for good, or the
+  // sheet would come up by itself once a ledger that is not shared is open.
+  if (shared && mainPickerVisible) setMainPickerVisible(false);
 
   // `listExchangeRates` reads the table; bumping `rateVersion` after a write re-reads it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -319,11 +322,7 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
         </ShownSettingScope>
       </Animated.ScrollView>
 
-      <MainCurrencySheet
-        // A shared ledger's currency is not one person's to change.
-        visible={mainPickerVisible && !shared}
-        onClose={() => setMainPickerVisible(false)}
-      />
+      <MainCurrencySheet visible={mainPickerVisible} onClose={() => setMainPickerVisible(false)} />
       <CurrencyPickerSheet
         visible={addPickerVisible}
         onClose={() => setAddPickerVisible(false)}

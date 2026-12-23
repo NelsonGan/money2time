@@ -23,7 +23,16 @@ export function MainCurrencySheet({ visible, onClose }: { visible: boolean; onCl
   const { settings, activeLedger, rateTable, changeMainCurrency, fxCurrencies } = useApp();
   const keyboardUp = useKeyboardHeight() > 0;
   const reporting = settings.currencyCode;
-  const [picked, setPicked] = useState<{ ledgerId: string; from: string; to: string } | null>(null);
+  // The rate is the one known at the pick: a refresh must not replace what is being
+  // confirmed, or typed, with another.
+  const [picked, setPicked] = useState<{
+    ledgerId: string;
+    from: string;
+    to: string;
+    knownRate?: number;
+  } | null>(null);
+  // However it was closed, it opens on the list the next time.
+  if (!visible && picked) setPicked(null);
   // Another ledger opened, or its currency changed on another phone, while this was open.
   const target =
     picked && picked.ledgerId === activeLedger.id && picked.from === reporting ? picked.to : null;
@@ -34,17 +43,12 @@ export function MainCurrencySheet({ visible, onClose }: { visible: boolean; onCl
     [fxCurrencies, reporting],
   );
 
-  const close = () => {
-    onClose();
-    setPicked(null);
-  };
-
   const confirm = (rate: number) => {
     if (!target) return;
     try {
       changeMainCurrency({ ledgerId: activeLedger.id, from: reporting, to: target, rate });
       void triggerHaptic('success');
-      close();
+      onClose();
     } catch (error) {
       Alert.alert(
         I18n.t('errors.generic_operation_failed'),
@@ -58,7 +62,7 @@ export function MainCurrencySheet({ visible, onClose }: { visible: boolean; onCl
   return (
     <PostcardSheet
       visible={visible}
-      onClose={close}
+      onClose={onClose}
       title={I18n.t(target ? 'exchange_rates.change_title' : 'exchange_rates.main_currency')}
       place={placeForCurrency(code, settings.locale, getDeviceRegionCode())}
       locale={settings.locale}
@@ -73,7 +77,7 @@ export function MainCurrencySheet({ visible, onClose }: { visible: boolean; onCl
         <ConfirmChange
           from={reporting}
           to={target}
-          knownRate={rateTable.rates[target]}
+          knownRate={picked?.knownRate}
           onConfirm={confirm}
         />
       ) : (
@@ -83,8 +87,16 @@ export function MainCurrencySheet({ visible, onClose }: { visible: boolean; onCl
           onSelect={(to) => {
             void triggerHaptic('selection');
             Keyboard.dismiss();
-            if (to === reporting) close();
-            else setPicked({ ledgerId: activeLedger.id, from: reporting, to });
+            if (to === reporting) {
+              onClose();
+              return;
+            }
+            setPicked({
+              ledgerId: activeLedger.id,
+              from: reporting,
+              to,
+              knownRate: rateTable.rates[to],
+            });
           }}
         />
       )}

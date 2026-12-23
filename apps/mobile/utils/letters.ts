@@ -1,4 +1,5 @@
-const MARK = /[\p{M}\u200D]/u;
+/** U+0E33 is Thai's sara am: a letter to Unicode, but its ring sits on the consonant before it. */
+const MARK = /[\p{M}\u200D\u0E33]/u;
 /** The Devanagari virama, which joins the letter after it to the one before. */
 const JOINER = /[\u094D\u200D]$/;
 

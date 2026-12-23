@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Keyboard, Platform, View } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 
 import { Button, Text, ThemeModal } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
@@ -8,6 +9,7 @@ import { usePro } from '~/context/ProContext';
 import { setAppLocked } from '~/features/settings/lib/appLockState';
 import { createUnlockPrompter } from '~/features/settings/lib/unlockPrompter';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useThemeVars } from '~/hooks/useThemeVars';
 import { I18n } from '~/lib/i18n';
 import {
   authenticateWithBiometrics,
@@ -20,11 +22,15 @@ import {
  * app is covered by an opaque overlay that requires biometric/device auth to
  * dismiss — on launch and whenever the app returns from the background.
  *
- * Rendered through a Modal so it sits above every other native layer (including
- * any open RN Modal/sheet) and captures the Android hardware back button while
- * locked. Never locks when the setting is off; if the user is no longer Pro the
- * setting is turned off after their next unlock, so a lapsed subscriber loses
- * the feature but whoever holds the phone never gets past the lock by it.
+ * Rendered through a Modal, which captures the Android hardware back button and
+ * sits above any open RN Modal/sheet there. On iOS a Modal is refused while
+ * another one, or a modal screen, is up, so there the lock is also drawn over
+ * the whole window. The Modal stays: while it is up, nothing else can be
+ * presented on top of that.
+ *
+ * Never locks when the setting is off; if the user is no longer Pro the setting
+ * is turned off after their next unlock, so a lapsed subscriber loses the
+ * feature but whoever holds the phone never gets past the lock by it.
  */
 export function BiometricLockGate({
   onLockStateChange,
@@ -35,6 +41,7 @@ export function BiometricLockGate({
   onLockStateChange?: (locked: boolean) => void;
 } = {}) {
   const themeColors = useThemeColors();
+  const themeVars = useThemeVars();
   const { settings, updateSettings } = useApp();
   const { isPro, isLoading } = usePro();
   const enabled = settings.biometricLockEnabled;
@@ -147,6 +154,8 @@ export function BiometricLockGate({
   useEffect(() => {
     setAppLocked(visible);
     onLockStateChange?.(visible);
+    // The keyboard is above everything, and would type into a field behind the lock.
+    if (visible) Keyboard.dismiss();
   }, [visible, onLockStateChange]);
 
   // Auto-prompt whenever the overlay is shown (and on each re-foreground while
@@ -168,37 +177,48 @@ export function BiometricLockGate({
     return () => clearTimeout(timer);
   }, [visible, promptToken, runAuth]);
 
-  return (
-    <ThemeModal
-      visible={visible}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      presentationStyle="overFullScreen"
-      // Swallow the Android hardware back button so the user cannot navigate
-      // underneath the lock.
-      onRequestClose={() => {}}
+  const cover = (
+    <View
+      className="flex-1 items-center justify-center px-8"
+      style={{ backgroundColor: themeColors.background }}
     >
       <View
-        className="flex-1 items-center justify-center px-8"
-        style={{ backgroundColor: themeColors.background }}
+        style={{ backgroundColor: `${themeColors.primary}14` }}
+        className="h-20 w-20 items-center justify-center rounded-full"
       >
-        <View
-          style={{ backgroundColor: `${themeColors.primary}14` }}
-          className="h-20 w-20 items-center justify-center rounded-full"
-        >
-          <Lock size={34} color={themeColors.primary} />
-        </View>
-        <Text variant="heading" className="mt-6 text-center">
-          {I18n.t('settings.app_lock.locked_title')}
-        </Text>
-        <Text variant="friendly" tone="muted" className="mt-2 text-center">
-          {I18n.t('settings.app_lock.locked_subtitle', { method: label })}
-        </Text>
-        <Button className="mt-8 w-full" onPress={() => void runAuth(true)}>
-          <Text>{I18n.t('settings.app_lock.unlock_action')}</Text>
-        </Button>
+        <Lock size={34} color={themeColors.primary} />
       </View>
-    </ThemeModal>
+      <Text variant="heading" className="mt-6 text-center">
+        {I18n.t('settings.app_lock.locked_title')}
+      </Text>
+      <Text variant="friendly" tone="muted" className="mt-2 text-center">
+        {I18n.t('settings.app_lock.locked_subtitle', { method: label })}
+      </Text>
+      <Button className="mt-8 w-full" onPress={() => void runAuth(true)}>
+        <Text>{I18n.t('settings.app_lock.unlock_action')}</Text>
+      </Button>
+    </View>
+  );
+
+  return (
+    <>
+      <ThemeModal
+        visible={visible}
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        presentationStyle="overFullScreen"
+        // Swallow the Android hardware back button so the user cannot navigate
+        // underneath the lock.
+        onRequestClose={() => {}}
+      >
+        {cover}
+      </ThemeModal>
+      {visible && Platform.OS === 'ios' ? (
+        <FullWindowOverlay>
+          <View style={[{ flex: 1 }, themeVars]}>{cover}</View>
+        </FullWindowOverlay>
+      ) : null}
+    </>
   );
 }
