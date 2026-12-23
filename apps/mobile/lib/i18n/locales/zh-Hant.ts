@@ -163,7 +163,7 @@ const zhHant = {
       title: '投資、標籤等新功能',
       investments: {
         title: '記錄你的投資',
-        body: '加入股票、加密貨幣、黃金、基金和退休金，它們會計入「淨資產」。熱門標的會自動跟隨市場價格。在新的「投資」分頁查看收益、股息和圖表。',
+        body: '加入股票、加密貨幣、黃金、基金和退休金。熱門標的會自動跟隨市場價格。在新的「投資」分頁查看收益、股息和圖表。',
       },
       tags: {
         title: '為交易加上標籤',
@@ -1290,6 +1290,7 @@ const zhHant = {
   insights: {
     breakdown: '明細',
     trends: '趨勢',
+    investments: '投資',
     tabs: {
       expense_breakdown: '支出',
       income_breakdown: '收入',
@@ -2468,6 +2469,7 @@ const zhHant = {
     empty_message: '新增此帳戶持有的資產，之後隨時更新價格。',
     tab_empty: '你持有的股票、加密貨幣、黃金和基金會顯示在這裡。',
     show_in_accounts: '在帳戶中顯示',
+    include_in_net_assets: '計入淨資產',
     search_placeholder: '搜尋 Apple、BTC、黃金',
     all: '全部',
     total_value: '總價值',

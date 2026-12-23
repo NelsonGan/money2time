@@ -23,7 +23,7 @@ import {
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
-import { accountHoldings, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, type InvestmentHolding } from "./investments";
+import { accountHoldings, countsInNetWorth, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, type InvestmentHolding } from "./investments";
 import { reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
@@ -190,7 +190,10 @@ export type Account = {
   sortOrder: number;
   currency: string;
   logoId: string | null;
+  /** The account's own switch, which the editors change. */
   includeInTotals: boolean;
+  /** Whether it counts in totals and net worth: an investment also needs the app's setting for them all. */
+  counted: boolean;
   /** Hidden from pickers and defaults, whatever its type (the app's `isAccountArchived`). */
   archived: boolean;
   liability: boolean;
@@ -830,6 +833,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       currency: accountCurrency,
       logoId: row.logo_id ?? null,
       includeInTotals: row.include_in_totals !== 0,
+      counted: countsInNetWorth(row, settings),
       archived: !!row.archived_at || (row.type === "loan" && !!row.loan_archived_at) || (row.type === "goal" && !!row.goal_archived_at),
       liability,
       balance,

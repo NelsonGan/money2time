@@ -345,7 +345,8 @@ type ActivityInsightType =
   | 'income_breakdown'
   | 'expense_trend'
   | 'expense_sentiment'
-  | 'asset_history';
+  | 'asset_history'
+  | 'investments';
 type ActivityInsightPeriodPreset = 'week' | 'month' | 'year' | 'custom';
 
 type FontScalingNativeComponent = {
@@ -1128,9 +1129,18 @@ function MainShellScreen({
     [navigation],
   );
   const openUpdateAllPrices = useCallback(() => navigation.navigate('UpdatePrices'), [navigation]);
-  const openInvestmentInsights = useCallback(
-    () => navigation.navigate('InvestmentInsights'),
+  const openInvestment = useCallback(
+    (holdingId: string) => navigation.navigate('InvestmentDetail', { holdingId }),
     [navigation],
+  );
+  const openInvestmentInsights = useCallback(
+    () =>
+      openActivityBreakdownInsight(
+        'investments',
+        financialMonthKeyForDate(new Date(), monthCycle),
+        { periodPreset: 'year' },
+      ),
+    [monthCycle, openActivityBreakdownInsight],
   );
   const openPayCreditCard = useCallback(
     (payAccountId: string) => {
@@ -1393,6 +1403,7 @@ function MainShellScreen({
               onOpenDrilldown={openInsightsDrilldown}
               onOpenTransaction={openTransactionEditor}
               onOpenProPaywall={openInsightsTrendPaywall}
+              onOpenInvestment={openInvestment}
               onOpenBudgetTemplates={openBudgetTemplates}
               onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
               onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
@@ -2281,7 +2292,7 @@ function InvestmentInsightsRouteScreen({
 }: RootStackRouteProps<'InvestmentInsights'>) {
   return (
     <InvestmentInsightsScreen
-      accountId={route.params?.accountId}
+      accountId={route.params.accountId}
       onClose={() => navigation.goBack()}
       onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
     />

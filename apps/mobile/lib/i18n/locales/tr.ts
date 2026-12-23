@@ -190,7 +190,7 @@ const tr = {
       title: 'Yatırımlar, etiketler ve daha fazlası',
       investments: {
         title: 'Yatırımlarını takip et',
-        body: 'Hisse, kripto, altın, fon ve emeklilik birikimi ekle, Net Varlıklar içinde sayılsınlar. Popüler olanlar piyasa fiyatını kendiliğinden izler. Kazanç, temettü ve grafikler yeni Yatırımlar sekmesinde.',
+        body: 'Hisse, kripto, altın, fon ve emeklilik birikimi ekle. Popüler olanlar piyasa fiyatını kendiliğinden izler. Kazanç, temettü ve grafikler yeni Yatırımlar sekmesinde.',
       },
       tags: {
         title: 'İşlemlerini etiketle',
@@ -1326,6 +1326,7 @@ const tr = {
   insights: {
     breakdown: 'Dağılım',
     trends: 'Trendler',
+    investments: 'Yatırımlar',
     tabs: {
       expense_breakdown: 'Gider',
       income_breakdown: 'Gelir',
@@ -2576,6 +2577,7 @@ const tr = {
     empty_message: 'Bu hesapta olanları ekleyin, fiyatlarını istediğiniz zaman güncelleyin.',
     tab_empty: 'Hisse, kripto, altın ve fonların burada görünür.',
     show_in_accounts: 'Hesaplarda göster',
+    include_in_net_assets: 'Net Varlıklara dahil et',
     search_placeholder: 'Apple, BTC, altın ara',
     all: 'Tümü',
     total_value: 'Toplam değer',

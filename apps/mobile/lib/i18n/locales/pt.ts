@@ -190,7 +190,7 @@ const pt = {
       title: 'Investimentos, tags e mais',
       investments: {
         title: 'Acompanhe seus investimentos',
-        body: 'Adicione ações, cripto, ouro, fundos e aposentadoria, e eles contam em Ativos líquidos. Os mais populares seguem o preço de mercado sozinhos. Veja ganhos, dividendos e gráficos na nova aba Investimentos.',
+        body: 'Adicione ações, cripto, ouro, fundos e aposentadoria. Os mais populares seguem o preço de mercado sozinhos. Veja ganhos, dividendos e gráficos na nova aba Investimentos.',
       },
       tags: {
         title: 'Coloque tags nas transações',
@@ -1329,6 +1329,7 @@ const pt = {
   insights: {
     breakdown: 'Detalhamento',
     trends: 'Tendências',
+    investments: 'Investimentos',
     tabs: {
       expense_breakdown: 'Despesas',
       income_breakdown: 'Receitas',
@@ -2575,6 +2576,7 @@ const pt = {
     empty_message: 'Adicione o que esta conta tem e atualize os preços quando quiser.',
     tab_empty: 'Suas ações, criptomoedas, ouro e fundos aparecem aqui.',
     show_in_accounts: 'Mostrar em Contas',
+    include_in_net_assets: 'Incluir em Ativos líquidos',
     search_placeholder: 'Procure Apple, BTC, ouro',
     all: 'Tudo',
     total_value: 'Valor total',

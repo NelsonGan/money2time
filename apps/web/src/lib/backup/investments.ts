@@ -355,3 +355,16 @@ export function moneyPutIn(
   }
   return money(putIn);
 }
+
+/**
+ * Whether an account counts in net worth: its own switch, and for an investment
+ * the app's setting for them all. A backup from before that setting has none,
+ * and the app that made it counted them.
+ */
+export function countsInNetWorth(
+  account: { type: string; include_in_totals?: number | null },
+  settings: { include_investments_in_totals?: number | null },
+): boolean {
+  if (account.include_in_totals === 0) return false;
+  return account.type !== "investment" || settings.include_investments_in_totals !== 0;
+}

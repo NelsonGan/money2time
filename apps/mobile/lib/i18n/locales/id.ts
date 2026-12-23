@@ -188,7 +188,7 @@ const id = {
       title: 'Investasi, tag, dan lainnya',
       investments: {
         title: 'Pantau investasimu',
-        body: 'Tambahkan saham, kripto, emas, reksa dana, dan tabungan pensiun, lalu semuanya dihitung dalam Aset Bersih. Yang populer mengikuti harga pasar secara otomatis. Lihat keuntungan, dividen, dan grafik di tab Investasi yang baru.',
+        body: 'Tambahkan saham, kripto, emas, reksa dana, dan tabungan pensiun. Yang populer mengikuti harga pasar secara otomatis. Lihat keuntungan, dividen, dan grafik di tab Investasi yang baru.',
       },
       tags: {
         title: 'Beri tag pada transaksimu',
@@ -1326,6 +1326,7 @@ const id = {
   insights: {
     breakdown: 'Rincian',
     trends: 'Tren',
+    investments: 'Investasi',
     tabs: {
       expense_breakdown: 'Pengeluaran',
       income_breakdown: 'Pemasukan',
@@ -2577,6 +2578,7 @@ const id = {
     empty_message: 'Tambahkan isi akun ini, lalu perbarui harganya kapan saja.',
     tab_empty: 'Saham, kripto, emas, dan reksa dana Anda tampil di sini.',
     show_in_accounts: 'Tampilkan di Akun',
+    include_in_net_assets: 'Sertakan dalam Aset Bersih',
     search_placeholder: 'Cari Apple, BTC, emas',
     all: 'Semua',
     total_value: 'Total nilai',

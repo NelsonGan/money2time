@@ -45,6 +45,24 @@ export function daysOf({ from, to }: Period): string[] {
   );
 }
 
+/** The last day of each month when `period` is a calendar year, or null for any other. */
+function monthEndsOf({ from, to }: Period): string[] | null {
+  const year = from.slice(0, 4);
+  if (from !== `${year}-01-01` || to !== `${year}-12-31`) return null;
+  return Array.from({ length: 12 }, (_, month) =>
+    new Date(Date.UTC(Number(year), month + 1, 0)).toISOString().slice(0, 10),
+  );
+}
+
+/** How many kinds `views` are made of, cash as one: with a single one there is nothing to split. */
+export function kindsHeld(views: readonly InvestmentAccountView[]): number {
+  const kinds = new Set<string>(
+    views.flatMap(({ holdings }) => holdings.map(({ holding }) => holding.kind)),
+  );
+  if (views.some(({ solo }) => !solo)) kinds.add('cash');
+  return kinds.size;
+}
+
 /** From a holding's currency to the page's, by way of its account's as the total on the card goes. */
 function toPage(
   view: InvestmentAccountView,
@@ -237,5 +255,65 @@ export function payoutsOver(
       key,
       amount: sum(paid.filter(({ date }) => date.startsWith(key))),
     })),
+  };
+}
+
+export interface InvestmentInsights {
+  /**
+   * The days along the chart. A calendar year has the end of each month, as the
+   * other yearly charts do, those still to come among them.
+   */
+  days: string[];
+  monthly: boolean;
+  /** What it all came to on the days from `days[start]` on, one after another. */
+  points: InsightPoint[];
+  start: number;
+  made: number;
+  results: HoldingResult[];
+  payouts: { total: number; bars: PayoutBar[] };
+}
+
+/** Everything the page shows for a period, or null when nothing was owned in it. */
+export function insightsOver({
+  views,
+  all,
+  period,
+  today,
+  currency,
+  convert,
+}: {
+  views: readonly InvestmentAccountView[];
+  /** Every investment account: units can have moved here from one not in `views`. */
+  all: readonly InvestmentAccountView[];
+  period: Period;
+  today: string;
+  currency: string;
+  convert: ConvertAmount;
+}): InvestmentInsights | null {
+  const first = firstOwned(views);
+  const to = period.to < today ? period.to : today;
+  if (first === null || first > to || period.from > to) return null;
+  const drawn = { from: first > period.from ? first : period.from, to };
+  const monthEnds = monthEndsOf(period);
+  // The month under way is told as of today.
+  const days =
+    monthEnds?.map((day) => (day > to && day.slice(0, 7) === to.slice(0, 7) ? to : day)) ??
+    daysOf(drawn);
+  const known = days.filter((day) => day >= drawn.from && day <= to);
+  return {
+    days,
+    monthly: monthEnds !== null,
+    points: worthOnDays(views, known, currency, convert),
+    start: days.indexOf(known[0]!),
+    made: madeOver(views, drawn, currency, convert),
+    results: resultsOver(
+      views,
+      drawn,
+      currency,
+      convert,
+      // Over all there is until now, each is as on its own page.
+      drawn.from === first && to === today ? undefined : moveGains(all),
+    ),
+    payouts: payoutsOver(views, drawn, currency, convert),
   };
 }

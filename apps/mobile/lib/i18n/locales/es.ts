@@ -191,7 +191,7 @@ const es = {
       title: 'Inversiones, etiquetas y más',
       investments: {
         title: 'Sigue tus inversiones',
-        body: 'Añade acciones, cripto, oro, fondos y ahorros para la jubilación, y contarán en Activos netos. Las más populares siguen solas el precio de mercado. Mira ganancias, dividendos y gráficos en la nueva pestaña Inversiones.',
+        body: 'Añade acciones, cripto, oro, fondos y ahorros para la jubilación. Las más populares siguen solas el precio de mercado. Mira ganancias, dividendos y gráficos en la nueva pestaña Inversiones.',
       },
       tags: {
         title: 'Etiqueta tus transacciones',
@@ -1330,6 +1330,7 @@ const es = {
   insights: {
     breakdown: 'Desglose',
     trends: 'Tendencias',
+    investments: 'Inversiones',
     tabs: {
       expense_breakdown: 'Gastos',
       income_breakdown: 'Ingresos',
@@ -2576,6 +2577,7 @@ const es = {
     empty_message: 'Añade lo que tiene esta cuenta y actualiza los precios cuando quieras.',
     tab_empty: 'Aquí aparecen tus acciones, criptomonedas, oro y fondos.',
     show_in_accounts: 'Mostrar en Cuentas',
+    include_in_net_assets: 'Incluir en Activos netos',
     search_placeholder: 'Busca Apple, BTC, oro',
     all: 'Todo',
     total_value: 'Valor total',

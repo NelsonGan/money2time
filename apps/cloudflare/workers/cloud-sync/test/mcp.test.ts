@@ -2301,6 +2301,16 @@ test('an investment account counts its cash and its holdings at the last recorde
     history.accounts.find((a: { id: string }) => a.id === 'broker').balances,
     [1000, 1400, 1400],
   );
+  // An app from before the setting counted investments; with it off they are left out.
+  assert.equal(broker.include_in_totals, 1);
+  f.seed('settings', 'primary', { currency_code: 'MYR', include_investments_in_totals: 0 });
+  const without = await call('account_balances');
+  assert.equal(without.net_worth, now.net_worth - 1400);
+  assert.match(without.notes, /Include in Net Assets is off/);
+  const past = await call('balance_history', { toMonth: '2026-12' });
+  assert.equal(past.net_worth.at(-1), history.net_worth.at(-1) - 1400);
+  f.seed('settings', 'primary', { currency_code: 'MYR', include_investments_in_totals: 1 });
+  assert.equal((await call('account_balances')).net_worth, now.net_worth);
   // Bought before anything else was recorded, it starts the history.
   entry('early', { type: 'buy', date: '2026-08-10', quantity: 1, price: 100 });
   assert.equal((await call('balance_history', { toMonth: '2026-12' })).months[0], '2026-08');

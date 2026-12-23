@@ -26,7 +26,7 @@ export function fixture() {
   auth.exec("INSERT INTO sync_databases VALUES('lee','personal','http://local',NULL,NULL)");
   function seed(table: string, id: string, data: object) {
     cloud
-      .prepare("INSERT INTO sync_rows VALUES(?,?,?,'old','phone',?)")
+      .prepare("INSERT OR REPLACE INTO sync_rows VALUES(?,?,?,'old','phone',?)")
       .run(table, id, JSON.stringify({ id, ...data }), now);
   }
   seed('settings', 'primary', { currency_code: 'MYR', app_user_id: 'private' });

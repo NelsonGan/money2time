@@ -1,4 +1,4 @@
-import type { AccountType, Transaction } from '~/types';
+import type { AccountType, Transaction, UserSettings } from '~/types';
 
 /**
  * Account types that represent money owed rather than money held. Their
@@ -19,6 +19,22 @@ export function isLiabilityAccountType(accountType: AccountType): boolean {
  */
 export function isEverydayAccount(account: { type: AccountType }): boolean {
   return account.type !== 'goal' && account.type !== 'loan' && account.type !== 'investment';
+}
+
+/**
+ * The accounts as Net Assets counts them: every investment is left out of the
+ * totals unless the setting has them in. The same list when nothing changes.
+ */
+export function accountsForNetAssets<T extends { type: AccountType; includeInTotals: boolean }>(
+  accounts: T[],
+  settings: Pick<UserSettings, 'includeInvestmentsInTotals'>,
+): T[] {
+  if (settings.includeInvestmentsInTotals) return accounts;
+  const leftOut = (account: T) => account.type === 'investment' && account.includeInTotals;
+  if (!accounts.some(leftOut)) return accounts;
+  return accounts.map((account) =>
+    leftOut(account) ? { ...account, includeInTotals: false } : account,
+  );
 }
 
 /**

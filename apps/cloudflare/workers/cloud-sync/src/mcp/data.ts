@@ -195,6 +195,7 @@ const flags = new Set([
   'show_transaction_time',
   'show_transaction_person',
   'show_investments_in_accounts',
+  'include_investments_in_totals',
   'include_in_totals',
   'loan_count_as_expense',
   'is_default',

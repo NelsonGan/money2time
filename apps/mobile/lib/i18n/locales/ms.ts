@@ -189,7 +189,7 @@ const ms = {
       title: 'Pelaburan, tag dan banyak lagi',
       investments: {
         title: 'Jejaki pelaburan anda',
-        body: 'Tambah saham, kripto, emas, dana dan simpanan persaraan, dan semuanya dikira dalam Aset Bersih. Yang popular mengikut harga pasaran secara automatik. Lihat untung, dividen dan carta di tab Pelaburan yang baharu.',
+        body: 'Tambah saham, kripto, emas, dana dan simpanan persaraan. Yang popular mengikut harga pasaran secara automatik. Lihat untung, dividen dan carta di tab Pelaburan yang baharu.',
       },
       tags: {
         title: 'Letak tag pada transaksi',
@@ -1328,6 +1328,7 @@ const ms = {
   insights: {
     breakdown: 'Pecahan',
     trends: 'Trend',
+    investments: 'Pelaburan',
     tabs: {
       expense_breakdown: 'Perbelanjaan',
       income_breakdown: 'Pendapatan',
@@ -2579,6 +2580,7 @@ const ms = {
       'Tambah apa yang ada dalam akaun ini, kemudian kemas kini harganya bila-bila masa.',
     tab_empty: 'Saham, kripto, emas dan dana anda dipaparkan di sini.',
     show_in_accounts: 'Tunjuk dalam Akaun',
+    include_in_net_assets: 'Sertakan dalam Aset Bersih',
     search_placeholder: 'Cari Apple, BTC, emas',
     all: 'Semua',
     total_value: 'Jumlah nilai',

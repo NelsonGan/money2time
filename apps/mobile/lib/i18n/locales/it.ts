@@ -191,7 +191,7 @@ const it = {
       title: 'Investimenti, tag e altro',
       investments: {
         title: 'Segui i tuoi investimenti',
-        body: 'Aggiungi azioni, cripto, oro, fondi e risparmi per la pensione: contano nel Patrimonio netto. I più diffusi seguono da soli il prezzo di mercato. Guarda guadagni, dividendi e grafici nella nuova scheda Investimenti.',
+        body: 'Aggiungi azioni, cripto, oro, fondi e risparmi per la pensione. I più diffusi seguono da soli il prezzo di mercato. Guarda guadagni, dividendi e grafici nella nuova scheda Investimenti.',
       },
       tags: {
         title: 'Aggiungi tag alle transazioni',
@@ -1330,6 +1330,7 @@ const it = {
   insights: {
     breakdown: 'Ripartizione',
     trends: 'Andamenti',
+    investments: 'Investimenti',
     tabs: {
       expense_breakdown: 'Spese',
       income_breakdown: 'Entrate',
@@ -2572,6 +2573,7 @@ const it = {
     empty_message: 'Aggiungi ciò che contiene questo conto e aggiorna i prezzi quando vuoi.',
     tab_empty: 'Qui compaiono le tue azioni, cripto, oro e fondi.',
     show_in_accounts: 'Mostra in Conti',
+    include_in_net_assets: 'Includi nel Patrimonio netto',
     search_placeholder: 'Cerca Apple, BTC, oro',
     all: 'Tutto',
     total_value: 'Valore totale',

@@ -133,6 +133,13 @@ function investmentInfo(book: Book, account: Account, balance: number) {
   };
 }
 
+/** Says why investments the user has are missing from net worth. */
+function investmentsLeftOut(book: Book): string {
+  return book.investmentsCounted || !book.accounts.some(({ type }) => type === 'investment')
+    ? ''
+    : ' Investments are left out (include_in_totals 0) because Include in Net Assets is off in the investment settings of the app (settings.include_investments_in_totals). Say so when you give net worth.';
+}
+
 export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {}) {
   const book = await loadBook(db, input, clock);
   const now = book.monthOf(book.today);
@@ -241,7 +248,7 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
     ),
     accounts,
     notes:
-      `balances[i] is each account's balance on month_ends[i], in its own currency, as the app shows it (cards and loans list what is owed). net_worth, assets and liabilities are in ${book.currency}, count only include_in_totals accounts, and convert every month at today's rates, as the app's asset history does.` +
+      `balances[i] is each account's balance on month_ends[i], in its own currency, as the app shows it (cards and loans list what is owed). net_worth, assets and liabilities are in ${book.currency}, count only include_in_totals accounts, and convert every month at today's rates, as the app's asset history does.${investmentsLeftOut(book)}` +
       (unconverted
         ? ' Some accounts have no rate and count at their own balance, as the app does.'
         : ''),
@@ -356,7 +363,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     liabilities: cents(liabilities),
     rates: rateNotes(book, book.accounts),
     accounts,
-    notes: `balance is in the account currency; cards and loans show what is owed, and every entry counts, future-dated ones too, as in the app. A card's balance is payable plus outstanding, the app's Balance Payable and Outstanding Balance: what is still owed of the statement of last_statement_date, which has that day's entries on it, and what was spent since. Compare a bank statement with these, not with balance. Without a statement_day all of it is outstanding. The split is for the date as_of, which is today in UTC unless today was given. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price true, and otherwise what the user recorded; automatic_price false means the market had no price to give and the last recorded one is used. Each holding is in its own currency. For a portfolio (any investment account but one set up as a single investment, however many things it holds), invested is the money put in: what came from outside, less what went back out, each transfer as it arrived; its gain is its whole balance less that, so it has what sales made, dividends, interest and fees in it. For a holding, and a single investment, invested is what is still held cost, gain is on that with what it paid out, and gain_from_sales is what selling made, after fees, and is not part of that gain. So the gains of a portfolio's holdings need not add up to its own. sold lists what was sold entirely. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
+    notes: `balance is in the account currency; cards and loans show what is owed, and every entry counts, future-dated ones too, as in the app. A card's balance is payable plus outstanding, the app's Balance Payable and Outstanding Balance: what is still owed of the statement of last_statement_date, which has that day's entries on it, and what was spent since. Compare a bank statement with these, not with balance. Without a statement_day all of it is outstanding. The split is for the date as_of, which is today in UTC unless today was given. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price true, and otherwise what the user recorded; automatic_price false means the market had no price to give and the last recorded one is used. Each holding is in its own currency. For a portfolio (any investment account but one set up as a single investment, however many things it holds), invested is the money put in: what came from outside, less what went back out, each transfer as it arrived; its gain is its whole balance less that, so it has what sales made, dividends, interest and fees in it. For a holding, and a single investment, invested is what is still held cost, gain is on that with what it paid out, and gain_from_sales is what selling made, after fees, and is not part of that gain. So the gains of a portfolio's holdings need not add up to its own. sold lists what was sold entirely. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts.${investmentsLeftOut(book)}${includeArchived ? '' : ' Archived accounts with no balance are hidden.'}${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
   };
 }
 

@@ -45,6 +45,7 @@ export interface Account {
   currency: string;
   group: string | null;
   liability: boolean;
+  /** Counts in net worth: an investment also needs the setting for them all. */
   counted: boolean;
   archived: boolean;
   sortOrder: number;
@@ -120,6 +121,8 @@ export interface Book {
   monthEnd: (month: string) => string;
   rates: Map<string, Rate>;
   toBase: (amount: number, currency: string) => number | null;
+  /** The app's setting for whether investments count in net worth. */
+  investmentsCounted: boolean;
   /** What the investment accounts own. */
   holdings: InvestmentHolding[];
   /** What the units of each move between accounts were worth, by its id. */
@@ -311,6 +314,8 @@ export async function loadBook(
       : settings,
   );
 
+  // A phone on an app from before the setting has none, and counts them.
+  const investmentsCounted = settings.include_investments_in_totals !== 0;
   const accounts: Account[] = parse(accountRows)
     .filter(inLedger)
     .map((row) => ({
@@ -320,7 +325,7 @@ export async function loadBook(
       currency: String(row.currency || currency),
       group: str(row.account_group),
       liability: row.type === 'credit' || row.type === 'loan',
-      counted: row.include_in_totals !== 0,
+      counted: row.include_in_totals !== 0 && (row.type !== 'investment' || investmentsCounted),
       archived:
         row.archived_at != null || row.loan_archived_at != null || row.goal_archived_at != null,
       sortOrder: num(row.sort_order),
@@ -541,6 +546,7 @@ export async function loadBook(
     monthEnd,
     rates,
     toBase,
+    investmentsCounted,
     holdings,
     moves: movedUnits(holdings),
   };

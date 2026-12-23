@@ -188,7 +188,7 @@ const ko = {
       title: '투자, 태그 등',
       investments: {
         title: '투자를 한눈에 관리하세요',
-        body: '주식, 암호화폐, 금, 펀드, 연금을 추가하면 순자산에 포함돼요. 인기 종목은 시장 가격을 자동으로 따라가요. 수익, 배당금, 차트는 새로운 투자 탭에서 확인하세요.',
+        body: '주식, 암호화폐, 금, 펀드, 연금을 추가하세요. 인기 종목은 시장 가격을 자동으로 따라가요. 수익, 배당금, 차트는 새로운 투자 탭에서 확인하세요.',
       },
       tags: {
         title: '거래에 태그를 달아 보세요',
@@ -1318,6 +1318,7 @@ const ko = {
   insights: {
     breakdown: '분석',
     trends: '추이',
+    investments: '투자',
     tabs: {
       expense_breakdown: '지출',
       income_breakdown: '수입',
@@ -2536,6 +2537,7 @@ const ko = {
     empty_message: '이 계좌에 보유한 자산을 추가하고 언제든지 가격을 업데이트하세요.',
     tab_empty: '보유한 주식, 암호화폐, 금, 펀드가 여기에 표시됩니다.',
     show_in_accounts: '계좌에도 표시',
+    include_in_net_assets: '순자산에 포함',
     search_placeholder: 'Apple, BTC, 금 검색',
     all: '전체',
     total_value: '총 평가액',

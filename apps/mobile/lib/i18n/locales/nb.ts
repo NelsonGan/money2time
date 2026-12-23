@@ -190,7 +190,7 @@ const nb = {
       title: 'Investeringer, tagger og mer',
       investments: {
         title: 'Følg investeringene dine',
-        body: 'Legg til aksjer, krypto, gull, fond og pensjon, så teller de med i Netto eiendeler. De populære følger markedsprisen av seg selv. Se gevinst, utbytte og grafer i den nye fanen Investeringer.',
+        body: 'Legg til aksjer, krypto, gull, fond og pensjon. De populære følger markedsprisen av seg selv. Se gevinst, utbytte og grafer i den nye fanen Investeringer.',
       },
       tags: {
         title: 'Sett tagger på transaksjonene',
@@ -1326,6 +1326,7 @@ const nb = {
   insights: {
     breakdown: 'Fordeling',
     trends: 'Trender',
+    investments: 'Investeringer',
     tabs: {
       expense_breakdown: 'Utgifter',
       income_breakdown: 'Inntekter',
@@ -2566,6 +2567,7 @@ const nb = {
     empty_message: 'Legg til det kontoen inneholder, og oppdater prisene når du vil.',
     tab_empty: 'Aksjene, kryptoen, gullet og fondene dine vises her.',
     show_in_accounts: 'Vis i Kontoer',
+    include_in_net_assets: 'Ta med i Netto eiendeler',
     search_placeholder: 'Søk Apple, BTC, gull',
     all: 'Alle',
     total_value: 'Total verdi',

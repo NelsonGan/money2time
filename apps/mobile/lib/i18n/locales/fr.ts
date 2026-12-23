@@ -191,7 +191,7 @@ const fr = {
       title: 'Placements, tags et plus',
       investments: {
         title: 'Suivez vos placements',
-        body: 'Ajoutez actions, cryptos, or, fonds et épargne retraite : ils comptent dans vos Actifs nets. Les plus courants suivent seuls le prix du marché. Retrouvez gains, dividendes et graphiques dans le nouvel onglet Placements.',
+        body: 'Ajoutez actions, cryptos, or, fonds et épargne retraite. Les plus courants suivent seuls le prix du marché. Retrouvez gains, dividendes et graphiques dans le nouvel onglet Placements.',
       },
       tags: {
         title: 'Ajoutez des tags à vos transactions',
@@ -1329,6 +1329,7 @@ const fr = {
   insights: {
     breakdown: 'Répartition',
     trends: 'Tendances',
+    investments: 'Placements',
     tabs: {
       expense_breakdown: 'Dépenses',
       income_breakdown: 'Revenus',
@@ -2589,6 +2590,7 @@ const fr = {
       'Ajoutez ce que contient ce compte, puis mettez à jour les prix quand vous voulez.',
     tab_empty: 'Vos actions, cryptos, or et fonds apparaissent ici.',
     show_in_accounts: 'Afficher dans Comptes',
+    include_in_net_assets: 'Inclure dans Actifs nets',
     search_placeholder: 'Rechercher Apple, BTC, or',
     all: 'Tout',
     total_value: 'Valeur totale',
