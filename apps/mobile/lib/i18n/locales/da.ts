@@ -3066,7 +3066,6 @@ const da = {
       'For at modtage påmindelser skal du åbne dine enhedsindstillinger og tillade notifikationer for Money2Time.',
     open_settings: 'Åbn indstillinger',
     daily_checkin: {
-      title: 'Daglig check-in',
       label: 'Daglig påmindelse',
       description: 'Få en påmindelse om at registrere dit forbrug hver dag.',
       time: 'Påmindelsestidspunkt',
@@ -3107,12 +3106,10 @@ const da = {
       },
     },
     weekly_review: {
-      title: 'Ugentlig gennemgang',
       label: 'Ugentlig gennemgang',
       description: 'Et resumé af ugen, der lige er slut, på den dag den slutter.',
     },
     monthly_review: {
-      title: 'Månedlig gennemgang',
       label: 'Månedlig gennemgang',
       description: 'Et resumé af måneden, der lige er slut, på den dag den slutter.',
     },
@@ -3231,6 +3228,7 @@ const da = {
   },
   auto_backup: {
     title: 'Automatisk backup',
+    refresh: 'Opdater backups',
     subtitle: 'Behold op til 10 backups af dine data, sikre selv hvis appen slettes.',
     entry_title: 'Automatiske backups',
     entry_enabled: 'Til · Sikkerhedskopieres automatisk',

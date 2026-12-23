@@ -3071,7 +3071,6 @@ const tr = {
       'Hatırlatma almak için cihaz ayarlarını açın ve Money2Time için bildirimlere izin verin.',
     open_settings: 'Ayarları Aç',
     daily_checkin: {
-      title: 'Günlük Kontrol',
       label: 'Günlük hatırlatma',
       description: 'Her gün harcamalarınızı kaydetmeniz için hatırlatma alın.',
       time: 'Hatırlatma saati',
@@ -3112,12 +3111,10 @@ const tr = {
       },
     },
     weekly_review: {
-      title: 'Haftalık İnceleme',
       label: 'Haftalık inceleme',
       description: 'Yeni kapanan haftanın özeti, kapandığı gün.',
     },
     monthly_review: {
-      title: 'Aylık İnceleme',
       label: 'Aylık inceleme',
       description: 'Yeni kapanan ayın özeti, kapandığı gün.',
     },
@@ -3237,6 +3234,7 @@ const tr = {
   },
   auto_backup: {
     title: 'Otomatik yedekleme',
+    refresh: 'Yedekleri yenile',
     subtitle:
       'Verilerinizin 10 adede kadar yedeğini saklayın, uygulama silinse bile güvende kalır.',
     entry_title: 'Otomatik yedeklemeler',

@@ -3075,7 +3075,6 @@ const pt = {
       'Para receber lembretes, abra as configurações do dispositivo e permita notificações para Money2Time.',
     open_settings: 'Abrir configurações',
     daily_checkin: {
-      title: 'Check-in diário',
       label: 'Lembrete diário',
       description: 'Receba um lembrete para registrar seus gastos todos os dias.',
       time: 'Horário do lembrete',
@@ -3117,12 +3116,10 @@ const pt = {
       },
     },
     weekly_review: {
-      title: 'Revisão semanal',
       label: 'Revisão semanal',
       description: 'Um resumo da semana que acabou de fechar, no dia em que ela fecha.',
     },
     monthly_review: {
-      title: 'Revisão mensal',
       label: 'Revisão mensal',
       description: 'Um resumo do mês que acabou de fechar, no dia em que ele fecha.',
     },
@@ -3245,6 +3242,7 @@ const pt = {
   },
   auto_backup: {
     title: 'Backup automático',
+    refresh: 'Atualizar backups',
     subtitle: 'Mantenha até 10 backups dos seus dados, seguros mesmo se o app for excluído.',
     entry_title: 'Backups automáticos',
     entry_enabled: 'Ligado · Backup automático ativo',

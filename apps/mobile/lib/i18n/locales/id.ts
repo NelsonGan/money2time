@@ -3074,7 +3074,6 @@ const id = {
       'Untuk menerima pengingat, buka pengaturan perangkatmu dan izinkan notifikasi untuk Money2Time.',
     open_settings: 'Buka Pengaturan',
     daily_checkin: {
-      title: 'Check-in Harian',
       label: 'Pengingat harian',
       description: 'Dapatkan dorongan untuk mencatat pengeluaranmu setiap hari.',
       time: 'Waktu pengingat',
@@ -3115,12 +3114,10 @@ const id = {
       },
     },
     weekly_review: {
-      title: 'Tinjauan Mingguan',
       label: 'Tinjauan mingguan',
       description: 'Rangkuman minggu yang baru saja berakhir, dikirim pada hari penutupannya.',
     },
     monthly_review: {
-      title: 'Tinjauan Bulanan',
       label: 'Tinjauan bulanan',
       description: 'Rangkuman bulan yang baru saja berakhir, pada hari bulan itu ditutup.',
     },
@@ -3240,6 +3237,7 @@ const id = {
   },
   auto_backup: {
     title: 'Cadangan otomatis',
+    refresh: 'Segarkan cadangan',
     subtitle: 'Simpan hingga 10 cadangan datamu, aman meski aplikasi dihapus.',
     entry_title: 'Cadangan otomatis',
     entry_enabled: 'Aktif · Dicadangkan otomatis',

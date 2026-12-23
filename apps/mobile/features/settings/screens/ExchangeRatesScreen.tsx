@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   GripVertical,
+  Landmark,
   Plus,
   RefreshCw,
   Trash2,
@@ -8,7 +9,6 @@ import {
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -26,14 +26,17 @@ import {
   CardContent,
   CurrencyPickerSheet,
   SETTINGS_HORIZONTAL_PADDING,
+  SETTINGS_ROW_CLASS,
   SettingsHeader,
   SettingsPageLayout,
-  ShownSetting,
+  SettingsRow,
+  SettingsRowGroup,
   ShownSettingScope,
   Text,
   ThemeModal,
   useSettingsBottomNavInset,
 } from '~/components/ui';
+import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { myGroupsCurrencies } from '~/features/albums/services/albumGroupStore';
 import { useSharedLedger } from '~/features/sharedLedgers/hooks/useSharedLedgers';
@@ -42,6 +45,7 @@ import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { cn } from '~/utils';
 import { currencyNameForCode, formatFxRate, parseEditableFxValue } from '~/utils/currency';
 
 interface ExchangeRatesScreenProps {
@@ -206,65 +210,43 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
       <Animated.ScrollView
         ref={scrollRef}
         contentContainerStyle={[
-          { paddingHorizontal: SETTINGS_HORIZONTAL_PADDING, paddingBottom: 32 },
+          {
+            paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
+            paddingTop: spacing.xs,
+            paddingBottom: 32,
+          },
           bottomNavInset,
         ]}
         showsVerticalScrollIndicator={false}
       >
         <ShownSettingScope scrollRef={scrollRef}>
-          <Card>
-            <CardContent style={styles.summaryCard}>
-              <ShownSetting label={I18n.t('exchange_rates.main_currency')}>
-                <Pressable
-                  disabled={shared}
-                  onPress={() => setMainPickerVisible(true)}
-                  style={[styles.mainCurrencyRow, { borderColor: themeColors.border }]}
-                >
-                  <View>
-                    <Text variant="caption" tone="muted">
-                      {I18n.t('exchange_rates.main_currency')}
-                    </Text>
-                    <Text variant="friendly">
-                      {reporting} · {currencyNameForCode(reporting)}
-                    </Text>
-                  </View>
-                  {shared ? (
-                    <Text variant="caption" tone="muted">
-                      {I18n.t('shared_ledgers.status_shared')}
-                    </Text>
-                  ) : (
-                    <ChevronRight size={18} color={themeColors.textMuted} />
-                  )}
-                </Pressable>
-              </ShownSetting>
-              <View style={styles.summaryRow}>
-                <Text variant="caption" tone="muted">
-                  {asOfDate
-                    ? I18n.t('exchange_rates.as_of', { date: asOfDate })
-                    : I18n.t('exchange_rates.never_updated')}
-                </Text>
-                <Pressable
-                  onPress={() => void handleRefresh()}
-                  disabled={refreshing}
-                  style={[styles.refreshButton, { borderColor: themeColors.border }]}
-                >
-                  {refreshing ? (
-                    <ActivityIndicator size="small" color={themeColors.primary} />
-                  ) : (
-                    <RefreshCw size={14} color={themeColors.primary} />
-                  )}
-                  <Text variant="caption" style={{ color: themeColors.primary }}>
-                    {I18n.t('exchange_rates.update_rates')}
-                  </Text>
-                </Pressable>
-              </View>
-              {settings.lastRateFetchError ? (
-                <Text variant="caption" style={{ color: themeColors.error }}>
-                  {settings.lastRateFetchError}
-                </Text>
-              ) : null}
-            </CardContent>
-          </Card>
+          <SettingsRowGroup>
+            {/* A shared ledger's currency is not one person's to change. */}
+            <SettingsRow
+              icon={Landmark}
+              label={I18n.t('exchange_rates.main_currency')}
+              detail={`${reporting} · ${currencyNameForCode(reporting)}`}
+              value={shared ? I18n.t('shared_ledgers.status_shared') : undefined}
+              onPress={shared ? undefined : () => setMainPickerVisible(true)}
+            />
+            <SettingsRow
+              icon={RefreshCw}
+              label={I18n.t('exchange_rates.update_rates')}
+              detail={
+                asOfDate
+                  ? I18n.t('exchange_rates.as_of', { date: asOfDate })
+                  : I18n.t('exchange_rates.never_updated')
+              }
+              busy={refreshing}
+              disabled={refreshing}
+              onPress={() => void handleRefresh()}
+            />
+          </SettingsRowGroup>
+          {settings.lastRateFetchError ? (
+            <Text variant="caption" className="mt-2 px-1" style={{ color: themeColors.error }}>
+              {settings.lastRateFetchError}
+            </Text>
+          ) : null}
 
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -338,30 +320,31 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
                         </View>
                       </Sortable.Handle>
                       <Pressable
-                        onPress={() => setEditCode(code)}
-                        style={({ pressed }) => [
-                          styles.rowPressable,
-                          { opacity: pressed ? 0.6 : 1 },
-                        ]}
+                        onPress={() => {
+                          void triggerHaptic('selection');
+                          setEditCode(code);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${code}, ${currencyNameForCode(code)}`}
+                        accessibilityValue={{ text: row ? formatFxRate(row.rate) : '—' }}
+                        className={cn(SETTINGS_ROW_CLASS, 'min-w-0 active:opacity-60')}
                       >
-                        <View style={styles.rowMain}>
-                          <Text variant="bodyStrong" style={styles.rateCode}>
-                            {code}
-                          </Text>
-                          <Text
-                            variant="caption"
-                            tone="muted"
-                            numberOfLines={1}
-                            style={styles.flex1}
-                          >
-                            {currencyNameForCode(code)}
-                          </Text>
-                          <View style={styles.rateValue}>
-                            {isManual ? <View style={styles.manualDot} /> : null}
-                            <Text variant="body">{row ? formatFxRate(row.rate) : '—'}</Text>
-                            <ChevronRight size={16} color={themeColors.textMuted} />
-                          </View>
-                        </View>
+                        <Text variant="bodyStrong" style={styles.rateCode}>
+                          {code}
+                        </Text>
+                        <Text
+                          variant="caption"
+                          tone="muted"
+                          numberOfLines={1}
+                          className="min-w-0 flex-1"
+                        >
+                          {currencyNameForCode(code)}
+                        </Text>
+                        {isManual ? <View style={styles.manualDot} /> : null}
+                        <Text variant="body" tone="muted">
+                          {row ? formatFxRate(row.rate) : '—'}
+                        </Text>
+                        <ChevronRight size={16} color={themeColors.textMuted} />
                       </Pressable>
                     </View>
                   );
@@ -657,26 +640,6 @@ function RateEditModal({
 }
 
 const styles = StyleSheet.create({
-  summaryCard: { gap: 12 },
-  mainCurrencyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  refreshButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
   itemCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -685,27 +648,15 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
     paddingRight: 14,
   },
-  rowPressable: {
-    flex: 1,
-  },
-  rowMain: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    gap: 12,
-  },
   dragHandle: {
     paddingVertical: 14,
     paddingRight: 6,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  section: { marginTop: 28, gap: 12 },
+  section: { marginTop: 20, gap: 8 },
   sectionHeader: { paddingHorizontal: 4 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rateCode: { width: 48 },
-  flex1: { flex: 1, minWidth: 0 },
-  rateValue: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   manualDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#C99A3A' },
 });

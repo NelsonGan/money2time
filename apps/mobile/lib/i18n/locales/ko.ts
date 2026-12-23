@@ -3022,7 +3022,6 @@ const ko = {
       '리마인더를 받으려면 기기 설정을 열고 Money2Time의 알림을 허용해 주세요.',
     open_settings: '설정 열기',
     daily_checkin: {
-      title: '매일 체크인',
       label: '매일 알림',
       description: '매일 지출을 기록하도록 알려드려요.',
       time: '알림 시간',
@@ -3063,12 +3062,10 @@ const ko = {
       },
     },
     weekly_review: {
-      title: '주간 리뷰',
       label: '주간 리뷰',
       description: '방금 끝난 한 주의 요약을 그 주가 마무리되는 날에 보내드려요.',
     },
     monthly_review: {
-      title: '월간 리뷰',
       label: '월간 리뷰',
       description: '방금 끝난 한 달의 요약을 그 달이 마무리되는 날에 보내드려요.',
     },
@@ -3187,6 +3184,7 @@ const ko = {
   },
   auto_backup: {
     title: '자동 백업',
+    refresh: '백업 새로고침',
     subtitle: '최대 10개의 백업을 보관하여 앱이 삭제되어도 안전하게 복원할 수 있습니다.',
     entry_title: '자동 백업',
     entry_enabled: '켜짐 · 자동으로 백업됨',

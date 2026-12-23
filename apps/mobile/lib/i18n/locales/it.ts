@@ -3072,7 +3072,6 @@ const it = {
       'Per ricevere promemoria, apri le impostazioni del dispositivo e consenti le notifiche per Money2Time.',
     open_settings: 'Apri Impostazioni',
     daily_checkin: {
-      title: 'Check-in giornaliero',
       label: 'Promemoria quotidiano',
       description: 'Un promemoria per registrare le spese ogni giorno.',
       time: 'Orario promemoria',
@@ -3114,12 +3113,10 @@ const it = {
       },
     },
     weekly_review: {
-      title: 'Riepilogo settimanale',
       label: 'Revisione settimanale',
       description: 'Un riepilogo della settimana appena conclusa, il giorno in cui si chiude.',
     },
     monthly_review: {
-      title: 'Riepilogo mensile',
       label: 'Revisione mensile',
       description: 'Un riepilogo del mese appena concluso, il giorno in cui si chiude.',
     },
@@ -3244,6 +3241,7 @@ const it = {
   },
   auto_backup: {
     title: 'Backup automatico',
+    refresh: 'Aggiorna backup',
     subtitle: "Conserva fino a 10 backup dei tuoi dati, al sicuro anche se l'app viene eliminata.",
     entry_title: 'Backup automatici',
     entry_enabled: 'Attivo · Backup automatico',

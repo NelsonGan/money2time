@@ -3043,7 +3043,6 @@ const ja = {
       'リマインダーを受け取るには、デバイス設定を開いて Money2Time の通知を許可してください。',
     open_settings: '設定を開く',
     daily_checkin: {
-      title: 'デイリーチェックイン',
       label: 'デイリーリマインダー',
       description: '毎日の支出を記録するリマインダー。',
       time: 'リマインダー時間',
@@ -3084,12 +3083,10 @@ const ja = {
       },
     },
     weekly_review: {
-      title: '週次レビュー',
       label: '週次レビュー',
       description: '終わったばかりの1週間のまとめを、その週が締まる日にお届けします。',
     },
     monthly_review: {
-      title: '月次レビュー',
       label: '月次レビュー',
       description: '終わったばかりの1か月のまとめを、その月が締まる日にお届けします。',
     },
@@ -3210,6 +3207,7 @@ const ja = {
   },
   auto_backup: {
     title: '自動バックアップ',
+    refresh: 'バックアップを更新',
     subtitle: '最大10件のバックアップを保持。アプリを削除しても安心です。',
     entry_title: '自動バックアップ',
     entry_enabled: 'オン · 自動でバックアップ済み',

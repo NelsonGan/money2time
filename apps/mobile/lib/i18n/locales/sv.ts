@@ -3063,7 +3063,6 @@ const sv = {
       'För att få påminnelser, öppna dina enhetsinställningar och tillåt notiser för Money2Time.',
     open_settings: 'Öppna inställningar',
     daily_checkin: {
-      title: 'Daglig incheckning',
       label: 'Daglig påminnelse',
       description: 'Få en knuff att logga dina utgifter varje dag.',
       time: 'Påminnelsetid',
@@ -3104,12 +3103,10 @@ const sv = {
       },
     },
     weekly_review: {
-      title: 'Veckogenomgång',
       label: 'Veckogenomgång',
       description: 'En sammanfattning av veckan som just avslutats, samma dag som den avslutas.',
     },
     monthly_review: {
-      title: 'Månadsgenomgång',
       label: 'Månadsgenomgång',
       description: 'En sammanfattning av månaden som just avslutats, samma dag som den avslutas.',
     },
@@ -3230,6 +3227,7 @@ const sv = {
   },
   auto_backup: {
     title: 'Automatisk säkerhetskopiering',
+    refresh: 'Uppdatera säkerhetskopior',
     subtitle: 'Behåll upp till 10 säkerhetskopior av din data, säkra även om appen tas bort.',
     entry_title: 'Automatiska säkerhetskopior',
     entry_enabled: 'På · Säkerhetskopieras automatiskt',

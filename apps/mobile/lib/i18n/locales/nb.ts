@@ -3060,7 +3060,6 @@ const nb = {
       'For å motta påminnelser, åpne enhetsinnstillingene og tillat varsler for Money2Time.',
     open_settings: 'Åpne innstillinger',
     daily_checkin: {
-      title: 'Daglig sjekk',
       label: 'Daglig påminnelse',
       description: 'Få en påminnelse om å føre forbruket ditt hver dag.',
       time: 'Påminnelsestid',
@@ -3101,12 +3100,10 @@ const nb = {
       },
     },
     weekly_review: {
-      title: 'Ukentlig gjennomgang',
       label: 'Ukentlig gjennomgang',
       description: 'Et sammendrag av uken som nettopp ble avsluttet, på dagen den avsluttes.',
     },
     monthly_review: {
-      title: 'Månedlig gjennomgang',
       label: 'Månedlig gjennomgang',
       description: 'Et sammendrag av måneden som nettopp ble avsluttet, på dagen den avsluttes.',
     },
@@ -3229,6 +3226,7 @@ const nb = {
   },
   auto_backup: {
     title: 'Automatisk sikkerhetskopi',
+    refresh: 'Oppdater sikkerhetskopier',
     subtitle: 'Behold opptil 10 sikkerhetskopier av dataene dine, trygge selv om appen slettes.',
     entry_title: 'Automatiske sikkerhetskopier',
     entry_enabled: 'På · Sikkerhetskopieres automatisk',

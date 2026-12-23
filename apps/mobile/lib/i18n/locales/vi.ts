@@ -3043,7 +3043,6 @@ const vi = {
       'Để nhận nhắc nhở, mở cài đặt thiết bị và cho phép thông báo từ Money2Time.',
     open_settings: 'Mở Cài đặt',
     daily_checkin: {
-      title: 'Nhắc hàng ngày',
       label: 'Nhắc nhở hàng ngày',
       description: 'Nhắc nhở ghi lại chi tiêu mỗi ngày.',
       time: 'Giờ nhắc',
@@ -3084,12 +3083,10 @@ const vi = {
       },
     },
     weekly_review: {
-      title: 'Tổng kết tuần',
       label: 'Ôn lại tuần',
       description: 'Bản tóm tắt của tuần vừa khép lại, đúng vào ngày tuần đó kết thúc.',
     },
     monthly_review: {
-      title: 'Tổng kết tháng',
       label: 'Ôn lại tháng',
       description: 'Bản tóm tắt của tháng vừa khép lại, đúng vào ngày tháng đó kết thúc.',
     },
@@ -3210,6 +3207,7 @@ const vi = {
   },
   auto_backup: {
     title: 'Sao lưu tự động',
+    refresh: 'Làm mới bản sao lưu',
     subtitle: 'Giữ tới 10 bản sao lưu, an toàn ngay cả khi xóa ứng dụng.',
     entry_title: 'Sao lưu tự động',
     entry_enabled: 'Bật · Tự động sao lưu',

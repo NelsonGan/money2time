@@ -1,6 +1,7 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -125,25 +126,39 @@ export function ShownSetting({
   );
 }
 
+/** What every row of settings is laid out with, so all of them are the same height everywhere. */
+export const SETTINGS_ROW_CLASS = 'min-h-[52px] flex-1 flex-row items-center gap-3 py-2.5';
+
 /** A page of settings: its header, then its groups of rows, evenly spaced. */
 export function SettingsRowsPage({
   title,
+  info,
   onBack,
   children,
   overlay,
+  rightAccessory,
 }: {
   title: string;
+  /** Explains the page behind an info button beside its title. */
+  info?: string;
   onBack: () => void;
   children: React.ReactNode;
   /** Sheets, and anything else that does not scroll. */
   overlay?: React.ReactNode;
+  rightAccessory?: React.ReactNode;
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
   const scrollRef = useRef<ScrollViewInstance>(null);
   return (
     <SettingsPageLayout>
       <View style={styles.header}>
-        <SettingsHeader className="px-0 pt-5 pb-3" onBack={onBack} title={title} />
+        <SettingsHeader
+          className="px-0 pt-5 pb-3"
+          onBack={onBack}
+          title={title}
+          infoTooltip={info}
+          rightAccessory={rightAccessory}
+        />
       </View>
       <ScrollView
         ref={scrollRef}
@@ -164,22 +179,36 @@ export function SettingsRowsPage({
 /** Rows of settings on one card, with a hairline between them. */
 export function SettingsRowGroup({
   title,
+  action,
+  footer,
   children,
 }: {
   title?: string;
+  /** Beside the title, at the other end, e.g. a refresh button. */
+  action?: React.ReactNode;
+  /** Says what the group is for, under the card, when that has to be read without a tap. */
+  footer?: string;
   children: React.ReactNode;
 }) {
   return (
     <View>
       {title ? (
-        <Text variant="label" tone="muted" className="mb-1.5 px-1 text-[12px] tracking-widest">
-          {title}
-        </Text>
+        <View className="mb-1.5 flex-row items-center justify-between gap-3 px-1">
+          <Text variant="label" tone="muted" className="shrink text-[12px] tracking-widest">
+            {title}
+          </Text>
+          {action}
+        </View>
       ) : null}
       <View className="overflow-hidden rounded-2xl border border-border/30 bg-card px-4">
         {/* Every row draws the line above it; the first one's is pushed out of the card. */}
         <View className="-mt-px">{children}</View>
       </View>
+      {footer ? (
+        <Text variant="caption" tone="muted" className="mt-1.5 px-1">
+          {footer}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -195,6 +224,13 @@ interface SettingsRowProps {
   value?: string;
   /** The same under the label, for a row whose end holds a switch. */
   detail?: string;
+  /** More than a line under the label, all of it shown: what to know before pressing. */
+  note?: string;
+  /** Something that cannot be undone. */
+  danger?: boolean;
+  disabled?: boolean;
+  /** What it does is under way. */
+  busy?: boolean;
   /** What sits at the end of the row, before the arrow of one that is pressed. */
   children?: React.ReactNode;
   onPress?: () => void;
@@ -212,6 +248,10 @@ export function SettingsRow({
   info,
   value,
   detail,
+  note,
+  danger = false,
+  disabled = false,
+  busy = false,
   children,
   onPress,
   trailing,
@@ -221,11 +261,13 @@ export function SettingsRow({
   const oneWord = label.length <= 28 && !/\s/.test(label);
   const content = (
     <>
-      {leading ?? (Icon ? <Icon size={18} color={themeColors.primary} /> : null)}
+      {leading ??
+        (Icon ? <Icon size={18} color={danger ? themeColors.error : themeColors.primary} /> : null)}
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-1.5">
           <Text
             variant="body"
+            tone={danger ? 'error' : 'default'}
             className="shrink"
             // One long word would break in the middle, so it shrinks to fit instead.
             numberOfLines={oneWord ? 1 : 2}
@@ -239,6 +281,11 @@ export function SettingsRow({
         {detail ? (
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {detail}
+          </Text>
+        ) : null}
+        {note ? (
+          <Text variant="caption" tone="muted" className="pb-0.5">
+            {note}
           </Text>
         ) : null}
       </View>
@@ -255,10 +302,13 @@ export function SettingsRow({
         </Text>
       ) : null}
       {children}
-      {onPress ? <ChevronRight size={16} color={themeColors.textMuted} /> : null}
+      {busy ? (
+        <ActivityIndicator size="small" color={themeColors.primary} />
+      ) : onPress ? (
+        <ChevronRight size={16} color={themeColors.textMuted} />
+      ) : null}
     </>
   );
-  const className = 'min-h-[46px] flex-1 flex-row items-center gap-3 py-1.5';
   return (
     <ShownSetting
       label={label}
@@ -271,16 +321,19 @@ export function SettingsRow({
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityValue={accessibilityValue ? { text: accessibilityValue } : undefined}
+          accessibilityHint={note}
+          accessibilityState={{ disabled, busy }}
+          disabled={disabled}
           onPress={() => {
-            void triggerHaptic('selection');
+            void triggerHaptic(danger ? 'warning' : 'selection');
             onPress();
           }}
-          className={`${className} active:opacity-60`}
+          className={cn(SETTINGS_ROW_CLASS, disabled && !busy ? 'opacity-50' : 'active:opacity-60')}
         >
           {content}
         </Pressable>
       ) : (
-        <View className={className}>{content}</View>
+        <View className={SETTINGS_ROW_CLASS}>{content}</View>
       )}
       {trailing}
     </ShownSetting>
@@ -295,7 +348,7 @@ export function SettingsSwitchRow({
   silent = false,
   extra,
   ...row
-}: Pick<SettingsRowProps, 'icon' | 'label' | 'info' | 'detail' | 'onPress'> & {
+}: Pick<SettingsRowProps, 'icon' | 'leading' | 'label' | 'info' | 'detail' | 'note' | 'onPress'> & {
   value: boolean;
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
@@ -334,6 +387,59 @@ export function SettingsSwitchRow({
   );
 }
 
+/** One of a list to tick: a single choice, or any number of them with `many`. */
+export function SettingsCheckRow({
+  leading,
+  label,
+  detail,
+  selected,
+  many = false,
+  disabled = false,
+  busy = false,
+  trailing,
+  onPress,
+}: Pick<SettingsRowProps, 'leading' | 'label' | 'detail' | 'disabled' | 'busy' | 'trailing'> & {
+  selected: boolean;
+  many?: boolean;
+  /** Gives its own haptic, since a tick can be refused. */
+  onPress: () => void;
+}) {
+  const themeColors = useThemeColors();
+  return (
+    <View className="flex-row items-center gap-3 border-t border-border/40">
+      <Pressable
+        accessibilityRole={many ? 'checkbox' : 'radio'}
+        accessibilityLabel={detail ? `${label}, ${detail}` : label}
+        accessibilityState={{ checked: selected, disabled, busy }}
+        disabled={disabled}
+        onPress={onPress}
+        className={cn(
+          SETTINGS_ROW_CLASS,
+          disabled && !selected && !busy ? 'opacity-50' : 'active:opacity-60',
+        )}
+      >
+        {leading}
+        <View className="min-w-0 flex-1">
+          <Text variant="body" numberOfLines={2}>
+            {label}
+          </Text>
+          {detail ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {detail}
+            </Text>
+          ) : null}
+        </View>
+        {busy ? (
+          <ActivityIndicator size="small" color={themeColors.primary} />
+        ) : selected ? (
+          <Check size={18} color={themeColors.primary} strokeWidth={2.4} />
+        ) : null}
+      </Pressable>
+      {trailing}
+    </View>
+  );
+}
+
 /** A row that opens the select sheet; `infoTooltip` sits beside the sheet's title. */
 export function SettingsSelectRow({
   icon,
@@ -366,7 +472,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
     paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
   },
-  groups: { gap: spacing.md },
+  // Enough that a footer reads as its own group's, not the next one's title.
+  groups: { gap: 20 },
   switch: {
     alignSelf: 'center',
     // iOS's is large for a one-line row; Android's is small already.

@@ -3091,7 +3091,6 @@ const fr = {
       'Pour recevoir des rappels, ouvrez les réglages de votre appareil et autorisez les notifications pour Money2Time.',
     open_settings: 'Ouvrir Réglages',
     daily_checkin: {
-      title: 'Check-in quotidien',
       label: 'Rappel quotidien',
       description: 'Recevez un rappel pour enregistrer vos dépenses chaque jour.',
       time: 'Heure du rappel',
@@ -3132,13 +3131,11 @@ const fr = {
       },
     },
     weekly_review: {
-      title: 'Bilan hebdomadaire',
       label: 'Bilan hebdomadaire',
       description:
         'Un récapitulatif de la semaine qui vient de se terminer, le jour où elle se termine.',
     },
     monthly_review: {
-      title: 'Bilan mensuel',
       label: 'Bilan mensuel',
       description: 'Un récapitulatif du mois qui vient de se terminer, le jour où il se termine.',
     },
@@ -3265,6 +3262,7 @@ const fr = {
   },
   auto_backup: {
     title: 'Sauvegarde automatique',
+    refresh: 'Actualiser les sauvegardes',
     subtitle:
       "Conservez jusqu'à 10 sauvegardes de vos données, même si l'application est supprimée.",
     entry_title: 'Sauvegardes automatiques',

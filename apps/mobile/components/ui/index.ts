@@ -48,6 +48,8 @@ export {
   useSettingsBottomNavInset,
 } from './settings';
 export {
+  SETTINGS_ROW_CLASS,
+  SettingsCheckRow,
   SettingsRow,
   SettingsRowGroup,
   SettingsRowsPage,
@@ -56,6 +58,7 @@ export {
   ShownSetting,
   ShownSettingScope,
 } from './settings-rows';
+export { SettingsSheetRow } from './settings-sheet-row';
 export { SubscriptionLogo } from './SubscriptionLogo';
 export { SubscriptionLogoPickerSheet } from './SubscriptionLogoPickerSheet';
 export { Text, TextClassContext } from './text';

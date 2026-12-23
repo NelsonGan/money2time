@@ -3097,7 +3097,6 @@ const de = {
       'Öffne deine Geräteeinstellungen und erlaube Benachrichtigungen für Money2Time, um Erinnerungen zu erhalten.',
     open_settings: 'Einstellungen öffnen',
     daily_checkin: {
-      title: 'Täglicher Check-in',
       label: 'Tägliche Erinnerung',
       description: 'Eine Erinnerung, täglich Ausgaben zu erfassen.',
       time: 'Erinnerungszeit',
@@ -3139,12 +3138,10 @@ const de = {
       },
     },
     weekly_review: {
-      title: 'Wochenrückblick',
       label: 'Wochenrückblick',
       description: 'Eine Zusammenfassung der gerade beendeten Woche, an dem Tag, an dem sie endet.',
     },
     monthly_review: {
-      title: 'Monatsrückblick',
       label: 'Monatsrückblick',
       description: 'Eine Zusammenfassung des gerade beendeten Monats, an dem Tag, an dem er endet.',
     },
@@ -3268,6 +3265,7 @@ const de = {
   },
   auto_backup: {
     title: 'Auto-Backup',
+    refresh: 'Backups aktualisieren',
     subtitle:
       'Bis zu 10 Backups deiner Daten aufbewahren, sicher auch dann, wenn die App gelöscht wird.',
     entry_title: 'Automatische Backups',

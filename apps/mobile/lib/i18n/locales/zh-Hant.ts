@@ -2926,7 +2926,6 @@ const zhHant = {
     permission_denied_message: '請開啟裝置設定，允許 Money2Time 傳送通知，以便接收提醒。',
     open_settings: '前往設定',
     daily_checkin: {
-      title: '每日打卡',
       label: '每日提醒',
       description: '每天提醒你記錄當天的支出。',
       time: '提醒時間',
@@ -2967,12 +2966,10 @@ const zhHant = {
       },
     },
     weekly_review: {
-      title: '每週回顧',
       label: '每週回顧',
       description: '剛剛結束的這一週的回顧，在這一週收尾當天送達。',
     },
     monthly_review: {
-      title: '每月回顧',
       label: '每月回顧',
       description: '剛剛結束的這個月的回顧，在這個月收尾當天送達。',
     },
@@ -3110,6 +3107,7 @@ const zhHant = {
   },
   auto_backup: {
     title: '自動備份',
+    refresh: '重新整理備份',
     subtitle: '保留最多 10 個備份，即使 App 被刪除也能還原資料。',
     entry_title: '自動備份',
     entry_enabled: '已開啟 · 自動備份',

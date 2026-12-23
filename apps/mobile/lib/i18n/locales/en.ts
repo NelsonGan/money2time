@@ -3031,7 +3031,6 @@ const en = {
       'To receive reminders, open your device settings and allow notifications for Money2Time.',
     open_settings: 'Open Settings',
     daily_checkin: {
-      title: 'Daily Check-in',
       label: 'Daily reminder',
       description: 'Get a nudge to log your spending each day.',
       time: 'Reminder time',
@@ -3072,12 +3071,10 @@ const en = {
       },
     },
     weekly_review: {
-      title: 'Weekly Review',
       label: 'Weekly review',
       description: 'A recap of the week that just closed, on the day it closes.',
     },
     monthly_review: {
-      title: 'Monthly Review',
       label: 'Monthly review',
       description: 'A recap of the month that just closed, on the day it closes.',
     },
@@ -3219,6 +3216,7 @@ const en = {
   },
   auto_backup: {
     title: 'Auto-backup',
+    refresh: 'Refresh backups',
     subtitle: 'Keep up to 10 backups of your data, safe even if the app is deleted.',
     entry_title: 'Automatic backups',
     entry_enabled: 'On · Backed up automatically',

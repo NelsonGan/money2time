@@ -3076,7 +3076,6 @@ const es = {
       'Para recibir recordatorios, abre los ajustes de tu dispositivo y permite las notificaciones de Money2Time.',
     open_settings: 'Abrir ajustes',
     daily_checkin: {
-      title: 'Registro diario',
       label: 'Recordatorio diario',
       description: 'Recibe un recordatorio para registrar tus gastos cada día.',
       time: 'Hora del recordatorio',
@@ -3117,12 +3116,10 @@ const es = {
       },
     },
     weekly_review: {
-      title: 'Revisión semanal',
       label: 'Revisión semanal',
       description: 'Un resumen de la semana que acaba de cerrar, el día en que cierra.',
     },
     monthly_review: {
-      title: 'Revisión mensual',
       label: 'Revisión mensual',
       description: 'Un resumen del mes que acaba de cerrar, el día en que cierra.',
     },
@@ -3246,6 +3243,7 @@ const es = {
   },
   auto_backup: {
     title: 'Respaldo automático',
+    refresh: 'Actualizar copias',
     subtitle: 'Conserva hasta 10 respaldos de tus datos, seguros incluso si se elimina la app.',
     entry_title: 'Respaldos automáticos',
     entry_enabled: 'Activado · Respaldo automático',

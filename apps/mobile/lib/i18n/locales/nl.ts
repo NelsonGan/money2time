@@ -3090,7 +3090,6 @@ const nl = {
       'Om herinneringen te ontvangen, open je apparaatinstellingen en sta meldingen toe voor Money2Time.',
     open_settings: 'Instellingen openen',
     daily_checkin: {
-      title: 'Dagelijkse check-in',
       label: 'Dagelijkse herinnering',
       description: 'Ontvang een herinnering om elke dag je uitgaven te registreren.',
       time: 'Herinneringstijd',
@@ -3132,12 +3131,10 @@ const nl = {
       },
     },
     weekly_review: {
-      title: 'Wekelijkse terugblik',
       label: 'Wekelijkse terugblik',
       description: 'Een samenvatting van de week die net is afgesloten, op de dag dat dat gebeurt.',
     },
     monthly_review: {
-      title: 'Maandelijkse terugblik',
       label: 'Maandelijkse terugblik',
       description:
         'Een samenvatting van de maand die net is afgesloten, op de dag dat dat gebeurt.',
@@ -3260,6 +3257,7 @@ const nl = {
   },
   auto_backup: {
     title: 'Automatische back-up',
+    refresh: 'Back-ups vernieuwen',
     subtitle: 'Bewaar maximaal 10 back-ups van je gegevens, zelfs als de app wordt verwijderd.',
     entry_title: 'Automatische back-ups',
     entry_enabled: 'Aan · Automatisch geback-upt',

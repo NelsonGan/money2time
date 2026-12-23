@@ -3079,7 +3079,6 @@ const ms = {
       'Untuk terima peringatan, buka tetapan peranti dan benarkan pemberitahuan untuk Money2Time.',
     open_settings: 'Buka Tetapan',
     daily_checkin: {
-      title: 'Rekod Harian',
       label: 'Peringatan harian',
       description: 'Dapatkan dorongan untuk rekod perbelanjaan setiap hari.',
       time: 'Masa peringatan',
@@ -3120,12 +3119,10 @@ const ms = {
       },
     },
     weekly_review: {
-      title: 'Semakan Mingguan',
       label: 'Semakan mingguan',
       description: 'Rumusan minggu yang baru berakhir, pada hari minggu itu ditutup.',
     },
     monthly_review: {
-      title: 'Semakan Bulanan',
       label: 'Semakan bulanan',
       description: 'Rumusan bulan yang baru berakhir, pada hari bulan itu ditutup.',
     },
@@ -3245,6 +3242,7 @@ const ms = {
   },
   auto_backup: {
     title: 'Sandaran automatik',
+    refresh: 'Muat semula sandaran',
     subtitle: 'Simpan sehingga 10 sandaran data anda, selamat walaupun apl dipadam.',
     entry_title: 'Sandaran automatik',
     entry_enabled: 'Hidup · Disandar secara automatik',

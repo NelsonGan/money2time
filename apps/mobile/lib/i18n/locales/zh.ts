@@ -2925,7 +2925,6 @@ const zh = {
     permission_denied_message: '请打开设备设置，允许 Money2Time 发送通知，以便接收提醒。',
     open_settings: '前往设置',
     daily_checkin: {
-      title: '每日打卡',
       label: '每日提醒',
       description: '每天提醒你记录当天的支出。',
       time: '提醒时间',
@@ -2966,12 +2965,10 @@ const zh = {
       },
     },
     weekly_review: {
-      title: '每周回顾',
       label: '周回顾',
       description: '刚刚结束的这一周的回顾，在这一周收尾当天送达。',
     },
     monthly_review: {
-      title: '每月回顾',
       label: '月回顾',
       description: '刚刚结束的这个月的回顾，在这个月收尾当天送达。',
     },
@@ -3109,6 +3106,7 @@ const zh = {
   },
   auto_backup: {
     title: '自动备份',
+    refresh: '刷新备份',
     subtitle: '保留最多 10 个备份，即使应用被删除也能恢复数据。',
     entry_title: '自动备份',
     entry_enabled: '已开启 · 每天自动备份',

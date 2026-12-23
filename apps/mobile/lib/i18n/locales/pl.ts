@@ -3073,7 +3073,6 @@ const pl = {
       'Aby otrzymywać przypomnienia, otwórz ustawienia urządzenia i zezwól na powiadomienia dla Money2Time.',
     open_settings: 'Otwórz ustawienia',
     daily_checkin: {
-      title: 'Codzienny meldunek',
       label: 'Codzienne przypomnienie',
       description: 'Otrzymuj przypomnienie, by każdego dnia zapisać wydatki.',
       time: 'Godzina przypomnienia',
@@ -3114,12 +3113,10 @@ const pl = {
       },
     },
     weekly_review: {
-      title: 'Tygodniowy przegląd',
       label: 'Tygodniowy przegląd',
       description: 'Podsumowanie tygodnia, który właśnie się zakończył, w dniu jego zakończenia.',
     },
     monthly_review: {
-      title: 'Miesięczny przegląd',
       label: 'Miesięczny przegląd',
       description: 'Podsumowanie miesiąca, który właśnie się zakończył, w dniu jego zakończenia.',
     },
@@ -3240,6 +3237,7 @@ const pl = {
   },
   auto_backup: {
     title: 'Automatyczne kopie zapasowe',
+    refresh: 'Odśwież kopie',
     subtitle: 'Przechowuj do 10 kopii zapasowych, bezpiecznych nawet po usunięciu aplikacji.',
     entry_title: 'Automatyczne kopie zapasowe',
     entry_enabled: 'Wł. · Kopia tworzona automatycznie',

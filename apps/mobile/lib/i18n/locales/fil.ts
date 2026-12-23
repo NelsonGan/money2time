@@ -3095,7 +3095,6 @@ const fil = {
       'Para makatanggap ng mga paalala, buksan ang mga setting ng iyong device at payagan ang mga notification para sa Money2Time.',
     open_settings: 'Buksan ang Settings',
     daily_checkin: {
-      title: 'Araw-araw na Check-in',
       label: 'Pang-araw-araw na paalala',
       description: 'Makatanggap ng paalala na i-log ang iyong gastos bawat araw.',
       time: 'Oras ng paalala',
@@ -3136,12 +3135,10 @@ const fil = {
       },
     },
     weekly_review: {
-      title: 'Lingguhang Review',
       label: 'Lingguhang review',
       description: 'Buod ng linggong katatapos lang, sa mismong araw na natapos ito.',
     },
     monthly_review: {
-      title: 'Buwanang Review',
       label: 'Buwanang review',
       description: 'Buod ng buwang katatapos lang, sa mismong araw na natapos ito.',
     },
@@ -3267,6 +3264,7 @@ const fil = {
   },
   auto_backup: {
     title: 'Awtomatikong backup',
+    refresh: 'I-refresh ang mga backup',
     subtitle: 'Panatilihing hanggang 10 backup ng iyong data, ligtas kahit matanggal ang app.',
     entry_title: 'Awtomatikong backup',
     entry_enabled: 'Naka-on · Awtomatikong nagba-back up',

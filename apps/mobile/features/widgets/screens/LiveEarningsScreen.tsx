@@ -1,5 +1,6 @@
+import { AlarmClock, Hourglass } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Mascot } from '~/components/feedback/Mascot';
 import {
@@ -7,16 +8,19 @@ import {
   Card,
   FatButton,
   InfoTooltipButton,
-  SelectField,
   SETTINGS_FORM_BOTTOM_PADDING,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
+  SettingsRowGroup,
+  SettingsSheetRow,
+  SettingsSwitchRow,
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { TimeOfDayRow } from '~/features/settings/components/TimeOfDayRow';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -27,7 +31,7 @@ import { getPermissionStatus, requestPermissions } from '~/services/notification
 import type { Weekday } from '~/types';
 import { formatTimeOfDay } from '~/utils/formatters';
 
-import { DurationWheelPicker } from '../components/DurationWheelPicker';
+import { DurationWheelPicker, formatDuration } from '../components/DurationWheelPicker';
 import { LiveEarningsPreview } from '../components/LiveEarningsPreview';
 import { StartSessionSheet } from '../components/StartSessionSheet';
 import {
@@ -54,17 +58,6 @@ const PREVIEW_TICK_MS = 250;
  */
 const SAMPLE_HOURLY_RATE = 20;
 
-/** Half-hourly, matching the other reminder time pickers in settings. */
-function buildTimeOptions(): { value: string; label: string }[] {
-  const options: { value: string; label: string }[] = [];
-  for (let hour = 0; hour < 24; hour += 1) {
-    for (const minute of [0, 30]) {
-      options.push({ value: `${hour}:${minute}`, label: formatTimeOfDay(hour, minute) });
-    }
-  }
-  return options;
-}
-
 export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsScreenProps) {
   const { settings, getTrueHourlyRateForDate, notificationPrefs, updateNotificationPrefs } =
     useApp();
@@ -89,6 +82,7 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
   // overtime on a Saturday must not rewrite every weekday the schedule covers.
   const hours = schedule.hours;
   const [startSheetVisible, setStartSheetVisible] = useState(false);
+  const [draftShiftHours, setDraftShiftHours] = useState(schedule.shiftHours);
   const [now, setNow] = useState(() => Date.now());
   // Which button last failed, so the message under it names the right action.
   const [failed, setFailed] = useState<'start' | 'stop' | null>(null);
@@ -222,8 +216,6 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
     return weekdayOrder.map((day) => formatter.format(new Date(Date.UTC(2024, 0, 7 + day))));
   }, [activeLocale, weekdayOrder]);
 
-  const timeOptions = useMemo(buildTimeOptions, []);
-
   // Pure wall-clock arithmetic, so a shift ending at 02:00 says 02:00 without
   // dragging the calendar - or a daylight-saving change - into a label.
   const scheduleEndsText = useMemo(() => {
@@ -235,7 +227,6 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
 
   const toggleAutoStart = useCallback(
     async (value: boolean) => {
-      void triggerHaptic('selection');
       // Pro-only, and checked before anything else: a free user who taps this
       // should get the paywall, not a permission prompt for a reminder they
       // will not be allowed to arm. Starting the clock by hand stays free.
@@ -401,37 +392,31 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
                 </View>
               )}
             </View>
-            <View className="gap-3 rounded-3xl border border-border/40 bg-card/95 px-4 py-3.5">
-              <View className="flex-row items-center gap-3">
-                <View className="flex-1 gap-0.5">
-                  <Text variant="body">{I18n.t('widgets.live.schedule_title')}</Text>
-                  {/* Two different promises: the card appearing by itself, or a
-                      notification to tap. Say which one this device gets. */}
-                  {canPushStart === null ? null : (
-                    <Text variant="caption" tone="muted">
-                      {I18n.t(
+            <SettingsRowGroup>
+              <SettingsSwitchRow
+                icon={AlarmClock}
+                label={I18n.t('widgets.live.schedule_title')}
+                // Two different promises: the card appearing by itself, or a
+                // notification to tap. Say which one this device gets.
+                note={
+                  canPushStart === null
+                    ? undefined
+                    : I18n.t(
                         canPushStart
                           ? 'widgets.live.schedule_body_auto'
                           : 'widgets.live.schedule_body',
-                      )}
-                    </Text>
-                  )}
-                </View>
-                <Switch
-                  // Off for a free account even if the flag is set: a lapsed
-                  // subscription disarms the schedule on the next foreground,
-                  // and a switch left showing "on" would promise a card that
-                  // is no longer coming.
-                  value={schedule.enabled && isPro}
-                  onValueChange={(value) => void toggleAutoStart(value)}
-                  trackColor={{ false: `${themeColors.border}80`, true: themeColors.primary }}
-                  thumbColor="#FFFFFF"
-                />
-              </View>
-
+                      )
+                }
+                // Off for a free account even if the flag is set: a lapsed
+                // subscription disarms the schedule on the next foreground, and
+                // a switch left showing "on" would promise a card that is no
+                // longer coming.
+                value={schedule.enabled && isPro}
+                onValueChange={(value) => void toggleAutoStart(value)}
+              />
               {schedule.enabled && isPro ? (
                 <>
-                  <View className="flex-row justify-between gap-1.5">
+                  <View className="flex-row justify-between gap-1.5 border-t border-border/40 py-3">
                     {weekdayOrder.map((day, index) => {
                       const selected = schedule.days.includes(day);
                       return (
@@ -458,41 +443,41 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
                     })}
                   </View>
 
-                  <SelectField
+                  <TimeOfDayRow
                     label={I18n.t('widgets.live.schedule_time')}
-                    value={`${schedule.hour}:${schedule.minute}`}
-                    options={timeOptions}
-                    onChange={(value) => {
-                      const [hour, minute] = value.split(':').map(Number);
-                      void triggerHaptic('selection');
-                      setSchedule({ hour, minute });
-                    }}
+                    hour={schedule.hour}
+                    minute={schedule.minute}
+                    onChange={setSchedule}
                   />
-
-                  {/* A shift is a start and a length, so the two sit together
-                      and the end time is spelled out underneath rather than
-                      left as arithmetic. Editable while a card is running: it
-                      describes the next shift, not the one on screen. */}
-                  <DurationWheelPicker
+                  {/* A shift is a start and a length, so the two sit together and
+                      the end time is spelled out underneath rather than left as
+                      arithmetic. Editable while a card is running: it describes
+                      the next shift, not the one on screen. */}
+                  <SettingsSheetRow
+                    icon={Hourglass}
                     label={I18n.t('widgets.live.schedule_duration')}
-                    value={schedule.shiftHours}
-                    helperText={scheduleEndsText}
-                    onChange={(value) => {
-                      void triggerHaptic('selection');
-                      setSchedule({ shiftHours: value });
-                    }}
-                  />
+                    value={formatDuration(schedule.shiftHours)}
+                    detail={scheduleEndsText}
+                    onOpen={() => setDraftShiftHours(schedule.shiftHours)}
+                    onDone={() => setSchedule({ shiftHours: draftShiftHours })}
+                  >
+                    <DurationWheelPicker
+                      label={I18n.t('widgets.live.schedule_duration')}
+                      value={draftShiftHours}
+                      onChange={setDraftShiftHours}
+                    />
+                  </SettingsSheetRow>
 
                   {/* The only status worth a line: a schedule with no day
                       selected can never fire. */}
                   {schedule.days.length === 0 ? (
-                    <Text variant="caption" tone="muted">
+                    <Text variant="caption" tone="muted" className="border-t border-border/40 py-3">
                       {I18n.t('widgets.live.schedule_no_days')}
                     </Text>
                   ) : null}
                 </>
               ) : null}
-            </View>
+            </SettingsRowGroup>
           </View>
         ) : null}
       </ScrollView>

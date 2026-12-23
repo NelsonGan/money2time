@@ -2,12 +2,13 @@ import { ChevronRight, Search, X } from 'lucide-react-native';
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
-import { SettingsRowGroup, Text } from '~/components/ui';
+import { SETTINGS_ROW_CLASS, SettingsRowGroup, Text } from '~/components/ui';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
 import type { SettingsSearchEntry } from '~/features/settings/lib/settingsSearch';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { cn } from '~/utils';
 import { FONT } from '~/utils/fonts';
 
 /** The search bar that takes the place of the Settings title until Cancel. */
@@ -107,7 +108,10 @@ export function SettingsSearchResults({
             void triggerHaptic('selection');
             onOpen(entry);
           }}
-          className="min-h-[56px] flex-row items-center gap-3 border-t border-border/40 py-2 active:opacity-60"
+          className={cn(
+            SETTINGS_ROW_CLASS,
+            'flex-none border-t border-border/40 active:opacity-60',
+          )}
         >
           <View className="w-8 items-center">{iconOf(entry)}</View>
           <View className="min-w-0 flex-1">
