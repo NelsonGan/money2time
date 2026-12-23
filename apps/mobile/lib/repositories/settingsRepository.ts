@@ -1,6 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { DEFAULT_APP_ICON_ID } from '~/constants/appIcons';
+import { DEFAULT_RECURRING_CALENDAR_DESIGN } from '~/constants/recurringCalendarDesigns';
 import { busyWaitSync } from '~/lib/db/busyWaitSync';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
@@ -184,6 +185,7 @@ class SettingsRepository {
         | 'hideAccountBalances'
         | 'hideNetAssets'
         | 'highlightRecurringTransactions'
+        | 'recurringCalendarDesign'
         | 'navTabsJson'
         | 'splitPresetsJson'
       >
@@ -489,6 +491,7 @@ class SettingsRepository {
         hideAccountBalances: false,
         hideNetAssets: false,
         highlightRecurringTransactions: false,
+        recurringCalendarDesign: DEFAULT_RECURRING_CALENDAR_DESIGN,
         navTabsJson: null,
         splitPresetsJson: null,
         activeLedgerId: null,

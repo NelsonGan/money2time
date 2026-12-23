@@ -334,6 +334,8 @@ export const GA4_ONLY_EVENTS = {
   RECURRING_RULE_DELETED: 'Recurring Rule Deleted',
   /** The tint on entries a recurring rule made was switched on or off. */
   RECURRING_HIGHLIGHT_TOGGLED: 'Recurring Highlight Toggled',
+  /** Another look was picked for the Recurring page's calendar. */
+  RECURRING_CALENDAR_DESIGN_CHANGED: 'Recurring Calendar Design Changed',
 
   // Instalment plans (a purchase paid off in parts)
   INSTALMENT_PLAN_CREATED: 'Instalment Plan Created',

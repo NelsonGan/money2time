@@ -1694,15 +1694,7 @@
   "recurring-2": {
     "source": "RAW/recurring-2.png",
     "marks": [
-      {
-        "type": "rect",
-        "x": 0.042,
-        "y": 0.147,
-        "w": 0.916,
-        "h": 0.143,
-        "radius": 0.03,
-        "pad": 0.005
-      }
+      { "type": "rect", "x": 0.05, "y": 0.33, "w": 0.9, "h": 0.378, "radius": 0.05, "pad": 0.012 }
     ]
   },
   "recurring-3": {
