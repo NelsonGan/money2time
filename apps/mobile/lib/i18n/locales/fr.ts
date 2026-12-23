@@ -2846,7 +2846,7 @@ const fr = {
         },
         lifetime_once: {
           q: 'L’offre À vie est-elle vraiment un paiement unique ?',
-          a: 'Oui. Vous payez une fois, sans renouvellement ni expiration. Sur un nouveau téléphone, vous pouvez la restaurer gratuitement.',
+          a: 'Oui. Vous payez une fois, sans renouvellement ni expiration.',
         },
         lifetime_switch: {
           q: 'J’ai un abonnement. Puis-je passer à l’offre À vie ?',

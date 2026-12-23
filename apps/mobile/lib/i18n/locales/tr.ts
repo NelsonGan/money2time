@@ -2831,7 +2831,7 @@ const tr = {
         },
         lifetime_once: {
           q: 'Ömür Boyu gerçekten tek seferlik ödeme mi?',
-          a: 'Evet. Bir kez ödersin; yenilenmez ve süresi dolmaz. Yeni bir telefonda ücretsiz geri yükleyebilirsin.',
+          a: 'Evet. Bir kez ödersin; yenilenmez ve süresi dolmaz.',
         },
         lifetime_switch: {
           q: "Aboneliğim var. Ömür Boyu'na geçebilir miyim?",

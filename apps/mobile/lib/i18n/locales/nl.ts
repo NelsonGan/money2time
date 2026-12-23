@@ -2845,7 +2845,7 @@ const nl = {
         },
         lifetime_once: {
           q: 'Is Levenslang echt een eenmalige betaling?',
-          a: 'Ja. Je betaalt één keer en het wordt nooit verlengd en verloopt niet. Op een nieuwe telefoon herstel je het gratis.',
+          a: 'Ja. Je betaalt één keer en het wordt nooit verlengd en verloopt niet.',
         },
         lifetime_switch: {
           q: 'Ik heb een abonnement. Kan ik overstappen naar Levenslang?',

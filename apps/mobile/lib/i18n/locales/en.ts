@@ -2790,7 +2790,7 @@ const en = {
         },
         lifetime_once: {
           q: 'Is Lifetime really a one-time payment?',
-          a: 'Yes. You pay once and it never renews or expires. On a new phone you can restore it for free.',
+          a: 'Yes. You pay once and it never renews or expires.',
         },
         lifetime_switch: {
           q: 'I have a subscription. Can I switch to Lifetime?',

@@ -2832,7 +2832,7 @@ const pt = {
         },
         lifetime_once: {
           q: 'O Vitalício é mesmo um pagamento único?',
-          a: 'Sim. Você paga uma vez, sem renovação e sem prazo de validade. Em um celular novo, pode restaurar de graça.',
+          a: 'Sim. Você paga uma vez, sem renovação e sem prazo de validade.',
         },
         lifetime_switch: {
           q: 'Tenho uma assinatura. Posso mudar para o Vitalício?',

@@ -2854,7 +2854,7 @@ const de = {
         },
         lifetime_once: {
           q: 'Ist „Dauerhaft“ wirklich eine Einmalzahlung?',
-          a: 'Ja. Du zahlst einmal, es verlängert sich nicht und läuft nie ab. Auf einem neuen Handy kannst du es kostenlos wiederherstellen.',
+          a: 'Ja. Du zahlst einmal, es verlängert sich nicht und läuft nie ab.',
         },
         lifetime_switch: {
           q: 'Ich habe ein Abo. Kann ich zu „Dauerhaft“ wechseln?',

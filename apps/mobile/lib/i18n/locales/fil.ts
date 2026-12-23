@@ -2851,7 +2851,7 @@ const fil = {
         },
         lifetime_once: {
           q: 'Isang beses lang ba talaga ang bayad sa Habambuhay?',
-          a: 'Oo. Isang beses ka lang magbabayad at hindi ito nagre-renew o nag-e-expire. Sa bagong phone, maire-restore mo ito nang libre.',
+          a: 'Oo. Isang beses ka lang magbabayad at hindi ito nagre-renew o nag-e-expire.',
         },
         lifetime_switch: {
           q: 'May subscription ako. Puwede ba akong lumipat sa Habambuhay?',

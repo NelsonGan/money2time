@@ -1179,6 +1179,10 @@ export function ProPaywallScreen({
   );
 
   const defaultPlanId = getDefaultPaywallPlanId(planOptions);
+  // As a plan, or as the sale's row in its place.
+  const sellsLifetime =
+    planOptions.some((option) => option.kind === 'lifetime') ||
+    (saleReplacesLifetime && !subscriptionsOnly);
   const handleBuyPlan = useCallback(
     (pkg: RevenueCatPackage, priceLabel: string | null) => {
       if (storeActionInFlightRef.current) return;
@@ -1450,7 +1454,7 @@ export function ProPaywallScreen({
           </View>
 
           <PaywallFaq
-            keys={subscriptionsOnly ? PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME : PAYWALL_FAQ_KEYS}
+            keys={sellsLifetime ? PAYWALL_FAQ_KEYS : PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME}
             colors={colors}
             onOpenTutorial={onOpenTutorial}
           />

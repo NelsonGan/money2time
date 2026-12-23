@@ -2833,7 +2833,7 @@ const id = {
         },
         lifetime_once: {
           q: 'Apakah Seumur Hidup benar-benar sekali bayar?',
-          a: 'Ya. Kamu bayar sekali, tanpa perpanjangan dan tanpa kedaluwarsa. Di ponsel baru, kamu bisa memulihkannya gratis.',
+          a: 'Ya. Kamu bayar sekali, tanpa perpanjangan dan tanpa kedaluwarsa.',
         },
         lifetime_switch: {
           q: 'Saya punya langganan. Bisakah beralih ke Seumur Hidup?',

@@ -2836,7 +2836,7 @@ const ms = {
         },
         lifetime_once: {
           q: 'Adakah Seumur Hidup benar-benar bayaran sekali sahaja?',
-          a: 'Ya. Anda bayar sekali, tanpa pembaharuan dan tanpa tamat tempoh. Pada telefon baharu, anda boleh memulihkannya secara percuma.',
+          a: 'Ya. Anda bayar sekali, tanpa pembaharuan dan tanpa tamat tempoh.',
         },
         lifetime_switch: {
           q: 'Saya ada langganan. Bolehkah saya bertukar ke Seumur Hidup?',

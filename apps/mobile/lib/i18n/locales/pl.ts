@@ -2831,7 +2831,7 @@ const pl = {
         },
         lifetime_once: {
           q: 'Czy Dożywotnio to naprawdę jednorazowa płatność?',
-          a: 'Tak. Płacisz raz, bez odnowień i bez daty ważności. Na nowym telefonie przywrócisz zakup za darmo.',
+          a: 'Tak. Płacisz raz, bez odnowień i bez daty ważności.',
         },
         lifetime_switch: {
           q: 'Mam subskrypcję. Czy mogę przejść na Dożywotnio?',

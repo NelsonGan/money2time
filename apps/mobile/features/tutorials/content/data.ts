@@ -72,12 +72,12 @@ function restoreGuide({
       {
         image: `restore-purchase-${slug}-1`,
         title: 'Open Upgrade to Pro',
-        body: `First check that the ${store} is signed in to the ${account} that bought Pro. Then open Money2Time, go to Settings and tap Upgrade to Pro.`,
+        body: `First check that ${store} is signed in to the ${account} that bought Pro. Then open Money2Time, go to Settings and tap Upgrade to Pro, or the sale banner in its place.`,
       },
       {
         image: `restore-purchase-${slug}-2`,
         title: 'Tap Restore Purchases',
-        body: `It is at the bottom of the page. You are not charged, and it works for subscriptions and Lifetime. If it finds nothing, the ${store} is signed in to a different account.`,
+        body: `It is at the bottom of the page. You are not charged, and it works for subscriptions and Lifetime. If it finds nothing, the subscription may have ended, or Pro was bought with another account or on the other kind of phone.`,
       },
       {
         image: 'move-pro-1',
@@ -134,7 +134,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
   },
   restoreGuide({
     phone: 'iPhone',
-    store: 'App Store',
+    store: 'the App Store',
     account: 'Apple Account',
     keywords: ['ios', 'ipad', 'apple id', 'apple'],
   }),
@@ -168,7 +168,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
       {
         image: 'move-pro-2',
         title: 'Sign in with Google or email',
-        body: 'Both work on iPhone and Android. Continue with Apple is only on iPhone, so skip it if you are moving to or from Android.',
+        body: 'Both work on iPhone and Android; Continue with Apple is only on iPhone. Already signed in with Apple? On Android, continue with email and use the address shown in Settings on your iPhone.',
       },
       {
         image: 'move-pro-3',
@@ -183,12 +183,12 @@ export const DATA_TUTORIALS: Tutorial[] = [
       {
         image: 'move-pro-5',
         title: 'Keep the right data',
-        body: 'You only see this if both phones have entries. Use cloud brings over the data from your first phone and replaces what is on this one, which is backed up first.',
+        body: 'You only see this if this phone and the cloud both have entries, so check the counts. Use cloud replaces the data on this phone, which is backed up first. Choosing This phone replaces the cloud copy on every phone.',
       },
       {
         image: 'move-pro-6',
         title: 'Both phones have Pro',
-        body: 'Look for the PRO badge in Settings. Keep Cloud Sync on, on up to 5 phones. A subscription is still billed and canceled in the store where you bought it.',
+        body: 'Look for the PRO badge in Settings. Stay signed in on the phone that bought Pro, even if you stop using it: signing out there takes Pro off the other phone. A subscription is still canceled in the store where you bought it.',
       },
     ],
   },

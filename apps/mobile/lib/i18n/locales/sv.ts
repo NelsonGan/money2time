@@ -2824,7 +2824,7 @@ const sv = {
         },
         lifetime_once: {
           q: 'Är Livstid verkligen en engångsbetalning?',
-          a: 'Ja. Du betalar en gång, och det förnyas eller upphör aldrig. På en ny telefon kan du återställa det gratis.',
+          a: 'Ja. Du betalar en gång, och det förnyas eller upphör aldrig.',
         },
         lifetime_switch: {
           q: 'Jag har en prenumeration. Kan jag byta till Livstid?',

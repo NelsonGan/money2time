@@ -2826,7 +2826,7 @@ const da = {
         },
         lifetime_once: {
           q: 'Er Livstid virkelig en engangsbetaling?',
-          a: 'Ja. Du betaler én gang, og det fornyes eller udløber aldrig. På en ny telefon kan du gendanne det gratis.',
+          a: 'Ja. Du betaler én gang, og det fornyes eller udløber aldrig.',
         },
         lifetime_switch: {
           q: 'Jeg har et abonnement. Kan jeg skifte til Livstid?',

@@ -2830,7 +2830,7 @@ const it = {
         },
         lifetime_once: {
           q: 'A vita è davvero un pagamento unico?',
-          a: 'Sì. Paghi una volta, senza rinnovi né scadenza. Su un nuovo telefono puoi ripristinarlo gratis.',
+          a: 'Sì. Paghi una volta, senza rinnovi né scadenza.',
         },
         lifetime_switch: {
           q: 'Ho un abbonamento. Posso passare ad A vita?',

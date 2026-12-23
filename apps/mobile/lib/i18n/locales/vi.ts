@@ -2804,7 +2804,7 @@ const vi = {
         },
         lifetime_once: {
           q: 'Trọn đời có thật sự chỉ trả một lần không?',
-          a: 'Có. Bạn trả một lần, không gia hạn và không hết hạn. Trên điện thoại mới, bạn có thể khôi phục miễn phí.',
+          a: 'Có. Bạn trả một lần, không gia hạn và không hết hạn.',
         },
         lifetime_switch: {
           q: 'Tôi đang có gói đăng ký. Có thể chuyển sang Trọn đời không?',
