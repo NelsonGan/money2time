@@ -1148,7 +1148,6 @@ const da = {
       bulk_mode: 'Bulk',
       subtitle_create: 'Hurtig og nem postering',
       subtitle_edit: 'Opdater detaljer',
-      subtitle_edit_balance_adjustment: 'Opdater beløb og berørt konto',
       delete_transaction: 'Slet transaktion',
       delete_confirm: 'Dette kan ikke fortrydes. Fortsæt?',
       delete_payback_confirm:
@@ -1217,14 +1216,9 @@ const da = {
       semiannually: 'Halvårligt',
       yearly: 'Årligt',
       every_interval: 'Interval',
-      ends: 'Slutter',
-      never: 'Aldrig',
-      on_date: 'På dato',
       end_date: 'Slutdato',
       sentiment_label: 'Hvordan føles det?',
-      status: 'Status',
       active: 'Aktiv',
-      paused: 'Sat på pause',
       nudge: {
         small: 'Det svarer til ca. {{hours}} af din tid',
         pause: 'Tænk dig om: ~{{hours}} arbejde',

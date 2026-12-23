@@ -1149,7 +1149,6 @@ const sv = {
       bulk_mode: 'Flera',
       subtitle_create: 'Snabb och enkel post',
       subtitle_edit: 'Uppdatera detaljer',
-      subtitle_edit_balance_adjustment: 'Uppdatera belopp och berört konto',
       delete_transaction: 'Ta bort transaktion',
       delete_confirm: 'Det här kan inte ångras. Fortsätta?',
       delete_payback_confirm:
@@ -1218,14 +1217,9 @@ const sv = {
       semiannually: 'Halvårsvis',
       yearly: 'Årsvis',
       every_interval: 'Intervall',
-      ends: 'Slutar',
-      never: 'Aldrig',
-      on_date: 'På datum',
       end_date: 'Slutdatum',
       sentiment_label: 'Hur känner du dig?',
-      status: 'Status',
       active: 'Aktiv',
-      paused: 'Pausad',
       nudge: {
         small: 'Det är ungefär {{hours}} av din tid',
         pause: 'Värt att tänka på: ~{{hours}} arbetstid',

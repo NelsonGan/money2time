@@ -1144,7 +1144,6 @@ const th = {
       bulk_mode: 'หลายรายการ',
       subtitle_create: 'บันทึกรวดเร็ว',
       subtitle_edit: 'แก้ไขรายละเอียด',
-      subtitle_edit_balance_adjustment: 'แก้ไขยอดเงินและบัญชีที่เกี่ยวข้อง',
       delete_transaction: 'ลบรายการ',
       delete_confirm: 'การดำเนินการนี้ไม่สามารถเลิกทำได้ ต้องการดำเนินการต่อ?',
       delete_payback_confirm:
@@ -1212,14 +1211,9 @@ const th = {
       semiannually: 'ทุกครึ่งปี',
       yearly: 'ทุกปี',
       every_interval: 'ช่วงเวลา',
-      ends: 'สิ้นสุด',
-      never: 'ไม่มีกำหนด',
-      on_date: 'ตามวันที่',
       end_date: 'วันสิ้นสุด',
       sentiment_label: 'คุณรู้สึกอย่างไร?',
-      status: 'สถานะ',
       active: 'ใช้งานอยู่',
-      paused: 'หยุดชั่วคราว',
       nudge: {
         small: 'นี่คือประมาณ {{hours}} ของเวลาคุณ',
         pause: 'คิดให้รอบคอบ: ประมาณ {{hours}} ของการทำงาน',

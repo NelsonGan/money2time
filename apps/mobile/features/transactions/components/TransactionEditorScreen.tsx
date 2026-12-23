@@ -3092,7 +3092,7 @@ export function TransactionEditorScreen({
   );
   const pagerRef = useRef<PagerView>(null);
   const initialTypeIndexRef = useRef(activeTypeIndex);
-  // useTypeTabs can be false (recurring editor), in which case the pager
+  // useTypeTabs can be false (only one type allowed), in which case the pager
   // never mounts and pagerRef stays null; syncing against activeTypeIndex is
   // then a harmless no-op.
   const {
@@ -4126,6 +4126,8 @@ export function TransactionEditorScreen({
                   ) : null}
                   {transferReceivedLabel ? (
                     <Pressable
+                      // A rule converts at the rate of each run: it keeps no amount of its own.
+                      disabled={!!recurringTemplate}
                       onPress={() => setTransferFxModalVisible(true)}
                       hitSlop={6}
                       className="flex-row items-center gap-1"
@@ -4137,7 +4139,7 @@ export function TransactionEditorScreen({
                       >
                         {transferReceivedLabel}
                       </Text>
-                      <Pencil size={11} color={themeColors.primary} />
+                      {recurringTemplate ? null : <Pencil size={11} color={themeColors.primary} />}
                     </Pressable>
                   ) : null}
                   {reportingEquivLabel ? (

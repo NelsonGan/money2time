@@ -1149,7 +1149,6 @@ const nb = {
       bulk_mode: 'Bulk',
       subtitle_create: 'Rask og enkel oppføring',
       subtitle_edit: 'Oppdater detaljer',
-      subtitle_edit_balance_adjustment: 'Oppdater beløp og berørt konto',
       delete_transaction: 'Slett transaksjon',
       delete_confirm: 'Dette kan ikke angres. Fortsette?',
       delete_payback_confirm:
@@ -1218,14 +1217,9 @@ const nb = {
       semiannually: 'Halvårlig',
       yearly: 'Årlig',
       every_interval: 'Intervall',
-      ends: 'Slutter',
-      never: 'Aldri',
-      on_date: 'På dato',
       end_date: 'Sluttdato',
       sentiment_label: 'Hvordan føler du deg?',
-      status: 'Status',
       active: 'Aktiv',
-      paused: 'Pauset',
       nudge: {
         small: 'Det er omtrent {{hours}} av tiden din',
         pause: 'Verdt å tenke over: ~{{hours}} arbeid',

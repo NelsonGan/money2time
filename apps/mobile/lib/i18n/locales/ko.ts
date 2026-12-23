@@ -1142,7 +1142,6 @@ const ko = {
       bulk_mode: '일괄',
       subtitle_create: '간편 입력',
       subtitle_edit: '내용 수정',
-      subtitle_edit_balance_adjustment: '금액 및 관련 계좌 수정',
       delete_transaction: '거래 삭제',
       delete_confirm: '이 작업은 취소할 수 없습니다. 계속하시겠어요?',
       delete_payback_confirm:
@@ -1210,14 +1209,9 @@ const ko = {
       semiannually: '반기별',
       yearly: '매년',
       every_interval: '간격',
-      ends: '종료',
-      never: '종료 없음',
-      on_date: '날짜 지정',
       end_date: '종료 날짜',
       sentiment_label: '기분이 어떠세요?',
-      status: '상태',
       active: '활성',
-      paused: '일시정지',
       nudge: {
         small: '이건 약 {{hours}}의 근무 시간이에요',
         pause: '잠깐, 약 {{hours}} 분량의 일이에요',

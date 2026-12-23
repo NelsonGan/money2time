@@ -117,15 +117,16 @@ export function ruleLogoOf(logoId: string | null | undefined, name: string): str
   return logoId === undefined ? (suggestSubscriptionLogo(name)?.id ?? null) : logoId;
 }
 
+type RunDates = Pick<RecurringDetails, 'nextRunDate' | 'endDate' | 'isActive'>;
+
 /**
- * Whether the end date leaves the rule a run. A rule that ran its course is
- * not wrong: only an end moved before the next run, or the other way round, is.
+ * Whether the end date leaves the rule no run. A rule that ran its course is
+ * not wrong: only an end moved before the next run, or the other way round,
+ * or turning the rule back on without moving either, is.
  */
-export function endsBeforeNextRun(
-  details: Pick<RecurringDetails, 'nextRunDate' | 'endDate'>,
-  opened: Pick<RecurringDetails, 'nextRunDate' | 'endDate'> | null,
-): boolean {
+export function endsBeforeNextRun(details: RunDates, opened: RunDates | null): boolean {
   if (!details.endDate || details.endDate >= details.nextRunDate) return false;
+  if (details.isActive && opened && !opened.isActive) return true;
   return details.endDate !== opened?.endDate || details.nextRunDate !== opened.nextRunDate;
 }
 
@@ -135,15 +136,16 @@ export function recurringRuleInputOf({
   details,
   fallbackName,
   rule,
+  openedFee,
   accountOf,
-  convertAmount,
 }: {
   template: RecurringTemplate;
   details: RecurringDetails;
   fallbackName: string;
   rule: RecurringTransactionRule | null;
+  /** The fee as `recurringTemplateOf` opened it: worked out again, a newer rate reads as an edit. */
+  openedFee: TransferFeeDraft | null;
   accountOf: AccountOf;
-  convertAmount: ConvertAmount;
 }): CreateRecurringRuleInput {
   const name = ruleNameOf(details.name, transaction, fallbackName);
   const { pattern, interval } = storedRecurrenceOf(details.frequency, details.interval);
@@ -193,7 +195,7 @@ export function recurringRuleInputOf({
     // as it opened keeps what the rule stores.
     ...recurringRuleFeeFieldsOnSave({
       draft: transferFee,
-      opened: rule ? openedFeeOf(rule, accountOf, convertAmount) : null,
+      opened: openedFee,
       rule,
       transfer,
       currencyOf: (accountId) => accountOf(accountId)?.currency,

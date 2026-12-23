@@ -275,9 +275,11 @@ export function RecurringRuleScreen({
                 value={details.frequency}
                 options={frequencies}
                 optionsLayout="list"
-                onChange={(next) =>
-                  onDetailsChange({ frequency: next as RecurrenceFrequency, interval: 1 })
-                }
+                onChange={(next) => {
+                  // The sheet reports the frequency already picked too, which keeps its interval.
+                  if (next === details.frequency) return;
+                  onDetailsChange({ frequency: next as RecurrenceFrequency, interval: 1 });
+                }}
               />
               <SettingsRow
                 icon={Timer}

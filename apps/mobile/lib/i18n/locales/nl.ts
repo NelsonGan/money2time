@@ -1153,7 +1153,6 @@ const nl = {
       bulk_mode: 'Bulk',
       subtitle_create: 'Snel en eenvoudig boeken',
       subtitle_edit: 'Details bijwerken',
-      subtitle_edit_balance_adjustment: 'Bedrag en betrokken rekening bijwerken',
       delete_transaction: 'Transactie verwijderen',
       delete_confirm: 'Dit kan niet ongedaan worden gemaakt. Doorgaan?',
       delete_payback_confirm:
@@ -1223,14 +1222,9 @@ const nl = {
       semiannually: 'Halfjaarlijks',
       yearly: 'Jaarlijks',
       every_interval: 'Interval',
-      ends: 'Eindigt',
-      never: 'Nooit',
-      on_date: 'Op datum',
       end_date: 'Einddatum',
       sentiment_label: 'Hoe voel je je?',
-      status: 'Status',
       active: 'Actief',
-      paused: 'Gepauzeerd',
       nudge: {
         small: 'Dat is ongeveer {{hours}} van je tijd',
         pause: 'Even nadenken: ~{{hours}} werktijd',

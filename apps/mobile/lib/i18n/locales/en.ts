@@ -1121,7 +1121,6 @@ const en = {
       bulk_mode: 'Bulk',
       subtitle_create: 'Quick and clean entry',
       subtitle_edit: 'Update details',
-      subtitle_edit_balance_adjustment: 'Update amount and affected account',
       delete_transaction: 'Delete transaction',
       delete_confirm: 'This cannot be undone. Continue?',
       delete_payback_confirm:
@@ -1197,14 +1196,9 @@ const en = {
       semiannually: 'Semi-annually',
       yearly: 'Yearly',
       every_interval: 'Interval',
-      ends: 'Ends',
-      never: 'Never',
-      on_date: 'On date',
       end_date: 'End date',
       sentiment_label: 'How do you feel?',
-      status: 'Status',
       active: 'Active',
-      paused: 'Paused',
       nudge: {
         small: "That's about {{hours}} of your time",
         pause: 'Worth a pause: ~{{hours}} of work',

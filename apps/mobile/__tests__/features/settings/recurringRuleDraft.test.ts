@@ -54,13 +54,14 @@ function rule(overrides: Partial<RecurringTransactionRule> = {}): RecurringTrans
 }
 
 function reopenAndSave(saved: RecurringTransactionRule) {
+  const template = recurringTemplateOf(saved, accountOf, convertAmount);
   return recurringRuleInputOf({
-    template: recurringTemplateOf(saved, accountOf, convertAmount),
+    template,
     details: recurringDetailsOf(saved),
     fallbackName: 'Fallback',
     rule: saved,
+    openedFee: template.transferFee,
     accountOf,
-    convertAmount,
   });
 }
 
@@ -153,8 +154,8 @@ describe('saving a rule', () => {
         details: recurringDetailsOf(transfer),
         fallbackName: 'TV',
         rule: transfer,
+        openedFee: recurringTemplateOf(transfer, accountOf, convertAmount).transferFee,
         accountOf,
-        convertAmount,
       }),
     ).toMatchObject({
       type: 'expense',
@@ -175,8 +176,8 @@ describe('saving a rule', () => {
       details: { ...newRecurringDetails('2027-01-31'), frequency: 'quarterly', interval: 2 },
       fallbackName: 'Salary',
       rule: null,
+      openedFee: null,
       accountOf,
-      convertAmount,
     });
     expect(input).toMatchObject({
       name: 'Salary',
@@ -203,7 +204,7 @@ describe('the name and logo of a rule', () => {
 });
 
 describe('endsBeforeNextRun', () => {
-  const ended = { nextRunDate: '2026-12-28', endDate: '2026-12-01' };
+  const ended = { nextRunDate: '2026-12-28', endDate: '2026-12-01', isActive: false };
   it('stops an end before the next run', () => {
     expect(endsBeforeNextRun(ended, null)).toBe(true);
     expect(endsBeforeNextRun({ ...ended, endDate: '2026-12-28' }, null)).toBe(false);
@@ -212,5 +213,9 @@ describe('endsBeforeNextRun', () => {
   it('lets a rule that ran its course be saved with its dates as they were', () => {
     expect(endsBeforeNextRun(ended, ended)).toBe(false);
     expect(endsBeforeNextRun({ ...ended, nextRunDate: '2027-01-28' }, ended)).toBe(true);
+  });
+  it('stops turning a rule that ran its course back on without a run left', () => {
+    expect(endsBeforeNextRun({ ...ended, isActive: true }, ended)).toBe(true);
+    expect(endsBeforeNextRun({ ...ended, isActive: true, endDate: null }, ended)).toBe(false);
   });
 });

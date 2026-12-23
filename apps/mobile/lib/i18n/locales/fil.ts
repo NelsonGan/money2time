@@ -1152,7 +1152,6 @@ const fil = {
       bulk_mode: 'Maramihan',
       subtitle_create: 'Mabilis at malinaw na entry',
       subtitle_edit: 'I-update ang mga detalye',
-      subtitle_edit_balance_adjustment: 'I-update ang halaga at apektadong account',
       delete_transaction: 'Burahin ang transaksyon',
       delete_confirm: 'Hindi ito maaaring ibalik. Ituloy?',
       delete_payback_confirm:
@@ -1221,14 +1220,9 @@ const fil = {
       semiannually: 'Kada anim na buwan',
       yearly: 'Taon-taon',
       every_interval: 'Agwat',
-      ends: 'Magtatapos',
-      never: 'Hindi kailanman',
-      on_date: 'Sa petsa',
       end_date: 'Petsa ng pagtatapos',
       sentiment_label: 'Ano ang naramdaman mo?',
-      status: 'Status',
       active: 'Aktibo',
-      paused: 'Naka-pause',
       nudge: {
         small: 'Mga {{hours}} ng iyong oras iyon',
         pause: 'Pag-isipan: ~{{hours}} ng trabaho',

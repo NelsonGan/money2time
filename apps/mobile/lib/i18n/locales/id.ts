@@ -1149,7 +1149,6 @@ const id = {
       bulk_mode: 'Massal',
       subtitle_create: 'Entri cepat dan ringkas',
       subtitle_edit: 'Perbarui detail',
-      subtitle_edit_balance_adjustment: 'Perbarui jumlah dan akun yang terpengaruh',
       delete_transaction: 'Hapus transaksi',
       delete_confirm: 'Tindakan ini tidak bisa dibatalkan. Lanjutkan?',
       delete_payback_confirm:
@@ -1218,14 +1217,9 @@ const id = {
       semiannually: 'Semesteran',
       yearly: 'Tahunan',
       every_interval: 'Interval',
-      ends: 'Berakhir',
-      never: 'Tidak Pernah',
-      on_date: 'Pada tanggal',
       end_date: 'Tanggal akhir',
       sentiment_label: 'Bagaimana perasaanmu?',
-      status: 'Status',
       active: 'Aktif',
-      paused: 'Dijeda',
       nudge: {
         small: 'Ini sekitar {{hours}} waktumu',
         pause: 'Patut dipikir: ~{{hours}} waktu kerja',

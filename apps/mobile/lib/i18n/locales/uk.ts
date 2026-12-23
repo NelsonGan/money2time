@@ -1151,7 +1151,6 @@ const uk = {
       bulk_mode: 'Масово',
       subtitle_create: 'Швидкий і зручний запис',
       subtitle_edit: 'Оновити деталі',
-      subtitle_edit_balance_adjustment: 'Оновити суму та рахунок',
       delete_transaction: 'Видалити операцію',
       delete_confirm: 'Це незворотно. Продовжити?',
       delete_payback_confirm:
@@ -1220,14 +1219,9 @@ const uk = {
       semiannually: 'Раз на пів року',
       yearly: 'Щороку',
       every_interval: 'Інтервал',
-      ends: 'Завершення',
-      never: 'Ніколи',
-      on_date: 'У дату',
       end_date: 'Дата завершення',
       sentiment_label: 'Як ви себе почуваєте?',
-      status: 'Статус',
       active: 'Активна',
-      paused: 'Призупинена',
       nudge: {
         small: 'Це приблизно {{hours}} вашого часу',
         pause: 'Варто подумати: ~{{hours}} роботи',

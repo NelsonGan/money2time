@@ -1151,7 +1151,6 @@ const pt = {
       bulk_mode: 'Múltiplo',
       subtitle_create: 'Entrada rápida e limpa',
       subtitle_edit: 'Atualizar detalhes',
-      subtitle_edit_balance_adjustment: 'Atualizar valor e conta afetada',
       delete_transaction: 'Excluir transação',
       delete_confirm: 'Não é possível desfazer. Continuar?',
       delete_payback_confirm:
@@ -1221,14 +1220,9 @@ const pt = {
       semiannually: 'Semestral',
       yearly: 'Anual',
       every_interval: 'Intervalo',
-      ends: 'Termina',
-      never: 'Nunca',
-      on_date: 'Em uma data',
       end_date: 'Data de fim',
       sentiment_label: 'Como você se sente?',
-      status: 'Status',
       active: 'Ativo',
-      paused: 'Pausado',
       nudge: {
         small: 'Isso é cerca de {{hours}} do seu tempo',
         pause: 'Vale refletir: ~{{hours}} de trabalho',

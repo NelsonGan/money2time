@@ -1149,7 +1149,6 @@ const tr = {
       bulk_mode: 'Toplu',
       subtitle_create: 'Hızlı ve temiz kayıt',
       subtitle_edit: 'Ayrıntıları güncelle',
-      subtitle_edit_balance_adjustment: 'Tutarı ve etkilenen hesabı güncelle',
       delete_transaction: 'İşlemi sil',
       delete_confirm: 'Bu geri alınamaz. Devam edilsin mi?',
       delete_payback_confirm:
@@ -1218,14 +1217,9 @@ const tr = {
       semiannually: 'Altı aylık',
       yearly: 'Yıllık',
       every_interval: 'Aralık',
-      ends: 'Biter',
-      never: 'Hiçbir Zaman',
-      on_date: 'Belirli tarihte',
       end_date: 'Bitiş tarihi',
       sentiment_label: 'Nasıl hissediyorsunuz?',
-      status: 'Durum',
       active: 'Aktif',
-      paused: 'Duraklatıldı',
       nudge: {
         small: 'Bu, yaklaşık {{hours}} zamanınıza denk geliyor',
         pause: 'Düşünmeye değer: ~{{hours}} çalışma',

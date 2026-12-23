@@ -3300,8 +3300,9 @@ function InsightsDrilldownRouteScreen({
 /** The transaction a recurring rule writes: a new rule's first page, or a saved rule's. */
 function RecurringEditorRouteScreen({ navigation }: RootStackRouteProps<'RecurringEditor'>) {
   const [session] = useState(recurringTemplateBridge.consume);
+  // Only while on top: a second tap on Done would close the rule's page too.
   const close = useCallback(() => {
-    if (navigation.canGoBack()) navigation.goBack();
+    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
   }, [navigation]);
   return (
     <RecurringTemplateScreen
@@ -3321,7 +3322,9 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
     deleteRecurringRule,
     rateTable,
   } = useApp();
-  const ruleId = route.params?.ruleId ?? null;
+  // Read once, like the state below: a quick tap on another rule changes the
+  // params of this page, and saving would write this rule over that one.
+  const [ruleId] = useState(() => route.params?.ruleId ?? null);
   const rule = useMemo(
     () => (ruleId ? (recurringRules.find((item) => item.id === ruleId) ?? null) : null),
     [recurringRules, ruleId],
@@ -3333,16 +3336,22 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
 
   const [opened] = useState(() => (rule ? recurringDetailsOf(rule) : null));
   const [details, setDetails] = useState(() => session?.details ?? opened);
-  const [template, setTemplate] = useState(
-    () => session?.template ?? (rule ? recurringTemplateOf(rule, accountOf, convertAmount) : null),
+  const [openedTemplate] = useState(() =>
+    rule ? recurringTemplateOf(rule, accountOf, convertAmount) : null,
   );
+  const [template, setTemplate] = useState(() => session?.template ?? openedTemplate);
 
   // The rule was deleted, here or on another phone, or a cold state restore
   // left a new one without its transaction.
   const isGone = ruleId ? rule === null : session === null;
   useEffect(() => {
-    if (isGone && navigation.canGoBack()) navigation.goBack();
-  }, [isGone, navigation]);
+    if (!isGone) return;
+    // With whatever is open over it (its transaction, the logo picker): going
+    // back once would close only that and leave this page empty.
+    const { routes, index } = navigation.getState();
+    const position = routes.findIndex((item) => item.key === route.key);
+    if (position > 0) navigation.pop(index - position + 1);
+  }, [isGone, navigation, route.key]);
   if (isGone || !details || !template) return <View className="flex-1 bg-background" />;
 
   const changeDetails = (change: Partial<RecurringDetails>) => {
@@ -3351,7 +3360,13 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
     session?.onDetailsChange(next);
   };
 
+  const close = () => {
+    if (navigation.isFocused()) navigation.goBack();
+  };
+
   const editTransaction = () => {
+    // A second tap would leave a session behind for the next new rule to open.
+    if (!navigation.isFocused()) return;
     // A new rule's transaction is the page underneath.
     if (!rule) {
       navigation.goBack();
@@ -3369,13 +3384,15 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
   };
 
   const save = (fallbackName: string) => {
+    // A second tap would save a new rule twice and close the pages below.
+    if (!navigation.isFocused()) return;
     const input = recurringRuleInputOf({
       template,
       details,
       fallbackName,
       rule,
+      openedFee: openedTemplate?.transferFee ?? null,
       accountOf,
-      convertAmount,
     });
     void triggerHaptic('success');
     // A new rule closes both its pages.
@@ -3409,7 +3426,7 @@ function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'Re
       details={details}
       onDetailsChange={changeDetails}
       opened={opened}
-      onClose={() => navigation.goBack()}
+      onClose={close}
       onEditTransaction={editTransaction}
       onOpenLogoPicker={(logoSession) => {
         setPendingSubscriptionLogoPicker(logoSession);

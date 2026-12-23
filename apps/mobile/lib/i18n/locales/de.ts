@@ -1158,7 +1158,6 @@ const de = {
       bulk_mode: 'Mehrfach',
       subtitle_create: 'Schnell und einfach erfassen',
       subtitle_edit: 'Details aktualisieren',
-      subtitle_edit_balance_adjustment: 'Betrag und betroffenes Konto aktualisieren',
       delete_transaction: 'Transaktion löschen',
       delete_confirm: 'Dies kann nicht rückgängig gemacht werden. Fortfahren?',
       delete_payback_confirm:
@@ -1228,14 +1227,9 @@ const de = {
       semiannually: 'Halbjährlich',
       yearly: 'Jährlich',
       every_interval: 'Intervall',
-      ends: 'Endet',
-      never: 'Nie',
-      on_date: 'Am Datum',
       end_date: 'Enddatum',
       sentiment_label: 'Wie fühlst du dich?',
-      status: 'Status',
       active: 'Aktiv',
-      paused: 'Pausiert',
       nudge: {
         small: 'Das sind etwa {{hours}} deiner Zeit',
         pause: 'Kurz innehalten: ~{{hours}} Arbeitszeit',

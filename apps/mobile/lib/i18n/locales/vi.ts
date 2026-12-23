@@ -1147,7 +1147,6 @@ const vi = {
       bulk_mode: 'Hàng loạt',
       subtitle_create: 'Ghi nhanh, gọn',
       subtitle_edit: 'Cập nhật chi tiết',
-      subtitle_edit_balance_adjustment: 'Cập nhật số tiền và tài khoản liên quan',
       delete_transaction: 'Xóa giao dịch',
       delete_confirm: 'Không thể hoàn tác. Tiếp tục?',
       delete_payback_confirm:
@@ -1215,14 +1214,9 @@ const vi = {
       semiannually: 'Nửa năm một lần',
       yearly: 'Hàng năm',
       every_interval: 'Khoảng cách',
-      ends: 'Kết thúc',
-      never: 'Không bao giờ',
-      on_date: 'Vào ngày',
       end_date: 'Ngày kết thúc',
       sentiment_label: 'Bạn cảm thấy thế nào?',
-      status: 'Trạng thái',
       active: 'Đang hoạt động',
-      paused: 'Tạm dừng',
       nudge: {
         small: 'Khoảng {{hours}} thời gian của bạn',
         pause: 'Đáng suy nghĩ: ~{{hours}} làm việc',
