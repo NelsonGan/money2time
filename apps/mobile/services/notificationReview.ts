@@ -1,5 +1,5 @@
 import type { CreateTransactionMeta } from '~/context/AppContext';
-import { cardTapPayments } from '~/features/autoLog/applePayTaps';
+import { cardTapPayments, matchedNotificationIds } from '~/features/autoLog/applePayTaps';
 import { isPayableAccount } from '~/features/autoLog/lib/binding';
 import { resolveAlertCategory } from '~/features/autoLog/lib/categorize';
 import {
@@ -327,7 +327,9 @@ function loggedNotificationsNear(
   const at = Date.parse(capturedAt);
   if (Number.isNaN(at)) return { twins, transferTwins, sides };
   const since = new Date(at - NOTIFICATION_REPOST_WINDOW).toISOString();
-  for (const capture of paymentAlertCapturesRepository.listSince(since)) {
+  const captures = paymentAlertCapturesRepository.listSince(since);
+  const cardPayments = matchedNotificationIds(captures);
+  for (const capture of captures) {
     if (capture.status !== 'logged' || !capture.transactionId) continue;
     // listSince has no upper bound: skip later captures before reading their transactions.
     if (Date.parse(capture.capturedAt) - at > NOTIFICATION_REPOST_WINDOW) continue;
@@ -384,6 +386,8 @@ function loggedNotificationsNear(
       accountId: saved.accountId,
       note: saved.note,
     });
+    // A card tap reported it too: a purchase, never money moved between accounts.
+    if (cardPayments.has(capture.id)) continue;
     sides.push({
       captureId: capture.id,
       sourceKey: transferSourceOf(capture),
@@ -401,8 +405,9 @@ function loggedNotificationsNear(
 function cardTapsNear(capturedAt: string) {
   const at = Date.parse(capturedAt);
   if (Number.isNaN(at)) return [];
+  // Twice the window: what a tap near its edge was matched to can be older still.
   return cardTapPayments(
-    paymentAlertCapturesRepository.listSince(new Date(at - CARD_PAYMENT_WINDOW).toISOString()),
+    paymentAlertCapturesRepository.listSince(new Date(at - 2 * CARD_PAYMENT_WINDOW).toISOString()),
   );
 }
 

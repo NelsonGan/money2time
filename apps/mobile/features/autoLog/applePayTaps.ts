@@ -71,7 +71,7 @@ function parseOf(entry: AutoLogPendingEntry, input: CreateTransactionInput): Pay
 }
 
 /** Ids of the notifications a tap was already skipped for: each covers one tap. */
-function matchedNotificationIds(captures: readonly PaymentAlertCapture[]): Set<string> {
+export function matchedNotificationIds(captures: readonly PaymentAlertCapture[]): Set<string> {
   return new Set(
     captures.flatMap((capture) =>
       capture.channel === 'apple_pay' && capture.status === 'duplicate' && capture.duplicateOf
@@ -154,7 +154,9 @@ export function checkApplePayTap(
     }
     if (!options.skipDuplicates) return { action: 'log' };
     const capturedAt = capturedAtOf(entry);
-    const since = new Date(Date.parse(capturedAt) - CARD_PAYMENT_WINDOW).toISOString();
+    // Twice the window: a notification near its edge may already be matched to
+    // an earlier tap, and only that tap's record says so.
+    const since = new Date(Date.parse(capturedAt) - 2 * CARD_PAYMENT_WINDOW).toISOString();
     const twin = findCardPaymentMatch(
       {
         captureId: id,
