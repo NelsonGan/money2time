@@ -126,6 +126,7 @@ function runWindow(store: SessionStore, creds: ReturnType<typeof credentials> | 
   return runPushWindow({
     store,
     credentials: creds,
+    startedAt: NOW,
     now: () => {
       clock += dragMs;
       return clock;
@@ -309,6 +310,106 @@ describe('live-earnings push window', () => {
     expect(roundTrips.count).toBe(2);
   });
 
+  /** D1 refusing the read of the running sessions `failures` times, then answering. */
+  function overloadedStore(rows: Row[], failures: number, onRead: () => void = () => {}) {
+    const { store, statements } = fakeStore(rows);
+    let reads = 0;
+    const overloaded: SessionStore = {
+      ...store,
+      prepare(sql: string) {
+        const prepared = store.prepare(sql);
+        return {
+          bind(...args: unknown[]) {
+            const bound = prepared.bind(...args);
+            return {
+              ...bound,
+              async all<T>() {
+                reads += 1;
+                onRead();
+                if (reads <= failures) throw new Error('D1_ERROR: D1 DB is overloaded.');
+                return bound.all<T>();
+              },
+            };
+          },
+        };
+      },
+    };
+    return { store: overloaded, statements, reads: () => reads };
+  }
+
+  it('reads the sessions again when D1 is overloaded, and loses one tick', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, reads } = overloadedStore([row({ hourly_rate: 3600 })], 1);
+
+    await runWindow(store, credentials());
+
+    expect(reads()).toBe(2);
+    expect(sent).toHaveLength(TICKS_PER_WINDOW - 1);
+    expect(sent.filter((push) => push.priority === '10')).toHaveLength(1);
+    warn.mockRestore();
+  });
+
+  it('fails, before the next window starts, when D1 stays overloaded', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, reads } = overloadedStore([row()], Infinity);
+
+    await expect(runWindow(store, credentials())).rejects.toThrow('overloaded');
+
+    expect(reads()).toBe(TICKS_PER_WINDOW);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it('sends nothing when a slow D1 answers after the next window has started', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    let clock = NOW;
+    // Refused after 30 s in D1's queue, then answered after 25 s: t+65s.
+    const { store, reads } = overloadedStore([row()], 1, () => {
+      clock += reads() === 1 ? 30_000 : 25_000;
+    });
+
+    await runPushWindow({
+      store,
+      credentials: credentials(),
+      startedAt: NOW,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+    });
+
+    expect(reads()).toBe(2);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it('counts the time spent before the window against its minute', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    let clock = NOW + 12_000; // the start pass took 12 s
+    const { store, reads } = overloadedStore([row()], Infinity);
+
+    await expect(
+      runPushWindow({
+        store,
+        credentials: credentials(),
+        startedAt: NOW,
+        now: () => clock,
+        sleep: async (ms) => {
+          clock += ms;
+        },
+      }),
+    ).rejects.toThrow('overloaded');
+
+    expect(clock - NOW).toBeLessThanOrEqual(WINDOW_DEADLINE_MS);
+    expect(reads()).toBe(5);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   // --- cost and blast radius ------------------------------------------------
   //
   // A Worker invocation is capped on external subrequests (10,000 paid, 50
@@ -373,6 +474,7 @@ describe('live-earnings push window', () => {
     await runPushWindow({
       store,
       credentials: credentials(),
+      startedAt: clock,
       now: () => clock,
       sleep: async (ms: number) => {
         clock += ms;
