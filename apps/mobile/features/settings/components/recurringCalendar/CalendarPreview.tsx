@@ -1,4 +1,3 @@
-import { Canvas, Group } from '@shopify/react-native-skia';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -11,7 +10,7 @@ import { I18n } from '~/lib/i18n';
 import type { RecurringTransactionRule, WeekStartsOn } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
-import { Binding } from './Binding';
+import { BindingPicture } from './BindingPicture';
 import { CalendarPage, calendarPageHeight } from './CalendarPage';
 import { useCalendarPaper, weekStartOf } from './calendarPaper';
 import type { ChargeArt } from './ChargeSticker';
@@ -24,8 +23,13 @@ const PAGE_WIDTH = 340;
 const HEAD_ROOM = 26;
 const FOOT_ROOM = 12;
 const SIDE_ROOM = 4;
-/** How far down the page any binding reaches. */
-const BINDING_FOOT = 20;
+const BINDING_FRAME = {
+  pageWidth: PAGE_WIDTH,
+  side: SIDE_ROOM,
+  head: HEAD_ROOM,
+  /** How far down the page any binding reaches. */
+  foot: 20,
+};
 const PRINT_MS = 180;
 
 const ignore = () => undefined;
@@ -139,11 +143,12 @@ export const CalendarPreview = React.memo(function CalendarPreviewImpl({
           </View>
         </View>
         {isPrinted ? (
-          <Canvas colorSpace="srgb" style={styles.binding} pointerEvents="none">
-            <Group transform={[{ translateX: SIDE_ROOM }, { translateY: HEAD_ROOM }]}>
-              <Binding binding={paper.binding} width={PAGE_WIDTH} />
-            </Group>
-          </Canvas>
+          <BindingPicture
+            binding={paper.binding}
+            frame={BINDING_FRAME}
+            shrink={scale}
+            fadeMs={PRINT_MS}
+          />
         ) : null}
       </View>
     </View>
@@ -156,14 +161,6 @@ const styles = StyleSheet.create({
   },
   full: {
     transformOrigin: 'top left',
-  },
-  // As tall as what it draws: a canvas costs memory for all of its size.
-  binding: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: HEAD_ROOM + BINDING_FOOT,
   },
   pad: {
     position: 'absolute',
