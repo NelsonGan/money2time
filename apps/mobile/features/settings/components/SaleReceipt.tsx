@@ -20,7 +20,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { darkenColor } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
-import { type LifetimeSaleOffer, salePriceFontSize } from '../lib/lifetimeSale';
+import { fitFontSize, type LifetimeSaleOffer } from '../lib/lifetimeSale';
 
 // Paper is paper in both themes, so its colours are fixed rather than tokens.
 const PAPER = '#FFFDF8';
@@ -95,10 +95,11 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
   const stamped = useSharedValue(reducedMotion ? 1 : 0);
   const height = size?.height ?? 0;
   const measured = height > 0;
-  const priceSize = salePriceFontSize(
-    offer.salePackage.localizedPriceString,
-    size ? size.width - 2 * PAPER_PADDING : 0,
-  );
+  const textWidth = size ? size.width - 2 * PAPER_PADDING : 0;
+  const priceSize = fitFontSize(offer.salePackage.localizedPriceString, textWidth, 44);
+  const title = I18n.t('pro.lifetime_sale_title');
+  // A very long name wraps rather than becoming too small to be a headline.
+  const titleSize = Math.max(18, fitFontSize(title, textWidth, 25));
 
   useEffect(() => {
     if (!measured || reducedMotion) return undefined;
@@ -155,10 +156,10 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         </Text>
         <Text
           accessibilityRole="header"
-          className="mt-1 text-center text-[25px] leading-[38px]"
-          style={[HEAVY, { color: INK }]}
+          className="mt-1 text-center"
+          style={[HEAVY, { color: INK, fontSize: titleSize, lineHeight: titleSize * 1.55 }]}
         >
-          {I18n.t('pro.lifetime_sale_title')}
+          {title}
         </Text>
 
         <Rule />
