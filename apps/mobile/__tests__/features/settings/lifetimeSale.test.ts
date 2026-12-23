@@ -107,7 +107,7 @@ describe('buildLifetimeSaleOffer', () => {
       offeringIdentifier: 'pro_sale_lifetime_rm129',
       salePackage: sale.packages[0],
       regularPriceLabel: 'RM169.90',
-      percentOff: 24,
+      percentOff: 23,
     });
   });
 
@@ -118,6 +118,7 @@ describe('buildLifetimeSaleOffer', () => {
     ['a sale without Lifetime', offering('pro', 169.9), { ...sale, packages: [] }],
     ['another currency', offering('pro', 169.9, { currencyCode: 'USD' }), sale],
     ['a sale that saves nothing', offering('pro', 129.9), sale],
+    ['a saving under 1%', offering('pro', 130), sale],
   ])('offers nothing for %s', (_label, regular, saleOffering) => {
     expect(buildLifetimeSaleOffer(regular, saleOffering)).toBeNull();
   });

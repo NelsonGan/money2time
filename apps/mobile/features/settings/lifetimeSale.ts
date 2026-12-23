@@ -23,16 +23,50 @@ export async function markLifetimeSaleShown(): Promise<void> {
   await AsyncStorage.setItem(SHOWN_KEY, '1').catch(() => undefined);
 }
 
-/** The sale price beside the member's regular one; null when it cannot be sold. */
-export async function loadLifetimeSaleOffer(): Promise<LifetimeSaleOffer | null> {
-  const [regular, sale] = await Promise.all([
-    fetchRevenueCatOfferings(),
-    fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier),
-  ]);
-  return buildLifetimeSaleOffer(regular, sale);
+type Listener = () => void;
+
+/**
+ * Whether the store sells the sale to this customer: `unknown` until the first
+ * load. The Settings card and the periodic paywall read it, so neither acts on
+ * a sale that cannot be bought (Apple has not approved the product, or the
+ * customer is in a price test).
+ */
+export type LifetimeSaleAvailability = 'unknown' | 'available' | 'unavailable';
+let availability: { appUserId: string | null; state: LifetimeSaleAvailability } = {
+  appUserId: null,
+  state: 'unknown',
+};
+const availabilityListeners = new Set<Listener>();
+
+export function getLifetimeSaleAvailability(appUserId: string | null): LifetimeSaleAvailability {
+  return availability.appUserId === appUserId ? availability.state : 'unknown';
 }
 
-type Listener = () => void;
+export function subscribeLifetimeSaleAvailability(listener: Listener): () => void {
+  availabilityListeners.add(listener);
+  return () => {
+    availabilityListeners.delete(listener);
+  };
+}
+
+/** The sale price beside the member's regular one; null when it cannot be sold. */
+export async function loadLifetimeSaleOffer(
+  appUserId: string | null,
+): Promise<LifetimeSaleOffer | null> {
+  let offer: LifetimeSaleOffer | null = null;
+  try {
+    const [regular, sale] = await Promise.all([
+      fetchRevenueCatOfferings(),
+      fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier),
+    ]);
+    offer = buildLifetimeSaleOffer(regular, sale);
+    return offer;
+  } finally {
+    availability = { appUserId, state: offer ? 'available' : 'unavailable' };
+    availabilityListeners.forEach((listener) => listener());
+  }
+}
+
 const listeners = new Set<Listener>();
 let pending = false;
 

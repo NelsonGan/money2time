@@ -15,12 +15,11 @@
  * session (needed for experiment exposure), which counts against the event
  * budget; pass `{ sendEvent: false }` for reads that are not experiments.
  * Archive a flag in PostHog as soon as its rollout is complete.
- *
- * No flag is read today; the module stays for the next rollout.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 
 import { getPostHog } from './posthog';
 
@@ -113,7 +112,14 @@ export function useFeatureFlag(key: string, options?: FeatureFlagReadOptions): F
   );
   const sendEvent = options?.sendEvent ?? true;
   useEffect(() => {
-    if (enabled) void refreshFeatureFlagsIfStale();
+    if (!enabled) return undefined;
+    void refreshFeatureFlagsIfStale();
+    // A reader can stay mounted for days: coming back to the app picks up a
+    // change, and retries a load that failed offline.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshFeatureFlagsIfStale();
+    });
+    return () => subscription.remove();
   }, [enabled]);
   useEffect(() => {
     if (value !== undefined && sendEvent) getFeatureFlag(key, { sendEvent: true });

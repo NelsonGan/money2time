@@ -101,11 +101,14 @@ export function buildLifetimeSaleOffer(
     regular.identifier === DEV_MOCK_OFFERING.identifier;
   if (!isRegularPriceSet) return null;
   if (regularPackage.currencyCode !== salePackage.currencyCode) return null;
-  if (!(salePackage.price > 0) || salePackage.price >= regularPackage.price) return null;
+  if (!(salePackage.price > 0)) return null;
+  // Rounded down, so the screen never claims more than the member saves.
+  const percentOff = Math.floor((1 - salePackage.price / regularPackage.price) * 100);
+  if (percentOff < 1) return null;
   return {
     offeringIdentifier: sale.identifier,
     salePackage,
     regularPriceLabel: regularPackage.localizedPriceString,
-    percentOff: Math.round((1 - salePackage.price / regularPackage.price) * 100),
+    percentOff,
   };
 }

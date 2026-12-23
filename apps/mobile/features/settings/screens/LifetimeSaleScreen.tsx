@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import { X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
@@ -7,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { Text } from '~/components/ui';
+import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -41,6 +43,8 @@ export function LifetimeSaleScreen({
   onClose: () => void;
   onUnavailable: () => void;
 }) {
+  const { settings } = useApp();
+  const appUserId = settings.appUserId ?? null;
   const { customerState, purchasePackage, restorePurchases } = usePro();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -59,7 +63,7 @@ export function LifetimeSaleScreen({
 
   useEffect(() => {
     let cancelled = false;
-    void loadLifetimeSaleOffer()
+    void loadLifetimeSaleOffer(appUserId)
       .catch((error: unknown) => {
         reportError(error, { scope: 'lifetime_sale' });
         return null;
@@ -76,7 +80,7 @@ export function LifetimeSaleScreen({
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [appUserId, source]);
 
   const run = useCallback(async (kind: 'purchase' | 'restore', action: () => Promise<void>) => {
     if (busyRef.current) return;
@@ -167,6 +171,7 @@ export function LifetimeSaleScreen({
 
   return (
     <LinearGradient colors={ground} style={{ flex: 1, paddingTop: insets.top }}>
+      <StatusBar style="light" />
       <View className="flex-row justify-end px-5 pt-3">
         <Pressable
           onPress={onClose}

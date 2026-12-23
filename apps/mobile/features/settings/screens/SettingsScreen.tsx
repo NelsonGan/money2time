@@ -60,7 +60,7 @@ import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitche
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import { ReimbursementTileBadge } from '~/features/reimbursements/components/ReimbursementTileBadge';
-import { useLifetimeSaleActive } from '~/features/settings/hooks/useLifetimeSale';
+import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
 import {
   LIFETIME_SALE_SETTINGS_SOURCE,
   lifetimeSaleLastDay,
@@ -181,7 +181,8 @@ export function SettingsScreen({
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
   const { isPro, setDevProOverride } = usePro();
-  const lifetimeSaleActive = useLifetimeSaleActive();
+  const lifetimeSale = useLifetimeSale();
+  const lifetimeSaleActive = lifetimeSale.active && lifetimeSale.availability === 'available';
   const [ledgerSheetVisible, setLedgerSheetVisible] = useState(false);
   // Read when the switcher opens, not on every render, and kept while it
   // fades out so its rows do not flash to zero.

@@ -1,3 +1,4 @@
+jest.mock('react-native', () => ({ AppState: { addEventListener: jest.fn() } }));
 const mockStorage = new Map<string, string>();
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
