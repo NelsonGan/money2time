@@ -2164,8 +2164,6 @@ const da = {
     pill_a11y: 'Afdrag {{label}}',
     new_plan: 'Ny afbetaling',
     due_this_month: 'Forfalder denne måned',
-    left_to_pay: 'Tilbage at betale',
-    section_active: 'I gang',
     section_finished: 'Afsluttet',
     empty_title: 'Ingen afbetalinger endnu',
     empty_message:
@@ -2177,6 +2175,7 @@ const da = {
     status_skipped: 'Sprunget over',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Næste afdrag',
+    last_payment: 'Sidste betaling',
     pay_early_title: 'Betal {{amount}} nu?',
     pay_early_message: 'Dette afdrag tilføjes i dag, og planen går videre til det næste.',
     pay_now: 'Betal nu',

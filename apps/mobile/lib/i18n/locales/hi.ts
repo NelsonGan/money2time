@@ -2150,8 +2150,6 @@ const hi = {
     pill_a11y: 'किस्त {{label}}',
     new_plan: 'नया किस्त प्लान',
     due_this_month: 'इस महीने देय',
-    left_to_pay: 'चुकाना बाकी',
-    section_active: 'चालू',
     section_finished: 'पूरे हुए',
     empty_title: 'अभी कोई किस्त प्लान नहीं',
     empty_message:
@@ -2163,6 +2161,7 @@ const hi = {
     status_skipped: 'छोड़ी गई',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'अगली किस्त',
+    last_payment: 'आख़िरी भुगतान',
     pay_early_title: 'अभी {{amount}} चुकाएँ?',
     pay_early_message: 'यह किस्त आज जोड़ी जाएगी, और प्लान अगली किस्त पर चला जाएगा।',
     pay_now: 'अभी चुकाएँ',
