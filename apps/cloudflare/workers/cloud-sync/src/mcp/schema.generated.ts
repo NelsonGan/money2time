@@ -42,6 +42,7 @@ export const schema = {
       "show_transaction_person": [ "integer", true, 1 ],
       "show_investments_in_accounts": [ "integer", true, 1 ],
       "include_investments_in_totals": [ "integer", true, 0 ],
+      "recurring_calendar_design": [ "text", true, "spiral" ],
       "totals_currency": [ "text", false ]
     },
     "unique": []

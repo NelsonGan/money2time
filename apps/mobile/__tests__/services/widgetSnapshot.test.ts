@@ -55,6 +55,7 @@ const baseSettings: UserSettings = {
   hideAccountBalances: false,
   hideNetAssets: false,
   highlightRecurringTransactions: false,
+  recurringCalendarDesign: 'spiral',
   navTabsJson: null,
   activeLedgerId: 'default',
   createdAt: '2026-06-01T00:00:00.000Z',

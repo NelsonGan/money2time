@@ -76,6 +76,7 @@ const EN: Aliases = {
   recurring:
     'subscription, subscriptions, netflix, repeat, repeating, bills, regular payment, standing order, auto debit, scheduled, rent, repeating payments, scheduled transactions, recurring payment',
   'recurring.highlight_label': 'highlight recurring, purple background, recurring color',
+  'recurring.calendar_design': 'calendar style, calendar theme, calendar look, page turn',
   instalments:
     'installment, installments, bnpl, pay later, paylater, payment plan, atome, spaylater, klarna, emi',
   exchangeRates:

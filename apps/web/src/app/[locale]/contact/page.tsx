@@ -6,6 +6,7 @@ import { Mascot } from "@/components/mascot";
 import { Footer, Header } from "@/components/site-chrome";
 import { isLocale } from "@/i18n/routing";
 import {
+  NO_CARD,
   pageAlternates,
   pageOpenGraph,
   pageTwitter,
@@ -20,7 +21,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/contact">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.contact" });

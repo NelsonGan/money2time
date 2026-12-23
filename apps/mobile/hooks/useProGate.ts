@@ -56,6 +56,7 @@ const LIMIT_MAP: Record<LimitType, number> = {
 type ProOnlyFeature =
   | 'album_categories'
   | 'app_icon'
+  | 'calendar_designs'
   | 'custom_card_designs'
   | 'custom_category_icons'
   | 'custom_subscription_logos'

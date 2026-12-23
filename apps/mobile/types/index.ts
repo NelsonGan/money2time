@@ -1,3 +1,4 @@
+import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
 import type { InterestTerms } from '~/features/investments/lib/interest';
 
@@ -388,6 +389,8 @@ export interface UserSettings {
    * tinted background in the transaction lists. Off by default.
    */
   highlightRecurringTransactions: boolean;
+  /** The look of the Recurring page's calendar, picked in Recurring settings. */
+  recurringCalendarDesign: RecurringCalendarDesign;
   /** The bottom bar's tabs as stored. Null means the default set; read with parseNavTabs. */
   navTabsJson: string | null;
   /** Saved offline split-bill friend presets as stored JSON. Null means none. */

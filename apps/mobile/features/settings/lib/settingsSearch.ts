@@ -190,6 +190,19 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   { page: 'investments', screen: 'Investments', label: 'investments.include_in_net_assets' },
   { page: 'recurring', screen: 'RecurringSettings', label: 'recurring.highlight_label' },
   {
+    page: 'recurring',
+    screen: 'RecurringSettings',
+    label: 'recurring.calendar_design',
+    words: [
+      'recurring.design_spiral',
+      'recurring.design_kuda',
+      'recurring.design_journal',
+      'recurring.design_poster',
+      'recurring.design_graph',
+      'recurring.design_midnight',
+    ],
+  },
+  {
     page: 'exchangeRates',
     screen: 'ExchangeRates',
     label: 'exchange_rates.main_currency',

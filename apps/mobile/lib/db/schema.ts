@@ -354,7 +354,7 @@ export const settingsTable = sqliteTable('settings', {
   includeInvestmentsInTotals: integer('include_investments_in_totals', { mode: 'boolean' })
     .notNull()
     .default(false),
-  // Migration 119: the currency the totals on Accounts and Investments show in.
+  // Migration 120: the currency the totals on Accounts and Investments show in.
   // Null follows the main currency.
   totalsCurrency: text('totals_currency'),
   // Whether account pickers show each account's balance. On by default.
@@ -374,6 +374,9 @@ export const settingsTable = sqliteTable('settings', {
   highlightRecurringTransactions: integer('highlight_recurring_transactions', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // The look of the Recurring page's calendar (migration 119). See
+  // constants/recurringCalendarDesigns.ts.
+  recurringCalendarDesign: text('recurring_calendar_design').notNull().default('spiral'),
   // The bottom bar's tabs, in order. Null means the default set; parse with
   // parseNavTabs.
   navTabsJson: text('nav_tabs_json'),
