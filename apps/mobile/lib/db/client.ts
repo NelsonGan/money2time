@@ -10,6 +10,7 @@ import { newAppUserId, nowIso } from '~/utils/id';
 
 import { backfillFirstAppOpen } from './backfillFirstAppOpen';
 import { busyWaitSync } from './busyWaitSync';
+import { finalizingConnection } from './finalizingConnection';
 import { DEFAULT_LEDGER_ID, setActiveLedgerId } from './ledgerScope';
 import { type MigrationRunResult, runMigrations } from './migrations';
 import { settingsTable } from './schema';
@@ -201,7 +202,10 @@ let drizzleConnection: SQLiteDatabase | null = null;
 export function getDb() {
   const connection = getSQLite();
   if (!drizzleDb || drizzleConnection !== connection) {
-    drizzleDb = drizzle(connection, devSqlLogger ? { logger: devSqlLogger } : undefined);
+    drizzleDb = drizzle(
+      finalizingConnection(connection),
+      devSqlLogger ? { logger: devSqlLogger } : undefined,
+    );
     drizzleConnection = connection;
   }
   return drizzleDb;
