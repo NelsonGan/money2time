@@ -61,7 +61,7 @@ export function PaidMark({
     >
       <Text
         numberOfLines={1}
-        className="font-extrabold"
+        variant="title"
         // Hindi and Thai reach further above and below their line.
         style={{
           color: ink,

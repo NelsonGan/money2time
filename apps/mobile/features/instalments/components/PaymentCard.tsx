@@ -69,7 +69,8 @@ function PayButton({ stock, onPress }: { stock: CardStock; onPress: () => void }
         <Stamp size={16} color={stock.paper} strokeWidth={2.4} />
         <Text
           numberOfLines={1}
-          className="text-[15px] font-extrabold"
+          variant="title"
+          className="text-[15px] leading-6"
           style={{ color: stock.paper }}
         >
           {I18n.t('instalments.pay_now')}
@@ -252,7 +253,8 @@ export function PaymentCard({
             <Text
               // A plan's own page is where its whole name is read.
               numberOfLines={press ? 1 : 2}
-              className="text-[17px] font-bold leading-[22px]"
+              variant="bodyStrong"
+              className="text-[17px] leading-[22px]"
               style={{ color: stock.ink }}
             >
               {rule.name}

@@ -90,7 +90,7 @@ const SpaceLabel = React.memo(function SpaceLabelImpl({
     return (
       <Text
         numberOfLines={1}
-        className="font-bold"
+        variant="bodyStrong"
         style={{ color, fontSize, lineHeight: fontSize * 1.5 }}
       >
         {text}
@@ -100,15 +100,12 @@ const SpaceLabel = React.memo(function SpaceLabelImpl({
   const small = monthSize(month, size);
   return (
     <>
-      <Text
-        className="font-extrabold"
-        style={{ color, fontSize: size * 0.35, lineHeight: size * 0.4 }}
-      >
+      <Text variant="title" style={{ color, fontSize: size * 0.35, lineHeight: size * 0.4 }}>
         {day}
       </Text>
       <Text
         numberOfLines={1}
-        className="font-bold"
+        variant="bodyStrong"
         style={{ color, fontSize: small, lineHeight: size * 0.3 }}
       >
         {month}
@@ -281,6 +278,9 @@ export const PaymentSpaces = React.memo(function PaymentSpacesImpl({
               <X size={size * 0.42} color={stock.soft} strokeWidth={2} />
             ) : (
               <View
+                // Mounted anew when its turn comes: Android draws a border
+                // added to a view already up without its rounded corners.
+                key={isNext ? 'next' : 'later'}
                 style={[
                   styles.mark,
                   { width: size, height: size, borderRadius: size / 2 },
