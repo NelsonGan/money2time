@@ -28,6 +28,7 @@ const mockInstance = {
 };
 let mockInitOptions: {
   requestHeaders: Record<string, string>;
+  requestTimeout: number;
   onNotifyAppReady: (result: unknown) => void;
 } | null = null;
 
@@ -106,6 +107,7 @@ afterEach(() => {
 it('sends the client key and checks only after the app has been up a while', async () => {
   const ota = load();
   expect(mockInitOptions?.requestHeaders).toEqual({ 'x-api-key': 'client-key' });
+  expect(mockInitOptions?.requestTimeout).toBe(15_000);
   ota.startOtaUpdates();
   expect(mockInstance.checkForUpdate).not.toHaveBeenCalled();
   jest.advanceTimersByTime(ota.FIRST_CHECK_DELAY_MS - 1);
@@ -255,6 +257,75 @@ it.each(['signature', 'storage', 'http'])('does not fast retry a %s failure', as
   await ota.checkForOtaUpdate();
   jest.advanceTimersByTime(60_000);
   expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+});
+
+describe('a check the server never answered', () => {
+  // HotUpdater reports a failed check through onError and returns null.
+  function failCheck(message: string) {
+    return (options: { onError: (error: Error) => void }) => {
+      options.onError(new Error(message));
+      return Promise.resolve(null);
+    };
+  }
+
+  it.each([
+    'Request timed out',
+    'fetch failed: cancelled',
+    'fetch failed: 似乎已断开与互联网的连接。',
+    'Network request failed',
+  ])('is retried after 30 seconds, unreported: %s', async (message) => {
+    const updateBundle = jest.fn().mockResolvedValue(true);
+    mockInstance.checkForUpdate
+      .mockImplementationOnce(failCheck(message))
+      .mockResolvedValueOnce({ id: 'b2', updateBundle });
+    const ota = load();
+    ota.startOtaUpdates();
+    await ota.checkForOtaUpdate();
+    await jest.advanceTimersByTimeAsync(29_999);
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(1);
+    expect(updateBundle).toHaveBeenCalledTimes(1);
+    expect(mockReportError).not.toHaveBeenCalled();
+  });
+
+  it('is reported once the retry fails too, then waits the normal interval', async () => {
+    mockInstance.checkForUpdate.mockImplementation(failCheck('Request timed out'));
+    const ota = load();
+    ota.startOtaUpdates();
+    await ota.checkForOtaUpdate();
+    await jest.advanceTimersByTimeAsync(30_000);
+    expect(mockReportError).toHaveBeenCalledTimes(1);
+    expect(mockReportError).toHaveBeenCalledWith(expect.any(Error), {
+      scope: 'ota_updates',
+      stage: 'lifecycle',
+    });
+    await jest.advanceTimersByTimeAsync(60_000);
+    setAppState('background');
+    setAppState('active');
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
+  });
+
+  it('checks again on return when the user left before the retry', async () => {
+    mockInstance.checkForUpdate.mockImplementationOnce(failCheck('fetch failed: cancelled'));
+    const ota = load();
+    ota.startOtaUpdates();
+    await ota.checkForOtaUpdate();
+    setAppState('background');
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+    setAppState('active');
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports an HTTP error at once, without an early retry', async () => {
+    mockInstance.checkForUpdate.mockImplementationOnce(failCheck('Request failed with HTTP 504'));
+    const ota = load();
+    ota.startOtaUpdates();
+    await ota.checkForOtaUpdate();
+    expect(mockReportError).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('update channel', () => {
