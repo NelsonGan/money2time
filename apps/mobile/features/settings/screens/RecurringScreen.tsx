@@ -1,5 +1,5 @@
 import { ArrowDownWideNarrow, CalendarDays, Settings2 } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,6 +34,7 @@ import {
   type FlipCalendarHandle,
 } from '~/features/settings/components/recurringCalendar/FlipCalendar';
 import type { PageLinks } from '~/features/settings/components/recurringCalendar/PageControls';
+import { useStillness } from '~/features/settings/components/recurringCalendar/stillness';
 import { RecurringHeadline } from '~/features/settings/components/RecurringHeadline';
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
@@ -181,7 +182,8 @@ export function RecurringScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountTypesKey, storedRules]);
   const monthCycle = monthCycleOf(settings);
-  const design = settings.recurringCalendarDesign;
+  // Changed on the screen over this one, which should not wait for these pages.
+  const design = useDeferredValue(settings.recurringCalendarDesign);
   const weekStartsOn = weekStartOf(design, settings.weekStartsOn);
   const { checkLimit } = useProGate();
 
@@ -191,6 +193,7 @@ export function RecurringScreen({
   const [sortOrder, setSortOrder] = useState<SortOrder>('date');
   const calendarRef = useRef<FlipCalendarHandle>(null);
   const touched = useSharedValue<string | null>(null);
+  const stillness = useStillness();
 
   const todayKey = dayKeyFromDateLocal(new Date());
 
@@ -334,19 +337,11 @@ export function RecurringScreen({
   );
 
   /** Rows fade in for a moment after the list changes, not whenever one scrolls in. */
-  const [rowsChanged, setRowsChanged] = useState(false);
-  const rowsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rowsChangedAt = useRef(0);
   const announceRows = useCallback(() => {
-    setRowsChanged(true);
-    if (rowsTimer.current) clearTimeout(rowsTimer.current);
-    rowsTimer.current = setTimeout(() => setRowsChanged(false), ROWS_CHANGE_MS);
-  }, []);
-  useEffect(
-    () => () => {
-      if (rowsTimer.current) clearTimeout(rowsTimer.current);
-    },
-    [],
-  );
+    rowsChangedAt.current = Date.now();
+    stillness.stir();
+  }, [stillness]);
 
   const showMonth = useCallback(
     (offset: number) => {
@@ -356,19 +351,27 @@ export function RecurringScreen({
     },
     [announceRows],
   );
-  const selectDay = useCallback(
-    (dayKey: string | null) => {
+  /** Narrows the list to a day, or back to the month when it was that day already. */
+  const pressDay = useCallback(
+    (dayKey: string) => {
+      void triggerHaptic('selection');
       announceRows();
-      setSelectedDayKey(dayKey);
+      setSelectedDayKey((selected) => (selected === dayKey ? null : dayKey));
     },
     [announceRows],
   );
+  const showAllDays = useCallback(() => {
+    void triggerHaptic('selection');
+    announceRows();
+    setSelectedDayKey(null);
+  }, [announceRows]);
   const switchSort = useCallback(() => {
     void triggerHaptic('selection');
     announceRows();
     setSortOrder((order) => (order === 'date' ? 'amount' : 'date'));
   }, [announceRows]);
   const turnTo = useCallback((offset: number) => calendarRef.current?.turnTo(offset), []);
+  const reachFor = useCallback((offset: number) => calendarRef.current?.reachFor(offset), []);
 
   const openCreate = useCallback(() => {
     if (!checkLimit('recurring', countRepeating(recurringRules, investmentHoldings))) return;
@@ -584,12 +587,13 @@ export function RecurringScreen({
           canGoBack: offset > firstOffset,
           canGoOn: offset < MONTHS_AHEAD,
           onTurnTo: turnTo,
+          onReachFor: reachFor,
         };
         known.set(offset, links);
       }
       return links;
     };
-  }, [firstOffset, monthKeyAt, turnTo]);
+  }, [firstOffset, monthKeyAt, reachFor, turnTo]);
   const renderPage = useCallback(
     (offset: number) => (
       <CalendarPage
@@ -600,10 +604,10 @@ export function RecurringScreen({
         weekdayLabels={weekdayLabels}
         paper={paper}
         links={linksAt(offset)}
-        // A day is on one page only, so every page can be told.
-        selectedDayKey={activeDayKey}
+        // Told to its own page only, so the others are left as they are.
+        selectedDayKey={offset === shownOffset ? activeDayKey : null}
         artFor={artFor}
-        onSelectDay={selectDay}
+        onPressDay={pressDay}
       />
     ),
     [
@@ -614,7 +618,8 @@ export function RecurringScreen({
       monthAt,
       pageHeight,
       paper,
-      selectDay,
+      pressDay,
+      shownOffset,
       todayKey,
       weekdayLabels,
     ],
@@ -660,6 +665,7 @@ export function RecurringScreen({
             minOffset={firstOffset}
             maxOffset={MONTHS_AHEAD}
             touched={touched}
+            stillness={stillness}
             renderPage={renderPage}
             onTurn={showMonth}
           />
@@ -674,10 +680,7 @@ export function RecurringScreen({
             <ListPill
               icon={<CalendarDays size={13} color={themeColors.primary} />}
               label={I18n.t('recurring.show_all_days')}
-              onPress={() => {
-                void triggerHaptic('selection');
-                selectDay(null);
-              }}
+              onPress={showAllDays}
             />
           ) : rows.length > 1 ? (
             <ListPill
@@ -725,12 +728,12 @@ export function RecurringScreen({
         <RecurringRow
           {...item.row}
           index={index}
-          animateIn={rowsChanged}
+          animateIn={Date.now() - rowsChangedAt.current < ROWS_CHANGE_MS}
           touched={touched}
           onOpen={openEdit}
         />
       ),
-    [openEdit, rowsChanged, touched],
+    [openEdit, touched],
   );
 
   const content = (
@@ -763,6 +766,7 @@ export function RecurringScreen({
         maxToRenderPerBatch={14}
         windowSize={9}
         showsVerticalScrollIndicator={false}
+        {...stillness.scrollProps}
       />
       <View pointerEvents="box-none" style={[styles.fab, { bottom: fabBottom }]}>
         <AddFabButton onPress={openCreate} accessibilityLabel={I18n.t('recurring.new_rule')} />

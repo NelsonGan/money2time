@@ -14,8 +14,7 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import type { RecurringTransactionType } from '~/types';
 
-import { curlPose } from './pageCurl';
-import { type PageTurn, PageTurnContext } from './pageTurn';
+import { type PageMotion, PageMotionContext } from './pageTurn';
 
 /** What a commitment looks like: its logo, else its category's icon, else an arrow. */
 export interface ChargeArt {
@@ -115,8 +114,6 @@ interface ChargeStickerProps {
   art: ChargeArt;
   ruleId: string;
   size: number;
-  /** The page it is on. */
-  offset: number;
   /** Its middle, from the top of the page. */
   centerY: number;
   /** Its place among the month's days, 0 to 1. */
@@ -126,34 +123,35 @@ interface ChargeStickerProps {
 }
 
 function TurningSticker({
-  turn,
+  motion,
   art,
   ruleId,
   size,
-  offset,
   centerY,
   order,
   raised,
   tile,
-}: ChargeStickerProps & { turn: PageTurn }) {
+}: ChargeStickerProps & { motion: PageMotion }) {
   const reduceMotion = useReducedMotion();
-  const { progress, under, sheet, forward, imageOf, arrival, touched, pageHeight, headroom } = turn;
+  const { arrival, uncovered, touched } = motion;
   const tilt = stickerTilt(ruleId);
   const rise = useDerivedValue(() => {
     const target = touched.value === ruleId ? 1.3 : raised ? 1.12 : 1;
     return reduceMotion ? target : withSpring(target, RISE);
   });
 
-  const style = useAnimatedStyle(() => {
-    let pop = 1;
-    if (arrival.value < 1) {
-      pop = popped((arrival.value - order * (1 - ARRIVAL_POP)) / ARRIVAL_POP);
-    } else if (forward.value && under.value === offset && imageOf.value === sheet.value) {
-      const pose = curlPose(progress.value, pageHeight, headroom);
-      pop = popped((centerY - (pose.curl + pose.roll * 0.5)) / POP_TRAVEL);
-    }
-    return { transform: [{ scale: pop * rise.value }, { rotate: `${tilt}deg` }] };
-  });
+  // Kept apart from the style: a number that stays the same stops here, while
+  // a style is written to the view every time it is worked out.
+  const pop = useDerivedValue(() =>
+    popped(
+      arrival.value < 1
+        ? (arrival.value - order * (1 - ARRIVAL_POP)) / ARRIVAL_POP
+        : (centerY - uncovered.value) / POP_TRAVEL,
+    ),
+  );
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: pop.value * rise.value }, { rotate: `${tilt}deg` }],
+  }));
 
   return (
     <Animated.View style={style}>
@@ -168,8 +166,8 @@ function TurningSticker({
  * is pressed. On a calendar that does not turn (a preview) it just sits there.
  */
 export const ChargeSticker = React.memo(function ChargeStickerImpl(props: ChargeStickerProps) {
-  const turn = useContext(PageTurnContext);
-  if (turn) return <TurningSticker turn={turn} {...props} />;
+  const motion = useContext(PageMotionContext);
+  if (motion) return <TurningSticker motion={motion} {...props} />;
   return (
     <View style={{ transform: [{ rotate: `${stickerTilt(props.ruleId)}deg` }] }}>
       <ChargeTile art={props.art} size={props.size} tile={props.tile} />

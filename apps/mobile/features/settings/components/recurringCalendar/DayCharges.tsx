@@ -35,7 +35,7 @@ export function summaryOf(day: RecurringDay): DaySummary {
   };
 }
 
-/** A day of the month as a button: named in full, and inert when nothing is due. */
+/** A day of the month: a button when it has charges, else only read out. */
 export function DayButton({
   day,
   isPaid,
@@ -48,9 +48,12 @@ export function DayButton({
   isPaid: boolean;
   selected: boolean;
   style: ViewStyle;
-  onPress: (dayKey: string) => void;
+  /** Null on a preview, whose days are only looked at. */
+  onPress: ((dayKey: string) => void) | null;
   children: React.ReactNode;
 }) {
+  if (!onPress) return <View style={[styles.cell, style]}>{children}</View>;
+
   // On a day partly paid, only what is still to come counts as due.
   const count = isPaid
     ? day.charges.length
@@ -62,13 +65,25 @@ export function DayButton({
     count > 0
       ? I18n.t(isPaid ? 'recurring.day_paid_count' : 'recurring.day_due_count', { count })
       : I18n.t('recurring.day_nothing_due');
+  const label = `${date}, ${status}`;
+  if (count === 0) {
+    return (
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={label}
+        style={[styles.cell, style]}
+      >
+        {children}
+      </View>
+    );
+  }
   return (
     <Pressable
-      disabled={count === 0}
       onPress={() => onPress(day.dayKey)}
-      accessibilityRole={count > 0 ? 'button' : 'text'}
+      accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${date}, ${status}`}
+      accessibilityLabel={label}
       style={[styles.cell, style]}
     >
       {children}
@@ -80,7 +95,6 @@ export function DayButton({
 export function DayStickers({
   stuck,
   size,
-  offset,
   centerY,
   order,
   raised,
@@ -90,8 +104,7 @@ export function DayStickers({
 }: {
   stuck: readonly RecurringCharge[];
   size: number;
-  /** The page's month, and where on it the day is, for the page turn. */
-  offset: number;
+  /** Where on the page the day is, for the page turn. */
   centerY: number;
   order: number;
   raised: boolean;
@@ -118,7 +131,6 @@ export function DayStickers({
             art={artFor(charge)}
             ruleId={charge.ruleId}
             size={isPair ? Math.round(size * PAIRED_SCALE) : size}
-            offset={offset}
             centerY={centerY}
             order={order}
             raised={raised}

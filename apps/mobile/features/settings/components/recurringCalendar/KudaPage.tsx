@@ -173,9 +173,9 @@ function PenRing({ width, height }: { width: number; height: number }) {
   );
 }
 
-function KudaDay({
+/** Drawn again only when something about its own day changes. */
+const KudaDay = React.memo(function KudaDayImpl({
   day,
-  offset,
   width,
   height,
   top,
@@ -188,7 +188,6 @@ function KudaDay({
   onPress,
 }: {
   day: RecurringDay;
-  offset: number;
   width: number;
   height: number;
   top: number;
@@ -198,7 +197,7 @@ function KudaDay({
   selected: boolean;
   paper: CalendarPaper;
   artFor: (charge: RecurringCharge) => ChargeArt;
-  onPress: (dayKey: string) => void;
+  onPress: CalendarPageProps['onPressDay'];
 }) {
   if (!day.inMonth) return <View style={[styles.empty, { width, height }]} />;
 
@@ -225,7 +224,6 @@ function KudaDay({
             <DayStickers
               stuck={stuck}
               size={Math.min(STICKER_SIZE, height - 7, width * STICKER_SHARE)}
-              offset={offset}
               centerY={top + height / 2}
               order={order}
               raised={selected}
@@ -251,7 +249,7 @@ function KudaDay({
       ) : null}
     </DayButton>
   );
-}
+});
 
 export function KudaPage({
   month,
@@ -262,7 +260,7 @@ export function KudaPage({
   paper,
   links,
   artFor,
-  onSelectDay,
+  onPressDay,
 }: CalendarPageProps) {
   const [year, monthNumber] = month.monthKey.split('-').map(Number);
   const firstDay = month.weeks.flat().find((day) => day.inMonth)!;
@@ -335,7 +333,6 @@ export function KudaPage({
                   <KudaDay
                     key={day.dayKey}
                     day={day}
-                    offset={links.offset}
                     width={cellWidth}
                     height={rowHeight}
                     top={gridTop + weekday * rowHeight}
@@ -345,7 +342,7 @@ export function KudaPage({
                     selected={day.dayKey === selectedDayKey}
                     paper={paper}
                     artFor={artFor}
-                    onPress={onSelectDay}
+                    onPress={onPressDay}
                   />
                 ))}
                 <LinearGradient

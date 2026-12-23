@@ -63,6 +63,56 @@ export function sheetFoot({ curl, roll }: CurlPose, height: number): number {
   return Math.min(height, Math.max(0, curl + roll * Math.sin(Math.max(turned, 0))));
 }
 
+/** A band across the canvas, in points below the binding (negative above it). */
+export interface CurlBand {
+  top: number;
+  bottom: number;
+}
+
+/** Past these, a shadow is under half a shade of grey. */
+const EDGE_SHADOW = 40;
+const FOOT_SHADOW = 5;
+/** How far perspective pushes the front of the roll over the binding. */
+const FRONT_SPILL = 8;
+/** The shader's DEPTH: what a point raised off the pad grows by. */
+const DEPTH = 0.00075;
+
+/**
+ * Where each side of the sheet can draw anything in this pose, so that the
+ * shader runs there and not on the whole canvas. `bleed` is the room beside
+ * the page. A band with its bottom over its top is empty.
+ */
+export function curlBands(
+  { curl, roll, tilt, fold }: CurlPose,
+  width: number,
+  height: number,
+  bleed: number,
+): { front: CurlBand; back: CurlBand } {
+  'worklet';
+  const slope = Math.abs(Math.sin(tilt));
+  const upright = Math.cos(tilt);
+  const lowest = (along: number) => (along + (width + bleed) * slope) / upright;
+  const highest = (along: number) => (along - bleed * slope) / upright;
+  // The shader's eye is this far down the page: what is raised grows from it.
+  const eye = height * 0.35;
+  const grown = (y: number) => eye + (y - eye) * (1 + 2 * roll * DEPTH);
+
+  // Above the binding the sheet is squashed by how far it has folded over.
+  const squashed = (y: number) => (y < 0 ? y * fold : y);
+  const free = grown(highest(2 * curl + Math.PI * roll - height * upright)) - EDGE_SHADOW;
+  const end = lowest(curl + roll);
+  return {
+    front: {
+      top: -FRONT_SPILL,
+      bottom: Math.max(grown(end), lowest(curl + roll * 0.6 + FOOT_SHADOW * (10 + roll * 0.6))),
+    },
+    back: {
+      top: squashed(free),
+      bottom: squashed(Math.max(end, grown(end))) + 1,
+    },
+  };
+}
+
 /**
  * Drawn twice, once for each side of the rings: `layer` 0 is the front of the
  * sheet and its shadow on the page below, 1 the back that passes over them.

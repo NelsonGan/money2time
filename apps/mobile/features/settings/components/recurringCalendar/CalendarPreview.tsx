@@ -1,6 +1,7 @@
 import { Canvas, Group } from '@shopify/react-native-skia';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import { getCalendarWeekdayLabels } from '~/features/calendar/lib/calendarBuild';
@@ -23,17 +24,21 @@ const PAGE_WIDTH = 340;
 const HEAD_ROOM = 26;
 const FOOT_ROOM = 12;
 const SIDE_ROOM = 4;
+/** How far down the page any binding reaches. */
+const BINDING_FOOT = 20;
+const PRINT_MS = 180;
 
+const ignore = () => undefined;
 const LINKS: PageLinks = {
   offset: 0,
   previousLabel: '',
   nextLabel: '',
   canGoBack: true,
   canGoOn: true,
-  onTurnTo: () => undefined,
+  onTurnTo: ignore,
+  onReachFor: ignore,
 };
 const asIs = (amount: number) => amount;
-const ignore = () => undefined;
 
 function sampleArt({ rule }: RecurringCharge): ChargeArt {
   return {
@@ -83,10 +88,13 @@ export const CalendarPreview = React.memo(function CalendarPreviewImpl({
   design,
   width,
   weekStartsOn,
+  isPrinted,
 }: {
   design: RecurringCalendarDesign;
   width: number;
   weekStartsOn: WeekStartsOn;
+  /** False leaves its paper blank, which costs next to nothing to draw. */
+  isPrinted: boolean;
 }) {
   const paper = useCalendarPaper(design);
   const todayKey = dayKeyFromDateLocal(new Date());
@@ -112,33 +120,50 @@ export const CalendarPreview = React.memo(function CalendarPreviewImpl({
         <View style={[styles.pad, { width: PAGE_WIDTH, height: pageHeight }]}>
           <PadEdges paper={paper} height={pageHeight} />
           <View style={[pageStyleOf(paper), { width: PAGE_WIDTH, height: pageHeight }]}>
-            <CalendarPage
-              month={month}
-              width={PAGE_WIDTH}
-              height={pageHeight}
-              todayKey={todayKey}
-              weekdayLabels={getCalendarWeekdayLabels(I18n.locale, firstWeekday)}
-              selectedDayKey={null}
-              paper={paper}
-              links={LINKS}
-              artFor={sampleArt}
-              onSelectDay={ignore}
-            />
+            {isPrinted ? (
+              <Animated.View entering={FadeIn.duration(PRINT_MS)} style={styles.print}>
+                <CalendarPage
+                  month={month}
+                  width={PAGE_WIDTH}
+                  height={pageHeight}
+                  todayKey={todayKey}
+                  weekdayLabels={getCalendarWeekdayLabels(I18n.locale, firstWeekday)}
+                  selectedDayKey={null}
+                  paper={paper}
+                  links={LINKS}
+                  artFor={sampleArt}
+                  onPressDay={null}
+                />
+              </Animated.View>
+            ) : null}
           </View>
         </View>
-        <Canvas colorSpace="srgb" style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Group transform={[{ translateX: SIDE_ROOM }, { translateY: HEAD_ROOM }]}>
-            <Binding binding={paper.binding} width={PAGE_WIDTH} />
-          </Group>
-        </Canvas>
+        {isPrinted ? (
+          <Canvas colorSpace="srgb" style={styles.binding} pointerEvents="none">
+            <Group transform={[{ translateX: SIDE_ROOM }, { translateY: HEAD_ROOM }]}>
+              <Binding binding={paper.binding} width={PAGE_WIDTH} />
+            </Group>
+          </Canvas>
+        ) : null}
       </View>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
+  print: {
+    flex: 1,
+  },
   full: {
     transformOrigin: 'top left',
+  },
+  // As tall as what it draws: a canvas costs memory for all of its size.
+  binding: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: HEAD_ROOM + BINDING_FOOT,
   },
   pad: {
     position: 'absolute',

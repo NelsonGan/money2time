@@ -1,5 +1,5 @@
 import { Check, Lock } from 'lucide-react-native';
-import React from 'react';
+import React, { startTransition, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
@@ -47,6 +47,13 @@ export function CalendarDesignPicker({
   onChange: (design: RecurringCalendarDesign) => void;
 }) {
   const colors = useThemeColors();
+  // Six whole calendars at once would hold up the page as it slides in.
+  const [printed, setPrinted] = useState(1);
+  useEffect(() => {
+    if (printed >= RECURRING_CALENDAR_DESIGNS.length) return undefined;
+    const frame = requestAnimationFrame(() => startTransition(() => setPrinted(printed + 1)));
+    return () => cancelAnimationFrame(frame);
+  }, [printed]);
   const tileWidth = Math.floor((width - GAP * (COLUMNS - 1)) / COLUMNS);
   return (
     <View
@@ -55,7 +62,7 @@ export function CalendarDesignPicker({
       className="flex-row flex-wrap"
       style={{ gap: GAP }}
     >
-      {RECURRING_CALENDAR_DESIGNS.map((design) => {
+      {RECURRING_CALENDAR_DESIGNS.map((design, index) => {
         const selected = design === value;
         const locked = !isPro && !isFreeCalendarDesign(design);
         const name = I18n.t(NAME_KEYS[design]);
@@ -77,6 +84,7 @@ export function CalendarDesignPicker({
               design={design}
               width={tileWidth - (TILE_PADDING + TILE_BORDER) * 2}
               weekStartsOn={weekStartsOn}
+              isPrinted={index < printed}
             />
             <View className="flex-row items-center justify-between gap-2 px-0.5">
               <Text

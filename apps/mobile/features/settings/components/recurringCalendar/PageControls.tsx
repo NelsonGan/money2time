@@ -16,6 +16,8 @@ export interface PageLinks {
   canGoBack: boolean;
   canGoOn: boolean;
   onTurnTo: (offset: number) => void;
+  /** A finger is down on the way there. */
+  onReachFor: (offset: number) => void;
 }
 
 function PageArrow({
@@ -24,6 +26,7 @@ function PageArrow({
   disabled,
   color,
   size,
+  onPressIn,
   onPress,
 }: {
   icon: typeof ChevronLeft;
@@ -31,10 +34,12 @@ function PageArrow({
   disabled: boolean;
   color: string;
   size: number;
+  onPressIn: () => void;
   onPress: () => void;
 }) {
   return (
     <Pressable
+      onPressIn={onPressIn}
       onPress={onPress}
       disabled={disabled}
       hitSlop={6}
@@ -67,11 +72,12 @@ export function PageControls({
   today: { ink: string; background: string };
   size?: number;
 }) {
-  const { offset, previousLabel, nextLabel, canGoBack, canGoOn, onTurnTo } = links;
+  const { offset, previousLabel, nextLabel, canGoBack, canGoOn, onTurnTo, onReachFor } = links;
   return (
     <View className="flex-row items-center gap-1">
       {offset !== 0 ? (
         <Pressable
+          onPressIn={() => onReachFor(0)}
           onPress={() => onTurnTo(0)}
           hitSlop={6}
           accessibilityRole="button"
@@ -93,6 +99,7 @@ export function PageControls({
         disabled={!canGoBack}
         color={color}
         size={size}
+        onPressIn={() => onReachFor(offset - 1)}
         onPress={() => onTurnTo(offset - 1)}
       />
       <PageArrow
@@ -101,6 +108,7 @@ export function PageControls({
         disabled={!canGoOn}
         color={color}
         size={size}
+        onPressIn={() => onReachFor(offset + 1)}
         onPress={() => onTurnTo(offset + 1)}
       />
     </View>
