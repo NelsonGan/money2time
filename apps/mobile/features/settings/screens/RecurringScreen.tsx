@@ -36,6 +36,7 @@ import {
 import type { PageLinks } from '~/features/settings/components/recurringCalendar/PageControls';
 import { RecurringHeadline } from '~/features/settings/components/RecurringHeadline';
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
+import { formatCadence } from '~/features/settings/lib/recurringCadence';
 import {
   buildRecurringMonth,
   collectRecurringRuns,
@@ -73,7 +74,6 @@ import {
   formatAmount,
 } from '~/utils/formatters';
 import {
-  recurrenceFrequencyOf,
   recurringAmountPerMonth,
   recurringExpenseDueBetween,
   recurringMonthlyExpenseTotal,
@@ -95,25 +95,6 @@ const ROWS_CHANGE_MS = 700;
 /** A date this close needs no year, even across New Year. */
 const YEARLESS_DAYS = 300;
 const ROW_SHUFFLE = LinearTransition.springify().mass(0.9).stiffness(210).damping(24);
-
-const EVERY_KEY_BY_PATTERN: Record<RecurringTransactionRule['recurrencePattern'], string> = {
-  daily: 'recurring.every_days',
-  weekly: 'recurring.every_weeks',
-  monthly: 'recurring.every_months',
-  yearly: 'recurring.every_years',
-};
-
-function formatCadence(
-  pattern: RecurringTransactionRule['recurrencePattern'],
-  interval: number,
-): string {
-  // Every 3 or 6 months reads as "Quarterly" / "Semi-annually", including
-  // schedules created through a different frequency and interval.
-  const cadence = recurrenceFrequencyOf(pattern, interval);
-  // interval 1 reads as a plain adjective ("Monthly"); >1 as "Every N months".
-  if (cadence.interval <= 1) return I18n.t(`transactions.editor.${cadence.frequency}`);
-  return I18n.t(EVERY_KEY_BY_PATTERN[pattern], { count: interval });
-}
 
 function daysBetweenDayKeys(from: string, to: string): number {
   return Math.round(

@@ -147,7 +147,6 @@ import {
 import { ItemEditorScreen, ItemsScreen } from '~/features/items/screens';
 import { LedgerProGuard } from '~/features/ledgers/components/LedgerProGuard';
 import { LoanPayoffOverlay } from '~/features/loans/components';
-import { ownTransferRuleReporting, transferRuleReporting } from '~/features/loans/lib/loanMath';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import type { FeatureAnnouncement } from '~/features/news/featureAnnouncements';
 import { OnboardingFlow } from '~/features/onboarding/screens';
@@ -174,6 +173,17 @@ import {
 } from '~/features/settings/lib/categoryIconPickerBridge';
 import { LIFETIME_SALE_OTHER_PLANS_SOURCE } from '~/features/settings/lib/lifetimeSale';
 import {
+  newRecurringRuleBridge,
+  recurringTemplateBridge,
+} from '~/features/settings/lib/recurringRuleBridge';
+import {
+  type AccountOf,
+  type RecurringDetails,
+  recurringDetailsOf,
+  recurringRuleInputOf,
+  recurringTemplateOf,
+} from '~/features/settings/lib/recurringRuleDraft';
+import {
   consumePendingSubscriptionLogoPicker,
   setPendingSubscriptionLogoPicker,
 } from '~/features/settings/lib/subscriptionLogoPickerBridge';
@@ -192,8 +202,10 @@ import {
   ProPaywallScreen,
   QuickEntrySettingsScreen,
   ReceiptsScreen,
+  RecurringRuleScreen,
   RecurringScreen,
   RecurringSettingsScreen,
+  RecurringTemplateScreen,
   SettingsStack,
   ShareAndEarnScreen,
   WageEditorScreen,
@@ -207,7 +219,6 @@ import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
 import { TaxLineScreen } from '~/features/taxRelief/screens/TaxLineScreen';
 import { TaxProfileSetupScreen } from '~/features/taxRelief/screens/TaxProfileSetupScreen';
 import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
-import { TransactionEditorScreen } from '~/features/transactions/components';
 import { QuickAddWarmup } from '~/features/transactions/components/QuickAddWarmup';
 import { ReceiptCameraSheet } from '~/features/transactions/components/ReceiptCameraSheet';
 import {
@@ -222,11 +233,6 @@ import {
 import { buildAutoLogCatalog } from '~/features/transactions/lib/autoLogCatalog';
 import { pickDefaultAccountId } from '~/features/transactions/lib/entryDefaults';
 import { setReceiptSplitLaunch } from '~/features/transactions/lib/receiptSplitBridge';
-import {
-  NO_RECURRING_RULE_FEE,
-  recurringRuleFeeDraft,
-  recurringRuleFeeFieldsOnSave,
-} from '~/features/transactions/lib/transferFee';
 import {
   AddTransactionScreen,
   EditTransactionScreen,
@@ -331,7 +337,6 @@ import type {
 import { foldSpan, readableColumn } from '~/utils/adaptiveLayout';
 import { convert } from '~/utils/currency';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
-import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { runAfterInteractions } from '~/utils/interactions';
 import { perfInteraction, perfMark, perfSpan, perfStartupDone } from '~/utils/perfTrace';
 import { markSplashHidden, whenSplashHidden } from '~/utils/splashState';
@@ -1012,7 +1017,7 @@ function MainShellScreen({
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
-        navigation.navigate('RecurringEditor', { ruleId });
+        navigation.navigate('RecurringRule', { ruleId });
       } else {
         navigation.navigate('RecurringEditor');
       }
@@ -3055,7 +3060,7 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
       onBack={() => navigation.goBack()}
       onOpenEditor={(ruleId) => {
         if (ruleId) {
-          navigation.navigate('RecurringEditor', { ruleId });
+          navigation.navigate('RecurringRule', { ruleId });
           return;
         }
         navigation.navigate('RecurringEditor');
@@ -3292,7 +3297,22 @@ function InsightsDrilldownRouteScreen({
   );
 }
 
-function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'RecurringEditor'>) {
+/** The transaction a recurring rule writes: a new rule's first page, or a saved rule's. */
+function RecurringEditorRouteScreen({ navigation }: RootStackRouteProps<'RecurringEditor'>) {
+  const [session] = useState(recurringTemplateBridge.consume);
+  const close = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+  return (
+    <RecurringTemplateScreen
+      session={session}
+      onClose={close}
+      onNext={() => navigation.navigate('RecurringRule')}
+    />
+  );
+}
+
+function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'RecurringRule'>) {
   const {
     accounts,
     recurringRules,
@@ -3302,176 +3322,101 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
     rateTable,
   } = useApp();
   const ruleId = route.params?.ruleId ?? null;
-  const editingRule = useMemo(
-    () => (ruleId ? (recurringRules.find((rule) => rule.id === ruleId) ?? null) : null),
+  const rule = useMemo(
+    () => (ruleId ? (recurringRules.find((item) => item.id === ruleId) ?? null) : null),
     [recurringRules, ruleId],
   );
-  // The rule's fee as the editor opens it, in the paying account's currency,
-  // which the fee sheet edits.
-  const openedFee = useMemo(
-    () =>
-      editingRule
-        ? recurringRuleFeeDraft(editingRule, (amount, feeCurrency, accountId) => {
-            const accountCurrency = accounts.find((account) => account.id === accountId)?.currency;
-            return accountCurrency && accountCurrency !== feeCurrency
-              ? convert(amount, feeCurrency, accountCurrency, rateTable).value
-              : amount;
-          })
-        : null,
-    [accounts, editingRule, rateTable],
+  const [session] = useState(() => (ruleId ? null : newRecurringRuleBridge.consume()));
+  const accountOf: AccountOf = (id) => accounts.find((account) => account.id === id);
+  const convertAmount = (amount: number, from: string, to: string) =>
+    convert(amount, from, to, rateTable).value;
+
+  const [opened] = useState(() => (rule ? recurringDetailsOf(rule) : null));
+  const [details, setDetails] = useState(() => session?.details ?? opened);
+  const [template, setTemplate] = useState(
+    () => session?.template ?? (rule ? recurringTemplateOf(rule, accountOf, convertAmount) : null),
   );
 
+  // The rule was deleted, here or on another phone, or a cold state restore
+  // left a new one without its transaction.
+  const isGone = ruleId ? rule === null : session === null;
   useEffect(() => {
-    if (!ruleId || editingRule) return;
-    if (navigation.canGoBack()) navigation.goBack();
-  }, [editingRule, navigation, ruleId]);
+    if (isGone && navigation.canGoBack()) navigation.goBack();
+  }, [isGone, navigation]);
+  if (isGone || !details || !template) return <View className="flex-1 bg-background" />;
 
-  if (ruleId && !editingRule) {
-    return <View className="flex-1 bg-background" />;
-  }
+  const changeDetails = (change: Partial<RecurringDetails>) => {
+    const next = { ...details, ...change };
+    setDetails(next);
+    session?.onDetailsChange(next);
+  };
 
-  // The effect above closes the editor once the rule is gone.
-  const confirmDelete = (rule: RecurringTransactionRule) => {
+  const editTransaction = () => {
+    // A new rule's transaction is the page underneath.
+    if (!rule) {
+      navigation.goBack();
+      return;
+    }
+    recurringTemplateBridge.set({
+      template,
+      nextRunDate: details.nextRunDate,
+      onDone: (next) => {
+        setTemplate(next);
+        changeDetails({ nextRunDate: next.transaction.date });
+      },
+    });
+    navigation.navigate('RecurringEditor');
+  };
+
+  const save = (fallbackName: string) => {
+    const input = recurringRuleInputOf({
+      template,
+      details,
+      fallbackName,
+      rule,
+      accountOf,
+      convertAmount,
+    });
+    void triggerHaptic('success');
+    // A new rule closes both its pages.
+    navigation.pop(rule ? 1 : 2);
+    runAfterInteractions(() => {
+      if (rule) updateRecurringRule(rule.id, input);
+      else createRecurringRule(input);
+    });
+  };
+
+  // The effect above closes the page once the rule is gone.
+  const confirmDelete = (item: RecurringTransactionRule) => {
     void triggerHaptic('warning');
     Alert.alert(
       I18n.t('recurring.delete_rule'),
-      I18n.t('recurring.delete_confirm', { name: rule.name }),
+      I18n.t('recurring.delete_confirm', { name: item.name }),
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
           text: I18n.t('common.delete'),
           style: 'destructive',
-          onPress: () => deleteRecurringRule(rule.id),
+          onPress: () => deleteRecurringRule(item.id),
         },
       ],
     );
   };
 
   return (
-    <TransactionEditorScreen
-      mode={editingRule ? 'edit' : 'create'}
-      onClose={() => {
-        if (navigation.canGoBack()) navigation.goBack();
+    <RecurringRuleScreen
+      template={template}
+      details={details}
+      onDetailsChange={changeDetails}
+      opened={opened}
+      onClose={() => navigation.goBack()}
+      onEditTransaction={editTransaction}
+      onOpenLogoPicker={(logoSession) => {
+        setPendingSubscriptionLogoPicker(logoSession);
+        navigation.navigate('SubscriptionLogoPicker');
       }}
-      onSubmit={() => {}}
-      onDelete={editingRule ? () => confirmDelete(editingRule) : undefined}
-      deleteLabel={I18n.t('recurring.delete_rule')}
-      titleOverride={editingRule ? I18n.t('recurring.edit_rule') : I18n.t('recurring.new_rule')}
-      subtitleOverride={editingRule ? undefined : I18n.t('recurring.same_flow')}
-      submitLabelOverride={I18n.t('recurring.save_rule')}
-      restrictTypeOptions={['expense', 'income', 'transfer']}
-      initialTransferFee={openedFee}
-      recurringOptions={{
-        initialName: editingRule?.name,
-        initialPattern: editingRule?.recurrencePattern,
-        initialInterval: editingRule?.recurrenceInterval,
-        initialEndDate: editingRule?.endDate,
-        initialIsActive: editingRule?.isActive,
-        initialLogoId: editingRule?.logoId ?? null,
-        onOpenLogoPicker: (session) => {
-          setPendingSubscriptionLogoPicker(session);
-          navigation.navigate('SubscriptionLogoPicker');
-        },
-        onSubmitRecurring: ({ transaction, recurring, transferFee }) => {
-          const recurringTxType =
-            transaction.type === 'transfer'
-              ? 'transfer'
-              : transaction.type === 'income'
-                ? 'income'
-                : 'expense';
-          const basePayload = {
-            name: recurring.name,
-            type: recurringTxType,
-            amount: transaction.amount,
-            // Store the actual currency code (matching normal transactions),
-            // not the display symbol — runDueTransactions relies on this for
-            // FX conversion and cross-currency detection when the rule fires.
-            currency: transaction.currency,
-            note: transaction.note ?? null,
-            recurrencePattern: recurring.pattern,
-            recurrenceInterval: recurring.interval,
-            nextRunDate: transaction.date,
-            endDate: recurring.endDate,
-            isActive: recurring.isActive,
-            logoId: recurring.logoId,
-          } as const;
-          const effectiveAccountId = transaction.accountId ?? null;
-          // A rule paying into a loan inherits the loan's reporting setting.
-          // Every other transfer rule follows the choice in the editor.
-          const repaymentReporting = transferRuleReporting(
-            transaction.type === 'transfer' && transaction.toAccountId
-              ? accounts.find((account) => account.id === transaction.toAccountId)
-              : null,
-            transaction,
-          );
-          const payload =
-            transaction.type === 'transfer'
-              ? {
-                  ...basePayload,
-                  fromAccountId: transaction.fromAccountId ?? null,
-                  toAccountId: transaction.toAccountId ?? null,
-                  accountId: null,
-                  categoryId: repaymentReporting.categoryId,
-                  countsAsExpense: repaymentReporting.countsAsExpense,
-                  countsAsIncome: repaymentReporting.countsAsIncome ?? false,
-                  // Written beside every run, in the paying account's currency;
-                  // a fee left as it opened keeps what the rule stores.
-                  ...recurringRuleFeeFieldsOnSave({
-                    draft: transferFee,
-                    opened: openedFee,
-                    rule: editingRule,
-                    transfer: {
-                      fromAccountId: transaction.fromAccountId ?? null,
-                      toAccountId: transaction.toAccountId ?? null,
-                    },
-                    currencyOf: (accountId) =>
-                      accounts.find((account) => account.id === accountId)?.currency,
-                  }),
-                }
-              : {
-                  ...basePayload,
-                  accountId: effectiveAccountId,
-                  categoryId: transaction.categoryId ?? null,
-                  fromAccountId: null,
-                  toAccountId: null,
-                  // No longer a transfer, so there is nothing to stamp.
-                  countsAsExpense: false,
-                  countsAsIncome: false,
-                  ...NO_RECURRING_RULE_FEE,
-                };
-
-          if (editingRule) {
-            updateRecurringRule(editingRule.id, payload);
-          } else {
-            createRecurringRule(payload);
-          }
-        },
-      }}
-      initialValues={
-        editingRule
-          ? {
-              type: editingRule.type,
-              amount: String(editingRule.amount),
-              // Without this the editor falls back to the account currency, so
-              // reopening a rule entered in another currency and saving would
-              // silently redenominate it.
-              currency: editingRule.currency,
-              date: dayKeyFromIsoLocal(editingRule.nextRunDate),
-              accountId: editingRule.accountId,
-              fromAccountId: editingRule.fromAccountId,
-              toAccountId: editingRule.toAccountId,
-              // A transfer rule opens with its own reporting choice,
-              // none when its flag and category are a loan's.
-              ...(editingRule.type === 'transfer'
-                ? ownTransferRuleReporting(
-                    editingRule,
-                    accounts.find((account) => account.id === editingRule.toAccountId),
-                  )
-                : { categoryId: editingRule.categoryId }),
-              note: editingRule.note ?? '',
-            }
-          : undefined
-      }
+      onSave={save}
+      onDelete={rule ? () => confirmDelete(rule) : undefined}
     />
   );
 }
@@ -3946,6 +3891,7 @@ function AppContent() {
             />
             <RootStack.Screen name="InsightsDrilldown" component={InsightsDrilldownRouteScreen} />
             <RootStack.Screen name="RecurringEditor" component={RecurringEditorRouteScreen} />
+            <RootStack.Screen name="RecurringRule" component={RecurringRuleRouteScreen} />
             <RootStack.Screen name="TaxProfileSetup" component={TaxProfileSetupRouteScreen} />
             <RootStack.Screen name="TaxLine" component={TaxLineRouteScreen} />
             <RootStack.Screen name="TaxGroup" component={TaxGroupRouteScreen} />
