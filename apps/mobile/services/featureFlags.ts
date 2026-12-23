@@ -15,27 +15,23 @@
  * session (needed for experiment exposure), which counts against the event
  * budget; pass `{ sendEvent: false }` for reads that are not experiments.
  * Archive a flag in PostHog as soon as its rollout is complete.
+ *
+ * No flag is read today; the module stays for the next rollout.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
 
 import { getPostHog } from './posthog';
 
 /** Flag keys as configured in PostHog. */
-export const FEATURE_FLAGS = {
-  /** Who gets the Lifetime sale: `sale` or `control` (README › Lifetime sale). */
-  lifetimeSale: 'lifetime_sale',
-} as const satisfies Record<string, string>;
+export const FEATURE_FLAGS = {} as const satisfies Record<string, string>;
 
 export type FeatureFlagValue = boolean | string | undefined;
 
 export interface FeatureFlagReadOptions {
   /** Send `$feature_flag_called` (experiment exposure). Defaults to true. */
   sendEvent?: boolean;
-  /** `useFeatureFlag` only: false neither reads nor fetches flags. Defaults to true. */
-  enabled?: boolean;
 }
 
 /** The flag's current value; `undefined` while unknown. */
@@ -65,7 +61,7 @@ function subscribe(onChange: () => void): () => void {
 // Bump the version when a flag is added: phones then reload once at the next
 // launch, instead of reading the new key from flags cached before it existed
 // (which the SDK answers with `false`) for up to a day.
-const FLAGS_LOADED_AT_KEY = '@m2t/feature_flags_loaded_at/v3';
+const FLAGS_LOADED_AT_KEY = '@m2t/feature_flags_loaded_at/v2';
 const FLAGS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /** The reload running now, so screens reading flags together share it. */
 let flagsRefresh: Promise<void> | null = null;
@@ -106,21 +102,11 @@ export function refreshFeatureFlagsIfStale(): Promise<void> {
  * reports exposure once the value is known (unless `sendEvent` is false).
  */
 export function useFeatureFlag(key: string, options?: FeatureFlagReadOptions): FeatureFlagValue {
-  const enabled = options?.enabled ?? true;
-  const value = useSyncExternalStore(subscribe, () =>
-    enabled ? getFeatureFlag(key, { sendEvent: false }) : undefined,
-  );
+  const value = useSyncExternalStore(subscribe, () => getFeatureFlag(key, { sendEvent: false }));
   const sendEvent = options?.sendEvent ?? true;
   useEffect(() => {
-    if (!enabled) return undefined;
     void refreshFeatureFlagsIfStale();
-    // A reader can stay mounted for days: coming back to the app picks up a
-    // change, and retries a load that failed offline.
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refreshFeatureFlagsIfStale();
-    });
-    return () => subscription.remove();
-  }, [enabled]);
+  }, []);
   useEffect(() => {
     if (value !== undefined && sendEvent) getFeatureFlag(key, { sendEvent: true });
   }, [key, sendEvent, value]);

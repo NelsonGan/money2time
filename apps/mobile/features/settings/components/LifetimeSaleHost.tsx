@@ -30,11 +30,10 @@ const PROMPT_DELAY_MS = 900;
 export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
-  const { eligible, active, availability } = useLifetimeSale({ reportExposure: true });
-  // Both groups of the test load the price, so both are counted by the same rule.
+  const { eligible, availability } = useLifetimeSale();
   const ready = allowed && eligible;
   const readyRef = useRef(ready);
-  readyRef.current = ready && active;
+  readyRef.current = ready;
   const runningRef = useRef(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -51,8 +50,7 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
 
   useEffect(() => {
     if (!ready) return undefined;
-    const prompts = active && hasPendingLifetimeSalePrompt();
-    if (availability === 'available' && !prompts) return undefined;
+    if (availability === 'available' && !hasPendingLifetimeSalePrompt()) return undefined;
     const canOpen = () => readyRef.current && isScreenFreeForAppLevelPrompt();
     const timer = setTimeout(() => {
       if (runningRef.current) return;
@@ -81,7 +79,7 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
     // `availability` is read, not watched: a failed load waits for the next
     // foreground or entry instead of looping.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, active, attempt, appUserId]);
+  }, [ready, attempt, appUserId]);
 
   return null;
 }

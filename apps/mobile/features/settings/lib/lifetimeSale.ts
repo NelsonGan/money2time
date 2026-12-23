@@ -31,9 +31,6 @@ export const LIFETIME_SALE = {
   installedBefore: '2026-12-04T00:00:00.000Z',
 } as const;
 
-/** The flag's variant that shows the sale; anything else (`control`, off) hides it. */
-export const LIFETIME_SALE_VARIANT = 'sale';
-
 /** Paywall sources of the sale screen (README › Paywall sources). */
 export const LIFETIME_SALE_PROMPT_SOURCE = 'lifetime_sale';
 export const LIFETIME_SALE_SETTINGS_SOURCE = 'settings_lifetime_sale';
