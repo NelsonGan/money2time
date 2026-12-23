@@ -3185,6 +3185,7 @@ const en = {
     subcurrencies_title: 'Subcurrencies',
     no_foreign_accounts: 'Add a currency to track its exchange rate.',
     manual_badge: 'Manual',
+    use_automatic: 'Use automatic rate',
     add_currency: 'Add currency',
     add: 'Add',
     choose_currency: 'Choose currency',

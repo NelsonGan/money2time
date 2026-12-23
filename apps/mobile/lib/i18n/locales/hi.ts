@@ -172,6 +172,7 @@ const hi = {
     subcurrencies_title: 'उप-मुद्राएँ',
     no_foreign_accounts: 'इसकी विनिमय दर ट्रैक करने के लिए एक मुद्रा जोड़ें।',
     manual_badge: 'मैनुअल',
+    use_automatic: 'स्वचालित दर का उपयोग करें',
     add_currency: 'मुद्रा जोड़ें',
     add: 'जोड़ें',
     choose_currency: 'मुद्रा चुनें',

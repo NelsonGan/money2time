@@ -174,6 +174,7 @@ const sv = {
     subcurrencies_title: 'Undervalutor',
     no_foreign_accounts: 'Lägg till en valuta för att följa dess växelkurs.',
     manual_badge: 'Manuell',
+    use_automatic: 'Använd automatisk kurs',
     add_currency: 'Lägg till valuta',
     add: 'Lägg till',
     choose_currency: 'Välj valuta',

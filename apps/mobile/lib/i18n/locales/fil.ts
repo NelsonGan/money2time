@@ -173,6 +173,7 @@ const fil = {
     subcurrencies_title: 'Mga sub-currency',
     no_foreign_accounts: 'Magdagdag ng currency para subaybayan ang exchange rate nito.',
     manual_badge: 'Manual',
+    use_automatic: 'Gamitin ang awtomatikong rate',
     add_currency: 'Magdagdag ng currency',
     add: 'Idagdag',
     choose_currency: 'Pumili ng currency',

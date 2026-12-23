@@ -174,6 +174,7 @@ const fr = {
     subcurrencies_title: 'Sous-devises',
     no_foreign_accounts: 'Ajoutez une devise pour suivre son taux de change.',
     manual_badge: 'Manuel',
+    use_automatic: 'Utiliser le taux automatique',
     add_currency: 'Ajouter une devise',
     add: 'Ajouter',
     choose_currency: 'Choisir une devise',

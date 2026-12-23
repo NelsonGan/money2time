@@ -1828,7 +1828,13 @@ export class SyncEngine {
         // A row that moved to another channel (its ledger was shared) stays,
         // and so does one that never syncs (`isSyncedRow`).
         if (tableExists(item.table) && this.removableHere(item.table, item.id)) {
-          applied += db.runSync(`DELETE FROM "${item.table}" WHERE id = ?`, [item.id]).changes;
+          // A typed rate returned to automatic elsewhere: keep the number until
+          // this phone's next download, as amounts without a rate count 1:1.
+          const removeSql =
+            item.table === 'exchange_rates'
+              ? `UPDATE exchange_rates SET source = 'api' WHERE id = ?`
+              : `DELETE FROM "${item.table}" WHERE id = ?`;
+          applied += db.runSync(removeSql, [item.id]).changes;
         }
         recordRev(item.table, item.id, null, this.channel);
       }

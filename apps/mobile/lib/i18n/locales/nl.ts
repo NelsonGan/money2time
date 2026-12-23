@@ -174,6 +174,7 @@ const nl = {
     subcurrencies_title: "Subvaluta's",
     no_foreign_accounts: 'Voeg een valuta toe om de koers te volgen.',
     manual_badge: 'Handmatig',
+    use_automatic: 'Automatische koers gebruiken',
     add_currency: 'Valuta toevoegen',
     add: 'Toevoegen',
     choose_currency: 'Valuta kiezen',

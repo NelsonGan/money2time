@@ -173,6 +173,7 @@ const uk = {
     subcurrencies_title: 'Додаткові валюти',
     no_foreign_accounts: 'Додайте валюту, щоб відстежувати її курс.',
     manual_badge: 'Вручну',
+    use_automatic: 'Використовувати автоматичний курс',
     add_currency: 'Додати валюту',
     add: 'Додати',
     choose_currency: 'Вибрати валюту',

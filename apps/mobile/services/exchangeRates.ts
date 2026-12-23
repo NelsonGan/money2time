@@ -166,7 +166,11 @@ export function deriveRatesForBase(base: string, pivot: FoldedRates): FoldedRate
 // (manual "Update rates") starts its own run after the in-flight one resolves.
 let runningPromise: Promise<RateRefreshResult> | null = null;
 
-export async function runRateRefreshIfDue(opts?: { force?: boolean }): Promise<RateRefreshResult> {
+export async function runRateRefreshIfDue(opts?: {
+  force?: boolean;
+  /** A currency whose manual rate the fetched one replaces. */
+  replaceManual?: string;
+}): Promise<RateRefreshResult> {
   if (runningPromise) {
     const existing = await runningPromise;
     if (!opts?.force) return existing;
@@ -207,7 +211,7 @@ export async function runRateRefreshIfDue(opts?: { force?: boolean }): Promise<R
       if (!asOfDate) {
         throw new Error(`Frankfurter returned no ${PIVOT_CURRENCY} rate for ${base}`);
       }
-      exchangeRatesRepository.upsertApiRates(base, rates);
+      exchangeRatesRepository.upsertApiRates(base, rates, opts?.replaceManual);
       settingsRepository.updateSettings({ lastRateFetchAt: nowIso(), lastRateFetchError: null });
       return { ok: true, asOfDate, error: null };
     } catch (e) {
@@ -225,6 +229,6 @@ export async function runRateRefreshIfDue(opts?: { force?: boolean }): Promise<R
   }
 }
 
-export function refreshRatesNow(): Promise<RateRefreshResult> {
-  return runRateRefreshIfDue({ force: true });
+export function refreshRatesNow(replaceManual?: string): Promise<RateRefreshResult> {
+  return runRateRefreshIfDue({ force: true, replaceManual });
 }
