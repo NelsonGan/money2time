@@ -692,6 +692,19 @@ class TransactionsRepository {
   }
 
   /**
+   * A transaction's own fields in any ledger: a payment is one event whichever
+   * ledger was open when it was logged.
+   */
+  getStored(id: string): Transaction | null {
+    const row = getDb()
+      .select()
+      .from(transactionsTable)
+      .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
+      .get();
+    return row ? toTransaction(row) : null;
+  }
+
+  /**
    * Loads many transactions (with relations + splits) in a fixed number of
    * queries via batched IN lookups, instead of N per-id round trips. Order is
    * not preserved — callers that need ordering should sort the result.

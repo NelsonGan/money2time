@@ -5345,7 +5345,7 @@ const ms = {
     ai_get_unlimited: 'Dapatkan tanpa had dengan Pro',
     ai_skip_duplicates: 'Langkau pendua',
     ai_skip_duplicates_info:
-      'Sesetengah bank menghantar dua pemberitahuan untuk satu pembayaran, atau menghantar yang sama sekali lagi. Apabila ini dihidupkan, pembayaran direkodkan sekali dan pemberitahuan tambahan diabaikan; anda boleh membuat asal. Matikan jika anda kerap membayar jumlah yang sama di tempat yang sama dalam beberapa minit.',
+      'Sesetengah bank menghantar dua pemberitahuan untuk satu pembayaran, atau menghantar yang sama sekali lagi. Pembayaran kad yang direkodkan oleh Log Card Payment juga dipadankan dengan pemberitahuan banknya, walaupun dalam akaun lain. Apabila ini dihidupkan, pembayaran direkodkan sekali dan pemberitahuan tambahan diabaikan; anda boleh membuat asal. Matikan jika anda kerap membayar jumlah yang sama di tempat yang sama dalam beberapa minit.',
     ai_pair_transfers_info:
       'Apabila satu aplikasi menyatakan wang keluar daripada salah satu akaun anda dan aplikasi lain menyatakan jumlah yang sama masuk ke akaun lain beberapa minit kemudian, kedua-duanya direkodkan sebagai satu pindahan antara dua akaun itu; anda boleh membuat asal. Matikan jika anda kerap membayar dan menerima jumlah yang sama dalam selang beberapa minit.',
     ai_transfer: 'Pindahan',

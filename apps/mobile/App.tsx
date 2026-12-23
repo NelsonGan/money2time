@@ -300,7 +300,9 @@ import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigatio
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
+import { readNotificationScanHistory } from '~/services/notificationScanHistory';
 import { startOtaUpdates } from '~/services/otaUpdates';
+import { requestPaymentAlertDrain } from '~/services/paymentAlertsBridge';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenPaywallRequest } from '~/services/paywallNavigation';
 import { initPostHog } from '~/services/posthog';
@@ -1819,7 +1821,15 @@ const PRO_STATUS_WAIT_MS = 10_000;
  * transactions. See plugins/withMoney2TimeAutoLog.js for the Swift side.
  */
 function AutoLogSync() {
-  const { accounts, categories, settings, quickEntryPrefs, createTransaction } = useApp();
+  const {
+    accounts,
+    categories,
+    settings,
+    quickEntryPrefs,
+    paymentAlertPrefs,
+    createTransaction,
+    updateTransaction,
+  } = useApp();
   const inSharedLedger = useOpenLedgerSharedAndActive();
   // `isPro` is a `false` placeholder until RevenueCat answers, and the drain
   // runs on mount, before it does. Acting on the placeholder rejected every
@@ -1862,7 +1872,9 @@ function AutoLogSync() {
     categories,
     settings,
     quickEntryPrefs,
+    paymentAlertPrefs,
     createTransaction,
+    updateTransaction,
     isPro,
     isStatusKnown,
   });
@@ -1871,7 +1883,9 @@ function AutoLogSync() {
     categories,
     settings,
     quickEntryPrefs,
+    paymentAlertPrefs,
     createTransaction,
+    updateTransaction,
     isPro,
     isStatusKnown,
   };
@@ -1984,13 +1998,22 @@ function AutoLogSync() {
         }
 
         // A bank alert for the same purchase may have been logged already.
-        const tapCheck = checkApplePayTap(entry, input);
+        const history = await readNotificationScanHistory(current.settings.appUserId);
+        const tapCheck = checkApplePayTap(entry, input, {
+          skipDuplicates: current.paymentAlertPrefs.aiReview.skipDuplicates,
+          accounts: current.accounts,
+          history,
+        });
         if (tapCheck.action === 'skip') {
           recordApplePayTap(entry, input, {
             status: 'duplicate',
             transactionId: tapCheck.transactionId,
             duplicateOf: tapCheck.twinCaptureId,
+            loggedAccountId: tapCheck.loggedAccountId,
           });
+          if (tapCheck.edit && tapCheck.transactionId) {
+            current.updateTransaction(tapCheck.transactionId, tapCheck.edit);
+          }
           consumed.push(entry.id);
           continue;
         }
@@ -2004,7 +2027,6 @@ function AutoLogSync() {
               recordApplePayTap(entry, input, {
                 status: 'logged',
                 transactionId,
-                supersedesCaptureId: tapCheck.supersedesCaptureId,
               }),
           });
           consumed.push(entry.id);
@@ -2019,7 +2041,11 @@ function AutoLogSync() {
 
       // Clear only what we actually consumed, so a create that threw is retried
       // rather than silently lost.
-      if (consumed.length > 0) await clearAutoLogPending(consumed);
+      if (consumed.length > 0) {
+        await clearAutoLogPending(consumed);
+        // A notification for one of these taps may be waiting in To review.
+        requestPaymentAlertDrain();
+      }
     } catch (error) {
       // The native side rejects when the App Group is unreachable (e.g. a build
       // whose entitlement is missing). Swallow it here so a foreground does not

@@ -5280,7 +5280,7 @@ const vi = {
     ai_get_unlimited: 'Dùng không giới hạn với Pro',
     ai_skip_duplicates: 'Bỏ qua trùng lặp',
     ai_skip_duplicates_info:
-      'Một số ngân hàng gửi hai thông báo cho một khoản thanh toán, hoặc gửi lại cùng một thông báo. Khi bật, khoản thanh toán chỉ được ghi một lần và thông báo thừa bị bỏ qua; bạn có thể hoàn tác. Hãy tắt nếu bạn thường trả cùng số tiền ở cùng một nơi cách nhau vài phút.',
+      'Một số ngân hàng gửi hai thông báo cho một khoản thanh toán, hoặc gửi lại cùng một thông báo. Khoản thanh toán thẻ do Log Card Payment ghi cũng được đối chiếu với thông báo của ngân hàng, kể cả khi khác tài khoản. Khi bật, khoản thanh toán chỉ được ghi một lần và thông báo thừa bị bỏ qua; bạn có thể hoàn tác. Hãy tắt nếu bạn thường trả cùng số tiền ở cùng một nơi cách nhau vài phút.',
     ai_pair_transfers_info:
       'Khi một ứng dụng báo tiền đã rời một tài khoản của bạn và vài phút sau một ứng dụng khác báo cùng số tiền đó đã vào một tài khoản khác, cả hai được ghi thành một khoản chuyển giữa hai tài khoản đó; bạn có thể hoàn tác. Hãy tắt nếu bạn thường trả và nhận cùng số tiền cách nhau vài phút.',
     ai_transfer: 'Chuyển khoản',

@@ -5344,7 +5344,7 @@ const es = {
     ai_get_unlimited: 'Consigue revisiones ilimitadas con Pro',
     ai_skip_duplicates: 'Omitir duplicados',
     ai_skip_duplicates_info:
-      'Algunos bancos envían dos notificaciones por un mismo pago o vuelven a enviar la misma. Con esto activado, el pago se registra una vez y la notificación extra se ignora; puedes deshacerlo. Desactívalo si sueles pagar el mismo importe en el mismo sitio con pocos minutos de diferencia.',
+      'Algunos bancos envían dos notificaciones por un mismo pago o vuelven a enviar la misma. Un pago con tarjeta registrado con Log Card Payment también se empareja con la notificación del banco, aunque sea en otra cuenta. Con esto activado, el pago se registra una vez y la notificación extra se ignora; puedes deshacerlo. Desactívalo si sueles pagar el mismo importe en el mismo sitio con pocos minutos de diferencia.',
     ai_pair_transfers_info:
       'Si una app indica que salió dinero de una de tus cuentas y otra app indica minutos después que el mismo importe llegó a otra, ambas se registran como una sola transferencia entre las dos; puedes deshacerlo. Desactívalo si sueles pagar y recibir el mismo importe con minutos de diferencia.',
     ai_transfer: 'Transferencia',

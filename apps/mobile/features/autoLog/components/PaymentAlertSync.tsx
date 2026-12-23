@@ -6,7 +6,10 @@ import { useIsPro, usePro } from '~/context/ProContext';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
-import { storedTransactionEditor } from '~/services/notificationReview';
+import {
+  settleNotificationsOfCardTaps,
+  storedTransactionEditor,
+} from '~/services/notificationReview';
 import { getNotificationScanHistoryGeneration } from '~/services/notificationScanHistory';
 import {
   emitTestAlertResult,
@@ -190,6 +193,16 @@ export function PaymentAlertSync() {
     } finally {
       drainingRef.current = false;
     }
+    // Before auto-review, so a payment a card tap logged costs no AI check.
+    const appUserId = stateRef.current.settings.appUserId;
+    await settleNotificationsOfCardTaps({
+      appUserId,
+      generation: getNotificationScanHistoryGeneration(appUserId),
+      getCurrent: () => ({
+        appUserId: stateRef.current.settings.appUserId,
+        paymentAlertPrefs: stateRef.current.prefs,
+      }),
+    }).catch((error) => reportError(error, { scope: 'card_tap_notifications' }));
     reviewWithAi();
   }, [reviewWithAi]);
   // Turning auto-review on (or widening it) reviews what is already waiting.
