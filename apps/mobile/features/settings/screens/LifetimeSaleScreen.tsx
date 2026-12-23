@@ -11,8 +11,9 @@ import { Text } from '~/components/ui';
 import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
-import { useThemeColor } from '~/context/ThemeContext';
+import { useResolvedTheme, useThemeColor } from '~/context/ThemeContext';
 import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
@@ -57,6 +58,11 @@ export function LifetimeSaleScreen({
   const { isPro, isStatusKnown, customerState, purchasePackage, restorePurchases } = usePro();
   // The same in light and dark: white text and paper need the deeper accent.
   const accent = getThemePalette(useThemeColor(), 'light').primary;
+  // The iPhone Duo's clock sits in a strip beside the screen, on the app's own
+  // background; everywhere else it is on the sale's colour.
+  const { navPlacement, wideTabs } = useDeviceLayout();
+  const clockBesideScreen = navPlacement === 'side' && !wideTabs;
+  const isDark = useResolvedTheme() === 'dark';
   const insets = useSafeAreaInsets();
   const [offer, setOffer] = useState<LifetimeSaleOffer | null>(null);
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
@@ -201,7 +207,7 @@ export function LifetimeSaleScreen({
 
   return (
     <LinearGradient colors={ground} style={{ flex: 1, paddingTop: insets.top }}>
-      <StatusBar style="light" />
+      <StatusBar style={clockBesideScreen && !isDark ? 'dark' : 'light'} />
       <View className="flex-row justify-end px-5 pt-3">
         <Pressable
           onPress={onClose}

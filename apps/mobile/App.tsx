@@ -426,9 +426,10 @@ const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
 ]);
 /**
  * Root routes with a wide layout of their own, given the whole window on iPad
- * instead of the readable column, and the fold frame on the open Duo.
+ * instead of the readable column, and the fold frame on the open Duo. The sale
+ * keeps its content in a column itself, on a colour that fills the window.
  */
-const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail']);
+const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail', 'LifetimeSale']);
 
 function MountedTab({
   name,
