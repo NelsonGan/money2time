@@ -156,6 +156,7 @@ import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewP
 import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
 import { BiometricLockGate } from '~/features/settings/components/BiometricLockGate';
 import { CloudBackupPromptModal } from '~/features/settings/components/CloudBackupPromptModal';
+import { LanguageSheetHost } from '~/features/settings/components/LanguageSheetHost';
 import { LifetimeSaleHost } from '~/features/settings/components/LifetimeSaleHost';
 import { PaywallRepromptHost } from '~/features/settings/components/PaywallRepromptHost';
 import {
@@ -3479,6 +3480,13 @@ function AppContent() {
     syncRootActiveScreen();
   }, [navigationLocaleKey, syncRootActiveScreen]);
 
+  // A new language starts the navigator over. The language is picked in Settings ›
+  // Display, so that is where the app comes back to.
+  const handleLanguageRebuilt = useCallback(() => {
+    requestOpenTab('settings');
+    requestOpenSettingsScreen('DisplaySettings');
+  }, []);
+
   const visibleScreen = introPaywallPending
     ? 'onboarding_paywall'
     : settings.onboardingCompleted
@@ -4015,6 +4023,7 @@ function AppContent() {
           requestOpenSettingsScreen('Notifications');
         }}
       />
+      <LanguageSheetHost appReady={navigationReady} onRebuilt={handleLanguageRebuilt} />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}
         onEnable={handleEnableCloudBackup}

@@ -17,7 +17,7 @@ import {
   WalletCards,
 } from 'lucide-react-native';
 import React, { useMemo } from 'react';
-import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { getNavTabMeta, NAV_TAB_META, NavTabGlyph } from '~/components/navigation/NavChrome';
 import { parseNavTabs } from '~/components/navigation/navTabs';
@@ -28,8 +28,8 @@ import {
   SettingsSelectRow,
   SettingsSwitchRow,
 } from '~/components/ui';
+import { ThemeColorSwatches } from '~/components/ui/theme-color-swatches';
 import { appIconById } from '~/constants/appIcons';
-import { getThemeColorSwatch, THEME_COLOR_OPTIONS } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
@@ -42,10 +42,9 @@ import { IconStylePreview } from '~/features/settings/components/IconStylePrevie
 import { LocationSettingsRows } from '~/features/settings/components/LocationSettingsRows';
 import { TotalsCurrencyRow } from '~/features/settings/components/TotalsCurrencyRow';
 import { useSharedLedgers } from '~/features/sharedLedgers/hooks/useSharedLedgers';
-import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { getLocaleLabel, I18n, orderedLocales, setAppLocale, SUPPORTED_LOCALES } from '~/lib/i18n';
-import { triggerHaptic } from '~/services/haptics';
+import { getLocaleLabel, I18n, SUPPORTED_LOCALES } from '~/lib/i18n';
+import { requestOpenLanguageSheet } from '~/services/languageSheet';
 import type { IconStyle, ThemeMode, WeekStartsOn } from '~/types';
 import { monthCycleDefaultDay, monthCycleOf } from '~/utils/financialMonth';
 
@@ -71,45 +70,11 @@ export function DisplaySettingsScreen({
     ? settings.locale
     : 'en';
 
-  const languageOptions = useMemo(
-    () =>
-      orderedLocales(currentLocaleSelection).map((item) => ({
-        value: item,
-        label: `${getLocaleLabel(item)} (${item})`,
-      })),
-    [currentLocaleSelection],
-  );
   const themeOptions = [
     { value: 'system' as const, label: I18n.t('settings.theme_system'), icon: Smartphone },
     { value: 'light' as const, label: I18n.t('settings.theme_light'), icon: Sun },
     { value: 'dark' as const, label: I18n.t('settings.theme_dark'), icon: Moon },
   ] satisfies { value: ThemeMode; label: string; icon: typeof Sun }[];
-  const handleLanguageChange = (nextLocale: string) => {
-    if (nextLocale === currentLocaleSelection) {
-      return;
-    }
-
-    Alert.alert(
-      I18n.t('settings.language_confirm_title'),
-      I18n.t('settings.language_confirm_message', {
-        language: getLocaleLabel(nextLocale),
-      }),
-      [
-        {
-          text: I18n.t('common.cancel'),
-          style: 'cancel',
-        },
-        {
-          text: I18n.t('settings.language_confirm_action'),
-          onPress: () => {
-            setAppLocale(nextLocale);
-            updateSettings({ locale: nextLocale });
-          },
-        },
-      ],
-    );
-  };
-
   const iconStyleOptions = useMemo(
     () =>
       [
@@ -183,7 +148,6 @@ export function DisplaySettingsScreen({
   // only half of it, and the other half is the twelve months that can each
   // start somewhere else. The row shows the default day, which is the answer
   // to the question the label asks; the months are one tap away.
-  const { contentWidth } = useDeviceLayout();
   const monthCycleValue = String(monthCycleDefaultDay(monthCycleOf(settings)));
   const appIcon = appIconById(settings.appIcon);
 
@@ -198,31 +162,10 @@ export function DisplaySettingsScreen({
           />
         </SettingsRow>
         <SettingsRow icon={Palette} label={I18n.t('settings.theme_color')}>
-          <View
-            className="-mr-1 flex-row flex-wrap"
-            style={{ width: SWATCH_SIZE * (contentWidth < NARROW_WIDTH ? 4 : 8) }}
-          >
-            {THEME_COLOR_OPTIONS.map((value) => {
-              const selected = value === settings.themeColor;
-              const swatch = getThemeColorSwatch(value, resolvedTheme);
-              return (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityLabel={I18n.t(`settings.theme_color_${value}`)}
-                  accessibilityState={{ selected }}
-                  hitSlop={{ top: 8, bottom: 8 }}
-                  onPress={() => {
-                    void triggerHaptic('selection');
-                    updateSettings({ themeColor: value });
-                  }}
-                  style={[styles.swatchRing, selected && { borderColor: swatch }]}
-                >
-                  <View style={[styles.swatch, { backgroundColor: swatch }]} />
-                </Pressable>
-              );
-            })}
-          </View>
+          <ThemeColorSwatches
+            value={settings.themeColor}
+            onChange={(themeColor) => updateSettings({ themeColor })}
+          />
         </SettingsRow>
         <SettingsSelectRow
           icon={Shapes}
@@ -263,12 +206,11 @@ export function DisplaySettingsScreen({
       </SettingsRowGroup>
 
       <SettingsRowGroup title={I18n.t('settings.display_section_region')}>
-        <SettingsSelectRow
+        <SettingsRow
           icon={Globe}
           label={I18n.t('settings.language')}
-          value={currentLocaleSelection}
-          options={languageOptions}
-          onChange={handleLanguageChange}
+          value={getLocaleLabel(currentLocaleSelection)}
+          onPress={requestOpenLanguageSheet}
         />
         <TotalsCurrencyRow />
         <SettingsSelectRow
@@ -344,25 +286,7 @@ export function DisplaySettingsScreen({
   );
 }
 
-const SWATCH_SIZE = 25;
-/** Under this the eight colors take two lines, or their label would be cut. */
-const NARROW_WIDTH = 390;
-
 const styles = StyleSheet.create({
-  swatchRing: {
-    width: SWATCH_SIZE,
-    height: SWATCH_SIZE,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  swatch: {
-    width: 17,
-    height: 17,
-    borderRadius: 999,
-  },
   appIconPreview: {
     height: 26,
     width: 26,

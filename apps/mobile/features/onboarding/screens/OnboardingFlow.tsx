@@ -14,6 +14,7 @@ import {
 } from '~/features/onboarding/lib/starterAccounts';
 import { MAX_STARTER_INVESTMENTS } from '~/features/onboarding/lib/starterInvestments';
 import { wageConfigOf } from '~/features/settings/lib/wageMonths';
+import { useSaveSoon } from '~/hooks/useSaveSoon';
 import { getDeviceRegionCode, I18n, setAppLocale } from '~/lib/i18n';
 import { AnalyticsEvents, setUserProperties, trackEvent } from '~/services/analytics';
 import {
@@ -68,6 +69,17 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   } = useApp();
 
   const [step, setStep] = useState<OnboardingStepId>('welcome');
+  // Language and currency show at once, from here, and are saved a moment later.
+  const [basics, setBasics] = useState({
+    locale: settings.locale,
+    currencyCode: settings.currencyCode,
+    currencySymbol: settings.currencySymbol,
+  });
+  const { saveSoon, saveNow } = useSaveSoon<Partial<typeof basics>>(updateSettings);
+  const pickBasics = (changes: Partial<typeof basics>) => {
+    setBasics((current) => ({ ...current, ...changes }));
+    saveSoon(changes);
+  };
   const [acquisitionSource, setAcquisitionSource] = useState<AcquisitionSource | null>(null);
   // The financial month, the one `currentMonthWage` and Settings › Hourly
   // value read: with a cycle starting on the 25th, the 20th belongs to the
@@ -128,9 +140,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   // The welcome page has no top bar, so the bar counts the steps after it.
   const stepIndex = steps.indexOf(step);
   const goBack = useCallback(() => {
+    saveNow();
     const previous = steps[steps.indexOf(step) - 1];
     if (previous) setStep(previous);
-  }, [step, steps]);
+  }, [saveNow, step, steps]);
 
   // Android's back button and back gesture go to the previous step, as the
   // chevron does; they used to close the app mid-setup. On the welcome page
@@ -297,25 +310,26 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {step === 'basics' && (
             <OnboardingPreferencesStep
-              locale={settings.locale}
-              currencyCode={settings.currencyCode}
-              currencySymbol={settings.currencySymbol}
+              locale={basics.locale}
+              currencyCode={basics.currencyCode}
+              currencySymbol={basics.currencySymbol}
               themeColor={settings.themeColor}
               onLocaleChange={(locale) => {
                 setAppLocale(locale);
-                updateSettings({ locale });
+                pickBasics({ locale });
               }}
               onCurrencyChange={({ code, symbol }) => {
-                updateSettings({ currencyCode: code, currencySymbol: symbol });
+                pickBasics({ currencyCode: code, currencySymbol: symbol });
               }}
               onThemeColorChange={(themeColor) => {
                 updateSettings({ themeColor });
               }}
               onBack={goBack}
               onContinue={() => {
+                saveNow();
                 void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
                   step: 'basics',
-                  currency_code: settings.currencyCode,
+                  currency_code: basics.currencyCode,
                 });
                 setStep('wage');
               }}
