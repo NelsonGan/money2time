@@ -6,6 +6,9 @@
 type Aliases = Readonly<Record<string, string>>;
 
 const EN: Aliases = {
+  // Its Haptics and Locations used to be a page of this name.
+  display:
+    'personalize, personalise, personalization, customize, customise, display settings, screen',
   'settings.theme': 'dark mode, night mode, light mode, appearance, dark theme, black background',
   'settings.theme_color':
     'color, colour, accent color, accent colour, pink, red, green, blue, purple, yellow',
@@ -130,6 +133,7 @@ const EN: Aliases = {
 
 const BY_LOCALE: Readonly<Record<string, Aliases>> = {
   da: {
+    display: 'personalisering',
     'settings.theme': 'mørk tilstand, nattilstand',
     'settings.theme_color': 'farve',
     'settings.bottom_bar.title': 'menu, faner, navigation',
@@ -170,6 +174,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'fejl, support, hjælp, feedback',
   },
   de: {
+    display: 'personalisierung',
     'settings.theme': 'dunkelmodus, dunkler modus, nachtmodus, darstellung',
     'settings.theme_color': 'farbe, akzentfarbe',
     'settings.bottom_bar.title': 'menü, tabs, navigation, tableiste',
@@ -210,6 +215,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'fehler, problem, support, rückmeldung',
   },
   es: {
+    display: 'personalización',
     'settings.theme': 'modo oscuro, modo noche, apariencia',
     'settings.theme_color': 'color',
     'settings.bottom_bar.title': 'menú, pestañas, navegación',
@@ -250,6 +256,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'error, problema, soporte, comentarios',
   },
   fil: {
+    display: 'personalisasyon',
     'settings.theme': 'madilim, gabi',
     'settings.theme_color': 'kulay',
     'settings.bottom_bar.title': 'menu, tabs',
@@ -290,6 +297,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'problema, suporta, reklamo',
   },
   fr: {
+    display: 'personnalisation',
     'settings.theme': 'mode sombre, mode nuit, apparence',
     'settings.theme_color': 'couleur',
     'settings.bottom_bar.title': 'menu, onglets, navigation',
@@ -330,6 +338,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'bug, problème, assistance, commentaires',
   },
   hi: {
+    display: 'व्यक्तिगतकरण',
     'settings.theme': 'डार्क मोड, रात',
     'settings.theme_color': 'रंग',
     'settings.bottom_bar.title': 'मेनू, टैब',
@@ -369,6 +378,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'समस्या, सहायता, शिकायत',
   },
   id: {
+    display: 'personalisasi',
     'settings.theme': 'mode gelap, mode malam',
     'settings.theme_color': 'warna',
     'settings.bottom_bar.title': 'menu, tab, navigasi',
@@ -409,6 +419,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'masalah, dukungan, saran, keluhan',
   },
   it: {
+    display: 'personalizzazione',
     'settings.theme': 'modalità scura, tema scuro, aspetto',
     'settings.theme_color': 'colore',
     'settings.bottom_bar.title': 'menu, schede, navigazione',
@@ -449,6 +460,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'errore, problema, assistenza',
   },
   ja: {
+    display: 'カスタマイズ',
     'settings.theme': 'ダークモード, 夜間モード, 暗い',
     'settings.theme_color': '色, カラー',
     'settings.bottom_bar.title': 'タブ, メニュー, ナビゲーション',
@@ -488,6 +500,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: '不具合, 問い合わせ, 要望, バグ',
   },
   ko: {
+    display: '개인화',
     'settings.theme': '다크모드, 다크 모드, 어두운',
     'settings.theme_color': '색상, 색깔',
     'settings.bottom_bar.title': '탭, 메뉴',
@@ -528,6 +541,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: '문의, 오류, 버그, 고객센터',
   },
   ms: {
+    display: 'penyesuaian',
     'settings.theme': 'mod gelap, mod malam',
     'settings.theme_color': 'warna',
     'settings.bottom_bar.title': 'menu, tab, navigasi',
@@ -568,6 +582,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'masalah, sokongan, aduan, cadangan',
   },
   nb: {
+    display: 'personalisering',
     'settings.theme': 'mørk modus, nattmodus',
     'settings.theme_color': 'farge',
     'settings.bottom_bar.title': 'meny, faner, navigasjon',
@@ -608,6 +623,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'feil, problem, støtte, tilbakemelding',
   },
   nl: {
+    display: 'personalisatie',
     'settings.theme': 'donkere modus, nachtmodus, uiterlijk',
     'settings.theme_color': 'kleur',
     'settings.bottom_bar.title': 'menu, tabbladen, navigatie',
@@ -648,6 +664,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'fout, probleem, ondersteuning, feedback',
   },
   pl: {
+    display: 'personalizacja',
     'settings.theme': 'tryb ciemny, tryb nocny',
     'settings.theme_color': 'kolor',
     'settings.bottom_bar.title': 'menu, zakładki, nawigacja',
@@ -688,6 +705,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'błąd, problem, wsparcie',
   },
   pt: {
+    display: 'personalização',
     'settings.theme': 'modo escuro, modo noturno, aparência',
     'settings.theme_color': 'cor',
     'settings.bottom_bar.title': 'menu, abas, navegação',
@@ -728,6 +746,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'erro, problema, suporte, sugestão',
   },
   ru: {
+    display: 'персонализация',
     'settings.theme': 'темная тема, темный режим, ночной режим',
     'settings.theme_color': 'цвет',
     'settings.bottom_bar.title': 'меню, вкладки, навигация',
@@ -768,6 +787,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'ошибка, проблема, поддержка',
   },
   sv: {
+    display: 'personalisering',
     'settings.theme': 'mörkt läge, nattläge',
     'settings.theme_color': 'färg',
     'settings.bottom_bar.title': 'meny, flikar, navigering',
@@ -808,6 +828,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'fel, problem, support, synpunkter',
   },
   th: {
+    display: 'ปรับแต่ง',
     'settings.theme': 'โหมดมืด, ธีมมืด',
     'settings.theme_color': 'สี',
     'settings.bottom_bar.title': 'เมนู, แท็บ',
@@ -847,6 +868,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'ปัญหา, แจ้งปัญหา',
   },
   tr: {
+    display: 'kişiselleştirme',
     'settings.theme': 'karanlık mod, koyu tema, gece modu',
     'settings.theme_color': 'renk',
     'settings.bottom_bar.title': 'menü, sekmeler, gezinme',
@@ -887,6 +909,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'hata, sorun, destek, öneri',
   },
   uk: {
+    display: 'персоналізація',
     'settings.theme': 'темна тема, темний режим, нічний режим',
     'settings.theme_color': 'колір',
     'settings.bottom_bar.title': 'меню, вкладки, навігація',
@@ -927,6 +950,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'помилка, проблема, підтримка',
   },
   vi: {
+    display: 'cá nhân hóa',
     'settings.theme': 'chế độ tối, nền tối, ban đêm',
     'settings.theme_color': 'màu, màu sắc',
     'settings.bottom_bar.title': 'menu, thẻ, điều hướng',
@@ -967,6 +991,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: 'lỗi, sự cố, góp ý',
   },
   'zh-Hant': {
+    display: '個人化',
     'settings.theme': '深色模式, 夜間模式, 暗黑, 黑色',
     'settings.theme_color': '顏色, 色彩',
     'settings.bottom_bar.title': '導覽列, 選單, 分頁',
@@ -1007,6 +1032,7 @@ const BY_LOCALE: Readonly<Record<string, Aliases>> = {
     contact: '客服, 問題, 回報, 建議',
   },
   zh: {
+    display: '个性化',
     'settings.theme': '深色模式, 夜间模式, 暗黑, 黑色',
     'settings.theme_color': '颜色, 色彩',
     'settings.bottom_bar.title': '导航栏, 菜单, 标签页',

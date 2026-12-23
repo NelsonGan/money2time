@@ -282,6 +282,8 @@ const TERMS: [string, string][] = [
   ['profile picture', 'Change photo'],
   ['payment alerts', 'Automation'],
   ['dansk', 'Language'],
+  ['personalize', 'Display'],
+  ['customise', 'Display'],
   ['tiếng việt', 'Language'],
   ['Türkçe', 'Language'],
   ['reset data', 'Reset Data'],
