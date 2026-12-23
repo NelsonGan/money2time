@@ -1737,7 +1737,6 @@ const hi = {
       'तय करता है कि हर महीना किस दिन से शुरू होता है, इनसाइट्स, बजट, वेतन और कैलेंडर में। डिफ़ॉल्ट 1 है।',
     month_cycle: {
       title: 'महीने का चक्र',
-      default_title: 'डिफ़ॉल्ट',
       from: 'से',
       until: 'तक',
       default_row: 'हर महीने का शुरुआती दिन',
@@ -2025,7 +2024,6 @@ const hi = {
     export_excel_title: 'Excel में एक्सपोर्ट करें',
     export_excel_description:
       'अपने लेन-देन, खाते और श्रेणियाँ .xlsx स्प्रेडशीट के रूप में सेव करें, जिसे आप Excel, Numbers या Google Sheets में खोल सकते हैं।',
-    exporting_excel: 'स्प्रेडशीट बन रही है...',
     export_excel_error_title: 'Excel एक्सपोर्ट विफल',
     export_excel_error_message: 'स्प्रेडशीट नहीं बन सकी। कृपया फिर से कोशिश करें।',
     excel: {
@@ -2065,7 +2063,6 @@ const hi = {
     },
     title: 'डेटा प्रबंधन',
     export_title: 'डेटाबेस एक्सपोर्ट करें',
-    exporting: 'एक्सपोर्ट हो रहा है...',
     export_error_title: 'एक्सपोर्ट विफल',
     export_error_message: 'डेटाबेस एक्सपोर्ट नहीं हो सका। कृपया पुनः प्रयास करें।',
     import_title: 'Money2Time बैकअप आयात करें',
@@ -3216,7 +3213,6 @@ const hi = {
     entry_title: 'स्वचालित बैकअप',
     entry_enabled: 'चालू · स्वचालित बैकअप हो रहा है',
     entry_disabled: 'बंद · सेट अप करने के लिए टैप करें',
-    toggle_label: 'स्वचालित बैकअप',
     destination_label: 'कहां सेव करें',
     target: {
       local: 'इस डिवाइस पर',

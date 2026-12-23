@@ -1722,7 +1722,6 @@ const en = {
       'Sets which day each month starts on, across insights, budgets, wages, and the calendar. Default is 1.',
     month_cycle: {
       title: 'Month cycle',
-      default_title: 'Default',
       from: 'From',
       until: 'Until',
       default_row: 'Every month starts on day',
@@ -2006,7 +2005,6 @@ const en = {
     section_import: 'Import',
     section_others: 'Others',
     export_title: 'Export Database',
-    exporting: 'Exporting...',
     export_error_title: 'Export Failed',
     export_error_message: 'Could not export the database. Please try again.',
     import_title: 'Import Money2Time Backup',
@@ -2033,7 +2031,6 @@ const en = {
     export_excel_title: 'Export to Excel',
     export_excel_description:
       'Save your transactions, accounts, and categories as an .xlsx spreadsheet you can open in Excel, Numbers, or Google Sheets.',
-    exporting_excel: 'Building spreadsheet...',
     export_excel_error_title: 'Excel Export Failed',
     export_excel_error_message: 'Could not build the spreadsheet. Please try again.',
     reset_data_description:
@@ -3221,7 +3218,6 @@ const en = {
     entry_title: 'Automatic backups',
     entry_enabled: 'On · Backed up automatically',
     entry_disabled: 'Off · Tap to set up',
-    toggle_label: 'Automatic backups',
     destination_label: 'Where to save',
     target: {
       local: 'On this device',

@@ -1747,7 +1747,6 @@ const nb = {
       'Angir hvilken dag hver måned starter på, på tvers av innsikt, budsjetter, lønn og kalenderen. Standard er 1.',
     month_cycle: {
       title: 'Månedssyklus',
-      default_title: 'Standard',
       from: 'Fra',
       until: 'Til',
       default_row: 'Hver måned starter på dag',
@@ -2035,7 +2034,6 @@ const nb = {
     export_excel_title: 'Eksporter til Excel',
     export_excel_description:
       'Lagre transaksjoner, kontoer og kategorier som et .xlsx-regneark du kan åpne i Excel, Numbers eller Google Regneark.',
-    exporting_excel: 'Lager regneark...',
     export_excel_error_title: 'Excel-eksport mislyktes',
     export_excel_error_message: 'Regnearket kunne ikke lages. Prøv igjen.',
     excel: {
@@ -2075,7 +2073,6 @@ const nb = {
     },
     title: 'Dataadministrasjon',
     export_title: 'Eksporter database',
-    exporting: 'Eksporterer...',
     export_error_title: 'Eksport mislyktes',
     export_error_message: 'Kunne ikke eksportere databasen. Prøv igjen.',
     import_title: 'Importer Money2Time-sikkerhetskopi',
@@ -3231,7 +3228,6 @@ const nb = {
     entry_title: 'Automatiske sikkerhetskopier',
     entry_enabled: 'På · Sikkerhetskopieres automatisk',
     entry_disabled: 'Av · Trykk for å konfigurere',
-    toggle_label: 'Automatiske sikkerhetskopier',
     destination_label: 'Lagre til',
     target: {
       local: 'På denne enheten',

@@ -1674,7 +1674,6 @@ const zh = {
     first_day_of_month_help: '设置每个月的起始日期，会应用到洞察、预算、薪资和日历。默认值为 1。',
     month_cycle: {
       title: '月份周期',
-      default_title: '默认',
       from: '从',
       until: '至',
       default_row: '每月开始日',
@@ -1956,7 +1955,6 @@ const zh = {
     export_excel_title: '导出为 Excel',
     export_excel_description:
       '将你的交易、账户和分类保存为 .xlsx 表格，可在 Excel、Numbers 或 Google 表格中打开。',
-    exporting_excel: '正在生成表格...',
     export_excel_error_title: 'Excel 导出失败',
     export_excel_error_message: '无法生成表格，请重试。',
     excel: {
@@ -1996,7 +1994,6 @@ const zh = {
     },
     title: '数据管理',
     export_title: '导出数据库',
-    exporting: '正在导出...',
     export_error_title: '导出失败',
     export_error_message: '无法导出数据库，请重试。',
     import_title: '导入 Money2Time 备份',
@@ -3111,7 +3108,6 @@ const zh = {
     entry_title: '自动备份',
     entry_enabled: '已开启 · 每天自动备份',
     entry_disabled: '已关闭 · 点击设置',
-    toggle_label: '自动备份',
     destination_label: '保存到',
     target: {
       local: '本设备',

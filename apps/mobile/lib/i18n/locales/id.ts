@@ -1752,7 +1752,6 @@ const id = {
       'Menentukan pada hari apa setiap bulan dimulai, di wawasan, anggaran, gaji, dan kalender. Default-nya 1.',
     month_cycle: {
       title: 'Siklus bulan',
-      default_title: 'Default',
       from: 'Dari',
       until: 'Sampai',
       default_row: 'Setiap bulan dimulai pada tanggal',
@@ -2042,7 +2041,6 @@ const id = {
     export_excel_title: 'Ekspor ke Excel',
     export_excel_description:
       'Simpan transaksi, akun, dan kategorimu sebagai spreadsheet .xlsx yang bisa dibuka di Excel, Numbers, atau Google Sheets.',
-    exporting_excel: 'Membuat spreadsheet...',
     export_excel_error_title: 'Ekspor Excel gagal',
     export_excel_error_message: 'Spreadsheet tidak dapat dibuat. Silakan coba lagi.',
     excel: {
@@ -2082,7 +2080,6 @@ const id = {
     },
     title: 'Manajemen Data',
     export_title: 'Ekspor Database',
-    exporting: 'Mengekspor...',
     export_error_title: 'Ekspor Gagal',
     export_error_message: 'Tidak dapat mengekspor database. Silakan coba lagi.',
     import_title: 'Impor Cadangan Money2Time',
@@ -3242,7 +3239,6 @@ const id = {
     entry_title: 'Cadangan otomatis',
     entry_enabled: 'Aktif · Dicadangkan otomatis',
     entry_disabled: 'Nonaktif · Ketuk untuk mengatur',
-    toggle_label: 'Cadangan otomatis',
     destination_label: 'Tempat menyimpan',
     target: {
       local: 'Di perangkat ini',

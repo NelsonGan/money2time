@@ -1761,7 +1761,6 @@ const fr = {
       'Définit le jour où commence chaque mois, dans les analyses, budgets, salaires et le calendrier. La valeur par défaut est 1.',
     month_cycle: {
       title: 'Cycle du mois',
-      default_title: 'Par défaut',
       from: 'Du',
       until: 'Au',
       default_row: 'Chaque mois commence le',
@@ -2052,7 +2051,6 @@ const fr = {
     export_excel_title: 'Exporter vers Excel',
     export_excel_description:
       'Enregistrez vos transactions, comptes et catégories dans un tableur .xlsx que vous pouvez ouvrir dans Excel, Numbers ou Google Sheets.',
-    exporting_excel: 'Création du tableur...',
     export_excel_error_title: "Échec de l'export Excel",
     export_excel_error_message: 'Impossible de créer le tableur. Veuillez réessayer.',
     excel: {
@@ -2092,7 +2090,6 @@ const fr = {
     },
     title: 'Gestion des données',
     export_title: 'Exporter la base de données',
-    exporting: 'Exportation...',
     export_error_title: "Échec de l'exportation",
     export_error_message: "Impossible d'exporter la base de données. Veuillez réessayer.",
     import_title: 'Importer une sauvegarde Money2Time',
@@ -3268,7 +3265,6 @@ const fr = {
     entry_title: 'Sauvegardes automatiques',
     entry_enabled: 'Activé · Sauvegarde automatique',
     entry_disabled: 'Désactivé · Appuyez pour configurer',
-    toggle_label: 'Sauvegardes automatiques',
     destination_label: 'Où enregistrer',
     target: {
       local: 'Sur cet appareil',

@@ -1749,7 +1749,6 @@ const uk = {
       'Визначає, з якого дня починається кожен місяць, в аналітиці, бюджетах, зарплатах і календарі. Типово 1.',
     month_cycle: {
       title: 'Цикл місяця',
-      default_title: 'За замовчуванням',
       from: 'Від',
       until: 'До',
       default_row: 'Кожен місяць починається з дня',
@@ -2039,7 +2038,6 @@ const uk = {
     export_excel_title: 'Експорт в Excel',
     export_excel_description:
       'Збережіть операції, рахунки та категорії у вигляді таблиці .xlsx, яку можна відкрити в Excel, Numbers або Google Таблицях.',
-    exporting_excel: 'Створення таблиці...',
     export_excel_error_title: 'Не вдалося експортувати в Excel',
     export_excel_error_message: 'Не вдалося створити таблицю. Спробуйте ще раз.',
     excel: {
@@ -2079,7 +2077,6 @@ const uk = {
     },
     title: 'Управління даними',
     export_title: 'Експортувати базу даних',
-    exporting: 'Експортуємо...',
     export_error_title: 'Експорт не вдався',
     export_error_message: 'Не вдалося експортувати базу даних. Спробуйте ще раз.',
     import_title: 'Імпортувати резервну копію Money2Time',
@@ -3235,7 +3232,6 @@ const uk = {
     entry_title: 'Автоматичні резервні копії',
     entry_enabled: 'Увімкнено · Резервується автоматично',
     entry_disabled: 'Вимкнено · Натисніть для налаштування',
-    toggle_label: 'Автоматичні резервні копії',
     destination_label: 'Куди зберігати',
     target: {
       local: 'На цьому пристрої',

@@ -82,6 +82,7 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
   // overtime on a Saturday must not rewrite every weekday the schedule covers.
   const hours = schedule.hours;
   const [startSheetVisible, setStartSheetVisible] = useState(false);
+  const [wheelsOpen, setWheelsOpen] = useState(false);
   const [draftShiftHours, setDraftShiftHours] = useState(schedule.shiftHours);
   const [now, setNow] = useState(() => Date.now());
   // Which button last failed, so the message under it names the right action.
@@ -97,15 +98,15 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
   // rather than restarting on every re-render.
   const [sampleStartedAt] = useState(() => Date.now());
 
-  // Held while the start sheet is up. The preview is behind a full-screen modal
+  // Held while the start sheet, or the schedule's wheels, are up. The preview is behind a full-screen modal
   // at that point, so the tick buys nothing, and it is not free: this screen
   // owns the sheet, so every tick re-renders both of its wheels and all sixty
   // rows in them, under the user's finger.
   useEffect(() => {
-    if (startSheetVisible) return;
+    if (startSheetVisible || wheelsOpen) return;
     const timer = setInterval(() => setNow(Date.now()), PREVIEW_TICK_MS);
     return () => clearInterval(timer);
-  }, [startSheetVisible]);
+  }, [startSheetVisible, wheelsOpen]);
 
   useEffect(() => {
     void getPermissionStatus().then(setPermissionStatus);
@@ -448,6 +449,7 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
                     hour={schedule.hour}
                     minute={schedule.minute}
                     onChange={setSchedule}
+                    onOpenChange={setWheelsOpen}
                   />
                   {/* A shift is a start and a length, so the two sit together and
                       the end time is spelled out underneath rather than left as
@@ -458,6 +460,7 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
                     label={I18n.t('widgets.live.schedule_duration')}
                     value={formatDuration(schedule.shiftHours)}
                     detail={scheduleEndsText}
+                    onOpenChange={setWheelsOpen}
                     onOpen={() => setDraftShiftHours(schedule.shiftHours)}
                     onDone={() => setSchedule({ shiftHours: draftShiftHours })}
                   >

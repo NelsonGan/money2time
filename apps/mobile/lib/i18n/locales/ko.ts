@@ -1721,7 +1721,6 @@ const ko = {
       '인사이트, 예산, 급여, 캘린더 전반에서 매월이 시작되는 날짜를 설정합니다. 기본값은 1입니다.',
     month_cycle: {
       title: '월 주기',
-      default_title: '기본값',
       from: '시작',
       until: '종료',
       default_row: '매월 시작일',
@@ -2009,7 +2008,6 @@ const ko = {
     export_excel_title: 'Excel로 내보내기',
     export_excel_description:
       '거래, 계좌, 카테고리를 .xlsx 스프레드시트로 저장합니다. Excel, Numbers, Google 스프레드시트에서 열 수 있습니다.',
-    exporting_excel: '스프레드시트 만드는 중...',
     export_excel_error_title: 'Excel 내보내기 실패',
     export_excel_error_message: '스프레드시트를 만들지 못했습니다. 다시 시도해 주세요.',
     excel: {
@@ -2049,7 +2047,6 @@ const ko = {
     },
     title: '데이터 관리',
     export_title: '데이터베이스 내보내기',
-    exporting: '내보내는 중...',
     export_error_title: '내보내기 실패',
     export_error_message: '데이터베이스를 내보낼 수 없습니다. 다시 시도해 주세요.',
     import_title: 'Money2Time 백업 가져오기',
@@ -3189,7 +3186,6 @@ const ko = {
     entry_title: '자동 백업',
     entry_enabled: '켜짐 · 자동으로 백업됨',
     entry_disabled: '꺼짐 · 탭해서 설정',
-    toggle_label: '자동 백업',
     destination_label: '저장 위치',
     target: {
       local: '이 기기',

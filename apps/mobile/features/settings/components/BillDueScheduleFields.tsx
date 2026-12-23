@@ -57,6 +57,8 @@ export function BillDueScheduleFields({ schedule, onChange }: BillDueScheduleFie
             many
             label={billDueDaysBeforeLabel(day)}
             selected={schedule.daysBefore.includes(day)}
+            // One day always stays; the switch on the list turns reminders off.
+            locked={schedule.daysBefore.length === 1 && schedule.daysBefore[0] === day}
             onPress={() => toggleDay(day)}
           />
         ))}

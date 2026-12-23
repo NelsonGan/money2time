@@ -1755,7 +1755,6 @@ const pt = {
       'Define em que dia cada mês começa, em análises, orçamentos, salários e no calendário. O padrão é 1.',
     month_cycle: {
       title: 'Ciclo do mês',
-      default_title: 'Padrão',
       from: 'De',
       until: 'Até',
       default_row: 'Todo mês começa no dia',
@@ -2045,7 +2044,6 @@ const pt = {
     export_excel_title: 'Exportar para Excel',
     export_excel_description:
       'Salve suas transações, contas e categorias como uma planilha .xlsx que você pode abrir no Excel, Numbers ou Google Sheets.',
-    exporting_excel: 'Criando planilha...',
     export_excel_error_title: 'Falha ao exportar para Excel',
     export_excel_error_message: 'Não foi possível criar a planilha. Tente novamente.',
     excel: {
@@ -2085,7 +2083,6 @@ const pt = {
     },
     title: 'Gerenciamento de dados',
     export_title: 'Exportar banco de dados',
-    exporting: 'Exportando...',
     export_error_title: 'Exportação falhou',
     export_error_message: 'Não foi possível exportar o banco de dados. Tente novamente.',
     import_title: 'Importar backup Money2Time',
@@ -3247,7 +3244,6 @@ const pt = {
     entry_title: 'Backups automáticos',
     entry_enabled: 'Ligado · Backup automático ativo',
     entry_disabled: 'Desligado · Toque para configurar',
-    toggle_label: 'Backups automáticos',
     destination_label: 'Onde salvar',
     target: {
       local: 'Neste dispositivo',

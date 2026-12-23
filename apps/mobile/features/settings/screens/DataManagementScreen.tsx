@@ -262,6 +262,7 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
             </View>
           }
           label={I18n.t('data_management.export_excel_title')}
+          note={I18n.t('data_management.export_excel_description')}
           disabled={isBusy}
           busy={exportingKind === 'excel'}
           onPress={() => void handleExportExcel()}

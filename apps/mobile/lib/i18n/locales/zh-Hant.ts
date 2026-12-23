@@ -1674,7 +1674,6 @@ const zhHant = {
     first_day_of_month_help: '設定每個月的起始日期，會套用到洞察、預算、薪資和日曆。預設值為 1。',
     month_cycle: {
       title: '月份週期',
-      default_title: '預設',
       from: '從',
       until: '至',
       default_row: '每月開始日',
@@ -1955,7 +1954,6 @@ const zhHant = {
     export_excel_title: '匯出為 Excel',
     export_excel_description:
       '將你的交易、帳戶和分類儲存為 .xlsx 表格，可在 Excel、Numbers 或 Google 表格中開啟。',
-    exporting_excel: '正在產生表格...',
     export_excel_error_title: 'Excel 匯出失敗',
     export_excel_error_message: '無法產生表格，請重試。',
     excel: {
@@ -1995,7 +1993,6 @@ const zhHant = {
     },
     title: '資料管理',
     export_title: '匯出資料庫',
-    exporting: '正在匯出...',
     export_error_title: '匯出失敗',
     export_error_message: '無法匯出資料庫，請重試。',
     import_title: '匯入 Money2Time 備份',
@@ -3112,7 +3109,6 @@ const zhHant = {
     entry_title: '自動備份',
     entry_enabled: '已開啟 · 自動備份',
     entry_disabled: '已關閉 · 點按設定',
-    toggle_label: '自動備份',
     destination_label: '儲存到',
     target: {
       local: '本裝置',

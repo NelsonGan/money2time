@@ -1750,7 +1750,6 @@ const ru = {
       'Задаёт день, с которого начинается каждый месяц, в аналитике, бюджетах, зарплатах и календаре. По умолчанию 1.',
     month_cycle: {
       title: 'Цикл месяца',
-      default_title: 'По умолчанию',
       from: 'С',
       until: 'По',
       default_row: 'Каждый месяц начинается с дня',
@@ -2040,7 +2039,6 @@ const ru = {
     export_excel_title: 'Экспорт в Excel',
     export_excel_description:
       'Сохраните операции, счета и категории в виде таблицы .xlsx, которую можно открыть в Excel, Numbers или Google Таблицах.',
-    exporting_excel: 'Создание таблицы...',
     export_excel_error_title: 'Не удалось экспортировать в Excel',
     export_excel_error_message: 'Не удалось создать таблицу. Попробуйте ещё раз.',
     excel: {
@@ -2080,7 +2078,6 @@ const ru = {
     },
     title: 'Управление данными',
     export_title: 'Экспорт базы данных',
-    exporting: 'Экспортируется...',
     export_error_title: 'Ошибка экспорта',
     export_error_message: 'Не удалось экспортировать базу данных. Попробуйте ещё раз.',
     import_title: 'Импорт резервной копии Money2Time',
@@ -3236,7 +3233,6 @@ const ru = {
     entry_title: 'Автоматические резервные копии',
     entry_enabled: 'Вкл · Резервные копии создаются автоматически',
     entry_disabled: 'Выкл · Нажмите для настройки',
-    toggle_label: 'Автоматические резервные копии',
     destination_label: 'Куда сохранять',
     target: {
       local: 'На устройство',

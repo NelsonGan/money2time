@@ -18,6 +18,7 @@ import { Text } from './text';
 export function SettingsSheetRow({
   onOpen,
   onDone,
+  onOpenChange,
   children,
   ...row
 }: Pick<React.ComponentProps<typeof SettingsRow>, 'icon' | 'label' | 'value' | 'detail'> & {
@@ -25,11 +26,17 @@ export function SettingsSheetRow({
   onOpen: () => void;
   /** Saves the draft. */
   onDone: () => void;
+  /** For a page that redraws by itself, which would make the wheels stutter. */
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
 }) {
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
   return (
     <>
       <SettingsRow

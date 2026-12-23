@@ -1736,7 +1736,6 @@ const ja = {
       '各月の開始日を設定します（インサイト、予算、給与、カレンダーに反映）。既定は1です。',
     month_cycle: {
       title: '月のサイクル',
-      default_title: 'デフォルト',
       from: '開始',
       until: '終了',
       default_row: '毎月の開始日',
@@ -2023,7 +2022,6 @@ const ja = {
     export_excel_title: 'Excelにエクスポート',
     export_excel_description:
       '取引、口座、カテゴリを .xlsx 形式で保存します。Excel、Numbers、Google スプレッドシートで開けます。',
-    exporting_excel: 'スプレッドシートを作成中...',
     export_excel_error_title: 'Excelエクスポートに失敗しました',
     export_excel_error_message: 'スプレッドシートを作成できませんでした。もう一度お試しください。',
     excel: {
@@ -2063,7 +2061,6 @@ const ja = {
     },
     title: 'データ管理',
     export_title: 'データベースをエクスポート',
-    exporting: 'エクスポート中...',
     export_error_title: 'エクスポート失敗',
     export_error_message: 'データベースをエクスポートできませんでした。もう一度お試しください。',
     import_title: 'Money2Time バックアップをインポート',
@@ -3212,7 +3209,6 @@ const ja = {
     entry_title: '自動バックアップ',
     entry_enabled: 'オン · 自動でバックアップ済み',
     entry_disabled: 'オフ · タップして設定',
-    toggle_label: '自動バックアップ',
     destination_label: '保存先',
     target: {
       local: 'このデバイス',

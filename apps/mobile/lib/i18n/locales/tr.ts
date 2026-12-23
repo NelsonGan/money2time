@@ -1756,7 +1756,6 @@ const tr = {
       'Analizler, bütçeler, maaşlar ve takvim genelinde her ayın hangi gün başlayacağını belirler. Varsayılan 1.',
     month_cycle: {
       title: 'Ay döngüsü',
-      default_title: 'Varsayılan',
       from: 'Başlangıç',
       until: 'Bitiş',
       default_row: 'Her ay şu günde başlar',
@@ -2047,7 +2046,6 @@ const tr = {
     export_excel_title: "Excel'e aktar",
     export_excel_description:
       "İşlemlerinizi, hesaplarınızı ve kategorilerinizi Excel, Numbers veya Google E-Tablolar'da açabileceğiniz bir .xlsx dosyası olarak kaydedin.",
-    exporting_excel: 'E-tablo oluşturuluyor...',
     export_excel_error_title: "Excel'e aktarma başarısız",
     export_excel_error_message: 'E-tablo oluşturulamadı. Lütfen tekrar deneyin.',
     excel: {
@@ -2087,7 +2085,6 @@ const tr = {
     },
     title: 'Veri Yönetimi',
     export_title: 'Veritabanını Dışa Aktar',
-    exporting: 'Dışa aktarılıyor...',
     export_error_title: 'Dışa Aktarma Başarısız',
     export_error_message: 'Veritabanı dışa aktarılamadı. Lütfen tekrar deneyin.',
     import_title: 'Money2Time Yedeği İçe Aktar',
@@ -3240,7 +3237,6 @@ const tr = {
     entry_title: 'Otomatik yedeklemeler',
     entry_enabled: 'Açık · Otomatik yedekleniyor',
     entry_disabled: 'Kapalı · Kurmak için dokunun',
-    toggle_label: 'Otomatik yedeklemeler',
     destination_label: 'Kayıt konumu',
     target: {
       local: 'Bu cihazda',

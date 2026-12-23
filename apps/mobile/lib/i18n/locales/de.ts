@@ -1767,7 +1767,6 @@ const de = {
       'Legt fest, an welchem Tag jeder Monat beginnt, für Einblicke, Budgets, Löhne und den Kalender. Standard ist 1.',
     month_cycle: {
       title: 'Monatszyklus',
-      default_title: 'Standard',
       from: 'Von',
       until: 'Bis',
       default_row: 'Jeder Monat beginnt am Tag',
@@ -2058,7 +2057,6 @@ const de = {
     export_excel_title: 'Nach Excel exportieren',
     export_excel_description:
       'Speichere deine Transaktionen, Konten und Kategorien als .xlsx-Tabelle, die du in Excel, Numbers oder Google Sheets öffnen kannst.',
-    exporting_excel: 'Tabelle wird erstellt...',
     export_excel_error_title: 'Excel-Export fehlgeschlagen',
     export_excel_error_message:
       'Die Tabelle konnte nicht erstellt werden. Bitte versuche es erneut.',
@@ -2099,7 +2097,6 @@ const de = {
     },
     title: 'Datenverwaltung',
     export_title: 'Datenbank exportieren',
-    exporting: 'Exportiere…',
     export_error_title: 'Export fehlgeschlagen',
     export_error_message: 'Datenbank konnte nicht exportiert werden. Bitte erneut versuchen.',
     import_title: 'Money2Time-Backup importieren',
@@ -3271,7 +3268,6 @@ const de = {
     entry_title: 'Automatische Backups',
     entry_enabled: 'An · Automatisch gesichert',
     entry_disabled: 'Aus · Tippen zum Einrichten',
-    toggle_label: 'Automatische Backups',
     destination_label: 'Speicherort',
     target: {
       local: 'Auf diesem Gerät',

@@ -16,6 +16,7 @@ import {
 import Animated, { FadeOut } from 'react-native-reanimated';
 
 import { spacing } from '~/constants/designSystem';
+import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
 import { takeSettingToShow } from '~/services/settingToShow';
@@ -148,6 +149,11 @@ export function SettingsRowsPage({
   rightAccessory?: React.ReactNode;
 }) {
   const bottomNavInset = useSettingsBottomNavInset();
+  // Outside the tabs there is no bar to clear, but there is the system's own.
+  const insets = useStableSafeAreaInsets();
+  const bottomInset = bottomNavInset ?? {
+    paddingBottom: SETTINGS_FORM_BOTTOM_PADDING + insets.bottom,
+  };
   const scrollRef = useRef<ScrollViewInstance>(null);
   return (
     <SettingsPageLayout>
@@ -163,7 +169,7 @@ export function SettingsRowsPage({
       <ScrollView
         ref={scrollRef}
         className="flex-1"
-        contentContainerStyle={[styles.scrollContent, bottomNavInset]}
+        contentContainerStyle={[styles.scrollContent, bottomInset]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
@@ -179,11 +185,14 @@ export function SettingsRowsPage({
 /** Rows of settings on one card, with a hairline between them. */
 export function SettingsRowGroup({
   title,
+  titleAsWritten = false,
   action,
   footer,
   children,
 }: {
   title?: string;
+  /** Not in capitals: a name to be recognised elsewhere, e.g. a Shortcuts action. */
+  titleAsWritten?: boolean;
   /** Beside the title, at the other end, e.g. a refresh button. */
   action?: React.ReactNode;
   /** Says what the group is for, under the card, when that has to be read without a tap. */
@@ -194,7 +203,14 @@ export function SettingsRowGroup({
     <View>
       {title ? (
         <View className="mb-1.5 flex-row items-center justify-between gap-3 px-1">
-          <Text variant="label" tone="muted" className="shrink text-[12px] tracking-widest">
+          <Text
+            variant="label"
+            tone="muted"
+            className={cn(
+              'shrink text-[12px]',
+              titleAsWritten ? 'normal-case tracking-normal' : 'tracking-widest',
+            )}
+          >
             {title}
           </Text>
           {action}
@@ -255,7 +271,7 @@ export function SettingsRow({
   children,
   onPress,
   trailing,
-  accessibilityValue = value ?? detail,
+  accessibilityValue = [value, detail].filter(Boolean).join(', '),
 }: SettingsRowProps) {
   const themeColors = useThemeColors();
   const oneWord = label.length <= 28 && !/\s/.test(label);
@@ -394,6 +410,7 @@ export function SettingsCheckRow({
   detail,
   selected,
   many = false,
+  locked = false,
   disabled = false,
   busy = false,
   trailing,
@@ -401,6 +418,8 @@ export function SettingsCheckRow({
 }: Pick<SettingsRowProps, 'leading' | 'label' | 'detail' | 'disabled' | 'busy' | 'trailing'> & {
   selected: boolean;
   many?: boolean;
+  /** Cannot be changed now. Said to a screen reader; a tap still answers with a haptic. */
+  locked?: boolean;
   /** Gives its own haptic, since a tick can be refused. */
   onPress: () => void;
 }) {
@@ -410,7 +429,7 @@ export function SettingsCheckRow({
       <Pressable
         accessibilityRole={many ? 'checkbox' : 'radio'}
         accessibilityLabel={detail ? `${label}, ${detail}` : label}
-        accessibilityState={{ checked: selected, disabled, busy }}
+        accessibilityState={{ checked: selected, disabled: disabled || locked, busy }}
         disabled={disabled}
         onPress={onPress}
         className={cn(
@@ -470,7 +489,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
     paddingTop: spacing.xs,
-    paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
   },
   // Enough that a footer reads as its own group's, not the next one's title.
   groups: { gap: 20 },

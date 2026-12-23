@@ -1748,7 +1748,6 @@ const sv = {
       'Anger vilken dag varje månad börjar, i insikter, budgetar, löner och kalendern. Standard är 1.',
     month_cycle: {
       title: 'Månadscykel',
-      default_title: 'Standard',
       from: 'Från',
       until: 'Till',
       default_row: 'Varje månad börjar dag',
@@ -2036,7 +2035,6 @@ const sv = {
     export_excel_title: 'Exportera till Excel',
     export_excel_description:
       'Spara dina transaktioner, konton och kategorier som ett .xlsx-kalkylblad som du kan öppna i Excel, Numbers eller Google Kalkylark.',
-    exporting_excel: 'Skapar kalkylblad...',
     export_excel_error_title: 'Excel-exporten misslyckades',
     export_excel_error_message: 'Kalkylbladet kunde inte skapas. Försök igen.',
     excel: {
@@ -2076,7 +2074,6 @@ const sv = {
     },
     title: 'Datahantering',
     export_title: 'Exportera databas',
-    exporting: 'Exporterar...',
     export_error_title: 'Exporten misslyckades',
     export_error_message: 'Det gick inte att exportera databasen. Försök igen.',
     import_title: 'Importera Money2Time-säkerhetskopia',
@@ -3232,7 +3229,6 @@ const sv = {
     entry_title: 'Automatiska säkerhetskopior',
     entry_enabled: 'På · Säkerhetskopieras automatiskt',
     entry_disabled: 'Av · Tryck för att konfigurera',
-    toggle_label: 'Automatiska säkerhetskopior',
     destination_label: 'Var ska det sparas',
     target: {
       local: 'På den här enheten',

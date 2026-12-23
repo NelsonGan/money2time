@@ -1762,7 +1762,6 @@ const nl = {
       'Bepaalt op welke dag elke maand begint, in inzichten, budgetten, lonen en de kalender. Standaard is 1.',
     month_cycle: {
       title: 'Maandcyclus',
-      default_title: 'Standaard',
       from: 'Van',
       until: 'Tot',
       default_row: 'Elke maand begint op dag',
@@ -2053,7 +2052,6 @@ const nl = {
     export_excel_title: 'Exporteren naar Excel',
     export_excel_description:
       'Sla je transacties, rekeningen en categorieën op als .xlsx-spreadsheet die je kunt openen in Excel, Numbers of Google Spreadsheets.',
-    exporting_excel: 'Spreadsheet maken...',
     export_excel_error_title: 'Excel-export mislukt',
     export_excel_error_message: 'De spreadsheet kon niet worden gemaakt. Probeer het opnieuw.',
     excel: {
@@ -2093,7 +2091,6 @@ const nl = {
     },
     title: 'Gegevensbeheer',
     export_title: 'Database exporteren',
-    exporting: 'Exporteren...',
     export_error_title: 'Exporteren mislukt',
     export_error_message: 'Kon de database niet exporteren. Probeer het opnieuw.',
     import_title: 'Money2Time-back-up importeren',
@@ -3262,7 +3259,6 @@ const nl = {
     entry_title: 'Automatische back-ups',
     entry_enabled: 'Aan · Automatisch geback-upt',
     entry_disabled: 'Uit · Tik om in te stellen',
-    toggle_label: 'Automatische back-ups',
     destination_label: 'Opslaan naar',
     target: {
       local: 'Op dit apparaat',

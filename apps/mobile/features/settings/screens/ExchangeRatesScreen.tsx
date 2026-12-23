@@ -136,7 +136,6 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    void triggerHaptic('selection');
     const result = await refreshExchangeRates();
     setRefreshing(false);
     setRateVersion((v) => v + 1);

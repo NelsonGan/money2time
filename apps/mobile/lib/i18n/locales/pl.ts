@@ -1753,7 +1753,6 @@ const pl = {
       'Określa, którego dnia zaczyna się każdy miesiąc, w analizach, budżetach, wynagrodzeniach i kalendarzu. Domyślnie 1.',
     month_cycle: {
       title: 'Cykl miesiąca',
-      default_title: 'Domyślnie',
       from: 'Od',
       until: 'Do',
       default_row: 'Każdy miesiąc zaczyna się dnia',
@@ -2044,7 +2043,6 @@ const pl = {
     export_excel_title: 'Eksportuj do Excela',
     export_excel_description:
       'Zapisz transakcje, konta i kategorie jako arkusz .xlsx, który otworzysz w Excelu, Numbers lub Arkuszach Google.',
-    exporting_excel: 'Tworzenie arkusza...',
     export_excel_error_title: 'Eksport do Excela nie powiódł się',
     export_excel_error_message: 'Nie udało się utworzyć arkusza. Spróbuj ponownie.',
     excel: {
@@ -2084,7 +2082,6 @@ const pl = {
     },
     title: 'Zarządzanie danymi',
     export_title: 'Eksportuj bazę danych',
-    exporting: 'Eksportowanie...',
     export_error_title: 'Eksport nie powiódł się',
     export_error_message: 'Nie można wyeksportować bazy danych. Spróbuj ponownie.',
     import_title: 'Importuj kopię zapasową Money2Time',
@@ -3242,7 +3239,6 @@ const pl = {
     entry_title: 'Automatyczne kopie zapasowe',
     entry_enabled: 'Wł. · Kopia tworzona automatycznie',
     entry_disabled: 'Wył. · Dotknij, by skonfigurować',
-    toggle_label: 'Automatyczne kopie zapasowe',
     destination_label: 'Gdzie zapisywać',
     target: {
       local: 'Na tym urządzeniu',

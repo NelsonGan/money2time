@@ -1767,7 +1767,6 @@ const fil = {
       'Itinatakda kung anong araw nagsisimula ang bawat buwan, sa mga insight, badyet, sahod, at kalendaryo. Ang default ay 1.',
     month_cycle: {
       title: 'Cycle ng buwan',
-      default_title: 'Default',
       from: 'Mula',
       until: 'Hanggang',
       default_row: 'Nagsisimula ang bawat buwan sa araw na',
@@ -2058,7 +2057,6 @@ const fil = {
     export_excel_title: 'I-export sa Excel',
     export_excel_description:
       'I-save ang iyong mga transaksyon, account, at kategorya bilang .xlsx spreadsheet na mabubuksan sa Excel, Numbers, o Google Sheets.',
-    exporting_excel: 'Ginagawa ang spreadsheet...',
     export_excel_error_title: 'Nabigo ang Excel export',
     export_excel_error_message: 'Hindi nagawa ang spreadsheet. Pakisubukan muli.',
     excel: {
@@ -2098,7 +2096,6 @@ const fil = {
     },
     title: 'Pamamahala ng data',
     export_title: 'I-export ang Database',
-    exporting: 'Ine-export...',
     export_error_title: 'Nabigo ang Export',
     export_error_message: 'Hindi ma-export ang database. Subukan ulit.',
     import_title: 'Mag-import ng Money2Time Backup',
@@ -3269,7 +3266,6 @@ const fil = {
     entry_title: 'Awtomatikong backup',
     entry_enabled: 'Naka-on · Awtomatikong nagba-back up',
     entry_disabled: 'Naka-off · I-tap para i-set up',
-    toggle_label: 'Awtomatikong backup',
     destination_label: 'Saan i-save',
     target: {
       local: 'Sa device na ito',

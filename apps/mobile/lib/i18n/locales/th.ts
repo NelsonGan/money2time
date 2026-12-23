@@ -1722,7 +1722,6 @@ const th = {
       'กำหนดว่าจะให้แต่ละเดือนเริ่มวันไหน ทั้งในข้อมูลเชิงลึก งบประมาณ ค่าจ้าง และปฏิทิน ค่าเริ่มต้นคือ 1',
     month_cycle: {
       title: 'รอบการนับเดือน',
-      default_title: 'ค่าเริ่มต้น',
       from: 'จาก',
       until: 'ถึง',
       default_row: 'ทุกเดือนเริ่มวันที่',
@@ -2006,7 +2005,6 @@ const th = {
     export_excel_title: 'ส่งออกเป็น Excel',
     export_excel_description:
       'บันทึกรายการ บัญชี และหมวดหมู่ของคุณเป็นสเปรดชีต .xlsx ที่เปิดได้ใน Excel, Numbers หรือ Google ชีต',
-    exporting_excel: 'กำลังสร้างสเปรดชีต...',
     export_excel_error_title: 'ส่งออก Excel ไม่สำเร็จ',
     export_excel_error_message: 'สร้างสเปรดชีตไม่สำเร็จ โปรดลองอีกครั้ง',
     excel: {
@@ -2046,7 +2044,6 @@ const th = {
     },
     title: 'การจัดการข้อมูล',
     export_title: 'ส่งออกฐานข้อมูล',
-    exporting: 'กำลังส่งออก...',
     export_error_title: 'ส่งออกไม่สำเร็จ',
     export_error_message: 'ไม่สามารถส่งออกฐานข้อมูลได้ กรุณาลองใหม่',
     import_title: 'นำเข้าไฟล์สำรอง Money2Time',
@@ -3176,7 +3173,6 @@ const th = {
     entry_title: 'สำรองข้อมูลอัตโนมัติ',
     entry_enabled: 'เปิด · สำรองอัตโนมัติแล้ว',
     entry_disabled: 'ปิด · แตะเพื่อตั้งค่า',
-    toggle_label: 'สำรองข้อมูลอัตโนมัติ',
     destination_label: 'บันทึกที่ไหน',
     target: {
       local: 'บนอุปกรณ์นี้',

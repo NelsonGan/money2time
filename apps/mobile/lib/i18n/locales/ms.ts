@@ -1754,7 +1754,6 @@ const ms = {
       'Menetapkan hari setiap bulan bermula, merentas wawasan, bajet, gaji dan kalendar. Lalai ialah 1.',
     month_cycle: {
       title: 'Kitaran bulan',
-      default_title: 'Lalai',
       from: 'Dari',
       until: 'Hingga',
       default_row: 'Setiap bulan bermula pada hari',
@@ -2044,7 +2043,6 @@ const ms = {
     export_excel_title: 'Eksport ke Excel',
     export_excel_description:
       'Simpan transaksi, akaun dan kategori anda sebagai hamparan .xlsx yang boleh dibuka dalam Excel, Numbers atau Google Sheets.',
-    exporting_excel: 'Membina hamparan...',
     export_excel_error_title: 'Eksport Excel gagal',
     export_excel_error_message: 'Hamparan tidak dapat dibina. Sila cuba lagi.',
     excel: {
@@ -2084,7 +2082,6 @@ const ms = {
     },
     title: 'Pengurusan Data',
     export_title: 'Eksport Pangkalan Data',
-    exporting: 'Mengeksport...',
     export_error_title: 'Eksport Gagal',
     export_error_message: 'Tidak dapat mengeksport pangkalan data. Sila cuba lagi.',
     import_title: 'Import Sandaran Money2Time',
@@ -3247,7 +3244,6 @@ const ms = {
     entry_title: 'Sandaran automatik',
     entry_enabled: 'Hidup · Disandar secara automatik',
     entry_disabled: 'Mati · Ketik untuk sediakan',
-    toggle_label: 'Sandaran automatik',
     destination_label: 'Simpan ke',
     target: {
       local: 'Pada peranti ini',

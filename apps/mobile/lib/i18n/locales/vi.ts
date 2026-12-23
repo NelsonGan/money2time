@@ -1733,7 +1733,6 @@ const vi = {
       'Đặt ngày bắt đầu của mỗi tháng, áp dụng cho thống kê, ngân sách, lương và lịch. Mặc định là 1.',
     month_cycle: {
       title: 'Chu kỳ tháng',
-      default_title: 'Mặc định',
       from: 'Từ',
       until: 'Đến',
       default_row: 'Mỗi tháng bắt đầu vào ngày',
@@ -2020,7 +2019,6 @@ const vi = {
     export_excel_title: 'Xuất sang Excel',
     export_excel_description:
       'Lưu giao dịch, tài khoản và danh mục của bạn thành bảng tính .xlsx có thể mở bằng Excel, Numbers hoặc Google Trang tính.',
-    exporting_excel: 'Đang tạo bảng tính...',
     export_excel_error_title: 'Xuất Excel thất bại',
     export_excel_error_message: 'Không thể tạo bảng tính. Vui lòng thử lại.',
     excel: {
@@ -2060,7 +2058,6 @@ const vi = {
     },
     title: 'Quản lý dữ liệu',
     export_title: 'Xuất cơ sở dữ liệu',
-    exporting: 'Đang xuất...',
     export_error_title: 'Xuất thất bại',
     export_error_message: 'Không thể xuất cơ sở dữ liệu. Vui lòng thử lại.',
     import_title: 'Nhập bản sao lưu Money2Time',
@@ -3212,7 +3209,6 @@ const vi = {
     entry_title: 'Sao lưu tự động',
     entry_enabled: 'Bật · Tự động sao lưu',
     entry_disabled: 'Tắt · Nhấn để thiết lập',
-    toggle_label: 'Sao lưu tự động',
     destination_label: 'Nơi lưu',
     target: {
       local: 'Trên thiết bị này',

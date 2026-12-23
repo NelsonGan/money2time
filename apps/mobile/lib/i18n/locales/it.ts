@@ -1750,7 +1750,6 @@ const it = {
       'Imposta il giorno in cui inizia ogni mese, in analisi, budget, stipendi e calendario. Il valore predefinito è 1.',
     month_cycle: {
       title: 'Ciclo del mese',
-      default_title: 'Predefinito',
       from: 'Dal',
       until: 'Al',
       default_row: 'Ogni mese inizia il giorno',
@@ -2041,7 +2040,6 @@ const it = {
     export_excel_title: 'Esporta in Excel',
     export_excel_description:
       'Salva transazioni, conti e categorie come foglio di calcolo .xlsx da aprire in Excel, Numbers o Google Sheets.',
-    exporting_excel: 'Creazione del foglio di calcolo...',
     export_excel_error_title: 'Esportazione Excel non riuscita',
     export_excel_error_message: 'Non è stato possibile creare il foglio di calcolo. Riprova.',
     excel: {
@@ -2081,7 +2079,6 @@ const it = {
     },
     title: 'Gestione dati',
     export_title: 'Esporta database',
-    exporting: 'Esportazione...',
     export_error_title: 'Esportazione fallita',
     export_error_message: 'Impossibile esportare il database. Riprova.',
     import_title: 'Importa backup Money2Time',
@@ -3246,7 +3243,6 @@ const it = {
     entry_title: 'Backup automatici',
     entry_enabled: 'Attivo · Backup automatico',
     entry_disabled: 'Disattivo · Tocca per configurare',
-    toggle_label: 'Backup automatici',
     destination_label: 'Dove salvare',
     target: {
       local: 'Su questo dispositivo',

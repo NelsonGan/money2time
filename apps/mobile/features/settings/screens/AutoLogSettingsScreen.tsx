@@ -210,6 +210,7 @@ export function AutoLogSettingsScreen({
         <>
           <SettingsRowGroup
             title={LOG_CARD_PAYMENT_INTENT_NAME}
+            titleAsWritten
             footer={I18n.t('settings.auto_log.log_payment_hint')}
           >
             {tutorialRow('logPayment')}
@@ -258,6 +259,7 @@ export function AutoLogSettingsScreen({
               shortcut, and screenshot logging is the more discoverable habit. */}
           <SettingsRowGroup
             title={SCAN_SCREENSHOT_INTENT_NAME}
+            titleAsWritten
             footer={I18n.t('settings.auto_log.log_screenshot_hint')}
           >
             {tutorialRow('logScreenshot')}
@@ -266,6 +268,7 @@ export function AutoLogSettingsScreen({
 
           <SettingsRowGroup
             title={NEW_TRANSACTION_INTENT_NAME}
+            titleAsWritten
             footer={I18n.t('settings.auto_log.new_transaction_hint')}
           >
             {tutorialRow('newTransaction')}

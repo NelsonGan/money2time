@@ -1755,7 +1755,6 @@ const es = {
       'Define en qué día empieza cada mes, en análisis, presupuestos, sueldos y el calendario. El valor predeterminado es 1.',
     month_cycle: {
       title: 'Ciclo del mes',
-      default_title: 'Predeterminado',
       from: 'Desde',
       until: 'Hasta',
       default_row: 'Cada mes empieza el día',
@@ -2045,7 +2044,6 @@ const es = {
     export_excel_title: 'Exportar a Excel',
     export_excel_description:
       'Guarda tus transacciones, cuentas y categorías como una hoja de cálculo .xlsx que puedes abrir en Excel, Numbers o Google Sheets.',
-    exporting_excel: 'Creando hoja de cálculo...',
     export_excel_error_title: 'Error al exportar a Excel',
     export_excel_error_message: 'No se pudo crear la hoja de cálculo. Inténtalo de nuevo.',
     excel: {
@@ -2085,7 +2083,6 @@ const es = {
     },
     title: 'Gestión de datos',
     export_title: 'Exportar base de datos',
-    exporting: 'Exportando...',
     export_error_title: 'Error al exportar',
     export_error_message: 'No se pudo exportar la base de datos. Inténtalo de nuevo.',
     import_title: 'Importar respaldo Money2Time',
@@ -3248,7 +3245,6 @@ const es = {
     entry_title: 'Respaldos automáticos',
     entry_enabled: 'Activado · Respaldo automático',
     entry_disabled: 'Desactivado · Toca para configurar',
-    toggle_label: 'Respaldos automáticos',
     destination_label: 'Dónde guardar',
     target: {
       local: 'En este dispositivo',
