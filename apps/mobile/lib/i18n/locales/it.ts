@@ -2163,8 +2163,6 @@ const it = {
     pill_a11y: 'Rata {{label}}',
     new_plan: 'Nuovo piano a rate',
     due_this_month: 'In scadenza questo mese',
-    left_to_pay: 'Da pagare',
-    section_active: 'In corso',
     section_finished: 'Conclusi',
     empty_title: 'Ancora nessun piano a rate',
     empty_message:
@@ -2176,6 +2174,7 @@ const it = {
     status_skipped: 'Saltata',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Prossima rata',
+    last_payment: 'Ultimo pagamento',
     pay_early_title: 'Pagare {{amount}} ora?',
     pay_early_message: 'Questa rata viene aggiunta oggi e il piano passa alla successiva.',
     pay_now: 'Paga ora',

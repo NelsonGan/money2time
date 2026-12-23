@@ -2168,8 +2168,6 @@ const ms = {
     pill_a11y: 'Ansuran {{label}}',
     new_plan: 'Pelan ansuran baharu',
     due_this_month: 'Perlu dibayar bulan ini',
-    left_to_pay: 'Baki perlu dibayar',
-    section_active: 'Sedang dibayar',
     section_finished: 'Selesai',
     empty_title: 'Tiada pelan ansuran lagi',
     empty_message:
@@ -2181,6 +2179,7 @@ const ms = {
     status_skipped: 'Dilangkau',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Bayaran seterusnya',
+    last_payment: 'Bayaran terakhir',
     pay_early_title: 'Bayar {{amount}} sekarang?',
     pay_early_message: 'Bayaran ini ditambah hari ini, dan pelan beralih ke bayaran seterusnya.',
     pay_now: 'Bayar sekarang',

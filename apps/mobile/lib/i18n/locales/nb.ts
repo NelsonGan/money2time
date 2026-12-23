@@ -2158,8 +2158,6 @@ const nb = {
     pill_a11y: 'Avdrag {{label}}',
     new_plan: 'Ny delbetaling',
     due_this_month: 'Forfaller denne måneden',
-    left_to_pay: 'Gjenstår å betale',
-    section_active: 'Pågår',
     section_finished: 'Fullført',
     empty_title: 'Ingen delbetalinger ennå',
     empty_message:
@@ -2171,6 +2169,7 @@ const nb = {
     status_skipped: 'Hoppet over',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Neste avdrag',
+    last_payment: 'Siste betaling',
     pay_early_title: 'Betale {{amount}} nå?',
     pay_early_message: 'Dette avdraget legges til i dag, og planen går videre til det neste.',
     pay_now: 'Betal nå',

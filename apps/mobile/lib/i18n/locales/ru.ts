@@ -2164,8 +2164,6 @@ const ru = {
     pill_a11y: 'Рассрочка {{label}}',
     new_plan: 'Новая рассрочка',
     due_this_month: 'К оплате в этом месяце',
-    left_to_pay: 'Осталось оплатить',
-    section_active: 'Выплачиваются',
     section_finished: 'Завершённые',
     empty_title: 'Рассрочек пока нет',
     empty_message:
@@ -2177,6 +2175,7 @@ const ru = {
     status_skipped: 'Пропущено',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Следующий платёж',
+    last_payment: 'Последний платёж',
     pay_early_title: 'Оплатить {{amount}} сейчас?',
     pay_early_message: 'Платёж будет добавлен сегодня, и рассрочка перейдёт к следующему.',
     pay_now: 'Оплатить',

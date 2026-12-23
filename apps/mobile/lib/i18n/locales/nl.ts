@@ -2177,8 +2177,6 @@ const nl = {
     pill_a11y: 'Termijn {{label}}',
     new_plan: 'Nieuwe termijnbetaling',
     due_this_month: 'Deze maand te betalen',
-    left_to_pay: 'Nog te betalen',
-    section_active: 'Lopend',
     section_finished: 'Afgerond',
     empty_title: 'Nog geen termijnbetalingen',
     empty_message:
@@ -2190,6 +2188,7 @@ const nl = {
     status_skipped: 'Overgeslagen',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Volgende termijn',
+    last_payment: 'Laatste betaling',
     pay_early_title: '{{amount}} nu betalen?',
     pay_early_message:
       'Deze termijn wordt vandaag toegevoegd en het plan gaat door naar de volgende.',

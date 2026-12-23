@@ -2146,8 +2146,6 @@ const ja = {
     pill_a11y: '分割払い {{label}}',
     new_plan: '新しい分割払い',
     due_this_month: '今月の支払い',
-    left_to_pay: '残りの支払額',
-    section_active: '支払い中',
     section_finished: '完了',
     empty_title: '分割払いはまだありません',
     empty_message:
@@ -2159,6 +2157,7 @@ const ja = {
     status_skipped: 'スキップ',
     paid_of: '{{paid}}/{{count}}',
     next_payment: '次回の支払い',
+    last_payment: '最後の支払い',
     pay_early_title: '{{amount}} を今支払いますか？',
     pay_early_message: 'この支払いは今日の日付で追加され、プランは次の回へ進みます。',
     pay_now: '今すぐ支払う',

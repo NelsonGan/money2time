@@ -2129,8 +2129,6 @@ const en = {
     pill_a11y: 'Instalment {{label}}',
     new_plan: 'New instalment plan',
     due_this_month: 'Due this month',
-    left_to_pay: 'Left to pay',
-    section_active: 'Paying',
     section_finished: 'Finished',
     empty_title: 'No instalment plans yet',
     empty_message:
@@ -2142,6 +2140,7 @@ const en = {
     status_skipped: 'Skipped',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Next payment',
+    last_payment: 'Last payment',
     pay_early_title: 'Pay {{amount}} now?',
     pay_early_message: 'This payment is added today, and the plan moves on to the next one.',
     pay_now: 'Pay now',

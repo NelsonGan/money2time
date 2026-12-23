@@ -13,8 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Text } from '~/components/ui/text';
-import { getThemeCssVars } from '~/constants/designSystem';
-import { useResolvedTheme, useThemeColor } from '~/context/ThemeContext';
+import { usePageFade } from '~/hooks/usePageFade';
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const LINE_HEIGHT = 1.24;
@@ -33,15 +32,6 @@ interface RollingNumberProps {
   fontSize: number;
   /** The row it has to fit in. */
   maxWidth: number;
-}
-
-/** The page's background, solid and clear, for the digits to fade into. */
-function usePageFade(): { solid: string; clear: string } {
-  const theme = useResolvedTheme();
-  const themeColor = useThemeColor();
-  // The same variable `bg-background` reads ("40 35% 97%"), so no edge shows.
-  const hsl = getThemeCssVars(themeColor, theme)['--background']!.split(' ').join(', ');
-  return { solid: `hsl(${hsl})`, clear: `hsla(${hsl}, 0)` };
 }
 
 function isDigit(char: string): boolean {
