@@ -75,6 +75,10 @@ let pushError: Error | null;
 let pushedRows: Map<string, Record<string, unknown>>;
 /** The next pull brings a change (another phone wrote to `cloud`). */
 let remoteChanged: boolean;
+/** What other phones wrote, which reaches this phone's replica with its next pull. */
+let arriving: (() => void) | null;
+/** Runs once inside the next replica transaction: a save while a sync is under way. */
+let duringFlush: (() => void) | null;
 /** Turso's engine refuses every pull into this replica (see stuckReplica.test.ts). */
 let stuckPull: boolean;
 const STUCK = 'database sync engine error: unable to checkpoint synced portion of WAL';
@@ -165,6 +169,8 @@ beforeEach(() => {
   walSize = 0;
   pushError = null;
   remoteChanged = false;
+  arriving = null;
+  duringFlush = null;
   stuckPull = false;
   stuckMessage = STUCK;
   pushedRows = new Map();
@@ -185,6 +191,8 @@ beforeEach(() => {
       cloud.exec('BEGIN');
       try {
         await fn();
+        duringFlush?.();
+        duringFlush = null;
         cloud.exec('COMMIT');
       } catch (error) {
         cloud.exec('ROLLBACK');
@@ -194,6 +202,8 @@ beforeEach(() => {
     pull: async () => {
       calls.push('pull');
       if (stuckPull) throw new Error(stuckMessage);
+      arriving?.();
+      arriving = null;
       const changed = remoteChanged;
       remoteChanged = false;
       return changed;
@@ -284,19 +294,36 @@ it("keeps another phone's settings edit when only a device-local setting changed
 });
 
 describe('the settings row migration 118 queues', () => {
-  /** Another phone saved the settings, which this one has not pulled. */
+  /** Another phone saves the settings; this one gets them with its next pull. */
   const savedElsewhere = (change: Record<string, unknown>, without?: string) => {
-    const { rev: _rev, ...settings } = cloudRow('primary')!;
-    if (without) delete settings[without];
-    cloud
-      .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'primary'")
-      .run(JSON.stringify({ ...settings, ...change, updated_at: '2026-11-07T21:00:00Z' }));
-    remoteChanged = true;
+    arriving = () => {
+      const { rev: _rev, ...settings } = cloudRow('primary')!;
+      if (without) delete settings[without];
+      const data = { ...settings, ...change, updated_at: '2026-11-07T21:00:00Z' };
+      cloud
+        .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'primary'")
+        .run(JSON.stringify(data));
+      remoteChanged = true;
+    };
   };
-  /** What the migration runs, on a phone that has just updated. */
+  /** The cloud's settings as an app before the migration wrote them, already synced here. */
+  const fromOlderApp = (change: Record<string, unknown> = {}) => {
+    const {
+      rev: _rev,
+      include_investments_in_totals: _counted,
+      recurring_calendar_design: _design,
+      ...old
+    } = cloudRow('primary')!;
+    const data = { ...old, show_investments_in_accounts: 1, ...change };
+    cloud
+      .prepare("UPDATE sync_rows SET data = ? WHERE row_id = 'primary'")
+      .run(JSON.stringify(data));
+  };
+  /** This phone updates: its columns were captured without the new one, then the migration runs. */
   const migrate = () =>
     app.exec(`
-      DELETE FROM sync_state WHERE key = 'settings_118_sent';
+      UPDATE sync_state SET value = replace(value, 'include_investments_in_totals,', '')
+        WHERE key = 'capture_version';
       UPDATE settings SET show_investments_in_accounts = 1;
       UPDATE settings SET show_investments_in_accounts = 0;
     `);
@@ -307,7 +334,10 @@ describe('the settings row migration 118 queues', () => {
       )
       .get();
 
-  beforeEach(() => engine.uploadAllReplacingCloud());
+  beforeEach(async () => {
+    await engine.uploadAllReplacingCloud();
+    fromOlderApp();
+  });
 
   it('does not undo settings saved on a phone that updated first', async () => {
     savedElsewhere({
@@ -324,11 +354,39 @@ describe('the settings row migration 118 queues', () => {
     expect(local()).toEqual({ currency_code: 'SGD', counted: 1, shown: 0 });
   });
 
+  it('does not take the daily rate download for a newer edit', async () => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'SGD' });
+    expect(local()).toMatchObject({ currency_code: 'SGD', counted: 1 });
+  });
+
+  it('keeps what an older app here pulled but could not store', async () => {
+    fromOlderApp({ include_investments_in_totals: 1, show_investments_in_accounts: 0 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 1 });
+    expect(local()).toMatchObject({ counted: 1 });
+  });
+
+  it('remembers what was last synced when the first sync fails after its pull', async () => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    duringFlush = () => {
+      throw new Error('killed');
+    };
+    await expect(engine.syncNow()).rejects.toThrow('killed');
+    duringFlush = null;
+    await engine.syncNow();
+    expect(local()).toMatchObject({ currency_code: 'SGD', counted: 1 });
+  });
+
   it('goes up after what a phone still to update saved', async () => {
-    savedElsewhere(
-      { currency_code: 'SGD', show_investments_in_accounts: 1 },
-      'include_investments_in_totals',
-    );
+    savedElsewhere({ currency_code: 'SGD', show_investments_in_accounts: 1 });
     migrate();
     await engine.syncNow();
     await engine.syncNow();
@@ -340,21 +398,74 @@ describe('the settings row migration 118 queues', () => {
     expect(local()).toEqual({ currency_code: 'SGD', counted: 0, shown: 0 });
   });
 
-  it('still sends an edit made here after the update', async () => {
+  it('still gives way when that phone saves again before the row went up', async () => {
+    savedElsewhere({ currency_code: 'SGD' });
+    migrate();
+    // Another entry behind it, so the queued row waits for the next sync.
+    app.exec('UPDATE sync_outbox SET seq = 50');
+    await engine.syncNow();
+    const waiting = app.prepare('SELECT COUNT(*) AS n FROM sync_outbox').get()?.n;
+    savedElsewhere({ currency_code: 'EUR' }, 'include_investments_in_totals');
+    const wrote = arriving!;
+    arriving = () => {
+      wrote();
+      cloud.exec("UPDATE sync_rows SET rev = 'rev-later' WHERE row_id = 'primary'");
+    };
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(waiting).toBe(1);
+    expect(cloudRow('primary')).toMatchObject({
+      currency_code: 'EUR',
+      include_investments_in_totals: 0,
+    });
+    expect(local()).toEqual({ currency_code: 'EUR', counted: 0, shown: 0 });
+  });
+
+  it.each([
+    ['currency_code', 'THB'],
+    ['include_investments_in_totals', 1],
+    // Came with the same update, so the last synced copy does not have it.
+    ['recurring_calendar_design', 'journal'],
+  ])('still sends an edit made here: %s', async (column, value) => {
+    savedElsewhere({ profile_name: 'Sam' });
+    migrate();
+    app
+      .prepare(`UPDATE settings SET ${column} = ?, updated_at = '2026-11-06T09:00:00Z'`)
+      .run(value);
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ [column]: value });
+    expect(app.prepare(`SELECT ${column} AS v FROM settings`).get()?.v).toBe(value);
+  });
+
+  it('keeps a setting saved while the sync was taking the cloud copy', async () => {
     savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
     migrate();
-    app.exec("UPDATE settings SET currency_code = 'THB', updated_at = '2026-11-08T09:00:00Z'");
+    duringFlush = () =>
+      app.exec("UPDATE settings SET currency_code = 'THB', updated_at = '2026-11-08T09:00:00Z'");
     await engine.syncNow();
-    expect(cloudRow('primary')).toMatchObject({ currency_code: 'THB' });
     expect(local()).toMatchObject({ currency_code: 'THB' });
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'THB' });
+  });
+
+  it('downloads the images the settings it took name', async () => {
+    const photo = 'avatars/avatar.jpg';
+    savedElsewhere({ profile_avatar_uri: photo, include_investments_in_totals: 1 });
+    migrate();
+    await engine.syncNow();
+    expect((apiDownloadMedia as jest.Mock).mock.calls.map((call) => call[2])).toContain(photo);
   });
 
   it('sends the new setting when no other phone saved anything', async () => {
-    const { rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;
-    cloud
-      .prepare("UPDATE sync_rows SET data = ?, rev = ? WHERE row_id = 'primary'")
-      .run(JSON.stringify(old), String(rev));
     migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
+  });
+
+  it('leaves a phone that updated and synced before alone', async () => {
+    fromOlderApp({ include_investments_in_totals: 1, show_investments_in_accounts: 0 });
+    app.exec("UPDATE settings SET include_investments_in_totals = 1, updated_at = '2026-11-06'");
+    await engine.syncNow();
+    app.exec("UPDATE settings SET include_investments_in_totals = 0, updated_at = '2026-11-06'");
     await engine.syncNow();
     expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
   });
@@ -365,12 +476,13 @@ it('sends whether investments count after taking a cloud copy from before that s
   const { rev: _rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;
   cloud
     .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-old' WHERE row_id = 'primary'")
-    .run(JSON.stringify({ ...old, theme_color: 'ocean' }));
+    .run(JSON.stringify({ ...old, theme_color: 'ocean', show_investments_in_accounts: 1 }));
   await engine.replaceLocalWithCloud();
   await engine.syncNow();
   expect(cloudRow('primary')).toMatchObject({
     theme_color: 'ocean',
     include_investments_in_totals: 0,
+    show_investments_in_accounts: 0,
   });
 });
 
