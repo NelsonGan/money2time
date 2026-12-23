@@ -1147,11 +1147,11 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Track every plan",
-        "Settings, then Instalments shows what is due this month and what is left to pay. The free plan includes 2 plans at a time."
+        "Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes 2 plans at a time."
       ],
       [
         "Pay early when you can",
-        "Open a plan to see the schedule. Pay now logs the next payment today, and Pay off clears whatever is left in one go."
+        "Pay now logs the next payment today and stamps the card. Tap an open card to see its schedule, or to Pay off whatever is left in one go."
       ]
     ]
   },

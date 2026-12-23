@@ -2163,8 +2163,6 @@ const sv = {
     pill_a11y: 'Delbetalning {{label}}',
     new_plan: 'Ny delbetalning',
     due_this_month: 'Förfaller denna månad',
-    left_to_pay: 'Kvar att betala',
-    section_active: 'Pågående',
     section_finished: 'Klara',
     empty_title: 'Inga delbetalningar ännu',
     empty_message:
@@ -2176,6 +2174,7 @@ const sv = {
     status_skipped: 'Överhoppad',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Nästa betalning',
+    last_payment: 'Sista betalningen',
     pay_early_title: 'Betala {{amount}} nu?',
     pay_early_message: 'Betalningen läggs till i dag och planen går vidare till nästa.',
     pay_now: 'Betala nu',

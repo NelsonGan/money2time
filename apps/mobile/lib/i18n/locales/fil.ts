@@ -2186,8 +2186,6 @@ const fil = {
     pill_a11y: 'Hulog {{label}}',
     new_plan: 'Bagong hulugan',
     due_this_month: 'Dapat bayaran ngayong buwan',
-    left_to_pay: 'Natitirang babayaran',
-    section_active: 'Binabayaran',
     section_finished: 'Tapos na',
     empty_title: 'Wala pang hulugan',
     empty_message:
@@ -2199,6 +2197,7 @@ const fil = {
     status_skipped: 'Nilaktawan',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Susunod na hulog',
+    last_payment: 'Huling bayad',
     pay_early_title: 'Bayaran ang {{amount}} ngayon?',
     pay_early_message:
       'Idadagdag ang hulog na ito ngayong araw, at lilipat ang hulugan sa susunod.',

@@ -2188,8 +2188,6 @@ const de = {
     pill_a11y: 'Rate {{label}}',
     new_plan: 'Neue Ratenzahlung',
     due_this_month: 'Diesen Monat fällig',
-    left_to_pay: 'Noch offen',
-    section_active: 'Laufend',
     section_finished: 'Abgeschlossen',
     empty_title: 'Noch keine Ratenzahlungen',
     empty_message:
@@ -2201,6 +2199,7 @@ const de = {
     status_skipped: 'Übersprungen',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Nächste Rate',
+    last_payment: 'Letzte Zahlung',
     pay_early_title: '{{amount}} jetzt zahlen?',
     pay_early_message: 'Diese Rate wird heute eingetragen, und der Plan geht zur nächsten über.',
     pay_now: 'Jetzt zahlen',

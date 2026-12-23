@@ -2171,8 +2171,6 @@ const es = {
     pill_a11y: 'Cuota {{label}}',
     new_plan: 'Nuevo pago a plazos',
     due_this_month: 'Vence este mes',
-    left_to_pay: 'Por pagar',
-    section_active: 'En curso',
     section_finished: 'Terminados',
     empty_title: 'Aún no hay pagos a plazos',
     empty_message:
@@ -2184,6 +2182,7 @@ const es = {
     status_skipped: 'Omitida',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Próxima cuota',
+    last_payment: 'Último pago',
     pay_early_title: '¿Pagar {{amount}} ahora?',
     pay_early_message: 'Esta cuota se añade hoy y el plan pasa a la siguiente.',
     pay_now: 'Pagar ahora',

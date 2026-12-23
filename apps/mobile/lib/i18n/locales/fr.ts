@@ -2180,8 +2180,6 @@ const fr = {
     pill_a11y: 'Échéance {{label}}',
     new_plan: 'Nouveau paiement en plusieurs fois',
     due_this_month: 'À payer ce mois-ci',
-    left_to_pay: 'Reste à payer',
-    section_active: 'En cours',
     section_finished: 'Terminés',
     empty_title: 'Aucun paiement en plusieurs fois',
     empty_message:
@@ -2193,6 +2191,7 @@ const fr = {
     status_skipped: 'Ignorée',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Prochaine échéance',
+    last_payment: 'Dernier paiement',
     pay_early_title: 'Payer {{amount}} maintenant ?',
     pay_early_message: "Cette échéance est ajoutée aujourd'hui, et le plan passe à la suivante.",
     pay_now: 'Payer maintenant',

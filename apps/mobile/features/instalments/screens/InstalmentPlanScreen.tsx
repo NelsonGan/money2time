@@ -1,3 +1,4 @@
+import { useIsFocused } from '@react-navigation/native';
 import { Check, ChevronRight, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -23,9 +24,12 @@ import {
   buildCategoryPickerOptions,
   CategoryPickerSheet,
 } from '~/components/ui/CategoryPickerSheet';
+import { FigureHeadline, type HeadlineStat } from '~/components/ui/FigureHeadline';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
 import { ThemeModal } from '~/components/ui/theme-modal';
 import { useApp } from '~/context/AppContext';
+import { useResolvedTheme } from '~/context/ThemeContext';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -33,14 +37,23 @@ import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { formatAmount, formatShortDate } from '~/utils/formatters';
 
-import { InstalmentProgressBar } from '../components/InstalmentPlanCard';
-import { formatPlanDay } from '../lib/format';
+import { PaymentCard } from '../components/PaymentCard';
+import { usePayNext } from '../hooks/usePayNext';
+import { formatPlanDay, formatPlanMonth } from '../lib/format';
 import {
   instalmentAmounts,
   type InstalmentEntry,
   type InstalmentProgress,
   isRegularAmountValid,
 } from '../lib/instalmentPlan';
+import {
+  CARD_MAX_WIDTH,
+  cardStocks,
+  isFullyPaid,
+  lastPaidDate,
+  lastPaymentDate,
+  stockIndexes,
+} from '../lib/paymentCard';
 
 interface InstalmentPlanScreenProps {
   planId: string;
@@ -51,8 +64,8 @@ interface InstalmentPlanScreenProps {
 }
 
 /**
- * One plan: what is left (the hero), the next payment and its shortcut, the
- * schedule, and paying off the rest.
+ * One plan: what is left, its payment card with the next payment's shortcut,
+ * paying off the rest, and the schedule with every amount.
  */
 export function InstalmentPlanScreen({
   planId,
@@ -61,14 +74,18 @@ export function InstalmentPlanScreen({
   useNativeBackGesture = false,
 }: InstalmentPlanScreenProps) {
   const bottomNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
-  const {
-    settings,
-    instalmentPlans,
-    getCategoryById,
-    getAccountById,
-    payNextInstalment,
-    payOffInstalmentPlan,
-  } = useApp();
+  const { settings, instalmentPlans, getCategoryById, getAccountById, payOffInstalmentPlan } =
+    useApp();
+  const isFocused = useIsFocused();
+  const payNext = usePayNext();
+  const { contentWidth } = useDeviceLayout();
+  const width = Math.min(contentWidth - SETTINGS_HORIZONTAL_PADDING * 2, CARD_MAX_WIDTH);
+  const stocks = cardStocks(useResolvedTheme() === 'dark');
+  // The colour its card has in the pile.
+  const stock = useMemo(
+    () => stocks[stockIndexes(instalmentPlans).get(planId) ?? 0]!,
+    [instalmentPlans, planId, stocks],
+  );
   const [editing, setEditing] = useState(false);
   const plan = useMemo(
     () => instalmentPlans.find((candidate) => candidate.rule.id === planId) ?? null,
@@ -83,27 +100,31 @@ export function InstalmentPlanScreen({
 
   const { rule } = plan;
   const category = rule.categoryId ? getCategoryById(rule.categoryId) : undefined;
-  const parent = category?.parentId ? getCategoryById(category.parentId) : undefined;
   const account = rule.accountId ? getAccountById(rule.accountId) : undefined;
   const money = (amount: number) => formatAmount(amount, settings, { currencyCode: rule.currency });
-
-  const confirmPayEarly = () => {
-    if (!plan.next) return;
-    Alert.alert(
-      I18n.t('instalments.pay_early_title', { amount: money(plan.next.amount) }),
-      I18n.t('instalments.pay_early_message'),
-      [
-        { text: I18n.t('common.cancel'), style: 'cancel' },
-        {
-          text: I18n.t('instalments.pay_now'),
-          onPress: () => {
-            void triggerHaptic('success');
-            payNextInstalment(rule.id);
-          },
+  const lastPayment = plan.complete ? lastPaidDate(plan) : lastPaymentDate([plan]);
+  const stats: HeadlineStat[] = [
+    plan.complete
+      ? {
+          icon: 'money-time/receipt',
+          value: String(plan.paidCount),
+          label: I18n.t('instalments.payments_label'),
+        }
+      : {
+          icon: 'money-time/receipt',
+          value: money(plan.paidAmount),
+          label: I18n.t('instalments.status_paid'),
         },
-      ],
-    );
-  };
+    ...(lastPayment
+      ? [
+          {
+            icon: 'status/goal-target' as const,
+            value: formatPlanMonth(lastPayment),
+            label: I18n.t('instalments.last_payment'),
+          },
+        ]
+      : []),
+  ];
 
   const confirmPayOff = () => {
     Alert.alert(
@@ -113,10 +134,7 @@ export function InstalmentPlanScreen({
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
           text: I18n.t('instalments.pay_off'),
-          onPress: () => {
-            void triggerHaptic('success');
-            payOffInstalmentPlan(rule.id);
-          },
+          onPress: () => payOffInstalmentPlan(rule.id),
         },
       ],
     );
@@ -151,68 +169,57 @@ export function InstalmentPlanScreen({
       </View>
       <ScrollView contentContainerStyle={[styles.content, bottomNavInset]}>
         <View className="gap-4">
-          {/* What it is: icon, name, and where it is paid from in one line. */}
-          <View className="items-center gap-1 pb-2">
-            <CategoryEmoji icon={category?.icon} parentIcon={parent?.icon} size={56} />
-            <Text variant="heading" className="mt-2 text-center" numberOfLines={2}>
-              {rule.name}
-            </Text>
-            <Text variant="body" tone="muted" numberOfLines={1}>
-              {[category?.name, account?.name].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
-
-          {/* Where it stands: what is left is the number that matters. */}
-          <View className="items-center gap-4 rounded-[24px] border border-border/30 bg-card px-5 py-5">
-            <View className="items-center">
-              <Text variant="title" tone={plan.complete ? 'success' : 'default'}>
-                {plan.complete ? money(plan.paidAmount) : money(plan.leftAmount)}
-              </Text>
-              {/* Fully paid needs no words: the green total and full bar say it.
-                  A plan that ended with payments skipped says it finished. */}
-              {plan.complete && plan.paidCount === plan.entries.length ? null : (
-                <Text variant="body" tone="muted">
-                  {plan.complete
-                    ? I18n.t('instalments.section_finished')
-                    : I18n.t('instalments.left_label')}
-                </Text>
-              )}
-            </View>
-            <View className="self-stretch">
-              <InstalmentProgressBar plan={plan} />
-            </View>
-            <Text variant="caption" tone="muted">
-              {I18n.t('instalments.progress_meta', {
-                paid: plan.paidCount,
-                count: plan.entries.length,
-                amount: money(plan.paidAmount),
-              })}
-            </Text>
-          </View>
-
-          {/* The next payment, with the one action it invites. */}
-          {plan.next ? (
-            <View className="flex-row items-center gap-3 rounded-[24px] border border-border/30 bg-card px-5 py-4">
-              <View className="flex-1 gap-0.5">
-                <Text variant="caption" tone="muted">
-                  {I18n.t('instalments.next_payment')}
-                </Text>
-                <Text variant="subheading">
-                  {`${money(plan.next.amount)} · ${formatPlanDay(plan.next.dateIso)}`}
-                </Text>
-              </View>
+          <View className="items-center gap-6 pb-1">
+            <FigureHeadline
+              amount={money(plan.complete ? plan.paidAmount : plan.leftAmount)}
+              caption={
+                plan.complete
+                  ? I18n.t(
+                      isFullyPaid(plan)
+                        ? 'instalments.status_paid'
+                        : 'instalments.section_finished',
+                    )
+                  : I18n.t('instalments.left_label')
+              }
+              stats={stats}
+              width={width}
+            />
+            <PaymentCard
+              plan={plan}
+              stock={stock}
+              width={width}
+              isOpen
+              isShown={isFocused}
+              meta={[category?.name, account?.name].filter(Boolean).join(' · ')}
+              figure={{
+                amount: money(plan.next?.amount ?? 0),
+                label: plan.next
+                  ? `${I18n.t('instalments.next_payment')} · ${formatPlanDay(plan.next.dateIso)}`
+                  : '',
+              }}
+              onPay={() => payNext(plan)}
+              onPressEntry={(entry) =>
+                entry.transactionId ? onOpenPayment(entry.transactionId) : payNext(plan)
+              }
+            />
+            {/* Beside the card, which it stamps to the end. With one payment
+                left, Pay now already settles it. */}
+            {upcomingCount > 1 ? (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                onPress={confirmPayEarly}
+                onPress={confirmPayOff}
                 accessibilityRole="button"
+                className="-mt-3"
               >
-                <Text>{I18n.t('instalments.pay_now')}</Text>
+                <Text className="text-primary">
+                  {I18n.t('instalments.pay_off_amount', { amount: money(plan.leftAmount) })}
+                </Text>
               </Button>
-            </View>
-          ) : null}
+            ) : null}
+          </View>
 
-          {/* Every payment: a mark for paid, a dot for the next one. */}
+          {/* Every payment: a mark for paid, a ring for the next one. */}
           <View className="gap-2 pt-2">
             <Text variant="subheading">{I18n.t('instalments.schedule')}</Text>
             <View className="overflow-hidden rounded-[24px] border border-border/30 bg-card">
@@ -221,6 +228,8 @@ export function InstalmentPlanScreen({
                   key={entry.number}
                   entry={entry}
                   isNext={plan.next?.number === entry.number}
+                  ink={stock.ink}
+                  paper={stock.paper}
                   amountLabel={money(entry.amount)}
                   isLast={index === plan.entries.length - 1}
                   onPress={
@@ -230,15 +239,6 @@ export function InstalmentPlanScreen({
               ))}
             </View>
           </View>
-
-          {/* With one payment left, Pay now already settles it. */}
-          {upcomingCount > 1 ? (
-            <Button variant="outline" onPress={confirmPayOff} accessibilityRole="button">
-              <Text>
-                {I18n.t('instalments.pay_off_amount', { amount: money(plan.leftAmount) })}
-              </Text>
-            </Button>
-          ) : null}
         </View>
       </ScrollView>
       <InstalmentPlanEditSheet visible={editing} plan={plan} onClose={() => setEditing(false)} />
@@ -252,12 +252,17 @@ export function InstalmentPlanScreen({
 function ScheduleRow({
   entry,
   isNext,
+  ink,
+  paper,
   amountLabel,
   isLast,
   onPress,
 }: {
   entry: InstalmentEntry;
   isNext: boolean;
+  /** The card's inks, so a payment is marked here as it is there. */
+  ink: string;
+  paper: string;
   amountLabel: string;
   isLast: boolean;
   onPress?: () => void;
@@ -286,13 +291,16 @@ function ScheduleRow({
     >
       <View className="w-5 items-center">
         {paid ? (
-          <View className="h-5 w-5 items-center justify-center rounded-full bg-success">
-            <Check size={12} color="#fff" strokeWidth={3} />
+          <View
+            className="h-5 w-5 items-center justify-center rounded-full"
+            style={{ backgroundColor: ink }}
+          >
+            <Check size={12} color={paper} strokeWidth={3} />
           </View>
         ) : entry.status === 'skipped' ? (
           <X size={16} color={themeColors.textMuted} />
         ) : isNext ? (
-          <View className="h-2.5 w-2.5 rounded-full bg-primary" />
+          <View className="h-5 w-5 rounded-full border-2" style={{ borderColor: ink }} />
         ) : null}
       </View>
       <Text

@@ -2147,8 +2147,6 @@ const vi = {
     pill_a11y: 'Trả góp {{label}}',
     new_plan: 'Khoản trả góp mới',
     due_this_month: 'Đến hạn tháng này',
-    left_to_pay: 'Còn phải trả',
-    section_active: 'Đang trả',
     section_finished: 'Đã xong',
     empty_title: 'Chưa có khoản trả góp nào',
     empty_message:
@@ -2160,6 +2158,7 @@ const vi = {
     status_skipped: 'Đã bỏ qua',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Kỳ tiếp theo',
+    last_payment: 'Kỳ thanh toán cuối',
     pay_early_title: 'Trả {{amount}} ngay?',
     pay_early_message: 'Kỳ này được ghi hôm nay, và khoản trả góp chuyển sang kỳ tiếp theo.',
     pay_now: 'Trả ngay',

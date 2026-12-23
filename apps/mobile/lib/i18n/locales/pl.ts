@@ -2171,8 +2171,6 @@ const pl = {
     pill_a11y: 'Rata {{label}}',
     new_plan: 'Nowy plan ratalny',
     due_this_month: 'Do zapłaty w tym miesiącu',
-    left_to_pay: 'Pozostało do spłaty',
-    section_active: 'Spłacane',
     section_finished: 'Zakończone',
     empty_title: 'Brak planów ratalnych',
     empty_message:
@@ -2184,6 +2182,7 @@ const pl = {
     status_skipped: 'Pominięta',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Następna rata',
+    last_payment: 'Ostatnia płatność',
     pay_early_title: 'Zapłacić {{amount}} teraz?',
     pay_early_message: 'Ta rata zostanie dodana dzisiaj, a plan przejdzie do następnej.',
     pay_now: 'Zapłać teraz',

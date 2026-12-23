@@ -2167,8 +2167,6 @@ const uk = {
     pill_a11y: 'Розстрочка {{label}}',
     new_plan: 'Нова розстрочка',
     due_this_month: 'До сплати цього місяця',
-    left_to_pay: 'Залишилось сплатити',
-    section_active: 'Сплачуються',
     section_finished: 'Завершені',
     empty_title: 'Розстрочок ще немає',
     empty_message:
@@ -2180,6 +2178,7 @@ const uk = {
     status_skipped: 'Пропущено',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Наступний платіж',
+    last_payment: 'Останній платіж',
     pay_early_title: 'Сплатити {{amount}} зараз?',
     pay_early_message: 'Платіж буде додано сьогодні, і розстрочка перейде до наступного.',
     pay_now: 'Сплатити',

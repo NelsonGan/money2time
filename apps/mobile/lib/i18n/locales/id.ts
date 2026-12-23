@@ -2170,8 +2170,6 @@ const id = {
     pill_a11y: 'Cicilan {{label}}',
     new_plan: 'Cicilan baru',
     due_this_month: 'Jatuh tempo bulan ini',
-    left_to_pay: 'Sisa tagihan',
-    section_active: 'Berjalan',
     section_finished: 'Selesai',
     empty_title: 'Belum ada cicilan',
     empty_message:
@@ -2183,6 +2181,7 @@ const id = {
     status_skipped: 'Dilewati',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Pembayaran berikutnya',
+    last_payment: 'Pembayaran terakhir',
     pay_early_title: 'Bayar {{amount}} sekarang?',
     pay_early_message:
       'Pembayaran ini dicatat hari ini, dan cicilan lanjut ke pembayaran berikutnya.',
