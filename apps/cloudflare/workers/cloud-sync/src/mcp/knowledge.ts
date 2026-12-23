@@ -3395,7 +3395,7 @@ export const topics: Topic[] = [
       'A store Restore Purchases moves the purchase to the phone that restored it. Keep Cloud Sync running on both phones and both stay Pro.',
       'If you are signed in but have no Pro, the Cloud Sync screen says Syncing needs Pro and offers to get it.',
     ],
-    tutorials: ['move-pro-between-iphone-and-android'],
+    tutorials: ['pro-on-iphone-and-android'],
   },
   {
     id: 'cloud-sync-when-pro-ends',
@@ -4022,9 +4022,9 @@ export const topics: Topic[] = [
       'If a payment is waiting for approval, Pro unlocks by itself once it completes. Do not buy again.',
     ],
     tutorials: [
-      'restore-purchase-iphone',
-      'restore-purchase-android',
-      'move-pro-between-iphone-and-android',
+      'restore-pro-on-iphone',
+      'restore-pro-on-android',
+      'pro-on-iphone-and-android',
     ],
   },
   {

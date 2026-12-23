@@ -27,7 +27,7 @@ export const LIFETIME_UPGRADE_FAQ_KEYS: readonly PaywallFaqKey[] = [
 /** The tutorial with the steps, for the questions that have one. */
 export function paywallFaqTutorials(os: string): Partial<Record<PaywallFaqKey, string>> {
   return {
-    restore: os === 'ios' ? 'restore-purchase-iphone' : 'restore-purchase-android',
-    other_phone: 'move-pro-between-iphone-and-android',
+    restore: os === 'ios' ? 'restore-pro-on-iphone' : 'restore-pro-on-android',
+    other_phone: 'pro-on-iphone-and-android',
   };
 }

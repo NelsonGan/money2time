@@ -1930,9 +1930,9 @@ export const TUTORIALS: Tutorial[] = [
       ]
     },
     {
-      "id": "restore-purchase-iphone",
+      "id": "restore-pro-on-iphone",
       "category": "data",
-      "title": "Restore your purchase on iPhone",
+      "title": "Restore Pro on iPhone",
       "summary": "Bought Pro on an iPhone before? Get it back after a reinstall or on a new phone, free.",
       "keywords": [
         "restore purchase",
@@ -1967,9 +1967,9 @@ export const TUTORIALS: Tutorial[] = [
       ]
     },
     {
-      "id": "restore-purchase-android",
+      "id": "restore-pro-on-android",
       "category": "data",
-      "title": "Restore your purchase on Android",
+      "title": "Restore Pro on Android",
       "summary": "Bought Pro on Android before? Get it back after a reinstall or on a new phone, free.",
       "keywords": [
         "restore purchase",
@@ -2004,9 +2004,9 @@ export const TUTORIALS: Tutorial[] = [
       ]
     },
     {
-      "id": "move-pro-between-iphone-and-android",
+      "id": "pro-on-iphone-and-android",
       "category": "data",
-      "title": "Move Pro between iPhone and Android",
+      "title": "Pro on iPhone and Android",
       "summary": "Bought Pro on one and switched to the other? Cloud Sync brings it along, both ways.",
       "keywords": [
         "restore purchase",
@@ -2017,6 +2017,7 @@ export const TUTORIALS: Tutorial[] = [
         "reinstall",
         "lost pro",
         "already paid",
+        "move pro",
         "ios to android",
         "android to ios",
         "switch phone",

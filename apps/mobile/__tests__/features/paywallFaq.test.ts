@@ -23,7 +23,7 @@ describe('paywall FAQ', () => {
   });
 
   it('sends each platform to its own restore steps', () => {
-    expect(paywallFaqTutorials('ios').restore).toBe('restore-purchase-iphone');
-    expect(paywallFaqTutorials('android').restore).toBe('restore-purchase-android');
+    expect(paywallFaqTutorials('ios').restore).toBe('restore-pro-on-iphone');
+    expect(paywallFaqTutorials('android').restore).toBe('restore-pro-on-android');
   });
 });

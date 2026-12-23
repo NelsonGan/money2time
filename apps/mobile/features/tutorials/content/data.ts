@@ -63,9 +63,9 @@ function restoreGuide({
 }): Tutorial {
   const slug = phone.toLowerCase();
   return {
-    id: `restore-purchase-${slug}`,
+    id: `restore-pro-on-${slug}`,
     category: 'data',
-    title: `Restore your purchase on ${phone}`,
+    title: `Restore Pro on ${phone}`,
     summary: `Bought Pro on ${phone === 'iPhone' ? 'an iPhone' : 'Android'} before? Get it back after a reinstall or on a new phone, free.`,
     keywords: [...RESTORE_KEYWORDS, ...keywords],
     steps: [
@@ -145,12 +145,13 @@ export const DATA_TUTORIALS: Tutorial[] = [
     keywords: ['play store', 'google', 'samsung', 'pixel'],
   }),
   {
-    id: 'move-pro-between-iphone-and-android',
+    id: 'pro-on-iphone-and-android',
     category: 'data',
-    title: 'Move Pro between iPhone and Android',
+    title: 'Pro on iPhone and Android',
     summary: 'Bought Pro on one and switched to the other? Cloud Sync brings it along, both ways.',
     keywords: [
       ...RESTORE_KEYWORDS,
+      'move pro',
       'ios to android',
       'android to ios',
       'switch phone',
