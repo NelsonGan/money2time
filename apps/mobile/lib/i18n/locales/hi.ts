@@ -284,7 +284,7 @@ const hi = {
       title: 'लेन-देन में स्थान जोड़ें',
       locations: {
         title: 'लेन-देन में स्थान जोड़ें',
-        body: 'खर्चों और आय में जगह जोड़ने के लिए सेटिंग्स > व्यक्तिगतकरण में स्थान चालू करें। नए खर्चों में आपका मौजूदा स्थान अपने-आप जुड़ सकता है, या खोज व हाल के स्थानों में से चुनें। आपका पैसा कहाँ खर्च होता है यह देखने के लिए कैलेंडर से खर्च का नक्शा खोलें।',
+        body: 'खर्चों और आय में जगह जोड़ने के लिए सेटिंग्स > डिस्प्ले में स्थान चालू करें। नए खर्चों में आपका मौजूदा स्थान अपने-आप जुड़ सकता है, या खोज व हाल के स्थानों में से चुनें। आपका पैसा कहाँ खर्च होता है यह देखने के लिए कैलेंडर से खर्च का नक्शा खोलें।',
       },
     },
     split_bills_album_icons: {
@@ -1543,8 +1543,6 @@ const hi = {
     },
   },
   settings: {
-    visibility_show: 'दिखाएँ',
-    visibility_hide: 'छिपाएँ',
     bottom_bar: {
       title: 'नीचे की पट्टी',
       home: 'होम',
@@ -1692,6 +1690,14 @@ const hi = {
     },
     title: 'सेटिंग्स',
     display: 'डिस्प्ले',
+    display_currency: 'डिस्प्ले मुद्रा',
+    display_currency_help:
+      'खातों और निवेश के कुल योग की मुद्रा। आपकी मुख्य मुद्रा और एंट्री वैसी ही रहती हैं।',
+    display_section_appearance: 'दिखावट',
+    display_section_region: 'क्षेत्र',
+    display_section_transactions: 'होम और लेनदेन',
+    display_section_general: 'सामान्य',
+    search_placeholder: 'सेटिंग्स खोजें',
     theme: 'थीम',
     theme_system: 'सिस्टम',
     theme_light: 'लाइट',
@@ -1721,8 +1727,6 @@ const hi = {
     show_transaction_time: 'लेन-देन पर समय दिखाएँ',
     show_transaction_time_help:
       'हर लेन-देन किस समय हुआ, यह दिखाता है। केवल दिन के साथ सहेजी गई एंट्री में समय नहीं दिखता।',
-    icon_style_help:
-      'क्ले टैब, सेटिंग्स और बटन में सॉफ्ट 3D चित्रों का उपयोग करता है। फ्लैट उन्हें सरल लाइन आइकन में वापस बदल देता है।',
     first_day_of_week: 'सप्ताह का पहला दिन',
     first_day_sunday: 'रविवार',
     first_day_monday: 'सोमवार',
@@ -1778,6 +1782,7 @@ const hi = {
     },
     section_personal: 'प्राथमिकताएं',
     section_money: 'पैसा',
+    section_trips: 'यात्राएँ और बिल',
     section_data: 'डेटा',
     section_support: 'मदद और परिचय',
     profile_member_since: '{{date}} से ट्रैकिंग',
@@ -1787,9 +1792,6 @@ const hi = {
     profile_edit_photo: 'फ़ोटो बदलें',
     account_sign_in: 'साइन इन करें',
     account_title: 'अकाउंट',
-    account_a11y_hint: 'आपका अकाउंट खोलता है',
-    account_signed_out: 'साइन इन नहीं है',
-    account_signed_in_a11y: '{{email}} के रूप में साइन इन',
     account_sign_in_prompt:
       'समूह बनाने और शेयर की गई बहियों से जुड़ने के लिए साइन इन करें। जब तक आप Cloud Sync चालू नहीं करते, आपका डेटा इसी फ़ोन पर रहता है।',
     account_faq: {
@@ -1822,7 +1824,6 @@ const hi = {
         a: 'साइन आउट करने पर आपका डेटा इसी फ़ोन पर रहता है, और दूसरों की आपके साथ शेयर की गई बहियां फिर से साइन इन करने तक इस फ़ोन से हट जाती हैं। अकाउंट हटाने पर क्लाउड कॉपी मिट जाती है। आपकी शेयर की गई बहियां बाकी सबके फ़ोन से हट जाती हैं, और आपके पास बनी रहती हैं।',
       },
     },
-    stat_days: 'ट्रैकिंग के दिन',
     stat_transactions: 'दर्ज',
     stat_this_month: 'इस महीने',
     news: 'नया क्या है',
@@ -1935,7 +1936,6 @@ const hi = {
     hourly_month_exists_title: '{{month}} पहले से मौजूद है',
     hourly_month_exists_message: 'इसकी आय दर को इससे बदलें?',
     hourly_replace: 'बदलें',
-    account_settings: 'व्यक्तिगतकरण',
     haptics: 'हैप्टिक्स',
     haptics_subtitle: 'ऐप में टच फीडबैक चालू या बंद करें।',
     data_management: 'डेटा प्रबंधन',

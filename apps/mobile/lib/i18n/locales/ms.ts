@@ -284,7 +284,7 @@ const ms = {
       title: 'Tag transaksi dengan lokasi',
       locations: {
         title: 'Tag transaksi dengan lokasi',
-        body: 'Hidupkan Lokasi di Tetapan > Penyesuaian untuk menambah tempat pada perbelanjaan dan pendapatan. Perbelanjaan baharu boleh ditag dengan lokasi semasa anda secara automatik, atau pilih tempat daripada carian dan lokasi terkini. Buka Peta perbelanjaan dari Kalendar untuk melihat ke mana wang anda dibelanjakan.',
+        body: 'Hidupkan Lokasi di Tetapan > Paparan untuk menambah tempat pada perbelanjaan dan pendapatan. Perbelanjaan baharu boleh ditag dengan lokasi semasa anda secara automatik, atau pilih tempat daripada carian dan lokasi terkini. Buka Peta perbelanjaan dari Kalendar untuk melihat ke mana wang anda dibelanjakan.',
       },
     },
     split_bills_album_icons: {
@@ -1555,8 +1555,6 @@ const ms = {
     },
   },
   settings: {
-    visibility_show: 'Tunjuk',
-    visibility_hide: 'Sembunyi',
     bottom_bar: {
       title: 'Bar bawah',
       home: 'Utama',
@@ -1709,6 +1707,14 @@ const ms = {
     },
     title: 'Tetapan',
     display: 'Paparan',
+    display_currency: 'Mata wang paparan',
+    display_currency_help:
+      'Mata wang bagi jumlah di Akaun dan Pelaburan. Mata wang utama dan rekod anda tidak berubah.',
+    display_section_appearance: 'Penampilan',
+    display_section_region: 'Wilayah',
+    display_section_transactions: 'Laman utama dan transaksi',
+    display_section_general: 'Umum',
+    search_placeholder: 'Cari tetapan',
     theme: 'Tema',
     theme_system: 'Sistem',
     theme_light: 'Cerah',
@@ -1738,8 +1744,6 @@ const ms = {
     show_transaction_time: 'Tunjukkan masa pada transaksi',
     show_transaction_time_help:
       'Menunjukkan masa setiap transaksi berlaku. Catatan yang disimpan dengan hari sahaja tidak menunjukkan masa.',
-    icon_style_help:
-      'Tanah liat menggunakan ilustrasi 3D lembut di seluruh tab, tetapan dan butang. Rata menukarkannya kembali kepada ikon garisan ringkas.',
     first_day_of_week: 'Hari pertama minggu',
     first_day_sunday: 'Ahad',
     first_day_monday: 'Isnin',
@@ -1795,6 +1799,7 @@ const ms = {
     },
     section_personal: 'Keutamaan',
     section_money: 'Wang',
+    section_trips: 'Perjalanan dan bil',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Menjejak sejak {{date}}',
@@ -1804,9 +1809,6 @@ const ms = {
     profile_edit_photo: 'Tukar foto',
     account_sign_in: 'Log masuk',
     account_title: 'Akaun',
-    account_a11y_hint: 'Membuka akaun anda',
-    account_signed_out: 'Belum log masuk',
-    account_signed_in_a11y: 'Log masuk sebagai {{email}}',
     account_sign_in_prompt:
       'Log masuk untuk mencipta kumpulan dan menyertai buku dikongsi. Data anda kekal di telefon ini sehingga anda menghidupkan Cloud Sync.',
     account_faq: {
@@ -1839,7 +1841,6 @@ const ms = {
         a: 'Log keluar mengekalkan data anda pada telefon ini, dan buku yang dikongsi oleh orang lain dengan anda hilang daripadanya sehingga anda log masuk semula. Memadam akaun anda akan memadam salinan awan. Buku yang anda kongsi hilang daripada telefon semua orang lain, dan anda menyimpannya.',
       },
     },
-    stat_days: 'Hari menjejak',
     stat_transactions: 'Direkod',
     stat_this_month: 'Bulan ini',
     news: 'Apa Yang Baharu',
@@ -1954,7 +1955,6 @@ const ms = {
     hourly_month_exists_title: '{{month}} sudah wujud',
     hourly_month_exists_message: 'Gantikan kadar pendapatannya dengan yang ini?',
     hourly_replace: 'Gantikan',
-    account_settings: 'Penyesuaian',
     haptics: 'Getaran sentuh',
     haptics_subtitle: 'Hidupkan atau matikan maklum balas sentuhan di seluruh apl.',
     data_management: 'Pengurusan Data',

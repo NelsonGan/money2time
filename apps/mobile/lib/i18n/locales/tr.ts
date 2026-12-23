@@ -285,7 +285,7 @@ const tr = {
       title: 'İşlemleri yerlerle etiketleyin',
       locations: {
         title: 'İşlemleri yerlerle etiketleyin',
-        body: 'Harcama ve gelirlere nerede yapıldığını eklemek için Ayarlar > Kişiselleştirme altında Konumlar’ı açın. Yeni harcamalar mevcut konumunuzla otomatik etiketlenebilir ya da aramadan ve son yerlerden seçim yapabilirsiniz. Paranızın nereye gittiğini görmek için Takvim’den Harcama haritası’nı açın.',
+        body: 'Harcama ve gelirlere nerede yapıldığını eklemek için Ayarlar > Görünüm altında Konumlar’ı açın. Yeni harcamalar mevcut konumunuzla otomatik etiketlenebilir ya da aramadan ve son yerlerden seçim yapabilirsiniz. Paranızın nereye gittiğini görmek için Takvim’den Harcama haritası’nı açın.',
       },
     },
     split_bills_album_icons: {
@@ -1554,8 +1554,6 @@ const tr = {
     },
   },
   settings: {
-    visibility_show: 'Göster',
-    visibility_hide: 'Gizle',
     bottom_bar: {
       title: 'Alt çubuk',
       home: 'Ana sayfa',
@@ -1711,6 +1709,14 @@ const tr = {
     },
     title: 'Ayarlar',
     display: 'Görünüm',
+    display_currency: 'Görüntüleme para birimi',
+    display_currency_help:
+      'Hesaplar ve Yatırımlar toplamlarının para birimi. Ana para birimin ve kayıtların aynı kalır.',
+    display_section_appearance: 'Tema ve simgeler',
+    display_section_region: 'Bölge',
+    display_section_transactions: 'Ana sayfa ve işlemler',
+    display_section_general: 'Genel',
+    search_placeholder: 'Ayarlarda ara',
     theme: 'Tema',
     theme_system: 'Sistem',
     theme_light: 'Açık',
@@ -1740,8 +1746,6 @@ const tr = {
     show_transaction_time: 'İşlemlerde saati göster',
     show_transaction_time_help:
       'Her işlemin gerçekleştiği saati gösterir. Yalnızca günle kaydedilen kayıtlarda saat görünmez.',
-    icon_style_help:
-      'Kil, sekmelerde, ayarlarda ve düğmelerde yumuşak 3B çizimleri kullanır. Düz, bunları basit çizgi simgelerine geri döndürür.',
     first_day_of_week: 'Haftanın ilk günü',
     first_day_sunday: 'Pazar',
     first_day_monday: 'Pazartesi',
@@ -1797,6 +1801,7 @@ const tr = {
     },
     section_personal: 'Tercihler',
     section_money: 'Para',
+    section_trips: 'Geziler ve hesaplar',
     section_data: 'Veri',
     section_support: 'Yardım ve hakkında',
     profile_member_since: '{{date}} tarihinden beri takip',
@@ -1806,9 +1811,6 @@ const tr = {
     profile_edit_photo: 'Fotoğrafı değiştir',
     account_sign_in: 'Giriş yap',
     account_title: 'Hesap',
-    account_a11y_hint: 'Hesabını açar',
-    account_signed_out: 'Giriş yapılmadı',
-    account_signed_in_a11y: '{{email}} olarak giriş yapıldı',
     account_sign_in_prompt:
       "Grup oluşturmak ve paylaşılan defterlere katılmak için giriş yap. Cloud Sync'i açana kadar verilerin bu telefonda kalır.",
     account_faq: {
@@ -1841,7 +1843,6 @@ const tr = {
         a: 'Çıkış yaptığında verilerin bu telefonda kalır, başkalarının seninle paylaştığı defterler ise tekrar giriş yapana kadar bu telefondan kalkar. Hesabını silmek bulut kopyasını siler. Paylaştığın defterler diğer herkesin telefonundan kalkar, sende kalır.',
       },
     },
-    stat_days: 'Takip günü',
     stat_transactions: 'Kaydedildi',
     stat_this_month: 'Bu ay',
     news: 'Yenilikler',
@@ -1957,7 +1958,6 @@ const tr = {
     hourly_month_exists_title: '{{month}} zaten mevcut',
     hourly_month_exists_message: 'Gelir oranı bununla değiştirilsin mi?',
     hourly_replace: 'Değiştir',
-    account_settings: 'Kişiselleştirme',
     haptics: 'Dokunsal Geri Bildirim',
     haptics_subtitle: 'Uygulama genelinde dokunsal geri bildirimi açın veya kapatın.',
     data_management: 'Veri Yönetimi',

@@ -286,7 +286,7 @@ const es = {
       title: 'Etiqueta transacciones con lugares',
       locations: {
         title: 'Etiqueta transacciones con lugares',
-        body: 'Activa Ubicaciones en Ajustes > Personalización para añadir el lugar a tus gastos e ingresos. Los gastos nuevos pueden etiquetar automáticamente tu ubicación actual, o puedes buscar o elegir lugares recientes. Abre el Mapa de gastos desde el Calendario para ver dónde gastas.',
+        body: 'Activa Ubicaciones en Ajustes > Pantalla para añadir el lugar a tus gastos e ingresos. Los gastos nuevos pueden etiquetar automáticamente tu ubicación actual, o puedes buscar o elegir lugares recientes. Abre el Mapa de gastos desde el Calendario para ver dónde gastas.',
       },
     },
     split_bills_album_icons: {
@@ -1558,8 +1558,6 @@ const es = {
     },
   },
   settings: {
-    visibility_show: 'Mostrar',
-    visibility_hide: 'Ocultar',
     bottom_bar: {
       title: 'Barra inferior',
       home: 'Inicio',
@@ -1710,6 +1708,14 @@ const es = {
     },
     title: 'Ajustes',
     display: 'Pantalla',
+    display_currency: 'Moneda de los totales',
+    display_currency_help:
+      'La moneda de los totales en Cuentas e Inversiones. Tu moneda principal y tus registros no cambian.',
+    display_section_appearance: 'Apariencia',
+    display_section_region: 'Región',
+    display_section_transactions: 'Inicio y transacciones',
+    display_section_general: 'General',
+    search_placeholder: 'Buscar en ajustes',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Claro',
@@ -1739,8 +1745,6 @@ const es = {
     show_transaction_time: 'Mostrar hora en transacciones',
     show_transaction_time_help:
       'Muestra la hora en que ocurrió cada transacción. Las entradas guardadas solo con un día no muestran hora.',
-    icon_style_help:
-      'Arcilla usa las ilustraciones 3D suaves en pestañas, ajustes y botones. Plano vuelve a los iconos de línea simples.',
     first_day_of_week: 'Primer día de la semana',
     first_day_sunday: 'Domingo',
     first_day_monday: 'Lunes',
@@ -1796,6 +1800,7 @@ const es = {
     },
     section_personal: 'Preferencias',
     section_money: 'Dinero',
+    section_trips: 'Viajes y cuentas',
     section_data: 'Datos',
     section_support: 'Ayuda y acerca de',
     profile_member_since: 'Registrando desde {{date}}',
@@ -1805,9 +1810,6 @@ const es = {
     profile_edit_photo: 'Cambiar foto',
     account_sign_in: 'Iniciar sesión',
     account_title: 'Cuenta',
-    account_a11y_hint: 'Abre tu cuenta',
-    account_signed_out: 'Sin iniciar sesión',
-    account_signed_in_a11y: 'Sesión iniciada como {{email}}',
     account_sign_in_prompt:
       'Inicia sesión para crear grupos y unirte a libros compartidos. Tus datos se quedan en este teléfono hasta que actives Cloud Sync.',
     account_faq: {
@@ -1840,7 +1842,6 @@ const es = {
         a: 'Al cerrar sesión, tus datos se quedan en este teléfono, y los libros que otros compartieron contigo desaparecen de él hasta que vuelvas a iniciar sesión. Al eliminar tu cuenta se borra la copia en la nube. Los libros que compartes desaparecen de los teléfonos de los demás, y tú los conservas.',
       },
     },
-    stat_days: 'Días registrando',
     stat_transactions: 'Registradas',
     stat_this_month: 'Este mes',
     news: 'Novedades',
@@ -1955,7 +1956,6 @@ const es = {
     hourly_month_exists_title: '{{month}} ya existe',
     hourly_month_exists_message: '¿Reemplazar su tarifa de ingreso por esta?',
     hourly_replace: 'Reemplazar',
-    account_settings: 'Personalización',
     haptics: 'Vibración',
     haptics_subtitle: 'Activa o desactiva la respuesta táctil en toda la app.',
     data_management: 'Gestión de datos',

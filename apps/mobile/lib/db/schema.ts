@@ -268,7 +268,7 @@ export const settingsTable = sqliteTable('settings', {
     .default(false),
   workingHoursPerDay: real('working_hours_per_day').notNull().default(8),
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
-  // Migration 098: Settings > Personalize > Locations (off by default) and
+  // Migration 098: Settings > Display > Locations (off by default) and
   // whether a new expense starts tagged with where the phone is. Device-local.
   transactionLocationsEnabled: integer('transaction_locations_enabled', { mode: 'boolean' })
     .notNull()
@@ -354,6 +354,9 @@ export const settingsTable = sqliteTable('settings', {
   includeInvestmentsInTotals: integer('include_investments_in_totals', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // Migration 119: the currency the totals on Accounts and Investments show in.
+  // Null follows the main currency.
+  totalsCurrency: text('totals_currency'),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()

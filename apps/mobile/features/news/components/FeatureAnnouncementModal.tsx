@@ -193,7 +193,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenInstalments?: () => void;
   /** Open Who owes you (Settle Up). */
   onOpenSettleUp?: () => void;
-  /** Open Settings > Personalize, where Locations lives. */
+  /** Open Settings > Display, where Locations lives. */
   onOpenLocations?: () => void;
   /** Open Settings > Tax relief. */
   onOpenTaxRelief?: () => void;

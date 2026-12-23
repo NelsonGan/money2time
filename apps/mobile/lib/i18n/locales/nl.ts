@@ -286,7 +286,7 @@ const nl = {
       title: 'Tag transacties met plaatsen',
       locations: {
         title: 'Tag transacties met plaatsen',
-        body: 'Zet Locaties aan via Instellingen > Personalisatie om een plaats aan uitgaven en inkomsten toe te voegen. Nieuwe uitgaven kunnen automatisch je huidige locatie krijgen, of kies een plek via zoeken of recente plaatsen. Open de Uitgavenkaart vanuit Agenda om te zien waar je geld naartoe gaat.',
+        body: 'Zet Locaties aan via Instellingen > Weergave om een plaats aan uitgaven en inkomsten toe te voegen. Nieuwe uitgaven kunnen automatisch je huidige locatie krijgen, of kies een plek via zoeken of recente plaatsen. Open de Uitgavenkaart vanuit Agenda om te zien waar je geld naartoe gaat.',
       },
     },
     split_bills_album_icons: {
@@ -1562,8 +1562,6 @@ const nl = {
     },
   },
   settings: {
-    visibility_show: 'Tonen',
-    visibility_hide: 'Verbergen',
     bottom_bar: {
       title: 'Onderbalk',
       home: 'Start',
@@ -1717,6 +1715,14 @@ const nl = {
     },
     title: 'Instellingen',
     display: 'Weergave',
+    display_currency: 'Weergavevaluta',
+    display_currency_help:
+      'De valuta van de totalen bij Rekeningen en Beleggingen. Je hoofdvaluta en invoer blijven hetzelfde.',
+    display_section_appearance: 'Uiterlijk',
+    display_section_region: 'Regio',
+    display_section_transactions: 'Start en transacties',
+    display_section_general: 'Algemeen',
+    search_placeholder: 'Zoek in instellingen',
     theme: 'Thema',
     theme_system: 'Systeem',
     theme_light: 'Licht',
@@ -1746,8 +1752,6 @@ const nl = {
     show_transaction_time: 'Tijd tonen bij transacties',
     show_transaction_time_help:
       'Toont hoe laat elke transactie plaatsvond. Items die alleen met een dag zijn opgeslagen, tonen geen tijd.',
-    icon_style_help:
-      'Klei gebruikt de zachte 3D-illustraties in tabbladen, instellingen en knoppen. Vlak schakelt terug naar de eenvoudige lijnpictogrammen.',
     first_day_of_week: 'Eerste dag van de week',
     first_day_sunday: 'Zondag',
     first_day_monday: 'Maandag',
@@ -1803,6 +1807,7 @@ const nl = {
     },
     section_personal: 'Voorkeuren',
     section_money: 'Geld',
+    section_trips: 'Reizen en rekeningen',
     section_data: 'Gegevens',
     section_support: 'Help en info',
     profile_member_since: 'Bijhouden sinds {{date}}',
@@ -1812,9 +1817,6 @@ const nl = {
     profile_edit_photo: 'Foto wijzigen',
     account_sign_in: 'Inloggen',
     account_title: 'Account',
-    account_a11y_hint: 'Opent je account',
-    account_signed_out: 'Niet ingelogd',
-    account_signed_in_a11y: 'Ingelogd als {{email}}',
     account_sign_in_prompt:
       'Log in om groepen te maken en mee te doen met gedeelde boeken. Je gegevens blijven op deze telefoon tot je Cloud Sync aanzet.',
     account_faq: {
@@ -1847,7 +1849,6 @@ const nl = {
         a: 'Als je je afmeldt, blijven je gegevens op deze telefoon, en boeken die anderen met je hebben gedeeld, verdwijnen ervan tot je weer inlogt. Als je je account verwijdert, wordt de cloudkopie gewist. Boeken die je deelt, verdwijnen van de telefoons van alle anderen, en jij houdt ze.',
       },
     },
-    stat_days: 'Dagen bijgehouden',
     stat_transactions: 'Vastgelegd',
     stat_this_month: 'Deze maand',
     news: 'Nieuws',
@@ -1963,7 +1964,6 @@ const nl = {
     hourly_month_exists_title: '{{month}} bestaat al',
     hourly_month_exists_message: 'Het bestaande uurtarief vervangen door dit?',
     hourly_replace: 'Vervangen',
-    account_settings: 'Personalisatie',
     haptics: 'Haptisch',
     haptics_subtitle: 'Tactiele feedback in de hele app in- of uitschakelen.',
     data_management: 'Gegevensbeheer',

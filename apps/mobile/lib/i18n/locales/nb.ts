@@ -285,7 +285,7 @@ const nb = {
       title: 'Merk transaksjoner med steder',
       locations: {
         title: 'Merk transaksjoner med steder',
-        body: 'Slå på Steder under Innstillinger > Personalisering for å merke utgifter og inntekter med hvor de skjedde. Nye utgifter kan merkes automatisk med stedet du er på, eller du kan søke eller velge nylige steder. Åpne Forbrukskart fra Kalender for å se hvor pengene dine går.',
+        body: 'Slå på Steder under Innstillinger > Visning for å merke utgifter og inntekter med hvor de skjedde. Nye utgifter kan merkes automatisk med stedet du er på, eller du kan søke eller velge nylige steder. Åpne Forbrukskart fra Kalender for å se hvor pengene dine går.',
       },
     },
     split_bills_album_icons: {
@@ -1551,8 +1551,6 @@ const nb = {
     },
   },
   settings: {
-    visibility_show: 'Vis',
-    visibility_hide: 'Skjul',
     bottom_bar: {
       title: 'Bunnlinje',
       home: 'Hjem',
@@ -1702,6 +1700,14 @@ const nb = {
     },
     title: 'Innstillinger',
     display: 'Visning',
+    display_currency: 'Visningsvaluta',
+    display_currency_help:
+      'Valutaen for totalene på Kontoer og Investeringer. Hovedvalutaen og postene dine endres ikke.',
+    display_section_appearance: 'Utseende',
+    display_section_region: 'Region',
+    display_section_transactions: 'Hjem og transaksjoner',
+    display_section_general: 'Generelt',
+    search_placeholder: 'Søk i innstillinger',
     theme: 'Tema',
     theme_system: 'System',
     theme_light: 'Lyst',
@@ -1731,8 +1737,6 @@ const nb = {
     show_transaction_time: 'Vis klokkeslett på transaksjoner',
     show_transaction_time_help:
       'Viser klokkeslettet hver transaksjon skjedde. Oppføringer lagret bare med en dag viser ikke klokkeslett.',
-    icon_style_help:
-      'Leire bruker de myke 3D-illustrasjonene i faner, innstillinger og knapper. Flat bytter tilbake til de enkle strekikonene.',
     first_day_of_week: 'Ukens første dag',
     first_day_sunday: 'Søndag',
     first_day_monday: 'Mandag',
@@ -1788,6 +1792,7 @@ const nb = {
     },
     section_personal: 'Preferanser',
     section_money: 'Penger',
+    section_trips: 'Reiser og regninger',
     section_data: 'Data',
     section_support: 'Hjelp og om',
     profile_member_since: 'Fører regnskap siden {{date}}',
@@ -1797,9 +1802,6 @@ const nb = {
     profile_edit_photo: 'Endre bilde',
     account_sign_in: 'Logg inn',
     account_title: 'Konto',
-    account_a11y_hint: 'Åpner kontoen din',
-    account_signed_out: 'Ikke logget inn',
-    account_signed_in_a11y: 'Logget inn som {{email}}',
     account_sign_in_prompt:
       'Logg inn for å opprette grupper og bli med i delte regnskap. Dataene dine blir på telefonen til du slår på Cloud Sync.',
     account_faq: {
@@ -1832,7 +1834,6 @@ const nb = {
         a: 'Når du logger ut, blir dataene dine på denne telefonen, og regnskap som andre har delt med deg, forsvinner fra den til du logger inn igjen. Når du sletter kontoen, slettes skykopien. Regnskap du deler, forsvinner fra alle andres telefoner, og du beholder dem.',
       },
     },
-    stat_days: 'Dager sporet',
     stat_transactions: 'Registrert',
     stat_this_month: 'Denne måneden',
     news: 'Nyheter',
@@ -1946,7 +1947,6 @@ const nb = {
     hourly_month_exists_title: '{{month}} finnes allerede',
     hourly_month_exists_message: 'Erstatte inntektssatsen med denne?',
     hourly_replace: 'Erstatt',
-    account_settings: 'Personalisering',
     haptics: 'Haptikk',
     haptics_subtitle: 'Slå berøringstilbakemelding av eller på i appen.',
     data_management: 'Dataadministrasjon',

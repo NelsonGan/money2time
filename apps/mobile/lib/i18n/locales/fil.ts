@@ -285,7 +285,7 @@ const fil = {
       title: 'I-tag ang mga transaksyon ng lugar',
       locations: {
         title: 'I-tag ang mga transaksyon ng lugar',
-        body: 'I-on ang Mga lokasyon sa Mga setting > Personalisasyon para malagyan ng lugar ang mga gastos at kita. Puwedeng awtomatikong i-tag ang kasalukuyan mong lokasyon sa bagong gastos, o pumili sa paghahanap at mga kamakailang lugar. Buksan ang Mapa ng gastos sa Kalendaryo para makita kung saan napupunta ang pera mo.',
+        body: 'I-on ang Mga lokasyon sa Mga setting > Display para malagyan ng lugar ang mga gastos at kita. Puwedeng awtomatikong i-tag ang kasalukuyan mong lokasyon sa bagong gastos, o pumili sa paghahanap at mga kamakailang lugar. Buksan ang Mapa ng gastos sa Kalendaryo para makita kung saan napupunta ang pera mo.',
       },
     },
     split_bills_album_icons: {
@@ -1559,8 +1559,6 @@ const fil = {
     },
   },
   settings: {
-    visibility_show: 'Ipakita',
-    visibility_hide: 'Itago',
     bottom_bar: {
       title: 'Bottom bar',
       home: 'Home',
@@ -1722,6 +1720,14 @@ const fil = {
     },
     title: 'Mga setting',
     display: 'Display',
+    display_currency: 'Display currency',
+    display_currency_help:
+      'Ang currency ng mga kabuuan sa Mga account at Mga investment. Hindi magbabago ang pangunahing currency at mga entry mo.',
+    display_section_appearance: 'Itsura',
+    display_section_region: 'Rehiyon',
+    display_section_transactions: 'Home at mga transaksyon',
+    display_section_general: 'Pangkalahatan',
+    search_placeholder: 'Maghanap sa settings',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Maliwanag',
@@ -1751,8 +1757,6 @@ const fil = {
     show_transaction_time: 'Ipakita ang oras sa mga transaksyon',
     show_transaction_time_help:
       'Ipinapakita ang oras kung kailan nangyari ang bawat transaksyon. Walang oras na ipinapakita sa mga entry na araw lang ang naka-save.',
-    icon_style_help:
-      'Ginagamit ng Clay ang malalambot na 3D na ilustrasyon sa mga tab, setting, at button. Ibinabalik ng Flat ang mga simpleng line icon.',
     first_day_of_week: 'Unang araw ng linggo',
     first_day_sunday: 'Linggo',
     first_day_monday: 'Lunes',
@@ -1808,6 +1812,7 @@ const fil = {
     },
     section_personal: 'Mga Kagustuhan',
     section_money: 'Pera',
+    section_trips: 'Mga biyahe at bayarin',
     section_data: 'Data',
     section_support: 'Tulong at Tungkol sa',
     profile_member_since: 'Sinusubaybayan mula {{date}}',
@@ -1817,9 +1822,6 @@ const fil = {
     profile_edit_photo: 'Palitan ang litrato',
     account_sign_in: 'Mag-sign in',
     account_title: 'Account',
-    account_a11y_hint: 'Binubuksan ang account mo',
-    account_signed_out: 'Hindi naka-sign in',
-    account_signed_in_a11y: 'Naka-sign in bilang {{email}}',
     account_sign_in_prompt:
       'Mag-sign in para gumawa ng mga grupo at sumali sa mga shared ledger. Mananatili ang data mo sa phone na ito hanggang i-on mo ang Cloud Sync.',
     account_faq: {
@@ -1852,7 +1854,6 @@ const fil = {
         a: 'Kapag nag-sign out ka, mananatili ang data mo sa teleponong ito, at mawawala rito ang mga ledger na shine-share sa iyo ng iba hanggang mag-sign in ka ulit. Kapag binura mo ang account mo, mabubura ang cloud copy. Mawawala ang mga ledger na shine-share mo sa mga telepono ng iba, at mananatili ang mga ito sa iyo.',
       },
     },
-    stat_days: 'Araw na sinusubaybayan',
     stat_transactions: 'Naitala',
     stat_this_month: 'Ngayong buwan',
     news: 'Ano ang Bago',
@@ -1968,7 +1969,6 @@ const fil = {
     hourly_month_exists_title: 'Mayroon nang {{month}}',
     hourly_month_exists_message: 'Ipalit ito sa kasalukuyang income rate nito?',
     hourly_replace: 'Palitan',
-    account_settings: 'Personalisasyon',
     haptics: 'Haptics',
     haptics_subtitle: 'I-on o i-off ang touch feedback sa buong app.',
     data_management: 'Pamamahala ng data',

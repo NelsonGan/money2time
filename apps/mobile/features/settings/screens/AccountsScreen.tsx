@@ -128,6 +128,7 @@ import { useMonthPager } from '~/hooks/useMonthPager';
 import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useTotalsCurrency } from '~/hooks/useTotalsCurrency';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
@@ -3946,14 +3947,6 @@ export function AccountsScreen({
     return new Map(accountBalances.map((item) => [item.accountId, item.balance]));
   }, [accountBalances]);
 
-  // Balances converted to the reporting currency, for cross-currency totals.
-  // Falls back to the native balance when no rate is available.
-  const convertedBalanceMap = useMemo(() => {
-    return new Map(
-      accountBalances.map((item) => [item.accountId, item.convertedBalance ?? item.balance]),
-    );
-  }, [accountBalances]);
-
   const loanSummaryByAccountId = useMemo(() => {
     if (managementOnly || investmentsOnly) return new Map<string, LoanCardSummary>();
     const loanAccounts = accounts.filter((account) => account.type === 'loan');
@@ -4044,21 +4037,25 @@ export function AccountsScreen({
     return next;
   }, [balanceMap, grossLoanIds, loanSummaryByAccountId]);
 
-  const pageConvertedBalanceMap = useMemo(() => {
-    if (loanSummaryByAccountId.size === 0) return convertedBalanceMap;
-    const next = new Map(convertedBalanceMap);
-    loanSummaryByAccountId.forEach((summary, loanId) => {
-      if (!grossLoanIds.has(loanId)) return;
-      const native = balanceMap.get(loanId);
-      const converted = convertedBalanceMap.get(loanId);
-      // Carried across at whatever rate the balance itself was converted at, so
-      // a foreign-currency loan lands in the reporting currency like the rest.
-      // A settled loan has nothing to scale and nothing to convert.
-      const rate = native != null && native !== 0 && converted != null ? converted / native : 1;
-      next.set(loanId, summary.progress.leftToPay * rate);
-    });
-    return next;
-  }, [balanceMap, convertedBalanceMap, grossLoanIds, loanSummaryByAccountId]);
+  // The same balances in the currency of the totals. Straight from each
+  // account's own, so an account already in it adds up to the cent; one with no
+  // rate counts as it is.
+  const { currency: totalsCurrency } = useTotalsCurrency();
+  const pageConvertedBalanceMap = useMemo(
+    () =>
+      new Map(
+        accounts.map((account) => [
+          account.id,
+          convert(
+            pageBalanceMap.get(account.id) ?? account.startingBalance,
+            account.currency,
+            totalsCurrency,
+            rateTable,
+          ).value,
+        ]),
+      ),
+    [accounts, pageBalanceMap, rateTable, totalsCurrency],
+  );
 
   const investmentByAccountId = useInvestmentAccounts();
   // As Net Assets does: every account that counts, archived ones too.
@@ -4066,12 +4063,12 @@ export function AccountsScreen({
     const views = investmentsOnly ? [...investmentByAccountId.values()] : [];
     return overviewOf(
       views.filter(({ account }) => account.includeInTotals),
-      settings.currencyCode,
+      totalsCurrency,
       (amount, from, to) => convert(amount, from, to, rateTable).value,
       // The accounts Update prices opens with.
       views.filter(({ account }) => !isAccountArchived(account)),
     );
-  }, [investmentByAccountId, investmentsOnly, rateTable, settings.currencyCode]);
+  }, [investmentByAccountId, investmentsOnly, rateTable, totalsCurrency]);
 
   const { showInvestmentsInAccounts, includeInvestmentsInTotals } = settings;
   // The Investments tab adds its own up whatever the setting.
@@ -4791,7 +4788,7 @@ export function AccountsScreen({
   );
 
   const summaryValue = (amount: number) =>
-    hideTotals ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount);
+    hideTotals ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount, totalsCurrency);
   const { gainRatio } = investmentsOverview;
   const overviewHeader = investmentsOnly ? (
     <AssetsHeader
@@ -4946,6 +4943,7 @@ export function AccountsScreen({
             accountGroups={accountGroups}
             balanceMap={pageBalanceMap}
             convertedBalanceMap={pageConvertedBalanceMap}
+            totalsCurrency={totalsCurrency}
             creditSummaryByAccountId={creditSummaryByAccountId}
             loanSummaryByAccountId={loanSummaryByAccountId}
             investmentByAccountId={investmentByAccountId}

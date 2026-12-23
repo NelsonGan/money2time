@@ -285,7 +285,7 @@ const da = {
       title: 'Mærk transaktioner med steder',
       locations: {
         title: 'Mærk transaktioner med steder',
-        body: 'Slå Steder til under Indstillinger > Personalisering for at mærke udgifter og indtægter med, hvor de fandt sted. Nye udgifter kan automatisk bruge din aktuelle placering, eller du kan søge eller vælge seneste steder. Åbn Forbrugskort fra Kalender for at se, hvor dine penge går hen.',
+        body: 'Slå Steder til under Indstillinger > Visning for at mærke udgifter og indtægter med, hvor de fandt sted. Nye udgifter kan automatisk bruge din aktuelle placering, eller du kan søge eller vælge seneste steder. Åbn Forbrugskort fra Kalender for at se, hvor dine penge går hen.',
       },
     },
     split_bills_album_icons: {
@@ -1553,8 +1553,6 @@ const da = {
     },
   },
   settings: {
-    visibility_show: 'Vis',
-    visibility_hide: 'Skjul',
     bottom_bar: {
       title: 'Bundbjælke',
       home: 'Hjem',
@@ -1705,6 +1703,14 @@ const da = {
     },
     title: 'Indstillinger',
     display: 'Visning',
+    display_currency: 'Visningsvaluta',
+    display_currency_help:
+      'Valutaen for totalerne på Konti og Investeringer. Din hovedvaluta og dine posteringer ændres ikke.',
+    display_section_appearance: 'Udseende',
+    display_section_region: 'Region',
+    display_section_transactions: 'Hjem og transaktioner',
+    display_section_general: 'Generelt',
+    search_placeholder: 'Søg i indstillinger',
     theme: 'Tema',
     theme_system: 'System',
     theme_light: 'Lys',
@@ -1734,8 +1740,6 @@ const da = {
     show_transaction_time: 'Vis tidspunkt på transaktioner',
     show_transaction_time_help:
       'Viser tidspunktet, hver transaktion skete. Poster gemt kun med en dag viser intet tidspunkt.',
-    icon_style_help:
-      'Ler bruger de bløde 3D-illustrationer på tværs af faner, indstillinger og knapper. Flad skifter tilbage til de enkle stregikoner.',
     first_day_of_week: 'Ugens første dag',
     first_day_sunday: 'Søndag',
     first_day_monday: 'Mandag',
@@ -1791,6 +1795,7 @@ const da = {
     },
     section_personal: 'Præferencer',
     section_money: 'Økonomi',
+    section_trips: 'Rejser og regninger',
     section_data: 'Data',
     section_support: 'Hjælp og om',
     profile_member_since: 'Registrerer siden {{date}}',
@@ -1800,9 +1805,6 @@ const da = {
     profile_edit_photo: 'Skift billede',
     account_sign_in: 'Log ind',
     account_title: 'Konto',
-    account_a11y_hint: 'Åbner din konto',
-    account_signed_out: 'Ikke logget ind',
-    account_signed_in_a11y: 'Logget ind som {{email}}',
     account_sign_in_prompt:
       'Log ind for at oprette grupper og deltage i delte regnskaber. Dine data bliver på telefonen, indtil du slår Cloud Sync til.',
     account_faq: {
@@ -1835,7 +1837,6 @@ const da = {
         a: 'Når du logger ud, bliver dine data på denne telefon, og regnskaber, som andre har delt med dig, forsvinder fra den, indtil du logger ind igen. Når du sletter din konto, slettes cloud-kopien. Regnskaber, du deler, forsvinder fra alle andres telefoner, og du beholder dem.',
       },
     },
-    stat_days: 'Dage sporet',
     stat_transactions: 'Registreret',
     stat_this_month: 'Denne måned',
     news: 'Nyheder',
@@ -1949,7 +1950,6 @@ const da = {
     hourly_month_exists_title: '{{month}} findes allerede',
     hourly_month_exists_message: 'Erstat dens indkomstsats med denne?',
     hourly_replace: 'Erstat',
-    account_settings: 'Personalisering',
     haptics: 'Haptik',
     haptics_subtitle: 'Slå trykvibration til eller fra i hele appen.',
     data_management: 'Datastyring',

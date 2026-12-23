@@ -287,7 +287,7 @@ const de = {
       title: 'Transaktionen mit Orten versehen',
       locations: {
         title: 'Transaktionen mit Orten versehen',
-        body: 'Aktiviere Orte unter Einstellungen > Personalisierung, um Ausgaben und Einnahmen mit ihrem Ort zu versehen. Neue Ausgaben können automatisch deinen aktuellen Standort übernehmen, oder du wählst einen Ort über die Suche oder letzte Orte. Öffne die Ausgabenkarte im Kalender, um zu sehen, wo dein Geld bleibt.',
+        body: 'Aktiviere Orte unter Einstellungen > Anzeige, um Ausgaben und Einnahmen mit ihrem Ort zu versehen. Neue Ausgaben können automatisch deinen aktuellen Standort übernehmen, oder du wählst einen Ort über die Suche oder letzte Orte. Öffne die Ausgabenkarte im Kalender, um zu sehen, wo dein Geld bleibt.',
       },
     },
     split_bills_album_icons: {
@@ -1567,8 +1567,6 @@ const de = {
     },
   },
   settings: {
-    visibility_show: 'Anzeigen',
-    visibility_hide: 'Ausblenden',
     bottom_bar: {
       title: 'Leiste unten',
       home: 'Start',
@@ -1722,6 +1720,14 @@ const de = {
     },
     title: 'Einstellungen',
     display: 'Anzeige',
+    display_currency: 'Anzeigewährung',
+    display_currency_help:
+      'Die Währung der Summen unter Konten und Anlagen. Deine Hauptwährung und Einträge bleiben gleich.',
+    display_section_appearance: 'Aussehen',
+    display_section_region: 'Region',
+    display_section_transactions: 'Start und Transaktionen',
+    display_section_general: 'Allgemein',
+    search_placeholder: 'Einstellungen durchsuchen',
     theme: 'Design',
     theme_system: 'System',
     theme_light: 'Hell',
@@ -1751,8 +1757,6 @@ const de = {
     show_transaction_time: 'Uhrzeit bei Buchungen anzeigen',
     show_transaction_time_help:
       'Zeigt, um wie viel Uhr jede Buchung stattfand. Einträge, die nur mit einem Tag gespeichert sind, zeigen keine Uhrzeit.',
-    icon_style_help:
-      'Ton verwendet die weichen 3D-Illustrationen in Tabs, Einstellungen und Schaltflächen. Flach wechselt zurück zu den einfachen Strichsymbolen.',
     first_day_of_week: 'Erster Wochentag',
     first_day_sunday: 'Sonntag',
     first_day_monday: 'Montag',
@@ -1808,6 +1812,7 @@ const de = {
     },
     section_personal: 'Präferenzen',
     section_money: 'Finanzen',
+    section_trips: 'Reisen und Rechnungen',
     section_data: 'Daten',
     section_support: 'Hilfe & Info',
     profile_member_since: 'Erfasst seit {{date}}',
@@ -1817,9 +1822,6 @@ const de = {
     profile_edit_photo: 'Foto ändern',
     account_sign_in: 'Anmelden',
     account_title: 'Konto',
-    account_a11y_hint: 'Öffnet dein Konto',
-    account_signed_out: 'Nicht angemeldet',
-    account_signed_in_a11y: 'Angemeldet als {{email}}',
     account_sign_in_prompt:
       'Melde dich an, um Gruppen zu erstellen und geteilten Büchern beizutreten. Deine Daten bleiben auf diesem Handy, bis du Cloud Sync einschaltest.',
     account_faq: {
@@ -1852,7 +1854,6 @@ const de = {
         a: 'Beim Abmelden bleiben deine Daten auf diesem Handy, und Bücher, die andere mit dir geteilt haben, verschwinden davon, bis du dich wieder anmeldest. Beim Löschen deines Kontos wird die Cloud-Kopie gelöscht. Bücher, die du teilst, verschwinden von den Handys aller anderen, und du behältst sie.',
       },
     },
-    stat_days: 'Tage erfasst',
     stat_transactions: 'Erfasst',
     stat_this_month: 'Dieser Monat',
     news: 'Neuigkeiten',
@@ -1968,7 +1969,6 @@ const de = {
     hourly_month_exists_title: '{{month}} existiert bereits',
     hourly_month_exists_message: 'Die Einnahmenrate durch diese ersetzen?',
     hourly_replace: 'Ersetzen',
-    account_settings: 'Personalisierung',
     haptics: 'Haptik',
     haptics_subtitle: 'Taktiles Feedback in der gesamten App ein- oder ausschalten.',
     data_management: 'Datenverwaltung',

@@ -375,6 +375,8 @@ export interface UserSettings {
   showInvestmentsInAccounts: boolean;
   /** Investments count in Net Assets, those left out of totals one by one aside. Off by default. */
   includeInvestmentsInTotals: boolean;
+  /** The currency the totals on Accounts and Investments show in; null for the main one (`useTotalsCurrency`). */
+  totalsCurrency: string | null;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** The assets pages' eye, on its second step: every amount is masked (`amountMaskOf`). */

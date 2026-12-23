@@ -284,7 +284,7 @@ const vi = {
       title: 'Gắn địa điểm cho giao dịch',
       locations: {
         title: 'Gắn địa điểm cho giao dịch',
-        body: 'Bật Vị trí trong Cài đặt > Cá nhân hóa để gắn nơi phát sinh chi tiêu và thu nhập. Chi tiêu mới có thể tự gắn vị trí hiện tại, hoặc chọn từ tìm kiếm và địa điểm gần đây. Mở Bản đồ chi tiêu từ Lịch để xem tiền của bạn đi đâu.',
+        body: 'Bật Vị trí trong Cài đặt > Hiển thị để gắn nơi phát sinh chi tiêu và thu nhập. Chi tiêu mới có thể tự gắn vị trí hiện tại, hoặc chọn từ tìm kiếm và địa điểm gần đây. Mở Bản đồ chi tiêu từ Lịch để xem tiền của bạn đi đâu.',
       },
     },
     split_bills_album_icons: {
@@ -1543,8 +1543,6 @@ const vi = {
     },
   },
   settings: {
-    visibility_show: 'Hiện',
-    visibility_hide: 'Ẩn',
     bottom_bar: {
       title: 'Thanh dưới cùng',
       home: 'Trang chủ',
@@ -1688,6 +1686,14 @@ const vi = {
     },
     title: 'Cài đặt',
     display: 'Hiển thị',
+    display_currency: 'Tiền tệ hiển thị',
+    display_currency_help:
+      'Loại tiền của tổng số trong Tài khoản và Đầu tư. Tiền tệ chính và các mục của bạn không đổi.',
+    display_section_appearance: 'Giao diện',
+    display_section_region: 'Khu vực',
+    display_section_transactions: 'Trang chủ và giao dịch',
+    display_section_general: 'Chung',
+    search_placeholder: 'Tìm trong cài đặt',
     theme: 'Giao diện',
     theme_system: 'Theo hệ thống',
     theme_light: 'Sáng',
@@ -1717,8 +1723,6 @@ const vi = {
     show_transaction_time: 'Hiển thị giờ trên giao dịch',
     show_transaction_time_help:
       'Hiển thị giờ diễn ra mỗi giao dịch. Mục chỉ lưu theo ngày sẽ không hiển thị giờ.',
-    icon_style_help:
-      'Đất sét dùng các hình minh họa 3D mềm mại trên tab, cài đặt và nút bấm. Phẳng chuyển về các biểu tượng nét đơn giản.',
     first_day_of_week: 'Ngày đầu tuần',
     first_day_sunday: 'Chủ Nhật',
     first_day_monday: 'Thứ Hai',
@@ -1774,6 +1778,7 @@ const vi = {
     },
     section_personal: 'Tùy chọn',
     section_money: 'Tài chính',
+    section_trips: 'Chuyến đi và hóa đơn',
     section_data: 'Dữ liệu',
     section_support: 'Hỗ trợ & Giới thiệu',
     profile_member_since: 'Theo dõi từ {{date}}',
@@ -1783,9 +1788,6 @@ const vi = {
     profile_edit_photo: 'Đổi ảnh',
     account_sign_in: 'Đăng nhập',
     account_title: 'Tài khoản',
-    account_a11y_hint: 'Mở tài khoản của bạn',
-    account_signed_out: 'Chưa đăng nhập',
-    account_signed_in_a11y: 'Đã đăng nhập: {{email}}',
     account_sign_in_prompt:
       'Đăng nhập để tạo nhóm và tham gia sổ dùng chung. Dữ liệu của bạn vẫn ở trên điện thoại này cho đến khi bạn bật Cloud Sync.',
     account_faq: {
@@ -1818,7 +1820,6 @@ const vi = {
         a: 'Khi đăng xuất, dữ liệu của bạn vẫn ở trên điện thoại này, còn các sổ người khác chia sẻ với bạn sẽ rời khỏi điện thoại cho đến khi bạn đăng nhập lại. Xóa tài khoản sẽ xóa bản sao đám mây. Các sổ bạn chia sẻ sẽ rời khỏi điện thoại của mọi người khác, và bạn vẫn giữ chúng.',
       },
     },
-    stat_days: 'Ngày theo dõi',
     stat_transactions: 'Đã ghi',
     stat_this_month: 'Tháng này',
     news: 'Có gì mới',
@@ -1931,7 +1932,6 @@ const vi = {
     hourly_month_exists_title: '{{month}} đã tồn tại',
     hourly_month_exists_message: 'Thay mức thu nhập của tháng này bằng mức này?',
     hourly_replace: 'Thay thế',
-    account_settings: 'Cá nhân hóa',
     haptics: 'Phản hồi xúc giác',
     haptics_subtitle: 'Bật hoặc tắt phản hồi chạm trong toàn ứng dụng.',
     data_management: 'Quản lý dữ liệu',

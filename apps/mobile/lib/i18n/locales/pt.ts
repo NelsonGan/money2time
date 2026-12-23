@@ -285,7 +285,7 @@ const pt = {
       title: 'Adicione locais às transações',
       locations: {
         title: 'Adicione locais às transações',
-        body: 'Ative Locais em Configurações > Personalização para marcar onde aconteceram suas despesas e receitas. Novas despesas podem marcar automaticamente sua localização atual, ou escolha um local na busca ou entre os recentes. Abra o Mapa de gastos no Calendário para ver para onde vai o seu dinheiro.',
+        body: 'Ative Locais em Configurações > Exibição para marcar onde aconteceram suas despesas e receitas. Novas despesas podem marcar automaticamente sua localização atual, ou escolha um local na busca ou entre os recentes. Abra o Mapa de gastos no Calendário para ver para onde vai o seu dinheiro.',
       },
     },
     split_bills_album_icons: {
@@ -1556,8 +1556,6 @@ const pt = {
     },
   },
   settings: {
-    visibility_show: 'Mostrar',
-    visibility_hide: 'Ocultar',
     bottom_bar: {
       title: 'Barra inferior',
       home: 'Início',
@@ -1710,6 +1708,14 @@ const pt = {
     },
     title: 'Configurações',
     display: 'Exibição',
+    display_currency: 'Moeda de exibição',
+    display_currency_help:
+      'A moeda dos totais em Contas e Investimentos. Sua moeda principal e seus lançamentos não mudam.',
+    display_section_appearance: 'Aparência',
+    display_section_region: 'Região',
+    display_section_transactions: 'Início e transações',
+    display_section_general: 'Geral',
+    search_placeholder: 'Buscar nas configurações',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Claro',
@@ -1739,8 +1745,6 @@ const pt = {
     show_transaction_time: 'Mostrar hora nas transações',
     show_transaction_time_help:
       'Mostra a hora em que cada transação aconteceu. Registros salvos só com o dia não mostram hora.',
-    icon_style_help:
-      'Argila usa as ilustrações 3D suaves em abas, configurações e botões. Plano volta aos ícones de linha simples.',
     first_day_of_week: 'Primeiro dia da semana',
     first_day_sunday: 'Domingo',
     first_day_monday: 'Segunda-feira',
@@ -1796,6 +1800,7 @@ const pt = {
     },
     section_personal: 'Preferências',
     section_money: 'Dinheiro',
+    section_trips: 'Viagens e contas',
     section_data: 'Dados',
     section_support: 'Ajuda e sobre',
     profile_member_since: 'Registrando desde {{date}}',
@@ -1805,9 +1810,6 @@ const pt = {
     profile_edit_photo: 'Alterar foto',
     account_sign_in: 'Entrar',
     account_title: 'Conta',
-    account_a11y_hint: 'Abre a sua conta',
-    account_signed_out: 'Não conectado',
-    account_signed_in_a11y: 'Conectado como {{email}}',
     account_sign_in_prompt:
       'Entre para criar grupos e participar de livros compartilhados. Seus dados ficam neste celular até você ativar o Cloud Sync.',
     account_faq: {
@@ -1840,7 +1842,6 @@ const pt = {
         a: 'Ao sair, seus dados ficam neste celular, e os livros que outras pessoas compartilharam com você saem dele até você entrar de novo. Excluir sua conta apaga a cópia na nuvem. Os livros que você compartilha saem dos celulares de todos os outros, e você continua com eles.',
       },
     },
-    stat_days: 'Dias registrando',
     stat_transactions: 'Registradas',
     stat_this_month: 'Este mês',
     news: 'Novidades',
@@ -1955,7 +1956,6 @@ const pt = {
     hourly_month_exists_title: '{{month}} já existe',
     hourly_month_exists_message: 'Substituir a taxa de rendimento por esta?',
     hourly_replace: 'Substituir',
-    account_settings: 'Personalização',
     haptics: 'Vibração',
     haptics_subtitle: 'Ativar ou desativar o feedback tátil em todo o app.',
     data_management: 'Gerenciamento de dados',

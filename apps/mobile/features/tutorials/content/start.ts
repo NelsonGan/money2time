@@ -203,7 +203,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'change-how-it-looks-5',
         title: 'Change the app icon',
-        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows.',
+        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards further down pick the two totals the calendar shows.',
       },
     ],
   },

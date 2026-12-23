@@ -45,9 +45,15 @@ export {
   SettingsHeader,
   SettingsPageLayout,
   SettingsSection,
-  SettingsStatTile,
   useSettingsBottomNavInset,
 } from './settings';
+export {
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
+  SettingsSelectRow,
+  SettingsSwitchRow,
+} from './settings-rows';
 export { SubscriptionLogo } from './SubscriptionLogo';
 export { SubscriptionLogoPickerSheet } from './SubscriptionLogoPickerSheet';
 export { Text, TextClassContext } from './text';

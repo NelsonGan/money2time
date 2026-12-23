@@ -71,7 +71,7 @@ function MiniPricePin({ label, selected }: { label: string; selected?: boolean }
 }
 
 /** A stylized Spending map preview with price pins above a location-tagged
- *  transaction row and the Auto-tag switch from Personalize settings. */
+ *  transaction row and the Auto-tag switch from Display settings. */
 export function LocationTaggingShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
   const { settings } = useApp();

@@ -283,7 +283,7 @@ const id = {
       title: 'Tandai transaksi dengan lokasi',
       locations: {
         title: 'Tandai transaksi dengan lokasi',
-        body: 'Aktifkan Lokasi di Pengaturan > Personalisasi untuk menambahkan tempat pada pengeluaran dan pemasukan. Pengeluaran baru dapat otomatis menandai lokasi saat ini, atau pilih tempat dari pencarian maupun lokasi terakhir. Buka Peta pengeluaran dari Kalender untuk melihat ke mana uang Anda pergi.',
+        body: 'Aktifkan Lokasi di Pengaturan > Tampilan untuk menambahkan tempat pada pengeluaran dan pemasukan. Pengeluaran baru dapat otomatis menandai lokasi saat ini, atau pilih tempat dari pencarian maupun lokasi terakhir. Buka Peta pengeluaran dari Kalender untuk melihat ke mana uang Anda pergi.',
       },
     },
     split_bills_album_icons: {
@@ -1556,8 +1556,6 @@ const id = {
     },
   },
   settings: {
-    visibility_show: 'Tampilkan',
-    visibility_hide: 'Sembunyikan',
     bottom_bar: {
       title: 'Bilah bawah',
       home: 'Beranda',
@@ -1707,6 +1705,14 @@ const id = {
     },
     title: 'Pengaturan',
     display: 'Tampilan',
+    display_currency: 'Mata uang tampilan',
+    display_currency_help:
+      'Mata uang untuk total di Akun dan Investasi. Mata uang utama dan catatanmu tetap sama.',
+    display_section_appearance: 'Penampilan',
+    display_section_region: 'Wilayah',
+    display_section_transactions: 'Beranda dan transaksi',
+    display_section_general: 'Umum',
+    search_placeholder: 'Cari pengaturan',
     theme: 'Tema',
     theme_system: 'Sistem',
     theme_light: 'Terang',
@@ -1736,8 +1742,6 @@ const id = {
     show_transaction_time: 'Tampilkan waktu di transaksi',
     show_transaction_time_help:
       'Menampilkan jam terjadinya setiap transaksi. Entri yang disimpan hanya dengan tanggal tidak menampilkan waktu.',
-    icon_style_help:
-      'Clay menggunakan ilustrasi 3D lembut di seluruh tab, pengaturan, dan tombol. Flat mengembalikannya ke ikon garis sederhana.',
     first_day_of_week: 'Hari pertama minggu',
     first_day_sunday: 'Minggu',
     first_day_monday: 'Senin',
@@ -1793,6 +1797,7 @@ const id = {
     },
     section_personal: 'Preferensi',
     section_money: 'Keuangan',
+    section_trips: 'Perjalanan dan tagihan',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Melacak sejak {{date}}',
@@ -1802,9 +1807,6 @@ const id = {
     profile_edit_photo: 'Ganti foto',
     account_sign_in: 'Masuk',
     account_title: 'Akun',
-    account_a11y_hint: 'Membuka akunmu',
-    account_signed_out: 'Belum masuk',
-    account_signed_in_a11y: 'Masuk sebagai {{email}}',
     account_sign_in_prompt:
       'Masuk untuk membuat grup dan bergabung ke buku bersama. Datamu tetap di ponsel ini sampai kamu menyalakan Cloud Sync.',
     account_faq: {
@@ -1837,7 +1839,6 @@ const id = {
         a: 'Saat keluar, datamu tetap di ponsel ini, dan buku yang dibagikan orang lain kepadamu hilang dari ponsel ini sampai kamu masuk lagi. Menghapus akun akan menghapus salinan cloud. Buku yang kamu bagikan hilang dari ponsel semua orang lain, dan kamu tetap menyimpannya.',
       },
     },
-    stat_days: 'Hari melacak',
     stat_transactions: 'Tercatat',
     stat_this_month: 'Bulan ini',
     news: 'Yang Baru',
@@ -1953,7 +1954,6 @@ const id = {
     hourly_month_exists_title: '{{month}} sudah ada',
     hourly_month_exists_message: 'Ganti tarif pemasukannya dengan yang ini?',
     hourly_replace: 'Ganti',
-    account_settings: 'Personalisasi',
     haptics: 'Haptics',
     haptics_subtitle: 'Aktifkan atau nonaktifkan umpan balik sentuhan di seluruh aplikasi.',
     data_management: 'Manajemen Data',

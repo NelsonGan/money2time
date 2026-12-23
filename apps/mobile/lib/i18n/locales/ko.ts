@@ -283,7 +283,7 @@ const ko = {
       title: '거래에 위치 태그 추가',
       locations: {
         title: '거래에 위치 태그 추가',
-        body: '설정 > 개인화에서 위치를 켜면 지출과 수입에 장소를 기록할 수 있습니다. 새 지출에 현재 위치를 자동으로 태그하거나 검색과 최근 장소에서 선택할 수 있습니다. 캘린더에서 지출 지도를 열어 어디서 돈을 썼는지 확인해 보세요.',
+        body: '설정 > 화면에서 위치를 켜면 지출과 수입에 장소를 기록할 수 있습니다. 새 지출에 현재 위치를 자동으로 태그하거나 검색과 최근 장소에서 선택할 수 있습니다. 캘린더에서 지출 지도를 열어 어디서 돈을 썼는지 확인해 보세요.',
       },
     },
     split_bills_album_icons: {
@@ -1534,8 +1534,6 @@ const ko = {
     },
   },
   settings: {
-    visibility_show: '표시',
-    visibility_hide: '숨기기',
     bottom_bar: {
       title: '하단 바',
       home: '홈',
@@ -1677,6 +1675,13 @@ const ko = {
     },
     title: '설정',
     display: '화면',
+    display_currency: '표시 통화',
+    display_currency_help: '계좌와 투자 합계에 쓰는 통화예요. 주 통화와 기록은 그대로예요.',
+    display_section_appearance: '모양',
+    display_section_region: '지역',
+    display_section_transactions: '홈 및 거래',
+    display_section_general: '일반',
+    search_placeholder: '설정 검색',
     theme: '테마',
     theme_system: '시스템',
     theme_light: '라이트',
@@ -1706,8 +1711,6 @@ const ko = {
     show_transaction_time: '거래에 시간 표시',
     show_transaction_time_help:
       '각 거래가 발생한 시간을 표시합니다. 날짜만 저장된 항목에는 시간이 표시되지 않습니다.',
-    icon_style_help:
-      '클레이는 탭, 설정, 버튼 전반에 부드러운 3D 일러스트를 사용합니다. 플랫은 단순한 선 아이콘으로 되돌립니다.',
     first_day_of_week: '주 시작 요일',
     first_day_sunday: '일요일',
     first_day_monday: '월요일',
@@ -1763,6 +1766,7 @@ const ko = {
     },
     section_personal: '환경설정',
     section_money: '금융',
+    section_trips: '여행 및 청구서',
     section_data: '데이터',
     section_support: '도움말 및 정보',
     profile_member_since: '{{date}}부터 기록 중',
@@ -1772,9 +1776,6 @@ const ko = {
     profile_edit_photo: '사진 변경',
     account_sign_in: '로그인',
     account_title: '계정',
-    account_a11y_hint: '계정을 엽니다',
-    account_signed_out: '로그인 안 됨',
-    account_signed_in_a11y: '{{email}}(으)로 로그인됨',
     account_sign_in_prompt:
       '로그인하면 그룹을 만들고 공유 가계부에 참여할 수 있어요. Cloud Sync를 켜기 전까지 데이터는 이 휴대폰에만 있어요.',
     account_faq: {
@@ -1807,7 +1808,6 @@ const ko = {
         a: '로그아웃해도 데이터는 이 휴대폰에 남고, 다른 사람이 공유한 가계부는 다시 로그인할 때까지 이 휴대폰에서 사라져요. 계정을 삭제하면 클라우드 사본이 지워져요. 내가 공유한 가계부는 다른 모든 사람의 휴대폰에서 사라지고, 나에게는 남아요.',
       },
     },
-    stat_days: '기록 일수',
     stat_transactions: '기록됨',
     stat_this_month: '이번 달',
     news: '새소식',
@@ -1920,7 +1920,6 @@ const ko = {
     hourly_month_exists_title: '{{month}} 이미 존재',
     hourly_month_exists_message: '이 수입 시급으로 바꿀까요?',
     hourly_replace: '바꾸기',
-    account_settings: '개인화',
     haptics: '햅틱',
     haptics_subtitle: '앱 전체의 터치 피드백을 켜거나 끕니다.',
     data_management: '데이터 관리',

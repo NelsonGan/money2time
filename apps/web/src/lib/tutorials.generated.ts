@@ -273,7 +273,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "change-how-it-looks-5",
           "title": "Change the app icon",
-          "body": "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows."
+          "body": "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards further down pick the two totals the calendar shows."
         }
       ]
     },
@@ -1059,7 +1059,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "financial-month-1",
           "title": "Open Display",
-          "body": "Settings, then Display. The two day settings are near the bottom."
+          "body": "Settings, then Display. The two day settings are under REGION."
         },
         {
           "image": "financial-month-2",
@@ -1825,7 +1825,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "spending-map-1",
           "title": "Turn on Locations",
-          "body": "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations."
+          "body": "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Display, then Locations."
         },
         {
           "image": "spending-map-2",
@@ -2016,7 +2016,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "app-lock-1",
           "title": "Open App Lock",
-          "body": "Settings, then App Lock, under DATA."
+          "body": "Settings, then App Lock, under PREFERENCES."
         },
         {
           "image": "app-lock-2",

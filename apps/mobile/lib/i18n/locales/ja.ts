@@ -285,7 +285,7 @@ const ja = {
       title: '取引に場所をタグ付け',
       locations: {
         title: '取引に場所をタグ付け',
-        body: '設定 > カスタマイズで場所をオンにすると、支出や収入に場所を記録できます。新しい支出は現在地を自動追加でき、検索や最近の場所からも選べます。カレンダーから支出マップを開いて、どこで使ったか確認できます。',
+        body: '設定 > 表示で場所をオンにすると、支出や収入に場所を記録できます。新しい支出は現在地を自動追加でき、検索や最近の場所からも選べます。カレンダーから支出マップを開いて、どこで使ったか確認できます。',
       },
     },
     split_bills_album_icons: {
@@ -1538,8 +1538,6 @@ const ja = {
     },
   },
   settings: {
-    visibility_show: '表示',
-    visibility_hide: '非表示',
     bottom_bar: {
       title: '下部バー',
       home: 'ホーム',
@@ -1692,6 +1690,13 @@ const ja = {
     },
     title: '設定',
     display: '表示',
+    display_currency: '表示通貨',
+    display_currency_help: '口座と投資の合計に使う通貨です。メイン通貨や記録は変わりません。',
+    display_section_appearance: '外観',
+    display_section_region: '地域',
+    display_section_transactions: 'ホームと取引',
+    display_section_general: '一般',
+    search_placeholder: '設定を検索',
     theme: 'テーマ',
     theme_system: 'システム',
     theme_light: 'ライト',
@@ -1721,8 +1726,6 @@ const ja = {
     show_transaction_time: '取引に時刻を表示',
     show_transaction_time_help:
       '各取引の時刻を表示します。日付だけで保存した記録には時刻は表示されません。',
-    icon_style_help:
-      'クレイはタブ、設定、ボタン全体でやわらかな3Dイラストを使います。フラットにするとシンプルな線のアイコンに戻ります。',
     first_day_of_week: '週の始まり',
     first_day_sunday: '日曜日',
     first_day_monday: '月曜日',
@@ -1778,6 +1781,7 @@ const ja = {
     },
     section_personal: '設定',
     section_money: 'お金',
+    section_trips: '旅行と請求',
     section_data: 'データ',
     section_support: 'ヘルプと情報',
     profile_member_since: '{{date}} から記録中',
@@ -1787,9 +1791,6 @@ const ja = {
     profile_edit_photo: '写真を変更',
     account_sign_in: 'サインイン',
     account_title: 'アカウント',
-    account_a11y_hint: 'アカウントを開きます',
-    account_signed_out: '未サインイン',
-    account_signed_in_a11y: '{{email}} でサインイン中',
     account_sign_in_prompt:
       'サインインすると、グループの作成や共有帳簿への参加ができます。Cloud Sync をオンにするまで、データはこの端末に残ります。',
     account_faq: {
@@ -1822,7 +1823,6 @@ const ja = {
         a: 'サインアウトしてもデータはこのスマホに残ります。ほかの人から共有された帳簿は、再びサインインするまでこのスマホから消えます。アカウントを削除するとクラウドのデータが消去されます。あなたが共有している帳簿はほかの全員のスマホから消え、あなたの手元には残ります。',
       },
     },
-    stat_days: '記録日数',
     stat_transactions: '記録済み',
     stat_this_month: '今月',
     news: '最新情報',
@@ -1934,7 +1934,6 @@ const ja = {
     hourly_month_exists_title: '{{month}} はすでに存在します',
     hourly_month_exists_message: 'この時給で置き換えますか？',
     hourly_replace: '置き換える',
-    account_settings: 'カスタマイズ',
     haptics: '触覚フィードバック',
     haptics_subtitle: 'アプリ全体の触覚フィードバックのオン・オフを切り替えます。',
     data_management: 'データ管理',

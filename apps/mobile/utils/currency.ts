@@ -205,6 +205,27 @@ export function resolvePinnedCurrency(
   return pinned && enabledCurrencies.includes(pinned) ? pinned : null;
 }
 
+/** What the totals on Accounts and Investments can show in: the enabled currencies with a rate. */
+export function totalsCurrencies(
+  mainCurrency: string,
+  fxCurrencies: readonly string[],
+  accounts: readonly { currency?: string | null }[],
+  rateTable: RateTable,
+): string[] {
+  return enabledEntryCurrencies(mainCurrency, fxCurrencies, accounts).filter(
+    (code) => resolveRate(mainCurrency, code, rateTable) !== null,
+  );
+}
+
+/** The picked totals currency, or the main one when it is no longer among `options`. */
+export function resolveTotalsCurrency(
+  picked: string | null | undefined,
+  mainCurrency: string,
+  options: readonly string[],
+): string {
+  return resolvePinnedCurrency(picked, options) ?? mainCurrency;
+}
+
 export function currencySymbolForCode(code: string): string {
   return currencyByCode.get(code)?.symbol ?? code;
 }

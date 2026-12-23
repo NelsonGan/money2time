@@ -406,13 +406,13 @@ describe('feature announcement state', () => {
     }
   });
 
-  it('names the real Locations, Personalize and Spending map labels in every language', () => {
+  it('names the real Locations, Display and Spending map labels in every language', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const news = strings.news.location_tagging;
       for (const name of [
         strings.locations.settings_title,
-        strings.settings.account_settings,
+        strings.settings.display,
         strings.locations.map_title,
       ]) {
         expect([locale, news.locations.body]).toEqual([locale, expect.stringContaining(name)]);

@@ -258,7 +258,7 @@ const zh = {
       title: '为交易标记消费地点',
       locations: {
         title: '为交易标记消费地点',
-        body: '在设置 > 个性化中开启位置，即可为支出和收入记录消费地点。新增支出时可自动标记当前位置，也可搜索或选择最近地点。在日历中打开消费地图，一眼看清钱都花在哪里。',
+        body: '在设置 > 显示中开启位置，即可为支出和收入记录消费地点。新增支出时可自动标记当前位置，也可搜索或选择最近地点。在日历中打开消费地图，一眼看清钱都花在哪里。',
       },
     },
     split_bills_album_icons: {
@@ -1504,8 +1504,6 @@ const zh = {
     },
   },
   settings: {
-    visibility_show: '显示',
-    visibility_hide: '隐藏',
     bottom_bar: {
       title: '底部栏',
       home: '首页',
@@ -1634,6 +1632,13 @@ const zh = {
     },
     title: '设置',
     display: '显示',
+    display_currency: '显示货币',
+    display_currency_help: '账户和投资总额所用的货币。你的主货币和记录不会改变。',
+    display_section_appearance: '外观',
+    display_section_region: '地区',
+    display_section_transactions: '首页与交易',
+    display_section_general: '通用',
+    search_placeholder: '搜索设置',
     theme: '主题',
     theme_system: '跟随系统',
     theme_light: '浅色',
@@ -1652,7 +1657,6 @@ const zh = {
     icon_style_flat: '扁平',
     icon_style_clay_description: '柔和的 3D 插画',
     icon_style_flat_description: '简洁的线条图标',
-    icon_style_help: '黏土在标签栏、设置和按钮中使用柔和的立体插画。扁平会切换回简洁的线条图标。',
     home_summary_left: '首页左侧卡片',
     home_summary_right: '首页右侧卡片',
     show_transaction_account: '在交易中显示账户',
@@ -1714,6 +1718,7 @@ const zh = {
     },
     section_personal: '偏好',
     section_money: '资金',
+    section_trips: '旅行与账单',
     section_data: '数据',
     section_support: '帮助与关于',
     profile_member_since: '自 {{date}} 起记录',
@@ -1723,9 +1728,6 @@ const zh = {
     profile_edit_photo: '更换照片',
     account_sign_in: '登录',
     account_title: '账号',
-    account_a11y_hint: '打开你的账号',
-    account_signed_out: '未登录',
-    account_signed_in_a11y: '已登录为 {{email}}',
     account_sign_in_prompt:
       '登录后可以创建群组、加入共享账本。在你开启 Cloud Sync 之前，数据只会留在这部手机上。',
     account_faq: {
@@ -1758,7 +1760,6 @@ const zh = {
         a: '退出登录后，你的数据会留在这部手机上，别人共享给你的账本会从这部手机上移除，直到你再次登录。删除账号会清除云端副本。你共享的账本会从其他所有人的手机上移除，而你会保留它们。',
       },
     },
-    stat_days: '记录天数',
     stat_transactions: '已记录',
     stat_this_month: '本月',
     news: '最新动态',
@@ -1870,7 +1871,6 @@ const zh = {
     hourly_month_exists_title: '{{month}} 已存在',
     hourly_month_exists_message: '用这条时薪记录替换它吗？',
     hourly_replace: '替换',
-    account_settings: '个性化',
     haptics: '触感反馈',
     haptics_subtitle: '开启或关闭整个应用中的触感反馈。',
     data_management: '数据管理',

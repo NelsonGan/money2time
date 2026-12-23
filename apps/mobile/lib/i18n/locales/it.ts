@@ -286,7 +286,7 @@ const it = {
       title: 'Aggiungi un luogo alle transazioni',
       locations: {
         title: 'Aggiungi un luogo alle transazioni',
-        body: 'Attiva Luoghi in Impostazioni > Personalizzazione per associare un luogo a spese ed entrate. Le nuove spese possono usare automaticamente la tua posizione attuale, oppure scegli un luogo dalla ricerca o dai luoghi recenti. Apri la Mappa delle spese dal Calendario per vedere dove spendi.',
+        body: 'Attiva Luoghi in Impostazioni > Visualizzazione per associare un luogo a spese ed entrate. Le nuove spese possono usare automaticamente la tua posizione attuale, oppure scegli un luogo dalla ricerca o dai luoghi recenti. Apri la Mappa delle spese dal Calendario per vedere dove spendi.',
       },
     },
     split_bills_album_icons: {
@@ -1554,8 +1554,6 @@ const it = {
     },
   },
   settings: {
-    visibility_show: 'Mostra',
-    visibility_hide: 'Nascondi',
     bottom_bar: {
       title: 'Barra in basso',
       home: 'Home',
@@ -1705,6 +1703,14 @@ const it = {
     },
     title: 'Impostazioni',
     display: 'Visualizzazione',
+    display_currency: 'Valuta visualizzata',
+    display_currency_help:
+      'La valuta dei totali in Conti e Investimenti. La valuta principale e le voci restano uguali.',
+    display_section_appearance: 'Aspetto',
+    display_section_region: 'Regione',
+    display_section_transactions: 'Home e transazioni',
+    display_section_general: 'Generali',
+    search_placeholder: 'Cerca nelle impostazioni',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Chiaro',
@@ -1734,8 +1740,6 @@ const it = {
     show_transaction_time: 'Mostra l’ora nelle transazioni',
     show_transaction_time_help:
       'Mostra l’ora in cui è avvenuta ogni transazione. Le voci salvate solo con un giorno non mostrano l’ora.',
-    icon_style_help:
-      'Argilla usa le illustrazioni 3D morbide in schede, impostazioni e pulsanti. Piatto torna alle semplici icone lineari.',
     first_day_of_week: 'Primo giorno della settimana',
     first_day_sunday: 'Domenica',
     first_day_monday: 'Lunedì',
@@ -1791,6 +1795,7 @@ const it = {
     },
     section_personal: 'Preferenze',
     section_money: 'Denaro',
+    section_trips: 'Viaggi e conti',
     section_data: 'Dati',
     section_support: 'Aiuto e informazioni',
     profile_member_since: 'Monitoraggio da {{date}}',
@@ -1800,9 +1805,6 @@ const it = {
     profile_edit_photo: 'Cambia foto',
     account_sign_in: 'Accedi',
     account_title: 'Account',
-    account_a11y_hint: 'Apre il tuo account',
-    account_signed_out: 'Accesso non effettuato',
-    account_signed_in_a11y: 'Accesso effettuato come {{email}}',
     account_sign_in_prompt:
       'Accedi per creare gruppi e unirti ai registri condivisi. I tuoi dati restano su questo telefono finché non attivi Cloud Sync.',
     account_faq: {
@@ -1835,7 +1837,6 @@ const it = {
         a: 'Se esci, i tuoi dati restano su questo telefono e i registri che altri hanno condiviso con te spariscono finché non accedi di nuovo. Eliminare l’account cancella la copia cloud. I registri che condividi spariscono dai telefoni di tutti gli altri, e tu li tieni.',
       },
     },
-    stat_days: 'Giorni di tracciamento',
     stat_transactions: 'Registrate',
     stat_this_month: 'Questo mese',
     news: 'Novità',
@@ -1951,7 +1952,6 @@ const it = {
     hourly_month_exists_title: '{{month}} esiste già',
     hourly_month_exists_message: 'Sostituire la sua tariffa di reddito con questa?',
     hourly_replace: 'Sostituisci',
-    account_settings: 'Personalizzazione',
     haptics: 'Feedback aptico',
     haptics_subtitle: "Attiva o disattiva il feedback tattile nell'app.",
     data_management: 'Gestione dati',

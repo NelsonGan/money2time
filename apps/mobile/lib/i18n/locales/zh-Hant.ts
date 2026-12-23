@@ -258,7 +258,7 @@ const zhHant = {
       title: '為交易標記消費地點',
       locations: {
         title: '為交易標記消費地點',
-        body: '在「設定 > 個人化」中開啟位置，即可為支出與收入記錄消費地點。新增支出時可自動標記目前位置，也可搜尋或選擇最近地點。在日曆中開啟消費地圖，一眼看清錢都花在哪裡。',
+        body: '在「設定 > 顯示」中開啟位置，即可為支出與收入記錄消費地點。新增支出時可自動標記目前位置，也可搜尋或選擇最近地點。在日曆中開啟消費地圖，一眼看清錢都花在哪裡。',
       },
     },
     split_bills_album_icons: {
@@ -1504,8 +1504,6 @@ const zhHant = {
     },
   },
   settings: {
-    visibility_show: '顯示',
-    visibility_hide: '隱藏',
     bottom_bar: {
       title: '底部列',
       home: '首頁',
@@ -1634,6 +1632,13 @@ const zhHant = {
     },
     title: '設定',
     display: '顯示',
+    display_currency: '顯示貨幣',
+    display_currency_help: '帳戶和投資總額所用的貨幣。你的主貨幣和記錄不會改變。',
+    display_section_appearance: '外觀',
+    display_section_region: '地區',
+    display_section_transactions: '首頁與交易',
+    display_section_general: '一般',
+    search_placeholder: '搜尋設定',
     theme: '主題',
     theme_system: '跟隨系統',
     theme_light: '淺色',
@@ -1652,7 +1657,6 @@ const zhHant = {
     icon_style_flat: '扁平',
     icon_style_clay_description: '柔和的 3D 插畫',
     icon_style_flat_description: '簡潔的線條圖示',
-    icon_style_help: '黏土在分頁列、設定和按鈕中使用柔和的立體插畫。扁平會切換回簡潔的線條圖示。',
     home_summary_left: '首頁左側卡片',
     home_summary_right: '首頁右側卡片',
     show_transaction_account: '在交易中顯示帳戶',
@@ -1714,6 +1718,7 @@ const zhHant = {
     },
     section_personal: '偏好',
     section_money: '資金',
+    section_trips: '旅行與帳單',
     section_data: '資料',
     section_support: '說明與關於',
     profile_member_since: '自 {{date}} 起記錄',
@@ -1723,9 +1728,6 @@ const zhHant = {
     profile_edit_photo: '更換照片',
     account_sign_in: '登入',
     account_title: '帳號',
-    account_a11y_hint: '開啟你的帳號',
-    account_signed_out: '尚未登入',
-    account_signed_in_a11y: '已登入為 {{email}}',
     account_sign_in_prompt:
       '登入後可以建立群組、加入共享帳本。在你開啟 Cloud Sync 之前，資料只會留在這支手機上。',
     account_faq: {
@@ -1758,7 +1760,6 @@ const zhHant = {
         a: '登出後，你的資料會留在這支手機上，別人共享給你的帳本會從這支手機上移除，直到你再次登入。刪除帳號會清除雲端副本。你共享的帳本會從其他所有人的手機上移除，而你會保留它們。',
       },
     },
-    stat_days: '記錄天數',
     stat_transactions: '已記錄',
     stat_this_month: '本月',
     news: '最新動態',
@@ -1869,7 +1870,6 @@ const zhHant = {
     hourly_month_exists_title: '{{month}} 已存在',
     hourly_month_exists_message: '要用這筆時薪取代嗎？',
     hourly_replace: '取代',
-    account_settings: '個人化',
     haptics: '觸感回饋',
     haptics_subtitle: '開啟或關閉整個 App 中的觸感回饋。',
     data_management: '資料管理',

@@ -32,7 +32,6 @@ import { subscribeOpenSettingsScreenRequest } from '~/services/settingsNavigatio
 import { requestOpenTab } from '~/services/tabNavigation';
 import type { CategoryType, TransactionWithRelations } from '~/types';
 
-import { AccountSettingsScreen } from './AccountSettingsScreen';
 import { AccountsScreen } from './AccountsScreen';
 import { AppIconScreen } from './AppIconScreen';
 import { AppLockScreen } from './AppLockScreen';
@@ -122,9 +121,10 @@ function SettingsHomeRoute({
   return (
     <SettingsScreen
       scrollToTopToken={scrollToTopToken}
+      // Dispatched for the reason subscribeOpenSettingsScreenRequest's listener gives.
+      onOpenScreen={(screen) => navigation.dispatch(CommonActions.navigate(screen))}
       onOpenDisplay={() => navigation.navigate('DisplaySettings')}
       onOpenHourlyValue={() => navigation.navigate('HourlyValue')}
-      onOpenAccountSettings={() => navigation.navigate('AccountSettings')}
       onOpenAccounts={() => navigation.navigate('Accounts')}
       onOpenInvestments={() => navigation.navigate('Investments')}
       onOpenItems={() => navigation.navigate('Items')}
@@ -316,12 +316,6 @@ export function SettingsStack({
           return <HourlyValueSettingsScreen onBack={() => props.navigation.goBack()} />;
         }}
       </SettingsStackNavigator.Screen>
-      <SettingsStackNavigator.Screen name="AccountSettings">
-        {(props) => {
-          stackNavigationRef.current = props.navigation;
-          return <AccountSettingsScreen onBack={() => props.navigation.goBack()} />;
-        }}
-      </SettingsStackNavigator.Screen>
       <SettingsStackNavigator.Screen name="ExchangeRates">
         {(props) => {
           stackNavigationRef.current = props.navigation;
@@ -467,7 +461,7 @@ export function SettingsStack({
               onOpenInsights={() => requestOpenTab('insights')}
               onOpenInstalments={onOpenInstalments}
               onOpenSettleUp={onOpenSettleUp}
-              onOpenLocations={() => props.navigation.navigate('AccountSettings')}
+              onOpenLocations={() => props.navigation.navigate('DisplaySettings')}
               onOpenTaxRelief={() => props.navigation.navigate('TaxRelief')}
               onOpenReimbursements={() => props.navigation.navigate('Reimbursements')}
               onOpenFriendGroups={onOpenFriendGroups}

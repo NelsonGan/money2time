@@ -19,3 +19,8 @@ export function reportingRates(currency: string, rows: ExchangeRateRow[] = []) {
   for (const [code, row] of direct) rates.set(code, row.rate);
   return rates;
 }
+
+/** The app's `resolveTotalsCurrency`: the picked currency while it is still offered and has a rate. */
+export function totalsCurrency(picked: string | null | undefined, main: string, offered: readonly string[], rates: ReadonlyMap<string, number>) {
+  return picked && offered.includes(picked) && rates.has(picked) ? picked : main;
+}

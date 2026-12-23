@@ -157,7 +157,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
       {
         image: 'app-lock-1',
         title: 'Open App Lock',
-        body: 'Settings, then App Lock, under DATA.',
+        body: 'Settings, then App Lock, under PREFERENCES.',
       },
       {
         image: 'app-lock-2',

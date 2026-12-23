@@ -24,7 +24,7 @@ import {
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
 import { accountHoldings, countsInNetWorth, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, type InvestmentHolding } from "./investments";
-import { reportingRates } from "./reporting-rates";
+import { reportingRates, totalsCurrency } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
@@ -406,6 +406,8 @@ export type Model = {
   groups: AccountGroup[];
   /** Currencies an entry may be in, as the app offers them: main, added, then account ones. */
   currencies: string[];
+  /** What the account totals show in: the app's Display currency, or the main one. */
+  totalsCurrency: string;
   /** The backup's tables as the phone sent them, for editors that need a row as stored. */
   raw: BackupFile["tables"];
   /** A shared ledger's people, for showing a page for one of them or split by them; none otherwise. */
@@ -1169,6 +1171,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   }
   const firstMonth = months.length ? months.reduce((a, b) => (a < b ? a : b)) : currentMonth;
 
+  const currencies = [...new Set([currency, ...fxCurrencies(settings.fx_currencies_json), ...accounts.map((a) => a.currency)])];
   return {
     today,
     currency,
@@ -1205,6 +1208,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       .map((g, i) => ({ id: g.id, name: g.name, order: g.sort_order ?? i, updatedAt: g.updated_at ?? null }))
       .sort((a, b) => a.order - b.order)
       .map(({ id, name, updatedAt }) => ({ id, name, updatedAt })),
-    currencies: [...new Set([currency, ...fxCurrencies(settings.fx_currencies_json), ...accounts.map((a) => a.currency)])],
+    currencies,
+    totalsCurrency: totalsCurrency(settings.totals_currency, currency, currencies, rates),
   };
 }

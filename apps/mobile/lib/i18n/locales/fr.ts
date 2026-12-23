@@ -286,7 +286,7 @@ const fr = {
       title: 'Ajoutez un lieu aux transactions',
       locations: {
         title: 'Ajoutez un lieu aux transactions',
-        body: 'Activez Lieux dans Réglages > Personnalisation pour associer un lieu à vos dépenses et revenus. Les nouvelles dépenses peuvent enregistrer automatiquement votre position actuelle, ou choisissez un lieu via la recherche ou vos lieux récents. Ouvrez la Carte des dépenses depuis le Calendrier pour voir où part votre argent.',
+        body: 'Activez Lieux dans Réglages > Affichage pour associer un lieu à vos dépenses et revenus. Les nouvelles dépenses peuvent enregistrer automatiquement votre position actuelle, ou choisissez un lieu via la recherche ou vos lieux récents. Ouvrez la Carte des dépenses depuis le Calendrier pour voir où part votre argent.',
       },
     },
     split_bills_album_icons: {
@@ -1556,8 +1556,6 @@ const fr = {
     },
   },
   settings: {
-    visibility_show: 'Afficher',
-    visibility_hide: 'Masquer',
     bottom_bar: {
       title: 'Barre du bas',
       home: 'Accueil',
@@ -1716,6 +1714,14 @@ const fr = {
     },
     title: 'Réglages',
     display: 'Affichage',
+    display_currency: 'Devise d’affichage',
+    display_currency_help:
+      'La devise des totaux dans Comptes et Placements. Votre devise principale et vos saisies ne changent pas.',
+    display_section_appearance: 'Apparence',
+    display_section_region: 'Région',
+    display_section_transactions: 'Accueil et transactions',
+    display_section_general: 'Général',
+    search_placeholder: 'Rechercher un réglage',
     theme: 'Thème',
     theme_system: 'Système',
     theme_light: 'Clair',
@@ -1745,8 +1751,6 @@ const fr = {
     show_transaction_time: 'Afficher l’heure sur les transactions',
     show_transaction_time_help:
       'Affiche l’heure de chaque transaction. Les entrées enregistrées avec seulement un jour n’affichent pas d’heure.',
-    icon_style_help:
-      'Argile utilise les illustrations 3D douces dans les onglets, les réglages et les boutons. Plat revient aux icônes de ligne simples.',
     first_day_of_week: 'Premier jour de la semaine',
     first_day_sunday: 'Dimanche',
     first_day_monday: 'Lundi',
@@ -1802,6 +1806,7 @@ const fr = {
     },
     section_personal: 'Préférences',
     section_money: 'Finances',
+    section_trips: 'Voyages et additions',
     section_data: 'Données',
     section_support: 'Aide & À propos',
     profile_member_since: 'Suivi depuis {{date}}',
@@ -1811,9 +1816,6 @@ const fr = {
     profile_edit_photo: 'Changer la photo',
     account_sign_in: 'Se connecter',
     account_title: 'Compte',
-    account_a11y_hint: 'Ouvre votre compte',
-    account_signed_out: 'Non connecté',
-    account_signed_in_a11y: 'Connecté en tant que {{email}}',
     account_sign_in_prompt:
       'Connectez-vous pour créer des groupes et rejoindre des carnets partagés. Vos données restent sur ce téléphone tant que Cloud Sync n’est pas activé.',
     account_faq: {
@@ -1846,7 +1848,6 @@ const fr = {
         a: 'En vous déconnectant, vos données restent sur ce téléphone, et les carnets que d’autres ont partagés avec vous en disparaissent jusqu’à votre prochaine connexion. Supprimer votre compte efface la copie cloud. Les carnets que vous partagez disparaissent des téléphones des autres, et vous les gardez.',
       },
     },
-    stat_days: 'Jours de suivi',
     stat_transactions: 'Enregistrées',
     stat_this_month: 'Ce mois-ci',
     news: 'Nouveautés',
@@ -1962,7 +1963,6 @@ const fr = {
     hourly_month_exists_title: '{{month}} existe déjà',
     hourly_month_exists_message: 'Remplacer son taux horaire par celui-ci ?',
     hourly_replace: 'Remplacer',
-    account_settings: 'Personnalisation',
     haptics: 'Retour haptique',
     haptics_subtitle: "Activer ou désactiver le retour tactile dans toute l'application.",
     data_management: 'Gestion des données',

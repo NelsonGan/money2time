@@ -50,6 +50,7 @@ const baseSettings: UserSettings = {
   showTransactionPerson: true,
   showInvestmentsInAccounts: false,
   includeInvestmentsInTotals: false,
+  totalsCurrency: null,
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   hideNetAssets: false,

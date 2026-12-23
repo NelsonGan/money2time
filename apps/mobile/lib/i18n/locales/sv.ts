@@ -286,7 +286,7 @@ const sv = {
       title: 'Tagga transaktioner med platser',
       locations: {
         title: 'Tagga transaktioner med platser',
-        body: 'Slå på Platser under Inställningar > Personalisering för att tagga utgifter och inkomster med var de skedde. Nya utgifter kan taggas automatiskt med din nuvarande plats, eller välj en plats via sökning eller senaste platser. Öppna Utgiftskarta från Kalendern för att se vart pengarna tar vägen.',
+        body: 'Slå på Platser under Inställningar > Visning för att tagga utgifter och inkomster med var de skedde. Nya utgifter kan taggas automatiskt med din nuvarande plats, eller välj en plats via sökning eller senaste platser. Öppna Utgiftskarta från Kalendern för att se vart pengarna tar vägen.',
       },
     },
     split_bills_album_icons: {
@@ -1550,8 +1550,6 @@ const sv = {
     },
   },
   settings: {
-    visibility_show: 'Visa',
-    visibility_hide: 'Dölj',
     bottom_bar: {
       title: 'Nedre fältet',
       home: 'Hem',
@@ -1703,6 +1701,14 @@ const sv = {
     },
     title: 'Inställningar',
     display: 'Visning',
+    display_currency: 'Visningsvaluta',
+    display_currency_help:
+      'Valutan för summorna på Konton och Investeringar. Din huvudvaluta och dina poster ändras inte.',
+    display_section_appearance: 'Utseende',
+    display_section_region: 'Region',
+    display_section_transactions: 'Hem och transaktioner',
+    display_section_general: 'Allmänt',
+    search_placeholder: 'Sök i inställningar',
     theme: 'Tema',
     theme_system: 'System',
     theme_light: 'Ljust',
@@ -1732,8 +1738,6 @@ const sv = {
     show_transaction_time: 'Visa tid på transaktioner',
     show_transaction_time_help:
       'Visar vilken tid varje transaktion skedde. Poster sparade med bara en dag visar ingen tid.',
-    icon_style_help:
-      'Lera använder de mjuka 3D-illustrationerna i flikar, inställningar och knappar. Platt växlar tillbaka till de enkla linjeikonerna.',
     first_day_of_week: 'Veckans första dag',
     first_day_sunday: 'Söndag',
     first_day_monday: 'Måndag',
@@ -1789,6 +1793,7 @@ const sv = {
     },
     section_personal: 'Preferenser',
     section_money: 'Pengar',
+    section_trips: 'Resor och notor',
     section_data: 'Data',
     section_support: 'Hjälp och om',
     profile_member_since: 'Spårar sedan {{date}}',
@@ -1798,9 +1803,6 @@ const sv = {
     profile_edit_photo: 'Byt bild',
     account_sign_in: 'Logga in',
     account_title: 'Konto',
-    account_a11y_hint: 'Öppnar ditt konto',
-    account_signed_out: 'Inte inloggad',
-    account_signed_in_a11y: 'Inloggad som {{email}}',
     account_sign_in_prompt:
       'Logga in för att skapa grupper och gå med i delade kassaböcker. Dina data stannar på telefonen tills du slår på Cloud Sync.',
     account_faq: {
@@ -1833,7 +1835,6 @@ const sv = {
         a: 'När du loggar ut stannar din data på den här telefonen, och kassaböcker som andra har delat med dig försvinner från den tills du loggar in igen. När du raderar ditt konto raderas molnkopian. Kassaböcker du delar försvinner från alla andras telefoner, och du behåller dem.',
       },
     },
-    stat_days: 'Dagar spårade',
     stat_transactions: 'Registrerade',
     stat_this_month: 'Denna månad',
     news: 'Nyheter',
@@ -1947,7 +1948,6 @@ const sv = {
     hourly_month_exists_title: '{{month}} finns redan',
     hourly_month_exists_message: 'Ersätta timlönen med den här?',
     hourly_replace: 'Ersätt',
-    account_settings: 'Personalisering',
     haptics: 'Haptik',
     haptics_subtitle: 'Slå på eller av taktil återkoppling i hela appen.',
     data_management: 'Datahantering',

@@ -262,7 +262,7 @@ const en = {
       title: 'Tag transactions with places',
       locations: {
         title: 'Tag transactions with places',
-        body: 'Turn on Locations in Settings > Personalize to tag expenses and income with where they happened. New expenses can auto-tag your current spot, or pick any place from search or recent spots. Open the Spending map from Calendar to see where your money goes.',
+        body: 'Turn on Locations in Settings > Display to tag expenses and income with where they happened. New expenses can auto-tag your current spot, or pick any place from search or recent spots. Open the Spending map from Calendar to see where your money goes.',
       },
     },
     split_bills_album_icons: {
@@ -1530,8 +1530,6 @@ const en = {
     },
   },
   settings: {
-    visibility_show: 'Show',
-    visibility_hide: 'Hide',
     bottom_bar: {
       title: 'Bottom bar',
       home: 'Home',
@@ -1677,6 +1675,14 @@ const en = {
     },
     title: 'Settings',
     display: 'Display',
+    display_currency: 'Display currency',
+    display_currency_help:
+      'The currency of the totals on Accounts and Investments. Your main currency and entries stay the same.',
+    display_section_appearance: 'Appearance',
+    display_section_region: 'Region',
+    display_section_transactions: 'Home and transactions',
+    display_section_general: 'General',
+    search_placeholder: 'Search settings',
     theme: 'Theme',
     theme_system: 'System',
     theme_light: 'Light',
@@ -1695,8 +1701,6 @@ const en = {
     icon_style_flat: 'Flat',
     icon_style_clay_description: 'Soft 3D illustrations',
     icon_style_flat_description: 'Simple line icons',
-    icon_style_help:
-      'Clay uses the soft 3D illustrations across tabs, settings, and buttons. Flat switches them back to the simple line icons.',
     home_summary_left: 'Left home card',
     home_summary_right: 'Right home card',
     show_transaction_account: 'Show account on transactions',
@@ -1763,6 +1767,7 @@ const en = {
     },
     section_personal: 'Preferences',
     section_money: 'Money',
+    section_trips: 'Trips and bills',
     section_data: 'Data',
     section_support: 'Help & About',
     profile_member_since: 'Tracking since {{date}}',
@@ -1772,9 +1777,6 @@ const en = {
     profile_edit_photo: 'Change photo',
     account_sign_in: 'Sign in',
     account_title: 'Account',
-    account_a11y_hint: 'Opens your account',
-    account_signed_out: 'Not signed in',
-    account_signed_in_a11y: 'Signed in as {{email}}',
     account_sign_in_prompt:
       'Sign in to create groups and join shared ledgers. Your data stays on this phone until you turn on Cloud Sync.',
     account_faq: {
@@ -1807,7 +1809,6 @@ const en = {
         a: "Signing out keeps your data on this phone, and ledgers others shared with you leave it until you sign in again. Deleting your account erases the cloud copy. Ledgers you share leave everyone else's phones, and you keep them.",
       },
     },
-    stat_days: 'Days tracking',
     stat_transactions: 'Logged',
     stat_this_month: 'This month',
     news: "What's New",
@@ -1920,7 +1921,6 @@ const en = {
     hourly_month_exists_title: '{{month}} already exists',
     hourly_month_exists_message: 'Replace its income rate with this one?',
     hourly_replace: 'Replace',
-    account_settings: 'Personalize',
     haptics: 'Haptics',
     haptics_subtitle: 'Turn touch feedback on or off across the app.',
     data_management: 'Data Management',

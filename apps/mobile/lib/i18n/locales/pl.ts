@@ -285,7 +285,7 @@ const pl = {
       title: 'Oznaczaj transakcje miejscami',
       locations: {
         title: 'Oznaczaj transakcje miejscami',
-        body: 'Włącz Lokalizacje w Ustawienia > Personalizacja, aby dodawać miejsca do wydatków i przychodów. Nowe wydatki mogą automatycznie zapisywać Twoją bieżącą lokalizację, możesz też wyszukać miejsce lub wybrać z ostatnich. Otwórz opcję Mapa wydatków w Kalendarzu, aby zobaczyć, gdzie wydajesz pieniądze.',
+        body: 'Włącz Lokalizacje w Ustawienia > Wyświetlanie, aby dodawać miejsca do wydatków i przychodów. Nowe wydatki mogą automatycznie zapisywać Twoją bieżącą lokalizację, możesz też wyszukać miejsce lub wybrać z ostatnich. Otwórz opcję Mapa wydatków w Kalendarzu, aby zobaczyć, gdzie wydajesz pieniądze.',
       },
     },
     split_bills_album_icons: {
@@ -1555,8 +1555,6 @@ const pl = {
     },
   },
   settings: {
-    visibility_show: 'Pokaż',
-    visibility_hide: 'Ukryj',
     bottom_bar: {
       title: 'Dolny pasek',
       home: 'Start',
@@ -1708,6 +1706,14 @@ const pl = {
     },
     title: 'Ustawienia',
     display: 'Wyświetlanie',
+    display_currency: 'Waluta wyświetlania',
+    display_currency_help:
+      'Waluta sum w Kontach i Inwestycjach. Twoja waluta główna i wpisy się nie zmieniają.',
+    display_section_appearance: 'Wygląd',
+    display_section_region: 'Region',
+    display_section_transactions: 'Ekran główny i transakcje',
+    display_section_general: 'Ogólne',
+    search_placeholder: 'Szukaj w ustawieniach',
     theme: 'Motyw',
     theme_system: 'Systemowy',
     theme_light: 'Jasny',
@@ -1737,8 +1743,6 @@ const pl = {
     show_transaction_time: 'Pokazuj godzinę przy transakcjach',
     show_transaction_time_help:
       'Pokazuje, o której godzinie odbyła się każda transakcja. Wpisy zapisane tylko z dniem nie pokazują godziny.',
-    icon_style_help:
-      'Glina używa miękkich ilustracji 3D w kartach, ustawieniach i przyciskach. Płaskie przywraca proste ikony liniowe.',
     first_day_of_week: 'Pierwszy dzień tygodnia',
     first_day_sunday: 'Niedziela',
     first_day_monday: 'Poniedziałek',
@@ -1794,6 +1798,7 @@ const pl = {
     },
     section_personal: 'Preferencje',
     section_money: 'Finanse',
+    section_trips: 'Podróże i rachunki',
     section_data: 'Dane',
     section_support: 'Pomoc i informacje',
     profile_member_since: 'Śledzenie od {{date}}',
@@ -1803,9 +1808,6 @@ const pl = {
     profile_edit_photo: 'Zmień zdjęcie',
     account_sign_in: 'Zaloguj się',
     account_title: 'Konto',
-    account_a11y_hint: 'Otwiera Twoje konto',
-    account_signed_out: 'Nie zalogowano',
-    account_signed_in_a11y: 'Zalogowano jako {{email}}',
     account_sign_in_prompt:
       'Zaloguj się, aby tworzyć grupy i dołączać do wspólnych ksiąg. Twoje dane zostają na tym telefonie, dopóki nie włączysz Cloud Sync.',
     account_faq: {
@@ -1838,7 +1840,6 @@ const pl = {
         a: 'Po wylogowaniu Twoje dane zostają na tym telefonie, a księgi udostępnione Ci przez innych znikają z niego, dopóki nie zalogujesz się ponownie. Usunięcie konta kasuje kopię w chmurze. Księgi, które udostępniasz, znikają z telefonów wszystkich pozostałych osób, a Ty je zachowujesz.',
       },
     },
-    stat_days: 'Dni śledzenia',
     stat_transactions: 'Zapisano',
     stat_this_month: 'W tym miesiącu',
     news: 'Nowości',
@@ -1955,7 +1956,6 @@ const pl = {
     hourly_month_exists_title: '{{month}} już istnieje',
     hourly_month_exists_message: 'Zastąpić jego stawkę przychodu tą nową?',
     hourly_replace: 'Zastąp',
-    account_settings: 'Personalizacja',
     haptics: 'Wibracje',
     haptics_subtitle: 'Włącz lub wyłącz wibracje w całej aplikacji.',
     data_management: 'Zarządzanie danymi',

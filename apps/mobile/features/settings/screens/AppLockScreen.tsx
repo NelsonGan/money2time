@@ -1,13 +1,14 @@
-import { Check, Fingerprint } from 'lucide-react-native';
+import { Fingerprint, Timer } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 
 import {
-  SettingsHeader,
-  SettingsPageLayout,
+  SettingsRowGroup,
+  SettingsRowsPage,
+  SettingsSelectRow,
+  SettingsSwitchRow,
   Text,
-  useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
@@ -36,42 +37,6 @@ const DELAY_OPTIONS: { seconds: number; labelKey: string }[] = [
 ];
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: 48,
-  },
-  card: {
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 12,
-  },
-  iconBubble: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowText: {
-    flex: 1,
-    gap: 2,
-  },
-  optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  rowDivider: {
-    height: 1,
-    marginLeft: 16,
-  },
   toast: {
     position: 'absolute',
     left: 16,
@@ -90,7 +55,6 @@ const styles = StyleSheet.create({
 
 export function AppLockScreen({ onBack }: AppLockScreenProps) {
   const themeColors = useThemeColors();
-  const bottomNavInset = useSettingsBottomNavInset();
   const { settings, updateSettings } = useApp();
   const isPro = useIsPro();
 
@@ -130,7 +94,6 @@ export function AppLockScreen({ onBack }: AppLockScreenProps) {
       if (busy) return;
 
       if (!next) {
-        void triggerHaptic('selection');
         updateSettings({ biometricLockEnabled: false });
         return;
       }
@@ -169,110 +132,56 @@ export function AppLockScreen({ onBack }: AppLockScreenProps) {
     [busy, isPro, showToast, updateSettings],
   );
 
-  const delaySeconds = settings.biometricLockDelaySeconds;
-  const handleSelectDelay = useCallback(
-    (seconds: number) => {
-      if (seconds === delaySeconds) return;
-      void triggerHaptic('selection');
-      updateSettings({ biometricLockDelaySeconds: seconds });
-    },
-    [delaySeconds, updateSettings],
-  );
-
   return (
-    <SettingsPageLayout>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        <View className="px-5">
-          <SettingsHeader
-            className="px-0 pt-5 pb-3"
-            onBack={onBack}
-            title={I18n.t('settings.app_lock.title')}
+    <SettingsRowsPage
+      title={I18n.t('settings.app_lock.title')}
+      onBack={onBack}
+      overlay={
+        toast ? (
+          <Animated.View
+            entering={FadeInUp.duration(220)}
+            exiting={FadeOutUp.duration(180)}
+            pointerEvents="none"
+            style={[
+              styles.toast,
+              {
+                // Sit below the header's back-button row so it never covers it.
+                top: 64,
+                backgroundColor: themeColors.card,
+                borderColor: themeColors.border,
+              },
+            ]}
+          >
+            <Text variant="caption" className="text-foreground">
+              {toast}
+            </Text>
+          </Animated.View>
+        ) : null
+      }
+    >
+      <SettingsRowGroup>
+        <SettingsSwitchRow
+          icon={Fingerprint}
+          label={I18n.t('settings.app_lock.toggle_label')}
+          info={I18n.t('settings.app_lock.toggle_subtitle', { method: biometricLabel })}
+          value={enabled}
+          disabled={busy || !isPro}
+          onValueChange={(value) => void handleToggle(value)}
+        />
+        {enabled ? (
+          <SettingsSelectRow
+            icon={Timer}
+            label={I18n.t('settings.app_lock.delay_section')}
+            value={String(settings.biometricLockDelaySeconds)}
+            options={DELAY_OPTIONS.map(({ seconds, labelKey }) => ({
+              value: String(seconds),
+              label: I18n.t(labelKey),
+            }))}
+            optionsLayout="list"
+            onChange={(seconds) => updateSettings({ biometricLockDelaySeconds: Number(seconds) })}
           />
-
-          <View className="mt-4">
-            <View style={styles.card} className="bg-card border border-border/30">
-              <View style={styles.row}>
-                <View style={[styles.iconBubble, { backgroundColor: `${themeColors.primary}14` }]}>
-                  <Fingerprint size={18} color={themeColors.primary} />
-                </View>
-                <View style={styles.rowText}>
-                  <Text variant="body" className="text-foreground" numberOfLines={1}>
-                    {I18n.t('settings.app_lock.toggle_label')}
-                  </Text>
-                  <Text variant="caption" className="text-muted-foreground" numberOfLines={2}>
-                    {I18n.t('settings.app_lock.toggle_subtitle', { method: biometricLabel })}
-                  </Text>
-                </View>
-                <Switch
-                  value={enabled}
-                  disabled={busy || !isPro}
-                  onValueChange={(v) => void handleToggle(v)}
-                  trackColor={{ false: themeColors.border, true: themeColors.primary }}
-                />
-              </View>
-            </View>
-          </View>
-
-          {enabled ? (
-            <>
-              <View className="mt-6">
-                <Text variant="caption" tone="muted" className="mb-2 px-1">
-                  {I18n.t('settings.app_lock.delay_section')}
-                </Text>
-                <View style={styles.card} className="bg-card border border-border/30">
-                  {DELAY_OPTIONS.map((option, index) => {
-                    const selected = option.seconds === delaySeconds;
-                    return (
-                      <Pressable
-                        key={option.seconds}
-                        onPress={() => handleSelectDelay(option.seconds)}
-                        android_ripple={{ color: 'rgba(0,0,0,0.04)' }}
-                        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-                      >
-                        {index > 0 ? (
-                          <View
-                            style={[styles.rowDivider, { backgroundColor: themeColors.border }]}
-                          />
-                        ) : null}
-                        <View style={styles.optionRow}>
-                          <Text
-                            variant="body"
-                            className={selected ? 'text-foreground' : 'text-muted-foreground'}
-                          >
-                            {I18n.t(option.labelKey)}
-                          </Text>
-                          {selected ? <Check size={18} color={themeColors.primary} /> : null}
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            </>
-          ) : null}
-        </View>
-      </ScrollView>
-
-      {toast ? (
-        <Animated.View
-          entering={FadeInUp.duration(220)}
-          exiting={FadeOutUp.duration(180)}
-          pointerEvents="none"
-          style={[
-            styles.toast,
-            {
-              // Sit below the header's back-button row so it never covers it.
-              top: 64,
-              backgroundColor: themeColors.card,
-              borderColor: themeColors.border,
-            },
-          ]}
-        >
-          <Text variant="caption" className="text-foreground">
-            {toast}
-          </Text>
-        </Animated.View>
-      ) : null}
-    </SettingsPageLayout>
+        ) : null}
+      </SettingsRowGroup>
+    </SettingsRowsPage>
   );
 }

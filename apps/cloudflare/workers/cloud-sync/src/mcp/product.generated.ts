@@ -227,7 +227,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Change the app icon",
-        "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows."
+        "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards further down pick the two totals the calendar shows."
       ]
     ]
   },
@@ -928,7 +928,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open Display",
-        "Settings, then Display. The two day settings are near the bottom."
+        "Settings, then Display. The two day settings are under REGION."
       ],
       [
         "Open First day of month",
@@ -1602,7 +1602,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Turn on Locations",
-        "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations."
+        "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Display, then Locations."
       ],
       [
         "New expenses get a place",
@@ -1773,7 +1773,7 @@ export const tutorials: Tutorial[] = [
     "steps": [
       [
         "Open App Lock",
-        "Settings, then App Lock, under DATA."
+        "Settings, then App Lock, under PREFERENCES."
       ],
       [
         "Turn on Require unlock",

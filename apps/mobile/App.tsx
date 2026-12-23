@@ -2625,7 +2625,7 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
       onOpenLocationSettings={() => {
         navigation.goBack();
         requestOpenTab('settings');
-        requestOpenSettingsScreen('AccountSettings');
+        requestOpenSettingsScreen('DisplaySettings');
       }}
     />
   );
@@ -3947,7 +3947,7 @@ function AppContent() {
         onOpenSettleUp={() => navigationRef.navigate('SettleUp')}
         onOpenLocations={() => {
           requestOpenTab('settings');
-          requestOpenSettingsScreen('AccountSettings');
+          requestOpenSettingsScreen('DisplaySettings');
         }}
         onOpenTaxRelief={() => {
           requestOpenTab('settings');

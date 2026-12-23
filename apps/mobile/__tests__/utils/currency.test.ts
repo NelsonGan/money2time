@@ -14,7 +14,9 @@ import {
   reportingAmountFromRate,
   resolvePinnedCurrency,
   resolveRate,
+  resolveTotalsCurrency,
   storedWageConfig,
+  totalsCurrencies,
   wageInCurrency,
   wageRate,
 } from '~/utils/currency';
@@ -330,5 +332,24 @@ describe('wages in another ledger currency', () => {
     const entered = { ...wage, wageAmount: 10 };
     expect(storedWageConfig(entered, myrToUsd).wageAmount).toBeCloseTo(40);
     expect(storedWageConfig(entered, 1)).toBe(entered);
+  });
+});
+
+describe('the currency totals show in', () => {
+  const table = buildRateTable('MYR', [
+    rate({ baseCurrency: 'MYR', quoteCurrency: 'USD', rate: 0.25 }),
+    rate({ baseCurrency: 'MYR', quoteCurrency: 'SGD', rate: 0.3 }),
+  ]);
+
+  it('offers the main currency, the added ones and those of accounts, with a rate', () => {
+    expect(
+      totalsCurrencies('MYR', ['USD', 'JPY'], [{ currency: 'SGD' }, { currency: 'MYR' }], table),
+    ).toEqual(['MYR', 'USD', 'SGD']);
+  });
+
+  it('falls back to the main currency when nothing is picked or the pick is gone', () => {
+    expect(resolveTotalsCurrency('USD', 'MYR', ['MYR', 'USD'])).toBe('USD');
+    expect(resolveTotalsCurrency('USD', 'MYR', ['MYR'])).toBe('MYR');
+    expect(resolveTotalsCurrency(null, 'MYR', ['MYR', 'USD'])).toBe('MYR');
   });
 });
