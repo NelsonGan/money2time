@@ -288,6 +288,7 @@ import {
   markPromptHidden,
   markPromptVisible,
 } from '~/services/globalPromptCoordinator';
+import { triggerHaptic } from '~/services/haptics';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
@@ -322,6 +323,7 @@ import type {
   AddButtonAction,
   BudgetPeriod,
   CategoryType,
+  RecurringTransactionRule,
   TransactionWithRelations,
 } from '~/types';
 import { foldSpan, readableColumn } from '~/utils/adaptiveLayout';
@@ -3288,8 +3290,14 @@ function InsightsDrilldownRouteScreen({
 }
 
 function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'RecurringEditor'>) {
-  const { accounts, recurringRules, createRecurringRule, updateRecurringRule, rateTable } =
-    useApp();
+  const {
+    accounts,
+    recurringRules,
+    createRecurringRule,
+    updateRecurringRule,
+    deleteRecurringRule,
+    rateTable,
+  } = useApp();
   const ruleId = route.params?.ruleId ?? null;
   const editingRule = useMemo(
     () => (ruleId ? (recurringRules.find((rule) => rule.id === ruleId) ?? null) : null),
@@ -3319,6 +3327,23 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
     return <View className="flex-1 bg-background" />;
   }
 
+  // The effect above closes the editor once the rule is gone.
+  const confirmDelete = (rule: RecurringTransactionRule) => {
+    void triggerHaptic('warning');
+    Alert.alert(
+      I18n.t('recurring.delete_rule'),
+      I18n.t('recurring.delete_confirm', { name: rule.name }),
+      [
+        { text: I18n.t('common.cancel'), style: 'cancel' },
+        {
+          text: I18n.t('common.delete'),
+          style: 'destructive',
+          onPress: () => deleteRecurringRule(rule.id),
+        },
+      ],
+    );
+  };
+
   return (
     <TransactionEditorScreen
       mode={editingRule ? 'edit' : 'create'}
@@ -3326,10 +3351,10 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
         if (navigation.canGoBack()) navigation.goBack();
       }}
       onSubmit={() => {}}
-      onDelete={undefined}
-      deleteLabel={undefined}
+      onDelete={editingRule ? () => confirmDelete(editingRule) : undefined}
+      deleteLabel={I18n.t('recurring.delete_rule')}
       titleOverride={editingRule ? I18n.t('recurring.edit_rule') : I18n.t('recurring.new_rule')}
-      subtitleOverride={I18n.t('recurring.same_flow')}
+      subtitleOverride={editingRule ? undefined : I18n.t('recurring.same_flow')}
       submitLabelOverride={I18n.t('recurring.save_rule')}
       restrictTypeOptions={['expense', 'income', 'transfer']}
       initialTransferFee={openedFee}

@@ -1170,6 +1170,7 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
         | 'includeInvestmentsInTotals'
         | 'showAccountPickerBalances'
         | 'highlightRecurringTransactions'
+        | 'recurringCalendarDesign'
         | 'navTabsJson'
         | 'splitPresetsJson'
       >
@@ -8196,6 +8197,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'includeInvestmentsInTotals'
           | 'showAccountPickerBalances'
           | 'highlightRecurringTransactions'
+          | 'recurringCalendarDesign'
           | 'navTabsJson'
           | 'splitPresetsJson'
         >

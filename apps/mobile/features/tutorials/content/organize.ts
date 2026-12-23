@@ -120,8 +120,8 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'recurring-2',
-        title: 'See the monthly damage',
-        body: 'Recurring commitments adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day.',
+        title: 'See the month at a glance',
+        body: 'The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro.',
       },
       {
         image: 'recurring-3',
