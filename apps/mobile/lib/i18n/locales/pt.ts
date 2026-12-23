@@ -2819,6 +2819,27 @@ const pt = {
     upgrade_subtitle: 'Desbloqueie recursos ilimitados',
     active: 'Você tem o Pro',
     active_subtitle: 'Todos os recursos desbloqueados',
+    faq: {
+      see_steps: 'Ver os passos',
+      items: {
+        restore: {
+          q: 'Já comprei o Pro. Como faço para recuperá-lo?',
+          a: 'Use a mesma conta da App Store ou do Google Play que fez a compra e toque em Restaurar compras abaixo.',
+        },
+        other_phone: {
+          q: 'Posso usar o Pro no iPhone e no Android?',
+          a: 'Sim. Entre com a mesma conta nos dois celulares e ative o Cloud Sync, começando pelo que tem o Pro. Restaurar compras não funciona entre iPhone e Android.',
+        },
+        lifetime_once: {
+          q: 'O Vitalício é mesmo um pagamento único?',
+          a: 'Sim. Você paga uma vez, sem renovação e sem prazo de validade. Em um celular novo, pode restaurar de graça.',
+        },
+        lifetime_switch: {
+          q: 'Tenho uma assinatura. Posso mudar para o Vitalício?',
+          a: 'Sim. Comprar o Vitalício não cancela sua assinatura, então cancele-a depois na App Store ou no Google Play.',
+        },
+      },
+    },
     restore: 'Restaurar compras',
     restoring: 'Restaurando...',
     restore_success: 'Compras restauradas com sucesso!',

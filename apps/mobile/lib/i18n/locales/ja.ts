@@ -2793,6 +2793,27 @@ const ja = {
     upgrade_subtitle: '無制限機能を解放',
     active: 'Proをご利用中',
     active_subtitle: 'すべての機能が解放済み',
+    faq: {
+      see_steps: '手順を見る',
+      items: {
+        restore: {
+          q: 'Pro を購入済みです。もう一度使うには？',
+          a: '購入時と同じ App Store または Google Play のアカウントを使い、下の「購入を復元」をタップしてください。',
+        },
+        other_phone: {
+          q: 'iPhone と Android の両方で Pro を使えますか？',
+          a: 'はい。両方の端末で同じアカウントにサインインし、Pro がある端末から順に Cloud Sync をオンにしてください。「購入を復元」は iPhone と Android の間では使えません。',
+        },
+        lifetime_once: {
+          q: '買い切りは本当に一度の支払いだけですか？',
+          a: 'はい。お支払いは一度だけで、更新も期限もありません。新しい端末でも無料で復元できます。',
+        },
+        lifetime_switch: {
+          q: 'サブスクリプションから買い切りに変更できますか？',
+          a: 'はい。買い切りを購入してもサブスクリプションは解約されません。購入後に App Store または Google Play で解約してください。',
+        },
+      },
+    },
     restore: '購入を復元',
     restoring: '復元中...',
     restore_success: '購入を正常に復元しました！',

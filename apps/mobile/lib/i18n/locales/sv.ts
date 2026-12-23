@@ -2811,6 +2811,27 @@ const sv = {
     upgrade_subtitle: 'Lås upp obegränsade funktioner',
     active: 'Du har Pro',
     active_subtitle: 'Alla funktioner upplåsta',
+    faq: {
+      see_steps: 'Visa stegen',
+      items: {
+        restore: {
+          q: 'Jag har redan köpt Pro. Hur får jag tillbaka det?',
+          a: 'Använd App Store- eller Google Play-kontot som köpte det och tryck på Återställ köp nedan.',
+        },
+        other_phone: {
+          q: 'Kan jag använda Pro på både iPhone och Android?',
+          a: 'Ja. Logga in med samma konto på båda telefonerna och slå på Cloud Sync, först på den som har Pro. Återställ köp fungerar inte mellan iPhone och Android.',
+        },
+        lifetime_once: {
+          q: 'Är Livstid verkligen en engångsbetalning?',
+          a: 'Ja. Du betalar en gång, och det förnyas eller upphör aldrig. På en ny telefon kan du återställa det gratis.',
+        },
+        lifetime_switch: {
+          q: 'Jag har en prenumeration. Kan jag byta till Livstid?',
+          a: 'Ja. Att köpa Livstid avslutar inte din prenumeration, så avsluta den efteråt i App Store eller Google Play.',
+        },
+      },
+    },
     restore: 'Återställ köp',
     restoring: 'Återställer...',
     restore_success: 'Köpen har återställts!',

@@ -2838,6 +2838,27 @@ const fil = {
     upgrade_subtitle: 'I-unlock ang lahat ng feature nang walang limitasyon',
     active: 'Naka-Pro ka na',
     active_subtitle: 'Lahat ng feature ay naka-unlock',
+    faq: {
+      see_steps: 'Tingnan ang mga hakbang',
+      items: {
+        restore: {
+          q: 'Nabili ko na ang Pro. Paano ko ito maibabalik?',
+          a: 'Gamitin ang parehong App Store o Google Play account na bumili nito, tapos i-tap ang I-restore ang Mga Binili sa ibaba.',
+        },
+        other_phone: {
+          q: 'Magagamit ko ba ang Pro sa iPhone at Android?',
+          a: 'Oo. Mag-sign in gamit ang parehong account sa dalawang phone at i-on ang Cloud Sync, unahin ang may Pro. Hindi gumagana ang I-restore ang Mga Binili sa pagitan ng iPhone at Android.',
+        },
+        lifetime_once: {
+          q: 'Isang beses lang ba talaga ang bayad sa Habambuhay?',
+          a: 'Oo. Isang beses ka lang magbabayad at hindi ito nagre-renew o nag-e-expire. Sa bagong phone, maire-restore mo ito nang libre.',
+        },
+        lifetime_switch: {
+          q: 'May subscription ako. Puwede ba akong lumipat sa Habambuhay?',
+          a: 'Oo. Hindi kinakansela ng pagbili ng Habambuhay ang subscription mo, kaya kanselahin ito pagkatapos sa App Store o Google Play.',
+        },
+      },
+    },
     restore: 'I-restore ang Mga Binili',
     restoring: 'Nire-restore...',
     restore_success: 'Matagumpay na na-restore ang mga binili!',

@@ -2700,6 +2700,27 @@ const zh = {
     upgrade_subtitle: '解锁无限功能',
     active: '你已是 Pro 用户',
     active_subtitle: '全部功能已解锁',
+    faq: {
+      see_steps: '查看步骤',
+      items: {
+        restore: {
+          q: '我已经买过 Pro，怎么找回来？',
+          a: '使用当初购买的 App Store 或 Google Play 账号，然后点按下方的“恢复购买”。',
+        },
+        other_phone: {
+          q: 'iPhone 和 Android 都能用 Pro 吗？',
+          a: '可以。在两部手机上登录同一个账号并开启 Cloud Sync，先从有 Pro 的那部开始。“恢复购买”无法在 iPhone 和 Android 之间使用。',
+        },
+        lifetime_once: {
+          q: '永久版真的只需付一次吗？',
+          a: '是的。只需付款一次，不会续费，也不会到期。换新手机时可以免费恢复。',
+        },
+        lifetime_switch: {
+          q: '我有订阅，可以改买永久版吗？',
+          a: '可以。购买永久版不会取消你的订阅，请之后到 App Store 或 Google Play 取消。',
+        },
+      },
+    },
     restore: '恢复购买',
     restoring: '恢复中...',
     restore_success: '已成功恢复购买！',

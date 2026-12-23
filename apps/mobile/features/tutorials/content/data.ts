@@ -38,6 +38,56 @@ function assistantGuide(name: string, steps: TutorialStep[]): Tutorial {
   };
 }
 
+const RESTORE_KEYWORDS = [
+  'restore purchase',
+  'transfer purchase',
+  'subscription',
+  'lifetime',
+  'new phone',
+  'reinstall',
+  'lost pro',
+  'already paid',
+];
+
+/** Getting Pro back from the store it was bought in: the same steps on each platform. */
+function restoreGuide({
+  phone,
+  store,
+  account,
+  keywords,
+}: {
+  phone: 'iPhone' | 'Android';
+  store: string;
+  account: string;
+  keywords: string[];
+}): Tutorial {
+  const slug = phone.toLowerCase();
+  return {
+    id: `restore-purchase-${slug}`,
+    category: 'data',
+    title: `Restore your purchase on ${phone}`,
+    summary: `Bought Pro on ${phone === 'iPhone' ? 'an iPhone' : 'Android'} before? Get it back after a reinstall or on a new phone, free.`,
+    keywords: [...RESTORE_KEYWORDS, ...keywords],
+    steps: [
+      {
+        image: `restore-purchase-${slug}-1`,
+        title: 'Open Upgrade to Pro',
+        body: `First check that the ${store} is signed in to the ${account} that bought Pro. Then open Money2Time, go to Settings and tap Upgrade to Pro.`,
+      },
+      {
+        image: `restore-purchase-${slug}-2`,
+        title: 'Tap Restore Purchases',
+        body: `It is at the bottom of the page. You are not charged, and it works for subscriptions and Lifetime. If it finds nothing, the ${store} is signed in to a different account.`,
+      },
+      {
+        image: 'move-pro-1',
+        title: 'Using two phones?',
+        body: 'Restoring moves Pro to this phone, and the other one loses it. To keep Pro on both, turn on Cloud Sync on each with the same account. It also works between iPhone and Android.',
+      },
+    ],
+  };
+}
+
 export const DATA_TUTORIALS: Tutorial[] = [
   {
     id: 'backup',
@@ -79,6 +129,65 @@ export const DATA_TUTORIALS: Tutorial[] = [
         image: 'backup-5',
         title: 'Or export to a spreadsheet',
         body: 'Export to Excel gives you transactions, accounts, categories, and recurring rules as sheets you can open in Excel, Numbers, or Google Sheets.',
+      },
+    ],
+  },
+  restoreGuide({
+    phone: 'iPhone',
+    store: 'App Store',
+    account: 'Apple Account',
+    keywords: ['ios', 'ipad', 'apple id', 'apple'],
+  }),
+  restoreGuide({
+    phone: 'Android',
+    store: 'Google Play',
+    account: 'Google account',
+    keywords: ['play store', 'google', 'samsung', 'pixel'],
+  }),
+  {
+    id: 'move-pro-between-iphone-and-android',
+    category: 'data',
+    title: 'Move Pro between iPhone and Android',
+    summary: 'Bought Pro on one and switched to the other? Cloud Sync brings it along, both ways.',
+    keywords: [
+      ...RESTORE_KEYWORDS,
+      'ios to android',
+      'android to ios',
+      'switch phone',
+      'cross platform',
+      'app store',
+      'google play',
+    ],
+    steps: [
+      {
+        image: 'move-pro-1',
+        title: 'Start on the phone with Pro',
+        body: 'The App Store and Google Play do not share purchases, so Restore Purchases cannot do this. Cloud Sync can. On the phone that has Pro, open Settings and tap Cloud Sync.',
+      },
+      {
+        image: 'move-pro-2',
+        title: 'Sign in with Google or email',
+        body: 'Both work on iPhone and Android. Continue with Apple is only on iPhone, so skip it if you are moving to or from Android.',
+      },
+      {
+        image: 'move-pro-3',
+        title: 'Turn on Cloud Sync',
+        body: 'Signing in does not start it, so tap Turn on Cloud Sync and wait until it says Synced.',
+      },
+      {
+        image: 'move-pro-4',
+        title: 'Do the same on the other phone',
+        body: 'Open Settings, then Cloud Sync, sign in with the same account and turn it on. Do not buy Pro again: it unlocks once this phone has synced.',
+      },
+      {
+        image: 'move-pro-5',
+        title: 'Keep the right data',
+        body: 'You only see this if both phones have entries. Use cloud brings over the data from your first phone and replaces what is on this one, which is backed up first.',
+      },
+      {
+        image: 'move-pro-6',
+        title: 'Both phones have Pro',
+        body: 'Look for the PRO badge in Settings. Keep Cloud Sync on, on up to 5 phones. A subscription is still billed and canceled in the store where you bought it.',
       },
     ],
   },

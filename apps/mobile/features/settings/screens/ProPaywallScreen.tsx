@@ -28,7 +28,7 @@ import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { Mascot, type MascotName } from '~/components/feedback/Mascot';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { Button, Text } from '~/components/ui';
+import { Button, FaqList, Text } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import {
@@ -47,6 +47,13 @@ import {
   buildPurchaseAnalytics,
   resolvePaywallVariant,
 } from '~/features/settings/lib/paywallAnalytics';
+import {
+  LIFETIME_UPGRADE_FAQ_KEYS,
+  PAYWALL_FAQ_KEYS,
+  PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME,
+  type PaywallFaqKey,
+  paywallFaqTutorials,
+} from '~/features/settings/lib/paywallFaq';
 import {
   buildPaywallPlanPresentation,
   getDefaultPaywallPlanId,
@@ -91,6 +98,8 @@ interface ProPaywallScreenProps {
   flashMessage?: string;
   /** Leaves Lifetime out: the Lifetime sale the member came from sells it for less. */
   subscriptionsOnly?: boolean;
+  /** Opens a tutorial from the questions. Without it (onboarding) they have no link. */
+  onOpenTutorial?: (id: string) => void;
   /** Opens the Lifetime sale, listed instead of Lifetime while the member has it. */
   onOpenLifetimeSale?: () => void;
 }
@@ -832,6 +841,7 @@ export function ProPaywallScreen({
   flashMessage,
   subscriptionsOnly = false,
   onOpenLifetimeSale,
+  onOpenTutorial,
 }: ProPaywallScreenProps) {
   const {
     isLoading,
@@ -1265,6 +1275,12 @@ export function ProPaywallScreen({
                 {I18n.t('pro.lifetime_desc')}
               </Text>
             </View>
+
+            <PaywallFaq
+              keys={LIFETIME_UPGRADE_FAQ_KEYS}
+              colors={colors}
+              onOpenTutorial={onOpenTutorial}
+            />
           </TabletContentContainer>
         </ScrollView>
 
@@ -1432,6 +1448,12 @@ export function ProPaywallScreen({
             </Text>
             <CompareTable colors={colors} voiceSupported={voiceSupported} />
           </View>
+
+          <PaywallFaq
+            keys={subscriptionsOnly ? PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME : PAYWALL_FAQ_KEYS}
+            colors={colors}
+            onOpenTutorial={onOpenTutorial}
+          />
 
           <PaywallLegalLinks
             colors={colors}
@@ -1673,6 +1695,34 @@ function LifetimeSaleRow({
   );
 }
 
+/** Getting Pro back, Pro across phones and Lifetime, answered before the purchase. */
+function PaywallFaq({
+  keys,
+  colors,
+  onOpenTutorial,
+}: {
+  keys: readonly PaywallFaqKey[];
+  colors: PaywallColors;
+  onOpenTutorial?: (id: string) => void;
+}) {
+  const links = onOpenTutorial
+    ? Object.fromEntries(
+        Object.entries(paywallFaqTutorials(Platform.OS)).map(([key, id]) => [
+          key,
+          { label: I18n.t('pro.faq.see_steps'), onPress: () => onOpenTutorial(id) },
+        ]),
+      )
+    : undefined;
+  return (
+    <View style={s.faqSection}>
+      <Text style={[s.sectionHeading, { color: colors.text }]}>
+        {I18n.t('cloud_sync.faq.title')}
+      </Text>
+      <FaqList keys={keys} scope="pro.faq.items" testID="paywall-faq" links={links} />
+    </View>
+  );
+}
+
 function PaywallLegalLinks({
   colors,
   isRestoring,
@@ -1862,6 +1912,9 @@ const s = StyleSheet.create({
 
   // Compare section
   compareSection: { marginTop: spacing.xl, gap: 4 },
+
+  // Questions
+  faqSection: { marginTop: spacing.xl, marginBottom: spacing.md, gap: 14 },
 
   // Comparison table
   table: {

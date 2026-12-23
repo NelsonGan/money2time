@@ -2818,6 +2818,27 @@ const pl = {
     upgrade_subtitle: 'Odblokuj nieograniczone funkcje',
     active: 'Masz Pro',
     active_subtitle: 'Wszystkie funkcje odblokowane',
+    faq: {
+      see_steps: 'Zobacz kroki',
+      items: {
+        restore: {
+          q: 'Mam już kupione Pro. Jak je odzyskać?',
+          a: 'Użyj konta App Store lub Google Play, z którego dokonano zakupu, i stuknij poniżej Przywróć zakupy.',
+        },
+        other_phone: {
+          q: 'Czy mogę używać Pro na iPhonie i Androidzie?',
+          a: 'Tak. Zaloguj się na to samo konto na obu telefonach i włącz Cloud Sync, zaczynając od telefonu z Pro. Przywróć zakupy nie działa między iPhone’em a Androidem.',
+        },
+        lifetime_once: {
+          q: 'Czy Dożywotnio to naprawdę jednorazowa płatność?',
+          a: 'Tak. Płacisz raz, bez odnowień i bez daty ważności. Na nowym telefonie przywrócisz zakup za darmo.',
+        },
+        lifetime_switch: {
+          q: 'Mam subskrypcję. Czy mogę przejść na Dożywotnio?',
+          a: 'Tak. Zakup Dożywotnio nie anuluje subskrypcji, więc anuluj ją potem w App Store lub Google Play.',
+        },
+      },
+    },
     restore: 'Przywróć zakupy',
     restoring: 'Przywracanie...',
     restore_success: 'Zakupy przywrócone pomyślnie!',

@@ -3395,6 +3395,7 @@ export const topics: Topic[] = [
       'A store Restore Purchases moves the purchase to the phone that restored it. Keep Cloud Sync running on both phones and both stay Pro.',
       'If you are signed in but have no Pro, the Cloud Sync screen says Syncing needs Pro and offers to get it.',
     ],
+    tutorials: ['move-pro-between-iphone-and-android'],
   },
   {
     id: 'cloud-sync-when-pro-ends',
@@ -4007,13 +4008,23 @@ export const topics: Topic[] = [
       'reinstall',
       'lost pro',
       'new phone pro',
+      'transfer purchase',
+      'pro iphone to android',
+      'pro android to iphone',
     ],
     facts: [
       'Open the upgrade page (Upgrade to Pro in Settings, or Manage Subscription while on Free) and tap Restore Purchases at the bottom.',
       'Be signed in to the same Apple ID or Google account that bought Pro.',
       'If it says No previous purchases found, that store account has no Pro purchase.',
       'A restore moves the purchase to this phone. To keep Pro on several phones, use Cloud Sync with the same account on each.',
+      'Restore Purchases does not work between iPhone and Android, because the App Store and Google Play do not share purchases. To use Pro on the other platform, in either direction, turn on Cloud Sync on the phone that has Pro, then sign in with the same account on the other phone and turn it on there. Use Google or email to sign in, because Continue with Apple is only on iPhone. Do not buy again.',
+      'A subscription used on the other platform is still billed, managed and canceled in the store where it was bought.',
       'If a payment is waiting for approval, Pro unlocks by itself once it completes. Do not buy again.',
+    ],
+    tutorials: [
+      'restore-purchase-iphone',
+      'restore-purchase-android',
+      'move-pro-between-iphone-and-android',
     ],
   },
   {

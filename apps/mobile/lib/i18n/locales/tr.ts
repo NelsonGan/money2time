@@ -2818,6 +2818,27 @@ const tr = {
     upgrade_subtitle: 'Sınırsız özellikleri açın',
     active: "Pro'dasınız",
     active_subtitle: 'Tüm özellikler açık',
+    faq: {
+      see_steps: 'Adımları gör',
+      items: {
+        restore: {
+          q: "Pro'yu zaten satın aldım. Nasıl geri alırım?",
+          a: "Satın alırken kullandığın App Store veya Google Play hesabını kullan, ardından aşağıdaki Satın Almaları Geri Yükle'ye dokun.",
+        },
+        other_phone: {
+          q: "Pro'yu hem iPhone'da hem Android'de kullanabilir miyim?",
+          a: "Evet. İki telefonda da aynı hesapla giriş yap ve önce Pro olan telefondan başlayarak Cloud Sync'i aç. Satın Almaları Geri Yükle, iPhone ile Android arasında çalışmaz.",
+        },
+        lifetime_once: {
+          q: 'Ömür Boyu gerçekten tek seferlik ödeme mi?',
+          a: 'Evet. Bir kez ödersin; yenilenmez ve süresi dolmaz. Yeni bir telefonda ücretsiz geri yükleyebilirsin.',
+        },
+        lifetime_switch: {
+          q: "Aboneliğim var. Ömür Boyu'na geçebilir miyim?",
+          a: "Evet. Ömür Boyu satın almak aboneliğini iptal etmez, bu yüzden sonrasında App Store veya Google Play'den iptal et.",
+        },
+      },
+    },
     restore: 'Satın Almaları Geri Yükle',
     restoring: 'Geri yükleniyor...',
     restore_success: 'Satın almalar başarıyla geri yüklendi!',
