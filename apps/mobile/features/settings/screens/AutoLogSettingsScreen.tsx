@@ -150,6 +150,11 @@ export function AutoLogSettingsScreen({
       onPress={onOpenNotificationHistory}
     />
   );
+  const iosNotificationsReady = isIosAtLeast(
+    Platform.OS,
+    Platform.Version,
+    IOS_NOTIFICATION_TRIGGER_MIN,
+  );
   const saveScreenshotRow = (
     <SettingsSwitchRow
       icon={ReceiptText}
@@ -182,7 +187,7 @@ export function AutoLogSettingsScreen({
         <>
           <SettingsRowGroup
             title={I18n.t('settings.auto_log.payment_alerts_title')}
-            footer={I18n.t('payment_alerts.card_intro')}
+            info={I18n.t('payment_alerts.card_intro')}
           >
             <SettingsRow
               icon={Bell}
@@ -195,7 +200,7 @@ export function AutoLogSettingsScreen({
           </SettingsRowGroup>
           <SettingsRowGroup
             title={I18n.t('settings.auto_log.share_screenshot_title')}
-            footer={I18n.t('settings.auto_log.share_screenshot_hint')}
+            info={I18n.t('settings.auto_log.share_screenshot_hint')}
           >
             {tutorialRow('shareScreenshot')}
             {saveScreenshotRow}
@@ -211,7 +216,7 @@ export function AutoLogSettingsScreen({
           <SettingsRowGroup
             title={LOG_CARD_PAYMENT_INTENT_NAME}
             titleAsWritten
-            footer={I18n.t('settings.auto_log.log_payment_hint')}
+            info={I18n.t('settings.auto_log.log_payment_hint')}
           >
             {tutorialRow('logPayment')}
             <SettingsSwitchRow
@@ -245,11 +250,12 @@ export function AutoLogSettingsScreen({
               everything Apple Pay does not cover, so it sits next to it. */}
           <SettingsRowGroup
             title={I18n.t('payment_alerts.ios_notifications_title')}
-            footer={`${I18n.t('payment_alerts.card_intro')} ${I18n.t(
-              isIosAtLeast(Platform.OS, Platform.Version, IOS_NOTIFICATION_TRIGGER_MIN)
-                ? 'payment_alerts.ios_notifications_hint'
-                : 'payment_alerts.ios_needs_27',
-            )}`}
+            info={
+              iosNotificationsReady
+                ? `${I18n.t('payment_alerts.card_intro')} ${I18n.t('payment_alerts.ios_notifications_hint')}`
+                : I18n.t('payment_alerts.card_intro')
+            }
+            footer={iosNotificationsReady ? undefined : I18n.t('payment_alerts.ios_needs_27')}
           >
             {tutorialRow('paymentAlertsIos')}
             {historyRow}
@@ -260,7 +266,7 @@ export function AutoLogSettingsScreen({
           <SettingsRowGroup
             title={SCAN_SCREENSHOT_INTENT_NAME}
             titleAsWritten
-            footer={I18n.t('settings.auto_log.log_screenshot_hint')}
+            info={I18n.t('settings.auto_log.log_screenshot_hint')}
           >
             {tutorialRow('logScreenshot')}
             {saveScreenshotRow}
@@ -269,7 +275,7 @@ export function AutoLogSettingsScreen({
           <SettingsRowGroup
             title={NEW_TRANSACTION_INTENT_NAME}
             titleAsWritten
-            footer={I18n.t('settings.auto_log.new_transaction_hint')}
+            info={I18n.t('settings.auto_log.new_transaction_hint')}
           >
             {tutorialRow('newTransaction')}
             {/* Same sheet Quick Entry uses to map the + button's tap/hold. */}
@@ -290,7 +296,7 @@ export function AutoLogSettingsScreen({
           second copy — editing them there is what the drain reads. */}
       <SettingsRowGroup
         title={I18n.t('settings.auto_log.defaults_title')}
-        footer={I18n.t('settings.auto_log.defaults_hint')}
+        info={I18n.t('settings.auto_log.defaults_hint')}
       >
         <SettingsRow
           icon={Landmark}

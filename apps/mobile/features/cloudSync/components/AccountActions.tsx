@@ -30,7 +30,7 @@ export function signOutAskingFirst(
  * Sign out behind its confirmation, for every place that offers it (the Cloud
  * Sync screen, the Settings profile card). `busy` is true while it runs.
  */
-function useConfirmSignOut(): { confirm: () => void; busy: boolean } {
+export function useConfirmSignOut(): { confirm: () => void; busy: boolean } {
   const sync = useCloudSync();
   const sharedLedgers = useSharedLedgers();
   const joinedShared = sharedLedgers.some((ledger) => ledger.role === 'member');

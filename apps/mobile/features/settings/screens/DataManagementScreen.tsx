@@ -250,7 +250,7 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
         <SettingsRow
           leading={<Image source={MONEY2TIME_LOGO} style={styles.logo} accessible={false} />}
           label={I18n.t('data_management.export_title')}
-          note={I18n.t('backup_restore.export_description')}
+          info={I18n.t('backup_restore.export_description')}
           disabled={isBusy}
           busy={exportingKind === 'json'}
           onPress={() => void handleExport()}
@@ -262,7 +262,7 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
             </View>
           }
           label={I18n.t('data_management.export_excel_title')}
-          note={I18n.t('data_management.export_excel_description')}
+          info={I18n.t('data_management.export_excel_description')}
           disabled={isBusy}
           busy={exportingKind === 'excel'}
           onPress={() => void handleExportExcel()}
@@ -273,7 +273,7 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
         <SettingsRow
           leading={<Image source={MONEY2TIME_LOGO} style={styles.logo} accessible={false} />}
           label={I18n.t('data_management.import_title')}
-          note={I18n.t('backup_restore.import_description')}
+          info={I18n.t('backup_restore.import_description')}
           disabled={isBusy}
           busy={importingSource === 'money2time'}
           onPress={() => void performImport()}
@@ -281,7 +281,7 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
         <SettingsRow
           leading={<Image source={MONEY_MANAGER_LOGO} style={styles.logo} accessible={false} />}
           label={I18n.t('data_management.import_money_manager_title')}
-          note={I18n.t('data_management.import_money_manager_description')}
+          info={I18n.t('data_management.import_money_manager_description')}
           disabled={isBusy}
           busy={importingSource === 'money_manager'}
           onPress={handleMoneyManagerImport}

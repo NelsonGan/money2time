@@ -41,10 +41,11 @@ export function WidgetsScreen({ onBack, onOpenLiveEarnings }: WidgetsScreenProps
           leads here, so this is belt and braces rather than the only guard, but
           it keeps the page honest if it is ever reached another way. */}
       {isLiveActivityAvailable ? (
-        <SettingsRowGroup footer={I18n.t('widgets.live.subtitle')}>
+        <SettingsRowGroup>
           <SettingsRow
             leading={<ClayIcon name="money-time/alarm-clock-coin" size={28} flatSize={20} />}
             label={I18n.t('widgets.live.title')}
+            info={I18n.t('widgets.live.subtitle')}
             value={liveRunning ? I18n.t('widgets.live.badge_on') : undefined}
             onPress={onOpenLiveEarnings}
           />

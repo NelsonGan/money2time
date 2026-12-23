@@ -92,12 +92,11 @@ export function PaymentAlertsSettingsScreen({
           : null;
   return (
     <SettingsRowsPage title={I18n.t('payment_alerts.title')} onBack={onBack}>
-      <SettingsRowGroup
-        footer={`${I18n.t('payment_alerts.card_intro')} ${I18n.t('payment_alerts.master_hint')}`}
-      >
+      <SettingsRowGroup>
         <SettingsSwitchRow
           icon={Bell}
           label={I18n.t('payment_alerts.master_label')}
+          info={`${I18n.t('payment_alerts.card_intro')} ${I18n.t('payment_alerts.master_hint')}`}
           value={prefs.alertsEnabled}
           onValueChange={toggleAlerts}
         />

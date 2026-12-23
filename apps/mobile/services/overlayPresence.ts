@@ -23,6 +23,7 @@ export const OVERLAY_CLOSE_SETTLE_MS = 800;
 
 const openOverlays = new Set<symbol>();
 const closing = new Map<symbol, ReturnType<typeof setTimeout>>();
+const closeListeners = new Set<() => void>();
 
 export function reportOverlayOpen(token: symbol): void {
   const timer = closing.get(token);
@@ -41,8 +42,17 @@ export function reportOverlayClosed(token: symbol): void {
     setTimeout(() => {
       closing.delete(token);
       openOverlays.delete(token);
+      closeListeners.forEach((listener) => listener());
     }, OVERLAY_CLOSE_SETTLE_MS),
   );
+}
+
+/** Called each time an overlay stops counting as open, for a prompt that waits its turn. */
+export function subscribeOverlayClosed(listener: () => void): () => void {
+  closeListeners.add(listener);
+  return () => {
+    closeListeners.delete(listener);
+  };
 }
 
 export function isAnyOverlayOpen(): boolean {
@@ -68,4 +78,5 @@ export function resetOverlayPresence(): void {
   closing.forEach((timer) => clearTimeout(timer));
   closing.clear();
   openOverlays.clear();
+  closeListeners.clear();
 }

@@ -399,7 +399,7 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
                 label={I18n.t('widgets.live.schedule_title')}
                 // Two different promises: the card appearing by itself, or a
                 // notification to tap. Say which one this device gets.
-                note={
+                info={
                   canPushStart === null
                     ? undefined
                     : I18n.t(

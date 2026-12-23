@@ -45,6 +45,7 @@ export {
   SettingsHeader,
   SettingsPageLayout,
   SettingsSection,
+  SettingsStatTile,
   useSettingsBottomNavInset,
 } from './settings';
 export {

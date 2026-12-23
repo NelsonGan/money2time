@@ -606,3 +606,29 @@ export function SettingsGridTile({
     </Pressable>
   );
 }
+
+interface SettingsStatTileProps {
+  value: string;
+  label: string;
+  icon?: React.ReactNode;
+}
+
+/** Single metric tile for the profile stats strip. */
+export function SettingsStatTile({ value, label, icon }: SettingsStatTileProps) {
+  return (
+    <View className="flex-1 items-center">
+      {icon ? <View className="mb-1.5">{icon}</View> : null}
+      <Text variant="heading" className="text-[20px] tracking-tight">
+        {value}
+      </Text>
+      <Text
+        variant="caption"
+        tone="muted"
+        numberOfLines={1}
+        className="mt-0.5 text-center text-[11px]"
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}

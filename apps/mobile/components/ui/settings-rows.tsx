@@ -186,6 +186,7 @@ export function SettingsRowsPage({
 export function SettingsRowGroup({
   title,
   titleAsWritten = false,
+  info,
   action,
   footer,
   children,
@@ -193,9 +194,11 @@ export function SettingsRowGroup({
   title?: string;
   /** Not in capitals: a name to be recognised elsewhere, e.g. a Shortcuts action. */
   titleAsWritten?: boolean;
+  /** Explains the group behind an info button beside its title. Without one, use a row's. */
+  info?: string;
   /** Beside the title, at the other end, e.g. a refresh button. */
   action?: React.ReactNode;
-  /** Says what the group is for, under the card, when that has to be read without a tap. */
+  /** Under the card. Only for what has to be read without a tap: a limit, a fix. Else `info`. */
   footer?: string;
   children: React.ReactNode;
 }) {
@@ -203,16 +206,19 @@ export function SettingsRowGroup({
     <View>
       {title ? (
         <View className="mb-1.5 flex-row items-center justify-between gap-3 px-1">
-          <Text
-            variant="label"
-            tone="muted"
-            className={cn(
-              'shrink text-[12px]',
-              titleAsWritten ? 'normal-case tracking-normal' : 'tracking-widest',
-            )}
-          >
-            {title}
-          </Text>
+          <View className="min-w-0 shrink flex-row items-center gap-1.5">
+            <Text
+              variant="label"
+              tone="muted"
+              className={cn(
+                'shrink text-[12px]',
+                titleAsWritten ? 'normal-case tracking-normal' : 'tracking-widest',
+              )}
+            >
+              {title}
+            </Text>
+            {info ? <InfoTooltipButton title={title} infoTooltip={info} iconSize={14} /> : null}
+          </View>
           {action}
         </View>
       ) : null}
@@ -234,13 +240,13 @@ interface SettingsRowProps {
   /** Drawn in place of `icon`, e.g. a category's own. */
   leading?: React.ReactNode;
   label: string;
-  /** Explains the row behind an info button. Not for a row that is itself pressed. */
+  /** Explains the row behind an info button. A pressed row also says it to a screen reader. */
   info?: string;
   /** What is chosen now, in words. */
   value?: string;
   /** The same under the label, for a row whose end holds a switch. */
   detail?: string;
-  /** More than a line under the label, all of it shown: what to know before pressing. */
+  /** All of it shown under the label. Only for a warning to read before pressing. Else `info`. */
   note?: string;
   /** Something that cannot be undone. */
   danger?: boolean;
@@ -337,7 +343,7 @@ export function SettingsRow({
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityValue={accessibilityValue ? { text: accessibilityValue } : undefined}
-          accessibilityHint={note}
+          accessibilityHint={note ?? info}
           accessibilityState={{ disabled, busy }}
           disabled={disabled}
           onPress={() => {

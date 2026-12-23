@@ -13,11 +13,13 @@ import { isPayableAccount } from '../lib/binding';
 interface PaysFromControlProps {
   /** Drawn as a settings row with this label, rather than a field of its own. */
   rowLabel?: string;
+  /** Explains that row behind an info button. */
+  rowInfo?: string;
   accountId: string | null;
   onChange: (accountId: string) => void;
 }
 
-export function PaysFromControl({ accountId, onChange, rowLabel }: PaysFromControlProps) {
+export function PaysFromControl({ accountId, onChange, rowLabel, rowInfo }: PaysFromControlProps) {
   const { accounts, accountGroups } = useApp();
   const colors = useThemeColors();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -32,6 +34,7 @@ export function PaysFromControl({ accountId, onChange, rowLabel }: PaysFromContr
         <SettingsRow
           leading={logo ?? <Landmark size={18} color={colors.primary} />}
           label={rowLabel}
+          info={rowInfo}
           value={account?.name ?? I18n.t('transactions.editor.choose_account')}
           onPress={() => setPickerOpen(true)}
         />

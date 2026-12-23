@@ -187,18 +187,17 @@ export function MonthCycleScreen({ onBack }: MonthCycleScreenProps) {
           bottomNavInset,
         ]}
       >
-        <SettingsRowGroup
-          footer={
-            ledgers.length > 1
-              ? I18n.t('settings.month_cycle.ledger_note', {
-                  name: ledgerDisplayName(activeLedger),
-                })
-              : undefined
-          }
-        >
+        <SettingsRowGroup>
           <SettingsRow
             icon={Calendar}
             label={I18n.t('settings.month_cycle.default_row')}
+            info={
+              ledgers.length > 1
+                ? I18n.t('settings.month_cycle.ledger_note', {
+                    name: ledgerDisplayName(activeLedger),
+                  })
+                : undefined
+            }
             value={String(defaultDay)}
             onPress={() => setEditing({ kind: 'default' })}
           />

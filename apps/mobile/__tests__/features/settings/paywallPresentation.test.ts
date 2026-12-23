@@ -1,6 +1,7 @@
 import {
   buildPaywallPlanPresentation,
   getDefaultPaywallPlanId,
+  getOfferedPaywallPlans,
   type PaywallPresentationPlan,
   resolveSelectedPaywallPlan,
 } from '~/features/settings/lib/paywallPresentation';
@@ -25,6 +26,14 @@ function plan(overrides: Partial<PaywallPresentationPlan>): PaywallPresentationP
 }
 
 describe('paywall presentation', () => {
+  it('never lists Lifetime beside the sale, even when it is the only plan that loaded', () => {
+    const lifetime = plan({ id: 'lifetime', kind: 'lifetime' });
+    const monthly = plan({});
+    expect(getOfferedPaywallPlans([monthly, lifetime], true)).toEqual([monthly]);
+    expect(getOfferedPaywallPlans([lifetime], true)).toEqual([]);
+    expect(getOfferedPaywallPlans([monthly, lifetime], false)).toEqual([monthly, lifetime]);
+  });
+
   it.each([
     ['day', 1, 'pro.trial_duration_day_one:count=1'],
     ['day', 7, 'pro.trial_duration_day_other:count=7'],

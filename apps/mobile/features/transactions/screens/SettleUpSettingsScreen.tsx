@@ -92,10 +92,11 @@ export function SettleUpSettingsScreen({ onBack }: SettleUpSettingsScreenProps) 
       }
     >
       {/* New splits pre-fill their payback with it. */}
-      <SettingsRowGroup footer={I18n.t('transactions.settleUp.default_account_subtitle')}>
+      <SettingsRowGroup>
         <SettingsRow
           icon={Wallet}
           label={I18n.t('transactions.settleUp.default_account_title')}
+          info={I18n.t('transactions.settleUp.default_account_subtitle')}
           value={defaultPaybackAccount?.name ?? I18n.t('common.no_account')}
           onPress={() => setAccountPickerVisible(true)}
         />
@@ -104,7 +105,7 @@ export function SettleUpSettingsScreen({ onBack }: SettleUpSettingsScreenProps) 
       {/* Attached once and shared onto every receipt. */}
       <SettingsRowGroup
         title={I18n.t('transactions.settleUp.qr_card_title')}
-        footer={I18n.t('transactions.settleUp.qr_card_subtitle')}
+        info={I18n.t('transactions.settleUp.qr_card_subtitle')}
       >
         {effectiveQrUri ? (
           <View className="items-center py-4">

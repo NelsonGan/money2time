@@ -76,17 +76,17 @@ export function PaymentAlertSourceScreen({
     >
       {source ? (
         <>
-          <SettingsRowGroup footer={I18n.t('payment_alerts.source_enabled_hint')}>
+          <SettingsRowGroup>
             <SettingsSwitchRow
               icon={Bell}
               label={I18n.t('payment_alerts.master_label')}
+              info={I18n.t('payment_alerts.source_enabled_hint')}
               value={source.enabled}
               onValueChange={(enabled) => update({ enabled })}
             />
-          </SettingsRowGroup>
-          <SettingsRowGroup footer={I18n.t('payment_alerts.account_hint')}>
             <PaysFromControl
               rowLabel={I18n.t('transactions.editor.account')}
+              rowInfo={I18n.t('payment_alerts.account_hint')}
               accountId={source.accountId}
               onChange={(accountId) => update({ accountId })}
             />

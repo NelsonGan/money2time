@@ -157,6 +157,7 @@ import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewP
 import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
 import { BiometricLockGate } from '~/features/settings/components/BiometricLockGate';
 import { CloudBackupPromptModal } from '~/features/settings/components/CloudBackupPromptModal';
+import { LifetimeSaleHost } from '~/features/settings/components/LifetimeSaleHost';
 import { PaywallRepromptHost } from '~/features/settings/components/PaywallRepromptHost';
 import {
   consumePendingAccountLogoPicker,
@@ -171,6 +172,7 @@ import {
   consumePendingCategoryIconPicker,
   setPendingCategoryIconPicker,
 } from '~/features/settings/lib/categoryIconPickerBridge';
+import { LIFETIME_SALE_OTHER_PLANS_SOURCE } from '~/features/settings/lib/lifetimeSale';
 import {
   consumePendingSubscriptionLogoPicker,
   setPendingSubscriptionLogoPicker,
@@ -185,6 +187,7 @@ import {
   ExchangeRatesScreen,
   HourlyValueScreen,
   HourlyValueSettingsScreen,
+  LifetimeSaleScreen,
   PayCreditCardScreen,
   ProPaywallScreen,
   QuickEntrySettingsScreen,
@@ -424,9 +427,10 @@ const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
 ]);
 /**
  * Root routes with a wide layout of their own, given the whole window on iPad
- * instead of the readable column, and the fold frame on the open Duo.
+ * instead of the readable column, and the fold frame on the open Duo. The sale
+ * keeps its content in a column itself, on a colour that fills the window.
  */
-const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail']);
+const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail', 'LifetimeSale']);
 
 function MountedTab({
   name,
@@ -744,7 +748,11 @@ function MainShellScreen({
   }, [navigation]);
 
   useEffect(() => {
-    return subscribeOpenPaywallRequest(({ source, flashMessage }) => {
+    return subscribeOpenPaywallRequest(({ source, flashMessage, lifetimeSale }) => {
+      if (lifetimeSale) {
+        navigation.navigate('LifetimeSale', { source });
+        return;
+      }
       navigation.navigate('ProPaywall', { source, flashMessage });
     });
   }, [navigation]);
@@ -2931,12 +2939,51 @@ function TaxChecklistRouteScreen({ route, navigation }: RootStackRouteProps<'Tax
   );
 }
 
-function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPaywall'>) {
+/**
+ * Closes this route and no other. A plain `goBack()` pops whatever is on top,
+ * and a purchase or restore can finish after the member has swiped the paywall
+ * away and opened something else.
+ */
+function closePaywallRoute({
+  route,
+  navigation,
+}: RootStackRouteProps<'ProPaywall'> | RootStackRouteProps<'LifetimeSale'>) {
+  navigation.dispatch((state) => ({
+    ...CommonActions.goBack(),
+    source: route.key,
+    target: state.key,
+  }));
+}
+
+function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
+  const { route, navigation } = props;
   return (
     <ProPaywallScreen
-      onClose={() => navigation.goBack()}
+      onClose={() => closePaywallRoute(props)}
+      onOpenLifetimeSale={() =>
+        navigation.replace('LifetimeSale', { source: route.params?.source ?? 'unknown' })
+      }
       source={route.params?.source}
       flashMessage={route.params?.flashMessage}
+      subscriptionsOnly={route.params?.subscriptionsOnly}
+    />
+  );
+}
+
+function LifetimeSaleRouteScreen(props: RootStackRouteProps<'LifetimeSale'>) {
+  const { route, navigation } = props;
+  const { source } = route.params;
+  return (
+    <LifetimeSaleScreen
+      source={source}
+      onClose={() => closePaywallRoute(props)}
+      onOtherPlans={() =>
+        navigation.replace('ProPaywall', {
+          source: LIFETIME_SALE_OTHER_PLANS_SOURCE,
+          subscriptionsOnly: true,
+        })
+      }
+      onUnavailable={() => navigation.replace('ProPaywall', { source })}
     />
   );
 }
@@ -3878,6 +3925,7 @@ function AppContent() {
             <RootStack.Screen name="TaxIncome" component={TaxIncomeRouteScreen} />
             <RootStack.Screen name="TaxChecklist" component={TaxChecklistRouteScreen} />
             <RootStack.Screen name="ProPaywall" component={ProPaywallRouteScreen} />
+            <RootStack.Screen name="LifetimeSale" component={LifetimeSaleRouteScreen} />
           </RootStack.Navigator>
         </SplitBillSessionProvider>
       </NavigationContainer>
@@ -3991,6 +4039,15 @@ function AppContent() {
       <LocationsOfferHost allowed={!biometricLocked && rootPromptsAllowed} />
       <AutomationTagHost />
       <AutoLogLimitPrompt
+        allowed={
+          navigationReady &&
+          !biometricLocked &&
+          rootPromptsAllowed &&
+          !featureAnnouncementVisible &&
+          !cloudBackupPromptVisible
+        }
+      />
+      <LifetimeSaleHost
         allowed={
           navigationReady &&
           !biometricLocked &&

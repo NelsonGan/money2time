@@ -1,14 +1,17 @@
 import { useIsFocused } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import {
+  CalendarDays,
   Camera,
   ChevronRight,
   Code2,
   Crown,
   Pencil,
+  ReceiptText,
   RefreshCcw,
   Search,
   Tag,
+  TrendingUp,
 } from 'lucide-react-native';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -41,6 +44,7 @@ import {
   SettingsGridTile,
   SettingsPageLayout,
   SettingsSection,
+  SettingsStatTile,
   Text,
   ThemeModal,
   useSettingsBottomNavInset,
@@ -54,13 +58,13 @@ import { usePro } from '~/context/ProContext';
 import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useAlbumLists } from '~/features/albums/hooks/useAlbumLists';
 import { useCloudSyncEnabled, useCloudSyncProTag } from '~/features/cloudSync/CloudSyncContext';
-import { CloudSyncProfileRow } from '~/features/cloudSync/components/CloudSyncProfileRow';
+import { CloudSyncProfilePill } from '~/features/cloudSync/components/CloudSyncProfilePill';
 import { useCloudSyncState } from '~/features/cloudSync/components/CloudSyncStateIcon';
 import { CloudSyncTileBadge } from '~/features/cloudSync/components/CloudSyncTileBadge';
 import { ProfileAccountRow } from '~/features/cloudSync/components/ProfileAccountRow';
 import { listAlbumShares } from '~/features/cloudSync/services/sharedLedgerStore';
-import { LedgerProfileRow } from '~/features/ledgers/components/LedgerProfileRow';
 import { LedgerSwitcherSheet } from '~/features/ledgers/components/LedgerSwitcherSheet';
+import { LedgerSwitcherTitle } from '~/features/ledgers/components/LedgerSwitcherTitle';
 import { riceCalAnnouncement } from '~/features/news/announcements/017_ricecal';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import { ReimbursementTileBadge } from '~/features/reimbursements/components/ReimbursementTileBadge';
@@ -68,6 +72,11 @@ import {
   SettingsSearchField,
   SettingsSearchResults,
 } from '~/features/settings/components/SettingsSearch';
+import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
+import {
+  LIFETIME_SALE_SETTINGS_SOURCE,
+  lifetimeSaleLastDay,
+} from '~/features/settings/lib/lifetimeSale';
 import { profileTransactions } from '~/features/settings/lib/profileTransactions';
 import {
   searchSettings,
@@ -89,6 +98,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
 import { isLiveActivityAvailable } from '~/services/liveActivity';
 import { useOtaStatus } from '~/services/otaStatus';
+import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 import { openStoreReviewManually } from '~/services/reviewPrompt';
 import type { OpenableSettingsScreen } from '~/services/settingsNavigation';
 import { setSettingToShow } from '~/services/settingToShow';
@@ -99,6 +109,7 @@ import { isEverydayAccount } from '~/utils/accountBalances';
 import { enabledEntryCurrencies } from '~/utils/currency';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
+import { formatMonthDayLong } from '~/utils/formatters';
 
 const DISCORD_BRAND_COLOR = '#5865F2';
 
@@ -219,6 +230,7 @@ export function SettingsScreen({
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
   const { isPro, setDevProOverride } = usePro();
+  const { active: lifetimeSaleActive } = useLifetimeSale();
   const [ledgerSheetVisible, setLedgerSheetVisible] = useState(false);
   // Read when the switcher opens, not on every render, and kept while it
   // fades out so its rows do not flash to zero.
@@ -239,7 +251,7 @@ export function SettingsScreen({
   const { onFold = false } = useContentFrame();
 
   const profileStats = useMemo(() => {
-    // Anchor "tracking since" on the earliest transaction, falling back to the
+    // Anchor "days tracking" on the earliest transaction, falling back to the
     // account creation date when nothing has been logged yet.
     const { earliestMs: firstEntry, thisMonthCount } = profileTransactions(
       transactions,
@@ -250,11 +262,15 @@ export function SettingsScreen({
 
     const hasAnchor = Number.isFinite(earliestMs);
     const anchor = hasAnchor ? new Date(earliestMs) : null;
+    const daysTracking = anchor
+      ? Math.max(1, Math.floor((Date.now() - earliestMs) / 86_400_000) + 1)
+      : 1;
     const memberSince = anchor
       ? anchor.toLocaleDateString(settings.locale, { month: 'short', year: 'numeric' })
       : null;
 
     return {
+      daysTracking,
       memberSince,
       totalCount: transactions.length,
       thisMonthCount,
@@ -568,7 +584,6 @@ export function SettingsScreen({
   return (
     <SettingsPageLayout contentMaxWidth={wideColumns.maxWidth}>
       <MonthControlsHeader
-        title={I18n.t('settings.title')}
         monthLabel=""
         onPrevMonth={() => {}}
         onNextMonth={() => {}}
@@ -585,7 +600,9 @@ export function SettingsScreen({
               }}
               onCancel={closeSearch}
             />
-          ) : undefined
+          ) : (
+            <LedgerSwitcherTitle onPress={openLedgers} />
+          )
         }
         actions={
           searching ? undefined : (
@@ -634,7 +651,7 @@ export function SettingsScreen({
               column of their own, the tile sections beside it. Stacked
               everywhere else. */}
           <View style={isWide ? (onFold ? styles.foldAside : styles.wideAside) : undefined}>
-            <View className="mt-3 rounded-[24px] border border-border/40 bg-card px-4 pb-1 pt-4 shadow-soft">
+            <View className="mt-3 rounded-[28px] border border-border/40 bg-card p-5 shadow-soft">
               <View className="flex-row items-center gap-4">
                 <Pressable
                   onPress={() => void handlePickAvatar()}
@@ -760,24 +777,41 @@ export function SettingsScreen({
                       ? I18n.t('settings.profile_member_since', { date: profileStats.memberSince })
                       : I18n.t('settings.profile_member_new')}
                   </Text>
-                  <Text variant="friendly" tone="muted" numberOfLines={1} className="text-xs">
-                    {`${I18n.t('settings.stat_transactions')} ${profileStats.totalCount} · ${I18n.t('settings.stat_this_month')} ${profileStats.thisMonthCount}`}
-                  </Text>
+                  <CloudSyncProfilePill onPress={onOpenCloudSync} />
                 </View>
               </View>
 
-              <View className="mt-3">
-                <LedgerProfileRow onPress={openLedgers} />
-                <CloudSyncProfileRow onPress={onOpenCloudSync} />
-                <ProfileAccountRow onOpenAccount={onOpenAccount} />
+              <View className="my-4 h-px bg-border/40" />
+
+              <View className="flex-row items-center">
+                <SettingsStatTile
+                  icon={<CalendarDays size={16} color={themeColors.textMuted} />}
+                  value={String(profileStats.daysTracking)}
+                  label={I18n.t('settings.stat_days')}
+                />
+                <View className="h-9 w-px bg-border/40" />
+                <SettingsStatTile
+                  icon={<ReceiptText size={16} color={themeColors.textMuted} />}
+                  value={String(profileStats.totalCount)}
+                  label={I18n.t('settings.stat_transactions')}
+                />
+                <View className="h-9 w-px bg-border/40" />
+                <SettingsStatTile
+                  icon={<TrendingUp size={16} color={themeColors.textMuted} />}
+                  value={String(profileStats.thisMonthCount)}
+                  label={I18n.t('settings.stat_this_month')}
+                />
               </View>
+
+              <ProfileAccountRow onOpenAccount={onOpenAccount} />
             </View>
 
             {!isPro ? (
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  onOpenProPaywall('settings_banner');
+                  if (lifetimeSaleActive) requestOpenLifetimeSale(LIFETIME_SALE_SETTINGS_SOURCE);
+                  else onOpenProPaywall('settings_banner');
                 }}
                 className="mt-2 min-h-[48px] flex-row items-center gap-2.5 rounded-2xl px-3.5 active:scale-[0.98] active:opacity-95"
                 style={[
@@ -795,14 +829,18 @@ export function SettingsScreen({
                   className="max-w-[60%] shrink-0 text-[15px]"
                   style={{ color: '#fff', fontFamily: FONT.extrabold, fontWeight: '800' }}
                 >
-                  {I18n.t('pro.upgrade')}
+                  {I18n.t(lifetimeSaleActive ? 'pro.lifetime_sale_title' : 'pro.upgrade')}
                 </Text>
                 <Text
                   numberOfLines={1}
                   className="min-w-0 flex-1 text-right text-xs"
                   style={{ color: 'rgba(255,255,255,0.85)' }}
                 >
-                  {I18n.t('pro.upgrade_subtitle')}
+                  {lifetimeSaleActive
+                    ? I18n.t('pro.lifetime_sale_ends', {
+                        date: formatMonthDayLong(lifetimeSaleLastDay()),
+                      })
+                    : I18n.t('pro.upgrade_subtitle')}
                 </Text>
                 <ChevronRight size={16} color="#fff" />
               </Pressable>

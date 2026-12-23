@@ -75,6 +75,14 @@ export function buildPaywallPlanPresentation(
   };
 }
 
+/** The plans to list. `subscriptionsOnly` never lists Lifetime, even when nothing else loaded. */
+export function getOfferedPaywallPlans<T extends Pick<PaywallPresentationPlan, 'kind'>>(
+  plans: readonly T[],
+  subscriptionsOnly: boolean,
+): T[] {
+  return plans.filter((plan) => !subscriptionsOnly || plan.kind !== 'lifetime');
+}
+
 export function getDefaultPaywallPlanId(plans: readonly PaywallPresentationPlan[]) {
   return (
     plans.find((plan) => plan.kind === 'annual' && plan.freeTrial && plan.priceLabel?.trim())?.id ??

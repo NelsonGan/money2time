@@ -40,9 +40,9 @@ export const topics: Topic[] = [
       'Settings > Trips & sharing: Albums, Groups, Spending map and Balances (settle up).',
       'Settings > Receipts & claims: Receipts, Claim back and Tax relief.',
       'The magnifier at the top of Settings finds a page or a single setting by name, such as dark, haptics or currency, and opens it with the setting highlighted.',
-      'Ledger, Cloud Sync and Account are rows on the user card at the top of Settings.',
+      'The profile card at the top of Settings has Cloud Sync and your account. The name at the top left is the open ledger; tap it to switch.',
       'Settings > Data: Statement Import, Data Management (backup, restore, Excel export, reset), Web Dashboard and MCP.',
-      "Settings > Help & About: Tutorials, Manage Subscription, Replay onboarding, What's New, Rate Money2Time and Contact us. Ledger on the profile card at the top of Settings switches between ledgers.",
+      "Settings > Help & About: Tutorials, Manage Subscription, Replay onboarding, What's New, Rate Money2Time and Contact us. The ledger name at the top left of Settings switches between ledgers.",
     ],
     tutorials: ['find-your-way-around', 'change-the-bottom-bar'],
   },
@@ -1456,7 +1456,7 @@ export const topics: Topic[] = [
   {
     id: 'ledgers-overview',
     title: 'Multiple ledgers (separate books)',
-    where: 'Settings > profile card > Ledger',
+    where: 'Settings > ledger name (top left)',
     keywords: [
       'separate books',
       'business and personal',
@@ -1468,7 +1468,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'A ledger is a separate set of books. Each ledger keeps its own accounts, goals, loans, categories, transactions, recurring entries, budgets, items, albums, month cycle and main currency. Your other settings, hourly value and backups cover all ledgers.',
-      'To switch, tap Ledger on the profile card at the top of the Settings tab and pick a ledger. Manage ledgers on the same sheet lists them all.',
+      'To switch, tap the ledger name at the top left of the Settings tab and pick a ledger. Manage ledgers on the same sheet lists them all.',
       'Creating more ledgers is part of Pro. Your first ledger, Main, is always free.',
       'If Pro ends, extra ledgers are locked and the app opens Main. Nothing is deleted; they open again as they were when you renew.',
       'Recurring entries in a ledger that is not open catch up the next time you open it.',
@@ -1477,10 +1477,10 @@ export const topics: Topic[] = [
   {
     id: 'create-ledger',
     title: 'Create a new ledger and choose what it starts with',
-    where: 'Settings > profile card > Ledger > New ledger',
+    where: 'Settings > ledger name (top left) > New ledger',
     keywords: ['new ledger', 'copy ledger', 'duplicate ledger', 'start fresh', 'starter accounts'],
     facts: [
-      'Tap Ledger on the Settings profile card, then New ledger (Pro). Give it an icon, a name and a Main currency.',
+      'Tap the ledger name at the top left of Settings, then New ledger (Pro). Give it an icon, a name and a Main currency.',
       'Under Start with, choose Copy from (which ledger) and which parts to bring: Accounts (at zero balance), Categories, Goals (starting at zero), Loans (at what is still owed), Recurring (from their next dates), Budgets, Items, Albums (without their entries) and Month cycle.',
       'Accounts and Categories are on by default. If you leave them off, the ledger gets a starter set: cash, digital wallet, checking, savings and a credit card, and a short list of everyday categories.',
       "Everything makes a full copy including all entries, budgets and albums, and keeps the source ledger's currency. Only Everything copies entries.",
@@ -1490,7 +1490,7 @@ export const topics: Topic[] = [
   {
     id: 'delete-ledger',
     title: 'Delete a ledger',
-    where: 'Settings > profile card > Ledger > Manage ledgers > bin',
+    where: 'Settings > ledger name (top left) > Manage ledgers > bin',
     keywords: ['remove ledger', 'erase ledger'],
     facts: [
       'In Manage ledgers, tap the bin beside the ledger. It deletes the ledger with its entries, accounts, categories, budgets and albums. Other ledgers are not affected.',
@@ -1504,13 +1504,13 @@ export const topics: Topic[] = [
     keywords: ['move to ledger', 'transfer between ledgers', 'wrong ledger'],
     facts: [
       'No. Entries stay in the ledger they were made in, and there is no move-to-ledger option.',
-      'Nearest alternative: switch to the right ledger (Settings > profile card > Ledger), add the entry there, and delete it from the wrong one. To start a new ledger with all existing entries, create it with Start with > Everything.',
+      'Nearest alternative: switch to the right ledger (Settings > ledger name (top left)), add the entry there, and delete it from the wrong one. To start a new ledger with all existing entries, create it with Start with > Everything.',
     ],
   },
   {
     id: 'share-ledger',
     title: 'Share a ledger with family or a partner',
-    where: 'Settings > profile card > Ledger > Manage ledgers > people button (Sharing)',
+    where: 'Settings > ledger name (top left) > Manage ledgers > people button (Sharing)',
     keywords: [
       'household budget',
       'joint finances',
@@ -3434,7 +3434,7 @@ export const topics: Topic[] = [
       'unlink phone',
     ],
     facts: [
-      'To stop syncing on a phone, sign out. The Sign out button is on the Account page, which opens from your email on the Settings profile card.',
+      'To stop syncing on a phone, sign out. There is a Sign out link beside your email on the Settings profile card, and a Sign out button on the Account page.',
       'Your data stays on this phone after you sign out.',
       'Ledgers others shared with you leave this phone until you sign in again. If some entries in them were not sent yet, the app warns you first, because signing out removes them.',
       'Your cloud copy is kept after signing out. Only Delete account erases it.',
@@ -4338,7 +4338,7 @@ export const topics: Topic[] = [
       'book',
     ],
     facts: [
-      'A ledger is a whole set of books with its own accounts, categories, entries, budgets and albums. Everyone starts with one, Main. Switch with Ledger on the profile card at the top of Settings; more ledgers are part of Pro.',
+      'A ledger is a whole set of books with its own accounts, categories, entries, budgets and albums. Everyone starts with one, Main. Switch with the ledger name at the top left of Settings; more ledgers are part of Pro.',
       'An account is one place your money sits inside a ledger: a bank account, cash, an e-wallet, a credit card or a loan. Each has its own balance on the Accounts tab.',
       'An album gathers entries from any of your accounts into one total, such as a trip or a project. It stays on your phone. Find it on the Albums tab.',
       'A group is an album shared online with friends: everyone adds their own bills and sees the same balances. It is under Albums > Groups, is free and needs sign-in.',
@@ -4387,8 +4387,8 @@ export const topics: Topic[] = [
     facts: [
       'Tap the round picture at the top of Settings to choose a photo from your library. Tap Add your name (or your name) to type it, up to 40 characters.',
       'The badge next to your name reads FREE on the free plan and PRO once you have Pro.',
-      "Tracking since shows the month of your earliest entry. Logged is how many entries you have, and This month counts this month's entries.",
-      'The rows on the card open the ledger switcher, Cloud Sync and the Account page. Account shows Sign in, or your email once signed in.',
+      "Tracking since shows the month of your earliest entry. Days tracking counts the days since then, Logged is how many entries you have, and This month counts this month's entries.",
+      'The Cloud Sync pill under your name opens Cloud Sync. Sign in at the bottom of the card opens the Account page; once signed in it shows your email instead.',
     ],
     tutorials: ['find-your-way-around'],
   },

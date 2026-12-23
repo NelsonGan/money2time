@@ -40,22 +40,25 @@ export function NotificationDetailScreen({ type, onBack }: NotificationDetailScr
   );
 
   return (
-    <SettingsRowsPage title={I18n.t(`${copy}.label`)} onBack={onBack}>
+    <SettingsRowsPage
+      title={I18n.t(`${copy}.label`)}
+      info={I18n.t(`${copy}.description`)}
+      onBack={onBack}
+    >
       {type === 'dailyCheckin' ? (
-        <SettingsRowGroup footer={I18n.t(`${copy}.description`)}>{time}</SettingsRowGroup>
+        <SettingsRowGroup>{time}</SettingsRowGroup>
       ) : (
-        <>
+        <SettingsRowGroup>
           {/* The day is not a choice here: a review only makes sense once the
-              period has closed, so it follows the week / month start in Display. */}
-          <SettingsRowGroup footer={I18n.t('notifications.review.fires_on_hint')}>
-            <SettingsRow
-              icon={CalendarDays}
-              label={I18n.t('notifications.review.fires_on')}
-              value={reviewReminderDayLabel(type, settings)}
-            />
-          </SettingsRowGroup>
-          <SettingsRowGroup footer={I18n.t(`${copy}.description`)}>{time}</SettingsRowGroup>
-        </>
+                period has closed, so it follows the week / month start in Display. */}
+          <SettingsRow
+            icon={CalendarDays}
+            label={I18n.t('notifications.review.fires_on')}
+            info={I18n.t('notifications.review.fires_on_hint')}
+            value={reviewReminderDayLabel(type, settings)}
+          />
+          {time}
+        </SettingsRowGroup>
       )}
     </SettingsRowsPage>
   );
