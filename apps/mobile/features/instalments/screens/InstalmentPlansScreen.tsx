@@ -1,8 +1,10 @@
-import React, { useMemo } from 'react';
+import { useIsFocused } from '@react-navigation/native';
+import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
+import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import {
   AddIconButton,
   SETTINGS_HORIZONTAL_PADDING,
@@ -12,7 +14,10 @@ import {
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
+import { FigureHeadline, type HeadlineStat } from '~/components/ui/FigureHeadline';
 import { useApp } from '~/context/AppContext';
+import { useResolvedTheme } from '~/context/ThemeContext';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { I18n } from '~/lib/i18n';
 import {
   financialMonthKeyForDate,
@@ -21,8 +26,13 @@ import {
 } from '~/utils/financialMonth';
 import { dayKeyFromDateLocal, formatAmount } from '~/utils/formatters';
 
-import { InstalmentPlanCard } from '../components/InstalmentPlanCard';
-import { instalmentDueBetween } from '../lib/instalmentPlan';
+import { CardPile } from '../components/CardPile';
+import { PaymentCard } from '../components/PaymentCard';
+import { usePayNext } from '../hooks/usePayNext';
+import { usePile } from '../hooks/usePile';
+import { formatPlanDay, formatPlanMonth } from '../lib/format';
+import { instalmentDueBetween, type InstalmentProgress } from '../lib/instalmentPlan';
+import { CARD_MAX_WIDTH, cardStocks, lastPaymentDate, stockIndexes } from '../lib/paymentCard';
 
 interface InstalmentPlansScreenProps {
   onBack?: () => void;
@@ -33,9 +43,9 @@ interface InstalmentPlansScreenProps {
 }
 
 /**
- * Settings › Instalments: every plan, what is due this month and what is left
- * to pay. A plan is started from the add form (the Instalments chip), so the
- * add button here opens that form.
+ * Settings › Instalments: what is left to pay in all, over a pile of payment
+ * cards, one for each plan. The one due next is open. A plan is started from
+ * the add form (the Instalments chip), so the add button here opens that form.
  */
 export function InstalmentPlansScreen({
   onBack,
@@ -45,13 +55,19 @@ export function InstalmentPlansScreen({
 }: InstalmentPlansScreenProps) {
   const bottomNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
   const { settings, instalmentPlans, convertToReporting } = useApp();
+  const { contentWidth } = useDeviceLayout();
+  const width = Math.min(contentWidth - SETTINGS_HORIZONTAL_PADDING * 2, CARD_MAX_WIDTH);
+  const isFocused = useIsFocused();
+  const isTabActive = useContext(TabActiveContext);
+  const isShown = isFocused && isTabActive;
+
+  const stocks = cardStocks(useResolvedTheme() === 'dark');
+  const stockOf = useMemo(() => stockIndexes(instalmentPlans), [instalmentPlans]);
+  const { pile, finished } = usePile(instalmentPlans, isShown);
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const openId = (pile.find((plan) => plan.rule.id === chosenId) ?? pile[0])?.rule.id ?? null;
 
   const active = useMemo(() => instalmentPlans.filter((plan) => !plan.complete), [instalmentPlans]);
-  const finished = useMemo(
-    () => instalmentPlans.filter((plan) => plan.complete),
-    [instalmentPlans],
-  );
-
   // "This month" follows the user's month cycle (a payday month can start on the 25th).
   const { dueThisMonth, leftToPay } = useMemo(() => {
     const cycle = monthCycleOf(settings);
@@ -70,7 +86,54 @@ export function InstalmentPlansScreen({
     };
   }, [active, convertToReporting, settings]);
 
-  const money = (amount: number) => formatAmount(amount, settings);
+  const lastPayment = lastPaymentDate(active);
+  const stats: HeadlineStat[] = [
+    {
+      icon: 'insights/calendar-clock',
+      value: formatAmount(dueThisMonth, settings),
+      label: I18n.t('instalments.due_this_month'),
+    },
+    ...(lastPayment
+      ? [
+          {
+            icon: 'status/goal-target' as const,
+            value: formatPlanMonth(lastPayment),
+            label: I18n.t('instalments.last_payment'),
+          },
+        ]
+      : []),
+  ];
+
+  const payNext = usePayNext();
+  const renderCard = useCallback(
+    (plan: InstalmentProgress) => {
+      const { id } = plan.rule;
+      const isOpen = id === openId;
+      const money = (amount: number) =>
+        formatAmount(amount, settings, { currencyCode: plan.rule.currency });
+      return (
+        <PaymentCard
+          plan={plan}
+          stock={stocks[stockOf.get(id) ?? 0]!}
+          width={width}
+          isOpen={isOpen}
+          isShown={isShown}
+          meta={
+            plan.next
+              ? I18n.t('instalments.next_payment_short', {
+                  date: formatPlanDay(plan.next.dateIso),
+                  amount: money(plan.next.amount),
+                })
+              : ''
+          }
+          figure={{ amount: money(plan.leftAmount), label: I18n.t('instalments.left_label') }}
+          onPress={() => (isOpen || plan.complete ? onOpenPlan(id) : setChosenId(id))}
+          onPay={() => payNext(plan)}
+        />
+      );
+    },
+    [isShown, onOpenPlan, openId, payNext, settings, stockOf, stocks, width],
+  );
 
   const content = (
     <SettingsPageLayout>
@@ -87,7 +150,10 @@ export function InstalmentPlansScreen({
           }
         />
       </View>
-      <ScrollView contentContainerStyle={[styles.listContent, bottomNavInset]}>
+      <ScrollView
+        contentContainerStyle={[styles.listContent, bottomNavInset]}
+        showsVerticalScrollIndicator={false}
+      >
         {instalmentPlans.length === 0 ? (
           <EmptyState
             title={I18n.t('instalments.empty_title')}
@@ -96,51 +162,28 @@ export function InstalmentPlansScreen({
             action={{ label: I18n.t('instalments.empty_action'), onPress: onAddPlan }}
           />
         ) : (
-          <View className="gap-2">
-            {active.length > 0 ? (
-              <View className="mb-3 flex-row gap-3">
-                <View className="flex-1 rounded-[22px] border border-border/30 bg-card px-4 py-3.5">
-                  <Text variant="label" tone="muted">
-                    {I18n.t('instalments.due_this_month')}
-                  </Text>
-                  <Text variant="headingSm" className="mt-1">
-                    {money(dueThisMonth)}
-                  </Text>
+          <View className="items-center pt-1">
+            {pile.length > 0 ? (
+              <>
+                <FigureHeadline
+                  amount={formatAmount(leftToPay, settings)}
+                  caption={I18n.t('instalments.left_label')}
+                  stats={stats}
+                  width={width}
+                />
+                <View className="pt-6">
+                  <CardPile plans={pile} openId={openId} width={width} renderCard={renderCard} />
                 </View>
-                <View className="flex-1 rounded-[22px] border border-border/30 bg-card px-4 py-3.5">
-                  <Text variant="label" tone="muted">
-                    {I18n.t('instalments.left_to_pay')}
-                  </Text>
-                  <Text variant="headingSm" className="mt-1">
-                    {money(leftToPay)}
-                  </Text>
-                </View>
-              </View>
+              </>
             ) : null}
-            {active.length > 0 ? (
-              <Text variant="label" tone="muted" className="pb-1">
-                {I18n.t('instalments.section_active')}
-              </Text>
-            ) : null}
-            {active.map((plan) => (
-              <InstalmentPlanCard
-                key={plan.rule.id}
-                plan={plan}
-                onPress={() => onOpenPlan(plan.rule.id)}
-              />
-            ))}
             {finished.length > 0 ? (
-              <Text variant="label" tone="muted" className="pb-1 pt-4">
-                {I18n.t('instalments.section_finished')}
-              </Text>
+              <>
+                <Text variant="subheading" className="pb-3 pt-7" style={{ width }}>
+                  {I18n.t('instalments.section_finished')}
+                </Text>
+                <CardPile plans={finished} openId={null} width={width} renderCard={renderCard} />
+              </>
             ) : null}
-            {finished.map((plan) => (
-              <InstalmentPlanCard
-                key={plan.rule.id}
-                plan={plan}
-                onPress={() => onOpenPlan(plan.rule.id)}
-              />
-            ))}
           </View>
         )}
       </ScrollView>

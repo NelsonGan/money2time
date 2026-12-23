@@ -1,16 +1,25 @@
-import { I18n } from '~/lib/i18n';
+import { dateFormat } from '~/utils/dateFormat';
 import { dateOfStoredDate } from '~/utils/transactionDate';
 
+/** A day this close needs no year, even across New Year. */
+const YEARLESS_DAYS = 300;
+const MS_PER_DAY = 86_400_000;
+
 /**
- * "2 Nov", or "2 Nov 2027" when the date is not in the current year: the
+ * "2 Nov", or "2 Nov 2027" when that could be mistaken for another year's: the
  * short form the plan screens use, where the year is noise for anything close.
  */
 export function formatPlanDay(dateIso: string, now: Date = new Date()): string {
   const date = dateOfStoredDate(dateIso);
-  const sameYear = date.getFullYear() === now.getFullYear();
-  return new Intl.DateTimeFormat(I18n.locale, {
+  const isClose = Math.abs(date.getTime() - now.getTime()) < YEARLESS_DAYS * MS_PER_DAY;
+  return dateFormat({
     day: 'numeric',
     month: 'short',
-    ...(sameYear ? {} : { year: 'numeric' }),
+    ...(isClose ? {} : { year: 'numeric' }),
   }).format(date);
+}
+
+/** "Jun 2027": when a plan ends, where the day would say more than it helps. */
+export function formatPlanMonth(dateIso: string): string {
+  return dateFormat({ month: 'short', year: 'numeric' }).format(dateOfStoredDate(dateIso));
 }
