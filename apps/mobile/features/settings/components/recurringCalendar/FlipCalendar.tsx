@@ -59,6 +59,8 @@ const FRESH_PAGE_MS = 140;
 const BESIDE_MS = 120;
 /** What a sheet handed over late takes to reach the finger. */
 const CATCH_UP_MS = 160;
+/** A picture taken for a press that came to nothing is not used after this. */
+const PICTURE_KEEP_MS = 1500;
 const PAGE_Z = 1000;
 
 /** What the canvas holds while no page is pictured. Made by the first calendar shown. */
@@ -94,6 +96,14 @@ interface FlipCalendarProps {
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function pictureOf(view: React.ComponentRef<typeof View>): Promise<SkImage | null> {
+  try {
+    return await makeImageFromView({ current: view } as unknown as React.RefObject<number>);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Keeps a page in its place: in view when it is the sheet or lies under it,
@@ -199,7 +209,11 @@ export function FlipCalendar({
 
   /** The pages as last drawn, and the picture of the one that is turning. */
   const drawnPages = useRef(new Map<number, React.ReactElement>());
-  const picture = useRef<{ page: React.ReactElement; image: Promise<SkImage | null> } | null>(null);
+  const picture = useRef<{
+    page: React.ReactElement;
+    takenAt: number;
+    image: Promise<SkImage | null>;
+  } | null>(null);
 
   const sheet = useSharedValue(initialOffset);
   const under = useSharedValue(initialOffset + 1);
@@ -315,13 +329,11 @@ export function FlipCalendar({
     const page = drawnPages.current.get(offset);
     const view = pageViews.current.get(offset);
     if (!page || !view) return Promise.resolve(null);
-    if (picture.current?.page !== page) {
-      const taking = makeImageFromView({
-        current: view,
-      } as unknown as React.RefObject<number>).catch(() => null);
-      picture.current = { page, image: taking };
-    }
-    return picture.current.image;
+    const taken = picture.current;
+    if (taken?.page === page && Date.now() - taken.takenAt < PICTURE_KEEP_MS) return taken.image;
+    const taking = pictureOf(view);
+    picture.current = { page, takenAt: Date.now(), image: taking };
+    return taking;
   }, []);
 
   useEffect(() => {
@@ -343,13 +355,16 @@ export function FlipCalendar({
     [onTurn, rest],
   );
 
-  /** Mounts a page that is far away, or that a quick turn got to first. */
+  /**
+   * Holds a page for the turn to it, and mounts it when it is far away or a
+   * quick turn got to it first. One already mounted is held too: the end of the
+   * turn before may still be waiting to be drawn, and would take it away.
+   */
   const bringIn = useCallback(async (offset: number) => {
-    if (pageViews.current.has(offset)) return;
-    // Named again, as the turn before may not be drawn yet.
+    const isMounted = pageViews.current.has(offset);
     setCurrent(currentRef.current);
     setGuest(offset);
-    await wait(FRESH_PAGE_MS);
+    if (!isMounted) await wait(FRESH_PAGE_MS);
   }, []);
 
   const turnTo = useCallback(
@@ -363,13 +378,14 @@ export function FlipCalendar({
       if (target === from) return;
       busyRef.current = true;
       void triggerHaptic('light');
+      await bringIn(target);
+      if (!mountedRef.current) return;
       if (reduceMotion) {
         jump(target);
         return;
       }
       const goesOn = target > from;
       const lifting = goesOn ? from : target;
-      await bringIn(target);
       const sheetImage = await photograph(lifting);
       if (!mountedRef.current) return;
       if (!sheetImage) {
@@ -425,13 +441,13 @@ export function FlipCalendar({
       const from = currentRef.current;
       const target = from + (goesOn ? 1 : -1);
       if (busyRef.current || target < minOffset || target > maxOffset) return;
+      busyRef.current = true;
+      await bringIn(target);
+      if (!mountedRef.current) return;
       if (reduceMotion) {
-        busyRef.current = true;
         jump(target);
         return;
       }
-      busyRef.current = true;
-      await bringIn(target);
       const sheetImage = await photograph(goesOn ? from : target);
       if (!mountedRef.current) return;
       if (!sheetImage) {
@@ -554,7 +570,16 @@ export function FlipCalendar({
         .sort((a, b) => a - b)
     );
   }, [beside, current, guest, maxOffset, minOffset]);
-  const pages = offsets.map((offset) => ({ offset, content: renderPage(offset) }));
+  /** The same element until a page would look different, which keeps its picture good. */
+  const pageAt = useMemo(() => {
+    const drawn = new Map<number, React.ReactElement>();
+    return (offset: number): React.ReactElement => {
+      const content = drawn.get(offset) ?? renderPage(offset);
+      drawn.set(offset, content);
+      return content;
+    };
+  }, [renderPage]);
+  const pages = offsets.map((offset) => ({ offset, content: pageAt(offset) }));
   useLayoutEffect(() => {
     drawnPages.current = new Map(pages.map(({ offset, content }) => [offset, content]));
   });
