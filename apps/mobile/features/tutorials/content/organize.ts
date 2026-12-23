@@ -136,12 +136,17 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'recurring-5',
         title: 'Set how often',
-        body: 'Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval, a start and an optional end date. Open the rule later to change any of it, pause it or delete it.',
+        body: 'Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval, a start and an optional end date. Then Save.',
       },
       {
         image: 'recurring-6',
         title: 'It logs itself',
-        body: 'On the due date the entry appears on your calendar, ready to edit if the amount changed.',
+        body: 'On the due date the entry appears on Home, ready to edit if the amount changed.',
+      },
+      {
+        image: 'recurring-7',
+        title: 'Change, pause or delete it',
+        body: 'Tap a rule on the Recurring page. The pencil by the amount opens its entry, the rows below change when it repeats, Active pauses it, and the bin deletes it. Entries it already made stay.',
       },
     ],
   },
