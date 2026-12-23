@@ -4,11 +4,15 @@ import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { InfoTooltipButton, Text } from '~/components/ui';
 import {
+  SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
   useSettingsBottomNavInset,
 } from '~/components/ui/settings';
+import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import { useApp } from '~/context/AppContext';
+import { CalendarDesignPicker } from '~/features/settings/components/CalendarDesignPicker';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
@@ -34,13 +38,16 @@ const styles = StyleSheet.create({
 
 /**
  * Preferences for recurring rules, reached from the gear on the Recurring
- * page. Today: whether the entries rules make get a tinted background.
+ * page: which calendar the page shows, and whether the entries rules make get
+ * a tinted background.
  */
 export function RecurringSettingsScreen({ onBack }: RecurringSettingsScreenProps) {
   const { settings, updateSettings } = useApp();
   const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
+  const { contentWidth } = useDeviceLayout();
   const enabled = settings.highlightRecurringTransactions;
+  const design = settings.recurringCalendarDesign;
 
   const handleToggle = useCallback(
     (value: boolean) => {
@@ -49,6 +56,16 @@ export function RecurringSettingsScreen({ onBack }: RecurringSettingsScreenProps
       void trackEvent(AnalyticsEvents.RECURRING_HIGHLIGHT_TOGGLED, { enabled: value });
     },
     [updateSettings],
+  );
+
+  const handleDesign = useCallback(
+    (next: RecurringCalendarDesign) => {
+      if (next === design) return;
+      void triggerHaptic('selection');
+      updateSettings({ recurringCalendarDesign: next });
+      void trackEvent(AnalyticsEvents.RECURRING_CALENDAR_DESIGN_CHANGED, { design: next });
+    },
+    [design, updateSettings],
   );
 
   return (
@@ -61,7 +78,17 @@ export function RecurringSettingsScreen({ onBack }: RecurringSettingsScreenProps
             title={I18n.t('recurring.settings_title')}
           />
 
-          <View className="mt-4 rounded-2xl border border-border/30 bg-card px-4 py-3.5">
+          <Text variant="subheading" className="mb-3 mt-3">
+            {I18n.t('recurring.calendar_design')}
+          </Text>
+          <CalendarDesignPicker
+            value={design}
+            width={contentWidth - SETTINGS_HORIZONTAL_PADDING * 2}
+            weekStartsOn={settings.weekStartsOn}
+            onChange={handleDesign}
+          />
+
+          <View className="mt-6 rounded-2xl border border-border/30 bg-card px-4 py-3.5">
             <View className="flex-row items-center gap-3">
               <View
                 style={[

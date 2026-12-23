@@ -1,0 +1,146 @@
+import {
+  Canvas,
+  Group,
+  ImageShader,
+  Rect,
+  rect,
+  Shader,
+  Skia,
+  type SkRect,
+} from '@shopify/react-native-skia';
+import React, { useMemo } from 'react';
+import { StyleSheet } from 'react-native';
+import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
+
+import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+
+import { Binding } from './Binding';
+import type { CalendarPaper } from './calendarPaper';
+import { curlPose, PAGE_CURL_SHADER } from './pageCurl';
+import type { PageTurn } from './pageTurn';
+
+/** Below the page: the shadow of a sheet that has just lifted. */
+const FOOT_ROOM = 14;
+const NOTHING: SkRect = { x: 0, y: 0, width: 0, height: 0 };
+
+const effect = Skia.RuntimeEffect.Make(PAGE_CURL_SHADER);
+
+function CurlLayer({
+  turn,
+  layer,
+  area,
+  opacity,
+  width,
+  corner,
+  paper,
+  rim,
+}: {
+  turn: PageTurn;
+  layer: 0 | 1;
+  area: SharedValue<SkRect>;
+  opacity: SharedValue<number> | number;
+  width: number;
+  corner: number;
+  paper: readonly number[];
+  rim: number;
+}) {
+  const { progress, pageHeight, headroom, image } = turn;
+  const uniforms = useDerivedValue(() => {
+    const pose = curlPose(progress.value, pageHeight, headroom);
+    return {
+      size: [width, pageHeight],
+      corner,
+      curl: pose.curl,
+      roll: pose.roll,
+      tilt: pose.tilt,
+      fold: pose.fold,
+      layer,
+      paper,
+      rim,
+    };
+  });
+  if (!effect) return null;
+  return (
+    <Group opacity={opacity}>
+      <Rect rect={area}>
+        <Shader source={effect} uniforms={uniforms}>
+          <ImageShader image={image} fit="fill" rect={rect(0, 0, width, pageHeight)} />
+        </Shader>
+      </Rect>
+    </Group>
+  );
+}
+
+/**
+ * The calendar's binding and, while a page turns, the sheet going over it.
+ * Laid over the pages with room around for the sheet to swing through; at rest
+ * it draws the binding alone.
+ */
+export const CurlCanvas = React.memo(function CurlCanvasImpl({
+  turn,
+  width,
+  bleed,
+  paper,
+}: {
+  turn: PageTurn;
+  width: number;
+  /** Room at each side of the page. */
+  bleed: number;
+  paper: CalendarPaper;
+}) {
+  const { pageHeight, headroom, progress, sheet, imageOf } = turn;
+  const canvas = useMemo<SkRect>(
+    () => ({
+      x: -bleed,
+      y: -headroom,
+      width: width + bleed * 2,
+      height: headroom + pageHeight + FOOT_ROOM,
+    }),
+    [bleed, headroom, pageHeight, width],
+  );
+  const turning = useDerivedValue(
+    () => imageOf.value === sheet.value && progress.value > 0 && progress.value < 1,
+  );
+  // At rest one point beside the page still runs the shader, which draws
+  // nothing there but keeps it and the next sheet's picture ready on the GPU.
+  const idle = useMemo<SkRect>(() => ({ x: canvas.x, y: 0, width: 1, height: 1 }), [canvas.x]);
+  const frontArea = useDerivedValue(() => (turning.value ? canvas : idle));
+  const over = useDerivedValue(() => curlPose(progress.value, pageHeight, headroom).over);
+  const overArea = useDerivedValue(() => (turning.value && over.value > 0 ? canvas : NOTHING));
+  const behindArea = useDerivedValue(() => (turning.value && over.value < 1 ? canvas : NOTHING));
+
+  const layer = {
+    turn,
+    width,
+    corner: paper.corner,
+    paper: paper.back,
+    rim: paper.isDark ? 0.06 : 0,
+  };
+
+  return (
+    <Canvas
+      // Its picture of a page can hold the user's own logos.
+      {...REPLAY_PRIVATE}
+      colorSpace="srgb"
+      pointerEvents="none"
+      style={[
+        styles.canvas,
+        { left: canvas.x, top: canvas.y, width: canvas.width, height: canvas.height },
+      ]}
+    >
+      <Group transform={[{ translateX: bleed }, { translateY: headroom }]}>
+        <CurlLayer {...layer} layer={0} area={frontArea} opacity={1} />
+        <CurlLayer {...layer} layer={1} area={behindArea} opacity={1} />
+        <Binding binding={paper.binding} width={width} />
+        <CurlLayer {...layer} layer={1} area={overArea} opacity={over} />
+      </Group>
+    </Canvas>
+  );
+});
+
+const styles = StyleSheet.create({
+  canvas: {
+    position: 'absolute',
+    zIndex: 2000,
+  },
+});

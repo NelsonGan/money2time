@@ -768,8 +768,8 @@ export const tutorials: Tutorial[] = [
         "Settings, then Recurring transactions."
       ],
       [
-        "See the monthly damage",
-        "Recurring commitments adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day."
+        "See the month at a glance",
+        "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design."
       ],
       [
         "Add a rule",

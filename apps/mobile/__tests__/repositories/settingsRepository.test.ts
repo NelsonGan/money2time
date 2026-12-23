@@ -53,6 +53,7 @@ const VALID_ROW = {
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   highlightRecurringTransactions: false,
+  recurringCalendarDesign: 'spiral',
   navTabsJson: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
