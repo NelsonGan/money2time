@@ -170,6 +170,7 @@ import {
   forgetScheduledBillDueReminders,
 } from '~/features/settings/billDueReminders';
 import { wageForMonth } from '~/features/settings/lib/wageMonths';
+import { requestLifetimeSalePrompt } from '~/features/settings/lifetimeSale';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -4752,6 +4753,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
           }
           recordTransactionLogged();
+          if (isLoggedEntryType(normalizedInput.type)) requestLifetimeSalePrompt();
           if (
             asksForLocationsOffer(
               normalizedInput.type,
@@ -7122,6 +7124,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
           }
           recordTransactionLogged();
+          if (isLoggedEntryType(normalizedInput.type)) requestLifetimeSalePrompt();
           if (
             asksForLocationsOffer(
               normalizedInput.type,

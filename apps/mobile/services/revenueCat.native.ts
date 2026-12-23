@@ -31,7 +31,11 @@ import type {
   RevenueCatPeriodType,
   RevenueCatTrialDurationUnit,
 } from './revenueCat.shared';
-import { DEV_MOCK_OFFERING, isRevenueCatCustomerStateActive } from './revenueCat.shared';
+import {
+  DEV_MOCK_OFFERING,
+  DEV_MOCK_SALE_OFFERING,
+  isRevenueCatCustomerStateActive,
+} from './revenueCat.shared';
 import { getTikTokAttribution, reportTikTokPurchase, type TikTokPurchase } from './tiktokAppEvents';
 
 export * from './revenueCat.shared';
@@ -958,6 +962,46 @@ function pickOffering(
   return served?.availablePackages.length ? served : offerings.current;
 }
 
+function toRevenueCatPackage(
+  pkg: PurchasesOffering['availablePackages'][number],
+  freeTrial: RevenueCatFreeTrial | null,
+): RevenueCatPackage {
+  return {
+    identifier: pkg.identifier,
+    localizedPriceString: pkg.product.priceString,
+    localizedPricePerMonthString: pkg.product.pricePerMonthString,
+    price: pkg.product.price,
+    currencyCode: pkg.product.currencyCode,
+    packageType: pkg.packageType,
+    subscriptionPeriod: pkg.product.subscriptionPeriod,
+    freeTrial,
+  };
+}
+
+/**
+ * One named offering that is never anyone's default, such as a sale. Null when
+ * it does not exist or the store sells nothing in it (a product Apple has not
+ * approved yet). One-time products only: it reads no free trials.
+ */
+export async function fetchRevenueCatOfferingByIdentifier(
+  identifier: string,
+): Promise<RevenueCatOffering | null> {
+  const environment = getRevenueCatEnvironment();
+  const unavailable = () => (__DEV__ ? DEV_MOCK_SALE_OFFERING : null);
+  if (!environment.isConfigured || !environment.canMakePurchases) return unavailable();
+  try {
+    await ensureRevenueCatConfigured();
+    const offering = (await Purchases.getOfferings()).all?.[identifier];
+    if (!offering?.availablePackages.length) return unavailable();
+    return {
+      identifier: offering.identifier,
+      packages: offering.availablePackages.map((pkg) => toRevenueCatPackage(pkg, null)),
+    };
+  } catch {
+    return unavailable();
+  }
+}
+
 export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | null> {
   const environment = getRevenueCatEnvironment();
 
@@ -999,21 +1043,16 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
 
     const iosIntroEligibility = await getIosIntroEligibility(offering.availablePackages);
 
-    const packages: RevenueCatPackage[] = offering.availablePackages.map((pkg) => ({
-      identifier: pkg.identifier,
-      localizedPriceString: pkg.product.priceString,
-      localizedPricePerMonthString: pkg.product.pricePerMonthString,
-      price: pkg.product.price,
-      currencyCode: pkg.product.currencyCode,
-      packageType: pkg.packageType,
-      subscriptionPeriod: pkg.product.subscriptionPeriod,
-      freeTrial:
+    const packages = offering.availablePackages.map((pkg) =>
+      toRevenueCatPackage(
+        pkg,
         Platform.OS === 'ios'
           ? getIosFreeTrial(pkg.product.introPrice, iosIntroEligibility[pkg.product.identifier])
           : Platform.OS === 'android'
             ? getAndroidFreeTrial(pkg.product.defaultOption)
             : null,
-    }));
+      ),
+    );
 
     return {
       identifier: offering.identifier,
@@ -1142,11 +1181,13 @@ export function toTikTokPurchase(
  * Buys `packageIdentifier` from `offeringIdentifier`, the offering the
  * paywall showed, so the price paid is the price on screen. Without one (or
  * when that offering no longer loads) it buys from the offering
- * {@link fetchRevenueCatOfferings} would pick.
+ * {@link fetchRevenueCatOfferings} would pick, unless `exactOffering` is set: a
+ * sale price must never turn into a purchase at the regular one.
  */
 export async function purchaseRevenueCatPackage(
   packageIdentifier: string,
   offeringIdentifier?: string | null,
+  { exactOffering = false }: { exactOffering?: boolean } = {},
 ): Promise<RevenueCatActionResult> {
   // Dev-only mock packages have no real store product to buy.
   if (__DEV__ && packageIdentifier.startsWith('dev_')) {
@@ -1175,11 +1216,13 @@ export async function purchaseRevenueCatPackage(
     const shown = offeringIdentifier ? offerings.all?.[offeringIdentifier] : undefined;
     const offering = shown?.availablePackages.some((p) => p.identifier === packageIdentifier)
       ? shown
-      : pickOffering(
-          offerings,
-          environment.offeringIdentifier,
-          appUserId ? await readRememberedServedOffering(appUserId) : null,
-        );
+      : exactOffering
+        ? undefined
+        : pickOffering(
+            offerings,
+            environment.offeringIdentifier,
+            appUserId ? await readRememberedServedOffering(appUserId) : null,
+          );
 
     const pkg = offering?.availablePackages.find((p) => p.identifier === packageIdentifier);
 

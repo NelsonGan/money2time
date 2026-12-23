@@ -14,6 +14,7 @@ export { DisplaySettingsScreen } from './DisplaySettingsScreen';
 export { ExchangeRatesScreen } from './ExchangeRatesScreen';
 export { HourlyValueScreen } from './HourlyValueScreen';
 export { HourlyValueSettingsScreen } from './HourlyValueSettingsScreen';
+export { LifetimeSaleScreen } from './LifetimeSaleScreen';
 export { MonthCycleScreen } from './MonthCycleScreen';
 export { ProPaywallScreen } from './ProPaywallScreen';
 export { QuickEntrySettingsScreen } from './QuickEntrySettingsScreen';

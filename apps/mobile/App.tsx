@@ -156,6 +156,7 @@ import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewP
 import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
 import { BiometricLockGate } from '~/features/settings/components/BiometricLockGate';
 import { CloudBackupPromptModal } from '~/features/settings/components/CloudBackupPromptModal';
+import { LifetimeSaleHost } from '~/features/settings/components/LifetimeSaleHost';
 import { PaywallRepromptHost } from '~/features/settings/components/PaywallRepromptHost';
 import {
   consumePendingAccountLogoPicker,
@@ -184,6 +185,7 @@ import {
   ExchangeRatesScreen,
   HourlyValueScreen,
   HourlyValueSettingsScreen,
+  LifetimeSaleScreen,
   PayCreditCardScreen,
   ProPaywallScreen,
   QuickEntrySettingsScreen,
@@ -743,7 +745,11 @@ function MainShellScreen({
   }, [navigation]);
 
   useEffect(() => {
-    return subscribeOpenPaywallRequest(({ source, flashMessage }) => {
+    return subscribeOpenPaywallRequest(({ source, flashMessage, lifetimeSale }) => {
+      if (lifetimeSale) {
+        navigation.navigate('LifetimeSale', { source });
+        return;
+      }
       navigation.navigate('ProPaywall', { source, flashMessage });
     });
   }, [navigation]);
@@ -2940,6 +2946,17 @@ function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPa
   );
 }
 
+function LifetimeSaleRouteScreen({ route, navigation }: RootStackRouteProps<'LifetimeSale'>) {
+  const { source } = route.params;
+  return (
+    <LifetimeSaleScreen
+      source={source}
+      onClose={() => navigation.goBack()}
+      onUnavailable={() => navigation.replace('ProPaywall', { source })}
+    />
+  );
+}
+
 function SettingsAccountsRouteScreen({ navigation }: RootStackRouteProps<'SettingsAccounts'>) {
   return (
     <AccountsScreen
@@ -3877,6 +3894,7 @@ function AppContent() {
             <RootStack.Screen name="TaxIncome" component={TaxIncomeRouteScreen} />
             <RootStack.Screen name="TaxChecklist" component={TaxChecklistRouteScreen} />
             <RootStack.Screen name="ProPaywall" component={ProPaywallRouteScreen} />
+            <RootStack.Screen name="LifetimeSale" component={LifetimeSaleRouteScreen} />
           </RootStack.Navigator>
         </SplitBillSessionProvider>
       </NavigationContainer>
@@ -3990,6 +4008,15 @@ function AppContent() {
       <LocationsOfferHost allowed={!biometricLocked && rootPromptsAllowed} />
       <AutomationTagHost />
       <AutoLogLimitPrompt
+        allowed={
+          navigationReady &&
+          !biometricLocked &&
+          rootPromptsAllowed &&
+          !featureAnnouncementVisible &&
+          !cloudBackupPromptVisible
+        }
+      />
+      <LifetimeSaleHost
         allowed={
           navigationReady &&
           !biometricLocked &&

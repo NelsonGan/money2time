@@ -1594,6 +1594,31 @@ describe('the offering RevenueCat serves this customer', () => {
     });
   });
 
+  it("loads a named offering that is nobody's default", async () => {
+    const { sdk, service } = setup('ios');
+    const sale = storeOffering('pro_sale_lifetime_rm129', 'm2t_pro_lifetime_sale_rm129', 129.9);
+    sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1, [sale.identifier]: sale } });
+
+    const loaded = await service.fetchRevenueCatOfferingByIdentifier(sale.identifier);
+
+    expect(loaded?.identifier).toBe(sale.identifier);
+    expect(loaded?.packages[0]?.price).toBe(129.9);
+  });
+
+  it('never sells the regular price when the sale is gone', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1 } });
+
+    const result = await service.purchaseRevenueCatPackage(
+      '$rc_annual',
+      'pro_sale_lifetime_rm129',
+      { exactOffering: true },
+    );
+
+    expect(result.status).toBe('not_found');
+    expect(sdk.purchasePackage).not.toHaveBeenCalled();
+  });
+
   it('does not hold the paywall for a slow answer, and uses it on the next load', async () => {
     const { sdk, service } = setup('ios');
     sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});

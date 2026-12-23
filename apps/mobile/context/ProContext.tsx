@@ -58,7 +58,14 @@ interface ProContextValue {
   isStatusKnown: boolean;
   customerState: RevenueCatCustomerState | null;
   offering: RevenueCatOffering | null;
-  purchasePackage: (packageIdentifier: string) => Promise<RevenueCatActionResult>;
+  /**
+   * Buys from the offering on screen or, for a screen that shows another one (a
+   * sale), from `offeringIdentifier` and nothing else.
+   */
+  purchasePackage: (
+    packageIdentifier: string,
+    offeringIdentifier?: string,
+  ) => Promise<RevenueCatActionResult>;
   restorePurchases: () => Promise<RevenueCatActionResult>;
   /** Refresh status and the offering; resolves to the offering it loaded. */
   refresh: () => Promise<RevenueCatOffering | null>;
@@ -342,9 +349,16 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   }, [appUserId, customerState, isLoading, isPro]);
 
   const purchasePackage = useCallback(
-    async (packageIdentifier: string): Promise<RevenueCatActionResult> => {
+    async (
+      packageIdentifier: string,
+      offeringIdentifier?: string,
+    ): Promise<RevenueCatActionResult> => {
       // From the offering on screen, so the price paid is the price shown.
-      const result = await purchaseRevenueCatPackage(packageIdentifier, offering?.identifier);
+      const result = await purchaseRevenueCatPackage(
+        packageIdentifier,
+        offeringIdentifier ?? offering?.identifier,
+        { exactOffering: offeringIdentifier !== undefined },
+      );
 
       if (result.customerState) {
         applyCustomerState(result.customerState);
