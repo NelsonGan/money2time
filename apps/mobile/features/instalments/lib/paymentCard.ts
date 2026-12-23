@@ -7,7 +7,7 @@ import type { InstalmentEntry, InstalmentProgress } from './instalmentPlan';
 /** One colour of card, and the inks printed on it. */
 export interface CardStock {
   paper: string;
-  /** The card's rim, and the shade its folded half falls into. */
+  /** The part of the tally still to fill. */
   edge: string;
   /** Names, amounts and the stamps. */
   ink: string;
@@ -40,9 +40,10 @@ export function cardStocks(isDark: boolean): readonly CardStock[] {
 }
 
 /**
- * Which colour each plan's card is, by the order the plans were made: a card
+ * Which colour each plan's card is, by the order the plans were made. A card
  * keeps its colour as payments move it down the pile, and cards made one after
- * another never share one.
+ * another never share one, which a colour drawn from the plan's id could not
+ * promise. The price: deleting a plan moves the ones made after it on by one.
  */
 export function stockIndexes(plans: readonly InstalmentProgress[]): Map<string, number> {
   return new Map(
@@ -141,6 +142,11 @@ export function isStamped(entry: InstalmentEntry): boolean {
   return entry.status === 'paid' || entry.status === 'paid_off';
 }
 
+/** Every payment made. A plan can also end with some of them skipped (deleted). */
+export function isFullyPaid(plan: InstalmentProgress): boolean {
+  return plan.complete && plan.paidCount === plan.entries.length;
+}
+
 /** The payments stamped now that were not before, in order. */
 export function newlyStamped(
   before: ReadonlySet<number>,
@@ -219,12 +225,55 @@ export interface StamperPose {
 }
 
 /** From coming into view to touching the card. */
-export const DROP_MS = 300;
+const DROP_MS = 300;
 const PRESS_MS = 110;
 const LIFT_MS = 340;
 const DROP_FROM = 150;
 const LIFT_TO = 120;
 const HOP = 34;
+
+/** Between two strikes when a payoff stamps several spaces, and the most they take. */
+const STEP_MS = 190;
+const RUN_MS = 1500;
+/** More than this and the rubber stamp skips spaces; their seals land all the same. */
+const MAX_HOPS = 12;
+/** From the last space to the big PAID across the card. */
+const PAID_AFTER_MS = 420;
+
+/** One go of the rubber stamp over a card. */
+export interface StampRun {
+  /** Goes up with every run; 0 before the first. */
+  id: number;
+  strikes: readonly Strike[];
+  /** When each newly paid space gets its seal, by payment number. */
+  landings: ReadonlyMap<number, number>;
+  /** When PAID lands on a card just paid off, or null when nothing more lands. */
+  paidAt: number | null;
+}
+
+export const NO_RUN: StampRun = { id: 0, strikes: [], landings: new Map(), paidAt: null };
+
+/** The rubber stamp's way over the payments in `fresh`, just made on `plan`. */
+export function planRun(
+  plan: InstalmentProgress,
+  fresh: readonly number[],
+  layout: SpaceLayout,
+  id: number,
+): StampRun {
+  const times = strikeTimes(fresh.length, STEP_MS, RUN_MS).map((time) => time + DROP_MS);
+  const every = Math.ceil(fresh.length / MAX_HOPS);
+  const last = times[times.length - 1];
+  return {
+    id,
+    landings: new Map(fresh.map((number, index) => [number, times[index]!])),
+    strikes: fresh.flatMap((number, index) =>
+      index % every === 0 || index === fresh.length - 1
+        ? [{ ...spaceCenter(layout, number - 1), at: times[index]! }]
+        : [],
+    ),
+    paidAt: last !== undefined && isFullyPaid(plan) ? last + PAID_AFTER_MS : null,
+  };
+}
 
 /** How long a run of strikes takes, the lift away included. */
 export function strikesLength(strikes: readonly Strike[]): number {

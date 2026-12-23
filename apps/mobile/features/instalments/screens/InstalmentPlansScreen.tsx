@@ -1,5 +1,5 @@
 import { useIsFocused } from '@react-navigation/native';
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
@@ -105,35 +105,32 @@ export function InstalmentPlansScreen({
   ];
 
   const payNext = usePayNext();
-  const renderCard = useCallback(
-    (plan: InstalmentProgress) => {
-      const { id } = plan.rule;
-      const isOpen = id === openId;
-      const money = (amount: number) =>
-        formatAmount(amount, settings, { currencyCode: plan.rule.currency });
-      return (
-        <PaymentCard
-          plan={plan}
-          stock={stocks[stockOf.get(id) ?? 0]!}
-          width={width}
-          isOpen={isOpen}
-          isShown={isShown}
-          meta={
-            plan.next
-              ? I18n.t('instalments.next_payment_short', {
-                  date: formatPlanDay(plan.next.dateIso),
-                  amount: money(plan.next.amount),
-                })
-              : ''
-          }
-          figure={{ amount: money(plan.leftAmount), label: I18n.t('instalments.left_label') }}
-          onPress={() => (isOpen || plan.complete ? onOpenPlan(id) : setChosenId(id))}
-          onPay={() => payNext(plan)}
-        />
-      );
-    },
-    [isShown, onOpenPlan, openId, payNext, settings, stockOf, stocks, width],
-  );
+  const renderCard = (plan: InstalmentProgress) => {
+    const { id } = plan.rule;
+    const isOpen = id === openId;
+    const money = (amount: number) =>
+      formatAmount(amount, settings, { currencyCode: plan.rule.currency });
+    return (
+      <PaymentCard
+        plan={plan}
+        stock={stocks[stockOf.get(id) ?? 0]!}
+        width={width}
+        isOpen={isOpen}
+        isShown={isShown}
+        meta={
+          plan.next
+            ? I18n.t('instalments.next_payment_short', {
+                date: formatPlanDay(plan.next.dateIso),
+                amount: money(plan.next.amount),
+              })
+            : ''
+        }
+        figure={{ amount: money(plan.leftAmount), label: I18n.t('instalments.left_label') }}
+        onPress={() => (isOpen || plan.complete ? onOpenPlan(id) : setChosenId(id))}
+        onPay={() => payNext(plan)}
+      />
+    );
+  };
 
   const content = (
     <SettingsPageLayout>

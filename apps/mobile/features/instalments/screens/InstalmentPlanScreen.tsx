@@ -49,6 +49,7 @@ import {
 import {
   CARD_MAX_WIDTH,
   cardStocks,
+  isFullyPaid,
   lastPaidDate,
   lastPaymentDate,
   stockIndexes,
@@ -174,7 +175,7 @@ export function InstalmentPlanScreen({
               caption={
                 plan.complete
                   ? I18n.t(
-                      plan.paidCount === plan.entries.length
+                      isFullyPaid(plan)
                         ? 'instalments.status_paid'
                         : 'instalments.section_finished',
                     )

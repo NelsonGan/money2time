@@ -1,8 +1,11 @@
 import { dateFormat } from '~/utils/dateFormat';
 import { dateOfStoredDate } from '~/utils/transactionDate';
 
-/** A day this close needs no year, even across New Year. */
-const YEARLESS_DAYS = 300;
+/**
+ * A day this close needs no year, even across New Year. Under half a year each
+ * way, so that the two ends of a plan never leave out different years.
+ */
+const YEARLESS_DAYS = 180;
 const MS_PER_DAY = 86_400_000;
 
 /**

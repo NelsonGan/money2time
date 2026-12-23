@@ -23,7 +23,13 @@ import { formatAmount } from '~/utils/formatters';
 
 import { useStrikes } from '../hooks/useStrikes';
 import type { InstalmentEntry, InstalmentProgress } from '../lib/instalmentPlan';
-import { type CardStock, type SpaceLayout, spaceLayout, STRIP_HEIGHT } from '../lib/paymentCard';
+import {
+  type CardStock,
+  isFullyPaid,
+  type SpaceLayout,
+  spaceLayout,
+  STRIP_HEIGHT,
+} from '../lib/paymentCard';
 import { PaidMark } from './PaidMark';
 import { PaymentSpaces } from './PaymentSpaces';
 import { RubberStamp } from './RubberStamp';
@@ -130,7 +136,7 @@ interface PaymentCardProps {
  * that says what it is and how far along. Open, its lower half folds down to
  * show a space for each payment.
  */
-export const PaymentCard = React.memo(function PaymentCardImpl({
+export function PaymentCard({
   plan,
   stock,
   width,
@@ -149,7 +155,7 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
   const category = rule.categoryId ? getCategoryById(rule.categoryId) : undefined;
   const parent = category?.parentId ? getCategoryById(category.parentId) : undefined;
   const money = (amount: number) => formatAmount(amount, settings, { currencyCode: rule.currency });
-  const isFullyPaid = plan.complete && plan.paidCount === plan.entries.length;
+  const fullyPaid = isFullyPaid(plan);
 
   const layout = useMemo(() => cardSpaceLayout(plan, width), [plan, width]);
   const bodyHeight = cardBodyHeight(layout);
@@ -179,14 +185,14 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
   }, [reduceMotion, run, thud]);
 
   /** The seals fade behind a PAID that has just landed. */
-  const faded = useSharedValue(isFullyPaid ? 1 : 0);
+  const faded = useSharedValue(fullyPaid ? 1 : 0);
   useEffect(() => {
-    const target = isFullyPaid ? 1 : 0;
+    const target = fullyPaid ? 1 : 0;
     faded.value =
       run.paidAt === null || reduceMotion
         ? target
         : withDelay(Math.max(0, run.paidAt - 160), withTiming(target, { duration: 260 }));
-  }, [faded, isFullyPaid, reduceMotion, run]);
+  }, [faded, fullyPaid, reduceMotion, run]);
 
   const cardStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: thud.value * 2 }, { scale: 1 - thud.value * 0.012 }],
@@ -219,7 +225,9 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
     count: plan.entries.length,
     amount: money(plan.paidAmount),
   });
-  const Chevron = isOpen ? ChevronRight : ChevronDown;
+  /** A press unfolds it; on an open or a finished card, it goes to the plan. */
+  const unfolds = !isOpen && !plan.complete;
+  const Chevron = unfolds ? ChevronDown : ChevronRight;
 
   return (
     <Animated.View style={[{ width, height: STRIP_HEIGHT + (isOpen ? bodyHeight : 0) }, cardStyle]}>
@@ -228,10 +236,10 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
           onPress={press}
           disabled={!press}
           accessibilityRole={press ? 'button' : 'text'}
-          accessibilityState={press ? { expanded: isOpen } : undefined}
+          accessibilityState={press && !plan.complete ? { expanded: isOpen } : undefined}
           accessibilityLabel={[rule.name, meta, tally].filter(Boolean).join(', ')}
-          accessibilityHint={press && isOpen ? I18n.t('instalments.view_plan') : undefined}
-          style={styles.stripRow}
+          accessibilityHint={press && !unfolds ? I18n.t('instalments.view_plan') : undefined}
+          style={[styles.stripRow, !press && styles.stripAlone]}
         >
           <View style={[styles.tile, { backgroundColor: stock.blank }]}>
             <CategoryEmoji
@@ -242,7 +250,8 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
           </View>
           <View className="min-w-0 flex-1 gap-0.5">
             <Text
-              numberOfLines={1}
+              // A plan's own page is where its whole name is read.
+              numberOfLines={press ? 1 : 2}
               className="text-[17px] font-bold leading-[22px]"
               style={{ color: stock.ink }}
             >
@@ -258,7 +267,7 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
               </Text>
             ) : null}
           </View>
-          {isFullyPaid && !isOpen ? (
+          {fullyPaid && !isOpen ? (
             <PaidMark fontSize={15} paper={stock.paper} />
           ) : (
             <Tally plan={plan} stock={stock} />
@@ -288,7 +297,7 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
                 onPressEntry={onPressEntry}
               />
             </Animated.View>
-            {isFullyPaid ? (
+            {fullyPaid ? (
               <View style={styles.paid} pointerEvents="none">
                 <PaidMark
                   key={run.id}
@@ -324,7 +333,7 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
                 style={{ color: stock.soft }}
               >
                 {plan.complete
-                  ? I18n.t(isFullyPaid ? 'instalments.status_paid' : 'instalments.section_finished')
+                  ? I18n.t(fullyPaid ? 'instalments.status_paid' : 'instalments.section_finished')
                   : figure.label}
               </Text>
             </View>
@@ -341,7 +350,7 @@ export const PaymentCard = React.memo(function PaymentCardImpl({
       </Animated.View>
     </Animated.View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   strip: {
@@ -359,6 +368,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  // On the plan's own page, where nothing covers its foot.
+  stripAlone: {
+    paddingTop: 7,
+    paddingBottom: 9,
   },
   tile: {
     width: TILE,

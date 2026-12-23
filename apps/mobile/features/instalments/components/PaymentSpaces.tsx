@@ -206,8 +206,8 @@ function circles(centers: readonly { x: number; y: number }[], r: number): strin
 
 /**
  * A plan's payments as the spaces of a stamp card: stamped when paid, ringed
- * when next, empty when still to come. The list beside it says the same to a
- * screen reader, so the drawing itself is skipped.
+ * when next, empty when still to come. A screen reader skips the drawing: the
+ * card's label counts the payments, and the plan's schedule lists them.
  */
 export const PaymentSpaces = React.memo(function PaymentSpacesImpl({
   plan,

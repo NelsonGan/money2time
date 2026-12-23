@@ -1,17 +1,19 @@
+import { formatPlanDay } from '~/features/instalments/lib/format';
 import {
   buildInstalmentProgress,
   type InstalmentPaymentRow,
 } from '~/features/instalments/lib/instalmentPlan';
 import {
   cardStocks,
-  DROP_MS,
   type HeldPile,
   holdPile,
   inkGaps,
+  isFullyPaid,
   lastPaidDate,
   lastPaymentDate,
   newlyStamped,
   pileLayout,
+  planRun,
   spaceCenter,
   spaceDay,
   spaceLayout,
@@ -142,13 +144,13 @@ describe('stamping', () => {
 
   it('comes down on each space when its time comes, then goes away', () => {
     const strikes = [
-      { x: 20, y: 30, at: DROP_MS },
-      { x: 70, y: 30, at: DROP_MS + 200 },
+      { x: 20, y: 30, at: 300 },
+      { x: 70, y: 30, at: 500 },
     ];
     expect(stamperPose(strikes, 0)).toMatchObject({ opacity: 0 });
-    expect(stamperPose(strikes, DROP_MS)).toMatchObject({ x: 20, y: 30, opacity: 1, press: 1 });
-    expect(stamperPose(strikes, DROP_MS + 100).y).toBeLessThan(30);
-    expect(stamperPose(strikes, DROP_MS + 200)).toMatchObject({ x: 70, y: 30, press: 1 });
+    expect(stamperPose(strikes, 300)).toMatchObject({ x: 20, y: 30, opacity: 1, press: 1 });
+    expect(stamperPose(strikes, 400).y).toBeLessThan(30);
+    expect(stamperPose(strikes, 500)).toMatchObject({ x: 70, y: 30, press: 1 });
     expect(stamperPose(strikes, strikesLength(strikes)).opacity).toBe(0);
     expect(stamperPose([], 10).opacity).toBe(0);
   });
@@ -193,5 +195,57 @@ describe('holdPile', () => {
 
   it('makes room for a new plan at once', () => {
     expect(holdPile(held, ['desk', 'phone', 'sofa'], true).ids).toEqual(['desk', 'phone', 'sofa']);
+  });
+});
+
+describe('planRun', () => {
+  const layout = spaceLayout(4, CARD_WIDTH);
+  const numbered = (...numbers: number[]) =>
+    numbers.map((number) => payment(number, `2026-1${number}-01`));
+
+  it('strikes the paid space and leaves PAID out while there is more to pay', () => {
+    const run = planRun(planOf('p', 4, numbered(1, 2)), [2], layout, 1);
+    expect(run.strikes).toHaveLength(1);
+    expect(run.strikes[0]).toMatchObject(spaceCenter(layout, 1));
+    expect(run.landings.get(2)).toBe(run.strikes[0]!.at);
+    expect(run.paidAt).toBeNull();
+  });
+
+  it('lands PAID after the last space of a plan paid in full', () => {
+    const paid = planOf('p', 2, numbered(1, 2));
+    expect(isFullyPaid(paid)).toBe(true);
+    const run = planRun(paid, [2], layout, 1);
+    expect(run.paidAt).toBeGreaterThan(run.strikes[0]!.at);
+  });
+
+  it('lands no PAID on a plan that ended with a payment skipped', () => {
+    // Payment 1 was deleted, and the last one has just been made.
+    const ended = planOf('p', 3, numbered(2, 3), { isActive: false });
+    expect(ended.complete).toBe(true);
+    expect(isFullyPaid(ended)).toBe(false);
+    expect(planRun(ended, [3], layout, 1).paidAt).toBeNull();
+  });
+
+  it('gives every payment of a long payoff its seal, with fewer hops of the stamp', () => {
+    const fresh = Array.from({ length: 110 }, (_, index) => index + 11);
+    const run = planRun(planOf('p', 120, []), fresh, spaceLayout(120, CARD_WIDTH), 1);
+    expect(run.landings.size).toBe(110);
+    expect(run.strikes.length).toBeLessThanOrEqual(13);
+    expect(run.strikes.at(-1)!.at).toBe(run.landings.get(120));
+  });
+});
+
+describe('formatPlanDay', () => {
+  const today = new Date(2026, 11, 23);
+
+  it('leaves the year out of a day close by, even across New Year', () => {
+    expect(formatPlanDay('2026-12-28', today)).toBe('Dec 28');
+    expect(formatPlanDay('2027-01-28', today)).toBe('Jan 28');
+  });
+
+  it('never leaves both ends of a plan of over a year without one', () => {
+    // An 18 payment plan bought in March must not read as five months.
+    expect(formatPlanDay('2026-03-14', today)).toBe('Mar 14, 2026');
+    expect(formatPlanDay('2027-08-14', today)).toBe('Aug 14, 2027');
   });
 });
