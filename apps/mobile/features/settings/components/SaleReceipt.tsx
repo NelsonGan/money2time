@@ -151,7 +151,7 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
           className="text-center text-sm font-bold leading-6"
           style={{ color: INK_MUTED, fontFamily: TYPEWRITER }}
         >
-          {I18n.t('pro.lifetime_sale_label')}
+          Money2Time Pro
         </Text>
         <Text
           accessibilityRole="header"
@@ -171,7 +171,7 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
           struck
         />
         <Row
-          label={I18n.t('pro.lifetime_sale_label')}
+          label={I18n.t('pro.lifetime_sale_title')}
           value={`−${offer.percentOff}%`}
           accessibilityLabel={I18n.t('pro.save_percent', { percent: offer.percentOff })}
         />

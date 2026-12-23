@@ -598,8 +598,8 @@ one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
 - **Not sold yet:** until the store sells the product (Apple reviews it first), it
   neither opens nor shows in Settings, and the three-day paywall carries on.
 - **Next sale:** change `id` (each sale opens itself once), the dates and, for
-  another price, `offeringIdentifier`; also the "Year-end offer" copy
-  (`pro.lifetime_sale_label`).
+  another price, `offeringIdentifier`; also the "Year-End Sale" copy
+  (`pro.lifetime_sale_title`).
 
 ### Paywall sources
 
