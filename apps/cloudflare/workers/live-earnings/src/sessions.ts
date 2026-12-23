@@ -152,19 +152,7 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
   }
 
   const startedAt = now();
-  const { results } = await store
-    .prepare(
-      `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
-              currency_symbol, last_pushed_text
-         FROM live_activity_sessions
-        WHERE ends_at > ?1
-        ORDER BY ends_at ASC
-        LIMIT ?2`,
-    )
-    .bind(startedAt - REAP_GRACE_MS, CRON_BATCH_SIZE)
-    .all<SessionRow>();
-
-  const rows = results ?? [];
+  const rows = await readSessions(deps, startedAt);
   if (rows.length === 0) {
     // Nothing running. The reaper still has to catch rows whose end has passed
     // (they are no longer SELECTed), but not every minute of every idle day.
@@ -229,6 +217,37 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     ...persist(store, rows, pushedText, doomed, at),
     prune(store, at, [...doomed]),
   ]);
+}
+
+/**
+ * The sessions this window pushes. The window reads them once, so a read D1
+ * refuses (overloaded, resetting) would cost every card the whole minute: it is
+ * tried again a tick later instead, for as long as a tick could still run.
+ */
+async function readSessions(
+  { store, now, sleep }: PushWindowDeps,
+  startedAt: number,
+): Promise<SessionRow[]> {
+  for (;;) {
+    try {
+      const { results } = await store
+        .prepare(
+          `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
+                  currency_symbol, last_pushed_text
+             FROM live_activity_sessions
+            WHERE ends_at > ?1
+            ORDER BY ends_at ASC
+            LIMIT ?2`,
+        )
+        .bind(startedAt - REAP_GRACE_MS, CRON_BATCH_SIZE)
+        .all<SessionRow>();
+      return results ?? [];
+    } catch (error) {
+      if (now() - startedAt + TICK_INTERVAL_MS > WINDOW_DEADLINE_MS) throw error;
+      console.warn('live-earnings: could not read the running sessions; trying again', error);
+      await sleep(TICK_INTERVAL_MS);
+    }
+  }
 }
 
 /** Spreads the idle reaper over one minute in ten. */

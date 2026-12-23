@@ -315,6 +315,57 @@ describe('live-earnings push window', () => {
   // free) and exceeding it throws part-way through, leaving an arbitrary subset
   // of users pushed. So the window scales its work to the budget instead.
 
+  /** D1 refusing the read of the running sessions `failures` times, then answering. */
+  function overloadedStore(rows: Row[], failures: number) {
+    const { store, statements } = fakeStore(rows);
+    let reads = 0;
+    const overloaded: SessionStore = {
+      ...store,
+      prepare(sql: string) {
+        const prepared = store.prepare(sql);
+        return {
+          bind(...args: unknown[]) {
+            const bound = prepared.bind(...args);
+            return {
+              ...bound,
+              async all<T>() {
+                reads += 1;
+                if (reads <= failures) throw new Error('D1_ERROR: D1 DB is overloaded.');
+                return bound.all<T>();
+              },
+            };
+          },
+        };
+      },
+    };
+    return { store: overloaded, statements, reads: () => reads };
+  }
+
+  it('reads the sessions again when D1 is overloaded, and loses one tick', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, reads } = overloadedStore([row({ hourly_rate: 3600 })], 1);
+
+    await runWindow(store, credentials());
+
+    expect(reads()).toBe(2);
+    expect(sent).toHaveLength(TICKS_PER_WINDOW - 1);
+    expect(sent.filter((push) => push.priority === '10')).toHaveLength(1);
+    warn.mockRestore();
+  });
+
+  it('fails, before the next window starts, when D1 stays overloaded', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, reads } = overloadedStore([row()], Infinity);
+
+    await expect(runWindow(store, credentials())).rejects.toThrow('overloaded');
+
+    expect(reads()).toBe(TICKS_PER_WINDOW);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   it('drops the tick rate rather than the subrequest budget under load', async () => {
     // Enough sessions that six ticks each would blow the budget.
     const many = Array.from({ length: 300 }, (_, i) =>
