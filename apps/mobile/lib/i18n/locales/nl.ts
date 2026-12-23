@@ -2848,6 +2848,7 @@ const nl = {
     lifetime_sale_stamp: 'Eén keer betaald',
     lifetime_sale_ends: 'Aanbieding eindigt op {{date}}',
     lifetime_sale_cta: 'Koop Levenslang',
+    lifetime_sale_other_plans: 'Bekijk maand- en jaarabonnementen',
     lifetime_sale_regular_price: 'Normale prijs {{price}}',
     best_value: 'Beste prijs-kwaliteit',
     privacy_policy: 'Privacybeleid',

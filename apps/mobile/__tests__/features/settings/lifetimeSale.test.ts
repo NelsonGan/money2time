@@ -56,6 +56,10 @@ describe('isEligibleForLifetimeSale', () => {
         now: new Date(2027, 0, 3, 23, 59),
       }),
     ).toBe(false);
+    // Whatever the minimum age of a later sale.
+    expect(new Date(LIFETIME_SALE.installedBefore) <= new Date('2026-12-04T03:31:00.000Z')).toBe(
+      true,
+    );
   });
 
   it.each([

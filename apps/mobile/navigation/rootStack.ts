@@ -165,7 +165,8 @@ export type RootStackParamList = {
   /** No month: add one, picked on the page. */
   SettingsWageEditor: { monthKey?: string } | undefined;
   ShareAndEarn: undefined;
-  ProPaywall: { source?: string; flashMessage?: string } | undefined;
+  /** `subscriptionsOnly`: without Lifetime, for a member the Lifetime sale sent here. */
+  ProPaywall: { source?: string; flashMessage?: string; subscriptionsOnly?: boolean } | undefined;
   /** The Lifetime sale; opens `ProPaywall` in its place when it cannot be sold. */
   LifetimeSale: { source: string };
   /** `group`: New Group, a shared album (the Albums page's Groups tab). */

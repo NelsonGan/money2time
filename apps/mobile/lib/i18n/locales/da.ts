@@ -2829,6 +2829,7 @@ const da = {
     lifetime_sale_stamp: 'Betalt én gang',
     lifetime_sale_ends: 'Tilbuddet slutter {{date}}',
     lifetime_sale_cta: 'Få Livstid',
+    lifetime_sale_other_plans: 'Se månedlige og årlige planer',
     lifetime_sale_regular_price: 'Normalpris {{price}}',
     best_value: 'Bedste værdi',
     privacy_policy: 'Privatlivspolitik',

@@ -2808,6 +2808,7 @@ const vi = {
     lifetime_sale_stamp: 'Trả một lần',
     lifetime_sale_ends: 'Ưu đãi kết thúc vào {{date}}',
     lifetime_sale_cta: 'Mua Trọn đời',
+    lifetime_sale_other_plans: 'Xem gói tháng và gói năm',
     lifetime_sale_regular_price: 'Giá thường {{price}}',
     best_value: 'Tiết kiệm nhất',
     privacy_policy: 'Chính sách bảo mật',

@@ -2834,6 +2834,7 @@ const tr = {
     lifetime_sale_stamp: 'Tek ödeme',
     lifetime_sale_ends: 'Teklifin son günü: {{date}}',
     lifetime_sale_cta: 'Ömür Boyu Al',
+    lifetime_sale_other_plans: 'Aylık ve yıllık planları gör',
     lifetime_sale_regular_price: 'Normal fiyat {{price}}',
     best_value: 'En iyi değer',
     privacy_policy: 'Gizlilik Politikası',

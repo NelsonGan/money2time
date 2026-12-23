@@ -2837,6 +2837,7 @@ const es = {
     lifetime_sale_stamp: 'Pago único',
     lifetime_sale_ends: 'La oferta termina el {{date}}',
     lifetime_sale_cta: 'Obtener De por vida',
+    lifetime_sale_other_plans: 'Ver planes mensuales y anuales',
     lifetime_sale_regular_price: 'Precio normal {{price}}',
     best_value: 'Mejor valor',
     privacy_policy: 'Política de privacidad',

@@ -23,7 +23,11 @@ import { FONT } from '~/utils/fonts';
 import { formatMonthDayLong } from '~/utils/formatters';
 
 import { SaleReceipt } from '../components/SaleReceipt';
-import { lifetimeSaleLastDay, type LifetimeSaleOffer } from '../lib/lifetimeSale';
+import {
+  isLifetimeSaleOpen,
+  lifetimeSaleLastDay,
+  type LifetimeSaleOffer,
+} from '../lib/lifetimeSale';
 import { buildPurchaseAnalytics } from '../lib/paywallAnalytics';
 import { loadLifetimeSaleOffer } from '../lifetimeSale';
 import { markPaywallShown } from '../paywallReprompt';
@@ -39,10 +43,13 @@ const VARIANT = 'lifetime_sale';
 export function LifetimeSaleScreen({
   source,
   onClose,
+  onOtherPlans,
   onUnavailable,
 }: {
   source: string;
   onClose: () => void;
+  /** The monthly and annual plans, on the ordinary paywall. */
+  onOtherPlans: () => void;
   onUnavailable: () => void;
 }) {
   const { settings } = useApp();
@@ -73,7 +80,7 @@ export function LifetimeSaleScreen({
       })
       .then((loaded) => {
         if (cancelled) return;
-        if (loaded) {
+        if (loaded && isLifetimeSaleOpen(new Date())) {
           setOffer(loaded);
           return;
         }
@@ -99,6 +106,11 @@ export function LifetimeSaleScreen({
 
   const buy = useCallback(() => {
     if (!offer) return;
+    // Left open past the last day.
+    if (!isLifetimeSaleOpen(new Date())) {
+      onUnavailableRef.current();
+      return;
+    }
     void run('purchase', async () => {
       const analytics = buildPurchaseAnalytics({
         source,
@@ -225,7 +237,20 @@ export function LifetimeSaleScreen({
               </Text>
             )}
           </Pressable>
-          <View className="mt-3 flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1">
+          <Pressable
+            onPress={onOtherPlans}
+            disabled={busy !== null}
+            accessibilityRole="button"
+            className="mt-1 min-h-[44px] items-center justify-center active:opacity-70"
+          >
+            <Text
+              className="text-center text-[15px] leading-6 text-white"
+              style={{ fontFamily: FONT.bold, fontWeight: '700' }}
+            >
+              {I18n.t('pro.lifetime_sale_other_plans')}
+            </Text>
+          </Pressable>
+          <View className="mt-1 flex-row flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <Pressable
               onPress={restore}
               disabled={busy !== null}

@@ -23,17 +23,18 @@ const PROMPT_DELAY_MS = 900;
 
 /**
  * Finds out whether the store sells the Lifetime sale to an eligible member
- * (the Settings card waits for it), and opens the sale once, after they log an
- * entry. It never opens with nothing to sell.
+ * (the Settings card waits for it), and opens the sale once, right after they
+ * log an entry. It never opens with nothing to sell.
  * `allowed` is the same gate as `PaywallRepromptHost`'s. Renders nothing.
  */
 export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
-  const { active, availability } = useLifetimeSale({ reportExposure: true });
-  const ready = allowed && active;
+  const { eligible, active, availability } = useLifetimeSale({ reportExposure: true });
+  // Both groups of the test load the price, so both are counted by the same rule.
+  const ready = allowed && eligible;
   const readyRef = useRef(ready);
-  readyRef.current = ready;
+  readyRef.current = ready && active;
   const runningRef = useRef(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -50,16 +51,17 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
 
   useEffect(() => {
     if (!ready) return undefined;
-    if (availability === 'available' && !hasPendingLifetimeSalePrompt()) return undefined;
+    const prompts = active && hasPendingLifetimeSalePrompt();
+    if (availability === 'available' && !prompts) return undefined;
     const canOpen = () => readyRef.current && isScreenFreeForAppLevelPrompt();
     const timer = setTimeout(() => {
       if (runningRef.current) return;
       runningRef.current = true;
       void (async () => {
         const offer = await loadLifetimeSaleOffer(appUserId);
-        if (!hasPendingLifetimeSalePrompt()) return;
-        // Not on sale here (yet): the next logged entry asks again.
-        if (!offer || (await hasLifetimeSaleBeenShown())) {
+        // Not on sale here, or a failed load: a later moment tries again.
+        if (!offer || !hasPendingLifetimeSalePrompt()) return;
+        if (await hasLifetimeSaleBeenShown()) {
           clearPendingLifetimeSalePrompt();
           return;
         }
@@ -79,7 +81,7 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
     // `availability` is read, not watched: a failed load waits for the next
     // foreground or entry instead of looping.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, attempt, appUserId]);
+  }, [ready, active, attempt, appUserId]);
 
   return null;
 }

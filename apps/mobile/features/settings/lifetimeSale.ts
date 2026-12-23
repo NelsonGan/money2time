@@ -49,39 +49,51 @@ export function subscribeLifetimeSaleAvailability(listener: Listener): () => voi
   };
 }
 
-/** The sale price beside the member's regular one; null when it cannot be sold. */
+/**
+ * The sale price beside the member's regular one; null when it cannot be sold.
+ * No regular prices means the load failed (offline, store down): a sale already
+ * known to be available stays so.
+ */
 export async function loadLifetimeSaleOffer(
   appUserId: string | null,
 ): Promise<LifetimeSaleOffer | null> {
   let offer: LifetimeSaleOffer | null = null;
+  let failed = true;
   try {
     const [regular, sale] = await Promise.all([
       fetchRevenueCatOfferings(),
       fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier),
     ]);
+    failed = !regular;
     offer = buildLifetimeSaleOffer(regular, sale);
     return offer;
   } finally {
-    availability = { appUserId, state: offer ? 'available' : 'unavailable' };
-    availabilityListeners.forEach((listener) => listener());
+    if (!failed || getLifetimeSaleAvailability(appUserId) !== 'available') {
+      availability = { appUserId, state: offer ? 'available' : 'unavailable' };
+      availabilityListeners.forEach((listener) => listener());
+    }
   }
 }
 
 const listeners = new Set<Listener>();
-let pending = false;
+/** Long enough to answer another prompt first; after that the moment has passed. */
+const PENDING_MAX_AGE_MS = 3 * 60 * 1000;
+let pendingSince: number | null = null;
 
 /** The member just logged an entry: a calm moment for `LifetimeSaleHost`. */
 export function requestLifetimeSalePrompt(): void {
-  pending = true;
+  pendingSince = Date.now();
   listeners.forEach((listener) => listener());
 }
 
 export function hasPendingLifetimeSalePrompt(): boolean {
-  return pending;
+  if (pendingSince === null) return false;
+  const age = Date.now() - pendingSince;
+  return age >= 0 && age <= PENDING_MAX_AGE_MS;
 }
 
 export function clearPendingLifetimeSalePrompt(): void {
-  pending = false;
+  pendingSince = null;
 }
 
 export function subscribeLifetimeSalePrompt(listener: Listener): () => void {

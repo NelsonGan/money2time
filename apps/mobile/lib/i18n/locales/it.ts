@@ -2833,6 +2833,7 @@ const it = {
     lifetime_sale_stamp: 'Paghi una volta',
     lifetime_sale_ends: 'L’offerta termina il {{date}}',
     lifetime_sale_cta: 'Ottieni A vita',
+    lifetime_sale_other_plans: 'Vedi i piani mensili e annuali',
     lifetime_sale_regular_price: 'Prezzo normale {{price}}',
     best_value: 'Miglior valore',
     privacy_policy: 'Informativa privacy',

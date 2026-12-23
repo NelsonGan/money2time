@@ -2835,6 +2835,7 @@ const pt = {
     lifetime_sale_stamp: 'Pago uma vez',
     lifetime_sale_ends: 'A oferta termina em {{date}}',
     lifetime_sale_cta: 'Obter Vitalício',
+    lifetime_sale_other_plans: 'Ver planos mensais e anuais',
     lifetime_sale_regular_price: 'Preço normal {{price}}',
     best_value: 'Melhor custo-benefício',
     privacy_policy: 'Política de Privacidade',

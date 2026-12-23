@@ -171,6 +171,7 @@ import {
   consumePendingCategoryIconPicker,
   setPendingCategoryIconPicker,
 } from '~/features/settings/lib/categoryIconPickerBridge';
+import { LIFETIME_SALE_OTHER_PLANS_SOURCE } from '~/features/settings/lib/lifetimeSale';
 import {
   consumePendingSubscriptionLogoPicker,
   setPendingSubscriptionLogoPicker,
@@ -2942,6 +2943,7 @@ function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPa
       onClose={() => navigation.goBack()}
       source={route.params?.source}
       flashMessage={route.params?.flashMessage}
+      subscriptionsOnly={route.params?.subscriptionsOnly}
     />
   );
 }
@@ -2952,6 +2954,12 @@ function LifetimeSaleRouteScreen({ route, navigation }: RootStackRouteProps<'Lif
     <LifetimeSaleScreen
       source={source}
       onClose={() => navigation.goBack()}
+      onOtherPlans={() =>
+        navigation.replace('ProPaywall', {
+          source: LIFETIME_SALE_OTHER_PLANS_SOURCE,
+          subscriptionsOnly: true,
+        })
+      }
       onUnavailable={() => navigation.replace('ProPaywall', { source })}
     />
   );

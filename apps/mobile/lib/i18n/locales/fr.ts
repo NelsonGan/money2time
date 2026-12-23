@@ -2849,6 +2849,7 @@ const fr = {
     lifetime_sale_stamp: 'Payé une fois',
     lifetime_sale_ends: 'L’offre se termine le {{date}}',
     lifetime_sale_cta: 'Obtenir À vie',
+    lifetime_sale_other_plans: 'Voir les formules mensuelle et annuelle',
     lifetime_sale_regular_price: 'Prix habituel {{price}}',
     best_value: 'Meilleure offre',
     privacy_policy: 'Politique de confidentialité',

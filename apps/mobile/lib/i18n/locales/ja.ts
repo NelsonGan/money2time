@@ -2810,6 +2810,7 @@ const ja = {
     lifetime_sale_stamp: '買い切り',
     lifetime_sale_ends: '{{date}}まで',
     lifetime_sale_cta: '買い切りを購入',
+    lifetime_sale_other_plans: '月額・年額プランを見る',
     lifetime_sale_regular_price: '通常価格 {{price}}',
     best_value: 'ベストバリュー',
     privacy_policy: 'プライバシーポリシー',

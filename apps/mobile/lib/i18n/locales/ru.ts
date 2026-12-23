@@ -2830,6 +2830,7 @@ const ru = {
     lifetime_sale_stamp: 'Один платёж',
     lifetime_sale_ends: 'Предложение действует до {{date}} включительно',
     lifetime_sale_cta: 'Купить навсегда',
+    lifetime_sale_other_plans: 'Планы на месяц и на год',
     lifetime_sale_regular_price: 'Обычная цена {{price}}',
     best_value: 'Выгоднее всего',
     privacy_policy: 'Политика конфиденциальности',

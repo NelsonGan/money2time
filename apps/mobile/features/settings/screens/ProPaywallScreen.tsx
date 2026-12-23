@@ -69,6 +69,8 @@ interface ProPaywallScreenProps {
   onClose: () => void;
   source?: string;
   flashMessage?: string;
+  /** Leaves Lifetime out: the Lifetime sale the member came from sells it for less. */
+  subscriptionsOnly?: boolean;
 }
 
 const FLASH_MESSAGE_DURATION_MS = 3200;
@@ -797,7 +799,12 @@ function promptToCancelRedundantSubscription() {
   ]);
 }
 
-export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallScreenProps) {
+export function ProPaywallScreen({
+  onClose,
+  source,
+  flashMessage,
+  subscriptionsOnly = false,
+}: ProPaywallScreenProps) {
   const {
     isLoading,
     isPro,
@@ -971,6 +978,7 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
       // Once the offering is loaded, only advertise a plan it actually includes.
       // Before then, show all three as placeholders so the layout never collapses.
       .filter((c) => !offeringLoaded || byKind[c.kind])
+      .filter((c) => !subscriptionsOnly || c.kind !== 'lifetime')
       .map<PlanOption>((c) => {
         const pkg = byKind[c.kind];
         return {
@@ -1011,7 +1019,14 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
         priceLabel: pkg.localizedPriceString.trim() ? pkg.localizedPriceString : null,
         freeTrial: pkg.freeTrial,
       }));
-  }, [annualPercentOff, offering, packages.annual, packages.lifetime, packages.monthly]);
+  }, [
+    annualPercentOff,
+    offering,
+    packages.annual,
+    packages.lifetime,
+    packages.monthly,
+    subscriptionsOnly,
+  ]);
 
   const selectedPlan = resolveSelectedPaywallPlan(planOptions, selectedPlanChoice);
   const selectedPresentation = selectedPlan

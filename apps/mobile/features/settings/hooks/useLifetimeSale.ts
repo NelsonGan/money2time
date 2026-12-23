@@ -12,18 +12,29 @@ import {
 } from '../lifetimeSale';
 
 /**
- * Whether this member gets the Lifetime sale now (`active`: eligible, and in
- * the flag's `sale` group), and whether the store sells it to them
- * (`LifetimeSaleHost` finds out). The flag is read, and flags fetched, only for
- * eligible members, so the two groups hold nobody else. `reportExposure` counts
- * the member in the test; one caller does it.
+ * Whether this member gets the Lifetime sale now. `eligible` holds for both
+ * groups of the test; `active` adds the flag's `sale` group. `availability` is
+ * whether the store sells it to them, which `LifetimeSaleHost` finds out. The
+ * flag is read, and flags fetched, only for eligible members.
  */
-export function useLifetimeSale({ reportExposure = false } = {}): {
+export function useLifetimeSale({
+  reportExposure = false,
+}: {
+  /** Count the member in the test, once the sale can be sold to them. One caller does it. */
+  reportExposure?: boolean;
+} = {}): {
+  eligible: boolean;
   active: boolean;
+  /** Eligible, but the flag has not loaded yet. */
+  undecided: boolean;
   availability: LifetimeSaleAvailability;
 } {
   const { settings } = useApp();
   const { isPro, isStatusKnown, customerState } = usePro();
+  const appUserId = settings.appUserId ?? null;
+  const availability = useSyncExternalStore(subscribeLifetimeSaleAvailability, () =>
+    getLifetimeSaleAvailability(appUserId),
+  );
   const eligible = isEligibleForLifetimeSale({
     isPro,
     isStatusKnown,
@@ -34,11 +45,12 @@ export function useLifetimeSale({ reportExposure = false } = {}): {
   });
   const variant = useFeatureFlag(FEATURE_FLAGS.lifetimeSale, {
     enabled: eligible,
-    sendEvent: reportExposure,
+    sendEvent: reportExposure && availability === 'available',
   });
-  const appUserId = settings.appUserId ?? null;
-  const availability = useSyncExternalStore(subscribeLifetimeSaleAvailability, () =>
-    getLifetimeSaleAvailability(appUserId),
-  );
-  return { active: eligible && variant === LIFETIME_SALE_VARIANT, availability };
+  return {
+    eligible,
+    active: eligible && variant === LIFETIME_SALE_VARIANT,
+    undecided: eligible && variant === undefined,
+    availability,
+  };
 }

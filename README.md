@@ -497,9 +497,9 @@ Add a flag to `FEATURE_FLAGS` in
 [featureFlags](apps/mobile/services/featureFlags.ts) and list it here: its key,
 what it gates and what off means.
 
-| Key             | What it gates                                                                                                             | Off, `control` or not loaded |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `lifetime_sale` | The [Lifetime sale](#lifetime-sale): `sale` shows it. Read only for eligible members, so its two groups hold nobody else. | No sale; ordinary paywalls.  |
+| Key             | What it gates                                                                                                                                                                       | Off, `control` or not loaded |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `lifetime_sale` | The [Lifetime sale](#lifetime-sale): `sale` shows it. Read only for eligible members, and counted (`$feature_flag_called`) in either group only once the store can sell it to them. | No sale; ordinary paywalls.  |
 
 ### AI observability
 
@@ -587,10 +587,13 @@ A cheaper Lifetime for long-time free members, for a few days. All of it is set
 in [lifetimeSale](apps/mobile/features/settings/lib/lifetimeSale.ts); the first
 one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
 
-- **Who:** free, installed 60 or more days ago, never had a trial or a purchase,
-  and served the v1 prices, so nobody in a price test sees it.
+- **Who:** free, installed 60 or more days ago and before the price tests started
+  (`installedBefore`: their control group is served the v1 prices too), never had
+  a trial or a purchase, and served the v1 prices.
 - **Where:** it opens once, after the member logs an entry themselves (not an
   automation or an import), then stays on the Settings upgrade card until it ends. The three-day paywall waits meanwhile.
+- **Other plans:** "See monthly and annual plans" opens the ordinary paywall
+  without Lifetime, whose regular price would contradict the sale.
 - **Switch:** the PostHog flag `lifetime_sale`, with the variants `sale` and
   `control`. Without the flag nobody sees a sale. A phone keeps its flags for up
   to a day, so switch it on a day early (the dates still hold it back) and
@@ -626,6 +629,7 @@ one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
 | `periodic`                                                                                                                                                                                                                                                                            | A free member who opens the app three or more days after the last paywall of any kind (`PaywallRepromptHost`, `features/settings/lib/paywallReprompt.ts`); the first launch of a version with it only starts the clock. |
 | `lifetime_sale`                                                                                                                                                                                                                                                                       | The [Lifetime sale](#lifetime-sale) opening by itself, once, after an eligible member logs an entry.                                                                                                                    |
 | `settings_lifetime_sale`                                                                                                                                                                                                                                                              | The Settings upgrade card while the member has the Lifetime sale.                                                                                                                                                       |
+| `lifetime_sale_plans`                                                                                                                                                                                                                                                                 | "See monthly and annual plans" on the Lifetime sale: the ordinary paywall without Lifetime.                                                                                                                             |
 | `unknown`                                                                                                                                                                                                                                                                             | Fallback for a missing source; investigate as an attribution bug.                                                                                                                                                       |
 
 ### Product reports and interpretation

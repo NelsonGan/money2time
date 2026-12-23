@@ -2794,6 +2794,7 @@ const en = {
     lifetime_sale_stamp: 'Paid once',
     lifetime_sale_ends: 'Offer ends {{date}}',
     lifetime_sale_cta: 'Get Lifetime',
+    lifetime_sale_other_plans: 'See monthly and annual plans',
     lifetime_sale_regular_price: 'Regular price {{price}}',
     best_value: 'Best value',
     privacy_policy: 'Privacy Policy',

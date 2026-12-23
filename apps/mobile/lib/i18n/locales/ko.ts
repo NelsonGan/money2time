@@ -2793,6 +2793,7 @@ const ko = {
     lifetime_sale_stamp: '한 번 결제',
     lifetime_sale_ends: '{{date}}까지',
     lifetime_sale_cta: '평생 이용권 구매',
+    lifetime_sale_other_plans: '월간·연간 요금제 보기',
     lifetime_sale_regular_price: '정가 {{price}}',
     best_value: '최고 가성비',
     privacy_policy: '개인정보처리방침',

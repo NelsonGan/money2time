@@ -2839,6 +2839,7 @@ const ms = {
     lifetime_sale_stamp: 'Bayar sekali',
     lifetime_sale_ends: 'Tawaran tamat pada {{date}}',
     lifetime_sale_cta: 'Dapatkan Seumur Hidup',
+    lifetime_sale_other_plans: 'Lihat pelan bulanan dan tahunan',
     lifetime_sale_regular_price: 'Harga biasa {{price}}',
     best_value: 'Nilai terbaik',
     privacy_policy: 'Dasar Privasi',

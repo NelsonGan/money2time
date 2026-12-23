@@ -2827,6 +2827,7 @@ const sv = {
     lifetime_sale_stamp: 'Betalt en gång',
     lifetime_sale_ends: 'Erbjudandet slutar {{date}}',
     lifetime_sale_cta: 'Skaffa Livstid',
+    lifetime_sale_other_plans: 'Se månads- och årsplaner',
     lifetime_sale_regular_price: 'Ordinarie pris {{price}}',
     best_value: 'Bäst värde',
     privacy_policy: 'Integritetspolicy',

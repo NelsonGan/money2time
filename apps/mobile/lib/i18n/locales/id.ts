@@ -2836,6 +2836,7 @@ const id = {
     lifetime_sale_stamp: 'Bayar sekali',
     lifetime_sale_ends: 'Penawaran berakhir {{date}}',
     lifetime_sale_cta: 'Dapatkan Seumur Hidup',
+    lifetime_sale_other_plans: 'Lihat paket bulanan dan tahunan',
     lifetime_sale_regular_price: 'Harga normal {{price}}',
     best_value: 'Paling hemat',
     privacy_policy: 'Kebijakan Privasi',

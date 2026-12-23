@@ -20,8 +20,10 @@ import { isEntryLoggedByMember } from '~/features/places/lib/locationsOffer';
 import {
   getLifetimeSaleAvailability,
   hasLifetimeSaleBeenShown,
+  hasPendingLifetimeSalePrompt,
   loadLifetimeSaleOffer,
   markLifetimeSaleShown,
+  requestLifetimeSalePrompt,
   subscribeLifetimeSaleAvailability,
 } from '~/features/settings/lifetimeSale';
 
@@ -60,10 +62,16 @@ describe('the sale availability', () => {
     expect(getLifetimeSaleAvailability('b')).toBe('unknown');
   });
 
-  it('is unavailable after a failed load', async () => {
-    mockRegular.mockRejectedValue(new Error('offline'));
+  it('keeps a known sale through a failed load, and is unavailable without one', async () => {
+    mockRegular.mockResolvedValue(null);
+    expect(await loadLifetimeSaleOffer('a')).toBeNull();
+    expect(getLifetimeSaleAvailability('a')).toBe('available');
+    mockRegular.mockRejectedValueOnce(new Error('offline'));
     await expect(loadLifetimeSaleOffer('a')).rejects.toThrow('offline');
-    expect(getLifetimeSaleAvailability('a')).toBe('unavailable');
+    expect(getLifetimeSaleAvailability('a')).toBe('available');
+
+    expect(await loadLifetimeSaleOffer('b')).toBeNull();
+    expect(getLifetimeSaleAvailability('b')).toBe('unavailable');
   });
 });
 
@@ -79,4 +87,13 @@ it('asks only after an entry the member logs themselves', () => {
   expect(isEntryLoggedByMember('expense', 'autolog')).toBe(false);
   expect(isEntryLoggedByMember('expense', 'statement_import')).toBe(false);
   expect(isEntryLoggedByMember('transfer', 'manual')).toBe(false);
+});
+
+it('forgets a logged entry after a few minutes', () => {
+  jest.useFakeTimers();
+  requestLifetimeSalePrompt();
+  expect(hasPendingLifetimeSalePrompt()).toBe(true);
+  jest.setSystemTime(Date.now() + 4 * 60 * 1000);
+  expect(hasPendingLifetimeSalePrompt()).toBe(false);
+  jest.useRealTimers();
 });

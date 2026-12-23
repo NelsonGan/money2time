@@ -2828,6 +2828,7 @@ const uk = {
     lifetime_sale_stamp: 'Один платіж',
     lifetime_sale_ends: 'Пропозиція діє до {{date}} включно',
     lifetime_sale_cta: 'Купити назавжди',
+    lifetime_sale_other_plans: 'Плани на місяць і на рік',
     lifetime_sale_regular_price: 'Звичайна ціна {{price}}',
     best_value: 'Найвигідніше',
     privacy_policy: 'Політика конфіденційності',

@@ -2787,6 +2787,7 @@ const th = {
     lifetime_sale_stamp: 'จ่ายครั้งเดียว',
     lifetime_sale_ends: 'ข้อเสนอถึงวันที่ {{date}}',
     lifetime_sale_cta: 'รับแบบตลอดชีพ',
+    lifetime_sale_other_plans: 'ดูแพ็กเกจรายเดือนและรายปี',
     lifetime_sale_regular_price: 'ราคาปกติ {{price}}',
     best_value: 'คุ้มค่าสุด',
     privacy_policy: 'นโยบายความเป็นส่วนตัว',

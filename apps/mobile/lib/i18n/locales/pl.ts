@@ -2834,6 +2834,7 @@ const pl = {
     lifetime_sale_stamp: 'Płacisz raz',
     lifetime_sale_ends: 'Oferta kończy się {{date}}',
     lifetime_sale_cta: 'Kup Dożywotnio',
+    lifetime_sale_other_plans: 'Zobacz plany miesięczne i roczne',
     lifetime_sale_regular_price: 'Zwykła cena {{price}}',
     best_value: 'Najlepsza wartość',
     privacy_policy: 'Polityka prywatności',

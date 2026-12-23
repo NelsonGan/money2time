@@ -2812,6 +2812,7 @@ const hi = {
     lifetime_sale_stamp: 'एक बार भुगतान',
     lifetime_sale_ends: 'ऑफ़र {{date}} को समाप्त होगा',
     lifetime_sale_cta: 'लाइफटाइम पाएँ',
+    lifetime_sale_other_plans: 'मासिक और वार्षिक प्लान देखें',
     lifetime_sale_regular_price: 'सामान्य कीमत {{price}}',
     best_value: 'सबसे किफायती',
     privacy_policy: 'गोपनीयता नीति',

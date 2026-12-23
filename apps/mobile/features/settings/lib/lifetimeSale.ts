@@ -23,6 +23,12 @@ export const LIFETIME_SALE = {
   firstDay: { year: 2026, month: 12, day: 28 },
   lastDay: { year: 2027, month: 1, day: 3 },
   minimumDaysSinceInstall: 60,
+  /**
+   * When the price tests started. They enrol new customers only, and their
+   * control group is served the regular prices too, so the install date is what
+   * keeps every enrolled customer out.
+   */
+  installedBefore: '2026-12-04T00:00:00.000Z',
 } as const;
 
 /** The flag's variant that shows the sale; anything else (`control`, off) hides it. */
@@ -31,6 +37,8 @@ export const LIFETIME_SALE_VARIANT = 'sale';
 /** Paywall sources of the sale screen (README › Paywall sources). */
 export const LIFETIME_SALE_PROMPT_SOURCE = 'lifetime_sale';
 export const LIFETIME_SALE_SETTINGS_SOURCE = 'settings_lifetime_sale';
+/** The ordinary paywall, opened from the sale for its monthly and annual plans. */
+export const LIFETIME_SALE_OTHER_PLANS_SOURCE = 'lifetime_sale_plans';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -70,6 +78,7 @@ export function isEligibleForLifetimeSale(input: {
   if (customerState.activatedAt || customerState.latestPurchaseDate) return false;
   const installedAt = input.firstAppOpen ? new Date(input.firstAppOpen).getTime() : Number.NaN;
   if (!Number.isFinite(installedAt)) return false;
+  if (installedAt >= new Date(LIFETIME_SALE.installedBefore).getTime()) return false;
   return input.now.getTime() - installedAt >= LIFETIME_SALE.minimumDaysSinceInstall * DAY_MS;
 }
 

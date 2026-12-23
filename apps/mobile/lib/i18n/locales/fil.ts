@@ -2854,6 +2854,7 @@ const fil = {
     lifetime_sale_stamp: 'Isang bayad',
     lifetime_sale_ends: 'Matatapos ang alok sa {{date}}',
     lifetime_sale_cta: 'Kunin ang Habambuhay',
+    lifetime_sale_other_plans: 'Tingnan ang buwanan at taunang plan',
     lifetime_sale_regular_price: 'Regular na presyo {{price}}',
     best_value: 'Pinakasulit',
     privacy_policy: 'Patakaran sa Privacy',

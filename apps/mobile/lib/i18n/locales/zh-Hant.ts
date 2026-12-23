@@ -2715,6 +2715,7 @@ const zhHant = {
     lifetime_sale_stamp: '一次付清',
     lifetime_sale_ends: '優惠截止到{{date}}',
     lifetime_sale_cta: '購買永久版',
+    lifetime_sale_other_plans: '查看月度和年度方案',
     lifetime_sale_regular_price: '原價 {{price}}',
     best_value: '最划算',
     privacy_policy: '隱私政策',
