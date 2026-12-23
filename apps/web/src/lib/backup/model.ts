@@ -24,7 +24,7 @@ import {
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
 import { accountHoldings, countsInNetWorth, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, type InvestmentHolding } from "./investments";
-import { reportingRates, totalsCurrency } from "./reporting-rates";
+import { accountTotals, reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
@@ -1168,7 +1168,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   const firstMonth = months.length ? months.reduce((a, b) => (a < b ? a : b)) : currentMonth;
 
   const currencies = [...new Set([currency, ...fxCurrencies(settings.fx_currencies_json), ...accounts.map((a) => a.currency)])];
-  const shownIn = totalsCurrency(settings.totals_currency, currency, currencies, t.exchange_rates);
+  const totals = accountTotals(settings.totals_currency, currency, currencies, t.exchange_rates);
   return {
     today,
     currency,
@@ -1206,7 +1206,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       .sort((a, b) => a.order - b.order)
       .map(({ id, name, updatedAt }) => ({ id, name, updatedAt })),
     currencies,
-    totalsCurrency: shownIn,
-    inTotals: (amount, from) => money(convert(amount, toBase(1, from) === null ? currency : from, shownIn)),
+    totalsCurrency: totals.currency,
+    inTotals: (amount, from) => money(totals.convert(amount, from)),
   };
 }

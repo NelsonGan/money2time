@@ -92,7 +92,8 @@ export function AccountsView() {
   const inTotals = model.accounts.filter((a) => a.counted);
   const sumOf = (list: Account[]) =>
     list.reduce((s, a) => s + (a.liability ? -1 : 1) * model.inTotals(a.pageBalance, a.currency), 0);
-  const total = (value: number) => f.moneyIn(value, model.totalsCurrency);
+  // To the cent first, or a sum of nearly nothing would show as minus zero.
+  const total = (value: number) => f.moneyIn(Math.round(value * 100) / 100 || 0, model.totalsCurrency);
   const assets = sumOf(inTotals.filter((a) => !a.liability));
   const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s + model.inTotals(a.pageBalance, a.currency), 0);
   const selectedTxs = useMemo(

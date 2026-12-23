@@ -54,6 +54,7 @@ const PAGES: Record<SettingsPageId, string> = {
   ledger: 'ledgers.label',
   account: 'settings.account_title',
   profile: 'settings.profile_edit_name',
+  photo: 'settings.profile_edit_photo',
   shareEarn: 'shareEarn.row_label',
   version: 'settings.version_page.title',
 };
@@ -114,4 +115,25 @@ describe.each(LOCALES)('%s', (locale) => {
     );
     expect(low).toEqual([]);
   });
+});
+
+const first = (locale: string, query: string) => searchSettings(entriesOf(locale), query)[0]?.id;
+
+it('tells Thai words apart by their marks', () => {
+  expect(first('th', 'หนี้')).toBe('settleUp');
+  expect(first('th', 'หุ้น')).toBe('investments');
+});
+
+it('offers a spreadsheet for CSV, and never leads with erasing for the word data', () => {
+  for (const locale of LOCALES) {
+    expect([locale, first(locale, 'csv')]).toEqual([locale, 'data_management.export_excel_title']);
+  }
+  expect(first('ko', '엑셀')).toBe('data_management.export_excel_title');
+  for (const [locale, query] of [
+    ['pl', 'dane'],
+    ['ru', 'данные'],
+    ['uk', 'дані'],
+  ]) {
+    expect(first(locale!, query!)).not.toBe('settings.reset_data_title');
+  }
 });

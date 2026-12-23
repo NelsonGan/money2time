@@ -531,6 +531,7 @@ export function SettingsScreen({
       closeSearch();
       handleEditName();
     }),
+    tile('photo', 'settings/profile', 'settings.profile_edit_photo', () => void handlePickAvatar()),
     tile('shareEarn', 'settings/share-earn', 'shareEarn.row_label', onOpenShareAndEarn),
     tile('version', 'settings/news', 'settings.version_page.title', onOpenVersion),
   ];
@@ -575,7 +576,15 @@ export function SettingsScreen({
         showAccent={false}
         titleNode={
           searching ? (
-            <SettingsSearchField value={search} onChangeText={setSearch} onCancel={closeSearch} />
+            <SettingsSearchField
+              value={search}
+              onChangeText={(text) => {
+                setSearch(text);
+                // The best match is at the top, wherever the page was.
+                scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+              }}
+              onCancel={closeSearch}
+            />
           ) : undefined
         }
         actions={

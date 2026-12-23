@@ -54,6 +54,7 @@ const PAGES: [SettingsPageId, string][] = [
   ['ledger', 'Ledger'],
   ['account', 'Account'],
   ['profile', 'Edit name'],
+  ['photo', 'Change photo'],
   ['shareEarn', 'Share & Earn'],
   ['version', 'Version'],
 ];
@@ -277,7 +278,14 @@ const TERMS: [string, string][] = [
   ['delete account', 'Account'],
   ['accounts', 'Accounts'],
   ['account', 'Account'],
-  ['avatar', 'Edit name'],
+  ['avatar', 'Change photo'],
+  ['profile picture', 'Change photo'],
+  ['payment alerts', 'Automation'],
+  ['dansk', 'Language'],
+  ['tiếng việt', 'Language'],
+  ['Türkçe', 'Language'],
+  ['reset data', 'Reset Data'],
+  ['delete everything', 'Reset Data'],
   ['edit name', 'Edit name'],
   ['version', 'Version'],
   ['app update', 'Version'],
@@ -307,3 +315,10 @@ it('has the names expected here', () => {
 it.each(TERMS)('%s finds %s first', (query, label) => {
   expect(searchSettings(entries, query)[0]?.label).toBe(label);
 });
+
+it.each(['all transactions', 'delete transaction', 'clear cache', 'remove ads', 'clean', 'data'])(
+  '%s does not suggest erasing everything',
+  (query) => {
+    expect(searchSettings(entries, query).map(({ label }) => label)).not.toContain('Reset Data');
+  },
+);

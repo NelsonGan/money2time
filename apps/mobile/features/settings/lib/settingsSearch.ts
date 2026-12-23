@@ -41,6 +41,7 @@ export type SettingsPageId =
   | 'ledger'
   | 'account'
   | 'profile'
+  | 'photo'
   | 'shareEarn'
   | 'version';
 
@@ -68,6 +69,8 @@ interface IndexedSetting {
   /** More copy that finds it: its choices, and what sits under it. */
   words?: readonly string[];
   when?: keyof SettingConditions;
+  /** Cannot be undone, so it is only found by its name or an alias, never by a guess. */
+  explicit?: boolean;
 }
 
 const themeColors = [
@@ -208,8 +211,13 @@ export const INDEXED_SETTINGS: readonly IndexedSetting[] = [
   data('data_management.export_excel_title'),
   data('data_management.import_title'),
   data('data_management.import_money_manager_title'),
-  data('settings.reset_data_title'),
+  { ...data('settings.reset_data_title'), explicit: true },
 ];
+
+/** What a page is called elsewhere in the app, by i18n key. */
+const PAGE_NAMES: Partial<Record<SettingsPageId, readonly string[]>> = {
+  automation: ['onboarding.automations.alerts_title', 'payment_alerts.title'],
+};
 
 export interface SettingsSearchEntry {
   id: string;
@@ -222,6 +230,7 @@ export interface SettingsSearchEntry {
   words: string;
   /** Other names people give it. */
   aliases: readonly string[];
+  explicit?: boolean;
 }
 
 /** The pages on the settings home, and the settings on them that this device and data have. */
@@ -239,9 +248,9 @@ export function settingsSearchEntries(
       page: id,
       path: section,
       words: '',
-      aliases: settingsSearchAliases(id, locale),
+      aliases: [...(PAGE_NAMES[id] ?? []).map(t), ...settingsSearchAliases(id, locale)],
     })),
-    ...INDEXED_SETTINGS.flatMap(({ page, label, screen, words = [], when }) => {
+    ...INDEXED_SETTINGS.flatMap(({ page, label, screen, words = [], when, explicit }) => {
       const pageLabel = labels.get(page);
       if (pageLabel === undefined || (when && !conditions[when])) return [];
       return [
@@ -253,18 +262,21 @@ export function settingsSearchEntries(
           screen,
           words: words.map(t).join(' '),
           aliases: settingsSearchAliases(label, locale),
+          explicit,
         },
       ];
     }),
   ];
 }
 
+/** Lower case, words apart, and without the accents of Latin, Greek and Cyrillic letters. */
 const fold = (text: string) =>
   text
     .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+    // Not every mark: in Thai or Hindi they are vowels, and tell words apart.
+    .replace(/[\u0300-\u036F]/g, '')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim();
 
 /** Thai, Chinese, Japanese and Korean, where a word can start anywhere in the text. */
@@ -286,15 +298,16 @@ interface Target {
 }
 
 /** How well `typed` names the target, lower is better; null when a word is not in it. */
-function rankOf({ label, aliases, all }: Target, typed: string): number | null {
+function rankOf({ entry, label, aliases, all }: Target, typed: string): number | null {
   const compact = unspace(typed);
   if (label === typed || unspace(label) === compact) return 0;
   if (aliases.some((alias) => alias === typed || unspace(alias) === compact)) return 1;
   if (label.startsWith(typed)) return 2;
-  if (startsAWord(label, typed)) return 3;
+  if (!entry.explicit && startsAWord(label, typed)) return 3;
   if (aliases.some((alias) => alias.startsWith(typed) || unspace(alias).startsWith(compact))) {
     return 4;
   }
+  if (entry.explicit) return null;
   const words = typed.split(' ');
   if (words.every((word) => startsAWord(label, word))) return 5;
   if (words.every((word) => startsAWord(all, word))) return 6;
@@ -385,12 +398,13 @@ export function searchSettings(
 
   const vocabulary = [...new Set(targets.flatMap(({ all }) => all.split(' ')))];
   const fixed = corrected(meant, vocabulary) ?? meant;
-  const withoutSlips = find(fixed);
+  const guessable = targets.filter(({ entry }) => !entry.explicit);
+  const withoutSlips = ranked(guessable, (target) => rankOf(target, fixed));
   if (withoutSlips.length > 0) return withoutSlips;
 
   const words = fixed.split(' ');
   if (words.length < 2) return [];
-  return ranked(targets, (target) => {
+  return ranked(guessable, (target) => {
     const ranks = words.flatMap((word) => rankOf(target, word) ?? []);
     if (ranks.length === 0) return null;
     // One more word found outweighs any difference in how it was found.
