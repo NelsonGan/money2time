@@ -7,6 +7,7 @@ import {
   breadcrumbLd,
   jsonLd,
   localizedUrl,
+  NO_CARD,
   pageAlternates,
   pageImage,
   pageOpenGraph,
@@ -26,7 +27,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/tutorials">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.tutorials" });

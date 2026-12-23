@@ -4,9 +4,11 @@
  * Drawing a card takes over a second of CPU, and the Worker answers before
  * Cloudflare's own cache is looked at, so without this every request for an
  * `opengraph-image` or `twitter-image` draws it again. A deploy does not clear
- * these: a redesigned card shows up within `MAX_AGE_SECONDS`.
+ * these: a redesigned card shows up in about a day. Visitors keep a copy for less
+ * time, so theirs does not add a second day to one that is about to expire.
  */
-const MAX_AGE_SECONDS = 24 * 60 * 60;
+const STORED = `public, max-age=${24 * 60 * 60}`;
+const SENT = `public, max-age=${60 * 60}`;
 
 type CardStore = Pick<Cache, "match" | "put">;
 
@@ -36,12 +38,11 @@ export async function cachedCard(
   draw: () => Promise<DrawnCard>,
   store: CardStore | undefined = edgeStore(),
 ): Promise<Response> {
-  const cacheControl = `public, max-age=${MAX_AGE_SECONDS}`;
   const url = `https://www.money2time.com/_og-cards/${key}`;
 
   const stored = await store?.match(url).catch(() => undefined);
   if (stored) {
-    return cardResponse(stored.body, stored.headers.get("Content-Type"), cacheControl);
+    return cardResponse(stored.body, stored.headers.get("Content-Type"), SENT);
   }
 
   const { complete, image } = await draw();
@@ -52,10 +53,10 @@ export async function cachedCard(
     return cardResponse(bytes, type, "no-store");
   }
 
-  await store?.put(url, cardResponse(bytes, type, cacheControl)).catch((error: unknown) => {
+  await store?.put(url, cardResponse(bytes, type, STORED)).catch((error: unknown) => {
     console.error("Failed to store a social card.", error);
   });
-  return cardResponse(bytes, type, cacheControl);
+  return cardResponse(bytes, type, SENT);
 }
 
 /**

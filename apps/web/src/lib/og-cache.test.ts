@@ -31,8 +31,10 @@ test("a card is drawn once, then served from the cache", async () => {
     const response = await cachedCard("en/home", draw, store);
     assert.equal(await response.text(), "card");
     assert.equal(response.headers.get("Content-Type"), "image/png");
-    assert.equal(response.headers.get("Cache-Control"), "public, max-age=86400");
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600");
   }
+  const [stored] = store.entries.values();
+  assert.equal(stored.headers.get("Cache-Control"), "public, max-age=86400");
   assert.equal(draw.count, 1);
 });
 
