@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -96,6 +97,13 @@ interface FlipCalendarProps {
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+interface PagePicture {
+  page: React.ReactElement<object>;
+  image: Promise<SkImage | null>;
+  /** Taken for a turn that could not wait, maybe before the page's logos were there. */
+  isHasty: boolean;
+}
 
 /** Whether two renderings of a page look the same. */
 function isSamePage(a: React.ReactElement<object>, b: React.ReactElement<object>): boolean {
@@ -210,6 +218,10 @@ export function FlipCalendar({
   const mountedRef = useRef(true);
   const pageViews = useRef(new Map<number, React.ComponentRef<typeof View>>());
 
+  /** The pages as last drawn, and the pictures taken of them. */
+  const drawnPages = useRef(new Map<number, React.ReactElement<object>>());
+  const pictures = useRef(new Map<number, PagePicture>());
+
   const sheet = useSharedValue(initialOffset);
   const under = useSharedValue(initialOffset + 1);
   const progress = useSharedValue(0);
@@ -266,6 +278,9 @@ export function FlipCalendar({
       });
       busyRef.current = false;
       stillness.stir();
+      pictures.current.forEach(({ isHasty }, page) => {
+        if (isHasty) pictures.current.delete(page);
+      });
       // A turn that ends in one frame (the app was in the background) never
       // passes the point where the headline changes.
       if (announcedRef.current !== offset) {
@@ -319,12 +334,6 @@ export function FlipCalendar({
     [dragging, forward, landing, progress, rest, sheet, under],
   );
 
-  /** The pages as last drawn, and the pictures taken of them. */
-  const drawnPages = useRef(new Map<number, React.ReactElement<object>>());
-  const pictures = useRef(
-    new Map<number, { page: React.ReactElement<object>; image: Promise<SkImage | null> }>(),
-  );
-
   /** The picture of a page as it looks now, if there is one. */
   const pictureOf = useCallback((offset: number) => {
     const taken = pictures.current.get(offset);
@@ -333,7 +342,7 @@ export function FlipCalendar({
   }, []);
 
   const photograph = useCallback(
-    (offset: number): Promise<SkImage | null> => {
+    (offset: number, isHasty = true): Promise<SkImage | null> => {
       const ready = pictureOf(offset);
       if (ready) return ready;
       const view = pageViews.current.get(offset);
@@ -342,7 +351,7 @@ export function FlipCalendar({
       const taking = makeImageFromView({
         current: view,
       } as unknown as React.RefObject<number>).catch(() => null);
-      pictures.current.set(offset, { page, image: taking });
+      pictures.current.set(offset, { page, image: taking, isHasty });
       void taking.then((picture) => {
         // Not kept, so that the next turn tries again.
         if (!picture && pictures.current.get(offset)?.image === taking) {
@@ -369,8 +378,15 @@ export function FlipCalendar({
     if (reduceMotion || !isShown || beside < 2) return undefined;
     let isOver = false;
     let callOff = () => {};
+    const waitForNext = () => {
+      callOff = stillness.whenStill(() => void takeNext());
+    };
     const takeNext = async () => {
-      if (busyRef.current) return;
+      // A drag that falls back leaves the same page, so ask again.
+      if (busyRef.current) {
+        waitForNext();
+        return;
+      }
       const offset = [current, current - 1].find(
         (page) => pageViews.current.has(page) && !pictureOf(page),
       );
@@ -380,14 +396,14 @@ export function FlipCalendar({
           .forEach((page) => pictures.current.delete(page));
         return;
       }
-      const picture = await photograph(offset);
+      const picture = await photograph(offset, false);
       if (isOver || !picture) return;
       // Drawn once out of sight (see CurlCanvas), so the first turn does not
       // wait for the shader to compile and the picture to reach the GPU.
       if (offset === current && !busyRef.current) image.value = picture;
-      callOff = stillness.whenStill(() => void takeNext());
+      waitForNext();
     };
-    callOff = stillness.whenStill(() => void takeNext());
+    waitForNext();
     return () => {
       isOver = true;
       callOff();
@@ -616,7 +632,7 @@ export function FlipCalendar({
     );
   }, [beside, current, guest, maxOffset, minOffset]);
   const pages = offsets.map((offset) => ({ offset, content: renderPage(offset) }));
-  useEffect(() => {
+  useLayoutEffect(() => {
     drawnPages.current = new Map(pages.map(({ offset, content }) => [offset, content]));
   });
 
