@@ -128,9 +128,15 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
   // one, or the one its app is set to now (captured with none, or in another
   // ledger). Saving resolves it the same way.
   const { accounts, paymentAlertPrefs } = app;
-  // A capture's app never changes: read it once, not again for every waiting
-  // card each time the history does (a backlog saves one alert at a time).
-  const sourceKeys = useRef(new Map<string, string>());
+  // Each capture's app, read once rather than again for every waiting card
+  // each time the history changes (a backlog saves one alert at a time). A
+  // reload, or new accounts (a ledger removed or restored), starts afresh.
+  const sourceKeys = useMemo(() => {
+    void accounts;
+    void paymentAlertPrefs;
+    void retry;
+    return new Map<string, string>();
+  }, [accounts, paymentAlertPrefs, retry]);
   const reviewAccountIds = useMemo(() => {
     const ids: Record<string, string | null> = {};
     for (const entry of history) {
@@ -140,14 +146,13 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
       let sourceKey: string | undefined;
       if (entry.channel === 'android_notification') {
         sourceKey =
-          sourceKeys.current.get(entry.id) ??
-          paymentAlertCapturesRepository.getStored(entry.id)?.sourceKey;
-        if (sourceKey) sourceKeys.current.set(entry.id, sourceKey);
+          sourceKeys.get(entry.id) ?? paymentAlertCapturesRepository.getStored(entry.id)?.sourceKey;
+        if (sourceKey) sourceKeys.set(entry.id, sourceKey);
       }
       ids[entry.id] = reviewAccountFor(entry, sourceKey, accounts, paymentAlertPrefs)?.id ?? null;
     }
     return ids;
-  }, [history, accounts, paymentAlertPrefs]);
+  }, [history, accounts, paymentAlertPrefs, sourceKeys]);
   useEffect(() => {
     if (loading) return;
     rememberReviewSelections(
