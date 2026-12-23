@@ -43,7 +43,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "log-from-bank-notifications": "2026-12-12",
   "multi-currency": "2026-12-06",
   notifications: "2026-12-21",
-  recurring: "2026-12-06",
+  recurring: "2026-12-23",
   reimbursements: "2026-12-06",
   review: "2026-12-17",
   "scan-a-receipt": "2026-12-12",

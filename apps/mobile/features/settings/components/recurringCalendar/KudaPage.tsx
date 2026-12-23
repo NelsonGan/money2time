@@ -13,7 +13,7 @@ import {
   lunarYearName,
 } from '~/features/settings/lib/lunarDate';
 import type { RecurringCharge, RecurringDay } from '~/features/settings/lib/recurringMonth';
-import { I18n } from '~/lib/i18n';
+import { dateFormat } from '~/utils/dateFormat';
 import { dateFromDayKeyLocal } from '~/utils/formatters';
 
 import type { CalendarPageProps } from './CalendarPage';
@@ -42,6 +42,9 @@ const TAB_GAP = 3;
 const WEEK_BAR_HEIGHT = 11;
 const FOOT = 7;
 const STICKER_SIZE = 27;
+const NUMBER_SIZE = 25;
+/** A two digit number's width, as a share of its cell. */
+const NUMBER_SHARE = 0.52;
 /** A narrow cell (six weeks across) still leaves the number its corner. */
 const STICKER_SHARE = 0.62;
 
@@ -236,7 +239,11 @@ function KudaDay({
           </View>
         </>
       ) : (
-        <Text style={[styles.number, ink]}>{day.day}</Text>
+        <Text
+          style={[styles.number, ink, { fontSize: Math.min(NUMBER_SIZE, width * NUMBER_SHARE) }]}
+        >
+          {day.day}
+        </Text>
       )}
       {isToday ? <PenRing width={width} height={height} /> : null}
       {hasDot ? (
@@ -279,10 +286,9 @@ export function KudaPage({
           <Text
             numberOfLines={1}
             style={[styles.plateText, { fontFamily: paper.font }]}
-            accessibilityLabel={new Intl.DateTimeFormat(I18n.locale, {
-              month: 'long',
-              year: 'numeric',
-            }).format(new Date(year!, monthNumber! - 1, 1))}
+            accessibilityLabel={dateFormat({ month: 'long', year: 'numeric' }).format(
+              new Date(year!, monthNumber! - 1, 1),
+            )}
           >
             {`${monthNumber}  ${MONTHS[monthNumber! - 1]}  ${year}`}
           </Text>
@@ -481,7 +487,6 @@ const styles = StyleSheet.create({
   },
   number: {
     marginLeft: 8,
-    fontSize: 25,
     lineHeight: 30,
     fontWeight: '900',
   },

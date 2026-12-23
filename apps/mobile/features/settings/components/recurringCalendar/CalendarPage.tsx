@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react-native';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '~/components/ui';
@@ -9,9 +9,9 @@ import type {
   RecurringMonth,
 } from '~/features/settings/lib/recurringMonth';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
+import { dateFormat } from '~/utils/dateFormat';
 import { dateFromDayKeyLocal } from '~/utils/formatters';
 
 import type { CalendarPaper } from './calendarPaper';
@@ -55,14 +55,11 @@ export interface CalendarPageProps {
 }
 
 /** "December" and " 2026" apart, in the order the language writes them. */
-function useMonthTitle(monthKey: string): { text: string; isYear: boolean }[] {
-  const { locale } = I18n;
-  return useMemo(() => {
-    const [year, month] = monthKey.split('-').map(Number);
-    return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
-      .formatToParts(new Date(year!, month! - 1, 1))
-      .map((part) => ({ text: part.value, isYear: part.type !== 'month' }));
-  }, [locale, monthKey]);
+function monthTitle(monthKey: string): { text: string; isYear: boolean }[] {
+  const [year, month] = monthKey.split('-').map(Number);
+  return dateFormat({ month: 'long', year: 'numeric' })
+    .formatToParts(new Date(year!, month! - 1, 1))
+    .map((part) => ({ text: part.value, isYear: part.type !== 'month' }));
 }
 
 function DayCell({
@@ -177,7 +174,7 @@ function GridPage({
   artFor,
   onSelectDay,
 }: CalendarPageProps) {
-  const title = useMonthTitle(month.monthKey);
+  const title = monthTitle(month.monthKey);
   const cellWidth = (width - SIDE * 2) / 7;
   const weekHeight = (height - HEADER_HEIGHT - FOOT) / month.weeks.length;
   const titleInk = paper.band?.ink ?? paper.ink;

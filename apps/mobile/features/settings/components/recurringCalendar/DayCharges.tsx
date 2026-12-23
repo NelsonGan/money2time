@@ -8,6 +8,7 @@ import {
   runsMostDays,
 } from '~/features/settings/lib/recurringMonth';
 import { I18n } from '~/lib/i18n';
+import { dateFormat } from '~/utils/dateFormat';
 import { dateFromDayKeyLocal } from '~/utils/formatters';
 
 import type { CalendarPaper } from './calendarPaper';
@@ -50,12 +51,13 @@ export function DayButton({
   onPress: (dayKey: string) => void;
   children: React.ReactNode;
 }) {
-  const count = day.charges.length;
-  const date = new Intl.DateTimeFormat(I18n.locale, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  }).format(dateFromDayKeyLocal(day.dayKey));
+  // On a day partly paid, only what is still to come counts as due.
+  const count = isPaid
+    ? day.charges.length
+    : day.charges.filter((charge) => charge.status !== 'paid').length;
+  const date = dateFormat({ weekday: 'long', month: 'long', day: 'numeric' }).format(
+    dateFromDayKeyLocal(day.dayKey),
+  );
   const status =
     count > 0
       ? I18n.t(isPaid ? 'recurring.day_paid_count' : 'recurring.day_due_count', { count })

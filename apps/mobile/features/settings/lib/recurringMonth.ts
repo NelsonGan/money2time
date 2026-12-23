@@ -60,6 +60,7 @@ export interface RecurringDay {
 
 export interface RecurringMonth {
   monthKey: string;
+  lastDayKey: string;
   phase: 'past' | 'current' | 'future';
   weeks: RecurringDay[][];
   /** In date order. */
@@ -199,6 +200,7 @@ export function buildRecurringMonth({
 
   return {
     monthKey,
+    lastDayKey: lastDay,
     phase: lastDay < todayKey ? 'past' : firstDay > todayKey ? 'future' : 'current',
     weeks: weeksOf(dayKeys, weekStartsOn, chargesByDay),
     charges,
@@ -230,4 +232,47 @@ export function groupChargesByRule(charges: readonly RecurringCharge[]): Recurri
  */
 export function runsMostDays(rule: RecurringTransactionRule | null): boolean {
   return rule?.recurrencePattern === 'daily' && rule.recurrenceInterval <= 3;
+}
+
+/** The day a group's row shows: the last one charged, or the next one due. */
+export function rowDayOf({ charges }: RecurringChargeGroup): string {
+  const shown = charges[0]!.status === 'paid' ? charges[charges.length - 1]! : charges[0]!;
+  return shown.dayKey;
+}
+
+/** What a rule's entries add up to, and in which currency. */
+export interface PaidTotal {
+  amount: number;
+  currency: string;
+  /** What each entry was, when they were all the same; null when they were not. */
+  each: number | null;
+}
+
+/**
+ * Adds up a paid group in the currency it was charged in. A rule moved to
+ * another currency within the month has no such sum, so that one is converted.
+ */
+export function paidTotalOf(
+  { charges }: RecurringChargeGroup,
+  reportingCurrency: string,
+  convertToReporting: ConvertToReporting,
+): PaidTotal {
+  const entries = charges.flatMap(({ transaction }) => (transaction ? [transaction] : []));
+  const { amount, currency } = entries[0]!;
+  if (entries.some((entry) => entry.currency !== currency)) {
+    return {
+      amount: entries.reduce(
+        (sum, entry) =>
+          sum + (entry.reportingAmount ?? convertToReporting(entry.amount, entry.currency)),
+        0,
+      ),
+      currency: reportingCurrency,
+      each: null,
+    };
+  }
+  return {
+    amount: entries.reduce((sum, entry) => sum + entry.amount, 0),
+    currency,
+    each: entries.every((entry) => entry.amount === amount) ? amount : null,
+  };
 }

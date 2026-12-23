@@ -54,7 +54,12 @@ const FRESH_PAGE_MS = 140;
 const PHOTO_IDLE_MS = 450;
 const PAGE_Z = 1000;
 
-const BLANK = Skia.Surface.Make(1, 1)!.makeImageSnapshot();
+/** What the canvas holds while no page is pictured. Made by the first calendar shown. */
+let blankImage: SkImage | null = null;
+function blank(): SkImage {
+  blankImage ??= Skia.Surface.Make(1, 1)!.makeImageSnapshot();
+  return blankImage;
+}
 
 export interface FlipCalendarHandle {
   /** Turns to a month, however far; does nothing outside the range. */
@@ -146,6 +151,8 @@ export function FlipCalendar({
   const [current, setCurrent] = useState(initialOffset);
   const [guest, setGuest] = useState<number | null>(null);
   const currentRef = useRef(initialOffset);
+  /** The month `onTurn` last named. */
+  const announcedRef = useRef(initialOffset);
   const busyRef = useRef(false);
   const queuedRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
@@ -156,7 +163,8 @@ export function FlipCalendar({
   const progress = useSharedValue(0);
   const forward = useSharedValue(true);
   const imageOf = useSharedValue<number | null>(null);
-  const image = useSharedValue<SkImage>(BLANK);
+  const [noImage] = useState(blank);
+  const image = useSharedValue<SkImage>(noImage);
   const arrival = useSharedValue(reduceMotion ? 1 : 0);
   /** Where a turn that will complete is going; null while a drag may still go back. */
   const landing = useSharedValue<number | null>(null);
@@ -195,16 +203,25 @@ export function FlipCalendar({
     arrival.value = withTiming(1, { duration: reduceMotion ? 0 : ARRIVAL_MS });
   }, [arrival, reduceMotion]);
 
-  const settled = useCallback((offset: number) => {
-    if (!mountedRef.current) return;
-    currentRef.current = offset;
-    setCurrent(offset);
-    setGuest(null);
-    busyRef.current = false;
-    const queued = queuedRef.current;
-    queuedRef.current = null;
-    if (queued !== null && queued !== offset) turnToRef.current(queued);
-  }, []);
+  const settled = useCallback(
+    (offset: number) => {
+      if (!mountedRef.current) return;
+      currentRef.current = offset;
+      setCurrent(offset);
+      setGuest(null);
+      busyRef.current = false;
+      // A turn that ends in one frame (the app was in the background) never
+      // passes the point where the headline changes.
+      if (announcedRef.current !== offset) {
+        announcedRef.current = offset;
+        onTurn(offset);
+      }
+      const queued = queuedRef.current;
+      queuedRef.current = null;
+      if (queued !== null && queued !== offset) turnToRef.current(queued);
+    },
+    [onTurn],
+  );
 
   /** Lays `offset` flat as the current page. */
   const rest = useCallback(
@@ -214,13 +231,13 @@ export function FlipCalendar({
       under.value = offset + 1;
       progress.value = 0;
       imageOf.value = null;
-      image.value = BLANK;
+      image.value = noImage;
       landing.value = null;
       dragging.value = false;
       released.value = 0;
       scheduleOnRN(settled, offset);
     },
-    [dragging, image, imageOf, landing, progress, released, settled, sheet, under],
+    [dragging, image, imageOf, landing, noImage, progress, released, settled, sheet, under],
   );
 
   /** Plays the sheet on to where it lands, or back to where it came from. */
@@ -295,6 +312,7 @@ export function FlipCalendar({
   /** Without a picture (or with reduced motion) the month just changes. */
   const jump = useCallback(
     (offset: number) => {
+      announcedRef.current = offset;
       onTurn(offset);
       scheduleOnUI(rest, offset);
     },
@@ -316,12 +334,14 @@ export function FlipCalendar({
         jump(target);
         return;
       }
-      if (Math.abs(target - from) > 1) {
+      const goesOn = target > from;
+      const lifting = goesOn ? from : target;
+      // A queued turn starts before the pages beside the new month are mounted.
+      if (Math.abs(target - from) > 1 || !pageViews.current.has(lifting)) {
         setGuest(target);
         await wait(FRESH_PAGE_MS);
       }
-      const goesOn = target > from;
-      const picture = await photograph(goesOn ? from : target);
+      const picture = await photograph(lifting);
       if (!mountedRef.current) return;
       if (!picture) {
         jump(target);
@@ -330,8 +350,8 @@ export function FlipCalendar({
       scheduleOnUI(() => {
         'worklet';
         image.value = picture;
-        imageOf.value = goesOn ? from : target;
-        sheet.value = goesOn ? from : target;
+        imageOf.value = lifting;
+        sheet.value = lifting;
         under.value = goesOn ? target : from;
         forward.value = goesOn;
         progress.value = goesOn ? LIFT_OFF : 1;
@@ -464,6 +484,7 @@ export function FlipCalendar({
   const announce = useCallback(
     (offset: number) => {
       void triggerHaptic('selection');
+      announcedRef.current = offset;
       onTurn(offset);
     },
     [onTurn],

@@ -33,15 +33,18 @@ import {
   FlipCalendar,
   type FlipCalendarHandle,
 } from '~/features/settings/components/recurringCalendar/FlipCalendar';
+import type { PageLinks } from '~/features/settings/components/recurringCalendar/PageControls';
 import { RecurringHeadline } from '~/features/settings/components/RecurringHeadline';
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
 import {
   buildRecurringMonth,
   collectRecurringRuns,
   groupChargesByRule,
+  paidTotalOf,
   type RecurringCharge,
   type RecurringChargeGroup,
   type RecurringMonth,
+  rowDayOf,
 } from '~/features/settings/lib/recurringMonth';
 import {
   NO_RECURRING_RULE_FEE,
@@ -54,6 +57,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { RecurringTransactionRule } from '~/types';
 import { convert } from '~/utils/currency';
+import { dateFormat } from '~/utils/dateFormat';
 import {
   addFinancialMonths,
   financialMonthAnchorForToday,
@@ -122,8 +126,7 @@ function formatRunDay(dayKey: string, todayKey: string): string {
   const days = daysBetweenDayKeys(todayKey, dayKey);
   if (days === 0) return I18n.t('common.today');
   if (days === 1) return I18n.t('recurring.due_tomorrow');
-  return new Intl.DateTimeFormat(
-    I18n.locale,
+  return dateFormat(
     Math.abs(days) < YEARLESS_DAYS
       ? { weekday: 'short', month: 'short', day: 'numeric' }
       : { month: 'short', day: 'numeric', year: 'numeric' },
@@ -132,9 +135,7 @@ function formatRunDay(dayKey: string, todayKey: string): string {
 
 function monthName(monthKey: string): string {
   const [year, month] = monthKey.split('-').map(Number);
-  return new Intl.DateTimeFormat(I18n.locale, { month: 'long' }).format(
-    new Date(year!, month! - 1, 1),
-  );
+  return dateFormat({ month: 'long' }).format(new Date(year!, month! - 1, 1));
 }
 
 type SortOrder = 'date' | 'amount';
@@ -237,22 +238,22 @@ export function RecurringScreen({
    * because the hourly rate is expressed in that currency.
    */
   const formatValue = useCallback(
-    (amount: number, currency: string = reportingCurrency) => {
+    (amount: number, currency: string = reportingCurrency, rate: number = hourlyRate) => {
       const formatSettings = {
         currencySymbol: settings.currencySymbol,
         displayMode: settings.displayMode,
         workdayDisplayEnabled: settings.workdayDisplayEnabled,
         workingHoursPerDay: settings.workingHoursPerDay,
       };
-      if (settings.displayMode === 'time' && hourlyRate > 0) {
+      if (settings.displayMode === 'time' && rate > 0) {
         return formatAmount(toReporting(amount, currency), formatSettings, {
           showSign: false,
-          trueHourlyRate: hourlyRate,
+          trueHourlyRate: rate,
         });
       }
       return formatAmount(amount, formatSettings, {
         showSign: false,
-        trueHourlyRate: hourlyRate,
+        trueHourlyRate: rate,
         // Only override the symbol for foreign amounts: the reporting symbol is
         // user-configurable and may differ from the ISO default.
         currencyCode: currency === reportingCurrency ? undefined : currency,
@@ -334,6 +335,14 @@ export function RecurringScreen({
     };
   }, [monthCycle, monthKeyAt, recurringRules, runs, toReporting, todayKey, weekStartsOn]);
   const month = monthAt(shownOffset);
+  /**
+   * The day filter in force. Derived, so that deleting, pausing or moving the
+   * last commitment on the selected day falls back to the whole month.
+   */
+  const activeDayKey =
+    selectedDayKey && month.charges.some((charge) => charge.dayKey === selectedDayKey)
+      ? selectedDayKey
+      : null;
 
   const paper = useCalendarPaper(design);
   const { contentWidth } = useDeviceLayout();
@@ -476,11 +485,13 @@ export function RecurringScreen({
 
   /** What the month's entries say was charged, which the rule may no longer match. */
   const paidRowFor = useCallback(
-    ({ ruleId, charges }: RecurringChargeGroup, showsDay: boolean): RecurringRowProps => {
+    (group: RecurringChargeGroup, showsDay: boolean): RecurringRowProps => {
+      const { ruleId, charges } = group;
       const last = charges[charges.length - 1]!;
       const entry = last.transaction!;
-      const total = charges.reduce((sum, charge) => sum + (charge.transaction?.amount ?? 0), 0);
-      const sameEachTime = charges.every((charge) => charge.transaction?.amount === entry.amount);
+      const total = paidTotalOf(group, reportingCurrency, toReporting);
+      // In hours, by the wage of the month it was charged in.
+      const rate = getTrueHourlyRateForDate(last.dayKey);
       return {
         ruleId,
         name:
@@ -493,11 +504,11 @@ export function RecurringScreen({
         ]
           .filter(Boolean)
           .join(' · '),
-        amount: formatValue(total, entry.currency),
+        amount: formatValue(total.amount, total.currency, rate),
         note:
           charges.length > 1
-            ? sameEachTime
-              ? `${charges.length} × ${formatValue(entry.amount, entry.currency)}`
+            ? total.each !== null
+              ? `${charges.length} × ${formatValue(total.each, total.currency, rate)}`
               : `${charges.length} ×`
             : undefined,
         isIncome: entry.type === 'income',
@@ -505,7 +516,7 @@ export function RecurringScreen({
         canOpen: last.rule !== null,
       };
     },
-    [artFor, formatValue, todayKey],
+    [artFor, formatValue, getTrueHourlyRateForDate, reportingCurrency, toReporting, todayKey],
   );
 
   const { listTitle, rows } = useMemo(() => {
@@ -515,7 +526,9 @@ export function RecurringScreen({
         return sum + (charged ? toReporting(charged.amount, charged.currency) : 0);
       }, 0);
     const inOrder = (groups: RecurringChargeGroup[]) =>
-      sortOrder === 'amount' ? [...groups].sort((a, b) => worth(b) - worth(a)) : groups;
+      [...groups].sort((a, b) =>
+        sortOrder === 'amount' ? worth(b) - worth(a) : rowDayOf(a).localeCompare(rowDayOf(b)),
+      );
     const chargeRow = (group: RecurringChargeGroup, prefix = ''): ListRow => {
       const { rule, status } = group.charges[0]!;
       return {
@@ -523,17 +536,17 @@ export function RecurringScreen({
         key: `${prefix}${group.ruleId}`,
         row:
           rule && status !== 'paid'
-            ? rowFor(rule, group.charges, !selectedDayKey)
-            : paidRowFor(group, !selectedDayKey),
+            ? rowFor(rule, group.charges, !activeDayKey)
+            : paidRowFor(group, !activeDayKey),
       };
     };
     const paid = month.charges.filter((charge) => charge.status === 'paid');
     const due = month.charges.filter((charge) => charge.status !== 'paid');
 
-    if (selectedDayKey) {
-      const onDay = (charge: RecurringCharge) => charge.dayKey === selectedDayKey;
+    if (activeDayKey) {
+      const onDay = (charge: RecurringCharge) => charge.dayKey === activeDayKey;
       return {
-        listTitle: formatRunDay(selectedDayKey, todayKey),
+        listTitle: formatRunDay(activeDayKey, todayKey),
         rows: [
           ...inOrder(groupChargesByRule(due.filter(onDay))).map((group) => chargeRow(group)),
           ...inOrder(groupChargesByRule(paid.filter(onDay))).map((group) =>
@@ -574,9 +587,28 @@ export function RecurringScreen({
         index === 0 ? items : [{ kind: 'section', key: `section-${id}`, label }, ...items],
       ),
     };
-  }, [month, paidRowFor, recurringRules, rowFor, selectedDayKey, sortOrder, toReporting, todayKey]);
+  }, [month, paidRowFor, recurringRules, rowFor, activeDayKey, sortOrder, toReporting, todayKey]);
 
   const weekdayLabels = getCalendarWeekdayLabels(I18n.locale, weekStartsOn);
+  /** Kept per page, so turning one does not draw the others again. */
+  const linksAt = useMemo(() => {
+    const known = new Map<number, PageLinks>();
+    return (offset: number): PageLinks => {
+      let links = known.get(offset);
+      if (!links) {
+        links = {
+          offset,
+          previousLabel: monthName(monthKeyAt(offset - 1)),
+          nextLabel: monthName(monthKeyAt(offset + 1)),
+          canGoBack: offset > firstOffset,
+          canGoOn: offset < MONTHS_AHEAD,
+          onTurnTo: turnTo,
+        };
+        known.set(offset, links);
+      }
+      return links;
+    };
+  }, [firstOffset, monthKeyAt, turnTo]);
   const renderPage = useCallback(
     (offset: number) => (
       <CalendarPage
@@ -586,32 +618,23 @@ export function RecurringScreen({
         todayKey={todayKey}
         weekdayLabels={weekdayLabels}
         paper={paper}
-        links={{
-          offset,
-          previousLabel: monthName(monthKeyAt(offset - 1)),
-          nextLabel: monthName(monthKeyAt(offset + 1)),
-          canGoBack: offset > firstOffset,
-          canGoOn: offset < MONTHS_AHEAD,
-          onTurnTo: turnTo,
-        }}
-        selectedDayKey={offset === shownOffset ? selectedDayKey : null}
+        links={linksAt(offset)}
+        // A day is on one page only, so every page can be told.
+        selectedDayKey={activeDayKey}
         artFor={artFor}
         onSelectDay={selectDay}
       />
     ),
     [
+      activeDayKey,
       artFor,
       calendarWidth,
-      firstOffset,
+      linksAt,
       monthAt,
-      monthKeyAt,
       pageHeight,
       paper,
       selectDay,
-      selectedDayKey,
-      shownOffset,
       todayKey,
-      turnTo,
       weekdayLabels,
     ],
   );
@@ -630,7 +653,15 @@ export function RecurringScreen({
     recurringRules.length === 0 && runs.length === 0 ? undefined : (
       <View className="pt-1">
         <RecurringHeadline
-          amount={formatValue(month.phase === 'past' ? month.paidSpend : month.dueSpend)}
+          amount={
+            month.phase === 'past'
+              ? formatValue(
+                  month.paidSpend,
+                  reportingCurrency,
+                  getTrueHourlyRateForDate(month.lastDayKey),
+                )
+              : formatValue(month.dueSpend)
+          }
           caption={caption}
           monthlyAverage={formatValue(monthlyExpense)}
           leftThisYear={formatValue(dueThisYear)}
@@ -658,7 +689,7 @@ export function RecurringScreen({
               {listTitle}
             </Text>
           </Animated.View>
-          {selectedDayKey ? (
+          {activeDayKey ? (
             <ListPill
               icon={<CalendarDays size={13} color={themeColors.primary} />}
               label={I18n.t('recurring.show_all_days')}

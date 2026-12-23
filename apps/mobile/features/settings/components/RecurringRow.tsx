@@ -105,7 +105,11 @@ export const RecurringRow = React.memo(function RecurringRowImpl({
                 </View>
               ) : null}
               {/* The same row keeps its place from month to month; only its date changes. */}
-              <Animated.View key={meta} entering={FadeIn.duration(260)} className="shrink">
+              <Animated.View
+                key={meta}
+                entering={animateIn ? FadeIn.duration(260) : undefined}
+                className="shrink"
+              >
                 <Text
                   numberOfLines={1}
                   className="text-[13px] leading-[18px] text-muted-foreground"

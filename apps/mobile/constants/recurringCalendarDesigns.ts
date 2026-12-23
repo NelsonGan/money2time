@@ -1,4 +1,8 @@
-/** What the Recurring page's calendar can look like, in the order the picker shows them. */
+/**
+ * What the Recurring page's calendar can look like, in the order the picker shows
+ * them. The assistant connector lists them too, so it cannot save one that does
+ * not exist (`choices` in workers/cloud-sync/src/mcp/data.ts).
+ */
 export const RECURRING_CALENDAR_DESIGNS = [
   'spiral',
   'kuda',

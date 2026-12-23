@@ -2,6 +2,8 @@ import {
   buildRecurringMonth,
   collectRecurringRuns,
   groupChargesByRule,
+  paidTotalOf,
+  rowDayOf,
   runsMostDays,
 } from '~/features/settings/lib/recurringMonth';
 import type { RecurringTransactionRule, TransactionWithRelations } from '~/types';
@@ -201,6 +203,51 @@ describe('groupChargesByRule', () => {
       ['gym', 5],
       ['netflix', 1],
     ]);
+  });
+});
+
+describe('a group with several charges', () => {
+  const gym = rule({ id: 'gym', recurrencePattern: 'weekly', nextRunDate: '2026-12-26' });
+  const runOn = (day: string, overrides: Partial<TransactionWithRelations> = {}) =>
+    entry({ id: `rr:gym:${day}`, date: day, amount: 35, reportingAmount: 35, ...overrides });
+  const paidGroup = (transactions: TransactionWithRelations[]) =>
+    groupChargesByRule(month('2026-11', [gym], transactions).charges)[0]!;
+
+  it('is placed by the day its row shows: last charged, or next due', () => {
+    expect(rowDayOf(paidGroup([runOn('2026-11-07'), runOn('2026-11-28')]))).toBe('2026-11-28');
+    const [due] = groupChargesByRule(month('2027-01', [gym]).charges);
+    expect(rowDayOf(due!)).toBe('2027-01-02');
+  });
+
+  it('adds up what was charged, and says so when each was the same', () => {
+    const group = paidGroup([runOn('2026-11-07'), runOn('2026-11-14')]);
+    expect(paidTotalOf(group, 'MYR', same)).toEqual({ amount: 70, currency: 'MYR', each: 35 });
+  });
+
+  it('keeps the currency it was charged in', () => {
+    const inDollars = { currency: 'USD', amount: 10, reportingAmount: 42 };
+    const group = paidGroup([runOn('2026-11-07', inDollars), runOn('2026-11-14', inDollars)]);
+    expect(paidTotalOf(group, 'MYR', same)).toEqual({ amount: 20, currency: 'USD', each: 10 });
+  });
+
+  it('converts instead of adding dollars to ringgit when the rule changed currency', () => {
+    const group = paidGroup([
+      runOn('2026-11-07', { currency: 'USD', amount: 10, reportingAmount: 42 }),
+      runOn('2026-11-14', { currency: 'USD', amount: 10, reportingAmount: null }),
+      runOn('2026-11-21', { amount: 45, reportingAmount: 45 }),
+    ]);
+    const toRinggit = (amount: number, currency: string) =>
+      currency === 'USD' ? amount * 4 : amount;
+    expect(paidTotalOf(group, 'MYR', toRinggit)).toEqual({
+      amount: 42 + 40 + 45,
+      currency: 'MYR',
+      each: null,
+    });
+  });
+
+  it('gives no single amount when the price changed', () => {
+    const group = paidGroup([runOn('2026-11-07'), runOn('2026-11-14', { amount: 40 })]);
+    expect(paidTotalOf(group, 'MYR', same)).toEqual({ amount: 75, currency: 'MYR', each: null });
   });
 });
 

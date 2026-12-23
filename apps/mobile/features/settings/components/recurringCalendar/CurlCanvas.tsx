@@ -7,6 +7,7 @@ import {
   Shader,
   Skia,
   type SkRect,
+  type SkRuntimeEffect,
 } from '@shopify/react-native-skia';
 import React, { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
@@ -23,7 +24,12 @@ import type { PageTurn } from './pageTurn';
 const FOOT_ROOM = 14;
 const NOTHING: SkRect = { x: 0, y: 0, width: 0, height: 0 };
 
-const effect = Skia.RuntimeEffect.Make(PAGE_CURL_SHADER);
+/** Compiled by the first calendar shown, not at app start, where this file is loaded. */
+let compiled: SkRuntimeEffect | null = null;
+function curlEffect(): SkRuntimeEffect | null {
+  compiled ??= Skia.RuntimeEffect.Make(PAGE_CURL_SHADER);
+  return compiled;
+}
 
 function CurlLayer({
   turn,
@@ -59,6 +65,7 @@ function CurlLayer({
       rim,
     };
   });
+  const effect = curlEffect();
   if (!effect) return null;
   return (
     <Group opacity={opacity}>
