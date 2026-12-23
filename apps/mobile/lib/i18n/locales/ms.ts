@@ -2792,6 +2792,7 @@ const ms = {
     receipts_label: 'Resit',
     split_bills_label: 'Bil kongsi belum selesai',
     custom_item_images_label: 'Imej item tersuai',
+    calendar_designs_label: 'Reka bentuk kalendar',
     icon_packs_label: 'Pek ikon dan ikon tersuai',
     custom_subscription_logos_label: 'Logo langganan sendiri',
     limit_custom_logos:
@@ -2806,6 +2807,8 @@ const ms = {
       'Ikon apl tambahan ialah ciri Pro. Naik taraf untuk memberi Money2Time rupa baharu pada skrin utama anda.',
     limit_custom_card_designs:
       'Reka bentuk kad sendiri ialah ciri Pro. Naik taraf untuk meletakkan sebarang foto atau karya seni pada kad anda.',
+    limit_calendar_designs:
+      'Reka bentuk kalendar lain ialah ciri Pro. Naik taraf untuk guna semuanya.',
     limit_icon_packs: 'Pek ikon tambahan ialah ciri Pro. Naik taraf untuk guna semua pek.',
     limit_live_earnings_auto_start:
       'Memulakan jam mengikut jadual ialah ciri Pro. Naik taraf dan syif anda bermula dengan sendirinya. Memulakan secara manual sentiasa percuma.',

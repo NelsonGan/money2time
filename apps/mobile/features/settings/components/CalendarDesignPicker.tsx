@@ -1,9 +1,10 @@
-import { Check } from 'lucide-react-native';
+import { Check, Lock } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
 import {
+  isFreeCalendarDesign,
   RECURRING_CALENDAR_DESIGNS,
   type RecurringCalendarDesign,
 } from '~/constants/recurringCalendarDesigns';
@@ -27,17 +28,22 @@ const NAME_KEYS: Record<RecurringCalendarDesign, string> = {
   midnight: 'recurring.design_midnight',
 };
 
-/** The calendar designs, two to a row, each shown as the real thing in small. */
+/**
+ * The calendar designs, two to a row, each shown as the real thing in small.
+ * On the free plan the Pro ones wear a lock, and picking one opens the paywall.
+ */
 export function CalendarDesignPicker({
   value,
   width,
   weekStartsOn,
+  isPro,
   onChange,
 }: {
   value: RecurringCalendarDesign;
   /** The row the tiles share. */
   width: number;
   weekStartsOn: WeekStartsOn;
+  isPro: boolean;
   onChange: (design: RecurringCalendarDesign) => void;
 }) {
   const colors = useThemeColors();
@@ -51,6 +57,7 @@ export function CalendarDesignPicker({
     >
       {RECURRING_CALENDAR_DESIGNS.map((design) => {
         const selected = design === value;
+        const locked = !isPro && !isFreeCalendarDesign(design);
         const name = I18n.t(NAME_KEYS[design]);
         return (
           <Pressable
@@ -58,7 +65,8 @@ export function CalendarDesignPicker({
             onPress={() => onChange(design)}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
-            accessibilityLabel={name}
+            // The lock is only drawn, so say which ones open the paywall.
+            accessibilityLabel={locked ? `${name}, ${I18n.t('pro.badge')}` : name}
             style={{ width: tileWidth, padding: TILE_PADDING, borderWidth: TILE_BORDER }}
             className={cn(
               'gap-2 rounded-3xl bg-card active:opacity-80',
@@ -81,6 +89,10 @@ export function CalendarDesignPicker({
               {selected ? (
                 <View className="h-5 w-5 items-center justify-center rounded-full bg-primary">
                   <Check size={12} strokeWidth={3.5} color={colors.card} />
+                </View>
+              ) : locked ? (
+                <View className="h-5 w-5 items-center justify-center rounded-full bg-primary/15">
+                  <Lock size={11} strokeWidth={2.6} color={colors.primary} />
                 </View>
               ) : (
                 <View className="h-5 w-5 rounded-full border border-border" />

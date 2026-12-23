@@ -2780,6 +2780,7 @@ const sv = {
     receipts_label: 'Kvitton',
     split_bills_label: 'Ouppklarade delade notor',
     custom_item_images_label: 'Egna föremålsbilder',
+    calendar_designs_label: 'Kalenderdesigner',
     icon_packs_label: 'Ikonpaket och egna ikoner',
     custom_subscription_logos_label: 'Egna abonnemangslogotyper',
     limit_custom_logos:
@@ -2794,6 +2795,8 @@ const sv = {
       'Fler appikoner är en Pro-funktion. Uppgradera för att ge Money2Time ett nytt utseende på hemskärmen.',
     limit_custom_card_designs:
       'Egna kortdesigner är en Pro-funktion. Uppgradera för att sätta valfritt foto eller konstverk på dina kort.',
+    limit_calendar_designs:
+      'Fler kalenderdesigner är en Pro-funktion. Uppgradera för att använda alla.',
     limit_icon_packs: 'Fler ikonpaket är en Pro-funktion. Uppgradera för att använda alla paket.',
     limit_live_earnings_auto_start:
       'Att starta klockan enligt ett schema är en Pro-funktion. Uppgradera så startar ditt pass av sig själv. Att starta för hand är alltid gratis.',

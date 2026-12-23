@@ -2807,6 +2807,7 @@ const fil = {
     receipts_label: 'Mga resibo',
     split_bills_label: 'Mga hindi pa bayad na hinating bill',
     custom_item_images_label: 'Custom na larawan ng item',
+    calendar_designs_label: 'Mga disenyo ng kalendaryo',
     icon_packs_label: 'Icon pack at custom na icon',
     custom_subscription_logos_label: 'Sariling logo ng subscription',
     limit_custom_logos:
@@ -2821,6 +2822,8 @@ const fil = {
       'Pro feature ang mga karagdagang app icon. Mag-upgrade para bigyan ng bagong hitsura ang Money2Time sa iyong home screen.',
     limit_custom_card_designs:
       'Pro feature ang sariling disenyo ng card. Mag-upgrade para ilagay ang kahit anong larawan o artwork sa iyong mga card.',
+    limit_calendar_designs:
+      'Pro feature ang iba pang disenyo ng kalendaryo. Mag-upgrade para magamit lahat.',
     limit_icon_packs: 'Pro feature ang dagdag na icon pack. Mag-upgrade para magamit lahat.',
     limit_live_earnings_auto_start:
       'Ang awtomatikong pagsisimula ng orasan ayon sa iskedyul ay Pro feature. Mag-upgrade para kusang magsimula ang shift mo. Libre pa rin ang manu-manong pagsisimula.',

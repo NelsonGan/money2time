@@ -9,10 +9,14 @@ import {
   SettingsPageLayout,
   useSettingsBottomNavInset,
 } from '~/components/ui/settings';
-import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
+import {
+  isFreeCalendarDesign,
+  type RecurringCalendarDesign,
+} from '~/constants/recurringCalendarDesigns';
 import { useApp } from '~/context/AppContext';
 import { CalendarDesignPicker } from '~/features/settings/components/CalendarDesignPicker';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
@@ -46,6 +50,7 @@ export function RecurringSettingsScreen({ onBack }: RecurringSettingsScreenProps
   const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
   const { contentWidth } = useDeviceLayout();
+  const { isPro, requirePro } = useProGate();
   const enabled = settings.highlightRecurringTransactions;
   const design = settings.recurringCalendarDesign;
 
@@ -61,11 +66,12 @@ export function RecurringSettingsScreen({ onBack }: RecurringSettingsScreenProps
   const handleDesign = useCallback(
     (next: RecurringCalendarDesign) => {
       if (next === design) return;
+      if (!isFreeCalendarDesign(next) && !requirePro('calendar_designs')) return;
       void triggerHaptic('selection');
       updateSettings({ recurringCalendarDesign: next });
       void trackEvent(AnalyticsEvents.RECURRING_CALENDAR_DESIGN_CHANGED, { design: next });
     },
-    [design, updateSettings],
+    [design, requirePro, updateSettings],
   );
 
   return (
@@ -85,6 +91,7 @@ export function RecurringSettingsScreen({ onBack }: RecurringSettingsScreenProps
             value={design}
             width={contentWidth - SETTINGS_HORIZONTAL_PADDING * 2}
             weekStartsOn={settings.weekStartsOn}
+            isPro={isPro}
             onChange={handleDesign}
           />
 

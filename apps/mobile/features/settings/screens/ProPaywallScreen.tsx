@@ -21,6 +21,10 @@ import { TabletContentContainer } from '~/components/layout/TabletContentContain
 import { Button, Text } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { PRO_LIMITS } from '~/constants/proLimits';
+import {
+  FREE_RECURRING_CALENDAR_DESIGNS,
+  RECURRING_CALENDAR_DESIGNS,
+} from '~/constants/recurringCalendarDesigns';
 import { usePackagesByType, usePro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { useCloudSyncEnabled } from '~/features/cloudSync/CloudSyncContext';
@@ -481,6 +485,11 @@ function useCompareRows(voiceSupported: boolean): CompareRow[] {
         label: I18n.t('pro.icon_packs_label'),
         free: false,
         pro: true,
+      },
+      {
+        label: I18n.t('pro.calendar_designs_label'),
+        free: String(FREE_RECURRING_CALENDAR_DESIGNS.length),
+        pro: String(RECURRING_CALENDAR_DESIGNS.length),
       },
       {
         label: I18n.t('pro.custom_subscription_logos_label'),

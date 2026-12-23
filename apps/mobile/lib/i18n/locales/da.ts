@@ -2782,6 +2782,7 @@ const da = {
     receipts_label: 'Kvitteringer',
     split_bills_label: 'Uafregnede delte regninger',
     custom_item_images_label: 'Egne tingbilleder',
+    calendar_designs_label: 'Kalenderdesign',
     icon_packs_label: 'Ikonpakker og egne ikoner',
     custom_subscription_logos_label: 'Egne abonnementslogoer',
     limit_custom_logos:
@@ -2796,6 +2797,8 @@ const da = {
       'Ekstra appikoner er en Pro-funktion. Opgrader for at give Money2Time et nyt look på din startskærm.',
     limit_custom_card_designs:
       'Egne kortdesigns er en Pro-funktion. Opgrader for at bruge ethvert foto eller kunstværk på dine kort.',
+    limit_calendar_designs:
+      'Flere kalenderdesign er en Pro-funktion. Opgrader for at bruge dem alle.',
     limit_icon_packs: 'Ekstra ikonpakker er en Pro-funktion. Opgrader for at bruge alle pakker.',
     limit_live_earnings_auto_start:
       'At starte uret efter en tidsplan er en Pro-funktion. Opgrader, så starter din vagt af sig selv. Du kan altid starte manuelt gratis.',

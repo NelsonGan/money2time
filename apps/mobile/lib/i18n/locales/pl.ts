@@ -2787,6 +2787,7 @@ const pl = {
     receipts_label: 'Paragony',
     split_bills_label: 'Nierozliczone podzielone rachunki',
     custom_item_images_label: 'Własne obrazy przedmiotów',
+    calendar_designs_label: 'Wyglądy kalendarza',
     icon_packs_label: 'Pakiety ikon i własne ikony',
     custom_subscription_logos_label: 'Własne logo subskrypcji',
     limit_custom_logos:
@@ -2801,6 +2802,8 @@ const pl = {
       'Dodatkowe ikony aplikacji to funkcja Pro. Przejdź na Pro, aby nadać Money2Time nowy wygląd na ekranie głównym.',
     limit_custom_card_designs:
       'Własne wzory kart to funkcja Pro. Przejdź na Pro, aby umieścić dowolne zdjęcie lub grafikę na swoich kartach.',
+    limit_calendar_designs:
+      'Pozostałe wyglądy kalendarza to funkcja Pro. Przejdź na Pro, aby użyć wszystkich.',
     limit_icon_packs: 'Dodatkowe pakiety ikon to funkcja Pro. Przejdź na Pro, aby użyć wszystkich.',
     limit_live_earnings_auto_start:
       'Uruchamianie licznika według harmonogramu to funkcja Pro. Przejdź na Pro, a zmiana zacznie się sama. Ręczne uruchomienie zawsze jest darmowe.',

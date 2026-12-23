@@ -2789,6 +2789,7 @@ const id = {
     receipts_label: 'Struk',
     split_bills_label: 'Tagihan patungan belum lunas',
     custom_item_images_label: 'Gambar barang khusus',
+    calendar_designs_label: 'Desain kalender',
     icon_packs_label: 'Paket ikon dan ikon kustom',
     custom_subscription_logos_label: 'Logo langganan sendiri',
     limit_custom_logos:
@@ -2803,6 +2804,8 @@ const id = {
       'Ikon aplikasi tambahan adalah fitur Pro. Tingkatkan untuk memberi Money2Time tampilan baru di layar utamamu.',
     limit_custom_card_designs:
       'Desain kartu sendiri adalah fitur Pro. Upgrade untuk memasang foto atau karya seni apa pun di kartumu.',
+    limit_calendar_designs:
+      'Desain kalender lainnya adalah fitur Pro. Tingkatkan untuk memakai semuanya.',
     limit_icon_packs: 'Paket ikon tambahan adalah fitur Pro. Tingkatkan untuk memakai semua paket.',
     limit_live_earnings_auto_start:
       'Memulai jam sesuai jadwal adalah fitur Pro. Tingkatkan dan sifmu dimulai sendiri. Memulai secara manual selalu gratis.',

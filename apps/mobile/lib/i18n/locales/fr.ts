@@ -2801,6 +2801,7 @@ const fr = {
     receipts_label: 'Reçus',
     split_bills_label: 'Notes partagées non réglées',
     custom_item_images_label: "Images d'objets personnalisées",
+    calendar_designs_label: 'Styles de calendrier',
     icon_packs_label: "Packs d'icônes et icônes personnalisées",
     custom_subscription_logos_label: 'Logos d’abonnement perso',
     limit_custom_logos:
@@ -2817,6 +2818,8 @@ const fr = {
       'Les icônes supplémentaires sont une fonctionnalité Pro. Passez à Pro pour donner un nouveau look à Money2Time sur votre écran d’accueil.',
     limit_custom_card_designs:
       'Les designs de carte personnalisés sont une fonction Pro. Passez à Pro pour mettre n’importe quelle photo ou illustration sur vos cartes.',
+    limit_calendar_designs:
+      'Les autres styles de calendrier sont une fonction Pro. Passez à Pro pour tous les utiliser.',
     limit_icon_packs:
       "Les packs d'icônes supplémentaires sont une fonction Pro. Passez à Pro pour tous les utiliser.",
     limit_live_earnings_auto_start:

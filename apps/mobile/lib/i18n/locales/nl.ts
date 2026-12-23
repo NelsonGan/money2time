@@ -2800,6 +2800,7 @@ const nl = {
     receipts_label: 'Bonnen',
     split_bills_label: 'Openstaande gedeelde rekeningen',
     custom_item_images_label: 'Eigen itemafbeeldingen',
+    calendar_designs_label: 'Kalenderontwerpen',
     icon_packs_label: 'Pictogrampakketten en eigen pictogrammen',
     custom_subscription_logos_label: 'Eigen abonnementslogo’s',
     limit_custom_logos:
@@ -2814,6 +2815,8 @@ const nl = {
       'Extra app-iconen zijn een Pro-functie. Upgrade om Money2Time een nieuw uiterlijk op je beginscherm te geven.',
     limit_custom_card_designs:
       'Eigen kaartontwerpen zijn een Pro-functie. Upgrade om elke foto of elk kunstwerk op je kaarten te zetten.',
+    limit_calendar_designs:
+      'Meer kalenderontwerpen zijn een Pro-functie. Upgrade om ze allemaal te gebruiken.',
     limit_icon_packs:
       'Extra pictogrampakketten zijn een Pro-functie. Upgrade om ze allemaal te gebruiken.',
     limit_live_earnings_auto_start:

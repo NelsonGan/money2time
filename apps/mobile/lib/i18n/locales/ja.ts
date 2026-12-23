@@ -2763,6 +2763,7 @@ const ja = {
     receipts_label: 'レシート',
     split_bills_label: '未精算の割り勘',
     custom_item_images_label: 'カスタムアイテム画像',
+    calendar_designs_label: 'カレンダーのデザイン',
     icon_packs_label: 'アイコンパックとカスタムアイコン',
     custom_subscription_logos_label: 'サブスクロゴのアップロード',
     limit_custom_logos:
@@ -2777,6 +2778,8 @@ const ja = {
       '追加のアプリアイコンは Pro の機能です。アップグレードしてホーム画面の Money2Time を着せ替えましょう。',
     limit_custom_card_designs:
       'カードデザインのアップロードはPro機能です。アップグレードすると、好きな写真やアートをカードに使えます。',
+    limit_calendar_designs:
+      'その他のカレンダーデザインはPro機能です。アップグレードですべて使えます。',
     limit_icon_packs: '追加のアイコンパックはPro機能です。アップグレードで全パックを使えます。',
     limit_live_earnings_auto_start:
       'スケジュールに合わせて自動で計測を始めるのはPro機能です。アップグレードすると勤務が自動で始まります。手動での開始はいつでも無料です。',

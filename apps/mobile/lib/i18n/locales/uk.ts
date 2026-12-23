@@ -2780,6 +2780,7 @@ const uk = {
     receipts_label: 'Чеки',
     split_bills_label: 'Неоплачені спільні рахунки',
     custom_item_images_label: 'Власні зображення речей',
+    calendar_designs_label: 'Вигляди календаря',
     icon_packs_label: 'Набори значків і власні значки',
     custom_subscription_logos_label: 'Власні логотипи підписок',
     limit_custom_logos:
@@ -2794,6 +2795,8 @@ const uk = {
       'Додаткові значки доступні в Pro. Оформіть Pro, щоб оновити вигляд Money2Time на головному екрані.',
     limit_custom_card_designs:
       'Власні дизайни карток доступні в Pro. Оформіть Pro, щоб поставити на картки будь-яке фото чи малюнок.',
+    limit_calendar_designs:
+      'Інші вигляди календаря доступні в Pro. Оновіть план, щоб використовувати всі.',
     limit_icon_packs:
       'Додаткові набори значків доступні в Pro. Оновіть план, щоб використовувати всі.',
     limit_live_earnings_auto_start:

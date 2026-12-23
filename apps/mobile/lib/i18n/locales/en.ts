@@ -2749,6 +2749,7 @@ const en = {
     receipts_label: 'Receipts',
     split_bills_label: 'Unsettled split bills',
     custom_item_images_label: 'Custom item images',
+    calendar_designs_label: 'Calendar designs',
     icon_packs_label: 'Icon packs & custom icons',
     custom_subscription_logos_label: 'Custom subscription logos',
     limit_custom_logos:
@@ -2763,6 +2764,7 @@ const en = {
       'Extra app icons are a Pro feature. Upgrade to give Money2Time a new look on your home screen.',
     limit_custom_card_designs:
       'Your own card designs are a Pro feature. Upgrade to put any photo or artwork on your cards.',
+    limit_calendar_designs: 'More calendar designs are a Pro feature. Upgrade to use every one.',
     limit_icon_packs: 'Extra icon packs are a Pro feature. Upgrade to use every pack.',
     limit_live_earnings_auto_start:
       'Starting the clock on a schedule is a Pro feature. Upgrade and your shift begins on its own. Starting it by hand is always free.',

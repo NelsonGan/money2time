@@ -2762,6 +2762,7 @@ const vi = {
     receipts_label: 'Biên lai',
     split_bills_label: 'Hóa đơn chia chưa thanh toán',
     custom_item_images_label: 'Ảnh vật dụng tùy chỉnh',
+    calendar_designs_label: 'Kiểu lịch',
     icon_packs_label: 'Bộ biểu tượng và biểu tượng tùy chỉnh',
     custom_subscription_logos_label: 'Logo đăng ký tự tải lên',
     limit_custom_logos:
@@ -2776,6 +2777,7 @@ const vi = {
       'Các biểu tượng ứng dụng bổ sung là tính năng Pro. Nâng cấp để Money2Time có diện mạo mới trên màn hình chính.',
     limit_custom_card_designs:
       'Thiết kế thẻ riêng là tính năng Pro. Nâng cấp để đặt bất kỳ ảnh hay tác phẩm nào lên thẻ của bạn.',
+    limit_calendar_designs: 'Các kiểu lịch khác là tính năng Pro. Nâng cấp để dùng mọi kiểu.',
     limit_icon_packs: 'Các bộ biểu tượng thêm là tính năng Pro. Nâng cấp để dùng mọi bộ.',
     limit_live_earnings_auto_start:
       'Tự động bắt đầu tính giờ theo lịch là tính năng Pro. Nâng cấp để ca làm của bạn tự bắt đầu. Bắt đầu thủ công luôn miễn phí.',

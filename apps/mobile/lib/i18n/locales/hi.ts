@@ -2765,6 +2765,7 @@ const hi = {
     receipts_label: 'रसीदें',
     split_bills_label: 'बिना निपटान वाले साझा बिल',
     custom_item_images_label: 'कस्टम आइटम छवियाँ',
+    calendar_designs_label: 'कैलेंडर डिज़ाइन',
     icon_packs_label: 'आइकन पैक और कस्टम आइकन',
     custom_subscription_logos_label: 'अपने सदस्यता लोगो',
     limit_custom_logos:
@@ -2779,6 +2780,8 @@ const hi = {
       'अतिरिक्त ऐप आइकन Pro सुविधा हैं। होम स्क्रीन पर Money2Time को नया रूप देने के लिए अपग्रेड करें।',
     limit_custom_card_designs:
       'अपने कार्ड डिज़ाइन Pro फ़ीचर हैं। अपने कार्ड पर कोई भी फ़ोटो या आर्टवर्क लगाने के लिए अपग्रेड करें।',
+    limit_calendar_designs:
+      'और कैलेंडर डिज़ाइन Pro सुविधा हैं। सभी डिज़ाइन उपयोग करने के लिए अपग्रेड करें।',
     limit_icon_packs: 'अतिरिक्त आइकन पैक Pro सुविधा है। सभी पैक उपयोग करने के लिए अपग्रेड करें।',
     limit_live_earnings_auto_start:
       'शेड्यूल के अनुसार घड़ी शुरू करना एक Pro सुविधा है। अपग्रेड करें और आपकी शिफ्ट अपने आप शुरू होगी। हाथ से शुरू करना हमेशा मुफ़्त है।',

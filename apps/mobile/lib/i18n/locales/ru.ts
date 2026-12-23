@@ -2782,6 +2782,7 @@ const ru = {
     receipts_label: 'Чеки',
     split_bills_label: 'Непогашенные разделённые счета',
     custom_item_images_label: 'Свои изображения вещей',
+    calendar_designs_label: 'Виды календаря',
     icon_packs_label: 'Наборы значков и свои значки',
     custom_subscription_logos_label: 'Свои логотипы подписок',
     limit_custom_logos:
@@ -2796,6 +2797,8 @@ const ru = {
       'Дополнительные значки доступны в Pro. Оформите Pro, чтобы обновить вид Money2Time на домашнем экране.',
     limit_custom_card_designs:
       'Свои дизайны карт доступны в Pro. Оформите Pro, чтобы поставить на карты любое фото или рисунок.',
+    limit_calendar_designs:
+      'Другие виды календаря доступны в Pro. Оформите Pro, чтобы использовать все.',
     limit_icon_packs:
       'Дополнительные наборы значков доступны в Pro. Оформите Pro, чтобы использовать все.',
     limit_live_earnings_auto_start:

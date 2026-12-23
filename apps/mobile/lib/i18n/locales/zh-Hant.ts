@@ -2679,6 +2679,7 @@ const zhHant = {
     receipts_label: '收據',
     split_bills_label: '未結清的分攤帳單',
     custom_item_images_label: '自訂物品圖片',
+    calendar_designs_label: '日曆樣式',
     icon_packs_label: '圖示包與自訂圖示',
     custom_subscription_logos_label: '自訂訂閱標誌',
     limit_custom_logos: '免費版最多可上傳 {{count}} 個自訂標誌。升級到 Pro 即可無限使用。',
@@ -2689,6 +2690,7 @@ const zhHant = {
       '上傳自訂圖示是 Pro 功能。升級後可為分類、目標和預算使用任意圖片。',
     limit_app_icon: '更多 App 圖示是 Pro 功能。升級後即可為主螢幕上的 Money2Time 換個新造型。',
     limit_custom_card_designs: '自訂卡面是 Pro 功能。升級後可在卡片上使用任何照片或作品。',
+    limit_calendar_designs: '更多日曆樣式為 Pro 功能。升級後可使用所有樣式。',
     limit_icon_packs: '額外圖示包為 Pro 功能。升級後可使用所有圖示包。',
     limit_live_earnings_auto_start:
       '依排程自動開始計時是 Pro 功能。升級後你的班次會自動開始，手動開始始終免費。',

@@ -2748,6 +2748,7 @@ const ko = {
     receipts_label: '영수증',
     split_bills_label: '미정산 분할 청구',
     custom_item_images_label: '맞춤 물건 이미지',
+    calendar_designs_label: '캘린더 디자인',
     icon_packs_label: '아이콘 팩 및 사용자 지정 아이콘',
     custom_subscription_logos_label: '구독 로고 직접 올리기',
     limit_custom_logos:
@@ -2762,6 +2763,8 @@ const ko = {
       '추가 앱 아이콘은 Pro 기능입니다. 업그레이드하고 홈 화면의 Money2Time을 새롭게 꾸며보세요.',
     limit_custom_card_designs:
       '나만의 카드 디자인은 Pro 기능이에요. 업그레이드하고 원하는 사진이나 아트워크를 카드에 넣어 보세요.',
+    limit_calendar_designs:
+      '다른 캘린더 디자인은 Pro 기능입니다. 업그레이드하면 모두 쓸 수 있습니다.',
     limit_icon_packs: '추가 아이콘 팩은 Pro 기능입니다. 업그레이드하면 모든 팩을 쓸 수 있습니다.',
     limit_live_earnings_auto_start:
       '일정에 맞춰 시계를 자동으로 시작하는 것은 Pro 기능입니다. 업그레이드하면 근무가 알아서 시작됩니다. 직접 시작하는 것은 언제나 무료입니다.',

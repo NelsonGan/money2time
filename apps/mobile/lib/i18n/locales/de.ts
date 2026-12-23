@@ -2810,6 +2810,7 @@ const de = {
     receipts_label: 'Belege',
     split_bills_label: 'Offene geteilte Rechnungen',
     custom_item_images_label: 'Eigene Artikelbilder',
+    calendar_designs_label: 'Kalenderdesigns',
     icon_packs_label: 'Symbolpakete und eigene Symbole',
     custom_subscription_logos_label: 'Eigene Abo-Logos',
     limit_custom_logos:
@@ -2824,6 +2825,8 @@ const de = {
       'Weitere App-Symbole sind eine Pro-Funktion. Hol dir Pro und gib Money2Time einen neuen Look auf deinem Startbildschirm.',
     limit_custom_card_designs:
       'Eigene Kartendesigns sind eine Pro-Funktion. Upgrade, um beliebige Fotos oder Kunstwerke auf deinen Karten zu verwenden.',
+    limit_calendar_designs:
+      'Weitere Kalenderdesigns sind eine Pro-Funktion. Upgrade für alle Designs.',
     limit_icon_packs: 'Weitere Symbolpakete sind eine Pro-Funktion. Upgrade für alle Pakete.',
     limit_live_earnings_auto_start:
       'Die Uhr nach Zeitplan zu starten ist eine Pro-Funktion. Mit einem Upgrade beginnt deine Schicht von selbst. Der manuelle Start bleibt immer kostenlos.',

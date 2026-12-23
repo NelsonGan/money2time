@@ -2788,6 +2788,7 @@ const tr = {
     receipts_label: 'Fişler',
     split_bills_label: 'Ödenmemiş bölüşülen hesaplar',
     custom_item_images_label: 'Özel eşya görselleri',
+    calendar_designs_label: 'Takvim tasarımları',
     icon_packs_label: 'Simge paketleri ve özel simgeler',
     custom_subscription_logos_label: 'Özel abonelik logoları',
     limit_custom_logos:
@@ -2802,6 +2803,8 @@ const tr = {
       'Ek uygulama simgeleri bir Pro özelliğidir. Money2Time’a ana ekranınızda yeni bir görünüm vermek için yükseltin.',
     limit_custom_card_designs:
       'Kendi kart tasarımlarınız bir Pro özelliğidir. Kartlarınıza istediğiniz fotoğrafı veya çizimi koymak için yükseltin.',
+    limit_calendar_designs:
+      'Diğer takvim tasarımları bir Pro özelliğidir. Tümünü kullanmak için yükseltin.',
     limit_icon_packs: 'Ek simge paketleri bir Pro özelliğidir. Tümünü kullanmak için yükseltin.',
     limit_live_earnings_auto_start:
       'Sayacı programa göre başlatmak bir Pro özelliğidir. Pro’ya geçin, vardiyanız kendi kendine başlasın. Elle başlatmak her zaman ücretsizdir.',
