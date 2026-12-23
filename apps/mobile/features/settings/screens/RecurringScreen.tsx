@@ -34,7 +34,6 @@ import {
   type FlipCalendarHandle,
 } from '~/features/settings/components/recurringCalendar/FlipCalendar';
 import type { PageLinks } from '~/features/settings/components/recurringCalendar/PageControls';
-import { useStillness } from '~/features/settings/components/recurringCalendar/stillness';
 import { RecurringHeadline } from '~/features/settings/components/RecurringHeadline';
 import { RecurringRow, type RecurringRowProps } from '~/features/settings/components/RecurringRow';
 import { formatCadence } from '~/features/settings/lib/recurringCadence';
@@ -193,7 +192,6 @@ export function RecurringScreen({
   const [sortOrder, setSortOrder] = useState<SortOrder>('date');
   const calendarRef = useRef<FlipCalendarHandle>(null);
   const touched = useSharedValue<string | null>(null);
-  const stillness = useStillness();
 
   const todayKey = dayKeyFromDateLocal(new Date());
 
@@ -340,8 +338,7 @@ export function RecurringScreen({
   const rowsChangedAt = useRef(0);
   const announceRows = useCallback(() => {
     rowsChangedAt.current = Date.now();
-    stillness.stir();
-  }, [stillness]);
+  }, []);
 
   const showMonth = useCallback(
     (offset: number) => {
@@ -665,7 +662,6 @@ export function RecurringScreen({
             minOffset={firstOffset}
             maxOffset={MONTHS_AHEAD}
             touched={touched}
-            stillness={stillness}
             renderPage={renderPage}
             onTurn={showMonth}
           />
@@ -766,7 +762,6 @@ export function RecurringScreen({
         maxToRenderPerBatch={14}
         windowSize={9}
         showsVerticalScrollIndicator={false}
-        {...stillness.scrollProps}
       />
       <View pointerEvents="box-none" style={[styles.fab, { bottom: fabBottom }]}>
         <AddFabButton onPress={openCreate} accessibilityLabel={I18n.t('recurring.new_rule')} />

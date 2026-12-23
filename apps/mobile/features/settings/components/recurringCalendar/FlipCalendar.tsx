@@ -32,7 +32,6 @@ import { CurlCanvas } from './CurlCanvas';
 import { PadEdges, pageStyleOf } from './Pad';
 import { curlPose, sheetFoot } from './pageCurl';
 import { type PageMotion, PageMotionContext, type PageTurn } from './pageTurn';
-import type { Stillness } from './stillness';
 
 const TURN_MS = 860;
 const TURN_EASING = Easing.bezier(0.34, 0.08, 0.5, 0.95);
@@ -89,32 +88,12 @@ interface FlipCalendarProps {
   minOffset: number;
   maxOffset: number;
   touched: PageMotion['touched'];
-  stillness: Stillness;
-  /** A page that looks the same as long as its props are the same. */
-  renderPage: (offset: number) => React.ReactElement<object>;
+  renderPage: (offset: number) => React.ReactElement;
   /** The month changes to `offset`: called mid-turn, once the sheet covers the headline. */
   onTurn: (offset: number) => void;
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-interface PagePicture {
-  page: React.ReactElement<object>;
-  image: Promise<SkImage | null>;
-  /** Taken for a turn that could not wait, maybe before the page's logos were there. */
-  isHasty: boolean;
-}
-
-/** Whether two renderings of a page look the same. */
-function isSamePage(a: React.ReactElement<object>, b: React.ReactElement<object>): boolean {
-  if (a.type !== b.type) return false;
-  const before = Object.entries(a.props);
-  const after = b.props as Record<string, unknown>;
-  return (
-    before.length === Object.keys(after).length &&
-    before.every(([name, value]) => Object.is(value, after[name]))
-  );
-}
 
 /**
  * Keeps a page in its place: in view when it is the sheet or lies under it,
@@ -175,9 +154,10 @@ function PageSlot({
  * one before. The page that turns is a picture of the real one, so whatever a
  * page shows comes along.
  *
- * Taking a picture stops the UI thread for a tenth of a second or more. So it
- * waits until the page is still, or for a finger on an arrow, and one that still
- * shows what its page does is used again.
+ * Taking a picture stops the UI thread for a tenth of a second or more, and iOS
+ * loses a tap that starts meanwhile. So one is never taken ahead of time, only
+ * once a finger is down on an arrow or pulls the page: nothing moves yet then,
+ * and no other tap is on its way.
  */
 export function FlipCalendar({
   ref,
@@ -190,7 +170,6 @@ export function FlipCalendar({
   minOffset,
   maxOffset,
   touched,
-  stillness,
   renderPage,
   onTurn,
 }: FlipCalendarProps) {
@@ -218,9 +197,9 @@ export function FlipCalendar({
   const mountedRef = useRef(true);
   const pageViews = useRef(new Map<number, React.ComponentRef<typeof View>>());
 
-  /** The pages as last drawn, and the pictures taken of them. */
-  const drawnPages = useRef(new Map<number, React.ReactElement<object>>());
-  const pictures = useRef(new Map<number, PagePicture>());
+  /** The pages as last drawn, and the picture of the one that is turning. */
+  const drawnPages = useRef(new Map<number, React.ReactElement>());
+  const picture = useRef<{ page: React.ReactElement; image: Promise<SkImage | null> } | null>(null);
 
   const sheet = useSharedValue(initialOffset);
   const under = useSharedValue(initialOffset + 1);
@@ -277,10 +256,7 @@ export function FlipCalendar({
         setGuest(null);
       });
       busyRef.current = false;
-      stillness.stir();
-      pictures.current.forEach(({ isHasty }, page) => {
-        if (isHasty) pictures.current.delete(page);
-      });
+      picture.current = null;
       // A turn that ends in one frame (the app was in the background) never
       // passes the point where the headline changes.
       if (announcedRef.current !== offset) {
@@ -291,7 +267,7 @@ export function FlipCalendar({
       queuedRef.current = null;
       if (queued !== null && queued !== offset) turnToRef.current(queued);
     },
-    [onTurn, stillness],
+    [onTurn],
   );
 
   /** Lays `offset` flat as the current page. */
@@ -334,34 +310,19 @@ export function FlipCalendar({
     [dragging, forward, landing, progress, rest, sheet, under],
   );
 
-  /** The picture of a page as it looks now, if there is one. */
-  const pictureOf = useCallback((offset: number) => {
-    const taken = pictures.current.get(offset);
+  /** The picture of a page as it is drawn now: one for each turn. */
+  const photograph = useCallback((offset: number): Promise<SkImage | null> => {
     const page = drawnPages.current.get(offset);
-    return taken && page && isSamePage(taken.page, page) ? taken.image : null;
-  }, []);
-
-  const photograph = useCallback(
-    (offset: number, isHasty = true): Promise<SkImage | null> => {
-      const ready = pictureOf(offset);
-      if (ready) return ready;
-      const view = pageViews.current.get(offset);
-      const page = drawnPages.current.get(offset);
-      if (!view || !page) return Promise.resolve(null);
+    const view = pageViews.current.get(offset);
+    if (!page || !view) return Promise.resolve(null);
+    if (picture.current?.page !== page) {
       const taking = makeImageFromView({
         current: view,
       } as unknown as React.RefObject<number>).catch(() => null);
-      pictures.current.set(offset, { page, image: taking, isHasty });
-      void taking.then((picture) => {
-        // Not kept, so that the next turn tries again.
-        if (!picture && pictures.current.get(offset)?.image === taking) {
-          pictures.current.delete(offset);
-        }
-      });
-      return taking;
-    },
-    [pictureOf],
-  );
+      picture.current = { page, image: taking };
+    }
+    return picture.current.image;
+  }, []);
 
   useEffect(() => {
     if (!isShown || beside === 2) return undefined;
@@ -371,44 +332,6 @@ export function FlipCalendar({
     );
     return () => clearTimeout(timer);
   }, [beside, isShown]);
-
-  // This page and the one before it are the two that can become the sheet, so
-  // their pictures are taken ahead, one at a time.
-  useEffect(() => {
-    if (reduceMotion || !isShown || beside < 2) return undefined;
-    let isOver = false;
-    let callOff = () => {};
-    const waitForNext = () => {
-      callOff = stillness.whenStill(() => void takeNext());
-    };
-    const takeNext = async () => {
-      // A drag that falls back leaves the same page, so ask again.
-      if (busyRef.current) {
-        waitForNext();
-        return;
-      }
-      const offset = [current, current - 1].find(
-        (page) => pageViews.current.has(page) && !pictureOf(page),
-      );
-      if (offset === undefined) {
-        [...pictures.current.keys()]
-          .filter((page) => Math.abs(page - current) > 1)
-          .forEach((page) => pictures.current.delete(page));
-        return;
-      }
-      const picture = await photograph(offset, false);
-      if (isOver || !picture) return;
-      // Drawn once out of sight (see CurlCanvas), so the first turn does not
-      // wait for the shader to compile and the picture to reach the GPU.
-      if (offset === current && !busyRef.current) image.value = picture;
-      waitForNext();
-    };
-    waitForNext();
-    return () => {
-      isOver = true;
-      callOff();
-    };
-  }, [beside, current, image, isShown, photograph, pictureOf, reduceMotion, renderPage, stillness]);
 
   /** Without a picture (or with reduced motion) the month just changes. */
   const jump = useCallback(
@@ -447,15 +370,15 @@ export function FlipCalendar({
       const goesOn = target > from;
       const lifting = goesOn ? from : target;
       await bringIn(target);
-      const picture = await photograph(lifting);
+      const sheetImage = await photograph(lifting);
       if (!mountedRef.current) return;
-      if (!picture) {
+      if (!sheetImage) {
         jump(target);
         return;
       }
       scheduleOnUI(() => {
         'worklet';
-        image.value = picture;
+        image.value = sheetImage;
         imageOf.value = lifting;
         sheet.value = lifting;
         under.value = goesOn ? target : from;
@@ -509,15 +432,15 @@ export function FlipCalendar({
       }
       busyRef.current = true;
       await bringIn(target);
-      const picture = await photograph(goesOn ? from : target);
+      const sheetImage = await photograph(goesOn ? from : target);
       if (!mountedRef.current) return;
-      if (!picture) {
+      if (!sheetImage) {
         jump(target);
         return;
       }
       scheduleOnUI(() => {
         'worklet';
-        image.value = picture;
+        image.value = sheetImage;
         imageOf.value = goesOn ? from : target;
         sheet.value = goesOn ? from : target;
         under.value = goesOn ? target : from;

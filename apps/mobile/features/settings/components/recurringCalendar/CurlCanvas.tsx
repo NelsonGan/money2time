@@ -101,7 +101,7 @@ export const CurlCanvas = React.memo(function CurlCanvasImpl({
     () => imageOf.value === sheet.value && progress.value > 0 && progress.value < 1,
   );
   // At rest one point beside the page still runs the shader, which draws
-  // nothing there but keeps it and the next sheet's picture ready on the GPU.
+  // nothing there but has it compiled before the first turn.
   const idle = useMemo<SkRect>(() => ({ x: canvas.x, y: 0, width: 1, height: 1 }), [canvas.x]);
   const pose = useDerivedValue(() => curlPose(progress.value, pageHeight, headroom));
   const bands = useDerivedValue(() => curlBands(pose.value, width, pageHeight, bleed));
