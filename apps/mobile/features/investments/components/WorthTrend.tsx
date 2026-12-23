@@ -110,8 +110,9 @@ export function WorthTrend({
   const bucket = buckets[start + shownAt]!;
   // Worth less the money put in by that day: today, what the total card says.
   const gain = normalizeMoneyAmount(shown.worth - shown.invested);
-  // One day alone has no width to stack over.
-  const stacked = byKind && kinds.length > 1 && points.length > 1;
+  // One day alone has no width to stack over. A single type still shows as
+  // itself, or picking By type would change nothing.
+  const stacked = byKind && kinds.length > 0 && points.length > 1;
   const compact = (amount: number) => money(amount, currency, false, true);
   const worthColor = shown.worth < 0 ? themeColors.error : themeColors.primary;
   const worthText = money(shown.worth, currency);

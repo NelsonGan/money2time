@@ -20,7 +20,13 @@ const migration: DbMigration = {
       'include_investments_in_totals',
       'INTEGER NOT NULL DEFAULT 0',
     );
-    db.execSync('UPDATE settings SET show_investments_in_accounts = 0;');
+    // By way of 1, so the row always changes: that is what has Cloud Sync send it,
+    // with the new column, also when it was off already. Without it the assistant
+    // would go on counting investments until some other setting is saved.
+    db.execSync(`
+      UPDATE settings SET show_investments_in_accounts = 1;
+      UPDATE settings SET show_investments_in_accounts = 0;
+    `);
   },
 };
 

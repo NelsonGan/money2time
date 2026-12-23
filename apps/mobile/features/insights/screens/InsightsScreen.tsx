@@ -96,6 +96,7 @@ import {
   type AssetHistoryLedger,
   assetHistoryTotalForMonth,
   buildAssetHistoryLedger,
+  countAssetHistoryOverrides,
   includeAllAssetHistoryAccounts,
   isAssetHistoryAccountExcluded,
   parseAssetHistoryAccountOverrides,
@@ -1134,8 +1135,23 @@ function buildCustomPeriodState(
   };
 }
 
+/**
+ * The anchor of the period under way. Investments go by calendar days, so their
+ * year is today's: on Jan 5 a financial month can still be last year's.
+ */
+function currentPeriodAnchor(
+  insightType: InsightType,
+  preset: PeriodPreset,
+  monthCycle: MonthCycleInput,
+): Date {
+  return preset === 'week' || insightType === 'investments'
+    ? startOfDayDate(new Date())
+    : financialMonthAnchorForToday(monthCycle);
+}
+
 function resolveActivityInsightPeriodState(
   request: {
+    insightType: InsightType;
     monthKey: string;
     anchorDateKey?: string;
     customStart?: string;
@@ -1164,7 +1180,10 @@ function resolveActivityInsightPeriodState(
   const monthDate = parseMonthKey(request.monthKey)
     ? financialMonthStartDate(request.monthKey, monthCycle)
     : financialMonthAnchorForToday(monthCycle);
-  return buildMonthPeriodState(monthDate, monthCycle);
+  const monthState = buildMonthPeriodState(monthDate, monthCycle);
+  return request.insightType === 'investments'
+    ? { ...monthState, anchorDate: currentPeriodAnchor('investments', 'year', monthCycle) }
+    : monthState;
 }
 
 function addPeriodBySteps(
@@ -2868,7 +2887,6 @@ export function InsightsScreen({
     if (resetToCurrentMonthToken <= 0) return;
     const now = new Date();
     const activeMonthCycle = monthCycleRef.current;
-    const currentMonthAnchor = financialMonthAnchorForToday(activeMonthCycle);
     const { start: monthStart, endInclusive: monthEnd } = financialMonthRange(
       financialMonthKeyForDate(now, activeMonthCycle),
       activeMonthCycle,
@@ -2884,10 +2902,8 @@ export function InsightsScreen({
       setCustomStart(formatDateInput(monthStart));
       setCustomEnd(formatDateInput(monthEnd));
       setActiveCustomDateField('start');
-    } else if (nextPeriodPreset === 'week') {
-      setAnchorDate(startOfDayDate(now));
     } else {
-      setAnchorDate(currentMonthAnchor);
+      setAnchorDate(currentPeriodAnchor(currentInsightType, nextPeriodPreset, activeMonthCycle));
     }
     setActiveBreakdownSliceId(null);
     setExpenseTrendScrubMonthByYear({});
@@ -4185,10 +4201,11 @@ export function InsightsScreen({
   const displaySelectedInsightType =
     pendingActivityBreakdownTarget?.insightType ?? selectedInsightType;
   const showsInvestments = displaySelectedInsightType === 'investments';
+  // The tab stays mounted, so opening it again from the total card is a new request.
   useEffect(() => {
     if (!showsInvestments) return;
     void trackEvent(AnalyticsEvents.INVESTMENT_INSIGHTS_OPENED, { scope: 'all' });
-  }, [showsInvestments]);
+  }, [showsInvestments, activityBreakdownInsightRequest]);
   const displayInsightGroup: InsightGroupId | null = insightGroupOf(displaySelectedInsightType);
   const insightGroupTabOptions = useMemo(
     () =>
@@ -6598,9 +6615,9 @@ export function InsightsScreen({
     // stored choice before the accounts they name arrive.
     if (isLoading) return;
     setAssetHistoryAccountOverrides((previous) =>
-      pruneAssetHistoryOverrides(previous, assetHistoryAccountOptions),
+      pruneAssetHistoryOverrides(previous, assetHistoryAccountOptions, accounts),
     );
-  }, [assetHistoryAccountOptions, assetHistoryAccountOverrides, isLoading]);
+  }, [accounts, assetHistoryAccountOptions, assetHistoryAccountOverrides, isLoading]);
   const savingsIncomeCategoryPicker = useMemo(
     () => buildInsightsCategoryPickerData(categories, 'income'),
     [categories],
@@ -6655,7 +6672,7 @@ export function InsightsScreen({
       count += excludedCategoryTrendAccountIds.length;
     }
     if (displayHasAssetHistoryAccountExclusionFilter)
-      count += Object.keys(assetHistoryAccountOverrides).length;
+      count += countAssetHistoryOverrides(assetHistoryAccountOverrides, assetHistoryAccountOptions);
     if (displayHasSavingsCategoryExclusionFilter) {
       count += excludedSavingsIncomeCategoryIds.length + excludedSavingsExpenseCategoryIds.length;
     }
@@ -6679,6 +6696,7 @@ export function InsightsScreen({
     displayHasIncomeBreakdownExclusionFilter,
     displayPeriodPreset,
     displaySelectedInsightType,
+    assetHistoryAccountOptions,
     assetHistoryAccountOverrides,
     excludedCategoryTrendAccountIds.length,
     excludedExpenseTrendAccountIds.length,
@@ -6819,11 +6837,8 @@ export function InsightsScreen({
       const periodMode = (p: PeriodPreset) =>
         p === 'month' ? 'month' : p === 'year' ? 'year' : 'other';
       if (periodMode(currentEffectivePreset) !== periodMode(nextEffectivePreset)) {
-        const now = new Date();
         setAnchorDate(
-          nextEffectivePreset === 'week'
-            ? startOfDayDate(now)
-            : financialMonthAnchorForToday(monthCycleRef.current),
+          currentPeriodAnchor(nextInsightType, nextEffectivePreset, monthCycleRef.current),
         );
       }
 

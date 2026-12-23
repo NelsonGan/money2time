@@ -31,6 +31,19 @@ describe('investments in totals migration', () => {
     expect(read()).toEqual({ shown: 0, counted: 0 });
   });
 
+  it('has Cloud Sync send the row even when investments were hidden already', () => {
+    const { connection, db } = settingsDb();
+    connection.exec(`
+      UPDATE settings SET show_investments_in_accounts = 0;
+      CREATE TABLE queued (id TEXT);
+      CREATE TRIGGER upd AFTER UPDATE ON settings
+        WHEN OLD.show_investments_in_accounts IS NOT NEW.show_investments_in_accounts
+        BEGIN INSERT INTO queued VALUES (NEW.id); END;
+    `);
+    migration.up(db);
+    expect(connection.prepare('SELECT COUNT(*) AS n FROM queued').get()).toEqual({ n: 2 });
+  });
+
   it('keeps what was turned on since when it runs again', () => {
     const { connection, db, read } = settingsDb();
     migration.up(db);
