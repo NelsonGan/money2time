@@ -11,11 +11,12 @@ import {
 import Animated, {
   Easing,
   interpolate,
-  LinearTransition,
+  type LayoutAnimationsValues,
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -37,6 +38,39 @@ const PILL_HEIGHT = 38;
 const RADIUS = 22;
 const OPEN = { mass: 1, stiffness: 300, damping: 27 };
 const CLOSE_MS = 190;
+const RESIZE_MS = 220;
+/** The letters of the name before it have as good as left by then. */
+const SHRINK_AFTER_MS = 190;
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * The `layout` of the pill and of everything in it: together they keep its right
+ * edge still while the left one moves. A longer name gets its room at once, a
+ * shorter one gives it back when the old letters are gone.
+ */
+function resize(values: LayoutAnimationsValues) {
+  'worklet';
+  const wider = values.targetWidth - values.currentWidth;
+  // Under a point it is rounding. The arrow is as wide as before: its place tells.
+  const shrinks = Math.abs(wider) > 1 ? wider < 0 : values.targetOriginX < values.currentOriginX;
+  const glide = (to: number) =>
+    withDelay(shrinks ? SHRINK_AFTER_MS : 0, withTiming(to, { duration: RESIZE_MS }));
+  return {
+    initialValues: {
+      originX: values.currentOriginX,
+      originY: values.currentOriginY,
+      width: values.currentWidth,
+      height: values.currentHeight,
+    },
+    animations: {
+      originX: glide(values.targetOriginX),
+      originY: glide(values.targetOriginY),
+      width: glide(values.targetWidth),
+      height: glide(values.targetHeight),
+    },
+  };
+}
 
 export interface MorphMenuOption {
   value: string;
@@ -61,29 +95,32 @@ export const MorphMenuPill = React.forwardRef<
 >(function MorphMenuPillImpl({ label, mark, name, onPress }, ref) {
   const themeColors = useThemeColors();
   return (
-    <Animated.View layout={LinearTransition.duration(240)}>
-      <Pressable
-        ref={ref}
-        onPress={onPress}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={name}
-        accessibilityValue={{ text: [mark, label].filter(Boolean).join(' ') }}
-        // Clipped, for the letters of a longer name leaving a pill that has already shrunk.
-        className="max-w-[210px] flex-row items-center gap-1.5 overflow-hidden rounded-full bg-secondary px-3.5 active:opacity-70"
-        style={styles.pill}
-      >
-        {mark && mark !== label ? (
-          <TurningText variant="body" tone="muted" numberOfLines={1}>
-            {mark}
-          </TurningText>
-        ) : null}
-        <TurningText variant="bodyStrong" numberOfLines={1} containerStyle={styles.shrink}>
+    <AnimatedPressable
+      ref={ref}
+      layout={resize}
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      accessibilityValue={{ text: [mark, label].filter(Boolean).join(' ') }}
+      // Clipped, for the letters of a longer name leaving a pill that shrinks.
+      className="max-w-[210px] flex-row items-center gap-1.5 overflow-hidden rounded-full bg-secondary px-3.5 active:opacity-70"
+      style={styles.pill}
+    >
+      {mark && mark !== label ? (
+        <TurningText variant="body" tone="muted" numberOfLines={1}>
+          {mark}
+        </TurningText>
+      ) : null}
+      <Animated.View layout={resize} style={styles.shrink}>
+        <TurningText variant="bodyStrong" numberOfLines={1}>
           {label}
         </TurningText>
+      </Animated.View>
+      <Animated.View layout={resize}>
         <ChevronsUpDown size={14} color={themeColors.textMuted} />
-      </Pressable>
-    </Animated.View>
+      </Animated.View>
+    </AnimatedPressable>
   );
 });
 

@@ -62,24 +62,24 @@ export function PostageStamp({ code, symbol }: { code: string; symbol: string })
   const flip = useSharedValue(0);
 
   useEffect(() => {
-    if (face.code === code && face.symbol === symbol) return;
+    if (face.code === code && face.symbol === symbol) return undefined;
     if (reduceMotion) {
       setFace({ code, symbol });
-      return;
+      return undefined;
     }
-    // Over to its edge, changed while it cannot be seen, and back.
+    // Over to its edge, and changed while it cannot be seen.
     flip.set(
       withTiming(1, { duration: 170, easing: Easing.in(Easing.quad) }, (finished) => {
         if (finished) scheduleOnRN(setFace, { code, symbol });
       }),
     );
+    // On round with the new face, or back the way it came when the change is
+    // undone before the edge.
+    return () => {
+      if (flip.get() === 1) flip.set(-1);
+      flip.set(withSpring(0, { mass: 1, stiffness: 170, damping: 13 }));
+    };
   }, [code, face, flip, reduceMotion, symbol]);
-
-  useEffect(() => {
-    if (flip.get() === 0) return;
-    flip.set(-1);
-    flip.set(withSpring(0, { mass: 1, stiffness: 170, damping: 13 }));
-  }, [face, flip]);
 
   const style = useAnimatedStyle(() => ({
     transform: [

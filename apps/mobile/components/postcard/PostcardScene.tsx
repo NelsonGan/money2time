@@ -120,9 +120,11 @@ function Piece({
       return;
     }
     if (stage === 'down') {
+      // A ride that has not set out yet stays where it is, off the card.
+      const drivesOff = kind === 'ride' && shown.get() > 0;
       shown.set(
-        withTiming(kind === 'ride' ? 2 : 0, {
-          duration: kind === 'ride' ? GONE_MS : SINK_MS,
+        withTiming(drivesOff ? 2 : 0, {
+          duration: drivesOff ? GONE_MS : SINK_MS,
           easing: Easing.in(Easing.quad),
         }),
       );
@@ -233,7 +235,7 @@ function SceneLayer({
   leaving: boolean;
   /** Waits for the scene before it to be most of the way down. */
   after: boolean;
-  onArrive: (place: PlaceId) => void;
+  onArrive: (id: number, place: PlaceId) => void;
   onGone: (id: number) => void;
 }) {
   const scene = POSTCARD_SCENES[place];
@@ -255,8 +257,8 @@ function SceneLayer({
 
   const up = loaded && free;
   useEffect(() => {
-    if (up) onArrive(place);
-  }, [onArrive, place, up]);
+    if (up) onArrive(id, place);
+  }, [id, onArrive, place, up]);
 
   useEffect(() => {
     if (!leaving) return undefined;
@@ -307,15 +309,28 @@ export function PostcardScene({
   /** The new place starts to stand up. Keep it the same function between renders. */
   onArrive: (place: PlaceId) => void;
 }) {
-  const [stack, setStack] = useState([{ id: 0, place }]);
+  const [stack, setStack] = useState([{ id: 0, place, arrived: false }]);
+  const handleArrive = useCallback(
+    (id: number, arrivedPlace: PlaceId) => {
+      setStack((current) =>
+        current.map((layer) => (layer.id === id ? { ...layer, arrived: true } : layer)),
+      );
+      onArrive(arrivedPlace);
+    },
+    [onArrive],
+  );
   const handleGone = useCallback(
     (gone: number) => setStack((current) => current.filter(({ id }) => id !== gone)),
     [],
   );
   const top = stack.at(-1)!;
   if (top.place !== place) {
-    // At most one on its way out: tapping through a list does not pile them up.
-    setStack([top, { id: top.id + 1, place }]);
+    // A place still waiting for its turn is passed over, so tapping through a
+    // list neither piles them up nor cuts short the one that is sinking.
+    setStack([
+      ...stack.filter(({ arrived }) => arrived),
+      { id: top.id + 1, place, arrived: false },
+    ]);
   }
 
   const scale = height / SCENE_HEIGHT;
@@ -334,8 +349,8 @@ export function PostcardScene({
           scale={scale}
           left={left}
           leaving={index < stack.length - 1}
-          after={layer.id > 0}
-          onArrive={onArrive}
+          after={index > 0}
+          onArrive={handleArrive}
           onGone={handleGone}
         />
       ))}

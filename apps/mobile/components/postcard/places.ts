@@ -45,13 +45,25 @@ const HOME_IN_REGION: Record<string, Record<string, PlaceId>> = {
     ZA: 'cape-town',
   },
   es: { MX: 'mexico-city' },
-  fr: { CH: 'zermatt' },
+  fr: { CA: 'banff', CH: 'zermatt' },
   it: { CH: 'zermatt' },
   ms: { SG: 'singapore' },
   pt: { PT: 'lisbon' },
   ru: { UA: 'kyiv' },
-  zh: { HK: 'hong-kong', MO: 'macau', MY: 'george-town', SG: 'singapore' },
-  'zh-Hant': { HK: 'hong-kong', MO: 'macau', MY: 'george-town' },
+  zh: {
+    HK: 'hong-kong',
+    MO: 'macau',
+    MY: 'george-town',
+    SG: 'singapore',
+    TW: 'taipei',
+  },
+  'zh-Hant': {
+    CN: 'beijing',
+    HK: 'hong-kong',
+    MO: 'macau',
+    MY: 'george-town',
+    SG: 'singapore',
+  },
 };
 
 const HOME_OF_CURRENCY: Record<string, PlaceId> = {

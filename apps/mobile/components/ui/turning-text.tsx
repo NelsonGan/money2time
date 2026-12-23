@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Platform,
   type StyleProp,
@@ -123,10 +123,91 @@ const squash = (text: string) => text.replace(/\s+/g, '').replace(/(?:…|\.{3})
 const lastOrder = (rows: ReturnType<typeof partsOf>) =>
   Math.max(0, ...rows.map(({ parts }) => parts.length - 1));
 
-type TurningTextProps = Omit<
+type Look = Omit<
   React.ComponentPropsWithoutRef<typeof Text>,
   'children' | 'style' | 'adjustsFontSizeToFit'
-> & {
+>;
+
+/**
+ * One change of text: the old letters go and the new ones come. Every change is
+ * a new one of these, so its clocks stand at zero from its first frame. Clocks
+ * left over from the change before would show the end of this one first.
+ */
+function Turn({
+  id,
+  from,
+  to,
+  delay,
+  look,
+  onDone,
+}: {
+  id: number;
+  from: Line[];
+  /** `null` until the new text has been measured. */
+  to: Line[] | null;
+  delay: number;
+  look: Look;
+  onDone: (id: number) => void;
+}) {
+  // Two clocks, in milliseconds: the old letters leave at once, the new ones come
+  // when they have been measured, which a busy moment can hold up.
+  const out = useSharedValue(0);
+  const into = useSharedValue(0);
+  const old = useMemo(() => partsOf(from), [from]);
+  const next = useMemo(() => (to ? partsOf(to) : null), [to]);
+
+  useEffect(() => {
+    const length = delay + lastOrder(old) * STAGGER_MS + OUT_MS;
+    out.set(withTiming(length, { duration: length, easing: Easing.linear }));
+  }, [delay, old, out]);
+
+  useEffect(() => {
+    if (!next) {
+      const giveUp = setTimeout(() => onDone(id), LAYOUT_TIMEOUT_MS);
+      return () => clearTimeout(giveUp);
+    }
+    const length = delay + OVERLAP_MS + lastOrder(next) * STAGGER_MS + IN_MS;
+    into.set(
+      withTiming(length, { duration: length, easing: Easing.linear }, (finished) => {
+        if (finished) scheduleOnRN(onDone, id);
+      }),
+    );
+    return undefined;
+  }, [delay, id, into, next, onDone]);
+
+  const letters = (rows: ReturnType<typeof partsOf>, leaving: boolean) =>
+    rows.map(({ line, parts }) => (
+      <View key={`${leaving}-${line.y}`} style={[styles.line, { left: line.x, top: line.y }]}>
+        {parts.map((part) => (
+          <Letter
+            key={part.order}
+            clock={leaving ? out : into}
+            start={delay + part.order * STAGGER_MS + (leaving ? 0 : OVERLAP_MS)}
+            leaving={leaving}
+            travel={line.height * TRAVEL}
+          >
+            <Text {...look} style={HEADROOM} numberOfLines={1}>
+              {part.text}
+            </Text>
+          </Letter>
+        ))}
+      </View>
+    ));
+
+  return (
+    <View
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {letters(old, true)}
+      {next ? letters(next, false) : null}
+    </View>
+  );
+}
+
+type TurningTextProps = Look & {
   children: string;
   /** Where it sits. How it looks goes in `variant`, `tone` and `className`: each letter takes those. */
   containerStyle?: StyleProp<ViewStyle>;
@@ -146,10 +227,6 @@ export function TurningText({
   ...look
 }: TurningTextProps) {
   const reduceMotion = useReducedMotion();
-  // Two clocks, in milliseconds: the old letters leave at once, the new ones come
-  // when they have been measured, which a busy moment can hold up.
-  const out = useSharedValue(0);
-  const into = useSharedValue(0);
   const [laid, setLaid] = useState<{ text: string; lines: Line[] } | null>(null);
   const [shown, setShown] = useState(text);
   const [turn, setTurn] = useState<{ id: number; from: Line[]; to: Line[] | null } | null>(null);
@@ -179,71 +256,17 @@ export function TurningText({
     setTurn((current) => (current && current.to === null ? { ...current, to: lines } : current));
   };
 
-  const from = useMemo(() => partsOf(turn?.from ?? []), [turn?.from]);
-  const to = useMemo(() => partsOf(turn?.to ?? []), [turn?.to]);
-  const id = turn?.id;
-  const ready = Boolean(turn?.to);
-
-  useEffect(() => {
-    if (id === undefined) return undefined;
-    const length = delay + lastOrder(from) * STAGGER_MS + OUT_MS;
-    out.set(0);
-    into.set(0);
-    out.set(withTiming(length, { duration: length, easing: Easing.linear }));
-    return undefined;
-  }, [delay, from, id, into, out]);
-
-  useEffect(() => {
-    if (id === undefined) return undefined;
-    const finish = () => setTurn((current) => (current?.id === id ? null : current));
-    if (!ready) {
-      const giveUp = setTimeout(finish, LAYOUT_TIMEOUT_MS);
-      return () => clearTimeout(giveUp);
-    }
-    const length = delay + OVERLAP_MS + lastOrder(to) * STAGGER_MS + IN_MS;
-    into.set(
-      withTiming(length, { duration: length, easing: Easing.linear }, (finished) => {
-        if (finished) scheduleOnRN(finish);
-      }),
-    );
-    return undefined;
-  }, [delay, id, into, ready, to]);
-
-  const letters = (rows: typeof from, leaving: boolean) =>
-    rows.map(({ line, parts }) => (
-      <View key={`${leaving}-${line.y}`} style={[styles.line, { left: line.x, top: line.y }]}>
-        {parts.map((part) => (
-          <Letter
-            key={part.order}
-            clock={leaving ? out : into}
-            start={delay + part.order * STAGGER_MS + (leaving ? 0 : OVERLAP_MS)}
-            leaving={leaving}
-            travel={line.height * TRAVEL}
-          >
-            <Text {...look} style={HEADROOM} numberOfLines={1}>
-              {part.text}
-            </Text>
-          </Letter>
-        ))}
-      </View>
-    ));
+  const handleDone = useCallback(
+    (id: number) => setTurn((current) => (current?.id === id ? null : current)),
+    [],
+  );
 
   return (
     <View style={containerStyle}>
       <Text {...look} style={[HEADROOM, turn && styles.hidden]} onTextLayout={handleLayout}>
         {text}
       </Text>
-      {turn ? (
-        <View
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {letters(from, true)}
-          {letters(to, false)}
-        </View>
-      ) : null}
+      {turn ? <Turn key={turn.id} {...turn} delay={delay} look={look} onDone={handleDone} /> : null}
     </View>
   );
 }

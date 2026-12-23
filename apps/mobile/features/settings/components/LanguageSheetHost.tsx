@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { AppState, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { placeForLocale } from '~/components/postcard/places';
@@ -73,7 +73,14 @@ export function LanguageSheetHost({
       return undefined;
     }
     const timer = setTimeout(apply, APPLY_DELAY_MS);
-    return () => clearTimeout(timer);
+    // The app may be closed for good from here.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') apply();
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
   }, [applied, apply, picked, sheet]);
 
   useEffect(() => {

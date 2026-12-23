@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
 
 /** Long enough for a postcard to change places. */
 const SAVE_DELAY_MS = 1300;
@@ -8,8 +9,8 @@ const SAVE_DELAY_MS = 1300;
  * app again, and an animation the same tap starts would wait for it. The screen
  * shows the choice from its own state meanwhile.
  *
- * `saveNow` is for leaving the screen; unmounting does it too, so a choice is
- * never lost.
+ * `saveNow` is for leaving the screen; unmounting and leaving the app do it too,
+ * so a choice is never lost.
  */
 export function useSaveSoon<T extends object>(save: (changes: T) => void) {
   const saveRef = useRef(save);
@@ -33,7 +34,15 @@ export function useSaveSoon<T extends object>(save: (changes: T) => void) {
     [saveNow],
   );
 
-  useEffect(() => saveNow, [saveNow]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') saveNow();
+    });
+    return () => {
+      subscription.remove();
+      saveNow();
+    };
+  }, [saveNow]);
 
   return { saveSoon, saveNow };
 }

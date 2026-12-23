@@ -302,6 +302,7 @@ import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
 import { startOtaUpdates } from '~/services/otaUpdates';
+import { isAnyOverlayOpen } from '~/services/overlayPresence';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenPaywallRequest } from '~/services/paywallNavigation';
 import { initPostHog } from '~/services/posthog';
@@ -3607,14 +3608,14 @@ function AppContent() {
   // a tab swap (not a native push/pop), so presenting a modal here can't race a
   // navigation transition the way the old post-transaction trigger did.
   const maybeShowCloudBackupPrompt = useCallback(async () => {
-    const guards = cloudBackupGuardsRef.current;
-    if (
-      guards.blocked ||
+    const isScreenTaken = () =>
+      cloudBackupGuardsRef.current.blocked ||
       cloudBackupShowingRef.current ||
-      isAnyPromptVisible('cloudBackupPrompt')
-    ) {
-      return;
-    }
+      isAnyPromptVisible('cloudBackupPrompt') ||
+      // The language sheet is still open when a new language brings the app
+      // back to Settings.
+      isAnyOverlayOpen();
+    if (isScreenTaken()) return;
     const state = await getCloudBackupPromptState();
     const verdict = checkCloudBackupEligibility({
       state,
@@ -3625,13 +3626,7 @@ function AppContent() {
     if (!verdict.eligible) return;
     // Re-check after the async hop, then claim + present without awaiting in
     // between so nothing else can stack a second modal in the gap.
-    if (
-      cloudBackupShowingRef.current ||
-      cloudBackupGuardsRef.current.blocked ||
-      isAnyPromptVisible('cloudBackupPrompt')
-    ) {
-      return;
-    }
+    if (isScreenTaken()) return;
     cloudBackupShowingRef.current = true;
     markPromptVisible('cloudBackupPrompt');
     setCloudBackupPromptVisible(true);

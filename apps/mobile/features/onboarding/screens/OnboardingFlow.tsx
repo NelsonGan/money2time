@@ -75,7 +75,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     currencyCode: settings.currencyCode,
     currencySymbol: settings.currencySymbol,
   });
-  const { saveSoon, saveNow } = useSaveSoon<Partial<typeof basics>>(updateSettings);
+  const { saveSoon, saveNow } = useSaveSoon(updateSettings);
   const pickBasics = (changes: Partial<typeof basics>) => {
     setBasics((current) => ({ ...current, ...changes }));
     saveSoon(changes);
@@ -322,7 +322,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 pickBasics({ currencyCode: code, currencySymbol: symbol });
               }}
               onThemeColorChange={(themeColor) => {
-                updateSettings({ themeColor });
+                // Together with a language still waiting: on its own it would
+                // put the page back in the saved one.
+                saveSoon({ themeColor });
+                saveNow();
               }}
               onBack={goBack}
               onContinue={() => {

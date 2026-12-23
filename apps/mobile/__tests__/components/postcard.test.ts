@@ -47,9 +47,13 @@ describe('where a postcard comes from', () => {
     ['zh', 'CN', 'beijing'],
     ['zh', 'MY', 'george-town'],
     ['zh', 'SG', 'singapore'],
+    ['zh', 'TW', 'taipei'],
     ['zh-Hant', 'TW', 'taipei'],
     ['zh-Hant', 'HK', 'hong-kong'],
     ['zh-Hant', 'MO', 'macau'],
+    ['zh-Hant', 'SG', 'singapore'],
+    ['zh-Hant', 'CN', 'beijing'],
+    ['fr', 'CA', 'banff'],
     ['ru', 'RU', 'saint-petersburg'],
     ['ru', 'UA', 'kyiv'],
   ])('sends %s on a phone set to %s to %s', (locale, region, place) => {
