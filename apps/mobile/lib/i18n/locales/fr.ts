@@ -174,6 +174,7 @@ const fr = {
     subcurrencies_title: 'Sous-devises',
     no_foreign_accounts: 'Ajoutez une devise pour suivre son taux de change.',
     manual_badge: 'Manuel',
+    use_automatic: 'Utiliser le taux automatique',
     add_currency: 'Ajouter une devise',
     add: 'Ajouter',
     choose_currency: 'Choisir une devise',
@@ -5367,7 +5368,7 @@ const fr = {
     ai_get_unlimited: 'Passez à l’illimité avec Pro',
     ai_skip_duplicates: 'Ignorer les doublons',
     ai_skip_duplicates_info:
-      'Certaines banques envoient deux notifications pour un même paiement, ou renvoient la même. Avec cette option, le paiement est enregistré une fois et la notification en trop est ignorée ; vous pouvez l’annuler. Désactivez-la si vous payez souvent le même montant au même endroit à quelques minutes d’intervalle.',
+      'Certaines banques envoient deux notifications pour un même paiement, ou renvoient la même. Un paiement par carte enregistré par Log Card Payment est aussi rapproché de la notification de la banque, même sur un autre compte. Avec cette option, le paiement est enregistré une fois et la notification en trop est ignorée ; vous pouvez l’annuler. Désactivez-la si vous payez souvent le même montant au même endroit à quelques minutes d’intervalle.',
     ai_pair_transfers_info:
       'Quand une app indique qu’un montant a quitté l’un de vos comptes et qu’une autre app indique quelques minutes plus tard que le même montant est arrivé sur un autre, les deux sont enregistrés comme un seul virement entre ces comptes ; vous pouvez l’annuler. Désactivez l’option si vous payez et recevez souvent le même montant à quelques minutes d’intervalle.',
     ai_transfer: 'Virement',

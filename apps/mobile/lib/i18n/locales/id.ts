@@ -171,6 +171,7 @@ const id = {
     subcurrencies_title: 'Sub-mata uang',
     no_foreign_accounts: 'Tambahkan mata uang untuk melacak kursnya.',
     manual_badge: 'Manual',
+    use_automatic: 'Gunakan kurs otomatis',
     add_currency: 'Tambah mata uang',
     add: 'Tambah',
     choose_currency: 'Pilih mata uang',
@@ -5323,7 +5324,7 @@ const id = {
     ai_get_unlimited: 'Dapatkan tanpa batas dengan Pro',
     ai_skip_duplicates: 'Lewati duplikat',
     ai_skip_duplicates_info:
-      'Beberapa bank mengirim dua notifikasi untuk satu pembayaran, atau mengirim notifikasi yang sama lagi. Jika ini aktif, pembayaran dicatat sekali dan notifikasi tambahan diabaikan; Anda bisa membatalkannya. Matikan jika Anda sering membayar jumlah yang sama di tempat yang sama dalam selang beberapa menit.',
+      'Beberapa bank mengirim dua notifikasi untuk satu pembayaran, atau mengirim notifikasi yang sama lagi. Pembayaran kartu yang dicatat Log Card Payment juga dicocokkan dengan notifikasi banknya, meski di akun lain. Jika ini aktif, pembayaran dicatat sekali dan notifikasi tambahan diabaikan; Anda bisa membatalkannya. Matikan jika Anda sering membayar jumlah yang sama di tempat yang sama dalam selang beberapa menit.',
     ai_pair_transfers_info:
       'Jika satu aplikasi menyebut uang keluar dari salah satu akun Anda dan aplikasi lain beberapa menit kemudian menyebut jumlah yang sama masuk ke akun lain, keduanya dicatat sebagai satu transfer di antara kedua akun itu; Anda bisa membatalkannya. Matikan jika Anda sering membayar dan menerima jumlah yang sama dalam selang beberapa menit.',
     ai_transfer: 'Transfer',

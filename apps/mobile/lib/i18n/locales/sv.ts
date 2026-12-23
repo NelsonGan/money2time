@@ -174,6 +174,7 @@ const sv = {
     subcurrencies_title: 'Undervalutor',
     no_foreign_accounts: 'Lägg till en valuta för att följa dess växelkurs.',
     manual_badge: 'Manuell',
+    use_automatic: 'Använd automatisk kurs',
     add_currency: 'Lägg till valuta',
     add: 'Lägg till',
     choose_currency: 'Välj valuta',
@@ -5309,7 +5310,7 @@ const sv = {
     ai_get_unlimited: 'Skaffa obegränsat med Pro',
     ai_skip_duplicates: 'Hoppa över dubbletter',
     ai_skip_duplicates_info:
-      'Vissa banker skickar två aviseringar för en betalning, eller skickar samma igen. När detta är på loggas betalningen en gång och den extra aviseringen ignoreras, vilket du kan ångra. Stäng av om du ofta betalar samma belopp på samma ställe med några minuters mellanrum.',
+      'Vissa banker skickar två aviseringar för en betalning, eller skickar samma igen. En kortbetalning som loggats med Log Card Payment matchas också med bankens avisering, även på ett annat konto. När detta är på loggas betalningen en gång och den extra aviseringen ignoreras, vilket du kan ångra. Stäng av om du ofta betalar samma belopp på samma ställe med några minuters mellanrum.',
     ai_pair_transfers_info:
       'När en app säger att pengar har lämnat ett av dina konton och en annan app några minuter senare säger att samma belopp har kommit in på ett annat, registreras båda som en överföring mellan de två, vilket du kan ångra. Stäng av om du ofta betalar och tar emot samma belopp med några minuters mellanrum.',
     ai_transfer: 'Överföring',

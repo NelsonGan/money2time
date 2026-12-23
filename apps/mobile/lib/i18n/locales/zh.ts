@@ -3074,6 +3074,7 @@ const zh = {
     subcurrencies_title: '子货币',
     no_foreign_accounts: '添加货币以追踪其汇率。',
     manual_badge: '手动',
+    use_automatic: '使用自动汇率',
     add_currency: '添加货币',
     add: '添加',
     choose_currency: '选择货币',
@@ -5003,7 +5004,7 @@ const zh = {
     ai_get_unlimited: '升级 Pro，无限次使用',
     ai_skip_duplicates: '跳过重复',
     ai_skip_duplicates_info:
-      '有些银行会为同一笔付款发送两条通知，或重复发送同一条。开启后，这笔付款只记录一次，多出的通知会被忽略，你也可以撤销。如果你常在几分钟内于同一地点支付相同金额，请关闭此项。',
+      '有些银行会为同一笔付款发送两条通知，或重复发送同一条。由 Log Card Payment 记录的刷卡付款也会与银行通知匹配，即使账户不同。开启后，这笔付款只记录一次，多出的通知会被忽略，你也可以撤销。如果你常在几分钟内于同一地点支付相同金额，请关闭此项。',
     ai_pair_transfers_info:
       '如果一个应用通知钱从你的某个账户转出，几分钟内另一个应用通知相同金额转入你的另一个账户，两条通知会记录为这两个账户之间的一笔转账，你也可以撤销。如果你常在几分钟内支付和收到相同金额，请关闭此项。',
     ai_transfer: '转账',

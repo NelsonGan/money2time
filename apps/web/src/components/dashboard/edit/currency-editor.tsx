@@ -87,10 +87,11 @@ function currencyState(model: Model) {
   for (const row of model.raw.exchange_rates ?? []) {
     if (row.deleted_at || row.base_currency !== reporting) continue;
     const day = row.as_of_date ?? null;
-    if (day && (!asOf || day > asOf)) asOf = day;
+    // As in the app: a typed rate says nothing about when the others were updated.
+    if (row.source !== "manual" && day && (!asOf || day > asOf)) asOf = day;
     const known = rates.get(row.quote_currency);
     if (known && (known.asOf ?? "") >= (day ?? "")) continue;
-    rates.set(row.quote_currency, { rate: row.rate, manual: (row as { source?: string }).source === "manual", asOf: day });
+    rates.set(row.quote_currency, { rate: row.rate, manual: row.source === "manual", asOf: day });
   }
   const inGroups = groupCurrencies(model);
   const added = fx.filter((code) => code !== reporting && !inUse.has(code) && !inGroups.has(code)).length;
@@ -276,7 +277,7 @@ export function CurrenciesSheet({ onClose }: { onClose: () => void }) {
                     >
                       <span className="w-12 shrink-0 text-[14.5px] font-extrabold text-foreground">{code}</span>
                       <span className="min-w-0 flex-1 truncate text-[12.5px] text-foreground-soft">{currencyName(code, f.locale)}</span>
-                      {known?.manual ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C99A3A]" title={t("manual")} aria-label={t("manual")} /> : null}
+                      {known?.manual ? <span className="shrink-0 rounded-full bg-[#C99A3A]/20 px-2 py-0.5 text-[11.5px] font-bold text-foreground">{t("manual")}</span> : null}
                       <span className="tabular shrink-0 text-[14px] font-bold text-foreground">{known ? formatRate(known.rate, f.locale) : "–"}</span>
                     </button>
                   </div>

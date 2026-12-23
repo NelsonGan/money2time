@@ -3075,6 +3075,7 @@ const zhHant = {
     subcurrencies_title: '子貨幣',
     no_foreign_accounts: '新增貨幣以追蹤其匯率。',
     manual_badge: '手動',
+    use_automatic: '使用自動匯率',
     add_currency: '新增貨幣',
     add: '新增',
     choose_currency: '選擇貨幣',
@@ -5004,7 +5005,7 @@ const zhHant = {
     ai_get_unlimited: '升級 Pro，無限次使用',
     ai_skip_duplicates: '略過重複',
     ai_skip_duplicates_info:
-      '有些銀行會為同一筆付款發送兩則通知，或重複發送同一則。開啟後，這筆付款只記錄一次，多出的通知會被忽略，你也可以復原。如果你常在幾分鐘內於同一地點支付相同金額，請關閉此項。',
+      '有些銀行會為同一筆付款發送兩則通知，或重複發送同一則。由 Log Card Payment 記錄的刷卡付款也會與銀行通知比對，即使帳戶不同。開啟後，這筆付款只記錄一次，多出的通知會被忽略，你也可以復原。如果你常在幾分鐘內於同一地點支付相同金額，請關閉此項。',
     ai_pair_transfers_info:
       '如果一個 App 通知錢從你的某個帳戶轉出，幾分鐘內另一個 App 通知相同金額轉入你的另一個帳戶，兩則通知會記錄為這兩個帳戶之間的一筆轉帳，你也可以復原。如果你常在幾分鐘內支付和收到相同金額，請關閉此項。',
     ai_transfer: '轉帳',

@@ -173,6 +173,7 @@ const nb = {
     subcurrencies_title: 'Undervalutaer',
     no_foreign_accounts: 'Legg til en valuta for å følge kursen.',
     manual_badge: 'Manuell',
+    use_automatic: 'Bruk automatisk kurs',
     add_currency: 'Legg til valuta',
     add: 'Legg til',
     choose_currency: 'Velg valuta',
@@ -5307,7 +5308,7 @@ const nb = {
     ai_get_unlimited: 'Få ubegrenset med Pro',
     ai_skip_duplicates: 'Hopp over duplikater',
     ai_skip_duplicates_info:
-      'Noen banker sender to varsler for én betaling, eller sender det samme på nytt. Når dette er på, loggføres betalingen én gang og det ekstra varselet ignoreres, noe du kan angre. Slå det av hvis du ofte betaler samme beløp på samme sted med få minutters mellomrom.',
+      'Noen banker sender to varsler for én betaling, eller sender det samme på nytt. En kortbetaling loggført med Log Card Payment matches også med bankens varsel, selv på en annen konto. Når dette er på, loggføres betalingen én gang og det ekstra varselet ignoreres, noe du kan angre. Slå det av hvis du ofte betaler samme beløp på samme sted med få minutters mellomrom.',
     ai_pair_transfers_info:
       'Når én app sier at penger har gått ut av en av kontoene dine, og en annen app noen minutter senere sier at samme beløp har kommet inn på en annen, loggføres begge som én overføring mellom de to, noe du kan angre. Slå det av hvis du ofte betaler og mottar samme beløp med få minutters mellomrom.',
     ai_transfer: 'Overføring',

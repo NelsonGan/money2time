@@ -175,6 +175,7 @@ const de = {
     subcurrencies_title: 'Unterwährungen',
     no_foreign_accounts: 'Füge eine Währung hinzu, um ihren Kurs zu verfolgen.',
     manual_badge: 'Manuell',
+    use_automatic: 'Automatischen Kurs verwenden',
     add_currency: 'Währung hinzufügen',
     add: 'Hinzufügen',
     choose_currency: 'Währung wählen',
@@ -5376,7 +5377,7 @@ const de = {
     ai_get_unlimited: 'Mit Pro unbegrenzt nutzen',
     ai_skip_duplicates: 'Duplikate überspringen',
     ai_skip_duplicates_info:
-      'Manche Banken senden für eine Zahlung zwei Benachrichtigungen oder dieselbe noch einmal. Ist dies aktiviert, wird die Zahlung einmal erfasst und die zusätzliche Benachrichtigung ignoriert; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag am selben Ort im Abstand weniger Minuten zahlst.',
+      'Manche Banken senden für eine Zahlung zwei Benachrichtigungen oder dieselbe noch einmal. Auch eine mit Log Card Payment erfasste Kartenzahlung wird mit der Benachrichtigung der Bank abgeglichen, selbst bei einem anderen Konto. Ist dies aktiviert, wird die Zahlung einmal erfasst und die zusätzliche Benachrichtigung ignoriert; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag am selben Ort im Abstand weniger Minuten zahlst.',
     ai_pair_transfers_info:
       'Meldet eine App, dass Geld eines deiner Konten verlassen hat, und eine andere App Minuten später, dass derselbe Betrag auf einem anderen eingegangen ist, werden beide als eine Umbuchung zwischen den zwei Konten erfasst; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag im Abstand weniger Minuten zahlst und erhältst.',
     ai_transfer: 'Umbuchung',

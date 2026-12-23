@@ -1117,6 +1117,24 @@ describe('exchange rates', () => {
     expect(cloudRate('jpy')).toBeNull();
   });
 
+  it('return to automatic on every phone, keeping the number until its next download', async () => {
+    addRate('jpy', 'JPY', 'manual', 150);
+    await engine.syncNow();
+    app.exec("UPDATE exchange_rates SET rate = 155, source = 'api' WHERE id = 'jpy'");
+    await engine.syncNow();
+    expect(cloudRate('jpy')).toBeNull();
+    expect(rateRow('jpy')).toMatchObject({ rate: 155, source: 'api' });
+
+    addRate('eur', 'EUR', 'manual', 0.9);
+    await engine.syncNow();
+    // Another phone returned it to automatic.
+    cloud.exec("DELETE FROM sync_rows WHERE row_id = 'eur'");
+    remoteChanged = true;
+    await engine.syncNow();
+    expect(rateRow('eur')).toMatchObject({ rate: 0.9, source: 'api', updated_at: '' });
+    expect(outboxCount()).toBe(0);
+  });
+
   it("keep this phone's downloaded rates over an older version's", async () => {
     addRate('eur', 'EUR', 'api', 0.8);
     putCloudRate('eur', 'EUR', 'api', 0.5, 'rev-old');

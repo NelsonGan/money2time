@@ -174,6 +174,7 @@ const nl = {
     subcurrencies_title: "Subvaluta's",
     no_foreign_accounts: 'Voeg een valuta toe om de koers te volgen.',
     manual_badge: 'Handmatig',
+    use_automatic: 'Automatische koers gebruiken',
     add_currency: 'Valuta toevoegen',
     add: 'Toevoegen',
     choose_currency: 'Valuta kiezen',
@@ -5348,7 +5349,7 @@ const nl = {
     ai_get_unlimited: 'Neem Pro voor onbeperkt',
     ai_skip_duplicates: 'Dubbele overslaan',
     ai_skip_duplicates_info:
-      'Sommige banken sturen twee meldingen voor één betaling, of sturen dezelfde opnieuw. Als dit aanstaat, wordt de betaling één keer vastgelegd en wordt de extra melding genegeerd; dat kun je ongedaan maken. Zet het uit als je vaak hetzelfde bedrag op dezelfde plek binnen een paar minuten betaalt.',
+      'Sommige banken sturen twee meldingen voor één betaling, of sturen dezelfde opnieuw. Een kaartbetaling die met Log Card Payment is vastgelegd, wordt ook aan de melding van de bank gekoppeld, zelfs bij een andere rekening. Als dit aanstaat, wordt de betaling één keer vastgelegd en wordt de extra melding genegeerd; dat kun je ongedaan maken. Zet het uit als je vaak hetzelfde bedrag op dezelfde plek binnen een paar minuten betaalt.',
     ai_pair_transfers_info:
       'Als de ene app meldt dat er geld van een van je rekeningen is gegaan en een andere app minuten later meldt dat hetzelfde bedrag op een andere is binnengekomen, worden beide vastgelegd als één overboeking tussen die twee; dat kun je ongedaan maken. Zet het uit als je vaak hetzelfde bedrag binnen enkele minuten betaalt en ontvangt.',
     ai_transfer: 'Overboeking',

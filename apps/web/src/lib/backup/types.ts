@@ -244,6 +244,8 @@ export type ExchangeRateRow = Row & {
   quote_currency: string;
   rate: number;
   as_of_date?: string | null;
+  /** "manual" when the user typed it; absent from older apps. */
+  source?: string | null;
 };
 
 export type RecurringRuleRow = Row & {
