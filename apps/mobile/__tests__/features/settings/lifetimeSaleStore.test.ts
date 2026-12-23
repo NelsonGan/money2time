@@ -70,6 +70,13 @@ describe('the sale availability', () => {
     expect(await loadLifetimeSaleOffer('b')).toBeNull();
     expect(getLifetimeSaleAvailability('b')).toBe('unknown');
   });
+
+  it('learns nothing when only the sale failed to load', async () => {
+    mockRegular.mockResolvedValue(lifetime('pro', 169.9));
+    mockSale.mockResolvedValue(undefined);
+    expect(await loadLifetimeSaleOffer('a')).toBeNull();
+    expect(getLifetimeSaleAvailability('a')).toBe('available');
+  });
 });
 
 it('remembers that the sale was shown', async () => {

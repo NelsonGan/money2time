@@ -51,8 +51,9 @@ export function subscribeLifetimeSaleAvailability(listener: Listener): () => voi
 
 /**
  * The sale price beside the member's regular one; null when it cannot be sold.
- * No regular prices means the load failed (offline, store down), which says
- * nothing about the sale: what was known of it, or not, stays.
+ * No regular prices, or a sale that could not be read, means the load failed
+ * (offline, store down), which says nothing about the sale: what was known of
+ * it, or not, stays. Else one failed read would list the regular Lifetime.
  */
 export async function loadLifetimeSaleOffer(
   appUserId: string | null,
@@ -64,8 +65,8 @@ export async function loadLifetimeSaleOffer(
       fetchRevenueCatOfferings(),
       fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier),
     ]);
-    failed = !regular;
-    offer = buildLifetimeSaleOffer(regular, sale);
+    failed = !regular || sale === undefined;
+    offer = buildLifetimeSaleOffer(regular, sale ?? null);
     return offer;
   } finally {
     if (!failed) {

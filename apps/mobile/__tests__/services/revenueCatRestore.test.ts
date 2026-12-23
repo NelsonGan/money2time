@@ -1605,6 +1605,16 @@ describe('the offering RevenueCat serves this customer', () => {
     expect(loaded?.packages[0]?.price).toBe(129.9);
   });
 
+  it('tells a named offering that failed to load from one that is not sold', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.getOfferings.mockResolvedValueOnce({ current: v1, all: { pro: v1 } });
+    expect(await service.fetchRevenueCatOfferingByIdentifier('pro_sale_lifetime_rm129')).toBeNull();
+    sdk.getOfferings.mockRejectedValueOnce(new Error('offline'));
+    expect(
+      await service.fetchRevenueCatOfferingByIdentifier('pro_sale_lifetime_rm129'),
+    ).toBeUndefined();
+  });
+
   it('never sells the regular price when the sale is gone', async () => {
     const { sdk, service } = setup('ios');
     sdk.getOfferings.mockResolvedValue({ current: v1, all: { pro: v1 } });
