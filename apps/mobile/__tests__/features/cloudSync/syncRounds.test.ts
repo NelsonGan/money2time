@@ -322,7 +322,8 @@ describe('the settings row migration 118 queues', () => {
   /** This phone updates: its columns were captured without the new one, then the migration runs. */
   const migrate = () =>
     app.exec(`
-      UPDATE sync_state SET value = replace(value, 'include_investments_in_totals,', '')
+      UPDATE sync_state SET value = replace(replace(replace(value,
+          'include_investments_in_totals,', ''), 'recurring_calendar_design,', ''), 'totals_currency,', '')
         WHERE key = 'capture_version';
       UPDATE settings SET show_investments_in_accounts = 1;
       UPDATE settings SET show_investments_in_accounts = 0;
@@ -398,27 +399,43 @@ describe('the settings row migration 118 queues', () => {
     expect(local()).toEqual({ currency_code: 'SGD', counted: 0, shown: 0 });
   });
 
-  it('still gives way when that phone saves again before the row went up', async () => {
-    savedElsewhere({ currency_code: 'SGD' });
-    migrate();
-    // Another entry behind it, so the queued row waits for the next sync.
-    app.exec('UPDATE sync_outbox SET seq = 50');
-    await engine.syncNow();
-    const waiting = app.prepare('SELECT COUNT(*) AS n FROM sync_outbox').get()?.n;
-    savedElsewhere({ currency_code: 'EUR' }, 'include_investments_in_totals');
-    const wrote = arriving!;
-    arriving = () => {
-      wrote();
-      cloud.exec("UPDATE sync_rows SET rev = 'rev-later' WHERE row_id = 'primary'");
-    };
-    await engine.syncNow();
-    await engine.syncNow();
-    expect(waiting).toBe(1);
-    expect(cloudRow('primary')).toMatchObject({
-      currency_code: 'EUR',
-      include_investments_in_totals: 0,
+  it('takes settings this phone pulled before it had a place for them', async () => {
+    fromOlderApp({
+      include_investments_in_totals: 1,
+      show_investments_in_accounts: 0,
+      totals_currency: 'SGD',
+      recurring_calendar_design: 'journal',
     });
-    expect(local()).toEqual({ currency_code: 'EUR', counted: 0, shown: 0 });
+    savedElsewhere({ currency_code: 'JPY' });
+    migrate();
+    await engine.syncNow();
+    const taken = {
+      currency_code: 'JPY',
+      totals_currency: 'SGD',
+      recurring_calendar_design: 'journal',
+    };
+    expect(cloudRow('primary')).toMatchObject({ ...taken, include_investments_in_totals: 1 });
+    expect(app.prepare('SELECT * FROM settings').get()).toMatchObject(taken);
+  });
+
+  it('sends only what changed here, such as a use counted by auto-log', async () => {
+    savedElsewhere({ currency_code: 'JPY', include_investments_in_totals: 1 });
+    app.exec('UPDATE settings SET quick_entry_prefs_json = \'{"autoLogUsageCount":5}\'');
+    migrate();
+    await engine.syncNow();
+    const both = { currency_code: 'JPY', quick_entry_prefs_json: '{"autoLogUsageCount":5}' };
+    expect(cloudRow('primary')).toMatchObject({ ...both, include_investments_in_totals: 1 });
+    expect(app.prepare('SELECT * FROM settings').get()).toMatchObject(both);
+  });
+
+  it('keeps investments turned off again while the first choice was going up', async () => {
+    migrate();
+    app.exec('UPDATE settings SET include_investments_in_totals = 1');
+    duringFlush = () => app.exec('UPDATE settings SET include_investments_in_totals = 0');
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local()).toMatchObject({ counted: 0 });
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
   });
 
   it.each([
@@ -455,6 +472,16 @@ describe('the settings row migration 118 queues', () => {
     expect((apiDownloadMedia as jest.Mock).mock.calls.map((call) => call[2])).toContain(photo);
   });
 
+  it('still gets those images after a push that failed', async () => {
+    const photo = 'avatars/avatar.jpg';
+    savedElsewhere({ profile_avatar_uri: photo, include_investments_in_totals: 1 });
+    migrate();
+    addTransaction('lunch', 12);
+    pushError = new Error('offline');
+    await expect(engine.syncNow()).rejects.toThrow('offline');
+    expect(app.prepare('SELECT path FROM sync_media_missing').all()).toEqual([{ path: photo }]);
+  });
+
   it('sends the new setting when no other phone saved anything', async () => {
     migrate();
     await engine.syncNow();
@@ -477,6 +504,8 @@ it('sends whether investments count after taking a cloud copy from before that s
   cloud
     .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-old' WHERE row_id = 'primary'")
     .run(JSON.stringify({ ...old, theme_color: 'ocean', show_investments_in_accounts: 1 }));
+  // A choice made here before, which taking the cloud copy discards.
+  app.exec('UPDATE settings SET include_investments_in_totals = 1');
   await engine.replaceLocalWithCloud();
   await engine.syncNow();
   expect(cloudRow('primary')).toMatchObject({
