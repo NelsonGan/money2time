@@ -61,10 +61,17 @@ export async function loadLifetimeSaleOffer(
   let offer: LifetimeSaleOffer | null = null;
   let failed = true;
   try {
-    const [regular, sale] = await Promise.all([
+    const [regular, firstRead] = await Promise.all([
       fetchRevenueCatOfferings(),
       fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier),
     ]);
+    // Both prices come in one answer from the store, so once the regular one is
+    // in, the sale's is too. Without this, a member who has the sale would find
+    // neither price to buy: the paywall lists the sale in Lifetime's place.
+    const sale =
+      regular && firstRead === undefined
+        ? await fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier)
+        : firstRead;
     failed = !regular || sale === undefined;
     offer = buildLifetimeSaleOffer(regular, sale ?? null);
     return offer;

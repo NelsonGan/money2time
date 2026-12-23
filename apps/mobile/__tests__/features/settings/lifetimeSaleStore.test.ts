@@ -71,8 +71,26 @@ describe('the sale availability', () => {
     expect(getLifetimeSaleAvailability('b')).toBe('unknown');
   });
 
-  it('learns nothing when only the sale failed to load', async () => {
+  it('reads the sale again when only it failed to load', async () => {
     mockRegular.mockResolvedValue(lifetime('pro', 169.9));
+    mockSale.mockReset();
+    mockSale.mockResolvedValueOnce(undefined);
+    mockSale.mockResolvedValue(lifetime('pro_sale_lifetime_rm129', 129.9));
+    expect((await loadLifetimeSaleOffer('c'))?.salePackage.price).toBe(129.9);
+    expect(getLifetimeSaleAvailability('c')).toBe('available');
+    expect(mockSale).toHaveBeenCalledTimes(2);
+    // Offline there is nothing to read again.
+    mockRegular.mockResolvedValue(null);
+    mockSale.mockReset();
+    mockSale.mockResolvedValue(undefined);
+    expect(await loadLifetimeSaleOffer('c')).toBeNull();
+    expect(mockSale).toHaveBeenCalledTimes(1);
+  });
+
+  it('learns nothing when the sale keeps failing to load', async () => {
+    mockRegular.mockResolvedValue(lifetime('pro', 169.9));
+    mockSale.mockResolvedValue(lifetime('pro_sale_lifetime_rm129', 129.9));
+    await loadLifetimeSaleOffer('a');
     mockSale.mockResolvedValue(undefined);
     expect(await loadLifetimeSaleOffer('a')).toBeNull();
     expect(getLifetimeSaleAvailability('a')).toBe('available');
