@@ -2712,7 +2712,6 @@ const zhHant = {
     lifetime_sale_label: '年末優惠',
     lifetime_sale_title: 'Pro，永久歸你',
     lifetime_sale_terms: '一次付費，無需訂閱。',
-    lifetime_sale_work_time: '= 你工作 {{time}}，僅此一次',
     lifetime_sale_stamp: '一次付清',
     lifetime_sale_ends: '優惠截止到{{date}}',
     lifetime_sale_cta: '購買永久版',

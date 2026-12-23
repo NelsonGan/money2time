@@ -2784,7 +2784,6 @@ const th = {
     lifetime_sale_label: 'ข้อเสนอส่งท้ายปี',
     lifetime_sale_title: 'Pro เป็นของคุณตลอดชีพ',
     lifetime_sale_terms: 'จ่ายครั้งเดียว ไม่ต้องสมัครสมาชิก',
-    lifetime_sale_work_time: '= งานของคุณ {{time}} แค่ครั้งเดียว',
     lifetime_sale_stamp: 'จ่ายครั้งเดียว',
     lifetime_sale_ends: 'ข้อเสนอถึงวันที่ {{date}}',
     lifetime_sale_cta: 'รับแบบตลอดชีพ',

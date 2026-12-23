@@ -2827,7 +2827,6 @@ const ru = {
     lifetime_sale_label: 'Новогоднее предложение',
     lifetime_sale_title: 'Pro — ваш навсегда',
     lifetime_sale_terms: 'Один платёж. Без подписки.',
-    lifetime_sale_work_time: '= {{time}} вашей работы, один раз',
     lifetime_sale_stamp: 'Один платёж',
     lifetime_sale_ends: 'Предложение действует до {{date}} включительно',
     lifetime_sale_cta: 'Купить навсегда',

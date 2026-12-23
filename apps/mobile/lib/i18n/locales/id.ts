@@ -2833,7 +2833,6 @@ const id = {
     lifetime_sale_label: 'Penawaran akhir tahun',
     lifetime_sale_title: 'Pro, milikmu seumur hidup',
     lifetime_sale_terms: 'Bayar sekali. Tanpa langganan.',
-    lifetime_sale_work_time: '= {{time}} kerjamu, sekali saja',
     lifetime_sale_stamp: 'Bayar sekali',
     lifetime_sale_ends: 'Penawaran berakhir {{date}}',
     lifetime_sale_cta: 'Dapatkan Seumur Hidup',

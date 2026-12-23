@@ -8,16 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { Text } from '~/components/ui';
+import { getThemePalette } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
+import { useThemeColor } from '~/context/ThemeContext';
 import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import { isRevenueCatCustomerStateActive } from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
 import { darkenColor } from '~/utils/color';
+import { FONT } from '~/utils/fonts';
 import { formatMonthDayLong } from '~/utils/formatters';
 
 import { SaleReceipt } from '../components/SaleReceipt';
@@ -46,7 +48,8 @@ export function LifetimeSaleScreen({
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
   const { customerState, purchasePackage, restorePurchases } = usePro();
-  const colors = useThemeColors();
+  // The same in light and dark: white text and paper need the deeper accent.
+  const accent = getThemePalette(useThemeColor(), 'light').primary;
   const insets = useSafeAreaInsets();
   const [offer, setOffer] = useState<LifetimeSaleOffer | null>(null);
   const [busy, setBusy] = useState<'purchase' | 'restore' | null>(null);
@@ -166,8 +169,7 @@ export function LifetimeSaleScreen({
     });
   }, [onClose, restorePurchases, run, source]);
 
-  // Dark enough for white text in every theme colour, light or dark.
-  const ground = [darkenColor(colors.primary, 0.22), darkenColor(colors.primary, 0.5)] as const;
+  const ground = [darkenColor(accent, 0.06), darkenColor(accent, 0.42)] as const;
 
   return (
     <LinearGradient colors={ground} style={{ flex: 1, paddingTop: insets.top }}>
@@ -189,16 +191,19 @@ export function LifetimeSaleScreen({
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerClassName="grow justify-center px-5 pb-4"
+        contentContainerClassName="grow justify-center px-5 pb-4 pt-6"
       >
         <TabletContentContainer>
-          <SaleReceipt offer={offer} accent={colors.primary} />
+          <SaleReceipt offer={offer} accent={accent} />
         </TabletContentContainer>
       </ScrollView>
 
       <View className="px-5 pt-2" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
         <TabletContentContainer>
-          <Text className="mb-3 text-center text-[15px] font-bold leading-6 text-white">
+          <Text
+            className="mb-3 text-center text-[15px] leading-6 text-white"
+            style={{ fontFamily: FONT.bold, fontWeight: '700' }}
+          >
             {I18n.t('pro.lifetime_sale_ends', { date: formatMonthDayLong(lifetimeSaleLastDay()) })}
           </Text>
           <Pressable
@@ -213,8 +218,8 @@ export function LifetimeSaleScreen({
               <LoadingDots size="small" color={ground[1]} />
             ) : (
               <Text
-                className="text-center text-lg font-extrabold leading-7"
-                style={{ color: ground[1] }}
+                className="text-center text-lg leading-7"
+                style={{ color: ground[1], fontFamily: FONT.extrabold, fontWeight: '800' }}
               >
                 {I18n.t('pro.lifetime_sale_cta')}
               </Text>

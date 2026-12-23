@@ -2826,7 +2826,6 @@ const da = {
     lifetime_sale_label: 'Nytårstilbud',
     lifetime_sale_title: 'Pro, dit for livet',
     lifetime_sale_terms: 'Betal én gang. Intet abonnement.',
-    lifetime_sale_work_time: '= {{time}} af dit arbejde, én gang',
     lifetime_sale_stamp: 'Betalt én gang',
     lifetime_sale_ends: 'Tilbuddet slutter {{date}}',
     lifetime_sale_cta: 'Få Livstid',

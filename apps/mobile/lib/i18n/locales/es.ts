@@ -2834,7 +2834,6 @@ const es = {
     lifetime_sale_label: 'Oferta de fin de año',
     lifetime_sale_title: 'Pro, tuyo de por vida',
     lifetime_sale_terms: 'Paga una vez. Sin suscripción.',
-    lifetime_sale_work_time: '= {{time}} de tu trabajo, una vez',
     lifetime_sale_stamp: 'Pago único',
     lifetime_sale_ends: 'La oferta termina el {{date}}',
     lifetime_sale_cta: 'Obtener De por vida',

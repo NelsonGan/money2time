@@ -2830,7 +2830,6 @@ const it = {
     lifetime_sale_label: 'Offerta di fine anno',
     lifetime_sale_title: 'Pro, tuo per tutta la vita',
     lifetime_sale_terms: 'Paghi una volta. Nessun abbonamento.',
-    lifetime_sale_work_time: '= {{time}} del tuo lavoro, una volta',
     lifetime_sale_stamp: 'Paghi una volta',
     lifetime_sale_ends: 'L’offerta termina il {{date}}',
     lifetime_sale_cta: 'Ottieni A vita',

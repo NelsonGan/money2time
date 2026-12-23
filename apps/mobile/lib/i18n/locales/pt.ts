@@ -2832,7 +2832,6 @@ const pt = {
     lifetime_sale_label: 'Oferta de fim de ano',
     lifetime_sale_title: 'Pro, seu para a vida toda',
     lifetime_sale_terms: 'Pague uma vez. Sem assinatura.',
-    lifetime_sale_work_time: '= {{time}} do seu trabalho, uma vez',
     lifetime_sale_stamp: 'Pago uma vez',
     lifetime_sale_ends: 'A oferta termina em {{date}}',
     lifetime_sale_cta: 'Obter Vitalício',

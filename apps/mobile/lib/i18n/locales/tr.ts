@@ -2831,7 +2831,6 @@ const tr = {
     lifetime_sale_label: 'Yıl sonu teklifi',
     lifetime_sale_title: 'Pro, ömür boyu sizin',
     lifetime_sale_terms: 'Bir kez ödeyin. Abonelik yok.',
-    lifetime_sale_work_time: '= {{time}} çalışmanız, bir kez',
     lifetime_sale_stamp: 'Tek ödeme',
     lifetime_sale_ends: 'Teklifin son günü: {{date}}',
     lifetime_sale_cta: 'Ömür Boyu Al',

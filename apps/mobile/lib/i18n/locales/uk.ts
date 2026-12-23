@@ -2825,7 +2825,6 @@ const uk = {
     lifetime_sale_label: 'Новорічна пропозиція',
     lifetime_sale_title: 'Pro — ваш назавжди',
     lifetime_sale_terms: 'Один платіж. Без підписки.',
-    lifetime_sale_work_time: '= {{time}} вашої роботи, один раз',
     lifetime_sale_stamp: 'Один платіж',
     lifetime_sale_ends: 'Пропозиція діє до {{date}} включно',
     lifetime_sale_cta: 'Купити назавжди',

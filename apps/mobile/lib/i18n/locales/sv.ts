@@ -2824,7 +2824,6 @@ const sv = {
     lifetime_sale_label: 'Nyårserbjudande',
     lifetime_sale_title: 'Pro, ditt för livet',
     lifetime_sale_terms: 'Betala en gång. Ingen prenumeration.',
-    lifetime_sale_work_time: '= {{time}} av ditt arbete, en gång',
     lifetime_sale_stamp: 'Betalt en gång',
     lifetime_sale_ends: 'Erbjudandet slutar {{date}}',
     lifetime_sale_cta: 'Skaffa Livstid',

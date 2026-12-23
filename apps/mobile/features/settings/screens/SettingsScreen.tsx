@@ -502,7 +502,7 @@ export function SettingsScreen({
                     className="text-[15px]"
                     style={{ color: '#fff', fontFamily: FONT.extrabold, fontWeight: '800' }}
                   >
-                    {I18n.t(lifetimeSaleActive ? 'pro.lifetime_sale_label' : 'pro.upgrade')}
+                    {I18n.t(lifetimeSaleActive ? 'pro.lifetime_sale_title' : 'pro.upgrade')}
                   </Text>
                   <Text className="text-xs" style={{ color: 'rgba(255,255,255,0.85)' }}>
                     {lifetimeSaleActive

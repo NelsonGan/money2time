@@ -2791,7 +2791,6 @@ const en = {
     lifetime_sale_label: 'Year-end offer',
     lifetime_sale_title: 'Pro, yours for life',
     lifetime_sale_terms: 'Pay once. No subscription.',
-    lifetime_sale_work_time: '= {{time}} of your work, once',
     lifetime_sale_stamp: 'Paid once',
     lifetime_sale_ends: 'Offer ends {{date}}',
     lifetime_sale_cta: 'Get Lifetime',

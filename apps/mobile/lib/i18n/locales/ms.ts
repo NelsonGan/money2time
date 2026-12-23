@@ -2836,7 +2836,6 @@ const ms = {
     lifetime_sale_label: 'Tawaran akhir tahun',
     lifetime_sale_title: 'Pro, milik anda seumur hidup',
     lifetime_sale_terms: 'Bayar sekali. Tiada langganan.',
-    lifetime_sale_work_time: '= {{time}} kerja anda, sekali sahaja',
     lifetime_sale_stamp: 'Bayar sekali',
     lifetime_sale_ends: 'Tawaran tamat pada {{date}}',
     lifetime_sale_cta: 'Dapatkan Seumur Hidup',

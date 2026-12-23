@@ -2851,7 +2851,6 @@ const fil = {
     lifetime_sale_label: 'Alok sa pagtatapos ng taon',
     lifetime_sale_title: 'Pro, sa iyo habambuhay',
     lifetime_sale_terms: 'Isang bayad lang. Walang subscription.',
-    lifetime_sale_work_time: '= {{time}} ng trabaho mo, isang beses',
     lifetime_sale_stamp: 'Isang bayad',
     lifetime_sale_ends: 'Matatapos ang alok sa {{date}}',
     lifetime_sale_cta: 'Kunin ang Habambuhay',

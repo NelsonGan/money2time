@@ -2854,7 +2854,6 @@ const de = {
     lifetime_sale_label: 'Jahresend-Angebot',
     lifetime_sale_title: 'Pro, für immer deins',
     lifetime_sale_terms: 'Einmal zahlen. Kein Abo.',
-    lifetime_sale_work_time: '= {{time}} deiner Arbeit, einmalig',
     lifetime_sale_stamp: 'Einmal bezahlt',
     lifetime_sale_ends: 'Angebot endet am {{date}}',
     lifetime_sale_cta: 'Dauerhaft kaufen',

@@ -2712,7 +2712,6 @@ const zh = {
     lifetime_sale_label: '年末优惠',
     lifetime_sale_title: 'Pro，永久归你',
     lifetime_sale_terms: '一次付费，无需订阅。',
-    lifetime_sale_work_time: '= 你工作 {{time}}，仅此一次',
     lifetime_sale_stamp: '一次付清',
     lifetime_sale_ends: '优惠截止到{{date}}',
     lifetime_sale_cta: '购买永久版',

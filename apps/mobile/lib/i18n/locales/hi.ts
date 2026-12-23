@@ -2809,7 +2809,6 @@ const hi = {
     lifetime_sale_label: 'साल के अंत का ऑफ़र',
     lifetime_sale_title: 'Pro, जीवन भर आपका',
     lifetime_sale_terms: 'एक बार भुगतान करें। कोई सदस्यता नहीं।',
-    lifetime_sale_work_time: '= आपके काम के {{time}}, बस एक बार',
     lifetime_sale_stamp: 'एक बार भुगतान',
     lifetime_sale_ends: 'ऑफ़र {{date}} को समाप्त होगा',
     lifetime_sale_cta: 'लाइफटाइम पाएँ',

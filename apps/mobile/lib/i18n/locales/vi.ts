@@ -2805,7 +2805,6 @@ const vi = {
     lifetime_sale_label: 'Ưu đãi cuối năm',
     lifetime_sale_title: 'Pro, của bạn trọn đời',
     lifetime_sale_terms: 'Trả một lần. Không cần đăng ký.',
-    lifetime_sale_work_time: '= {{time}} làm việc của bạn, một lần',
     lifetime_sale_stamp: 'Trả một lần',
     lifetime_sale_ends: 'Ưu đãi kết thúc vào {{date}}',
     lifetime_sale_cta: 'Mua Trọn đời',

@@ -2845,7 +2845,6 @@ const nl = {
     lifetime_sale_label: 'Eindejaarsaanbieding',
     lifetime_sale_title: 'Pro, voor altijd van jou',
     lifetime_sale_terms: 'Eén keer betalen. Geen abonnement.',
-    lifetime_sale_work_time: '= {{time}} van je werk, eenmalig',
     lifetime_sale_stamp: 'Eén keer betaald',
     lifetime_sale_ends: 'Aanbieding eindigt op {{date}}',
     lifetime_sale_cta: 'Koop Levenslang',

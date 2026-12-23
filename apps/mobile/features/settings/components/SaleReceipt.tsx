@@ -1,5 +1,6 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -9,16 +10,15 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { Mascot } from '~/components/feedback/Mascot';
 import { Text } from '~/components/ui';
-import { useApp } from '~/context/AppContext';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { darkenColor } from '~/utils/color';
-import { amountToHoursByRate, formatHours } from '~/utils/formatters';
+import { FONT } from '~/utils/fonts';
 
 import type { LifetimeSaleOffer } from '../lib/lifetimeSale';
 
@@ -26,23 +26,30 @@ import type { LifetimeSaleOffer } from '../lib/lifetimeSale';
 const PAPER = '#FFFDF8';
 const INK = '#3B2B2E';
 const INK_MUTED = '#6F5C60';
+// Android needs the weight's own font file; a class alone draws it thin.
+const HEAVY = { fontFamily: FONT.extrabold, fontWeight: '800' } as const;
 const TYPEWRITER = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 const ZIGZAG_HEIGHT = 12;
 const ZIGZAG_TOOTH = 14;
-const MASCOT_SIZE = 148;
+const MASCOT_SIZE = 176;
+/** On a short screen the chick shrinks, so the price shows without scrolling. */
+const SHORT_SCREEN_HEIGHT = 740;
+const SHORT_SCREEN_MASCOT_SIZE = 92;
+const GLOW_RATIO = 1.42;
 
 // The paper comes out line by line, as a till prints it.
+/** The screen has slid in by then. */
+const PRINT_DELAY_MS = 350;
 const PRINT_STEPS = [0.3, 0.52, 0.86, 1];
 const STEP_MS = 260;
 const STEP_PAUSE_MS = 90;
-const PRINT_MS = PRINT_STEPS.length * (STEP_MS + STEP_PAUSE_MS);
+const PRINT_MS = PRINT_DELAY_MS + PRINT_STEPS.length * (STEP_MS + STEP_PAUSE_MS);
 const STAMP_MS = 180;
 
 /**
  * The Lifetime sale as a receipt coming out of a till, the chick behind it: the
- * regular price, the saving, the sale price and (once the member has an hourly
- * value) what that is in hours of their work. Prints once the price is known;
+ * regular price, the saving and the sale price. Prints once the price is known;
  * with Reduce Motion it is simply there.
  */
 export function SaleReceipt({
@@ -52,14 +59,22 @@ export function SaleReceipt({
   offer: LifetimeSaleOffer | null;
   accent: string;
 }) {
+  const { height } = useWindowDimensions();
+  const mascotSize = height < SHORT_SCREEN_HEIGHT ? SHORT_SCREEN_MASCOT_SIZE : MASCOT_SIZE;
   return (
     <View className="w-full max-w-[380px] self-center">
       {/* Behind the slot, which hides its feet. */}
-      <View className="items-center" style={{ marginBottom: -26 }}>
-        <Mascot name="premium-lifetime" size={MASCOT_SIZE} />
+      <View className="items-center" style={{ marginBottom: -mascotSize * 0.115 }}>
+        <Glow mascotSize={mascotSize} />
+        <Mascot name="premium-lifetime" size={mascotSize} />
       </View>
-      <View className="h-5 rounded-full" style={{ backgroundColor: darkenColor(accent, 0.62) }} />
-      <View className="overflow-hidden px-3.5" style={{ marginTop: -10 }}>
+      <View
+        className="h-6 justify-center rounded-full px-3"
+        style={{ backgroundColor: darkenColor(accent, 0.3) }}
+      >
+        <View className="h-2 rounded-full" style={{ backgroundColor: darkenColor(accent, 0.72) }} />
+      </View>
+      <View className="overflow-hidden px-5" style={{ marginTop: -12 }}>
         {offer ? (
           <Paper offer={offer} accent={accent} />
         ) : (
@@ -82,11 +97,14 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
 
   useEffect(() => {
     if (!measured || reducedMotion) return undefined;
-    printed.value = withSequence(
-      ...PRINT_STEPS.map((step) =>
-        withDelay(
-          STEP_PAUSE_MS,
-          withTiming(step, { duration: STEP_MS, easing: Easing.out(Easing.quad) }),
+    printed.value = withDelay(
+      PRINT_DELAY_MS,
+      withSequence(
+        ...PRINT_STEPS.map((step) =>
+          withDelay(
+            STEP_PAUSE_MS,
+            withTiming(step, { duration: STEP_MS, easing: Easing.out(Easing.quad) }),
+          ),
         ),
       ),
     );
@@ -107,7 +125,6 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
     transform: [{ rotate: '-9deg' }, { scale: 1.7 - 0.7 * stamped.value }],
   }));
 
-  const workTime = useWorkTime(offer);
   const stampColor = darkenColor(accent, 0.2);
 
   return (
@@ -121,7 +138,7 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         )
       }
     >
-      <View className="px-5 pb-5 pt-8" style={{ backgroundColor: PAPER }}>
+      <View className="px-5 pb-5 pt-7" style={{ backgroundColor: PAPER }}>
         <Text
           className="text-center text-sm font-bold leading-6"
           style={{ color: INK_MUTED, fontFamily: TYPEWRITER }}
@@ -130,8 +147,8 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         </Text>
         <Text
           accessibilityRole="header"
-          className="mt-1 text-center text-[25px] font-extrabold leading-[38px]"
-          style={{ color: INK }}
+          className="mt-1 text-center text-[25px] leading-[38px]"
+          style={[HEAVY, { color: INK }]}
         >
           {I18n.t('pro.lifetime_sale_title')}
         </Text>
@@ -153,19 +170,11 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         <Rule />
 
         <Text
-          className="text-center text-[44px] font-extrabold leading-[56px]"
-          style={{ color: stampColor }}
+          className="text-center text-[44px] leading-[56px]"
+          style={[HEAVY, { color: stampColor }]}
         >
           {offer.salePackage.localizedPriceString}
         </Text>
-        {workTime ? (
-          <Text
-            className="text-center text-[13px] leading-6"
-            style={{ color: INK, fontFamily: TYPEWRITER }}
-          >
-            {I18n.t('pro.lifetime_sale_work_time', { time: workTime })}
-          </Text>
-        ) : null}
 
         <Text className="mt-3 text-center text-sm leading-6" style={{ color: INK_MUTED }}>
           {I18n.t('pro.lifetime_sale_terms')}
@@ -173,33 +182,32 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         <View className="mt-2 flex-row items-center justify-between gap-4">
           <Barcode />
           <Animated.View
-            className="shrink rounded-lg border-[3px] px-3 py-1"
-            style={[{ borderColor: stampColor }, stampStyle]}
+            className="shrink border-[3px] p-[3px]"
+            style={[{ borderColor: stampColor, borderRadius: 8 }, stampStyle]}
             accessible={false}
             importantForAccessibility="no-hide-descendants"
             accessibilityElementsHidden
           >
-            <Text
-              className="text-center text-base font-extrabold leading-7"
-              style={{ color: stampColor }}
-            >
-              {I18n.t('pro.lifetime_sale_stamp')}
-            </Text>
+            <View className="border px-2.5" style={{ borderColor: stampColor, borderRadius: 4 }}>
+              <Text
+                className="text-center text-lg uppercase leading-8"
+                style={[HEAVY, { color: stampColor }]}
+              >
+                {I18n.t('pro.lifetime_sale_stamp')}
+              </Text>
+            </View>
           </Animated.View>
         </View>
       </View>
+      {/* The slot's shadow on the paper. */}
+      <LinearGradient
+        colors={['rgba(59, 43, 46, 0.28)', 'rgba(59, 43, 46, 0)']}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 16 }}
+        pointerEvents="none"
+      />
       <TornEdge width={size?.width ?? 0} />
     </Animated.View>
   );
-}
-
-/** The sale price in the member's own work time, or null without an hourly value. */
-function useWorkTime(offer: LifetimeSaleOffer): string | null {
-  const { settings, currentMonthWage } = useApp();
-  const rate = currentMonthWage?.trueHourlyRate ?? 0;
-  // The rate is in the member's own currency; the store may charge another.
-  if (rate <= 0 || settings.currencyCode !== offer.salePackage.currencyCode) return null;
-  return formatHours(amountToHoursByRate(offer.salePackage.price, rate), settings);
 }
 
 function Row({
@@ -236,12 +244,46 @@ function Row({
   );
 }
 
-function Rule() {
+/** Warm light behind the chick. */
+function Glow({ mascotSize }: { mascotSize: number }) {
+  const size = mascotSize * GLOW_RATIO;
   return (
     <View
-      className="my-3 border-t-2 border-dashed"
-      style={{ borderColor: 'rgba(59, 43, 46, 0.25)' }}
-    />
+      className="absolute"
+      style={{ top: (mascotSize - size) / 2, width: size, height: size }}
+      pointerEvents="none"
+    >
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id="saleGlow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#FFD9A0" stopOpacity={0.6} />
+            <Stop offset="0.5" stopColor="#FFC38A" stopOpacity={0.22} />
+            <Stop offset="1" stopColor="#FFC38A" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#saleGlow)" />
+      </Svg>
+    </View>
+  );
+}
+
+/** Drawn rather than a dashed border, which Android shows as a solid line on one side only. */
+function Rule() {
+  return (
+    <View className="my-3 h-0.5">
+      <Svg width="100%" height={2}>
+        <Line
+          x1="0"
+          y1="1"
+          x2="100%"
+          y2="1"
+          stroke={INK}
+          strokeOpacity={0.28}
+          strokeWidth={2}
+          strokeDasharray="7 5"
+        />
+      </Svg>
+    </View>
   );
 }
 

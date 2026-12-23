@@ -2831,7 +2831,6 @@ const pl = {
     lifetime_sale_label: 'Oferta na koniec roku',
     lifetime_sale_title: 'Pro, Twoje na całe życie',
     lifetime_sale_terms: 'Płacisz raz. Bez subskrypcji.',
-    lifetime_sale_work_time: '= {{time}} Twojej pracy, jeden raz',
     lifetime_sale_stamp: 'Płacisz raz',
     lifetime_sale_ends: 'Oferta kończy się {{date}}',
     lifetime_sale_cta: 'Kup Dożywotnio',

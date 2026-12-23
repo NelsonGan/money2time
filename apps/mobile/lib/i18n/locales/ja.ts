@@ -2807,7 +2807,6 @@ const ja = {
     lifetime_sale_label: '年末オファー',
     lifetime_sale_title: 'Proを一生あなたのものに',
     lifetime_sale_terms: '一度のお支払い。サブスクなし。',
-    lifetime_sale_work_time: '= あなたの労働 {{time}} 分、一度だけ',
     lifetime_sale_stamp: '買い切り',
     lifetime_sale_ends: '{{date}}まで',
     lifetime_sale_cta: '買い切りを購入',

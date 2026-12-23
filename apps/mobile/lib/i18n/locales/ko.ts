@@ -2790,7 +2790,6 @@ const ko = {
     lifetime_sale_label: '연말 특가',
     lifetime_sale_title: 'Pro, 평생 내 것으로',
     lifetime_sale_terms: '한 번만 결제. 구독 없음.',
-    lifetime_sale_work_time: '= 내 노동 {{time}}, 단 한 번',
     lifetime_sale_stamp: '한 번 결제',
     lifetime_sale_ends: '{{date}}까지',
     lifetime_sale_cta: '평생 이용권 구매',
