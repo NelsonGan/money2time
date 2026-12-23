@@ -275,6 +275,31 @@ describe('a card purchase the bank also notifies about', () => {
     ]);
   });
 
+  it('still pairs a card top-up with the account it arrived in', async () => {
+    notify('alert', 1, 'RM22.00 at TOUCH N GO');
+    await review('alert', 'Touch n Go');
+    tap('1', 0, { accountId: 'maybank', merchant: "Touch 'n Go" });
+    notify('arrived', 2, 'You received RM22.00');
+    history.get('arrived')!.accountId = 'tng';
+    const live = deps();
+    const result = await applyNotificationAiResults(
+      [{ id: 'arrived', decision: 'income', amount: 22, currency: 'MYR' }],
+      'both',
+      {
+        ...live,
+        getCurrent: () => ({
+          ...live.getCurrent(),
+          accounts: [...accounts, account({ id: 'tng', name: "Touch 'n Go eWallet" })],
+          saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
+        }),
+      },
+    );
+    expect(result).toMatchObject({ transfers: 1 });
+    expect([...transactions.values()]).toMatchObject([
+      { type: 'transfer', fromAccountId: 'maybank', toAccountId: 'tng' },
+    ]);
+  });
+
   it('logs once when the notification was logged in another ledger', async () => {
     notify('alert', 1);
     await review('alert');

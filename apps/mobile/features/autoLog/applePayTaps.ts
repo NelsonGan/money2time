@@ -70,12 +70,17 @@ function parseOf(entry: AutoLogPendingEntry, input: CreateTransactionInput): Pay
   };
 }
 
-/** Ids of the notifications a tap was already skipped for: each covers one tap. */
-export function matchedNotificationIds(captures: readonly PaymentAlertCapture[]): Set<string> {
-  return new Set(
-    captures.flatMap((capture) =>
+/**
+ * The notifications a tap was already skipped for, by id, with the shop the tap
+ * named: each covers one tap.
+ */
+export function matchedNotifications(
+  captures: readonly PaymentAlertCapture[],
+): Map<string, string | null> {
+  return new Map(
+    captures.flatMap((capture): [string, string | null][] =>
       capture.channel === 'apple_pay' && capture.status === 'duplicate' && capture.duplicateOf
-        ? [capture.duplicateOf]
+        ? [[capture.duplicateOf, capture.resolution?.parse.counterparty ?? null]]
         : [],
     ),
   );
@@ -83,7 +88,7 @@ export function matchedNotificationIds(captures: readonly PaymentAlertCapture[])
 
 /** Notifications logged as expenses, as their transactions now read. */
 function loggedNotificationPayments(captures: readonly PaymentAlertCapture[]) {
-  const matched = matchedNotificationIds(captures);
+  const matched = matchedNotifications(captures);
   return captures.flatMap((capture) => {
     if (capture.channel === 'apple_pay' || capture.status !== 'logged' || !capture.transactionId) {
       return [];

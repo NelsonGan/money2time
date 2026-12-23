@@ -1,5 +1,5 @@
 import type { CreateTransactionMeta } from '~/context/AppContext';
-import { cardTapPayments, matchedNotificationIds } from '~/features/autoLog/applePayTaps';
+import { cardTapPayments, matchedNotifications } from '~/features/autoLog/applePayTaps';
 import { isPayableAccount } from '~/features/autoLog/lib/binding';
 import { resolveAlertCategory } from '~/features/autoLog/lib/categorize';
 import {
@@ -9,6 +9,7 @@ import {
   findTransferCounterpart,
   NOTIFICATION_REPOST_WINDOW,
   type NotificationLogRef,
+  sameShop,
   type TransferSideRef,
   transferSourceOf,
 } from '~/features/autoLog/lib/dedupe';
@@ -328,7 +329,7 @@ function loggedNotificationsNear(
   if (Number.isNaN(at)) return { twins, transferTwins, sides };
   const since = new Date(at - NOTIFICATION_REPOST_WINDOW).toISOString();
   const captures = paymentAlertCapturesRepository.listSince(since);
-  const cardPayments = matchedNotificationIds(captures);
+  const cardShops = matchedNotifications(captures);
   for (const capture of captures) {
     if (capture.status !== 'logged' || !capture.transactionId) continue;
     // listSince has no upper bound: skip later captures before reading their transactions.
@@ -386,8 +387,6 @@ function loggedNotificationsNear(
       accountId: saved.accountId,
       note: saved.note,
     });
-    // A card tap reported it too: a purchase, never money moved between accounts.
-    if (cardPayments.has(capture.id)) continue;
     sides.push({
       captureId: capture.id,
       sourceKey: transferSourceOf(capture),
@@ -397,6 +396,7 @@ function loggedNotificationsNear(
       currency: saved.currency,
       accountId: saved.accountId,
       transactionId: capture.transactionId,
+      cardShop: cardShops.get(capture.id),
     });
   }
   return { twins, transferTwins, sides };
@@ -803,6 +803,10 @@ export function applyNotificationAiResults(
               ].filter(
                 (candidate) =>
                   holdsMoney(candidate.accountId) &&
+                  // Paid by card: a purchase, unless the shop is the account the
+                  // money arrived in (an e-wallet topped up with a tap).
+                  (candidate.cardShop === undefined ||
+                    sameShop(candidate.cardShop, account.name)) &&
                   (!candidate.transactionId || !!live.saveTransactionEdit),
               ),
             )

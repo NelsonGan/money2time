@@ -166,7 +166,7 @@ function brandOf(merchant: string | null): string {
   return second ? `${first} ${second}` : /^[a-z0-9]?$/.test(first) ? '' : first;
 }
 
-function sameShop(a: string | null, b: string | null): boolean {
+export function sameShop(a: string | null, b: string | null): boolean {
   const left = normalizedName(a);
   const right = normalizedName(b);
   if (!left || !right) return false;
@@ -252,6 +252,8 @@ export interface TransferSideRef {
   accountId: string;
   /** The transaction it was logged as; null while it waits in To review. */
   transactionId: string | null;
+  /** The shop of the card tap that reported it too; absent when none did. */
+  cardShop?: string | null;
 }
 
 /**
