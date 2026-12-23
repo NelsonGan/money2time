@@ -317,6 +317,46 @@ describe('a check the server never answered', () => {
     expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
   });
 
+  it('counts a check that failed as the user left, and reports the one on return', async () => {
+    mockInstance.checkForUpdate.mockImplementation(failCheck('fetch failed: cancelled'));
+    const ota = load();
+    ota.startOtaUpdates();
+    const check = ota.checkForOtaUpdate();
+    setAppState('background');
+    await check;
+    expect(mockReportError).not.toHaveBeenCalled();
+    setAppState('active');
+    await jest.advanceTimersByTimeAsync(60_000);
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(2);
+    expect(mockReportError).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the download its own single retry', async () => {
+    const download = jest.fn().mockRejectedValue(interrupted);
+    mockInstance.checkForUpdate
+      .mockImplementationOnce(failCheck('Request timed out'))
+      .mockResolvedValue({ id: 'b2', updateBundle: download });
+    const ota = load();
+    ota.startOtaUpdates();
+    await ota.checkForOtaUpdate();
+    await jest.advanceTimersByTimeAsync(30_000);
+    expect(download).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(30_000);
+    expect(download).toHaveBeenCalledTimes(2);
+    await jest.advanceTimersByTimeAsync(120_000);
+    expect(mockInstance.checkForUpdate).toHaveBeenCalledTimes(3);
+  });
+
+  it('retries once when the request for the download links goes unanswered', async () => {
+    const download = jest.fn().mockRejectedValue(new Error('Request timed out'));
+    mockInstance.checkForUpdate.mockResolvedValue({ id: 'b2', updateBundle: download });
+    const ota = load();
+    ota.startOtaUpdates();
+    await ota.checkForOtaUpdate();
+    await jest.advanceTimersByTimeAsync(120_000);
+    expect(download).toHaveBeenCalledTimes(2);
+  });
+
   it('reports an HTTP error at once, without an early retry', async () => {
     mockInstance.checkForUpdate.mockImplementationOnce(failCheck('Request failed with HTTP 504'));
     const ota = load();
