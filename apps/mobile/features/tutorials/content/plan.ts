@@ -181,12 +181,12 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'instalment-plans-5',
         title: 'Track every plan',
-        body: `Settings, then Instalments shows what is due this month and what is left to pay. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
+        body: `Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
       },
       {
         image: 'instalment-plans-6',
         title: 'Pay early when you can',
-        body: 'Open a plan to see the schedule. Pay now logs the next payment today, and Pay off clears whatever is left in one go.',
+        body: 'Pay now logs the next payment today and stamps the card. Tap an open card to see its schedule, or to Pay off whatever is left in one go.',
       },
     ],
   },

@@ -2172,8 +2172,6 @@ const tr = {
     pill_a11y: 'Taksit {{label}}',
     new_plan: 'Yeni taksit planı',
     due_this_month: 'Bu ay ödenecek',
-    left_to_pay: 'Kalan borç',
-    section_active: 'Ödeniyor',
     section_finished: 'Biten',
     empty_title: 'Henüz taksit planı yok',
     empty_message:
@@ -2185,6 +2183,7 @@ const tr = {
     status_skipped: 'Atlandı',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Sonraki taksit',
+    last_payment: 'Son ödeme',
     pay_early_title: '{{amount}} şimdi ödensin mi?',
     pay_early_message: 'Bu taksit bugün eklenir ve plan bir sonrakine geçer.',
     pay_now: 'Şimdi öde',

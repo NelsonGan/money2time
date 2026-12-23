@@ -2170,8 +2170,6 @@ const pt = {
     pill_a11y: 'Parcela {{label}}',
     new_plan: 'Novo parcelamento',
     due_this_month: 'Vence este mês',
-    left_to_pay: 'Falta pagar',
-    section_active: 'Em andamento',
     section_finished: 'Concluídos',
     empty_title: 'Nenhum parcelamento ainda',
     empty_message:
@@ -2183,6 +2181,7 @@ const pt = {
     status_skipped: 'Pulada',
     paid_of: '{{paid}}/{{count}}',
     next_payment: 'Próxima parcela',
+    last_payment: 'Último pagamento',
     pay_early_title: 'Pagar {{amount}} agora?',
     pay_early_message: 'Esta parcela é lançada hoje e o parcelamento passa para a próxima.',
     pay_now: 'Pagar agora',
