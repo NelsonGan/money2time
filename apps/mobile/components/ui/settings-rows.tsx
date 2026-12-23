@@ -463,18 +463,15 @@ export function SettingsCheckRow({
   );
 }
 
-/** A row that opens the select sheet; `infoTooltip` sits beside the sheet's title. */
+/** A row that opens the select sheet. */
 export function SettingsSelectRow({
   icon,
   label,
-  valueText,
   ...select
-}: Pick<SettingsRowProps, 'icon' | 'label'> & {
-  /** Shorter than the chosen option's label, for the row. */
-  valueText?: string;
-} & Pick<
+}: Pick<SettingsRowProps, 'icon' | 'label'> &
+  Pick<
     React.ComponentProps<typeof SelectField>,
-    'value' | 'options' | 'onChange' | 'optionsLayout' | 'infoTooltip'
+    'value' | 'options' | 'onChange' | 'optionsLayout'
   >) {
   return (
     <SelectField
@@ -482,7 +479,7 @@ export function SettingsSelectRow({
       sheetTitle={label}
       listItemAlignment="center"
       renderTrigger={(open, selectedLabel) => (
-        <SettingsRow icon={icon} label={label} value={valueText ?? selectedLabel} onPress={open} />
+        <SettingsRow icon={icon} label={label} value={selectedLabel} onPress={open} />
       )}
     />
   );

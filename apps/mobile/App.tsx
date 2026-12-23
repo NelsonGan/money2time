@@ -156,6 +156,7 @@ import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewP
 import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
 import { BiometricLockGate } from '~/features/settings/components/BiometricLockGate';
 import { CloudBackupPromptModal } from '~/features/settings/components/CloudBackupPromptModal';
+import { LanguageSheetHost } from '~/features/settings/components/LanguageSheetHost';
 import { LifetimeSaleHost } from '~/features/settings/components/LifetimeSaleHost';
 import { PaywallRepromptHost } from '~/features/settings/components/PaywallRepromptHost';
 import {
@@ -302,6 +303,7 @@ import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
 import { readNotificationScanHistory } from '~/services/notificationScanHistory';
 import { startOtaUpdates } from '~/services/otaUpdates';
+import { isAnyOverlayOpen } from '~/services/overlayPresence';
 import { requestPaymentAlertDrain } from '~/services/paymentAlertsBridge';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenPaywallRequest } from '~/services/paywallNavigation';
@@ -3509,6 +3511,13 @@ function AppContent() {
     syncRootActiveScreen();
   }, [navigationLocaleKey, syncRootActiveScreen]);
 
+  // A new language starts the navigator over. The language is picked in Settings ›
+  // Display, so that is where the app comes back to.
+  const handleLanguageRebuilt = useCallback(() => {
+    requestOpenTab('settings');
+    requestOpenSettingsScreen('DisplaySettings');
+  }, []);
+
   const visibleScreen = introPaywallPending
     ? 'onboarding_paywall'
     : settings.onboardingCompleted
@@ -3629,14 +3638,14 @@ function AppContent() {
   // a tab swap (not a native push/pop), so presenting a modal here can't race a
   // navigation transition the way the old post-transaction trigger did.
   const maybeShowCloudBackupPrompt = useCallback(async () => {
-    const guards = cloudBackupGuardsRef.current;
-    if (
-      guards.blocked ||
+    const isScreenTaken = () =>
+      cloudBackupGuardsRef.current.blocked ||
       cloudBackupShowingRef.current ||
-      isAnyPromptVisible('cloudBackupPrompt')
-    ) {
-      return;
-    }
+      isAnyPromptVisible('cloudBackupPrompt') ||
+      // The language sheet is still open when a new language brings the app
+      // back to Settings.
+      isAnyOverlayOpen();
+    if (isScreenTaken()) return;
     const state = await getCloudBackupPromptState();
     const verdict = checkCloudBackupEligibility({
       state,
@@ -3647,13 +3656,7 @@ function AppContent() {
     if (!verdict.eligible) return;
     // Re-check after the async hop, then claim + present without awaiting in
     // between so nothing else can stack a second modal in the gap.
-    if (
-      cloudBackupShowingRef.current ||
-      cloudBackupGuardsRef.current.blocked ||
-      isAnyPromptVisible('cloudBackupPrompt')
-    ) {
-      return;
-    }
+    if (isScreenTaken()) return;
     cloudBackupShowingRef.current = true;
     markPromptVisible('cloudBackupPrompt');
     setCloudBackupPromptVisible(true);
@@ -4045,6 +4048,7 @@ function AppContent() {
           requestOpenSettingsScreen('Notifications');
         }}
       />
+      <LanguageSheetHost appReady={navigationReady} onRebuilt={handleLanguageRebuilt} />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}
         onEnable={handleEnableCloudBackup}

@@ -1,24 +1,6 @@
-import {
-  ChevronRight,
-  GripVertical,
-  Landmark,
-  Plus,
-  RefreshCw,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react-native';
+import { ChevronRight, GripVertical, Landmark, Plus, RefreshCw, Trash2 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
@@ -41,6 +23,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { myGroupsCurrencies } from '~/features/albums/services/albumGroupStore';
+import { MainCurrencySheet } from '~/features/settings/components/MainCurrencySheet';
 import { useSharedLedger } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
@@ -69,7 +52,6 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
     restoreAutomaticExchangeRate,
     activeLedger,
     rateTable,
-    changeMainCurrency,
     fxCurrencies,
     addFxCurrency,
     removeFxCurrency,
@@ -92,12 +74,9 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   const [addPickerVisible, setAddPickerVisible] = useState(false);
   const [editCode, setEditCode] = useState<string | null>(null);
   const shared = useSharedLedger(activeLedger.id) !== null;
-  const [pending, setPending] = useState<{
-    ledgerId: string;
-    from: string;
-    to: string;
-    initialRate?: number;
-  } | null>(null);
+  // A shared ledger's currency is not one person's to change. Closed for good, or the
+  // sheet would come up by itself once a ledger that is not shared is open.
+  if (shared && mainPickerVisible) setMainPickerVisible(false);
 
   // `listExchangeRates` reads the table; bumping `rateVersion` after a write re-reads it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,19 +131,6 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
     if (result.ok) void triggerHaptic('success');
     else void triggerHaptic('warning');
   }, [refreshExchangeRates]);
-
-  const handlePickMainCurrency = useCallback(
-    (code: string) => {
-      if (code === reporting) return;
-      setPending({
-        ledgerId: activeLedger.id,
-        from: reporting,
-        to: code,
-        initialRate: rateTable.rates[code],
-      });
-    },
-    [reporting, activeLedger.id, rateTable],
-  );
 
   // Free tier may hold a single sub-currency; adding more requires Pro. Account
   // currencies and the currencies the user's groups use (added for them, see
@@ -376,13 +342,7 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
         </ShownSettingScope>
       </Animated.ScrollView>
 
-      <CurrencyPickerSheet
-        visible={mainPickerVisible}
-        onClose={() => setMainPickerVisible(false)}
-        onSelect={handlePickMainCurrency}
-        selectedCode={reporting}
-        title={I18n.t('exchange_rates.main_currency')}
-      />
+      <MainCurrencySheet visible={mainPickerVisible} onClose={() => setMainPickerVisible(false)} />
       <CurrencyPickerSheet
         visible={addPickerVisible}
         onClose={() => setAddPickerVisible(false)}
@@ -404,33 +364,6 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
         onUseAutomatic={handleUseAutomatic}
         onRemove={handleRemoveCurrency}
       />
-      {pending && pending.ledgerId === activeLedger.id && pending.from === reporting && !shared ? (
-        <MainCurrencyModal
-          code={pending.to}
-          reporting={reporting}
-          initialRate={pending.initialRate}
-          onClose={() => setPending(null)}
-          onConfirm={(rate) => {
-            try {
-              changeMainCurrency({
-                ledgerId: pending.ledgerId,
-                from: pending.from,
-                to: pending.to,
-                rate,
-              });
-              setPending(null);
-              void triggerHaptic('success');
-            } catch (error) {
-              Alert.alert(
-                I18n.t('errors.generic_operation_failed'),
-                error instanceof Error && /^[A-Z]{3}$/.test(error.message)
-                  ? I18n.t('exchange_rates.add_currency') + ' · ' + error.message
-                  : undefined,
-              );
-            }
-          }}
-        />
-      ) : null}
     </SettingsPageLayout>
   );
 }
@@ -443,117 +376,6 @@ function ManualBadge() {
         {I18n.t('exchange_rates.manual_badge')}
       </Text>
     </View>
-  );
-}
-
-function MainCurrencyModal({
-  code,
-  reporting,
-  initialRate,
-  onClose,
-  onConfirm,
-}: {
-  code: string;
-  reporting: string;
-  initialRate?: number;
-  onClose: () => void;
-  onConfirm: (rate: number) => void;
-}) {
-  const themeColors = useThemeColors();
-  const [text, setText] = useState('');
-  const rate = initialRate ?? parseEditableFxValue(text);
-  const canConvert = rate !== null && Number.isFinite(rate) && rate >= 1e-12 && rate <= 1e12;
-
-  return (
-    <ThemeModal visible transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <Pressable
-          className="flex-1 items-center justify-center bg-black/40 px-6 py-12"
-          onPress={onClose}
-        >
-          <Pressable
-            className="w-full max-w-[360px] rounded-[28px] border border-border/30 bg-card overflow-hidden"
-            onPress={(e) => e.stopPropagation()}
-          >
-            <ScrollView
-              bounces={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ padding: 20 }}
-            >
-              <Text variant="heading">{I18n.t('exchange_rates.change_title')}</Text>
-              <View
-                className="mt-4 rounded-2xl p-3"
-                style={{ backgroundColor: themeColors.primarySoft }}
-              >
-                {initialRate ? (
-                  <Text variant="headingSm" tone="primary" className="text-center">
-                    1 {reporting} = {formatFxRate(initialRate)} {code}
-                  </Text>
-                ) : (
-                  <View className="flex-row items-center gap-2">
-                    <Text variant="bodyStrong">1 {reporting} =</Text>
-                    <TextInput
-                      value={text}
-                      onChangeText={setText}
-                      keyboardType="decimal-pad"
-                      accessibilityLabel={I18n.t('exchange_rates.edit_rate_title')}
-                      placeholder="0"
-                      placeholderTextColor={themeColors.textMuted}
-                      style={{
-                        flex: 1,
-                        color: themeColors.text,
-                        borderColor: themeColors.border,
-                        backgroundColor: themeColors.card,
-                        borderWidth: 1,
-                        borderRadius: 12,
-                        paddingHorizontal: 12,
-                        paddingVertical: 10,
-                        fontSize: 16,
-                      }}
-                    />
-                    <Text variant="bodyStrong">{code}</Text>
-                  </View>
-                )}
-              </View>
-              <View className="mt-4 flex-row items-start gap-2">
-                <TriangleAlert size={22} color={themeColors.coral} />
-                <Text variant="bodyStrong" className="flex-1">
-                  {I18n.t('exchange_rates.change_warning')}
-                </Text>
-              </View>
-              <Text variant="body" tone="muted" className="mt-3">
-                {I18n.t('exchange_rates.change_message')}
-              </Text>
-              <View className="mt-5 flex-row items-center justify-end gap-2.5">
-                <Pressable
-                  onPress={onClose}
-                  className="min-h-[44px] flex-1 items-center justify-center rounded-pill bg-secondary/60 px-2 py-2.5"
-                  accessibilityRole="button"
-                >
-                  <Text variant="bodyStrong" className="text-center">
-                    {I18n.t('common.cancel')}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => canConvert && onConfirm(rate)}
-                  disabled={!canConvert}
-                  style={{ backgroundColor: themeColors.primary, opacity: canConvert ? 1 : 0.4 }}
-                  className="min-h-[44px] flex-[1.6] items-center justify-center rounded-pill px-2 py-2.5"
-                  accessibilityRole="button"
-                >
-                  <Text variant="bodyStrong" tone="inverse" className="text-center">
-                    {I18n.t('accounts.currency_change_action')}
-                  </Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </Pressable>
-        </Pressable>
-      </KeyboardAvoidingView>
-    </ThemeModal>
   );
 }
 

@@ -1,13 +1,21 @@
-import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { type LayoutChangeEvent, View, type ViewInstance } from 'react-native';
 
-import { SelectField } from '~/components/ui';
+import { placeForCurrency, placeForLocale } from '~/components/postcard/places';
+import { Postcard } from '~/components/postcard/Postcard';
+import { MorphMenu, type MorphMenuOption, MorphMenuPill } from '~/components/ui/morph-menu';
+import { ThemeColorSwatches } from '~/components/ui/theme-color-swatches';
+import { TurningText } from '~/components/ui/turning-text';
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
-import { getThemeColorSwatch, THEME_COLOR_OPTIONS } from '~/constants/designSystem';
-import { useResolvedTheme } from '~/context/ThemeContext';
 import { OnboardingStepLayout } from '~/features/onboarding/components/OnboardingStepLayout';
 import { ONBOARDING_CARD } from '~/features/onboarding/constants/styles';
-import { getLocaleLabel, I18n, orderedLocales, SUPPORTED_LOCALES } from '~/lib/i18n';
+import {
+  getDeviceRegionCode,
+  getLocaleLabel,
+  I18n,
+  orderedLocales,
+  SUPPORTED_LOCALES,
+} from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { ThemeColor } from '~/types';
 
@@ -23,6 +31,31 @@ interface OnboardingPreferencesStepProps {
   onContinue: () => void;
 }
 
+type Choice = 'language' | 'currency';
+
+const CURRENCY_BY_CODE = new Map(MAJOR_CURRENCIES.map((item) => [item.code, item]));
+
+/** One line of the card: what it is, and what it is set to. */
+function ChoiceRow({
+  label,
+  delay,
+  children,
+}: React.PropsWithChildren<{ label: string; delay: number }>) {
+  return (
+    <View className="min-h-[58px] flex-row items-center justify-between gap-3 border-t border-border/40 py-2.5">
+      <TurningText variant="body" delay={delay} containerStyle={{ flexShrink: 1 }}>
+        {label}
+      </TurningText>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Language, currency and color, under a postcard from the place they belong to.
+ * Picking one changes the page in front of the user: every word turns over into
+ * the new language, and the place on the card gives way to the next.
+ */
 export function OnboardingPreferencesStep({
   locale,
   currencyCode,
@@ -34,91 +67,135 @@ export function OnboardingPreferencesStep({
   onBack,
   onContinue,
 }: OnboardingPreferencesStepProps) {
-  const resolvedTheme = useResolvedTheme();
-  const languageOptions = useMemo(
-    () =>
-      orderedLocales(locale).map((item) => ({
-        value: item,
-        label: `${getLocaleLabel(item)} (${item})`,
-      })),
-    [locale],
-  );
-  const currencyOptions = useMemo(
-    () =>
-      MAJOR_CURRENCIES.map((item) => ({
-        value: item.code,
-        label: `${item.code} (${item.symbol}) · ${item.name}`,
-      })),
-    [],
-  );
-  const currencyByCode = useMemo(
-    () => new Map(MAJOR_CURRENCIES.map((item) => [item.code, item])),
-    [],
-  );
-  const currencyBySymbol = useMemo(() => {
-    const bySymbol = new Map<string, (typeof MAJOR_CURRENCIES)[number]>();
-    MAJOR_CURRENCIES.forEach((item) => {
-      if (bySymbol.has(item.symbol)) return;
-      bySymbol.set(item.symbol, item);
-    });
-    return bySymbol;
-  }, []);
-  const themeColorOptions = useMemo(
-    () =>
-      THEME_COLOR_OPTIONS.map((value) => ({
-        value,
-        label: I18n.t(`settings.theme_color_${value}`),
-        icon: (
-          <View
-            className="h-3.5 w-3.5 rounded-full"
-            style={{ backgroundColor: getThemeColorSwatch(value, resolvedTheme) }}
-          />
-        ),
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the labels come from I18n, which follows `locale`
-    [locale, resolvedTheme],
-  );
   const selectedLocale = SUPPORTED_LOCALES.includes(locale) ? locale : 'en';
-  const currentCurrencyCode = currencyByCode.has(currencyCode)
-    ? currencyCode
-    : (currencyBySymbol.get(currencySymbol)?.code ?? 'USD');
+  const currency =
+    CURRENCY_BY_CODE.get(currencyCode) ??
+    MAJOR_CURRENCIES.find(({ symbol }) => symbol === currencySymbol) ??
+    MAJOR_CURRENCIES[0]!;
+  const region = getDeviceRegionCode();
+  // The card opens on the currency's country, which follows the phone's region:
+  // home. After that it goes where the last choice belongs.
+  const [last, setLast] = useState<Choice>('currency');
+  const place =
+    last === 'language'
+      ? placeForLocale(selectedLocale, region)
+      : placeForCurrency(currency.code, selectedLocale, region);
+
+  const rootRef = useRef<ViewInstance>(null);
+  const pillRefs = { language: useRef<ViewInstance>(null), currency: useRef<ViewInstance>(null) };
+  const [frame, setFrame] = useState({ width: 0, height: 0 });
+  // The options are the ones it opened with: the choice moves to the top of the list
+  // only the next time.
+  const [menu, setMenu] = useState<{
+    choice: Choice;
+    options: MorphMenuOption[];
+    from: { x: number; y: number; width: number; height: number };
+  } | null>(null);
+
+  const optionsFor = (choice: Choice): MorphMenuOption[] =>
+    choice === 'language'
+      ? orderedLocales(selectedLocale).map((item) => ({ value: item, label: getLocaleLabel(item) }))
+      : [currency, ...MAJOR_CURRENCIES.filter(({ code }) => code !== currency.code)].map(
+          ({ code, symbol, name }) => ({ value: code, label: code, detail: name, mark: symbol }),
+        );
+
+  const openMenu = (choice: Choice) => {
+    const root = rootRef.current;
+    const pill = pillRefs[choice].current;
+    if (!root || !pill || menu) return;
+    void triggerHaptic('selection');
+    pill.measureLayout(root, (x, y, width, height) =>
+      setMenu({ choice, options: optionsFor(choice), from: { x, y, width, height } }),
+    );
+  };
+  const handleMenuClosed = useCallback(() => setMenu(null), []);
+
+  const handleSelect = (value: string) => {
+    if (!menu) return;
+    setLast(menu.choice);
+    if (menu.choice === 'language') {
+      onLocaleChange(value);
+      return;
+    }
+    const found = CURRENCY_BY_CODE.get(value);
+    if (found) onCurrencyChange({ code: found.code, symbol: found.symbol });
+  };
+
+  const languageLabel = I18n.t('onboarding.preferences.language_label');
+  const currencyLabel = I18n.t('onboarding.preferences.currency_label');
 
   return (
-    <OnboardingStepLayout
-      title={I18n.t('onboarding.preferences.title')}
-      subtitle={I18n.t('onboarding.preferences.subtitle')}
-      mascot="presenting"
-      onBack={onBack}
-      primaryLabel={I18n.t('common.continue')}
-      onPrimary={() => {
-        void triggerHaptic('medium');
-        onContinue();
+    <View
+      ref={rootRef}
+      className="flex-1"
+      collapsable={false}
+      onLayout={(event: LayoutChangeEvent) => {
+        const { width, height } = event.nativeEvent.layout;
+        setFrame({ width, height });
       }}
     >
-      <View className={`gap-4 px-4 py-5 ${ONBOARDING_CARD}`}>
-        <SelectField
-          label={I18n.t('onboarding.preferences.language_label')}
-          value={selectedLocale}
-          options={languageOptions}
-          onChange={(value) => onLocaleChange(value)}
-        />
-        <SelectField
-          label={I18n.t('onboarding.preferences.currency_label')}
-          value={currentCurrencyCode}
-          options={currencyOptions}
-          onChange={(value) => {
-            const found = currencyByCode.get(value);
-            if (found) onCurrencyChange({ code: found.code, symbol: found.symbol });
+      {/* A screen reader stays in the menu while it is open. */}
+      <View
+        className="flex-1"
+        accessibilityElementsHidden={menu !== null}
+        importantForAccessibility={menu ? 'no-hide-descendants' : 'auto'}
+      >
+        <OnboardingStepLayout
+          title={I18n.t('onboarding.preferences.title')}
+          subtitle={I18n.t('onboarding.preferences.subtitle')}
+          onBack={onBack}
+          primaryLabel={I18n.t('common.continue')}
+          turning
+          onPrimary={() => {
+            void triggerHaptic('medium');
+            onContinue();
           }}
-        />
-        <SelectField
-          label={I18n.t('settings.theme_color')}
-          value={themeColor}
-          options={themeColorOptions}
-          optionsLayout="list"
-          onChange={(value) => onThemeColorChange(value as ThemeColor)}
-        />
+        >
+          <View className={`overflow-hidden ${ONBOARDING_CARD}`}>
+            <Postcard
+              place={place}
+              locale={selectedLocale}
+              currencyCode={currency.code}
+              currencySymbol={currency.symbol}
+            />
+            <View className="px-4">
+              <ChoiceRow label={languageLabel} delay={60}>
+                <MorphMenuPill
+                  ref={pillRefs.language}
+                  name={languageLabel}
+                  label={getLocaleLabel(selectedLocale)}
+                  onPress={() => openMenu('language')}
+                />
+              </ChoiceRow>
+              <ChoiceRow label={currencyLabel} delay={110}>
+                <MorphMenuPill
+                  ref={pillRefs.currency}
+                  name={currencyLabel}
+                  label={currency.code}
+                  mark={currency.symbol}
+                  onPress={() => openMenu('currency')}
+                />
+              </ChoiceRow>
+              <ChoiceRow label={I18n.t('settings.theme_color')} delay={160}>
+                <ThemeColorSwatches value={themeColor} onChange={onThemeColorChange} />
+              </ChoiceRow>
+            </View>
+          </View>
+        </OnboardingStepLayout>
       </View>
-    </OnboardingStepLayout>
+      {menu ? (
+        <MorphMenu
+          key={menu.choice}
+          from={menu.from}
+          frame={frame}
+          title={menu.choice === 'language' ? languageLabel : currencyLabel}
+          options={menu.options}
+          value={menu.choice === 'language' ? selectedLocale : currency.code}
+          width={menu.choice === 'language' ? 236 : 292}
+          onSelect={handleSelect}
+          onClosed={handleMenuClosed}
+        />
+      ) : null}
+    </View>
   );
 }
