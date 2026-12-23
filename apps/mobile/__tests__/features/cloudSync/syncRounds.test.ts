@@ -283,6 +283,97 @@ it("keeps another phone's settings edit when only a device-local setting changed
   );
 });
 
+describe('the settings row migration 118 queues', () => {
+  /** Another phone saved the settings, which this one has not pulled. */
+  const savedElsewhere = (change: Record<string, unknown>, without?: string) => {
+    const { rev: _rev, ...settings } = cloudRow('primary')!;
+    if (without) delete settings[without];
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'primary'")
+      .run(JSON.stringify({ ...settings, ...change, updated_at: '2026-11-07T21:00:00Z' }));
+    remoteChanged = true;
+  };
+  /** What the migration runs, on a phone that has just updated. */
+  const migrate = () =>
+    app.exec(`
+      DELETE FROM sync_state WHERE key = 'settings_118_sent';
+      UPDATE settings SET show_investments_in_accounts = 1;
+      UPDATE settings SET show_investments_in_accounts = 0;
+    `);
+  const local = () =>
+    app
+      .prepare(
+        'SELECT currency_code, include_investments_in_totals AS counted, show_investments_in_accounts AS shown FROM settings',
+      )
+      .get();
+
+  beforeEach(() => engine.uploadAllReplacingCloud());
+
+  it('does not undo settings saved on a phone that updated first', async () => {
+    savedElsewhere({
+      currency_code: 'SGD',
+      include_investments_in_totals: 1,
+      show_investments_in_accounts: 0,
+    });
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({
+      currency_code: 'SGD',
+      include_investments_in_totals: 1,
+    });
+    expect(local()).toEqual({ currency_code: 'SGD', counted: 1, shown: 0 });
+  });
+
+  it('goes up after what a phone still to update saved', async () => {
+    savedElsewhere(
+      { currency_code: 'SGD', show_investments_in_accounts: 1 },
+      'include_investments_in_totals',
+    );
+    migrate();
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({
+      currency_code: 'SGD',
+      include_investments_in_totals: 0,
+      show_investments_in_accounts: 0,
+    });
+    expect(local()).toEqual({ currency_code: 'SGD', counted: 0, shown: 0 });
+  });
+
+  it('still sends an edit made here after the update', async () => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    migrate();
+    app.exec("UPDATE settings SET currency_code = 'THB', updated_at = '2026-11-08T09:00:00Z'");
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'THB' });
+    expect(local()).toMatchObject({ currency_code: 'THB' });
+  });
+
+  it('sends the new setting when no other phone saved anything', async () => {
+    const { rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = ? WHERE row_id = 'primary'")
+      .run(JSON.stringify(old), String(rev));
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
+  });
+});
+
+it('sends whether investments count after taking a cloud copy from before that setting', async () => {
+  await engine.uploadAllReplacingCloud();
+  const { rev: _rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;
+  cloud
+    .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-old' WHERE row_id = 'primary'")
+    .run(JSON.stringify({ ...old, theme_color: 'ocean' }));
+  await engine.replaceLocalWithCloud();
+  await engine.syncNow();
+  expect(cloudRow('primary')).toMatchObject({
+    theme_color: 'ocean',
+    include_investments_in_totals: 0,
+  });
+});
+
 it('pushes a change already in the replica that an earlier push did not carry', async () => {
   addTransaction('lunch', 12);
   pushError = new Error('offline');

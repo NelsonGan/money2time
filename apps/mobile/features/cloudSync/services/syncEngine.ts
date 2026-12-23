@@ -124,6 +124,8 @@ const LEDGER_ROUTES_STATE_KEY = 'ledger_routed_tables';
 const LEDGER_ROUTED_TABLES: readonly SyncTable[] = SYNC_TABLES.filter(isLedgerScoped);
 /** This phone's data replaces the cloud copy on the next personal sync. */
 const REPLACE_STATE_KEY = 'replace_cloud';
+/** Set once the settings row migration 118 queued has been dealt with (`flushOutbox`). */
+const MIGRATED_SETTINGS_KEY = 'settings_118_sent';
 /** A replica WAL past this is checkpointed after a sync. */
 const CHECKPOINT_WAL_BYTES = 4 * 1024 * 1024;
 /** Images that failed to download are tried again at most this often. */
@@ -662,6 +664,27 @@ export function enableCapture(): void {
     create();
     setState('capture_version', signature);
   });
+}
+
+/**
+ * Whether the settings row waits only because migration 118 queued it, which
+ * stamps no `updated_at`, while the cloud's holds what this phone has not: a
+ * change it never pulled, or the settings that came with the update. Sent, it
+ * would undo every setting changed there since, the main currency too. Asked
+ * once, on the first flush after the update.
+ */
+function untouchedSettings(
+  table: string,
+  seenRev: string | undefined,
+  stored: StoredRow,
+  local: Row,
+): boolean {
+  if (table !== 'settings' || !seenRev || getState(MIGRATED_SETTINGS_KEY) === '1') return false;
+  const cloud = JSON.parse(stored.data) as Row;
+  return (
+    (stored.rev !== seenRev || 'include_investments_in_totals' in cloud) &&
+    String(cloud.updated_at ?? '') >= String(local.updated_at ?? '')
+  );
 }
 
 export function disableCapture(): void {
@@ -1321,6 +1344,11 @@ export class SyncEngine {
             }
             if (written) collectAssetRefs(table, row, assets);
             recordRev(table, stored.row_id, stored.rev, PERSONAL_CHANNEL);
+            // From an app before migration 118: the assistant counts investments
+            // until the row says what this phone goes by.
+            if (table === 'settings' && !('include_investments_in_totals' in row)) {
+              db.runSync(ENQUEUE_ROW_SQL, [table, stored.row_id]);
+            }
           }
         }
         ensureDefaultLedger();
@@ -1670,7 +1698,8 @@ export class SyncEngine {
           if (
             !restoring &&
             before &&
-            (deletedElsewhere(seen ?? null, before, local) ||
+            (untouchedSettings(table, seen, before, local) ||
+              deletedElsewhere(seen ?? null, before, local) ||
               (!seen && generatedElsewhere(JSON.parse(before.data) as Row, local)))
           ) {
             adopted.push({ table, id, data: before.data });
@@ -1739,12 +1768,18 @@ export class SyncEngine {
             if (row && writeRowSafely(table, row, !this.isPersonal) === true) adoptedRows += 1;
             // Not written: forget the revision, so the next pull applies it.
             else recordRev(table, id, null, this.channel);
+            // From a phone still to update: what the migration did here goes up after it.
+            if (table === 'settings' && row && !('include_investments_in_totals' in row)) {
+              db.runSync('UPDATE settings SET show_investments_in_accounts = 0');
+              db.runSync(ENQUEUE_ROW_SQL, [table, id]);
+            }
           }
         } finally {
           setState('applying', '0');
         }
       });
     }
+    if (this.isPersonal) setState(MIGRATED_SETTINGS_KEY, '1');
     return { pushed: changedRows, adopted: adoptedRows };
   }
 
