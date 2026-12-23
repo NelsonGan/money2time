@@ -15,6 +15,7 @@ export { CategoryIconPickerSheet } from './CategoryIconPickerSheet';
 export { buildCategoryPickerOptions, CategoryPickerSheet } from './CategoryPickerSheet';
 export { ClayIcon, type ClayIconName } from './ClayIcon';
 export { CurrencyPickerSheet } from './CurrencyPickerSheet';
+export { FaqList } from './faq-list';
 export { FatButton } from './fat-button';
 export {
   type FieldError,

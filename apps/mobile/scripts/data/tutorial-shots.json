@@ -346,6 +346,146 @@
       }
     ]
   },
+  "restore-purchase-iphone-1": {
+    "source": "RAW/ios-settings.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.4233,
+        "w": 0.9005,
+        "h": 0.0549,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "restore-purchase-iphone-2": {
+    "source": "RAW/ios-paywall.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.1965,
+        "y": 0.7071,
+        "w": 0.2844,
+        "h": 0.0244,
+        "radius": 0.03,
+        "pad": 0.012
+      }
+    ]
+  },
+  "restore-purchase-android-1": {
+    "source": "RAW/and-settings.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0491,
+        "y": 0.4064,
+        "w": 0.9028,
+        "h": 0.052,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "restore-purchase-android-2": {
+    "source": "RAW/and-paywall.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.2278,
+        "y": 0.7698,
+        "w": 0.2778,
+        "h": 0.0231,
+        "radius": 0.03,
+        "pad": 0.012
+      }
+    ]
+  },
+  "move-pro-1": {
+    "source": "RAW/ios-settings-pro-out.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.2703,
+        "y": 0.2189,
+        "w": 0.3458,
+        "h": 0.0252,
+        "radius": 0.03,
+        "pad": 0.01
+      }
+    ]
+  },
+  "move-pro-2": {
+    "source": "RAW/ios-signin.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.5416,
+        "w": 0.9005,
+        "h": 0.1354,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-3": {
+    "source": "RAW/ios-syncoff.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.4908,
+        "w": 0.9005,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-4": {
+    "source": "RAW/and-signin.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0491,
+        "y": 0.4348,
+        "w": 0.9028,
+        "h": 0.1283,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-5": {
+    "source": "RAW/ios-choice.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.5259,
+        "w": 0.9005,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-6": {
+    "source": "RAW/ios-synced.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.8201,
+        "y": 0.1728,
+        "w": 0.0672,
+        "h": 0.0137,
+        "radius": 0.03,
+        "pad": 0.02
+      }
+    ]
+  },
   "budgets-1": {
     "source": "RAW/ins-menu.png",
     "marks": [

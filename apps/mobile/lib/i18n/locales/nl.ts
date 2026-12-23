@@ -2832,6 +2832,27 @@ const nl = {
     upgrade_subtitle: 'Onbeperkte functies ontgrendelen',
     active: 'Je hebt Pro',
     active_subtitle: 'Alle functies ontgrendeld',
+    faq: {
+      see_steps: 'Bekijk de stappen',
+      items: {
+        restore: {
+          q: 'Ik heb Pro al gekocht. Hoe krijg ik het terug?',
+          a: 'Gebruik het App Store- of Google Play-account waarmee je het hebt gekocht en tik hieronder op Aankopen herstellen.',
+        },
+        other_phone: {
+          q: 'Kan ik Pro op zowel iPhone als Android gebruiken?',
+          a: 'Ja. Log op beide telefoons in met hetzelfde account en zet Cloud Sync aan, eerst op de telefoon met Pro. Aankopen herstellen werkt niet tussen iPhone en Android.',
+        },
+        lifetime_once: {
+          q: 'Is Levenslang echt een eenmalige betaling?',
+          a: 'Ja. Je betaalt één keer en het wordt nooit verlengd en verloopt niet.',
+        },
+        lifetime_switch: {
+          q: 'Ik heb een abonnement. Kan ik overstappen naar Levenslang?',
+          a: 'Ja. Levenslang kopen zegt je abonnement niet op. Zeg het daarna zelf op in de App Store of Google Play.',
+        },
+      },
+    },
     restore: 'Aankopen herstellen',
     restoring: 'Herstellen...',
     restore_success: 'Aankopen succesvol hersteld!',

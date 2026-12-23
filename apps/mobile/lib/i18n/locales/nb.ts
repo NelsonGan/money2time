@@ -2808,6 +2808,27 @@ const nb = {
     upgrade_subtitle: 'Lås opp ubegrensede funksjoner',
     active: 'Du har Pro',
     active_subtitle: 'Alle funksjoner låst opp',
+    faq: {
+      see_steps: 'Se trinnene',
+      items: {
+        restore: {
+          q: 'Jeg har allerede kjøpt Pro. Hvordan får jeg det tilbake?',
+          a: 'Bruk App Store- eller Google Play-kontoen som kjøpte det, og trykk på Gjenopprett kjøp nedenfor.',
+        },
+        other_phone: {
+          q: 'Kan jeg bruke Pro på både iPhone og Android?',
+          a: 'Ja. Logg inn med samme konto på begge telefonene og slå på Cloud Sync, først på den som har Pro. Gjenopprett kjøp fungerer ikke mellom iPhone og Android.',
+        },
+        lifetime_once: {
+          q: 'Er Livstid virkelig en engangsbetaling?',
+          a: 'Ja. Du betaler én gang, og det fornyes eller utløper aldri.',
+        },
+        lifetime_switch: {
+          q: 'Jeg har et abonnement. Kan jeg bytte til Livstid?',
+          a: 'Ja. Kjøp av Livstid sier ikke opp abonnementet, så si det opp etterpå i App Store eller Google Play.',
+        },
+      },
+    },
     restore: 'Gjenopprett kjøp',
     restoring: 'Gjenoppretter...',
     restore_success: 'Kjøp gjenopprettet!',

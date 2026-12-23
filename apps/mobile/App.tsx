@@ -2972,6 +2972,10 @@ function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
       onOpenLifetimeSale={() =>
         navigation.replace('LifetimeSale', { source: route.params?.source ?? 'unknown' })
       }
+      onOpenTutorial={(id) => {
+        void trackEvent(AnalyticsEvents.TUTORIAL_OPENED, { tutorial: id, source: 'paywall' });
+        navigation.navigate('TutorialDetail', { id });
+      }}
       source={route.params?.source}
       flashMessage={route.params?.flashMessage}
       subscriptionsOnly={route.params?.subscriptionsOnly}
