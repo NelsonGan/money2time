@@ -26,8 +26,8 @@ export async function markLifetimeSaleShown(): Promise<void> {
 type Listener = () => void;
 
 /**
- * Whether the store sells the sale to this customer: `unknown` until the first
- * load. The Settings card and the periodic paywall read it, so neither acts on
+ * Whether the store sells the sale to this customer: `unknown` until the store
+ * first answers. The Settings card and the periodic paywall read it, so neither acts on
  * a sale that cannot be bought (Apple has not approved the product, or the
  * customer is in a price test).
  */
@@ -51,8 +51,8 @@ export function subscribeLifetimeSaleAvailability(listener: Listener): () => voi
 
 /**
  * The sale price beside the member's regular one; null when it cannot be sold.
- * No regular prices means the load failed (offline, store down): a sale already
- * known to be available stays so.
+ * No regular prices means the load failed (offline, store down), which says
+ * nothing about the sale: what was known of it, or not, stays.
  */
 export async function loadLifetimeSaleOffer(
   appUserId: string | null,
@@ -68,7 +68,7 @@ export async function loadLifetimeSaleOffer(
     offer = buildLifetimeSaleOffer(regular, sale);
     return offer;
   } finally {
-    if (!failed || getLifetimeSaleAvailability(appUserId) !== 'available') {
+    if (!failed) {
       availability = { appUserId, state: offer ? 'available' : 'unavailable' };
       availabilityListeners.forEach((listener) => listener());
     }

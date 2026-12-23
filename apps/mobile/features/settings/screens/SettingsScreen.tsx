@@ -181,8 +181,7 @@ export function SettingsScreen({
   const monthCycle = monthCycleOf(settings);
   const { transactions } = useTransactions();
   const { isPro, setDevProOverride } = usePro();
-  const lifetimeSale = useLifetimeSale();
-  const lifetimeSaleActive = lifetimeSale.eligible && lifetimeSale.availability === 'available';
+  const { active: lifetimeSaleActive } = useLifetimeSale();
   const [ledgerSheetVisible, setLedgerSheetVisible] = useState(false);
   // Read when the switcher opens, not on every render, and kept while it
   // fades out so its rows do not flash to zero.

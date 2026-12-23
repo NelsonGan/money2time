@@ -108,8 +108,10 @@ export function buildLifetimeSaleOffer(
   if (!isRegularPriceSet) return null;
   if (regularPackage.currencyCode !== salePackage.currencyCode) return null;
   if (!(salePackage.price > 0)) return null;
-  // Rounded down, so the screen never claims more than the member saves.
-  const percentOff = Math.floor((1 - salePackage.price / regularPackage.price) * 100);
+  // Rounded down, so the screen never claims more than the member saves. The
+  // sliver keeps an exact 20% from reading as 19.999….
+  const saved = (regularPackage.price - salePackage.price) / regularPackage.price;
+  const percentOff = Math.floor(saved * 100 + 1e-6);
   if (percentOff < 1) return null;
   return {
     offeringIdentifier: sale.identifier,

@@ -17,6 +17,8 @@ import {
 export function useLifetimeSale(): {
   eligible: boolean;
   availability: LifetimeSaleAvailability;
+  /** Both: every place that sells Lifetime points at the sale. */
+  active: boolean;
 } {
   const { settings } = useApp();
   const { isPro, isStatusKnown, customerState } = usePro();
@@ -32,5 +34,5 @@ export function useLifetimeSale(): {
     firstAppOpen: settings.firstAppOpen,
     now: new Date(),
   });
-  return { eligible, availability };
+  return { eligible, availability, active: eligible && availability === 'available' };
 }

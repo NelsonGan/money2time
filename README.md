@@ -592,7 +592,9 @@ one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
   An open sale closes itself when the member becomes Pro some other way (a
   pending payment, another phone).
 - **Other plans:** "See monthly and annual plans" opens the ordinary paywall
-  without Lifetime, whose regular price would contradict the sale.
+  without Lifetime, whose regular price would contradict the sale. A paywall
+  opened any other way (a free limit, a link) lists the sale in Lifetime's place;
+  opened from there it keeps that paywall's source, with variant `lifetime_sale`.
 - **On and off:** between its dates, everyone who qualifies gets it. Archive the
   offering `pro_sale_lifetime_rm129` in RevenueCat to pause it and unarchive it to
   resume: the app checks each time it is opened, once RevenueCat's copy on the

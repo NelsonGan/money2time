@@ -117,6 +117,19 @@ describe('buildLifetimeSaleOffer', () => {
   });
 
   it.each([
+    [100, 80, 20],
+    [5, 4, 20],
+    [700_000, 560_000, 20],
+    [100, 80.01, 19],
+  ])('says how much %d down to %d saves, rounded down', (regular, price, percentOff) => {
+    const offer = buildLifetimeSaleOffer(
+      offering('pro', regular),
+      offering(LIFETIME_SALE.offeringIdentifier, price),
+    );
+    expect(offer?.percentOff).toBe(percentOff);
+  });
+
+  it.each([
     ['a customer in a price test', offering('pro_v2', 299.9), sale],
     ['no regular prices', null, sale],
     ['no sale product in the store', offering('pro', 169.9), null],

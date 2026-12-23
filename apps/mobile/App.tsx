@@ -2938,10 +2938,30 @@ function TaxChecklistRouteScreen({ route, navigation }: RootStackRouteProps<'Tax
   );
 }
 
-function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPaywall'>) {
+/**
+ * Closes this route and no other. A plain `goBack()` pops whatever is on top,
+ * and a purchase or restore can finish after the member has swiped the paywall
+ * away and opened something else.
+ */
+function closePaywallRoute({
+  route,
+  navigation,
+}: RootStackRouteProps<'ProPaywall'> | RootStackRouteProps<'LifetimeSale'>) {
+  navigation.dispatch((state) => ({
+    ...CommonActions.goBack(),
+    source: route.key,
+    target: state.key,
+  }));
+}
+
+function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
+  const { route, navigation } = props;
   return (
     <ProPaywallScreen
-      onClose={() => navigation.goBack()}
+      onClose={() => closePaywallRoute(props)}
+      onOpenLifetimeSale={() =>
+        navigation.replace('LifetimeSale', { source: route.params?.source ?? 'unknown' })
+      }
       source={route.params?.source}
       flashMessage={route.params?.flashMessage}
       subscriptionsOnly={route.params?.subscriptionsOnly}
@@ -2949,12 +2969,13 @@ function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPa
   );
 }
 
-function LifetimeSaleRouteScreen({ route, navigation }: RootStackRouteProps<'LifetimeSale'>) {
+function LifetimeSaleRouteScreen(props: RootStackRouteProps<'LifetimeSale'>) {
+  const { route, navigation } = props;
   const { source } = route.params;
   return (
     <LifetimeSaleScreen
       source={source}
-      onClose={() => navigation.goBack()}
+      onClose={() => closePaywallRoute(props)}
       onOtherPlans={() =>
         navigation.replace('ProPaywall', {
           source: LIFETIME_SALE_OTHER_PLANS_SOURCE,

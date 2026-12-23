@@ -59,7 +59,7 @@ describe('the sale availability', () => {
     expect(getLifetimeSaleAvailability('b')).toBe('unknown');
   });
 
-  it('keeps a known sale through a failed load, and is unavailable without one', async () => {
+  it('learns nothing from a failed load', async () => {
     mockRegular.mockResolvedValue(null);
     expect(await loadLifetimeSaleOffer('a')).toBeNull();
     expect(getLifetimeSaleAvailability('a')).toBe('available');
@@ -68,7 +68,7 @@ describe('the sale availability', () => {
     expect(getLifetimeSaleAvailability('a')).toBe('available');
 
     expect(await loadLifetimeSaleOffer('b')).toBeNull();
-    expect(getLifetimeSaleAvailability('b')).toBe('unavailable');
+    expect(getLifetimeSaleAvailability('b')).toBe('unknown');
   });
 });
 
