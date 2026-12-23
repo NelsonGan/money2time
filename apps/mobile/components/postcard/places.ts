@@ -1,10 +1,14 @@
 import type { PlaceId } from './scenes.generated';
 
-/** Where a language is at home when the phone's region does not say otherwise. */
+/**
+ * Where a language is at home when the phone's region does not say otherwise.
+ * Most people who use the app are Malaysian, so English and Chinese are at home
+ * there, as Malay is.
+ */
 const HOME_OF_LOCALE: Record<string, PlaceId> = {
   da: 'copenhagen',
   de: 'berlin',
-  en: 'new-york',
+  en: 'kuala-lumpur',
   es: 'la-mancha',
   fil: 'mayon',
   fr: 'paris',
@@ -25,8 +29,8 @@ const HOME_OF_LOCALE: Record<string, PlaceId> = {
   tr: 'istanbul',
   uk: 'kyiv',
   vi: 'ha-long',
-  zh: 'beijing',
-  'zh-Hant': 'taipei',
+  zh: 'george-town',
+  'zh-Hant': 'george-town',
 };
 
 /**
@@ -40,7 +44,6 @@ const HOME_IN_REGION: Record<string, Record<string, PlaceId>> = {
     AU: 'sydney',
     CA: 'banff',
     GB: 'london',
-    MY: 'kuala-lumpur',
     NZ: 'queenstown',
     SG: 'singapore',
     ZA: 'cape-town',
@@ -54,16 +57,14 @@ const HOME_IN_REGION: Record<string, Record<string, PlaceId>> = {
   zh: {
     HK: 'hong-kong',
     MO: 'macau',
-    MY: 'george-town',
     SG: 'singapore',
     TW: 'taipei',
   },
   'zh-Hant': {
-    CN: 'beijing',
     HK: 'hong-kong',
     MO: 'macau',
-    MY: 'george-town',
     SG: 'singapore',
+    TW: 'taipei',
   },
 };
 

@@ -42,10 +42,13 @@ describe('where a postcard comes from', () => {
     ['pt', 'PT', 'lisbon'],
     ['es', 'ES', 'la-mancha'],
     ['es', 'MX', 'mexico-city'],
-    ['en', 'US', 'new-york'],
+    ['en', 'US', 'kuala-lumpur'],
+    ['en', null, 'kuala-lumpur'],
+    ['ms', 'MY', 'kuala-lumpur'],
     ['en', 'MY', 'kuala-lumpur'],
     ['en', 'GB', 'london'],
-    ['zh', 'CN', 'beijing'],
+    ['zh', 'CN', 'george-town'],
+    ['zh', null, 'george-town'],
     ['zh', 'MY', 'george-town'],
     ['zh', 'SG', 'singapore'],
     ['zh', 'TW', 'taipei'],
@@ -53,7 +56,9 @@ describe('where a postcard comes from', () => {
     ['zh-Hant', 'HK', 'hong-kong'],
     ['zh-Hant', 'MO', 'macau'],
     ['zh-Hant', 'SG', 'singapore'],
-    ['zh-Hant', 'CN', 'beijing'],
+    ['zh-Hant', 'CN', 'george-town'],
+    ['zh-Hant', 'MY', 'george-town'],
+    ['zh-Hant', null, 'george-town'],
     ['fr', 'CA', 'banff'],
     ['ru', 'RU', 'saint-petersburg'],
     ['ru', 'UA', 'kyiv'],
@@ -72,6 +77,10 @@ describe('where a postcard comes from', () => {
 });
 
 describe('the pictures', () => {
+  it.each(['day', 'night'])('has the chick by %s', (mode) => {
+    expect(existsSync(join(pictures, `chick-${mode}.webp`))).toBe(true);
+  });
+
   it.each(PLACES)('%s is there by day and by night, and has a name', (place) => {
     expect(existsSync(join(pictures, `${place}-day.webp`))).toBe(true);
     expect(existsSync(join(pictures, `${place}-night.webp`))).toBe(true);
