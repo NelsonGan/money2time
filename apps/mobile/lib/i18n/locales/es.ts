@@ -174,6 +174,7 @@ const es = {
     subcurrencies_title: 'Subdivisas',
     no_foreign_accounts: 'Añade una moneda para seguir su tipo de cambio.',
     manual_badge: 'Manual',
+    use_automatic: 'Usar tasa automática',
     add_currency: 'Añadir moneda',
     add: 'Añadir',
     choose_currency: 'Elegir moneda',

@@ -170,6 +170,7 @@ const th = {
     subcurrencies_title: 'สกุลเงินย่อย',
     no_foreign_accounts: 'เพิ่มสกุลเงินเพื่อติดตามอัตราแลกเปลี่ยน',
     manual_badge: 'กำหนดเอง',
+    use_automatic: 'ใช้อัตราอัตโนมัติ',
     add_currency: 'เพิ่มสกุลเงิน',
     add: 'เพิ่ม',
     choose_currency: 'เลือกสกุลเงิน',

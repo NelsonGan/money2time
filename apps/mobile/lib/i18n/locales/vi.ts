@@ -172,6 +172,7 @@ const vi = {
     subcurrencies_title: 'Tiền tệ phụ',
     no_foreign_accounts: 'Thêm một loại tiền để theo dõi tỷ giá của nó.',
     manual_badge: 'Thủ công',
+    use_automatic: 'Dùng tỷ giá tự động',
     add_currency: 'Thêm tiền tệ',
     add: 'Thêm',
     choose_currency: 'Chọn tiền tệ',

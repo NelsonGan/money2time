@@ -173,6 +173,7 @@ const pt = {
     subcurrencies_title: 'Submoedas',
     no_foreign_accounts: 'Adicione uma moeda para acompanhar sua taxa de câmbio.',
     manual_badge: 'Manual',
+    use_automatic: 'Usar taxa automática',
     add_currency: 'Adicionar moeda',
     add: 'Adicionar',
     choose_currency: 'Escolher moeda',

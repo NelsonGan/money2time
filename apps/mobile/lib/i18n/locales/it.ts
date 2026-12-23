@@ -174,6 +174,7 @@ const it = {
     subcurrencies_title: 'Sotto-valute',
     no_foreign_accounts: 'Aggiungi una valuta per seguirne il tasso di cambio.',
     manual_badge: 'Manuale',
+    use_automatic: 'Usa tasso automatico',
     add_currency: 'Aggiungi valuta',
     add: 'Aggiungi',
     choose_currency: 'Scegli valuta',

@@ -173,6 +173,7 @@ const pl = {
     subcurrencies_title: 'Waluty podrzędne',
     no_foreign_accounts: 'Dodaj walutę, aby śledzić jej kurs.',
     manual_badge: 'Ręcznie',
+    use_automatic: 'Użyj kursu automatycznego',
     add_currency: 'Dodaj walutę',
     add: 'Dodaj',
     choose_currency: 'Wybierz walutę',

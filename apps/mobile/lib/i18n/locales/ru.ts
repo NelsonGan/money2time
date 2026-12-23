@@ -173,6 +173,7 @@ const ru = {
     subcurrencies_title: 'Дополнительные валюты',
     no_foreign_accounts: 'Добавьте валюту, чтобы отслеживать её курс.',
     manual_badge: 'Вручную',
+    use_automatic: 'Использовать автоматический курс',
     add_currency: 'Добавить валюту',
     add: 'Добавить',
     choose_currency: 'Выбрать валюту',

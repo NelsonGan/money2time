@@ -3078,6 +3078,7 @@ const zhHant = {
     subcurrencies_title: '子貨幣',
     no_foreign_accounts: '新增貨幣以追蹤其匯率。',
     manual_badge: '手動',
+    use_automatic: '使用自動匯率',
     add_currency: '新增貨幣',
     add: '新增',
     choose_currency: '選擇貨幣',

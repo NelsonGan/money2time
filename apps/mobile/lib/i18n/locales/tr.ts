@@ -173,6 +173,7 @@ const tr = {
     subcurrencies_title: 'Alt para birimleri',
     no_foreign_accounts: 'Döviz kurunu takip etmek için bir para birimi ekleyin.',
     manual_badge: 'Manuel',
+    use_automatic: 'Otomatik kuru kullan',
     add_currency: 'Para birimi ekle',
     add: 'Ekle',
     choose_currency: 'Para birimi seç',

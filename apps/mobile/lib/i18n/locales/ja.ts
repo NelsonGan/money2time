@@ -173,6 +173,7 @@ const ja = {
     subcurrencies_title: 'サブ通貨',
     no_foreign_accounts: '通貨を追加すると、その為替レートを追跡できます。',
     manual_badge: '手動',
+    use_automatic: '自動レートを使う',
     add_currency: '通貨を追加',
     add: '追加',
     choose_currency: '通貨を選択',

@@ -171,6 +171,7 @@ const id = {
     subcurrencies_title: 'Sub-mata uang',
     no_foreign_accounts: 'Tambahkan mata uang untuk melacak kursnya.',
     manual_badge: 'Manual',
+    use_automatic: 'Gunakan kurs otomatis',
     add_currency: 'Tambah mata uang',
     add: 'Tambah',
     choose_currency: 'Pilih mata uang',

@@ -175,6 +175,7 @@ const de = {
     subcurrencies_title: 'Unterwährungen',
     no_foreign_accounts: 'Füge eine Währung hinzu, um ihren Kurs zu verfolgen.',
     manual_badge: 'Manuell',
+    use_automatic: 'Automatischen Kurs verwenden',
     add_currency: 'Währung hinzufügen',
     add: 'Hinzufügen',
     choose_currency: 'Währung wählen',

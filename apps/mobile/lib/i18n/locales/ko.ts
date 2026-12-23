@@ -171,6 +171,7 @@ const ko = {
     subcurrencies_title: '보조 통화',
     no_foreign_accounts: '통화를 추가하면 환율을 추적할 수 있습니다.',
     manual_badge: '수동',
+    use_automatic: '자동 환율 사용',
     add_currency: '통화 추가',
     add: '추가',
     choose_currency: '통화 선택',

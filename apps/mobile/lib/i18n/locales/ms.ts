@@ -172,6 +172,7 @@ const ms = {
     subcurrencies_title: 'Sub-mata wang',
     no_foreign_accounts: 'Tambah mata wang untuk menjejaki kadar pertukarannya.',
     manual_badge: 'Manual',
+    use_automatic: 'Guna kadar automatik',
     add_currency: 'Tambah mata wang',
     add: 'Tambah',
     choose_currency: 'Pilih mata wang',

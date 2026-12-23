@@ -613,6 +613,14 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   refreshExchangeRates: () => Promise<RateRefreshResult>;
   /** Set/override a manual rate (1 reporting = `rate` quoteCurrency). */
   setManualExchangeRate: (quoteCurrency: string, rate: number) => void;
+  /**
+   * Replace a manual rate with the feed's. False when it could not be fetched:
+   * the manual rate stays then, as it does once `stillWanted` says no.
+   */
+  restoreAutomaticExchangeRate: (
+    quoteCurrency: string,
+    stillWanted: () => boolean,
+  ) => Promise<boolean>;
   changeMainCurrency: (change: CurrencyChange) => void;
 
   /** Currency codes the user has added on the Multi currency page. */
@@ -8299,6 +8307,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [reloadRateTable],
   );
 
+  const restoreAutomaticExchangeRate = useCallback(
+    async (quoteCurrency: string, stillWanted: () => boolean): Promise<boolean> => {
+      const base = reportingCurrencyRef.current;
+      await refreshRatesNow(() => (stillWanted() ? quoteCurrency : undefined));
+      reloadRateTable(reportingCurrencyRef.current);
+      setSettings(settingsRepository.get());
+      return exchangeRatesRepository.getRate(base, quoteCurrency)?.source === 'api';
+    },
+    [reloadRateTable],
+  );
+
   const persistFxCurrencies = useCallback((codes: string[]) => {
     settingsRepository.updateSettings({ fxCurrenciesJson: JSON.stringify(codes) });
     setSettings(settingsRepository.get());
@@ -9704,6 +9723,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             listExchangeRates,
             refreshExchangeRates,
             setManualExchangeRate,
+            restoreAutomaticExchangeRate,
             changeMainCurrency,
             fxCurrencies,
             addFxCurrency,
@@ -9889,6 +9909,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       listExchangeRates,
       refreshExchangeRates,
       setManualExchangeRate,
+      restoreAutomaticExchangeRate,
       changeMainCurrency,
       fxCurrencies,
       addFxCurrency,

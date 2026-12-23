@@ -173,6 +173,7 @@ const nb = {
     subcurrencies_title: 'Undervalutaer',
     no_foreign_accounts: 'Legg til en valuta for å følge kursen.',
     manual_badge: 'Manuell',
+    use_automatic: 'Bruk automatisk kurs',
     add_currency: 'Legg til valuta',
     add: 'Legg til',
     choose_currency: 'Velg valuta',
