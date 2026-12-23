@@ -28,8 +28,6 @@ import { type PlaceId, POSTCARD_CHICK, POSTCARD_SCENES } from './scenes.generate
 
 const NIGHT_SKY = ['#1B2550', '#36446F'] as const;
 const SKY_MS = 520;
-/** How far below the horizon the chick's feet are: it stands nearer than the place. */
-const CHICK_NEARER = 6;
 /** On a tablet the card stops growing here, and gets a wider sky instead. */
 const MAX_HEIGHT = 236;
 /** What is left of the card above the keyboard. */
@@ -125,8 +123,8 @@ function Traveller({ hop, night, scale }: { hop: number; night: boolean; scale: 
       style={[
         styles.chick,
         {
-          left: (11 - POSTCARD_CHICK.margin) * scale,
-          bottom: (SCENE_GROUND - CHICK_NEARER - POSTCARD_CHICK.margin) * scale,
+          left: POSTCARD_CHICK.x * scale,
+          bottom: (SCENE_GROUND + POSTCARD_CHICK.y) * scale,
         },
         style,
       ]}

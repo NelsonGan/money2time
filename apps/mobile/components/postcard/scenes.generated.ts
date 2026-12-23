@@ -77,9 +77,10 @@ export type PlaceId =
 export const POSTCARD_CHICK = {
   day: require('../../assets/postcards/chick-day.webp') as number,
   night: require('../../assets/postcards/chick-night.webp') as number,
+  x: 6,
+  y: -11,
   w: 58,
   h: 61,
-  margin: 5,
 };
 
 export const POSTCARD_SCENES: Record<PlaceId, PostcardScene> = {

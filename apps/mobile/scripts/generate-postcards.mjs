@@ -151,6 +151,7 @@ async function paint(place) {
 }
 
 async function paintTraveller() {
+  const bytes = {};
   for (const mode of ['day', 'night']) {
     reseed(7);
     const picture = await renderPiece(
@@ -158,14 +159,16 @@ async function paintTraveller() {
       mode,
       CHICK_SCALE,
     );
-    await sharp(picture)
+    const { size } = await sharp(picture)
       .webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true })
       .toFile(path.join(outDir, `chick-${mode}.webp`));
+    bytes[mode] = size;
   }
+  return bytes;
 }
 
 await fs.mkdir(outDir, { recursive: true });
-await paintTraveller();
+const chick = await paintTraveller();
 await fs.mkdir(path.dirname(outFile), { recursive: true });
 const painted = [];
 for (let i = 0; i < places.length; i += 6) {
@@ -210,9 +213,10 @@ export type PlaceId = ${places.map(({ id }) => `'${id}'`).join(' | ')};
 export const POSTCARD_CHICK = {
   day: require('../../assets/postcards/chick-day.webp') as number,
   night: require('../../assets/postcards/chick-night.webp') as number,
+  x: ${traveller.x - MARGIN},
+  y: ${traveller.y - MARGIN},
   w: ${traveller.w + MARGIN * 2},
   h: ${traveller.h + MARGIN * 2},
-  margin: ${MARGIN},
 };
 
 export const POSTCARD_SCENES: Record<PlaceId, PostcardScene> = {
@@ -229,8 +233,12 @@ for (const file of await fs.readdir(outDir)) {
 }
 const config = await prettier.resolveConfig(outFile);
 await fs.writeFile(outFile, await prettier.format(source, { ...config, filepath: outFile }));
-const total = painted.reduce((sum, { bytes }) => sum + bytes.day + bytes.night, 0);
-const largest = Math.max(...painted.flatMap(({ bytes }) => [bytes.day, bytes.night]));
+const sizes = [chick, ...painted.map(({ bytes }) => bytes)].flatMap(({ day, night: dark }) => [
+  day,
+  dark,
+]);
+const total = sizes.reduce((sum, size) => sum + size, 0);
+const largest = Math.max(...sizes);
 console.log(
   `${places.length} places, ${(total / 1e6).toFixed(2)} MB in all, largest ${Math.round(largest / 1024)} KB`,
 );

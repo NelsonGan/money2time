@@ -87,6 +87,9 @@ const chick = () =>
 const SCALE = 0.112;
 
 export default {
+  /** On the ground strip, nearer than the place, whose pieces stand at y = 0. */
+  x: 11,
+  y: -6,
   w: 48,
   h: 51,
   /** The coins in its purse light it up: in the places' night it would be a grey bird. */

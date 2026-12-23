@@ -1,9 +1,9 @@
 import type { PlaceId } from './scenes.generated';
 
 /**
- * Where a language is at home when the phone's region does not say otherwise.
- * Most people who use the app are Malaysian, so English and Chinese are at home
- * there, as Malay is.
+ * Where a language is at home, unless `HOME_IN_REGION` has a place for the phone's
+ * region. Most people who use the app are Malaysian, so English and Chinese are at
+ * home there, as Malay is: on a phone from the United States or China too, by choice.
  */
 const HOME_OF_LOCALE: Record<string, PlaceId> = {
   da: 'copenhagen',
@@ -34,7 +34,7 @@ const HOME_OF_LOCALE: Record<string, PlaceId> = {
 };
 
 /**
- * A language is spoken in more than one country, and people take the wrong one
+ * A language is spoken in more than one country, and people can take the wrong one
  * personally: someone in Brazil, Hong Kong or Ukraine sees their own place, not
  * the one the language is named after.
  */
