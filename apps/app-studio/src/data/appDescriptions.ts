@@ -26,13 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added investment accounts to track gains and dividends
-- Added the ability to tag transactions
-- Added card designs for every bank and wallet logo
-- Added custom days and times for card bill reminders
-- Added support for paying loan instalments ahead
+    whatsNew: `- Added a calendar for recurring payments in six designs
+- Added payment cards for instalment plans
+- Added the ability to show totals in any currency
+- Added search in Settings
+- Fixed card payments being logged twice
 
-The best time to plant a tree was twenty years ago; the second best time is now.`,
+Out of debt, out of danger.`,
   },
 
   zh: {
@@ -49,13 +49,13 @@ The best time to plant a tree was twenty years ago; the second best time is now.
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增了可记录收益和股息的投资账户
-- 新增了为交易添加标签的功能
-- 新增了适用于所有银行和钱包标志的卡面设计
-- 新增了自定义信用卡账单提醒日期和时间的功能
-- 新增了提前偿还贷款分期的支持
+    whatsNew: `- 新增了六款设计的定期付款日历
+- 新增了分期付款的缴款卡
+- 新增了以任意货币显示总额的功能
+- 新增了设置搜索功能
+- 修复了刷卡付款被重复记录的问题
 
-种一棵树最好的时间是二十年前，其次是现在。`,
+无债一身轻。`,
   },
 
   de: {
@@ -72,13 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Anlagekonten für Gewinne und Dividenden hinzugefügt
-- Möglichkeit hinzugefügt, Transaktionen mit Tags zu versehen
-- Kartendesigns für jedes Bank- und Wallet-Logo hinzugefügt
-- Eigene Tage und Uhrzeiten für Kartenerinnerungen hinzugefügt
-- Unterstützung für vorausbezahlte Kreditraten hinzugefügt
+    whatsNew: `- Kalender für wiederkehrende Zahlungen in sechs Designs hinzugefügt
+- Zahlungskarten für Ratenpläne hinzugefügt
+- Möglichkeit hinzugefügt, Summen in jeder Währung anzuzeigen
+- Suche in den Einstellungen hinzugefügt
+- Doppelt erfasste Kartenzahlungen behoben
 
-Die beste Zeit, einen Baum zu pflanzen, war vor zwanzig Jahren; die zweitbeste ist jetzt.`,
+Wer keine Schulden hat, schläft ruhig.`,
   },
 
   fr: {
@@ -95,13 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout de comptes de placement pour suivre gains et dividendes
-- Ajout de la possibilité d'attribuer des tags aux transactions
-- Ajout de designs de carte pour chaque logo de banque et de portefeuille
-- Ajout de jours et d'heures personnalisés pour les rappels de carte
-- Ajout de la prise en charge des mensualités de prêt payées d'avance
+    whatsNew: `- Ajout d'un calendrier des paiements récurrents en six designs
+- Ajout de cartes de paiement pour les paiements échelonnés
+- Ajout de la possibilité d'afficher les totaux dans n'importe quelle devise
+- Ajout d'une recherche dans les paramètres
+- Correction des paiements par carte enregistrés deux fois
 
-Le meilleur moment pour planter un arbre était il y a vingt ans ; le deuxième meilleur moment, c'est maintenant.`,
+Qui paie ses dettes s'enrichit.`,
   },
 
   es: {
@@ -118,13 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadieron cuentas de inversión para seguir ganancias y dividendos
-- Se añadió la posibilidad de etiquetar transacciones
-- Se añadieron diseños de tarjeta para cada logo de banco y monedero
-- Se añadieron días y horas personalizados para los recordatorios de tarjeta
-- Se añadió soporte para pagar cuotas de préstamos por adelantado
+    whatsNew: `- Se añadió un calendario de pagos recurrentes con seis diseños
+- Se añadieron tarjetas de pagos para los planes de cuotas
+- Se añadió la posibilidad de mostrar los totales en cualquier moneda
+- Se añadió una búsqueda en los ajustes
+- Se corrigieron los pagos con tarjeta registrados dos veces
 
-El mejor momento para plantar un árbol fue hace veinte años; el segundo mejor momento es ahora.`,
+Quien no debe, no teme.`,
   },
 
   pt: {
@@ -141,13 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionadas contas de investimento para acompanhar ganhos e dividendos
-- Adicionada a possibilidade de colocar tags nas transações
-- Adicionados designs de cartão para cada logo de banco e carteira
-- Adicionados dias e horários personalizados para os lembretes de cartão
-- Adicionado suporte para pagar parcelas de empréstimos adiantadas
+    whatsNew: `- Adicionado um calendário de pagamentos recorrentes com seis designs
+- Adicionados cartões de pagamento para os parcelamentos
+- Adicionada a possibilidade de mostrar os totais em qualquer moeda
+- Adicionada a busca nas configurações
+- Corrigidos pagamentos com cartão registrados duas vezes
 
-O melhor momento para plantar uma árvore foi há vinte anos; o segundo melhor momento é agora.`,
+Quem não deve não teme.`,
   },
 
   it: {
@@ -164,13 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunti i conti di investimento per seguire guadagni e dividendi
-- Aggiunta la possibilità di assegnare tag alle transazioni
-- Aggiunti design della carta per ogni logo di banca e portafoglio
-- Aggiunti giorni e orari personalizzati per i promemoria delle carte
-- Aggiunto il supporto per pagare in anticipo le rate dei prestiti
+    whatsNew: `- Aggiunto un calendario dei pagamenti ricorrenti in sei design
+- Aggiunte le schede dei pagamenti per i piani a rate
+- Aggiunta la possibilità di mostrare i totali in qualsiasi valuta
+- Aggiunta la ricerca nelle impostazioni
+- Risolti i pagamenti con carta registrati due volte
 
-Il momento migliore per piantare un albero era vent'anni fa; il secondo momento migliore è adesso.`,
+Chi non ha debiti dorme sonni tranquilli.`,
   },
 
   nl: {
@@ -187,13 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Beleggingsrekeningen toegevoegd om winst en dividend te volgen
-- Mogelijkheid toegevoegd om transacties te taggen
-- Kaartontwerpen toegevoegd voor elk bank- en walletlogo
-- Eigen dagen en tijden voor kaartherinneringen toegevoegd
-- Ondersteuning toegevoegd voor vooruitbetaalde leningtermijnen
+    whatsNew: `- Kalender voor terugkerende betalingen in zes ontwerpen toegevoegd
+- Betaalkaarten voor termijnbetalingen toegevoegd
+- Mogelijkheid toegevoegd om totalen in elke valuta te tonen
+- Zoeken in instellingen toegevoegd
+- Dubbel vastgelegde kaartbetalingen opgelost
 
-De beste tijd om een boom te planten was twintig jaar geleden; de op een na beste tijd is nu.`,
+Wie geen schulden heeft, slaapt gerust.`,
   },
 
   ru: {
@@ -210,13 +210,13 @@ De beste tijd om een boom te planten was twintig jaar geleden; de op een na best
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлены инвестиционные счета для учёта дохода и дивидендов
-- Добавлена возможность отмечать операции тегами
-- Добавлены дизайны карт для каждого логотипа банка и кошелька
-- Добавлен выбор дней и времени для напоминаний об оплате карты
-- Добавлена поддержка досрочной оплаты платежей по кредиту
+    whatsNew: `- Добавлен календарь регулярных платежей в шести дизайнах
+- Добавлены карточки платежей для рассрочек
+- Добавлена возможность показывать итоги в любой валюте
+- Добавлен поиск в настройках
+- Исправлена двойная запись платежей по карте
 
-Лучшее время посадить дерево было двадцать лет назад; следующее лучшее время наступило сейчас.`,
+Долг не ревёт, а спать не даёт.`,
   },
 
   ja: {
@@ -233,13 +233,13 @@ De beste tijd om een boom te planten was twintig jaar geleden; de op een na best
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- 損益と配当を記録できる投資口座を追加しました
-- 取引にタグを付けられる機能を追加しました
-- すべての銀行・ウォレットのロゴにカードデザインを追加しました
-- カード請求の通知日と時刻を設定できる機能を追加しました
-- ローンの分割払いの前払いに対応しました
+    whatsNew: `- 定期的な支払いのカレンダーを6種類のデザインで追加しました
+- 分割払いの支払いカードを追加しました
+- 合計を好きな通貨で表示できる機能を追加しました
+- 設定に検索機能を追加しました
+- カード払いが二重に記録される問題を修正しました
 
-木を植えるのに一番良い時期は20年前でした。次に良い時期は今です。`,
+借金がなければ、心も軽い。`,
   },
 
   ko: {
@@ -256,13 +256,13 @@ De beste tijd om een boom te planten was twintig jaar geleden; de op een na best
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 수익과 배당금을 기록하는 투자 계좌를 추가했습니다
-- 거래에 태그를 달 수 있는 기능을 추가했습니다
-- 모든 은행과 지갑 로고에 카드 디자인을 추가했습니다
-- 카드 대금 알림의 날짜와 시간을 정하는 기능을 추가했습니다
-- 대출 할부금 선납 지원을 추가했습니다
+    whatsNew: `- 여섯 가지 디자인의 반복 결제 달력을 추가했습니다
+- 할부 플랜에 납부 카드를 추가했습니다
+- 합계를 원하는 통화로 표시하는 기능을 추가했습니다
+- 설정에 검색 기능을 추가했습니다
+- 카드 결제가 두 번 기록되던 문제를 수정했습니다
 
-나무를 심기에 가장 좋은 때는 20년 전이었고, 그다음으로 좋은 때는 바로 지금입니다.`,
+빚이 없으면 발 뻗고 잔다.`,
   },
 
   hi: {
@@ -279,13 +279,13 @@ De beste tijd om een boom te planten was twintig jaar geleden; de op een na best
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- मुनाफ़ा और लाभांश ट्रैक करने के लिए निवेश खाते जोड़े गए
-- लेन-देन को टैग करने की सुविधा जोड़ी गई
-- हर बैंक और वॉलेट लोगो के लिए कार्ड डिज़ाइन जोड़े गए
-- कार्ड बिल रिमाइंडर के लिए मनचाहे दिन और समय जोड़े गए
-- लोन की किस्तें पहले से चुकाने की सुविधा जोड़ी गई
+    whatsNew: `- आवर्ती भुगतानों के लिए छह डिज़ाइन वाला कैलेंडर जोड़ा गया
+- किस्त प्लान के लिए भुगतान कार्ड जोड़े गए
+- कुल राशि किसी भी मुद्रा में दिखाने की सुविधा जोड़ी गई
+- सेटिंग्स में खोज जोड़ी गई
+- कार्ड भुगतान दो बार दर्ज होने की समस्या ठीक की गई
 
-पेड़ लगाने का सबसे अच्छा समय बीस साल पहले था; दूसरा सबसे अच्छा समय अभी है।`,
+जिस पर कर्ज़ नहीं, वही चैन की नींद सोता है।`,
   },
 
   id: {
@@ -302,13 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan akun investasi untuk memantau keuntungan dan dividen
-- Menambahkan kemampuan untuk memberi tag pada transaksi
-- Menambahkan desain kartu untuk setiap logo bank dan dompet
-- Menambahkan pilihan hari dan jam untuk pengingat tagihan kartu
-- Menambahkan dukungan pembayaran cicilan pinjaman di muka
+    whatsNew: `- Menambahkan kalender pembayaran berulang dalam enam desain
+- Menambahkan kartu pembayaran untuk rencana cicilan
+- Menambahkan kemampuan untuk menampilkan total dalam mata uang apa pun
+- Menambahkan pencarian di Pengaturan
+- Memperbaiki pembayaran kartu yang tercatat dua kali
 
-Waktu terbaik untuk menanam pohon adalah dua puluh tahun lalu; waktu terbaik kedua adalah sekarang.`,
+Bebas utang, hidup pun tenang.`,
   },
 
   tr: {
@@ -325,13 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Kazanç ve temettüleri izlemek için yatırım hesapları eklendi
-- İşlemleri etiketleme özelliği eklendi
-- Her banka ve cüzdan logosu için kart tasarımları eklendi
-- Kart borcu hatırlatıcıları için özel gün ve saat seçimi eklendi
-- Kredi taksitlerini önceden ödeme desteği eklendi
+    whatsNew: `- Tekrarlayan ödemeler için altı tasarımlı takvim eklendi
+- Taksit planları için ödeme kartları eklendi
+- Toplamları istenen para biriminde gösterme özelliği eklendi
+- Ayarlara arama eklendi
+- Kart ödemelerinin iki kez kaydedilmesi sorunu giderildi
 
-Ağaç dikmek için en iyi zaman yirmi yıl önceydi; ikinci en iyi zaman ise şimdi.`,
+Borçsuz çoban, yoksul beyden yeğdir.`,
   },
 
   vi: {
@@ -348,13 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm tài khoản đầu tư để theo dõi lãi và cổ tức
-- Thêm khả năng gắn thẻ cho giao dịch
-- Thêm thiết kế thẻ cho mọi logo ngân hàng và ví
-- Thêm tùy chọn ngày và giờ nhắc thanh toán thẻ
-- Thêm hỗ trợ trả trước các kỳ góp khoản vay
+    whatsNew: `- Thêm lịch thanh toán định kỳ với sáu thiết kế
+- Thêm thẻ thanh toán cho kế hoạch trả góp
+- Thêm khả năng hiển thị tổng số bằng bất kỳ loại tiền nào
+- Thêm tìm kiếm trong Cài đặt
+- Khắc phục lỗi thanh toán thẻ bị ghi hai lần
 
-Thời điểm tốt nhất để trồng cây là hai mươi năm trước; thời điểm tốt thứ hai là bây giờ.`,
+Không nợ nần, ngủ ngon giấc.`,
   },
 
   th: {
@@ -371,13 +371,13 @@ Thời điểm tốt nhất để trồng cây là hai mươi năm trước; th�
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มบัญชีการลงทุนสำหรับติดตามกำไรและเงินปันผล
-- เพิ่มความสามารถในการติดแท็กรายการธุรกรรม
-- เพิ่มดีไซน์บัตรสำหรับโลโก้ธนาคารและวอลเล็ตทุกอัน
-- เพิ่มการกำหนดวันและเวลาเตือนบิลบัตร
-- เพิ่มการรองรับการจ่ายค่างวดเงินกู้ล่วงหน้า
+    whatsNew: `- เพิ่มปฏิทินรายการจ่ายประจำ 6 ดีไซน์
+- เพิ่มการ์ดบันทึกการจ่ายสำหรับแผนผ่อนชำระ
+- เพิ่มความสามารถในการแสดงยอดรวมเป็นสกุลเงินใดก็ได้
+- เพิ่มการค้นหาในการตั้งค่า
+- แก้ไขปัญหาการบันทึกการจ่ายด้วยบัตรซ้ำสองครั้ง
 
-เวลาที่ดีที่สุดในการปลูกต้นไม้คือเมื่อยี่สิบปีก่อน เวลาที่ดีรองลงมาคือตอนนี้`,
+การไม่มีหนี้เป็นลาภอันประเสริฐ`,
   },
 
   pl: {
@@ -394,13 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano konta inwestycyjne do śledzenia zysków i dywidend
-- Dodano możliwość oznaczania transakcji tagami
-- Dodano wzory kart dla każdego logo banku i portfela
-- Dodano wybór dni i godzin przypomnień o spłacie karty
-- Dodano obsługę rat kredytu płaconych z wyprzedzeniem
+    whatsNew: `- Dodano kalendarz płatności cyklicznych w sześciu wzorach
+- Dodano karty wpłat dla planów ratalnych
+- Dodano możliwość pokazywania sum w dowolnej walucie
+- Dodano wyszukiwanie w ustawieniach
+- Naprawiono podwójne zapisywanie płatności kartą
 
-Najlepszy czas na posadzenie drzewa był dwadzieścia lat temu; drugi najlepszy jest teraz.`,
+Kto nie ma długów, ten śpi spokojnie.`,
   },
 
   uk: {
@@ -417,13 +417,13 @@ Najlepszy czas na posadzenie drzewa był dwadzieścia lat temu; drugi najlepszy 
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано інвестиційні рахунки для обліку прибутку й дивідендів
-- Додано можливість позначати операції тегами
-- Додано дизайни карток для кожного логотипа банку й гаманця
-- Додано вибір днів і часу для нагадувань про оплату картки
-- Додано підтримку дострокової сплати платежів за кредитом
+    whatsNew: `- Додано календар регулярних платежів у шести дизайнах
+- Додано картки платежів для розстрочок
+- Додано можливість показувати підсумки в будь-якій валюті
+- Додано пошук у налаштуваннях
+- Виправлено подвійний запис платежів карткою
 
-Найкращий час посадити дерево був двадцять років тому; наступний найкращий час настав зараз.`,
+Хто не має боргів, той спить спокійно.`,
   },
 
   sv: {
@@ -440,13 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till investeringskonton för att följa vinster och utdelning
-- Lade till möjligheten att tagga transaktioner
-- Lade till kortdesigner för varje bank- och plånbokslogga
-- Lade till egna dagar och tider för kortpåminnelser
-- Lade till stöd för att betala låneavbetalningar i förskott
+    whatsNew: `- Lade till en kalender för återkommande betalningar i sex designer
+- Lade till betalningskort för avbetalningsplaner
+- Lade till möjligheten att visa summor i valfri valuta
+- Lade till sökning i inställningarna
+- Åtgärdade kortbetalningar som loggades två gånger
 
-Den bästa tiden att plantera ett träd var för tjugo år sedan; den näst bästa är nu.`,
+Den som är skuldfri sover gott.`,
   },
 
   nb: {
@@ -463,13 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til investeringskontoer for å følge gevinst og utbytte
-- La til mulighet for å sette tagger på transaksjoner
-- La til kortdesign for alle bank- og lommeboklogoer
-- La til egne dager og tidspunkter for kortpåminnelser
-- La til støtte for å betale låneavdrag på forskudd
+    whatsNew: `- La til en kalender for gjentakende betalinger i seks design
+- La til betalingskort for avdragsplaner
+- La til mulighet for å vise totaler i valgfri valuta
+- La til søk i innstillingene
+- Rettet kortbetalinger som ble registrert to ganger
 
-Den beste tiden å plante et tre på var for tjue år siden; den nest beste er nå.`,
+Den som er gjeldfri, sover godt.`,
   },
 
   da: {
@@ -486,13 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede investeringskonti til at følge gevinster og udbytte
-- Tilføjede mulighed for at sætte tags på transaktioner
-- Tilføjede kortdesign til alle bank- og walletlogoer
-- Tilføjede egne dage og tidspunkter for kortpåmindelser
-- Tilføjede understøttelse af låneafdrag betalt på forhånd
+    whatsNew: `- Tilføjede en kalender til tilbagevendende betalinger i seks design
+- Tilføjede betalingskort til afdragsplaner
+- Tilføjede mulighed for at vise totaler i enhver valuta
+- Tilføjede søgning i indstillingerne
+- Rettede kortbetalinger, der blev registreret to gange
 
-Det bedste tidspunkt at plante et træ på var for tyve år siden; det næstbedste er nu.`,
+Den, der er gældfri, sover godt.`,
   },
 
   ms: {
@@ -509,13 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah akaun pelaburan untuk menjejaki untung dan dividen
-- Menambah keupayaan untuk meletakkan tag pada transaksi
-- Menambah reka bentuk kad untuk setiap logo bank dan dompet
-- Menambah pilihan hari dan masa untuk peringatan bil kad
-- Menambah sokongan untuk membayar ansuran pinjaman lebih awal
+    whatsNew: `- Menambah kalendar bayaran berulang dalam enam reka bentuk
+- Menambah kad bayaran untuk pelan ansuran
+- Menambah keupayaan untuk memaparkan jumlah dalam mana-mana mata wang
+- Menambah carian dalam Tetapan
+- Membaiki bayaran kad yang direkodkan dua kali
 
-Masa terbaik untuk menanam pokok ialah dua puluh tahun lalu; masa kedua terbaik ialah sekarang.`,
+Hidup tanpa hutang, hati pun tenang.`,
   },
 
   fil: {
@@ -532,13 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng mga investment account para subaybayan ang kita at dibidendo
-- Nagdagdag ng kakayahang lagyan ng tag ang mga transaksyon
-- Nagdagdag ng mga disenyo ng card para sa bawat logo ng bangko at wallet
-- Nagdagdag ng sariling araw at oras para sa paalala sa bill ng card
-- Nagdagdag ng suporta sa maagang pagbabayad ng hulog sa loan
+    whatsNew: `- Nagdagdag ng kalendaryo para sa mga paulit-ulit na bayarin sa anim na disenyo
+- Nagdagdag ng mga payment card para sa mga hulugan
+- Nagdagdag ng kakayahang ipakita ang mga kabuuan sa anumang currency
+- Nagdagdag ng paghahanap sa Settings
+- Inayos ang mga bayad sa card na dalawang beses na-log
 
-Ang pinakamagandang panahon para magtanim ng puno ay dalawampung taon na ang nakalipas; ang pangalawa ay ngayon.`,
+Ang walang utang ay mahimbing ang tulog.`,
   },
 
 };
