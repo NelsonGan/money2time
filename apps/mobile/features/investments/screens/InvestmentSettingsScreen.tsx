@@ -1,4 +1,4 @@
-import { WalletCards } from 'lucide-react-native';
+import { type LucideIcon, Sigma, WalletCards } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
@@ -15,12 +15,43 @@ import { triggerHaptic } from '~/services/haptics';
 
 const styles = StyleSheet.create({ content: { paddingBottom: 48 } });
 
+function SwitchRow({
+  icon: Icon,
+  label,
+  value,
+  onValueChange,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  const themeColors = useThemeColors();
+  return (
+    <View className="flex-row items-center gap-3 px-4 py-3.5">
+      <View className="h-10 w-10 items-center justify-center rounded-[14px] bg-primary/10">
+        <Icon size={18} color={themeColors.primary} />
+      </View>
+      <Text variant="body" className="min-w-0 flex-1">
+        {label}
+      </Text>
+      <Switch
+        value={value}
+        onValueChange={(next) => {
+          void triggerHaptic('selection');
+          onValueChange(next);
+        }}
+        accessibilityLabel={label}
+        trackColor={{ false: themeColors.border, true: themeColors.primary }}
+      />
+    </View>
+  );
+}
+
 /** Preferences for investments, from the gear on their tab and from Settings. */
 export function InvestmentSettingsScreen({ onBack }: { onBack: () => void }) {
   const { settings, updateSettings } = useApp();
-  const themeColors = useThemeColors();
   const bottomNavInset = useSettingsBottomNavInset();
-  const label = String(I18n.t('investments.show_in_accounts'));
   return (
     <SettingsPageLayout>
       <ScrollView className="flex-1" contentContainerStyle={[styles.content, bottomNavInset]}>
@@ -30,21 +61,19 @@ export function InvestmentSettingsScreen({ onBack }: { onBack: () => void }) {
             onBack={onBack}
             title={I18n.t('assets.tab_investments')}
           />
-          <View className="mt-4 flex-row items-center gap-3 rounded-2xl border border-border/30 bg-card px-4 py-3.5">
-            <View className="h-10 w-10 items-center justify-center rounded-[14px] bg-primary/10">
-              <WalletCards size={18} color={themeColors.primary} />
-            </View>
-            <Text variant="body" className="min-w-0 flex-1">
-              {label}
-            </Text>
-            <Switch
+          <View className="mt-4 rounded-2xl border border-border/30 bg-card">
+            <SwitchRow
+              icon={WalletCards}
+              label={String(I18n.t('investments.show_in_accounts'))}
               value={settings.showInvestmentsInAccounts}
-              onValueChange={(value) => {
-                void triggerHaptic('selection');
-                updateSettings({ showInvestmentsInAccounts: value });
-              }}
-              accessibilityLabel={label}
-              trackColor={{ false: themeColors.border, true: themeColors.primary }}
+              onValueChange={(value) => updateSettings({ showInvestmentsInAccounts: value })}
+            />
+            <View className="mx-4 h-px bg-border/30" />
+            <SwitchRow
+              icon={Sigma}
+              label={String(I18n.t('investments.include_in_net_assets'))}
+              value={settings.includeInvestmentsInTotals}
+              onValueChange={(value) => updateSettings({ includeInvestmentsInTotals: value })}
             />
           </View>
         </View>

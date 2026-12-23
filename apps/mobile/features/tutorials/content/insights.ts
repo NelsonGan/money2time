@@ -45,7 +45,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'insights-2',
         title: 'Switch the chart',
-        body: 'The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub.',
+        body: 'The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub.',
       },
       {
         image: 'insights-3',

@@ -190,7 +190,7 @@ const da = {
       title: 'Investeringer, tags og mere',
       investments: {
         title: 'Følg dine investeringer',
-        body: 'Tilføj aktier, krypto, guld, fonde og pension, så tæller de med i Nettoaktiver. De populære følger selv markedsprisen. Se gevinster, udbytte og grafer på den nye fane Investeringer.',
+        body: 'Tilføj aktier, krypto, guld, fonde og pension. De populære følger selv markedsprisen. Se gevinster, udbytte og grafer på den nye fane Investeringer.',
       },
       tags: {
         title: 'Sæt tags på dine transaktioner',
@@ -1325,6 +1325,7 @@ const da = {
   insights: {
     breakdown: 'Fordeling',
     trends: 'Tendenser',
+    investments: 'Investeringer',
     tabs: {
       expense_breakdown: 'Udgifter',
       income_breakdown: 'Indtægter',
@@ -2570,6 +2571,7 @@ const da = {
     empty_message: 'Tilføj det, kontoen indeholder, og opdater priserne, når du vil.',
     tab_empty: 'Dine aktier, krypto, guld og fonde vises her.',
     show_in_accounts: 'Vis i Konti',
+    include_in_net_assets: 'Medregn i Nettoaktiver',
     search_placeholder: 'Søg Apple, BTC, guld',
     all: 'Alle',
     total_value: 'Samlet værdi',

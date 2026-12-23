@@ -88,7 +88,7 @@ export function AccountsView() {
 
   // The app's Accounts header: every account in totals, goals included, each
   // as this page shows it (a flat loan by what is left to pay).
-  const inTotals = model.accounts.filter((a) => a.includeInTotals);
+  const inTotals = model.accounts.filter((a) => a.counted);
   const assets = inTotals.filter((a) => !a.liability).reduce((s, a) => s + a.pageBase, 0);
   const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s - a.pageBase, 0);
   const selectedTxs = useMemo(
@@ -155,7 +155,7 @@ export function AccountsView() {
             </div>
           ) : null}
           {groups.map(([group, accounts]) => {
-            const total = accounts.filter((a) => a.includeInTotals).reduce((s, a) => s + a.pageBase, 0);
+            const total = accounts.filter((a) => a.counted).reduce((s, a) => s + a.pageBase, 0);
             const record = group ? fullModel.groups.find((item) => item.name === group) : undefined;
             return (
               <Card
@@ -202,7 +202,7 @@ export function AccountsView() {
                             ) : null}
                             {accountType(account.type)}
                             {account.currency !== model.currency ? <Pill>{account.currency}</Pill> : null}
-                            {!account.includeInTotals ? <Pill>{t("notInTotals")}</Pill> : null}
+                            {!account.counted ? <Pill>{t("notInTotals")}</Pill> : null}
                           </p>
                         </div>
                         {/* Only where the row has room: it must not squeeze the name out. */}
@@ -458,7 +458,7 @@ export function NetWorthView() {
     const start = resolved.months.length >= 12 ? resolved.start : shiftMonthKey(end, -11);
     return monthRange(start < model.firstMonth ? model.firstMonth : start, end);
   }, [resolved, model]);
-  const accounts = useMemo(() => model.accounts.filter((a) => a.includeInTotals), [model.accounts]);
+  const accounts = useMemo(() => model.accounts.filter((a) => a.counted), [model.accounts]);
   const history = useMemo(() => balanceHistory(model, months, accounts), [model, months, accounts]);
   const { labels, titles } = useMonthLabels(months);
 
@@ -474,7 +474,7 @@ export function NetWorthView() {
     .map(([group, list], i) => ({
       key: group || "_",
       label: group || t("ungrouped"),
-      value: list.filter((a) => a.includeInTotals && !a.liability).reduce((s, a) => s + a.netBase, 0),
+      value: list.filter((a) => a.counted && !a.liability).reduce((s, a) => s + a.netBase, 0),
       color: seriesColor(i),
     }))
     .filter((s) => s.value > 0)

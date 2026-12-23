@@ -35,7 +35,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "fix-a-balance": "2026-12-06",
   "getting-started": "2026-12-22",
   "import-data": "2026-12-06",
-  insights: "2026-12-06",
+  insights: "2026-12-23",
   "instalment-plans": "2026-12-06",
   loans: "2026-12-06",
   "log-an-expense": "2026-12-06",

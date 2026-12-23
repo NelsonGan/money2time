@@ -289,6 +289,8 @@ export type SettingsRow = Row & {
   fx_currencies_json?: string | null;
   /** Tint entries a recurring rule made (the app's migration 086). Absent from older apps: off. */
   highlight_recurring_transactions?: number | null;
+  /** Whether investments count in net worth. Missing before the app asked, when they did. */
+  include_investments_in_totals?: number | null;
   /** Saved offline split-bill friend group presets (the app's migration 103); absent from older apps. */
   split_presets_json?: string | null;
 };

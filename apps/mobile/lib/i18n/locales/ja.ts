@@ -190,7 +190,7 @@ const ja = {
       title: '投資、タグほか',
       investments: {
         title: '投資を記録しよう',
-        body: '株式、暗号資産、金、ファンド、年金を追加すると「純資産」に含まれます。主な銘柄は市場価格に自動で連動します。損益、配当、グラフは新しい「投資」タブで確認できます。',
+        body: '株式、暗号資産、金、ファンド、年金を追加できます。主な銘柄は市場価格に自動で連動します。損益、配当、グラフは新しい「投資」タブで確認できます。',
       },
       tags: {
         title: '取引にタグを付けよう',
@@ -1321,6 +1321,7 @@ const ja = {
   insights: {
     breakdown: '内訳',
     trends: '推移',
+    investments: '投資',
     tabs: {
       expense_breakdown: '支出',
       income_breakdown: '収入',
@@ -2551,6 +2552,7 @@ const ja = {
     empty_message: 'この口座で保有しているものを追加して、いつでも価格を更新できます。',
     tab_empty: '保有する株式、暗号資産、金、ファンドがここに表示されます。',
     show_in_accounts: '口座にも表示',
+    include_in_net_assets: '純資産に含める',
     search_placeholder: 'Apple、BTC、金を検索',
     all: 'すべて',
     total_value: '評価額合計',

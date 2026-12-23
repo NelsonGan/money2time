@@ -1,6 +1,7 @@
 import type { AccountType } from '~/types';
 import {
   type AccountBalanceParts,
+  accountsForNetAssets,
   computeAccountBalance,
   getNetAssetContribution,
   isEverydayAccount,
@@ -119,5 +120,29 @@ describe('isEverydayAccount', () => {
       isEverydayAccount({ type }),
     );
     expect(everyday).toEqual(['debit', 'credit']);
+  });
+});
+
+describe('accountsForNetAssets', () => {
+  const bank = { id: 'bank', type: 'debit' as AccountType, includeInTotals: true };
+  const broker = { id: 'broker', type: 'investment' as AccountType, includeInTotals: true };
+  const epf = { id: 'epf', type: 'investment' as AccountType, includeInTotals: false };
+  const counted = (includeInvestmentsInTotals: boolean) =>
+    accountsForNetAssets([bank, broker, epf], { includeInvestmentsInTotals })
+      .filter(({ includeInTotals }) => includeInTotals)
+      .map(({ id }) => id);
+
+  it('leaves every investment out while the setting is off', () => {
+    expect(counted(false)).toEqual(['bank']);
+    expect(broker.includeInTotals).toBe(true);
+  });
+
+  it('counts them when it is on, but one left out by itself', () => {
+    expect(counted(true)).toEqual(['bank', 'broker']);
+  });
+
+  it('gives the same list back when there is nothing to leave out', () => {
+    const accounts = [bank, epf];
+    expect(accountsForNetAssets(accounts, { includeInvestmentsInTotals: false })).toBe(accounts);
   });
 });

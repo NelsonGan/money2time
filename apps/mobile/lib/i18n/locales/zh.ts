@@ -163,7 +163,7 @@ const zh = {
       title: '投资、标签等新功能',
       investments: {
         title: '记录你的投资',
-        body: '添加股票、加密货币、黄金、基金和退休金，它们会计入“净资产”。热门品种会自动跟随市场价格。在新的“投资”标签页查看收益、股息和图表。',
+        body: '添加股票、加密货币、黄金、基金和退休金。热门品种会自动跟随市场价格。在新的“投资”标签页查看收益、股息和图表。',
       },
       tags: {
         title: '给交易加标签',
@@ -1290,6 +1290,7 @@ const zh = {
   insights: {
     breakdown: '明细',
     trends: '趋势',
+    investments: '投资',
     tabs: {
       expense_breakdown: '支出',
       income_breakdown: '收入',
@@ -2468,6 +2469,7 @@ const zh = {
     empty_message: '添加此账户持有的资产，之后随时更新价格。',
     tab_empty: '你持有的股票、加密货币、黄金和基金会显示在这里。',
     show_in_accounts: '在账户中显示',
+    include_in_net_assets: '计入净资产',
     search_placeholder: '搜索 Apple、BTC、黄金',
     all: '全部',
     total_value: '总价值',

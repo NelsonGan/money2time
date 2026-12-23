@@ -167,7 +167,7 @@ const en = {
       title: 'Investments, tags and more',
       investments: {
         title: 'Track your investments',
-        body: 'Add stocks, crypto, gold, funds and retirement savings, and they count in Net Assets. Popular ones follow the market price by themselves. See gains, dividends and charts in the new Investments tab.',
+        body: 'Add stocks, crypto, gold, funds and retirement savings. Popular ones follow the market price by themselves. See gains, dividends and charts in the new Investments tab.',
       },
       tags: {
         title: 'Tag your transactions',
@@ -1305,6 +1305,7 @@ const en = {
   insights: {
     breakdown: 'Breakdown',
     trends: 'Trends',
+    investments: 'Investments',
     tabs: {
       expense_breakdown: 'Expense',
       income_breakdown: 'Income',
@@ -2537,6 +2538,7 @@ const en = {
     empty_message: 'Add what this account holds, then update its prices whenever you like.',
     tab_empty: 'Stocks, crypto, gold and funds you own show here.',
     show_in_accounts: 'Show in Accounts',
+    include_in_net_assets: 'Include in Net Assets',
     search_placeholder: 'Search Apple, BTC, gold',
     all: 'All',
     total_value: 'Total value',

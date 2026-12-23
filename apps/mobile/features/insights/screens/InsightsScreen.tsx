@@ -1,6 +1,7 @@
 import {
   CalendarCheck,
   CalendarDays,
+  ChartNoAxesCombined,
   ChartPie,
   Check,
   ChevronDown,
@@ -95,6 +96,7 @@ import {
   type AssetHistoryLedger,
   assetHistoryTotalForMonth,
   buildAssetHistoryLedger,
+  countAssetHistoryOverrides,
   includeAllAssetHistoryAccounts,
   isAssetHistoryAccountExcluded,
   parseAssetHistoryAccountOverrides,
@@ -153,6 +155,15 @@ import {
   percentChange,
   summarizeTrend,
 } from '~/features/insights/lib/trendStats';
+import { InsightDetails } from '~/features/investments/components/InsightDetails';
+import { WorthTabs } from '~/features/investments/components/WorthTabs';
+import { WorthTrend } from '~/features/investments/components/WorthTrend';
+import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
+import {
+  insightsOver,
+  type InvestmentInsights,
+  kindsHeld,
+} from '~/features/investments/lib/investmentInsights';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import {
   EMPTY_REVIEW_FILTERS,
@@ -187,6 +198,7 @@ import { usePagerWidthResnap } from '~/hooks/usePagerWidthResnap';
 import { usePersistedJsonSnapshot } from '~/hooks/usePersistedJsonSnapshot';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import {
   consumePendingFocusInsight,
@@ -204,6 +216,7 @@ import type {
   WeekStartsOn,
 } from '~/types';
 import { cn } from '~/utils';
+import { accountsForNetAssets } from '~/utils/accountBalances';
 import { foldSpan, readableColumn, wideTabColumns } from '~/utils/adaptiveLayout';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
@@ -270,6 +283,7 @@ const INSIGHT_TYPES = [
   'category_trend',
   'expense_sentiment',
   'asset_history',
+  'investments',
 ] as const;
 type InsightType = (typeof INSIGHT_TYPES)[number];
 type BreakdownInsightType = Extract<InsightType, 'expense_breakdown' | 'income_breakdown'>;
@@ -277,7 +291,8 @@ type NavigableInsightType =
   | BreakdownInsightType
   | 'expense_trend'
   | 'expense_sentiment'
-  | 'asset_history';
+  | 'asset_history'
+  | 'investments';
 type AnalyticsInsightType = Extract<InsightType, 'savings_rate'>;
 type BreakdownTransactionType = 'expense' | 'income';
 type DrilldownScopeMatcher = (transaction: TransactionWithRelations) => boolean;
@@ -300,6 +315,7 @@ const INSIGHT_TYPE_VISUALS = {
   category_trend: { flatIcon: FolderTree, tint: '#2F7BC4' },
   expense_sentiment: { flatIcon: Smile, tint: '#C76A2E' },
   asset_history: { flatIcon: Landmark, tint: '#6B5ECA' },
+  investments: { flatIcon: ChartNoAxesCombined, tint: '#B1525F' },
 } as const satisfies Record<InsightType, { flatIcon: LucideIcon; tint: string }>;
 
 /** The clay illustration for each insight type. */
@@ -314,6 +330,7 @@ const INSIGHT_TYPE_ICON_NAME: Record<InsightType, ClayIconName> = {
   category_trend: 'insights/pie-chart',
   expense_sentiment: 'insights/mood-faces',
   asset_history: 'insights/home-savings',
+  investments: 'settings/investments',
 };
 
 function renderInsightTypeIcon(insightType: InsightType) {
@@ -602,6 +619,11 @@ const INSIGHT_FILTER_CONFIG: Partial<Record<InsightType, InsightFilterConfig>> =
     fixedPeriodPreset: 'year',
     allowAccountFilter: false,
   },
+  investments: {
+    fixedPeriodPreset: null,
+    allowAccountFilter: false,
+    allowedPeriodPresets: ['year', 'lifetime', 'custom'] as const,
+  },
 };
 
 function getInsightFilterConfig(insightType: InsightType): InsightFilterConfig {
@@ -613,6 +635,7 @@ const DEFAULT_PERIOD_PRESET_BY_INSIGHT: Partial<Record<InsightType, PeriodPreset
   income_trend: 'year',
   category_trend: 'year',
   expense_sentiment: 'week',
+  investments: 'year',
 };
 
 function getDefaultPeriodPreset(insightType: InsightType): PeriodPreset {
@@ -801,6 +824,12 @@ type ExpenseSentimentPageData = InsightBasePageData & {
   totals: { happy: number; neutral: number; sad: number };
 };
 
+type InvestmentsPageData = InsightBasePageData & {
+  kind: 'investments';
+  /** Null when nothing was owned in the period. */
+  insights: InvestmentInsights | null;
+};
+
 type InsightPageData =
   | BreakdownPageData
   | AnalyticsPageData
@@ -808,7 +837,8 @@ type InsightPageData =
   | CategoryTrendPageData
   | IncomeTrendPageData
   | ExpenseSentimentPageData
-  | AssetHistoryPageData;
+  | AssetHistoryPageData
+  | InvestmentsPageData;
 type PeriodState = { anchorDate: Date; customStart: string; customEnd: string };
 
 type TrendKind = 'expense' | 'income' | 'category' | 'asset';
@@ -1105,8 +1135,23 @@ function buildCustomPeriodState(
   };
 }
 
+/**
+ * The anchor of the period under way. Investments go by calendar days, so their
+ * year is today's: on Jan 5 a financial month can still be last year's.
+ */
+function currentPeriodAnchor(
+  insightType: InsightType,
+  preset: PeriodPreset,
+  monthCycle: MonthCycleInput,
+): Date {
+  return preset === 'week' || insightType === 'investments'
+    ? startOfDayDate(new Date())
+    : financialMonthAnchorForToday(monthCycle);
+}
+
 function resolveActivityInsightPeriodState(
   request: {
+    insightType: InsightType;
     monthKey: string;
     anchorDateKey?: string;
     customStart?: string;
@@ -1135,7 +1180,10 @@ function resolveActivityInsightPeriodState(
   const monthDate = parseMonthKey(request.monthKey)
     ? financialMonthStartDate(request.monthKey, monthCycle)
     : financialMonthAnchorForToday(monthCycle);
-  return buildMonthPeriodState(monthDate, monthCycle);
+  const monthState = buildMonthPeriodState(monthDate, monthCycle);
+  return request.insightType === 'investments'
+    ? { ...monthState, anchorDate: currentPeriodAnchor('investments', 'year', monthCycle) }
+    : monthState;
 }
 
 function addPeriodBySteps(
@@ -2416,6 +2464,7 @@ interface InsightsScreenProps {
   onOpenDrilldown: (payload: InsightsDrilldownPayload) => void;
   onOpenTransaction: (transaction: TransactionWithRelations) => void;
   onOpenProPaywall?: () => void;
+  onOpenInvestment: (holdingId: string) => void;
   /** Budget view (embedded as an insights page via the type menu). */
   onOpenBudgetTemplates: () => void;
   onOpenBudgetTemplateEditor: (params?: {
@@ -2440,6 +2489,7 @@ export function InsightsScreen({
   onOpenDrilldown,
   onOpenTransaction,
   onOpenProPaywall,
+  onOpenInvestment,
   onOpenBudgetTemplates,
   onOpenBudgetTemplateEditor,
   onOpenPeriodBudgetEditor,
@@ -2837,7 +2887,6 @@ export function InsightsScreen({
     if (resetToCurrentMonthToken <= 0) return;
     const now = new Date();
     const activeMonthCycle = monthCycleRef.current;
-    const currentMonthAnchor = financialMonthAnchorForToday(activeMonthCycle);
     const { start: monthStart, endInclusive: monthEnd } = financialMonthRange(
       financialMonthKeyForDate(now, activeMonthCycle),
       activeMonthCycle,
@@ -2853,10 +2902,8 @@ export function InsightsScreen({
       setCustomStart(formatDateInput(monthStart));
       setCustomEnd(formatDateInput(monthEnd));
       setActiveCustomDateField('start');
-    } else if (nextPeriodPreset === 'week') {
-      setAnchorDate(startOfDayDate(now));
     } else {
-      setAnchorDate(currentMonthAnchor);
+      setAnchorDate(currentPeriodAnchor(currentInsightType, nextPeriodPreset, activeMonthCycle));
     }
     setActiveBreakdownSliceId(null);
     setExpenseTrendScrubMonthByYear({});
@@ -3206,9 +3253,15 @@ export function InsightsScreen({
     () => new Set(excludedIncomeTrendIncomeCategoryIds),
     [excludedIncomeTrendIncomeCategoryIds],
   );
+  // Starts from the accounts Net Assets counts, so the two agree.
+  const { includeInvestmentsInTotals } = settings;
+  const assetHistoryAccountOptions = useMemo(
+    () => accountsForNetAssets(accounts, { includeInvestmentsInTotals }),
+    [accounts, includeInvestmentsInTotals],
+  );
   const excludedAssetHistoryAccountIds = useMemo(
-    () => assetHistoryExcludedAccountIds(accounts, assetHistoryAccountOverrides),
-    [accounts, assetHistoryAccountOverrides],
+    () => assetHistoryExcludedAccountIds(assetHistoryAccountOptions, assetHistoryAccountOverrides),
+    [assetHistoryAccountOptions, assetHistoryAccountOverrides],
   );
   const excludedCategoryTrendAccountSet = useMemo(
     () => new Set(excludedCategoryTrendAccountIds),
@@ -3222,7 +3275,6 @@ export function InsightsScreen({
     () => new Set(excludedIncomeBreakdownCategoryIds),
     [excludedIncomeBreakdownCategoryIds],
   );
-  const assetHistoryAccountOptions = accounts;
   // Asset history already stores a show/hide choice for every account, so its
   // mode only changes which side of that choice the row counts and the picker
   // ticks: the hidden accounts when excluding, the shown ones when including.
@@ -3271,6 +3323,13 @@ export function InsightsScreen({
     (amount: number, from: string, to: string) => convert(amount, from, to, rateTable).value,
     [rateTable],
   );
+  const investmentAccounts = useInvestmentAccounts();
+  // As the Investments tab adds them up, whether or not Net Assets counts them.
+  const countedInvestments = useMemo(
+    () => [...investmentAccounts.values()].filter(({ account }) => account.includeInTotals),
+    [investmentAccounts],
+  );
+  const [investmentsByKind, setInvestmentsByKind] = useState(false);
   const hasPeriodFilter = activeInsightFilterConfig.fixedPeriodPreset === null;
   const hasAccountFilter = activeInsightFilterConfig.allowAccountFilter;
   const hasExpenseTrendExclusionFilter = selectedInsightType === 'expense_trend';
@@ -3347,7 +3406,7 @@ export function InsightsScreen({
         };
       }
       const inRangeTransactions =
-        insightType === 'asset_history'
+        insightType === 'asset_history' || insightType === 'investments'
           ? []
           : periodTransactions(
               allTransactions,
@@ -3355,6 +3414,22 @@ export function InsightsScreen({
               effectiveSelectedAccountIdSet,
               settings.reimbursementsCountAsExpense,
             );
+
+      if (insightType === 'investments') {
+        return {
+          kind: 'investments',
+          range,
+          filteredForRange: [],
+          insights: insightsOver({
+            views: countedInvestments,
+            all: [...investmentAccounts.values()],
+            period: { from: dayKeyFromIsoLocal(range.start), to: dayKeyFromIsoLocal(range.end) },
+            today: dayKeyFromDateLocal(new Date()),
+            currency: reportingCurrency,
+            convert: convertAssetHistoryAmount,
+          }),
+        };
+      }
 
       if (insightType === 'expense_trend') {
         const year = state.anchorDate.getFullYear();
@@ -4073,6 +4148,8 @@ export function InsightsScreen({
       includedAssetHistoryAccounts,
       convertAssetHistoryAmount,
       reportingCurrency,
+      countedInvestments,
+      investmentAccounts,
       activeLocale,
       settings.displayMode,
       weekStartsOn,
@@ -4123,6 +4200,12 @@ export function InsightsScreen({
   );
   const displaySelectedInsightType =
     pendingActivityBreakdownTarget?.insightType ?? selectedInsightType;
+  const showsInvestments = displaySelectedInsightType === 'investments';
+  // The tab stays mounted, so opening it again from the total card is a new request.
+  useEffect(() => {
+    if (!showsInvestments) return;
+    void trackEvent(AnalyticsEvents.INVESTMENT_INSIGHTS_OPENED, { scope: 'all' });
+  }, [showsInvestments, activityBreakdownInsightRequest]);
   const displayInsightGroup: InsightGroupId | null = insightGroupOf(displaySelectedInsightType);
   const insightGroupTabOptions = useMemo(
     () =>
@@ -5593,6 +5676,49 @@ export function InsightsScreen({
   const renderAssetHistoryPane = (pageData: AssetHistoryPageData) =>
     renderTrendLinePane(pageData, 'asset');
 
+  const renderInvestmentsPane = ({ insights }: InvestmentsPageData) => {
+    if (!insights) {
+      return (
+        <EmptyState
+          title={I18n.t('investments.empty_title')}
+          message={I18n.t('investments.tab_empty')}
+          mascotMood="curious"
+          animateIn={false}
+        />
+      );
+    }
+    return (
+      <InsightPaneSplit
+        className="mt-1 gap-3"
+        primary={
+          <View
+            className="gap-3"
+            style={lineChartSectionStyle}
+            onTouchStart={lockChartScrub}
+            onTouchEnd={unlockChartScrub}
+            onTouchCancel={unlockChartScrub}
+          >
+            <WorthTrend
+              insights={insights}
+              currency={reportingCurrency}
+              byKind={investmentsByKind}
+              width={lineChartWidth}
+              height={lineChartHeight(TREND_CHART_HEIGHT)}
+              onScrub={(scrubbing) => (scrubbing ? lockChartScrub() : unlockChartScrub())}
+            />
+          </View>
+        }
+        secondary={
+          <InsightDetails
+            insights={insights}
+            currency={reportingCurrency}
+            onOpenHolding={onOpenInvestment}
+          />
+        }
+      />
+    );
+  };
+
   const renderExpenseSentimentPane = (pageData: ExpenseSentimentPageData) => {
     if (pageData.filteredForRange.length === 0) {
       return (
@@ -6035,6 +6161,9 @@ export function InsightsScreen({
     if (pageData.kind === 'asset_history') {
       return renderAssetHistoryPane(pageData);
     }
+    if (pageData.kind === 'investments') {
+      return renderInvestmentsPane(pageData);
+    }
     if (pageData.kind === 'analytics') {
       return renderAnalyticsPane(pageData);
     }
@@ -6226,6 +6355,7 @@ export function InsightsScreen({
         activeLocale,
         settings.currencySymbol,
         settings.displayMode,
+        investmentsByKind ? 'kind' : 'total',
         isPro ? 'pro' : 'free',
         isDark ? 'dark' : 'light',
         // Line colours follow the theme colour, and which buckets count as
@@ -6259,6 +6389,7 @@ export function InsightsScreen({
       expenseTrendScrubMonthByYear,
       isPro,
       incomeTrendScrubMonthByYear,
+      investmentsByKind,
       isDark,
       isSelectionMode,
       currentTrendDayKey,
@@ -6484,9 +6615,9 @@ export function InsightsScreen({
     // stored choice before the accounts they name arrive.
     if (isLoading) return;
     setAssetHistoryAccountOverrides((previous) =>
-      pruneAssetHistoryOverrides(previous, assetHistoryAccountOptions),
+      pruneAssetHistoryOverrides(previous, assetHistoryAccountOptions, accounts),
     );
-  }, [assetHistoryAccountOptions, assetHistoryAccountOverrides, isLoading]);
+  }, [accounts, assetHistoryAccountOptions, assetHistoryAccountOverrides, isLoading]);
   const savingsIncomeCategoryPicker = useMemo(
     () => buildInsightsCategoryPickerData(categories, 'income'),
     [categories],
@@ -6541,7 +6672,7 @@ export function InsightsScreen({
       count += excludedCategoryTrendAccountIds.length;
     }
     if (displayHasAssetHistoryAccountExclusionFilter)
-      count += Object.keys(assetHistoryAccountOverrides).length;
+      count += countAssetHistoryOverrides(assetHistoryAccountOverrides, assetHistoryAccountOptions);
     if (displayHasSavingsCategoryExclusionFilter) {
       count += excludedSavingsIncomeCategoryIds.length + excludedSavingsExpenseCategoryIds.length;
     }
@@ -6565,6 +6696,7 @@ export function InsightsScreen({
     displayHasIncomeBreakdownExclusionFilter,
     displayPeriodPreset,
     displaySelectedInsightType,
+    assetHistoryAccountOptions,
     assetHistoryAccountOverrides,
     excludedCategoryTrendAccountIds.length,
     excludedExpenseTrendAccountIds.length,
@@ -6705,11 +6837,8 @@ export function InsightsScreen({
       const periodMode = (p: PeriodPreset) =>
         p === 'month' ? 'month' : p === 'year' ? 'year' : 'other';
       if (periodMode(currentEffectivePreset) !== periodMode(nextEffectivePreset)) {
-        const now = new Date();
         setAnchorDate(
-          nextEffectivePreset === 'week'
-            ? startOfDayDate(now)
-            : financialMonthAnchorForToday(monthCycleRef.current),
+          currentPeriodAnchor(nextInsightType, nextEffectivePreset, monthCycleRef.current),
         );
       }
 
@@ -6805,11 +6934,12 @@ export function InsightsScreen({
     [onOpenDrilldown],
   );
   // Who the page is about, under its header, on every page that is about
-  // entries: not asset history, which is about the accounts' balances, and
-  // those belong to nobody in particular.
+  // entries: not asset history and investments, which are about the accounts'
+  // balances, and those belong to nobody in particular.
   const personScopeChips =
     personScope &&
     displaySelectedInsightType !== 'asset_history' &&
+    displaySelectedInsightType !== 'investments' &&
     !isLockedProTrend &&
     !isSelectionMode ? (
       <PersonScopeChips scope={personScope} />
@@ -6952,6 +7082,9 @@ export function InsightsScreen({
                         />
                       ) : null}
                     </View>
+                  ) : displaySelectedInsightType === 'investments' &&
+                    kindsHeld(countedInvestments) > 1 ? (
+                    <WorthTabs byKind={investmentsByKind} onChange={setInvestmentsByKind} />
                   ) : (
                     (personScopeChips ?? undefined)
                   )

@@ -191,7 +191,7 @@ const nl = {
       title: 'Beleggingen, tags en meer',
       investments: {
         title: 'Volg je beleggingen',
-        body: 'Voeg aandelen, crypto, goud, fondsen en pensioen toe en ze tellen mee in Nettobezittingen. Populaire beleggingen volgen vanzelf de marktprijs. Bekijk winst, dividend en grafieken op het nieuwe tabblad Beleggingen.',
+        body: 'Voeg aandelen, crypto, goud, fondsen en pensioen toe. Populaire beleggingen volgen vanzelf de marktprijs. Bekijk winst, dividend en grafieken op het nieuwe tabblad Beleggingen.',
       },
       tags: {
         title: 'Geef je transacties tags',
@@ -1332,6 +1332,7 @@ const nl = {
   insights: {
     breakdown: 'Verdeling',
     trends: 'Trends',
+    investments: 'Beleggingen',
     tabs: {
       expense_breakdown: 'Uitgaven',
       income_breakdown: 'Inkomsten',
@@ -2588,6 +2589,7 @@ const nl = {
     empty_message: 'Voeg toe wat op deze rekening staat en werk de prijzen bij wanneer je wilt.',
     tab_empty: 'Je aandelen, crypto, goud en fondsen staan hier.',
     show_in_accounts: 'Tonen bij Rekeningen',
+    include_in_net_assets: 'Meetellen in Nettobezittingen',
     search_placeholder: 'Zoek Apple, BTC, goud',
     all: 'Alles',
     total_value: 'Totale waarde',

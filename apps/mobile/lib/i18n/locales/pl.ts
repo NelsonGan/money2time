@@ -190,7 +190,7 @@ const pl = {
       title: 'Inwestycje, tagi i więcej',
       investments: {
         title: 'Śledź swoje inwestycje',
-        body: 'Dodaj akcje, krypto, złoto, fundusze i oszczędności emerytalne, a wliczą się w Aktywa netto. Popularne same podążają za ceną rynkową. Zyski, dywidendy i wykresy zobaczysz w nowej karcie Inwestycje.',
+        body: 'Dodaj akcje, krypto, złoto, fundusze i oszczędności emerytalne. Popularne same podążają za ceną rynkową. Zyski, dywidendy i wykresy zobaczysz w nowej karcie Inwestycje.',
       },
       tags: {
         title: 'Oznaczaj transakcje tagami',
@@ -1330,6 +1330,7 @@ const pl = {
   insights: {
     breakdown: 'Podział',
     trends: 'Trendy',
+    investments: 'Inwestycje',
     tabs: {
       expense_breakdown: 'Wydatki',
       income_breakdown: 'Przychody',
@@ -2575,6 +2576,7 @@ const pl = {
     empty_message: 'Dodaj, co jest na tym koncie, a potem aktualizuj ceny, kiedy chcesz.',
     tab_empty: 'Tu pojawią się Twoje akcje, kryptowaluty, złoto i fundusze.',
     show_in_accounts: 'Pokaż w Kontach',
+    include_in_net_assets: 'Uwzględnij w Aktywach netto',
     search_placeholder: 'Szukaj: Apple, BTC, złoto',
     all: 'Wszystko',
     total_value: 'Łączna wartość',

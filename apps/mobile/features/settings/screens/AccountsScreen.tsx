@@ -149,7 +149,11 @@ import {
 } from '~/types';
 import { cn } from '~/utils';
 import { isAccountArchived } from '~/utils/accountArchive';
-import { flowTypeForBalanceDelta, isLiabilityAccountType } from '~/utils/accountBalances';
+import {
+  accountsForNetAssets,
+  flowTypeForBalanceDelta,
+  isLiabilityAccountType,
+} from '~/utils/accountBalances';
 import { amountMaskOf } from '~/utils/amountMask';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
@@ -4069,11 +4073,18 @@ export function AccountsScreen({
     );
   }, [investmentByAccountId, investmentsOnly, rateTable, settings.currencyCode]);
 
+  const { showInvestmentsInAccounts, includeInvestmentsInTotals } = settings;
+  // The Investments tab adds its own up whatever the setting.
+  const countedAccounts = useMemo(
+    () =>
+      investmentsOnly ? accounts : accountsForNetAssets(accounts, { includeInvestmentsInTotals }),
+    [accounts, includeInvestmentsInTotals, investmentsOnly],
+  );
   const { total, assetsTotal, debtTotal } = useMemo(() => {
     if (managementOnly || investmentsOnly) return { total: 0, assetsTotal: 0, debtTotal: 0 };
     let assets = 0;
     let debt = 0;
-    for (const account of accounts) {
+    for (const account of countedAccounts) {
       if (!account.includeInTotals) continue;
       const balance = pageConvertedBalanceMap.get(account.id) ?? account.startingBalance;
       if (isLiabilityAccountType(account.type)) {
@@ -4087,7 +4098,7 @@ export function AccountsScreen({
       assetsTotal: normalizeMoneyAmount(assets),
       debtTotal: normalizeMoneyAmount(debt),
     };
-  }, [accounts, investmentsOnly, managementOnly, pageConvertedBalanceMap]);
+  }, [countedAccounts, investmentsOnly, managementOnly, pageConvertedBalanceMap]);
   const creditSummaryByAccountId = useMemo(() => {
     if (managementOnly || investmentsOnly) return new Map<string, CreditSummary>();
     const creditAccounts = accounts.filter((account) => account.type === 'credit');
@@ -4104,14 +4115,13 @@ export function AccountsScreen({
     // getTransactionsByAccount is identity-stable; `transactions` signals the data changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accounts, balanceMap, getTransactionsByAccount, managementOnly, transactions]);
-  const { showInvestmentsInAccounts } = settings;
   // The stack shows live accounts; archived ones (a closed card, a settled
   // loan) sit behind its own "show archived" toggle so they stop taking up
   // room without becoming unreachable.
   const { stackAccounts, archivedAccounts } = useMemo(() => {
     const live: Account[] = [];
     const archived: Account[] = [];
-    for (const account of accounts) {
+    for (const account of countedAccounts) {
       if (account.type === 'goal') continue;
       const listed =
         account.type === 'investment'
@@ -4122,7 +4132,7 @@ export function AccountsScreen({
       else live.push(account);
     }
     return { stackAccounts: live, archivedAccounts: archived };
-  }, [accounts, investmentsOnly, showInvestmentsInAccounts]);
+  }, [countedAccounts, investmentsOnly, showInvestmentsInAccounts]);
 
   const { accountGroupSections, groupCards, staticCards } = useMemo(() => {
     const knownNames = new Set<string>();

@@ -40,7 +40,8 @@ export const schema = {
       "split_presets_json": [ "text", false ],
       "show_transaction_time": [ "integer", true, 0 ],
       "show_transaction_person": [ "integer", true, 1 ],
-      "show_investments_in_accounts": [ "integer", true, 1 ]
+      "show_investments_in_accounts": [ "integer", true, 1 ],
+      "include_investments_in_totals": [ "integer", true, 0 ]
     },
     "unique": []
   },

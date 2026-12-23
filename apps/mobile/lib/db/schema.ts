@@ -345,11 +345,15 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionPerson: integer('show_transaction_person', { mode: 'boolean' })
     .notNull()
     .default(true),
-  // Whether the Accounts page lists investments too, besides their own tab. On
-  // by default.
+  // Whether the Accounts page lists investments too, besides their own tab. Off
+  // by default since migration 118 (the column itself was made with 1).
   showInvestmentsInAccounts: integer('show_investments_in_accounts', { mode: 'boolean' })
     .notNull()
-    .default(true),
+    .default(false),
+  // Migration 118: whether investments count in Net Assets. Off by default.
+  includeInvestmentsInTotals: integer('include_investments_in_totals', { mode: 'boolean' })
+    .notNull()
+    .default(false),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()

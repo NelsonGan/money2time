@@ -191,7 +191,7 @@ const sv = {
       title: 'Investeringar, taggar och mer',
       investments: {
         title: 'Följ dina investeringar',
-        body: 'Lägg till aktier, krypto, guld, fonder och pension så räknas de med i Nettotillgångar. Populära investeringar följer marknadspriset av sig själva. Se vinster, utdelning och diagram på nya fliken Investeringar.',
+        body: 'Lägg till aktier, krypto, guld, fonder och pension. Populära investeringar följer marknadspriset av sig själva. Se vinster, utdelning och diagram på nya fliken Investeringar.',
       },
       tags: {
         title: 'Tagga dina transaktioner',
@@ -1326,6 +1326,7 @@ const sv = {
   insights: {
     breakdown: 'Fördelning',
     trends: 'Trender',
+    investments: 'Investeringar',
     tabs: {
       expense_breakdown: 'Utgifter',
       income_breakdown: 'Inkomster',
@@ -2568,6 +2569,7 @@ const sv = {
     empty_message: 'Lägg till det kontot innehåller och uppdatera priserna när du vill.',
     tab_empty: 'Dina aktier, krypto, guld och fonder visas här.',
     show_in_accounts: 'Visa i Konton',
+    include_in_net_assets: 'Räkna med i Nettotillgångar',
     search_placeholder: 'Sök Apple, BTC, guld',
     all: 'Alla',
     total_value: 'Totalt värde',

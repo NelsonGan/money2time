@@ -1536,7 +1536,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Switch the chart",
-        "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
+        "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
       ],
       [
         "Tap a slice",

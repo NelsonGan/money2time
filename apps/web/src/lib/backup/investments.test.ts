@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import shared from "../../../../cloudflare/workers/cloud-sync/test/moneyPutIn.json" with { type: "json" };
-import { accountHoldings, holdingPosition, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, nextContribution } from "./investments.ts";
+import { accountHoldings, countsInNetWorth, holdingPosition, holdingsByAccount, investmentTotals, moneyPutIn, movedUnits, nextContribution } from "./investments.ts";
 import type { InvestmentEntryRow } from "./types.ts";
 
 let seq = 0;
@@ -184,4 +184,14 @@ test("interest is worked out to the day of the backup, as in the app", () => {
     assert.equal(holdingPosition(plain!, plain!.entries).value, 10_000);
     assert.equal(plain!.interest, null);
   }
+});
+
+test("investments count in net worth only when the app's setting has them in", () => {
+  const broker = { type: "investment", include_in_totals: 1 };
+  assert.equal(countsInNetWorth(broker, { include_investments_in_totals: 0 }), false);
+  assert.equal(countsInNetWorth(broker, { include_investments_in_totals: 1 }), true);
+  assert.equal(countsInNetWorth({ ...broker, include_in_totals: 0 }, { include_investments_in_totals: 1 }), false);
+  assert.equal(countsInNetWorth({ type: "debit", include_in_totals: 1 }, { include_investments_in_totals: 0 }), true);
+  // A backup from an app before the setting, which counted them.
+  assert.equal(countsInNetWorth(broker, {}), true);
 });

@@ -112,5 +112,6 @@
   "114_show_transaction_person.ts": "5fcc61a0e468f09fe018f6e3edcaddd9f99b5054f8f4c414a3cce9536038feff",
   "115_investments.ts": "b554f1e9392c44417bb0e0db93fa902616e3fa041d035f350a9a105c8a713276",
   "116_investment_contributions.ts": "110ae92a6089c6aaeb40fe90c38c933b8861e941a421c7d31f5df65a8abf4dca",
-  "117_investment_interest.ts": "b4275deb4d51aca72562dc4ba69b5bef600b5c5f28b90ad687ed772c74e6a92a"
+  "117_investment_interest.ts": "b4275deb4d51aca72562dc4ba69b5bef600b5c5f28b90ad687ed772c74e6a92a",
+  "118_investments_in_totals.ts": "0d69ca72043901b2e133dfc5176e3cf1be7950e2f87b00472d57623845dcfc0e"
 }

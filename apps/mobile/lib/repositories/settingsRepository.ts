@@ -179,6 +179,7 @@ class SettingsRepository {
         | 'showTransactionTime'
         | 'showTransactionPerson'
         | 'showInvestmentsInAccounts'
+        | 'includeInvestmentsInTotals'
         | 'showAccountPickerBalances'
         | 'hideAccountBalances'
         | 'hideNetAssets'
@@ -482,7 +483,8 @@ class SettingsRepository {
         showTransactionAccount: true,
         showTransactionTime: false,
         showTransactionPerson: true,
-        showInvestmentsInAccounts: true,
+        showInvestmentsInAccounts: false,
+        includeInvestmentsInTotals: false,
         showAccountPickerBalances: true,
         hideAccountBalances: false,
         hideNetAssets: false,

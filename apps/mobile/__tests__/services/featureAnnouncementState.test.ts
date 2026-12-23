@@ -82,10 +82,7 @@ describe('feature announcement state', () => {
           expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
         }
       };
-      expectNames(news.investments.body, [
-        strings.accounts.net_assets,
-        strings.assets.tab_investments,
-      ]);
+      expectNames(news.investments.body, [strings.assets.tab_investments]);
       // The showcase searches for the second example tag, so the copy names it.
       expectNames(news.tags.body, [
         strings.transactions.tags.examples.split(' ')[1],

@@ -190,7 +190,7 @@ const fil = {
       title: 'Mga investment, tag at iba pa',
       investments: {
         title: 'Subaybayan ang mga investment mo',
-        body: 'Magdagdag ng stocks, crypto, ginto, pondo at ipon sa pagreretiro, at kasama na sila sa Netong asset. Kusang sumusunod sa presyo sa merkado ang mga sikat. Tingnan ang kita, dibidendo at mga chart sa bagong tab na Mga investment.',
+        body: 'Magdagdag ng stocks, crypto, ginto, pondo at ipon sa pagreretiro. Kusang sumusunod sa presyo sa merkado ang mga sikat. Tingnan ang kita, dibidendo at mga chart sa bagong tab na Mga investment.',
       },
       tags: {
         title: 'Lagyan ng tag ang mga transaksyon',
@@ -1330,6 +1330,7 @@ const fil = {
   insights: {
     breakdown: 'Breakdown',
     trends: 'Mga Trend',
+    investments: 'Mga investment',
     tabs: {
       expense_breakdown: 'Gastos',
       income_breakdown: 'Kita',
@@ -2594,6 +2595,7 @@ const fil = {
       'Idagdag ang laman ng account na ito, tapos i-update ang mga presyo kahit kailan.',
     tab_empty: 'Dito lalabas ang mga stock, crypto, ginto at pondo mo.',
     show_in_accounts: 'Ipakita sa Mga Account',
+    include_in_net_assets: 'Isama sa Netong asset',
     search_placeholder: 'Hanapin ang Apple, BTC, ginto',
     all: 'Lahat',
     total_value: 'Kabuuang halaga',

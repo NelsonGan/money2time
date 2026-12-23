@@ -192,7 +192,7 @@ const de = {
       title: 'Anlagen, Tags und mehr',
       investments: {
         title: 'Behalte deine Anlagen im Blick',
-        body: 'Füge Aktien, Krypto, Gold, Fonds und Altersvorsorge hinzu, und sie zählen zum Nettovermögen. Beliebte Anlagen folgen dem Marktpreis von selbst. Gewinne, Dividenden und Diagramme siehst du im neuen Tab Anlagen.',
+        body: 'Füge Aktien, Krypto, Gold, Fonds und Altersvorsorge hinzu. Beliebte Anlagen folgen dem Marktpreis von selbst. Gewinne, Dividenden und Diagramme siehst du im neuen Tab Anlagen.',
       },
       tags: {
         title: 'Gib deinen Buchungen Tags',
@@ -1338,6 +1338,7 @@ const de = {
   insights: {
     breakdown: 'Aufschlüsselung',
     trends: 'Trends',
+    investments: 'Anlagen',
     tabs: {
       expense_breakdown: 'Ausgaben',
       income_breakdown: 'Einnahmen',
@@ -2597,6 +2598,7 @@ const de = {
     empty_message: 'Füge hinzu, was dieses Konto enthält, und aktualisiere die Preise jederzeit.',
     tab_empty: 'Deine Aktien, Kryptowährungen, dein Gold und deine Fonds erscheinen hier.',
     show_in_accounts: 'In Konten anzeigen',
+    include_in_net_assets: 'Zum Nettovermögen zählen',
     search_placeholder: 'Apple, BTC, Gold suchen',
     all: 'Alle',
     total_value: 'Gesamtwert',

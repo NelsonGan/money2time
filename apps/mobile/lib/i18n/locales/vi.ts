@@ -189,7 +189,7 @@ const vi = {
       title: 'Đầu tư, thẻ và hơn thế',
       investments: {
         title: 'Theo dõi các khoản đầu tư',
-        body: 'Thêm cổ phiếu, tiền mã hóa, vàng, quỹ và tiền hưu trí, tất cả được tính vào Tài sản ròng. Các mã phổ biến tự cập nhật theo giá thị trường. Xem lãi, cổ tức và biểu đồ trong tab Đầu tư mới.',
+        body: 'Thêm cổ phiếu, tiền mã hóa, vàng, quỹ và tiền hưu trí. Các mã phổ biến tự cập nhật theo giá thị trường. Xem lãi, cổ tức và biểu đồ trong tab Đầu tư mới.',
       },
       tags: {
         title: 'Gắn thẻ cho giao dịch',
@@ -1323,6 +1323,7 @@ const vi = {
   insights: {
     breakdown: 'Phân tích',
     trends: 'Xu hướng',
+    investments: 'Đầu tư',
     tabs: {
       expense_breakdown: 'Chi tiêu',
       income_breakdown: 'Thu nhập',
@@ -2550,6 +2551,7 @@ const vi = {
     empty_message: 'Thêm những gì tài khoản này đang giữ, rồi cập nhật giá bất cứ lúc nào.',
     tab_empty: 'Cổ phiếu, tiền số, vàng và quỹ bạn có sẽ hiện ở đây.',
     show_in_accounts: 'Hiện trong Tài khoản',
+    include_in_net_assets: 'Tính vào Tài sản ròng',
     search_placeholder: 'Tìm Apple, BTC, vàng',
     all: 'Tất cả',
     total_value: 'Tổng giá trị',
