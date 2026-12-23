@@ -14,7 +14,7 @@ import type { TransactionType } from '~/types';
 export const LOCATIONS_OFFER_DONE_KEY = 'm2t.locations.offerDone.v1';
 
 /** Entries the user makes on this phone; not automations, imports or the browser. */
-const MEMBER_SOURCES = new Set([
+const OFFER_SOURCES = new Set([
   'manual',
   'voice',
   'receipt',
@@ -23,18 +23,15 @@ const MEMBER_SOURCES = new Set([
   'receipt_split',
 ]);
 
-/** Whether the member just logged this expense or income themselves on this phone. */
-export function isEntryLoggedByMember(type: TransactionType, source: string | undefined): boolean {
-  return (type === 'expense' || type === 'income') && MEMBER_SOURCES.has(source ?? 'manual');
-}
-
 /** Whether a new entry is one that asks for the offer. */
 export function asksForLocationsOffer(
   type: TransactionType,
   source: string | undefined,
   locationsEnabled: boolean,
 ): boolean {
-  return !locationsEnabled && isEntryLoggedByMember(type, source);
+  if (locationsEnabled) return false;
+  if (type !== 'expense' && type !== 'income') return false;
+  return OFFER_SOURCES.has(source ?? 'manual');
 }
 
 type Listener = () => void;

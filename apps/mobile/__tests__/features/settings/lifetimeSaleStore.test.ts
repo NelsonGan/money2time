@@ -16,14 +16,11 @@ jest.mock('~/services/revenueCat', () => ({
   fetchRevenueCatOfferingByIdentifier: (id: string) => mockSale(id),
 }));
 
-import { isEntryLoggedByMember } from '~/features/places/lib/locationsOffer';
 import {
   getLifetimeSaleAvailability,
   hasLifetimeSaleBeenShown,
-  hasPendingLifetimeSalePrompt,
   loadLifetimeSaleOffer,
   markLifetimeSaleShown,
-  requestLifetimeSalePrompt,
   subscribeLifetimeSaleAvailability,
 } from '~/features/settings/lifetimeSale';
 
@@ -79,21 +76,4 @@ it('remembers that the sale was shown', async () => {
   expect(await hasLifetimeSaleBeenShown()).toBe(false);
   await markLifetimeSaleShown();
   expect(await hasLifetimeSaleBeenShown()).toBe(true);
-});
-
-it('asks only after an entry the member logs themselves', () => {
-  expect(isEntryLoggedByMember('expense', undefined)).toBe(true);
-  expect(isEntryLoggedByMember('income', 'receipt')).toBe(true);
-  expect(isEntryLoggedByMember('expense', 'autolog')).toBe(false);
-  expect(isEntryLoggedByMember('expense', 'statement_import')).toBe(false);
-  expect(isEntryLoggedByMember('transfer', 'manual')).toBe(false);
-});
-
-it('forgets a logged entry after a few minutes', () => {
-  jest.useFakeTimers();
-  requestLifetimeSalePrompt();
-  expect(hasPendingLifetimeSalePrompt()).toBe(true);
-  jest.setSystemTime(Date.now() + 4 * 60 * 1000);
-  expect(hasPendingLifetimeSalePrompt()).toBe(false);
-  jest.useRealTimers();
 });

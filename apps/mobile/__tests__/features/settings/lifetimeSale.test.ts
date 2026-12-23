@@ -4,6 +4,7 @@ import {
   isLifetimeSaleOpen,
   LIFETIME_SALE,
   lifetimeSaleLastDay,
+  salePriceFontSize,
 } from '~/features/settings/lib/lifetimeSale';
 import type { RevenueCatOffering } from '~/services/revenueCat.shared';
 
@@ -125,5 +126,24 @@ describe('buildLifetimeSaleOffer', () => {
     ['a saving under 1%', offering('pro', 130), sale],
   ])('offers nothing for %s', (_label, regular, saleOffering) => {
     expect(buildLifetimeSaleOffer(regular, saleOffering)).toBeNull();
+  });
+});
+
+describe('salePriceFontSize', () => {
+  it('keeps short prices at full size and shrinks long ones', () => {
+    // The paper's inner width on a 402 pt iPhone, and on a 360 pt Android.
+    for (const width of [292, 250]) {
+      expect(salePriceFontSize('RM129.90', width)).toBe(44);
+      expect(salePriceFontSize('$41.99', width)).toBe(44);
+      for (const label of ['Rp 759,000.00', 'IDR 759,000.00', 'TZS 114,900.00', 'COP 190,900.00']) {
+        const size = salePriceFontSize(label, width);
+        expect(size).toBeLessThan(44);
+        expect(size).toBeGreaterThanOrEqual(26);
+      }
+    }
+  });
+
+  it('is full size until the paper is measured', () => {
+    expect(salePriceFontSize('Rp 759,000.00', 0)).toBe(44);
   });
 });

@@ -118,3 +118,25 @@ export function buildLifetimeSaleOffer(
     percentOff,
   };
 }
+
+const PRICE_FONT_SIZE = 44;
+
+/** How wide a character of the heavy price type is, in ems (on the wide side). */
+function characterEms(character: string): number {
+  if (/\d/.test(character)) return 0.68;
+  if (/\s/.test(character)) return 0.3;
+  if (/[.,'’·]/.test(character)) return 0.33;
+  // Letters and currency signs; wide scripts take a full em.
+  return character.charCodeAt(0) > 0x2fff ? 1 : 0.85;
+}
+
+/**
+ * The largest size that keeps a store price on one line: "RM129.90" is short,
+ * "Rp 759,000.00" is not. Worked out here because Android's
+ * `adjustsFontSizeToFit` can drop the end of the text.
+ */
+export function salePriceFontSize(label: string, width: number): number {
+  const ems = [...label].reduce((total, character) => total + characterEms(character), 0);
+  if (width <= 0 || ems <= 0) return PRICE_FONT_SIZE;
+  return Math.min(PRICE_FONT_SIZE, Math.floor(width / ems));
+}

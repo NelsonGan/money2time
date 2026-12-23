@@ -163,18 +163,13 @@ import {
 import { computeItemStats } from '~/features/items/utils';
 import { type StarterAccountSeed } from '~/features/onboarding/lib/starterAccounts';
 import { requestAutomationTag } from '~/features/places/lib/automationTag';
-import {
-  asksForLocationsOffer,
-  isEntryLoggedByMember,
-  requestLocationsOffer,
-} from '~/features/places/lib/locationsOffer';
+import { asksForLocationsOffer, requestLocationsOffer } from '~/features/places/lib/locationsOffer';
 import { buildRefundNote, NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import {
   cancelLedgerBillDueReminders,
   forgetScheduledBillDueReminders,
 } from '~/features/settings/billDueReminders';
 import { wageForMonth } from '~/features/settings/lib/wageMonths';
-import { requestLifetimeSalePrompt } from '~/features/settings/lifetimeSale';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -4757,9 +4752,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
           }
           recordTransactionLogged();
-          if (isEntryLoggedByMember(normalizedInput.type, meta?.source)) {
-            requestLifetimeSalePrompt();
-          }
           if (
             asksForLocationsOffer(
               normalizedInput.type,
@@ -7130,7 +7122,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             });
           }
           recordTransactionLogged();
-          if (isEntryLoggedByMember(normalizedInput.type, source)) requestLifetimeSalePrompt();
           if (
             asksForLocationsOffer(
               normalizedInput.type,

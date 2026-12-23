@@ -20,10 +20,11 @@ import { triggerHaptic } from '~/services/haptics';
 import { darkenColor } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
-import type { LifetimeSaleOffer } from '../lib/lifetimeSale';
+import { type LifetimeSaleOffer, salePriceFontSize } from '../lib/lifetimeSale';
 
 // Paper is paper in both themes, so its colours are fixed rather than tokens.
 const PAPER = '#FFFDF8';
+const PAPER_PADDING = 20;
 const INK = '#3B2B2E';
 const INK_MUTED = '#6F5C60';
 // Android needs the weight's own font file; a class alone draws it thin.
@@ -94,6 +95,10 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
   const stamped = useSharedValue(reducedMotion ? 1 : 0);
   const height = size?.height ?? 0;
   const measured = height > 0;
+  const priceSize = salePriceFontSize(
+    offer.salePackage.localizedPriceString,
+    size ? size.width - 2 * PAPER_PADDING : 0,
+  );
 
   useEffect(() => {
     if (!measured || reducedMotion) return undefined;
@@ -138,7 +143,10 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         )
       }
     >
-      <View className="px-5 pb-5 pt-7" style={{ backgroundColor: PAPER }}>
+      <View
+        className="pb-5 pt-7"
+        style={{ backgroundColor: PAPER, paddingHorizontal: PAPER_PADDING }}
+      >
         <Text
           className="text-center text-sm font-bold leading-6"
           style={{ color: INK_MUTED, fontFamily: TYPEWRITER }}
@@ -170,8 +178,12 @@ function Paper({ offer, accent }: { offer: LifetimeSaleOffer; accent: string }) 
         <Rule />
 
         <Text
-          className="text-center text-[44px] leading-[56px]"
-          style={[HEAVY, { color: stampColor }]}
+          numberOfLines={1}
+          className="text-center"
+          style={[
+            HEAVY,
+            { color: stampColor, fontSize: priceSize, lineHeight: Math.ceil(priceSize * 1.28) },
+          ]}
         >
           {offer.salePackage.localizedPriceString}
         </Text>

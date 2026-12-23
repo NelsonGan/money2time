@@ -74,31 +74,3 @@ export async function loadLifetimeSaleOffer(
     }
   }
 }
-
-const listeners = new Set<Listener>();
-/** Long enough to answer another prompt first; after that the moment has passed. */
-const PENDING_MAX_AGE_MS = 3 * 60 * 1000;
-let pendingSince: number | null = null;
-
-/** The member just logged an entry: a calm moment for `LifetimeSaleHost`. */
-export function requestLifetimeSalePrompt(): void {
-  pendingSince = Date.now();
-  listeners.forEach((listener) => listener());
-}
-
-export function hasPendingLifetimeSalePrompt(): boolean {
-  if (pendingSince === null) return false;
-  const age = Date.now() - pendingSince;
-  return age >= 0 && age <= PENDING_MAX_AGE_MS;
-}
-
-export function clearPendingLifetimeSalePrompt(): void {
-  pendingSince = null;
-}
-
-export function subscribeLifetimeSalePrompt(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}

@@ -10,36 +10,34 @@ import { requestOpenLifetimeSale } from '~/services/paywallNavigation';
 import { useLifetimeSale } from '../hooks/useLifetimeSale';
 import { LIFETIME_SALE_PROMPT_SOURCE } from '../lib/lifetimeSale';
 import {
-  clearPendingLifetimeSalePrompt,
   hasLifetimeSaleBeenShown,
-  hasPendingLifetimeSalePrompt,
   loadLifetimeSaleOffer,
   markLifetimeSaleShown,
-  subscribeLifetimeSalePrompt,
 } from '../lifetimeSale';
 
-/** Lets the sheet that saved the entry finish closing. */
-const PROMPT_DELAY_MS = 900;
+/** Lets the first screen settle, and comes before `PaywallRepromptHost`'s 2.5 s. */
+const OPEN_DELAY_MS = 2000;
 
 /**
- * Finds out whether the store sells the Lifetime sale to an eligible member
- * (the Settings card waits for it), and opens the sale once, right after they
- * log an entry. It never opens with nothing to sell.
- * `allowed` is the same gate as `PaywallRepromptHost`'s. Renders nothing.
+ * Opens the Lifetime sale once, when an eligible member opens the app, and
+ * finds out whether the store sells it to them (the Settings card waits for
+ * that). It asks the store again on every foreground, so a sale stopped or
+ * resumed in RevenueCat follows without an app update. When another prompt is
+ * up, or the member is already doing something, it waits for the next free
+ * moment. `allowed` is the same gate as `PaywallRepromptHost`'s. Renders nothing.
  */
 export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
-  const { eligible, availability } = useLifetimeSale();
+  const { eligible } = useLifetimeSale();
   const ready = allowed && eligible;
   const readyRef = useRef(ready);
   readyRef.current = ready;
   const runningRef = useRef(false);
   const [attempt, setAttempt] = useState(0);
 
-  // Anything that could free the screen tries again.
+  // Another prompt closing, or the app coming back, tries again.
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  useEffect(() => subscribeLifetimeSalePrompt(retry), [retry]);
   useEffect(() => subscribePromptChanges(retry), [retry]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -50,35 +48,24 @@ export function LifetimeSaleHost({ allowed }: { allowed: boolean }) {
 
   useEffect(() => {
     if (!ready) return undefined;
-    if (availability === 'available' && !hasPendingLifetimeSalePrompt()) return undefined;
     const canOpen = () => readyRef.current && isScreenFreeForAppLevelPrompt();
     const timer = setTimeout(() => {
       if (runningRef.current) return;
       runningRef.current = true;
       void (async () => {
         const offer = await loadLifetimeSaleOffer(appUserId);
-        // Not on sale here, or a failed load: a later moment tries again.
-        if (!offer || !hasPendingLifetimeSalePrompt()) return;
-        if (await hasLifetimeSaleBeenShown()) {
-          clearPendingLifetimeSalePrompt();
-          return;
-        }
+        if (!offer || (await hasLifetimeSaleBeenShown())) return;
         // Checked right before the push: the member can open something while
-        // the price loads. The next free moment tries again.
-        if (!canOpen()) return;
-        if (!requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)) return;
-        clearPendingLifetimeSalePrompt();
+        // the price loads.
+        if (!canOpen() || !requestOpenLifetimeSale(LIFETIME_SALE_PROMPT_SOURCE)) return;
         await markLifetimeSaleShown();
       })()
         .catch(reportError)
         .finally(() => {
           runningRef.current = false;
         });
-    }, PROMPT_DELAY_MS);
+    }, OPEN_DELAY_MS);
     return () => clearTimeout(timer);
-    // `availability` is read, not watched: a failed load waits for the next
-    // foreground or entry instead of looping.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, attempt, appUserId]);
 
   return null;

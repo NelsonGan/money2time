@@ -586,13 +586,15 @@ one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
 - **Who:** free, installed 60 or more days ago and before the price tests started
   (`installedBefore`: their control group is served the v1 prices too), never had
   a trial or a purchase, and served the v1 prices.
-- **Where:** it opens once, after the member logs an entry themselves (not an
-  automation or an import), then stays on the Settings upgrade card until it ends. The three-day paywall waits meanwhile.
+- **Where:** it opens once, about two seconds after the member opens the app
+  (later if another prompt is up or they are doing something), then stays on the
+  Settings upgrade card until it ends. The three-day paywall waits meanwhile.
 - **Other plans:** "See monthly and annual plans" opens the ordinary paywall
   without Lifetime, whose regular price would contradict the sale.
-- **On and off:** it starts and ends by its dates, for everyone who qualifies.
-  To stop it early, archive the offering `pro_sale_lifetime_rm129` in RevenueCat:
-  the app then has nothing to sell, so it shows nothing from its next price load.
+- **On and off:** between its dates, everyone who qualifies gets it. Archive the
+  offering `pro_sale_lifetime_rm129` in RevenueCat to pause it and unarchive it to
+  resume: the app checks each time it is opened, once RevenueCat's copy on the
+  phone has refreshed. Other dates need an app update.
 - **Not sold yet:** until the store sells the product (Apple reviews it first), it
   neither opens nor shows in Settings, and the three-day paywall carries on.
 - **Next sale:** change `id` (each sale opens itself once), the dates and, for
@@ -622,7 +624,7 @@ one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
 | `ledger_share`                                                                                                                                                                                                                                                                        | A free user turns on sharing for a ledger (its Sharing page).                                                                                                                                                           |
 | `widget_<kind>`, `widget`                                                                                                                                                                                                                                                             | Widget Pro CTA; iOS can specify kind, Android uses widget.                                                                                                                                                              |
 | `periodic`                                                                                                                                                                                                                                                                            | A free member who opens the app three or more days after the last paywall of any kind (`PaywallRepromptHost`, `features/settings/lib/paywallReprompt.ts`); the first launch of a version with it only starts the clock. |
-| `lifetime_sale`                                                                                                                                                                                                                                                                       | The [Lifetime sale](#lifetime-sale) opening by itself, once, after an eligible member logs an entry.                                                                                                                    |
+| `lifetime_sale`                                                                                                                                                                                                                                                                       | The [Lifetime sale](#lifetime-sale) opening by itself, once, when an eligible member opens the app.                                                                                                                     |
 | `settings_lifetime_sale`                                                                                                                                                                                                                                                              | The Settings upgrade card while the member has the Lifetime sale.                                                                                                                                                       |
 | `lifetime_sale_plans`                                                                                                                                                                                                                                                                 | "See monthly and annual plans" on the Lifetime sale: the ordinary paywall without Lifetime.                                                                                                                             |
 | `unknown`                                                                                                                                                                                                                                                                             | Fallback for a missing source; investigate as an attribution bug.                                                                                                                                                       |
