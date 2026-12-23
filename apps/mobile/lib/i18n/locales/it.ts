@@ -2814,6 +2814,27 @@ const it = {
     upgrade_subtitle: 'Sblocca funzionalità illimitate',
     active: 'Hai Pro',
     active_subtitle: 'Tutte le funzionalità sbloccate',
+    faq: {
+      see_steps: 'Vedi i passaggi',
+      items: {
+        restore: {
+          q: 'Ho già acquistato Pro. Come lo recupero?',
+          a: 'Usa lo stesso account App Store o Google Play con cui l’hai acquistato, poi tocca Ripristina acquisti qui sotto.',
+        },
+        other_phone: {
+          q: 'Posso usare Pro sia su iPhone sia su Android?',
+          a: 'Sì. Accedi con lo stesso account su entrambi i telefoni e attiva Cloud Sync, iniziando da quello che ha Pro. Ripristina acquisti non funziona tra iPhone e Android.',
+        },
+        lifetime_once: {
+          q: 'A vita è davvero un pagamento unico?',
+          a: 'Sì. Paghi una volta, senza rinnovi né scadenza.',
+        },
+        lifetime_switch: {
+          q: 'Ho un abbonamento. Posso passare ad A vita?',
+          a: 'Sì. Acquistare A vita non annulla l’abbonamento, quindi annullalo dopo nell’App Store o su Google Play.',
+        },
+      },
+    },
     restore: 'Ripristina acquisti',
     restoring: 'Ripristino...',
     restore_success: 'Acquisti ripristinati con successo!',

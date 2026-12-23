@@ -2818,6 +2818,27 @@ const es = {
     upgrade_subtitle: 'Desbloquea funciones ilimitadas',
     active: 'Tienes Pro',
     active_subtitle: 'Todas las funciones desbloqueadas',
+    faq: {
+      see_steps: 'Ver los pasos',
+      items: {
+        restore: {
+          q: 'Ya compré Pro. ¿Cómo lo recupero?',
+          a: 'Usa la misma cuenta de App Store o Google Play con la que lo compraste y toca Restaurar compras abajo.',
+        },
+        other_phone: {
+          q: '¿Puedo usar Pro en iPhone y Android?',
+          a: 'Sí. Inicia sesión con la misma cuenta en ambos teléfonos y activa Cloud Sync, empezando por el que tiene Pro. Restaurar compras no funciona entre iPhone y Android.',
+        },
+        lifetime_once: {
+          q: '¿De por vida es realmente un pago único?',
+          a: 'Sí. Pagas una vez y nunca se renueva ni caduca.',
+        },
+        lifetime_switch: {
+          q: 'Tengo una suscripción. ¿Puedo cambiar a De por vida?',
+          a: 'Sí. Comprar De por vida no cancela tu suscripción, así que cancélala después en App Store o Google Play.',
+        },
+      },
+    },
     restore: 'Restaurar compras',
     restoring: 'Restaurando...',
     restore_success: '¡Compras restauradas exitosamente!',

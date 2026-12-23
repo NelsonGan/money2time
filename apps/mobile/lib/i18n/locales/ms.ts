@@ -2820,6 +2820,27 @@ const ms = {
     upgrade_subtitle: 'Buka kunci ciri tanpa had',
     active: 'Anda menggunakan Pro',
     active_subtitle: 'Semua ciri dibuka kunci',
+    faq: {
+      see_steps: 'Lihat langkahnya',
+      items: {
+        restore: {
+          q: 'Saya sudah beli Pro. Bagaimana untuk mendapatkannya semula?',
+          a: 'Gunakan akaun App Store atau Google Play yang sama semasa membeli, kemudian ketik Pulihkan Pembelian di bawah.',
+        },
+        other_phone: {
+          q: 'Bolehkah Pro digunakan pada iPhone dan Android?',
+          a: 'Boleh. Log masuk dengan akaun yang sama pada kedua-dua telefon dan hidupkan Cloud Sync, bermula dengan telefon yang ada Pro. Pulihkan Pembelian tidak berfungsi antara iPhone dan Android.',
+        },
+        lifetime_once: {
+          q: 'Adakah Seumur Hidup benar-benar bayaran sekali sahaja?',
+          a: 'Ya. Anda bayar sekali, tanpa pembaharuan dan tanpa tamat tempoh.',
+        },
+        lifetime_switch: {
+          q: 'Saya ada langganan. Bolehkah saya bertukar ke Seumur Hidup?',
+          a: 'Boleh. Membeli Seumur Hidup tidak membatalkan langganan anda, jadi batalkannya selepas itu di App Store atau Google Play.',
+        },
+      },
+    },
     restore: 'Pulihkan Pembelian',
     restoring: 'Memulihkan...',
     restore_success: 'Pembelian berjaya dipulihkan!',

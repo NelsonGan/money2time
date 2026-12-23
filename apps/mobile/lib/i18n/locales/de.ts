@@ -2838,6 +2838,27 @@ const de = {
     upgrade_subtitle: 'Unbegrenzte Funktionen freischalten',
     active: 'Du hast Pro',
     active_subtitle: 'Alle Funktionen freigeschaltet',
+    faq: {
+      see_steps: 'Schritte ansehen',
+      items: {
+        restore: {
+          q: 'Ich habe Pro schon gekauft. Wie bekomme ich es zurück?',
+          a: 'Nutze das App-Store- oder Google-Play-Konto, mit dem du gekauft hast, und tippe unten auf „Käufe wiederherstellen“.',
+        },
+        other_phone: {
+          q: 'Kann ich Pro auf iPhone und Android nutzen?',
+          a: 'Ja. Melde dich auf beiden Handys mit demselben Konto an und schalte Cloud Sync ein, zuerst auf dem Handy mit Pro. „Käufe wiederherstellen“ funktioniert nicht zwischen iPhone und Android.',
+        },
+        lifetime_once: {
+          q: 'Ist „Dauerhaft“ wirklich eine Einmalzahlung?',
+          a: 'Ja. Du zahlst einmal, es verlängert sich nicht und läuft nie ab.',
+        },
+        lifetime_switch: {
+          q: 'Ich habe ein Abo. Kann ich zu „Dauerhaft“ wechseln?',
+          a: 'Ja. Der Kauf von „Dauerhaft“ kündigt dein Abo nicht. Kündige es danach im App Store oder bei Google Play.',
+        },
+      },
+    },
     restore: 'Käufe wiederherstellen',
     restoring: 'Wird wiederhergestellt…',
     restore_success: 'Käufe erfolgreich wiederhergestellt!',

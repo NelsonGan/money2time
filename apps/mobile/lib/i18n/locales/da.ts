@@ -2810,6 +2810,27 @@ const da = {
     upgrade_subtitle: 'Lås ubegrænsede funktioner op',
     active: 'Du har Pro',
     active_subtitle: 'Alle funktioner låst op',
+    faq: {
+      see_steps: 'Se trinnene',
+      items: {
+        restore: {
+          q: 'Jeg har allerede købt Pro. Hvordan får jeg det tilbage?',
+          a: 'Brug den App Store- eller Google Play-konto, der købte det, og tryk på Gendan køb nedenfor.',
+        },
+        other_phone: {
+          q: 'Kan jeg bruge Pro på både iPhone og Android?',
+          a: 'Ja. Log ind med den samme konto på begge telefoner, og slå Cloud Sync til, først på den, der har Pro. Gendan køb virker ikke mellem iPhone og Android.',
+        },
+        lifetime_once: {
+          q: 'Er Livstid virkelig en engangsbetaling?',
+          a: 'Ja. Du betaler én gang, og det fornyes eller udløber aldrig.',
+        },
+        lifetime_switch: {
+          q: 'Jeg har et abonnement. Kan jeg skifte til Livstid?',
+          a: 'Ja. Køb af Livstid opsiger ikke dit abonnement, så opsig det bagefter i App Store eller Google Play.',
+        },
+      },
+    },
     restore: 'Gendan køb',
     restoring: 'Gendanner...',
     restore_success: 'Køb gendannet!',

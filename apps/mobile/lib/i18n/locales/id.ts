@@ -2817,6 +2817,27 @@ const id = {
     upgrade_subtitle: 'Buka fitur tanpa batas',
     active: 'Kamu sudah Pro',
     active_subtitle: 'Semua fitur terbuka',
+    faq: {
+      see_steps: 'Lihat langkahnya',
+      items: {
+        restore: {
+          q: 'Saya sudah membeli Pro. Bagaimana cara mendapatkannya kembali?',
+          a: 'Gunakan akun App Store atau Google Play yang sama dengan saat membeli, lalu ketuk Pulihkan Pembelian di bawah.',
+        },
+        other_phone: {
+          q: 'Bisakah Pro dipakai di iPhone dan Android?',
+          a: 'Bisa. Masuk dengan akun yang sama di kedua ponsel dan nyalakan Cloud Sync, mulai dari ponsel yang punya Pro. Pulihkan Pembelian tidak berfungsi antara iPhone dan Android.',
+        },
+        lifetime_once: {
+          q: 'Apakah Seumur Hidup benar-benar sekali bayar?',
+          a: 'Ya. Kamu bayar sekali, tanpa perpanjangan dan tanpa kedaluwarsa.',
+        },
+        lifetime_switch: {
+          q: 'Saya punya langganan. Bisakah beralih ke Seumur Hidup?',
+          a: 'Bisa. Membeli Seumur Hidup tidak membatalkan langgananmu, jadi batalkan setelahnya di App Store atau Google Play.',
+        },
+      },
+    },
     restore: 'Pulihkan Pembelian',
     restoring: 'Memulihkan...',
     restore_success: 'Pembelian berhasil dipulihkan!',

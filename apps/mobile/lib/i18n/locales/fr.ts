@@ -2830,6 +2830,27 @@ const fr = {
     upgrade_subtitle: 'Débloquez les fonctionnalités illimitées',
     active: 'Vous êtes Pro',
     active_subtitle: 'Toutes les fonctionnalités débloquées',
+    faq: {
+      see_steps: 'Voir les étapes',
+      items: {
+        restore: {
+          q: 'J’ai déjà acheté Pro. Comment le récupérer ?',
+          a: 'Utilisez le compte App Store ou Google Play qui a servi à l’achat, puis touchez Restaurer les achats ci-dessous.',
+        },
+        other_phone: {
+          q: 'Puis-je utiliser Pro sur iPhone et Android ?',
+          a: 'Oui. Connectez-vous avec le même compte sur les deux téléphones et activez Cloud Sync, en commençant par celui qui a Pro. Restaurer les achats ne fonctionne pas entre iPhone et Android.',
+        },
+        lifetime_once: {
+          q: 'L’offre À vie est-elle vraiment un paiement unique ?',
+          a: 'Oui. Vous payez une fois, sans renouvellement ni expiration.',
+        },
+        lifetime_switch: {
+          q: 'J’ai un abonnement. Puis-je passer à l’offre À vie ?',
+          a: 'Oui. Acheter l’offre À vie n’annule pas votre abonnement : annulez-le ensuite dans l’App Store ou Google Play.',
+        },
+      },
+    },
     restore: 'Restaurer les achats',
     restoring: 'Restauration...',
     restore_success: 'Achats restaurés avec succès !',

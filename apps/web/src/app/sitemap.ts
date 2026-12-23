@@ -45,6 +45,9 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   notifications: '2026-12-23',
   recurring: '2026-12-23',
   reimbursements: '2026-12-23',
+  'pro-on-iphone-and-android': '2026-12-23',
+  'restore-pro-on-android': '2026-12-23',
+  'restore-pro-on-iphone': '2026-12-23',
   review: '2026-12-17',
   'scan-a-receipt': '2026-12-23',
   'see-prices-in-hours': '2026-12-23',
@@ -75,7 +78,7 @@ const routes: Route[] = [
   {
     path: '/tutorials',
     changeFrequency: 'monthly',
-    lastModified: '2026-12-17',
+    lastModified: '2026-12-23',
     priority: 0.9,
   },
   ...TUTORIALS.map(

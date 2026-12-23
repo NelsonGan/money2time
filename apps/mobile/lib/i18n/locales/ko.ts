@@ -2773,6 +2773,27 @@ const ko = {
     upgrade_subtitle: '무제한 기능 잠금 해제',
     active: 'Pro 이용 중',
     active_subtitle: '모든 기능 잠금 해제됨',
+    faq: {
+      see_steps: '단계 보기',
+      items: {
+        restore: {
+          q: '이미 Pro를 구매했어요. 어떻게 다시 받나요?',
+          a: '구매한 App Store 또는 Google Play 계정을 사용한 다음 아래의 구매 복원을 탭하세요.',
+        },
+        other_phone: {
+          q: 'iPhone과 Android에서 모두 Pro를 쓸 수 있나요?',
+          a: '네. 두 휴대폰에서 같은 계정으로 로그인하고 Pro가 있는 휴대폰부터 Cloud Sync를 켜세요. 구매 복원은 iPhone과 Android 사이에서는 작동하지 않아요.',
+        },
+        lifetime_once: {
+          q: '평생은 정말 한 번만 결제하나요?',
+          a: '네. 한 번만 결제하면 갱신도 만료도 없어요.',
+        },
+        lifetime_switch: {
+          q: '구독 중인데 평생으로 바꿀 수 있나요?',
+          a: '네. 평생을 구매해도 구독은 취소되지 않으니, 구매 후 App Store나 Google Play에서 구독을 취소하세요.',
+        },
+      },
+    },
     restore: '구매 복원',
     restoring: '복원 중...',
     restore_success: '구매가 성공적으로 복원되었습니다!',

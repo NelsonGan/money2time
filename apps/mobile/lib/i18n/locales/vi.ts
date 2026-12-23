@@ -2788,6 +2788,27 @@ const vi = {
     upgrade_subtitle: 'Mở khóa tính năng không giới hạn',
     active: 'Bạn đang dùng Pro',
     active_subtitle: 'Đã mở khóa tất cả tính năng',
+    faq: {
+      see_steps: 'Xem các bước',
+      items: {
+        restore: {
+          q: 'Tôi đã mua Pro. Làm sao để lấy lại?',
+          a: 'Dùng đúng tài khoản App Store hoặc Google Play đã mua, rồi nhấn Khôi phục giao dịch mua bên dưới.',
+        },
+        other_phone: {
+          q: 'Tôi có thể dùng Pro trên cả iPhone và Android không?',
+          a: 'Có. Đăng nhập cùng một tài khoản trên cả hai điện thoại và bật Cloud Sync, bắt đầu từ máy đang có Pro. Khôi phục giao dịch mua không dùng được giữa iPhone và Android.',
+        },
+        lifetime_once: {
+          q: 'Trọn đời có thật sự chỉ trả một lần không?',
+          a: 'Có. Bạn trả một lần, không gia hạn và không hết hạn.',
+        },
+        lifetime_switch: {
+          q: 'Tôi đang có gói đăng ký. Có thể chuyển sang Trọn đời không?',
+          a: 'Có. Mua Trọn đời không hủy gói đăng ký của bạn, vì vậy hãy hủy gói đó sau trong App Store hoặc Google Play.',
+        },
+      },
+    },
     restore: 'Khôi phục giao dịch mua',
     restoring: 'Đang khôi phục...',
     restore_success: 'Đã khôi phục giao dịch mua thành công!',
