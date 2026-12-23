@@ -25,7 +25,15 @@ export type CalendarBinding =
       metal: readonly string[];
     }
   | { kind: 'clips'; body: readonly string[]; wire: string }
-  | { kind: 'tin'; metal: readonly string[] };
+  | {
+      kind: 'strip';
+      /** Top to bottom. */
+      enamel: readonly string[];
+      shine: string;
+      /** The dents that hold it on, and its folded lower edge. */
+      crimp: string;
+      lip: string;
+    };
 
 /** Everything a design decides about its pages; the page turn is the same for all. */
 export interface CalendarPaper {
@@ -128,7 +136,13 @@ export function calendarPaper(
         onAccent: '#FFFFFF',
         paid: '#12805A',
         font: FONTS.poster,
-        binding: { kind: 'tin', metal: ['#F4F5F7', '#C9CDD4', '#8D929C', '#D9DCE1'] },
+        binding: {
+          kind: 'strip',
+          enamel: ['#E2495A', '#CF2F42', '#B72236'],
+          shine: 'rgba(255,255,255,0.38)',
+          crimp: '#A91D30',
+          lip: '#8F1526',
+        },
       };
     case 'journal':
       return {

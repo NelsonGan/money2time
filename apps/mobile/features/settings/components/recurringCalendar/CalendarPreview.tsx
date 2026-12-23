@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import { getCalendarWeekdayLabels } from '~/features/calendar/lib/calendarBuild';
+import { SAMPLE_DAYS, SAMPLE_LOGOS } from '~/features/settings/lib/calendarSamples';
 import { buildRecurringMonth, type RecurringCharge } from '~/features/settings/lib/recurringMonth';
 import { I18n } from '~/lib/i18n';
 import type { RecurringTransactionRule, WeekStartsOn } from '~/types';
@@ -22,16 +23,6 @@ const PAGE_WIDTH = 340;
 const HEAD_ROOM = 26;
 const FOOT_ROOM = 12;
 const SIDE_ROOM = 4;
-
-/** Brands everyone knows, each on a day of its own. */
-const SAMPLES = [
-  { day: 3, logoId: 'global/netflix' },
-  { day: 9, logoId: 'global/spotify' },
-  { day: 12, logoId: 'global/icloud' },
-  { day: 17, logoId: 'global/chatgpt' },
-  { day: 22, logoId: 'global/figma' },
-  { day: 26, logoId: 'global/dropbox' },
-];
 
 const LINKS: PageLinks = {
   offset: 0,
@@ -53,8 +44,12 @@ function sampleArt({ rule }: RecurringCharge): ChargeArt {
   };
 }
 
-/** This month with a few sample subscriptions in it, all still to come. */
-function sampleMonth(todayKey: string, weekStartsOn: WeekStartsOn) {
+/** This month with the design's sample subscriptions in it, all still to come. */
+function sampleMonth(
+  design: RecurringCalendarDesign,
+  todayKey: string,
+  weekStartsOn: WeekStartsOn,
+) {
   const monthKey = todayKey.slice(0, 7);
   return buildRecurringMonth({
     monthKey,
@@ -62,8 +57,8 @@ function sampleMonth(todayKey: string, weekStartsOn: WeekStartsOn) {
     weekStartsOn,
     // Read from the 1st, so none of them is in the past.
     todayKey: `${monthKey}-01`,
-    rules: SAMPLES.map(
-      ({ day, logoId }) =>
+    rules: SAMPLE_LOGOS[design].map(
+      (logoId, index) =>
         ({
           id: logoId,
           name: logoId,
@@ -73,7 +68,7 @@ function sampleMonth(todayKey: string, weekStartsOn: WeekStartsOn) {
           logoId,
           recurrencePattern: 'monthly',
           recurrenceInterval: 1,
-          nextRunDate: `${monthKey}-${String(day).padStart(2, '0')}`,
+          nextRunDate: `${monthKey}-${String(SAMPLE_DAYS[index]).padStart(2, '0')}`,
           endDate: null,
           isActive: true,
         }) as RecurringTransactionRule,
@@ -96,7 +91,10 @@ export const CalendarPreview = React.memo(function CalendarPreviewImpl({
   const paper = useCalendarPaper(design);
   const todayKey = dayKeyFromDateLocal(new Date());
   const firstWeekday = weekStartOf(design, weekStartsOn);
-  const month = useMemo(() => sampleMonth(todayKey, firstWeekday), [firstWeekday, todayKey]);
+  const month = useMemo(
+    () => sampleMonth(design, todayKey, firstWeekday),
+    [design, firstWeekday, todayKey],
+  );
 
   const pageHeight = calendarPageHeight(5);
   const fullWidth = PAGE_WIDTH + SIDE_ROOM * 2;

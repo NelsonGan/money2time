@@ -33,7 +33,7 @@ import { PageControls } from './PageControls';
  */
 
 const SIDE = 7;
-/** Clears the tin edge. */
+/** Clears the strip it hangs from. */
 const TOP = 11;
 const HEAD_HEIGHT = 27;
 const HEAD_GAP = 4;
