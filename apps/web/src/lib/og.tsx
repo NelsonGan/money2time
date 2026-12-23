@@ -224,7 +224,8 @@ async function notoSubset(family: string, text: string): Promise<OgFont[]> {
  *
  * A failed fetch does not fail the card: `next/og` still falls back on its own
  * for anything left undrawable, which is the behaviour this replaces. Nor is
- * it remembered, so the next card asks Google again.
+ * it remembered, so the next card asks Google again. `complete` is then false,
+ * and the card is not kept either (`og-cache.ts`).
  */
 export async function ogFonts(text = "", locale = "en") {
   const { covered, faces } = await dmSansFaces();
@@ -237,7 +238,7 @@ export async function ogFonts(text = "", locale = "en") {
     .join("");
 
   if (!missing) {
-    return faces;
+    return { complete: true, fonts: faces };
   }
 
   const family = NOTO_FAMILY[locale.split("-")[0]] ?? "Noto+Sans";
@@ -249,7 +250,7 @@ export async function ogFonts(text = "", locale = "en") {
     },
   );
 
-  return [...faces, ...subset];
+  return { complete: subset.length > 0, fonts: [...faces, ...subset] };
 }
 
 /* ----------------------------------------------------------------- assets -- */

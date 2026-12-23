@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 
-import { isLocale, routing } from "@/i18n/routing";
+import { isLocale, type Locale, routing } from "@/i18n/routing";
 import { formatAmount, marketFor, WORK_HOURS_PER_MONTH } from "@/lib/money";
 import {
   categoryIconAsset,
@@ -14,6 +14,7 @@ import {
   OgBackdrop,
   OgWordmark,
 } from "@/lib/og";
+import { cachedCard, cardNotFound, type DrawnCard } from "@/lib/og-cache";
 
 export const alt = "Money2Time expense tracker app preview";
 export const size = OG_SIZE;
@@ -38,9 +39,16 @@ export default async function Image({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale: raw } = await params;
-  const locale = isLocale(raw) ? raw : routing.defaultLocale;
+  const { locale } = await params;
 
+  if (!isLocale(locale)) {
+    return cardNotFound();
+  }
+
+  return cachedCard(`${locale}/home`, () => draw(locale));
+}
+
+async function draw(locale: Locale): Promise<DrawnCard> {
   const [hero, ticker, units] = await Promise.all([
     getTranslations({ locale, namespace: "home.hero" }),
     getTranslations({ locale, namespace: "home.ticker" }),
@@ -62,7 +70,7 @@ export default async function Image({
   });
   const badges = BADGES.map((badge) => hero(`badges.${badge.key}`));
 
-  const [fonts, subjectIcon, badgeIcons] = await Promise.all([
+  const [{ complete, fonts }, subjectIcon, badgeIcons] = await Promise.all([
     ogFonts(
       [title, subtitle, subject, amount, duration, ...badges].join(""),
       locale,
@@ -71,7 +79,7 @@ export default async function Image({
     Promise.all(BADGES.map((badge) => clayIconAsset(badge.icon))),
   ]);
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     (
       <OgBackdrop>
         <OgWordmark />
@@ -220,4 +228,6 @@ export default async function Image({
     ),
     { ...size, fonts },
   );
+
+  return { complete, image };
 }

@@ -16,6 +16,7 @@ import {
   htmlLang,
   jsonLd,
   localizedUrl,
+  NO_CARD,
   pageAlternates,
   pageOpenGraph,
   pageTwitter,
@@ -31,7 +32,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.home" });

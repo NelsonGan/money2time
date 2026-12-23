@@ -2,6 +2,9 @@ import { useTranslations } from "next-intl";
 
 import { Header } from "@/components/site-chrome";
 import { Link } from "@/i18n/navigation";
+import { NO_CARD } from "@/lib/seo";
+
+export const metadata = NO_CARD;
 
 export default function NotFound() {
   const t = useTranslations("notFound");
