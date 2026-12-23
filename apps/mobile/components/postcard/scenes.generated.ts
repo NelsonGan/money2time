@@ -73,6 +73,16 @@ export type PlaceId =
   | 'queenstown'
   | 'anywhere';
 
+/** The chick that travels along, with the same room round it. */
+export const POSTCARD_CHICK = {
+  day: require('../../assets/postcards/chick-day.webp') as number,
+  night: require('../../assets/postcards/chick-night.webp') as number,
+  x: 6,
+  y: -11,
+  w: 58,
+  h: 61,
+};
+
 export const POSTCARD_SCENES: Record<PlaceId, PostcardScene> = {
   'kuala-lumpur': {
     day: require('../../assets/postcards/kuala-lumpur-day.webp'),

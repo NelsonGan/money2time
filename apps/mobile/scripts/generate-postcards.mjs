@@ -5,7 +5,8 @@
 //
 // Every place in scripts/postcards/places is drawn by day and by night, and its
 // pieces are packed into one picture for each, assets/postcards/<id>-day.webp
-// and <id>-night.webp. Where each piece lies in the picture, and where it stands
+// and <id>-night.webp. The chick that travels along has a picture of its own,
+// chick-day.webp and chick-night.webp. Where each piece lies in the picture, and where it stands
 // on the card, goes to components/postcard/scenes.generated.ts. To look at a
 // place while drawing it: node scripts/postcards/preview.mjs out.png both <id>.
 import { promises as fs } from 'node:fs';
@@ -19,6 +20,7 @@ import { mix, night, reseed } from './postcards/draw.mjs';
 import { drawPetal, PETAL_SIZE } from './postcards/petals.mjs';
 import places from './postcards/places/index.mjs';
 import { MARGIN, renderPiece } from './postcards/render.mjs';
+import traveller from './postcards/traveller.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'assets/postcards');
@@ -26,6 +28,8 @@ const outFile = path.join(root, 'components/postcard/scenes.generated.ts');
 
 /** Pixels to the point. The card is about as wide as a phone, so 2.5 is sharp on a 3x screen. */
 const SCALE = 2.5;
+/** The chick is small and close to the front: sharp on a tablet too. */
+const CHICK_SCALE = 4;
 const ORDER = ['sky', 'back', 'fly', 'hero', 'side', 'front', 'ride'];
 const GAP = 1;
 
@@ -146,7 +150,25 @@ async function paint(place) {
   };
 }
 
+async function paintTraveller() {
+  const bytes = {};
+  for (const mode of ['day', 'night']) {
+    reseed(7);
+    const picture = await renderPiece(
+      { ...traveller, content: traveller.draw() },
+      mode,
+      CHICK_SCALE,
+    );
+    const { size } = await sharp(picture)
+      .webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true })
+      .toFile(path.join(outDir, `chick-${mode}.webp`));
+    bytes[mode] = size;
+  }
+  return bytes;
+}
+
 await fs.mkdir(outDir, { recursive: true });
+const chick = await paintTraveller();
 await fs.mkdir(path.dirname(outFile), { recursive: true });
 const painted = [];
 for (let i = 0; i < places.length; i += 6) {
@@ -187,20 +209,36 @@ export interface PostcardScene {
 
 export type PlaceId = ${places.map(({ id }) => `'${id}'`).join(' | ')};
 
+/** The chick that travels along, with the same room round it. */
+export const POSTCARD_CHICK = {
+  day: require('../../assets/postcards/chick-day.webp') as number,
+  night: require('../../assets/postcards/chick-night.webp') as number,
+  x: ${traveller.x - MARGIN},
+  y: ${traveller.y - MARGIN},
+  w: ${traveller.w + MARGIN * 2},
+  h: ${traveller.h + MARGIN * 2},
+};
+
 export const POSTCARD_SCENES: Record<PlaceId, PostcardScene> = {
 ${painted.map((place) => place.source).join('\n')}
 };
 `;
 // Written over in place, so that an app open on them never finds one missing; what
 // is left of a place that is gone goes last.
-const wanted = new Set(places.flatMap(({ id }) => [`${id}-day.webp`, `${id}-night.webp`]));
+const wanted = new Set(
+  ['chick', ...places.map(({ id }) => id)].flatMap((id) => [`${id}-day.webp`, `${id}-night.webp`]),
+);
 for (const file of await fs.readdir(outDir)) {
   if (!wanted.has(file)) await fs.rm(path.join(outDir, file));
 }
 const config = await prettier.resolveConfig(outFile);
 await fs.writeFile(outFile, await prettier.format(source, { ...config, filepath: outFile }));
-const total = painted.reduce((sum, { bytes }) => sum + bytes.day + bytes.night, 0);
-const largest = Math.max(...painted.flatMap(({ bytes }) => [bytes.day, bytes.night]));
+const sizes = [chick, ...painted.map(({ bytes }) => bytes)].flatMap(({ day, night: dark }) => [
+  day,
+  dark,
+]);
+const total = sizes.reduce((sum, size) => sum + size, 0);
+const largest = Math.max(...sizes);
 console.log(
   `${places.length} places, ${(total / 1e6).toFixed(2)} MB in all, largest ${Math.round(largest / 1024)} KB`,
 );

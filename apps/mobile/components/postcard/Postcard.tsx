@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
@@ -13,7 +14,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Mascot } from '~/components/feedback/Mascot';
 import { Text } from '~/components/ui/text';
 import { TurningText } from '~/components/ui/turning-text';
 import { useResolvedTheme } from '~/context/ThemeContext';
@@ -24,11 +24,10 @@ import { FallingPetals } from './FallingPetals';
 import { placeNameKey } from './places';
 import { PostageStamp } from './PostageStamp';
 import { PostcardScene, SCENE_GROUND, SCENE_HEIGHT, SCENE_WIDTH } from './PostcardScene';
-import { type PlaceId, POSTCARD_SCENES } from './scenes.generated';
+import { type PlaceId, POSTCARD_CHICK, POSTCARD_SCENES } from './scenes.generated';
 
 const NIGHT_SKY = ['#1B2550', '#36446F'] as const;
 const SKY_MS = 520;
-const CHICK_SIZE = 50;
 /** On a tablet the card stops growing here, and gets a wider sky instead. */
 const MAX_HEIGHT = 236;
 /** What is left of the card above the keyboard. */
@@ -91,7 +90,7 @@ function SkyLights({ night, width, height }: { night: boolean; width: number; he
 }
 
 /** The chick has come along: two hops for every new place. */
-function Traveller({ hop, scale }: { hop: number; scale: number }) {
+function Traveller({ hop, night, scale }: { hop: number; night: boolean; scale: number }) {
   const reduceMotion = useReducedMotion();
   const jump = useSharedValue(0);
   const first = useRef(true);
@@ -121,9 +120,20 @@ function Traveller({ hop, scale }: { hop: number; scale: number }) {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.chick, { left: 12 * scale, bottom: (SCENE_GROUND - 6) * scale }, style]}
+      style={[
+        styles.chick,
+        {
+          left: POSTCARD_CHICK.x * scale,
+          bottom: (SCENE_GROUND + POSTCARD_CHICK.y) * scale,
+        },
+        style,
+      ]}
     >
-      <Mascot size={CHICK_SIZE * scale} name="waving" animate={false} />
+      <Image
+        source={night ? POSTCARD_CHICK.night : POSTCARD_CHICK.day}
+        contentFit="fill"
+        style={{ width: POSTCARD_CHICK.w * scale, height: POSTCARD_CHICK.h * scale }}
+      />
     </Animated.View>
   );
 }
@@ -221,7 +231,7 @@ export function Postcard({
             onArrive={handleArrive}
           />
           <Animated.View style={[styles.ground, { height: SCENE_GROUND * scale }, groundStyle]} />
-          <Traveller hop={topSky.id} scale={scale} />
+          <Traveller hop={topSky.id} night={night} scale={scale} />
           {shower ? (
             <FallingPetals
               key={shower.id}

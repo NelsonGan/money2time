@@ -4,6 +4,7 @@ import sharp from 'sharp';
 
 import { night, reseed } from './draw.mjs';
 import { MARGIN, renderPiece } from './render.mjs';
+import traveller from './traveller.mjs';
 
 export const STAGE = { w: 360, h: 190, ground: 10 };
 const NIGHT_SKY = ['#1B2550', '#36446F'];
@@ -25,7 +26,7 @@ export async function composeCard(place, mode, scale = 2) {
     Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">
     <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
     <rect width="${w}" height="${h}" fill="url(#s)"/>${stars}</svg>`);
-  const layers = [];
+  let layers = [];
   const pieces = [...place.pieces].sort(
     (a, b) => (a.z ?? ORDER.indexOf(a.kind)) - (b.z ?? ORDER.indexOf(b.kind)),
   );
@@ -33,11 +34,7 @@ export async function composeCard(place, mode, scale = 2) {
     reseed(7);
     const content = drawing.draw();
     layers.push({
-      input: await renderPiece(
-        { w: drawing.w, h: drawing.h, content, soft: drawing.kind === 'sky' },
-        mode,
-        scale,
-      ),
+      input: await renderPiece({ ...drawing, content, soft: drawing.kind === 'sky' }, mode, scale),
       left: Math.round((x - MARGIN) * scale),
       top: Math.round((h - ground - y - drawing.h - MARGIN) * scale),
     });
@@ -49,6 +46,9 @@ export async function composeCard(place, mode, scale = 2) {
     await add(piece, piece.x, y);
     if (turning && spin.front) await add(turning, piece.x + spin.x, y + spin.y);
   }
+  const scene = layers;
+  layers = [];
+  await add(traveller, traveller.x, traveller.y);
   const strip = await sharp({
     create: { width: w * scale, height: ground * scale, channels: 4, background: soil },
   })
@@ -56,6 +56,7 @@ export async function composeCard(place, mode, scale = 2) {
     .toBuffer();
   // sharp cannot place an image past the edges, so the card is made larger, then cut out.
   const pad = 60 * scale;
+  const padded = (layer) => ({ ...layer, left: layer.left + pad, top: layer.top + pad });
   const canvas = sharp({
     create: {
       width: w * scale + pad * 2,
@@ -65,8 +66,9 @@ export async function composeCard(place, mode, scale = 2) {
     },
   }).composite([
     { input: backdrop, left: pad, top: pad },
-    ...layers.map((layer) => ({ ...layer, left: layer.left + pad, top: layer.top + pad })),
+    ...scene.map(padded),
     { input: strip, left: pad, top: pad + (h - ground) * scale },
+    ...layers.map(padded),
   ]);
   return sharp(await canvas.png().toBuffer())
     .extract({ left: pad, top: pad, width: w * scale, height: h * scale })

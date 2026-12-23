@@ -46,8 +46,11 @@ const DAY = '[data-lit],[data-night]{display:none}';
 const NIGHT = '[data-day]{display:none}';
 const COLOUR = /#[0-9a-fA-F]{6}\b/g;
 
-/** The piece as RGBA pixels, `scale` pixels to the point. `soft`: light, not paper. */
-export async function renderPiece({ w, h, content, soft = false }, mode, scale) {
+/**
+ * The piece as RGBA pixels, `scale` pixels to the point. `soft`: light, not paper.
+ * `dim`: what the night does to its colours.
+ */
+export async function renderPiece({ w, h, content, soft = false, dim = night }, mode, scale) {
   if (soft) {
     return sharp(
       document(content, { w, h, scale, style: mode === 'day' ? DAY : NIGHT, filter: false }),
@@ -61,7 +64,7 @@ export async function renderPiece({ w, h, content, soft = false }, mode, scale) 
       .png()
       .toBuffer();
   }
-  const dark = content.replace(COLOUR, (hex) => night(hex)).replaceAll('LIT', LAMP);
+  const dark = content.replace(COLOUR, (hex) => dim(hex)).replaceAll('LIT', LAMP);
   const base = await sharp(document(dark, { w, h, scale, style: NIGHT, tooth: 0.55 }))
     .png()
     .toBuffer();
