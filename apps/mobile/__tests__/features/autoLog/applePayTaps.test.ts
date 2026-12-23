@@ -233,6 +233,77 @@ describe('a card purchase the bank also notifies about', () => {
     });
   });
 
+  it('logs a second tap whose first one took the notification more than 15 minutes ago', async () => {
+    notify('alert', 10);
+    await review('alert');
+    expect(tap('1', 0).action).toBe('skip');
+    expect(tap('2', 20).action).toBe('log');
+    expect(transactions.size).toBe(2);
+  });
+
+  it('still sees an older notification took the tap, for one that names another shop', async () => {
+    tap('1', 14, { accountId: 'maybank' });
+    notify('alert', 0);
+    expect(await settle()).toBe(1);
+    notify('other', 16, 'RM22.00 at PETRONAS');
+    expect(await review('other', 'PETRONAS')).toMatchObject({ expense: 1, duplicates: 0 });
+  });
+
+  it('keeps the purchase when a friend pays the same amount back into another account', async () => {
+    notify('alert', 1);
+    await review('alert');
+    tap('1', 0, { accountId: 'maybank' });
+    notify('payback', 5, 'You received RM22.00 from ALI');
+    history.get('payback')!.accountId = 'cimb';
+    const live = deps();
+    const result = await applyNotificationAiResults(
+      [{ id: 'payback', decision: 'income', amount: 22, currency: 'MYR', note: 'ALI' }],
+      'both',
+      {
+        ...live,
+        getCurrent: () => ({
+          ...live.getCurrent(),
+          accounts: [...accounts, account({ id: 'cimb', name: 'CIMB' })],
+          saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
+        }),
+      },
+    );
+    expect(result).toMatchObject({ income: 1, transfers: 0 });
+    expect([...transactions.values()]).toMatchObject([
+      { type: 'expense', accountId: 'maybank' },
+      { type: 'income', accountId: 'cimb' },
+    ]);
+  });
+
+  it.each([
+    ['still pairs a card top-up with the account it arrived in', "Touch 'n Go", 'Touch n Go', 1],
+    ['reads the shop from the notification when the tap has none', null, 'Touch n Go', 1],
+    ['does not pair a shop that only shares a word', 'Touch Cafe', 'Touch Cafe', 0],
+  ])('%s', async (_, merchant, shop, transfers) => {
+    notify('alert', 1, `RM22.00 at ${shop}`);
+    await review('alert', shop);
+    expect(tap('1', 0, { accountId: 'maybank', merchant }).action).toBe('skip');
+    notify('arrived', 2, 'You received RM22.00');
+    history.get('arrived')!.accountId = 'tng';
+    const live = deps();
+    const result = await applyNotificationAiResults(
+      [{ id: 'arrived', decision: 'income', amount: 22, currency: 'MYR' }],
+      'both',
+      {
+        ...live,
+        getCurrent: () => ({
+          ...live.getCurrent(),
+          accounts: [...accounts, account({ id: 'tng', name: "Touch 'n Go eWallet" })],
+          saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
+        }),
+      },
+    );
+    expect(result).toMatchObject({ transfers });
+    expect([...transactions.values()].map((saved) => saved.type)).toEqual(
+      transfers ? ['transfer'] : ['expense', 'income'],
+    );
+  });
+
   it('logs once when the notification was logged in another ledger', async () => {
     notify('alert', 1);
     await review('alert');

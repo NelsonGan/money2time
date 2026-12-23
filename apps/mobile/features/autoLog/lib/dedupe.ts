@@ -173,6 +173,16 @@ function sameShop(a: string | null, b: string | null): boolean {
   return relatedMerchants(left, right) || (!!brandOf(a) && brandOf(a) === brandOf(b));
 }
 
+/**
+ * Whether a shop is one of the user's own accounts, such as an e-wallet topped
+ * up by card. A shared first word is not enough: Hong Kong Cafe is no Hong Leong.
+ */
+export function shopIsAccount(shop: string | null, accountName: string): boolean {
+  const left = normalizedName(shop);
+  const right = normalizedName(accountName);
+  return !!left && !!right && relatedMerchants(left, right);
+}
+
 /** Scripts written without spaces, or that join endings to a name (Korean). */
 const UNSPACED_SCRIPT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
@@ -252,6 +262,8 @@ export interface TransferSideRef {
   accountId: string;
   /** The transaction it was logged as; null while it waits in To review. */
   transactionId: string | null;
+  /** The shop, when a card tap reported it too; absent when none did. */
+  cardShop?: string | null;
 }
 
 /**
