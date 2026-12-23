@@ -782,8 +782,6 @@ const da = {
       start_failed: 'Den startede ikke. Prøv igen.',
       stop_failed: 'Den stoppede ikke. Prøv igen.',
       schedule_section: 'Tidsplan',
-      schedule_tooltip:
-        'På iOS 17.2 og nyere starter Money2Time uret for dig på dette tidspunkt, også når appen er lukket. På ældre versioner sender den i stedet en notifikation, og et tryk på den starter uret.',
       schedule_title: 'Start automatisk',
       schedule_body: 'Et tryk på påmindelsen starter uret.',
       schedule_body_auto: 'Uret starter af sig selv på disse dage.',

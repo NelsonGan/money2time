@@ -783,8 +783,6 @@ const pl = {
       start_failed: 'Nie udało się uruchomić. Spróbuj jeszcze raz.',
       stop_failed: 'Nie udało się zatrzymać. Spróbuj jeszcze raz.',
       schedule_section: 'Harmonogram',
-      schedule_tooltip:
-        'W systemie iOS 17.2 i nowszym Money2Time uruchamia licznik za Ciebie o tej godzinie, nawet gdy aplikacja jest zamknięta. W starszych wersjach wysyła powiadomienie, a jego dotknięcie uruchamia licznik.',
       schedule_title: 'Uruchamiaj automatycznie',
       schedule_body: 'Jedno dotknięcie przypomnienia uruchamia licznik.',
       schedule_body_auto: 'W te dni licznik uruchamia się sam.',

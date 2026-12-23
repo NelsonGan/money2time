@@ -783,8 +783,6 @@ const fil = {
       start_failed: 'Hindi nagsimula. Subukan ulit.',
       stop_failed: 'Hindi huminto. Subukan ulit.',
       schedule_section: 'Iskedyul',
-      schedule_tooltip:
-        'Sa iOS 17.2 pataas, sinisimulan ng Money2Time ang orasan para sa iyo sa oras na ito, kahit nakasara ang app. Sa mas lumang bersyon, nagpapadala ito ng notification, at ang pag-tap dito ang magsisimula ng orasan.',
       schedule_title: 'Awtomatikong magsimula',
       schedule_body: 'Isang tap sa paalala ang magsisimula sa orasan.',
       schedule_body_auto: 'Kusang nagsisimula ang orasan sa mga araw na ito.',

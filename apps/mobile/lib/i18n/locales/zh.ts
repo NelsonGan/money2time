@@ -755,8 +755,6 @@ const zh = {
       start_failed: '没能开始，请再试一次。',
       stop_failed: '没能停止，请再试一次。',
       schedule_section: '定时',
-      schedule_tooltip:
-        '在 iOS 17.2 及更高版本上，即使应用已关闭，Money2Time 也会在这个时间替你开始计时。更早的版本会改为发送一条通知，点按即可开始计时。',
       schedule_title: '自动开始',
       schedule_body: '点一下提醒即可开始计时。',
       schedule_body_auto: '这些日子会自动开始计时。',

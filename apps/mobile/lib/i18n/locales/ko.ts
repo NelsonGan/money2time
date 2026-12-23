@@ -780,8 +780,6 @@ const ko = {
       start_failed: '시작하지 못했어요. 다시 시도해 주세요.',
       stop_failed: '멈추지 못했어요. 다시 시도해 주세요.',
       schedule_section: '일정',
-      schedule_tooltip:
-        'iOS 17.2 이상에서는 앱이 닫혀 있어도 이 시각에 Money2Time이 시계를 대신 시작합니다. 이전 버전에서는 알림을 보내고, 알림을 누르면 시계가 시작됩니다.',
       schedule_title: '자동으로 시작',
       schedule_body: '알림을 누르면 시계가 시작됩니다.',
       schedule_body_auto: '이 요일에는 시계가 알아서 시작됩니다.',

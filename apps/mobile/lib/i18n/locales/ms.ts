@@ -783,8 +783,6 @@ const ms = {
       start_failed: 'Gagal bermula. Cuba sekali lagi.',
       stop_failed: 'Gagal berhenti. Cuba sekali lagi.',
       schedule_section: 'Jadual',
-      schedule_tooltip:
-        'Pada iOS 17.2 dan lebih baharu, Money2Time memulakan jam untuk anda pada waktu ini, walaupun apl ditutup. Pada versi lama, apl menghantar pemberitahuan, dan mengetiknya akan memulakan jam.',
       schedule_title: 'Mula secara automatik',
       schedule_body: 'Satu ketikan pada peringatan memulakan jam.',
       schedule_body_auto: 'Jam bermula dengan sendirinya pada hari-hari ini.',

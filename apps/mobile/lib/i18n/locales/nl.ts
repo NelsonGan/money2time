@@ -784,8 +784,6 @@ const nl = {
       start_failed: 'Dat startte niet. Probeer het nog eens.',
       stop_failed: 'Dat stopte niet. Probeer het nog eens.',
       schedule_section: 'Schema',
-      schedule_tooltip:
-        'Op iOS 17.2 en nieuwer start Money2Time de klok op dit tijdstip voor je, ook als de app gesloten is. Op oudere versies stuurt de app een melding, en met een tik daarop start de klok.',
       schedule_title: 'Automatisch starten',
       schedule_body: 'Eén tik op de herinnering start de klok.',
       schedule_body_auto: 'De klok start op deze dagen vanzelf.',

@@ -781,8 +781,6 @@ const id = {
       start_failed: 'Gagal dimulai. Coba lagi ya.',
       stop_failed: 'Gagal dihentikan. Coba lagi ya.',
       schedule_section: 'Jadwal',
-      schedule_tooltip:
-        'Di iOS 17.2 ke atas, Money2Time memulai jam untuk Anda pada waktu ini, bahkan saat aplikasi tertutup. Pada versi lama, aplikasi mengirim notifikasi, dan mengetuknya akan memulai jam.',
       schedule_title: 'Mulai otomatis',
       schedule_body: 'Satu ketukan pada pengingat memulai jamnya.',
       schedule_body_auto: 'Jam berjalan sendiri pada hari-hari ini.',

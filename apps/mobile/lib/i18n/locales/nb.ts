@@ -783,8 +783,6 @@ const nb = {
       start_failed: 'Den startet ikke. Prøv igjen.',
       stop_failed: 'Den stoppet ikke. Prøv igjen.',
       schedule_section: 'Tidsplan',
-      schedule_tooltip:
-        'På iOS 17.2 og nyere starter Money2Time klokken for deg på dette tidspunktet, også når appen er lukket. På eldre versjoner sendes det i stedet et varsel, og et trykk på det starter klokken.',
       schedule_title: 'Start automatisk',
       schedule_body: 'Ett trykk på påminnelsen starter klokken.',
       schedule_body_auto: 'Klokken starter av seg selv på disse dagene.',

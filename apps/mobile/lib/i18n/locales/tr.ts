@@ -782,8 +782,6 @@ const tr = {
       start_failed: 'Başlamadı. Bir daha deneyin.',
       stop_failed: 'Durmadı. Bir daha deneyin.',
       schedule_section: 'Program',
-      schedule_tooltip:
-        'iOS 17.2 ve sonrasında Money2Time bu saatte sayacı sizin için başlatır, uygulama kapalı olsa bile. Daha eski sürümlerde bunun yerine bir bildirim gönderir ve bildirime dokunmak sayacı başlatır.',
       schedule_title: 'Otomatik başlat',
       schedule_body: 'Hatırlatıcıya dokunmak sayacı başlatır.',
       schedule_body_auto: 'Bu günlerde sayaç kendi kendine başlar.',

@@ -115,7 +115,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'transfers-7',
         title: 'Count the transfer too',
-        body: 'The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick its category. A fee still counts on its own.',
+        body: 'The sliders button opens Count as. Choose Expense for money sent to family or a savings pot you think of as spent, or Income for money coming in, then pick a category. A fee still counts on its own.',
       },
     ],
   },
@@ -173,7 +173,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'scan-a-receipt-5',
         title: 'Find them all later',
-        body: 'Settings, then Receipts, lists every photo you have attached, searchable by note and date.',
+        body: 'Settings, then Receipts, lists every photo you have attached, searchable by note, category, amount and date.',
       },
     ],
   },
@@ -221,7 +221,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'automations-2',
-        title: 'Tap Tutorial next to the one you want',
+        title: 'Tap Tutorial under the one you want',
         body: 'Log Card Payment fires on Apple Pay. Log Screenshot reads a payment screen after a Back Tap. New Transaction just opens the entry screen.',
       },
       {

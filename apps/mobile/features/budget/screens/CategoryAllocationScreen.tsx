@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CategoryEmoji, Input, SettingsHeader, Text } from '~/components/ui';
+import { CategoryEmoji, InfoTooltipButton, Input, SettingsHeader, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import {
   AllocationFooter,
@@ -128,12 +128,16 @@ export function CategoryAllocationScreen({
 
           {childCategories.length > 0 ? (
             <View className="pt-2">
-              <Text variant="label" tone="muted" className="mb-1 uppercase">
-                {I18n.t('budget.subcategories')}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {I18n.t('budget.children_hint')}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text variant="label" tone="muted" className="uppercase">
+                  {I18n.t('budget.subcategories')}
+                </Text>
+                <InfoTooltipButton
+                  title={I18n.t('budget.subcategories')}
+                  infoTooltip={I18n.t('budget.children_hint')}
+                  iconSize={14}
+                />
+              </View>
 
               <View className="mt-3 gap-2">
                 {childCategories.map((child) => (

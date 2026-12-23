@@ -784,8 +784,6 @@ const it = {
       start_failed: 'Non è partita. Riprova.',
       stop_failed: 'Non si è fermata. Riprova.',
       schedule_section: 'Programmazione',
-      schedule_tooltip:
-        "Su iOS 17.2 e versioni successive Money2Time avvia il conteggio per te a quest'ora, anche con l'app chiusa. Sulle versioni precedenti invia invece una notifica e toccarla avvia il conteggio.",
       schedule_title: 'Avvio automatico',
       schedule_body: 'Un tocco sul promemoria avvia il conteggio.',
       schedule_body_auto: 'Il conteggio parte da solo in questi giorni.',

@@ -781,8 +781,6 @@ const vi = {
       start_failed: 'Chưa bắt đầu được. Thử lại nhé.',
       stop_failed: 'Chưa dừng được. Thử lại nhé.',
       schedule_section: 'Lịch trình',
-      schedule_tooltip:
-        'Trên iOS 17.2 trở lên, Money2Time bắt đầu tính giờ giúp bạn vào lúc này, ngay cả khi ứng dụng đã đóng. Trên phiên bản cũ hơn, ứng dụng gửi một thông báo và chạm vào đó để bắt đầu tính giờ.',
       schedule_title: 'Tự động bắt đầu',
       schedule_body: 'Chạm vào lời nhắc để bắt đầu đếm.',
       schedule_body_auto: 'Đồng hồ tự chạy vào những ngày này.',

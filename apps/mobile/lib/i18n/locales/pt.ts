@@ -782,8 +782,6 @@ const pt = {
       start_failed: 'Não começou. Tente de novo.',
       stop_failed: 'Não parou. Tente de novo.',
       schedule_section: 'Programação',
-      schedule_tooltip:
-        'No iOS 17.2 ou posterior, o Money2Time inicia o relógio para você nesse horário, mesmo com o app fechado. Em versões anteriores, ele envia uma notificação e tocar nela inicia o relógio.',
       schedule_title: 'Iniciar automaticamente',
       schedule_body: 'Um toque no lembrete inicia o relógio.',
       schedule_body_auto: 'O relógio começa sozinho nesses dias.',

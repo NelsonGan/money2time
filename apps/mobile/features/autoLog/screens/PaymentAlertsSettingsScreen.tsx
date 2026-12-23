@@ -104,10 +104,7 @@ export function PaymentAlertsSettingsScreen({
 
       {/* Only when nothing is coming through, with both ways to put it right. */}
       {health ? (
-        <SettingsRowGroup
-          title={I18n.t('payment_alerts.section_status')}
-          footer={I18n.t('payment_alerts.health_battery_hint')}
-        >
+        <SettingsRowGroup title={I18n.t('payment_alerts.section_status')}>
           <View className="flex-row items-center gap-3 py-3">
             <TriangleAlert size={18} color={themeColors.coral} />
             <Text variant="caption" tone="warning" className="flex-1">
@@ -122,6 +119,7 @@ export function PaymentAlertsSettingsScreen({
           <SettingsRow
             icon={RefreshCw}
             label={I18n.t('payment_alerts.health_reconnect')}
+            info={I18n.t('payment_alerts.health_battery_hint')}
             onPress={() =>
               // The forced toggle unbinds first: read the state once it is back.
               void forceRebindNotificationListener()

@@ -184,7 +184,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-5",
           "title": "Settings has the rest",
-          "body": "Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top. Want a different page in the bar? Display, then Bottom bar."
+          "body": "Categories, recurring bills, backup, and every switch in the app. The name at the top left is your ledger: tap it to switch. Your tracking stats sit below. Want a different page in the bar? Display, then Bottom bar."
         }
       ]
     },
@@ -308,7 +308,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "notifications-3",
           "title": "Set the time",
-          "body": "Customize on the daily, card bill, weekly, and monthly rows picks the time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did."
+          "body": "Tap the daily, card bill, weekly, or monthly row to pick its time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did."
         }
       ]
     },
@@ -462,7 +462,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "transfers-7",
           "title": "Count the transfer too",
-          "body": "The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick its category. A fee still counts on its own."
+          "body": "The sliders button opens Count as. Choose Expense for money sent to family or a savings pot you think of as spent, or Income for money coming in, then pick a category. A fee still counts on its own."
         }
       ]
     },
@@ -536,7 +536,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "scan-a-receipt-5",
           "title": "Find them all later",
-          "body": "Settings, then Receipts, lists every photo you have attached, searchable by note and date."
+          "body": "Settings, then Receipts, lists every photo you have attached, searchable by note, category, amount and date."
         }
       ]
     },
@@ -600,7 +600,7 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "automations-2",
-          "title": "Tap Tutorial next to the one you want",
+          "title": "Tap Tutorial under the one you want",
           "body": "Log Card Payment fires on Apple Pay. Log Screenshot reads a payment screen after a Back Tap. New Transaction just opens the entry screen."
         },
         {
@@ -974,7 +974,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "items-1",
           "title": "Open the Items tab",
-          "body": "It sits next to Accounts and Goals. The free plan includes five items."
+          "body": "It is in the row at the top of the Accounts tab. The free plan includes five items."
         },
         {
           "image": "items-2",
@@ -989,7 +989,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "items-4",
           "title": "Watch it get cheaper",
-          "body": "An $850 machine kept for 196 days costs $4.34 a day, and that number keeps falling."
+          "body": "An $850 machine kept for 195 days costs $4.36 a day, and that number keeps falling."
         },
         {
           "image": "items-5",
@@ -1165,7 +1165,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "budgets-7",
           "title": "Find the category that is blowing it",
-          "body": "Each row shows what is left and the percentage used. Expand it to see which subcategory is doing the damage."
+          "body": "Each row shows what is left and the percentage used. Tap one to see every expense behind it."
         }
       ]
     },
@@ -1187,7 +1187,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "goals-1",
           "title": "Open the Goals tab",
-          "body": "It sits next to Accounts. Existing goals also show in your net assets."
+          "body": "It is in the row at the top of the Accounts tab. Existing goals also show in your net assets."
         },
         {
           "image": "goals-2",
@@ -1295,7 +1295,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "instalment-plans-3",
           "title": "Add any interest or fee",
-          "body": "Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan."
+          "body": "Open Interest or fee and type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan."
         },
         {
           "image": "instalment-plans-4",

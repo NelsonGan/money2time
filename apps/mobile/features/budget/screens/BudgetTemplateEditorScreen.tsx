@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   CategoryEmoji,
   FormFieldError,
+  InfoTooltipButton,
   Input,
   SegmentedToggle,
   SettingsHeader,
@@ -272,13 +273,17 @@ export function BudgetTemplateEditorScreen({
           <FormFieldError message={form.errorFor(saveErrors.name)} className="-mt-2" />
 
           <View>
-            <Text variant="label" tone="muted" className="mb-2.5 px-1">
-              {I18n.t('budget.repeats_label')}
-            </Text>
+            <View className="mb-2.5 flex-row items-center gap-1.5 px-1">
+              <Text variant="label" tone="muted">
+                {I18n.t('budget.repeats_label')}
+              </Text>
+              <InfoTooltipButton
+                title={I18n.t('budget.repeats_label')}
+                infoTooltip={budgetPeriodStartHint(period, weekStartsOn, settings.locale)}
+                iconSize={14}
+              />
+            </View>
             <SegmentedToggle value={period} options={periodOptions} onChange={setPeriod} />
-            <Text variant="caption" tone="muted" className="mt-2 px-1">
-              {budgetPeriodStartHint(period, weekStartsOn, settings.locale)}
-            </Text>
           </View>
 
           <BudgetTotalField
@@ -307,17 +312,16 @@ export function BudgetTemplateEditorScreen({
           />
 
           <AllocationOptionRow
-            title={I18n.t('budget.count_unbudgeted_title')}
-            caption={I18n.t(`budget.count_unbudgeted_caption_${period}`)}
+            label={I18n.t('budget.count_unbudgeted_title')}
+            info={I18n.t(`budget.count_unbudgeted_caption_${period}`)}
             value={countUnbudgeted}
-            onChange={setCountUnbudgeted}
-            themeColors={themeColors}
+            onValueChange={setCountUnbudgeted}
           />
 
           {backPopulateRange ? (
             <AllocationOptionRow
-              title={I18n.t(`budget.back_populate_title_${period}`)}
-              caption={I18n.t(
+              label={I18n.t(`budget.back_populate_title_${period}`)}
+              info={I18n.t(
                 backPopulateRange.keys.length === 1
                   ? `budget.back_populate_caption_${period}_one`
                   : `budget.back_populate_caption_${period}_other`,
@@ -333,8 +337,7 @@ export function BudgetTemplateEditorScreen({
                 },
               )}
               value={backPopulate}
-              onChange={setBackPopulate}
-              themeColors={themeColors}
+              onValueChange={setBackPopulate}
             />
           ) : null}
         </View>
