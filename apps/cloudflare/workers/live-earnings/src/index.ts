@@ -100,6 +100,7 @@ export default {
     // late, and a shift that begins at 09:00 has to begin at 09:00. A session
     // started here is picked up by the very next window, once the woken app
     // has registered the card's update token.
+    const startedAt = Date.now();
     ctx.waitUntil(
       (async () => {
         const store = env.MONEY2TIME_D1_LIVE_EARNINGS;
@@ -115,6 +116,7 @@ export default {
         await runPushWindow({
           store,
           credentials,
+          startedAt,
           now: () => Date.now(),
           sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         });

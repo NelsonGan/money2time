@@ -135,13 +135,15 @@ export interface SessionStore {
 export interface PushWindowDeps {
   store: SessionStore;
   credentials: ApnsCredentials | null;
+  /** Epoch ms when this invocation began. The next one follows a minute later. */
+  startedAt: number;
   /** Epoch ms. Read per tick, so the window follows the real clock. */
   now: () => number;
   sleep: (ms: number) => Promise<void>;
 }
 
 export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
-  const { store, credentials, now, sleep } = deps;
+  const { store, credentials, startedAt, now, sleep } = deps;
 
   if (!credentials) {
     // Not configured yet (no APNs secrets). Say so once per window rather than
@@ -151,12 +153,20 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     return;
   }
 
-  const startedAt = now();
-  const rows = await readSessions(deps, startedAt);
+  const rows = await readSessions(deps);
   if (rows.length === 0) {
     // Nothing running. The reaper still has to catch rows whose end has passed
     // (they are no longer SELECTed), but not every minute of every idle day.
     if (isSweepMinute(startedAt)) await prune(store, startedAt, []).run();
+    return;
+  }
+
+  // A slow read can answer once the next invocation is pushing. Pushing as well
+  // would send every card two metered pushes at once.
+  if (now() - startedAt > WINDOW_DEADLINE_MS) {
+    console.warn(
+      'live-earnings: read the running sessions too late; leaving them to the next window',
+    );
     return;
   }
 
@@ -224,10 +234,12 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
  * refuses (overloaded, resetting) would cost every card the whole minute: it is
  * tried again a tick later instead, for as long as a tick could still run.
  */
-async function readSessions(
-  { store, now, sleep }: PushWindowDeps,
-  startedAt: number,
-): Promise<SessionRow[]> {
+async function readSessions({
+  store,
+  startedAt,
+  now,
+  sleep,
+}: PushWindowDeps): Promise<SessionRow[]> {
   for (;;) {
     try {
       const { results } = await store
