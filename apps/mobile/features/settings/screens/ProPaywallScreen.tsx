@@ -33,6 +33,7 @@ import {
 import {
   buildPaywallPlanPresentation,
   getDefaultPaywallPlanId,
+  getOfferedPaywallPlans,
   type PaywallPlanKind,
   resolveSelectedPaywallPlan,
 } from '~/features/settings/lib/paywallPresentation';
@@ -978,7 +979,6 @@ export function ProPaywallScreen({
       // Once the offering is loaded, only advertise a plan it actually includes.
       // Before then, show all three as placeholders so the layout never collapses.
       .filter((c) => !offeringLoaded || byKind[c.kind])
-      .filter((c) => !subscriptionsOnly || c.kind !== 'lifetime')
       .map<PlanOption>((c) => {
         const pkg = byKind[c.kind];
         return {
@@ -1004,7 +1004,7 @@ export function ProPaywallScreen({
       });
 
     if (slots.length > 0) {
-      return slots;
+      return getOfferedPaywallPlans(slots, subscriptionsOnly);
     }
 
     // Loaded offering with only non-standard package types: list them as-is.

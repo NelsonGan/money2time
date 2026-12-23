@@ -589,6 +589,8 @@ one runs from 28 December 2026 to 3 January 2027, in the phone's time zone.
 - **Where:** it opens once, about two seconds after the member opens the app
   (later if another prompt is up or they are doing something), then stays on the
   Settings upgrade card until it ends. The three-day paywall waits meanwhile.
+  An open sale closes itself when the member becomes Pro some other way (a
+  pending payment, another phone).
 - **Other plans:** "See monthly and annual plans" opens the ordinary paywall
   without Lifetime, whose regular price would contradict the sale.
 - **On and off:** between its dates, everyone who qualifies gets it. Archive the

@@ -42,7 +42,7 @@ const VARIANT = 'lifetime_sale';
  */
 export function LifetimeSaleScreen({
   source,
-  onClose,
+  onClose: closeScreen,
   onOtherPlans,
   onUnavailable,
 }: {
@@ -54,7 +54,7 @@ export function LifetimeSaleScreen({
 }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId ?? null;
-  const { customerState, purchasePackage, restorePurchases } = usePro();
+  const { isPro, isStatusKnown, customerState, purchasePackage, restorePurchases } = usePro();
   // The same in light and dark: white text and paper need the deeper accent.
   const accent = getThemePalette(useThemeColor(), 'light').primary;
   const insets = useSafeAreaInsets();
@@ -64,6 +64,20 @@ export function LifetimeSaleScreen({
   const busyRef = useRef(false);
   const onUnavailableRef = useRef(onUnavailable);
   onUnavailableRef.current = onUnavailable;
+  // A purchase both closes the screen and makes the member Pro, which closes it
+  // too: a second close would also close the screen below.
+  const closedRef = useRef(false);
+  const onClose = useCallback(() => {
+    if (closedRef.current) return;
+    closedRef.current = true;
+    closeScreen();
+  }, [closeScreen]);
+
+  // Pro arrived some other way (a pending payment, another phone, the account):
+  // nothing is left to sell. A purchase or restore under way closes it itself.
+  useEffect(() => {
+    if (isPro && busy === null) onClose();
+  }, [busy, isPro, onClose]);
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.PRO_PAYWALL_VIEWED, { source, variant: VARIANT });
@@ -105,7 +119,7 @@ export function LifetimeSaleScreen({
   }, []);
 
   const buy = useCallback(() => {
-    if (!offer) return;
+    if (!offer || isPro || !isStatusKnown) return;
     // Left open past the last day.
     if (!isLifetimeSaleOpen(new Date())) {
       onUnavailableRef.current();
@@ -156,7 +170,7 @@ export function LifetimeSaleScreen({
         );
       }
     });
-  }, [customerState, offer, onClose, purchasePackage, run, source]);
+  }, [customerState, isPro, isStatusKnown, offer, onClose, purchasePackage, run, source]);
 
   const restore = useCallback(() => {
     void run('restore', async () => {
@@ -181,6 +195,8 @@ export function LifetimeSaleScreen({
     });
   }, [onClose, restorePurchases, run, source]);
 
+  // Until Pro status is known, a Pro member could buy on top of it.
+  const canBuy = !!offer && isStatusKnown && !isPro && busy === null;
   const ground = [darkenColor(accent, 0.06), darkenColor(accent, 0.42)] as const;
 
   return (
@@ -220,9 +236,9 @@ export function LifetimeSaleScreen({
           </Text>
           <Pressable
             onPress={buy}
-            disabled={!offer || busy !== null}
+            disabled={!canBuy}
             accessibilityRole="button"
-            accessibilityState={{ disabled: !offer || busy !== null, busy: busy === 'purchase' }}
+            accessibilityState={{ disabled: !canBuy, busy: busy === 'purchase' }}
             className="min-h-[54px] items-center justify-center rounded-full bg-white px-6 py-3 active:opacity-90"
             style={{ opacity: offer ? 1 : 0.6 }}
           >
