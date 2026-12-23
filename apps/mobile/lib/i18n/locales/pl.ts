@@ -5320,7 +5320,7 @@ const pl = {
     ai_get_unlimited: 'Bez limitu z Pro',
     ai_skip_duplicates: 'Pomijaj duplikaty',
     ai_skip_duplicates_info:
-      'Niektóre banki wysyłają dwa powiadomienia o jednej płatności albo wysyłają to samo ponownie. Gdy to jest włączone, płatność zapisuje się raz, a dodatkowe powiadomienie jest ignorowane; możesz to cofnąć. Wyłącz, jeśli często płacisz tę samą kwotę w tym samym miejscu w odstępie kilku minut.',
+      'Niektóre banki wysyłają dwa powiadomienia o jednej płatności albo wysyłają to samo ponownie. Płatność kartą zapisana przez Log Card Payment jest też dopasowywana do powiadomienia z banku, nawet na innym koncie. Gdy to jest włączone, płatność zapisuje się raz, a dodatkowe powiadomienie jest ignorowane; możesz to cofnąć. Wyłącz, jeśli często płacisz tę samą kwotę w tym samym miejscu w odstępie kilku minut.',
     ai_pair_transfers_info:
       'Gdy jedna aplikacja podaje, że pieniądze wyszły z jednego z Twoich kont, a inna kilka minut później, że ta sama kwota wpłynęła na inne, oba powiadomienia zapisują się jako jeden przelew między tymi kontami; możesz to cofnąć. Wyłącz, jeśli często płacisz i otrzymujesz tę samą kwotę w odstępie kilku minut.',
     ai_transfer: 'Przelew',

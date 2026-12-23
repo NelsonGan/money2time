@@ -5316,7 +5316,7 @@ const da = {
     ai_get_unlimited: 'Få ubegrænset med Pro',
     ai_skip_duplicates: 'Spring dubletter over',
     ai_skip_duplicates_info:
-      'Nogle banker sender to notifikationer for én betaling eller sender den samme igen. Når dette er slået til, logges betalingen én gang, og den ekstra notifikation ignoreres, hvilket du kan fortryde. Slå det fra, hvis du ofte betaler det samme beløb samme sted med få minutters mellemrum.',
+      'Nogle banker sender to notifikationer for én betaling eller sender den samme igen. En kortbetaling, der er logget med Log Card Payment, matches også med bankens notifikation, selv på en anden konto. Når dette er slået til, logges betalingen én gang, og den ekstra notifikation ignoreres, hvilket du kan fortryde. Slå det fra, hvis du ofte betaler det samme beløb samme sted med få minutters mellemrum.',
     ai_pair_transfers_info:
       'Når én app siger, at penge har forladt en af dine konti, og en anden app minutter senere siger, at samme beløb er kommet ind på en anden af dem, registreres begge som én overførsel mellem de to, hvilket du kan fortryde. Slå det fra, hvis du ofte betaler og modtager samme beløb med få minutters mellemrum.',
     ai_transfer: 'Overførsel',

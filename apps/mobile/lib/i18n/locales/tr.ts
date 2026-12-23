@@ -5315,7 +5315,7 @@ const tr = {
     ai_get_unlimited: 'Pro ile sınırsız kullanın',
     ai_skip_duplicates: 'Yinelenenleri atla',
     ai_skip_duplicates_info:
-      'Bazı bankalar tek bir ödeme için iki bildirim gönderir ya da aynısını yeniden gönderir. Bu açıkken ödeme bir kez kaydedilir ve fazladan bildirim yok sayılır; bunu geri alabilirsiniz. Aynı yerde aynı tutarı birkaç dakika arayla sık sık ödüyorsanız kapatın.',
+      'Bazı bankalar tek bir ödeme için iki bildirim gönderir ya da aynısını yeniden gönderir. Log Card Payment ile kaydedilen kart ödemesi de, hesap farklı olsa bile bankanın bildirimiyle eşleştirilir. Bu açıkken ödeme bir kez kaydedilir ve fazladan bildirim yok sayılır; bunu geri alabilirsiniz. Aynı yerde aynı tutarı birkaç dakika arayla sık sık ödüyorsanız kapatın.',
     ai_pair_transfers_info:
       'Bir uygulama hesaplarınızdan birinden para çıktığını, başka bir uygulama da birkaç dakika sonra aynı tutarın başka bir hesabınıza geldiğini bildirirse ikisi bu iki hesap arasında tek bir transfer olarak kaydedilir; bunu geri alabilirsiniz. Aynı tutarı birkaç dakika arayla sık sık ödüyor ve alıyorsanız kapatın.',
     ai_transfer: 'Transfer',
