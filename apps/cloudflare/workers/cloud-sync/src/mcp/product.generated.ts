@@ -772,20 +772,24 @@ export const tutorials: Tutorial[] = [
         "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro."
       ],
       [
-        "Add a rule",
-        "The plus in the bottom right. It is the same form as a normal entry, so a repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
+        "Fill in the entry",
+        "Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
       ],
       [
         "Give it a brand",
-        "Type the name and the logo fills in on its own. Tap Logo to change it or upload your own."
+        "The name comes from your note, and the logo fills in on its own. Tap the logo to change it or upload your own."
       ],
       [
         "Set how often",
-        "Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval. Ends can be a date or never."
+        "Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval, a start and an optional end date. Then Save."
       ],
       [
         "It logs itself",
-        "On the due date the entry appears on your calendar, ready to edit if the amount changed."
+        "On the due date the entry appears on Home, ready to edit if the amount changed."
+      ],
+      [
+        "Change, pause or delete it",
+        "Tap a rule on the Recurring page. The pencil by the amount opens its entry, the rows below change when it repeats, Active pauses it, and the bin deletes it. Entries it already made stay."
       ]
     ]
   },

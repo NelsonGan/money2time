@@ -897,7 +897,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'No. The add screen has no repeat option.',
-      'Create a recurring rule instead in Settings > Money > Recurring transactions. It logs the entry on each due date.',
+      'Create a recurring rule instead in Settings > Money > Recurring transactions: tap the plus, fill in the entry on the same screen as any other, tap Next and choose how often. It logs the entry on each due date.',
     ],
     tutorials: ['recurring'],
   },
@@ -1732,9 +1732,9 @@ export const topics: Topic[] = [
       'end recurring',
     ],
     facts: [
-      'Open the rule and set Status to Paused. Paused rules move to a Paused section and add nothing until you set them back to Active.',
-      'Ends can be Never or an End date.',
-      'Delete rule removes it for good. Entries it already made stay.',
+      'Open the rule and turn Active off to pause it. Paused rules move to a Paused section and add nothing until you turn Active back on.',
+      'A rule runs until you stop it, or until its End date when you turn that on.',
+      'The bin at the top right of the rule deletes it for good. Entries it already made stay.',
       `Free plan: ${limits.FREE_MAX_RECURRING_RULES} recurring rules, paused ones included. Pro: unlimited.`,
       'If the app was not opened on a due day, missed entries are added with their own dates the next time you open it.',
       "A loan's automatic repayment and a goal's auto-save also show up here as rules.",
@@ -1747,7 +1747,7 @@ export const topics: Topic[] = [
     keywords: ['skip this month', 'skip payment', 'one-off skip', 'not charged this month'],
     facts: [
       'No. There is no skip button for a single run.',
-      "Nearest alternative: let it log, then delete that one entry. A run that already happened is never made again, even if you delete it. To stop it for a while, set the rule's Status to Paused.",
+      'Nearest alternative: let it log, then delete that one entry. A run that already happened is never made again, even if you delete it. To stop it for a while, open the rule and turn Active off.',
     ],
     tutorials: ['recurring'],
   },
@@ -1756,7 +1756,7 @@ export const topics: Topic[] = [
     title: 'Can a recurring rule stop after a set number of payments?',
     keywords: ['repeat 12 times', 'number of occurrences', 'end after', 'fixed number of payments'],
     facts: [
-      'No. A recurring rule ends Never or on an End date.',
+      'No. A recurring rule runs until you stop it, or until its End date.',
       'Nearest alternative: pick the end date of the last payment, or for a purchase paid in parts use Instalments, which splits it into 3, 6, 12, 24, 36 or a custom number of payments.',
     ],
     tutorials: ['recurring', 'instalment-plans'],
@@ -1769,7 +1769,7 @@ export const topics: Topic[] = [
     facts: [
       'No. There is no reminder before a recurring rule runs.',
       'What exists: Auto-charge alerts notify you when a recurring entry has been created, and Card bill due reminds you the day before a credit card bill is due. Both are in Settings > Preferences > Notifications.',
-      'To see what is coming, open Settings > Money > Recurring transactions: it shows a timeline of what is due when and a Next 7 days strip.',
+      'To see what is coming, open Settings > Money > Recurring transactions: a calendar shows every commitment on its day, with what is left to pay this month on top. Swipe to see other months.',
     ],
     tutorials: ['recurring'],
   },
@@ -1779,7 +1779,7 @@ export const topics: Topic[] = [
     where: 'Settings > Money > Recurring transactions',
     keywords: ['netflix logo', 'subscription icon', 'highlight recurring', 'lavender background'],
     facts: [
-      'Typing a rule name fills in a brand logo from over 2,000 subscriptions. Uploading your own logo is part of Pro.',
+      "A rule takes its name from the entry's note, and a known name fills in a brand logo from over 2,000 subscriptions. Tap the logo on the rule to pick another. Uploading your own logo is part of Pro.",
       'The settings button at the top of the Recurring page has Tint recurring entries, which gives entries made by your rules a soft lavender background in transaction lists.',
     ],
     tutorials: ['recurring'],
@@ -4869,7 +4869,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'No. The app does not forecast what your account balances will be on a future date.',
-      'Settings > Money > Recurring transactions shows Recurring commitments: what is still left to pay this month, the yearly cost, and a timeline of what is due when.',
+      'Settings > Money > Recurring transactions shows Recurring commitments: what is still left to pay this month, the monthly average, what is left this year, and a calendar of what is due when.',
       'The Budget page (Insights tab > top-left menu > Budgeting) shows what is left on each budget line and how many days are left in the period.',
       'A savings goal with a target date says whether you are on track and how much to save per month to catch up, and a loan shows when it will be paid off.',
     ],

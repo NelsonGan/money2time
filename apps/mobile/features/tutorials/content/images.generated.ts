@@ -136,6 +136,7 @@ export const TUTORIAL_IMAGE_SOURCES: Record<string, ImageRequireSource> = {
   'recurring-4': require('~/assets/tutorials/recurring-4.webp'),
   'recurring-5': require('~/assets/tutorials/recurring-5.webp'),
   'recurring-6': require('~/assets/tutorials/recurring-6.webp'),
+  'recurring-7': require('~/assets/tutorials/recurring-7.webp'),
   'reimbursements-1': require('~/assets/tutorials/reimbursements-1.webp'),
   'reimbursements-2': require('~/assets/tutorials/reimbursements-2.webp'),
   'reimbursements-3': require('~/assets/tutorials/reimbursements-3.webp'),

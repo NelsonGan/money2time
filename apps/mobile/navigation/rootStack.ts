@@ -142,7 +142,14 @@ export type RootStackParamList = {
   AccountGroupEditor: undefined;
   CategoryEditor: { categoryId?: string; parentId?: string; type?: CategoryType } | undefined;
   InsightsDrilldown: InsightsDrilldownPayload;
-  RecurringEditor: { ruleId?: string } | undefined;
+  /**
+   * The transaction a recurring rule writes, in the transaction editor: a new
+   * rule's first page, or a saved rule's, which hands it over through
+   * recurringTemplateBridge.
+   */
+  RecurringEditor: undefined;
+  /** When a rule repeats: a saved one, or a new one through newRecurringRuleBridge. */
+  RecurringRule: { ruleId: string } | undefined;
   SettingsRecurring: undefined;
   SettingsRecurringSettings: undefined;
   /** Investment settings, from the gear on their tab. */

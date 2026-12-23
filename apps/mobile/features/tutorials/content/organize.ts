@@ -125,23 +125,28 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'recurring-3',
-        title: 'Add a rule',
-        body: 'The plus in the bottom right. It is the same form as a normal entry, so a repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
+        title: 'Fill in the entry',
+        body: 'Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
       },
       {
         image: 'recurring-4',
         title: 'Give it a brand',
-        body: 'Type the name and the logo fills in on its own. Tap Logo to change it or upload your own.',
+        body: 'The name comes from your note, and the logo fills in on its own. Tap the logo to change it or upload your own.',
       },
       {
         image: 'recurring-5',
         title: 'Set how often',
-        body: 'Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval. Ends can be a date or never.',
+        body: 'Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval, a start and an optional end date. Then Save.',
       },
       {
         image: 'recurring-6',
         title: 'It logs itself',
-        body: 'On the due date the entry appears on your calendar, ready to edit if the amount changed.',
+        body: 'On the due date the entry appears on Home, ready to edit if the amount changed.',
+      },
+      {
+        image: 'recurring-7',
+        title: 'Change, pause or delete it',
+        body: 'Tap a rule on the Recurring page. The pencil by the amount opens its entry, the rows below change when it repeats, Active pauses it, and the bin deletes it. Entries it already made stay.',
       },
     ],
   },
