@@ -49,7 +49,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'budgets-7',
         title: 'Find the category that is blowing it',
-        body: 'Each row shows what is left and the percentage used. Expand it to see which subcategory is doing the damage.',
+        body: 'Each row shows what is left and the percentage used. Tap one to see every expense behind it.',
       },
     ],
   },
@@ -63,7 +63,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'goals-1',
         title: 'Open the Goals tab',
-        body: 'It sits next to Accounts. Existing goals also show in your net assets.',
+        body: 'It is in the row at the top of the Accounts tab. Existing goals also show in your net assets.',
       },
       {
         image: 'goals-2',
@@ -171,7 +171,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'instalment-plans-3',
         title: 'Add any interest or fee',
-        body: 'Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan.',
+        body: 'Open Interest or fee and type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan.',
       },
       {
         image: 'instalment-plans-4',

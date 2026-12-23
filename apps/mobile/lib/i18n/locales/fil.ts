@@ -240,7 +240,7 @@ const fil = {
       },
       transactionTime: {
         title: 'Oras sa mga transaksyon',
-        body: 'I-on ang Ipakita ang oras sa mga transaksyon sa Mga setting › Display para makita kung kailan nangyari ang bawat entry. Ang mga bagong entry ngayon ay may oras kung kailan mo sila sine-save, at sa date sheet mo ito itinatakda o binabago. Kapag hinila mo ang isang row para ayusin ang araw, nananatili ang oras nito.',
+        body: 'I-on ang Ipakita ang oras sa Mga setting › Display para makita kung kailan nangyari ang bawat entry. Ang mga bagong entry ngayon ay may oras kung kailan mo sila sine-save, at sa date sheet mo ito itinatakda o binabago. Kapag hinila mo ang isang row para ayusin ang araw, nananatili ang oras nito.',
       },
       receiptZoom: {
         title: 'I-zoom ang mga resibo',
@@ -285,7 +285,7 @@ const fil = {
       title: 'I-tag ang mga transaksyon ng lugar',
       locations: {
         title: 'I-tag ang mga transaksyon ng lugar',
-        body: 'I-on ang Mga lokasyon sa Mga setting > Personalisasyon para malagyan ng lugar ang mga gastos at kita. Puwedeng awtomatikong i-tag ang kasalukuyan mong lokasyon sa bagong gastos, o pumili sa paghahanap at mga kamakailang lugar. Buksan ang Mapa ng gastos sa Kalendaryo para makita kung saan napupunta ang pera mo.',
+        body: 'I-on ang Mga lokasyon sa Mga setting > Display para malagyan ng lugar ang mga gastos at kita. Puwedeng awtomatikong i-tag ang kasalukuyan mong lokasyon sa bagong gastos, o pumili sa paghahanap at mga kamakailang lugar. Buksan ang Mapa ng gastos sa Kalendaryo para makita kung saan napupunta ang pera mo.',
       },
     },
     split_bills_album_icons: {
@@ -390,7 +390,7 @@ const fil = {
       },
       accountLabels: {
         title: 'Makita ang account ng bawat transaksyon',
-        body: 'Lumalabas na ang pangalan ng account sa listahan ng transaksyon para makita kung saan galing o napunta ang pera. Gusto ng mas simpleng view? I-off ang Ipakita ang account sa mga transaksyon sa Mga setting > Display.',
+        body: 'Lumalabas na ang pangalan ng account sa listahan ng transaksyon para makita kung saan galing o napunta ang pera. Gusto ng mas simpleng view? I-off ang Ipakita ang account sa Mga setting > Display.',
       },
       amountSearch: {
         title: 'Maghanap ng transaksyon ayon sa halaga',
@@ -783,8 +783,6 @@ const fil = {
       start_failed: 'Hindi nagsimula. Subukan ulit.',
       stop_failed: 'Hindi huminto. Subukan ulit.',
       schedule_section: 'Iskedyul',
-      schedule_tooltip:
-        'Sa iOS 17.2 pataas, sinisimulan ng Money2Time ang orasan para sa iyo sa oras na ito, kahit nakasara ang app. Sa mas lumang bersyon, nagpapadala ito ng notification, at ang pag-tap dito ang magsisimula ng orasan.',
       schedule_title: 'Awtomatikong magsimula',
       schedule_body: 'Isang tap sa paalala ang magsisimula sa orasan.',
       schedule_body_auto: 'Kusang nagsisimula ang orasan sa mga araw na ito.',
@@ -1559,8 +1557,6 @@ const fil = {
     },
   },
   settings: {
-    visibility_show: 'Ipakita',
-    visibility_hide: 'Itago',
     bottom_bar: {
       title: 'Bottom bar',
       home: 'Home',
@@ -1684,7 +1680,7 @@ const fil = {
       default_account: 'Default na account',
       default_category: 'Default na kategorya',
       default_none: 'Hindi nakatakda',
-      payment_alerts_title: 'Mga notification',
+      payment_alerts_title: 'Itala ang mga notification',
       payment_alerts_open: 'Itala mula sa mga notification',
       payment_alerts_status_off: 'Hindi pa naka-set up',
       payment_alerts_status_apps_one: 'Naka-on para sa %{count} app',
@@ -1722,6 +1718,15 @@ const fil = {
     },
     title: 'Mga setting',
     display: 'Display',
+    display_currency: 'Display currency',
+    display_currency_help:
+      'Ang currency ng mga kabuuan sa Mga account at Mga investment. Hindi magbabago ang pangunahing currency at mga entry mo.',
+    display_section_appearance: 'Itsura',
+    display_section_region: 'Wika at rehiyon',
+    display_section_home: 'Home',
+    display_section_transactions: 'Mga transaksyon',
+    display_section_general: 'Pangkalahatan',
+    search_placeholder: 'Maghanap sa settings',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Maliwanag',
@@ -1742,17 +1747,15 @@ const fil = {
     icon_style_flat_description: 'Simpleng line icon',
     home_summary_left: 'Kaliwang card sa home',
     home_summary_right: 'Kanang card sa home',
-    show_transaction_account: 'Ipakita ang account sa mga transaksyon',
+    show_transaction_account: 'Ipakita ang account',
     show_transaction_account_help:
       'Ipinapakita ang account kung saan galing o pumasok ang bawat transaksyon. Laging ipinapakita ng mga transfer ang mga account na pinaglipatan.',
-    show_transaction_person: 'Ipakita ang pangalan sa mga transaksyon',
+    show_transaction_person: 'Ipakita ang pangalan',
     show_transaction_person_help:
       'Sa shared ledger, ipinapakita ang pangalan ng taong may-ari ng bawat transaksyon. Laging nakikita ang litrato sa icon.',
-    show_transaction_time: 'Ipakita ang oras sa mga transaksyon',
+    show_transaction_time: 'Ipakita ang oras',
     show_transaction_time_help:
       'Ipinapakita ang oras kung kailan nangyari ang bawat transaksyon. Walang oras na ipinapakita sa mga entry na araw lang ang naka-save.',
-    icon_style_help:
-      'Ginagamit ng Clay ang malalambot na 3D na ilustrasyon sa mga tab, setting, at button. Ibinabalik ng Flat ang mga simpleng line icon.',
     first_day_of_week: 'Unang araw ng linggo',
     first_day_sunday: 'Linggo',
     first_day_monday: 'Lunes',
@@ -1762,7 +1765,6 @@ const fil = {
       'Itinatakda kung anong araw nagsisimula ang bawat buwan, sa mga insight, badyet, sahod, at kalendaryo. Ang default ay 1.',
     month_cycle: {
       title: 'Cycle ng buwan',
-      default_title: 'Default',
       from: 'Mula',
       until: 'Hanggang',
       default_row: 'Nagsisimula ang bawat buwan sa araw na',
@@ -1808,6 +1810,8 @@ const fil = {
     },
     section_personal: 'Mga Kagustuhan',
     section_money: 'Pera',
+    section_trips: 'Biyahe at hatian',
+    section_claims: 'Mga resibo at claim',
     section_data: 'Data',
     section_support: 'Tulong at Tungkol sa',
     profile_member_since: 'Sinusubaybayan mula {{date}}',
@@ -1968,7 +1972,6 @@ const fil = {
     hourly_month_exists_title: 'Mayroon nang {{month}}',
     hourly_month_exists_message: 'Ipalit ito sa kasalukuyang income rate nito?',
     hourly_replace: 'Palitan',
-    account_settings: 'Personalisasyon',
     haptics: 'Haptics',
     haptics_subtitle: 'I-on o i-off ang touch feedback sa buong app.',
     data_management: 'Pamamahala ng data',
@@ -2056,7 +2059,6 @@ const fil = {
     export_excel_title: 'I-export sa Excel',
     export_excel_description:
       'I-save ang iyong mga transaksyon, account, at kategorya bilang .xlsx spreadsheet na mabubuksan sa Excel, Numbers, o Google Sheets.',
-    exporting_excel: 'Ginagawa ang spreadsheet...',
     export_excel_error_title: 'Nabigo ang Excel export',
     export_excel_error_message: 'Hindi nagawa ang spreadsheet. Pakisubukan muli.',
     excel: {
@@ -2096,7 +2098,6 @@ const fil = {
     },
     title: 'Pamamahala ng data',
     export_title: 'I-export ang Database',
-    exporting: 'Ine-export...',
     export_error_title: 'Nabigo ang Export',
     export_error_message: 'Hindi ma-export ang database. Subukan ulit.',
     import_title: 'Mag-import ng Money2Time Backup',
@@ -3122,7 +3123,6 @@ const fil = {
       'Para makatanggap ng mga paalala, buksan ang mga setting ng iyong device at payagan ang mga notification para sa Money2Time.',
     open_settings: 'Buksan ang Settings',
     daily_checkin: {
-      title: 'Araw-araw na Check-in',
       label: 'Pang-araw-araw na paalala',
       description: 'Makatanggap ng paalala na i-log ang iyong gastos bawat araw.',
       time: 'Oras ng paalala',
@@ -3163,12 +3163,10 @@ const fil = {
       },
     },
     weekly_review: {
-      title: 'Lingguhang Review',
       label: 'Lingguhang review',
       description: 'Buod ng linggong katatapos lang, sa mismong araw na natapos ito.',
     },
     monthly_review: {
-      title: 'Buwanang Review',
       label: 'Buwanang review',
       description: 'Buod ng buwang katatapos lang, sa mismong araw na natapos ito.',
     },
@@ -3294,11 +3292,11 @@ const fil = {
   },
   auto_backup: {
     title: 'Awtomatikong backup',
+    refresh: 'I-refresh ang mga backup',
     subtitle: 'Panatilihing hanggang 10 backup ng iyong data, ligtas kahit matanggal ang app.',
     entry_title: 'Awtomatikong backup',
     entry_enabled: 'Naka-on · Awtomatikong nagba-back up',
     entry_disabled: 'Naka-off · I-tap para i-set up',
-    toggle_label: 'Awtomatikong backup',
     destination_label: 'Saan i-save',
     target: {
       local: 'Sa device na ito',

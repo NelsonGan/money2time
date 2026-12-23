@@ -165,9 +165,7 @@ export function AssetsTab({
           variant="secondary"
           haptic="selection"
           className="h-10 w-10 rounded-full"
-          accessibilityLabel={I18n.t(
-            pane === 'investments' ? 'settings.title' : 'settings.account_settings',
-          )}
+          accessibilityLabel={I18n.t('settings.title')}
           onPress={pane === 'investments' ? onOpenInvestmentSettings : onOpenAccountSettings}
         >
           <ClayIcon name="ui/settings" size={24} flatSize={18} />

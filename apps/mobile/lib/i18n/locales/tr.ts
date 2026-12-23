@@ -240,7 +240,7 @@ const tr = {
       },
       transactionTime: {
         title: 'İşlemlerde saat',
-        body: "Her kaydın ne zaman olduğunu görmek için Ayarlar › Görünüm'de İşlemlerde saati göster'i aç. Bugünkü yeni kayıtlar kaydettiğin saati alır, tarih sayfasında da saati ayarlar veya değiştirirsin. Günü yeniden sıralamak için bir satırı sürüklemek saatini korur.",
+        body: "Her kaydın ne zaman olduğunu görmek için Ayarlar › Görünüm'de Saati göster'i aç. Bugünkü yeni kayıtlar kaydettiğin saati alır, tarih sayfasında da saati ayarlar veya değiştirirsin. Günü yeniden sıralamak için bir satırı sürüklemek saatini korur.",
       },
       receiptZoom: {
         title: 'Fişleri yakınlaştır',
@@ -285,7 +285,7 @@ const tr = {
       title: 'İşlemleri yerlerle etiketleyin',
       locations: {
         title: 'İşlemleri yerlerle etiketleyin',
-        body: 'Harcama ve gelirlere nerede yapıldığını eklemek için Ayarlar > Kişiselleştirme altında Konumlar’ı açın. Yeni harcamalar mevcut konumunuzla otomatik etiketlenebilir ya da aramadan ve son yerlerden seçim yapabilirsiniz. Paranızın nereye gittiğini görmek için Takvim’den Harcama haritası’nı açın.',
+        body: 'Harcama ve gelirlere nerede yapıldığını eklemek için Ayarlar > Görünüm altında Konumlar’ı açın. Yeni harcamalar mevcut konumunuzla otomatik etiketlenebilir ya da aramadan ve son yerlerden seçim yapabilirsiniz. Paranızın nereye gittiğini görmek için Takvim’den Harcama haritası’nı açın.',
       },
     },
     split_bills_album_icons: {
@@ -782,8 +782,6 @@ const tr = {
       start_failed: 'Başlamadı. Bir daha deneyin.',
       stop_failed: 'Durmadı. Bir daha deneyin.',
       schedule_section: 'Program',
-      schedule_tooltip:
-        'iOS 17.2 ve sonrasında Money2Time bu saatte sayacı sizin için başlatır, uygulama kapalı olsa bile. Daha eski sürümlerde bunun yerine bir bildirim gönderir ve bildirime dokunmak sayacı başlatır.',
       schedule_title: 'Otomatik başlat',
       schedule_body: 'Hatırlatıcıya dokunmak sayacı başlatır.',
       schedule_body_auto: 'Bu günlerde sayaç kendi kendine başlar.',
@@ -1554,8 +1552,6 @@ const tr = {
     },
   },
   settings: {
-    visibility_show: 'Göster',
-    visibility_hide: 'Gizle',
     bottom_bar: {
       title: 'Alt çubuk',
       home: 'Ana sayfa',
@@ -1672,7 +1668,7 @@ const tr = {
       default_account: 'Varsayılan hesap',
       default_category: 'Varsayılan kategori',
       default_none: 'Ayarlanmadı',
-      payment_alerts_title: 'Bildirimler',
+      payment_alerts_title: 'Bildirimleri kaydet',
       payment_alerts_open: 'Bildirimlerden kaydet',
       payment_alerts_status_off: 'Kurulmadı',
       payment_alerts_status_apps_one: '%{count} uygulama için açık',
@@ -1711,6 +1707,15 @@ const tr = {
     },
     title: 'Ayarlar',
     display: 'Görünüm',
+    display_currency: 'Görüntüleme para birimi',
+    display_currency_help:
+      'Hesaplar ve Yatırımlar toplamlarının para birimi. Ana para birimin ve kayıtların aynı kalır.',
+    display_section_appearance: 'Tema ve simgeler',
+    display_section_region: 'Dil ve bölge',
+    display_section_home: 'Ana sayfa',
+    display_section_transactions: 'İşlemler',
+    display_section_general: 'Genel',
+    search_placeholder: 'Ayarlarda ara',
     theme: 'Tema',
     theme_system: 'Sistem',
     theme_light: 'Açık',
@@ -1731,17 +1736,15 @@ const tr = {
     icon_style_flat_description: 'Sade çizgi simgeler',
     home_summary_left: 'Sol ana ekran kartı',
     home_summary_right: 'Sağ ana ekran kartı',
-    show_transaction_account: 'İşlemlerde hesabı göster',
+    show_transaction_account: 'Hesabı göster',
     show_transaction_account_help:
       'Her işlemin hangi hesaptan ya da hesaba yapıldığını gösterir. Transferler her zaman aradaki hesapları gösterir.',
-    show_transaction_person: 'İşlemlerde adı göster',
+    show_transaction_person: 'Adı göster',
     show_transaction_person_help:
       'Paylaşılan bir defterde her işlemin ait olduğu kişinin adını gösterir. Simgedeki fotoğraf her zaman görünür.',
-    show_transaction_time: 'İşlemlerde saati göster',
+    show_transaction_time: 'Saati göster',
     show_transaction_time_help:
       'Her işlemin gerçekleştiği saati gösterir. Yalnızca günle kaydedilen kayıtlarda saat görünmez.',
-    icon_style_help:
-      'Kil, sekmelerde, ayarlarda ve düğmelerde yumuşak 3B çizimleri kullanır. Düz, bunları basit çizgi simgelerine geri döndürür.',
     first_day_of_week: 'Haftanın ilk günü',
     first_day_sunday: 'Pazar',
     first_day_monday: 'Pazartesi',
@@ -1751,7 +1754,6 @@ const tr = {
       'Analizler, bütçeler, maaşlar ve takvim genelinde her ayın hangi gün başlayacağını belirler. Varsayılan 1.',
     month_cycle: {
       title: 'Ay döngüsü',
-      default_title: 'Varsayılan',
       from: 'Başlangıç',
       until: 'Bitiş',
       default_row: 'Her ay şu günde başlar',
@@ -1797,6 +1799,8 @@ const tr = {
     },
     section_personal: 'Tercihler',
     section_money: 'Para',
+    section_trips: 'Geziler ve paylaşım',
+    section_claims: 'Fişler ve geri ödemeler',
     section_data: 'Veri',
     section_support: 'Yardım ve hakkında',
     profile_member_since: '{{date}} tarihinden beri takip',
@@ -1957,7 +1961,6 @@ const tr = {
     hourly_month_exists_title: '{{month}} zaten mevcut',
     hourly_month_exists_message: 'Gelir oranı bununla değiştirilsin mi?',
     hourly_replace: 'Değiştir',
-    account_settings: 'Kişiselleştirme',
     haptics: 'Dokunsal Geri Bildirim',
     haptics_subtitle: 'Uygulama genelinde dokunsal geri bildirimi açın veya kapatın.',
     data_management: 'Veri Yönetimi',
@@ -2045,7 +2048,6 @@ const tr = {
     export_excel_title: "Excel'e aktar",
     export_excel_description:
       "İşlemlerinizi, hesaplarınızı ve kategorilerinizi Excel, Numbers veya Google E-Tablolar'da açabileceğiniz bir .xlsx dosyası olarak kaydedin.",
-    exporting_excel: 'E-tablo oluşturuluyor...',
     export_excel_error_title: "Excel'e aktarma başarısız",
     export_excel_error_message: 'E-tablo oluşturulamadı. Lütfen tekrar deneyin.',
     excel: {
@@ -2085,7 +2087,6 @@ const tr = {
     },
     title: 'Veri Yönetimi',
     export_title: 'Veritabanını Dışa Aktar',
-    exporting: 'Dışa aktarılıyor...',
     export_error_title: 'Dışa Aktarma Başarısız',
     export_error_message: 'Veritabanı dışa aktarılamadı. Lütfen tekrar deneyin.',
     import_title: 'Money2Time Yedeği İçe Aktar',
@@ -3098,7 +3099,6 @@ const tr = {
       'Hatırlatma almak için cihaz ayarlarını açın ve Money2Time için bildirimlere izin verin.',
     open_settings: 'Ayarları Aç',
     daily_checkin: {
-      title: 'Günlük Kontrol',
       label: 'Günlük hatırlatma',
       description: 'Her gün harcamalarınızı kaydetmeniz için hatırlatma alın.',
       time: 'Hatırlatma saati',
@@ -3139,12 +3139,10 @@ const tr = {
       },
     },
     weekly_review: {
-      title: 'Haftalık İnceleme',
       label: 'Haftalık inceleme',
       description: 'Yeni kapanan haftanın özeti, kapandığı gün.',
     },
     monthly_review: {
-      title: 'Aylık İnceleme',
       label: 'Aylık inceleme',
       description: 'Yeni kapanan ayın özeti, kapandığı gün.',
     },
@@ -3264,12 +3262,12 @@ const tr = {
   },
   auto_backup: {
     title: 'Otomatik yedekleme',
+    refresh: 'Yedekleri yenile',
     subtitle:
       'Verilerinizin 10 adede kadar yedeğini saklayın, uygulama silinse bile güvende kalır.',
     entry_title: 'Otomatik yedeklemeler',
     entry_enabled: 'Açık · Otomatik yedekleniyor',
     entry_disabled: 'Kapalı · Kurmak için dokunun',
-    toggle_label: 'Otomatik yedeklemeler',
     destination_label: 'Kayıt konumu',
     target: {
       local: 'Bu cihazda',

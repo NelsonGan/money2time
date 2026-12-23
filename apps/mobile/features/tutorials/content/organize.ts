@@ -209,7 +209,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'items-1',
         title: 'Open the Items tab',
-        body: 'It sits next to Accounts and Goals. The free plan includes five items.',
+        body: 'It is in the row at the top of the Accounts tab. The free plan includes five items.',
       },
       {
         image: 'items-2',
@@ -224,7 +224,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'items-4',
         title: 'Watch it get cheaper',
-        body: 'An $850 machine kept for 196 days costs $4.34 a day, and that number keeps falling.',
+        body: 'An $850 machine kept for 195 days costs $4.36 a day, and that number keeps falling.',
       },
       {
         image: 'items-5',
@@ -288,7 +288,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'financial-month-1',
         title: 'Open Display',
-        body: 'Settings, then Display. The two day settings are near the bottom.',
+        body: 'Settings, then Display. The two day settings are under LANGUAGE & REGION.',
       },
       {
         image: 'financial-month-2',

@@ -1,17 +1,19 @@
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
+import { Calendar, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { MonthYearWheelPicker } from '~/components/datePicker';
 import {
-  InfoTooltipButton,
   SETTINGS_FORM_BOTTOM_PADDING,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
+  SettingsRow,
+  SettingsRowGroup,
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
+import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { ledgerDisplayName } from '~/features/ledgers/lib/ledgerDisplay';
@@ -171,6 +173,7 @@ export function MonthCycleScreen({ onBack }: MonthCycleScreenProps) {
           className="px-0 pt-5 pb-3"
           onBack={onBack}
           title={I18n.t('settings.month_cycle.title')}
+          infoTooltip={I18n.t('settings.first_day_of_month_help')}
         />
       </View>
       <ScrollView
@@ -178,55 +181,27 @@ export function MonthCycleScreen({ onBack }: MonthCycleScreenProps) {
         contentContainerStyle={[
           {
             paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
+            paddingTop: spacing.xs,
             paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
           },
           bottomNavInset,
         ]}
       >
-        {ledgers.length > 1 ? (
-          <Text
-            variant="caption"
-            tone="muted"
-            className="mb-4 px-1"
-            testID="month-cycle-ledger-note"
-          >
-            {I18n.t('settings.month_cycle.ledger_note', { name: ledgerDisplayName(activeLedger) })}
-          </Text>
-        ) : null}
-        <View className="flex-row items-center gap-1.5 px-1">
-          <Text variant="label" tone="muted">
-            {I18n.t('settings.month_cycle.default_title')}
-          </Text>
-          <InfoTooltipButton
-            title={I18n.t('settings.first_day_of_month')}
-            infoTooltip={I18n.t('settings.first_day_of_month_help')}
+        <SettingsRowGroup>
+          <SettingsRow
+            icon={Calendar}
+            label={I18n.t('settings.month_cycle.default_row')}
+            info={
+              ledgers.length > 1
+                ? I18n.t('settings.month_cycle.ledger_note', {
+                    name: ledgerDisplayName(activeLedger),
+                  })
+                : undefined
+            }
+            value={String(defaultDay)}
+            onPress={() => setEditing({ kind: 'default' })}
           />
-        </View>
-
-        {/* The day leads as a chip, the way the tiles below carry theirs, so
-            the default reads as one of the same things rather than a settings
-            row that happens to sit above them. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={I18n.t('settings.month_cycle.default_row')}
-          accessibilityValue={{ text: String(defaultDay) }}
-          onPress={() => {
-            void triggerHaptic('selection');
-            setEditing({ kind: 'default' });
-          }}
-          className="mt-2 flex-row items-center gap-3.5 rounded-3xl border border-border/50 bg-card p-4"
-          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, ...tileShadow })}
-        >
-          <View className="h-[46px] w-[46px] items-center justify-center rounded-2xl bg-primary/10">
-            <Text variant="mono" className="text-[17px]" style={{ color: themeColors.primary }}>
-              {defaultDay}
-            </Text>
-          </View>
-          <Text variant="bodyStrong" className="flex-1 tracking-tight">
-            {I18n.t('settings.month_cycle.default_row')}
-          </Text>
-          <ChevronRight size={20} color={themeColors.textMuted} />
-        </Pressable>
+        </SettingsRowGroup>
 
         <View className="mt-6 flex-row items-center gap-2.5 px-1">
           <YearStep

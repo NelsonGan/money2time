@@ -1,4 +1,3 @@
-export { AccountSettingsScreen } from './AccountSettingsScreen';
 export {
   AccountEditorScreen,
   AccountGroupEditorScreen,

@@ -237,8 +237,8 @@ const ko = {
         body: '각 청구는 자체 통화를 유지하고 그룹마다 나만의 환율을 쓸 수 있으며, 빌려준 돈이나 갚을 돈을 보여줘요. 정산 현황에서 아무 두 사람 사이의 결제를 기록하고, 나를 포함한 청구나 결제가 추가되면 알림을 받고, 새 인사이트 탭에서 누가 무엇에 썼는지 확인하세요.',
       },
       transactionTime: {
-        title: '거래에 시간 표시',
-        body: '설정 › 화면에서 거래에 시간 표시를 켜면 각 거래가 언제였는지 볼 수 있어요. 오늘 새로 입력한 거래에는 저장한 시간이 들어가고, 날짜 시트에서 설정하거나 바꿀 수 있어요. 하루의 순서를 바꾸려고 행을 끌어도 시간은 그대로예요.',
+        title: '시간 표시',
+        body: '설정 › 화면에서 시간 표시를 켜면 각 거래가 언제였는지 볼 수 있어요. 오늘 새로 입력한 거래에는 저장한 시간이 들어가고, 날짜 시트에서 설정하거나 바꿀 수 있어요. 하루의 순서를 바꾸려고 행을 끌어도 시간은 그대로예요.',
       },
       receiptZoom: {
         title: '영수증 확대',
@@ -283,7 +283,7 @@ const ko = {
       title: '거래에 위치 태그 추가',
       locations: {
         title: '거래에 위치 태그 추가',
-        body: '설정 > 개인화에서 위치를 켜면 지출과 수입에 장소를 기록할 수 있습니다. 새 지출에 현재 위치를 자동으로 태그하거나 검색과 최근 장소에서 선택할 수 있습니다. 캘린더에서 지출 지도를 열어 어디서 돈을 썼는지 확인해 보세요.',
+        body: '설정 > 화면에서 위치를 켜면 지출과 수입에 장소를 기록할 수 있습니다. 새 지출에 현재 위치를 자동으로 태그하거나 검색과 최근 장소에서 선택할 수 있습니다. 캘린더에서 지출 지도를 열어 어디서 돈을 썼는지 확인해 보세요.',
       },
     },
     split_bills_album_icons: {
@@ -780,8 +780,6 @@ const ko = {
       start_failed: '시작하지 못했어요. 다시 시도해 주세요.',
       stop_failed: '멈추지 못했어요. 다시 시도해 주세요.',
       schedule_section: '일정',
-      schedule_tooltip:
-        'iOS 17.2 이상에서는 앱이 닫혀 있어도 이 시각에 Money2Time이 시계를 대신 시작합니다. 이전 버전에서는 알림을 보내고, 알림을 누르면 시계가 시작됩니다.',
       schedule_title: '자동으로 시작',
       schedule_body: '알림을 누르면 시계가 시작됩니다.',
       schedule_body_auto: '이 요일에는 시계가 알아서 시작됩니다.',
@@ -1534,8 +1532,6 @@ const ko = {
     },
   },
   settings: {
-    visibility_show: '표시',
-    visibility_hide: '숨기기',
     bottom_bar: {
       title: '하단 바',
       home: '홈',
@@ -1642,7 +1638,7 @@ const ko = {
       default_account: '기본 계좌',
       default_category: '기본 카테고리',
       default_none: '설정 안 됨',
-      payment_alerts_title: '알림',
+      payment_alerts_title: '알림 기록',
       payment_alerts_open: '알림으로 기록',
       payment_alerts_status_off: '설정 안 됨',
       payment_alerts_status_apps_one: '앱 %{count}개에서 켜짐',
@@ -1677,6 +1673,14 @@ const ko = {
     },
     title: '설정',
     display: '화면',
+    display_currency: '표시 통화',
+    display_currency_help: '계좌와 투자 합계에 쓰는 통화예요. 주 통화와 기록은 그대로예요.',
+    display_section_appearance: '모양',
+    display_section_region: '언어 및 지역',
+    display_section_home: '홈',
+    display_section_transactions: '거래',
+    display_section_general: '일반',
+    search_placeholder: '설정 검색',
     theme: '테마',
     theme_system: '시스템',
     theme_light: '라이트',
@@ -1697,17 +1701,15 @@ const ko = {
     icon_style_flat_description: '심플한 선 아이콘',
     home_summary_left: '홈 왼쪽 카드',
     home_summary_right: '홈 오른쪽 카드',
-    show_transaction_account: '거래에 계좌 표시',
+    show_transaction_account: '계좌 표시',
     show_transaction_account_help:
       '각 거래의 출금 또는 입금 계좌를 표시합니다. 이체는 항상 오간 계좌를 표시합니다.',
-    show_transaction_person: '거래에 이름 표시',
+    show_transaction_person: '이름 표시',
     show_transaction_person_help:
       '공유 가계부에서 각 거래가 누구의 것인지 이름을 표시합니다. 아이콘의 사진은 항상 표시됩니다.',
-    show_transaction_time: '거래에 시간 표시',
+    show_transaction_time: '시간 표시',
     show_transaction_time_help:
       '각 거래가 발생한 시간을 표시합니다. 날짜만 저장된 항목에는 시간이 표시되지 않습니다.',
-    icon_style_help:
-      '클레이는 탭, 설정, 버튼 전반에 부드러운 3D 일러스트를 사용합니다. 플랫은 단순한 선 아이콘으로 되돌립니다.',
     first_day_of_week: '주 시작 요일',
     first_day_sunday: '일요일',
     first_day_monday: '월요일',
@@ -1717,7 +1719,6 @@ const ko = {
       '인사이트, 예산, 급여, 캘린더 전반에서 매월이 시작되는 날짜를 설정합니다. 기본값은 1입니다.',
     month_cycle: {
       title: '월 주기',
-      default_title: '기본값',
       from: '시작',
       until: '종료',
       default_row: '매월 시작일',
@@ -1763,6 +1764,8 @@ const ko = {
     },
     section_personal: '환경설정',
     section_money: '금융',
+    section_trips: '여행 및 공유',
+    section_claims: '영수증 및 청구',
     section_data: '데이터',
     section_support: '도움말 및 정보',
     profile_member_since: '{{date}}부터 기록 중',
@@ -1920,7 +1923,6 @@ const ko = {
     hourly_month_exists_title: '{{month}} 이미 존재',
     hourly_month_exists_message: '이 수입 시급으로 바꿀까요?',
     hourly_replace: '바꾸기',
-    account_settings: '개인화',
     haptics: '햅틱',
     haptics_subtitle: '앱 전체의 터치 피드백을 켜거나 끕니다.',
     data_management: '데이터 관리',
@@ -2008,7 +2010,6 @@ const ko = {
     export_excel_title: 'Excel로 내보내기',
     export_excel_description:
       '거래, 계좌, 카테고리를 .xlsx 스프레드시트로 저장합니다. Excel, Numbers, Google 스프레드시트에서 열 수 있습니다.',
-    exporting_excel: '스프레드시트 만드는 중...',
     export_excel_error_title: 'Excel 내보내기 실패',
     export_excel_error_message: '스프레드시트를 만들지 못했습니다. 다시 시도해 주세요.',
     excel: {
@@ -2048,7 +2049,6 @@ const ko = {
     },
     title: '데이터 관리',
     export_title: '데이터베이스 내보내기',
-    exporting: '내보내는 중...',
     export_error_title: '내보내기 실패',
     export_error_message: '데이터베이스를 내보낼 수 없습니다. 다시 시도해 주세요.',
     import_title: 'Money2Time 백업 가져오기',
@@ -3050,7 +3050,6 @@ const ko = {
       '리마인더를 받으려면 기기 설정을 열고 Money2Time의 알림을 허용해 주세요.',
     open_settings: '설정 열기',
     daily_checkin: {
-      title: '매일 체크인',
       label: '매일 알림',
       description: '매일 지출을 기록하도록 알려드려요.',
       time: '알림 시간',
@@ -3091,12 +3090,10 @@ const ko = {
       },
     },
     weekly_review: {
-      title: '주간 리뷰',
       label: '주간 리뷰',
       description: '방금 끝난 한 주의 요약을 그 주가 마무리되는 날에 보내드려요.',
     },
     monthly_review: {
-      title: '월간 리뷰',
       label: '월간 리뷰',
       description: '방금 끝난 한 달의 요약을 그 달이 마무리되는 날에 보내드려요.',
     },
@@ -3215,11 +3212,11 @@ const ko = {
   },
   auto_backup: {
     title: '자동 백업',
+    refresh: '백업 새로고침',
     subtitle: '최대 10개의 백업을 보관하여 앱이 삭제되어도 안전하게 복원할 수 있습니다.',
     entry_title: '자동 백업',
     entry_enabled: '켜짐 · 자동으로 백업됨',
     entry_disabled: '꺼짐 · 탭해서 설정',
-    toggle_label: '자동 백업',
     destination_label: '저장 위치',
     target: {
       local: '이 기기',

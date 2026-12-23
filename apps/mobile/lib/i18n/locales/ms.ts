@@ -239,7 +239,7 @@ const ms = {
       },
       transactionTime: {
         title: 'Masa pada transaksi',
-        body: 'Hidupkan Tunjukkan masa pada transaksi di Tetapan › Paparan untuk melihat bila setiap entri berlaku. Entri baharu hari ini mendapat masa anda menyimpannya, dan helaian tarikh menetapkan atau menukarnya. Menyeret baris untuk menyusun semula hari itu mengekalkan masanya.',
+        body: 'Hidupkan Tunjukkan masa di Tetapan › Paparan untuk melihat bila setiap entri berlaku. Entri baharu hari ini mendapat masa anda menyimpannya, dan helaian tarikh menetapkan atau menukarnya. Menyeret baris untuk menyusun semula hari itu mengekalkan masanya.',
       },
       receiptZoom: {
         title: 'Zum resit',
@@ -284,7 +284,7 @@ const ms = {
       title: 'Tag transaksi dengan lokasi',
       locations: {
         title: 'Tag transaksi dengan lokasi',
-        body: 'Hidupkan Lokasi di Tetapan > Penyesuaian untuk menambah tempat pada perbelanjaan dan pendapatan. Perbelanjaan baharu boleh ditag dengan lokasi semasa anda secara automatik, atau pilih tempat daripada carian dan lokasi terkini. Buka Peta perbelanjaan dari Kalendar untuk melihat ke mana wang anda dibelanjakan.',
+        body: 'Hidupkan Lokasi di Tetapan > Paparan untuk menambah tempat pada perbelanjaan dan pendapatan. Perbelanjaan baharu boleh ditag dengan lokasi semasa anda secara automatik, atau pilih tempat daripada carian dan lokasi terkini. Buka Peta perbelanjaan dari Kalendar untuk melihat ke mana wang anda dibelanjakan.',
       },
     },
     split_bills_album_icons: {
@@ -783,8 +783,6 @@ const ms = {
       start_failed: 'Gagal bermula. Cuba sekali lagi.',
       stop_failed: 'Gagal berhenti. Cuba sekali lagi.',
       schedule_section: 'Jadual',
-      schedule_tooltip:
-        'Pada iOS 17.2 dan lebih baharu, Money2Time memulakan jam untuk anda pada waktu ini, walaupun apl ditutup. Pada versi lama, apl menghantar pemberitahuan, dan mengetiknya akan memulakan jam.',
       schedule_title: 'Mula secara automatik',
       schedule_body: 'Satu ketikan pada peringatan memulakan jam.',
       schedule_body_auto: 'Jam bermula dengan sendirinya pada hari-hari ini.',
@@ -1555,8 +1553,6 @@ const ms = {
     },
   },
   settings: {
-    visibility_show: 'Tunjuk',
-    visibility_hide: 'Sembunyi',
     bottom_bar: {
       title: 'Bar bawah',
       home: 'Utama',
@@ -1671,7 +1667,7 @@ const ms = {
       default_account: 'Akaun lalai',
       default_category: 'Kategori lalai',
       default_none: 'Tidak ditetapkan',
-      payment_alerts_title: 'Pemberitahuan',
+      payment_alerts_title: 'Rekod pemberitahuan',
       payment_alerts_open: 'Rekod daripada pemberitahuan',
       payment_alerts_status_off: 'Belum disediakan',
       payment_alerts_status_apps_one: 'Hidup untuk %{count} aplikasi',
@@ -1709,6 +1705,15 @@ const ms = {
     },
     title: 'Tetapan',
     display: 'Paparan',
+    display_currency: 'Mata wang paparan',
+    display_currency_help:
+      'Mata wang bagi jumlah di Akaun dan Pelaburan. Mata wang utama dan rekod anda tidak berubah.',
+    display_section_appearance: 'Penampilan',
+    display_section_region: 'Bahasa & wilayah',
+    display_section_home: 'Laman utama',
+    display_section_transactions: 'Transaksi',
+    display_section_general: 'Umum',
+    search_placeholder: 'Cari tetapan',
     theme: 'Tema',
     theme_system: 'Sistem',
     theme_light: 'Cerah',
@@ -1729,17 +1734,15 @@ const ms = {
     icon_style_flat_description: 'Ikon garisan ringkas',
     home_summary_left: 'Kad kiri skrin utama',
     home_summary_right: 'Kad kanan skrin utama',
-    show_transaction_account: 'Tunjukkan akaun pada transaksi',
+    show_transaction_account: 'Tunjukkan akaun',
     show_transaction_account_help:
       'Menunjukkan akaun asal atau tujuan setiap transaksi. Pindahan sentiasa menunjukkan akaun yang terlibat.',
-    show_transaction_person: 'Tunjukkan nama pada transaksi',
+    show_transaction_person: 'Tunjukkan nama',
     show_transaction_person_help:
       'Dalam buku dikongsi, menunjukkan nama pemilik setiap transaksi. Foto pada ikon sentiasa kelihatan.',
-    show_transaction_time: 'Tunjukkan masa pada transaksi',
+    show_transaction_time: 'Tunjukkan masa',
     show_transaction_time_help:
       'Menunjukkan masa setiap transaksi berlaku. Catatan yang disimpan dengan hari sahaja tidak menunjukkan masa.',
-    icon_style_help:
-      'Tanah liat menggunakan ilustrasi 3D lembut di seluruh tab, tetapan dan butang. Rata menukarkannya kembali kepada ikon garisan ringkas.',
     first_day_of_week: 'Hari pertama minggu',
     first_day_sunday: 'Ahad',
     first_day_monday: 'Isnin',
@@ -1749,7 +1752,6 @@ const ms = {
       'Menetapkan hari setiap bulan bermula, merentas wawasan, bajet, gaji dan kalendar. Lalai ialah 1.',
     month_cycle: {
       title: 'Kitaran bulan',
-      default_title: 'Lalai',
       from: 'Dari',
       until: 'Hingga',
       default_row: 'Setiap bulan bermula pada hari',
@@ -1795,6 +1797,8 @@ const ms = {
     },
     section_personal: 'Keutamaan',
     section_money: 'Wang',
+    section_trips: 'Perjalanan & perkongsian',
+    section_claims: 'Resit & tuntutan',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Menjejak sejak {{date}}',
@@ -1954,7 +1958,6 @@ const ms = {
     hourly_month_exists_title: '{{month}} sudah wujud',
     hourly_month_exists_message: 'Gantikan kadar pendapatannya dengan yang ini?',
     hourly_replace: 'Gantikan',
-    account_settings: 'Penyesuaian',
     haptics: 'Getaran sentuh',
     haptics_subtitle: 'Hidupkan atau matikan maklum balas sentuhan di seluruh apl.',
     data_management: 'Pengurusan Data',
@@ -2042,7 +2045,6 @@ const ms = {
     export_excel_title: 'Eksport ke Excel',
     export_excel_description:
       'Simpan transaksi, akaun dan kategori anda sebagai hamparan .xlsx yang boleh dibuka dalam Excel, Numbers atau Google Sheets.',
-    exporting_excel: 'Membina hamparan...',
     export_excel_error_title: 'Eksport Excel gagal',
     export_excel_error_message: 'Hamparan tidak dapat dibina. Sila cuba lagi.',
     excel: {
@@ -2082,7 +2084,6 @@ const ms = {
     },
     title: 'Pengurusan Data',
     export_title: 'Eksport Pangkalan Data',
-    exporting: 'Mengeksport...',
     export_error_title: 'Eksport Gagal',
     export_error_message: 'Tidak dapat mengeksport pangkalan data. Sila cuba lagi.',
     import_title: 'Import Sandaran Money2Time',
@@ -3106,7 +3107,6 @@ const ms = {
       'Untuk terima peringatan, buka tetapan peranti dan benarkan pemberitahuan untuk Money2Time.',
     open_settings: 'Buka Tetapan',
     daily_checkin: {
-      title: 'Rekod Harian',
       label: 'Peringatan harian',
       description: 'Dapatkan dorongan untuk rekod perbelanjaan setiap hari.',
       time: 'Masa peringatan',
@@ -3147,12 +3147,10 @@ const ms = {
       },
     },
     weekly_review: {
-      title: 'Semakan Mingguan',
       label: 'Semakan mingguan',
       description: 'Rumusan minggu yang baru berakhir, pada hari minggu itu ditutup.',
     },
     monthly_review: {
-      title: 'Semakan Bulanan',
       label: 'Semakan bulanan',
       description: 'Rumusan bulan yang baru berakhir, pada hari bulan itu ditutup.',
     },
@@ -3272,11 +3270,11 @@ const ms = {
   },
   auto_backup: {
     title: 'Sandaran automatik',
+    refresh: 'Muat semula sandaran',
     subtitle: 'Simpan sehingga 10 sandaran data anda, selamat walaupun apl dipadam.',
     entry_title: 'Sandaran automatik',
     entry_enabled: 'Hidup · Disandar secara automatik',
     entry_disabled: 'Mati · Ketik untuk sediakan',
-    toggle_label: 'Sandaran automatik',
     destination_label: 'Simpan ke',
     target: {
       local: 'Pada peranti ini',

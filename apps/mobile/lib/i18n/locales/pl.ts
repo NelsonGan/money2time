@@ -240,7 +240,7 @@ const pl = {
       },
       transactionTime: {
         title: 'Godzina przy transakcjach',
-        body: 'Włącz Pokazuj godzinę przy transakcjach w Ustawienia › Wyświetlanie, aby widzieć, kiedy był każdy wpis. Nowe dzisiejsze wpisy dostają godzinę zapisu, a w arkuszu daty ustawisz ją lub zmienisz. Przeciągnięcie wiersza, by zmienić kolejność dnia, zachowuje jego godzinę.',
+        body: 'Włącz Pokazuj godzinę w Ustawienia › Wyświetlanie, aby widzieć, kiedy był każdy wpis. Nowe dzisiejsze wpisy dostają godzinę zapisu, a w arkuszu daty ustawisz ją lub zmienisz. Przeciągnięcie wiersza, by zmienić kolejność dnia, zachowuje jego godzinę.',
       },
       receiptZoom: {
         title: 'Powiększaj paragony',
@@ -285,7 +285,7 @@ const pl = {
       title: 'Oznaczaj transakcje miejscami',
       locations: {
         title: 'Oznaczaj transakcje miejscami',
-        body: 'Włącz Lokalizacje w Ustawienia > Personalizacja, aby dodawać miejsca do wydatków i przychodów. Nowe wydatki mogą automatycznie zapisywać Twoją bieżącą lokalizację, możesz też wyszukać miejsce lub wybrać z ostatnich. Otwórz opcję Mapa wydatków w Kalendarzu, aby zobaczyć, gdzie wydajesz pieniądze.',
+        body: 'Włącz Lokalizacje w Ustawienia > Wyświetlanie, aby dodawać miejsca do wydatków i przychodów. Nowe wydatki mogą automatycznie zapisywać Twoją bieżącą lokalizację, możesz też wyszukać miejsce lub wybrać z ostatnich. Otwórz opcję Mapa wydatków w Kalendarzu, aby zobaczyć, gdzie wydajesz pieniądze.',
       },
     },
     split_bills_album_icons: {
@@ -783,8 +783,6 @@ const pl = {
       start_failed: 'Nie udało się uruchomić. Spróbuj jeszcze raz.',
       stop_failed: 'Nie udało się zatrzymać. Spróbuj jeszcze raz.',
       schedule_section: 'Harmonogram',
-      schedule_tooltip:
-        'W systemie iOS 17.2 i nowszym Money2Time uruchamia licznik za Ciebie o tej godzinie, nawet gdy aplikacja jest zamknięta. W starszych wersjach wysyła powiadomienie, a jego dotknięcie uruchamia licznik.',
       schedule_title: 'Uruchamiaj automatycznie',
       schedule_body: 'Jedno dotknięcie przypomnienia uruchamia licznik.',
       schedule_body_auto: 'W te dni licznik uruchamia się sam.',
@@ -1555,8 +1553,6 @@ const pl = {
     },
   },
   settings: {
-    visibility_show: 'Pokaż',
-    visibility_hide: 'Ukryj',
     bottom_bar: {
       title: 'Dolny pasek',
       home: 'Start',
@@ -1670,7 +1666,7 @@ const pl = {
       default_account: 'Domyślne konto',
       default_category: 'Domyślna kategoria',
       default_none: 'Nie ustawiono',
-      payment_alerts_title: 'Powiadomienia',
+      payment_alerts_title: 'Zapisuj powiadomienia',
       payment_alerts_open: 'Zapisuj z powiadomień',
       payment_alerts_status_off: 'Nieskonfigurowane',
       payment_alerts_status_apps_one: 'Włączone dla %{count} aplikacji',
@@ -1708,6 +1704,15 @@ const pl = {
     },
     title: 'Ustawienia',
     display: 'Wyświetlanie',
+    display_currency: 'Waluta wyświetlania',
+    display_currency_help:
+      'Waluta sum w Kontach i Inwestycjach. Twoja waluta główna i wpisy się nie zmieniają.',
+    display_section_appearance: 'Wygląd',
+    display_section_region: 'Język i region',
+    display_section_home: 'Ekran główny',
+    display_section_transactions: 'Transakcje',
+    display_section_general: 'Ogólne',
+    search_placeholder: 'Szukaj w ustawieniach',
     theme: 'Motyw',
     theme_system: 'Systemowy',
     theme_light: 'Jasny',
@@ -1728,17 +1733,15 @@ const pl = {
     icon_style_flat_description: 'Proste ikony liniowe',
     home_summary_left: 'Lewa karta na ekranie głównym',
     home_summary_right: 'Prawa karta na ekranie głównym',
-    show_transaction_account: 'Pokazuj konto przy transakcjach',
+    show_transaction_account: 'Pokazuj konto',
     show_transaction_account_help:
       'Pokazuje konto, z którego lub na które poszła każda transakcja. Przelewy zawsze pokazują konta, między którymi przeszły.',
-    show_transaction_person: 'Pokazuj imię przy transakcjach',
+    show_transaction_person: 'Pokazuj imię',
     show_transaction_person_help:
       'W udostępnionej księdze pokazuje imię osoby, do której należy każda transakcja. Zdjęcie na ikonie jest zawsze widoczne.',
-    show_transaction_time: 'Pokazuj godzinę przy transakcjach',
+    show_transaction_time: 'Pokazuj godzinę',
     show_transaction_time_help:
       'Pokazuje, o której godzinie odbyła się każda transakcja. Wpisy zapisane tylko z dniem nie pokazują godziny.',
-    icon_style_help:
-      'Glina używa miękkich ilustracji 3D w kartach, ustawieniach i przyciskach. Płaskie przywraca proste ikony liniowe.',
     first_day_of_week: 'Pierwszy dzień tygodnia',
     first_day_sunday: 'Niedziela',
     first_day_monday: 'Poniedziałek',
@@ -1748,7 +1751,6 @@ const pl = {
       'Określa, którego dnia zaczyna się każdy miesiąc, w analizach, budżetach, wynagrodzeniach i kalendarzu. Domyślnie 1.',
     month_cycle: {
       title: 'Cykl miesiąca',
-      default_title: 'Domyślnie',
       from: 'Od',
       until: 'Do',
       default_row: 'Każdy miesiąc zaczyna się dnia',
@@ -1794,6 +1796,8 @@ const pl = {
     },
     section_personal: 'Preferencje',
     section_money: 'Finanse',
+    section_trips: 'Podróże i wspólne wydatki',
+    section_claims: 'Paragony i zwroty',
     section_data: 'Dane',
     section_support: 'Pomoc i informacje',
     profile_member_since: 'Śledzenie od {{date}}',
@@ -1955,7 +1959,6 @@ const pl = {
     hourly_month_exists_title: '{{month}} już istnieje',
     hourly_month_exists_message: 'Zastąpić jego stawkę przychodu tą nową?',
     hourly_replace: 'Zastąp',
-    account_settings: 'Personalizacja',
     haptics: 'Wibracje',
     haptics_subtitle: 'Włącz lub wyłącz wibracje w całej aplikacji.',
     data_management: 'Zarządzanie danymi',
@@ -2042,7 +2045,6 @@ const pl = {
     export_excel_title: 'Eksportuj do Excela',
     export_excel_description:
       'Zapisz transakcje, konta i kategorie jako arkusz .xlsx, który otworzysz w Excelu, Numbers lub Arkuszach Google.',
-    exporting_excel: 'Tworzenie arkusza...',
     export_excel_error_title: 'Eksport do Excela nie powiódł się',
     export_excel_error_message: 'Nie udało się utworzyć arkusza. Spróbuj ponownie.',
     excel: {
@@ -2082,7 +2084,6 @@ const pl = {
     },
     title: 'Zarządzanie danymi',
     export_title: 'Eksportuj bazę danych',
-    exporting: 'Eksportowanie...',
     export_error_title: 'Eksport nie powiódł się',
     export_error_message: 'Nie można wyeksportować bazy danych. Spróbuj ponownie.',
     import_title: 'Importuj kopię zapasową Money2Time',
@@ -3100,7 +3101,6 @@ const pl = {
       'Aby otrzymywać przypomnienia, otwórz ustawienia urządzenia i zezwól na powiadomienia dla Money2Time.',
     open_settings: 'Otwórz ustawienia',
     daily_checkin: {
-      title: 'Codzienny meldunek',
       label: 'Codzienne przypomnienie',
       description: 'Otrzymuj przypomnienie, by każdego dnia zapisać wydatki.',
       time: 'Godzina przypomnienia',
@@ -3141,12 +3141,10 @@ const pl = {
       },
     },
     weekly_review: {
-      title: 'Tygodniowy przegląd',
       label: 'Tygodniowy przegląd',
       description: 'Podsumowanie tygodnia, który właśnie się zakończył, w dniu jego zakończenia.',
     },
     monthly_review: {
-      title: 'Miesięczny przegląd',
       label: 'Miesięczny przegląd',
       description: 'Podsumowanie miesiąca, który właśnie się zakończył, w dniu jego zakończenia.',
     },
@@ -3267,11 +3265,11 @@ const pl = {
   },
   auto_backup: {
     title: 'Automatyczne kopie zapasowe',
+    refresh: 'Odśwież kopie',
     subtitle: 'Przechowuj do 10 kopii zapasowych, bezpiecznych nawet po usunięciu aplikacji.',
     entry_title: 'Automatyczne kopie zapasowe',
     entry_enabled: 'Wł. · Kopia tworzona automatycznie',
     entry_disabled: 'Wył. · Dotknij, by skonfigurować',
-    toggle_label: 'Automatyczne kopie zapasowe',
     destination_label: 'Gdzie zapisywać',
     target: {
       local: 'Na tym urządzeniu',

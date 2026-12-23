@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { AlertTriangle, Check, CloudOff, RefreshCw, Trash2 } from 'lucide-react-native';
+import { AlertTriangle, CloudOff, CloudUpload, RefreshCw } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -8,22 +8,17 @@ import {
   type AppStateStatus,
   Platform,
   Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
   View,
 } from 'react-native';
 
 import {
   Button,
-  Card,
-  CardContent,
-  SETTINGS_FORM_BOTTOM_PADDING,
-  SETTINGS_HORIZONTAL_PADDING,
-  SettingsHeader,
-  SettingsPageLayout,
+  SettingsCheckRow,
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
+  SettingsSwitchRow,
   Text,
-  useSettingsBottomNavInset,
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { BACKUP_PROVIDER_LOGOS } from '~/constants/brandLogos';
@@ -113,7 +108,6 @@ function formatSize(bytes: number): string {
 export function AutoBackupScreen({ onBack }: AutoBackupScreenProps) {
   const { settings, updateSettings, refreshAll, refreshSettings } = useApp();
   const { chooseAndRestore, restoreSheet } = useBackupRestore();
-  const bottomNavInset = useSettingsBottomNavInset();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
 
@@ -177,7 +171,6 @@ export function AutoBackupScreen({ onBack }: AutoBackupScreenProps) {
   }, [reloadAvailability]);
 
   const handleToggle = (value: boolean) => {
-    void triggerHaptic('selection');
     updateSettings({ autoBackupEnabled: value });
     void trackEvent(AnalyticsEvents.AUTO_BACKUP_SETTING_TOGGLED, { enabled: value });
   };
@@ -374,7 +367,6 @@ export function AutoBackupScreen({ onBack }: AutoBackupScreenProps) {
 
   const handleRowPress = (record: BackupRecord) => {
     if (restoring || backingUp || deletingKey !== null) return;
-    void triggerHaptic('selection');
     Alert.alert(
       formatRelative(record.createdAt),
       `${targetLabel(record.target)} · ${formatSize(record.sizeBytes)}`,
@@ -459,387 +451,188 @@ export function AutoBackupScreen({ onBack }: AutoBackupScreenProps) {
     ? I18n.t('auto_backup.last_backup', { relative: formatRelative(settings.lastAutoBackupAt) })
     : I18n.t('auto_backup.last_backup_never');
 
+  const targetDetail = (target: BackupTarget): string | undefined => {
+    if (target === 'icloud') {
+      return iCloudAvailable ? undefined : I18n.t('auto_backup.icloud_unavailable_short');
+    }
+    if (target !== 'googleDrive') return undefined;
+    if (!isGoogleDriveConfigured()) return I18n.t('auto_backup.google_drive_unconfigured_short');
+    if (googleUser) return googleUser;
+    return driveDisconnected ? I18n.t('auto_backup.google_drive_not_connected_short') : undefined;
+  };
+
   return (
-    <SettingsPageLayout>
-      <View style={styles.headerWrap}>
-        <SettingsHeader
-          className="px-0 pt-5 pb-3"
-          onBack={onBack}
-          title={I18n.t('auto_backup.title')}
-          infoTooltip={I18n.t('auto_backup.subtitle')}
-        />
+    <SettingsRowsPage
+      title={I18n.t('auto_backup.title')}
+      info={I18n.t('auto_backup.subtitle')}
+      onBack={onBack}
+      overlay={restoreSheet}
+    >
+      <View className="gap-2">
+        <SettingsRowGroup>
+          <SettingsSwitchRow
+            icon={CloudUpload}
+            label={I18n.t('auto_backup.entry_title')}
+            detail={lastBackupText}
+            value={settings.autoBackupEnabled}
+            onValueChange={handleToggle}
+          />
+        </SettingsRowGroup>
+        {settings.lastAutoBackupError ? (
+          <Notice color={themeColors.coral}>{settings.lastAutoBackupError}</Notice>
+        ) : null}
       </View>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        <Card>
-          <CardContent className="py-5 gap-5">
-            {/* Toggle */}
-            <View style={styles.row}>
-              <View style={styles.rowText}>
-                <Text variant="caption" className="text-foreground">
-                  {I18n.t('auto_backup.toggle_label')}
-                </Text>
-                <Text variant="caption" tone="muted" className="mt-0.5">
-                  {lastBackupText}
-                </Text>
-                {settings.lastAutoBackupError ? (
-                  <View style={styles.errorRow}>
-                    <View style={styles.errorIconWrap}>
-                      <AlertTriangle size={13} color={themeColors.coral} />
-                    </View>
-                    <Text
-                      variant="caption"
-                      style={[styles.errorText, { color: themeColors.coral }]}
-                    >
-                      {settings.lastAutoBackupError}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Switch
-                value={settings.autoBackupEnabled}
-                onValueChange={handleToggle}
-                trackColor={{ false: `${themeColors.border}80`, true: themeColors.primary }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
 
-            <View style={styles.divider} />
-
-            {/* Destination */}
-            <View>
-              <Text variant="caption" className="text-foreground mb-2">
-                {I18n.t('auto_backup.destination_label')}
-              </Text>
-              <View style={styles.targetList}>
-                {ALL_TARGETS.map((target) => {
-                  if (target === 'icloud' && Platform.OS !== 'ios') return null;
-                  const selected = settings.autoBackupTarget === target;
-                  const disabled =
-                    (target === 'icloud' && !iCloudAvailable) ||
-                    (target === 'googleDrive' && !isGoogleDriveConfigured());
-                  const isPicking = pickingTarget === target;
-                  return (
-                    <Pressable
-                      key={target}
-                      onPress={() => void handlePickTarget(target)}
-                      disabled={(disabled && !selected) || pickingTarget !== null}
-                      style={[
-                        styles.targetRow,
-                        {
-                          borderColor: selected ? themeColors.primary : `${themeColors.border}60`,
-                          backgroundColor: selected ? `${themeColors.primary}10` : 'transparent',
-                          opacity:
-                            (disabled && !selected) ||
-                            (pickingTarget !== null && !isPicking && !selected)
-                              ? 0.55
-                              : 1,
-                        },
-                      ]}
-                    >
-                      {targetIcon(
-                        target,
-                        isFlatIcons,
-                        selected ? themeColors.primary : themeColors.muted,
-                      )}
-                      <View style={styles.targetTextWrap}>
-                        <Text variant="caption" className="text-foreground">
-                          {targetLabel(target)}
-                        </Text>
-                        {target === 'icloud' && !iCloudAvailable ? (
-                          <Text variant="caption" tone="muted" className="mt-0.5">
-                            {I18n.t('auto_backup.icloud_unavailable_short')}
-                          </Text>
-                        ) : null}
-                        {target === 'googleDrive' && googleUser ? (
-                          <Text variant="caption" tone="muted" className="mt-0.5">
-                            {googleUser}
-                          </Text>
-                        ) : null}
-                        {target === 'googleDrive' && driveDisconnected ? (
-                          <Text variant="caption" tone="muted" className="mt-0.5">
-                            {I18n.t('auto_backup.google_drive_not_connected_short')}
-                          </Text>
-                        ) : null}
-                        {target === 'googleDrive' && !isGoogleDriveConfigured() ? (
-                          <Text variant="caption" tone="muted" className="mt-0.5">
-                            {I18n.t('auto_backup.google_drive_unconfigured_short')}
-                          </Text>
-                        ) : null}
-                      </View>
-                      {isPicking ? (
-                        <ActivityIndicator size="small" color={themeColors.primary} />
-                      ) : target === 'googleDrive' && googleUser ? (
-                        // Nested Pressable for sign-out. React Native's
-                        // responder model only fires onPress on the topmost
-                        // responder, so tapping this button does NOT also
-                        // trigger the outer row's onPress. Hit slop enlarges
-                        // the tap target without bloating the visual size.
-                        <Pressable
-                          onPress={handleSignOutGoogle}
-                          hitSlop={10}
-                          style={[
-                            styles.targetTrailingButton,
-                            { backgroundColor: `${themeColors.muted}1A` },
-                          ]}
-                          accessibilityLabel={I18n.t('auto_backup.google_drive_sign_out_link')}
-                        >
-                          <CloudOff size={14} color={themeColors.muted} />
-                        </Pressable>
-                      ) : selected ? (
-                        <Check size={16} color={themeColors.primary} />
-                      ) : null}
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {/* Google Drive is the chosen destination but has no usable
-                  session, so every backup lands on the device. Tapping the row
-                  is a no-op once it is already selected, so this is the only
-                  way back to a connected state without switching away first. */}
-              {settings.autoBackupTarget === 'googleDrive' && driveDisconnected ? (
-                <View style={[styles.notice, { borderColor: `${themeColors.coral}55` }]}>
-                  <AlertTriangle size={14} color={themeColors.coral} />
-                  <Text variant="caption" style={styles.noticeText}>
-                    {I18n.t('auto_backup.google_drive_disconnected_notice')}
-                  </Text>
-                  <Pressable
-                    onPress={() => void handleReconnectTarget('googleDrive')}
-                    disabled={reconnecting}
-                    hitSlop={8}
-                    style={[styles.noticeButton, { backgroundColor: `${themeColors.primary}1A` }]}
-                  >
-                    {reconnecting ? (
-                      <ActivityIndicator size="small" color={themeColors.primary} />
-                    ) : (
-                      <Text variant="caption" style={{ color: themeColors.primary }}>
-                        {I18n.t('auto_backup.fallback_local_reconnect')}
-                      </Text>
+      <View className="gap-2">
+        <SettingsRowGroup title={I18n.t('auto_backup.destination_label')}>
+          {ALL_TARGETS.map((target) => {
+            if (target === 'icloud' && Platform.OS !== 'ios') return null;
+            const selected = settings.autoBackupTarget === target;
+            const unusable =
+              (target === 'icloud' && !iCloudAvailable) ||
+              (target === 'googleDrive' && !isGoogleDriveConfigured());
+            return (
+              <SettingsCheckRow
+                key={target}
+                leading={
+                  <View className="w-7 items-center">
+                    {targetIcon(
+                      target,
+                      isFlatIcons,
+                      selected ? themeColors.primary : themeColors.muted,
                     )}
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
+                  </View>
+                }
+                label={targetLabel(target)}
+                detail={targetDetail(target)}
+                selected={selected}
+                disabled={(unusable && !selected) || pickingTarget !== null}
+                busy={pickingTarget === target}
+                onPress={() => void handlePickTarget(target)}
+                trailing={
+                  target === 'googleDrive' && googleUser && pickingTarget === null ? (
+                    <Pressable
+                      onPress={handleSignOutGoogle}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('auto_backup.google_drive_sign_out_link')}
+                      className="h-8 w-8 items-center justify-center rounded-full bg-secondary/60"
+                    >
+                      <CloudOff size={14} color={themeColors.muted} />
+                    </Pressable>
+                  ) : null
+                }
+              />
+            );
+          })}
+        </SettingsRowGroup>
+        {/* Google Drive is the chosen destination but has no usable session, so
+            every backup lands on the device. Tapping the row is a no-op once it
+            is already selected, so this is the only way back to a connected
+            state without switching away first. */}
+        {settings.autoBackupTarget === 'googleDrive' && driveDisconnected ? (
+          <Notice
+            color={themeColors.coral}
+            action={
+              <Pressable
+                onPress={() => void handleReconnectTarget('googleDrive')}
+                disabled={reconnecting}
+                hitSlop={8}
+                accessibilityRole="button"
+                className="rounded-full bg-primary/10 px-3 py-1.5 active:opacity-60"
+              >
+                {reconnecting ? (
+                  <ActivityIndicator size="small" color={themeColors.primary} />
+                ) : (
+                  <Text variant="caption" tone="primary">
+                    {I18n.t('auto_backup.fallback_local_reconnect')}
+                  </Text>
+                )}
+              </Pressable>
+            }
+          >
+            {I18n.t('auto_backup.google_drive_disconnected_notice')}
+          </Notice>
+        ) : null}
+      </View>
 
-            <View style={styles.divider} />
+      <Button
+        variant="outline"
+        onPress={() => void handleBackupNow()}
+        disabled={backingUp || restoring || reconnecting || pickingTarget !== null}
+      >
+        <View className="flex-row items-center justify-center gap-2">
+          {backingUp ? <ActivityIndicator size="small" color={themeColors.primary} /> : null}
+          <Text>{I18n.t(backingUp ? 'auto_backup.backing_up' : 'auto_backup.back_up_now')}</Text>
+        </View>
+      </Button>
 
-            {/* Manual backup */}
-            <Button
-              variant="outline"
-              onPress={() => void handleBackupNow()}
-              disabled={backingUp || restoring || reconnecting || pickingTarget !== null}
-            >
-              <View style={styles.buttonInner}>
-                {backingUp ? <ActivityIndicator size="small" color={themeColors.primary} /> : null}
-                <Text>
-                  {backingUp ? I18n.t('auto_backup.backing_up') : I18n.t('auto_backup.back_up_now')}
-                </Text>
-              </View>
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Backup list */}
-        <View style={styles.listHeader}>
-          <Text variant="caption" tone="muted">
-            {I18n.t('auto_backup.list_title')}
-          </Text>
+      <SettingsRowGroup
+        title={I18n.t('auto_backup.list_title')}
+        action={
           <Pressable
             onPress={() => {
               void triggerHaptic('selection');
               void reloadRecords();
             }}
             disabled={refreshing}
+            hitSlop={14}
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('auto_backup.refresh')}
+            className={refreshing ? 'opacity-40' : 'active:opacity-60'}
           >
             <RefreshCw size={14} color={themeColors.muted} />
           </Pressable>
-        </View>
-
+        }
+      >
         {records.length === 0 ? (
-          <Card>
-            <CardContent>
-              <View style={styles.emptyState}>
-                <Text variant="caption" tone="muted" className="text-center">
-                  {I18n.t('auto_backup.empty_state')}
-                </Text>
-              </View>
-            </CardContent>
-          </Card>
+          <Text variant="caption" tone="muted" className="py-5 text-center">
+            {I18n.t('auto_backup.empty_state')}
+          </Text>
         ) : (
-          <View style={styles.recordList}>
-            {records.map((record) => {
-              const key = `${record.target}:${record.id}`;
-              const isDeleting = deletingKey === key;
-              const isRestoring = restoringKey === key;
-              return (
-                <Pressable
-                  key={key}
-                  onPress={() => handleRowPress(record)}
-                  disabled={isDeleting || restoring || backingUp}
-                  style={[
-                    styles.recordRow,
-                    {
-                      backgroundColor: themeColors.card,
-                      borderColor: isDeleting
-                        ? `${themeColors.coral}55`
-                        : `${themeColors.border}55`,
-                      opacity: isDeleting ? 0.55 : 1,
-                    },
-                  ]}
-                >
-                  {/* Clay is its own container; flat line art gets its tinted plate. */}
-                  <View
-                    style={[
-                      styles.recordIcon,
-                      isFlatIcons && { backgroundColor: `${themeColors.primary}14` },
-                    ]}
-                  >
+          // A tap asks whether to restore or delete it.
+          records.map((record) => {
+            const key = `${record.target}:${record.id}`;
+            const isDeleting = deletingKey === key;
+            return (
+              <SettingsRow
+                key={key}
+                leading={
+                  <View className="w-7 items-center">
                     {targetIcon(record.target, isFlatIcons, themeColors.primary)}
                   </View>
-                  <View style={styles.recordText}>
-                    <Text variant="caption" className="text-foreground">
-                      {formatRelative(record.createdAt)}
-                    </Text>
-                    <Text variant="caption" tone="muted" className="mt-0.5">
-                      {targetLabel(record.target)} · {formatSize(record.sizeBytes)}
-                    </Text>
-                  </View>
-                  {isDeleting || isRestoring ? (
-                    <ActivityIndicator
-                      size="small"
-                      color={isDeleting ? themeColors.coral : themeColors.primary}
-                    />
-                  ) : (
-                    <Trash2 size={15} color={themeColors.muted} />
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
+                }
+                label={formatRelative(record.createdAt)}
+                detail={`${targetLabel(record.target)} · ${formatSize(record.sizeBytes)}`}
+                busy={isDeleting || restoringKey === key}
+                disabled={isDeleting || restoring || backingUp}
+                onPress={() => handleRowPress(record)}
+              />
+            );
+          })
         )}
-      </ScrollView>
-
-      {restoreSheet}
-    </SettingsPageLayout>
+      </SettingsRowGroup>
+    </SettingsRowsPage>
   );
 }
 
-const styles = StyleSheet.create({
-  headerWrap: {
-    paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-  },
-  scrollContent: {
-    paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-    paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
-    gap: 10,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  rowText: {
-    flex: 1,
-  },
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 10,
-  },
-  noticeText: {
-    flex: 1,
-  },
-  noticeButton: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-  },
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 6,
-    marginTop: 6,
-  },
-  // Match the icon's optical center to the cap-height of the first line of
-  // text. Without this the icon visually floats above the text baseline.
-  errorIconWrap: {
-    height: 18,
-    justifyContent: 'center',
-  },
-  errorText: {
-    flex: 1,
-    lineHeight: 18,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(148, 163, 184, 0.15)',
-  },
-  targetList: {
-    gap: 8,
-  },
-  targetRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  targetTextWrap: {
-    flex: 1,
-  },
-  targetTrailingButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  listHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 4,
-    marginTop: 2,
-    marginBottom: -2,
-  },
-  emptyState: {
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-  },
-  // Standalone card-like rows on the page background — no outer Card wrapper.
-  recordList: {
-    gap: 1,
-  },
-  recordRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-  },
-  recordIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  recordText: {
-    flex: 1,
-  },
-});
+/** Something wrong, always in view, with what puts it right. */
+function Notice({
+  color,
+  action,
+  children,
+}: {
+  color: string;
+  action?: React.ReactNode;
+  children: string;
+}) {
+  return (
+    <View className="flex-row items-center gap-2 px-1">
+      <AlertTriangle size={14} color={color} />
+      <Text variant="caption" className="flex-1" style={{ color }}>
+        {children}
+      </Text>
+      {action}
+    </View>
+  );
+}

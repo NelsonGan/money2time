@@ -67,6 +67,8 @@ interface SelectFieldProps {
   error?: string;
   fullHeight?: boolean;
   listItemAlignment?: 'start' | 'center';
+  /** Draws what opens the sheet, in place of the field; `infoTooltip` moves into the sheet. */
+  renderTrigger?: (open: () => void, selectedLabel: string) => React.ReactNode;
 }
 
 export function SelectField({
@@ -89,6 +91,7 @@ export function SelectField({
   error,
   fullHeight = false,
   listItemAlignment = 'start',
+  renderTrigger,
 }: SelectFieldProps) {
   const themeColors = useThemeColors();
   const [open, setOpen] = useState(false);
@@ -383,120 +386,125 @@ export function SelectField({
           {infoTooltip ? <InfoTooltipButton title={label} infoTooltip={infoTooltip} /> : null}
         </View>
       ) : null}
-      <Pressable
-        onPress={() => {
-          void triggerHaptic('selection');
-          setOpen(true);
-        }}
-        className={cn(
-          compact
-            ? 'h-[68px] rounded-2xl border bg-card/95 px-3.5 flex-row items-center justify-between'
-            : isHeaderPlainTrigger
-              ? 'min-h-10 flex-row items-center justify-between gap-2'
-              : triggerSize === 'header'
-                ? cn(
-                    'h-10 rounded-[22px] border px-3.5 flex-row items-center justify-between',
-                    isActiveTone ? 'bg-primary/10' : 'bg-card/95',
-                  )
-                : 'h-[54px] rounded-3xl border bg-card/95 px-4 flex-row items-center justify-between',
-          !isHeaderPlainTrigger &&
-            (error
-              ? 'border-destructive/55 bg-destructive/5'
-              : isActiveTone
-                ? 'border-primary/40'
-                : 'border-border/40'),
-        )}
-      >
-        {compact ? (
-          <View className="flex-1 pr-2">
-            {label ? (
-              <View className="flex-row items-center">
-                <Text variant="label" tone="muted">
-                  {label}
-                </Text>
-                {required ? (
-                  <Text variant="label" tone="error">
-                    {' '}
-                    *
+      {renderTrigger ? (
+        renderTrigger(() => setOpen(true), selectedLabel ?? '')
+      ) : (
+        <Pressable
+          onPress={() => {
+            void triggerHaptic('selection');
+            setOpen(true);
+          }}
+          className={cn(
+            compact
+              ? 'h-[68px] rounded-2xl border bg-card/95 px-3.5 flex-row items-center justify-between'
+              : isHeaderPlainTrigger
+                ? 'min-h-10 flex-row items-center justify-between gap-2'
+                : triggerSize === 'header'
+                  ? cn(
+                      'h-10 rounded-[22px] border px-3.5 flex-row items-center justify-between',
+                      isActiveTone ? 'bg-primary/10' : 'bg-card/95',
+                    )
+                  : 'h-[54px] rounded-3xl border bg-card/95 px-4 flex-row items-center justify-between',
+            !isHeaderPlainTrigger &&
+              (error
+                ? 'border-destructive/55 bg-destructive/5'
+                : isActiveTone
+                  ? 'border-primary/40'
+                  : 'border-border/40'),
+          )}
+        >
+          {compact ? (
+            <View className="flex-1 pr-2">
+              {label ? (
+                <View className="flex-row items-center">
+                  <Text variant="label" tone="muted">
+                    {label}
                   </Text>
-                ) : null}
+                  {required ? (
+                    <Text variant="label" tone="error">
+                      {' '}
+                      *
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+              <View className="mt-0.5 flex-row items-center gap-2">
+                {selected?.icon
+                  ? typeof selected.icon === 'string'
+                    ? renderOptionIcon(selected.icon)
+                    : selected.icon
+                  : null}
+                <Text
+                  numberOfLines={1}
+                  className={cn('flex-1', selected ? 'text-foreground' : 'text-muted-foreground')}
+                >
+                  {selectedLabel}
+                </Text>
               </View>
-            ) : null}
-            <View className="mt-0.5 flex-row items-center gap-2">
-              {selected?.icon
-                ? typeof selected.icon === 'string'
-                  ? renderOptionIcon(selected.icon)
-                  : selected.icon
-                : null}
-              <Text
-                numberOfLines={1}
-                className={cn('flex-1', selected ? 'text-foreground' : 'text-muted-foreground')}
-              >
-                {selectedLabel}
-              </Text>
+              {showSelectedDescription && selected?.description ? (
+                <Text variant="caption" tone="muted" numberOfLines={1} className="mt-0.5">
+                  {selected.description}
+                </Text>
+              ) : null}
             </View>
-            {showSelectedDescription && selected?.description ? (
-              <Text variant="caption" tone="muted" numberOfLines={1} className="mt-0.5">
-                {selected.description}
-              </Text>
-            ) : null}
-          </View>
-        ) : isHeaderPlainTrigger ? (
-          <View className="flex-1 flex-row items-center gap-2 pr-2">
-            <Text
-              variant={isSmallScreen ? 'subheading' : 'heading'}
-              numberOfLines={1}
-              className={cn(
-                'flex-1 tracking-tight',
-                selected ? 'text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              {selectedLabel}
-            </Text>
-          </View>
-        ) : (
-          <View className="flex-1 pr-2">
-            <View className="flex-row items-center gap-2">
-              {selected?.icon
-                ? typeof selected.icon === 'string'
-                  ? renderOptionIcon(selected.icon)
-                  : selected.icon
-                : null}
+          ) : isHeaderPlainTrigger ? (
+            <View className="flex-1 flex-row items-center gap-2 pr-2">
               <Text
+                variant={isSmallScreen ? 'subheading' : 'heading'}
                 numberOfLines={1}
                 className={cn(
-                  'flex-1',
-                  isActiveTone
-                    ? 'text-primary font-medium'
-                    : selected
-                      ? 'text-foreground'
-                      : 'text-muted-foreground',
+                  'flex-1 tracking-tight',
+                  selected ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >
                 {selectedLabel}
               </Text>
             </View>
-            {showSelectedDescription && selected?.description ? (
-              <Text variant="caption" tone="muted" numberOfLines={1} className="mt-0.5">
-                {selected.description}
-              </Text>
-            ) : null}
-          </View>
-        )}
-        {isHeaderPlainTrigger ? (
-          <View
-            className="h-10 w-10 items-center justify-center rounded-full border border-border/40 bg-card"
-            style={{ marginRight: -2 }}
-          >
-            <ChevronDown size={15} color={themeColors.textMuted} />
-          </View>
-        ) : (
-          <ChevronDown
-            size={16}
-            color={isActiveTone ? themeColors.primary : themeColors.textMuted}
-          />
-        )}
-      </Pressable>
+          ) : (
+            <View className="flex-1 pr-2">
+              <View className="flex-row items-center gap-2">
+                {selected?.icon
+                  ? typeof selected.icon === 'string'
+                    ? renderOptionIcon(selected.icon)
+                    : selected.icon
+                  : null}
+                <Text
+                  numberOfLines={1}
+                  className={cn(
+                    'flex-1',
+                    isActiveTone
+                      ? 'text-primary font-medium'
+                      : selected
+                        ? 'text-foreground'
+                        : 'text-muted-foreground',
+                  )}
+                >
+                  {selectedLabel}
+                </Text>
+              </View>
+              {showSelectedDescription && selected?.description ? (
+                <Text variant="caption" tone="muted" numberOfLines={1} className="mt-0.5">
+                  {selected.description}
+                </Text>
+              ) : null}
+            </View>
+          )}
+          {isHeaderPlainTrigger ? (
+            <View
+              className="h-10 w-10 items-center justify-center rounded-full border border-border/40 bg-card"
+              style={{ marginRight: -2 }}
+            >
+              <ChevronDown size={15} color={themeColors.textMuted} />
+            </View>
+          ) : (
+            <ChevronDown
+              size={16}
+              color={isActiveTone ? themeColors.primary : themeColors.textMuted}
+            />
+          )}
+        </Pressable>
+      )}
+
       {error ? (
         <Text variant="caption" tone="error" className="mt-2 px-1">
           {error}
@@ -535,9 +543,14 @@ export function SelectField({
               <View className="h-1.5 w-11 rounded-full bg-border/70" />
             </View>
             <View className="pb-3 flex-row items-center justify-between">
-              <Text variant="subheading">
-                {sheetTitle ?? label ?? I18n.t('ui.select.placeholder')}
-              </Text>
+              <View className="shrink flex-row items-center gap-1.5">
+                <Text variant="subheading" className="shrink">
+                  {sheetTitle ?? label ?? I18n.t('ui.select.placeholder')}
+                </Text>
+                {renderTrigger && infoTooltip ? (
+                  <InfoTooltipButton title={sheetTitle ?? label ?? ''} infoTooltip={infoTooltip} />
+                ) : null}
+              </View>
               <Pressable onPress={closeSheet} className="px-3 py-2 rounded-full bg-secondary">
                 <Text variant="caption" tone="muted">
                   {I18n.t('common.done')}

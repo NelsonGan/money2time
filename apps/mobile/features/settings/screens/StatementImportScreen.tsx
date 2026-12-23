@@ -26,6 +26,7 @@ import {
   Card,
   CardContent,
   CurrencyPickerSheet,
+  InfoTooltipButton,
   SelectField,
   SETTINGS_FORM_BOTTOM_PADDING,
   SETTINGS_HORIZONTAL_PADDING,
@@ -697,9 +698,23 @@ export function StatementImportScreen({ onBack, onOpenList }: StatementImportScr
 
                   {/* Statement currency */}
                   <View className="mt-4 gap-1.5">
-                    <Text variant="caption" className="text-[12px]">
-                      {I18n.t('statement_import.currency_label')}
-                    </Text>
+                    <View className="flex-row items-center gap-1.5">
+                      <Text variant="caption" className="text-[12px]">
+                        {I18n.t('statement_import.currency_label')}
+                      </Text>
+                      <InfoTooltipButton
+                        title={I18n.t('statement_import.currency_label')}
+                        infoTooltip={
+                          convertsToReporting
+                            ? I18n.t('statement_import.currency_hint_converted', {
+                                statement: importCurrency,
+                                reporting: settings.currencyCode,
+                              })
+                            : I18n.t('statement_import.currency_hint')
+                        }
+                        iconSize={14}
+                      />
+                    </View>
                     <Pressable
                       onPress={() => {
                         void triggerHaptic('selection');
@@ -710,14 +725,6 @@ export function StatementImportScreen({ onBack, onOpenList }: StatementImportScr
                       <Text variant="body">{importCurrency}</Text>
                       <ChevronRight size={16} color={themeColors.textMuted} />
                     </Pressable>
-                    <Text variant="caption" tone="muted" className="text-[11px]">
-                      {convertsToReporting
-                        ? I18n.t('statement_import.currency_hint_converted', {
-                            statement: importCurrency,
-                            reporting: settings.currencyCode,
-                          })
-                        : I18n.t('statement_import.currency_hint')}
-                    </Text>
                   </View>
 
                   {/* Account selector / mapping */}

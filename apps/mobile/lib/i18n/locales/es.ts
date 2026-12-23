@@ -241,7 +241,7 @@ const es = {
       },
       transactionTime: {
         title: 'Hora en las transacciones',
-        body: 'Activa Mostrar hora en transacciones en Ajustes › Pantalla para ver cuándo ocurrió cada movimiento. Los de hoy toman la hora en que los guardas, y en la hoja de fecha la pones o la cambias. Al arrastrar una fila para reordenar el día, conserva su hora.',
+        body: 'Activa Mostrar hora en Ajustes › Pantalla para ver cuándo ocurrió cada movimiento. Los de hoy toman la hora en que los guardas, y en la hoja de fecha la pones o la cambias. Al arrastrar una fila para reordenar el día, conserva su hora.',
       },
       receiptZoom: {
         title: 'Amplía los recibos',
@@ -286,7 +286,7 @@ const es = {
       title: 'Etiqueta transacciones con lugares',
       locations: {
         title: 'Etiqueta transacciones con lugares',
-        body: 'Activa Ubicaciones en Ajustes > Personalización para añadir el lugar a tus gastos e ingresos. Los gastos nuevos pueden etiquetar automáticamente tu ubicación actual, o puedes buscar o elegir lugares recientes. Abre el Mapa de gastos desde el Calendario para ver dónde gastas.',
+        body: 'Activa Ubicaciones en Ajustes > Pantalla para añadir el lugar a tus gastos e ingresos. Los gastos nuevos pueden etiquetar automáticamente tu ubicación actual, o puedes buscar o elegir lugares recientes. Abre el Mapa de gastos desde el Calendario para ver dónde gastas.',
       },
     },
     split_bills_album_icons: {
@@ -391,7 +391,7 @@ const es = {
       },
       accountLabels: {
         title: 'Ve la cuenta de cada transacción',
-        body: 'Los nombres de las cuentas aparecen ahora en tu lista de transacciones para que veas de dónde vino o adónde fue el dinero. ¿Prefieres una vista más sencilla? Desactiva Mostrar cuenta en transacciones en Ajustes > Pantalla.',
+        body: 'Los nombres de las cuentas aparecen ahora en tu lista de transacciones para que veas de dónde vino o adónde fue el dinero. ¿Prefieres una vista más sencilla? Desactiva Mostrar cuenta en Ajustes > Pantalla.',
       },
       amountSearch: {
         title: 'Busca transacciones por importe',
@@ -784,8 +784,6 @@ const es = {
       start_failed: 'No arrancó. Inténtalo otra vez.',
       stop_failed: 'No se detuvo. Inténtalo otra vez.',
       schedule_section: 'Programación',
-      schedule_tooltip:
-        'En iOS 17.2 o posterior, Money2Time inicia el reloj por ti a esta hora, incluso con la app cerrada. En versiones anteriores envía una notificación y, al tocarla, el reloj se inicia.',
       schedule_title: 'Iniciar automáticamente',
       schedule_body: 'Un toque en el recordatorio inicia el reloj.',
       schedule_body_auto: 'El reloj se inicia solo esos días.',
@@ -1558,8 +1556,6 @@ const es = {
     },
   },
   settings: {
-    visibility_show: 'Mostrar',
-    visibility_hide: 'Ocultar',
     bottom_bar: {
       title: 'Barra inferior',
       home: 'Inicio',
@@ -1673,7 +1669,7 @@ const es = {
       default_account: 'Cuenta predeterminada',
       default_category: 'Categoría predeterminada',
       default_none: 'Sin definir',
-      payment_alerts_title: 'Notificaciones',
+      payment_alerts_title: 'Registrar notificaciones',
       payment_alerts_open: 'Registrar desde notificaciones',
       payment_alerts_status_off: 'Sin configurar',
       payment_alerts_status_apps_one: 'Activado para %{count} app',
@@ -1710,6 +1706,15 @@ const es = {
     },
     title: 'Ajustes',
     display: 'Pantalla',
+    display_currency: 'Moneda de los totales',
+    display_currency_help:
+      'La moneda de los totales en Cuentas e Inversiones. Tu moneda principal y tus registros no cambian.',
+    display_section_appearance: 'Apariencia',
+    display_section_region: 'Idioma y región',
+    display_section_home: 'Inicio',
+    display_section_transactions: 'Transacciones',
+    display_section_general: 'General',
+    search_placeholder: 'Buscar en ajustes',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Claro',
@@ -1730,17 +1735,15 @@ const es = {
     icon_style_flat_description: 'Iconos de línea sencillos',
     home_summary_left: 'Tarjeta de inicio izquierda',
     home_summary_right: 'Tarjeta de inicio derecha',
-    show_transaction_account: 'Mostrar cuenta en transacciones',
+    show_transaction_account: 'Mostrar cuenta',
     show_transaction_account_help:
       'Muestra la cuenta desde o hacia la que se hizo cada transacción. Las transferencias siempre muestran las cuentas entre las que se movió el dinero.',
-    show_transaction_person: 'Mostrar nombre en transacciones',
+    show_transaction_person: 'Mostrar nombre',
     show_transaction_person_help:
       'En un libro compartido, muestra el nombre de la persona a la que pertenece cada transacción. La foto del icono siempre se ve.',
-    show_transaction_time: 'Mostrar hora en transacciones',
+    show_transaction_time: 'Mostrar hora',
     show_transaction_time_help:
       'Muestra la hora en que ocurrió cada transacción. Las entradas guardadas solo con un día no muestran hora.',
-    icon_style_help:
-      'Arcilla usa las ilustraciones 3D suaves en pestañas, ajustes y botones. Plano vuelve a los iconos de línea simples.',
     first_day_of_week: 'Primer día de la semana',
     first_day_sunday: 'Domingo',
     first_day_monday: 'Lunes',
@@ -1750,7 +1753,6 @@ const es = {
       'Define en qué día empieza cada mes, en análisis, presupuestos, sueldos y el calendario. El valor predeterminado es 1.',
     month_cycle: {
       title: 'Ciclo del mes',
-      default_title: 'Predeterminado',
       from: 'Desde',
       until: 'Hasta',
       default_row: 'Cada mes empieza el día',
@@ -1796,6 +1798,8 @@ const es = {
     },
     section_personal: 'Preferencias',
     section_money: 'Dinero',
+    section_trips: 'Viajes y gastos compartidos',
+    section_claims: 'Recibos y reembolsos',
     section_data: 'Datos',
     section_support: 'Ayuda y acerca de',
     profile_member_since: 'Registrando desde {{date}}',
@@ -1955,7 +1959,6 @@ const es = {
     hourly_month_exists_title: '{{month}} ya existe',
     hourly_month_exists_message: '¿Reemplazar su tarifa de ingreso por esta?',
     hourly_replace: 'Reemplazar',
-    account_settings: 'Personalización',
     haptics: 'Vibración',
     haptics_subtitle: 'Activa o desactiva la respuesta táctil en toda la app.',
     data_management: 'Gestión de datos',
@@ -2043,7 +2046,6 @@ const es = {
     export_excel_title: 'Exportar a Excel',
     export_excel_description:
       'Guarda tus transacciones, cuentas y categorías como una hoja de cálculo .xlsx que puedes abrir en Excel, Numbers o Google Sheets.',
-    exporting_excel: 'Creando hoja de cálculo...',
     export_excel_error_title: 'Error al exportar a Excel',
     export_excel_error_message: 'No se pudo crear la hoja de cálculo. Inténtalo de nuevo.',
     excel: {
@@ -2083,7 +2085,6 @@ const es = {
     },
     title: 'Gestión de datos',
     export_title: 'Exportar base de datos',
-    exporting: 'Exportando...',
     export_error_title: 'Error al exportar',
     export_error_message: 'No se pudo exportar la base de datos. Inténtalo de nuevo.',
     import_title: 'Importar respaldo Money2Time',
@@ -3103,7 +3104,6 @@ const es = {
       'Para recibir recordatorios, abre los ajustes de tu dispositivo y permite las notificaciones de Money2Time.',
     open_settings: 'Abrir ajustes',
     daily_checkin: {
-      title: 'Registro diario',
       label: 'Recordatorio diario',
       description: 'Recibe un recordatorio para registrar tus gastos cada día.',
       time: 'Hora del recordatorio',
@@ -3144,12 +3144,10 @@ const es = {
       },
     },
     weekly_review: {
-      title: 'Revisión semanal',
       label: 'Revisión semanal',
       description: 'Un resumen de la semana que acaba de cerrar, el día en que cierra.',
     },
     monthly_review: {
-      title: 'Revisión mensual',
       label: 'Revisión mensual',
       description: 'Un resumen del mes que acaba de cerrar, el día en que cierra.',
     },
@@ -3273,11 +3271,11 @@ const es = {
   },
   auto_backup: {
     title: 'Respaldo automático',
+    refresh: 'Actualizar copias',
     subtitle: 'Conserva hasta 10 respaldos de tus datos, seguros incluso si se elimina la app.',
     entry_title: 'Respaldos automáticos',
     entry_enabled: 'Activado · Respaldo automático',
     entry_disabled: 'Desactivado · Toca para configurar',
-    toggle_label: 'Respaldos automáticos',
     destination_label: 'Dónde guardar',
     target: {
       local: 'En este dispositivo',

@@ -109,7 +109,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'spending-map-1',
         title: 'Turn on Locations',
-        body: 'Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations.',
+        body: 'Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Display, then Locations.',
       },
       {
         image: 'spending-map-2',

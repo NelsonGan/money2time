@@ -238,7 +238,7 @@ const id = {
       },
       transactionTime: {
         title: 'Waktu di transaksi',
-        body: 'Nyalakan Tampilkan waktu di transaksi di Pengaturan › Tampilan untuk melihat kapan setiap entri terjadi. Entri baru hari ini mendapat waktu saat kamu menyimpannya, dan lembar tanggal mengatur atau mengubahnya. Menyeret baris untuk mengurutkan ulang hari tetap menjaga waktunya.',
+        body: 'Nyalakan Tampilkan waktu di Pengaturan › Tampilan untuk melihat kapan setiap entri terjadi. Entri baru hari ini mendapat waktu saat kamu menyimpannya, dan lembar tanggal mengatur atau mengubahnya. Menyeret baris untuk mengurutkan ulang hari tetap menjaga waktunya.',
       },
       receiptZoom: {
         title: 'Perbesar struk',
@@ -283,7 +283,7 @@ const id = {
       title: 'Tandai transaksi dengan lokasi',
       locations: {
         title: 'Tandai transaksi dengan lokasi',
-        body: 'Aktifkan Lokasi di Pengaturan > Personalisasi untuk menambahkan tempat pada pengeluaran dan pemasukan. Pengeluaran baru dapat otomatis menandai lokasi saat ini, atau pilih tempat dari pencarian maupun lokasi terakhir. Buka Peta pengeluaran dari Kalender untuk melihat ke mana uang Anda pergi.',
+        body: 'Aktifkan Lokasi di Pengaturan > Tampilan untuk menambahkan tempat pada pengeluaran dan pemasukan. Pengeluaran baru dapat otomatis menandai lokasi saat ini, atau pilih tempat dari pencarian maupun lokasi terakhir. Buka Peta pengeluaran dari Kalender untuk melihat ke mana uang Anda pergi.',
       },
     },
     split_bills_album_icons: {
@@ -781,8 +781,6 @@ const id = {
       start_failed: 'Gagal dimulai. Coba lagi ya.',
       stop_failed: 'Gagal dihentikan. Coba lagi ya.',
       schedule_section: 'Jadwal',
-      schedule_tooltip:
-        'Di iOS 17.2 ke atas, Money2Time memulai jam untuk Anda pada waktu ini, bahkan saat aplikasi tertutup. Pada versi lama, aplikasi mengirim notifikasi, dan mengetuknya akan memulai jam.',
       schedule_title: 'Mulai otomatis',
       schedule_body: 'Satu ketukan pada pengingat memulai jamnya.',
       schedule_body_auto: 'Jam berjalan sendiri pada hari-hari ini.',
@@ -1556,8 +1554,6 @@ const id = {
     },
   },
   settings: {
-    visibility_show: 'Tampilkan',
-    visibility_hide: 'Sembunyikan',
     bottom_bar: {
       title: 'Bilah bawah',
       home: 'Beranda',
@@ -1670,7 +1666,7 @@ const id = {
       default_account: 'Akun bawaan',
       default_category: 'Kategori bawaan',
       default_none: 'Belum diatur',
-      payment_alerts_title: 'Notifikasi',
+      payment_alerts_title: 'Catat notifikasi',
       payment_alerts_open: 'Catat dari notifikasi',
       payment_alerts_status_off: 'Belum diatur',
       payment_alerts_status_apps_one: 'Aktif untuk %{count} aplikasi',
@@ -1707,6 +1703,15 @@ const id = {
     },
     title: 'Pengaturan',
     display: 'Tampilan',
+    display_currency: 'Mata uang tampilan',
+    display_currency_help:
+      'Mata uang untuk total di Akun dan Investasi. Mata uang utama dan catatanmu tetap sama.',
+    display_section_appearance: 'Penampilan',
+    display_section_region: 'Bahasa & wilayah',
+    display_section_home: 'Beranda',
+    display_section_transactions: 'Transaksi',
+    display_section_general: 'Umum',
+    search_placeholder: 'Cari pengaturan',
     theme: 'Tema',
     theme_system: 'Sistem',
     theme_light: 'Terang',
@@ -1727,17 +1732,15 @@ const id = {
     icon_style_flat_description: 'Ikon garis sederhana',
     home_summary_left: 'Kartu kiri layar utama',
     home_summary_right: 'Kartu kanan layar utama',
-    show_transaction_account: 'Tampilkan akun di transaksi',
+    show_transaction_account: 'Tampilkan akun',
     show_transaction_account_help:
       'Menampilkan akun asal atau tujuan setiap transaksi. Transfer selalu menampilkan akun yang terlibat.',
-    show_transaction_person: 'Tampilkan nama di transaksi',
+    show_transaction_person: 'Tampilkan nama',
     show_transaction_person_help:
       'Di buku bersama, menampilkan nama pemilik setiap transaksi. Foto di ikon selalu tampil.',
-    show_transaction_time: 'Tampilkan waktu di transaksi',
+    show_transaction_time: 'Tampilkan waktu',
     show_transaction_time_help:
       'Menampilkan jam terjadinya setiap transaksi. Entri yang disimpan hanya dengan tanggal tidak menampilkan waktu.',
-    icon_style_help:
-      'Clay menggunakan ilustrasi 3D lembut di seluruh tab, pengaturan, dan tombol. Flat mengembalikannya ke ikon garis sederhana.',
     first_day_of_week: 'Hari pertama minggu',
     first_day_sunday: 'Minggu',
     first_day_monday: 'Senin',
@@ -1747,7 +1750,6 @@ const id = {
       'Menentukan pada hari apa setiap bulan dimulai, di wawasan, anggaran, gaji, dan kalender. Default-nya 1.',
     month_cycle: {
       title: 'Siklus bulan',
-      default_title: 'Default',
       from: 'Dari',
       until: 'Sampai',
       default_row: 'Setiap bulan dimulai pada tanggal',
@@ -1793,6 +1795,8 @@ const id = {
     },
     section_personal: 'Preferensi',
     section_money: 'Keuangan',
+    section_trips: 'Perjalanan & patungan',
+    section_claims: 'Struk & klaim',
     section_data: 'Data',
     section_support: 'Bantuan & Tentang',
     profile_member_since: 'Melacak sejak {{date}}',
@@ -1953,7 +1957,6 @@ const id = {
     hourly_month_exists_title: '{{month}} sudah ada',
     hourly_month_exists_message: 'Ganti tarif pemasukannya dengan yang ini?',
     hourly_replace: 'Ganti',
-    account_settings: 'Personalisasi',
     haptics: 'Haptics',
     haptics_subtitle: 'Aktifkan atau nonaktifkan umpan balik sentuhan di seluruh aplikasi.',
     data_management: 'Manajemen Data',
@@ -2040,7 +2043,6 @@ const id = {
     export_excel_title: 'Ekspor ke Excel',
     export_excel_description:
       'Simpan transaksi, akun, dan kategorimu sebagai spreadsheet .xlsx yang bisa dibuka di Excel, Numbers, atau Google Sheets.',
-    exporting_excel: 'Membuat spreadsheet...',
     export_excel_error_title: 'Ekspor Excel gagal',
     export_excel_error_message: 'Spreadsheet tidak dapat dibuat. Silakan coba lagi.',
     excel: {
@@ -2080,7 +2082,6 @@ const id = {
     },
     title: 'Manajemen Data',
     export_title: 'Ekspor Database',
-    exporting: 'Mengekspor...',
     export_error_title: 'Ekspor Gagal',
     export_error_message: 'Tidak dapat mengekspor database. Silakan coba lagi.',
     import_title: 'Impor Cadangan Money2Time',
@@ -3101,7 +3102,6 @@ const id = {
       'Untuk menerima pengingat, buka pengaturan perangkatmu dan izinkan notifikasi untuk Money2Time.',
     open_settings: 'Buka Pengaturan',
     daily_checkin: {
-      title: 'Check-in Harian',
       label: 'Pengingat harian',
       description: 'Dapatkan dorongan untuk mencatat pengeluaranmu setiap hari.',
       time: 'Waktu pengingat',
@@ -3142,12 +3142,10 @@ const id = {
       },
     },
     weekly_review: {
-      title: 'Tinjauan Mingguan',
       label: 'Tinjauan mingguan',
       description: 'Rangkuman minggu yang baru saja berakhir, dikirim pada hari penutupannya.',
     },
     monthly_review: {
-      title: 'Tinjauan Bulanan',
       label: 'Tinjauan bulanan',
       description: 'Rangkuman bulan yang baru saja berakhir, pada hari bulan itu ditutup.',
     },
@@ -3267,11 +3265,11 @@ const id = {
   },
   auto_backup: {
     title: 'Cadangan otomatis',
+    refresh: 'Segarkan cadangan',
     subtitle: 'Simpan hingga 10 cadangan datamu, aman meski aplikasi dihapus.',
     entry_title: 'Cadangan otomatis',
     entry_enabled: 'Aktif · Dicadangkan otomatis',
     entry_disabled: 'Nonaktif · Ketuk untuk mengatur',
-    toggle_label: 'Cadangan otomatis',
     destination_label: 'Tempat menyimpan',
     target: {
       local: 'Di perangkat ini',

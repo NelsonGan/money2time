@@ -241,7 +241,7 @@ const fr = {
       },
       transactionTime: {
         title: 'L’heure des transactions',
-        body: 'Activez Afficher l’heure sur les transactions dans Réglages › Affichage pour voir quand chaque opération a eu lieu. Les nouvelles opérations du jour prennent l’heure de leur enregistrement, et la fiche de date la règle ou la modifie. Glisser une ligne pour réordonner la journée garde son heure.',
+        body: 'Activez Afficher l’heure dans Réglages › Affichage pour voir quand chaque opération a eu lieu. Les nouvelles opérations du jour prennent l’heure de leur enregistrement, et la fiche de date la règle ou la modifie. Glisser une ligne pour réordonner la journée garde son heure.',
       },
       receiptZoom: {
         title: 'Zoomez sur les reçus',
@@ -286,7 +286,7 @@ const fr = {
       title: 'Ajoutez un lieu aux transactions',
       locations: {
         title: 'Ajoutez un lieu aux transactions',
-        body: 'Activez Lieux dans Réglages > Personnalisation pour associer un lieu à vos dépenses et revenus. Les nouvelles dépenses peuvent enregistrer automatiquement votre position actuelle, ou choisissez un lieu via la recherche ou vos lieux récents. Ouvrez la Carte des dépenses depuis le Calendrier pour voir où part votre argent.',
+        body: 'Activez Lieux dans Réglages > Affichage pour associer un lieu à vos dépenses et revenus. Les nouvelles dépenses peuvent enregistrer automatiquement votre position actuelle, ou choisissez un lieu via la recherche ou vos lieux récents. Ouvrez la Carte des dépenses depuis le Calendrier pour voir où part votre argent.',
       },
     },
     split_bills_album_icons: {
@@ -785,8 +785,6 @@ const fr = {
       start_failed: 'Ça n’a pas démarré. Réessayez.',
       stop_failed: 'Ça ne s’est pas arrêté. Réessayez.',
       schedule_section: 'Programmation',
-      schedule_tooltip:
-        "Sur iOS 17.2 et versions ultérieures, Money2Time démarre l'horloge pour vous à cette heure, même si l'app est fermée. Sur les versions plus anciennes, elle envoie une notification et un appui dessus démarre l'horloge.",
       schedule_title: 'Démarrer automatiquement',
       schedule_body: 'Une touche sur le rappel lance le compteur.',
       schedule_body_auto: "L'horloge démarre toute seule ces jours-là.",
@@ -1556,8 +1554,6 @@ const fr = {
     },
   },
   settings: {
-    visibility_show: 'Afficher',
-    visibility_hide: 'Masquer',
     bottom_bar: {
       title: 'Barre du bas',
       home: 'Accueil',
@@ -1678,7 +1674,7 @@ const fr = {
       default_account: 'Compte par défaut',
       default_category: 'Catégorie par défaut',
       default_none: 'Non défini',
-      payment_alerts_title: 'Notifications',
+      payment_alerts_title: 'Enregistrer les notifications',
       payment_alerts_open: 'Enregistrer depuis les notifications',
       payment_alerts_status_off: 'Non configuré',
       payment_alerts_status_apps_one: 'Activé pour %{count} appli',
@@ -1716,6 +1712,15 @@ const fr = {
     },
     title: 'Réglages',
     display: 'Affichage',
+    display_currency: 'Devise d’affichage',
+    display_currency_help:
+      'La devise des totaux dans Comptes et Placements. Votre devise principale et vos saisies ne changent pas.',
+    display_section_appearance: 'Apparence',
+    display_section_region: 'Langue et région',
+    display_section_home: 'Accueil',
+    display_section_transactions: 'Transactions',
+    display_section_general: 'Général',
+    search_placeholder: 'Rechercher un réglage',
     theme: 'Thème',
     theme_system: 'Système',
     theme_light: 'Clair',
@@ -1736,17 +1741,15 @@ const fr = {
     icon_style_flat_description: 'Icônes au trait simples',
     home_summary_left: 'Carte d’accueil de gauche',
     home_summary_right: 'Carte d’accueil de droite',
-    show_transaction_account: 'Afficher le compte sur les transactions',
+    show_transaction_account: 'Afficher le compte',
     show_transaction_account_help:
       'Affiche le compte débité ou crédité pour chaque transaction. Les virements affichent toujours les comptes concernés.',
-    show_transaction_person: 'Afficher le nom sur les transactions',
+    show_transaction_person: 'Afficher le nom',
     show_transaction_person_help:
       'Dans un carnet partagé, affiche le nom de la personne à qui appartient chaque transaction. La photo sur l’icône reste toujours visible.',
-    show_transaction_time: 'Afficher l’heure sur les transactions',
+    show_transaction_time: 'Afficher l’heure',
     show_transaction_time_help:
       'Affiche l’heure de chaque transaction. Les entrées enregistrées avec seulement un jour n’affichent pas d’heure.',
-    icon_style_help:
-      'Argile utilise les illustrations 3D douces dans les onglets, les réglages et les boutons. Plat revient aux icônes de ligne simples.',
     first_day_of_week: 'Premier jour de la semaine',
     first_day_sunday: 'Dimanche',
     first_day_monday: 'Lundi',
@@ -1756,7 +1759,6 @@ const fr = {
       'Définit le jour où commence chaque mois, dans les analyses, budgets, salaires et le calendrier. La valeur par défaut est 1.',
     month_cycle: {
       title: 'Cycle du mois',
-      default_title: 'Par défaut',
       from: 'Du',
       until: 'Au',
       default_row: 'Chaque mois commence le',
@@ -1802,6 +1804,8 @@ const fr = {
     },
     section_personal: 'Préférences',
     section_money: 'Finances',
+    section_trips: 'Voyages et partage',
+    section_claims: 'Reçus et remboursements',
     section_data: 'Données',
     section_support: 'Aide & À propos',
     profile_member_since: 'Suivi depuis {{date}}',
@@ -1962,7 +1966,6 @@ const fr = {
     hourly_month_exists_title: '{{month}} existe déjà',
     hourly_month_exists_message: 'Remplacer son taux horaire par celui-ci ?',
     hourly_replace: 'Remplacer',
-    account_settings: 'Personnalisation',
     haptics: 'Retour haptique',
     haptics_subtitle: "Activer ou désactiver le retour tactile dans toute l'application.",
     data_management: 'Gestion des données',
@@ -2050,7 +2053,6 @@ const fr = {
     export_excel_title: 'Exporter vers Excel',
     export_excel_description:
       'Enregistrez vos transactions, comptes et catégories dans un tableur .xlsx que vous pouvez ouvrir dans Excel, Numbers ou Google Sheets.',
-    exporting_excel: 'Création du tableur...',
     export_excel_error_title: "Échec de l'export Excel",
     export_excel_error_message: 'Impossible de créer le tableur. Veuillez réessayer.',
     excel: {
@@ -2090,7 +2092,6 @@ const fr = {
     },
     title: 'Gestion des données',
     export_title: 'Exporter la base de données',
-    exporting: 'Exportation...',
     export_error_title: "Échec de l'exportation",
     export_error_message: "Impossible d'exporter la base de données. Veuillez réessayer.",
     import_title: 'Importer une sauvegarde Money2Time',
@@ -3118,7 +3119,6 @@ const fr = {
       'Pour recevoir des rappels, ouvrez les réglages de votre appareil et autorisez les notifications pour Money2Time.',
     open_settings: 'Ouvrir Réglages',
     daily_checkin: {
-      title: 'Check-in quotidien',
       label: 'Rappel quotidien',
       description: 'Recevez un rappel pour enregistrer vos dépenses chaque jour.',
       time: 'Heure du rappel',
@@ -3159,13 +3159,11 @@ const fr = {
       },
     },
     weekly_review: {
-      title: 'Bilan hebdomadaire',
       label: 'Bilan hebdomadaire',
       description:
         'Un récapitulatif de la semaine qui vient de se terminer, le jour où elle se termine.',
     },
     monthly_review: {
-      title: 'Bilan mensuel',
       label: 'Bilan mensuel',
       description: 'Un récapitulatif du mois qui vient de se terminer, le jour où il se termine.',
     },
@@ -3292,12 +3290,12 @@ const fr = {
   },
   auto_backup: {
     title: 'Sauvegarde automatique',
+    refresh: 'Actualiser les sauvegardes',
     subtitle:
       "Conservez jusqu'à 10 sauvegardes de vos données, même si l'application est supprimée.",
     entry_title: 'Sauvegardes automatiques',
     entry_enabled: 'Activé · Sauvegarde automatique',
     entry_disabled: 'Désactivé · Appuyez pour configurer',
-    toggle_label: 'Sauvegardes automatiques',
     destination_label: 'Où enregistrer',
     target: {
       local: 'Sur cet appareil',

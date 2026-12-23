@@ -241,7 +241,7 @@ const nl = {
       },
       transactionTime: {
         title: 'Tijd bij transacties',
-        body: 'Zet Tijd tonen bij transacties aan in Instellingen › Weergave om te zien wanneer elke boeking was. Nieuwe boekingen van vandaag krijgen de tijd waarop je ze opslaat, en op het datumblad stel je die in of wijzig je die. Sleep je een rij om de dag te herschikken, dan houdt die zijn tijd.',
+        body: 'Zet Tijd tonen aan in Instellingen › Weergave om te zien wanneer elke boeking was. Nieuwe boekingen van vandaag krijgen de tijd waarop je ze opslaat, en op het datumblad stel je die in of wijzig je die. Sleep je een rij om de dag te herschikken, dan houdt die zijn tijd.',
       },
       receiptZoom: {
         title: 'Inzoomen op bonnen',
@@ -286,7 +286,7 @@ const nl = {
       title: 'Tag transacties met plaatsen',
       locations: {
         title: 'Tag transacties met plaatsen',
-        body: 'Zet Locaties aan via Instellingen > Personalisatie om een plaats aan uitgaven en inkomsten toe te voegen. Nieuwe uitgaven kunnen automatisch je huidige locatie krijgen, of kies een plek via zoeken of recente plaatsen. Open de Uitgavenkaart vanuit Agenda om te zien waar je geld naartoe gaat.',
+        body: 'Zet Locaties aan via Instellingen > Weergave om een plaats aan uitgaven en inkomsten toe te voegen. Nieuwe uitgaven kunnen automatisch je huidige locatie krijgen, of kies een plek via zoeken of recente plaatsen. Open de Uitgavenkaart vanuit Agenda om te zien waar je geld naartoe gaat.',
       },
     },
     split_bills_album_icons: {
@@ -784,8 +784,6 @@ const nl = {
       start_failed: 'Dat startte niet. Probeer het nog eens.',
       stop_failed: 'Dat stopte niet. Probeer het nog eens.',
       schedule_section: 'Schema',
-      schedule_tooltip:
-        'Op iOS 17.2 en nieuwer start Money2Time de klok op dit tijdstip voor je, ook als de app gesloten is. Op oudere versies stuurt de app een melding, en met een tik daarop start de klok.',
       schedule_title: 'Automatisch starten',
       schedule_body: 'Eén tik op de herinnering start de klok.',
       schedule_body_auto: 'De klok start op deze dagen vanzelf.',
@@ -1562,8 +1560,6 @@ const nl = {
     },
   },
   settings: {
-    visibility_show: 'Tonen',
-    visibility_hide: 'Verbergen',
     bottom_bar: {
       title: 'Onderbalk',
       home: 'Start',
@@ -1680,7 +1676,7 @@ const nl = {
       default_account: 'Standaardrekening',
       default_category: 'Standaardcategorie',
       default_none: 'Niet ingesteld',
-      payment_alerts_title: 'Meldingen',
+      payment_alerts_title: 'Meldingen vastleggen',
       payment_alerts_open: 'Vastleggen uit meldingen',
       payment_alerts_status_off: 'Niet ingesteld',
       payment_alerts_status_apps_one: 'Aan voor %{count} app',
@@ -1717,6 +1713,15 @@ const nl = {
     },
     title: 'Instellingen',
     display: 'Weergave',
+    display_currency: 'Weergavevaluta',
+    display_currency_help:
+      'De valuta van de totalen bij Rekeningen en Beleggingen. Je hoofdvaluta en invoer blijven hetzelfde.',
+    display_section_appearance: 'Uiterlijk',
+    display_section_region: 'Taal & regio',
+    display_section_home: 'Start',
+    display_section_transactions: 'Transacties',
+    display_section_general: 'Algemeen',
+    search_placeholder: 'Zoek in instellingen',
     theme: 'Thema',
     theme_system: 'Systeem',
     theme_light: 'Licht',
@@ -1737,17 +1742,15 @@ const nl = {
     icon_style_flat_description: 'Eenvoudige lijniconen',
     home_summary_left: 'Linkerkaart op startscherm',
     home_summary_right: 'Rechterkaart op startscherm',
-    show_transaction_account: 'Rekening tonen bij transacties',
+    show_transaction_account: 'Rekening tonen',
     show_transaction_account_help:
       'Toont de rekening waarvan of waarnaar elke transactie ging. Overboekingen tonen altijd de betrokken rekeningen.',
-    show_transaction_person: 'Naam tonen bij transacties',
+    show_transaction_person: 'Naam tonen',
     show_transaction_person_help:
       'Toont in een gedeeld boek de naam van de persoon bij wie elke transactie hoort. De foto op het pictogram is altijd zichtbaar.',
-    show_transaction_time: 'Tijd tonen bij transacties',
+    show_transaction_time: 'Tijd tonen',
     show_transaction_time_help:
       'Toont hoe laat elke transactie plaatsvond. Items die alleen met een dag zijn opgeslagen, tonen geen tijd.',
-    icon_style_help:
-      'Klei gebruikt de zachte 3D-illustraties in tabbladen, instellingen en knoppen. Vlak schakelt terug naar de eenvoudige lijnpictogrammen.',
     first_day_of_week: 'Eerste dag van de week',
     first_day_sunday: 'Zondag',
     first_day_monday: 'Maandag',
@@ -1757,7 +1760,6 @@ const nl = {
       'Bepaalt op welke dag elke maand begint, in inzichten, budgetten, lonen en de kalender. Standaard is 1.',
     month_cycle: {
       title: 'Maandcyclus',
-      default_title: 'Standaard',
       from: 'Van',
       until: 'Tot',
       default_row: 'Elke maand begint op dag',
@@ -1803,6 +1805,8 @@ const nl = {
     },
     section_personal: 'Voorkeuren',
     section_money: 'Geld',
+    section_trips: 'Reizen & delen',
+    section_claims: 'Bonnen & declaraties',
     section_data: 'Gegevens',
     section_support: 'Help en info',
     profile_member_since: 'Bijhouden sinds {{date}}',
@@ -1963,7 +1967,6 @@ const nl = {
     hourly_month_exists_title: '{{month}} bestaat al',
     hourly_month_exists_message: 'Het bestaande uurtarief vervangen door dit?',
     hourly_replace: 'Vervangen',
-    account_settings: 'Personalisatie',
     haptics: 'Haptisch',
     haptics_subtitle: 'Tactiele feedback in de hele app in- of uitschakelen.',
     data_management: 'Gegevensbeheer',
@@ -2051,7 +2054,6 @@ const nl = {
     export_excel_title: 'Exporteren naar Excel',
     export_excel_description:
       'Sla je transacties, rekeningen en categorieën op als .xlsx-spreadsheet die je kunt openen in Excel, Numbers of Google Spreadsheets.',
-    exporting_excel: 'Spreadsheet maken...',
     export_excel_error_title: 'Excel-export mislukt',
     export_excel_error_message: 'De spreadsheet kon niet worden gemaakt. Probeer het opnieuw.',
     excel: {
@@ -2091,7 +2093,6 @@ const nl = {
     },
     title: 'Gegevensbeheer',
     export_title: 'Database exporteren',
-    exporting: 'Exporteren...',
     export_error_title: 'Exporteren mislukt',
     export_error_message: 'Kon de database niet exporteren. Probeer het opnieuw.',
     import_title: 'Money2Time-back-up importeren',
@@ -3117,7 +3118,6 @@ const nl = {
       'Om herinneringen te ontvangen, open je apparaatinstellingen en sta meldingen toe voor Money2Time.',
     open_settings: 'Instellingen openen',
     daily_checkin: {
-      title: 'Dagelijkse check-in',
       label: 'Dagelijkse herinnering',
       description: 'Ontvang een herinnering om elke dag je uitgaven te registreren.',
       time: 'Herinneringstijd',
@@ -3159,12 +3159,10 @@ const nl = {
       },
     },
     weekly_review: {
-      title: 'Wekelijkse terugblik',
       label: 'Wekelijkse terugblik',
       description: 'Een samenvatting van de week die net is afgesloten, op de dag dat dat gebeurt.',
     },
     monthly_review: {
-      title: 'Maandelijkse terugblik',
       label: 'Maandelijkse terugblik',
       description:
         'Een samenvatting van de maand die net is afgesloten, op de dag dat dat gebeurt.',
@@ -3287,11 +3285,11 @@ const nl = {
   },
   auto_backup: {
     title: 'Automatische back-up',
+    refresh: 'Back-ups vernieuwen',
     subtitle: 'Bewaar maximaal 10 back-ups van je gegevens, zelfs als de app wordt verwijderd.',
     entry_title: 'Automatische back-ups',
     entry_enabled: 'Aan · Automatisch geback-upt',
     entry_disabled: 'Uit · Tik om in te stellen',
-    toggle_label: 'Automatische back-ups',
     destination_label: 'Opslaan naar',
     target: {
       local: 'Op dit apparaat',

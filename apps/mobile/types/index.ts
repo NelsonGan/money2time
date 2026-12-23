@@ -288,7 +288,7 @@ export interface UserSettings {
   /** Number of working hours represented by one displayed working day. */
   workingHoursPerDay: number;
   hapticsEnabled: boolean;
-  /** Settings > Personalize > Locations. Off by default; device-local. */
+  /** Settings > Display > Locations. Off by default; device-local. */
   transactionLocationsEnabled: boolean;
   /** With Locations on, a new expense starts tagged with where you are. */
   transactionLocationAutoTag: boolean;
@@ -376,6 +376,8 @@ export interface UserSettings {
   showInvestmentsInAccounts: boolean;
   /** Investments count in Net Assets, those left out of totals one by one aside. Off by default. */
   includeInvestmentsInTotals: boolean;
+  /** The currency the totals on Accounts and Investments show in; null for the main one (`useTotalsCurrency`). */
+  totalsCurrency: string | null;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** The assets pages' eye, on its second step: every amount is masked (`amountMaskOf`). */
@@ -2112,6 +2114,8 @@ export const LEDGER_QUICK_ENTRY_KEYS = [
  */
 export interface LedgerPrefs {
   defaultPaybackAccountId?: string | null;
+  /** The currency its Accounts and Investments totals show in; null follows its main one. */
+  totalsCurrency?: string | null;
   /**
    * The ledger's month cycle (`settings.first_day_of_month` and
    * `first_day_overrides_json` for the default ledger). Absent on a ledger

@@ -242,7 +242,7 @@ const de = {
       },
       transactionTime: {
         title: 'Uhrzeiten bei Buchungen',
-        body: 'Schalte Uhrzeit bei Buchungen anzeigen unter Einstellungen › Anzeige ein, um zu sehen, wann jeder Eintrag war. Neue Einträge von heute bekommen die Uhrzeit, zu der du sie speicherst, und im Datumsblatt stellst du sie ein oder änderst sie. Ziehst du eine Zeile, um den Tag neu zu ordnen, behält sie ihre Uhrzeit.',
+        body: 'Schalte Uhrzeit anzeigen unter Einstellungen › Anzeige ein, um zu sehen, wann jeder Eintrag war. Neue Einträge von heute bekommen die Uhrzeit, zu der du sie speicherst, und im Datumsblatt stellst du sie ein oder änderst sie. Ziehst du eine Zeile, um den Tag neu zu ordnen, behält sie ihre Uhrzeit.',
       },
       receiptZoom: {
         title: 'Belege vergrößern',
@@ -287,7 +287,7 @@ const de = {
       title: 'Transaktionen mit Orten versehen',
       locations: {
         title: 'Transaktionen mit Orten versehen',
-        body: 'Aktiviere Orte unter Einstellungen > Personalisierung, um Ausgaben und Einnahmen mit ihrem Ort zu versehen. Neue Ausgaben können automatisch deinen aktuellen Standort übernehmen, oder du wählst einen Ort über die Suche oder letzte Orte. Öffne die Ausgabenkarte im Kalender, um zu sehen, wo dein Geld bleibt.',
+        body: 'Aktiviere Orte unter Einstellungen > Anzeige, um Ausgaben und Einnahmen mit ihrem Ort zu versehen. Neue Ausgaben können automatisch deinen aktuellen Standort übernehmen, oder du wählst einen Ort über die Suche oder letzte Orte. Öffne die Ausgabenkarte im Kalender, um zu sehen, wo dein Geld bleibt.',
       },
     },
     split_bills_album_icons: {
@@ -786,8 +786,6 @@ const de = {
       start_failed: 'Das hat nicht geklappt. Versuch es noch einmal.',
       stop_failed: 'Das Stoppen hat nicht geklappt. Versuch es noch einmal.',
       schedule_section: 'Zeitplan',
-      schedule_tooltip:
-        'Ab iOS 17.2 startet Money2Time die Uhr zu dieser Zeit für dich, auch bei geschlossener App. Auf älteren Versionen sendet die App stattdessen eine Mitteilung, und ein Tippen darauf startet die Uhr.',
       schedule_title: 'Automatisch starten',
       schedule_body: 'Ein Tippen auf die Erinnerung startet die Uhr.',
       schedule_body_auto: 'Die Uhr startet an diesen Tagen von selbst.',
@@ -1567,8 +1565,6 @@ const de = {
     },
   },
   settings: {
-    visibility_show: 'Anzeigen',
-    visibility_hide: 'Ausblenden',
     bottom_bar: {
       title: 'Leiste unten',
       home: 'Start',
@@ -1684,7 +1680,7 @@ const de = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategorie',
       default_none: 'Nicht festgelegt',
-      payment_alerts_title: 'Benachrichtigungen',
+      payment_alerts_title: 'Benachrichtigungen erfassen',
       payment_alerts_open: 'Aus Benachrichtigungen erfassen',
       payment_alerts_status_off: 'Nicht eingerichtet',
       payment_alerts_status_apps_one: 'An für %{count} App',
@@ -1722,6 +1718,15 @@ const de = {
     },
     title: 'Einstellungen',
     display: 'Anzeige',
+    display_currency: 'Anzeigewährung',
+    display_currency_help:
+      'Die Währung der Summen unter Konten und Anlagen. Deine Hauptwährung und Einträge bleiben gleich.',
+    display_section_appearance: 'Aussehen',
+    display_section_region: 'Sprache & Region',
+    display_section_home: 'Startseite',
+    display_section_transactions: 'Buchungen',
+    display_section_general: 'Allgemein',
+    search_placeholder: 'Einstellungen durchsuchen',
     theme: 'Design',
     theme_system: 'System',
     theme_light: 'Hell',
@@ -1742,17 +1747,15 @@ const de = {
     icon_style_flat_description: 'Schlichte Liniensymbole',
     home_summary_left: 'Linke Karte auf der Startseite',
     home_summary_right: 'Rechte Karte auf der Startseite',
-    show_transaction_account: 'Konto bei Buchungen anzeigen',
+    show_transaction_account: 'Konto anzeigen',
     show_transaction_account_help:
       'Zeigt das Konto, von dem oder auf das jede Buchung lief. Überweisungen zeigen immer die beteiligten Konten.',
-    show_transaction_person: 'Namen bei Buchungen anzeigen',
+    show_transaction_person: 'Namen anzeigen',
     show_transaction_person_help:
       'Zeigt in einem geteilten Buch den Namen der Person, zu der jede Buchung gehört. Das Foto am Symbol ist immer zu sehen.',
-    show_transaction_time: 'Uhrzeit bei Buchungen anzeigen',
+    show_transaction_time: 'Uhrzeit anzeigen',
     show_transaction_time_help:
       'Zeigt, um wie viel Uhr jede Buchung stattfand. Einträge, die nur mit einem Tag gespeichert sind, zeigen keine Uhrzeit.',
-    icon_style_help:
-      'Ton verwendet die weichen 3D-Illustrationen in Tabs, Einstellungen und Schaltflächen. Flach wechselt zurück zu den einfachen Strichsymbolen.',
     first_day_of_week: 'Erster Wochentag',
     first_day_sunday: 'Sonntag',
     first_day_monday: 'Montag',
@@ -1762,7 +1765,6 @@ const de = {
       'Legt fest, an welchem Tag jeder Monat beginnt, für Einblicke, Budgets, Löhne und den Kalender. Standard ist 1.',
     month_cycle: {
       title: 'Monatszyklus',
-      default_title: 'Standard',
       from: 'Von',
       until: 'Bis',
       default_row: 'Jeder Monat beginnt am Tag',
@@ -1808,6 +1810,8 @@ const de = {
     },
     section_personal: 'Präferenzen',
     section_money: 'Finanzen',
+    section_trips: 'Reisen & Teilen',
+    section_claims: 'Belege & Erstattungen',
     section_data: 'Daten',
     section_support: 'Hilfe & Info',
     profile_member_since: 'Erfasst seit {{date}}',
@@ -1968,7 +1972,6 @@ const de = {
     hourly_month_exists_title: '{{month}} existiert bereits',
     hourly_month_exists_message: 'Die Einnahmenrate durch diese ersetzen?',
     hourly_replace: 'Ersetzen',
-    account_settings: 'Personalisierung',
     haptics: 'Haptik',
     haptics_subtitle: 'Taktiles Feedback in der gesamten App ein- oder ausschalten.',
     data_management: 'Datenverwaltung',
@@ -2056,7 +2059,6 @@ const de = {
     export_excel_title: 'Nach Excel exportieren',
     export_excel_description:
       'Speichere deine Transaktionen, Konten und Kategorien als .xlsx-Tabelle, die du in Excel, Numbers oder Google Sheets öffnen kannst.',
-    exporting_excel: 'Tabelle wird erstellt...',
     export_excel_error_title: 'Excel-Export fehlgeschlagen',
     export_excel_error_message:
       'Die Tabelle konnte nicht erstellt werden. Bitte versuche es erneut.',
@@ -2097,7 +2099,6 @@ const de = {
     },
     title: 'Datenverwaltung',
     export_title: 'Datenbank exportieren',
-    exporting: 'Exportiere…',
     export_error_title: 'Export fehlgeschlagen',
     export_error_message: 'Datenbank konnte nicht exportiert werden. Bitte erneut versuchen.',
     import_title: 'Money2Time-Backup importieren',
@@ -3124,7 +3125,6 @@ const de = {
       'Öffne deine Geräteeinstellungen und erlaube Benachrichtigungen für Money2Time, um Erinnerungen zu erhalten.',
     open_settings: 'Einstellungen öffnen',
     daily_checkin: {
-      title: 'Täglicher Check-in',
       label: 'Tägliche Erinnerung',
       description: 'Eine Erinnerung, täglich Ausgaben zu erfassen.',
       time: 'Erinnerungszeit',
@@ -3166,12 +3166,10 @@ const de = {
       },
     },
     weekly_review: {
-      title: 'Wochenrückblick',
       label: 'Wochenrückblick',
       description: 'Eine Zusammenfassung der gerade beendeten Woche, an dem Tag, an dem sie endet.',
     },
     monthly_review: {
-      title: 'Monatsrückblick',
       label: 'Monatsrückblick',
       description: 'Eine Zusammenfassung des gerade beendeten Monats, an dem Tag, an dem er endet.',
     },
@@ -3295,12 +3293,12 @@ const de = {
   },
   auto_backup: {
     title: 'Auto-Backup',
+    refresh: 'Backups aktualisieren',
     subtitle:
       'Bis zu 10 Backups deiner Daten aufbewahren, sicher auch dann, wenn die App gelöscht wird.',
     entry_title: 'Automatische Backups',
     entry_enabled: 'An · Automatisch gesichert',
     entry_disabled: 'Aus · Tippen zum Einrichten',
-    toggle_label: 'Automatische Backups',
     destination_label: 'Speicherort',
     target: {
       local: 'Auf diesem Gerät',

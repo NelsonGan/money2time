@@ -114,7 +114,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-5',
         title: 'Settings has the rest',
-        body: 'Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top. Want a different page in the bar? Display, then Bottom bar.',
+        body: 'Categories, recurring bills, backup, and every switch in the app. The name at the top left is your ledger: tap it to switch. Your tracking stats sit below. Want a different page in the bar? Display, then Bottom bar.',
       },
     ],
   },
@@ -203,7 +203,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'change-how-it-looks-5',
         title: 'Change the app icon',
-        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows.',
+        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards further down pick the two totals the calendar shows.',
       },
     ],
   },
@@ -239,7 +239,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'notifications-3',
         title: 'Set the time',
-        body: 'Customize on the daily, card bill, weekly, and monthly rows picks the time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did.',
+        body: 'Tap the daily, card bill, weekly, or monthly row to pick its time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did.',
       },
     ],
   },

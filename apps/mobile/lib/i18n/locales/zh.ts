@@ -213,7 +213,7 @@ const zh = {
       },
       transactionTime: {
         title: '交易显示时间',
-        body: '在“设置 › 显示”中打开“在交易中显示时间”，就能看到每笔记录发生的时间。今天的新记录会带上你保存时的时间，也可以在日期面板中设置或更改。拖动某一行调整当天顺序时，它的时间保持不变。',
+        body: '在“设置 › 显示”中打开“显示时间”，就能看到每笔记录发生的时间。今天的新记录会带上你保存时的时间，也可以在日期面板中设置或更改。拖动某一行调整当天顺序时，它的时间保持不变。',
       },
       receiptZoom: {
         title: '放大查看收据',
@@ -258,7 +258,7 @@ const zh = {
       title: '为交易标记消费地点',
       locations: {
         title: '为交易标记消费地点',
-        body: '在设置 > 个性化中开启位置，即可为支出和收入记录消费地点。新增支出时可自动标记当前位置，也可搜索或选择最近地点。在日历中打开消费地图，一眼看清钱都花在哪里。',
+        body: '在设置 > 显示中开启位置，即可为支出和收入记录消费地点。新增支出时可自动标记当前位置，也可搜索或选择最近地点。在日历中打开消费地图，一眼看清钱都花在哪里。',
       },
     },
     split_bills_album_icons: {
@@ -755,8 +755,6 @@ const zh = {
       start_failed: '没能开始，请再试一次。',
       stop_failed: '没能停止，请再试一次。',
       schedule_section: '定时',
-      schedule_tooltip:
-        '在 iOS 17.2 及更高版本上，即使应用已关闭，Money2Time 也会在这个时间替你开始计时。更早的版本会改为发送一条通知，点按即可开始计时。',
       schedule_title: '自动开始',
       schedule_body: '点一下提醒即可开始计时。',
       schedule_body_auto: '这些日子会自动开始计时。',
@@ -1504,8 +1502,6 @@ const zh = {
     },
   },
   settings: {
-    visibility_show: '显示',
-    visibility_hide: '隐藏',
     bottom_bar: {
       title: '底部栏',
       home: '首页',
@@ -1604,7 +1600,7 @@ const zh = {
       default_account: '默认账户',
       default_category: '默认分类',
       default_none: '未设置',
-      payment_alerts_title: '通知',
+      payment_alerts_title: '记录通知',
       payment_alerts_open: '从通知记账',
       payment_alerts_status_off: '尚未设置',
       payment_alerts_status_apps_one: '已为 %{count} 个应用开启',
@@ -1634,6 +1630,14 @@ const zh = {
     },
     title: '设置',
     display: '显示',
+    display_currency: '显示货币',
+    display_currency_help: '账户和投资总额所用的货币。你的主货币和记录不会改变。',
+    display_section_appearance: '外观',
+    display_section_region: '语言与地区',
+    display_section_home: '首页',
+    display_section_transactions: '交易',
+    display_section_general: '通用',
+    search_placeholder: '搜索设置',
     theme: '主题',
     theme_system: '跟随系统',
     theme_light: '浅色',
@@ -1652,14 +1656,13 @@ const zh = {
     icon_style_flat: '扁平',
     icon_style_clay_description: '柔和的 3D 插画',
     icon_style_flat_description: '简洁的线条图标',
-    icon_style_help: '黏土在标签栏、设置和按钮中使用柔和的立体插画。扁平会切换回简洁的线条图标。',
     home_summary_left: '首页左侧卡片',
     home_summary_right: '首页右侧卡片',
-    show_transaction_account: '在交易中显示账户',
+    show_transaction_account: '显示账户',
     show_transaction_account_help: '显示每笔交易的付款或入账账户。转账始终显示转出和转入的账户。',
-    show_transaction_person: '在交易中显示名字',
+    show_transaction_person: '显示名字',
     show_transaction_person_help: '在共享账本中，显示每笔交易属于谁。图标上的头像始终显示。',
-    show_transaction_time: '在交易中显示时间',
+    show_transaction_time: '显示时间',
     show_transaction_time_help: '显示每笔交易发生的时间。只保存日期的记录不会显示时间。',
     first_day_of_week: '每周首日',
     first_day_sunday: '星期日',
@@ -1669,7 +1672,6 @@ const zh = {
     first_day_of_month_help: '设置每个月的起始日期，会应用到洞察、预算、薪资和日历。默认值为 1。',
     month_cycle: {
       title: '月份周期',
-      default_title: '默认',
       from: '从',
       until: '至',
       default_row: '每月开始日',
@@ -1714,6 +1716,8 @@ const zh = {
     },
     section_personal: '偏好',
     section_money: '资金',
+    section_trips: '旅行与共享',
+    section_claims: '收据与报销',
     section_data: '数据',
     section_support: '帮助与关于',
     profile_member_since: '自 {{date}} 起记录',
@@ -1870,7 +1874,6 @@ const zh = {
     hourly_month_exists_title: '{{month}} 已存在',
     hourly_month_exists_message: '用这条时薪记录替换它吗？',
     hourly_replace: '替换',
-    account_settings: '个性化',
     haptics: '触感反馈',
     haptics_subtitle: '开启或关闭整个应用中的触感反馈。',
     data_management: '数据管理',
@@ -1954,7 +1957,6 @@ const zh = {
     export_excel_title: '导出为 Excel',
     export_excel_description:
       '将你的交易、账户和分类保存为 .xlsx 表格，可在 Excel、Numbers 或 Google 表格中打开。',
-    exporting_excel: '正在生成表格...',
     export_excel_error_title: 'Excel 导出失败',
     export_excel_error_message: '无法生成表格，请重试。',
     excel: {
@@ -1994,7 +1996,6 @@ const zh = {
     },
     title: '数据管理',
     export_title: '导出数据库',
-    exporting: '正在导出...',
     export_error_title: '导出失败',
     export_error_message: '无法导出数据库，请重试。',
     import_title: '导入 Money2Time 备份',
@@ -2951,7 +2952,6 @@ const zh = {
     permission_denied_message: '请打开设备设置，允许 Money2Time 发送通知，以便接收提醒。',
     open_settings: '前往设置',
     daily_checkin: {
-      title: '每日打卡',
       label: '每日提醒',
       description: '每天提醒你记录当天的支出。',
       time: '提醒时间',
@@ -2992,12 +2992,10 @@ const zh = {
       },
     },
     weekly_review: {
-      title: '每周回顾',
       label: '周回顾',
       description: '刚刚结束的这一周的回顾，在这一周收尾当天送达。',
     },
     monthly_review: {
-      title: '每月回顾',
       label: '月回顾',
       description: '刚刚结束的这个月的回顾，在这个月收尾当天送达。',
     },
@@ -3135,11 +3133,11 @@ const zh = {
   },
   auto_backup: {
     title: '自动备份',
+    refresh: '刷新备份',
     subtitle: '保留最多 10 个备份，即使应用被删除也能恢复数据。',
     entry_title: '自动备份',
     entry_enabled: '已开启 · 每天自动备份',
     entry_disabled: '已关闭 · 点击设置',
-    toggle_label: '自动备份',
     destination_label: '保存到',
     target: {
       local: '本设备',

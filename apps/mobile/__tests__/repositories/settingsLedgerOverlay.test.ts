@@ -246,4 +246,18 @@ describe('settings with a ledger open', () => {
     expect(ledgers.updatePrefs).not.toHaveBeenCalled();
     expect(writes[0]).toMatchObject({ firstDayOfMonth: 1, firstDayOverridesJson: null });
   });
+
+  it('keeps the display currency of totals with its ledger', () => {
+    setActiveLedgerId('work');
+    // The default ledger's choice is not the other ledger's.
+    fakeDb([
+      { ...SETTINGS_ROW, totalsCurrency: 'USD' },
+      { currencyCode: 'JPY', prefsJson: null },
+    ]);
+    expect(settingsRepository.get().totalsCurrency).toBeNull();
+    const writes = fakeDb([]);
+    settingsRepository.updateSettings({ totalsCurrency: 'EUR' });
+    expect(ledgers.updatePrefs).toHaveBeenCalledWith('work', { totalsCurrency: 'EUR' });
+    expect(writes).toHaveLength(0);
+  });
 });

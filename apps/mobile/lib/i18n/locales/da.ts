@@ -240,7 +240,7 @@ const da = {
       },
       transactionTime: {
         title: 'Tidspunkt på transaktioner',
-        body: 'Slå Vis tidspunkt på transaktioner til under Indstillinger › Visning for at se, hvornår hver post skete. Nye poster i dag får tidspunktet, hvor du gemmer dem, og datoarket sætter eller ændrer det. Når du trækker en række for at ændre dagens rækkefølge, beholder den sit tidspunkt.',
+        body: 'Slå Vis tidspunkt til under Indstillinger › Visning for at se, hvornår hver post skete. Nye poster i dag får tidspunktet, hvor du gemmer dem, og datoarket sætter eller ændrer det. Når du trækker en række for at ændre dagens rækkefølge, beholder den sit tidspunkt.',
       },
       receiptZoom: {
         title: 'Zoom ind på kvitteringer',
@@ -285,7 +285,7 @@ const da = {
       title: 'Mærk transaktioner med steder',
       locations: {
         title: 'Mærk transaktioner med steder',
-        body: 'Slå Steder til under Indstillinger > Personalisering for at mærke udgifter og indtægter med, hvor de fandt sted. Nye udgifter kan automatisk bruge din aktuelle placering, eller du kan søge eller vælge seneste steder. Åbn Forbrugskort fra Kalender for at se, hvor dine penge går hen.',
+        body: 'Slå Steder til under Indstillinger > Visning for at mærke udgifter og indtægter med, hvor de fandt sted. Nye udgifter kan automatisk bruge din aktuelle placering, eller du kan søge eller vælge seneste steder. Åbn Forbrugskort fra Kalender for at se, hvor dine penge går hen.',
       },
     },
     split_bills_album_icons: {
@@ -782,8 +782,6 @@ const da = {
       start_failed: 'Den startede ikke. Prøv igen.',
       stop_failed: 'Den stoppede ikke. Prøv igen.',
       schedule_section: 'Tidsplan',
-      schedule_tooltip:
-        'På iOS 17.2 og nyere starter Money2Time uret for dig på dette tidspunkt, også når appen er lukket. På ældre versioner sender den i stedet en notifikation, og et tryk på den starter uret.',
       schedule_title: 'Start automatisk',
       schedule_body: 'Et tryk på påmindelsen starter uret.',
       schedule_body_auto: 'Uret starter af sig selv på disse dage.',
@@ -1553,8 +1551,6 @@ const da = {
     },
   },
   settings: {
-    visibility_show: 'Vis',
-    visibility_hide: 'Skjul',
     bottom_bar: {
       title: 'Bundbjælke',
       home: 'Hjem',
@@ -1668,7 +1664,7 @@ const da = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategori',
       default_none: 'Ikke angivet',
-      payment_alerts_title: 'Notifikationer',
+      payment_alerts_title: 'Registrér notifikationer',
       payment_alerts_open: 'Registrér fra notifikationer',
       payment_alerts_status_off: 'Ikke sat op',
       payment_alerts_status_apps_one: 'Til for %{count} app',
@@ -1705,6 +1701,15 @@ const da = {
     },
     title: 'Indstillinger',
     display: 'Visning',
+    display_currency: 'Visningsvaluta',
+    display_currency_help:
+      'Valutaen for totalerne på Konti og Investeringer. Din hovedvaluta og dine posteringer ændres ikke.',
+    display_section_appearance: 'Udseende',
+    display_section_region: 'Sprog og region',
+    display_section_home: 'Hjem',
+    display_section_transactions: 'Transaktioner',
+    display_section_general: 'Generelt',
+    search_placeholder: 'Søg i indstillinger',
     theme: 'Tema',
     theme_system: 'System',
     theme_light: 'Lys',
@@ -1725,17 +1730,15 @@ const da = {
     icon_style_flat_description: 'Enkle stregikoner',
     home_summary_left: 'Venstre kort på startskærmen',
     home_summary_right: 'Højre kort på startskærmen',
-    show_transaction_account: 'Vis konto på transaktioner',
+    show_transaction_account: 'Vis konto',
     show_transaction_account_help:
       'Viser kontoen, hver transaktion blev betalt fra eller ind på. Overførsler viser altid de konti, de flyttede mellem.',
-    show_transaction_person: 'Vis navn på transaktioner',
+    show_transaction_person: 'Vis navn',
     show_transaction_person_help:
       'Viser i et delt regnskab navnet på den person, hver transaktion tilhører. Billedet på ikonet vises altid.',
-    show_transaction_time: 'Vis tidspunkt på transaktioner',
+    show_transaction_time: 'Vis tidspunkt',
     show_transaction_time_help:
       'Viser tidspunktet, hver transaktion skete. Poster gemt kun med en dag viser intet tidspunkt.',
-    icon_style_help:
-      'Ler bruger de bløde 3D-illustrationer på tværs af faner, indstillinger og knapper. Flad skifter tilbage til de enkle stregikoner.',
     first_day_of_week: 'Ugens første dag',
     first_day_sunday: 'Søndag',
     first_day_monday: 'Mandag',
@@ -1745,7 +1748,6 @@ const da = {
       'Angiver hvilken dag hver måned starter på, på tværs af indsigter, budgetter, løn og kalenderen. Standard er 1.',
     month_cycle: {
       title: 'Månedscyklus',
-      default_title: 'Standard',
       from: 'Fra',
       until: 'Til',
       default_row: 'Hver måned starter på dag',
@@ -1791,6 +1793,8 @@ const da = {
     },
     section_personal: 'Præferencer',
     section_money: 'Økonomi',
+    section_trips: 'Rejser og deling',
+    section_claims: 'Kvitteringer og refusion',
     section_data: 'Data',
     section_support: 'Hjælp og om',
     profile_member_since: 'Registrerer siden {{date}}',
@@ -1949,7 +1953,6 @@ const da = {
     hourly_month_exists_title: '{{month}} findes allerede',
     hourly_month_exists_message: 'Erstat dens indkomstsats med denne?',
     hourly_replace: 'Erstat',
-    account_settings: 'Personalisering',
     haptics: 'Haptik',
     haptics_subtitle: 'Slå trykvibration til eller fra i hele appen.',
     data_management: 'Datastyring',
@@ -2036,7 +2039,6 @@ const da = {
     export_excel_title: 'Eksportér til Excel',
     export_excel_description:
       'Gem dine transaktioner, konti og kategorier som et .xlsx-regneark, du kan åbne i Excel, Numbers eller Google Sheets.',
-    exporting_excel: 'Opretter regneark...',
     export_excel_error_title: 'Excel-eksport mislykkedes',
     export_excel_error_message: 'Regnearket kunne ikke oprettes. Prøv igen.',
     excel: {
@@ -2076,7 +2078,6 @@ const da = {
     },
     title: 'Datastyring',
     export_title: 'Eksportér database',
-    exporting: 'Eksporterer...',
     export_error_title: 'Eksport mislykkedes',
     export_error_message: 'Kunne ikke eksportere databasen. Prøv igen.',
     import_title: 'Importér Money2Time-backup',
@@ -3093,7 +3094,6 @@ const da = {
       'For at modtage påmindelser skal du åbne dine enhedsindstillinger og tillade notifikationer for Money2Time.',
     open_settings: 'Åbn indstillinger',
     daily_checkin: {
-      title: 'Daglig check-in',
       label: 'Daglig påmindelse',
       description: 'Få en påmindelse om at registrere dit forbrug hver dag.',
       time: 'Påmindelsestidspunkt',
@@ -3134,12 +3134,10 @@ const da = {
       },
     },
     weekly_review: {
-      title: 'Ugentlig gennemgang',
       label: 'Ugentlig gennemgang',
       description: 'Et resumé af ugen, der lige er slut, på den dag den slutter.',
     },
     monthly_review: {
-      title: 'Månedlig gennemgang',
       label: 'Månedlig gennemgang',
       description: 'Et resumé af måneden, der lige er slut, på den dag den slutter.',
     },
@@ -3258,11 +3256,11 @@ const da = {
   },
   auto_backup: {
     title: 'Automatisk backup',
+    refresh: 'Opdater backups',
     subtitle: 'Behold op til 10 backups af dine data, sikre selv hvis appen slettes.',
     entry_title: 'Automatiske backups',
     entry_enabled: 'Til · Sikkerhedskopieres automatisk',
     entry_disabled: 'Fra · Tryk for at opsætte',
-    toggle_label: 'Automatiske backups',
     destination_label: 'Gem til',
     target: {
       local: 'På denne enhed',

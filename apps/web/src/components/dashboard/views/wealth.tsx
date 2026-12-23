@@ -87,10 +87,15 @@ export function AccountsView() {
   const { labels, titles } = useMonthLabels(months);
 
   // The app's Accounts header: every account in totals, goals included, each
-  // as this page shows it (a flat loan by what is left to pay).
+  // as this page shows it (a flat loan by what is left to pay), in the app's
+  // Display currency.
   const inTotals = model.accounts.filter((a) => a.counted);
-  const assets = inTotals.filter((a) => !a.liability).reduce((s, a) => s + a.pageBase, 0);
-  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s - a.pageBase, 0);
+  const sumOf = (list: Account[]) =>
+    list.reduce((s, a) => s + (a.liability ? -1 : 1) * model.inTotals(a.pageBalance, a.currency), 0);
+  // To the cent first, or a sum of nearly nothing would show as minus zero.
+  const total = (value: number) => f.moneyIn(Math.round(value * 100) / 100 || 0, model.totalsCurrency);
+  const assets = sumOf(inTotals.filter((a) => !a.liability));
+  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s + model.inTotals(a.pageBalance, a.currency), 0);
   const selectedTxs = useMemo(
     () =>
       selected
@@ -109,9 +114,9 @@ export function AccountsView() {
     <div className="space-y-5">
       <EditUnavailable state={link.editing} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Kpi icon="money-time/bank" tone="income" label={t("assets")} value={f.money(assets)} sub={t("inTotals", { count: inTotals.filter((a) => !a.liability).length })} />
-        <Kpi icon="money-time/card" tone="expense" label={t("debts")} value={f.money(debts)} sub={t("inTotals", { count: inTotals.filter((a) => a.liability).length })} />
-        <Kpi icon="insights/growth-analysis" tone="neutral" label={t("netWorth")} value={f.money(assets - debts)} sub={t("excluded", { count: model.accounts.length - inTotals.length })} />
+        <Kpi icon="money-time/bank" tone="income" label={t("assets")} value={total(assets)} sub={t("inTotals", { count: inTotals.filter((a) => !a.liability).length })} />
+        <Kpi icon="money-time/card" tone="expense" label={t("debts")} value={total(debts)} sub={t("inTotals", { count: inTotals.filter((a) => a.liability).length })} />
+        <Kpi icon="insights/growth-analysis" tone="neutral" label={t("netWorth")} value={total(assets - debts)} sub={t("excluded", { count: model.accounts.length - inTotals.length })} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
@@ -155,7 +160,7 @@ export function AccountsView() {
             </div>
           ) : null}
           {groups.map(([group, accounts]) => {
-            const total = accounts.filter((a) => a.counted).reduce((s, a) => s + a.pageBase, 0);
+            const groupTotal = sumOf(accounts.filter((a) => a.counted));
             const record = group ? fullModel.groups.find((item) => item.name === group) : undefined;
             return (
               <Card
@@ -163,7 +168,7 @@ export function AccountsView() {
                 title={group || t("ungrouped")}
                 action={
                   <>
-                    <span className="tabular text-[15px] font-extrabold text-foreground">{f.money(total)}</span>
+                    <span className="tabular text-[15px] font-extrabold text-foreground">{total(groupTotal)}</span>
                     {editable ? (
                       <>
                         {record || !group ? (

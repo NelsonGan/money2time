@@ -240,7 +240,7 @@ const ja = {
       },
       transactionTime: {
         title: '取引に時刻',
-        body: '「設定 › 表示」で「取引に時刻を表示」をオンにすると、各取引の時刻がわかります。今日の新しい取引には保存した時刻が入り、日付シートで設定や変更ができます。行をドラッグしてその日の順番を変えても時刻は変わりません。',
+        body: '「設定 › 表示」で「時刻を表示」をオンにすると、各取引の時刻がわかります。今日の新しい取引には保存した時刻が入り、日付シートで設定や変更ができます。行をドラッグしてその日の順番を変えても時刻は変わりません。',
       },
       receiptZoom: {
         title: 'レシートを拡大',
@@ -285,7 +285,7 @@ const ja = {
       title: '取引に場所をタグ付け',
       locations: {
         title: '取引に場所をタグ付け',
-        body: '設定 > カスタマイズで場所をオンにすると、支出や収入に場所を記録できます。新しい支出は現在地を自動追加でき、検索や最近の場所からも選べます。カレンダーから支出マップを開いて、どこで使ったか確認できます。',
+        body: '設定 > 表示で場所をオンにすると、支出や収入に場所を記録できます。新しい支出は現在地を自動追加でき、検索や最近の場所からも選べます。カレンダーから支出マップを開いて、どこで使ったか確認できます。',
       },
     },
     split_bills_album_icons: {
@@ -783,8 +783,6 @@ const ja = {
       start_failed: 'はじめられませんでした。もう一度お試しください。',
       stop_failed: '止められませんでした。もう一度お試しください。',
       schedule_section: 'スケジュール',
-      schedule_tooltip:
-        'iOS 17.2以降では、アプリを閉じていてもこの時刻にMoney2Timeが計測を開始します。それより前のバージョンでは通知が届き、タップすると計測が始まります。',
       schedule_title: '自動で開始',
       schedule_body: 'リマインダーをタップすると時計が動き出します。',
       schedule_body_auto: 'これらの曜日は自動で計測が始まります。',
@@ -1538,8 +1536,6 @@ const ja = {
     },
   },
   settings: {
-    visibility_show: '表示',
-    visibility_hide: '非表示',
     bottom_bar: {
       title: '下部バー',
       home: 'ホーム',
@@ -1656,7 +1652,7 @@ const ja = {
       default_account: 'デフォルトの口座',
       default_category: 'デフォルトのカテゴリ',
       default_none: '未設定',
-      payment_alerts_title: '通知',
+      payment_alerts_title: '通知を記録',
       payment_alerts_open: '通知から記録',
       payment_alerts_status_off: '未設定',
       payment_alerts_status_apps_one: '%{count} 個のアプリでオン',
@@ -1692,6 +1688,14 @@ const ja = {
     },
     title: '設定',
     display: '表示',
+    display_currency: '表示通貨',
+    display_currency_help: '口座と投資の合計に使う通貨です。メイン通貨や記録は変わりません。',
+    display_section_appearance: '外観',
+    display_section_region: '言語と地域',
+    display_section_home: 'ホーム',
+    display_section_transactions: '取引',
+    display_section_general: '一般',
+    search_placeholder: '設定を検索',
     theme: 'テーマ',
     theme_system: 'システム',
     theme_light: 'ライト',
@@ -1712,17 +1716,15 @@ const ja = {
     icon_style_flat_description: 'シンプルな線のアイコン',
     home_summary_left: 'ホームの左のカード',
     home_summary_right: 'ホームの右のカード',
-    show_transaction_account: '取引に口座を表示',
+    show_transaction_account: '口座を表示',
     show_transaction_account_help:
       '各取引の支払元または入金先の口座を表示します。振替には常に移動元と移動先の口座が表示されます。',
-    show_transaction_person: '取引に名前を表示',
+    show_transaction_person: '名前を表示',
     show_transaction_person_help:
       '共有帳簿で、各取引が誰のものかを名前で表示します。アイコンの写真は常に表示されます。',
-    show_transaction_time: '取引に時刻を表示',
+    show_transaction_time: '時刻を表示',
     show_transaction_time_help:
       '各取引の時刻を表示します。日付だけで保存した記録には時刻は表示されません。',
-    icon_style_help:
-      'クレイはタブ、設定、ボタン全体でやわらかな3Dイラストを使います。フラットにするとシンプルな線のアイコンに戻ります。',
     first_day_of_week: '週の始まり',
     first_day_sunday: '日曜日',
     first_day_monday: '月曜日',
@@ -1732,7 +1734,6 @@ const ja = {
       '各月の開始日を設定します（インサイト、予算、給与、カレンダーに反映）。既定は1です。',
     month_cycle: {
       title: '月のサイクル',
-      default_title: 'デフォルト',
       from: '開始',
       until: '終了',
       default_row: '毎月の開始日',
@@ -1778,6 +1779,8 @@ const ja = {
     },
     section_personal: '設定',
     section_money: 'お金',
+    section_trips: '旅行と共有',
+    section_claims: 'レシートと精算',
     section_data: 'データ',
     section_support: 'ヘルプと情報',
     profile_member_since: '{{date}} から記録中',
@@ -1934,7 +1937,6 @@ const ja = {
     hourly_month_exists_title: '{{month}} はすでに存在します',
     hourly_month_exists_message: 'この時給で置き換えますか？',
     hourly_replace: '置き換える',
-    account_settings: 'カスタマイズ',
     haptics: '触覚フィードバック',
     haptics_subtitle: 'アプリ全体の触覚フィードバックのオン・オフを切り替えます。',
     data_management: 'データ管理',
@@ -2022,7 +2024,6 @@ const ja = {
     export_excel_title: 'Excelにエクスポート',
     export_excel_description:
       '取引、口座、カテゴリを .xlsx 形式で保存します。Excel、Numbers、Google スプレッドシートで開けます。',
-    exporting_excel: 'スプレッドシートを作成中...',
     export_excel_error_title: 'Excelエクスポートに失敗しました',
     export_excel_error_message: 'スプレッドシートを作成できませんでした。もう一度お試しください。',
     excel: {
@@ -2062,7 +2063,6 @@ const ja = {
     },
     title: 'データ管理',
     export_title: 'データベースをエクスポート',
-    exporting: 'エクスポート中...',
     export_error_title: 'エクスポート失敗',
     export_error_message: 'データベースをエクスポートできませんでした。もう一度お試しください。',
     import_title: 'Money2Time バックアップをインポート',
@@ -3071,7 +3071,6 @@ const ja = {
       'リマインダーを受け取るには、デバイス設定を開いて Money2Time の通知を許可してください。',
     open_settings: '設定を開く',
     daily_checkin: {
-      title: 'デイリーチェックイン',
       label: 'デイリーリマインダー',
       description: '毎日の支出を記録するリマインダー。',
       time: 'リマインダー時間',
@@ -3112,12 +3111,10 @@ const ja = {
       },
     },
     weekly_review: {
-      title: '週次レビュー',
       label: '週次レビュー',
       description: '終わったばかりの1週間のまとめを、その週が締まる日にお届けします。',
     },
     monthly_review: {
-      title: '月次レビュー',
       label: '月次レビュー',
       description: '終わったばかりの1か月のまとめを、その月が締まる日にお届けします。',
     },
@@ -3238,11 +3235,11 @@ const ja = {
   },
   auto_backup: {
     title: '自動バックアップ',
+    refresh: 'バックアップを更新',
     subtitle: '最大10件のバックアップを保持。アプリを削除しても安心です。',
     entry_title: '自動バックアップ',
     entry_enabled: 'オン · 自動でバックアップ済み',
     entry_disabled: 'オフ · タップして設定',
-    toggle_label: '自動バックアップ',
     destination_label: '保存先',
     target: {
       local: 'このデバイス',

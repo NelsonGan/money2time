@@ -30,7 +30,6 @@ export type SettingsStackParamList = {
   MonthCycle: undefined;
   HourlyValue: undefined;
   HourlyValueSettings: undefined;
-  AccountSettings: undefined;
   Accounts: undefined;
   Investments: undefined;
   Items: undefined;

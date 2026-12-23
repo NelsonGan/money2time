@@ -83,8 +83,9 @@ interface AccountCardStackProps {
   archivedAccounts?: Account[];
   accountGroups: AccountGroup[];
   balanceMap: Map<string, number>;
-  /** Balances converted to the reporting currency — used for group sums. */
+  /** Balances in `totalsCurrency`, for the group sums. */
   convertedBalanceMap: Map<string, number>;
+  totalsCurrency: string;
   creditSummaryByAccountId: Map<string, CreditSummary>;
   loanSummaryByAccountId: Map<string, LoanCardSummary>;
   investmentByAccountId: ReadonlyMap<string, InvestmentAccountView>;
@@ -1477,6 +1478,7 @@ export function AccountCardStack({
   accountGroups,
   balanceMap,
   convertedBalanceMap,
+  totalsCurrency,
   creditSummaryByAccountId,
   loanSummaryByAccountId,
   investmentByAccountId,
@@ -1584,15 +1586,18 @@ export function AccountCardStack({
     const sectionTotal = normalizeMoneyAmount(
       section.accounts.reduce((sum, a) => {
         if (!a.includeInTotals) return sum;
-        // Convert each account to the reporting currency before summing so
-        // a group mixing currencies totals correctly.
+        // In one currency, so a group mixing them totals correctly.
         const bal = convertedBalanceMap.get(a.id) ?? balanceMap.get(a.id) ?? a.startingBalance;
         return sum + getNetAssetContribution(a.type, bal);
       }, 0),
     );
     const sectionTotalLabel = hideBalances
       ? MASKED_BALANCE_VALUE
-      : formatAmount(sectionTotal, settings, { showSign: false, trueHourlyRate });
+      : formatAmount(sectionTotal, settings, {
+          showSign: false,
+          trueHourlyRate,
+          currencyCode: totalsCurrency,
+        });
 
     const content = (
       <>

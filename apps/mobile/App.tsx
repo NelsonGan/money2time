@@ -52,6 +52,7 @@ import {
   showsTransactionFab,
 } from '~/components/navigation/navTabs';
 import { SideNavRail } from '~/components/navigation/SideNavRail';
+import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import { TodayJumpFab } from '~/components/navigation/TodayJumpFab';
 import {
   AccountLogoPickerSheet,
@@ -303,6 +304,7 @@ import { removeAssistantData } from '~/services/removedAssistantData';
 import { recordInsightsView } from '~/services/reviewPrompt';
 import { subscribeOpenScanReview } from '~/services/scanReviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
+import { setSettingToShow } from '~/services/settingToShow';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import { requestOpenTab, subscribeOpenTabRequest } from '~/services/tabNavigation';
 import { startTikTokAppEvents } from '~/services/tiktokAppEvents';
@@ -483,7 +485,7 @@ function MountedTab({
         <ColumnGutterProvider gutter={isWide ? slot.right : 0}>
           <ContentFrameProvider width={slot.width} height={frame.height} onFold={fold !== null}>
             <TransactionsWhileVisible key={resetKey} visible={active}>
-              {children}
+              <TabActiveContext.Provider value={active}>{children}</TabActiveContext.Provider>
             </TransactionsWhileVisible>
           </ContentFrameProvider>
         </ColumnGutterProvider>
@@ -2635,7 +2637,8 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
       onOpenLocationSettings={() => {
         navigation.goBack();
         requestOpenTab('settings');
-        requestOpenSettingsScreen('AccountSettings');
+        setSettingToShow(I18n.t('locations.settings_title'));
+        requestOpenSettingsScreen('DisplaySettings');
       }}
     />
   );
@@ -4020,7 +4023,8 @@ function AppContent() {
         onOpenSettleUp={() => navigationRef.navigate('SettleUp')}
         onOpenLocations={() => {
           requestOpenTab('settings');
-          requestOpenSettingsScreen('AccountSettings');
+          setSettingToShow(I18n.t('locations.settings_title'));
+          requestOpenSettingsScreen('DisplaySettings');
         }}
         onOpenTaxRelief={() => {
           requestOpenTab('settings');

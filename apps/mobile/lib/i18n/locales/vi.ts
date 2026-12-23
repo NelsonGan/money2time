@@ -239,7 +239,7 @@ const vi = {
       },
       transactionTime: {
         title: 'Giờ trên giao dịch',
-        body: 'Bật Hiển thị giờ trên giao dịch trong Cài đặt › Hiển thị để biết mỗi giao dịch diễn ra lúc nào. Giao dịch mới hôm nay lấy giờ bạn lưu, và bảng ngày cho bạn đặt hoặc đổi giờ. Kéo một dòng để sắp lại thứ tự trong ngày vẫn giữ nguyên giờ của nó.',
+        body: 'Bật Hiển thị giờ trong Cài đặt › Hiển thị để biết mỗi giao dịch diễn ra lúc nào. Giao dịch mới hôm nay lấy giờ bạn lưu, và bảng ngày cho bạn đặt hoặc đổi giờ. Kéo một dòng để sắp lại thứ tự trong ngày vẫn giữ nguyên giờ của nó.',
       },
       receiptZoom: {
         title: 'Phóng to biên lai',
@@ -284,7 +284,7 @@ const vi = {
       title: 'Gắn địa điểm cho giao dịch',
       locations: {
         title: 'Gắn địa điểm cho giao dịch',
-        body: 'Bật Vị trí trong Cài đặt > Cá nhân hóa để gắn nơi phát sinh chi tiêu và thu nhập. Chi tiêu mới có thể tự gắn vị trí hiện tại, hoặc chọn từ tìm kiếm và địa điểm gần đây. Mở Bản đồ chi tiêu từ Lịch để xem tiền của bạn đi đâu.',
+        body: 'Bật Vị trí trong Cài đặt > Hiển thị để gắn nơi phát sinh chi tiêu và thu nhập. Chi tiêu mới có thể tự gắn vị trí hiện tại, hoặc chọn từ tìm kiếm và địa điểm gần đây. Mở Bản đồ chi tiêu từ Lịch để xem tiền của bạn đi đâu.',
       },
     },
     split_bills_album_icons: {
@@ -389,7 +389,7 @@ const vi = {
       },
       accountLabels: {
         title: 'Xem tài khoản của từng giao dịch',
-        body: 'Tên tài khoản giờ xuất hiện trong danh sách giao dịch để bạn biết tiền đến từ đâu hoặc đi đâu. Muốn giao diện đơn giản hơn? Tắt Hiển thị tài khoản trên giao dịch trong Cài đặt > Hiển thị.',
+        body: 'Tên tài khoản giờ xuất hiện trong danh sách giao dịch để bạn biết tiền đến từ đâu hoặc đi đâu. Muốn giao diện đơn giản hơn? Tắt Hiển thị tài khoản trong Cài đặt > Hiển thị.',
       },
       amountSearch: {
         title: 'Tìm giao dịch theo số tiền',
@@ -781,8 +781,6 @@ const vi = {
       start_failed: 'Chưa bắt đầu được. Thử lại nhé.',
       stop_failed: 'Chưa dừng được. Thử lại nhé.',
       schedule_section: 'Lịch trình',
-      schedule_tooltip:
-        'Trên iOS 17.2 trở lên, Money2Time bắt đầu tính giờ giúp bạn vào lúc này, ngay cả khi ứng dụng đã đóng. Trên phiên bản cũ hơn, ứng dụng gửi một thông báo và chạm vào đó để bắt đầu tính giờ.',
       schedule_title: 'Tự động bắt đầu',
       schedule_body: 'Chạm vào lời nhắc để bắt đầu đếm.',
       schedule_body_auto: 'Đồng hồ tự chạy vào những ngày này.',
@@ -1543,8 +1541,6 @@ const vi = {
     },
   },
   settings: {
-    visibility_show: 'Hiện',
-    visibility_hide: 'Ẩn',
     bottom_bar: {
       title: 'Thanh dưới cùng',
       home: 'Trang chủ',
@@ -1652,7 +1648,7 @@ const vi = {
       default_account: 'Tài khoản mặc định',
       default_category: 'Danh mục mặc định',
       default_none: 'Chưa đặt',
-      payment_alerts_title: 'Thông báo',
+      payment_alerts_title: 'Ghi thông báo',
       payment_alerts_open: 'Ghi từ thông báo',
       payment_alerts_status_off: 'Chưa thiết lập',
       payment_alerts_status_apps_one: 'Bật cho %{count} ứng dụng',
@@ -1688,6 +1684,15 @@ const vi = {
     },
     title: 'Cài đặt',
     display: 'Hiển thị',
+    display_currency: 'Tiền tệ hiển thị',
+    display_currency_help:
+      'Loại tiền của tổng số trong Tài khoản và Đầu tư. Tiền tệ chính và các mục của bạn không đổi.',
+    display_section_appearance: 'Giao diện',
+    display_section_region: 'Ngôn ngữ & khu vực',
+    display_section_home: 'Trang chủ',
+    display_section_transactions: 'Giao dịch',
+    display_section_general: 'Chung',
+    search_placeholder: 'Tìm trong cài đặt',
     theme: 'Giao diện',
     theme_system: 'Theo hệ thống',
     theme_light: 'Sáng',
@@ -1708,17 +1713,15 @@ const vi = {
     icon_style_flat_description: 'Biểu tượng nét đơn giản',
     home_summary_left: 'Thẻ bên trái màn hình chính',
     home_summary_right: 'Thẻ bên phải màn hình chính',
-    show_transaction_account: 'Hiển thị tài khoản trên giao dịch',
+    show_transaction_account: 'Hiển thị tài khoản',
     show_transaction_account_help:
       'Hiển thị tài khoản chi hoặc nhận của mỗi giao dịch. Chuyển khoản luôn hiển thị các tài khoản liên quan.',
-    show_transaction_person: 'Hiển thị tên trên giao dịch',
+    show_transaction_person: 'Hiển thị tên',
     show_transaction_person_help:
       'Trong sổ dùng chung, hiển thị tên của người sở hữu mỗi giao dịch. Ảnh trên biểu tượng luôn hiển thị.',
-    show_transaction_time: 'Hiển thị giờ trên giao dịch',
+    show_transaction_time: 'Hiển thị giờ',
     show_transaction_time_help:
       'Hiển thị giờ diễn ra mỗi giao dịch. Mục chỉ lưu theo ngày sẽ không hiển thị giờ.',
-    icon_style_help:
-      'Đất sét dùng các hình minh họa 3D mềm mại trên tab, cài đặt và nút bấm. Phẳng chuyển về các biểu tượng nét đơn giản.',
     first_day_of_week: 'Ngày đầu tuần',
     first_day_sunday: 'Chủ Nhật',
     first_day_monday: 'Thứ Hai',
@@ -1728,7 +1731,6 @@ const vi = {
       'Đặt ngày bắt đầu của mỗi tháng, áp dụng cho thống kê, ngân sách, lương và lịch. Mặc định là 1.',
     month_cycle: {
       title: 'Chu kỳ tháng',
-      default_title: 'Mặc định',
       from: 'Từ',
       until: 'Đến',
       default_row: 'Mỗi tháng bắt đầu vào ngày',
@@ -1774,6 +1776,8 @@ const vi = {
     },
     section_personal: 'Tùy chọn',
     section_money: 'Tài chính',
+    section_trips: 'Chuyến đi & chia sẻ',
+    section_claims: 'Biên lai & hoàn tiền',
     section_data: 'Dữ liệu',
     section_support: 'Hỗ trợ & Giới thiệu',
     profile_member_since: 'Theo dõi từ {{date}}',
@@ -1931,7 +1935,6 @@ const vi = {
     hourly_month_exists_title: '{{month}} đã tồn tại',
     hourly_month_exists_message: 'Thay mức thu nhập của tháng này bằng mức này?',
     hourly_replace: 'Thay thế',
-    account_settings: 'Cá nhân hóa',
     haptics: 'Phản hồi xúc giác',
     haptics_subtitle: 'Bật hoặc tắt phản hồi chạm trong toàn ứng dụng.',
     data_management: 'Quản lý dữ liệu',
@@ -2018,7 +2021,6 @@ const vi = {
     export_excel_title: 'Xuất sang Excel',
     export_excel_description:
       'Lưu giao dịch, tài khoản và danh mục của bạn thành bảng tính .xlsx có thể mở bằng Excel, Numbers hoặc Google Trang tính.',
-    exporting_excel: 'Đang tạo bảng tính...',
     export_excel_error_title: 'Xuất Excel thất bại',
     export_excel_error_message: 'Không thể tạo bảng tính. Vui lòng thử lại.',
     excel: {
@@ -2058,7 +2060,6 @@ const vi = {
     },
     title: 'Quản lý dữ liệu',
     export_title: 'Xuất cơ sở dữ liệu',
-    exporting: 'Đang xuất...',
     export_error_title: 'Xuất thất bại',
     export_error_message: 'Không thể xuất cơ sở dữ liệu. Vui lòng thử lại.',
     import_title: 'Nhập bản sao lưu Money2Time',
@@ -3069,7 +3070,6 @@ const vi = {
       'Để nhận nhắc nhở, mở cài đặt thiết bị và cho phép thông báo từ Money2Time.',
     open_settings: 'Mở Cài đặt',
     daily_checkin: {
-      title: 'Nhắc hàng ngày',
       label: 'Nhắc nhở hàng ngày',
       description: 'Nhắc nhở ghi lại chi tiêu mỗi ngày.',
       time: 'Giờ nhắc',
@@ -3110,12 +3110,10 @@ const vi = {
       },
     },
     weekly_review: {
-      title: 'Tổng kết tuần',
       label: 'Ôn lại tuần',
       description: 'Bản tóm tắt của tuần vừa khép lại, đúng vào ngày tuần đó kết thúc.',
     },
     monthly_review: {
-      title: 'Tổng kết tháng',
       label: 'Ôn lại tháng',
       description: 'Bản tóm tắt của tháng vừa khép lại, đúng vào ngày tháng đó kết thúc.',
     },
@@ -3236,11 +3234,11 @@ const vi = {
   },
   auto_backup: {
     title: 'Sao lưu tự động',
+    refresh: 'Làm mới bản sao lưu',
     subtitle: 'Giữ tới 10 bản sao lưu, an toàn ngay cả khi xóa ứng dụng.',
     entry_title: 'Sao lưu tự động',
     entry_enabled: 'Bật · Tự động sao lưu',
     entry_disabled: 'Tắt · Nhấn để thiết lập',
-    toggle_label: 'Sao lưu tự động',
     destination_label: 'Nơi lưu',
     target: {
       local: 'Trên thiết bị này',

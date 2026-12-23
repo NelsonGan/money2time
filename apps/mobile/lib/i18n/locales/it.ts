@@ -241,7 +241,7 @@ const it = {
       },
       transactionTime: {
         title: 'L’ora nelle transazioni',
-        body: 'Attiva Mostra l’ora nelle transazioni in Impostazioni › Visualizzazione per vedere quando è avvenuta ogni voce. Le nuove voci di oggi prendono l’ora in cui le salvi, e nel foglio della data la imposti o la cambi. Trascinare una riga per riordinare la giornata mantiene la sua ora.',
+        body: 'Attiva Mostra l’ora in Impostazioni › Visualizzazione per vedere quando è avvenuta ogni voce. Le nuove voci di oggi prendono l’ora in cui le salvi, e nel foglio della data la imposti o la cambi. Trascinare una riga per riordinare la giornata mantiene la sua ora.',
       },
       receiptZoom: {
         title: 'Ingrandisci le ricevute',
@@ -286,7 +286,7 @@ const it = {
       title: 'Aggiungi un luogo alle transazioni',
       locations: {
         title: 'Aggiungi un luogo alle transazioni',
-        body: 'Attiva Luoghi in Impostazioni > Personalizzazione per associare un luogo a spese ed entrate. Le nuove spese possono usare automaticamente la tua posizione attuale, oppure scegli un luogo dalla ricerca o dai luoghi recenti. Apri la Mappa delle spese dal Calendario per vedere dove spendi.',
+        body: 'Attiva Luoghi in Impostazioni > Visualizzazione per associare un luogo a spese ed entrate. Le nuove spese possono usare automaticamente la tua posizione attuale, oppure scegli un luogo dalla ricerca o dai luoghi recenti. Apri la Mappa delle spese dal Calendario per vedere dove spendi.',
       },
     },
     split_bills_album_icons: {
@@ -784,8 +784,6 @@ const it = {
       start_failed: 'Non è partita. Riprova.',
       stop_failed: 'Non si è fermata. Riprova.',
       schedule_section: 'Programmazione',
-      schedule_tooltip:
-        "Su iOS 17.2 e versioni successive Money2Time avvia il conteggio per te a quest'ora, anche con l'app chiusa. Sulle versioni precedenti invia invece una notifica e toccarla avvia il conteggio.",
       schedule_title: 'Avvio automatico',
       schedule_body: 'Un tocco sul promemoria avvia il conteggio.',
       schedule_body_auto: 'Il conteggio parte da solo in questi giorni.',
@@ -1554,8 +1552,6 @@ const it = {
     },
   },
   settings: {
-    visibility_show: 'Mostra',
-    visibility_hide: 'Nascondi',
     bottom_bar: {
       title: 'Barra in basso',
       home: 'Home',
@@ -1668,7 +1664,7 @@ const it = {
       default_account: 'Conto predefinito',
       default_category: 'Categoria predefinita',
       default_none: 'Non impostato',
-      payment_alerts_title: 'Notifiche',
+      payment_alerts_title: 'Registra notifiche',
       payment_alerts_open: 'Registra dalle notifiche',
       payment_alerts_status_off: 'Non configurato',
       payment_alerts_status_apps_one: 'Attivo per %{count} app',
@@ -1705,6 +1701,15 @@ const it = {
     },
     title: 'Impostazioni',
     display: 'Visualizzazione',
+    display_currency: 'Valuta visualizzata',
+    display_currency_help:
+      'La valuta dei totali in Conti e Investimenti. La valuta principale e le voci restano uguali.',
+    display_section_appearance: 'Aspetto',
+    display_section_region: 'Lingua e regione',
+    display_section_home: 'Home',
+    display_section_transactions: 'Transazioni',
+    display_section_general: 'Generali',
+    search_placeholder: 'Cerca nelle impostazioni',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Chiaro',
@@ -1725,17 +1730,15 @@ const it = {
     icon_style_flat_description: 'Icone a linea semplici',
     home_summary_left: 'Scheda sinistra della schermata iniziale',
     home_summary_right: 'Scheda destra della schermata iniziale',
-    show_transaction_account: 'Mostra il conto nelle transazioni',
+    show_transaction_account: 'Mostra il conto',
     show_transaction_account_help:
       'Mostra il conto da cui o su cui è avvenuta ogni transazione. I trasferimenti mostrano sempre i conti coinvolti.',
-    show_transaction_person: 'Mostra il nome nelle transazioni',
+    show_transaction_person: 'Mostra il nome',
     show_transaction_person_help:
       'In un registro condiviso, mostra il nome della persona a cui appartiene ogni transazione. La foto sull’icona è sempre visibile.',
-    show_transaction_time: 'Mostra l’ora nelle transazioni',
+    show_transaction_time: 'Mostra l’ora',
     show_transaction_time_help:
       'Mostra l’ora in cui è avvenuta ogni transazione. Le voci salvate solo con un giorno non mostrano l’ora.',
-    icon_style_help:
-      'Argilla usa le illustrazioni 3D morbide in schede, impostazioni e pulsanti. Piatto torna alle semplici icone lineari.',
     first_day_of_week: 'Primo giorno della settimana',
     first_day_sunday: 'Domenica',
     first_day_monday: 'Lunedì',
@@ -1745,7 +1748,6 @@ const it = {
       'Imposta il giorno in cui inizia ogni mese, in analisi, budget, stipendi e calendario. Il valore predefinito è 1.',
     month_cycle: {
       title: 'Ciclo del mese',
-      default_title: 'Predefinito',
       from: 'Dal',
       until: 'Al',
       default_row: 'Ogni mese inizia il giorno',
@@ -1791,6 +1793,8 @@ const it = {
     },
     section_personal: 'Preferenze',
     section_money: 'Denaro',
+    section_trips: 'Viaggi e condivisione',
+    section_claims: 'Ricevute e rimborsi',
     section_data: 'Dati',
     section_support: 'Aiuto e informazioni',
     profile_member_since: 'Monitoraggio da {{date}}',
@@ -1951,7 +1955,6 @@ const it = {
     hourly_month_exists_title: '{{month}} esiste già',
     hourly_month_exists_message: 'Sostituire la sua tariffa di reddito con questa?',
     hourly_replace: 'Sostituisci',
-    account_settings: 'Personalizzazione',
     haptics: 'Feedback aptico',
     haptics_subtitle: "Attiva o disattiva il feedback tattile nell'app.",
     data_management: 'Gestione dati',
@@ -2039,7 +2042,6 @@ const it = {
     export_excel_title: 'Esporta in Excel',
     export_excel_description:
       'Salva transazioni, conti e categorie come foglio di calcolo .xlsx da aprire in Excel, Numbers o Google Sheets.',
-    exporting_excel: 'Creazione del foglio di calcolo...',
     export_excel_error_title: 'Esportazione Excel non riuscita',
     export_excel_error_message: 'Non è stato possibile creare il foglio di calcolo. Riprova.',
     excel: {
@@ -2079,7 +2081,6 @@ const it = {
     },
     title: 'Gestione dati',
     export_title: 'Esporta database',
-    exporting: 'Esportazione...',
     export_error_title: 'Esportazione fallita',
     export_error_message: 'Impossibile esportare il database. Riprova.',
     import_title: 'Importa backup Money2Time',
@@ -3099,7 +3100,6 @@ const it = {
       'Per ricevere promemoria, apri le impostazioni del dispositivo e consenti le notifiche per Money2Time.',
     open_settings: 'Apri Impostazioni',
     daily_checkin: {
-      title: 'Check-in giornaliero',
       label: 'Promemoria quotidiano',
       description: 'Un promemoria per registrare le spese ogni giorno.',
       time: 'Orario promemoria',
@@ -3141,12 +3141,10 @@ const it = {
       },
     },
     weekly_review: {
-      title: 'Riepilogo settimanale',
       label: 'Revisione settimanale',
       description: 'Un riepilogo della settimana appena conclusa, il giorno in cui si chiude.',
     },
     monthly_review: {
-      title: 'Riepilogo mensile',
       label: 'Revisione mensile',
       description: 'Un riepilogo del mese appena concluso, il giorno in cui si chiude.',
     },
@@ -3271,11 +3269,11 @@ const it = {
   },
   auto_backup: {
     title: 'Backup automatico',
+    refresh: 'Aggiorna backup',
     subtitle: "Conserva fino a 10 backup dei tuoi dati, al sicuro anche se l'app viene eliminata.",
     entry_title: 'Backup automatici',
     entry_enabled: 'Attivo · Backup automatico',
     entry_disabled: 'Disattivo · Tocca per configurare',
-    toggle_label: 'Backup automatici',
     destination_label: 'Dove salvare',
     target: {
       local: 'Su questo dispositivo',

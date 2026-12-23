@@ -241,7 +241,7 @@ const sv = {
       },
       transactionTime: {
         title: 'Tid på transaktioner',
-        body: 'Slå på Visa tid på transaktioner under Inställningar › Visning för att se när varje post hände. Nya poster i dag får tiden du sparar dem, och datumbladet ställer in eller ändrar den. Drar du en rad för att ändra dagens ordning behåller den sin tid.',
+        body: 'Slå på Visa tid under Inställningar › Visning för att se när varje post hände. Nya poster i dag får tiden du sparar dem, och datumbladet ställer in eller ändrar den. Drar du en rad för att ändra dagens ordning behåller den sin tid.',
       },
       receiptZoom: {
         title: 'Zooma in på kvitton',
@@ -286,7 +286,7 @@ const sv = {
       title: 'Tagga transaktioner med platser',
       locations: {
         title: 'Tagga transaktioner med platser',
-        body: 'Slå på Platser under Inställningar > Personalisering för att tagga utgifter och inkomster med var de skedde. Nya utgifter kan taggas automatiskt med din nuvarande plats, eller välj en plats via sökning eller senaste platser. Öppna Utgiftskarta från Kalendern för att se vart pengarna tar vägen.',
+        body: 'Slå på Platser under Inställningar > Visning för att tagga utgifter och inkomster med var de skedde. Nya utgifter kan taggas automatiskt med din nuvarande plats, eller välj en plats via sökning eller senaste platser. Öppna Utgiftskarta från Kalendern för att se vart pengarna tar vägen.',
       },
     },
     split_bills_album_icons: {
@@ -783,8 +783,6 @@ const sv = {
       start_failed: 'Det startade inte. Försök igen.',
       stop_failed: 'Det stoppade inte. Försök igen.',
       schedule_section: 'Schema',
-      schedule_tooltip:
-        'På iOS 17.2 och senare startar Money2Time klockan åt dig vid den här tiden, även när appen är stängd. På äldre versioner skickas i stället en avisering, och ett tryck på den startar klockan.',
       schedule_title: 'Starta automatiskt',
       schedule_body: 'Ett tryck på påminnelsen startar klockan.',
       schedule_body_auto: 'Klockan startar av sig själv de här dagarna.',
@@ -1550,8 +1548,6 @@ const sv = {
     },
   },
   settings: {
-    visibility_show: 'Visa',
-    visibility_hide: 'Dölj',
     bottom_bar: {
       title: 'Nedre fältet',
       home: 'Hem',
@@ -1665,7 +1661,7 @@ const sv = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategori',
       default_none: 'Inte angivet',
-      payment_alerts_title: 'Aviseringar',
+      payment_alerts_title: 'Registrera aviseringar',
       payment_alerts_open: 'Registrera från aviseringar',
       payment_alerts_status_off: 'Inte konfigurerat',
       payment_alerts_status_apps_one: 'På för %{count} app',
@@ -1703,6 +1699,15 @@ const sv = {
     },
     title: 'Inställningar',
     display: 'Visning',
+    display_currency: 'Visningsvaluta',
+    display_currency_help:
+      'Valutan för summorna på Konton och Investeringar. Din huvudvaluta och dina poster ändras inte.',
+    display_section_appearance: 'Utseende',
+    display_section_region: 'Språk och region',
+    display_section_home: 'Hem',
+    display_section_transactions: 'Transaktioner',
+    display_section_general: 'Allmänt',
+    search_placeholder: 'Sök i inställningar',
     theme: 'Tema',
     theme_system: 'System',
     theme_light: 'Ljust',
@@ -1723,17 +1728,15 @@ const sv = {
     icon_style_flat_description: 'Enkla linjeikoner',
     home_summary_left: 'Vänster kort på startskärmen',
     home_summary_right: 'Höger kort på startskärmen',
-    show_transaction_account: 'Visa konto på transaktioner',
+    show_transaction_account: 'Visa konto',
     show_transaction_account_help:
       'Visar kontot varje transaktion betalades från eller in på. Överföringar visar alltid kontona de gick mellan.',
-    show_transaction_person: 'Visa namn på transaktioner',
+    show_transaction_person: 'Visa namn',
     show_transaction_person_help:
       'Visar i en delad kassabok namnet på personen som varje transaktion tillhör. Bilden på ikonen visas alltid.',
-    show_transaction_time: 'Visa tid på transaktioner',
+    show_transaction_time: 'Visa tid',
     show_transaction_time_help:
       'Visar vilken tid varje transaktion skedde. Poster sparade med bara en dag visar ingen tid.',
-    icon_style_help:
-      'Lera använder de mjuka 3D-illustrationerna i flikar, inställningar och knappar. Platt växlar tillbaka till de enkla linjeikonerna.',
     first_day_of_week: 'Veckans första dag',
     first_day_sunday: 'Söndag',
     first_day_monday: 'Måndag',
@@ -1743,7 +1746,6 @@ const sv = {
       'Anger vilken dag varje månad börjar, i insikter, budgetar, löner och kalendern. Standard är 1.',
     month_cycle: {
       title: 'Månadscykel',
-      default_title: 'Standard',
       from: 'Från',
       until: 'Till',
       default_row: 'Varje månad börjar dag',
@@ -1789,6 +1791,8 @@ const sv = {
     },
     section_personal: 'Preferenser',
     section_money: 'Pengar',
+    section_trips: 'Resor och delning',
+    section_claims: 'Kvitton och ersättning',
     section_data: 'Data',
     section_support: 'Hjälp och om',
     profile_member_since: 'Spårar sedan {{date}}',
@@ -1947,7 +1951,6 @@ const sv = {
     hourly_month_exists_title: '{{month}} finns redan',
     hourly_month_exists_message: 'Ersätta timlönen med den här?',
     hourly_replace: 'Ersätt',
-    account_settings: 'Personalisering',
     haptics: 'Haptik',
     haptics_subtitle: 'Slå på eller av taktil återkoppling i hela appen.',
     data_management: 'Datahantering',
@@ -2034,7 +2037,6 @@ const sv = {
     export_excel_title: 'Exportera till Excel',
     export_excel_description:
       'Spara dina transaktioner, konton och kategorier som ett .xlsx-kalkylblad som du kan öppna i Excel, Numbers eller Google Kalkylark.',
-    exporting_excel: 'Skapar kalkylblad...',
     export_excel_error_title: 'Excel-exporten misslyckades',
     export_excel_error_message: 'Kalkylbladet kunde inte skapas. Försök igen.',
     excel: {
@@ -2074,7 +2076,6 @@ const sv = {
     },
     title: 'Datahantering',
     export_title: 'Exportera databas',
-    exporting: 'Exporterar...',
     export_error_title: 'Exporten misslyckades',
     export_error_message: 'Det gick inte att exportera databasen. Försök igen.',
     import_title: 'Importera Money2Time-säkerhetskopia',
@@ -3090,7 +3091,6 @@ const sv = {
       'För att få påminnelser, öppna dina enhetsinställningar och tillåt notiser för Money2Time.',
     open_settings: 'Öppna inställningar',
     daily_checkin: {
-      title: 'Daglig incheckning',
       label: 'Daglig påminnelse',
       description: 'Få en knuff att logga dina utgifter varje dag.',
       time: 'Påminnelsetid',
@@ -3131,12 +3131,10 @@ const sv = {
       },
     },
     weekly_review: {
-      title: 'Veckogenomgång',
       label: 'Veckogenomgång',
       description: 'En sammanfattning av veckan som just avslutats, samma dag som den avslutas.',
     },
     monthly_review: {
-      title: 'Månadsgenomgång',
       label: 'Månadsgenomgång',
       description: 'En sammanfattning av månaden som just avslutats, samma dag som den avslutas.',
     },
@@ -3257,11 +3255,11 @@ const sv = {
   },
   auto_backup: {
     title: 'Automatisk säkerhetskopiering',
+    refresh: 'Uppdatera säkerhetskopior',
     subtitle: 'Behåll upp till 10 säkerhetskopior av din data, säkra även om appen tas bort.',
     entry_title: 'Automatiska säkerhetskopior',
     entry_enabled: 'På · Säkerhetskopieras automatiskt',
     entry_disabled: 'Av · Tryck för att konfigurera',
-    toggle_label: 'Automatiska säkerhetskopior',
     destination_label: 'Var ska det sparas',
     target: {
       local: 'På den här enheten',

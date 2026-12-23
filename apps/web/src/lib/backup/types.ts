@@ -291,6 +291,8 @@ export type SettingsRow = Row & {
   highlight_recurring_transactions?: number | null;
   /** Whether investments count in net worth. Missing before the app asked, when they did. */
   include_investments_in_totals?: number | null;
+  /** The currency account totals show in; null for the main one. Absent from older apps. */
+  totals_currency?: string | null;
   /** Saved offline split-bill friend group presets (the app's migration 103); absent from older apps. */
   split_presets_json?: string | null;
 };

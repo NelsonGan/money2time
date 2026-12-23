@@ -239,7 +239,7 @@ const hi = {
       },
       transactionTime: {
         title: 'लेन-देन पर समय',
-        body: 'हर एंट्री कब हुई यह देखने के लिए सेटिंग्स › डिस्प्ले में लेन-देन पर समय दिखाएँ चालू करें। आज की नई एंट्री को सेव करने का समय मिलता है, और तारीख शीट में आप इसे सेट या बदलते हैं। दिन का क्रम बदलने के लिए किसी पंक्ति को खींचने पर उसका समय नहीं बदलता।',
+        body: 'हर एंट्री कब हुई यह देखने के लिए सेटिंग्स › डिस्प्ले में समय दिखाएँ चालू करें। आज की नई एंट्री को सेव करने का समय मिलता है, और तारीख शीट में आप इसे सेट या बदलते हैं। दिन का क्रम बदलने के लिए किसी पंक्ति को खींचने पर उसका समय नहीं बदलता।',
       },
       receiptZoom: {
         title: 'रसीदों को ज़ूम करें',
@@ -284,7 +284,7 @@ const hi = {
       title: 'लेन-देन में स्थान जोड़ें',
       locations: {
         title: 'लेन-देन में स्थान जोड़ें',
-        body: 'खर्चों और आय में जगह जोड़ने के लिए सेटिंग्स > व्यक्तिगतकरण में स्थान चालू करें। नए खर्चों में आपका मौजूदा स्थान अपने-आप जुड़ सकता है, या खोज व हाल के स्थानों में से चुनें। आपका पैसा कहाँ खर्च होता है यह देखने के लिए कैलेंडर से खर्च का नक्शा खोलें।',
+        body: 'खर्चों और आय में जगह जोड़ने के लिए सेटिंग्स > डिस्प्ले में स्थान चालू करें। नए खर्चों में आपका मौजूदा स्थान अपने-आप जुड़ सकता है, या खोज व हाल के स्थानों में से चुनें। आपका पैसा कहाँ खर्च होता है यह देखने के लिए कैलेंडर से खर्च का नक्शा खोलें।',
       },
     },
     split_bills_album_icons: {
@@ -781,8 +781,6 @@ const hi = {
       start_failed: 'शुरू नहीं हो सका। एक बार फिर कोशिश करें।',
       stop_failed: 'रुक नहीं सका। एक बार फिर कोशिश करें।',
       schedule_section: 'शेड्यूल',
-      schedule_tooltip:
-        'iOS 17.2 और उसके बाद Money2Time इस समय आपके लिए घड़ी शुरू कर देता है, भले ही ऐप बंद हो। पुराने संस्करणों पर यह इसके बजाय एक सूचना भेजता है, और उस पर टैप करने से घड़ी शुरू होती है।',
       schedule_title: 'अपने आप शुरू करें',
       schedule_body: 'रिमाइंडर पर टैप करते ही घड़ी चालू हो जाती है।',
       schedule_body_auto: 'इन दिनों घड़ी अपने आप शुरू हो जाती है।',
@@ -1543,8 +1541,6 @@ const hi = {
     },
   },
   settings: {
-    visibility_show: 'दिखाएँ',
-    visibility_hide: 'छिपाएँ',
     bottom_bar: {
       title: 'नीचे की पट्टी',
       home: 'होम',
@@ -1655,7 +1651,7 @@ const hi = {
       default_account: 'डिफ़ॉल्ट खाता',
       default_category: 'डिफ़ॉल्ट श्रेणी',
       default_none: 'सेट नहीं है',
-      payment_alerts_title: 'सूचनाएं',
+      payment_alerts_title: 'सूचनाएं दर्ज करें',
       payment_alerts_open: 'सूचनाओं से दर्ज करें',
       payment_alerts_status_off: 'सेट अप नहीं',
       payment_alerts_status_apps_one: '%{count} ऐप के लिए चालू',
@@ -1692,6 +1688,15 @@ const hi = {
     },
     title: 'सेटिंग्स',
     display: 'डिस्प्ले',
+    display_currency: 'डिस्प्ले मुद्रा',
+    display_currency_help:
+      'खातों और निवेश के कुल योग की मुद्रा। आपकी मुख्य मुद्रा और एंट्री वैसी ही रहती हैं।',
+    display_section_appearance: 'दिखावट',
+    display_section_region: 'भाषा और क्षेत्र',
+    display_section_home: 'होम',
+    display_section_transactions: 'लेन-देन',
+    display_section_general: 'सामान्य',
+    search_placeholder: 'सेटिंग्स खोजें',
     theme: 'थीम',
     theme_system: 'सिस्टम',
     theme_light: 'लाइट',
@@ -1712,17 +1717,15 @@ const hi = {
     icon_style_flat_description: 'सरल लाइन आइकन',
     home_summary_left: 'बायां होम कार्ड',
     home_summary_right: 'दायां होम कार्ड',
-    show_transaction_account: 'लेन-देन पर खाता दिखाएँ',
+    show_transaction_account: 'खाता दिखाएँ',
     show_transaction_account_help:
       'हर लेन-देन किस खाते से या किस खाते में हुआ, यह दिखाता है। ट्रांसफ़र हमेशा दोनों खाते दिखाते हैं।',
-    show_transaction_person: 'लेन-देन पर नाम दिखाएँ',
+    show_transaction_person: 'नाम दिखाएँ',
     show_transaction_person_help:
       'साझा बही में, हर लेन-देन जिस व्यक्ति का है उसका नाम दिखाता है। आइकन पर फ़ोटो हमेशा दिखती है।',
-    show_transaction_time: 'लेन-देन पर समय दिखाएँ',
+    show_transaction_time: 'समय दिखाएँ',
     show_transaction_time_help:
       'हर लेन-देन किस समय हुआ, यह दिखाता है। केवल दिन के साथ सहेजी गई एंट्री में समय नहीं दिखता।',
-    icon_style_help:
-      'क्ले टैब, सेटिंग्स और बटन में सॉफ्ट 3D चित्रों का उपयोग करता है। फ्लैट उन्हें सरल लाइन आइकन में वापस बदल देता है।',
     first_day_of_week: 'सप्ताह का पहला दिन',
     first_day_sunday: 'रविवार',
     first_day_monday: 'सोमवार',
@@ -1732,7 +1735,6 @@ const hi = {
       'तय करता है कि हर महीना किस दिन से शुरू होता है, इनसाइट्स, बजट, वेतन और कैलेंडर में। डिफ़ॉल्ट 1 है।',
     month_cycle: {
       title: 'महीने का चक्र',
-      default_title: 'डिफ़ॉल्ट',
       from: 'से',
       until: 'तक',
       default_row: 'हर महीने का शुरुआती दिन',
@@ -1778,6 +1780,8 @@ const hi = {
     },
     section_personal: 'प्राथमिकताएं',
     section_money: 'पैसा',
+    section_trips: 'यात्राएँ और साझा खर्च',
+    section_claims: 'रसीदें और दावे',
     section_data: 'डेटा',
     section_support: 'मदद और परिचय',
     profile_member_since: '{{date}} से ट्रैकिंग',
@@ -1935,7 +1939,6 @@ const hi = {
     hourly_month_exists_title: '{{month}} पहले से मौजूद है',
     hourly_month_exists_message: 'इसकी आय दर को इससे बदलें?',
     hourly_replace: 'बदलें',
-    account_settings: 'व्यक्तिगतकरण',
     haptics: 'हैप्टिक्स',
     haptics_subtitle: 'ऐप में टच फीडबैक चालू या बंद करें।',
     data_management: 'डेटा प्रबंधन',
@@ -2023,7 +2026,6 @@ const hi = {
     export_excel_title: 'Excel में एक्सपोर्ट करें',
     export_excel_description:
       'अपने लेन-देन, खाते और श्रेणियाँ .xlsx स्प्रेडशीट के रूप में सेव करें, जिसे आप Excel, Numbers या Google Sheets में खोल सकते हैं।',
-    exporting_excel: 'स्प्रेडशीट बन रही है...',
     export_excel_error_title: 'Excel एक्सपोर्ट विफल',
     export_excel_error_message: 'स्प्रेडशीट नहीं बन सकी। कृपया फिर से कोशिश करें।',
     excel: {
@@ -2063,7 +2065,6 @@ const hi = {
     },
     title: 'डेटा प्रबंधन',
     export_title: 'डेटाबेस एक्सपोर्ट करें',
-    exporting: 'एक्सपोर्ट हो रहा है...',
     export_error_title: 'एक्सपोर्ट विफल',
     export_error_message: 'डेटाबेस एक्सपोर्ट नहीं हो सका। कृपया पुनः प्रयास करें।',
     import_title: 'Money2Time बैकअप आयात करें',
@@ -3075,7 +3076,6 @@ const hi = {
       'अनुस्मारक पाने के लिए, अपने डिवाइस सेटिंग्स खोलें और Money2Time के लिए नोटिफिकेशन अनुमति दें।',
     open_settings: 'सेटिंग्स खोलें',
     daily_checkin: {
-      title: 'दैनिक चेक-इन',
       label: 'दैनिक अनुस्मारक',
       description: 'हर दिन अपना खर्च दर्ज करने की याद पाएँ।',
       time: 'अनुस्मारक समय',
@@ -3116,12 +3116,10 @@ const hi = {
       },
     },
     weekly_review: {
-      title: 'साप्ताहिक समीक्षा',
       label: 'साप्ताहिक समीक्षा',
       description: 'अभी-अभी खत्म हुए सप्ताह का सारांश, उसी दिन जिस दिन वह खत्म होता है।',
     },
     monthly_review: {
-      title: 'मासिक समीक्षा',
       label: 'मासिक समीक्षा',
       description: 'अभी-अभी खत्म हुए महीने का सारांश, उसी दिन जिस दिन वह खत्म होता है।',
     },
@@ -3241,11 +3239,11 @@ const hi = {
   },
   auto_backup: {
     title: 'ऑटो-बैकअप',
+    refresh: 'बैकअप रीफ़्रेश करें',
     subtitle: 'अपने डेटा के 10 तक बैकअप रखें, ऐप डिलीट होने पर भी सुरक्षित।',
     entry_title: 'स्वचालित बैकअप',
     entry_enabled: 'चालू · स्वचालित बैकअप हो रहा है',
     entry_disabled: 'बंद · सेट अप करने के लिए टैप करें',
-    toggle_label: 'स्वचालित बैकअप',
     destination_label: 'कहां सेव करें',
     target: {
       local: 'इस डिवाइस पर',

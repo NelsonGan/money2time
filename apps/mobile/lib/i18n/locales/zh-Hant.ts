@@ -213,7 +213,7 @@ const zhHant = {
       },
       transactionTime: {
         title: '交易顯示時間',
-        body: '在「設定 › 顯示」中開啟「在交易中顯示時間」，就能看到每筆紀錄發生的時間。今天的新紀錄會帶上你儲存時的時間，也可以在日期面板中設定或更改。拖動某一列調整當天順序時，它的時間保持不變。',
+        body: '在「設定 › 顯示」中開啟「顯示時間」，就能看到每筆紀錄發生的時間。今天的新紀錄會帶上你儲存時的時間，也可以在日期面板中設定或更改。拖動某一列調整當天順序時，它的時間保持不變。',
       },
       receiptZoom: {
         title: '放大查看收據',
@@ -258,7 +258,7 @@ const zhHant = {
       title: '為交易標記消費地點',
       locations: {
         title: '為交易標記消費地點',
-        body: '在「設定 > 個人化」中開啟位置，即可為支出與收入記錄消費地點。新增支出時可自動標記目前位置，也可搜尋或選擇最近地點。在日曆中開啟消費地圖，一眼看清錢都花在哪裡。',
+        body: '在「設定 > 顯示」中開啟位置，即可為支出與收入記錄消費地點。新增支出時可自動標記目前位置，也可搜尋或選擇最近地點。在日曆中開啟消費地圖，一眼看清錢都花在哪裡。',
       },
     },
     split_bills_album_icons: {
@@ -755,8 +755,6 @@ const zhHant = {
       start_failed: '沒能開始，請再試一次。',
       stop_failed: '沒能停止，請再試一次。',
       schedule_section: '定時',
-      schedule_tooltip:
-        '在 iOS 17.2 及更高版本上，即使 App 已關閉，Money2Time 也會在這個時間替你開始計時。更早的版本會改為傳送一則通知，點按即可開始計時。',
       schedule_title: '自動開始',
       schedule_body: '點一下提醒即可開始計時。',
       schedule_body_auto: '這些日子會自動開始計時。',
@@ -1504,8 +1502,6 @@ const zhHant = {
     },
   },
   settings: {
-    visibility_show: '顯示',
-    visibility_hide: '隱藏',
     bottom_bar: {
       title: '底部列',
       home: '首頁',
@@ -1604,7 +1600,7 @@ const zhHant = {
       default_account: '預設帳戶',
       default_category: '預設分類',
       default_none: '未設定',
-      payment_alerts_title: '通知',
+      payment_alerts_title: '記錄通知',
       payment_alerts_open: '從通知記帳',
       payment_alerts_status_off: '尚未設定',
       payment_alerts_status_apps_one: '已為 %{count} 個 App 開啟',
@@ -1634,6 +1630,14 @@ const zhHant = {
     },
     title: '設定',
     display: '顯示',
+    display_currency: '顯示貨幣',
+    display_currency_help: '帳戶和投資總額所用的貨幣。你的主貨幣和記錄不會改變。',
+    display_section_appearance: '外觀',
+    display_section_region: '語言與地區',
+    display_section_home: '首頁',
+    display_section_transactions: '交易',
+    display_section_general: '一般',
+    search_placeholder: '搜尋設定',
     theme: '主題',
     theme_system: '跟隨系統',
     theme_light: '淺色',
@@ -1652,14 +1656,13 @@ const zhHant = {
     icon_style_flat: '扁平',
     icon_style_clay_description: '柔和的 3D 插畫',
     icon_style_flat_description: '簡潔的線條圖示',
-    icon_style_help: '黏土在分頁列、設定和按鈕中使用柔和的立體插畫。扁平會切換回簡潔的線條圖示。',
     home_summary_left: '首頁左側卡片',
     home_summary_right: '首頁右側卡片',
-    show_transaction_account: '在交易中顯示帳戶',
+    show_transaction_account: '顯示帳戶',
     show_transaction_account_help: '顯示每筆交易的付款或入帳帳戶。轉帳一律顯示轉出和轉入的帳戶。',
-    show_transaction_person: '在交易中顯示名字',
+    show_transaction_person: '顯示名字',
     show_transaction_person_help: '在共享帳本中，顯示每筆交易屬於誰。圖示上的頭像一律顯示。',
-    show_transaction_time: '在交易中顯示時間',
+    show_transaction_time: '顯示時間',
     show_transaction_time_help: '顯示每筆交易發生的時間。只儲存日期的記錄不會顯示時間。',
     first_day_of_week: '每週首日',
     first_day_sunday: '星期日',
@@ -1669,7 +1672,6 @@ const zhHant = {
     first_day_of_month_help: '設定每個月的起始日期，會套用到洞察、預算、薪資和日曆。預設值為 1。',
     month_cycle: {
       title: '月份週期',
-      default_title: '預設',
       from: '從',
       until: '至',
       default_row: '每月開始日',
@@ -1714,6 +1716,8 @@ const zhHant = {
     },
     section_personal: '偏好',
     section_money: '資金',
+    section_trips: '旅行與共享',
+    section_claims: '收據與報銷',
     section_data: '資料',
     section_support: '說明與關於',
     profile_member_since: '自 {{date}} 起記錄',
@@ -1869,7 +1873,6 @@ const zhHant = {
     hourly_month_exists_title: '{{month}} 已存在',
     hourly_month_exists_message: '要用這筆時薪取代嗎？',
     hourly_replace: '取代',
-    account_settings: '個人化',
     haptics: '觸感回饋',
     haptics_subtitle: '開啟或關閉整個 App 中的觸感回饋。',
     data_management: '資料管理',
@@ -1953,7 +1956,6 @@ const zhHant = {
     export_excel_title: '匯出為 Excel',
     export_excel_description:
       '將你的交易、帳戶和分類儲存為 .xlsx 表格，可在 Excel、Numbers 或 Google 表格中開啟。',
-    exporting_excel: '正在產生表格...',
     export_excel_error_title: 'Excel 匯出失敗',
     export_excel_error_message: '無法產生表格，請重試。',
     excel: {
@@ -1993,7 +1995,6 @@ const zhHant = {
     },
     title: '資料管理',
     export_title: '匯出資料庫',
-    exporting: '正在匯出...',
     export_error_title: '匯出失敗',
     export_error_message: '無法匯出資料庫，請重試。',
     import_title: '匯入 Money2Time 備份',
@@ -2952,7 +2953,6 @@ const zhHant = {
     permission_denied_message: '請開啟裝置設定，允許 Money2Time 傳送通知，以便接收提醒。',
     open_settings: '前往設定',
     daily_checkin: {
-      title: '每日打卡',
       label: '每日提醒',
       description: '每天提醒你記錄當天的支出。',
       time: '提醒時間',
@@ -2993,12 +2993,10 @@ const zhHant = {
       },
     },
     weekly_review: {
-      title: '每週回顧',
       label: '每週回顧',
       description: '剛剛結束的這一週的回顧，在這一週收尾當天送達。',
     },
     monthly_review: {
-      title: '每月回顧',
       label: '每月回顧',
       description: '剛剛結束的這個月的回顧，在這個月收尾當天送達。',
     },
@@ -3136,11 +3134,11 @@ const zhHant = {
   },
   auto_backup: {
     title: '自動備份',
+    refresh: '重新整理備份',
     subtitle: '保留最多 10 個備份，即使 App 被刪除也能還原資料。',
     entry_title: '自動備份',
     entry_enabled: '已開啟 · 自動備份',
     entry_disabled: '已關閉 · 點按設定',
-    toggle_label: '自動備份',
     destination_label: '儲存到',
     target: {
       local: '本裝置',

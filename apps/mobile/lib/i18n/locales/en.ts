@@ -217,7 +217,7 @@ const en = {
       },
       transactionTime: {
         title: 'Times on transactions',
-        body: 'Turn on Show time on transactions in Settings › Display to see when each entry happened. New entries today get the time you save them, and the date sheet sets or changes it. Dragging a row to reorder the day keeps its time.',
+        body: 'Turn on Show time in Settings › Display to see when each entry happened. New entries today get the time you save them, and the date sheet sets or changes it. Dragging a row to reorder the day keeps its time.',
       },
       receiptZoom: {
         title: 'Zoom in on receipts',
@@ -262,7 +262,7 @@ const en = {
       title: 'Tag transactions with places',
       locations: {
         title: 'Tag transactions with places',
-        body: 'Turn on Locations in Settings > Personalize to tag expenses and income with where they happened. New expenses can auto-tag your current spot, or pick any place from search or recent spots. Open the Spending map from Calendar to see where your money goes.',
+        body: 'Turn on Locations in Settings > Display to tag expenses and income with where they happened. New expenses can auto-tag your current spot, or pick any place from search or recent spots. Open the Spending map from Calendar to see where your money goes.',
       },
     },
     split_bills_album_icons: {
@@ -367,7 +367,7 @@ const en = {
       },
       accountLabels: {
         title: 'See the account on each transaction',
-        body: 'Account names now appear in your transaction list, so you can see where money came from or went. Prefer a simpler view? Turn off Show account on transactions in Settings > Display.',
+        body: 'Account names now appear in your transaction list, so you can see where money came from or went. Prefer a simpler view? Turn off Show account in Settings > Display.',
       },
       amountSearch: {
         title: 'Search transactions by amount',
@@ -763,8 +763,6 @@ const en = {
       start_failed: 'That did not start. Give it another go.',
       stop_failed: 'That did not stop. Give it another go.',
       schedule_section: 'Schedule',
-      schedule_tooltip:
-        'On iOS 17.2 and later Money2Time starts the clock for you at this time, even with the app closed. On older versions it sends a notification instead, and tapping it starts the clock.',
       schedule_title: 'Start automatically',
       schedule_body: 'A tap on the reminder starts the clock.',
       schedule_body_auto: 'The clock starts by itself on these days.',
@@ -1530,8 +1528,6 @@ const en = {
     },
   },
   settings: {
-    visibility_show: 'Show',
-    visibility_hide: 'Hide',
     bottom_bar: {
       title: 'Bottom bar',
       home: 'Home',
@@ -1570,7 +1566,7 @@ const en = {
       opens_label: 'Opens',
       subcategories_label: 'Show subcategories',
       subcategories_hint: 'Off, the Category picker lists top-level categories only.',
-      auto_categorize_label: 'Auto-categorize by merchant',
+      auto_categorize_label: 'Auto-categorize',
       auto_categorize_hint: 'Picks a category from the merchant name, so you are not asked on pay.',
       auto_categorize_mapping_link: 'Edit keyword mapping',
       save_screenshot_label: 'Save screenshot as receipt',
@@ -1642,7 +1638,7 @@ const en = {
       default_account: 'Default account',
       default_category: 'Default category',
       default_none: 'Not set',
-      payment_alerts_title: 'Notifications',
+      payment_alerts_title: 'Log Notifications',
       payment_alerts_open: 'Log from notifications',
       payment_alerts_status_off: 'Not set up',
       payment_alerts_status_apps_one: 'On for %{count} app',
@@ -1677,6 +1673,15 @@ const en = {
     },
     title: 'Settings',
     display: 'Display',
+    display_currency: 'Display currency',
+    display_currency_help:
+      'The currency of the totals on Accounts and Investments. Your main currency and entries stay the same.',
+    display_section_appearance: 'Appearance',
+    display_section_region: 'Language & region',
+    display_section_home: 'Home',
+    display_section_transactions: 'Transactions',
+    display_section_general: 'General',
+    search_placeholder: 'Search settings',
     theme: 'Theme',
     theme_system: 'System',
     theme_light: 'Light',
@@ -1695,17 +1700,15 @@ const en = {
     icon_style_flat: 'Flat',
     icon_style_clay_description: 'Soft 3D illustrations',
     icon_style_flat_description: 'Simple line icons',
-    icon_style_help:
-      'Clay uses the soft 3D illustrations across tabs, settings, and buttons. Flat switches them back to the simple line icons.',
     home_summary_left: 'Left home card',
     home_summary_right: 'Right home card',
-    show_transaction_account: 'Show account on transactions',
+    show_transaction_account: 'Show account',
     show_transaction_account_help:
       'Shows the account each transaction was paid from or into. Transfers always show the accounts they moved between.',
-    show_transaction_person: 'Show name on transactions',
+    show_transaction_person: 'Show name',
     show_transaction_person_help:
       'In a shared ledger, shows the name of the person each transaction belongs to. The photo on the icon always shows.',
-    show_transaction_time: 'Show time on transactions',
+    show_transaction_time: 'Show time',
     show_transaction_time_help:
       'Shows the time each transaction happened. Entries saved with only a day show no time.',
     first_day_of_week: 'First day of week',
@@ -1717,7 +1720,6 @@ const en = {
       'Sets which day each month starts on, across insights, budgets, wages, and the calendar. Default is 1.',
     month_cycle: {
       title: 'Month cycle',
-      default_title: 'Default',
       from: 'From',
       until: 'Until',
       default_row: 'Every month starts on day',
@@ -1763,6 +1765,8 @@ const en = {
     },
     section_personal: 'Preferences',
     section_money: 'Money',
+    section_trips: 'Trips & sharing',
+    section_claims: 'Receipts & claims',
     section_data: 'Data',
     section_support: 'Help & About',
     profile_member_since: 'Tracking since {{date}}',
@@ -1920,7 +1924,6 @@ const en = {
     hourly_month_exists_title: '{{month}} already exists',
     hourly_month_exists_message: 'Replace its income rate with this one?',
     hourly_replace: 'Replace',
-    account_settings: 'Personalize',
     haptics: 'Haptics',
     haptics_subtitle: 'Turn touch feedback on or off across the app.',
     data_management: 'Data Management',
@@ -2004,7 +2007,6 @@ const en = {
     section_import: 'Import',
     section_others: 'Others',
     export_title: 'Export Database',
-    exporting: 'Exporting...',
     export_error_title: 'Export Failed',
     export_error_message: 'Could not export the database. Please try again.',
     import_title: 'Import Money2Time Backup',
@@ -2031,7 +2033,6 @@ const en = {
     export_excel_title: 'Export to Excel',
     export_excel_description:
       'Save your transactions, accounts, and categories as an .xlsx spreadsheet you can open in Excel, Numbers, or Google Sheets.',
-    exporting_excel: 'Building spreadsheet...',
     export_excel_error_title: 'Excel Export Failed',
     export_excel_error_message: 'Could not build the spreadsheet. Please try again.',
     reset_data_description:
@@ -3057,7 +3058,6 @@ const en = {
       'To receive reminders, open your device settings and allow notifications for Money2Time.',
     open_settings: 'Open Settings',
     daily_checkin: {
-      title: 'Daily Check-in',
       label: 'Daily reminder',
       description: 'Get a nudge to log your spending each day.',
       time: 'Reminder time',
@@ -3098,12 +3098,10 @@ const en = {
       },
     },
     weekly_review: {
-      title: 'Weekly Review',
       label: 'Weekly review',
       description: 'A recap of the week that just closed, on the day it closes.',
     },
     monthly_review: {
-      title: 'Monthly Review',
       label: 'Monthly review',
       description: 'A recap of the month that just closed, on the day it closes.',
     },
@@ -3245,11 +3243,11 @@ const en = {
   },
   auto_backup: {
     title: 'Auto-backup',
+    refresh: 'Refresh backups',
     subtitle: 'Keep up to 10 backups of your data, safe even if the app is deleted.',
     entry_title: 'Automatic backups',
     entry_enabled: 'On · Backed up automatically',
     entry_disabled: 'Off · Tap to set up',
-    toggle_label: 'Automatic backups',
     destination_label: 'Where to save',
     target: {
       local: 'On this device',

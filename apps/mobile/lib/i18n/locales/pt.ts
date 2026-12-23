@@ -240,7 +240,7 @@ const pt = {
       },
       transactionTime: {
         title: 'Hora nas transações',
-        body: 'Ative Mostrar hora nas transações em Configurações › Exibição para ver quando cada lançamento aconteceu. Os novos lançamentos de hoje recebem a hora em que você os salva, e a folha de data define ou muda essa hora. Arrastar uma linha para reordenar o dia mantém a hora dela.',
+        body: 'Ative Mostrar hora em Configurações › Exibição para ver quando cada lançamento aconteceu. Os novos lançamentos de hoje recebem a hora em que você os salva, e a folha de data define ou muda essa hora. Arrastar uma linha para reordenar o dia mantém a hora dela.',
       },
       receiptZoom: {
         title: 'Amplie os recibos',
@@ -285,7 +285,7 @@ const pt = {
       title: 'Adicione locais às transações',
       locations: {
         title: 'Adicione locais às transações',
-        body: 'Ative Locais em Configurações > Personalização para marcar onde aconteceram suas despesas e receitas. Novas despesas podem marcar automaticamente sua localização atual, ou escolha um local na busca ou entre os recentes. Abra o Mapa de gastos no Calendário para ver para onde vai o seu dinheiro.',
+        body: 'Ative Locais em Configurações > Exibição para marcar onde aconteceram suas despesas e receitas. Novas despesas podem marcar automaticamente sua localização atual, ou escolha um local na busca ou entre os recentes. Abra o Mapa de gastos no Calendário para ver para onde vai o seu dinheiro.',
       },
     },
     split_bills_album_icons: {
@@ -782,8 +782,6 @@ const pt = {
       start_failed: 'Não começou. Tente de novo.',
       stop_failed: 'Não parou. Tente de novo.',
       schedule_section: 'Programação',
-      schedule_tooltip:
-        'No iOS 17.2 ou posterior, o Money2Time inicia o relógio para você nesse horário, mesmo com o app fechado. Em versões anteriores, ele envia uma notificação e tocar nela inicia o relógio.',
       schedule_title: 'Iniciar automaticamente',
       schedule_body: 'Um toque no lembrete inicia o relógio.',
       schedule_body_auto: 'O relógio começa sozinho nesses dias.',
@@ -1556,8 +1554,6 @@ const pt = {
     },
   },
   settings: {
-    visibility_show: 'Mostrar',
-    visibility_hide: 'Ocultar',
     bottom_bar: {
       title: 'Barra inferior',
       home: 'Início',
@@ -1671,7 +1667,7 @@ const pt = {
       default_account: 'Conta padrão',
       default_category: 'Categoria padrão',
       default_none: 'Não definido',
-      payment_alerts_title: 'Notificações',
+      payment_alerts_title: 'Registrar notificações',
       payment_alerts_open: 'Registrar das notificações',
       payment_alerts_status_off: 'Não configurado',
       payment_alerts_status_apps_one: 'Ativado para %{count} app',
@@ -1710,6 +1706,15 @@ const pt = {
     },
     title: 'Configurações',
     display: 'Exibição',
+    display_currency: 'Moeda de exibição',
+    display_currency_help:
+      'A moeda dos totais em Contas e Investimentos. Sua moeda principal e seus lançamentos não mudam.',
+    display_section_appearance: 'Aparência',
+    display_section_region: 'Idioma e região',
+    display_section_home: 'Início',
+    display_section_transactions: 'Transações',
+    display_section_general: 'Geral',
+    search_placeholder: 'Buscar nas configurações',
     theme: 'Tema',
     theme_system: 'Sistema',
     theme_light: 'Claro',
@@ -1730,17 +1735,15 @@ const pt = {
     icon_style_flat_description: 'Ícones de linha simples',
     home_summary_left: 'Cartão esquerdo da tela inicial',
     home_summary_right: 'Cartão direito da tela inicial',
-    show_transaction_account: 'Mostrar conta nas transações',
+    show_transaction_account: 'Mostrar conta',
     show_transaction_account_help:
       'Mostra a conta de origem ou destino de cada transação. Transferências sempre mostram as contas envolvidas.',
-    show_transaction_person: 'Mostrar nome nas transações',
+    show_transaction_person: 'Mostrar nome',
     show_transaction_person_help:
       'Em um livro compartilhado, mostra o nome da pessoa a quem cada transação pertence. A foto no ícone sempre aparece.',
-    show_transaction_time: 'Mostrar hora nas transações',
+    show_transaction_time: 'Mostrar hora',
     show_transaction_time_help:
       'Mostra a hora em que cada transação aconteceu. Registros salvos só com o dia não mostram hora.',
-    icon_style_help:
-      'Argila usa as ilustrações 3D suaves em abas, configurações e botões. Plano volta aos ícones de linha simples.',
     first_day_of_week: 'Primeiro dia da semana',
     first_day_sunday: 'Domingo',
     first_day_monday: 'Segunda-feira',
@@ -1750,7 +1753,6 @@ const pt = {
       'Define em que dia cada mês começa, em análises, orçamentos, salários e no calendário. O padrão é 1.',
     month_cycle: {
       title: 'Ciclo do mês',
-      default_title: 'Padrão',
       from: 'De',
       until: 'Até',
       default_row: 'Todo mês começa no dia',
@@ -1796,6 +1798,8 @@ const pt = {
     },
     section_personal: 'Preferências',
     section_money: 'Dinheiro',
+    section_trips: 'Viagens e divisão',
+    section_claims: 'Recibos e reembolsos',
     section_data: 'Dados',
     section_support: 'Ajuda e sobre',
     profile_member_since: 'Registrando desde {{date}}',
@@ -1955,7 +1959,6 @@ const pt = {
     hourly_month_exists_title: '{{month}} já existe',
     hourly_month_exists_message: 'Substituir a taxa de rendimento por esta?',
     hourly_replace: 'Substituir',
-    account_settings: 'Personalização',
     haptics: 'Vibração',
     haptics_subtitle: 'Ativar ou desativar o feedback tátil em todo o app.',
     data_management: 'Gerenciamento de dados',
@@ -2043,7 +2046,6 @@ const pt = {
     export_excel_title: 'Exportar para Excel',
     export_excel_description:
       'Salve suas transações, contas e categorias como uma planilha .xlsx que você pode abrir no Excel, Numbers ou Google Sheets.',
-    exporting_excel: 'Criando planilha...',
     export_excel_error_title: 'Falha ao exportar para Excel',
     export_excel_error_message: 'Não foi possível criar a planilha. Tente novamente.',
     excel: {
@@ -2083,7 +2085,6 @@ const pt = {
     },
     title: 'Gerenciamento de dados',
     export_title: 'Exportar banco de dados',
-    exporting: 'Exportando...',
     export_error_title: 'Exportação falhou',
     export_error_message: 'Não foi possível exportar o banco de dados. Tente novamente.',
     import_title: 'Importar backup Money2Time',
@@ -3102,7 +3103,6 @@ const pt = {
       'Para receber lembretes, abra as configurações do dispositivo e permita notificações para Money2Time.',
     open_settings: 'Abrir configurações',
     daily_checkin: {
-      title: 'Check-in diário',
       label: 'Lembrete diário',
       description: 'Receba um lembrete para registrar seus gastos todos os dias.',
       time: 'Horário do lembrete',
@@ -3144,12 +3144,10 @@ const pt = {
       },
     },
     weekly_review: {
-      title: 'Revisão semanal',
       label: 'Revisão semanal',
       description: 'Um resumo da semana que acabou de fechar, no dia em que ela fecha.',
     },
     monthly_review: {
-      title: 'Revisão mensal',
       label: 'Revisão mensal',
       description: 'Um resumo do mês que acabou de fechar, no dia em que ele fecha.',
     },
@@ -3272,11 +3270,11 @@ const pt = {
   },
   auto_backup: {
     title: 'Backup automático',
+    refresh: 'Atualizar backups',
     subtitle: 'Mantenha até 10 backups dos seus dados, seguros mesmo se o app for excluído.',
     entry_title: 'Backups automáticos',
     entry_enabled: 'Ligado · Backup automático ativo',
     entry_disabled: 'Desligado · Toque para configurar',
-    toggle_label: 'Backups automáticos',
     destination_label: 'Onde salvar',
     target: {
       local: 'Neste dispositivo',

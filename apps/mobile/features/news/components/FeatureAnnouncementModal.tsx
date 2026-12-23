@@ -193,7 +193,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenInstalments?: () => void;
   /** Open Who owes you (Settle Up). */
   onOpenSettleUp?: () => void;
-  /** Open Settings > Personalize, where Locations lives. */
+  /** Open Settings > Display, where Locations lives. */
   onOpenLocations?: () => void;
   /** Open Settings > Tax relief. */
   onOpenTaxRelief?: () => void;
@@ -201,7 +201,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenReimbursements?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
-  /** Open Settings > Display, where Show time on transactions lives. */
+  /** Open Settings > Display, where Show time lives. */
   onOpenDisplaySettings?: () => void;
   /** Open Settings > MCP, where an assistant is connected. */
   onOpenMcp?: () => void;
