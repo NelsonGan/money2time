@@ -6,7 +6,13 @@ import { Footer, Header } from "@/components/site-chrome";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { pageAlternates, pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
+import {
+  NO_CARD,
+  pageAlternates,
+  pageOpenGraph,
+  pageTwitter,
+  SITE_METADATA_BASE,
+} from "@/lib/seo";
 import { TUTORIALS } from "@/lib/tutorials";
 
 /*
@@ -23,7 +29,7 @@ const DESCRIPTION =
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/assistants">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) return {};
+  if (!isLocale(locale)) return NO_CARD;
   return {
     alternates: pageAlternates("/assistants", locale),
     description: DESCRIPTION,

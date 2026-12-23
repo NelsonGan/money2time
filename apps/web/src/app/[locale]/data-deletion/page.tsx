@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import {
+  NO_CARD,
   pageAlternates,
   pageOpenGraph,
   pageTwitter,
@@ -37,7 +38,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/data-deletion">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({
