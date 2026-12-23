@@ -40,6 +40,7 @@ const HOME_IN_REGION: Record<string, Record<string, PlaceId>> = {
     AU: 'sydney',
     CA: 'banff',
     GB: 'london',
+    MY: 'kuala-lumpur',
     NZ: 'queenstown',
     SG: 'singapore',
     ZA: 'cape-town',
