@@ -603,7 +603,7 @@ export function SettingsScreen({
         automaticallyAdjustKeyboardInsets
       >
         {showsResults ? (
-          <View style={styles.contentBody}>
+          <View className="pt-2" style={styles.contentBody}>
             <SettingsSearchResults
               results={results}
               query={search}

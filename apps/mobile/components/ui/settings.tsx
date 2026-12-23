@@ -591,7 +591,10 @@ export function SettingsGridTile({
       ) : null}
       <Text
         variant="caption"
-        numberOfLines={2}
+        // One long word would break in the middle, so it shrinks to fit instead.
+        numberOfLines={/\s/.test(label) ? 2 : 1}
+        adjustsFontSizeToFit={!/\s/.test(label)}
+        minimumFontScale={0.75}
         className={cn(
           'mt-2 text-center leading-[15px]',
           danger ? 'text-destructive' : 'text-foreground',

@@ -203,6 +203,8 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
     fallbackLabel: string,
     onPress: () => void,
     badge?: string,
+    /** A fallback too long for the end of the row goes under the title. */
+    fallbackBelow = false,
   ) => {
     const parent = mapped?.parentId ? (categoryById.get(mapped.parentId) ?? null) : null;
     const categoryLabel = mapped
@@ -221,7 +223,8 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
           />
         }
         label={title}
-        value={categoryLabel}
+        value={!mapped && fallbackBelow ? undefined : categoryLabel}
+        detail={!mapped && fallbackBelow ? fallbackLabel : undefined}
         onPress={onPress}
       >
         {badge ? (
@@ -373,7 +376,10 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
           <SettingsRow
             icon={Coins}
             label={I18n.t('settings.quick_entry.default_currency_label')}
-            value={pinnedCurrency ?? I18n.t('settings.quick_entry.default_currency_auto')}
+            value={pinnedCurrency ?? undefined}
+            detail={
+              pinnedCurrency ? undefined : I18n.t('settings.quick_entry.default_currency_auto')
+            }
             onPress={() => setCurrencyPickerVisible(true)}
           />
         ) : null}
@@ -407,6 +413,8 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
               isIncome ? defaultIncomeCategory : defaultExpenseCategory,
               I18n.t('settings.quick_entry.no_default'),
               () => setActiveDefault(section),
+              undefined,
+              true,
             )}
             {BUCKET_KEYS.filter((key) => isIncomeBucket(key) === isIncome).map((bucketKey) => {
               const resolvedId = bucketResolution.get(bucketKey) ?? null;
