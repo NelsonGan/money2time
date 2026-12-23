@@ -1830,9 +1830,10 @@ export class SyncEngine {
         if (tableExists(item.table) && this.removableHere(item.table, item.id)) {
           // A typed rate returned to automatic elsewhere: keep the number until
           // this phone's next download, as amounts without a rate count 1:1.
+          // No dates: it is no download, and is due one (`lastApiFetchFor`).
           const removeSql =
             item.table === 'exchange_rates'
-              ? `UPDATE exchange_rates SET source = 'api' WHERE id = ?`
+              ? `UPDATE exchange_rates SET source = 'api', as_of_date = '', updated_at = '' WHERE id = ?`
               : `DELETE FROM "${item.table}" WHERE id = ?`;
           applied += db.runSync(removeSql, [item.id]).changes;
         }

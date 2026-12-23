@@ -1131,7 +1131,7 @@ describe('exchange rates', () => {
     cloud.exec("DELETE FROM sync_rows WHERE row_id = 'eur'");
     remoteChanged = true;
     await engine.syncNow();
-    expect(rateRow('eur')).toMatchObject({ rate: 0.9, source: 'api' });
+    expect(rateRow('eur')).toMatchObject({ rate: 0.9, source: 'api', updated_at: '' });
     expect(outboxCount()).toBe(0);
   });
 

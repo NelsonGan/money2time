@@ -86,11 +86,17 @@ export function isRateStale(lastFetchAt: string | null, now: Date = new Date()):
   return now.getTime() - last >= RATE_STALE_HOURS * 60 * 60 * 1000;
 }
 
-/** When `base`'s feed rates were last stored; null when it has none. */
+/**
+ * When `base`'s feed rates were last stored; null when it has none, or when
+ * one still holds a typed number (returned to automatic on another phone, see
+ * the sync engine), so it is fetched at the next chance.
+ */
 function lastApiFetchFor(base: string): string | null {
   let latest: string | null = null;
   for (const rate of exchangeRatesRepository.listByBase(base)) {
-    if (rate.source === 'api' && (latest === null || rate.updatedAt > latest)) {
+    if (rate.source !== 'api') continue;
+    if (!rate.updatedAt && isAutoRateSupported(rate.quoteCurrency)) return null;
+    if (latest === null || rate.updatedAt > latest) {
       latest = rate.updatedAt;
     }
   }
@@ -168,8 +174,11 @@ let runningPromise: Promise<RateRefreshResult> | null = null;
 
 export async function runRateRefreshIfDue(opts?: {
   force?: boolean;
-  /** A currency whose manual rate the fetched one replaces. */
-  replaceManual?: string;
+  /**
+   * The currency whose manual rate the fetched one replaces. Asked once the
+   * rates are here, so a request the user gave up on replaces nothing.
+   */
+  replaceManual?: () => string | undefined;
 }): Promise<RateRefreshResult> {
   if (runningPromise) {
     const existing = await runningPromise;
@@ -211,7 +220,7 @@ export async function runRateRefreshIfDue(opts?: {
       if (!asOfDate) {
         throw new Error(`Frankfurter returned no ${PIVOT_CURRENCY} rate for ${base}`);
       }
-      exchangeRatesRepository.upsertApiRates(base, rates, opts?.replaceManual);
+      exchangeRatesRepository.upsertApiRates(base, rates, opts?.replaceManual?.());
       settingsRepository.updateSettings({ lastRateFetchAt: nowIso(), lastRateFetchError: null });
       return { ok: true, asOfDate, error: null };
     } catch (e) {
@@ -229,6 +238,8 @@ export async function runRateRefreshIfDue(opts?: {
   }
 }
 
-export function refreshRatesNow(replaceManual?: string): Promise<RateRefreshResult> {
+export function refreshRatesNow(
+  replaceManual?: () => string | undefined,
+): Promise<RateRefreshResult> {
   return runRateRefreshIfDue({ force: true, replaceManual });
 }

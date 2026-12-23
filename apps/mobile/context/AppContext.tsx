@@ -615,9 +615,12 @@ interface AppContextValue extends Omit<AppState, 'transactions'> {
   setManualExchangeRate: (quoteCurrency: string, rate: number) => void;
   /**
    * Replace a manual rate with the feed's. False when it could not be fetched:
-   * the manual rate stays then.
+   * the manual rate stays then, as it does once `stillWanted` says no.
    */
-  restoreAutomaticExchangeRate: (quoteCurrency: string) => Promise<boolean>;
+  restoreAutomaticExchangeRate: (
+    quoteCurrency: string,
+    stillWanted: () => boolean,
+  ) => Promise<boolean>;
   changeMainCurrency: (change: CurrencyChange) => void;
 
   /** Currency codes the user has added on the Multi currency page. */
@@ -8305,9 +8308,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const restoreAutomaticExchangeRate = useCallback(
-    async (quoteCurrency: string): Promise<boolean> => {
+    async (quoteCurrency: string, stillWanted: () => boolean): Promise<boolean> => {
       const base = reportingCurrencyRef.current;
-      await refreshRatesNow(quoteCurrency);
+      await refreshRatesNow(() => (stillWanted() ? quoteCurrency : undefined));
       reloadRateTable(reportingCurrencyRef.current);
       setSettings(settingsRepository.get());
       return exchangeRatesRepository.getRate(base, quoteCurrency)?.source === 'api';

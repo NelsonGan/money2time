@@ -200,10 +200,10 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   );
 
   const handleUseAutomatic = useCallback(
-    async (code: string) => {
-      const restored = await restoreAutomaticExchangeRate(code);
+    async (code: string, stillWanted: () => boolean) => {
+      const restored = await restoreAutomaticExchangeRate(code, stillWanted);
       setRateVersion((v) => v + 1);
-      void triggerHaptic(restored ? 'success' : 'warning');
+      if (stillWanted()) void triggerHaptic(restored ? 'success' : 'warning');
       return restored;
     },
     [restoreAutomaticExchangeRate],
@@ -567,7 +567,7 @@ interface RateEditModalProps {
   onClose: () => void;
   onSave: (code: string, rate: number) => void;
   /** False when the rate could not be fetched. */
-  onUseAutomatic: (code: string) => Promise<boolean>;
+  onUseAutomatic: (code: string, stillWanted: () => boolean) => Promise<boolean>;
   onRemove: (code: string) => void;
 }
 
@@ -585,27 +585,32 @@ function RateEditModal({
 }: RateEditModalProps) {
   const themeColors = useThemeColors();
   const [draft, setDraft] = useState('');
+  const [edited, setEdited] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [failed, setFailed] = useState(false);
   const shownRate = currentRate != null ? formatFxRate(currentRate) : '';
 
   useEffect(() => {
     if (code) setDraft(shownRate);
+    setEdited(false);
   }, [code, shownRate]);
 
-  // A fetch that ends after the popup closed must not touch the next one.
-  const openCode = useRef(code);
+  // Closing the popup gives up on its fetch, which must then replace no rate
+  // and leave the next popup alone, even one for the same currency.
+  const opening = useRef(0);
   useEffect(() => {
-    openCode.current = code;
     setFetching(false);
     setFailed(false);
+    return () => {
+      opening.current += 1;
+    };
   }, [code]);
 
   const handleSave = () => {
     if (!code) return;
     const parsed = parseEditableFxValue(draft);
-    // Left as it was: saving it would turn an automatic rate into a manual one.
-    if (parsed !== null && parsed !== parseEditableFxValue(shownRate)) onSave(code, parsed);
+    // Untouched: saving it would turn an automatic rate into a manual one.
+    if (edited && parsed !== null) onSave(code, parsed);
     onClose();
   };
 
@@ -613,8 +618,10 @@ function RateEditModal({
     if (!code) return;
     setFailed(false);
     setFetching(true);
-    const restored = await onUseAutomatic(code);
-    if (openCode.current !== code) return;
+    const current = opening.current;
+    const stillWanted = () => opening.current === current;
+    const restored = await onUseAutomatic(code, stillWanted);
+    if (!stillWanted()) return;
     setFetching(false);
     if (restored) onClose();
     else setFailed(true);
@@ -648,7 +655,11 @@ function RateEditModal({
             </Text>
             <TextInput
               value={draft}
-              onChangeText={setDraft}
+              editable={!fetching}
+              onChangeText={(text) => {
+                setDraft(text);
+                setEdited(true);
+              }}
               keyboardType="decimal-pad"
               accessibilityLabel={I18n.t('exchange_rates.edit_rate_title')}
               placeholder="0"
