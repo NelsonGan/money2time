@@ -9,7 +9,7 @@ import {
   findTransferCounterpart,
   NOTIFICATION_REPOST_WINDOW,
   type NotificationLogRef,
-  sameShop,
+  shopIsAccount,
   type TransferSideRef,
   transferSourceOf,
 } from '~/features/autoLog/lib/dedupe';
@@ -396,7 +396,7 @@ function loggedNotificationsNear(
       currency: saved.currency,
       accountId: saved.accountId,
       transactionId: capture.transactionId,
-      cardShop: cardShops.get(capture.id),
+      cardShop: cardShops.has(capture.id) ? (cardShops.get(capture.id) ?? saved.note) : undefined,
     });
   }
   return { twins, transferTwins, sides };
@@ -806,7 +806,7 @@ export function applyNotificationAiResults(
                   // Paid by card: a purchase, unless the shop is the account the
                   // money arrived in (an e-wallet topped up with a tap).
                   (candidate.cardShop === undefined ||
-                    sameShop(candidate.cardShop, account.name)) &&
+                    shopIsAccount(candidate.cardShop, account.name)) &&
                   (!candidate.transactionId || !!live.saveTransactionEdit),
               ),
             )

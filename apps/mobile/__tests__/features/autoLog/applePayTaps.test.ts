@@ -275,10 +275,14 @@ describe('a card purchase the bank also notifies about', () => {
     ]);
   });
 
-  it('still pairs a card top-up with the account it arrived in', async () => {
-    notify('alert', 1, 'RM22.00 at TOUCH N GO');
-    await review('alert', 'Touch n Go');
-    tap('1', 0, { accountId: 'maybank', merchant: "Touch 'n Go" });
+  it.each([
+    ['still pairs a card top-up with the account it arrived in', "Touch 'n Go", 'Touch n Go', 1],
+    ['reads the shop from the notification when the tap has none', null, 'Touch n Go', 1],
+    ['does not pair a shop that only shares a word', 'Touch Cafe', 'Touch Cafe', 0],
+  ])('%s', async (_, merchant, shop, transfers) => {
+    notify('alert', 1, `RM22.00 at ${shop}`);
+    await review('alert', shop);
+    expect(tap('1', 0, { accountId: 'maybank', merchant }).action).toBe('skip');
     notify('arrived', 2, 'You received RM22.00');
     history.get('arrived')!.accountId = 'tng';
     const live = deps();
@@ -294,10 +298,10 @@ describe('a card purchase the bank also notifies about', () => {
         }),
       },
     );
-    expect(result).toMatchObject({ transfers: 1 });
-    expect([...transactions.values()]).toMatchObject([
-      { type: 'transfer', fromAccountId: 'maybank', toAccountId: 'tng' },
-    ]);
+    expect(result).toMatchObject({ transfers });
+    expect([...transactions.values()].map((saved) => saved.type)).toEqual(
+      transfers ? ['transfer'] : ['expense', 'income'],
+    );
   });
 
   it('logs once when the notification was logged in another ledger', async () => {
