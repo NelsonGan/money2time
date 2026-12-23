@@ -1667,7 +1667,7 @@ const pt = {
       default_account: 'Conta padrão',
       default_category: 'Categoria padrão',
       default_none: 'Não definido',
-      payment_alerts_title: 'Notificações',
+      payment_alerts_title: 'Registrar notificações',
       payment_alerts_open: 'Registrar das notificações',
       payment_alerts_status_off: 'Não configurado',
       payment_alerts_status_apps_one: 'Ativado para %{count} app',

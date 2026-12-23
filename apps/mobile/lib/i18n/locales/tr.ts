@@ -1668,7 +1668,7 @@ const tr = {
       default_account: 'Varsayılan hesap',
       default_category: 'Varsayılan kategori',
       default_none: 'Ayarlanmadı',
-      payment_alerts_title: 'Bildirimler',
+      payment_alerts_title: 'Bildirimleri kaydet',
       payment_alerts_open: 'Bildirimlerden kaydet',
       payment_alerts_status_off: 'Kurulmadı',
       payment_alerts_status_apps_one: '%{count} uygulama için açık',

@@ -124,6 +124,8 @@ export function changeMainCurrency({ ledgerId, from, to, rate }: CurrencyChange)
     settingsRepository.updateSettings({
       currencyCode: to,
       currencySymbol: currencySymbolForCode(to),
+      // The totals already shown in it follow the main currency from here on.
+      ...(settingsRepository.get().totalsCurrency === to ? { totalsCurrency: null } : {}),
     });
     // A ledger deleted while this dialog was open makes the settings
     // update a no-op. Do not commit its converted history in that case.

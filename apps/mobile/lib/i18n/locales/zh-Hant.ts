@@ -1600,7 +1600,7 @@ const zhHant = {
       default_account: '預設帳戶',
       default_category: '預設分類',
       default_none: '未設定',
-      payment_alerts_title: '通知',
+      payment_alerts_title: '記錄通知',
       payment_alerts_open: '從通知記帳',
       payment_alerts_status_off: '尚未設定',
       payment_alerts_status_apps_one: '已為 %{count} 個 App 開啟',

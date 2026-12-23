@@ -1663,7 +1663,7 @@ const ru = {
       default_account: 'Счёт по умолчанию',
       default_category: 'Категория по умолчанию',
       default_none: 'Не задано',
-      payment_alerts_title: 'Уведомления',
+      payment_alerts_title: 'Учёт уведомлений',
       payment_alerts_open: 'Учёт из уведомлений',
       payment_alerts_status_off: 'Не настроено',
       payment_alerts_status_apps_one: 'Включено для %{count} приложения',

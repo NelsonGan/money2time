@@ -1666,7 +1666,7 @@ const id = {
       default_account: 'Akun bawaan',
       default_category: 'Kategori bawaan',
       default_none: 'Belum diatur',
-      payment_alerts_title: 'Notifikasi',
+      payment_alerts_title: 'Catat notifikasi',
       payment_alerts_open: 'Catat dari notifikasi',
       payment_alerts_status_off: 'Belum diatur',
       payment_alerts_status_apps_one: 'Aktif untuk %{count} aplikasi',

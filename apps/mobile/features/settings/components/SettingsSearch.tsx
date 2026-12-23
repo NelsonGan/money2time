@@ -139,9 +139,18 @@ export function SettingsSearchResults({
 /** The name with the letters typed picked out, when they are in it as typed. */
 function Matched({ text, query }: { text: string; query: string }) {
   const typed = query.trim().toLowerCase();
-  const start = text.toLowerCase().indexOf(typed);
-  if (start < 0) return text;
-  const end = start + typed.length;
+  // Lower case can be longer (İ), so where each of its letters came from is kept.
+  const from: number[] = [];
+  let lower = '';
+  for (let index = 0; index < text.length; index += 1) {
+    const letter = text[index].toLowerCase();
+    lower += letter;
+    for (let part = 0; part < letter.length; part += 1) from.push(index);
+  }
+  const found = typed ? lower.indexOf(typed) : -1;
+  if (found < 0) return text;
+  const start = from[found];
+  const end = from[found + typed.length - 1] + 1;
   return (
     <>
       {text.slice(0, start)}

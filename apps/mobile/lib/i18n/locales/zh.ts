@@ -1600,7 +1600,7 @@ const zh = {
       default_account: '默认账户',
       default_category: '默认分类',
       default_none: '未设置',
-      payment_alerts_title: '通知',
+      payment_alerts_title: '记录通知',
       payment_alerts_open: '从通知记账',
       payment_alerts_status_off: '尚未设置',
       payment_alerts_status_apps_one: '已为 %{count} 个应用开启',

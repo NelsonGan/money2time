@@ -1652,7 +1652,7 @@ const ja = {
       default_account: 'デフォルトの口座',
       default_category: 'デフォルトのカテゴリ',
       default_none: '未設定',
-      payment_alerts_title: '通知',
+      payment_alerts_title: '通知を記録',
       payment_alerts_open: '通知から記録',
       payment_alerts_status_off: '未設定',
       payment_alerts_status_apps_one: '%{count} 個のアプリでオン',

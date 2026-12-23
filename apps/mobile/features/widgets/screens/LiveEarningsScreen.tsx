@@ -9,6 +9,7 @@ import {
   FatButton,
   SETTINGS_FORM_BOTTOM_PADDING,
   SETTINGS_HORIZONTAL_PADDING,
+  SettingsGroupTitle,
   SettingsHeader,
   SettingsPageLayout,
   SettingsRowGroup,
@@ -370,13 +371,9 @@ export function LiveEarningsScreen({ onBack, onOpenHourlyValue }: LiveEarningsSc
 
         {showSchedule ? (
           <View className="mt-7 gap-3">
-            {/* Hand-rolled rather than SettingsSection: its `title` takes a
-                string, and this header needs the PRO tag beside it. The
-                label styling is copied from there so the two read alike. */}
+            {/* Not the group's own title: the PRO tag sits beside it. */}
             <View className="flex-row items-center gap-2 px-1">
-              <Text variant="label" className="text-[12px] tracking-widest text-muted-foreground">
-                {I18n.t('widgets.live.schedule_section')}
-              </Text>
+              <SettingsGroupTitle>{I18n.t('widgets.live.schedule_section')}</SettingsGroupTitle>
               {/* Shown rather than hidden: the section is the pitch, and a free
                   user tapping the switch gets the paywall. */}
               {isPro ? null : (

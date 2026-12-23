@@ -1648,7 +1648,7 @@ const vi = {
       default_account: 'Tài khoản mặc định',
       default_category: 'Danh mục mặc định',
       default_none: 'Chưa đặt',
-      payment_alerts_title: 'Thông báo',
+      payment_alerts_title: 'Ghi thông báo',
       payment_alerts_open: 'Ghi từ thông báo',
       payment_alerts_status_off: 'Chưa thiết lập',
       payment_alerts_status_apps_one: 'Bật cho %{count} ứng dụng',

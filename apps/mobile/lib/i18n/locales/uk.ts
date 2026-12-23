@@ -1663,7 +1663,7 @@ const uk = {
       default_account: 'Рахунок за замовчуванням',
       default_category: 'Категорія за замовчуванням',
       default_none: 'Не задано',
-      payment_alerts_title: 'Сповіщення',
+      payment_alerts_title: 'Облік сповіщень',
       payment_alerts_open: 'Облік зі сповіщень',
       payment_alerts_status_off: 'Не налаштовано',
       payment_alerts_status_apps_one: 'Увімкнено для %{count} застосунку',

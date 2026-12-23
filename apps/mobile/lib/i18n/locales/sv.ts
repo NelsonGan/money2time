@@ -1661,7 +1661,7 @@ const sv = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategori',
       default_none: 'Inte angivet',
-      payment_alerts_title: 'Aviseringar',
+      payment_alerts_title: 'Registrera aviseringar',
       payment_alerts_open: 'Registrera från aviseringar',
       payment_alerts_status_off: 'Inte konfigurerat',
       payment_alerts_status_apps_one: 'På för %{count} app',

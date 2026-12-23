@@ -38,6 +38,7 @@ const LEDGER_SETTING_KEYS = [
   'defaultPaybackAccountId',
   'firstDayOfMonth',
   'firstDayOverridesJson',
+  'totalsCurrency',
 ] as const;
 type LedgerSettingKey = (typeof LEDGER_SETTING_KEYS)[number];
 
@@ -134,6 +135,7 @@ class SettingsRepository {
       currencyCode: ledger.currencyCode ?? settings.currencyCode,
       currencySymbol: ledger.currencySymbol ?? ledger.currencyCode ?? settings.currencySymbol,
       defaultPaybackAccountId: prefs.defaultPaybackAccountId ?? null,
+      totalsCurrency: prefs.totalsCurrency ?? null,
       ...monthCycleForLedger(settings, prefs),
     };
   }
@@ -215,6 +217,7 @@ class SettingsRepository {
       if (own.defaultPaybackAccountId !== undefined) {
         prefs.defaultPaybackAccountId = own.defaultPaybackAccountId;
       }
+      if (own.totalsCurrency !== undefined) prefs.totalsCurrency = own.totalsCurrency;
       if (own.firstDayOfMonth !== undefined || own.firstDayOverridesJson !== undefined) {
         // Both halves together: a ledger reads its own cycle only once it has a
         // start day, so saving just its custom months must store the day too.

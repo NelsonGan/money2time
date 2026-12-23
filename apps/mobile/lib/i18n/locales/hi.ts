@@ -1651,7 +1651,7 @@ const hi = {
       default_account: 'डिफ़ॉल्ट खाता',
       default_category: 'डिफ़ॉल्ट श्रेणी',
       default_none: 'सेट नहीं है',
-      payment_alerts_title: 'सूचनाएं',
+      payment_alerts_title: 'सूचनाएं दर्ज करें',
       payment_alerts_open: 'सूचनाओं से दर्ज करें',
       payment_alerts_status_off: 'सेट अप नहीं',
       payment_alerts_status_apps_one: '%{count} ऐप के लिए चालू',

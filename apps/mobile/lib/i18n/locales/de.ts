@@ -1680,7 +1680,7 @@ const de = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategorie',
       default_none: 'Nicht festgelegt',
-      payment_alerts_title: 'Benachrichtigungen',
+      payment_alerts_title: 'Benachrichtigungen erfassen',
       payment_alerts_open: 'Aus Benachrichtigungen erfassen',
       payment_alerts_status_off: 'Nicht eingerichtet',
       payment_alerts_status_apps_one: 'An für %{count} App',

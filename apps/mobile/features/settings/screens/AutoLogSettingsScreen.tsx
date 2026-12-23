@@ -215,7 +215,6 @@ export function AutoLogSettingsScreen({
         <>
           <SettingsRowGroup
             title={LOG_CARD_PAYMENT_INTENT_NAME}
-            titleAsWritten
             info={I18n.t('settings.auto_log.log_payment_hint')}
           >
             {tutorialRow('logPayment')}
@@ -249,7 +248,7 @@ export function AutoLogSettingsScreen({
           {/* Bank and e-wallet app notifications: the payment automation for
               everything Apple Pay does not cover, so it sits next to it. */}
           <SettingsRowGroup
-            title={I18n.t('payment_alerts.ios_notifications_title')}
+            title={I18n.t('settings.auto_log.payment_alerts_title')}
             info={
               iosNotificationsReady
                 ? `${I18n.t('payment_alerts.card_intro')} ${I18n.t('payment_alerts.ios_notifications_hint')}`
@@ -265,7 +264,6 @@ export function AutoLogSettingsScreen({
               shortcut, and screenshot logging is the more discoverable habit. */}
           <SettingsRowGroup
             title={SCAN_SCREENSHOT_INTENT_NAME}
-            titleAsWritten
             info={I18n.t('settings.auto_log.log_screenshot_hint')}
           >
             {tutorialRow('logScreenshot')}
@@ -274,7 +272,6 @@ export function AutoLogSettingsScreen({
 
           <SettingsRowGroup
             title={NEW_TRANSACTION_INTENT_NAME}
-            titleAsWritten
             info={I18n.t('settings.auto_log.new_transaction_hint')}
           >
             {tutorialRow('newTransaction')}

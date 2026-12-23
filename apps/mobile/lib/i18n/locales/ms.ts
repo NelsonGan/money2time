@@ -1667,7 +1667,7 @@ const ms = {
       default_account: 'Akaun lalai',
       default_category: 'Kategori lalai',
       default_none: 'Tidak ditetapkan',
-      payment_alerts_title: 'Pemberitahuan',
+      payment_alerts_title: 'Rekod pemberitahuan',
       payment_alerts_open: 'Rekod daripada pemberitahuan',
       payment_alerts_status_off: 'Belum disediakan',
       payment_alerts_status_apps_one: 'Hidup untuk %{count} aplikasi',

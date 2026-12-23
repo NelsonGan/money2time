@@ -1666,7 +1666,7 @@ const pl = {
       default_account: 'Domyślne konto',
       default_category: 'Domyślna kategoria',
       default_none: 'Nie ustawiono',
-      payment_alerts_title: 'Powiadomienia',
+      payment_alerts_title: 'Zapisuj powiadomienia',
       payment_alerts_open: 'Zapisuj z powiadomień',
       payment_alerts_status_off: 'Nieskonfigurowane',
       payment_alerts_status_apps_one: 'Włączone dla %{count} aplikacji',

@@ -241,7 +241,7 @@ const TERMS: [string, string][] = [
   ['long press', 'Show options when adding'],
   ['default wallet', 'Default account'],
   ['auto log', 'Automation'],
-  ['auto categorise', 'Auto-categorize by merchant'],
+  ['auto categorise', 'Auto-categorize'],
   ['touch id', 'App Lock'],
   ['biometrics', 'App Lock'],
   ['dynamic island', 'Widgets'],

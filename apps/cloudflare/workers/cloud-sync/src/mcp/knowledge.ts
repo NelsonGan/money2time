@@ -433,7 +433,7 @@ export const topics: Topic[] = [
     facts: [
       'iPhone only. It uses a Shortcuts automation that runs when you tap a Wallet card.',
       'Make one automation per card, each with its own Account. The Tutorial button on the Automation page walks through every screen in Shortcuts, with a video too.',
-      'Auto-categorize by merchant (on by default) picks a category from the merchant name using your Quick Entry mapping, so you are not asked when you pay.',
+      'Auto-categorize (on by default) picks a category from the merchant name using your Quick Entry mapping, so you are not asked when you pay.',
       'Show subcategories adds subcategories to the Category list in the shortcut. It is off by default.',
       `Free plan: ${limits.FREE_MAX_AUTO_LOGS} automatic card logs in total, for life. Pro is unlimited.`,
     ],
@@ -544,7 +544,7 @@ export const topics: Topic[] = [
   {
     id: 'notifications-ios-setup',
     title: 'Set up logging from bank notifications on iPhone',
-    where: 'Settings > Preferences > Automation > Notifications',
+    where: 'Settings > Preferences > Automation > Log Notifications',
     keywords: [
       'ios notification automation',
       'log notification',

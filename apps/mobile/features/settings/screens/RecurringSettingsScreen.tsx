@@ -3,11 +3,11 @@ import React from 'react';
 import { View } from 'react-native';
 
 import {
+  SettingsGroupTitle,
   SettingsRowGroup,
   SettingsRowsPage,
   SettingsSwitchRow,
   ShownSetting,
-  Text,
 } from '~/components/ui';
 import { SETTINGS_HORIZONTAL_PADDING } from '~/components/ui/settings';
 import {
@@ -58,9 +58,7 @@ export function RecurringSettingsScreen({ onBack }: { onBack: () => void }) {
       {/* Not on a card: each design is one of its own. */}
       <ShownSetting label={I18n.t('recurring.calendar_design')} litClassName="-inset-2 rounded-2xl">
         <View className="mb-2.5 px-1">
-          <Text variant="label" tone="muted" className="text-[12px] tracking-widest">
-            {I18n.t('recurring.calendar_design')}
-          </Text>
+          <SettingsGroupTitle>{I18n.t('recurring.calendar_design')}</SettingsGroupTitle>
         </View>
         <CalendarDesignPicker
           value={design}

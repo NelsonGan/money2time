@@ -1664,7 +1664,7 @@ const it = {
       default_account: 'Conto predefinito',
       default_category: 'Categoria predefinita',
       default_none: 'Non impostato',
-      payment_alerts_title: 'Notifiche',
+      payment_alerts_title: 'Registra notifiche',
       payment_alerts_open: 'Registra dalle notifiche',
       payment_alerts_status_off: 'Non configurato',
       payment_alerts_status_apps_one: 'Attivo per %{count} app',

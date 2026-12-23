@@ -304,6 +304,7 @@ import { removeAssistantData } from '~/services/removedAssistantData';
 import { recordInsightsView } from '~/services/reviewPrompt';
 import { subscribeOpenScanReview } from '~/services/scanReviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
+import { setSettingToShow } from '~/services/settingToShow';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import { requestOpenTab, subscribeOpenTabRequest } from '~/services/tabNavigation';
 import { startTikTokAppEvents } from '~/services/tiktokAppEvents';
@@ -2636,6 +2637,7 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
       onOpenLocationSettings={() => {
         navigation.goBack();
         requestOpenTab('settings');
+        setSettingToShow(I18n.t('locations.settings_title'));
         requestOpenSettingsScreen('DisplaySettings');
       }}
     />
@@ -4021,6 +4023,7 @@ function AppContent() {
         onOpenSettleUp={() => navigationRef.navigate('SettleUp')}
         onOpenLocations={() => {
           requestOpenTab('settings');
+          setSettingToShow(I18n.t('locations.settings_title'));
           requestOpenSettingsScreen('DisplaySettings');
         }}
         onOpenTaxRelief={() => {

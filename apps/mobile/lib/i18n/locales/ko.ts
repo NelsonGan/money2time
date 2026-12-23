@@ -1638,7 +1638,7 @@ const ko = {
       default_account: '기본 계좌',
       default_category: '기본 카테고리',
       default_none: '설정 안 됨',
-      payment_alerts_title: '알림',
+      payment_alerts_title: '알림 기록',
       payment_alerts_open: '알림으로 기록',
       payment_alerts_status_off: '설정 안 됨',
       payment_alerts_status_apps_one: '앱 %{count}개에서 켜짐',

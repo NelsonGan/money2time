@@ -1639,7 +1639,7 @@ const th = {
       default_account: 'บัญชีเริ่มต้น',
       default_category: 'หมวดหมู่เริ่มต้น',
       default_none: 'ยังไม่ได้ตั้ง',
-      payment_alerts_title: 'การแจ้งเตือน',
+      payment_alerts_title: 'บันทึกการแจ้งเตือน',
       payment_alerts_open: 'บันทึกจากการแจ้งเตือน',
       payment_alerts_status_off: 'ยังไม่ได้ตั้งค่า',
       payment_alerts_status_apps_one: 'เปิดสำหรับ %{count} แอป',

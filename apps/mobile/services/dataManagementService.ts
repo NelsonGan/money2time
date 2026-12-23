@@ -454,6 +454,7 @@ function withLedgerSettings(
       ? { currency_code: currency, currency_symbol: text(ledger.currency_symbol) ?? currency }
       : {}),
     default_payback_account_id: prefs.defaultPaybackAccountId ?? null,
+    totals_currency: prefs.totalsCurrency ?? null,
     ...monthCycleColumns(row, prefs),
     insights_prefs_json: prefs.insightsPrefsJson ?? null,
     quick_entry_prefs_json: quickEntryJsonForLedger(text(row.quick_entry_prefs_json), prefs),

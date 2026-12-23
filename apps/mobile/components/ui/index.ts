@@ -51,6 +51,7 @@ export {
 export {
   SETTINGS_ROW_CLASS,
   SettingsCheckRow,
+  SettingsGroupTitle,
   SettingsRow,
   SettingsRowGroup,
   SettingsRowsPage,

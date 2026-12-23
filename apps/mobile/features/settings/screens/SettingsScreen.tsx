@@ -712,13 +712,13 @@ export function SettingsScreen({
                         onPress={handleEditName}
                         accessibilityRole="button"
                         accessibilityLabel={I18n.t('settings.profile_edit_name')}
-                        className="flex-1 flex-row items-center gap-1.5 active:opacity-70"
+                        className="min-w-0 flex-1 flex-row items-center gap-1.5 active:opacity-70"
                       >
                         {settings.profileName ? (
                           <Text
                             variant="heading"
                             numberOfLines={1}
-                            className="text-[19px] tracking-tight"
+                            className="shrink text-[19px] tracking-tight"
                           >
                             {settings.profileName}
                           </Text>
@@ -728,7 +728,7 @@ export function SettingsScreen({
                               variant="heading"
                               tone="muted"
                               numberOfLines={1}
-                              className="text-[19px] tracking-tight"
+                              className="shrink text-[19px] tracking-tight"
                             >
                               {I18n.t('settings.profile_name_add')}
                             </Text>

@@ -1676,7 +1676,7 @@ const nl = {
       default_account: 'Standaardrekening',
       default_category: 'Standaardcategorie',
       default_none: 'Niet ingesteld',
-      payment_alerts_title: 'Meldingen',
+      payment_alerts_title: 'Meldingen vastleggen',
       payment_alerts_open: 'Vastleggen uit meldingen',
       payment_alerts_status_off: 'Niet ingesteld',
       payment_alerts_status_apps_one: 'Aan voor %{count} app',

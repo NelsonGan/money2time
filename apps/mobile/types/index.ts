@@ -2114,6 +2114,8 @@ export const LEDGER_QUICK_ENTRY_KEYS = [
  */
 export interface LedgerPrefs {
   defaultPaybackAccountId?: string | null;
+  /** The currency its Accounts and Investments totals show in; null follows its main one. */
+  totalsCurrency?: string | null;
   /**
    * The ledger's month cycle (`settings.first_day_of_month` and
    * `first_day_overrides_json` for the default ledger). Absent on a ledger

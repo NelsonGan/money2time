@@ -137,3 +137,7 @@ it('offers a spreadsheet for CSV, and never leads with erasing for the word data
     expect(first(locale!, query!)).not.toBe('settings.reset_data_title');
   }
 });
+
+it('finds letters that are not a base and an accent by their plain ones', () => {
+  expect(first('vi', 'dia diem')).toBe('locations.settings_title');
+});

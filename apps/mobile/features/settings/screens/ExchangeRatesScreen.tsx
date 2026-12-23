@@ -27,6 +27,7 @@ import {
   CurrencyPickerSheet,
   SETTINGS_HORIZONTAL_PADDING,
   SETTINGS_ROW_CLASS,
+  SettingsGroupTitle,
   SettingsHeader,
   SettingsPageLayout,
   SettingsRow,
@@ -250,9 +251,9 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Text variant="label" className="text-[12px] tracking-widest text-muted-foreground">
+                <SettingsGroupTitle>
                   {I18n.t('exchange_rates.subcurrencies_title')}
-                </Text>
+                </SettingsGroupTitle>
                 <Pressable
                   onPress={handleOpenAddPicker}
                   accessibilityRole="button"

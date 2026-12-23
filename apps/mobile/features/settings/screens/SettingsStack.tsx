@@ -17,6 +17,7 @@ import { LedgerSharingScreen } from '~/features/sharedLedgers/screens/LedgerShar
 import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { WidgetsScreen } from '~/features/widgets/screens/WidgetsScreen';
+import { I18n } from '~/lib/i18n';
 import {
   type SettingsStackNavigationProp,
   SettingsStackNavigator,
@@ -29,6 +30,7 @@ import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenSettingsScreenRequest } from '~/services/settingsNavigation';
+import { setSettingToShow } from '~/services/settingToShow';
 import { requestOpenTab } from '~/services/tabNavigation';
 import type { CategoryType, TransactionWithRelations } from '~/types';
 
@@ -461,7 +463,10 @@ export function SettingsStack({
               onOpenInsights={() => requestOpenTab('insights')}
               onOpenInstalments={onOpenInstalments}
               onOpenSettleUp={onOpenSettleUp}
-              onOpenLocations={() => props.navigation.navigate('DisplaySettings')}
+              onOpenLocations={() => {
+                setSettingToShow(I18n.t('locations.settings_title'));
+                props.navigation.navigate('DisplaySettings');
+              }}
               onOpenTaxRelief={() => props.navigation.navigate('TaxRelief')}
               onOpenReimbursements={() => props.navigation.navigate('Reimbursements')}
               onOpenFriendGroups={onOpenFriendGroups}

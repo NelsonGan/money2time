@@ -21,6 +21,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
 import { takeSettingToShow } from '~/services/settingToShow';
 import { cn } from '~/utils';
+import { isSingleWord } from '~/utils/singleWord';
 
 import { InfoTooltipButton } from './info-tooltip';
 import { SelectField } from './select';
@@ -182,18 +183,24 @@ export function SettingsRowsPage({
   );
 }
 
+/** The heading of a group, for one whose content is not rows on a card. */
+export function SettingsGroupTitle({ children }: { children: string }) {
+  return (
+    <Text variant="label" tone="muted" className="shrink text-[12px] tracking-widest">
+      {children}
+    </Text>
+  );
+}
+
 /** Rows of settings on one card, with a hairline between them. */
 export function SettingsRowGroup({
   title,
-  titleAsWritten = false,
   info,
   action,
   footer,
   children,
 }: {
   title?: string;
-  /** Not in capitals: a name to be recognised elsewhere, e.g. a Shortcuts action. */
-  titleAsWritten?: boolean;
   /** Explains the group behind an info button beside its title. Without one, use a row's. */
   info?: string;
   /** Beside the title, at the other end, e.g. a refresh button. */
@@ -207,16 +214,7 @@ export function SettingsRowGroup({
       {title ? (
         <View className="mb-1.5 flex-row items-center justify-between gap-3 px-1">
           <View className="min-w-0 shrink flex-row items-center gap-1.5">
-            <Text
-              variant="label"
-              tone="muted"
-              className={cn(
-                'shrink text-[12px]',
-                titleAsWritten ? 'normal-case tracking-normal' : 'tracking-widest',
-              )}
-            >
-              {title}
-            </Text>
+            <SettingsGroupTitle>{title}</SettingsGroupTitle>
             {info ? <InfoTooltipButton title={title} infoTooltip={info} iconSize={14} /> : null}
           </View>
           {action}
@@ -280,7 +278,7 @@ export function SettingsRow({
   accessibilityValue = [value, detail].filter(Boolean).join(', '),
 }: SettingsRowProps) {
   const themeColors = useThemeColors();
-  const oneWord = label.length <= 28 && !/\s/.test(label);
+  const oneWord = isSingleWord(label);
   const content = (
     <>
       {leading ??

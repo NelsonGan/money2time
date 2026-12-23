@@ -1664,7 +1664,7 @@ const da = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategori',
       default_none: 'Ikke angivet',
-      payment_alerts_title: 'Notifikationer',
+      payment_alerts_title: 'Registrér notifikationer',
       payment_alerts_open: 'Registrér fra notifikationer',
       payment_alerts_status_off: 'Ikke sat op',
       payment_alerts_status_apps_one: 'Til for %{count} app',

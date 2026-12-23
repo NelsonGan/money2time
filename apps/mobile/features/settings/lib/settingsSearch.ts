@@ -1,4 +1,5 @@
 import type { OpenableSettingsScreen } from '~/services/settingsNavigation';
+import { UNSPACED_SCRIPT } from '~/utils/singleWord';
 
 import { settingsSearchAliases } from './settingsSearchAliases';
 
@@ -46,7 +47,7 @@ export type SettingsPageId =
   | 'version';
 
 /** What decides whether a setting's row is on its page. */
-export interface SettingConditions {
+interface SettingConditions {
   ios: boolean;
   /** More than one currency to choose from. */
   currencies: boolean;
@@ -282,6 +283,16 @@ export function settingsSearchEntries(
   ];
 }
 
+const PLAIN_LETTERS: Record<string, string> = {
+  đ: 'd',
+  ł: 'l',
+  ø: 'o',
+  ı: 'i',
+  æ: 'ae',
+  œ: 'oe',
+  ß: 'ss',
+};
+
 /** Lower case, words apart, and without the accents of Latin, Greek and Cyrillic letters. */
 const fold = (text: string) =>
   text
@@ -289,14 +300,13 @@ const fold = (text: string) =>
     // Not every mark: in Thai or Hindi they are vowels, and tell words apart.
     .replace(/[\u0300-\u036F]/g, '')
     .toLowerCase()
+    // Letters of their own, which do not come apart into a base and an accent.
+    .replace(/[đłøıæœß]/g, (letter) => PLAIN_LETTERS[letter])
     .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim();
 
-/** Thai, Chinese, Japanese and Korean, where a word can start anywhere in the text. */
-const UNSPACED = /[\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
-
 const startsAWord = (text: string, word: string) =>
-  UNSPACED.test(word) ? text.includes(word) : ` ${text}`.includes(` ${word}`);
+  UNSPACED_SCRIPT.test(word) ? text.includes(word) : ` ${text}`.includes(` ${word}`);
 
 const unspace = (text: string) => text.replaceAll(' ', '');
 
@@ -371,7 +381,7 @@ function isSlip(typed: string, word: string): boolean {
 /** `typed` with each unknown word swapped for the one it is a slip of; null when nothing changes. */
 function corrected(typed: string, vocabulary: readonly string[]): string | null {
   const words = typed.split(' ').map((word) => {
-    if (word.length < 4 || UNSPACED.test(word)) return word;
+    if (word.length < 4 || UNSPACED_SCRIPT.test(word)) return word;
     if (vocabulary.some((known) => known.startsWith(word))) return word;
     return vocabulary.find((known) => known.length > 3 && isSlip(word, known)) ?? word;
   });

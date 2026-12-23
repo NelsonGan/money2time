@@ -1680,7 +1680,7 @@ const fil = {
       default_account: 'Default na account',
       default_category: 'Default na kategorya',
       default_none: 'Hindi nakatakda',
-      payment_alerts_title: 'Mga notification',
+      payment_alerts_title: 'Itala ang mga notification',
       payment_alerts_open: 'Itala mula sa mga notification',
       payment_alerts_status_off: 'Hindi pa naka-set up',
       payment_alerts_status_apps_one: 'Naka-on para sa %{count} app',

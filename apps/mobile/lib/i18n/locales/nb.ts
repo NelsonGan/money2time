@@ -1662,7 +1662,7 @@ const nb = {
       default_account: 'Standardkonto',
       default_category: 'Standardkategori',
       default_none: 'Ikke angitt',
-      payment_alerts_title: 'Varsler',
+      payment_alerts_title: 'Registrer varsler',
       payment_alerts_open: 'Registrer fra varsler',
       payment_alerts_status_off: 'Ikke satt opp',
       payment_alerts_status_apps_one: 'På for %{count} app',

@@ -42,6 +42,7 @@ import { IconStylePreview } from '~/features/settings/components/IconStylePrevie
 import { LocationSettingsRows } from '~/features/settings/components/LocationSettingsRows';
 import { TotalsCurrencyRow } from '~/features/settings/components/TotalsCurrencyRow';
 import { useSharedLedgers } from '~/features/sharedLedgers/hooks/useSharedLedgers';
+import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getLocaleLabel, I18n, orderedLocales, setAppLocale, SUPPORTED_LOCALES } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -182,6 +183,7 @@ export function DisplaySettingsScreen({
   // only half of it, and the other half is the twelve months that can each
   // start somewhere else. The row shows the default day, which is the answer
   // to the question the label asks; the months are one tap away.
+  const { contentWidth } = useDeviceLayout();
   const monthCycleValue = String(monthCycleDefaultDay(monthCycleOf(settings)));
   const appIcon = appIconById(settings.appIcon);
 
@@ -196,7 +198,10 @@ export function DisplaySettingsScreen({
           />
         </SettingsRow>
         <SettingsRow icon={Palette} label={I18n.t('settings.theme_color')}>
-          <View className="-mr-1 flex-row">
+          <View
+            className="-mr-1 flex-row flex-wrap"
+            style={{ width: SWATCH_SIZE * (contentWidth < NARROW_WIDTH ? 4 : 8) }}
+          >
             {THEME_COLOR_OPTIONS.map((value) => {
               const selected = value === settings.themeColor;
               const swatch = getThemeColorSwatch(value, resolvedTheme);
@@ -339,10 +344,14 @@ export function DisplaySettingsScreen({
   );
 }
 
+const SWATCH_SIZE = 25;
+/** Under this the eight colors take two lines, or their label would be cut. */
+const NARROW_WIDTH = 390;
+
 const styles = StyleSheet.create({
   swatchRing: {
-    width: 25,
-    height: 25,
+    width: SWATCH_SIZE,
+    height: SWATCH_SIZE,
     borderRadius: 999,
     borderWidth: 2,
     borderColor: 'transparent',

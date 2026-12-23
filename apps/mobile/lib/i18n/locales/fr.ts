@@ -1674,7 +1674,7 @@ const fr = {
       default_account: 'Compte par défaut',
       default_category: 'Catégorie par défaut',
       default_none: 'Non défini',
-      payment_alerts_title: 'Notifications',
+      payment_alerts_title: 'Enregistrer les notifications',
       payment_alerts_open: 'Enregistrer depuis les notifications',
       payment_alerts_status_off: 'Non configuré',
       payment_alerts_status_apps_one: 'Activé pour %{count} appli',

@@ -1669,7 +1669,7 @@ const es = {
       default_account: 'Cuenta predeterminada',
       default_category: 'Categoría predeterminada',
       default_none: 'Sin definir',
-      payment_alerts_title: 'Notificaciones',
+      payment_alerts_title: 'Registrar notificaciones',
       payment_alerts_open: 'Registrar desde notificaciones',
       payment_alerts_status_off: 'Sin configurar',
       payment_alerts_status_apps_one: 'Activado para %{count} app',

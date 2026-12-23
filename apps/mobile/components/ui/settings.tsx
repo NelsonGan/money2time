@@ -15,6 +15,7 @@ import { type HapticKind, triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { darkenColor, withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
+import { isSingleWord } from '~/utils/singleWord';
 
 import { Button } from './button';
 import { InfoTooltipButton } from './info-tooltip';
@@ -592,8 +593,8 @@ export function SettingsGridTile({
       <Text
         variant="caption"
         // One long word would break in the middle, so it shrinks to fit instead.
-        numberOfLines={/\s/.test(label) ? 2 : 1}
-        adjustsFontSizeToFit={!/\s/.test(label)}
+        numberOfLines={isSingleWord(label) ? 1 : 2}
+        adjustsFontSizeToFit={isSingleWord(label)}
         minimumFontScale={0.75}
         className={cn(
           'mt-2 text-center leading-[15px]',
