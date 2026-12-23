@@ -1,4 +1,4 @@
-import { Bell, Plus, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react-native';
+import { Bell, Plus, RefreshCw, ShieldCheck, Smartphone, TriangleAlert } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState, View } from 'react-native';
 
@@ -137,6 +137,7 @@ export function PaymentAlertsSettingsScreen({
         {sources.map((source) => (
           <SettingsRow
             key={`${source.channel}:${source.sourceKey}`}
+            icon={Smartphone}
             label={source.label}
             detail={
               source.enabled
