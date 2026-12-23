@@ -18,6 +18,10 @@ const COLUMNS = 2;
 const GAP = 12;
 const TILE_PADDING = 10;
 const TILE_BORDER = 2;
+/** The page is about in place by then. */
+const SLIDE_MS = 320;
+/** Leaves room for a few frames between two designs. */
+const NEXT_PRINT_MS = 50;
 
 const NAME_KEYS: Record<RecurringCalendarDesign, string> = {
   spiral: 'recurring.design_spiral',
@@ -47,12 +51,16 @@ export function CalendarDesignPicker({
   onChange: (design: RecurringCalendarDesign) => void;
 }) {
   const colors = useThemeColors();
-  // Six whole calendars at once would hold up the page as it slides in.
-  const [printed, setPrinted] = useState(1);
+  // Six whole calendars would hold up the page as it slides in, so it arrives
+  // with their paper blank and they are printed on it one at a time.
+  const [printed, setPrinted] = useState(0);
   useEffect(() => {
     if (printed >= RECURRING_CALENDAR_DESIGNS.length) return undefined;
-    const frame = requestAnimationFrame(() => startTransition(() => setPrinted(printed + 1)));
-    return () => cancelAnimationFrame(frame);
+    const timer = setTimeout(
+      () => startTransition(() => setPrinted(printed + 1)),
+      printed === 0 ? SLIDE_MS : NEXT_PRINT_MS,
+    );
+    return () => clearTimeout(timer);
   }, [printed]);
   const tileWidth = Math.floor((width - GAP * (COLUMNS - 1)) / COLUMNS);
   return (
