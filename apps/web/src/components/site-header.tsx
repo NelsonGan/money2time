@@ -44,10 +44,15 @@ export function Header({ withSectionLinks = false }: { withSectionLinks?: boolea
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    // The wide layout has no menu and no button to close it with.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => setOpen(false);
     window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
     document.documentElement.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
       document.documentElement.style.overflow = "";
     };
   }, [open]);

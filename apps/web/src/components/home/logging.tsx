@@ -15,6 +15,8 @@ function nextMethod(current: LoggingMethod): LoggingMethod {
   return LOGGING_METHODS[(index + 1) % LOGGING_METHODS.length];
 }
 
+const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** Three ways to log without typing, as three films. One plays at a time. */
 export function Logging() {
   const t = useTranslations("home.logging");
@@ -22,6 +24,8 @@ export function Logging() {
   const [seen, setSeen] = useState(false);
   const films = useRef<HTMLUListElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  /** The visitor paused it, so only they start it again. */
+  const paused = useRef(false);
 
   // Nothing downloads or plays until the films are on screen, and the one
   // playing waits while they are off it. Where less motion is asked for, they
@@ -29,12 +33,11 @@ export function Logging() {
   useEffect(() => {
     const node = films.current;
     if (!node) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) {
           video.current?.pause();
-        } else if (!still) {
+        } else if (!prefersStill() && !paused.current) {
           setSeen(true);
           video.current?.play().catch(() => {});
         }
@@ -48,6 +51,7 @@ export function Logging() {
   /** Plays a film from its start, or pauses the one that is playing. */
   const pick = (method: LoggingMethod) => {
     const playing = video.current;
+    paused.current = method === active && playing !== null && !playing.paused;
     if (method !== active || !playing) {
       setActive(method);
       setSeen(true);
@@ -84,8 +88,10 @@ export function Logging() {
                     muted
                     playsInline
                     preload="auto"
-                    /* No loop: each clip hands over to the next method instead. */
-                    onEnded={() => setActive(nextMethod(active))}
+                    /* No loop: each clip hands over to the next, unless less motion is asked for. */
+                    onEnded={() => {
+                      if (!prefersStill()) setActive(nextMethod(active));
+                    }}
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- the clip's own first frame

@@ -253,6 +253,16 @@ body:has(> .site) {
     [data-roll="out"] i {
       animation: roll-out 0.22s ease-in calc(var(--i) * 16ms) both;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-roll] i {
+        animation: none;
+      }
+
+      [data-roll="out"] {
+        display: none;
+      }
+    }
   }
 
   /* ---------------------------------------------------------- opening ---- */
@@ -390,33 +400,48 @@ body:has(> .site) {
 
   /* ------------------------------------------------------------- cost ---- */
 
-  .cost-row {
+  /* Names and prices take what they need in each language, and the bars the rest. */
+  .cost-list {
     display: grid;
-    grid-template-columns: minmax(6.6em, 10em) 5em 1fr;
+    grid-template-columns: fit-content(8.5em) auto 1fr;
+    grid-auto-rows: minmax(42px, auto);
     align-items: center;
-    height: 42px;
+    column-gap: 10px;
     font-weight: 500;
+
+    dt {
+      padding-block: 5px;
+      line-height: 1.25;
+    }
 
     @media (min-width: 1024px) {
       grid-template-columns: 11em 6em 1fr;
-      height: 50px;
+      grid-auto-rows: minmax(50px, auto);
+      column-gap: 0;
       font-size: 19px;
     }
   }
 
+  .cost-row {
+    display: contents;
+  }
+
   .cost-bar {
+    --length: calc(var(--hours) / 14 * 100%);
+
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 100%;
+    align-self: stretch;
+    gap: 8px;
     color: var(--primary);
 
     /* Fourteen hours reach the page's edge. */
     i {
       flex: none;
-      width: calc(var(--hours) / 14 * 100%);
+      align-self: stretch;
+      width: var(--length);
       min-width: 2px;
-      height: calc(100% - 2px);
+      margin-block: 1px;
       background: currentColor;
       transition: width 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
     }
@@ -433,9 +458,12 @@ body:has(> .site) {
         grid-area: 1 / 1;
       }
 
+      /* White on the bar, and the bar's own colour where a phone's shorter bar ends first. */
       b {
-        padding-left: 14px;
-        color: #fff;
+        padding-left: 12px;
+        background: linear-gradient(90deg, #fff var(--length), currentColor var(--length));
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
     }
   }
@@ -476,8 +504,21 @@ body:has(> .site) {
     letter-spacing: calc(var(--tracking) * 0.5);
   }
 
-  .country-picker > button {
+  .country-picker {
+    width: fit-content;
     max-width: 100%;
+
+    > button {
+      max-width: 100%;
+    }
+
+    /* The list hangs from the button's left edge where there is room for it. */
+    @media (min-width: 640px) {
+      > div {
+        right: auto;
+        left: 0;
+      }
+    }
   }
 
   .compare-figure {
@@ -623,12 +664,5 @@ body:has(> .site) {
   to {
     opacity: 0;
     transform: translateY(-45%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site .roll i {
-    animation-duration: 0.01ms;
-    animation-delay: 0ms;
   }
 }

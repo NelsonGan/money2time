@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { marketFor, useMoney, type PriceKey } from "@/lib/money";
 
-/** From here up a bar is long enough to carry its own label. */
+/** From here up the label sits on the bar instead of after it. */
 const ROOMY_HOURS = 4;
 
 /**
@@ -19,6 +19,9 @@ export function Cost() {
   const { prices, takeHome: usual } = marketFor(useLocale());
   const [takeHome, setTakeHome] = useState(usual);
   const money = useMoney(takeHome);
+
+  /** A step people recognise: 20, 200, 2,000, whatever suits the currency. */
+  const step = 10 ** Math.floor(Math.log10(usual)) / 50;
 
   const things = (Object.keys(prices) as PriceKey[]).sort((a, b) => prices[a] - prices[b]);
 
@@ -40,9 +43,10 @@ export function Cost() {
           <input
             id="pay"
             type="range"
-            min={roundPay(usual * 0.3)}
-            max={roundPay(usual * 3)}
-            step={payStep(usual)}
+            // Whole steps either side of the usual pay, so the slider can always return to it.
+            min={usual - Math.floor((usual * 0.7) / step) * step}
+            max={usual + Math.round((usual * 2) / step) * step}
+            step={step}
             value={takeHome}
             aria-valuetext={money.amount(takeHome)}
             onChange={(event) => setTakeHome(Number(event.target.value))}
@@ -51,15 +55,19 @@ export function Cost() {
         </div>
       </div>
 
-      <dl className="mt-14 pl-(--gutter) lg:mt-20">
+      <dl className="cost-list mt-14 pl-(--gutter) lg:mt-20">
         {things.map((key) => {
           const hours = money.hoursFor(prices[key]);
           return (
             <div key={key} className="cost-row">
               <dt>{names(key)}</dt>
               <dd className="tabular text-foreground-soft">{money.price(key)}</dd>
-              <dd className="cost-bar" data-roomy={hours >= ROOMY_HOURS || undefined}>
-                <i style={{ "--hours": hours.toFixed(3) } as CSSProperties} />
+              <dd
+                className="cost-bar"
+                data-roomy={hours >= ROOMY_HOURS || undefined}
+                style={{ "--hours": hours.toFixed(3) } as CSSProperties}
+              >
+                <i />
                 <b>{money.priceDuration(key)}</b>
               </dd>
             </div>
@@ -68,14 +76,4 @@ export function Cost() {
       </dl>
     </section>
   );
-}
-
-/** A slider step people recognise: 20, 200, 2,000, whatever suits the currency. */
-function payStep(takeHome: number) {
-  return 10 ** Math.floor(Math.log10(takeHome)) / 50;
-}
-
-function roundPay(value: number) {
-  const step = payStep(value);
-  return Math.round(value / step) * step;
 }

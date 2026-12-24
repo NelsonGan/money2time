@@ -35,14 +35,14 @@ export function Shelf({
   const t = useTranslations("home.shelf");
   const row = useRef<HTMLUListElement>(null);
   const first = useRef(0);
-  /** Whether an arrow asked for the scroll that is running. */
-  const byArrow = useRef(false);
+  /** The item an arrow is scrolling to, until the row gets there. */
+  const goal = useRef<number | null>(null);
   const [ends, setEnds] = useState({ finish: false, start: true });
 
   const settled = useEffectEvent((index: number) => {
-    if (index !== first.current) onMove?.(index, byArrow.current ? "arrow" : "hand");
+    if (index !== first.current) onMove?.(index, goal.current === null ? "hand" : "arrow");
     first.current = index;
-    byArrow.current = false;
+    goal.current = null;
   });
 
   useEffect(() => {
@@ -78,9 +78,17 @@ export function Shelf({
   }, []);
 
   const move = (by: 1 | -1) => {
-    if (!row.current) return;
-    byArrow.current = true;
-    row.current.scrollBy({ behavior: "smooth", left: by * step(row.current) });
+    const node = row.current;
+    if (!node) return;
+    // Counted from where the last press is heading, so quick presses add up.
+    const from = goal.current ?? Math.round(node.scrollLeft / step(node));
+    const last = Math.ceil((node.scrollWidth - node.clientWidth) / step(node));
+    goal.current = Math.min(last, Math.max(0, from + by));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollTo({
+      behavior: still ? "instant" : "smooth",
+      left: goal.current * step(node),
+    });
   };
 
   const arrow = (by: 1 | -1, disabled: boolean) => (

@@ -1,3 +1,4 @@
+import { figureEms } from "@/lib/figure";
 import { settledCache } from "@/lib/isolate-cache";
 import { jpegMedia, media } from "@/lib/media";
 import { tutorialImagePath } from "@/lib/tutorials";
@@ -404,14 +405,10 @@ export function OgPhone({
 /* ------------------------------------------------------------------- type -- */
 
 /**
- * Picks a display size that keeps a headline inside `lines` rows of `width`
+ * Picks the largest size that keeps a headline inside `lines` rows of `width`
  * pixels. The 32 locales say the same thing in wildly different lengths, and
- * satori has no way to shrink text to fit, so the size is chosen up front
- * from how much text there is.
- *
- * The width of a character is estimated at a share of the font size — 0.52
- * for the Latin scripts DM Sans draws, and 1.05 for the ideographic ones,
- * which are square and set without spaces.
+ * satori has no way to shrink text to fit, so the size is chosen up front, by
+ * breaking the words into rows as satori will.
  */
 export function fitHeadline({
   lines,
@@ -426,12 +423,26 @@ export function fitHeadline({
   text: string;
   width: number;
 }) {
-  const wide = (text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) ?? [])
-    .length;
-  const cost = text.length - wide + wide * 2.02;
-  const size = (width * lines) / (cost * 0.52);
+  // Chinese, Japanese and Korean are set without spaces and can break anywhere.
+  const words = text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]+\s*/g) ?? [];
 
-  return Math.round(Math.max(min, Math.min(max, size)));
+  for (let size = max; size > min; size -= 1) {
+    let rows = 1;
+    let used = 0;
+    let fits = true;
+    for (const word of words) {
+      const needs = figureEms(word.trimEnd()) * size;
+      if (needs > width) fits = false;
+      if (used > 0 && used + needs > width) {
+        rows += 1;
+        used = 0;
+      }
+      used += figureEms(word) * size;
+    }
+    if (fits && rows <= lines) return size;
+  }
+
+  return min;
 }
 
 /** A guide's card, and the tutorials page's: its title and summary beside a screen of the app. */
