@@ -61,15 +61,16 @@ export function rateOfQuote({ unit, figure }: Quote): number {
   return unit / figure;
 }
 
-/** "100 JPY = RM2.59". */
+/** "100 JPY = RM2.59". More units than 10,000 are written short, or a row cuts off the figure. */
 export function quoteText({ unit, figure }: Quote, code: string, mainSymbol: string): string {
+  const units = unit > 10_000 ? formatCompactNumber(unit) : grouped(unit, 0);
   const decimals = figure >= 1000 ? 0 : figure >= 1 ? 2 : 4;
-  return `${grouped(unit, 0)} ${code} = ${mainSymbol}${grouped(figure, decimals)}`;
+  return `${units} ${code} = ${mainSymbol}${grouped(figure, decimals)}`;
 }
 
 function decimalsOf(value: number, hasCents: boolean): number {
   // Next to nothing still shows what it is, not 0.00.
-  if (value > 0 && value < 0.1) return Math.min(6, Math.ceil(-Math.log10(value)) + 2);
+  if (value > 0 && value < 0.1) return Math.min(MAX_DIGITS - 1, Math.ceil(-Math.log10(value)) + 2);
   return hasCents || value < 100 ? 2 : 0;
 }
 

@@ -95,6 +95,9 @@ describe('a quote', () => {
     expect(quoted('KRW')).toBe('1,000 KRW = RM2.80');
     expect(quoted('IDR')).toBe('10,000 IDR = RM2.47');
     expect(quoted('MYR', tableIn('IDR'), 'Rp')).toBe('1 MYR = Rp4,047');
+    // Short past 10,000, so that a row has room for what comes after it.
+    expect(quoteText(quoteOf(22_000)!, 'LBP', 'RM')).toBe('100K LBP = RM4.55');
+    expect(quoteText(quoteOf(320_000)!, 'IRR', 'RM')).toBe('1M IRR = RM3.13');
   });
 
   it('goes back to the rate it came from', () => {
@@ -122,6 +125,8 @@ describe('the board', () => {
   it('never shows nothing for something', () => {
     expect(boardFigure(0.000247, 'MYR', MYR)).toBe('0.000247');
     expect(boardFigure(0.0259, 'MYR', MYR)).toBe('0.0259');
+    // One rial in dinars.
+    expect(boardFigure(0.00000022, 'KWD', MYR)).toBe('0.00000022');
     expect(boardFigure(0.31, 'USD', MYR)).toBe('0.31');
     expect(boardFigure(0, 'USD', MYR)).toBe('0.00');
     expect(boardFigure(0, 'JPY', MYR)).toBe('0');
@@ -181,8 +186,15 @@ describe('the counter', () => {
       amount: 100,
       worth: 100,
     });
-    expect(after([{ type: 'type', code: 'MYR', text: '45.' }]).worth).toBe(45);
-    expect(after([{ type: 'type', code: 'MYR', text: '0' }]).worth).toBe(0);
+    // The note says so too: it slides away as it is when another currency is tapped.
+    expect(after([{ type: 'type', code: 'MYR', text: '45.' }])).toMatchObject({
+      amount: 45,
+      worth: 45,
+    });
+    expect(after([{ type: 'type', code: 'MYR', text: '0' }])).toMatchObject({
+      amount: 100,
+      worth: 0,
+    });
   });
 
   it('writes what was typed on the note, unless it was nothing', () => {

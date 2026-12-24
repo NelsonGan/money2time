@@ -55,7 +55,7 @@ export interface Counter {
   code: string;
   /** A round figure of its money, which is what a note starts with. */
   handy: number;
-  /** What is written on it. */
+  /** What is written on it. An amount being typed counts, so that a note put away halfway keeps it. */
   amount: number;
   /** What has been typed so far, or null when nobody is typing. */
   draft: string | null;
@@ -72,13 +72,8 @@ export function counterOf(
 ): Counter {
   const code = picked !== null && tracked.includes(picked) ? picked : main;
   const handy = handyAmount(code, table);
-  const amount = amounts[code] ?? handy;
   const draft = typing?.code === code ? typing.text : null;
-  return {
-    code,
-    handy,
-    amount,
-    draft,
-    worth: draft ? (parseEditableFxValue(draft) ?? 0) : amount,
-  };
+  const typed = draft === null ? null : parseEditableFxValue(draft);
+  const amount = typed ?? amounts[code] ?? handy;
+  return { code, handy, amount, draft, worth: draft && typed === null ? 0 : amount };
 }

@@ -160,6 +160,11 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   );
 
   const [counterState, updateCounter] = useReducer(counterReducer, NEW_COUNTER);
+  // A currency that is gone is off the counter for good, or its note would come back
+  // out by itself once the currency is added again.
+  if (counterState.picked !== null && !tracked.includes(counterState.picked)) {
+    updateCounter({ type: 'put', code: null });
+  }
   const counter = counterOf(counterState, tracked, reporting, rateTable);
   const { code: onCounter, amount, draft } = counter;
   const inputRef = useRef<TextInputInstance>(null);
