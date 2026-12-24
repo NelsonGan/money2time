@@ -15,7 +15,6 @@ import Sortable from 'react-native-sortables';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { useBottomNavScrollReporter } from '~/components/navigation/BottomNavMinimize';
-import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
   AddIconButton,
   ItemIcon,
@@ -28,6 +27,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -36,6 +36,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { ItemWithStats, UserSettings } from '~/types';
 import { cn } from '~/utils';
+import { amountMaskOf } from '~/utils/amountMask';
 import { withColorAlpha } from '~/utils/color';
 import { convert } from '~/utils/currency';
 import {
@@ -55,8 +56,8 @@ interface ItemsScreenProps {
   safeAreaEdges?: Edge[];
 }
 
-const NOOP = () => {};
 const ITEM_CARD_GAP = 10;
+const MASKED_VALUE = '••••';
 
 // Lets the drag handle fill the card's full height (it's a flex child of the
 // row), giving a tall, easy-to-grab target.
@@ -74,13 +75,15 @@ function formatMoney(value: number, currency: string, settings: UserSettings): s
 function DailyValue({
   item,
   settings,
+  hidden,
   variant = 'subheading',
 }: {
   item: ItemWithStats;
   settings: UserSettings;
+  hidden: boolean;
   variant?: React.ComponentProps<typeof Text>['variant'];
 }) {
-  const showTime = settings.displayMode === 'time' && item.dailyWorkHours != null;
+  const showTime = !hidden && settings.displayMode === 'time' && item.dailyWorkHours != null;
   if (showTime) {
     return (
       <TimeValueInline
@@ -93,7 +96,7 @@ function DailyValue({
   }
   return (
     <Text variant={variant} numberOfLines={1} className="text-primary">
-      {formatMoney(item.dailyCost, item.currency, settings)}
+      {hidden ? MASKED_VALUE : formatMoney(item.dailyCost, item.currency, settings)}
     </Text>
   );
 }
@@ -143,12 +146,15 @@ function IconStat({
 function ItemCard({
   item,
   settings,
+  hidden,
   themeColors,
   width,
   onPress,
 }: {
   item: ItemWithStats;
   settings: UserSettings;
+  /** The eye masks what the item cost, not what it is. */
+  hidden: boolean;
   themeColors: ReturnType<typeof useThemeColors>;
   width: number;
   onPress: () => void;
@@ -190,7 +196,7 @@ function ItemCard({
           </View>
 
           <View className="mt-1 flex-row items-baseline gap-1">
-            <DailyValue item={item} settings={settings} variant="heading" />
+            <DailyValue item={item} settings={settings} hidden={hidden} variant="heading" />
             <Text variant="caption" tone="muted">
               {I18n.t('items.per_day')}
             </Text>
@@ -210,7 +216,9 @@ function ItemCard({
               className="flex-1"
               icon={Wallet}
               themeColors={themeColors}
-              value={formatMoney(item.purchasePrice, item.currency, settings)}
+              value={
+                hidden ? MASKED_VALUE : formatMoney(item.purchasePrice, item.currency, settings)
+              }
             />
             <View className="h-3.5 w-px bg-border/50" />
             <IconStat
@@ -239,65 +247,6 @@ function ItemCard({
   );
 }
 
-/**
- * Overview card matching the accounts summary: a hero figure (total value) over a
- * two-stat footer (cost per day + item count). The cost-per-day stat respects the
- * global money/time toggle.
- */
-function ItemsSummaryBlock({
-  totalValue,
-  dailyCostNode,
-  itemCount,
-  themeColors,
-}: {
-  totalValue: string;
-  dailyCostNode: React.ReactNode;
-  itemCount: number;
-  themeColors: ReturnType<typeof useThemeColors>;
-}) {
-  return (
-    <View className="w-full overflow-hidden rounded-2xl border border-border/45 bg-card">
-      <View className="px-4 pb-3 pt-3.5">
-        <View className="flex-row items-center gap-1.5">
-          <Wallet size={12} color={themeColors.primary} strokeWidth={2.4} />
-          <Text variant="label" className="text-[10px] text-primary">
-            {I18n.t('items.summary_total_value')}
-          </Text>
-        </View>
-        <Text variant="monoLg" className="mt-1.5">
-          {totalValue}
-        </Text>
-      </View>
-
-      <View className="h-px bg-border/40" />
-
-      <View className="flex-row">
-        <View className="flex-1 px-4 py-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <CalendarClock size={12} color={themeColors.textMuted} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px]" tone="muted">
-              {I18n.t('items.summary_daily_cost')}
-            </Text>
-          </View>
-          <View className="mt-1">{dailyCostNode}</View>
-        </View>
-        <View className="w-px bg-border/40" />
-        <View className="flex-1 px-4 py-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <Package size={12} color={themeColors.textMuted} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px]" tone="muted">
-              {I18n.t('items.summary_counts')}
-            </Text>
-          </View>
-          <Text variant="mono" className="mt-1">
-            {itemCount}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 export function ItemsScreen({
   onBack,
   onOpenItem,
@@ -305,6 +254,8 @@ export function ItemsScreen({
   safeAreaEdges = ['top'],
 }: ItemsScreenProps) {
   const { items, settings, rateTable, reorderItems } = useApp();
+  const mask = amountMaskOf(settings);
+  const hideTotals = mask !== 'none';
   const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
@@ -344,14 +295,25 @@ export function ItemsScreen({
   }, [items, rateTable, settings.currencyCode]);
 
   const showTime = settings.displayMode === 'time' && summary.hasWage;
-  const dailyCostNode = showTime ? (
-    <TimeValueInline
-      value={formatHours(summary.dailyWork, settings)}
-      variant="mono"
-      iconColor={themeColors.primary}
+  const dailyCost = hideTotals
+    ? MASKED_VALUE
+    : showTime
+      ? formatHours(summary.dailyWork, settings)
+      : formatMoney(summary.dailyCost, settings.currencyCode, settings);
+  const header = (
+    <AssetsHeader
+      label={String(I18n.t('items.summary_total_value'))}
+      value={
+        hideTotals ? MASKED_VALUE : formatMoney(summary.totalValue, settings.currencyCode, settings)
+      }
+      stats={[
+        {
+          icon: showTime ? Clock : CalendarClock,
+          text: `${dailyCost} ${I18n.t('items.per_day')}`,
+        },
+        { icon: Package, text: `${I18n.t('items.summary_counts')} ${items.length}` },
+      ]}
     />
-  ) : (
-    <Text variant="mono">{formatMoney(summary.dailyCost, settings.currencyCode, settings)}</Text>
   );
 
   return (
@@ -369,6 +331,8 @@ export function ItemsScreen({
         </View>
       ) : null}
 
+      {embedded || items.length > 0 ? header : null}
+
       {items.length === 0 ? (
         <EmptyState
           title={I18n.t('items.empty_title')}
@@ -377,68 +341,48 @@ export function ItemsScreen({
           animateIn={false}
         />
       ) : (
-        <>
-          {/* Same pinned-overview structure as the accounts page so the cards
-              line up pixel-for-pixel when switching tabs. */}
-          <MonthControlsHeader
-            title=""
-            monthLabel=""
-            onPrevMonth={NOOP}
-            onNextMonth={NOOP}
-            hideTitleRow
-            hideNavigation
-            showAccent={false}
-            contentMaxWidth={wideColumns.maxWidth}
+        <Animated.ScrollView
+          ref={listScrollRef}
+          className="flex-1"
+          onScroll={reportBottomNavScroll}
+          scrollEventThrottle={32}
+          contentContainerStyle={[
+            { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+            listNavInset,
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <Sortable.Flex
+            activeItemScale={1.02}
+            activeItemShadowOpacity={0.08}
+            customHandle
+            dragActivationDelay={0}
+            flexDirection={wideColumns.columns > 1 ? 'row' : 'column'}
+            flexWrap={wideColumns.columns > 1 ? 'wrap' : 'nowrap'}
+            gap={ITEM_CARD_GAP}
+            inactiveItemOpacity={1}
+            onDragEnd={({ fromIndex, order, toIndex }) => {
+              if (fromIndex === toIndex) return;
+              const ordered = order(items);
+              reorderItems(ordered.map((item) => item.id));
+              void triggerHaptic('selection');
+            }}
+            scrollableRef={listScrollRef}
+            width="fill"
           >
-            <ItemsSummaryBlock
-              totalValue={formatMoney(summary.totalValue, settings.currencyCode, settings)}
-              dailyCostNode={dailyCostNode}
-              itemCount={items.length}
-              themeColors={themeColors}
-            />
-          </MonthControlsHeader>
-          <Animated.ScrollView
-            ref={listScrollRef}
-            className="flex-1"
-            onScroll={reportBottomNavScroll}
-            scrollEventThrottle={32}
-            contentContainerStyle={[
-              { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
-              listNavInset,
-            ]}
-            showsVerticalScrollIndicator={false}
-          >
-            <Sortable.Flex
-              activeItemScale={1.02}
-              activeItemShadowOpacity={0.08}
-              customHandle
-              dragActivationDelay={0}
-              flexDirection={wideColumns.columns > 1 ? 'row' : 'column'}
-              flexWrap={wideColumns.columns > 1 ? 'wrap' : 'nowrap'}
-              gap={ITEM_CARD_GAP}
-              inactiveItemOpacity={1}
-              onDragEnd={({ fromIndex, order, toIndex }) => {
-                if (fromIndex === toIndex) return;
-                const ordered = order(items);
-                reorderItems(ordered.map((item) => item.id));
-                void triggerHaptic('selection');
-              }}
-              scrollableRef={listScrollRef}
-              width="fill"
-            >
-              {items.map((item) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  settings={settings}
-                  themeColors={themeColors}
-                  width={cardWidth}
-                  onPress={() => onOpenItem(item.id)}
-                />
-              ))}
-            </Sortable.Flex>
-          </Animated.ScrollView>
-        </>
+            {items.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                settings={settings}
+                hidden={mask === 'all'}
+                themeColors={themeColors}
+                width={cardWidth}
+                onPress={() => onOpenItem(item.id)}
+              />
+            ))}
+          </Sortable.Flex>
+        </Animated.ScrollView>
       )}
     </SettingsPageLayout>
   );

@@ -59,11 +59,14 @@ type WageEntry = { month: string; at: string | null; config: WageConfig; trueRat
 type Period = "hourly" | "weekly" | "monthly" | "yearly";
 const PERIODS: Period[] = ["hourly", "weekly", "monthly", "yearly"];
 
-/** The app's periodValueForEntry: the true hourly rate, or one weekly take-home scaled. */
+/** The true hourly rate, or the app's incomeByPeriod: the pay as entered, a year being twelve months. */
 function periodValue(entry: WageEntry, period: Period): number {
   if (period === "hourly") return entry.trueRate;
-  const weekly = entry.baseRate * entry.config.hoursWorkedPerWeek;
-  return period === "weekly" ? weekly : period === "monthly" ? weekly * 4.33 : weekly * 52;
+  const { wageType, wageAmount, hoursWorkedPerWeek } = entry.config;
+  const weekly = entry.baseRate * hoursWorkedPerWeek;
+  if (period === "weekly") return weekly;
+  const yearly = wageType === "yearly" ? wageAmount : wageType === "monthly" ? wageAmount * 12 : weekly * 52;
+  return period === "yearly" ? yearly : yearly / 12;
 }
 
 const WAGE_TYPES: WageType[] = ["hourly", "monthly", "yearly"];
@@ -141,6 +144,7 @@ function readCount(text: string): number {
 export function WageCard() {
   const t = useTranslations("dashboard.edit.wage");
   const te = useTranslations("dashboard.edit");
+  const tu = useTranslations("dashboard.units");
   const paywall = usePaywall();
   const { fullModel: model, link } = useDashboard();
   const f = useFormat();
@@ -223,7 +227,10 @@ export function WageCard() {
                       {f.monthLong(entry.month)}
                       {entry.month === model.currentMonth ? <Pill tone="brand">{t("now")}</Pill> : null}
                     </p>
-                    <p className="text-[12px] text-foreground-soft">{t(`type.${entry.config.wageType}`)}</p>
+                    <p className="tabular text-[12px] text-foreground-soft">
+                      {f.money(entry.config.wageAmount)}
+                      {t(`suffix.${entry.config.wageType}`)} · {tu("hours", { h: formatDecimal(entry.config.hoursWorkedPerWeek, f.locale) })}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className="tabular text-[15px] font-extrabold text-foreground">

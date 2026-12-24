@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { getSQLite } from '~/lib/db/client';
+import { assetRefsInColumnValue } from '~/utils/receiptList';
 
 import { assetRelativePathFromRef, sweepOrphanUserAssets } from './userAssets';
 
@@ -12,8 +13,10 @@ const BACKFILL_DONE_KEY = 'userAssetGc.backfillDone.v1';
  * (non-soft-deleted) row, across all asset-bearing columns:
  *
  *   - `transactions.receipt_uri`          → `receipts/…`
+ *   - `transactions.extra_receipt_uris`   → a JSON array of `receipts/…`
  *   - `receipt_splits.receipt_image_uri`  → `receipts/…`
  *   - `tax_claims.receipt_uri`            → `receipts/…`
+ *   - `tax_claims.extra_receipt_uris`     → a JSON array of `receipts/…`
  *   - `albums.cover_photo_uri`            → `album-covers/…`
  *   - `albums.icon`                       → `custom:category-icons/…`
  *   - `accounts.goal_cover_uri`           → `goal-covers/…`
@@ -21,14 +24,16 @@ const BACKFILL_DONE_KEY = 'userAssetGc.backfillDone.v1';
  *   - `accounts.card_design`              → `custom:card-designs/…`
  *   - `accounts.goal_emoji`               → `custom:category-icons/…`
  *   - `categories.icon`                   → `custom:category-icons/…`
+ *   - `ledgers.emoji`                     → `custom:category-icons/…`
  *   - `budget_templates.emoji`            → `custom:category-icons/…`
  *   - `monthly_budgets.template_emoji`    → `custom:category-icons/…`
  *   - `items.icon_id`                     → `custom:item-icons/…`
+ *   - `investment_holdings.logo_id`       → `custom:account-logos/…`
  *   - `settings.profile_avatar_uri`       → `avatars/…`
  *   - `settings.payment_qr_uri`           → `payment-qr/…`
  *   - `ledger_profiles.avatar_uri`        → `avatars/…` (shared ledgers' people)
  *
- * The five icon columns hold a tagged value (see constants/categoryIcons.ts):
+ * The icon columns hold a tagged value (see constants/categoryIcons.ts):
  * a bundled id, an `emoji:` glyph, or a `custom:` upload. Only the last names a
  * file; the others normalize to paths that match nothing on disk, which is
  * harmless. A month's frozen `template_emoji` can point at the same file as its
@@ -59,6 +64,18 @@ export function collectReferencedAssetPaths(): Set<string> {
   collect(
     `SELECT receipt_uri AS v FROM tax_claims WHERE deleted_at IS NULL AND receipt_uri IS NOT NULL`,
   );
+  // An entry's and a claim's receipts after the first, JSON arrays (migration 109).
+  const collectList = (sql: string) => {
+    for (const row of db.getAllSync<{ v: string | null }>(sql)) {
+      for (const ref of assetRefsInColumnValue(row.v)) add(ref);
+    }
+  };
+  collectList(
+    `SELECT extra_receipt_uris AS v FROM transactions WHERE deleted_at IS NULL AND extra_receipt_uris IS NOT NULL`,
+  );
+  collectList(
+    `SELECT extra_receipt_uris AS v FROM tax_claims WHERE deleted_at IS NULL AND extra_receipt_uris IS NOT NULL`,
+  );
   collect(
     `SELECT cover_photo_uri AS v FROM albums WHERE deleted_at IS NULL AND cover_photo_uri IS NOT NULL`,
   );
@@ -74,6 +91,7 @@ export function collectReferencedAssetPaths(): Set<string> {
     `SELECT goal_emoji AS v FROM accounts WHERE deleted_at IS NULL AND goal_emoji IS NOT NULL`,
   );
   collect(`SELECT icon AS v FROM categories WHERE deleted_at IS NULL AND icon IS NOT NULL`);
+  collect(`SELECT emoji AS v FROM ledgers WHERE deleted_at IS NULL AND emoji IS NOT NULL`);
   collect(`SELECT emoji AS v FROM budget_templates WHERE deleted_at IS NULL AND emoji IS NOT NULL`);
   collect(
     `SELECT template_emoji AS v FROM monthly_budgets WHERE deleted_at IS NULL AND template_emoji IS NOT NULL`,
@@ -81,6 +99,9 @@ export function collectReferencedAssetPaths(): Set<string> {
   collect(`SELECT icon_id AS v FROM items WHERE deleted_at IS NULL AND icon_id IS NOT NULL`);
   collect(
     `SELECT logo_id AS v FROM recurring_rules WHERE deleted_at IS NULL AND logo_id IS NOT NULL`,
+  );
+  collect(
+    `SELECT logo_id AS v FROM investment_holdings WHERE deleted_at IS NULL AND logo_id IS NOT NULL`,
   );
   collect(
     `SELECT profile_avatar_uri AS v FROM settings WHERE deleted_at IS NULL AND profile_avatar_uri IS NOT NULL`,

@@ -8,6 +8,7 @@
  * changed in the app.
  */
 import { dayKeyOf, parseLocalDate } from "../backup/dates.ts";
+import { rowReceipts } from "../backup/receipts.ts";
 import type { AccountRow, BackupTables, TaxClaimRow, TaxProfileRow, TransactionRow } from "../backup/types.ts";
 import {
   claimValue,
@@ -38,21 +39,21 @@ export type TaxProfile = {
   createdAt: string;
 };
 
-/** One claim, with what it counts for and the entry behind it. */
+/** One claim (an amount), with what it counts for and the entry tagged to it. */
 export type TaxClaimView = {
   id: string;
   reliefKey: string;
-  /** The entry claimed; null for an amount typed in. */
+  /** The entry it is tagged to; null for an amount typed in. */
   transactionId: string | null;
-  /** A typed-in amount's description. */
+  /** Its description; null or empty when it has none (the page then names its entry). */
   label: string | null;
-  /** The entry's date, else the typed-in amount's, else when it was claimed (`YYYY-MM-DD...`). */
+  /** Its own date, else its entry's, else when it was claimed (`YYYY-MM-DD...`). */
   date: string;
-  /** In the profile's currency; null when the entry cannot be valued in it. */
+  /** In the profile's currency; null when an older app's claim has an entry that cannot be valued. */
   value: number | null;
-  /** Only part of the entry is claimed. */
-  partial: boolean;
-  /** It has a receipt photo: on its entry, or its own for an amount typed in. */
+  /** Every receipt path behind it: its entry's first, then its own, repeats dropped. */
+  receipts: string[];
+  /** It has at least one receipt (`receipts`). */
   hasReceipt: boolean;
   /** Its line asks for receipts. */
   needsReceipt: boolean;
@@ -148,22 +149,29 @@ export function taxProfileView(
     const line = lineByKey.get(claim.relief_key);
     const transactionId = claim.transaction_id || null;
     const transaction = transactionId ? (transactionById.get(transactionId) ?? null) : null;
-    // A claim counts while its line is one the answers give and its entry
-    // still exists, is in the year and is the line's kind (an expense, or
-    // income for an income line). Otherwise it is set aside, uncounted.
+    // A claim counts while its line is one the answers give; a tagged entry
+    // that is gone sets it aside, uncounted. Every claim is an amount now
+    // (typed, or taken once from its entry) and does not follow the entry.
+    // An older app's claim with no amount still claims its whole entry, and
+    // only while that entry is the line's kind (an expense, or income for an
+    // income line) and in the year.
     if (!line) continue;
-    if (transactionId && (!transaction || transaction.type !== line.entryType || !inTaxYear(transaction, profile.year))) continue;
+    if (transactionId) {
+      if (!transaction) continue;
+      if (claim.amount == null && (transaction.type !== line.entryType || !inTaxYear(transaction, profile.year))) continue;
+    }
     const amount = claim.amount ?? null;
     const value = claimValue({ amount, transactionId }, entryValue);
-    const hasReceipt = transaction ? !!transaction.receipt_uri : !!claim.receipt_uri;
+    const receipts = [...new Set([...rowReceipts(transaction), ...rowReceipts(claim)])];
+    const hasReceipt = receipts.length > 0;
     const view: TaxClaimView = {
       id: claim.id,
       reliefKey: claim.relief_key,
       transactionId,
       label: claim.label ?? null,
-      date: transaction?.date ?? claim.date ?? claim.created_at ?? "",
+      date: claim.date || transaction?.date || claim.created_at || "",
       value,
-      partial: !!transaction && amount != null,
+      receipts,
       hasReceipt,
       needsReceipt: line.needsReceipt,
       missingReceipt: line.needsReceipt && !hasReceipt,

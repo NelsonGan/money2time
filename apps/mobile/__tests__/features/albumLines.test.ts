@@ -24,7 +24,11 @@ import {
   categoryRowId,
 } from '~/features/albums/lib/groupPlan';
 import { categoryRow } from '~/features/albums/lib/groupRows';
-import { breakdownBillRow, groupBillShareEntry } from '~/features/albums/lib/memberShare';
+import {
+  albumBreakdownRow,
+  breakdownBillRow,
+  groupBillShareEntry,
+} from '~/features/albums/lib/memberShare';
 import { buildBudgetSummary } from '~/features/budget/lib/budgetMath';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import { buildReviewSummary } from '~/features/review/lib/reviewMath';
@@ -499,6 +503,57 @@ describe('an album’s breakdown', () => {
     });
     expect(everyone.find((row) => row.id === albumCategoryId('groceries'))?.amount).toBe(30);
   });
+});
+
+it('matches the monthly album line by category after rates change and a bill is settled', () => {
+  // Synthetic shares reconstruct the seven reported category totals. The
+  // current VND quote would price them differently from the stored amounts.
+  const table = { base: 'MYR', rates: { VND: 6200 }, asOfDate: null };
+  const entries = [
+    ['transport', 1322.68, 1322.69],
+    ['housing', 1052.74, 1054.09],
+    ['food', 701.48, 703.45],
+    ['experiences', 357.34, 358.28],
+    ['shopping', 301.34, 302.1],
+    ['groceries', 96, 96],
+    ['other', 40.99, 41.01],
+  ] as const;
+  const saved = entries.map(([key, reportingAmount, repriced]) => {
+    const local = key === 'groceries';
+    const amount = local ? reportingAmount : Math.round(repriced * 6200);
+    return tx(key, amount, null, {
+      currency: local ? 'MYR' : 'VND',
+      albumCategory: key,
+      reportingCurrency: 'MYR',
+      reportingAmount,
+      fxRate: reportingAmount / amount,
+    });
+  });
+  const options = {
+    categories: CATEGORIES,
+    categoryById: BY_ID,
+    byAlbumCategory: true,
+    valueOf: (row: TransactionWithRelations) => row.reportingAmount ?? row.amount,
+  };
+  const monthly = albumCategoryRows(saved, options);
+  const personal = albumCategoryRows(saved, {
+    ...options,
+    valueOf: (entry) => {
+      const bill = groupBillShareEntry(
+        {
+          amount: entry.amount * 2,
+          shares: ['me', 'friend'].map((memberId) => ({ memberId, amount: entry.amount })),
+        },
+        'me',
+        (id) => id,
+      );
+      return (
+        albumBreakdownRow(entry, bill, { kind: 'self' }, 'MYR', table)?.reportingAmount ?? null
+      );
+    },
+  });
+  expect(personal.reduce((total, row) => total + row.amount, 0)).toBeCloseTo(3872.57, 6);
+  expect(personal).toEqual(monthly);
 });
 
 it('totals the same Food rows for the payer and a friend viewing that payer', () => {

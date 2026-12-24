@@ -1,6 +1,7 @@
 import {
   pickDefaultAccountId,
   pickPaybackAccountId,
+  pickPaybackAccountIdIn,
 } from '~/features/transactions/lib/entryDefaults';
 import type { Account } from '~/types';
 
@@ -104,5 +105,25 @@ describe('fallbacks skip what the user did not pick', () => {
       account.id === 'checking' ? { ...account, archivedAt } : account,
     );
     expect(pickPaybackAccountId(firstArchived, null)).toBe('cash');
+  });
+});
+
+describe('payback account for a payment in a currency', () => {
+  const trip = [
+    { id: 'bank', name: 'Ryt Bank', type: 'debit', currency: 'MYR', sortOrder: 0 },
+    { id: 'wallet', name: 'Vietnam Cash', type: 'debit', currency: 'VND', sortOrder: 3 },
+    { id: 'saver', name: 'VND goal', type: 'goal', currency: 'VND', sortOrder: 1 },
+  ] as Account[];
+
+  it('is "paid to" when it holds the payment\'s currency', () => {
+    expect(pickPaybackAccountIdIn(trip, 'MYR', 'bank')).toBe('bank');
+  });
+
+  it('is an everyday account in the payment\'s currency when "paid to" is not', () => {
+    expect(pickPaybackAccountIdIn(trip, 'VND', 'bank')).toBe('wallet');
+  });
+
+  it('stays "paid to" when no account holds the payment\'s currency', () => {
+    expect(pickPaybackAccountIdIn(trip, 'THB', 'bank')).toBe('bank');
   });
 });

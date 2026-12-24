@@ -50,7 +50,9 @@ export function subscribeNotificationResponses(_onDeepLink: (url: string) => voi
 export async function scheduleTrialReminder(
   _date: Date,
   _content: { title: string; body: string; url: string },
-): Promise<void> {}
+): Promise<'unchanged' | 'scheduled' | 'missing'> {
+  return 'missing';
+}
 
 export async function cancelTrialReminder(): Promise<void> {}
 

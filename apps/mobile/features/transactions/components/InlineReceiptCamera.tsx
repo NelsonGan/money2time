@@ -14,6 +14,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { downscaleReceiptForStorage } from '~/services/receiptImage';
 import {
   pickAndSaveReceiptImage,
+  pickAndSaveReceipts,
   type PickedReceiptAsset,
   pickReceiptAssets,
   saveReceiptAsset,
@@ -42,6 +43,13 @@ interface InlineReceiptCameraProps {
    * receipt, not for scanning, which reads photos only.
    */
   onFilePicked?: (path: string) => void;
+  /**
+   * Attaching several receipts: when set, the album and a Files button each
+   * take up to `albumPickLimit` (photos, or PDFs and images from Files),
+   * stored in the order picked and handed over here in place of
+   * `onCaptured` / `onFilePicked`. The camera still takes one, to `onCaptured`.
+   */
+  onSavedMany?: (paths: string[], source: 'library' | 'file') => void;
   /** Dismiss without capturing. When omitted, no close control is drawn — the
    *  host supplies its own (e.g. the sheet header's back button). */
   onClose?: () => void;
@@ -110,6 +118,7 @@ export function InlineReceiptCamera({
   albumPickLimit = 1,
   onPickedBatch,
   onFilePicked,
+  onSavedMany,
   onClose,
   horizontalInset = 16,
 }: InlineReceiptCameraProps) {
@@ -205,6 +214,17 @@ export function InlineReceiptCamera({
     inFlightRef.current = true;
     void triggerHaptic('selection');
     setBusyAction('album');
+    if (onSavedMany) {
+      const saved = await pickAndSaveReceipts('library', albumPickLimit);
+      if (saved.status === 'saved' && !doneRef.current) {
+        doneRef.current = true;
+        onSavedMany(saved.paths, 'library');
+        return;
+      }
+      inFlightRef.current = false;
+      setBusyAction(null);
+      return;
+    }
     if (albumPickLimit > 1 && onPickedBatch) {
       const batch = await pickReceiptAssets(albumPickLimit);
       if (batch.status === 'picked' && batch.assets.length > 1) {
@@ -238,25 +258,37 @@ export function InlineReceiptCamera({
     }
     inFlightRef.current = false;
     setBusyAction(null);
-  }, [albumPickLimit, finishWith, onPickedBatch]);
+  }, [albumPickLimit, finishWith, onPickedBatch, onSavedMany]);
 
   const handleFile = useCallback(async () => {
-    if (inFlightRef.current || doneRef.current || !onFilePicked) return;
+    if (inFlightRef.current || doneRef.current || !(onFilePicked || onSavedMany)) return;
     inFlightRef.current = true;
     void triggerHaptic('selection');
     setBusyAction('file');
+    if (onSavedMany) {
+      const saved = await pickAndSaveReceipts('file', albumPickLimit);
+      if (saved.status === 'saved' && !doneRef.current) {
+        doneRef.current = true;
+        onSavedMany(saved.paths, 'file');
+        return;
+      }
+      inFlightRef.current = false;
+      setBusyAction(null);
+      return;
+    }
     const picked = await pickAndSaveReceiptImage('file');
     if (picked.status === 'saved' && !doneRef.current) {
       doneRef.current = true;
-      onFilePicked(picked.path);
+      onFilePicked?.(picked.path);
       return;
     }
     inFlightRef.current = false;
     setBusyAction(null);
-  }, [onFilePicked]);
+  }, [albumPickLimit, onFilePicked, onSavedMany]);
 
   // The side slots match, so the shutter stays centred with the Files button.
-  const sideWidth = onFilePicked ? 96 : 48;
+  const showFiles = !!(onFilePicked || onSavedMany);
+  const sideWidth = showFiles ? 96 : 48;
   const granted = permission?.granted ?? false;
   const holding = capturedUri != null;
 
@@ -349,7 +381,7 @@ export function InlineReceiptCamera({
             >
               <ClayIcon name="entry/image-plus" size={46} flatSize={26} flat={{ icon: Images }} />
             </Pressable>
-            {onFilePicked ? (
+            {showFiles ? (
               <Pressable
                 onPress={() => void handleFile()}
                 disabled={busy}

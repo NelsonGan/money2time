@@ -1,52 +1,44 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-import { getNativeAssetRevision } from './scripts/lib/nativeAssetRevision.cjs';
-
 const appJson = require('./app.json') as { expo: ExpoConfig };
 const baseConfig = appJson.expo;
 
-// Over-the-air updates are for internal builds only. Production ships store
-// binaries and never publishes to the `production` channel (CI publishes no
-// `eas update` at all), so on a store build the whole expo-updates launch path
-// was pure downside: every cold start went through the updater's
-// cache/launcher before React Native got a bundle, and when that resolution
-// failed the app never received one at all.
-// The user sat on the native splash forever, with nothing behind it to report
-// the failure, until their next store update changed the runtime version and
-// invalidated the poisoned cache. Sentry showed hundreds of users reaching
-// `Expo Updates emergency launch` (`Launch asset not found for update`,
-// `AppLoaderTask encountered an unexpected error`) across releases 1.3.3-1.4.3;
-// those were the ones lucky enough to recover far enough to send an event.
+// Over-the-air updates come from HotUpdater on our own Cloudflare Worker
+// (README: OTA updates), not expo-updates. expo-updates is gone on purpose:
+// its launch path ran before React Native got a bundle, and when its cache
+// resolution failed the app never received one. Sentry showed hundreds of
+// users reaching `Expo Updates emergency launch` (`Launch asset not found for
+// update`) across 1.3.3-1.4.3, and the rest sat on the native splash until a
+// store update. HotUpdater's loader starts the built-in or the last verified
+// bundle, verifies a new one at its first render and falls back on its own if
+// that launch fails, and the app only checks in the background after it has
+// rendered (services/otaUpdates.ts).
 //
-// Disabling updates makes a store build launch straight from its embedded
-// bundle, removing that failure mode entirely. Only the two internal variants
-// keep OTA: `development` lets a dev client pull a new bundle without a native
-// rebuild, and a `preview` build can likewise load an `eas update` published to
-// it. Every other value, `production` and an unset APP_VARIANT included, falls
-// through to `enabled: false`.
-const OTA_VARIANTS = ['development', 'preview'];
-const IS_OTA_VARIANT = OTA_VARIANTS.includes(process.env.APP_VARIANT ?? '');
+// The plugin embeds the update channel and the bundle-signing public key. A
+// store build is always on `production`; HOT_UPDATER_CHANNEL only exists to
+// build a local Release app on a test channel that no store build uses.
+const OTA_CHANNEL = process.env.HOT_UPDATER_CHANNEL?.trim() || 'production';
+const OTA_PUBLIC_KEY_PATH = './keys/hot-updater-public-key.pem';
 
-const EXPO_SDK_MAJOR = (require('expo/package.json') as { version: string }).version.split('.')[0];
-
-function applyUpdatesPolicy(cfg: ExpoConfig): ExpoConfig {
+function applyHotUpdater(cfg: ExpoConfig): ExpoConfig {
+  if (process.env.EAS_BUILD_PROFILE === 'production') {
+    if (OTA_CHANNEL !== 'production') {
+      throw new Error(
+        `HOT_UPDATER_CHANNEL is "${OTA_CHANNEL}" in a production store build; store builds use "production".`,
+      );
+    }
+    if (!process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY?.trim()) {
+      throw new Error(
+        'EXPO_PUBLIC_HOT_UPDATER_API_KEY is not set for this production build (EAS production environment).',
+      );
+    }
+  }
   return {
     ...cfg,
-    // Logo/tutorial/news assets are omitted from OTA uploads and must exist in
-    // the matching native build. A version-only runtime lets an old dev client
-    // load a bundle whose renamed/recompressed assets it cannot resolve.
-    // Both internal variants share the revision so a dev client can load an
-    // update published for `preview`.
-    // The Expo SDK major is in it too: an SDK upgrade replaces the native code
-    // without necessarily bumping the app version, and a dev client built on
-    // the old SDK must not load a bundle written for the new one.
-    runtimeVersion: IS_OTA_VARIANT
-      ? `${cfg.version}-sdk${EXPO_SDK_MAJOR}-assets-${getNativeAssetRevision(__dirname)}`
-      : cfg.runtimeVersion,
-    updates: {
-      ...cfg.updates,
-      enabled: IS_OTA_VARIANT,
-    },
+    plugins: [
+      ...(cfg.plugins ?? []),
+      ['@hot-updater/expo', { channel: OTA_CHANNEL, publicKeyPath: OTA_PUBLIC_KEY_PATH }],
+    ],
   };
 }
 
@@ -68,6 +60,26 @@ function applyPostHogSymbolUpload(cfg: ExpoConfig): ExpoConfig {
       ['posthog-react-native/expo', { uploadNativeSymbols: true, skipOnConflict: true }],
     ],
   };
+}
+
+// The store version (CFBundleShortVersionString, versionName). It is not in
+// app.json on purpose: app.json is a fingerprint input (hot-updater.config.ts),
+// so every weekly version bump there would leave the version before it without
+// OTA updates, though a version number changes nothing JavaScript can call.
+// version.json, which the fingerprint does not read, holds the lowest version
+// the next store build may have; the weekly store build passes APP_VERSION, the
+// higher of that and the last store version with its patch raised
+// (.github/scripts/store-version.sh; README: OTA updates). Raise version.json in
+// a pull request for a minor or major release.
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+
+function appVersion(): string {
+  const version =
+    process.env.APP_VERSION?.trim() || (require('./version.json') as { version: string }).version;
+  if (!VERSION_PATTERN.test(version)) {
+    throw new Error(`The app version must be MAJOR.MINOR.PATCH (got "${version}").`);
+  }
+  return version;
 }
 
 // Google Maps draws the maps on Android (react-native-maps; iOS uses Apple
@@ -102,14 +114,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const merged: ExpoConfig = {
     ...baseConfig,
     ...config,
+    version: appVersion(),
     extra: {
       ...baseConfig.extra,
       ...config.extra,
-      // Tags every PostHog event (`app_variant`), so development and preview
-      // traffic can be filtered out of production reports.
+      // Tags every PostHog event (`app_variant`), so development traffic can
+      // be filtered out of production reports.
       appVariant: process.env.APP_VARIANT || 'production',
     },
   };
 
-  return applyPostHogSymbolUpload(applyUpdatesPolicy(applyGoogleMapsKey(merged)));
+  return applyPostHogSymbolUpload(applyHotUpdater(applyGoogleMapsKey(merged)));
 };

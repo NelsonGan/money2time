@@ -1,4 +1,4 @@
-import { getSQLite } from '~/lib/db/client';
+import { getSQLite, withReadSnapshot } from '~/lib/db/client';
 import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
 import { applyBackupData, buildBackupData } from '~/services/dataManagementService';
 import { resetAutomationCaptureData } from '~/services/resetAutomationCaptureData';
@@ -18,7 +18,7 @@ jest.mock('expo-document-picker', () => ({}));
 jest.mock('expo-file-system/next', () => ({ File: class {}, Paths: {} }));
 jest.mock('expo-sharing', () => ({}));
 
-jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
+jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), withReadSnapshot: jest.fn() }));
 jest.mock('~/services/userAssets', () => ({
   collectUserAssetsForBackup: jest.fn(async () => []),
   listUserAssetFilesForBackup: jest.fn(() => []),
@@ -611,7 +611,12 @@ describe('dataManagementService savings-goal cover backup/restore', () => {
   });
 
   it('lists the photo files without reading them for a backup that stores them apart', async () => {
-    seed();
+    const snapshot = seed();
+    const rows = Array.from({ length: 1201 }, (_, i) => ({ id: String(i), amount: i, note: null }));
+    const getEachSync = jest.fn(() => rows.values());
+    jest
+      .mocked(withReadSnapshot)
+      .mockImplementationOnce((read) => read({ ...snapshot, getEachSync } as never));
     const files = [
       { path: 'goal-covers/9f3c.jpg', uri: 'file:///doc/user-assets/goal-covers/9f3c.jpg' },
     ];
@@ -620,6 +625,9 @@ describe('dataManagementService savings-goal cover backup/restore', () => {
 
     const data = await buildBackupData({ assetFiles: true });
 
+    expect(getEachSync).toHaveBeenCalledWith('SELECT * FROM transactions');
+    expect(data.tables.transactions).toEqual(rows);
+    expect(data.tables.accounts).toEqual([goalAccount]);
     expect(data.assetFiles).toEqual(files);
     expect(data.userAssets).toBeUndefined();
     expect(collectUserAssetsForBackup).not.toHaveBeenCalled();
@@ -801,5 +809,29 @@ describe('dataManagementService transaction location backup/restore', () => {
     const restored = older.tables.transactions?.[0] as Row;
     expect(restored.id).toBe('tx-loc');
     expect('place_name' in restored).toBe(false);
+  });
+});
+
+describe('backup image paths', () => {
+  it('names every receipt of an entry and a tax claim, not only the first', () => {
+    const { backupAssetPaths } = jest.requireActual<
+      typeof import('~/services/dataManagementService')
+    >('~/services/dataManagementService');
+    const paths = backupAssetPaths({
+      transactions: [
+        {
+          id: 't1',
+          receipt_uri: 'receipts/a.jpg',
+          extra_receipt_uris: '["receipts/b.pdf","receipts/c.jpg"]',
+        },
+      ],
+      tax_claims: [{ id: 'c1', receipt_uri: null, extra_receipt_uris: '["receipts/d.jpg"]' }],
+    });
+    expect([...paths].sort()).toEqual([
+      'receipts/a.jpg',
+      'receipts/b.pdf',
+      'receipts/c.jpg',
+      'receipts/d.jpg',
+    ]);
   });
 });

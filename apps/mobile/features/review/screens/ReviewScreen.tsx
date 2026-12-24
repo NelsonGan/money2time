@@ -46,6 +46,7 @@ import { monthCycleOf } from '~/utils/financialMonth';
 import { dayKeyFromIsoLocal, formatAmount } from '~/utils/formatters';
 import { passesSelectionFilter } from '~/utils/selectionFilter';
 import { toSpendingRows } from '~/utils/spending';
+import { transactionsForDays } from '~/utils/transactionRange';
 
 import { ReviewFilterSheet } from '../components/ReviewFilterSheet';
 import { applyReviewFilters, type ReviewFilters } from '../lib/reviewFilters';
@@ -72,7 +73,6 @@ import {
 import {
   budgetKeyOfPeriod,
   listCompletedPeriods,
-  periodContains,
   type ReviewPeriod,
   type ReviewZoom,
   shiftPeriod,
@@ -86,11 +86,6 @@ interface ReviewPagerViewProps {
   filters: ReviewFilters;
   onFiltersChange: (filters: ReviewFilters) => void;
   onOpenTransaction?: (transaction: TransactionWithRelations) => void;
-  /**
-   * The period on show, as its header reads ("30 Nov – 6 Dec", "November
-   * 2026"): the host's own period is the running one, which Review never shows.
-   */
-  onPeriodLabelChange?: (label: string) => void;
 }
 
 export interface ReviewPagerViewHandle {
@@ -119,7 +114,7 @@ function resolveSelectedIndex(periods: ReviewPeriod[], rememberedKey: string | u
 
 export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerViewProps>(
   function ReviewPagerViewImpl(
-    { zoom, onZoomChange, filters, onFiltersChange, onOpenTransaction, onPeriodLabelChange },
+    { zoom, onZoomChange, filters, onFiltersChange, onOpenTransaction },
     ref,
   ) {
     const { settings, categories, periodBudgets, rateTable, getTrueHourlyRateForDate } = useApp();
@@ -151,17 +146,13 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Day key of the oldest live row, which is where the period rail stops.
-    // Normalized rather than compared as a raw ISO timestamp, so it lines up with
-    // the `YYYY-MM-DD` bounds the period helpers work in.
+    // The ledger and person-scoped subsets are newest first.
     const earliestTransactionDate = useMemo(() => {
-      let earliest: string | null = null;
-      for (const transaction of transactions) {
-        if (transaction.deletedAt) continue;
-        const dayKey = dayKeyFromIsoLocal(transaction.date);
-        if (earliest === null || dayKey < earliest) earliest = dayKey;
+      for (let i = transactions.length - 1; i >= 0; i -= 1) {
+        const row = transactions[i];
+        if (!row.deletedAt) return dayKeyFromIsoLocal(row.date);
       }
-      return earliest;
+      return null;
     }, [transactions]);
 
     const periods = useMemo(
@@ -191,10 +182,6 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
     );
 
     const period = periods[selectedIndex];
-    const periodLabel = period ? periodTitle(period, settings.locale) : '';
-    useEffect(() => {
-      onPeriodLabelChange?.(periodLabel);
-    }, [onPeriodLabelChange, periodLabel]);
 
     const selectPeriod = useCallback(
       (next: ReviewPeriod) => {
@@ -226,15 +213,19 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
       [categories, filters, transactions, settings.reimbursementsCountAsExpense],
     );
 
+    const periodSpending = useMemo(
+      () => (period ? transactionsForDays(spendingTransactions, period) : []),
+      [period, spendingTransactions],
+    );
+
     // The pace card and the delta need the periods *before* the selected one,
     // which can reach back past the rail's own window.
     const previousExpenses = useMemo(() => {
       if (!period) return [];
       const totals: number[] = [];
       for (let step = 1; step <= PACE_SAMPLE_SIZE[period.zoom]; step += 1) {
-        totals.push(
-          expenseTotalForPeriod(spendingTransactions, shiftPeriod(period, step, monthCycle)),
-        );
+        const prior = shiftPeriod(period, step, monthCycle);
+        totals.push(expenseTotalForPeriod(transactionsForDays(spendingTransactions, prior), prior));
       }
       return totals;
     }, [period, monthCycle, spendingTransactions]);
@@ -251,7 +242,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
         budgetCoveringDay(live, period.zoom, period.start, monthCycle);
       return buildReviewSummary({
         period,
-        transactions: spendingTransactions,
+        transactions: periodSpending,
         categories,
         // Value the period's spend at the rate that applied when it ended, so a
         // later raise does not rewrite what an old week cost in hours.
@@ -271,7 +262,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
       monthCycle,
       previousExpenses,
       rateTable,
-      spendingTransactions,
+      periodSpending,
     ]);
 
     // A shared ledger shown for everyone: each person's part of the period's
@@ -280,17 +271,12 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
     const personParts = useMemo<PersonAmount[]>(() => {
       if (!personScope || personScope.selectedKey !== null || !period) return [];
       return splitByPerson(
-        spendingTransactions.filter(
-          (row) =>
-            !row.deletedAt &&
-            row.type === 'expense' &&
-            periodContains(period, dayKeyFromIsoLocal(row.date)),
-        ),
+        periodSpending.filter((row) => !row.deletedAt && row.type === 'expense'),
         (row) => row.reportingAmount ?? row.amount,
         personScope.personKeyOf,
         personScope.peopleOrder,
       ).parts;
-    }, [period, personScope, spendingTransactions]);
+    }, [period, personScope, periodSpending]);
 
     const goals = useGoals().active;
     // A goal is an account, so the account filter takes goals off the page
@@ -307,7 +293,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
     const goalContributions = useMemo(() => {
       if (!period || activeGoals.length === 0) return new Map<string, number>();
       return goalContributionsForPeriod(
-        transactions,
+        transactionsForDays(transactions, period),
         period,
         new Set(activeGoals.map((goal) => goal.account.id)),
       );

@@ -47,8 +47,20 @@ function unchanged<T>(key: string, rows: T[]): T[] {
   return rows;
 }
 
+let version = 0;
+
+/**
+ * A number that goes up each time the groups' rows may have changed: what a
+ * reader of something worked out from them (a shared album's card total)
+ * keys on.
+ */
+export function albumGroupsVersion(): number {
+  return version;
+}
+
 /** A group's rows may have changed (a sync, an edit, a share or its end): readers look again. */
 export function notifyAlbumGroups(): void {
+  version += 1;
   cache.clear();
   expenseCache.clear();
   allBillsCache.clear();
@@ -298,7 +310,8 @@ export function syncAlbumCover(groupId: string): boolean {
  * since the group is not this phone's to delete, and the group keeps
  * everything the user wrote, so nobody else's bills or balances change; the
  * user's own entries for its bills stay, as ordinary split bills (settled on
- * the Balances page), with their album categories.
+ * the Balances page), with their album categories, until the album is
+ * deleted (`albumsRepository.dropGroupDebts`).
  */
 export function releaseAlbumGroup(groupId: string): void {
   const db = getSQLite();
@@ -324,9 +337,12 @@ export function releaseAlbumGroup(groupId: string): void {
     [endedAt, endedAt, now, groupId],
   );
   // Deleted (on another phone of the user's, whose deletion came down
-  // first): its entries go back under the user's own categories, as the
-  // deleting phone's did.
-  if (isAlbumDeleted(groupId)) albumsRepository.clearAlbumCategories(groupId);
+  // first): its entries go back under the user's own categories, and its
+  // debts go, as the deleting phone's did.
+  if (isAlbumDeleted(groupId)) {
+    albumsRepository.clearAlbumCategories(groupId);
+    albumsRepository.dropGroupDebts(groupId);
+  }
   deleteGroupRowsLocally(groupId);
   notifyAlbumGroups();
 }

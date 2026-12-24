@@ -30,6 +30,7 @@ export const LEDGER_TABLES = [
   'auto_log_captures',
   'ledger_profiles',
   'tax_profiles',
+  'investment_holdings',
 ] as const;
 
 let activeLedgerId: string = DEFAULT_LEDGER_ID;

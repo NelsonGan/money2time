@@ -35,8 +35,8 @@ describe('getAppVariant', () => {
 
   it('reports the EAS build profile on a real device', () => {
     expect(getAppVariant()).toBe('production');
-    mockExtra.appVariant = 'preview';
-    expect(getAppVariant()).toBe('preview');
+    mockExtra.appVariant = 'staging';
+    expect(getAppVariant()).toBe('staging');
   });
 
   it('reports test_lab on a Google Play pre-launch (Firebase Test Lab) device', () => {

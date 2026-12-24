@@ -13,6 +13,7 @@ import { Sparkline } from "../charts/calendar-heatmap";
 import { EXPENSE_COLOR, INCOME_COLOR, NET_COLOR, seriesColor } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
 import { AccountEditor, GroupEditor, PaySheet } from "../edit/account-editor";
+import { accountsTowardFreeLimit } from "../edit/kit";
 import { LoanEditor } from "../edit/loan-editor";
 import { CurrenciesSheet } from "../edit/currency-editor";
 import { AccountsReorderSheet } from "../edit/reorder";
@@ -21,7 +22,10 @@ import { balanceHistory } from "../history";
 import { usePaywall } from "../paywall";
 import { FREE_MAX_ACCOUNTS } from "../pro-limits";
 import { offersEdits, useDashboard, useFormat, useMonthLabels, hoursAt } from "../state";
-import { AccountLogo, Card, ClayImg, Delta, Empty, Kpi, Pill, RankRow, useAccountTypeLabel } from "../ui";
+import { AccountLogo, Card, ClayImg, Delta, Empty, InvestmentLogo, Kpi, Pill, RankRow, useAccountTypeLabel } from "../ui";
+import { dayKeyOf } from "@/lib/backup/dates";
+import { holdingPosition, nextContribution, type InvestmentHolding } from "@/lib/backup/investments";
+import { treemap } from "../../../../../mobile/features/investments/lib/treemap.ts";
 import { withPaybackRows } from "@/lib/backup/paybacks";
 
 import { TxList } from "./transactions";
@@ -67,7 +71,7 @@ export function AccountsView() {
   const [paying, setPaying] = useState<Account | null>(null);
   // The free plan's limit, checked before the editor opens as the app does.
   const newAccount = (group?: string | null) => {
-    if (!link.pro && fullModel.accounts.filter((a) => a.type !== "goal").length >= FREE_MAX_ACCOUNTS) {
+    if (!link.pro && accountsTowardFreeLimit(fullModel) >= FREE_MAX_ACCOUNTS) {
       paywall("accounts");
       return;
     }
@@ -83,10 +87,15 @@ export function AccountsView() {
   const { labels, titles } = useMonthLabels(months);
 
   // The app's Accounts header: every account in totals, goals included, each
-  // as this page shows it (a flat loan by what is left to pay).
-  const inTotals = model.accounts.filter((a) => a.includeInTotals);
-  const assets = inTotals.filter((a) => !a.liability).reduce((s, a) => s + a.pageBase, 0);
-  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s - a.pageBase, 0);
+  // as this page shows it (a flat loan by what is left to pay), in the app's
+  // Display currency.
+  const inTotals = model.accounts.filter((a) => a.counted);
+  const sumOf = (list: Account[]) =>
+    list.reduce((s, a) => s + (a.liability ? -1 : 1) * model.inTotals(a.pageBalance, a.currency), 0);
+  // To the cent first, or a sum of nearly nothing would show as minus zero.
+  const total = (value: number) => f.moneyIn(Math.round(value * 100) / 100 || 0, model.totalsCurrency);
+  const assets = sumOf(inTotals.filter((a) => !a.liability));
+  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s + model.inTotals(a.pageBalance, a.currency), 0);
   const selectedTxs = useMemo(
     () =>
       selected
@@ -105,9 +114,9 @@ export function AccountsView() {
     <div className="space-y-5">
       <EditUnavailable state={link.editing} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Kpi icon="money-time/bank" tone="income" label={t("assets")} value={f.money(assets)} sub={t("inTotals", { count: inTotals.filter((a) => !a.liability).length })} />
-        <Kpi icon="money-time/card" tone="expense" label={t("debts")} value={f.money(debts)} sub={t("inTotals", { count: inTotals.filter((a) => a.liability).length })} />
-        <Kpi icon="insights/growth-analysis" tone="neutral" label={t("netWorth")} value={f.money(assets - debts)} sub={t("excluded", { count: model.accounts.length - inTotals.length })} />
+        <Kpi icon="money-time/bank" tone="income" label={t("assets")} value={total(assets)} sub={t("inTotals", { count: inTotals.filter((a) => !a.liability).length })} />
+        <Kpi icon="money-time/card" tone="expense" label={t("debts")} value={total(debts)} sub={t("inTotals", { count: inTotals.filter((a) => a.liability).length })} />
+        <Kpi icon="insights/growth-analysis" tone="neutral" label={t("netWorth")} value={total(assets - debts)} sub={t("excluded", { count: model.accounts.length - inTotals.length })} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
@@ -151,7 +160,7 @@ export function AccountsView() {
             </div>
           ) : null}
           {groups.map(([group, accounts]) => {
-            const total = accounts.filter((a) => a.includeInTotals).reduce((s, a) => s + a.pageBase, 0);
+            const groupTotal = sumOf(accounts.filter((a) => a.counted));
             const record = group ? fullModel.groups.find((item) => item.name === group) : undefined;
             return (
               <Card
@@ -159,7 +168,7 @@ export function AccountsView() {
                 title={group || t("ungrouped")}
                 action={
                   <>
-                    <span className="tabular text-[15px] font-extrabold text-foreground">{f.money(total)}</span>
+                    <span className="tabular text-[15px] font-extrabold text-foreground">{total(groupTotal)}</span>
                     {editable ? (
                       <>
                         {record || !group ? (
@@ -184,7 +193,7 @@ export function AccountsView() {
                       <button
                         type="button"
                         onClick={() => setSelectedId(account.id)}
-                        className={`flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors ${selected?.id === account.id ? "bg-primary-soft" : "hover:bg-background-subtle"}`}
+                        className={`@container flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors ${selected?.id === account.id ? "bg-primary-soft" : "hover:bg-background-subtle"}`}
                       >
                         <AccountLogo logoId={account.logoId} name={account.name} size={34} />
                         <div className="min-w-0 flex-1">
@@ -198,10 +207,13 @@ export function AccountsView() {
                             ) : null}
                             {accountType(account.type)}
                             {account.currency !== model.currency ? <Pill>{account.currency}</Pill> : null}
-                            {!account.includeInTotals ? <Pill>{t("notInTotals")}</Pill> : null}
+                            {!account.counted ? <Pill>{t("notInTotals")}</Pill> : null}
                           </p>
                         </div>
-                        <Sparkline values={history.get(account.id)?.slice(-12) ?? []} color={account.liability ? EXPENSE_COLOR : INCOME_COLOR} />
+                        {/* Only where the row has room: it must not squeeze the name out. */}
+                        <span className="hidden shrink-0 @[400px]:block">
+                          <Sparkline values={history.get(account.id)?.slice(-12) ?? []} color={account.liability ? EXPENSE_COLOR : INCOME_COLOR} />
+                        </span>
                         <div className="w-[112px] shrink-0 text-right">
                           <p className={`tabular text-[14px] font-extrabold ${account.liability && account.pageBalance > 0 ? "text-error" : "text-foreground"}`}>
                             {account.currency !== model.currency ? f.foreign(account.pageBalance, account.currency) : f.money(account.pageBalance)}
@@ -274,6 +286,7 @@ export function AccountsView() {
                 />
               </div>
             </Card>
+            {selected.investment ? <HoldingsCard account={selected} investment={selected.investment} /> : null}
             <Card title={t("activity")} subtitle={tc("transactions", { count: selected.txCount })}>
               <TxList txs={selectedTxs} pageSize={15} />
             </Card>
@@ -297,6 +310,146 @@ export function AccountsView() {
   );
 }
 
+/** The heatmap is laid out at this size, then stretched to its card's width. */
+const HEATMAP = { width: 450, height: 240 };
+
+/** What an investment account owns, as the app's own page lists it. Prices are kept in the app. */
+function HoldingsCard({ account, investment }: { account: Account; investment: NonNullable<Account["investment"]> }) {
+  const t = useTranslations("dashboard.accounts.investment");
+  const tc = useTranslations("dashboard.common");
+  const { model, hidden } = useDashboard();
+  const f = useFormat();
+  const money = (value: number) => f.moneyIn(value, account.currency);
+  const number = new Intl.NumberFormat(f.locale, { maximumFractionDigits: 8 });
+  // Counted in a sign everyone reads, as in the app: 15 g, 0.02 BTC, 25.
+  const units = (quantity: number, { unit, symbol }: InvestmentHolding) => {
+    const sign = unit === "gram" ? "g" : unit === "ounce" ? "oz" : unit === "coin" ? symbol : null;
+    return sign ? `${number.format(quantity)} ${sign}` : number.format(quantity);
+  };
+  // A coin worth a fraction of a cent needs the digits that tell it from zero.
+  const unitPrice = (price: number, currency: string) => {
+    if (price <= 0 || price >= 1) return f.moneyIn(price, currency);
+    const digits = { maximumSignificantDigits: 4 };
+    if (currency === model.currency) return `${model.symbol}${new Intl.NumberFormat(f.locale, digits).format(price)}`;
+    const style = /^[A-Z]{3}$/.test(currency) ? ({ style: "currency", currency } as const) : null;
+    return new Intl.NumberFormat(f.locale, { ...style, ...digits }).format(price);
+  };
+  const holdings = investment.holdings
+    .map((holding) => {
+      const position = holdingPosition(holding, holding.entries);
+      return { holding, position, value: model.convert(position.value, holding.currency, account.currency) };
+    })
+    .filter(({ holding, position }) => position.quantity > 0 || holding.contribution)
+    .sort((a, b) => b.value - a.value);
+  const plus = (gain: number) => (gain > 0 && !hidden ? "+" : "");
+  const change = (gain: number, invested: number) => (invested > 0 ? f.percent(gain / invested) : null);
+  const tone = (gain: number) => (gain > 0 ? "text-success" : gain < 0 ? "text-error" : "text-foreground-muted");
+  const total = change(investment.gain, investment.invested);
+  const valued = holdings.filter(({ value }) => value > 0);
+  const tiles = treemap(
+    valued.map(({ value }) => value),
+    HEATMAP.width,
+    HEATMAP.height,
+  );
+
+  return (
+    <>
+      <Card title={t("holdings")}>
+        <div className="mb-3 grid grid-cols-2 gap-3 text-[13px] text-foreground-soft">
+          <p>
+            {t("invested")}
+            <span className="tabular block text-[17px] font-extrabold text-foreground">{money(investment.invested)}</span>
+          </p>
+          <p>
+            {t("gain")}
+            <span className={`tabular flex flex-wrap items-baseline gap-x-1.5 text-[17px] font-extrabold ${tone(investment.gain)}`}>
+              <span>{plus(investment.gain) + money(investment.gain)}</span>
+              {total ? <span className="text-[13px]">{total}</span> : null}
+            </span>
+          </p>
+          {investment.income > 0 ? (
+            <p>
+              {tc("income")}
+              <span className="tabular block text-[17px] font-extrabold text-foreground">{money(investment.income)}</span>
+            </p>
+          ) : null}
+        </div>
+        <ul className="divide-y divide-border/60">
+          {holdings.map(({ holding, position, value }) => {
+            const kind = t.has(`kinds.${holding.kind}`) ? t(`kinds.${holding.kind}`) : t("kinds.other");
+            const percent = change(position.gain, position.invested);
+            return (
+              <li key={holding.id} className="flex items-center gap-3 py-2.5">
+                <InvestmentLogo logoId={holding.logoId} kind={holding.kind} name={holding.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-bold text-foreground">{holding.name}</p>
+                  <p className="truncate text-[12px] text-foreground-soft">
+                    {/* Units and a public price tell the worth that is hidden. */}
+                    {holding.unit === "value" || hidden ? kind : `${units(position.quantity, holding)} × ${unitPrice(position.price, holding.currency)}`}
+                  </p>
+                  {holding.interest ? (
+                    <p className="text-[12px] text-foreground-soft">
+                      {t("interestRate", { rate: f.rate(holding.interest.rate) })}
+                      {/* With its year, as in the app: a term of a year or more ends on a day that looks like today's. */}
+                      {holding.interest.maturesOn ? ` · ${t(holding.interest.matured ? "matured" : "matures", { date: f.day(holding.interest.maturesOn) })}` : null}
+                    </p>
+                  ) : null}
+                  {holding.contribution ? (
+                    <p className="text-[12px] text-foreground-soft">
+                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(model.today))) })}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="tabular text-[14px] font-extrabold text-foreground">{money(value)}</p>
+                  {percent ? <p className={`tabular text-[12px] font-bold ${tone(position.gain)}`}>
+                      {plus(position.gain)}
+                      {percent}
+                    </p> : null}
+                </div>
+              </li>
+            );
+          })}
+          {investment.solo && investment.cash === 0 ? null : (
+            <li className="flex items-center justify-between gap-3 py-3 text-[14px] font-bold text-foreground">
+              {t("cash")}
+              <span className="tabular font-extrabold">{money(investment.cash)}</span>
+            </li>
+          )}
+        </ul>
+      </Card>
+      {valued.length > 1 ? (
+        <Card title={t("heatmap")}>
+          <div className="relative" style={{ height: HEATMAP.height }}>
+            {valued.map(({ holding, position, value }, index) => {
+              const { x, y, width, height } = tiles[index];
+              const ratio = position.invested > 0 ? position.gain / position.invested : 0;
+              // As deep as in the app: a gain or loss of 30% has all the colour there is.
+              const strength = Math.round(14 + Math.min(1, Math.abs(ratio) / 0.3) * 40);
+              const color = ratio > 0 ? "var(--success)" : ratio < 0 ? "var(--error)" : "var(--foreground-muted)";
+              const percent = change(position.gain, position.invested);
+              return (
+                <div key={holding.id} className="absolute p-0.5" style={{ left: `${(x / HEATMAP.width) * 100}%`, top: y, width: `${(width / HEATMAP.width) * 100}%`, height }}>
+                  <div className="h-full overflow-hidden rounded-[10px] px-2 py-1 text-[12px]" style={{ background: `color-mix(in srgb, ${color} ${strength}%, transparent)` }} title={holding.name}>
+                    {height >= 26 && width >= 44 ? <p className="truncate text-[13px] font-bold text-foreground">{holding.name}</p> : null}
+                    {height >= 46 && width >= 44 && percent ? (
+                      <p className="tabular truncate text-foreground">
+                        {plus(position.gain)}
+                        {percent}
+                      </p>
+                    ) : null}
+                    {height >= 66 && width >= 76 ? <p className="tabular truncate text-foreground-soft">{money(value)}</p> : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      ) : null}
+    </>
+  );
+}
+
 export function NetWorthView() {
   const t = useTranslations("dashboard.netWorth");
   const tc = useTranslations("dashboard.common");
@@ -310,7 +463,7 @@ export function NetWorthView() {
     const start = resolved.months.length >= 12 ? resolved.start : shiftMonthKey(end, -11);
     return monthRange(start < model.firstMonth ? model.firstMonth : start, end);
   }, [resolved, model]);
-  const accounts = useMemo(() => model.accounts.filter((a) => a.includeInTotals), [model.accounts]);
+  const accounts = useMemo(() => model.accounts.filter((a) => a.counted), [model.accounts]);
   const history = useMemo(() => balanceHistory(model, months, accounts), [model, months, accounts]);
   const { labels, titles } = useMonthLabels(months);
 
@@ -326,7 +479,7 @@ export function NetWorthView() {
     .map(([group, list], i) => ({
       key: group || "_",
       label: group || t("ungrouped"),
-      value: list.filter((a) => a.includeInTotals && !a.liability).reduce((s, a) => s + a.netBase, 0),
+      value: list.filter((a) => a.counted && !a.liability).reduce((s, a) => s + a.netBase, 0),
       color: seriesColor(i),
     }))
     .filter((s) => s.value > 0)

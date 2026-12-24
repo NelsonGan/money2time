@@ -73,6 +73,7 @@ function makeTx(overrides: Partial<TransactionWithRelations>): TransactionWithRe
     note: null,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     recurrencePattern: 'none',
     recurrenceInterval: 1,
     recurrenceEndDate: null,

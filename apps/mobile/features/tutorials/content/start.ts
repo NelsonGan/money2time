@@ -26,7 +26,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'getting-started-4',
         title: 'Pick your accounts',
-        body: 'Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead.',
+        body: 'Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead. The next page does the same for where you invest.',
       },
       {
         image: 'getting-started-5',
@@ -60,7 +60,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'see-prices-in-hours-2',
         title: 'Read your true hourly rate',
-        body: 'The big number at the top is what you actually earn per hour. Show as reads it per week, month, or year instead, and the timeline below tracks how it has moved month to month.',
+        body: 'The big number at the top is what you actually earn per hour. Under it is the same income per week, month, and year, then the pay and hours it comes from. Tap the pay or the hours to change them.',
       },
       {
         image: 'see-prices-in-hours-3',
@@ -99,7 +99,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-2',
         title: 'Accounts holds your money',
-        body: 'Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides that figure when someone is looking over your shoulder.',
+        body: 'Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder.',
       },
       {
         image: 'find-your-way-around-3',
@@ -114,7 +114,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-5',
         title: 'Settings has the rest',
-        body: 'Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top. Want a different page in the bar? Display, then Bottom bar.',
+        body: 'Categories, recurring bills, backup, and every switch in the app. The name at the top left is your ledger: tap it to switch. Your tracking stats sit below. Want a different page in the bar? Display, then Bottom bar.',
       },
     ],
   },
@@ -203,7 +203,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'change-how-it-looks-5',
         title: 'Change the app icon',
-        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows.',
+        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards further down pick the two totals the calendar shows.',
       },
     ],
   },
@@ -234,12 +234,12 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'notifications-2',
         title: 'Choose what reaches you',
-        body: 'A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Send test notification shows you what each looks like.',
+        body: 'A daily nudge to log, an alert when a recurring entry is created for you, reminders before a credit card bill is due, and a recap of the week and month. Turn each one on or off with its switch.',
       },
       {
         image: 'notifications-3',
         title: 'Set the time',
-        body: 'Customize on the daily, weekly, and monthly rows picks the time. Put the daily reminder where your day actually ends, not where you wish it did.',
+        body: 'Tap the daily, card bill, weekly, or monthly row to pick its time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did.',
       },
     ],
   },
@@ -258,12 +258,12 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'update-your-pay-2',
         title: 'Add the month it changed',
-        body: 'The timeline holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year\u2019s pay.',
+        body: 'History holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year\u2019s pay.',
       },
       {
         image: 'update-your-pay-3',
         title: 'Enter the new figure',
-        body: 'One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and the timeline shows the jump.',
+        body: 'One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and History shows the jump.',
       },
     ],
   },

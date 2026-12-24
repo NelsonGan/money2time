@@ -1,6 +1,6 @@
-import { ChevronRight, Mic, Plus } from 'lucide-react-native';
+import { Coins, Hand, Landmark, Mic, Plus, Pointer } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AddActionSheet } from '~/components/navigation/AddActionSheet';
 import {
@@ -9,10 +9,11 @@ import {
   CategoryEmoji,
   CategoryPickerSheet,
   CurrencyPickerSheet,
-  SettingsHeader,
-  SettingsPageLayout,
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
+  SettingsSwitchRow,
   Text,
-  useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { pickDefaultAccountId } from '~/features/transactions/lib/entryDefaults';
@@ -20,16 +21,11 @@ import {
   type KeywordCategoryKey,
   resolveBucketCategoryIds,
 } from '~/features/transactions/utils/categoryKeywords';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
-import { triggerHaptic } from '~/services/haptics';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import type { AddButtonAction, Category } from '~/types';
-import {
-  currencyNameForCode,
-  enabledEntryCurrencies,
-  resolvePinnedCurrency,
-} from '~/utils/currency';
+import { isEverydayAccount } from '~/utils/accountBalances';
+import { enabledEntryCurrencies, resolvePinnedCurrency } from '~/utils/currency';
 
 interface QuickEntrySettingsScreenProps {
   onBack: () => void;
@@ -61,68 +57,7 @@ function bucketLabel(key: KeywordCategoryKey): string {
   return I18n.t(`settings.quick_entry.bucket_labels.${key}`);
 }
 
-const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: 48,
-  },
-  card: {
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 12,
-  },
-  rowDivider: {
-    height: 1,
-    backgroundColor: 'rgba(0,0,0,0.06)',
-    marginLeft: 16,
-  },
-  iconBubble: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconBubbleEmoji: {
-    fontSize: 18,
-  },
-  badge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  badgeText: {
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-  },
-  rowText: {
-    flex: 1,
-    gap: 2,
-  },
-  trailing: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  voiceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 12,
-  },
-});
-
 export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenProps) {
-  const themeColors = useThemeColors();
-  const bottomNavInset = useSettingsBottomNavInset();
   const {
     settings,
     accounts: allAccounts,
@@ -132,12 +67,9 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
     quickEntryPrefs,
     updateQuickEntryPrefs,
   } = useApp();
-  // Quick entries are expenses/income; goals and loans are fed by transfers and
-  // make no sense as the default entry account.
-  const accounts = useMemo(
-    () => allAccounts.filter((a) => a.type !== 'goal' && a.type !== 'loan'),
-    [allAccounts],
-  );
+  // Quick entries are expenses/income; goals, loans and investments are fed by
+  // transfers and make no sense as the default entry account.
+  const accounts = useMemo(() => allAccounts.filter(isEverydayAccount), [allAccounts]);
   const expenseCategories = useMemo(
     () => categories.filter((c) => c.type === 'expense'),
     [categories],
@@ -197,11 +129,6 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
   const isIncomeBucket = (bucket: KeywordCategoryKey) =>
     bucket === 'salary' || bucket === 'investment' || bucket === 'refund';
 
-  const handleOpenBucket = useCallback((bucket: KeywordCategoryKey) => {
-    void triggerHaptic('selection');
-    setActiveBucket(bucket);
-  }, []);
-
   const handlePickBucketCategory = useCallback(
     (categoryId: string) => {
       if (!activeBucket) return;
@@ -240,11 +167,6 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
     [updateQuickEntryPrefs],
   );
 
-  const chooseAddAction = useCallback((slot: 'primary' | 'secondary') => {
-    void triggerHaptic('selection');
-    setActionPickerSlot(slot);
-  }, []);
-
   const handlePickAddAction = useCallback(
     (action: AddButtonAction | 'none') => {
       if (actionPickerSlot === 'primary') {
@@ -281,6 +203,8 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
     fallbackLabel: string,
     onPress: () => void,
     badge?: string,
+    /** A fallback too long for the end of the row goes under the title. */
+    fallbackBelow = false,
   ) => {
     const parent = mapped?.parentId ? (categoryById.get(mapped.parentId) ?? null) : null;
     const categoryLabel = mapped
@@ -289,352 +213,223 @@ export function QuickEntrySettingsScreen({ onBack }: QuickEntrySettingsScreenPro
         : mapped.name
       : fallbackLabel;
     return (
-      <Pressable
+      <SettingsRow
+        key={title}
+        leading={
+          <CategoryEmoji
+            icon={mapped?.icon || QUICK_ENTRY_DEFAULT_ICON}
+            parentIcon={parent?.icon}
+            size={20}
+          />
+        }
+        label={title}
+        value={!mapped && fallbackBelow ? undefined : categoryLabel}
+        detail={!mapped && fallbackBelow ? fallbackLabel : undefined}
         onPress={onPress}
-        android_ripple={{ color: 'rgba(0,0,0,0.04)' }}
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
-        <View style={styles.row}>
-          <View style={[styles.iconBubble, { backgroundColor: `${themeColors.primary}14` }]}>
-            <CategoryEmoji
-              icon={mapped?.icon || QUICK_ENTRY_DEFAULT_ICON}
-              parentIcon={parent?.icon}
-              size={18}
-              style={styles.iconBubbleEmoji}
-            />
-          </View>
-          <View style={styles.rowText}>
-            <Text variant="body" className="text-foreground" numberOfLines={1}>
-              {title}
-            </Text>
-            <Text
-              variant="caption"
-              className={mapped ? 'text-foreground/70' : 'text-muted-foreground'}
-              numberOfLines={1}
-            >
-              {categoryLabel}
+        {badge ? (
+          <View className="rounded-lg bg-primary/15 px-1.5 py-0.5">
+            <Text variant="label" tone="primary" className="text-[10px]">
+              {badge}
             </Text>
           </View>
-          <View style={styles.trailing}>
-            {badge ? (
-              <View style={[styles.badge, { backgroundColor: `${themeColors.primary}24` }]}>
-                <Text style={[styles.badgeText, { color: themeColors.primary }]}>{badge}</Text>
-              </View>
-            ) : null}
-            <ChevronRight size={16} color={themeColors.textMuted} />
-          </View>
-        </View>
-      </Pressable>
+        ) : null}
+      </SettingsRow>
     );
   };
 
   return (
-    <SettingsPageLayout>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        <View className="px-5">
-          <SettingsHeader
-            className="px-0 pt-5 pb-3"
-            onBack={onBack}
-            title={I18n.t('settings.quick_entry.title')}
+    <SettingsRowsPage
+      title={I18n.t('settings.quick_entry.title')}
+      onBack={onBack}
+      overlay={
+        <>
+          <CategoryPickerSheet
+            visible={activeBucket !== null}
+            parents={
+              activeBucket && isIncomeBucket(activeBucket)
+                ? incomePicker.parents
+                : expensePicker.parents
+            }
+            childByParent={
+              activeBucket && isIncomeBucket(activeBucket)
+                ? incomePicker.childByParent
+                : expensePicker.childByParent
+            }
+            selectedCategoryId={activeBucket ? (bucketResolution.get(activeBucket) ?? null) : null}
+            onSelect={handlePickBucketCategory}
+            onClose={() => setActiveBucket(null)}
+            allowParentSelection
           />
 
-          <>
-            <View className="mt-4">
-              <Text variant="caption" tone="muted" className="mb-2 px-1">
-                {I18n.t('settings.quick_entry.add_button.section_title')}
-              </Text>
-              <View style={styles.card} className="bg-card border border-border/30">
-                <View style={styles.voiceRow}>
-                  <View
-                    style={[styles.iconBubble, { backgroundColor: `${themeColors.primary}14` }]}
-                  >
-                    <Plus size={18} color={themeColors.primary} />
-                  </View>
-                  <View style={styles.rowText}>
-                    <Text variant="body" className="text-foreground" numberOfLines={1}>
-                      {I18n.t('settings.quick_entry.add_button.sheet_label')}
-                    </Text>
-                    <Text variant="caption" className="text-muted-foreground" numberOfLines={2}>
-                      {I18n.t('settings.quick_entry.add_button.sheet_subtitle')}
-                    </Text>
-                  </View>
-                  <Switch
-                    value={quickEntryPrefs.addUseActionSheet}
-                    onValueChange={(v) => updateQuickEntryPrefs({ addUseActionSheet: v })}
-                    trackColor={{ false: themeColors.border, true: themeColors.primary }}
-                  />
-                </View>
-                {!quickEntryPrefs.addUseActionSheet ? (
-                  <>
-                    <View style={styles.rowDivider} />
-                    <Pressable
-                      onPress={() => chooseAddAction('primary')}
-                      android_ripple={{ color: 'rgba(0,0,0,0.04)' }}
-                      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-                    >
-                      <View style={styles.row}>
-                        <View style={styles.rowText}>
-                          <Text variant="body" className="text-foreground" numberOfLines={1}>
-                            {I18n.t('settings.quick_entry.add_button.tap_label')}
-                          </Text>
-                          <Text
-                            variant="caption"
-                            className="text-muted-foreground"
-                            numberOfLines={1}
-                          >
-                            {I18n.t(
-                              `settings.quick_entry.add_button.action_${quickEntryPrefs.addPrimaryAction}`,
-                            )}
-                          </Text>
-                        </View>
-                        <ChevronRight size={16} color={themeColors.textMuted} />
-                      </View>
-                    </Pressable>
-                    <View style={styles.rowDivider} />
-                    <Pressable
-                      onPress={() => chooseAddAction('secondary')}
-                      android_ripple={{ color: 'rgba(0,0,0,0.04)' }}
-                      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-                    >
-                      <View style={styles.row}>
-                        <View style={styles.rowText}>
-                          <Text variant="body" className="text-foreground" numberOfLines={1}>
-                            {I18n.t('settings.quick_entry.add_button.hold_label')}
-                          </Text>
-                          <Text
-                            variant="caption"
-                            className="text-muted-foreground"
-                            numberOfLines={1}
-                          >
-                            {I18n.t(
-                              `settings.quick_entry.add_button.action_${quickEntryPrefs.addSecondaryAction}`,
-                            )}
-                          </Text>
-                        </View>
-                        <ChevronRight size={16} color={themeColors.textMuted} />
-                      </View>
-                    </Pressable>
-                  </>
-                ) : null}
-              </View>
-            </View>
+          <CategoryPickerSheet
+            visible={activeDefault !== null}
+            parents={activeDefault === 'income' ? incomePicker.parents : expensePicker.parents}
+            childByParent={
+              activeDefault === 'income' ? incomePicker.childByParent : expensePicker.childByParent
+            }
+            selectedCategoryId={
+              activeDefault === 'expense'
+                ? quickEntryPrefs.defaultExpenseCategoryId
+                : activeDefault === 'income'
+                  ? quickEntryPrefs.defaultIncomeCategoryId
+                  : null
+            }
+            onSelect={handlePickDefault}
+            onClose={() => setActiveDefault(null)}
+            allowParentSelection
+          />
 
-            <View className="mt-4">
-              <Text variant="caption" tone="muted" className="mb-2 px-1">
-                {I18n.t('settings.quick_entry.default_account_section')}
-              </Text>
-              <View style={styles.card} className="bg-card border border-border/30">
+          <AccountPickerSheet
+            visible={defaultAccountPickerVisible}
+            accounts={accounts}
+            accountGroups={accountGroups}
+            selectedAccountId={defaultAccount?.id ?? null}
+            onSelect={handlePickDefaultAccount}
+            onClose={() => setDefaultAccountPickerVisible(false)}
+          />
+
+          <CurrencyPickerSheet
+            visible={currencyPickerVisible}
+            onClose={() => setCurrencyPickerVisible(false)}
+            onSelect={handlePickDefaultCurrency}
+            selectedCode={pinnedCurrency ?? settings.currencyCode}
+            restrictToCodes={enabledCurrencies}
+            title={I18n.t('settings.quick_entry.default_currency_label')}
+            footer={
+              pinnedCurrency ? (
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() => {
-                    void triggerHaptic('selection');
-                    setDefaultAccountPickerVisible(true);
+                    updateQuickEntryPrefs({ defaultCurrency: null });
+                    setCurrencyPickerVisible(false);
                   }}
-                  android_ripple={{ color: 'rgba(0,0,0,0.04)' }}
-                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                  className="min-h-[44px] items-center justify-center active:opacity-60"
                 >
-                  <View style={styles.row}>
-                    <View style={styles.rowText}>
-                      <Text variant="body" className="text-foreground" numberOfLines={1}>
-                        {I18n.t('settings.quick_entry.default_account_label')}
-                      </Text>
-                      <Text variant="caption" className="text-muted-foreground" numberOfLines={2}>
-                        {defaultAccount?.name ??
-                          I18n.t('settings.quick_entry.default_account_subtitle')}
-                      </Text>
-                    </View>
-                    <ChevronRight size={16} color={themeColors.textMuted} />
-                  </View>
-                </Pressable>
-                {enabledCurrencies.length > 1 ? (
-                  <>
-                    <View style={styles.rowDivider} />
-                    <Pressable
-                      onPress={() => {
-                        void triggerHaptic('selection');
-                        setCurrencyPickerVisible(true);
-                      }}
-                      android_ripple={{ color: 'rgba(0,0,0,0.04)' }}
-                      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-                    >
-                      <View style={styles.row}>
-                        <View style={styles.rowText}>
-                          <Text variant="body" className="text-foreground" numberOfLines={1}>
-                            {I18n.t('settings.quick_entry.default_currency_label')}
-                          </Text>
-                          <Text
-                            variant="caption"
-                            className="text-muted-foreground"
-                            numberOfLines={2}
-                          >
-                            {pinnedCurrency
-                              ? `${pinnedCurrency} · ${currencyNameForCode(pinnedCurrency)}`
-                              : I18n.t('settings.quick_entry.default_currency_auto')}
-                          </Text>
-                        </View>
-                        <ChevronRight size={16} color={themeColors.textMuted} />
-                      </View>
-                    </Pressable>
-                  </>
-                ) : null}
-              </View>
-            </View>
-
-            {voiceSupported ? (
-              <View className="mt-4">
-                <Text variant="caption" tone="muted" className="mb-2 px-1">
-                  {I18n.t('settings.quick_entry.voice.section_title')}
-                </Text>
-                <View style={styles.card} className="bg-card border border-border/30">
-                  <View style={styles.voiceRow}>
-                    <View
-                      style={[styles.iconBubble, { backgroundColor: `${themeColors.primary}14` }]}
-                    >
-                      <Mic size={18} color={themeColors.primary} />
-                    </View>
-                    <View style={styles.rowText}>
-                      <Text variant="body" className="text-foreground" numberOfLines={1}>
-                        {I18n.t('settings.quick_entry.voice.skip_confirmation_label')}
-                      </Text>
-                      <Text variant="caption" className="text-muted-foreground" numberOfLines={2}>
-                        {I18n.t('settings.quick_entry.voice.skip_confirmation_subtitle')}
-                      </Text>
-                    </View>
-                    <Switch
-                      value={quickEntryPrefs.voiceSkipConfirmation}
-                      onValueChange={(v) => {
-                        void triggerHaptic('selection');
-                        updateQuickEntryPrefs({ voiceSkipConfirmation: v });
-                      }}
-                      trackColor={{ false: themeColors.border, true: themeColors.primary }}
-                    />
-                  </View>
-                </View>
-              </View>
-            ) : null}
-
-            {(['expense', 'income'] as const).map((section) => {
-              const isIncome = section === 'income';
-              const sectionBuckets = BUCKET_KEYS.filter((k) =>
-                isIncome ? isIncomeBucket(k) : !isIncomeBucket(k),
-              );
-              const defaultCategory = isIncome ? defaultIncomeCategory : defaultExpenseCategory;
-              return (
-                <View key={section} className="mt-4">
-                  <Text variant="caption" tone="muted" className="mb-2 px-1">
-                    {I18n.t(
-                      isIncome
-                        ? 'settings.quick_entry.section_income'
-                        : 'settings.quick_entry.section_expense',
-                    )}
+                  <Text variant="bodyStrong" tone="primary">
+                    {I18n.t('settings.quick_entry.default_currency_auto')}
                   </Text>
-                  <View style={styles.card} className="bg-card border border-border/30">
-                    {renderRow(
-                      I18n.t('settings.quick_entry.default_row'),
-                      defaultCategory,
-                      I18n.t('settings.quick_entry.no_default'),
-                      () => setActiveDefault(section),
-                    )}
-                    {sectionBuckets.map((bucketKey) => {
-                      const resolvedId = bucketResolution.get(bucketKey) ?? null;
-                      const resolvedCategory = resolvedId
-                        ? (categoryById.get(resolvedId) ?? null)
-                        : null;
-                      const isOverride =
-                        quickEntryPrefs.categoryMap[bucketKey] !== undefined &&
-                        quickEntryPrefs.categoryMap[bucketKey] !== null;
-                      return (
-                        <React.Fragment key={bucketKey}>
-                          <View style={styles.rowDivider} />
-                          {renderRow(
-                            bucketLabel(bucketKey),
-                            resolvedCategory,
-                            I18n.t('settings.quick_entry.unmapped'),
-                            () => handleOpenBucket(bucketKey),
-                            isOverride ? I18n.t('settings.quick_entry.custom_badge') : undefined,
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
-                  </View>
-                </View>
+                </Pressable>
+              ) : null
+            }
+          />
+
+          <AddActionSheet
+            visible={actionPickerSlot !== null}
+            onClose={() => setActionPickerSlot(null)}
+            mode="pick"
+            voiceAvailable={voiceSupported}
+            title={I18n.t(
+              actionPickerSlot === 'secondary'
+                ? 'settings.quick_entry.add_button.hold_label'
+                : 'settings.quick_entry.add_button.tap_label',
+            )}
+            pickAllowNone={actionPickerSlot === 'secondary'}
+            pickSelected={
+              actionPickerSlot === 'secondary'
+                ? quickEntryPrefs.addSecondaryAction
+                : quickEntryPrefs.addPrimaryAction
+            }
+            onPickAction={handlePickAddAction}
+          />
+        </>
+      }
+    >
+      <SettingsRowGroup title={I18n.t('settings.quick_entry.add_button.section_title')}>
+        <SettingsSwitchRow
+          icon={Plus}
+          label={I18n.t('settings.quick_entry.add_button.sheet_label')}
+          info={I18n.t('settings.quick_entry.add_button.sheet_subtitle')}
+          value={quickEntryPrefs.addUseActionSheet}
+          onValueChange={(value) => updateQuickEntryPrefs({ addUseActionSheet: value })}
+        />
+        {quickEntryPrefs.addUseActionSheet ? null : (
+          <SettingsRow
+            icon={Pointer}
+            label={I18n.t('settings.quick_entry.add_button.tap_label')}
+            value={I18n.t(
+              `settings.quick_entry.add_button.action_${quickEntryPrefs.addPrimaryAction}`,
+            )}
+            onPress={() => setActionPickerSlot('primary')}
+          />
+        )}
+        {quickEntryPrefs.addUseActionSheet ? null : (
+          <SettingsRow
+            icon={Hand}
+            label={I18n.t('settings.quick_entry.add_button.hold_label')}
+            value={I18n.t(
+              `settings.quick_entry.add_button.action_${quickEntryPrefs.addSecondaryAction}`,
+            )}
+            onPress={() => setActionPickerSlot('secondary')}
+          />
+        )}
+      </SettingsRowGroup>
+
+      <SettingsRowGroup title={I18n.t('settings.quick_entry.default_account_section')}>
+        <SettingsRow
+          icon={Landmark}
+          label={I18n.t('settings.quick_entry.default_account_label')}
+          value={defaultAccount?.name}
+          onPress={() => setDefaultAccountPickerVisible(true)}
+        />
+        {enabledCurrencies.length > 1 ? (
+          <SettingsRow
+            icon={Coins}
+            label={I18n.t('settings.quick_entry.default_currency_label')}
+            value={pinnedCurrency ?? undefined}
+            detail={
+              pinnedCurrency ? undefined : I18n.t('settings.quick_entry.default_currency_auto')
+            }
+            onPress={() => setCurrencyPickerVisible(true)}
+          />
+        ) : null}
+      </SettingsRowGroup>
+
+      {voiceSupported ? (
+        <SettingsRowGroup title={I18n.t('settings.quick_entry.voice.section_title')}>
+          <SettingsSwitchRow
+            icon={Mic}
+            label={I18n.t('settings.quick_entry.voice.skip_confirmation_label')}
+            info={I18n.t('settings.quick_entry.voice.skip_confirmation_subtitle')}
+            value={quickEntryPrefs.voiceSkipConfirmation}
+            onValueChange={(value) => updateQuickEntryPrefs({ voiceSkipConfirmation: value })}
+          />
+        </SettingsRowGroup>
+      ) : null}
+
+      {(['expense', 'income'] as const).map((section) => {
+        const isIncome = section === 'income';
+        return (
+          <SettingsRowGroup
+            key={section}
+            title={I18n.t(
+              isIncome
+                ? 'settings.quick_entry.section_income'
+                : 'settings.quick_entry.section_expense',
+            )}
+          >
+            {renderRow(
+              I18n.t('settings.quick_entry.default_row'),
+              isIncome ? defaultIncomeCategory : defaultExpenseCategory,
+              I18n.t('settings.quick_entry.no_default'),
+              () => setActiveDefault(section),
+              undefined,
+              true,
+            )}
+            {BUCKET_KEYS.filter((key) => isIncomeBucket(key) === isIncome).map((bucketKey) => {
+              const resolvedId = bucketResolution.get(bucketKey) ?? null;
+              const isOverride = quickEntryPrefs.categoryMap[bucketKey] != null;
+              return renderRow(
+                bucketLabel(bucketKey),
+                resolvedId ? (categoryById.get(resolvedId) ?? null) : null,
+                I18n.t('settings.quick_entry.unmapped'),
+                () => setActiveBucket(bucketKey),
+                isOverride ? I18n.t('settings.quick_entry.custom_badge') : undefined,
               );
             })}
-          </>
-        </View>
-      </ScrollView>
-
-      <CategoryPickerSheet
-        visible={activeBucket !== null}
-        parents={
-          activeBucket && isIncomeBucket(activeBucket)
-            ? incomePicker.parents
-            : expensePicker.parents
-        }
-        childByParent={
-          activeBucket && isIncomeBucket(activeBucket)
-            ? incomePicker.childByParent
-            : expensePicker.childByParent
-        }
-        selectedCategoryId={activeBucket ? (bucketResolution.get(activeBucket) ?? null) : null}
-        onSelect={handlePickBucketCategory}
-        onClose={() => setActiveBucket(null)}
-        allowParentSelection
-      />
-
-      <CategoryPickerSheet
-        visible={activeDefault !== null}
-        parents={activeDefault === 'income' ? incomePicker.parents : expensePicker.parents}
-        childByParent={
-          activeDefault === 'income' ? incomePicker.childByParent : expensePicker.childByParent
-        }
-        selectedCategoryId={
-          activeDefault === 'expense'
-            ? quickEntryPrefs.defaultExpenseCategoryId
-            : activeDefault === 'income'
-              ? quickEntryPrefs.defaultIncomeCategoryId
-              : null
-        }
-        onSelect={handlePickDefault}
-        onClose={() => setActiveDefault(null)}
-        allowParentSelection
-      />
-
-      <AccountPickerSheet
-        visible={defaultAccountPickerVisible}
-        accounts={accounts}
-        accountGroups={accountGroups}
-        selectedAccountId={defaultAccount?.id ?? null}
-        onSelect={handlePickDefaultAccount}
-        onClose={() => setDefaultAccountPickerVisible(false)}
-      />
-
-      <CurrencyPickerSheet
-        visible={currencyPickerVisible}
-        onClose={() => setCurrencyPickerVisible(false)}
-        onSelect={handlePickDefaultCurrency}
-        selectedCode={pinnedCurrency ?? settings.currencyCode}
-        restrictToCodes={enabledCurrencies}
-        title={I18n.t('settings.quick_entry.default_currency_label')}
-      />
-
-      <AddActionSheet
-        visible={actionPickerSlot !== null}
-        onClose={() => setActionPickerSlot(null)}
-        mode="pick"
-        voiceAvailable={voiceSupported}
-        title={I18n.t(
-          actionPickerSlot === 'secondary'
-            ? 'settings.quick_entry.add_button.hold_label'
-            : 'settings.quick_entry.add_button.tap_label',
-        )}
-        pickAllowNone={actionPickerSlot === 'secondary'}
-        pickSelected={
-          actionPickerSlot === 'secondary'
-            ? quickEntryPrefs.addSecondaryAction
-            : quickEntryPrefs.addPrimaryAction
-        }
-        onPickAction={handlePickAddAction}
-      />
-    </SettingsPageLayout>
+          </SettingsRowGroup>
+        );
+      })}
+    </SettingsRowsPage>
   );
 }

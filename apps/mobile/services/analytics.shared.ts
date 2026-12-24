@@ -78,6 +78,7 @@ export const POSTHOG_EVENTS = {
   PRO_PLANS_UNAVAILABLE: 'Pro Plans Unavailable',
   PRO_PURCHASE_STARTED: 'Pro Purchase Started',
   PRO_PURCHASE_COMPLETED: 'Pro Purchase Completed',
+  PRO_TRIAL_REMINDER: 'Pro Trial Reminder',
   PRO_PURCHASE_PENDING: 'Pro Purchase Pending',
   PRO_PURCHASE_CANCELLED: 'Pro Purchase Cancelled',
   PRO_PURCHASE_FAILED: 'Pro Purchase Failed',
@@ -104,12 +105,6 @@ export const POSTHOG_EVENTS = {
   NOTIFICATION_AI_REVIEW_COMPLETED: 'Notification AI Review Completed',
   NOTIFICATION_AI_REVIEW_FAILED: 'Notification AI Review Failed',
   NOTIFICATION_AI_REVIEW_UNDONE: 'Notification AI Review Undone',
-
-  // The money assistant: each answered or failed question, joined to the
-  // Worker's `assistant_step` `$ai_generation` traces. Never the question or
-  // the answer, only their shape (tools, charts, steps, timing).
-  ASSISTANT_QUESTION_ANSWERED: 'Assistant Question Answered',
-  ASSISTANT_QUESTION_FAILED: 'Assistant Question Failed',
 
   // Sharing a settlement receipt puts the app in front of someone new.
   SETTLE_UP_RECEIPT_SHARED: 'Settle Up Receipt Shared',
@@ -176,6 +171,11 @@ export const POSTHOG_EVENTS = {
 
   // Demand for a country Tax Relief does not support yet: which to build next.
   TAX_COUNTRY_REQUESTED: 'Tax Country Requested',
+
+  // An over-the-air bundle that failed its first launch, so the device went
+  // back to the previous bundle by itself (automatic rollback). Rare, and each
+  // one means a broken release: worth a PostHog alert.
+  OTA_UPDATE_RECOVERED: 'OTA Update Recovered',
 } as const;
 
 /** Per-use product telemetry and data maintenance, which only GA4 receives. */
@@ -232,6 +232,10 @@ export const GA4_ONLY_EVENTS = {
   /** The pending reimbursements were exported as a spreadsheet to share. */
   REIMBURSEMENTS_EXPORTED: 'Reimbursements Exported',
 
+  // Receipts
+  /** The Receipts page's receipts were exported as a ZIP to share. */
+  RECEIPTS_EXPORTED: 'Receipts Exported',
+
   // Tax Relief
   TAX_PROFILE_CREATED: 'Tax Profile Created',
   TAX_CLAIMS_ADDED: 'Tax Claims Added',
@@ -259,6 +263,15 @@ export const GA4_ONLY_EVENTS = {
   LOAN_PAYMENT_RECORDED: 'Loan Payment Recorded',
   LOAN_ARCHIVED: 'Loan Archived',
   LOAN_UNARCHIVED: 'Loan Unarchived',
+
+  // Investment accounts
+  INVESTMENT_ADDED: 'Investment Added',
+  INVESTMENT_TRADED: 'Investment Traded',
+  INVESTMENT_CONTRIBUTION_SAVED: 'Investment Contribution Saved',
+  INVESTMENT_INTEREST_SAVED: 'Investment Interest Saved',
+  INVESTMENT_PRICES_UPDATED: 'Investment Prices Updated',
+  INVESTMENT_PRICING_CHANGED: 'Investment Pricing Changed',
+  INVESTMENT_INSIGHTS_OPENED: 'Investment Insights Opened',
 
   // Categories
   CATEGORY_CREATED: 'Category Created',
@@ -295,6 +308,7 @@ export const GA4_ONLY_EVENTS = {
   ALBUM_CATEGORY_CHANGED: 'Album Category Changed',
   ALBUM_CURRENCIES_ADDED: 'Album Currencies Added',
   ALBUM_BILL_ACCOUNT_SET: 'Album Bill Account Set',
+  ALBUM_PAYMENT_ACCOUNT_SET: 'Album Payment Account Set',
   ALBUM_ACTIVITY_OPENED: 'Album Activity Opened',
 
   // Budgets
@@ -320,6 +334,8 @@ export const GA4_ONLY_EVENTS = {
   RECURRING_RULE_DELETED: 'Recurring Rule Deleted',
   /** The tint on entries a recurring rule made was switched on or off. */
   RECURRING_HIGHLIGHT_TOGGLED: 'Recurring Highlight Toggled',
+  /** Another look was picked for the Recurring page's calendar. */
+  RECURRING_CALENDAR_DESIGN_CHANGED: 'Recurring Calendar Design Changed',
 
   // Instalment plans (a purchase paid off in parts)
   INSTALMENT_PLAN_CREATED: 'Instalment Plan Created',
@@ -357,13 +373,11 @@ export const GA4_ONLY_EVENTS = {
   // Review prompt
   REVIEW_PROMPT_MANUAL_OPENED: 'Review Prompt Manual Opened',
 
-  // Money assistant: where it is opened from (`source`), and taps on an answer's charts.
-  ASSISTANT_OPENED: 'Assistant Opened',
-  ASSISTANT_CHART_OPENED: 'Assistant Chart Opened',
-  // Chats kept on the phone, and the Assistant's settings.
-  ASSISTANT_CHAT_REOPENED: 'Assistant Chat Reopened',
-  ASSISTANT_CHATS_DELETED: 'Assistant Chats Deleted',
-  ASSISTANT_SETTING_CHANGED: 'Assistant Setting Changed',
+  // Over-the-air updates: the first launch of a newly downloaded bundle, once
+  // per bundle per device. Every device sends one for each release, so it
+  // stays out of PostHog's budget; PostHog sees adoption through the
+  // `ota_bundle_id` super property instead.
+  OTA_UPDATE_APPLIED: 'OTA Update Applied',
 } as const;
 
 export const AnalyticsEvents = { ...POSTHOG_EVENTS, ...GA4_ONLY_EVENTS } as const;
@@ -410,7 +424,6 @@ export function daysSinceInstall(
 const FEATURE_BY_EVENT = {
   [POSTHOG_EVENTS.RECEIPT_SCAN_COMPLETED]: 'receipt_scan',
   [POSTHOG_EVENTS.NOTIFICATION_AI_REVIEW_COMPLETED]: 'notification_ai',
-  [POSTHOG_EVENTS.ASSISTANT_QUESTION_ANSWERED]: 'assistant',
   [GA4_ONLY_EVENTS.VOICE_TRANSACTION_CREATED]: 'voice_entry',
   [GA4_ONLY_EVENTS.AUTOLOG_TRANSACTION_CREATED]: 'autolog',
   [GA4_ONLY_EVENTS.BACK_TAP_TRIGGERED]: 'back_tap',
@@ -426,6 +439,7 @@ const FEATURE_BY_EVENT = {
   [GA4_ONLY_EVENTS.INSTALMENT_PLAN_CREATED]: 'instalments',
   [GA4_ONLY_EVENTS.GOAL_CREATED]: 'goals',
   [GA4_ONLY_EVENTS.LOAN_CREATED]: 'loans',
+  [GA4_ONLY_EVENTS.INVESTMENT_ADDED]: 'investments',
   [GA4_ONLY_EVENTS.BUDGET_TEMPLATE_CREATED]: 'budgets',
   [GA4_ONLY_EVENTS.ALBUM_CREATED]: 'albums',
   [GA4_ONLY_EVENTS.ITEM_CREATED]: 'items',

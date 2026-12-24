@@ -57,6 +57,7 @@ function transaction(overrides: Partial<TransactionWithRelations> = {}): Transac
     note: 'Lunch',
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     recurrencePattern: 'none',
     recurrenceInterval: 1,
     recurrenceEndDate: null,

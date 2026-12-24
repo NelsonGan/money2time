@@ -148,7 +148,10 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
             {numbered(filing.guide)}
             <Pressable
-              onPress={() => void Linking.openURL(filing.filingUrl).catch(() => undefined)}
+              onPress={() => {
+                void triggerHaptic('selection');
+                void Linking.openURL(filing.filingUrl).catch(() => undefined);
+              }}
               accessibilityRole="link"
               className="flex-row items-center justify-center gap-2 border-t border-border/20 py-3 active:opacity-70"
             >

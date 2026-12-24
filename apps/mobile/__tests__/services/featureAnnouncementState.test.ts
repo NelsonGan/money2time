@@ -4,6 +4,7 @@ import * as path from 'path';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import {
   announcementPageBody,
+  announcementPagesForBuild,
   announcementPagesForPlatform,
   getFeatureAnnouncementById,
   getFeatureAnnouncementsNewestFirst,
@@ -52,8 +53,205 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces Tax Relief, account notes, reimbursement export, hiding Net Assets, Friend groups and instalment fees on both platforms', () => {
+  it('announces investments, tags, card designs, bill reminders and loans on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'investments_tags_cards_loans_2026_12',
+      i18nKey: 'investments_tags_cards_loans',
+      announcementNumber: 32,
+      pages: [
+        { key: 'investments', visual: 'investments', cta: 'openInvestments' },
+        { key: 'tags', visual: 'transactionTags', cta: 'openAddTransaction' },
+        { key: 'bankDesigns', visual: 'bankDesigns', cta: 'openAccounts' },
+        { key: 'billReminders', visual: 'billReminders', cta: 'openNotifications' },
+        { key: 'loansAhead', visual: 'loansAhead' },
+      ],
+    });
+    expect(latest.pages.at(-1)!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(5);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(5);
+  });
+
+  it('uses the real feature labels in every language for announcement 32', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.investments_tags_cards_loans;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(news.investments.body, [strings.assets.tab_investments]);
+      // The showcase searches for the second example tag, so the copy names it.
+      expectNames(news.tags.body, [
+        strings.transactions.tags.examples.split(' ')[1],
+        strings.nav.tab_calendar,
+        strings.transactions.tags.title,
+        strings.nav.tab_settings,
+      ]);
+      expectNames(news.bankDesigns.body, [strings.accounts.card_design.label]);
+      expectNames(news.billReminders.body, [
+        strings.notifications.bill_due.label,
+        strings.nav.tab_settings,
+        strings.notifications.title,
+      ]);
+      expectNames(strings.news.cta.open_investments, [strings.assets.tab_investments]);
+      expectNames(strings.news.cta.open_notifications, [strings.notifications.title]);
+      expect(news.loansAhead.body.trim()).not.toBe('');
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces transfer recognition after AI assistants and before receipts and albums on both platforms', () => {
+    const latest = getFeatureAnnouncementById('assistants_receipts_albums_2026_12')!;
+    expect(latest).toMatchObject({
+      id: 'assistants_receipts_albums_2026_12',
+      i18nKey: 'assistants_receipts_albums',
+      announcementNumber: 31,
+      pages: [
+        { key: 'mcp', accent: 'primary', visual: 'mcpAssistants', cta: 'openMcp' },
+        {
+          key: 'notificationTransfers',
+          accent: 'success',
+          visual: 'notificationTransfers',
+          cta: 'openNotificationReview',
+        },
+        {
+          key: 'receiptsExport',
+          accent: 'sky',
+          visual: 'receiptsExport',
+          cta: 'openReceipts',
+        },
+        { key: 'multiReceipts', accent: 'success', visual: 'multiReceipts', cta: 'openTaxRelief' },
+        { key: 'bulkAlbum', accent: 'lavender', visual: 'bulkAlbum' },
+      ],
+    });
+    // Moving to an album happens from a selection, so the last page ends on Done.
+    expect(latest.pages.at(-1)!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(5);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(5);
+    // The MCP page goes with Settings' MCP tile: only in a build with Cloud Sync.
+    expect(announcementPagesForBuild(latest.pages, true).map((page) => page.key)).toEqual([
+      'mcp',
+      'notificationTransfers',
+      'receiptsExport',
+      'multiReceipts',
+      'bulkAlbum',
+    ]);
+    expect(announcementPagesForBuild(latest.pages, false).map((page) => page.key)).toEqual([
+      'notificationTransfers',
+      'receiptsExport',
+      'multiReceipts',
+      'bulkAlbum',
+    ]);
+  });
+
+  it('uses the real feature labels in every language for announcement 31', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.assistants_receipts_albums;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(news.mcp.body, [strings.nav.tab_settings, 'MCP', 'Pro', 'Cloud Sync']);
+      expect(news.notificationTransfers.title.trim()).not.toBe('');
+      expectNames(news.notificationTransfers.body, [strings.payment_alerts.ai_title]);
+      expectNames(news.receiptsExport.body, [strings.receipts.title, 'ZIP']);
+      expectNames(news.bulkAlbum.body, [
+        strings.transactions.selection.update,
+        strings.albums.title,
+        strings.common.none,
+      ]);
+      expectNames(news.multiReceipts.body, [strings.tax_relief.title, 'PDF']);
+      // A free pick can take fewer than Pro's, so the page promises no number.
+      expect([locale, news.multiReceipts.body]).toEqual([
+        locale,
+        expect.not.stringMatching(/\{\{count\}\}|10/),
+      ]);
+      expectNames(strings.news.cta.open_mcp, ['MCP']);
+      expectNames(strings.news.cta.open_receipts, [strings.receipts.title]);
+      for (const key of ['mcp_answer'] as const) {
+        expectNames(strings.news.showcase[key], ['{{amount}}', '{{count}}']);
+      }
+      expectNames(strings.news.showcase.mcp_proposal, ['{{title}}', '{{amount}}']);
+      for (const key of ['mcp_question', 'mcp_approve', 'clinic_visit', 'bulk_train']) {
+        expect([locale, key, strings.news.showcase[key]]).toEqual([
+          locale,
+          key,
+          expect.any(String),
+        ]);
+      }
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces the Groups update, times on transactions and receipt zoom on both platforms', () => {
+    const latest = getFeatureAnnouncementById('groups_times_receipts_2026_12')!;
+    expect(latest).toMatchObject({
+      id: 'groups_times_receipts_2026_12',
+      i18nKey: 'groups_times_receipts',
+      announcementNumber: 30,
+      pages: [
+        { key: 'groups', accent: 'sky', visual: 'groupsUpdate', cta: 'openGroups' },
+        {
+          key: 'transactionTime',
+          accent: 'primary',
+          visual: 'transactionTime',
+          cta: 'openDisplaySettings',
+        },
+        { key: 'receiptZoom', accent: 'lavender', visual: 'receiptZoom' },
+      ],
+    });
+    // Zoom is the last page, so its button is Done rather than a link away.
+    expect(latest.pages[2]!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(3);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(3);
+  });
+
+  it('names the real Balances, Insights, Settings and Display labels in every language for the Groups update', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.groups_times_receipts;
+      for (const name of [strings.albums.balances.tab, strings.albums.tab_insights]) {
+        expect([locale, news.groups.body]).toEqual([locale, expect.stringContaining(name)]);
+      }
+      // Times only show once this Display setting is on, so the page names it.
+      for (const name of [
+        strings.nav.tab_settings,
+        strings.settings.display,
+        strings.settings.show_transaction_time,
+      ]) {
+        expect([locale, news.transactionTime.body]).toEqual([
+          locale,
+          expect.stringContaining(name),
+        ]);
+      }
+      expect([locale, strings.news.cta.open_display_settings]).toEqual([
+        locale,
+        expect.stringContaining(strings.settings.display),
+      ]);
+      expect([locale, strings.news.showcase.group_payment]).toEqual([
+        locale,
+        expect.stringMatching(/\{\{from\}\}[\s\S]*\{\{to\}\}/),
+      ]);
+      expect([locale, news.title, news.groups.title, news.transactionTime.title]).toEqual([
+        locale,
+        expect.any(String),
+        expect.any(String),
+        expect.any(String),
+      ]);
+      expect([locale, strings.news.badge.new]).toEqual([locale, expect.any(String)]);
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces Tax Relief, account notes, reimbursement export, hiding Net Assets, Friend groups and instalment fees on both platforms', () => {
+    const latest = getFeatureAnnouncementById('tax_relief_2026_12')!;
     expect(latest).toMatchObject({
       id: 'tax_relief_2026_12',
       i18nKey: 'tax_relief',
@@ -208,13 +406,13 @@ describe('feature announcement state', () => {
     }
   });
 
-  it('names the real Locations, Personalize and Spending map labels in every language', () => {
+  it('names the real Locations, Display and Spending map labels in every language', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const news = strings.news.location_tagging;
       for (const name of [
         strings.locations.settings_title,
-        strings.settings.account_settings,
+        strings.settings.display,
         strings.locations.map_title,
       ]) {
         expect([locale, news.locations.body]).toEqual([locale, expect.stringContaining(name)]);

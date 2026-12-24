@@ -1,5 +1,6 @@
 import type { Account, Category, TransactionType } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { isEverydayAccount } from '~/utils/accountBalances';
 
 /**
  * Shared fallbacks for every entry flow (quick add, voice, receipt scan, and
@@ -41,10 +42,10 @@ export function pickDefaultAccountId(
   if (preferredId && live.some((account) => account.id === preferredId)) {
     return preferredId;
   }
-  // Only an everyday account is a fallback. A goal or a loan is only ever
+  // Only an everyday account is a fallback. A goal, a loan or an investment is only ever
   // where an entry goes because the user picked it; once every debit and
   // credit account is archived, an entry has no account until one is picked.
-  const everyday = live.filter((account) => account.type !== 'goal' && account.type !== 'loan');
+  const everyday = live.filter(isEverydayAccount);
   if (everyday.length === 0) return null;
   return [...everyday].sort(
     (a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER),
@@ -62,4 +63,22 @@ export function pickPaybackAccountId(
   preferredId?: string | null,
 ): string | null {
   return pickDefaultAccountId(accounts, preferredId);
+}
+
+/**
+ * Where money paid in `currency` lands by default: the payback account when
+ * it holds that currency, else the first live everyday account that does (a
+ * trip's đồng goes to the đồng wallet, not turned into ringgit in a bank),
+ * else the payback account all the same.
+ */
+export function pickPaybackAccountIdIn(
+  accounts: Account[],
+  currency: string,
+  preferredId?: string | null,
+): string | null {
+  const preferred = pickPaybackAccountId(accounts, preferredId);
+  const preferredAccount = accounts.find((account) => account.id === preferred);
+  if (!preferredAccount || preferredAccount.currency === currency) return preferred;
+  const same = accounts.filter((account) => account.currency === currency);
+  return same.length ? (pickDefaultAccountId(same) ?? preferred) : preferred;
 }

@@ -75,22 +75,34 @@ export function planAlbumRemoval(
   return { groupBills, groupPayments, own };
 }
 
+export type AlbumRemovalPrompt =
+  | 'delete_shared'
+  | 'delete_shared_paid'
+  | 'delete_payment'
+  | 'remove';
+
 /**
- * What to ask before taking entries out of an album: deleting the group's
- * bills (saying so when one has payments, which stay), undoing a group
- * payment entry, else removing the user's own entries when the screen asks
- * about those too, else nothing.
+ * What to ask before taking entries out of an album, in order: deleting the
+ * group's bills (saying so when one has payments, which stay), then undoing
+ * the group payment entries of other bills selected with them (each undoes a
+ * whole payment, for everyone, so it is asked about too), else removing the
+ * user's own entries when the screen asks about those too. Empty: nothing to
+ * ask.
  */
-export function albumRemovalPrompt(
+export function albumRemovalPrompts(
   removal: AlbumRemoval,
   payments: readonly { expenseId: string | null; deletedAt?: string | null }[],
   confirmOwn: boolean,
-): 'delete_shared' | 'delete_shared_paid' | 'delete_payment' | 'remove' | null {
+): AlbumRemovalPrompt[] {
+  const prompts: AlbumRemovalPrompt[] = [];
   if (removal.groupBills.length) {
-    return removal.groupBills.some((id) => billHasPayments(payments, id))
-      ? 'delete_shared_paid'
-      : 'delete_shared';
+    prompts.push(
+      removal.groupBills.some((id) => billHasPayments(payments, id))
+        ? 'delete_shared_paid'
+        : 'delete_shared',
+    );
   }
-  if (removal.groupPayments.length) return 'delete_payment';
-  return confirmOwn && removal.own.length ? 'remove' : null;
+  if (removal.groupPayments.length) prompts.push('delete_payment');
+  if (!prompts.length && confirmOwn && removal.own.length) prompts.push('remove');
+  return prompts;
 }

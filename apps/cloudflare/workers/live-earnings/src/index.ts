@@ -60,7 +60,7 @@ const MAX_CURRENCY_SYMBOL_CHARS = 8;
  * extractable by anyone who unpacks the IPA - it raises the cost of casual
  * abuse, it is not authentication. Without a cap, one extracted key could
  * register unbounded rows under a single id and make every cron window do
- * unbounded work. Rows are self-limiting in time (a session is at most 8 hours
+ * unbounded work. Rows are self-limiting in time (a session is at most 24 hours
  * and the reaper drops it), so bounding them in number closes the other axis.
  */
 const MAX_SESSIONS_PER_USER = 3;
@@ -100,6 +100,7 @@ export default {
     // late, and a shift that begins at 09:00 has to begin at 09:00. A session
     // started here is picked up by the very next window, once the woken app
     // has registered the card's update token.
+    const startedAt = Date.now();
     ctx.waitUntil(
       (async () => {
         const store = env.MONEY2TIME_D1_LIVE_EARNINGS;
@@ -115,6 +116,7 @@ export default {
         await runPushWindow({
           store,
           credentials,
+          startedAt,
           now: () => Date.now(),
           sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         });

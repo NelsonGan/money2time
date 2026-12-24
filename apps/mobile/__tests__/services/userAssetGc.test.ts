@@ -88,6 +88,7 @@ describe('collectReferencedAssetPaths', () => {
         return [{ v: 'custom:category-icons/album.png' }, { v: 'emoji:🏝️' }];
       if (sql.includes('FROM categories'))
         return [{ v: 'custom:category-icons/cat.png' }, { v: 'meal' }, { v: 'emoji:🎌' }];
+      if (sql.includes('FROM ledgers')) return [{ v: 'custom:category-icons/ledger.png' }];
       if (sql.includes('FROM budget_templates')) return [{ v: 'custom:category-icons/tpl.png' }];
       if (sql.includes('template_emoji')) return [{ v: 'custom:category-icons/tpl.png' }];
       if (sql.includes('icon_id')) return [{ v: 'custom:item-icons/thing.png' }];
@@ -109,6 +110,7 @@ describe('collectReferencedAssetPaths', () => {
         'category-icons/goal.png',
         'category-icons/cat.png',
         'category-icons/album.png',
+        'category-icons/ledger.png',
         'emoji:🏝️',
         // A template and the months frozen from it share one file; the set
         // dedupes, and the sweep stays reference-counted rather than unlinking.

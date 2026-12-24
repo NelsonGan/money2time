@@ -9,12 +9,15 @@ import {
   creditDueColumns,
   formatStatementRangeSublabel,
   getCreditCycleDates,
-  getCurrentStatementCycleStart,
   isDueDaysAfterStatement,
+  latestStatementDate,
+  monthCycleRangeLabel,
   nextDueDateAfterStatement,
   nextOccurrenceOfMonthDay,
+  statementPeriodAnchor,
   statementPeriodFromAnchor,
   statementPeriodKeyForTransactionDate,
+  statementPeriodMonth,
 } from '~/utils/statementPeriods';
 
 function makeTx(id: string, date: string): TransactionWithRelations {
@@ -45,6 +48,7 @@ function makeTx(id: string, date: string): TransactionWithRelations {
     accountAmount: null,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     date,
     accountId: null,
     fromAccountId: null,
@@ -83,30 +87,85 @@ describe('clampStatementDate', () => {
   });
 });
 
-describe('getCurrentStatementCycleStart', () => {
+describe('latestStatementDate', () => {
   it('uses this-month statement day when it has already passed', () => {
     const now = new Date(2026, 4, 20); // May 20
-    const cycleStart = getCurrentStatementCycleStart(15, now);
+    const cycleStart = latestStatementDate(15, now);
     expect(cycleStart.getMonth()).toBe(4);
     expect(cycleStart.getDate()).toBe(15);
   });
 
   it('falls back to last-month statement day when this month has not happened yet', () => {
     const now = new Date(2026, 4, 5); // May 5
-    const cycleStart = getCurrentStatementCycleStart(15, now);
+    const cycleStart = latestStatementDate(15, now);
     expect(cycleStart.getMonth()).toBe(3); // April
     expect(cycleStart.getDate()).toBe(15);
   });
 });
 
 describe('statementPeriodFromAnchor', () => {
-  it('produces a period spanning one month from the anchor', () => {
-    const period = statementPeriodFromAnchor(new Date(2026, 4, 15), 15, 0);
-    expect(period.start.getMonth()).toBe(4);
-    expect(period.start.getDate()).toBe(15);
-    expect(period.end.getMonth()).toBe(5);
-    expect(period.end.getDate()).toBe(15);
-    expect(period.key).toBe('2026-06');
+  it('runs from the day after one statement to the day of the next', () => {
+    expect(statementPeriodFromAnchor(new Date(2026, 4, 15), 15, 0)).toEqual({
+      start: new Date(2026, 4, 16),
+      end: new Date(2026, 5, 15),
+      key: '2026-06',
+    });
+  });
+
+  it('leaves no gap and no overlap at the end of short months', () => {
+    // Statement day 31: Jan 31, Feb 28, Mar 31.
+    const anchor = new Date(2026, 0, 31);
+    expect(statementPeriodFromAnchor(anchor, 31, 0)).toEqual({
+      start: new Date(2026, 1, 1),
+      end: new Date(2026, 1, 28),
+      key: '2026-02',
+    });
+    expect(statementPeriodFromAnchor(anchor, 31, 1)).toEqual({
+      start: new Date(2026, 2, 1),
+      end: new Date(2026, 2, 31),
+      key: '2026-03',
+    });
+  });
+
+  it('is picked by the month it starts in', () => {
+    const picked = (day: number, now: Date) =>
+      statementPeriodMonth(statementPeriodAnchor(day, now), day);
+    // Dec 20 to Jan 19, and Mar 1 to Mar 31.
+    expect(picked(19, new Date(2026, 11, 22))).toEqual({ year: 2026, monthIndex: 11 });
+    expect(picked(31, new Date(2026, 2, 15))).toEqual({ year: 2026, monthIndex: 2 });
+    expect(picked(31, new Date(2027, 0, 5))).toEqual({ year: 2027, monthIndex: 0 });
+  });
+
+  it.each([1, 19, 27, 28, 29, 30, 31])('gives each period of day %i a month of its own', (day) => {
+    let anchor = statementPeriodAnchor(day, new Date(2026, 0, 15));
+    const first = statementPeriodMonth(anchor, day);
+    for (let offset = 0; offset < 30; offset += 1) {
+      const { start, end } = statementPeriodFromAnchor(anchor, day, 0);
+      const { year, monthIndex } = statementPeriodMonth(anchor, day);
+      expect(year * 12 + monthIndex).toBe(first.year * 12 + first.monthIndex + offset);
+      // One it has days in.
+      expect([start.getMonth(), end.getMonth()]).toContain(monthIndex);
+      anchor = end;
+    }
+  });
+
+  it('opens March for a period of March after a short February', () => {
+    const now = new Date(2026, 2, 18);
+    for (const day of [28, 29, 30, 31])
+      expect(statementPeriodMonth(statementPeriodAnchor(day, now), day)).toEqual({
+        year: 2026,
+        monthIndex: 2,
+      });
+  });
+
+  it('shows the period today is in, which on a statement day closes today', () => {
+    const shown = (now: Date) => {
+      const { start, end } = statementPeriodFromAnchor(statementPeriodAnchor(19, now), 19, 0);
+      return formatStatementRangeSublabel(start, end, 'en');
+    };
+    expect(shown(new Date(2026, 11, 19, 15))).toBe('Nov 20 – Dec 19');
+    expect(shown(new Date(2026, 11, 20))).toBe('Dec 20 – Jan 19');
+    expect(shown(new Date(2026, 11, 22, 9))).toBe('Dec 20 – Jan 19');
   });
 
   it('respects positive offsets', () => {
@@ -118,13 +177,21 @@ describe('statementPeriodFromAnchor', () => {
 
 describe('statementPeriodKeyForTransactionDate', () => {
   it('places dates after the statement day in the upcoming cycle', () => {
-    // tx on May 20, statement day 15 → cycle starts May 15, ends Jun 15 → key '2026-06'
+    // tx on May 20, statement day 15 → cycle May 16 to Jun 15 → key '2026-06'
     expect(statementPeriodKeyForTransactionDate('2026-05-20T00:00:00.000Z', 15)).toBe('2026-06');
   });
 
   it('places dates before the statement day in the previous cycle', () => {
-    // tx on May 10, statement day 15 → cycle starts Apr 15, ends May 15 → key '2026-05'
+    // tx on May 10, statement day 15 → cycle Apr 16 to May 15 → key '2026-05'
     expect(statementPeriodKeyForTransactionDate('2026-05-10T00:00:00.000Z', 15)).toBe('2026-05');
+  });
+
+  it('places the statement day itself on that statement, at any time of the day', () => {
+    expect(statementPeriodKeyForTransactionDate('2026-12-19', 19)).toBe('2026-12');
+    expect(statementPeriodKeyForTransactionDate('2026-12-19T23:59', 19)).toBe('2026-12');
+    expect(statementPeriodKeyForTransactionDate('2026-12-20', 19)).toBe('2027-01');
+    expect(statementPeriodKeyForTransactionDate('2026-02-28', 31)).toBe('2026-02');
+    expect(statementPeriodKeyForTransactionDate('2026-03-01', 31)).toBe('2026-03');
   });
 
   it('falls back to month key for invalid dates', () => {
@@ -498,9 +565,32 @@ describe('creditDeltaForAccountTransaction', () => {
   });
 });
 
+describe('monthCycleRangeLabel', () => {
+  it('is null when months are calendar months', () => {
+    expect(monthCycleRangeLabel('2026-11', 1, 'en')).toBeNull();
+    expect(monthCycleRangeLabel('2028-02', { defaultDay: 1, overrides: {} }, 'en')).toBeNull();
+  });
+
+  it('gives the days a payday month covers', () => {
+    expect(monthCycleRangeLabel('2026-11', 25, 'en')).toBe('Nov 25 – Dec 24');
+    expect(monthCycleRangeLabel('2026-12', 27, 'en')).toBe('Dec 27 – Jan 26');
+  });
+
+  it('shows on a calendar-start month cut short by the next one', () => {
+    const cycle = { defaultDay: 1, overrides: { '2026-12': 5 } };
+    expect(monthCycleRangeLabel('2026-10', cycle, 'en')).toBeNull();
+    expect(monthCycleRangeLabel('2026-11', cycle, 'en')).toBe('Nov 1 – Dec 4');
+    expect(monthCycleRangeLabel('2026-12', cycle, 'en')).toBe('Dec 5 – Dec 31');
+  });
+
+  it('is null for a malformed key', () => {
+    expect(monthCycleRangeLabel('nope', 25, 'en')).toBeNull();
+  });
+});
+
 describe('computeCreditCycleSummary', () => {
   const account = { id: CARD_ID, creditStatementDay: 14 };
-  const now = new Date(2026, 4, 20); // May 20, cycle started May 14
+  const now = new Date(2026, 4, 20); // May 20, the last statement was on May 14
 
   it('reports the whole balance as outstanding when no statement day is set', () => {
     expect(
@@ -531,6 +621,75 @@ describe('computeCreditCycleSummary', () => {
       outstanding: 30,
       payable: 80,
       earlierPayable: 0,
+    });
+  });
+
+  it('bills what was spent on the statement day itself', () => {
+    const spent = (day: number, amount: number) =>
+      makeCardTx({ date: `2026-05-${day}T18:00`, amount, accountId: CARD_ID });
+    expect(
+      computeCreditCycleSummary(account, [spent(14, 80), spent(15, 30)], 110, now),
+    ).toMatchObject({ payable: 80, outstanding: 30 });
+  });
+
+  it('bills an instant an older version stored on its day here, as its period does', () => {
+    // Half past midnight on May 15, the day after the statement.
+    const date = new Date(2026, 4, 15, 0, 30).toISOString();
+    const late = makeCardTx({ date, amount: 30, accountId: CARD_ID });
+    expect(computeCreditCycleSummary(account, [late], 30, now)).toMatchObject({
+      outstanding: 30,
+      payable: 0,
+    });
+    expect([...bucketTransactionsByAccountPeriod([late], 14).keys()]).toEqual(['2026-06']);
+  });
+
+  describe("a friend's payback into another account", () => {
+    // RM90 charged on May 9; Aisha paid RM30 of it into the bank on May 16.
+    const bill = makeCardTx({
+      id: 'dinner',
+      date: '2026-05-09',
+      amount: 60,
+      accountId: CARD_ID,
+      splits: [
+        { paidAt: '2026-05-16', paidTransactionId: 'payback' },
+      ] as TransactionWithRelations['splits'],
+    });
+    const payback = makeCardTx({
+      id: 'payback',
+      date: '2026-05-16',
+      type: 'transfer',
+      amount: 30,
+      fromAccountId: CARD_ID,
+      toAccountId: 'bank-1',
+    });
+
+    it('stays on the statement that billed the whole purchase', () => {
+      expect(computeCreditCycleSummary(account, [bill, payback], 90, now)).toEqual({
+        outstanding: 0,
+        payable: 90,
+        earlierPayable: 0,
+      });
+      const periods = bucketTransactionsByAccountPeriod([bill, payback], 14);
+      expect([...periods.keys()]).toEqual(['2026-05']);
+    });
+
+    it('does not follow a share that is unpaid again', () => {
+      const unpaid = {
+        ...bill,
+        splits: [{ paidAt: null, paidTransactionId: 'payback' }],
+      } as TransactionWithRelations;
+      expect(computeCreditCycleSummary(account, [unpaid, payback], 90, now)).toMatchObject({
+        outstanding: 30,
+        payable: 60,
+      });
+    });
+
+    it('leaves any other transfer out of the card on its own day', () => {
+      const other = { ...payback, id: 'cash-advance' };
+      expect(computeCreditCycleSummary(account, [bill, other], 90, now)).toMatchObject({
+        outstanding: 30,
+        payable: 60,
+      });
     });
   });
 
@@ -581,12 +740,104 @@ describe('computeCreditCycleSummary', () => {
     });
   });
 
-  it('never reports a negative payable when the card is overpaid', () => {
+  describe('a refund or cashback logged on the card', () => {
+    const charge = (day: number, amount: number) =>
+      makeCardTx({
+        date: new Date(2026, 4, day).toISOString(),
+        type: 'expense',
+        amount,
+        accountId: CARD_ID,
+      });
+    const refund = (day: number, amount: number) =>
+      makeCardTx({
+        date: new Date(2026, 4, day).toISOString(),
+        type: 'income',
+        amount,
+        accountId: CARD_ID,
+      });
+
+    it('comes off the billed statement first, as a payment does', () => {
+      const txns = [charge(5, 1000), charge(16, 200), refund(18, 50)];
+      expect(computeCreditCycleSummary(account, txns, 1150, now)).toEqual({
+        outstanding: 200,
+        payable: 950,
+        earlierPayable: 0,
+      });
+    });
+
+    it('comes off new spending once the statement is paid', () => {
+      const txns = [charge(16, 200), refund(18, 50)];
+      expect(computeCreditCycleSummary(account, txns, 150, now)).toEqual({
+        outstanding: 150,
+        payable: 0,
+        earlierPayable: 0,
+      });
+    });
+
+    it('spills over to new spending when larger than the statement', () => {
+      const txns = [charge(5, 100), charge(16, 200), refund(18, 150)];
+      expect(computeCreditCycleSummary(account, txns, 150, now)).toEqual({
+        outstanding: 150,
+        payable: 0,
+        earlierPayable: 0,
+      });
+    });
+
+    it('settles an earlier unpaid statement first when credited before the latest one', () => {
+      // RM100 from the Apr 14 statement is still owed when RM80 is billed on May 14.
+      const april = makeCardTx({
+        date: new Date(2026, 3, 10).toISOString(),
+        type: 'expense',
+        amount: 100,
+        accountId: CARD_ID,
+      });
+      const txns = [april, charge(5, 80), refund(10, 20)];
+      expect(computeCreditCycleSummary(account, txns, 160, now)).toEqual({
+        outstanding: 0,
+        payable: 160,
+        earlierPayable: 80,
+      });
+    });
+  });
+
+  it('carries an overpaid card as negative outstanding, with nothing payable', () => {
     expect(computeCreditCycleSummary(account, [], -20, now)).toEqual({
-      outstanding: 0,
+      outstanding: -20,
       payable: 0,
       earlierPayable: 0,
     });
+    expect(
+      computeCreditCycleSummary({ id: CARD_ID, creditStatementDay: null }, [], -20, now),
+    ).toEqual({ outstanding: -20, payable: 0, earlierPayable: 0 });
+  });
+
+  it('shows the real balance when a payment beats both the bill and new spending', () => {
+    const txns = [
+      // Billed on the May 14 statement.
+      makeCardTx({
+        date: new Date(2026, 4, 10).toISOString(),
+        type: 'expense',
+        amount: 80,
+        accountId: CARD_ID,
+      }),
+      makeCardTx({
+        date: new Date(2026, 4, 16).toISOString(),
+        type: 'expense',
+        amount: 30,
+        accountId: CARD_ID,
+      }),
+      // Paid 150 against 110 owed.
+      makeCardTx({
+        date: new Date(2026, 4, 18).toISOString(),
+        type: 'transfer',
+        amount: 150,
+        fromAccountId: 'bank-1',
+        toAccountId: CARD_ID,
+      }),
+    ];
+    const summary = computeCreditCycleSummary(account, txns, -40, now);
+    expect(summary).toEqual({ outstanding: -40, payable: 0, earlierPayable: 0 });
+    expect(summary.payable + summary.outstanding).toBe(-40);
   });
 
   it('tells what is still owed on a statement before the latest one', () => {

@@ -11,7 +11,7 @@
  * Two kinds of event:
  * - `startup`: wall-clock (`Date.now()`) marks from bundle start to the splash
  *   lifting, logged once, followed by a `post_launch` frame report covering the
- *   seconds after the first paint, when the other tabs mount, and a
+ *   seconds after the first paint and a
  *   `post_launch_marks` line saying what ran during them.
  * - `interaction`: a frame report for the couple of seconds after a tap (the +
  *   button, a save). A gap between two animation frames is time the JS thread
@@ -148,7 +148,7 @@ export function perfStartupDone(extra: Record<string, unknown> = {}) {
   const splashHiddenAt = marks.splash_hide ?? Date.now();
   monitorFrames(POST_LAUNCH_WINDOW_MS, (report) => {
     log({ kind: 'post_launch', windowMs: POST_LAUNCH_WINDOW_MS, ...report });
-    // The marks recorded after the splash lifted (tab preloads, the widget
+    // The marks recorded after the splash lifted (tab mounts, the widget
     // snapshot, the daily backup) say what the jank in that window was. They
     // get a line of their own, in ms since the splash lifted: iOS truncates a
     // long log message, which would cut the frame report off too.

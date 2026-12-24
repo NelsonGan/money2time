@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Gizlilik Politikası",
-    "lastUpdated": "Son güncelleme: 7 Aralık 2026",
+    "lastUpdated": "Son güncelleme: 16 Aralık 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Bu Politikadaki Değişiklikler",
+        "title": "13. Yapay Zekâ Asistanları (MCP Bağlayıcısı)",
+        "paragraphs": [
+          "MCP bağlayıcısı isteğe bağlıdır. Claude, ChatGPT veya Gemini gibi seçtiğiniz bir yapay zekâ asistanının Money2Time verilerinizi okumasını ve izin verirseniz değiştirmesini sağlar. Yalnızca Cloud Sync açıkken ve aktif bir Pro aboneliğiniz varken çalışır; ayrıca yalnızca siz mcp.money2time.com adresinde giriş yapıp o asistanı onayladıktan sonra çalışır.",
+          "Bağlanırken asistanın erişimini seçersiniz: “Yalnızca okuma” (Read only); her değişikliğin kaydedilmeden önce asistanda size gösterildiği “Ajan içinde onayla” (Confirm in agent); veya değişikliklerin hemen kaydedildiği “Tam izin” (Full allow). Ardından asistan; işlemler, hesaplar, kategoriler, bütçeler, düzenli işlem kuralları, bölüşülen hesaplar ve ücret ayarları gibi Cloud Sync verilerinizi ve sunucumuzun bunlardan hesapladığı bakiyeler, harcama özetleri ve bütçe ilerlemesi gibi toplamları okuyabilir. Asistan; giriş bilgilerinizi, cihaz tercihlerinizi, görsellerinizi veya başka kişilerin paylaşılan defterlerini ve albümlerini hiçbir zaman almaz.",
+          "Asistanın okudukları, onu işleten şirkete gönderilir ve bizim değil, o şirketin kendi koşullarına ve gizlilik politikasına göre işlenir. Yalnızca güvendiğiniz asistanları bağlayın ve asistanınızın değişiklikleri otomatik olarak onaylayıp onaylamadığını kontrol edin.",
+          "Bağlı her asistan için kaydını ve geri çağırma (callback) adresini, seçtiğiniz erişimi ve yalnızca karma (hash) olarak saklanan erişim ve yenileme belirteçlerini saklarız. Erişim belirteçleri bir saat geçerlidir; bir bağlantı ise 30 gün sürer ve asistan onu kullandıkça yenilenir. Onayınızı bekleyen bir değişiklik, şifrelenmiş olarak en fazla on dakika saklanır. Diğer para birimlerindeki tutarları toplamak için sunucumuz Frankfurter'dan günün döviz kurlarını isteyebilir ve bunu yaparken yalnızca para birimi kodlarını gönderir. Bağlantı sayfaları analiz araçları kullanmaz.",
+          "Asistanlarınızı istediğiniz zaman mcp.money2time.com adresinde görebilir ve bağlantılarını kesebilirsiniz; bir asistanın erişimini değiştirmek, bekleyen değişikliklerini iptal eder. Cloud Sync'i kapatmak, Pro'yu kaybetmek veya son telefonunuzda oturumu kapatmak tüm erişimi durdurur; hesabınızı silmek ise tüm bağlantıları kaldırır."
+        ]
+      },
+      {
+        "title": "14. Bu Politikadaki Değişiklikler",
         "paragraphs": [
           "Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Değişiklikler, güncellenmiş Son güncelleme tarihiyle bu sayfaya yansıtılacaktır. Değişikliklerden sonra Uygulamayı kullanmaya devam etmeniz, güncellenmiş politikayı kabul ettiğiniz anlamına gelir."
         ]
       }
     ],
     "contact": {
-      "title": "14. Bize Ulaşın",
+      "title": "15. Bize Ulaşın",
       "body": "Bu Gizlilik Politikası hakkında sorularınız varsa, desteğe ihtiyacınız varsa veya verilerinizin silinmesini talep etmek istiyorsanız lütfen bizimle şu adresten iletişime geçin:",
       "formPrefix": "Bu sitedeki",
       "formLink": "iletişim formunu",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Kullanım Şartları",
-    "lastUpdated": "Son güncelleme: 15 Kasım 2026",
+    "lastUpdated": "Son güncelleme: 22 Aralık 2026",
     "privacyPolicyLabel": "Gizlilik Politikası",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Ücretsiz Plan",
             "lists": [
               [
-                "En fazla 5 hesap",
+                "En fazla 6 hesap",
+                "En fazla 3 yatırım hesabı",
                 "En fazla 9 gider/gelir kategorisi",
                 "En fazla 5 düzenli işlem kuralı",
                 "En fazla 5 saatlik ücret girişi",
@@ -1304,6 +1315,7 @@
       "account": "Hesap",
       "allAccounts": "Tüm hesaplar",
       "feeling": "Duygu",
+      "allTags": "Tüm etiketler",
       "allFeelings": "Herhangi bir duygu",
       "feelings": {
         "happy": "İyi hissettirdi",
@@ -1355,7 +1367,30 @@
       "statementDays": "Ekstre ayın {statement}. günü, son ödeme {due}. gün",
       "statementDaysAfter": "Ekstre ayın {statement}. günü, son ödeme {days} gün sonra",
       "activity": "Hareketler",
-      "empty": "Henüz hesap yok"
+      "empty": "Henüz hesap yok",
+      "investment": {
+        "holdings": "Varlıklar",
+        "invested": "Yatırılan",
+        "gain": "Kazanç",
+        "heatmap": "Isı haritası",
+        "cash": "Nakit",
+        "nextContribution": "Sonraki katkı: {amount}, {date}",
+        "interestRate": "Yıllık {rate}",
+        "matures": "Vade sonu {date}",
+        "matured": "Vadesi doldu: {date}",
+        "kinds": {
+          "stock": "Hisseler",
+          "etf": "ETF'ler",
+          "crypto": "Kripto",
+          "metal": "Değerli metaller",
+          "savings": "Birikim ve mevduat",
+          "fund": "Fonlar",
+          "retirement": "Emeklilik",
+          "bond": "Tahviller",
+          "property": "Gayrimenkul",
+          "other": "Diğer"
+        }
+      }
     },
     "netWorth": {
       "now": "Net değer",
@@ -1603,7 +1638,8 @@
       "receipt": "Fiş",
       "noReceipt": "Fiş yok",
       "typedIn": "Girilen tutar",
-      "partClaimed": "Bir kısmı beyan edildi",
+      "linked": "Bağlı işlem",
+      "receipts": "{count, plural, one {# fiş} other {# fiş}}",
       "notConverted": "{currency} değil",
       "filing": "Beyanname",
       "formDue": "Form {form} · son gün {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Geri ödeme bekliyor",
       "reimbursed": "Zaten geri ödendi",
       "reimbursableHint": "Başkasının geri ödeyeceği bir harcama. Geri ödemeler sayfasından isteyin.",
-      "countAsExpense": "Gider olarak say",
-      "countAsExpenseHint": "Bu transferi seçtiğin kategori altında toplamlarında, bütçelerinde ve grafiklerinde gider olarak sayar. Para iki hesap arasında her zamanki gibi hareket eder.",
+      "transferCountAs": "Şu şekilde say",
       "feeling": "Nasıl hissediyorsunuz?",
       "nudgeSmall": "Bu yaklaşık {hours} zamanınıza mal oluyor",
       "nudgePause": "Düşünmeye değer: ~{hours} çalışma",
@@ -1815,6 +1850,8 @@
         "loanDue": "Ödenecek tutar",
         "paidNote": "Ödendi: {name}",
         "paymentNotePlaceholder": "Ödeme notu",
+        "cardDesignSuggested": "{name} için",
+        "genre_issuer": "Bankalar ve cüzdanlar",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradyan",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Soyut sanat",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Sevimli"
+        "genre_cute": "Sevimli",
+        "investmentNote": "Nakit, varlıklar ve fiyatlar uygulamada tutulur. Gerisini burada değiştirebilirsiniz."
       },
       "album": {
         "createTitle": "Yeni Albüm",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Oran {from}% seviyesinden {to}% seviyesine değişiyor. Şimdiye kadar işlenen faizi korumak için bugünden, bir hatayı düzeltiyorsan baştan itibaren uygula.",
         "rateChangeFromStart": "Baştan",
         "rateChangeFromToday": "Bugünden",
+        "rateChangeInstalment": "Bugünden itibaren taksitiniz {amount} olur: şu anki borcunuz, kalan {months} ayda, bankanızın hesapladığı gibi ödenir.",
         "currencyChangeTitle": "Hesap para birimi değiştirilsin mi?",
         "currencyChangeMessage": "Bakiye en güncel kurla {from} biriminden {to} birimine dönüştürülecek. Mevcut kayıtlar kendi para birimini korur.",
         "currencyChangeAction": "Dönüştür ve değiştir",
@@ -2472,7 +2511,7 @@
     "signOut": "Çıkış yap",
     "tabs": {
       "transactions": "İşlemler",
-      "breakdown": "Dağılım",
+      "insights": "Analizler",
       "balances": "Bakiyeler"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Bu grubu şu anda başka biri değiştiriyor. Biraz sonra tekrar deneyin.",
       "stale": "Siz buradayken biri bu grubu değiştirdi. Şimdi bir göz atın ve yeniden deneyin.",
       "saveFailed": "Bu gruptaki değişiklik kaydedilemedi. Tekrar deneyin."
+    },
+    "insights": {
+      "byMember": "Üyelere göre günlük harcama",
+      "paidVsShare": "Ödenen ve pay",
+      "paidAmount": "Ödedi {value}",
+      "shareAmount": "Pay {value}",
+      "paidMore": "fazla ödedi",
+      "paidLess": "az ödedi",
+      "even": "eşit",
+      "perDayTitle": "Günlük harcama",
+      "average": "Günlük ortalama {value}",
+      "biggest": "En büyük faturalar",
+      "paidBy": "{name} ödedi",
+      "paidByYou": "Sen ödedin",
+      "noneForPerson": "Henüz bir şey yok"
     }
   }
 }

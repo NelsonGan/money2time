@@ -17,11 +17,13 @@ import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
   type AlbumBillSide,
+  billShareValue,
   billToMain,
   openLabel,
   useAlbumBillSide,
   useAlbumBillView,
 } from '~/features/albums/lib/albumBillSides';
+import { useGroupPaymentSide } from '~/features/albums/lib/groupPaymentSides';
 import { isGroupPaymentRow } from '~/features/albums/lib/groupRecordings';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
@@ -35,7 +37,7 @@ import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { isPaybackRow } from '~/features/transactions/lib/paybackGroups';
 import { recurringTintColors } from '~/features/transactions/lib/recurringTint';
 import { billPayer } from '~/features/transactions/lib/splitPayer';
-import { usePressScale } from '~/hooks/usePressScale';
+import { usePressScaleValue } from '~/hooks/usePressScale';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -259,11 +261,14 @@ export function TransactionAccountBadge({
   compact,
   className,
   person = null,
+  attention = false,
 }: {
   account?: Account;
   label: string;
   compact: boolean;
   className?: string;
+  /** Waiting for the user to pick an account: a dashed outline asks for one. */
+  attention?: boolean;
   /**
    * The pill names a person (the friend who paid the bill), not an account:
    * their avatar, as Balances and the album draw them, in place of the logo.
@@ -275,6 +280,7 @@ export function TransactionAccountBadge({
     <View
       className={cn(
         'max-w-full self-start flex-row items-center gap-1.5 rounded-full border border-primary/15 bg-primary/10 px-1 py-px dark:border-primary/20 dark:bg-primary/15',
+        attention && 'border-dashed border-primary/60 bg-transparent dark:bg-transparent',
         className,
       )}
     >
@@ -375,6 +381,14 @@ const TransactionItemBody = memo(
     // A payment between two members of a shared album (Record a payment): its
     // pills name the two people, its title says what it is.
     const groupPayment = isTransfer && isGroupPaymentRow(transaction);
+    // Such a payment that reached or left the user: the account it went
+    // through (or a "Choose account" waiting for one), green when it came in,
+    // red when it went out, and what it came to in an account of another
+    // currency beneath. Between two others it stays grey, on no account.
+    const paymentSideOf = useGroupPaymentSide(transaction.id);
+    // The word a group payment's row names the user by ("You").
+    const youLabel = String(I18n.t('albums.activity.you'));
+    const paymentSide = groupPayment ? paymentSideOf : null;
     const transferSubtitleLabel = I18n.t(
       paybackRow ? 'transactions.settleUp.section_paid' : 'transactions.filters.moved',
     );
@@ -420,13 +434,33 @@ const TransactionItemBody = memo(
       ? String(transaction.toAccountName ?? I18n.t('common.unknown'))
       : '';
     const accountBadgeMarginClassName = compact ? 'mt-[2px]' : 'mt-[3px]';
+    // The account a group payment went through: one, the first of several,
+    // or none yet (someone else said the user paid: they choose where from).
+    const paymentAccount = paymentSide?.accountIds[0]
+      ? getAccountById(paymentSide.accountIds[0])
+      : undefined;
+    // Several accounts: how many. One, with a part still on none: that one,
+    // in the dashed outline that asks for an account (`paymentUnplaced`).
+    const paymentAccountLabel = !paymentSide
+      ? ''
+      : paymentSide.accountIds.length > 1
+        ? I18n.t('albums.bill.payment_accounts', { count: paymentSide.accountIds.length })
+        : paymentAccount
+          ? I18n.t(
+              paymentSide.direction === 'in'
+                ? 'albums.bill.payment_into'
+                : 'albums.bill.payment_from',
+              { account: paymentAccount.name },
+            )
+          : I18n.t('albums.bill.payment_choose_account');
+    const paymentUnplaced = !!paymentSide && (paymentSide.unplaced || !paymentAccount);
     const instalmentLabel = instalmentPillLabel(transaction);
 
     const joinSubtitleParts = (...parts: (string | null | undefined)[]) =>
       parts.filter((part): part is string => Boolean(part && part.trim().length > 0)).join(' · ');
 
     // In a shared ledger every row says whose it is: a photo on the icon and
-    // the first name on this line.
+    // the first name on this line (which Display can hide).
     const ledgerPeople = useOpenLedgerPeople();
     const person = ledgerPeople ? ledgerPeople.personFor(transaction.memberId) : null;
 
@@ -449,7 +483,10 @@ const TransactionItemBody = memo(
             : null;
     // Where it happened is not on the row: the entry and the map say it.
     const subtitlePrimary = person
-      ? joinSubtitleParts(subtitleBase, shortName(person.name))
+      ? joinSubtitleParts(
+          subtitleBase,
+          appSettings.showTransactionPerson ? shortName(person.name) : null,
+        )
       : billSide
         ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
           showDateInSubtitle
@@ -469,17 +506,21 @@ const TransactionItemBody = memo(
           ? 'success'
           : 'error'
       : null;
-    const amountToneClass = isTransfer
-      ? 'text-muted-foreground'
-      : isBalanceAdjustment
-        ? transaction.amount > 0
-          ? 'text-success'
-          : transaction.amount < 0
-            ? 'text-destructive'
-            : 'text-muted-foreground'
-        : isIncome
-          ? 'text-success'
-          : 'text-destructive';
+    const amountToneClass = paymentSide
+      ? paymentSide.direction === 'in'
+        ? 'text-success'
+        : 'text-destructive'
+      : isTransfer
+        ? 'text-muted-foreground'
+        : isBalanceAdjustment
+          ? transaction.amount > 0
+            ? 'text-success'
+            : transaction.amount < 0
+              ? 'text-destructive'
+              : 'text-muted-foreground'
+          : isIncome
+            ? 'text-success'
+            : 'text-destructive';
     // Time-mode conversions use the frozen reporting-currency snapshot (so a
     // foreign transaction converts correctly via the reporting hourly rate);
     // money mode shows the native amount with its own currency symbol.
@@ -497,10 +538,7 @@ const TransactionItemBody = memo(
         ? formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency))
         : null;
     const shownAmount = billShare !== null ? billShare : transaction.amount;
-    const reportingAmount =
-      billShare !== null && billView !== 'breakdown'
-        ? billShare * toMain
-        : (transaction.reportingAmount ?? transaction.amount);
+    const reportingAmount = billShareValue(transaction, billShare, toMain);
     const nativeSymbol = currencySymbolForCode(transaction.currency);
     // A transaction is "foreign" when it was recorded in a subcurrency — its
     // frozen snapshot currency differs from the amount's own currency.
@@ -511,8 +549,8 @@ const TransactionItemBody = memo(
       transaction.reportingCurrency != null &&
       transaction.reportingCurrency !== transaction.currency;
     const primaryValue = formatAmount(isTimeMode ? reportingAmount : shownAmount, settings, {
-      showSign: isBalanceAdjustment,
-      neutralSign: isTransfer,
+      showSign: isBalanceAdjustment || paymentSide?.direction === 'in',
+      neutralSign: isTransfer && !paymentSide,
       trueHourlyRate: isTransfer || isBalanceAdjustment ? 0 : rate,
       // Time mode falls back to money for its reporting figure: a shared
       // bill's is in the main currency.
@@ -541,16 +579,21 @@ const TransactionItemBody = memo(
     // Money mode: show the main-currency equivalent (snapshot rate) beneath a
     // foreign amount; otherwise fall back to the time equivalent. A shared
     // bill in another currency shows what its figure comes to in the main one.
-    const secondaryValue =
-      isTransfer || isBalanceAdjustment
+    const paymentConverted = paymentSide?.converted
+      ? formatCurrency(
+          paymentSide.converted.amount,
+          currencySymbolForCode(paymentSide.converted.currency),
+        )
+      : null;
+    const secondaryValue = paymentConverted
+      ? paymentConverted
+      : isTransfer || isBalanceAdjustment
         ? null
         : billSide
           ? billOwed
             ? billOwed.inMain
-            : billShowsShare && !isTimeMode && billShare !== null
-              ? billView === 'breakdown' && mainCurrency !== transaction.currency
-                ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
-                : billInMain(billShare)
+            : billShowsShare && !isTimeMode && mainCurrency !== transaction.currency
+              ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
               : null
           : isTimeMode
             ? rate > 0
@@ -565,7 +608,8 @@ const TransactionItemBody = memo(
                 ? formatHours(amountToHoursByRate(reportingAmount, rate), settings)
                 : null;
     const showsPrimaryTime = isTimeMode && rate > 0 && !isTransfer && !isBalanceAdjustment;
-    const showsSecondaryTime = !isTimeMode && !isForeign && !billSide && secondaryValue !== null;
+    const showsSecondaryTime =
+      !isTimeMode && !isForeign && !billSide && !paymentConverted && secondaryValue !== null;
     // What is owed on a shared bill can be a long amount: its column may widen.
     const valueColumnClassName = isTransfer
       ? undefined
@@ -749,7 +793,7 @@ const TransactionItemBody = memo(
                 {billSide.paid}
               </Text>
             </View>
-          ) : subtitlePrimary ? (
+          ) : subtitlePrimary || transaction.tags ? (
             <Text
               variant="caption"
               tone="muted"
@@ -757,6 +801,12 @@ const TransactionItemBody = memo(
               numberOfLines={1}
             >
               {subtitlePrimary}
+              {transaction.tags ? (
+                <Text variant="caption" className="text-primary">
+                  {subtitlePrimary ? ' · ' : ''}
+                  {transaction.tags}
+                </Text>
+              ) : null}
             </Text>
           ) : null}
           {paybackRow ? (
@@ -766,30 +816,68 @@ const TransactionItemBody = memo(
               compact={compact}
               className={accountBadgeMarginClassName}
             />
-          ) : isTransfer ? (
-            <View
-              collapsable={false}
-              accessibilityLabel={`${fromAccountLabel} → ${toAccountLabel}`}
-              className={cn('min-w-0 flex-row items-center gap-1', accountBadgeMarginClassName)}
-            >
-              <TransactionAccountBadge
-                account={fromAccount}
-                label={fromAccountLabel}
-                compact={compact}
-                className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
-                person={groupPayment ? { name: fromAccountLabel } : null}
-              />
-              <View className="shrink-0">
-                <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
+          ) : groupPayment ? (
+            <>
+              {/* Who paid whom, as a bill's "You paid" line reads (avatars and
+                  plain names): only the account the money went through is a
+                  pill, so the two never look alike. */}
+              <View
+                accessible
+                accessibilityLabel={`${fromAccountLabel} → ${toAccountLabel}`}
+                className={cn('min-w-0 flex-row items-center gap-1', compact ? '' : 'mt-0.5')}
+              >
+                <BillPayerAvatar
+                  payer={{ name: fromAccountLabel, self: fromAccountLabel === youLabel }}
+                  size={compact ? 14 : 16}
+                />
+                <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+                  {fromAccountLabel}
+                </Text>
+                <View className="shrink-0">
+                  <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
+                </View>
+                <BillPayerAvatar
+                  payer={{ name: toAccountLabel, self: toAccountLabel === youLabel }}
+                  size={compact ? 14 : 16}
+                />
+                <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+                  {toAccountLabel}
+                </Text>
               </View>
-              <TransactionAccountBadge
-                account={toAccount}
-                label={toAccountLabel}
-                compact={compact}
-                className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
-                person={groupPayment ? { name: toAccountLabel } : null}
-              />
-            </View>
+              {paymentSide && appSettings.showTransactionAccount ? (
+                <TransactionAccountBadge
+                  account={paymentAccount}
+                  label={paymentAccountLabel}
+                  compact={compact}
+                  className={accountBadgeMarginClassName}
+                  attention={paymentUnplaced}
+                />
+              ) : null}
+            </>
+          ) : isTransfer ? (
+            <>
+              <View
+                collapsable={false}
+                accessibilityLabel={`${fromAccountLabel} → ${toAccountLabel}`}
+                className={cn('min-w-0 flex-row items-center gap-1', accountBadgeMarginClassName)}
+              >
+                <TransactionAccountBadge
+                  account={fromAccount}
+                  label={fromAccountLabel}
+                  compact={compact}
+                  className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
+                />
+                <View className="shrink-0">
+                  <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
+                </View>
+                <TransactionAccountBadge
+                  account={toAccount}
+                  label={toAccountLabel}
+                  compact={compact}
+                  className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
+                />
+              </View>
+            </>
           ) : accountSubtitleLabel && instalmentLabel ? (
             <View
               collapsable={false}
@@ -924,6 +1012,25 @@ const TransactionItemBody = memo(
     prev.getTrueHourlyRateForDate === next.getTrueHourlyRateForDate,
 );
 
+// Only a newly created row needs a flash. Mount the animation with the
+// highlight so ordinary rows don't install a worklet or a transparent view.
+function RowHighlight({ color }: { color: string }) {
+  const flash = useSharedValue(0);
+  useEffect(() => {
+    flash.value = withSequence(
+      withTiming(HIGHLIGHT_PEAK_OPACITY, { duration: 160 }),
+      withTiming(0, { duration: 900 }),
+    );
+  }, [flash]);
+  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, flashStyle, { backgroundColor: color }]}
+    />
+  );
+}
+
 function TransactionItemView({
   transaction,
   onPress,
@@ -946,24 +1053,6 @@ function TransactionItemView({
   const themeColors = useThemeColors();
   const resolvedTheme = useResolvedTheme();
 
-  // Flash a brief tint over the row when asked (e.g. just after it was created),
-  // then fade back to normal. Driven on the UI thread so it completes even if
-  // the list clears the highlight state before the fade finishes.
-  const flash = useSharedValue(0);
-  useEffect(() => {
-    if (!highlighted) {
-      // Clear any in-flight flash — otherwise a recycled cell (FlashList reuses
-      // the view for a different transaction) could show the tail of a previous
-      // row's flash. Direct assignment cancels a running animation.
-      flash.value = 0;
-      return;
-    }
-    flash.value = withSequence(
-      withTiming(HIGHLIGHT_PEAK_OPACITY, { duration: 160 }),
-      withTiming(0, { duration: 900 }),
-    );
-  }, [highlighted, flash]);
-  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
   const { isIncome, isTransfer, isBalanceAdjustment, title } = describeTransaction(transaction);
   const splitsSummary = transaction.splitsSummary;
   // Tint the row + show a count badge while friends still owe. Once everyone's
@@ -1067,11 +1156,7 @@ function TransactionItemView({
           />
         ) : null}
 
-        {/* Post-create highlight flash — tint behind the row content, fades out */}
-        <Animated.View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, flashStyle, { backgroundColor: themeColors.primary }]}
-        />
+        {highlighted ? <RowHighlight key={transaction.id} color={themeColors.primary} /> : null}
 
         {/* Color-coded left accent strip */}
         {!compact && !hideAccent ? (
@@ -1130,7 +1215,7 @@ function AnimatedTransactionItem({
   settings,
   getTrueHourlyRateForDate,
 }: TransactionItemViewProps) {
-  const { scale, handlePressIn, handlePressOut } = usePressScale({ depth: 0.98 });
+  const { scale, handlePressIn, handlePressOut } = usePressScaleValue({ depth: 0.98 });
   const animatedStyle = useReorderItemStyle(transaction.id, scale);
   const handleLayout = useReorderItemLayout(transaction.id);
 
@@ -1185,7 +1270,7 @@ function StaticTransactionItem({
   // No layout or enter/exit animations here (recycled list cells), but the
   // press feedback stays: without it a long press shows nothing until the
   // selection menu appears, which reads as lag.
-  const { scale, handlePressIn, handlePressOut } = usePressScale({ depth: 0.98 });
+  const { scale, handlePressIn, handlePressOut } = usePressScaleValue({ depth: 0.98 });
   // The same view also slides out of a dragged row's way and reports its
   // height for the drag, so reordering adds no views of its own to a row.
   const animatedStyle = useReorderItemStyle(transaction.id, scale);
@@ -1348,6 +1433,7 @@ export const TransactionItem = memo(
     prev.transaction.reportingAmount === next.transaction.reportingAmount &&
     prev.transaction.fxRate === next.transaction.fxRate &&
     prev.transaction.note === next.transaction.note &&
+    prev.transaction.tags === next.transaction.tags &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&
     prev.transaction.instalmentCount === next.transaction.instalmentCount &&

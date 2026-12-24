@@ -9,7 +9,7 @@ import type { MascotName } from '~/components/feedback/Mascot';
 import { useEdgeSwipeBack } from '~/hooks/useEdgeSwipeBack';
 
 import { OnboardingActionBar, type OnboardingSecondaryAction } from './OnboardingActionBar';
-import { OnboardingStepHeader } from './OnboardingStepHeader';
+import { HEADER_SHIFT, OnboardingStepHeader } from './OnboardingStepHeader';
 
 /** Room kept above the focused field when the keyboard scrolls it into view. */
 const FOCUSED_FIELD_MARGIN = 16;
@@ -24,6 +24,8 @@ interface OnboardingStepLayoutProps {
   primaryLabel: string;
   onPrimary: () => void;
   primaryDisabled?: boolean;
+  /** Every word of the step turns over in place: the language is picked here. */
+  turning?: boolean;
   secondary?: OnboardingSecondaryAction;
   /**
    * When the keyboard opens, scroll as far down as the focused field allows,
@@ -45,6 +47,7 @@ export function OnboardingStepLayout({
   primaryLabel,
   onPrimary,
   primaryDisabled,
+  turning,
   secondary,
   revealBelowOnKeyboard = false,
   children,
@@ -123,7 +126,9 @@ export function OnboardingStepLayout({
           {title ? (
             <>
               <OnboardingStepHeader title={title} subtitle={subtitle} mascot={mascot} />
-              <View className="mt-6">{children}</View>
+              <Animated.View className="mt-6" layout={turning ? HEADER_SHIFT : undefined}>
+                {children}
+              </Animated.View>
             </>
           ) : (
             <View className="pt-2">{children}</View>
@@ -134,6 +139,7 @@ export function OnboardingStepLayout({
             onPrimary={onPrimary}
             primaryLabel={primaryLabel}
             primaryDisabled={primaryDisabled}
+            turning={turning}
             secondary={secondary}
           />
         </Animated.View>

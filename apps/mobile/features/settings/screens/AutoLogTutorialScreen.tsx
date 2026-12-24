@@ -286,7 +286,7 @@ function titleFor(topic: AutoLogTutorialTopic): string {
     case 'paymentAlertsAndroid':
       return I18n.t('payment_alerts.title');
     case 'paymentAlertsIos':
-      return I18n.t('payment_alerts.ios_notifications_title');
+      return I18n.t('settings.auto_log.payment_alerts_title');
   }
 }
 

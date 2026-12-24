@@ -1,4 +1,16 @@
-import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { customType, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+import { assetRefsInColumnValue, receiptListColumnValue } from '~/utils/receiptList';
+
+/**
+ * A list of receipt paths kept as a JSON array in a TEXT column (NULL for
+ * none): see utils/receiptList.ts. Read leniently, so a bad value is no list.
+ */
+const receiptList = customType<{ data: string[]; driverData: string | null }>({
+  dataType: () => 'text',
+  toDriver: (value) => receiptListColumnValue(value),
+  fromDriver: (value) => assetRefsInColumnValue(value),
+});
 
 export const accountsTable = sqliteTable('accounts', {
   id: text('id').primaryKey(),
@@ -132,9 +144,12 @@ export const transactionsTable = sqliteTable('transactions', {
   note: text('note'),
   // Longer free-text note kept beside `note` (which doubles as the title).
   details: text('details'),
+  tags: text('tags'),
   // Relative path (within the user-assets store) of an optional receipt image,
   // e.g. `receipts/9f3c.jpg`. Null when no receipt is attached.
   receiptUri: text('receipt_uri'),
+  // The entry's receipts after the first, a JSON array (migration 109).
+  extraReceiptUris: receiptList('extra_receipt_uris'),
   recurrencePattern: text('recurrence_pattern').notNull().default('none'),
   recurrenceInterval: integer('recurrence_interval').notNull().default(1),
   recurrenceEndDate: text('recurrence_end_date'),
@@ -153,6 +168,7 @@ export const transactionsTable = sqliteTable('transactions', {
   // Analytics only: balances and asset history always count the row as the
   // transfer it is. See utils/spending.ts.
   countsAsExpense: integer('counts_as_expense', { mode: 'boolean' }).notNull().default(false),
+  countsAsIncome: integer('counts_as_income', { mode: 'boolean' }).notNull().default(false),
   // On the expense row of a fee charged on a transfer: the transfer it was
   // charged on (migration 085). The fee is an ordinary expense otherwise.
   feeOfId: text('fee_of_id'),
@@ -219,6 +235,7 @@ export const recurringRulesTable = sqliteTable('recurring_rules', {
   isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
   // Stamped onto every transfer this rule generates. Loan auto-repayment only.
   countsAsExpense: integer('counts_as_expense', { mode: 'boolean' }).notNull().default(false),
+  countsAsIncome: integer('counts_as_income', { mode: 'boolean' }).notNull().default(false),
   // Set on an instalment plan only (migration 078): the number of payments,
   // their total and the first payment's date. Null on an ordinary rule.
   instalmentCount: integer('instalment_count'),
@@ -251,7 +268,7 @@ export const settingsTable = sqliteTable('settings', {
     .default(false),
   workingHoursPerDay: real('working_hours_per_day').notNull().default(8),
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
-  // Migration 098: Settings > Personalize > Locations (off by default) and
+  // Migration 098: Settings > Display > Locations (off by default) and
   // whether a new expense starts tagged with where the phone is. Device-local.
   transactionLocationsEnabled: integer('transaction_locations_enabled', { mode: 'boolean' })
     .notNull()
@@ -324,23 +341,42 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionTime: integer('show_transaction_time', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // Migration 114: whether rows in a shared ledger name whose entry it is. On by default.
+  showTransactionPerson: integer('show_transaction_person', { mode: 'boolean' })
+    .notNull()
+    .default(true),
+  // Whether the Accounts page lists investments too, besides their own tab. Off
+  // by default since migration 118 (the column itself was made with 1).
+  showInvestmentsInAccounts: integer('show_investments_in_accounts', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  // Migration 118: whether investments count in Net Assets. Off by default.
+  includeInvestmentsInTotals: integer('include_investments_in_totals', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  // Migration 120: the currency the totals on Accounts and Investments show in.
+  // Null follows the main currency.
+  totalsCurrency: text('totals_currency'),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()
     .default(true),
-  // Whether the Accounts and Goals pages mask balances (their eye). Off by
+  // The assets pages' eye, on its second step: every amount is masked. Off by
   // default.
   hideAccountBalances: integer('hide_account_balances', { mode: 'boolean' })
     .notNull()
     .default(false),
-  // Whether the Accounts page masks only its Net Assets card (the card's own
-  // eye). Off by default.
+  // The same eye on its first step: only the figures at the top of the page
+  // are masked. Off by default.
   hideNetAssets: integer('hide_net_assets', { mode: 'boolean' }).notNull().default(false),
   // Whether entries a recurring rule made get a tinted background in the
   // transaction lists. Off by default.
   highlightRecurringTransactions: integer('highlight_recurring_transactions', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // The look of the Recurring page's calendar (migration 119). See
+  // constants/recurringCalendarDesigns.ts.
+  recurringCalendarDesign: text('recurring_calendar_design').notNull().default('spiral'),
   // The bottom bar's tabs, in order. Null means the default set; parse with
   // parseNavTabs.
   navTabsJson: text('nav_tabs_json'),
@@ -786,7 +822,9 @@ export type LedgerProfileRow = typeof ledgerProfilesTable.$inferSelect;
 // assessment, and what the user claimed toward each of its lines.
 export const taxProfilesTable = sqliteTable('tax_profiles', {
   id: text('id').primaryKey(),
-  // The ledger this row belongs to. No default, as for every root table.
+  // The ledger this row belongs to. No default, as for every root table. In
+  // a shared ledger the return syncs with the ledger, for everyone in it
+  // (migration 102's note predates that: it once stayed on the personal channel).
   ledgerId: text('ledger_id').notNull(),
   // ISO 3166-1 alpha-2; `MY` is the only one supported today.
   country: text('country').notNull(),
@@ -817,10 +855,95 @@ export const taxClaimsTable = sqliteTable('tax_claims', {
   label: text('label'),
   date: text('date'),
   note: text('note'),
-  // A typed-in amount's receipt photo (`receipts/x.jpg`); an entry's stays on the entry.
+  // The claim's first receipt (`receipts/x.jpg` or `.pdf`); an entry's own stays on the entry.
   receiptUri: text('receipt_uri'),
+  // Its receipts after the first, a JSON array of paths (migration 109).
+  extraReceiptUris: receiptList('extra_receipt_uris'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   deletedAt: text('deleted_at'),
 });
 export type TaxClaimRow = typeof taxClaimsTable.$inferSelect;
+
+// Investment accounts (migration 115): what an account of type 'investment'
+// owns, and each holding's dated buys, sells and prices. Units, cost and worth
+// are derived from the entries (features/investments/lib/investmentMath.ts).
+export const investmentHoldingsTable = sqliteTable('investment_holdings', {
+  id: text('id').primaryKey(),
+  // The ledger this row belongs to. No default, as for every root table.
+  ledgerId: text('ledger_id').notNull(),
+  accountId: text('account_id').notNull(),
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  symbol: text('symbol'),
+  logoId: text('logo_id'),
+  unit: text('unit').notNull(),
+  // The currency it is priced in, which need not be the account's.
+  currency: text('currency').notNull(),
+  // It is its account, rather than one of several in it.
+  solo: integer('solo', { mode: 'boolean' }).notNull().default(false),
+  // The listed asset it was picked as; null for one typed in.
+  assetId: text('asset_id'),
+  // 'manual', or 'auto' when it follows that asset's market price.
+  priceSource: text('price_source').notNull().default('manual'),
+  // Money put in by itself (migration 116); a null amount for none.
+  repeatId: text('repeat_id'),
+  repeatMoveId: text('repeat_move_id'),
+  repeatAmount: real('repeat_amount'),
+  repeatAccountId: text('repeat_account_id'),
+  repeatPattern: text('repeat_pattern'),
+  repeatInterval: integer('repeat_interval'),
+  repeatAnchorDay: integer('repeat_anchor_day'),
+  repeatStartDate: text('repeat_start_date'),
+  // Interest it earns by itself (migration 117); null `interest_every` for none.
+  interestEvery: text('interest_every'),
+  interestEffective: integer('interest_effective', { mode: 'boolean' }).notNull().default(false),
+  interestTax: real('interest_tax'),
+  interestPaidOut: integer('interest_paid_out', { mode: 'boolean' }).notNull().default(false),
+  interestStartDate: text('interest_start_date'),
+  interestMaturesOn: text('interest_matures_on'),
+  interestRenews: integer('interest_renews', { mode: 'boolean' }).notNull().default(false),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type InvestmentHoldingRow = typeof investmentHoldingsTable.$inferSelect;
+
+export const investmentEntriesTable = sqliteTable('investment_entries', {
+  id: text('id').primaryKey(),
+  holdingId: text('holding_id').notNull(),
+  type: text('type').notNull(),
+  date: text('date').notNull(),
+  quantity: real('quantity').notNull().default(0),
+  price: real('price').notNull(),
+  fee: real('fee').notNull().default(0),
+  // Signed change to the account's cash, in the account's currency; null when
+  // the money is not tracked.
+  cashAmount: real('cash_amount'),
+  // The transfer that funded a buy, or paid out a sale.
+  transactionId: text('transaction_id'),
+  // Shared by the lines one move wrote.
+  moveId: text('move_id'),
+  // On a move: what the units had paid out by then, which goes with them.
+  moveIncome: real('move_income'),
+  // 'manual', or the price feed that wrote it.
+  source: text('source').notNull().default('manual'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type InvestmentEntryRow = typeof investmentEntriesTable.$inferSelect;
+
+// What followed assets were worth each day (migration 115). Downloaded, never synced.
+export const marketPricesTable = sqliteTable(
+  'market_prices',
+  {
+    assetId: text('asset_id').notNull(),
+    day: text('day').notNull(),
+    price: real('price').notNull(),
+    currency: text('currency').notNull(),
+    asOf: text('as_of').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.assetId, table.day] })],
+);

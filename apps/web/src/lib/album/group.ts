@@ -400,15 +400,20 @@ export function parseGroup(body: unknown): Group | null {
   // A category counts only under the id its album and key make, so one key has one row.
   const categories = albumCategoryList(rows("album_categories").filter((row) => isAlbumCategoryKey(row.key) && row.id === categoryRowId(groupId, row.key)));
   const categoryKeys = new Set(categories.map((category) => category.key));
-  // Paid by, shared with and paid between the group's members only; a bill
-  // of a category the album no longer has is filed under Other.
+  // Paid by, shared with and paid between the group's members only, as the
+  // app reads them (albumGroupsRepository): a share of someone not in the
+  // group is left out, not the whole bill. A bill of a category the album no
+  // longer has is filed under Other.
   const bills = rows("album_expenses")
     .map((row) => toBill(row, revs.get(row) ?? null))
-    .filter((bill): bill is Bill => !!bill && memberIds.has(bill.paidBy) && bill.shares.every((share) => memberIds.has(share.memberId)))
+    .filter((bill): bill is Bill => !!bill && memberIds.has(bill.paidBy))
+    .map((bill) => (bill.shares.every((share) => memberIds.has(share.memberId)) ? bill : { ...bill, shares: bill.shares.filter((share) => memberIds.has(share.memberId)) }))
     .map((bill) => (categoryKeys.has(bill.category) ? bill : { ...bill, category: "other" }));
+  // A payment whose id is a member's or `self` is one the app never counts
+  // (its row on a phone would take a share row's place), so neither does this.
   const payments = rows("album_settlements")
     .map(toPayment)
-    .filter((payment): payment is Payment => !!payment && memberIds.has(payment.fromMember) && memberIds.has(payment.toMember));
+    .filter((payment): payment is Payment => !!payment && memberIds.has(payment.fromMember) && memberIds.has(payment.toMember) && !memberIds.has(payment.id) && payment.id !== "self");
   const settings = rows("album_groups").find((row) => row.id === groupId && row.deleted_at == null) ?? null;
   const cover = settings && isText(settings.cover_photo_uri) && COVER_PATH.test(settings.cover_photo_uri) ? settings.cover_photo_uri : null;
   const activity = rows("album_activity")

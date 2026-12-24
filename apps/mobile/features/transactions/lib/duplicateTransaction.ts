@@ -30,7 +30,8 @@ export function selectDuplicableTransactions<T extends TransactionWithRelations>
  *   `accountAmount`, so `createTransaction` takes a fresh one at write time,
  *   exactly as it would for the same amount typed in by hand today;
  * - the reimbursement settlement links, which point at one specific refund;
- * - `receiptUri`, since a receipt is proof of a single purchase.
+ * - the receipts (`receiptUri`, `extraReceiptUris`), since a receipt is proof
+ *   of a single purchase.
  */
 export function buildDuplicateInput(
   transaction: Transaction,
@@ -48,10 +49,12 @@ export function buildDuplicateInput(
     toAccountId: transaction.toAccountId ?? null,
     categoryId: transaction.categoryId ?? null,
     note: transaction.note ?? null,
+    tags: transaction.tags ?? null,
     details: transaction.details ?? null,
     sentiment: transaction.sentiment,
     reimbursable: transaction.reimbursable ?? false,
     countsAsExpense: transaction.countsAsExpense ?? false,
+    countsAsIncome: transaction.countsAsIncome ?? false,
     // Shared ledgers: the copy is still that person's entry; whoever made the
     // copy is stamped as having added it.
     memberId: transaction.memberId ?? null,

@@ -5,15 +5,25 @@
  * "Everyone" is the album's entries as they stand. A person is their share of
  * each bill: the user's own entries in full and the Me row of a split bill,
  * or for anyone else their row of each split bill. Shares are in the bill's
- * currency. Group bills use the album or app rate for every viewer. Other
- * entries keep their own rate.
+ * currency. My share keeps its saved value when the ledger records exactly
+ * that share. Group comparisons use one common rate for all members.
  */
 
-import { friendShare, isFriendPaidBill } from '~/features/transactions/lib/splitPayer';
+import {
+  countsTowardSpending,
+  type ReimbursementFields,
+} from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  friendShare,
+  isFriendPaidBill,
+  isPayBackPart,
+} from '~/features/transactions/lib/splitPayer';
 import type { AlbumExpense, RateTable, TransactionSplit, TransactionWithRelations } from '~/types';
 import { resolveRate } from '~/utils/currency';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+import { type CountedSpendingRow, countsAsExpenseRow } from '~/utils/spending';
 
+import { isBillPaymentEntry } from './albumBillSides';
 import { type AlbumGroupPerson, personNameKey } from './albumPeople';
 
 /** Who a Breakdown is for: the user, or someone the album's bills are split with. */
@@ -80,8 +90,7 @@ export function memberShare(entry: ShareEntry, member: BreakdownMember): number 
 
 /**
  * A shared album's bill as its Breakdown reads it: every member's share as
- * the group keeps it, so the Breakdown is the same on every phone, whoever
- * looks and whether or not they are on the bill.
+ * the group keeps it in the original currency, whoever is viewing the bill.
  */
 export function groupBillShareEntry(
   bill: Pick<AlbumExpense, 'amount' | 'shares'>,
@@ -102,26 +111,10 @@ export function groupBillShareEntry(
   };
 }
 
-/**
- * A display-only row for the chart and its category list. Convert the actual
- * share once. The viewer's saved amount can be the whole bill, a different
- * person's rounded share, or zero on a bill they aren't on.
- */
-export function breakdownBillRow<
-  T extends Pick<
-    TransactionWithRelations,
-    'amount' | 'currency' | 'reportingCurrency' | 'reportingAmount' | 'fxRate'
-  >,
->(
-  entry: T,
-  bill: ShareEntry,
-  member: BreakdownMember | null,
-  base: string,
-  table: RateTable,
-): T | null {
+function groupShareAmount(bill: ShareEntry, member: BreakdownMember | null): number {
   // A group can have several parts for one person. Sum them for self
   // exactly as for another member, even when the viewer paid the bill.
-  const amount = member
+  return member
     ? normalizeMoneyAmount(
         (bill.splits ?? []).reduce((sum, split) => {
           const selected = member.kind === 'self' ? split.isSelf : isPerson(split, member);
@@ -129,6 +122,22 @@ export function breakdownBillRow<
         }, 0),
       )
     : bill.amount;
+}
+
+type BillAmounts = Pick<
+  TransactionWithRelations,
+  'amount' | 'currency' | 'reportingCurrency' | 'reportingAmount' | 'fxRate'
+>;
+
+/** A group comparison uses the same quote for the whole bill and every member. */
+export function breakdownBillRow<T extends BillAmounts>(
+  entry: T,
+  bill: ShareEntry,
+  member: BreakdownMember | null,
+  base: string,
+  table: RateTable,
+): T | null {
+  const amount = groupShareAmount(bill, member);
   if (!(amount > 0)) return null;
   // Divide minor units by the quote before rounding. Multiplying by the
   // reciprocal can move an exact half-cent just below the rounding boundary.
@@ -164,15 +173,93 @@ export function personalBreakdownRow<T extends ShareEntry & { reportingAmount: n
   };
 }
 
-/** Non-group entries keep their own exchange or hourly rate. */
-export function albumEntryValue(
-  entry: ShareEntry,
-  displayValue: number,
+function hasSavedConversion(
+  row: BillAmounts,
+  base: string,
+): row is BillAmounts & { reportingAmount: number } {
+  // With no quote, convert() stored the foreign amount unchanged and a null rate.
+  return (
+    row.reportingCurrency === base &&
+    row.fxRate != null &&
+    row.fxRate > 0 &&
+    Number.isFinite(row.fxRate) &&
+    row.reportingAmount != null &&
+    Number.isFinite(row.reportingAmount)
+  );
+}
+
+/**
+ * Monthly Breakdown adds the saved amounts, including any parts paid as
+ * separate expenses. Reuse them only if they cover exactly my group share.
+ * A payer's entry can still include money owed by others.
+ */
+function savedShareRow<T extends BillAmounts & Pick<TransactionWithRelations, 'splits'>>(
+  entry: T,
+  share: number,
+  base: string,
+  entries?: ReadonlyMap<string, TransactionWithRelations>,
+): T | null {
+  if (!(share > 0) || !hasSavedConversion(entry, base)) return null;
+  if (entry.amount === share) return entry;
+  if (entry.amount > share || !entries) return null;
+  let amount = entry.amount;
+  let reportingAmount = entry.reportingAmount;
+  for (const split of entry.splits ?? []) {
+    if (!isPayBackPart(split) || !split.paidTransactionId) continue;
+    const part = entries.get(split.paidTransactionId);
+    if (
+      part?.type !== 'expense' ||
+      part.currency !== entry.currency ||
+      !hasSavedConversion(part, base)
+    ) {
+      return null;
+    }
+    amount += part.amount;
+    reportingAmount += part.reportingAmount;
+  }
+  if (normalizeMoneyAmount(amount) !== share) return null;
+  return {
+    ...entry,
+    amount: share,
+    reportingAmount: normalizeMoneyAmount(reportingAmount),
+    fxRate: reportingAmount / share,
+  };
+}
+
+/** The same personal amounts for the card, chart and category drilldown. */
+export function albumBreakdownRow<T extends BillAmounts & Pick<TransactionWithRelations, 'splits'>>(
+  entry: T,
+  bill: ShareEntry | undefined,
   member: BreakdownMember | null,
-): number | null {
-  if (!member) return displayValue;
-  const share = memberShare(entry, member);
-  return share > 0 && entry.amount > 0 ? (displayValue * share) / entry.amount : null;
+  base: string,
+  table: RateTable,
+  entries?: ReadonlyMap<string, TransactionWithRelations>,
+): T | null {
+  if (!bill) return personalBreakdownRow(entry, member);
+  if (member?.kind === 'self' && entry.currency !== base) {
+    const saved = savedShareRow(entry, groupShareAmount(bill, member), base, entries);
+    if (saved) return saved;
+  }
+  return breakdownBillRow(entry, bill, member, base, table);
+}
+
+/**
+ * Whether an entry counts in an album's Breakdown, and so in the total its
+ * card shows. `group`: the shared album the user is on, with whether the
+ * entry is one of its bills; null for any other album. A group bill counts
+ * whether or not it is reimbursable, as the other members' phones count it;
+ * the entry a payment on a bill made never does, its money being in the
+ * bill's shares already.
+ */
+export function countsInAlbumBreakdown(
+  entry: CountedSpendingRow & ReimbursementFields & { id: string },
+  group: { isBill: boolean } | null,
+  reimbursementsCountAsExpense: boolean,
+): boolean {
+  if (!countsAsExpenseRow(entry)) return false;
+  if (group?.isBill) return true;
+  if (group && isBillPaymentEntry(entry.id)) return false;
+  return countsTowardSpending(entry, reimbursementsCountAsExpense);
 }
 
 /**

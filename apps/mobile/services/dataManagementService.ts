@@ -3,8 +3,6 @@ import { File, Paths } from 'expo-file-system/next';
 import * as Sharing from 'expo-sharing';
 
 import { oneLinkPerEntry } from '~/features/albums/lib/albumLines';
-import { forgetAssistantChat } from '~/features/assistant/lib/savedChat';
-import { deleteAllThreads } from '~/features/assistant/lib/threads';
 import {
   inLedgersSql,
   isLedgerScoped,
@@ -13,7 +11,8 @@ import {
 import { SYNC_TABLES, type SyncTable } from '~/features/cloudSync/lib/syncTables';
 import { sharedLedgerIds } from '~/features/cloudSync/services/ledgerChannels';
 import { listSharedLedgers } from '~/features/cloudSync/services/sharedLedgerStore';
-import { getSQLite } from '~/lib/db/client';
+import { isTracked } from '~/features/investments/lib/autoPrice';
+import { getSQLite, withReadSnapshot } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { rewriteLegacyDates } from '~/lib/db/legacyDates';
 import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
@@ -49,6 +48,7 @@ import {
 import { buildRateTable, wageRate } from '~/utils/currency';
 import { getErrorMessage } from '~/utils/errorHandling';
 import { newAppUserId, nowIso } from '~/utils/id';
+import { assetRefsInColumnValue } from '~/utils/receiptList';
 
 // Version 4 is a backup holding more than one ledger. It is written only then,
 // so an app from before ledgers refuses it instead of restoring every ledger's
@@ -92,6 +92,13 @@ interface BackupTables extends Record<string, Record<string, unknown>[] | undefi
   // backups still parse; absent on restore means "no tax profiles".
   tax_profiles?: Record<string, unknown>[];
   tax_claims?: Record<string, unknown>[];
+  // What investment accounts own (migration 115). Optional so older backups
+  // still parse; absent on restore means "no holdings".
+  investment_holdings?: Record<string, unknown>[];
+  investment_entries?: Record<string, unknown>[];
+  // The market prices of what follows one, for the Web Dashboard to value it
+  // with. Not restored: a phone downloads its own.
+  market_prices?: Record<string, unknown>[];
   // Ledgers (migration 075). Optional: a backup without it holds only the
   // default ledger, whose rows restore there through the column default.
   ledgers?: Record<string, unknown>[];
@@ -168,20 +175,68 @@ export async function buildBackupData(opts?: {
   /** Keep only the open ledger's rows (the Web Dashboard shows one ledger). */
   openLedgerOnly?: boolean;
 }): Promise<BackupData> {
-  const sqlite = getSQLite();
   const assetFiles = opts?.assetFiles ? listUserAssetFilesForBackup(opts.includeAsset) : undefined;
   const userAssets = assetFiles
     ? undefined
     : await collectUserAssetsForBackup(opts?.includeAsset, opts?.assetCache);
-  // Keep ledger metadata and table rows in the same synchronous read after asset I/O.
-  const now = nowIso();
-  const ledgers = tryReadTable(sqlite, 'ledgers');
-  const liveLedgerCount = ledgers.filter((row) => row.deleted_at == null).length;
+  // Pin the dashboard's ledger when reading the tables, after asset I/O.
+  // A switch while the read resolves must not change which rows we send.
+  const openLedgerId = opts?.openLedgerOnly ? getActiveLedgerId() : null;
+  const read = (sqlite: ReturnType<typeof getSQLite>) =>
+    readBackupTables(sqlite, !!assetFiles, openLedgerId === null);
+  const { data, shared } = assetFiles ? await withReadSnapshot(read) : await read(getSQLite());
+  if (assetFiles) data.assetFiles = assetFiles;
+  else data.userAssets = userAssets;
+  if (openLedgerId !== null) return onlyOpenLedger(data, openLedgerId);
+  const excluded = shared
+    .filter((ledger) => ledger.role !== 'owner')
+    .map((ledger) => ledger.ledgerId);
+  data.tables = filterBackupLedgers(data.tables, excluded);
+  const owned = shared.filter(
+    (ledger) =>
+      ledger.role === 'owner' && data.tables.ledgers?.some((row) => row.id === ledger.ledgerId),
+  );
+  if (owned.length) {
+    data.sharedLedgers = owned.map(({ ledgerId, shareId }) => ({ ledgerId, shareId }));
+    data.version = 5;
+  } else {
+    data.version =
+      (data.tables.ledgers ?? []).filter((row) => row.deleted_at == null).length > 1
+        ? MULTI_LEDGER_BACKUP_VERSION
+        : BACKUP_VERSION;
+  }
+  if (excluded.length && (data.userAssets?.length || data.assetFiles?.length)) {
+    const paths = backupAssetPaths(data.tables);
+    if (data.userAssets) data.userAssets = data.userAssets.filter((asset) => paths.has(asset.path));
+    if (data.assetFiles) data.assetFiles = data.assetFiles.filter((file) => paths.has(file.path));
+  }
+  return data;
+}
 
+async function readTransactionsInBatches(sqlite: ReturnType<typeof getSQLite>) {
+  const rows: Record<string, unknown>[] = [];
+  for (const row of sqlite.getEachSync<Record<string, unknown>>('SELECT * FROM transactions')) {
+    rows.push(row);
+    if (rows.length % 400 === 0) await yieldToEventLoop();
+  }
+  return rows;
+}
+
+async function readBackupTables(
+  sqlite: ReturnType<typeof getSQLite>,
+  batched: boolean,
+  includeMembership: boolean,
+) {
+  // Read membership from the same snapshot as the rows. A stale cache or a
+  // failed lookup must never turn a member's ledger into a personal backup.
+  const shared = includeMembership
+    ? sqlite.getAllSync<BackupSharedLedger & { role: string }>(
+        'SELECT ledger_id AS ledgerId, share_id AS shareId, role FROM shared_ledgers ORDER BY updated_at',
+      )
+    : [];
   const data: BackupData = {
-    version: liveLedgerCount > 1 ? MULTI_LEDGER_BACKUP_VERSION : BACKUP_VERSION,
-    exportedAt: now,
-    ...(assetFiles ? { assetFiles } : { userAssets }),
+    version: BACKUP_VERSION,
+    exportedAt: nowIso(),
     tables: {
       accounts: sqlite.getAllSync('SELECT * FROM accounts') as Record<string, unknown>[],
       account_groups: sqlite.getAllSync('SELECT * FROM account_groups') as Record<
@@ -189,7 +244,9 @@ export async function buildBackupData(opts?: {
         unknown
       >[],
       categories: sqlite.getAllSync('SELECT * FROM categories') as Record<string, unknown>[],
-      transactions: sqlite.getAllSync('SELECT * FROM transactions') as Record<string, unknown>[],
+      transactions: batched
+        ? await readTransactionsInBatches(sqlite)
+        : sqlite.getAllSync<Record<string, unknown>>('SELECT * FROM transactions'),
       transaction_splits: tryReadTable(sqlite, 'transaction_splits'),
       exchange_rates: tryReadTable(sqlite, 'exchange_rates'),
       recurring_rules: sqlite.getAllSync('SELECT * FROM recurring_rules') as Record<
@@ -221,43 +278,30 @@ export async function buildBackupData(opts?: {
       ledger_profiles: tryReadTable(sqlite, 'ledger_profiles'),
       tax_profiles: tryReadTable(sqlite, 'tax_profiles'),
       tax_claims: tryReadTable(sqlite, 'tax_claims'),
-      ledgers,
+      investment_holdings: tryReadTable(sqlite, 'investment_holdings'),
+      investment_entries: tryReadTable(sqlite, 'investment_entries'),
+      // Only what the app itself still goes by, so the dashboard shows the same worth.
+      market_prices: tryReadTable(sqlite, 'market_prices').filter((row) => isTracked(row.asset_id)),
+      ledgers: tryReadTable(sqlite, 'ledgers'),
     },
   };
-  if (opts?.openLedgerOnly) return onlyOpenLedger(data);
-  const shared = listSharedLedgers();
-  const excluded = shared
-    .filter((ledger) => ledger.role === 'member')
-    .map((ledger) => ledger.ledgerId);
-  data.tables = filterBackupLedgers(data.tables, excluded);
-  const owned = shared.filter(
-    (ledger) =>
-      ledger.role === 'owner' && data.tables.ledgers?.some((row) => row.id === ledger.ledgerId),
-  );
-  if (owned.length) {
-    data.sharedLedgers = owned.map(({ ledgerId, shareId }) => ({ ledgerId, shareId }));
-    data.version = 5;
-  } else {
-    data.version =
-      (data.tables.ledgers ?? []).filter((row) => row.deleted_at == null).length > 1
-        ? MULTI_LEDGER_BACKUP_VERSION
-        : BACKUP_VERSION;
-  }
-  if (excluded.length) {
-    const paths = backupAssetPaths(data.tables);
-    if (data.userAssets) data.userAssets = data.userAssets.filter((asset) => paths.has(asset.path));
-    if (data.assetFiles) data.assetFiles = data.assetFiles.filter((file) => paths.has(file.path));
-  }
-  return data;
+  return { data, shared };
 }
 
-function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | undefined>) {
+/**
+ * The image paths a column value names: one ref, or each of a JSON list of
+ * them (an entry's or a tax claim's receipts after the first).
+ */
+export function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | undefined>) {
   const paths = new Set<string>();
   for (const rows of Object.values(tables)) {
     for (const row of rows ?? [])
       for (const value of Object.values(row)) {
-        const path = typeof value === 'string' ? assetRelativePathFromRef(value) : null;
-        if (path) paths.add(path);
+        if (typeof value !== 'string' || !value) continue;
+        for (const ref of assetRefsInColumnValue(value)) {
+          const path = assetRelativePathFromRef(ref);
+          if (path) paths.add(path);
+        }
       }
   }
   return paths;
@@ -268,8 +312,7 @@ function backupAssetPaths(tables: Record<string, Record<string, unknown>[] | und
  * settings row as that ledger reads it. Root rows match on `ledger_id`; child
  * rows follow their parents.
  */
-function onlyOpenLedger(data: BackupData): BackupData {
-  const ledgerId = getActiveLedgerId();
+function onlyOpenLedger(data: BackupData, ledgerId: string): BackupData {
   const tables = data.tables;
   const inLedger = (rows: Record<string, unknown>[] | undefined) =>
     (rows ?? []).filter((row) => (row.ledger_id ?? DEFAULT_LEDGER_ID) === ledgerId);
@@ -285,9 +328,8 @@ function onlyOpenLedger(data: BackupData): BackupData {
   const albums = inLedger(tables.albums);
   const budgetTemplates = inLedger(tables.budget_templates);
   const monthlyBudgets = inLedger(tables.monthly_budgets);
-  // A tax return is one person's: a shared ledger's export never carries one.
-  const shared = listSharedLedgers().some((share) => share.ledgerId === ledgerId);
-  const taxProfiles = shared ? [] : inLedger(tables.tax_profiles);
+  const taxProfiles = inLedger(tables.tax_profiles);
+  const investmentHoldings = inLedger(tables.investment_holdings);
   const receiptSplits = childrenOf(tables.receipt_splits, 'transaction_id', transactionIds);
   const receiptSplitIds = idsOf(receiptSplits);
   const ledger = (tables.ledgers ?? []).find((row) => row.id === ledgerId);
@@ -334,20 +376,26 @@ function onlyOpenLedger(data: BackupData): BackupData {
     ledger_profiles: inLedger(tables.ledger_profiles),
     tax_profiles: taxProfiles,
     tax_claims: childrenOf(tables.tax_claims, 'profile_id', idsOf(taxProfiles)),
+    investment_holdings: investmentHoldings,
+    investment_entries: childrenOf(
+      tables.investment_entries,
+      'holding_id',
+      idsOf(investmentHoldings),
+    ),
+    market_prices: childrenOf(
+      tables.market_prices,
+      'asset_id',
+      new Set(
+        investmentHoldings.filter((row) => row.price_source === 'auto').map((row) => row.asset_id),
+      ),
+    ),
     ledgers: ledger ? [ledger] : [],
   };
 
-  // Only the images the kept rows name. Every string value is offered: one
-  // that is not an image path matches no file, which is harmless.
-  const referenced = new Set<string>();
-  for (const rows of Object.values(filtered)) {
-    for (const row of rows ?? []) {
-      for (const value of Object.values(row)) {
-        const path = typeof value === 'string' ? assetRelativePathFromRef(value) : null;
-        if (path) referenced.add(path);
-      }
-    }
-  }
+  const referenced =
+    data.userAssets?.length || data.assetFiles?.length
+      ? backupAssetPaths(filtered)
+      : new Set<string>();
 
   return {
     ...data,
@@ -406,6 +454,7 @@ function withLedgerSettings(
       ? { currency_code: currency, currency_symbol: text(ledger.currency_symbol) ?? currency }
       : {}),
     default_payback_account_id: prefs.defaultPaybackAccountId ?? null,
+    totals_currency: prefs.totalsCurrency ?? null,
     ...monthCycleColumns(row, prefs),
     insights_prefs_json: prefs.insightsPrefsJson ?? null,
     quick_entry_prefs_json: quickEntryJsonForLedger(text(row.quick_entry_prefs_json), prefs),
@@ -577,8 +626,6 @@ export function applyBackupData(
   options: BackupRestoreOptions = {},
 ): ImportResult {
   const sqlite = getSQLite();
-  // The assistant's kept chat talks about the data being replaced.
-  forgetAssistantChat();
   const restorePersonal = options.restorePersonal !== false;
   const selected = new Set(options.sharedLedgerIds ?? []);
   const choices = restoreLedgerChoices(backup, listSharedLedgers());
@@ -731,6 +778,14 @@ export function applyBackupData(
         // Older databases without the table — ignore.
       }
     }
+    // Entries before their holdings, as for claims.
+    for (const investmentTable of ['investment_entries', 'investment_holdings']) {
+      try {
+        sqlite.execSync(`DELETE FROM ${investmentTable}${keepShared(investmentTable)}`);
+      } catch {
+        // Older databases without the table — ignore.
+      }
+    }
     // Captures refer to replaced transactions. Also clear unused legacy category memory.
     for (const alertTable of ['auto_log_captures', 'merchant_categories']) {
       try {
@@ -808,6 +863,8 @@ export function applyBackupData(
     // Tax profiles before their claims, both after transactions.
     insertRows(sqlite, 'tax_profiles', backup.tables.tax_profiles, skip);
     insertRows(sqlite, 'tax_claims', backup.tables.tax_claims, skip);
+    insertRows(sqlite, 'investment_holdings', backup.tables.investment_holdings, skip);
+    insertRows(sqlite, 'investment_entries', backup.tables.investment_entries, skip);
     if (restorePersonal) {
       insertRows(sqlite, 'settings', settingsRows);
       insertRows(sqlite, 'monthly_wage_settings', backup.tables.monthly_wage_settings);
@@ -850,8 +907,6 @@ export function applyBackupData(
     options.beforeCommit?.();
     sqlite.execSync('COMMIT');
     resetAutomationCaptureData(currentAppUserId);
-    // The kept chats talk about the data the restore just replaced.
-    deleteAllThreads();
 
     // Restore user-uploaded assets (custom logos, …) outside the DB transaction.
     let failedPhotos = 0;

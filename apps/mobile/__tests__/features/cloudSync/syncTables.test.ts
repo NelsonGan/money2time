@@ -30,8 +30,10 @@ describe('synced tables', () => {
     const start = source.indexOf('tables: {');
     const body = source.slice(start, source.indexOf('\n    },', start));
     const backupTables = [...body.matchAll(/^\s{6}([a-z_]+)(?::|,$)/gm)].map((m) => m[1]);
+    // Market prices are exported for the Web Dashboard, but every phone fetches its own.
+    const exportedOnly = ['market_prices'];
     // A shared album's group syncs but is not the user's data to back up.
-    expect([...SYNC_TABLES].sort()).toEqual(
+    expect([...SYNC_TABLES, ...exportedOnly].sort()).toEqual(
       [...new Set(backupTables), ...GROUP_SYNC_TABLES].sort(),
     );
   });
@@ -93,7 +95,7 @@ describe('what counts as recorded data', () => {
     expect(
       hasMeaningfulRows(
         side({
-          accounts: [starter],
+          accounts: [starter, { id: 'broker', type: 'investment', starting_balance: 0 }],
           categories: [{ id: 'food' }],
           ledgers: [{ id: 'default', name: 'Home' }],
           monthly_wage_settings: [{ id: 'wage' }],
@@ -107,6 +109,7 @@ describe('what counts as recorded data', () => {
     ['an account balance', { accounts: [starter, { ...starter, starting_balance: 20000 }] }],
     ['a savings goal', { accounts: [{ id: 'trip', type: 'goal', starting_balance: 0 }] }],
     ['a loan', { accounts: [{ id: 'car', type: 'loan', starting_balance: 0 }] }],
+    ['an investment', { investment_holdings: [{ id: 'gold' }] }],
     ['a ledger of its own', { ledgers: [{ id: 'default' }, { id: 'work' }] }],
   ])('counts %s', (_label, rows) => {
     expect(hasMeaningfulRows(side(rows))).toBe(true);

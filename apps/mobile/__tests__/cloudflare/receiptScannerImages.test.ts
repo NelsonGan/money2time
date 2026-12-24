@@ -282,6 +282,21 @@ describe('existing receipt image endpoint', () => {
     },
   );
 
+  it('keeps the amount paid but omits a standalone tip from purchased items', async () => {
+    const purchase = { name: 'Tri-tip steak', quantity: 1, lineTotal: 23, confidence: 'high' };
+    fetchMock.mockResolvedValueOnce(
+      completion({
+        transactions: [{ ...row, amount: 26 }],
+        receiptDetail: { ...detail, items: [purchase, { name: 'Tip', quantity: 1, lineTotal: 3 }] },
+      }),
+    );
+    const response = await worker.fetch(request({ ...args, mode: 'itemized' }), env, ctx);
+    const data = await response.json();
+    expect(data.transactions[0].amount).toBe(26);
+    expect(data.receiptDetail.items).toEqual([purchase]);
+    expect(consumeQuota).toHaveBeenCalledTimes(1);
+  });
+
   it('answers an empty screenshot from its one pass, without a retry', async () => {
     fetchMock.mockImplementation(async () => completion({ transactions: [] }));
     const response = await worker.fetch(

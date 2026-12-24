@@ -110,7 +110,8 @@ export function describeActivity(entry: AlbumActivity, ctx: ActivityContext): Ac
       const mine = myPart(before, ctx.selfId);
       return line(
         t('deleted', { actor, title, money }),
-        before && (mine.share > 0 || mine.paid)
+        // What the user paid for others is no share of theirs: only a share goes.
+        before && mine.share > 0
           ? t('your_share_gone', { money: ctx.money(mine.share, before.currency) })
           : null,
         'in',
@@ -155,16 +156,18 @@ export function describeActivity(entry: AlbumActivity, ctx: ActivityContext): Ac
       } else {
         text = t('changed_bill', { actor, title });
       }
-      // How it moved the user's share.
+      // How it moved the user's share, each side in its own currency.
       const was = shareOf(before, ctx.selfId);
       const now = shareOf(after, ctx.selfId);
-      if (cents(was) === cents(now)) return line(text);
+      const sameCurrency = before.currency === after.currency;
+      if ((sameCurrency || cents(was) === 0) && cents(was) === cents(now)) return line(text);
+      const wasText = ctx.money(was, before.currency);
       return line(
         text,
         now > 0
-          ? t('your_share_change', { before: fmt(was), after: fmt(now) })
-          : t('your_share_gone', { money: fmt(was) }),
-        now > was ? 'out' : 'in',
+          ? t('your_share_change', { before: wasText, after: fmt(now) })
+          : t('your_share_gone', { money: wasText }),
+        now === 0 || (sameCurrency && now < was) ? 'in' : 'out',
       );
     }
     case 'payment_recorded':

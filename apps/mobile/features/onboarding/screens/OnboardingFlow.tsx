@@ -12,7 +12,9 @@ import {
   starterAccountSeeds,
   type StarterSelection,
 } from '~/features/onboarding/lib/starterAccounts';
+import { MAX_STARTER_INVESTMENTS } from '~/features/onboarding/lib/starterInvestments';
 import { wageConfigOf } from '~/features/settings/lib/wageMonths';
+import { useSaveSoon } from '~/hooks/useSaveSoon';
 import { getDeviceRegionCode, I18n, setAppLocale } from '~/lib/i18n';
 import { AnalyticsEvents, setUserProperties, trackEvent } from '~/services/analytics';
 import {
@@ -31,6 +33,7 @@ import { initialStarterSelections, OnboardingAccountsStep } from './OnboardingAc
 import { OnboardingAutomationsStep } from './OnboardingAutomationsStep';
 import { OnboardingBackupStep } from './OnboardingBackupStep';
 import { OnboardingIncomeStep } from './OnboardingIncomeStep';
+import { OnboardingInvestmentsStep } from './OnboardingInvestmentsStep';
 import { OnboardingNotificationsStep } from './OnboardingNotificationsStep';
 import { OnboardingPreferencesStep } from './OnboardingPreferencesStep';
 import { type AcquisitionSource, OnboardingSourceStep } from './OnboardingSourceStep';
@@ -41,6 +44,7 @@ const STEP_ORDER = [
   'basics',
   'wage',
   'accounts',
+  'investments',
   'automations',
   'backup',
   'source',
@@ -65,6 +69,17 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   } = useApp();
 
   const [step, setStep] = useState<OnboardingStepId>('welcome');
+  // Language and currency show at once, from here, and are saved a moment later.
+  const [basics, setBasics] = useState({
+    locale: settings.locale,
+    currencyCode: settings.currencyCode,
+    currencySymbol: settings.currencySymbol,
+  });
+  const { saveSoon, saveNow } = useSaveSoon(updateSettings);
+  const pickBasics = (changes: Partial<typeof basics>) => {
+    setBasics((current) => ({ ...current, ...changes }));
+    saveSoon(changes);
+  };
   const [acquisitionSource, setAcquisitionSource] = useState<AcquisitionSource | null>(null);
   // The financial month, the one `currentMonthWage` and Settings › Hourly
   // value read: with a cycle starting on the 25th, the 20th belongs to the
@@ -89,7 +104,15 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const [starterSelections, setStarterSelections] =
     useState<StarterSelection[]>(initialStarterSelections);
   const [starterAccountsSkipped, setStarterAccountsSkipped] = useState(false);
-  // The step opens on the user's own country, which follows the currency
+  const [investmentSelections, setInvestmentSelections] = useState<StarterSelection[]>([]);
+  const [investmentsSkipped, setInvestmentsSkipped] = useState(false);
+  // A replay from Settings leaves the step out once there are investments.
+  const hasInvestments = accounts.some(({ type }) => type === 'investment');
+  const steps = useMemo(
+    () => STEP_ORDER.filter((id) => id !== 'investments' || !hasInvestments),
+    [hasInvestments],
+  );
+  // Both steps open on the user's own country, which follows the currency
   // picked in basics until the flag picks another one.
   const [pickedStarterCountry, setPickedStarterCountry] = useState<string | null>(null);
   const ownCountry = useMemo(
@@ -101,21 +124,26 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     [settings.currencyCode],
   );
   const starterCountry = pickedStarterCountry ?? ownCountry;
+  const handleStarterCountryChange = (country: string) => {
+    // Picking the country it already shows keeps it following the currency.
+    setPickedStarterCountry(country === ownCountry ? null : country);
+  };
   // The logo pickers open on the country the step ended on, so a country
   // browsed before onboarding does not outlive it.
-  const leaveAccountsStep = () => {
+  const leaveStarterStep = (next: OnboardingStepId) => {
     if (settings.accountLogoCountry !== starterCountry) {
       updateSettings({ accountLogoCountry: starterCountry });
     }
-    setStep('automations');
+    setStep(next);
   };
 
   // The welcome page has no top bar, so the bar counts the steps after it.
-  const stepIndex = STEP_ORDER.indexOf(step);
+  const stepIndex = steps.indexOf(step);
   const goBack = useCallback(() => {
-    const previous = STEP_ORDER[STEP_ORDER.indexOf(step) - 1];
+    saveNow();
+    const previous = steps[steps.indexOf(step) - 1];
     if (previous) setStep(previous);
-  }, [step]);
+  }, [saveNow, step, steps]);
 
   // Android's back button and back gesture go to the previous step, as the
   // chevron does; they used to close the app mid-setup. On the welcome page
@@ -216,6 +244,10 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     if (finishingRef.current) return;
     finishingRef.current = true;
     try {
+      const names = {
+        cash: I18n.t('onboarding.accounts.cash'),
+        card: (name: string) => I18n.t('onboarding.accounts.card_name', { name }),
+      };
       const result = completeOnboarding({
         seedDefaultAccounts: accounts.length === 0 && categories.length === 0,
         // Like the starter set, picks are only created for someone without
@@ -223,10 +255,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         starterAccounts:
           starterAccountsSkipped || accounts.length > 0
             ? undefined
-            : starterAccountSeeds(starterSelections, {
-                cash: I18n.t('onboarding.accounts.cash'),
-                card: (name) => I18n.t('onboarding.accounts.card_name', { name }),
-              }),
+            : starterAccountSeeds(starterSelections, names),
+        starterInvestments:
+          investmentsSkipped || hasInvestments
+            ? undefined
+            : starterAccountSeeds(investmentSelections, names, MAX_STARTER_INVESTMENTS),
       });
 
       if (result.createdCategories > 0 || result.createdAccounts > 0) {
@@ -244,6 +277,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     accounts.length,
     categories.length,
     completeOnboarding,
+    hasInvestments,
+    investmentSelections,
+    investmentsSkipped,
     onComplete,
     starterAccountsSkipped,
     starterSelections,
@@ -257,7 +293,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         {step === 'welcome' ? (
           <View className="h-12" />
         ) : (
-          <OnboardingTopBar step={stepIndex} total={STEP_ORDER.length - 1} onBack={goBack} />
+          <OnboardingTopBar step={stepIndex} total={steps.length - 1} onBack={goBack} />
         )}
 
         <Animated.View entering={FadeIn.duration(300)} className="flex-1" key={`step-${step}`}>
@@ -274,25 +310,29 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
           {step === 'basics' && (
             <OnboardingPreferencesStep
-              locale={settings.locale}
-              currencyCode={settings.currencyCode}
-              currencySymbol={settings.currencySymbol}
+              locale={basics.locale}
+              currencyCode={basics.currencyCode}
+              currencySymbol={basics.currencySymbol}
               themeColor={settings.themeColor}
               onLocaleChange={(locale) => {
                 setAppLocale(locale);
-                updateSettings({ locale });
+                pickBasics({ locale });
               }}
               onCurrencyChange={({ code, symbol }) => {
-                updateSettings({ currencyCode: code, currencySymbol: symbol });
+                pickBasics({ currencyCode: code, currencySymbol: symbol });
               }}
               onThemeColorChange={(themeColor) => {
-                updateSettings({ themeColor });
+                // Together with a language still waiting: on its own it would
+                // put the page back in the saved one.
+                saveSoon({ themeColor });
+                saveNow();
               }}
               onBack={goBack}
               onContinue={() => {
+                saveNow();
                 void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
                   step: 'basics',
-                  currency_code: settings.currencyCode,
+                  currency_code: basics.currencyCode,
                 });
                 setStep('wage');
               }}
@@ -327,12 +367,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           {step === 'accounts' && (
             <OnboardingAccountsStep
               country={starterCountry}
-              onCountryChange={(accountLogoCountry) => {
-                // Picking the country it already shows keeps it following the currency.
-                setPickedStarterCountry(
-                  accountLogoCountry === ownCountry ? null : accountLogoCountry,
-                );
-              }}
+              onCountryChange={handleStarterCountryChange}
               selections={starterSelections}
               onSelectionsChange={setStarterSelections}
               onBack={goBack}
@@ -344,7 +379,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   account_country: starterCountry,
                   skipped: false,
                 });
-                leaveAccountsStep();
+                leaveStarterStep(hasInvestments ? 'automations' : 'investments');
               }}
               onSkip={() => {
                 setStarterAccountsSkipped(true);
@@ -354,7 +389,37 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   account_country: starterCountry,
                   skipped: true,
                 });
-                leaveAccountsStep();
+                leaveStarterStep(hasInvestments ? 'automations' : 'investments');
+              }}
+            />
+          )}
+
+          {step === 'investments' && (
+            <OnboardingInvestmentsStep
+              country={starterCountry}
+              onCountryChange={handleStarterCountryChange}
+              selections={investmentSelections}
+              onSelectionsChange={setInvestmentSelections}
+              onBack={goBack}
+              onContinue={() => {
+                setInvestmentsSkipped(false);
+                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
+                  step: 'investments',
+                  accounts_added: investmentSelections.length,
+                  account_country: starterCountry,
+                  skipped: false,
+                });
+                leaveStarterStep('automations');
+              }}
+              onSkip={() => {
+                setInvestmentsSkipped(true);
+                void trackEvent(AnalyticsEvents.ONBOARDING_STEP_COMPLETED, {
+                  step: 'investments',
+                  accounts_added: 0,
+                  account_country: starterCountry,
+                  skipped: true,
+                });
+                leaveStarterStep('automations');
               }}
             />
           )}

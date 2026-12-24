@@ -107,6 +107,7 @@ function lookup(patch: Partial<EditLookup> = {}): EditLookup {
       category('salary', 'income'),
     ],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map([['myr', 100]]),
     reportingCurrency: 'MYR',
     currencies: ['MYR', 'USD'],
@@ -269,10 +270,69 @@ describe('transactions', () => {
         tx: { type: 'transfer', amount: 1, fromAccountId: 'myr', ...extra },
       },
     ];
+    const income = { toAccountId: 'card', countsAsIncome: true, categoryId: 'salary' };
+    expect(steps(transfer(income))[0]).toMatchObject({
+      input: { ...income, countsAsExpense: false },
+    });
+    expect(refusal(transfer({ ...income, countsAsExpense: true }))).toEqual({ error: 'invalid' });
+    expect(refusal(transfer({ ...income, categoryId: 'food' }))).toEqual({ error: 'invalid' });
     expect(refusal(transfer({ toAccountId: 'myr' }))).toEqual({ error: 'invalid' });
     expect(
       refusal(transfer({ toAccountId: 'card', countsAsExpense: true, categoryId: 'salary' })),
     ).toEqual({ error: 'invalid' });
+  });
+
+  it('keeps a counted transfer counted when only its destination changes', () => {
+    const counted = tx('t', {
+      type: 'transfer',
+      accountId: null,
+      fromAccountId: 'myr',
+      toAccountId: 'card',
+      categoryId: 'salary',
+      countsAsIncome: true,
+    });
+    expect(
+      steps([update('t', { toAccountId: 'usd' })], { transactions: [counted] })[0],
+    ).toMatchObject({
+      updates: [{ input: { toAccountId: 'usd', countsAsIncome: true, countsAsExpense: false } }],
+    });
+  });
+
+  it('keeps the frozen reporting figure when a counted transfer only changes destination', () => {
+    const counted = tx('t', {
+      type: 'transfer',
+      accountId: null,
+      currency: 'USD',
+      amount: 100,
+      fromAccountId: 'usd',
+      toAccountId: 'myr',
+      categoryId: 'salary',
+      countsAsIncome: true,
+      reportingAmount: 470,
+      reportingCurrency: 'MYR',
+      fxRate: 4.7,
+    });
+    const [step] = steps([update('t', { toAccountId: 'card' })], { transactions: [counted] });
+    expect(step).toMatchObject({
+      updates: [{ input: { reportingAmount: 470, reportingCurrency: 'MYR', fxRate: 4.7 } }],
+    });
+  });
+
+  it('leaves the flags out when a plain transfer changes destination', () => {
+    const plain = tx('t', {
+      type: 'transfer',
+      accountId: null,
+      fromAccountId: 'myr',
+      toAccountId: 'card',
+      categoryId: null,
+      countsAsIncome: false,
+    });
+    const [step] = steps([update('t', { toAccountId: 'usd' })], { transactions: [plain] });
+    const { input } = (step as Extract<EditStep, { kind: 'tx.update' }>).updates[0];
+    expect(input.toAccountId).toBe('usd');
+    for (const key of ['countsAsIncome', 'countsAsExpense', 'reportingAmount']) {
+      expect(input).not.toHaveProperty(key);
+    }
   });
 
   it('refuses an expense without a category, and a new adjustment', () => {
@@ -479,6 +539,34 @@ describe('transactions', () => {
 });
 
 describe('accounts and groups', () => {
+  it('lets free accounts use bank and wallet designs without changing their logo', () => {
+    const bank = 'issuer/malaysia-maybank-tiger';
+    const wallet = 'issuer/malaysia-touch-n-go-ewallet-skyline';
+    const logoId = 'malaysia/maybank';
+    const data = {
+      isPro: false,
+      accounts: [account('myr', { logoId, cardDesign: bank })],
+    };
+    const create = (cardDesign: string) => [
+      { entity: 'account', op: 'create', account: { name: 'Bank', logoId, cardDesign } },
+    ];
+    const change = (cardDesign: string | null) => [
+      { entity: 'account', op: 'update', id: 'myr', at: AT, set: { cardDesign } },
+    ];
+    expect(steps(create(bank), data)[0]).toMatchObject({
+      kind: 'account.create',
+      input: { logoId, cardDesign: bank },
+    });
+    for (const cardDesign of [wallet, null]) {
+      expect(steps(change(cardDesign), data)).toEqual([
+        { kind: 'account.update', id: 'myr', input: { cardDesign } },
+      ]);
+    }
+    const unknown = 'issuer/malaysia-maybank-unknown';
+    expect(refusal(create(unknown), data)).toEqual({ error: 'invalid' });
+    expect(refusal(change(unknown), data)).toEqual({ error: 'invalid' });
+  });
+
   it('creates a credit account with the editor defaults', () => {
     expect(
       steps([
@@ -937,7 +1025,22 @@ describe('recurring rules', () => {
         ],
         {
           isPro: false,
-          recurringRules: Array.from({ length: 5 }, (_, index) => rule(`r${index}`)),
+          // Money an investment is given by itself counts with them.
+          recurringRules: Array.from({ length: 4 }, (_, index) => rule(`r${index}`)),
+          investmentHoldings: [
+            {
+              contribution: {
+                id: 'c1',
+                amount: 100,
+                moneyAccountId: null,
+                pattern: 'monthly',
+                interval: 1,
+                anchorDay: 1,
+                startDate: '2027-01-01',
+              },
+            },
+            { contribution: null },
+          ],
         },
       ),
     ).toEqual({ error: 'pro_required', feature: 'recurring' });

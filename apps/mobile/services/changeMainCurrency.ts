@@ -13,7 +13,8 @@ export interface CurrencyChange {
   rate: number;
 }
 
-const reportable = "(type NOT IN ('transfer', 'balance_adjustment') OR counts_as_expense = 1)";
+const reportable =
+  "(type NOT IN ('transfer', 'balance_adjustment') OR counts_as_expense = 1 OR counts_as_income = 1)";
 
 /** Change the reporting unit, leaving every entered amount and account leg intact. */
 export function changeMainCurrency({ ledgerId, from, to, rate }: CurrencyChange) {
@@ -123,6 +124,8 @@ export function changeMainCurrency({ ledgerId, from, to, rate }: CurrencyChange)
     settingsRepository.updateSettings({
       currencyCode: to,
       currencySymbol: currencySymbolForCode(to),
+      // The totals already shown in it follow the main currency from here on.
+      ...(settingsRepository.get().totalsCurrency === to ? { totalsCurrency: null } : {}),
     });
     // A ledger deleted while this dialog was open makes the settings
     // update a no-op. Do not commit its converted history in that case.

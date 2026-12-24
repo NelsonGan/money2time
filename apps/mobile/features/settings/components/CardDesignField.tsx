@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '~/components/ui';
+import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { getCardDesignTemplate, isCustomCardDesign } from '~/constants/cardDesigns';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
@@ -46,11 +47,13 @@ export function CardDesignField({
 
   const label = !appearance
     ? I18n.t('accounts.card_design.plain')
-    : template
-      ? I18n.t(`accounts.card_design.genre_${template.genre}`)
-      : isCustomCardDesign(value)
-        ? I18n.t('accounts.card_design.my_uploads')
-        : I18n.t('accounts.card_design.plain');
+    : template?.genre === 'issuer'
+      ? (getAccountLogoMeta(template.logoId)?.name ?? I18n.t('accounts.card_design.genre_issuer'))
+      : template
+        ? I18n.t(`accounts.card_design.genre_${template.genre}`)
+        : isCustomCardDesign(value)
+          ? I18n.t('accounts.card_design.my_uploads')
+          : I18n.t('accounts.card_design.plain');
 
   return (
     <View>

@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Kebijakan Privasi",
-    "lastUpdated": "Terakhir diperbarui: 7 Desember 2026",
+    "lastUpdated": "Terakhir diperbarui: 16 Desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Perubahan pada Kebijakan Ini",
+        "title": "13. Asisten AI (Konektor MCP)",
+        "paragraphs": [
+          "Konektor MCP bersifat opsional. Konektor ini memungkinkan asisten AI pilihan Anda, seperti Claude, ChatGPT, atau Gemini, membaca data Money2Time Anda dan, jika Anda mengizinkan, mengubahnya. Konektor ini hanya berfungsi jika Cloud Sync aktif dan Anda memiliki langganan Pro aktif, dan hanya setelah Anda masuk di mcp.money2time.com dan menyetujui asisten tersebut.",
+          "Saat menghubungkan, Anda memilih akses asisten: Hanya baca (Read only); Konfirmasi di agen (Confirm in agent), di mana setiap perubahan ditampilkan kepada Anda di asisten sebelum disimpan; atau Izinkan penuh (Full allow), di mana perubahan langsung disimpan. Asisten kemudian dapat membaca data Cloud Sync Anda, seperti transaksi, akun, kategori, anggaran, aturan berulang, tagihan patungan, dan pengaturan upah, serta total yang dihitung server kami dari data tersebut, seperti saldo, ringkasan pengeluaran, dan progres anggaran. Asisten tidak pernah menerima detail masuk Anda, preferensi perangkat, gambar, atau buku dan album bersama milik orang lain.",
+          "Apa yang dibaca asisten dikirim ke perusahaan yang menjalankannya dan ditangani berdasarkan ketentuan dan kebijakan privasi perusahaan tersebut sendiri, bukan milik kami. Hubungkan hanya asisten yang Anda percayai, dan periksa apakah asisten Anda menyetujui perubahan secara otomatis.",
+          "Untuk setiap asisten yang terhubung, kami menyimpan pendaftaran dan alamat callback-nya, akses yang Anda pilih, serta token akses dan token refresh-nya, yang hanya disimpan dalam bentuk hash. Token akses berlaku selama satu jam, dan koneksi berlaku selama 30 hari serta diperpanjang selama asisten menggunakannya. Perubahan yang menunggu konfirmasi Anda disimpan dalam keadaan terenkripsi hingga sepuluh menit. Untuk menjumlahkan nominal dalam mata uang lain, server kami dapat meminta kurs hari itu kepada Frankfurter, dengan hanya mengirimkan kode mata uang. Halaman koneksi tidak menggunakan analitik.",
+          "Anda dapat melihat dan memutus asisten Anda di mcp.money2time.com kapan saja, dan mengubah akses asisten akan membatalkan perubahannya yang masih tertunda. Menonaktifkan Cloud Sync, kehilangan Pro, atau keluar dari ponsel terakhir Anda akan menghentikan semua akses, dan menghapus akun Anda akan menghapus setiap koneksi."
+        ]
+      },
+      {
+        "title": "14. Perubahan pada Kebijakan Ini",
         "paragraphs": [
           "Kami dapat memperbarui Kebijakan Privasi ini dari waktu ke waktu. Perubahan akan ditampilkan di halaman ini dengan tanggal Terakhir diperbarui yang baru. Penggunaan Aplikasi secara berkelanjutan setelah perubahan berarti Anda menerima kebijakan yang diperbarui."
         ]
       }
     ],
     "contact": {
-      "title": "14. Hubungi Kami",
+      "title": "15. Hubungi Kami",
       "body": "Jika Anda memiliki pertanyaan tentang Kebijakan Privasi ini, membutuhkan dukungan, atau ingin meminta penghapusan data Anda, silakan hubungi kami di:",
       "formPrefix": "Anda juga dapat menggunakan",
       "formLink": "formulir kontak",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Ketentuan Penggunaan",
-    "lastUpdated": "Terakhir diperbarui: 15 November 2026",
+    "lastUpdated": "Terakhir diperbarui: 22 Desember 2026",
     "privacyPolicyLabel": "Kebijakan Privasi",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Paket Gratis",
             "lists": [
               [
-                "Hingga 5 akun",
+                "Hingga 6 akun",
+                "Hingga 3 akun investasi",
                 "Hingga 9 kategori pengeluaran/pemasukan",
                 "Hingga 5 aturan transaksi berulang",
                 "Hingga 5 entri tarif per jam",
@@ -1304,6 +1315,7 @@
       "account": "Rekening",
       "allAccounts": "Semua rekening",
       "feeling": "Perasaan",
+      "allTags": "Semua tag",
       "allFeelings": "Semua perasaan",
       "feelings": {
         "happy": "Terasa menyenangkan",
@@ -1355,7 +1367,30 @@
       "statementDays": "Tagihan tanggal {statement}, jatuh tempo tanggal {due}",
       "statementDaysAfter": "Tagihan tanggal {statement}, jatuh tempo {days} hari kemudian",
       "activity": "Aktivitas",
-      "empty": "Belum ada rekening"
+      "empty": "Belum ada rekening",
+      "investment": {
+        "holdings": "Kepemilikan",
+        "invested": "Diinvestasikan",
+        "gain": "Keuntungan",
+        "heatmap": "Heatmap",
+        "cash": "Kas",
+        "nextContribution": "Setoran berikutnya: {amount}, {date}",
+        "interestRate": "{rate} per tahun",
+        "matures": "Jatuh tempo {date}",
+        "matured": "Sudah jatuh tempo {date}",
+        "kinds": {
+          "stock": "Saham",
+          "etf": "ETF",
+          "crypto": "Kripto",
+          "metal": "Logam mulia",
+          "savings": "Tabungan & deposito",
+          "fund": "Dana",
+          "retirement": "Pensiun",
+          "bond": "Obligasi",
+          "property": "Properti",
+          "other": "Lainnya"
+        }
+      }
     },
     "netWorth": {
       "now": "Kekayaan bersih",
@@ -1603,7 +1638,8 @@
       "receipt": "Kwitansi",
       "noReceipt": "Tanpa kwitansi",
       "typedIn": "Jumlah diketik",
-      "partClaimed": "Sebagian diklaim",
+      "linked": "Transaksi tertaut",
+      "receipts": "{count, plural, other {# kwitansi}}",
       "notConverted": "Bukan dalam {currency}",
       "filing": "Pelaporan",
       "formDue": "Form {form} · batas {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Menunggu penggantian",
       "reimbursed": "Sudah diganti",
       "reimbursableHint": "Pengeluaran yang akan diganti orang lain. Tagih di halaman Penggantian.",
-      "countAsExpense": "Hitung sebagai pengeluaran",
-      "countAsExpenseHint": "Menghitung transfer ini sebagai pengeluaran di total, anggaran, dan grafik kamu, di bawah kategori yang kamu pilih. Uang tetap berpindah antara kedua akun seperti biasa.",
+      "transferCountAs": "Hitung sebagai",
       "feeling": "Bagaimana perasaanmu?",
       "nudgeSmall": "Ini sekitar {hours} waktumu",
       "nudgePause": "Patut dipikir: ~{hours} waktu kerja",
@@ -1815,6 +1850,8 @@
         "loanDue": "Jumlah tagihan",
         "paidNote": "Dibayar: {name}",
         "paymentNotePlaceholder": "Catatan pembayaran",
+        "cardDesignSuggested": "Untuk {name}",
+        "genre_issuer": "Bank & dompet digital",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalis",
         "genre_gradient": "Gradasi",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Seni abstrak",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Imut"
+        "genre_cute": "Imut",
+        "investmentNote": "Kas, kepemilikan, dan harganya diatur di aplikasi. Sisanya bisa kamu ubah di sini."
       },
       "album": {
         "createTitle": "Album Baru",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Bunga berubah dari {from}% menjadi {to}%. Terapkan mulai hari ini agar bunga yang sudah dikenakan tetap, atau dari awal jika kamu memperbaiki kesalahan.",
         "rateChangeFromStart": "Dari awal",
         "rateChangeFromToday": "Mulai hari ini",
+        "rateChangeInstalment": "Mulai hari ini, cicilan Anda menjadi {amount}: utang Anda saat ini, dilunasi dalam {months} bulan yang tersisa, seperti yang dihitung bank Anda.",
         "currencyChangeTitle": "Ubah mata uang akun?",
         "currencyChangeMessage": "Saldo akan dikonversi dari {from} ke {to} dengan kurs terbaru. Entri yang ada tetap menggunakan mata uang aslinya.",
         "currencyChangeAction": "Konversi & ubah",
@@ -2472,7 +2511,7 @@
     "signOut": "Keluar",
     "tabs": {
       "transactions": "Transaksi",
-      "breakdown": "Rincian",
+      "insights": "Wawasan",
       "balances": "Saldo"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Orang lain sedang mengubah grup ini. Coba lagi sebentar lagi.",
       "stale": "Seseorang mengubah grup ini saat kamu membukanya. Lihat dulu sekarang, lalu coba lagi.",
       "saveFailed": "Perubahan pada grup ini gagal disimpan. Coba lagi."
+    },
+    "insights": {
+      "byMember": "Pengeluaran harian per anggota",
+      "paidVsShare": "Dibayar vs bagian",
+      "paidAmount": "Membayar {value}",
+      "shareAmount": "Bagian {value}",
+      "paidMore": "bayar lebih",
+      "paidLess": "bayar kurang",
+      "even": "impas",
+      "perDayTitle": "Pengeluaran per hari",
+      "average": "Rata-rata harian {value}",
+      "biggest": "Tagihan terbesar",
+      "paidBy": "Dibayar {name}",
+      "paidByYou": "Dibayar kamu",
+      "noneForPerson": "Belum ada untuknya"
     }
   }
 }

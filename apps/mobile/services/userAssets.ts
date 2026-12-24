@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system/next';
 
 import { type CardTextTone, customCardDesignFileName } from '~/constants/cardDesigns';
+import { getPdfThumbnailModule } from '~/modules/pdf-thumbnail';
 import { newId } from '~/utils/id';
 
 /**
@@ -14,6 +15,7 @@ import { newId } from '~/utils/id';
  *     card-designs/<id>.text-<tone>.jpg ← accounts.card_design
  *     goal-covers/<id>.<ext>     ← accounts.goal_cover_uri
  *     category-icons/<id>.<ext>  ← categories.icon, accounts.goal_emoji,
+ *                                  ledgers.emoji,
  *                                  budget_templates.emoji,
  *                                  monthly_budgets.template_emoji,
  *                                  albums.icon
@@ -21,7 +23,10 @@ import { newId } from '~/utils/id';
  *     payment-qr/<id>.<ext>      ← settings.payment_qr_uri
  *     receipts/<id>.<ext>        ← transactions.receipt_uri,
  *                                  receipt_splits.receipt_image_uri,
- *                                  tax_claims.receipt_uri
+ *                                  transactions.extra_receipt_uris,
+ *                                  tax_claims.receipt_uri,
+ *                                  tax_claims.extra_receipt_uris
+ *                                  (the two lists are JSON arrays)
  *     subscription-logos/<id>.<ext> ← recurring_rules.logo_id
  *
  * Logo/icon kinds are referenced with a `custom:` prefix followed by the path
@@ -275,6 +280,12 @@ export function getReceiptUri(relativePath?: string | null): string | null {
 export function deleteReceiptImage(relativePath?: string | null) {
   if (!relativePath || relativePath.includes('..') || relativePath.startsWith('/')) return;
   const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
+  // A PDF's preview drawings (hooks/usePdfPreview) go with it.
+  if (isPdfReceipt(relativePath)) {
+    void getPdfThumbnailModule()
+      ?.forget(file.uri)
+      .catch(() => {});
+  }
   if (file.exists) file.delete();
 }
 
@@ -304,9 +315,9 @@ export async function readReceiptBase64(
 }
 
 /**
- * A stored receipt's size and type, for the scan's multipart upload, or null
- * when the path is not a stored asset or the file is gone. `read` gives its
- * bytes.
+ * A stored receipt's size and type, for the scan's multipart upload and the
+ * receipts ZIP export, or null when the path is not a stored asset or the file
+ * is gone. `read` gives its bytes.
  */
 export function receiptFileForUpload(
   relativePath?: string | null,

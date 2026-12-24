@@ -7,6 +7,7 @@ import { InfoTooltipButton, Text } from '~/components/ui';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
 import { ONBOARDING_CARD, ONBOARDING_CARD_SELECTED } from '~/features/onboarding/constants/styles';
 import { sanitizeAmountInput } from '~/features/onboarding/lib/onboardingMath';
+import { formatHours } from '~/features/settings/lib/wageMonths';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -235,10 +236,6 @@ export function WageForm({
       )}
     </View>
   );
-}
-
-function formatHours(hours: number): string {
-  return `${roundTwo(hours)}${I18n.t('common.hour_unit')}`;
 }
 
 interface HourlyResultProps {

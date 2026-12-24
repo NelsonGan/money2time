@@ -116,6 +116,7 @@ function lookup(groups = extra(), transactions = [tx('b1'), tx('b2', { splits: [
     accountGroups: [],
     categories: [category('food', 'expense'), category('pay', 'income')],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR', 'JPY'],

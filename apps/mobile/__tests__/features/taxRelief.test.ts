@@ -3,6 +3,7 @@ import {
   type MalaysiaAnswers,
   parseMalaysiaAnswers,
 } from '~/features/taxRelief/countries/malaysia/answers';
+import { malaysiaCore } from '~/features/taxRelief/countries/malaysia/core';
 import { malaysiaFiling } from '~/features/taxRelief/countries/malaysia/filing';
 import { childReliefAmount, malaysiaRules } from '~/features/taxRelief/countries/malaysia/rules';
 import { YA2026 } from '~/features/taxRelief/countries/malaysia/years/ya2026';
@@ -24,6 +25,7 @@ import {
 import { YA2027 as SG_YA2027 } from '~/features/taxRelief/countries/singapore/years/ya2027';
 import { YA2028 as SG_YA2028 } from '~/features/taxRelief/countries/singapore/years/ya2028';
 import { claimValue, transactionValueIn } from '~/features/taxRelief/lib/claimMath';
+import { salaryPrefill } from '~/features/taxRelief/lib/entries';
 import {
   allocateLines,
   EMPTY_INCOME,
@@ -34,9 +36,9 @@ import {
 } from '~/features/taxRelief/lib/estimate';
 import { parseTaxAmount } from '~/features/taxRelief/lib/format';
 import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
-import { overviewEntries } from '~/features/taxRelief/lib/overview';
+import { incomeRows, overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxReminders } from '~/features/taxRelief/lib/reminders';
-import { taxOnIncome } from '~/features/taxRelief/lib/rules';
+import { linesDropped, taxOnIncome } from '~/features/taxRelief/lib/rules';
 import type { TaxProfile } from '~/features/taxRelief/types';
 import en from '~/lib/i18n/locales/en';
 
@@ -394,6 +396,37 @@ describe('review fixes', () => {
     ).toBe(0);
   });
 
+  it('prices an edited claim against the line without it, within the line’s cap', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const income100k = income({ salary: 100_000 });
+    // RM2,000 of the RM2,500 lifestyle cap already claimed, all in the claim being edited.
+    const estimate = estimateTax(rules, new Map([['lifestyle', 2_000]]), income100k);
+    const fresh = estimateTax(rules, new Map(), income100k);
+    // Editing it to RM1,500 saves what RM1,500 saves on an empty line.
+    expect(taxSavingFor(rules, estimate, income100k, 'lifestyle', 1_500, 2_000)).toBe(
+      taxSavingFor(rules, fresh, income100k, 'lifestyle', 1_500),
+    );
+    // Past the cap, only the cap counts.
+    expect(taxSavingFor(rules, estimate, income100k, 'lifestyle', 9_000, 2_000)).toBe(
+      taxSavingFor(rules, fresh, income100k, 'lifestyle', 2_500),
+    );
+    // A new claim on top has only RM500 of the cap left.
+    expect(taxSavingFor(rules, estimate, income100k, 'lifestyle', 9_000)).toBe(
+      taxSavingFor(rules, estimate, income100k, 'lifestyle', 500),
+    );
+    expect(taxSavingFor(rules, fresh, income100k, 'lifestyle', 1_500)).toBeGreaterThan(0);
+    // No income: no estimate to save from.
+    expect(
+      taxSavingFor(
+        rules,
+        estimateTax(rules, new Map(), EMPTY_INCOME),
+        EMPTY_INCOME,
+        'lifestyle',
+        1_000,
+      ),
+    ).toBe(0);
+  });
+
   it('halves child relief when someone else claims the child, and adds a disabled spouse’s equipment only when married', () => {
     const children = { ...DEFAULT_MALAYSIA_ANSWERS.children, under18: 2 };
     // s48(4): a married parent whose former spouse claims the same children.
@@ -429,8 +462,8 @@ describe('review fixes', () => {
     expect(parseTaxAmount('abc')).toBe(0);
   });
 
-  it('never counts part of an entry for more than the entry', () => {
-    expect(claimValue({ amount: 500, transactionId: 't' }, () => 120)).toBe(120);
+  it('counts an amount as typed, whatever its tagged entry is worth now', () => {
+    expect(claimValue({ amount: 500, transactionId: 't' }, () => 120)).toBe(500);
     expect(claimValue({ amount: 80, transactionId: null }, () => 120)).toBe(80);
   });
 });
@@ -471,6 +504,69 @@ describe('overview rows', () => {
     );
     expect(main.find((entry) => entry.key === 'tourism')?.used).toBe(85);
     expect(more.some((entry) => entry.key === 'tourism')).toBe(false);
+  });
+});
+
+describe('overview income rows', () => {
+  const rowKeys = (a: MalaysiaAnswers, figures = income({})) => {
+    const rules = malaysiaRules(YA2026, a);
+    return incomeRows(
+      malaysiaCore.incomeTypes({ ...a }),
+      allocateLines(rules, new Map()),
+      figures,
+      0,
+      rules.joint,
+    ).map((row) => row.key);
+  };
+
+  it('follows the income types picked, in the question’s order', () => {
+    expect(rowKeys(answers({ incomeTypes: ['salary'] }))).toEqual(['salary', 'paid']);
+    expect(
+      rowKeys(answers({ incomeTypes: ['investment', 'rental', 'business', 'salary'] })),
+    ).toEqual([
+      'salary',
+      'business_income',
+      'business_expense',
+      'rental_income',
+      'rental_expense',
+      'other',
+      'paid',
+    ]);
+  });
+
+  it('keeps a typed figure in sight after its income type is unpicked', () => {
+    expect(
+      rowKeys(answers({ incomeTypes: ['business'] }), income({ salary: 50_000, other: 800 })),
+    ).toEqual(['salary', 'business_income', 'business_expense', 'other', 'paid']);
+  });
+
+  it('shows spouse income only on a joint return, where it counts', () => {
+    const married = { marital: 'married', spouseIncome: 'has_income' } as const;
+    expect(
+      rowKeys(answers({ ...married, assessment: 'joint' }), income({ spouse: 40_000 })),
+    ).toEqual(['salary', 'spouse', 'paid']);
+    expect(
+      rowKeys(answers({ ...married, assessment: 'separate' }), income({ spouse: 40_000 })),
+    ).toEqual(['salary', 'paid']);
+  });
+
+  it('names the claimed lines that new answers would drop', () => {
+    const before = malaysiaRules(YA2026, answers({ incomeTypes: ['salary', 'business'] }));
+    const after = malaysiaRules(YA2026, answers({ incomeTypes: ['salary'] }));
+    const claimed = new Set(['business_expense', 'lifestyle']);
+    expect(linesDropped(before, after, (key) => claimed.has(key)).map((line) => line.key)).toEqual([
+      'business_expense',
+    ]);
+    expect(linesDropped(before, before, (key) => claimed.has(key))).toEqual([]);
+  });
+
+  it('reads Singapore’s income types too', () => {
+    expect(
+      singaporeCore.incomeTypes({
+        ...DEFAULT_SINGAPORE_ANSWERS,
+        incomeTypes: ['business', 'salary'],
+      }),
+    ).toEqual(['salary', 'business']);
   });
 });
 
@@ -1036,5 +1132,57 @@ describe('tax relief allowed and not-allowed notes', () => {
     ] as const) {
       expect(en.tax_relief.section_note[sectionKey].trim().length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('salary prefill', () => {
+  const entry = (id: string, patch: Record<string, unknown> = {}) => ({
+    id,
+    type: 'income' as const,
+    date: '2026-05-05',
+    amount: 3_000,
+    currency: 'MYR',
+    reportingCurrency: null,
+    reportingAmount: null,
+    accountAmount: null,
+    accountId: null,
+    note: null,
+    details: null,
+    categoryName: 'Salary',
+    categoryIcon: null,
+    categoryParentName: null,
+    ...patch,
+  });
+  const noAccount = () => null;
+
+  it("adds up the year's salary entries in the profile's currency", () => {
+    const entries = [
+      entry('may'),
+      entry('jun', { date: '2026-06-05', amount: 3_000.5 }),
+      entry('last-year', { date: '2025-12-05' }),
+      entry('usd', { currency: 'USD', amount: 100 }),
+      entry('gift', { categoryName: 'Gift' }),
+    ];
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map())).toEqual({
+      salary: 6_000.5,
+      count: 2,
+    });
+  });
+
+  it('takes off what an entry is claimed for as business or rental income', () => {
+    // One "Salary" income entry claimed on the business income line counted
+    // twice: RM3,000 business income plus the same RM3,000 as salary.
+    const entries = [entry('freelance'), entry('pay', { date: '2026-06-05', amount: 5_000 })];
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 3_000]]))).toEqual(
+      { salary: 5_000, count: 1 },
+    );
+    // Claimed in part: the rest is still salary.
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 1_000]]))).toEqual(
+      { salary: 7_000, count: 2 },
+    );
+    // Claimed for more than it is: nothing left, never negative.
+    expect(
+      salaryPrefill([entry('freelance')], 2026, 'MYR', noAccount, new Map([['freelance', 4_000]])),
+    ).toEqual({ salary: 0, count: 0 });
   });
 });

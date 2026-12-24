@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { ClayIcon, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { I18n } from '~/lib/i18n';
@@ -60,8 +60,9 @@ export function TutorialDetailScreen({ id, onBack }: TutorialDetailScreenProps) 
     );
   }
 
-  const source = step.image ? TUTORIAL_IMAGE_SOURCES[step.image] : undefined;
+  const source = step.image ? TUTORIAL_IMAGE_SOURCES[step.image] : step.screenshot?.url;
 
+  const website = step.website;
   return (
     <SettingsPageLayout edges={['top', 'bottom']}>
       <View className="px-5">
@@ -97,9 +98,24 @@ export function TutorialDetailScreen({ id, onBack }: TutorialDetailScreenProps) 
           <Text variant="body" className="text-foreground font-semibold">
             {step.title}
           </Text>
-          <Text variant="caption" tone="muted">
+          <Text selectable={!!step.screenshot} variant="caption" tone="muted">
             {step.body}
           </Text>
+          {website ? (
+            <Text
+              accessibilityRole="link"
+              variant="bodyStrong"
+              tone="primary"
+              className="underline"
+              onPress={() =>
+                void Linking.openURL(website).catch(() =>
+                  Alert.alert(I18n.t('errors.generic_operation_failed')),
+                )
+              }
+            >
+              {website}
+            </Text>
+          ) : null}
         </View>
       </StepPager>
     </SettingsPageLayout>

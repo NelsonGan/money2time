@@ -63,10 +63,10 @@ describe('decideAdMeasurement', () => {
   });
 
   it('skips every release build that is not the store one', () => {
-    for (const appVariant of ['preview', 'development', 'staging', '']) {
+    for (const appVariant of ['development', 'staging', '']) {
       expect(decideAdMeasurement({ ...base, appVariant })).toEqual({
         start: false,
-        reason: 'preview',
+        reason: 'not_production',
       });
     }
   });

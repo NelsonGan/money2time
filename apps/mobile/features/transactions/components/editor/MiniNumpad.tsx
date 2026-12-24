@@ -20,8 +20,12 @@ interface MiniNumpadProps {
   initialExpression: string;
   /** Fires on every keystroke with the raw expression (e.g. "12+3"). */
   onValueChange: (expression: string) => void;
-  /** Done: commit the current value and move on (parent advances or closes). */
-  onConfirm: () => void;
+  /**
+   * Done: commit the current value and move on (parent advances or closes).
+   * Gets the expression as last typed, which a key pressed just before may
+   * not have rendered into the parent yet.
+   */
+  onConfirm: (expression: string) => void;
   /** The confirm key's label; Done when absent. */
   confirmLabel?: string;
   /**
@@ -54,24 +58,33 @@ export function MiniNumpad({
   const { bottom: bottomInset } = useSafeAreaInsets();
 
   const [expression, setExpression] = useState(() => sanitizeInitialAmount(initialExpression));
+  // Each key builds on the one before it, even when two land before React
+  // renders again (keys fire on touch-down). Reading the rendered state
+  // instead made a quick second key work from the old value: a seeded
+  // "60.00" typed over as 6 then 0 stayed "60.00".
+  const expressionRef = useRef(expression);
   // When seeded with a value, the first digit/decimal replaces it (operators
   // append) — mirrors the main pad's pre-fill behavior.
   const pristineRef = useRef(sanitizeInitialAmount(initialExpression).length > 0);
 
   const handleKeyPress = useCallback(
     (rawKey: KeyValue) => {
-      const result = reduceNumpadKey(expression, pristineRef.current, rawKey, {
+      const result = reduceNumpadKey(expressionRef.current, pristineRef.current, rawKey, {
         keepSign: signKey,
       });
       pristineRef.current = result.pristine;
+      expressionRef.current = result.expression;
       setExpression(result.expression);
       onValueChange(result.expression);
     },
-    [expression, onValueChange, signKey],
+    [onValueChange, signKey],
   );
+
+  const handleConfirm = useCallback(() => onConfirm(expressionRef.current), [onConfirm]);
 
   const handleClear = useCallback(() => {
     pristineRef.current = false;
+    expressionRef.current = '';
     setExpression('');
     onValueChange('');
   }, [onValueChange]);
@@ -147,7 +160,7 @@ export function MiniNumpad({
           <NumpadKey
             value="done"
             variant="confirm"
-            onPress={onConfirm}
+            onPress={handleConfirm}
             icon={doneIcon}
             fireOnRelease={confirmOnRelease}
           />

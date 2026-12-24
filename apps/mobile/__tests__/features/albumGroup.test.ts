@@ -1,4 +1,13 @@
-import { billFromRows, groupTotals, localBill, ownSide } from '~/features/albums/lib/albumGroup';
+import {
+  billFromRows,
+  groupTotals,
+  localBill,
+  type OwnPayment,
+  ownSide,
+  setOffActs,
+  setOffReceipts,
+  settlementBatchOf,
+} from '~/features/albums/lib/albumGroup';
 import {
   albumPeople,
   memberForRow,
@@ -299,5 +308,56 @@ describe('a group row read from its database', () => {
     const row = { ...payment(), ledgerId: 'bali' };
     expect(toAlbumSettlement(row)?.currency).toBe('MYR');
     expect(toAlbumSettlement({ ...row, currency: 'myr' })).toBeNull();
+  });
+});
+
+describe('payments that meet in one act', () => {
+  const leg = (
+    settlementId: string,
+    direction: 'in' | 'out',
+    amount: number,
+    currency = 'MYR',
+  ): OwnPayment => ({ settlementId, direction, amount, currency });
+
+  it('reads the act off a payment’s id', () => {
+    expect(settlementBatchOf('abc.0')).toBe('abc');
+    expect(settlementBatchOf('rec-abc.12')).toBe('rec-abc');
+    expect(settlementBatchOf('even-x1y2.3')).toBe('even-x1y2');
+    expect(settlementBatchOf('solo')).toBeNull();
+    expect(settlementBatchOf('.0')).toBeNull();
+    expect(settlementBatchOf(null)).toBeNull();
+  });
+
+  it('is an act only when the member was both paid and paid in it', () => {
+    expect(setOffActs([leg('a.0', 'in', 30), leg('a.1', 'in', 20)])).toEqual([]);
+    expect(setOffActs([leg('a.0', 'out', 30)])).toEqual([]);
+    expect(setOffActs([leg('a.0', 'in', 30), leg('a.1', 'out', 30)])).toEqual([
+      { in: [leg('a.0', 'in', 30)], out: [leg('a.1', 'out', 30)], net: 0 },
+    ]);
+  });
+
+  it('keeps acts and currencies apart', () => {
+    // In MYR and out in VND in one act sets nothing off.
+    expect(setOffActs([leg('a.0', 'in', 30), leg('a.1', 'out', 30, 'VND')])).toEqual([]);
+    // Two acts never set each other off.
+    expect(setOffActs([leg('a.0', 'in', 30), leg('b.0', 'out', 30)])).toEqual([]);
+    // Payments on their own never do either.
+    expect(setOffActs([leg('in', 'in', 30), leg('out', 'out', 30)])).toEqual([]);
+  });
+
+  it('nets in cents, so amounts that only differ in floating point come out even', () => {
+    const [act] = setOffActs([
+      leg('a.0', 'in', 0.1),
+      leg('a.1', 'in', 0.2),
+      leg('a.2', 'out', 0.3),
+    ]);
+    expect(act.net).toBe(0);
+  });
+
+  it('what came in is no payback when the member paid at least as much', () => {
+    expect([...setOffReceipts([leg('a.0', 'in', 30), leg('a.1', 'out', 30)])]).toEqual(['a.0']);
+    expect([...setOffReceipts([leg('a.0', 'in', 20), leg('a.1', 'out', 30)])]).toEqual(['a.0']);
+    // 10 reached them: what came in is a payback.
+    expect(setOffReceipts([leg('a.0', 'in', 30), leg('a.1', 'out', 20)]).size).toBe(0);
   });
 });

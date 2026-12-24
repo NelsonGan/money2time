@@ -1,0 +1,52 @@
+name = "money2time-ota"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+# The HotUpdater server reads node:crypto and node:buffer.
+compatibility_flags = ["nodejs_compat"]
+
+# Over-the-air updates for the app (README: OTA updates). The money2time.com
+# zone is on this Cloudflare account, so `wrangler deploy` provisions the
+# certificate and route for this hostname.
+routes = [
+  { pattern = "ota.money2time.com", custom_domain = true }
+]
+workers_dev = false
+preview_urls = false
+
+# Workers Cache: Cloudflare answers from its cache before running the Worker,
+# following the headers the Worker sets (src/files.ts): Release Catalogs for
+# 30 + 30 seconds, artifact files for a year. The cache is shared across Worker
+# versions, so deploying the Worker does not throw away a year's worth of
+# cached, never-changing artifact files; a catalog cached by the old version
+# lives out its 60 seconds. Purge the `ota-catalog` tag to drop catalogs now.
+[cache]
+enabled = true
+cross_version_cache = true
+
+# HotUpdater's tables: bundles, releases and catalogs, native builds, API keys
+# and Insights. The schema is HotUpdater's own, applied with
+# `wrangler d1 migrations apply` (apps/cloudflare/d1/ota/migrations).
+[[d1_databases]]
+binding = "DB"
+database_name = "money2time-ota"
+database_id = "c3611d82-06dc-4cfb-a8ca-4b25fca940e3"
+migrations_dir = "../../d1/ota/migrations"
+
+# Bundle files (content-addressed under assets/sha256/), manifests, archives and
+# patches (under bundles/<bundle id>/), and the
+# store builds CI registers as patch bases (native-builds/, never served).
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "money2time-ota"
+
+# Workers Logs, on every version wrangler creates.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[vars]
+BUCKET_NAME = "money2time-ota"
+PUBLIC_BASE_URL = "https://ota.money2time.com"
+
+# No secrets: the Worker reaches D1 and R2 through its bindings. The app's
+# client API key is stored hashed in D1 (`hot-updater api-key`).

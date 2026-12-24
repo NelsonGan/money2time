@@ -74,6 +74,34 @@ export function billToMain(
   };
 }
 
+/** A saved or projected share already includes rounding and any paid parts.
+ * Use the rate only when showing a different amount from the entry's. */
+export function billShareValue(
+  entry: Pick<TransactionWithRelations, 'amount' | 'reportingAmount'>,
+  share: number | null,
+  rate: number,
+): number {
+  if (share === null) return entry.reportingAmount ?? entry.amount;
+  if (share === entry.amount && entry.reportingAmount != null) return entry.reportingAmount;
+  return share * rate;
+}
+
+// An unpriced foreign bill stays visible in its own currency. Its amount
+// must never be added to a day total labelled in the main currency.
+export function billShareFraction(
+  entry: Pick<TransactionWithRelations, 'amount' | 'currency' | 'reportingCurrency' | 'fxRate'>,
+  share: number | null,
+  base: string,
+): number {
+  if (!share || !entry.amount) return 0;
+  if (
+    entry.currency !== base &&
+    (entry.reportingCurrency !== base || !(entry.fxRate && entry.fxRate > 0))
+  )
+    return 0;
+  return share / entry.amount;
+}
+
 /** The row's side of its shared album's bill, or null outside a shared album's tab. */
 export function useAlbumBillSide(transactionId: string): AlbumBillSide | null {
   const sideOf = useContext(AlbumBillSidesContext);
@@ -114,10 +142,12 @@ export function openByBill(
 /**
  * Whether an entry is one a payment on a group bill made (the part of a share
  * sent to its payer, or money received; see `linkedIdFor` in albumGroupSync):
- * money moving, not anyone's share of a bill.
+ * money moving, not anyone's share of a bill. Its id is
+ * `<bill>:t|x:<settlement>`, and a bill's id may itself hold colons (a
+ * recurring run's, `rr:<rule>:<day>`); a settlement's never does.
  */
 export function isBillPaymentEntry(transactionId: string): boolean {
-  return /^[^:]+:[tx]:[^:]+$/.test(transactionId);
+  return /^.+:[tx]:[A-Za-z0-9_-]+(\.\d+)?$/.test(transactionId);
 }
 
 /** The word over what is still owed on a bill: "You lend", "You owe" or "Settled". */

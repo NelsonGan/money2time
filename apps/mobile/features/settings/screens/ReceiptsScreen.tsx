@@ -12,14 +12,15 @@ import {
 } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AlbumDateRangeFields } from '~/features/albums/components/AlbumDateRangeFields';
-import { receiptsPage } from '~/features/assistant/lib/pageFacts';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { ActivitySearchRow } from '~/features/transactions/components/ActivitySearchRow';
 import { ReceiptViewerModal } from '~/features/transactions/components/editor';
+import { removeReceiptAt, replaceReceiptAt } from '~/features/transactions/lib/receiptDraft';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { exportReceiptsZip, ReceiptExportError } from '~/services/receiptExportService';
 import { pickAndSaveReceiptImage, type ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage, getReceiptUri, saveReceiptImage } from '~/services/userAssets';
 import type { TransactionWithRelations } from '~/types';
@@ -32,6 +33,7 @@ import {
   formatMonthYearLabel,
   parseMonthKey,
 } from '~/utils/formatters';
+import { allReceipts, splitReceipts } from '~/utils/receiptList';
 import { transactionSearchText } from '~/utils/transactions';
 
 import { ReceiptCard } from '../components/ReceiptCard';
@@ -47,8 +49,10 @@ const PAGE_SIZE = 20;
 
 interface ReceiptTile {
   transaction: TransactionWithRelations;
-  /** Resolved once here (off the recycle path) so the card renders no sync FS stat. */
+  /** The first receipt, resolved once here (off the recycle path) so the card renders no sync FS stat. */
   receiptFileUri: string | null;
+  /** How many receipts the entry keeps (the card shows the first). */
+  receiptCount: number;
 }
 
 type ReceiptRow =
@@ -81,6 +85,8 @@ export function ReceiptsScreen({
   const [endDate, setEndDate] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [viewerTxId, setViewerTxId] = useState<string | null>(null);
+  // Which of the open entry's receipts the viewer shows.
+  const [viewerIndex, setViewerIndex] = useState(0);
 
   // The receipt viewer reads the live transaction from the reactive list so its
   // image updates after a Replace and it closes itself after a Remove.
@@ -88,24 +94,33 @@ export function ReceiptsScreen({
     () => (viewerTxId ? (transactions.find((tx) => tx.id === viewerTxId) ?? null) : null),
     [transactions, viewerTxId],
   );
-  const viewerFileUri = useMemo(
-    () => (viewerTx ? getReceiptUri(viewerTx.receiptUri) : null),
+  const viewerReceipts = useMemo(
+    () => (viewerTx ? allReceipts(viewerTx.receiptUri, viewerTx.extraReceiptUris) : []),
     [viewerTx],
+  );
+  // Kept in range when a receipt is removed from under it.
+  const shownIndex = Math.min(viewerIndex, Math.max(0, viewerReceipts.length - 1));
+  const viewerFileUri = useMemo(
+    () => getReceiptUri(viewerReceipts[shownIndex] ?? null),
+    [viewerReceipts, shownIndex],
   );
 
   const openReceiptViewer = useCallback((tx: TransactionWithRelations) => {
+    setViewerIndex(0);
     setViewerTxId(tx.id);
   }, []);
 
-  // Attach a picked image to an already-persisted transaction, then delete the
-  // old file. Eager (no draft/commit machinery — the row is already saved).
+  // Swap the shown receipt for a picked one on the already-persisted
+  // transaction, then delete the old file. Eager (no draft/commit machinery:
+  // the row is already saved).
   const pickReceiptFrom = useCallback(
-    async (source: ReceiptSource, tx: TransactionWithRelations) => {
+    async (source: ReceiptSource, tx: TransactionWithRelations, index: number) => {
       const result = await pickAndSaveReceiptImage(source);
       if (result.status !== 'saved') return;
       const next = result.path;
-      const previous = tx.receiptUri;
-      updateTransaction(tx.id, { receiptUri: next });
+      const list = allReceipts(tx.receiptUri, tx.extraReceiptUris);
+      const previous = list[index] ?? null;
+      updateTransaction(tx.id, splitReceipts(replaceReceiptAt(list, index, next)));
       if (previous && previous !== next) deleteReceiptImage(previous);
     },
     [updateTransaction],
@@ -114,6 +129,7 @@ export function ReceiptsScreen({
   const handleReplaceReceipt = useCallback(() => {
     const tx = viewerTx;
     if (!tx) return;
+    const index = shownIndex;
     void triggerHaptic('selection');
     Alert.alert(
       I18n.t('transactions.editor.receipt.label'),
@@ -123,26 +139,27 @@ export function ReceiptsScreen({
         [
           {
             text: I18n.t('transactions.editor.receipt.take_photo'),
-            onPress: () => void pickReceiptFrom('camera', tx),
+            onPress: () => void pickReceiptFrom('camera', tx, index),
           },
           {
             text: I18n.t('transactions.editor.receipt.choose_from_library'),
-            onPress: () => void pickReceiptFrom('library', tx),
+            onPress: () => void pickReceiptFrom('library', tx, index),
           },
           {
             text: I18n.t('transactions.editor.receipt.choose_file'),
-            onPress: () => void pickReceiptFrom('file', tx),
+            onPress: () => void pickReceiptFrom('file', tx, index),
           },
         ],
         { text: I18n.t('common.cancel'), style: 'cancel' },
       ),
       { cancelable: true },
     );
-  }, [pickReceiptFrom, viewerTx]);
+  }, [pickReceiptFrom, shownIndex, viewerTx]);
 
   const handleRemoveReceipt = useCallback(() => {
     const tx = viewerTx;
     if (!tx) return;
+    const index = shownIndex;
     void triggerHaptic('warning');
     Alert.alert(
       I18n.t('transactions.editor.receipt.remove_title'),
@@ -153,26 +170,32 @@ export function ReceiptsScreen({
           text: I18n.t('transactions.editor.receipt.remove'),
           style: 'destructive',
           onPress: () => {
-            const previous = tx.receiptUri;
-            updateTransaction(tx.id, { receiptUri: null });
+            const list = allReceipts(tx.receiptUri, tx.extraReceiptUris);
+            const previous = list[index] ?? null;
+            const next = removeReceiptAt(list, index);
+            updateTransaction(tx.id, splitReceipts(next));
             if (previous) deleteReceiptImage(previous);
-            setViewerTxId(null);
+            // The entry's other receipts stay open; the last one closes it.
+            if (next.length === 0) setViewerTxId(null);
+            else setViewerIndex(Math.min(index, next.length - 1));
           },
         },
       ],
     );
-  }, [updateTransaction, viewerTx]);
+  }, [shownIndex, updateTransaction, viewerTx]);
 
   const handleCropReceipt = useCallback(
     (croppedFileUri: string) => {
       const tx = viewerTx;
-      if (!tx?.receiptUri) return;
-      const previous = tx.receiptUri;
+      if (!tx) return;
+      const list = allReceipts(tx.receiptUri, tx.extraReceiptUris);
+      const previous = list[shownIndex];
+      if (!previous) return;
       const next = saveReceiptImage(croppedFileUri);
-      updateTransaction(tx.id, { receiptUri: next });
+      updateTransaction(tx.id, splitReceipts(replaceReceiptAt(list, shownIndex, next)));
       deleteReceiptImage(previous);
     },
-    [updateTransaction, viewerTx],
+    [shownIndex, updateTransaction, viewerTx],
   );
 
   // Debounce the search term so filtering doesn't run on every keystroke.
@@ -192,7 +215,7 @@ export function ReceiptsScreen({
   const filteredReceipts = useMemo(() => {
     const query = search.trim().toLowerCase();
     const result = transactions.filter((tx) => {
-      if (!tx.receiptUri) return false;
+      if (allReceipts(tx.receiptUri, tx.extraReceiptUris).length === 0) return false;
       if (query) {
         const haystack = `${transactionSearchText(tx)}\n${(tx.categoryName ?? '').toLowerCase()}`;
         if (!haystack.includes(query)) return false;
@@ -207,13 +230,6 @@ export function ReceiptsScreen({
     result.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     return result;
   }, [transactions, search, startDate, endDate]);
-
-  const receiptCount = useMemo(
-    () => transactions.filter((tx) => tx.receiptUri).length,
-    [transactions],
-  );
-  const assistantPage = useMemo<AssistantPage>(() => receiptsPage(receiptCount), [receiptCount]);
-  useAssistantPage('receipts', assistantPage);
 
   // Restart paging from the top whenever the active filters change.
   useEffect(() => {
@@ -249,7 +265,12 @@ export function ReceiptsScreen({
           monthLabel: monthDate ? formatMonthYearLabel(monthDate, locale) : monthKey,
         });
       }
-      pending.push({ transaction, receiptFileUri: getReceiptUri(transaction.receiptUri) });
+      const receipts = allReceipts(transaction.receiptUri, transaction.extraReceiptUris);
+      pending.push({
+        transaction,
+        receiptFileUri: getReceiptUri(receipts[0] ?? null),
+        receiptCount: receipts.length,
+      });
       if (pending.length === tilesPerRow) flushRow();
     }
     flushRow();
@@ -291,6 +312,7 @@ export function ReceiptsScreen({
                 <ReceiptCard
                   transaction={tile.transaction}
                   receiptFileUri={tile.receiptFileUri}
+                  receiptCount={tile.receiptCount}
                   amountText={amountText}
                   isTimeMode={isTimeMode}
                   onOpenReceipt={openReceiptViewer}
@@ -318,6 +340,43 @@ export function ReceiptsScreen({
 
   const isFiltering = search.trim().length > 0 || startDate !== null || endDate !== null;
 
+  // Every receipt the page lists (all of them, or what the search and dates
+  // leave), in one ZIP with a folder per year and month.
+  // A second tap, or a tap after leaving and reopening the page while an export
+  // still builds, joins that export (see exportReceiptsZip) and reports nothing.
+  const [isExporting, setIsExporting] = useState(false);
+  const handleExport = useCallback(async () => {
+    if (filteredReceipts.length === 0) return;
+    void triggerHaptic('selection');
+    setIsExporting(true);
+    try {
+      const result = await exportReceiptsZip(filteredReceipts);
+      if (result.joined) return;
+      if (result.shared) {
+        void trackEvent(AnalyticsEvents.RECEIPTS_EXPORTED, {
+          count: result.count,
+          missing: result.missing,
+          filtered: isFiltering,
+        });
+      }
+      if (result.shared && result.missing > 0) {
+        Alert.alert(
+          I18n.t('receipts.export_missing_title'),
+          I18n.t('receipts.export_missing_message', { count: result.missing }),
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        I18n.t('receipts.export_error_title'),
+        error instanceof ReceiptExportError
+          ? error.message
+          : I18n.t('receipts.export_error_message'),
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [filteredReceipts, isFiltering]);
+
   return (
     <SettingsPageLayout contentMaxWidth={wideColumns.maxWidth}>
       <SettingsHeader
@@ -325,17 +384,38 @@ export function ReceiptsScreen({
         onBack={onBack}
         title={I18n.t('receipts.title')}
         rightAccessory={
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onOpenSettings();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('receipts.settings_title')}
-          >
-            <ClayIcon name="ui/settings" size={26} flatSize={20} />
-          </Pressable>
+          <View className="flex-row items-center gap-4">
+            {/* Kept while an export runs, even if the filters now list nothing. */}
+            {filteredReceipts.length > 0 || isExporting ? (
+              <Pressable
+                onPress={() => void handleExport()}
+                disabled={isExporting}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('receipts.export_label')}
+                accessibilityState={{ disabled: isExporting, busy: isExporting }}
+                testID="receipts-export"
+                className="h-[26px] w-[26px] items-center justify-center"
+              >
+                {isExporting ? (
+                  <ActivityIndicator size="small" color={themeColors.primary} />
+                ) : (
+                  <ClayIcon name="ui/share" size={26} flatSize={20} />
+                )}
+              </Pressable>
+            ) : null}
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                onOpenSettings();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('receipts.settings_title')}
+            >
+              <ClayIcon name="ui/settings" size={26} flatSize={20} />
+            </Pressable>
+          </View>
         }
       />
 
@@ -392,6 +472,9 @@ export function ReceiptsScreen({
         onReplace={handleReplaceReceipt}
         onCrop={handleCropReceipt}
         onRemove={handleRemoveReceipt}
+        index={shownIndex}
+        count={viewerReceipts.length}
+        onChangeIndex={setViewerIndex}
       />
     </SettingsPageLayout>
   );

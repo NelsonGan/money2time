@@ -11,7 +11,8 @@ compatibility_flags = ["nodejs_compat"]
 # service binding.
 routes = [
   { pattern = "workers-cloud-sync.money2time.com", custom_domain = true },
-  { pattern = "ledger.money2time.com", custom_domain = true }
+  { pattern = "ledger.money2time.com", custom_domain = true },
+  { pattern = "mcp.money2time.com", custom_domain = true }
 ]
 workers_dev = false
 preview_urls = false
@@ -50,6 +51,21 @@ binding = "NOTIFICATIONS"
 service = "money2time-workers-notifications"
 entrypoint = "Notifications"
 
+# Automatic investment prices, for the assistant's tools: the market-data
+# Worker's RPC entrypoint. It must be deployed before this Worker, too.
+[[services]]
+binding = "MARKET"
+service = "money2time-workers-market-data"
+entrypoint = "MarketData"
+
+# The website's Worker (apps/web) serves mcp.money2time.com's pages: signing
+# in to connect an assistant (/connect/<id>) and the connected assistants (/).
+# This Worker answers the MCP and OAuth routes there and passes it the rest.
+# The website binds back to this one (CLOUD_SYNC); both must exist to deploy.
+[[services]]
+binding = "WEB"
+service = "money2time-workers-web"
+
 # Sign-in codes. The sender domain must be onboarded to Email Service.
 [[send_email]]
 name = "EMAIL"
@@ -80,6 +96,7 @@ simple = { limit = 3, period = 60 }
 crons = ["17 3 * * *"]
 
 [vars]
+MCP_ORIGIN = "https://mcp.money2time.com"
 BETTER_AUTH_URL = "https://workers-cloud-sync.money2time.com"
 # Origins of the invite links an owner shares (`<origin>/join/<code>`): a
 # shared ledger's, served here, and a group's (a shared album's), served by the
@@ -90,7 +107,8 @@ ALBUM_INVITE_URL = "https://group.money2time.com"
 # client (Android tokens, which are issued for the webClientId).
 GOOGLE_CLIENT_IDS = "229377044166-7hkgkf8se5duonne5tgbph71ld6to3pg.apps.googleusercontent.com,229377044166-862vte0l859hsifla83k0q1rhjtcs9h0.apps.googleusercontent.com"
 # Sign in with Apple ID-token audiences: the app (its bundle id) and the
-# website's Services ID "Money2Time Web" (group.money2time.com).
+# website's Services ID "Money2Time Web" (group.money2time.com and
+# mcp.money2time.com).
 APPLE_CLIENT_IDS = "com.nelsongan.money2time,com.nelsongan.money2time.web"
 APPLE_APP_BUNDLE_IDENTIFIER = "com.nelsongan.money2time"
 # Sign in with Apple key "Money2Time Cloud Sync" (token revocation on account
@@ -98,6 +116,10 @@ APPLE_APP_BUNDLE_IDENTIFIER = "com.nelsongan.money2time"
 APPLE_TEAM_ID = "A9QF26PBRS"
 APPLE_KEY_ID = "F5629ZF4G6"
 EMAIL_FROM = "hello@money2time.com"
+# The only accounts that can sign in with a password: the sample account
+# Claude, ChatGPT and Gemini reviewers use to test the MCP connector, since
+# they cannot receive a sign-in code. See README.md > Connect an assistant.
+REVIEW_ACCOUNTS = "sample@money2time.com"
 REVENUECAT_ENTITLEMENT_ID = "pro"
 # Public SDK keys (they ship inside the app). A secret REVENUECAT_SECRET_KEY,
 # when set, is used instead.
@@ -109,8 +131,8 @@ TURSO_GROUP = "m2t-sync"
 # not verify; anything else lets a missing token through (for older builds).
 TURNSTILE_ENFORCE = "true"
 # The page origins a Turnstile token may come from: the app's WebView, and the
-# groups website's email sign-in.
-TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com"
+# groups website's and the MCP connection page's email sign-in.
+TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com,mcp.money2time.com"
 
 # Secrets (wrangler secret put):
 #   BETTER_AUTH_SECRET     random 32+ bytes
@@ -119,3 +141,8 @@ TURNSTILE_HOSTNAMES = "money2time.com,group.money2time.com"
 #   REVENUECAT_SECRET_KEY  optional, sk_… (otherwise the public keys above)
 #   TURNSTILE_SECRET_KEY   optional, the money2time.com Turnstile widget's secret
 #                          (unset: sign-in codes are sent without a Turnstile check)
+
+[[ratelimits]]
+name = "MCP_LIMITER"
+namespace_id = "2405"
+simple = { limit = 120, period = 60 }

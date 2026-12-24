@@ -1,4 +1,8 @@
-import { isSelectionFilterMode, passesSelectionFilter } from '~/utils/selectionFilter';
+import {
+  applyTransactionSelectionFilters,
+  isSelectionFilterMode,
+  passesSelectionFilter,
+} from '~/utils/selectionFilter';
 
 describe('passesSelectionFilter', () => {
   const picked = new Set(['a', 'b']);
@@ -31,5 +35,44 @@ describe('selection filter mode parsing', () => {
     expect(isSelectionFilterMode('exclude')).toBe(true);
     expect(isSelectionFilterMode('only')).toBe(false);
     expect(isSelectionFilterMode(undefined)).toBe(false);
+  });
+});
+
+describe('applyTransactionSelectionFilters account exclusion of counted transfers', () => {
+  const transfer = (
+    id: string,
+    flags: { countsAsExpense?: boolean; countsAsIncome?: boolean },
+  ) => ({
+    id,
+    type: 'transfer' as const,
+    accountId: null,
+    fromAccountId: 'cash',
+    toAccountId: 'savings',
+    categoryId: null,
+    countsAsExpense: false,
+    ...flags,
+  });
+  const rows = [
+    transfer('none', {}),
+    transfer('expense', { countsAsExpense: true }),
+    transfer('income', { countsAsIncome: true }),
+  ];
+  const exclude = (id: string) =>
+    applyTransactionSelectionFilters(
+      rows,
+      {
+        excludedAccountIds: [id],
+        excludedExpenseCategoryIds: [],
+        excludedIncomeCategoryIds: [],
+        accountMode: 'exclude',
+        expenseCategoryMode: 'exclude',
+        incomeCategoryMode: 'exclude',
+      },
+      new Map(),
+    ).map((row) => row.id);
+
+  it('drops income on the receiving account and spending on the sending one, as Review does', () => {
+    expect(exclude('savings')).toEqual(['none', 'expense']);
+    expect(exclude('cash')).toEqual(['none', 'income']);
   });
 });

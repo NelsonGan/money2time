@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Dasar Privasi",
-    "lastUpdated": "Kemas kini terakhir: 7 Disember 2026",
+    "lastUpdated": "Kemas kini terakhir: 16 Disember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Perubahan kepada Dasar Ini",
+        "title": "13. Pembantu AI (Penyambung MCP)",
+        "paragraphs": [
+          "Penyambung MCP adalah pilihan. Ia membolehkan pembantu AI pilihan anda, seperti Claude, ChatGPT atau Gemini, membaca data Money2Time anda dan, jika anda membenarkannya, mengubahnya. Ia hanya berfungsi apabila Cloud Sync dihidupkan dan anda mempunyai langganan Pro yang aktif, dan hanya selepas anda log masuk di mcp.money2time.com dan meluluskan pembantu tersebut.",
+          "Apabila anda menyambung, anda memilih akses pembantu: Baca sahaja (Read only); Sahkan dalam ejen (Confirm in agent), di mana setiap perubahan ditunjukkan kepada anda dalam pembantu sebelum ia disimpan; atau Benarkan sepenuhnya (Full allow), di mana perubahan disimpan serta-merta. Pembantu itu kemudiannya boleh membaca data Cloud Sync anda, seperti transaksi, akaun, kategori, belanjawan, peraturan berulang, bil dikongsi dan tetapan gaji, serta jumlah yang dikira oleh pelayan kami daripadanya, seperti baki, ringkasan perbelanjaan dan kemajuan belanjawan. Ia tidak pernah menerima butiran log masuk anda, keutamaan peranti, imej, atau buku dan album dikongsi milik orang lain.",
+          "Apa yang dibaca oleh pembantu dihantar kepada syarikat yang mengendalikannya dan diuruskan di bawah terma dan dasar privasi syarikat itu sendiri, bukan milik kami. Sambungkan hanya pembantu yang anda percayai, dan semak sama ada pembantu anda meluluskan perubahan secara automatik.",
+          "Bagi setiap pembantu yang disambungkan, kami menyimpan pendaftaran dan alamat callback-nya, akses yang anda pilih, serta token akses dan token refresh-nya, yang disimpan hanya sebagai hash. Token akses sah selama satu jam, dan sambungan kekal selama 30 hari serta diperbaharui selagi pembantu menggunakannya. Perubahan yang menunggu pengesahan anda disimpan dalam keadaan disulitkan sehingga sepuluh minit. Untuk menjumlahkan amaun dalam mata wang lain, pelayan kami mungkin meminta kadar pertukaran hari itu daripada Frankfurter, dengan menghantar kod mata wang sahaja. Halaman sambungan tidak menggunakan analitik.",
+          "Anda boleh melihat dan memutuskan sambungan pembantu anda di mcp.money2time.com pada bila-bila masa, dan menukar akses pembantu akan membatalkan perubahannya yang belum selesai. Mematikan Cloud Sync, kehilangan Pro atau log keluar daripada telefon terakhir anda akan menghentikan semua akses, dan memadam akaun anda akan mengalih keluar setiap sambungan."
+        ]
+      },
+      {
+        "title": "14. Perubahan kepada Dasar Ini",
         "paragraphs": [
           "Kami mungkin mengemas kini Dasar Privasi ini dari semasa ke semasa. Perubahan akan dipaparkan pada halaman ini dengan tarikh Kemas kini terakhir yang dikemas kini. Penggunaan berterusan Aplikasi selepas perubahan bermaksud penerimaan terhadap dasar yang dikemas kini."
         ]
       }
     ],
     "contact": {
-      "title": "14. Hubungi Kami",
+      "title": "15. Hubungi Kami",
       "body": "Jika anda mempunyai sebarang soalan tentang Dasar Privasi ini, memerlukan sokongan, atau mahu meminta pemadaman data anda, sila hubungi kami di:",
       "formPrefix": "Anda juga boleh menggunakan",
       "formLink": "borang hubungan",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Terma Penggunaan",
-    "lastUpdated": "Kemas kini terakhir: 15 November 2026",
+    "lastUpdated": "Kemas kini terakhir: 22 Disember 2026",
     "privacyPolicyLabel": "Dasar Privasi",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Pelan Percuma",
             "lists": [
               [
-                "Sehingga 5 akaun",
+                "Sehingga 6 akaun",
+                "Sehingga 3 akaun pelaburan",
                 "Sehingga 9 kategori perbelanjaan/pendapatan",
                 "Sehingga 5 peraturan transaksi berulang",
                 "Sehingga 5 entri kadar sejam",
@@ -1304,6 +1315,7 @@
       "account": "Akaun",
       "allAccounts": "Semua akaun",
       "feeling": "Perasaan",
+      "allTags": "Semua tag",
       "allFeelings": "Mana-mana perasaan",
       "feelings": {
         "happy": "Rasa puas",
@@ -1355,7 +1367,30 @@
       "statementDays": "Penyata pada hari ke-{statement}, perlu dibayar pada hari ke-{due}",
       "statementDaysAfter": "Penyata pada hari {statement}, perlu dibayar {days} hari kemudian",
       "activity": "Aktiviti",
-      "empty": "Belum ada akaun"
+      "empty": "Belum ada akaun",
+      "investment": {
+        "holdings": "Pegangan",
+        "invested": "Dilaburkan",
+        "gain": "Untung",
+        "heatmap": "Peta haba",
+        "cash": "Tunai",
+        "nextContribution": "Caruman seterusnya: {amount}, {date}",
+        "interestRate": "{rate} setahun",
+        "matures": "Matang {date}",
+        "matured": "Telah matang {date}",
+        "kinds": {
+          "stock": "Saham",
+          "etf": "ETF",
+          "crypto": "Kripto",
+          "metal": "Logam berharga",
+          "savings": "Simpanan & deposit",
+          "fund": "Dana",
+          "retirement": "Persaraan",
+          "bond": "Bon",
+          "property": "Hartanah",
+          "other": "Lain-lain"
+        }
+      }
     },
     "netWorth": {
       "now": "Aset bersih",
@@ -1603,7 +1638,8 @@
       "receipt": "Resit",
       "noReceipt": "Tiada resit",
       "typedIn": "Jumlah ditaip",
-      "partClaimed": "Sebahagian dituntut",
+      "linked": "Transaksi dipautkan",
+      "receipts": "{count, plural, other {# resit}}",
       "notConverted": "Bukan dalam {currency}",
       "filing": "Pemfailan",
       "formDue": "Borang {form} · tarikh akhir {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Menunggu bayaran balik",
       "reimbursed": "Sudah dibayar balik",
       "reimbursableHint": "Perbelanjaan yang akan dibayar balik. Tuntut di halaman Bayaran balik.",
-      "countAsExpense": "Kira sebagai perbelanjaan",
-      "countAsExpenseHint": "Mengira pemindahan ini sebagai perbelanjaan dalam jumlah, bajet dan carta anda, di bawah kategori yang anda pilih. Wang tetap berpindah antara kedua-dua akaun seperti biasa.",
+      "transferCountAs": "Kira sebagai",
       "feeling": "Bagaimana perasaan anda?",
       "nudgeSmall": "Ini kira-kira {hours} masa anda",
       "nudgePause": "Fikirkan dua kali: ~{hours} waktu kerja",
@@ -1815,6 +1850,8 @@
         "loanDue": "Jumlah perlu dibayar",
         "paidNote": "Dibayar: {name}",
         "paymentNotePlaceholder": "Nota bayaran",
+        "cardDesignSuggested": "Untuk {name}",
+        "genre_issuer": "Bank & e-dompet",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradien",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Seni abstrak",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Comel"
+        "genre_cute": "Comel",
+        "investmentNote": "Tunai, pegangan dan harganya diurus dalam aplikasi. Yang lain boleh ditukar di sini."
       },
       "album": {
         "createTitle": "Album Baharu",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Kadar bertukar daripada {from}% kepada {to}%. Gunakan dari hari ini untuk mengekalkan faedah yang sudah dikira, atau dari awal jika anda membetulkan kesilapan.",
         "rateChangeFromStart": "Dari awal",
         "rateChangeFromToday": "Dari hari ini",
+        "rateChangeInstalment": "Dari hari ini, ansuran anda menjadi {amount}: baki yang anda berhutang sekarang, dibayar balik dalam {months} bulan yang tinggal, seperti yang dikira oleh bank anda.",
         "currencyChangeTitle": "Tukar mata wang akaun?",
         "currencyChangeMessage": "Baki akan ditukar daripada {from} ke {to} pada kadar terkini. Entri sedia ada mengekalkan mata wang asalnya.",
         "currencyChangeAction": "Tukar & ubah",
@@ -2472,7 +2511,7 @@
     "signOut": "Log keluar",
     "tabs": {
       "transactions": "Transaksi",
-      "breakdown": "Pecahan",
+      "insights": "Wawasan",
       "balances": "Baki"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Orang lain sedang mengubah kumpulan ini. Cuba lagi sebentar nanti.",
       "stale": "Seseorang mengubah kumpulan ini semasa anda membukanya. Lihat dahulu sekarang dan cuba lagi.",
       "saveFailed": "Tidak dapat menyimpan perubahan pada kumpulan ini. Cuba lagi."
+    },
+    "insights": {
+      "byMember": "Perbelanjaan harian setiap ahli",
+      "paidVsShare": "Dibayar lwn bahagian",
+      "paidAmount": "Bayar {value}",
+      "shareAmount": "Bahagian {value}",
+      "paidMore": "bayar lebih",
+      "paidLess": "bayar kurang",
+      "even": "seimbang",
+      "perDayTitle": "Perbelanjaan sehari",
+      "average": "Purata harian {value}",
+      "biggest": "Bil terbesar",
+      "paidBy": "Dibayar oleh {name}",
+      "paidByYou": "Dibayar oleh anda",
+      "noneForPerson": "Belum ada untuknya"
     }
   }
 }

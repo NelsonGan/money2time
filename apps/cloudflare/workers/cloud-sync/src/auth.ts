@@ -73,8 +73,13 @@ function createAuth(env: Env) {
       customRules: {
         '/email-otp/send-verification-otp': { window: 60, max: 3 },
         '/sign-in/email-otp': { window: 60, max: 10 },
+        '/sign-in/email': { window: 60, max: 5 },
       },
     },
+    // Only for REVIEW_ACCOUNTS (index.ts refuses anyone else): directory
+    // reviewers cannot receive a code. No sign-up, so a password exists only
+    // where scripts/review-account.ts set one.
+    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 16 },
     socialProviders: {
       google: {
         clientId: csv(env.GOOGLE_CLIENT_IDS),

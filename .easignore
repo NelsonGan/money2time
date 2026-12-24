@@ -6,7 +6,7 @@
 # it. So this file has to repeat every .gitignore rule that matters for a build:
 # without them the locally prebuilt /ios and /android folders ride along, which
 # both bloats the upload (hundreds of MB) and makes EAS classify the project as
-# bare workflow, where the "appVersion" runtimeVersion policy is rejected.
+# bare workflow, which would skip `expo prebuild` and with it every config plugin.
 # Keep this in sync with .gitignore.
 
 # dependencies
@@ -38,10 +38,17 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
+# ...except the OTA bundle-signing public key, which prebuild embeds in both
+# apps. Nothing else under keys/ may reach a build.
+!/apps/mobile/keys/hot-updater-public-key.pem
 
 # local env files
 .env
 .env*.local
+# HotUpdater CLI credentials (R2, D1, signing key) and its build output: a
+# native build needs none of them.
+.env.hotupdater
+/apps/mobile/.hot-updater/
 
 # typescript
 *.tsbuildinfo

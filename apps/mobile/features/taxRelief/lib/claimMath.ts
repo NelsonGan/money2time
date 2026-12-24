@@ -31,19 +31,23 @@ export function transactionValueIn(
 }
 
 /**
- * What one claim counts for: a typed-in amount; part of an entry, never more
- * than the entry; or the whole entry in the profile's currency. Null when the
- * entry is gone or cannot be valued (and no part was set). Pure.
+ * What one claim counts for. Every claim is an amount: typed in, or filled in
+ * once from the entry tagged to it, and it does not follow later edits to the
+ * entry. A claim from an older app version may still have no amount; it
+ * counts for its whole entry, as it did there. Null when that entry cannot be
+ * valued in the profile's currency. Pure.
  */
 export function claimValue(
   claim: Pick<TaxClaim, 'amount' | 'transactionId'>,
   entryValue: (transactionId: string) => number | null | undefined,
 ): number | null {
-  if (!claim.transactionId) return claim.amount;
-  const whole = entryValue(claim.transactionId) ?? null;
-  if (claim.amount == null) return whole;
-  // Part of an entry never counts for more than the entry (edited down since).
-  return whole == null ? claim.amount : Math.min(claim.amount, whole);
+  if (claim.amount != null || !claim.transactionId) return claim.amount;
+  return entryValue(claim.transactionId) ?? null;
+}
+
+/** How an entry reads as a claim's description: its title, else its category. */
+export function entryClaimLabel(entry: { note: string | null; categoryName?: string | null }) {
+  return entry.note?.trim() || entry.categoryName?.trim() || null;
 }
 
 /** Rounds to whole sen, for sums of money. Pure. */

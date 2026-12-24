@@ -29,11 +29,6 @@ export function isCurrentMember(member: Member | undefined | null): boolean {
   return !!member?.userId && !member.deletedAt;
 }
 
-/** Whether the user (by account) can change the album: they are still in it. */
-export function canEditGroup(members: readonly Member[], userId: string | null): boolean {
-  return !!userId && members.some((member) => member.userId === userId && !member.deletedAt);
-}
-
 /**
  * The people a bill can be paid by, or split with: everyone still in the
  * album, and anyone who left but is already on the bill (`keep`).

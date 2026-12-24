@@ -13,6 +13,8 @@ type LineSeries = {
   values: (number | null)[];
   dashed?: boolean;
   area?: boolean;
+  /** Fades a line behind the others, e.g. everyone but the person picked. */
+  opacity?: number;
 };
 
 type Props = {
@@ -108,6 +110,7 @@ export function LineChart({
                 points={run.map((p) => p.join(",")).join(" ")}
                 fill="none"
                 stroke={s.color}
+                strokeOpacity={s.opacity}
                 strokeWidth={2}
                 strokeDasharray={s.dashed ? "5 5" : undefined}
                 strokeLinejoin="round"
@@ -125,7 +128,7 @@ export function LineChart({
             if (v !== null) last = i;
           });
           if (last < 0) return null;
-          return <circle key={s.key} cx={x(last)} cy={y(s.values[last] as number)} r={4} fill={s.color} stroke="#fff" strokeWidth={2} />;
+          return <circle key={s.key} cx={x(last)} cy={y(s.values[last] as number)} r={4} fill={s.color} opacity={s.opacity} stroke="#fff" strokeWidth={2} />;
         })}
 
         {hover !== null ? (

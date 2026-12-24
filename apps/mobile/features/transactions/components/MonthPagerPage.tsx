@@ -33,8 +33,8 @@ interface MonthPagerPageProps {
   onTransactionSplitBadgePress?: (transaction: TransactionWithRelations) => void;
   selectedTransactionIds?: string[];
   selectionMode?: boolean;
-  /** Only the visible pager page should mount the non-virtualized sortable list. */
-  reorderActive?: boolean;
+  /** Only the visible page buffers extra rows and offers drag-to-reorder. */
+  active?: boolean;
   onToggleDaySelection?: (transactionIds: string[]) => void;
   getScrollToTopRef: (index: number) => MutableRefObject<ScrollToTopHandler>;
   getScrollToDayRef?: (index: number) => MutableRefObject<ScrollToDayHandler>;
@@ -76,7 +76,7 @@ export const MonthPagerPage = memo(function MonthPagerPageImpl({
   onTransactionSplitBadgePress,
   selectedTransactionIds = NO_SELECTED_IDS,
   selectionMode = false,
-  reorderActive = true,
+  active = true,
   onToggleDaySelection,
   getScrollToTopRef,
   getScrollToDayRef,
@@ -107,7 +107,8 @@ export const MonthPagerPage = memo(function MonthPagerPageImpl({
         onTransactionSplitBadgePress={onTransactionSplitBadgePress}
         selectedTransactionIds={selectedTransactionIds}
         selectionMode={selectionMode}
-        reorderActive={reorderActive}
+        reorderActive={active}
+        offscreen={!active}
         onToggleDaySelection={onToggleDaySelection}
         emptyTitle={I18n.t('transactions.empty_month_title')}
         emptyMessage={I18n.t('transactions.empty_month_message')}

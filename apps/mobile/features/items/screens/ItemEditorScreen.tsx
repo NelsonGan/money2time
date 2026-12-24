@@ -13,6 +13,7 @@ import {
   SettingsActionBar,
   SettingsHeader,
   Text,
+  useFormValidation,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import type { ItemIconPickerSession } from '~/features/items/lib/itemIconPickerBridge';
@@ -58,7 +59,11 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
 
   const currencySymbol = currencySymbolForCode(currency);
   const parsedPrice = Number.parseFloat(price);
-  const canSave = name.trim().length > 0 && Number.isFinite(parsedPrice) && parsedPrice >= 0;
+  // Save stays tappable; a gap is named under its field and scrolled to.
+  const form = useFormValidation();
+  const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
+  const priceError =
+    !(Number.isFinite(parsedPrice) && parsedPrice >= 0) && I18n.t('form_errors.amount_required');
 
   // Currency choices = the main currency + the user's sub-currencies (plus the
   // item's own currency, so an existing value is always selectable).
@@ -68,7 +73,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
   );
 
   const handleSave = useCallback(() => {
-    if (!canSave) return;
+    if (!form.validate({ name: nameError, price: priceError })) return;
     const parsedSale = Number.parseFloat(salePrice);
     const input = {
       name: name.trim(),
@@ -88,18 +93,20 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
     }
     onClose();
   }, [
-    canSave,
     createItem,
     currency,
     endDate,
     existing,
+    form,
     hasSalePrice,
     iconId,
     isInactive,
     name,
+    nameError,
     note,
     onClose,
     parsedPrice,
+    priceError,
     purchaseDate,
     salePrice,
     updateItem,
@@ -144,7 +151,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
         />
       </View>
 
-      <FormScrollView contentContainerStyle={SCROLL_CONTENT}>
+      <FormScrollView form={form} contentContainerStyle={SCROLL_CONTENT}>
         <View className="gap-4">
           {/* Icon */}
           <View className="items-center">
@@ -167,7 +174,10 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
           </View>
 
           <Input
+            ref={form.field('name')}
             label={I18n.t('items.name_label')}
+            required
+            error={form.errorFor(nameError)}
             value={name}
             onChangeText={setName}
             placeholder={I18n.t('items.name_placeholder')}
@@ -176,7 +186,10 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
           <View className="flex-row gap-3">
             <View className="flex-1">
               <Input
+                ref={form.field('price')}
                 label={I18n.t('items.price_label')}
+                required
+                error={form.errorFor(priceError)}
                 variant="currency"
                 currencySymbol={currencySymbol}
                 value={price}
@@ -264,7 +277,7 @@ export function ItemEditorScreen({ itemId, onClose, onOpenIconPicker }: ItemEdit
         </View>
       </FormScrollView>
 
-      <SettingsActionBar onCancel={onClose} onSave={handleSave} saveDisabled={!canSave} />
+      <SettingsActionBar onCancel={onClose} onSave={handleSave} />
 
       <CurrencyPickerSheet
         visible={showCurrencyPicker}

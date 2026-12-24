@@ -20,7 +20,7 @@ export interface WorkersAiBinding {
 const USD_PER_NEURON = 0.011 / 1000;
 
 /** Usage as Workers AI reports it: tokens, and the neurons it bills. */
-export interface WorkersAiUsage {
+interface WorkersAiUsage {
   prompt_tokens?: number;
   completion_tokens?: number;
   total_tokens?: number;
@@ -35,7 +35,7 @@ interface WorkersAiCompletion {
 }
 
 /** Workers AI's usage in OpenRouter's shape, so the PostHog generation reads it the same way. */
-export function workersAiUsage(usage: WorkersAiUsage | undefined): OpenRouterUsage | undefined {
+function workersAiUsage(usage: WorkersAiUsage | undefined): OpenRouterUsage | undefined {
   if (!usage) return undefined;
   return {
     prompt_tokens: usage.prompt_tokens,

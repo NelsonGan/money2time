@@ -1,0 +1,22 @@
+{
+  "name": "money2time-workers-ota",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker that serves the app's over-the-air updates (HotUpdater): update checks, artifact downloads from the edge cache, and Insights reports, on D1 and R2.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --tsconfig tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hot-updater/cloudflare": "1.2.5",
+    "@hot-updater/server": "1.2.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
+  }
+}

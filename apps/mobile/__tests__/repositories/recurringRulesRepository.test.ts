@@ -564,6 +564,21 @@ describe('recurring transfer fees', () => {
 
   const writes = () => jest.mocked(transactionsRepository.createWithId).mock.calls;
 
+  it('keeps income on the recurring transfer and the fee as a separate expense', () => {
+    useFeeRule({ countsAsIncome: true, categoryId: 'salary' });
+    recurringRulesRepository.runDueTransactions('2026-07-31T00:00:00.000Z', 10, {
+      feeNote: 'Transfer fee',
+    });
+    expect(writes()[0][1]).toMatchObject({
+      type: 'transfer',
+      countsAsIncome: true,
+      countsAsExpense: false,
+      categoryId: 'salary',
+      reportingAmount: expect.any(Number),
+    });
+    expect(writes()[1][1]).toMatchObject({ type: 'expense' });
+  });
+
   it('writes the fee beside each run, on the paying account and linked to its transfer', () => {
     useFeeRule({});
     recurringRulesRepository.runDueTransactions('2026-07-31T00:00:00.000Z', 10, {

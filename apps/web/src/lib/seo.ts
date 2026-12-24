@@ -145,6 +145,12 @@ function imageUrl(image: SeoImage, convention: "opengraph" | "twitter") {
   return localizedUrl(`${image.path}/${convention}-image`, image.locale);
 }
 
+/**
+ * For a page that is a 404. Left out, the page links the card beside it, at
+ * `/<whatever was asked for>/opengraph-image`, and scanners follow the link.
+ */
+export const NO_CARD: Metadata = { openGraph: { images: [] }, twitter: { images: [] } };
+
 export function pageOpenGraph({
   description,
   image,

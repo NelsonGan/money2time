@@ -8,12 +8,15 @@ import { DatePickerModal } from '~/components/datePicker';
 import {
   AccountPickerSheet,
   CurrencyPickerSheet,
+  fieldErrorClassName,
+  FormFieldError,
   FormScrollView,
   FormSwitchRow,
   Input,
   SettingsActionBar,
   SettingsHeader,
   Text,
+  useFormValidation,
 } from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -243,6 +246,41 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   const parsedBalance = Number(balanceInput);
   const balanceValid =
     !isEditing || (balanceInput.trim().length > 0 && Number.isFinite(parsedBalance));
+  // Save stays tappable; a gap is named under its field and scrolled to.
+  const form = useFormValidation();
+  const autoSaveOn = showAutoSave && autoSaveEnabled;
+  const saveErrors = useMemo(
+    () => ({
+      name: name.trim().length === 0 && I18n.t('form_errors.name_required'),
+      target:
+        !(Number.isFinite(parsedTarget) && parsedTarget > 0) &&
+        I18n.t('form_errors.amount_positive'),
+      balance:
+        !balanceValid &&
+        I18n.t(
+          balanceInput.trim().length === 0
+            ? 'form_errors.amount_required'
+            : 'form_errors.amount_invalid',
+        ),
+      targetDate: !targetDateValid && I18n.t('goals.target_date_past_error'),
+      autoSaveAmount:
+        autoSaveOn &&
+        !(Number.isFinite(parsedAutoSave) && parsedAutoSave > 0) &&
+        I18n.t('form_errors.amount_positive'),
+      autoSaveSource:
+        autoSaveOn && autoSaveSource == null && I18n.t('form_errors.account_required'),
+    }),
+    [
+      autoSaveOn,
+      autoSaveSource,
+      balanceInput,
+      balanceValid,
+      name,
+      parsedAutoSave,
+      parsedTarget,
+      targetDateValid,
+    ],
+  );
   const canSave =
     name.trim().length > 0 &&
     Number.isFinite(parsedTarget) &&
@@ -257,6 +295,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
   );
 
   const handleSave = useCallback(() => {
+    if (!form.validate(saveErrors)) return;
     if (!canSave) return;
     const autoSaveRuleName = (goalName: string) =>
       I18n.t('goals.auto_save_rule_name', { name: goalName });
@@ -475,6 +514,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
     settings,
     emoji,
     existing,
+    form,
     hasTargetDate,
     isEditing,
     name,
@@ -484,6 +524,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
     parsedStarting,
     parsedTarget,
     rateTable,
+    saveErrors,
     targetDate,
     updateAccount,
   ]);
@@ -527,7 +568,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
         />
       </View>
 
-      <FormScrollView contentContainerStyle={SCROLL_CONTENT}>
+      <FormScrollView form={form} contentContainerStyle={SCROLL_CONTENT}>
         <View className="gap-4">
           {/* Optional cover photo. Same 2:1 band the goal card and the detail
               hero crop to, so what is framed here is what shows up there. */}
@@ -597,18 +638,26 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
             />
             <View className="flex-1">
               <Input
+                ref={form.field('name')}
                 label={I18n.t('goals.name_label')}
+                required
+                invalid={!!form.errorFor(saveErrors.name)}
                 value={name}
                 onChangeText={setName}
                 placeholder={I18n.t('goals.name_placeholder')}
               />
             </View>
           </View>
+          {/* Under the row, so the icon tile stays level with the field. */}
+          <FormFieldError message={form.errorFor(saveErrors.name)} className="-mt-2" />
 
           <View className="flex-row gap-3">
             <View className="flex-1">
               <Input
+                ref={form.field('target')}
                 label={I18n.t('goals.target_label')}
+                required
+                error={form.errorFor(saveErrors.target)}
                 variant="currency"
                 currencySymbol={currencySymbol}
                 value={target}
@@ -632,7 +681,10 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
 
           {isEditing ? (
             <Input
+              ref={form.field('balance')}
               label={I18n.t('accounts.current_balance')}
+              required
+              error={form.errorFor(saveErrors.balance)}
               variant="currency"
               currencySymbol={currencySymbol}
               value={balanceInput}
@@ -651,8 +703,12 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
           {hasTargetDate ? (
             <View className="gap-1.5">
               <Pressable
+                ref={form.field('targetDate')}
                 onPress={() => setShowDatePicker(true)}
-                className="flex-row items-center justify-between rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3"
+                className={fieldErrorClassName(
+                  targetDateValid ? undefined : 'invalid',
+                  'flex-row items-center justify-between rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3',
+                )}
               >
                 <Text variant="body">{formatShortDate(targetDate, settings.locale)}</Text>
                 <ChevronRight size={16} color={themeColors.textMuted} />
@@ -697,7 +753,10 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
                   <View className="flex-row gap-3">
                     <View className="flex-1">
                       <Input
+                        ref={form.field('autoSaveAmount')}
                         label={I18n.t('goals.auto_save_amount_label')}
+                        required
+                        error={form.errorFor(saveErrors.autoSaveAmount)}
                         variant="currency"
                         currencySymbol={currencySymbol}
                         value={autoSaveAmount}
@@ -745,14 +804,19 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
                       {I18n.t('goals.auto_save_source_label')}
                     </Text>
                     <Pressable
+                      ref={form.field('autoSaveSource')}
                       onPress={() => setShowSourcePicker(true)}
-                      className="flex-row items-center justify-between rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3"
+                      className={fieldErrorClassName(
+                        form.errorFor(saveErrors.autoSaveSource),
+                        'flex-row items-center justify-between rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3',
+                      )}
                     >
                       <Text variant="body" tone={autoSaveSource ? 'default' : 'muted'}>
                         {autoSaveSource?.name ?? I18n.t('goals.auto_save_source_placeholder')}
                       </Text>
                       <ChevronRight size={16} color={themeColors.textMuted} />
                     </Pressable>
+                    <FormFieldError message={form.errorFor(saveErrors.autoSaveSource)} />
                     {autoSaveSourceAccounts.length === 0 ? (
                       <Text variant="caption" tone="muted">
                         {I18n.t('goals.auto_save_no_source', { currency })}
@@ -776,7 +840,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
         </View>
       </FormScrollView>
 
-      <SettingsActionBar onCancel={onClose} onSave={handleSave} saveDisabled={!canSave} />
+      <SettingsActionBar onCancel={onClose} onSave={handleSave} />
 
       <CurrencyPickerSheet
         visible={showCurrencyPicker}

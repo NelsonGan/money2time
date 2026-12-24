@@ -49,16 +49,9 @@ import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
 import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { AssistantFab } from '~/features/assistant/components/AssistantFab';
-import { ASSISTANT_FAB_SIZE } from '~/features/assistant/lib/fabInset';
-import { assistantGroupOf } from '~/features/assistant/lib/groupData';
-import { groupPageFacts } from '~/features/assistant/lib/groupPage';
-import { albumPage } from '~/features/assistant/lib/pageFacts';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import { CategoryBreakdownChart } from '~/features/insights/components';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
-import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
@@ -71,6 +64,7 @@ import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
+import { currencyOrder } from '~/features/transactions/lib/settleUp';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
@@ -84,14 +78,26 @@ import { deleteAlbumCover, getAlbumCoverUri, saveAlbumCover } from '~/services/u
 import type { CategoryType, TransactionWithRelations } from '~/types';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
-import { formatAmount, formatHours } from '~/utils/formatters';
-import { countsAsExpenseRow } from '~/utils/spending';
+import {
+  dayKeyFromIsoLocal,
+  formatAmount,
+  formatHours,
+  formatHoursCompact,
+} from '~/utils/formatters';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
 import { AlbumBillPreviewSheet } from '../components/AlbumBillPreviewSheet';
 import { AlbumBillViewToggle } from '../components/AlbumBillViewToggle';
+import {
+  type BiggestBillRow,
+  BiggestBillsCard,
+  DailySpendCard,
+  type InsightPerson,
+  MemberDailyCard,
+  PaidShareCard,
+} from '../components/AlbumInsightCards';
 import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
@@ -110,7 +116,16 @@ import {
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
+import {
+  biggestEntries,
+  dailySpending,
+  memberDailySpending,
+  memberSpending,
+  paidVersusShare,
+} from '../lib/albumInsights';
+import { personNameKey } from '../lib/albumPeople';
 import { openShares } from '../lib/groupDebts';
+import { groupPaymentSides, GroupPaymentSidesContext } from '../lib/groupPaymentSides';
 import {
   groupPaymentRows,
   groupPaymentSettlementId,
@@ -118,15 +133,19 @@ import {
   groupRecordings,
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
-import { breakdownMemberOptions } from '../lib/memberShare';
+import {
+  type BreakdownMember,
+  breakdownMemberOptions,
+  countsInAlbumBreakdown,
+} from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
   listGroupActivity,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
-import { formatAlbumDateRange } from '../utils';
+import { formatAlbumDateRange, formatAlbumDay } from '../utils';
 
-type DetailTab = 'balances' | 'breakdown' | 'transactions';
+type DetailTab = 'balances' | 'insights' | 'transactions';
 
 /** The bar of controls under the status bar, which the floating chrome becomes. */
 const TOP_BAR_HEIGHT = 52;
@@ -142,8 +161,9 @@ const SHEET_OVERLAP = 22;
 /** The scroll distance over which the floating chrome turns into the bar. */
 const HEADER_FADE_DISTANCE = 56;
 const FAB_BOTTOM_GAP = 12;
-/** "Everyone" in the Breakdown's member filter. */
+/** "Everyone" in the Insights tab's member filter. */
 const EVERYONE = 'everyone';
+const SELF: BreakdownMember = { kind: 'self' };
 
 interface AlbumDetailScreenProps {
   albumId: string;
@@ -187,9 +207,11 @@ export function AlbumDetailScreen({
     updateAlbum,
     updateTransactionsBulk,
     setGroupEntriesAccount,
+    setGroupPaymentAccount,
     editGroupBills,
     settleGroupDebt,
     deleteGroupRecording,
+    getAccountById,
   } = useApp();
   const { transactions } = useTransactions();
   const themeColors = useThemeColors();
@@ -222,23 +244,23 @@ export function AlbumDetailScreen({
   const showBalances =
     group.available && (group.share !== null || group.others.length > 0 || hasSplitTransactions);
   const tabs = useMemo<DetailTab[]>(
-    () =>
-      showBalances ? ['transactions', 'breakdown', 'balances'] : ['transactions', 'breakdown'],
+    () => (showBalances ? ['transactions', 'insights', 'balances'] : ['transactions', 'insights']),
     [showBalances],
   );
   // A shared album's activity log sits under its Balances.
   const showActivity = group.share !== null;
   // A shared album's entries are filed under its own categories.
   const groupCategories = useAlbumCategories(group.share ? albumId : null);
-  const albumEntryIds = useMemo(
-    () => new Set(albumTransactions.map((t) => t.id)),
+  const transactionById = useMemo(
+    () => new Map(albumTransactions.map((t) => [t.id, t])),
     [albumTransactions],
   );
   // A shared album's bills, for its Transactions tab's rows (who paid each
   // and what it is to the user) and its Breakdown.
-  const albumBills = useSharedAlbumBills(album, group, albumEntryIds, groupCategories);
+  const albumBills = useSharedAlbumBills(album, group, transactionById, groupCategories);
   const {
     bills: sharedBills,
+    allBills: allSharedBills,
     settlements: sharedSettlements,
     billSides,
     othersBills,
@@ -247,8 +269,10 @@ export function AlbumDetailScreen({
     othersBillsCounted,
     breakdownRow,
     breakdownValue,
+    comparisonValue,
     ownShareOf,
     subtotalNet,
+    rateTable: albumRateTable,
   } = albumBills;
   // What the bill rows and day totals show, from the toggle beside the tabs.
   const [billView, setBillView] = useState<AlbumBillView>('owed');
@@ -269,6 +293,8 @@ export function AlbumDetailScreen({
   const [selectedMemberKey, setBreakdownMemberKey] = useState<string | null>(null);
   const breakdownMemberKey = selectedMemberKey ?? (group.share ? 'self' : EVERYONE);
   const [showMemberSheet, setShowMemberSheet] = useState(false);
+  // A finger scrubbing the Insights line chart: the pages hold still under it.
+  const [insightScrubbing, setInsightScrubbing] = useState(false);
   const pagerRef = useRef<ScrollViewInstance | null>(null);
   // Page size drives the pager layout and the tap→scroll math. Seeded with
   // the frame and corrected once the pager measures itself (tablets render
@@ -316,15 +342,15 @@ export function AlbumDetailScreen({
 
   // Each tab's scroll offset, read on the UI thread; the open tab's moves the header.
   const transactionsY = useSharedValue(0);
-  const breakdownY = useSharedValue(0);
+  const insightsY = useSharedValue(0);
   const balancesY = useSharedValue(0);
   const offsets = useMemo<Record<DetailTab, SharedValue<number>>>(
     () => ({
       transactions: transactionsY,
-      breakdown: breakdownY,
+      insights: insightsY,
       balances: balancesY,
     }),
-    [balancesY, breakdownY, transactionsY],
+    [balancesY, insightsY, transactionsY],
   );
   // Opening a shared album's Balances, with its activity log, once per visit.
   const activityOpenedRef = useRef(false);
@@ -343,8 +369,8 @@ export function AlbumDetailScreen({
     const value = activeTab.value;
     return value === 'transactions'
       ? transactionsY.value
-      : value === 'breakdown'
-        ? breakdownY.value
+      : value === 'insights'
+        ? insightsY.value
         : balancesY.value;
   });
   const headerStyle = useAnimatedStyle(() => ({
@@ -387,10 +413,10 @@ export function AlbumDetailScreen({
 
   // Mounted once the page has slid in (Balances only with people), so
   // their offsets come from their own scroll handlers.
-  const breakdownScrollRef = useAnimatedRef<Animated.ScrollView>();
+  const insightsScrollRef = useAnimatedRef<Animated.ScrollView>();
   const balancesScrollRef = useAnimatedRef<Animated.ScrollView>();
-  const onBreakdownScroll = useAnimatedScrollHandler((event) => {
-    breakdownY.value = event.contentOffset.y;
+  const onInsightsScroll = useAnimatedScrollHandler((event) => {
+    insightsY.value = event.contentOffset.y;
   });
   const onBalancesScroll = useAnimatedScrollHandler((event) => {
     balancesY.value = event.contentOffset.y;
@@ -400,12 +426,12 @@ export function AlbumDetailScreen({
   const scrollTabTo = useCallback(
     (value: DetailTab, offset: number) => {
       if (value === 'transactions') transactionsScrollToRef.current?.(offset);
-      else if (value === 'breakdown')
-        breakdownScrollRef.current?.scrollTo({ y: offset, animated: false });
+      else if (value === 'insights')
+        insightsScrollRef.current?.scrollTo({ y: offset, animated: false });
       else balancesScrollRef.current?.scrollTo({ y: offset, animated: false });
       offsets[value].value = offset;
     },
-    [balancesScrollRef, breakdownScrollRef, offsets],
+    [balancesScrollRef, insightsScrollRef, offsets],
   );
   // Before another tab shows, bring it to where the header is: with the
   // header part way, to the same offset; collapsed, at least collapsed, so a
@@ -468,23 +494,24 @@ export function AlbumDetailScreen({
     [getDisplayValueForTransaction, isTimeMode],
   );
 
-  // The entries the Breakdown counts: expenses, as spending (those with no
+  // The entries the Insights tab counts: expenses, as spending (those with no
   // category on a row of their own), as the album's line in Insights. A
   // shared album instead counts every bill by the group's shares, the ones
-  // the user is not on too, so it reads the same on every phone (Insights
-  // keeps the user's own entries); what a payment on a bill moved is already
+  // the user is not on too. Personal amounts use the ledger when it covers
+  // the share exactly. What a payment on a bill moved is already
   // in its shares. A group bill counts whatever the user's own reimbursement
   // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
-    const own = albumTransactions.filter(
-      (t) =>
-        countsAsExpenseRow(t) &&
-        (billShares?.has(t.id) || countsTowardSpending(t, settings.reimbursementsCountAsExpense)) &&
-        !(billShares && isBillPaymentEntry(t.id)),
+    const own = albumTransactions.filter((t) =>
+      countsInAlbumBreakdown(
+        t,
+        billShares ? { isBill: billShares.has(t.id) } : null,
+        settings.reimbursementsCountAsExpense,
+      ),
     );
     return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;
   }, [albumTransactions, billShares, othersBillsCounted, settings.reimbursementsCountAsExpense]);
-  // With a split bill in the album, the Breakdown can show one person's share.
+  // With a split bill in the album, the Insights tab can show one person's share.
   const memberOptions = useMemo(
     () =>
       group.available
@@ -497,8 +524,11 @@ export function AlbumDetailScreen({
     [billShares, breakdownCandidates, group.available, group.people, me.name],
   );
   const breakdownMember =
-    memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null;
-  // Whose spending the Breakdown shows, once a bill in it is split: one line
+    // A shared trip with only my bills has no member picker yet.
+    breakdownMemberKey === 'self' && billShares
+      ? SELF
+      : (memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null);
+  // Whose spending the Insights tab shows, once a bill in it is split: one line
   // that opens a sheet of the choices, however many people the album has.
   const memberChoices = useMemo<BreakdownMemberChoice[]>(
     () =>
@@ -534,6 +564,12 @@ export function AlbumDetailScreen({
     setShowMemberSheet(false);
   }, []);
   const closeMemberSheet = useCallback(() => setShowMemberSheet(false), []);
+  // A person's bar in Insights shows the charts below it for them; theirs
+  // again goes back to everyone.
+  const toggleInsightMember = useCallback(
+    (key: string) => setBreakdownMemberKey(key === breakdownMemberKey ? EVERYONE : key),
+    [breakdownMemberKey],
+  );
 
   // Expense-only breakdown, mirroring the insights breakdown: a shared
   // album by its own categories, the same for everyone in it; an album of
@@ -572,12 +608,52 @@ export function AlbumDetailScreen({
     // The members and the language: the rows are written out in it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [group.share, group.self, group.members, recordings, I18n.locale]);
+  // A part of the user's share they paid is listed once, as its payment's
+  // row: its own entry (`<bill>:x:<payment>`) stays in their ledger.
   const listedTransactions = useMemo(
     () =>
-      othersBills.length > 0 || paymentRows.length > 0
-        ? sortTransactions([...albumTransactions, ...othersBills, ...paymentRows], 'date_desc')
+      group.share
+        ? sortTransactions(
+            [
+              ...albumTransactions.filter((t) => !isBillPaymentEntry(t.id)),
+              ...othersBills,
+              ...paymentRows,
+            ],
+            'date_desc',
+          )
         : albumTransactions,
-    [albumTransactions, othersBills, paymentRows],
+    [albumTransactions, group.share, othersBills, paymentRows],
+  );
+  // The ledger entry may hold just the unpaid part. Display the same full
+  // share as Insights without changing the entry used for edits or debts.
+  const visibleTransactions = useMemo(() => {
+    if (!billShares || billView !== 'share') return listedTransactions;
+    return listedTransactions.map((entry) =>
+      billShares.has(entry.id) ? (breakdownRow(entry, SELF) ?? entry) : entry,
+    );
+  }, [billShares, billView, breakdownRow, listedTransactions]);
+  // Where each payment the user is part of reached or left their accounts,
+  // which its row names (and the sheet starts on when it is changed).
+  const paymentSideById = useMemo(() => {
+    if (!group.self || recordings.length === 0) return null;
+    const byId = new Map(transactions.map((entry) => [entry.id, entry]));
+    return groupPaymentSides(
+      recordings,
+      sharedSettlements,
+      group.self.id,
+      (id) => byId.get(id),
+      (accountId) => getAccountById(accountId)?.currency,
+    );
+  }, [getAccountById, group.self, recordings, sharedSettlements, transactions]);
+  const paymentSides = useMemo(
+    () =>
+      paymentSideById
+        ? (rowId: string) => {
+            const settlementId = groupPaymentSettlementId(rowId);
+            return settlementId ? (paymentSideById.get(settlementId) ?? null) : null;
+          }
+        : null,
+    [paymentSideById],
   );
   // The payment open in Record a payment's sheet, to change or delete.
   const [editingPayment, setEditingPayment] = useState<GroupRecording | null>(null);
@@ -593,26 +669,32 @@ export function AlbumDetailScreen({
     },
     [recordings],
   );
-  // Each pair's own debts as they would be without the payment open, which
-  // the sheet's line says the changed one pays.
+  const editingSide = editingPayment
+    ? (paymentSideById?.get(editingPayment.settlementId) ?? null)
+    : null;
+  // The group's debts as they would be without the payment open, as the save
+  // works them out (`settleGroupDebt`): deleted bills' payments included.
   const editingDebts = useMemo(() => {
     if (!editingPayment) return { open: [], previous: [] };
     const undone = new Set(editingPayment.settlementIds);
     return {
       previous: sharedSettlements.filter((item) => undone.has(item.id)),
       open: openShares(
-        sharedBills,
+        allSharedBills,
         sharedSettlements.filter((item) => !undone.has(item.id)),
       ),
     };
-  }, [editingPayment, sharedBills, sharedSettlements]);
+  }, [editingPayment, allSharedBills, sharedSettlements]);
+  // The album's currencies as its Balances has them, the main one first: its
+  // bills', what is owed in, and the payment's own.
   const paymentCurrencies = useMemo(() => {
-    const codes = new Set(
-      sharedBills.filter((bill) => !bill.deletedAt).map((bill) => bill.currency),
-    );
+    const codes = new Set([
+      ...sharedBills.map((bill) => bill.currency),
+      ...editingDebts.open.map((share) => share.currency),
+    ]);
     if (editingPayment) codes.add(editingPayment.currency);
-    return [...codes].sort();
-  }, [editingPayment, sharedBills]);
+    return [...codes].sort(currencyOrder(settings.currencyCode));
+  }, [editingDebts.open, editingPayment, settings.currencyCode, sharedBills]);
   // Tapping one opens a read-only preview of who paid it and how it was
   // split: it has no entry of the user's to open.
   const { billPreview, showBillPreview, showOthersBill, closeBillPreview } = useAlbumBillPreview(
@@ -623,13 +705,18 @@ export function AlbumDetailScreen({
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
   );
+  // An entry's value on the page for one person (null: the whole of it).
+  const entryValueFor = useCallback(
+    (t: TransactionWithRelations, member: BreakdownMember | null) => {
+      const row = breakdownRow(t, member);
+      return row ? breakdownValue(row) : null;
+    },
+    [breakdownRow, breakdownValue],
+  );
   const breakdownRows = useMemo(
     () =>
       albumCategoryRows(breakdownCandidates, {
-        valueOf: (t) => {
-          const row = breakdownRow(t, breakdownMember);
-          return row ? breakdownValue(row) : null;
-        },
+        valueOf: (t) => entryValueFor(t, breakdownMember),
         categories,
         categoryById,
         categoryMap: quickEntryPrefs.categoryMap,
@@ -639,8 +726,7 @@ export function AlbumDetailScreen({
     [
       breakdownCandidates,
       breakdownMember,
-      breakdownRow,
-      breakdownValue,
+      entryValueFor,
       categories,
       categoryById,
       byAlbumCategory,
@@ -680,6 +766,138 @@ export function AlbumDetailScreen({
     ],
   );
 
+  // The Insights tab's group figures, for everyone whatever the person
+  // chosen below them: the total, each person's spending and, in a shared
+  // album, what each paid against their share.
+  const groupInsights = useMemo(() => {
+    const everyone = (t: TransactionWithRelations) => entryValueFor(t, null);
+    let total = 0;
+    for (const t of breakdownCandidates) total += everyone(t) ?? 0;
+    const members =
+      memberOptions.length > 0
+        ? memberSpending(breakdownCandidates, memberOptions, entryValueFor)
+        : [];
+    const selfId = group.self?.id ?? null;
+    const paid =
+      group.share && selfId && memberOptions.length > 0
+        ? paidVersusShare(
+            breakdownCandidates,
+            sharedBills,
+            memberOptions,
+            (memberId) => {
+              if (memberId === selfId) return 'self';
+              const byId = memberOptions.find(
+                (option) => option.member.kind === 'person' && option.member.id === memberId,
+              );
+              if (byId) return byId.key;
+              // Someone who left is an option by name only, from their splits:
+              // the name on a split of theirs (they may have been renamed
+              // since), else their name now.
+              const splitName = breakdownCandidates
+                .flatMap((t) => t.splits ?? [])
+                .find(
+                  (row) => row.albumMemberId === memberId && row.personName?.trim(),
+                )?.personName;
+              for (const name of [splitName, albumBills.names.get(memberId)]) {
+                const byName = name ? `name:${personNameKey(name)}` : null;
+                if (memberOptions.some((option) => option.key === byName)) return byName;
+              }
+              return null;
+            },
+            comparisonValue,
+            // Someone who left and is no option (no share of any bill, or a
+            // current member has their name) gets a row of their own.
+            (memberId) => albumBills.names.get(memberId) || I18n.t('transactions.settleUp.someone'),
+          )
+        : [];
+    const daily =
+      members.length > 1
+        ? memberDailySpending(breakdownCandidates, members, entryValueFor)
+        : { days: [], series: [] };
+    const totals = new Map(members.map((row) => [row.key, row.value]));
+    return { total, members, paid, daily, totals };
+  }, [
+    albumBills.names,
+    breakdownCandidates,
+    comparisonValue,
+    entryValueFor,
+    group.self,
+    group.share,
+    memberOptions,
+    sharedBills,
+  ]);
+  const insightPeople = useMemo(
+    () =>
+      new Map<string, InsightPerson>(
+        memberOptions.map((option) => [
+          option.key,
+          { key: option.key, name: option.name, isSelf: option.member.kind === 'self' },
+        ]),
+      ),
+    [memberOptions],
+  );
+  // The figures for the person chosen (everyone's by default outside a
+  // shared album): spending by day and the biggest bills.
+  const memberInsights = useMemo(() => {
+    const valueOf = (t: TransactionWithRelations) => entryValueFor(t, breakdownMember);
+    const days = dailySpending(breakdownCandidates, valueOf);
+    const daysTotal = days.reduce((sum, day) => sum + day.value, 0);
+    const look = new Map<string, { label: string; emoji: string }>();
+    for (const row of breakdownRows) {
+      for (const t of row.transactions) look.set(t.id, { label: row.label, emoji: row.emoji });
+    }
+    const selfId = group.self?.id ?? null;
+    const billById = new Map(sharedBills.map((bill) => [bill.id, bill]));
+    const biggest: BiggestBillRow[] = biggestEntries(breakdownCandidates, valueOf, 3).map(
+      ({ entry, value }) => {
+        const category = look.get(entry.id);
+        const bill = billById.get(entry.id);
+        const payer = bill
+          ? bill.paidBy === selfId
+            ? I18n.t('albums.insights.paid_by_you')
+            : I18n.t('albums.insights.paid_by', {
+                name: albumBills.names.get(bill.paidBy) || I18n.t('transactions.settleUp.someone'),
+              })
+          : null;
+        return {
+          id: entry.id,
+          title: entry.note?.trim() || category?.label || entry.categoryName || '',
+          icon: category?.emoji ?? entry.categoryIcon ?? null,
+          detail: payer ?? formatAlbumDay(dayKeyFromIsoLocal(entry.date)),
+          value,
+        };
+      },
+    );
+    return { days, average: days.length > 0 ? daysTotal / days.length : 0, biggest };
+    // The language: the rows are written out in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    albumBills.names,
+    breakdownCandidates,
+    breakdownMember,
+    breakdownRows,
+    entryValueFor,
+    group.self,
+    sharedBills,
+    I18n.locale,
+  ]);
+  const insightEntryById = useMemo(
+    () => new Map(breakdownCandidates.map((t) => [t.id, t])),
+    [breakdownCandidates],
+  );
+  const openInsightEntry = useCallback(
+    (id: string) => {
+      void triggerHaptic('selection');
+      if (othersBillById.has(id)) {
+        showOthersBill(id);
+        return;
+      }
+      const entry = insightEntryById.get(id);
+      if (entry) onOpenTransaction(entry);
+    },
+    [insightEntryById, onOpenTransaction, othersBillById, showOthersBill],
+  );
+
   const openPersonHere = useCallback(
     (personKey: string, currency?: string) => onOpenPerson(personKey, albumId, currency),
     [albumId, onOpenPerson],
@@ -692,46 +910,20 @@ export function AlbumDetailScreen({
         : formatAmount(amount, settings, { showSign: false }),
     [isTimeMode, settings],
   );
+  const formatAxisValue = useCallback(
+    (amount: number) =>
+      isTimeMode
+        ? formatHoursCompact(amount, settings)
+        : formatAmount(amount, settings, { compact: true }),
+    [isTimeMode, settings],
+  );
 
   const dateRange = formatAlbumDateRange(stats.startDate, stats.endDate);
 
-  // The Assistant button asks about this album, or, for a shared group, the
-  // whole group: its bills, everyone's share and who owes whom.
-  const assistantAllowed = useAssistantAllowed();
+  // Whether the group settles up in as few payments as possible.
   const groupSimplified = useSyncExternalStore(subscribeAlbumGroups, () =>
     group.share ? groupSimplifiesDebts(group.share.ledgerId) : false,
   );
-  const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (!album || !assistantAllowed) return null;
-    const startDay = stats.startDate?.slice(0, 10) ?? null;
-    const endDay = stats.endDate?.slice(0, 10) ?? null;
-    return albumPage({
-      name: album.name,
-      dates: dateRange || undefined,
-      // As the page shows it: hours in time mode.
-      spent: formatValue(stats.totalSpent),
-      entries: stats.transactionCount,
-      multiDay: !!startDay && !!endDay && startDay !== endDay,
-      hasWage: getTrueHourlyRateForDate(new Date().toISOString()) > 0,
-      group: group.share ? groupPageFacts(assistantGroupOf(group.share, album.name)) : null,
-    });
-    // The group's rows (bills, payments, members, simplify) and the language.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    album,
-    assistantAllowed,
-    dateRange,
-    formatValue,
-    getTrueHourlyRateForDate,
-    group.members,
-    group.share,
-    groupSimplified,
-    sharedBills,
-    sharedSettlements,
-    stats,
-    I18n.locale,
-  ]);
-  useAssistantPage('album', assistantPage);
 
   // An album is deleted from its Edit page, away from the selection's own
   // delete (which only takes entries out). One no longer shared has no Edit
@@ -760,10 +952,6 @@ export function AlbumDetailScreen({
 
   const isSelectionMode = selectedTransactionIds.length > 0;
   const selectedTransactionCount = selectedTransactionIds.length;
-  const transactionById = useMemo(
-    () => new Map(albumTransactions.map((t) => [t.id, t])),
-    [albumTransactions],
-  );
   const clearSelection = useCallback(() => setSelectedTransactionIds([]), []);
   // A shared album takes no entries made elsewhere: only bills made in it,
   // split with its members. So no picking existing transactions, and no
@@ -834,9 +1022,10 @@ export function AlbumDetailScreen({
         toggleSelection(transaction.id);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(transactionById.get(transaction.id) ?? transaction);
     },
     [
+      transactionById,
       isFrozen,
       isSelectionMode,
       onOpenTransaction,
@@ -877,17 +1066,24 @@ export function AlbumDetailScreen({
     let total = 0;
     selectedTransactionIds.forEach((id) => {
       const t = transactionById.get(id);
-      if (t) total += displayValue(t);
+      if (!t) return;
+      total +=
+        billView === 'share' && billShares?.has(id)
+          ? (entryValueFor(t, SELF) ?? 0)
+          : displayValue(t);
     });
     return total;
-  }, [displayValue, selectedTransactionIds, transactionById]);
+  }, [billShares, billView, displayValue, entryValueFor, selectedTransactionIds, transactionById]);
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, transactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
       // A shared album's bills: their account is the user's own, on this phone;
       // their day, title and category (one of the album's) are the group's,
       // changed for everyone.
-      const { accountId, ...rest } = changes;
+      const { accountId, albumId: movedToAlbumId, ...rest } = changes;
       if (accountId) setGroupEntriesAccount(selectedTransactionIds, accountId);
       const { bills: groupBills } = editGroupBills(selectedTransactionIds, {
         date: rest.date,
@@ -898,11 +1094,14 @@ export function AlbumDetailScreen({
         transactionById.get(id),
       ).filter(({ id }) => !groupBills.has(id));
       if (updates.length > 0) updateTransactionsBulk(updates);
+      // Into another of the user's albums, or out of this one (never a group's).
+      if (movedToAlbumId !== undefined) applyBulkAlbum(movedToAlbumId);
       void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
     [
+      applyBulkAlbum,
       editGroupBills,
       selectedTransactionIds,
       setGroupEntriesAccount,
@@ -1121,27 +1320,90 @@ export function AlbumDetailScreen({
     </Pressable>
   ) : null;
 
-  const breakdownBody = (
-    <>
-      {memberFilter}
-      {breakdownRows.length === 0 ? (
+  // The cards below the person's line follow it: their name beside each title.
+  const memberMeta = memberFilter && shownChoice ? shownChoice.name : undefined;
+  const selectedInsightMember = breakdownMemberKey === EVERYONE ? null : breakdownMemberKey;
+  const hasPersonRows = breakdownRows.length > 0;
+  // Under the category ring, the charts: the chosen person's days, everyone's
+  // days by person, who paid against their share, then the biggest bills.
+  const insightCards = [
+    hasPersonRows && memberInsights.days.length > 1 ? (
+      <DailySpendCard
+        key="days"
+        days={memberInsights.days}
+        average={memberInsights.average}
+        formatValue={formatValue}
+        meta={memberMeta}
+      />
+    ) : null,
+    groupInsights.daily.days.length > 1 ? (
+      <MemberDailyCard
+        key="members"
+        days={groupInsights.daily.days}
+        series={groupInsights.daily.series}
+        totals={groupInsights.totals}
+        people={insightPeople}
+        formatValue={formatValue}
+        formatAxisValue={formatAxisValue}
+        selectedKey={selectedInsightMember}
+        onSelect={toggleInsightMember}
+        onScrubChange={setInsightScrubbing}
+      />
+    ) : null,
+    groupInsights.paid.length > 1 ? (
+      <PaidShareCard
+        key="paid"
+        rows={groupInsights.paid}
+        people={insightPeople}
+        selfAvatarUri={me.avatarUri}
+        formatValue={formatValue}
+      />
+    ) : null,
+    hasPersonRows && memberInsights.biggest.length > 0 ? (
+      <BiggestBillsCard
+        key="biggest"
+        rows={memberInsights.biggest}
+        formatValue={formatValue}
+        onOpen={openInsightEntry}
+        meta={memberMeta}
+      />
+    ) : null,
+  ].filter(Boolean);
+
+  // The line choosing whose spending shows, the category ring, then the charts.
+  const insightsBody =
+    !hasPersonRows && groupInsights.total === 0 ? (
+      <>
+        {memberFilter}
         <EmptyState
           title={I18n.t('albums.no_transactions_title')}
           message={I18n.t('albums.no_transactions_message')}
           mascotMood="curious"
           animateIn={false}
         />
-      ) : (
-        <View style={{ paddingTop: memberFilter ? 12 : 20 }}>
-          <MemoBreakdownChart
-            rows={breakdownRows}
-            formatValue={formatValue}
-            onSelectRow={handleOpenBreakdownRow}
+      </>
+    ) : (
+      <>
+        {memberFilter}
+        {hasPersonRows ? (
+          <View style={{ paddingTop: memberFilter ? 12 : 20 }}>
+            <MemoBreakdownChart
+              rows={breakdownRows}
+              formatValue={formatValue}
+              onSelectRow={handleOpenBreakdownRow}
+            />
+          </View>
+        ) : (
+          <EmptyState
+            title={I18n.t('albums.insights.none_for_person')}
+            message={I18n.t('albums.insights.none_for_person_message')}
+            mascotMood="curious"
+            animateIn={false}
           />
-        </View>
-      )}
-    </>
-  );
+        )}
+        {insightCards.length > 0 ? <View className="mx-5 mt-4 gap-3">{insightCards}</View> : null}
+      </>
+    );
 
   // A shared album's activity log follows its balances: who changed what.
   const balancesBody = (
@@ -1174,50 +1436,52 @@ export function AlbumDetailScreen({
 
   const transactionList = (paddingTop: number, phone: boolean) => (
     <AlbumBillSidesContext.Provider value={billSides}>
-      <AlbumBillViewContext.Provider value={billView}>
-        <ActivityTransactionList
-          transactions={listedTransactions}
-          {...(billSides && billView === 'share'
-            ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
-            : { subtotalNet })}
-          displaySettings={settings}
-          getDisplayValueForTransaction={getDisplayValueForTransaction}
-          getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-          reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
-          onTransactionPress={handleTransactionPress}
-          onTransactionLongPress={handleTransactionLongPress}
-          onToggleDaySelection={toggleDaySelection}
-          isSelectable={isSelectableRow}
-          selectedTransactionIds={selectedTransactionIds}
-          selectionMode={isSelectionMode}
-          emptyTitle={I18n.t('albums.no_transactions_title')}
-          emptyMessage={I18n.t('albums.no_transactions_message')}
-          contentPaddingTop={paddingTop}
-          contentPaddingBottom={listBottomPadding}
-          disableItemAnimations
-          compactItems
-          {...(phone
-            ? {
-                scrollOffset: transactionsY,
-                scrollToOffsetRef: transactionsScrollToRef,
-                minContentHeight,
-                scrollIndicatorInsets: transactionsIndicatorInsets,
-              }
-            : null)}
-        />
-      </AlbumBillViewContext.Provider>
+      <GroupPaymentSidesContext.Provider value={paymentSides}>
+        <AlbumBillViewContext.Provider value={billView}>
+          <ActivityTransactionList
+            transactions={visibleTransactions}
+            {...(billSides && billView === 'share'
+              ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+              : { subtotalNet })}
+            displaySettings={settings}
+            getDisplayValueForTransaction={getDisplayValueForTransaction}
+            getTrueHourlyRateForDate={getTrueHourlyRateForDate}
+            reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+            onTransactionPress={handleTransactionPress}
+            onTransactionLongPress={handleTransactionLongPress}
+            onToggleDaySelection={toggleDaySelection}
+            isSelectable={isSelectableRow}
+            selectedTransactionIds={selectedTransactionIds}
+            selectionMode={isSelectionMode}
+            emptyTitle={I18n.t('albums.no_transactions_title')}
+            emptyMessage={I18n.t('albums.no_transactions_message')}
+            contentPaddingTop={paddingTop}
+            contentPaddingBottom={listBottomPadding}
+            disableItemAnimations
+            compactItems
+            {...(phone
+              ? {
+                  scrollOffset: transactionsY,
+                  scrollToOffsetRef: transactionsScrollToRef,
+                  minContentHeight,
+                  scrollIndicatorInsets: transactionsIndicatorInsets,
+                }
+              : null)}
+          />
+        </AlbumBillViewContext.Provider>
+      </GroupPaymentSidesContext.Provider>
     </AlbumBillSidesContext.Provider>
   );
 
   const tabLabel = (value: DetailTab) =>
     value === 'balances'
       ? I18n.t('albums.balances.tab')
-      : value === 'breakdown'
-        ? I18n.t('albums.tab_breakdown')
+      : value === 'insights'
+        ? I18n.t('albums.tab_insights')
         : I18n.t('albums.tab_transactions');
 
   // An archived album takes no new entries until it is brought back.
-  const addFab =
+  const fab =
     isSelectionMode || isArchived || isFrozen ? null : (
       <View pointerEvents="box-none" style={[styles.fab, { bottom: fabBottom }]}>
         <AddFabButton
@@ -1226,25 +1490,6 @@ export function AlbumDetailScreen({
         />
       </View>
     );
-  // The Assistant button, bottom left across from the + and on its centre
-  // line, asking about this album or group. It can be tucked against the
-  // screen's edge, not in the wide layout's panes.
-  const fab = (
-    <>
-      {isSelectionMode ? null : (
-        <View
-          pointerEvents="box-none"
-          style={[
-            styles.assistantFab,
-            { bottom: fabBottom + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2 },
-          ]}
-        >
-          <AssistantFab tab="album" standalone edgeInset={isSplit ? undefined : spacing.lg} />
-        </View>
-      )}
-      {addFab}
-    </>
-  );
 
   // Mounted once first opened (and kept, so they animate closed), not with
   // the page: nobody needs them on the way in.
@@ -1278,6 +1523,7 @@ export function AlbumDetailScreen({
           }
           expenseCategories={albumCategoryOptions}
           onClose={() => setShowBulkUpdate(false)}
+          albumChoice={bulkAlbum.choice}
           onApply={handleApplyBulkUpdate}
         />
       ) : null}
@@ -1297,19 +1543,50 @@ export function AlbumDetailScreen({
           selfId={group.self.id}
           open={editingDebts.open}
           previous={editingDebts.previous}
+          simplified={groupSimplified}
           currencies={paymentCurrencies}
           editing={editingPayment}
+          editingAccountId={editingSide?.accountId ?? null}
+          editingAccountAmount={editingSide?.converted?.amount ?? null}
+          rateTable={albumRateTable}
           onClose={() => setEditingPayment(null)}
-          onConfirm={(payment, accountId) => {
+          onConfirm={(payment, accountId, accountChosen, accountAmount) => {
             const open = editingPayment;
             const groupId = group.share?.ledgerId;
             setEditingPayment(null);
             if (!open || !groupId) return;
+            const samePayment =
+              payment.from === open.from &&
+              payment.to === open.to &&
+              payment.currency === open.currency &&
+              Math.round(payment.amount * 100) === Math.round(open.amount * 100);
+            if (samePayment) {
+              // Only where the user's own money went: their entries move, and
+              // the group's payment (everyone's) stays as it was. A payment
+              // spread over several accounts moves only to one picked here:
+              // the default the sheet started on is no choice of the user's.
+              const picked = accountChosen || (editingSide?.accountIds.length ?? 0) === 0;
+              const moved = picked && accountId !== editingSide?.accountId;
+              // Or only what it came to in the account, at the rate the user set.
+              const repriced =
+                accountAmount !== null &&
+                Math.round(accountAmount * 100) !==
+                  Math.round((editingSide?.converted?.amount ?? 0) * 100);
+              if (accountId && editingSide && (moved || repriced)) {
+                setGroupPaymentAccount(groupId, open.settlementIds, accountId, {
+                  direction: editingSide.direction === 'in' ? 'received' : 'paid',
+                  crossCurrency: getAccountById(accountId)?.currency !== open.currency,
+                  accountAmount,
+                });
+              }
+              return;
+            }
             // Saved over the old one, on its day.
             void settleGroupDebt(groupId, payment, accountId, {
               record: true,
               replacing: open.settlementIds,
               date: open.date,
+              accountAmount,
             });
           }}
           onDelete={() => {
@@ -1390,6 +1667,7 @@ export function AlbumDetailScreen({
               <ContentFrameProvider width={splitPaneWidth} height={windowHeight}>
                 <ScrollView
                   showsVerticalScrollIndicator={false}
+                  scrollEnabled={!insightScrubbing}
                   contentContainerStyle={{ paddingBottom: listBottomPadding }}
                 >
                   <View style={[styles.splitCover, { height: SPLIT_COVER_HEIGHT }]}>
@@ -1403,10 +1681,10 @@ export function AlbumDetailScreen({
                     {coverPills ? <View style={styles.splitPeople}>{coverPills}</View> : null}
                   </View>
                   <Text variant="label" tone="muted" style={styles.splitHeading}>
-                    {I18n.t('albums.tab_breakdown')}
+                    {I18n.t('albums.tab_insights')}
                   </Text>
                   {/* Like the phone's other tabs, after the page has slid in. */}
-                  {contentReady ? breakdownBody : null}
+                  {contentReady ? insightsBody : null}
                   {showBalances && contentReady ? (
                     <>
                       <Text variant="label" tone="muted" style={styles.splitHeading}>
@@ -1457,14 +1735,15 @@ export function AlbumDetailScreen({
       body = null;
     } else if (value === 'transactions') {
       body = transactionList(headerHeight + 4, true);
-    } else if (value === 'breakdown') {
+    } else if (value === 'insights') {
       body = (
         <Animated.ScrollView
-          ref={breakdownScrollRef}
-          onScroll={onBreakdownScroll}
+          ref={insightsScrollRef}
+          onScroll={onInsightsScroll}
           {...scrollPageProps}
+          scrollEnabled={!insightScrubbing}
         >
-          {breakdownBody}
+          {insightsBody}
         </Animated.ScrollView>
       );
     } else {
@@ -1505,6 +1784,7 @@ export function AlbumDetailScreen({
             horizontal
             pagingEnabled
             directionalLockEnabled
+            scrollEnabled={!insightScrubbing}
             showsHorizontalScrollIndicator={false}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
@@ -1770,14 +2050,7 @@ const styles = StyleSheet.create({
   coverPeople: { position: 'absolute', right: 16 },
   tabBar: { marginTop: -SHEET_OVERLAP, overflow: 'visible' },
   fab: { position: 'absolute', right: spacing.lg, zIndex: 10 },
-  assistantFab: {
-    position: 'absolute',
-    left: spacing.lg,
-    zIndex: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: ASSISTANT_FAB_SIZE,
-  },
+
   splitRow: {
     flex: 1,
     flexDirection: 'row',

@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Patakaran sa Privacy",
-    "lastUpdated": "Huling na-update: Disyembre 7, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 16, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Mga Pagbabago sa Patakarang Ito",
+        "title": "13. Mga AI Assistant (MCP Connector)",
+        "paragraphs": [
+          "Opsyonal ang MCP connector. Hinahayaan nito ang isang AI assistant na pinili mo, gaya ng Claude, ChatGPT o Gemini, na basahin ang iyong Money2Time data at, kung papayagan mo, baguhin ito. Gumagana lang ito kapag naka-on ang Cloud Sync at may active kang Pro subscription, at pagkatapos lang na mag-sign in ka sa mcp.money2time.com at aprubahan ang assistant na iyon.",
+          "Kapag nag-connect ka, pipiliin mo ang access ng assistant: Read only (basa lang); Confirm in agent (kumpirmahin sa agent), kung saan ipinapakita sa iyo sa assistant ang bawat pagbabago bago ito i-save; o Full allow (buong pahintulot), kung saan agad na sine-save ang mga pagbabago. Pagkatapos, mababasa ng assistant ang iyong Cloud Sync data, gaya ng mga transaksyon, account, kategorya, budget, recurring rules, hating bayarin at wage settings, at ang mga kabuuang kinukuwenta ng aming server mula rito, gaya ng mga balanse, buod ng paggastos at progreso ng budget. Hindi nito kailanman natatanggap ang iyong mga detalye sa pag-sign in, mga preference ng device, mga larawan, o ang mga shared ledger at album ng ibang tao.",
+          "Ang binabasa ng assistant ay ipinapadala sa kumpanyang nagpapatakbo nito at pinangangasiwaan alinsunod sa sariling mga tuntunin at privacy policy ng kumpanyang iyon, hindi sa amin. Mag-connect lang ng mga assistant na pinagkakatiwalaan mo, at alamin kung awtomatikong inaaprubahan ng iyong assistant ang mga pagbabago.",
+          "Para sa bawat naka-connect na assistant, iniimbak namin ang registration at callback address nito, ang access na pinili mo, at ang mga access at refresh token nito, na itinatago lang bilang mga hash. Tumatagal nang isang oras ang mga access token, at tumatagal nang 30 araw ang isang koneksyon at nare-renew ito habang ginagamit ito ng assistant. Ang pagbabagong naghihintay ng iyong kumpirmasyon ay itinatago nang naka-encrypt nang hanggang sampung minuto. Para makuha ang kabuuan ng mga halaga sa ibang currency, maaaring hingin ng aming server sa Frankfurter ang mga exchange rate sa araw na iyon, at mga currency code lang ang ipinapadala. Hindi gumagamit ng analytics ang mga connection page.",
+          "Makikita at madi-disconnect mo ang iyong mga assistant sa mcp.money2time.com anumang oras, at kapag binago mo ang access ng isang assistant, makakansela ang mga nakabinbin nitong pagbabago. Ang pag-off ng Cloud Sync, pagkawala ng Pro o pag-sign out sa huli mong telepono ay humihinto sa lahat ng access, at ang pag-delete ng iyong account ay nag-aalis sa bawat koneksyon."
+        ]
+      },
+      {
+        "title": "14. Mga Pagbabago sa Patakarang Ito",
         "paragraphs": [
           "Maaari naming i-update ang Privacy Policy na ito paminsan-minsan. Makikita ang mga pagbabago sa page na ito kasama ang na-update na Huling na-update na petsa. Ang patuloy na paggamit ng App pagkatapos ng mga pagbabago ay nangangahulugan ng pagtanggap sa na-update na patakaran."
         ]
       }
     ],
     "contact": {
-      "title": "14. Makipag-ugnayan sa Amin",
+      "title": "15. Makipag-ugnayan sa Amin",
       "body": "Kung mayroon kang anumang tanong tungkol sa Privacy Policy na ito, kailangan ng suporta, o gustong humiling ng pagbura ng iyong data, makipag-ugnayan sa amin sa:",
       "formPrefix": "Maaari mo ring gamitin ang",
       "formLink": "form sa pakikipag-ugnayan",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Mga Tuntunin ng Paggamit",
-    "lastUpdated": "Huling na-update: Nobyembre 15, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 22, 2026",
     "privacyPolicyLabel": "Patakaran sa Privacy",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Free na Plano",
             "lists": [
               [
-                "Hanggang 5 account",
+                "Hanggang 6 account",
+                "Hanggang 3 investment account",
                 "Hanggang 9 na expense/income categories",
                 "Hanggang 5 recurring transaction rules",
                 "Hanggang 5 hourly rate entries",
@@ -1304,6 +1315,7 @@
       "account": "Account",
       "allAccounts": "Lahat ng account",
       "feeling": "Pakiramdam",
+      "allTags": "Lahat ng tag",
       "allFeelings": "Anumang pakiramdam",
       "feelings": {
         "happy": "Maganda ang pakiramdam",
@@ -1355,7 +1367,30 @@
       "statementDays": "Statement sa araw {statement}, due sa araw {due}",
       "statementDaysAfter": "Statement sa araw {statement}, due pagkalipas ng {days} araw",
       "activity": "Aktibidad",
-      "empty": "Wala pang account"
+      "empty": "Wala pang account",
+      "investment": {
+        "holdings": "Mga hawak",
+        "invested": "Ipinuhunan",
+        "gain": "Kita",
+        "heatmap": "Heatmap",
+        "cash": "Cash",
+        "nextContribution": "Susunod na hulog: {amount}, {date}",
+        "interestRate": "{rate} kada taon",
+        "matures": "Magma-mature sa {date}",
+        "matured": "Nag-mature noong {date}",
+        "kinds": {
+          "stock": "Mga stock",
+          "etf": "Mga ETF",
+          "crypto": "Crypto",
+          "metal": "Mahahalagang metal",
+          "savings": "Ipon at deposito",
+          "fund": "Mga pondo",
+          "retirement": "Pagreretiro",
+          "bond": "Mga bond",
+          "property": "Ari-arian",
+          "other": "Iba pa"
+        }
+      }
     },
     "netWorth": {
       "now": "Net worth",
@@ -1603,7 +1638,8 @@
       "receipt": "Resibo",
       "noReceipt": "Walang resibo",
       "typedIn": "Halagang tinype",
-      "partClaimed": "Bahagi lang ang na-claim",
+      "linked": "Naka-link na transaksyon",
+      "receipts": "{count, plural, one {# resibo} other {# resibo}}",
       "notConverted": "Hindi sa {currency}",
       "filing": "Pag-file",
       "formDue": "Form {form} · hanggang {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Nakabinbing reimbursement",
       "reimbursed": "Nabayaran na",
       "reimbursableHint": "Gastos na babayaran ka pabalik. Singilin ito sa pahinang Mga reimbursement.",
-      "countAsExpense": "Ibilang bilang gastos",
-      "countAsExpenseHint": "Ibinibilang ang transfer na ito bilang gastos sa iyong mga kabuuan, budget at chart, sa ilalim ng kategoryang pipiliin mo. Gumagalaw pa rin ang pera sa pagitan ng dalawang account gaya ng dati.",
+      "transferCountAs": "Bilangin bilang",
       "feeling": "Paano ka nakaramdam?",
       "nudgeSmall": "Mga {hours} ng iyong oras iyon",
       "nudgePause": "Pag-isipan: ~{hours} ng trabaho",
@@ -1815,6 +1850,8 @@
         "loanDue": "Halagang babayaran",
         "paidNote": "Bayad: {name}",
         "paymentNotePlaceholder": "Note ng bayad",
+        "cardDesignSuggested": "Para sa {name}",
+        "genre_issuer": "Mga bangko at e-wallet",
         "genre_mascot": "Mascot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradient",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Abstract na sining",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Cute"
+        "genre_cute": "Cute",
+        "investmentNote": "Nasa app ang cash, mga hawak at presyo nito. Dito mo mababago ang iba pa."
       },
       "album": {
         "createTitle": "Bagong Album",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Magbabago ang rate mula {from}% sa {to}%. Ilapat mula ngayon para manatili ang interes na nasingil na, o mula sa simula kung inaayos mo ang isang pagkakamali.",
         "rateChangeFromStart": "Mula sa simula",
         "rateChangeFromToday": "Mula ngayon",
+        "rateChangeInstalment": "Mula ngayon, magiging {amount} ang hulog mo: ang utang mo ngayon, babayaran sa natitirang {months} buwan, gaya ng pagkalkula ng bangko mo.",
         "currencyChangeTitle": "Palitan ang pera ng account?",
         "currencyChangeMessage": "Iko-convert ang balanse mula {from} papuntang {to} sa pinakabagong palitan. Pinapanatili ng mga umiiral na entry ang orihinal nilang pera.",
         "currencyChangeAction": "I-convert at palitan",
@@ -2472,7 +2511,7 @@
     "signOut": "Mag-sign out",
     "tabs": {
       "transactions": "Mga transaksyon",
-      "breakdown": "Breakdown",
+      "insights": "Insights",
       "balances": "Mga balanse"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "May ibang nagbabago ng grupong ito. Subukan ulit maya-maya.",
       "stale": "May nagbago ng grupong ito habang nandito ka. Tingnan ito ngayon at subukan ulit.",
       "saveFailed": "Hindi na-save ang pagbabago sa grupong ito. Subukan ulit."
+    },
+    "insights": {
+      "byMember": "Araw-araw na gastos ng bawat miyembro",
+      "paidVsShare": "Binayaran vs. hati",
+      "paidAmount": "Nagbayad ng {value}",
+      "shareAmount": "Hati {value}",
+      "paidMore": "nagbayad nang mas malaki",
+      "paidLess": "nagbayad nang mas maliit",
+      "even": "pantay",
+      "perDayTitle": "Gastos bawat araw",
+      "average": "Karaniwan bawat araw {value}",
+      "biggest": "Pinakamalalaking bill",
+      "paidBy": "Binayaran ni {name}",
+      "paidByYou": "Binayaran mo",
+      "noneForPerson": "Wala pa para sa kanila"
     }
   }
 }

@@ -70,6 +70,11 @@ it('revalues reporting snapshots and wages while keeping native amounts and budg
       .map(Object.values),
   ).toEqual([[4000, 40, 36]]);
 });
+it('lets totals follow the main currency again once it is the one they were shown in', () => {
+  settingsRepository.updateSettings({ totalsCurrency: 'MYR' });
+  changeMainCurrency(change);
+  expect(settingsRepository.get().totalsCurrency).toBeNull();
+});
 it('rolls back even cached rates if an unpriced entry cannot be converted', () => {
   app.db.execSync("UPDATE transactions SET fx_rate=NULL, reporting_amount=amount WHERE id='c'");
   expect(() => changeMainCurrency(change)).toThrow('EUR');

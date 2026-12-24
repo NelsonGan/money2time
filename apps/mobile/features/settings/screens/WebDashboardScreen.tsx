@@ -443,7 +443,7 @@ export function WebDashboardScreen({ onBack, initialPairLink }: WebDashboardScre
           <>
             <View className="items-center gap-3 pt-3">
               <Image
-                source={require('../../../assets/illustrations/link-computer.png')}
+                source={require('../../../assets/illustrations/link-computer.webp')}
                 className="h-24 w-48"
                 resizeMode="contain"
                 accessible={false}
@@ -538,7 +538,7 @@ export function WebDashboardScreen({ onBack, initialPairLink }: WebDashboardScre
                     <Card key={link.roomId} className="px-4 py-3">
                       <CardContent className="flex-row items-center gap-3">
                         <Image
-                          source={require('../../../assets/illustrations/linked-computer.png')}
+                          source={require('../../../assets/illustrations/linked-computer.webp')}
                           style={styles.deviceIcon}
                           accessible={false}
                         />

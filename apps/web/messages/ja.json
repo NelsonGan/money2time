@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "プライバシーポリシー",
-    "lastUpdated": "最終更新日: 2026年12月7日",
+    "lastUpdated": "最終更新日: 2026年12月16日",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. 本ポリシーの変更",
+        "title": "13. AIアシスタント（MCPコネクタ）",
+        "paragraphs": [
+          "MCPコネクタは任意の機能です。お客様が選んだ Claude、ChatGPT、Gemini などのAIアシスタントが、お客様の Money2Time データを読み取り、お客様が許可した場合にはそれを変更できるようにします。Cloud Sync がオンで Pro サブスクリプションが有効な場合にのみ動作し、お客様が mcp.money2time.com でサインインしてそのアシスタントを承認した後でなければ利用できません。",
+          "接続時に、お客様はアシスタントのアクセス権を選択します：「読み取り専用」（Read only）、各変更が保存される前にアシスタント内でお客様に表示される「エージェントで確認」（Confirm in agent）、または変更が即座に保存される「完全に許可」（Full allow）です。その後、アシスタントはお客様の Cloud Sync データ（取引、口座、カテゴリ、予算、定期ルール、割り勘、賃金設定など）と、当社のサーバーがそこから算出する合計（残高、支出の概要、予算の進捗など）を読み取ることができます。アシスタントが、お客様のサインイン情報、端末の設定、画像、または他の人の共有帳簿や共有アルバムを受け取ることはありません。",
+          "アシスタントが読み取った内容は、そのアシスタントを運営する企業に送信され、当社ではなく、その企業独自の規約とプライバシーポリシーに基づいて取り扱われます。信頼できるアシスタントのみを接続し、お使いのアシスタントが変更を自動的に承認するかどうかをご確認ください。",
+          "接続されたアシスタントごとに、当社はその登録情報とコールバックアドレス、お客様が選択したアクセス権、およびそのアクセストークンとリフレッシュトークンを保存します。これらのトークンはハッシュ値としてのみ保持されます。アクセストークンの有効期間は1時間で、接続の有効期間は30日間です。接続は、アシスタントが使用している間は更新されます。お客様の確認を待っている変更は、暗号化された状態で最大10分間保持されます。他の通貨の金額を合計するために、当社のサーバーは Frankfurter にその日の為替レートを問い合わせることがあり、その際に送信するのは通貨コードのみです。接続ページでは分析ツールを使用しません。",
+          "お客様は mcp.money2time.com でいつでもアシスタントを確認し、接続を解除できます。また、アシスタントのアクセス権を変更すると、そのアシスタントの保留中の変更は取り消されます。Cloud Sync をオフにする、Pro が利用できなくなる、または最後のスマートフォンからサインアウトすると、すべてのアクセスが停止し、アカウントを削除するとすべての接続が削除されます。"
+        ]
+      },
+      {
+        "title": "14. 本ポリシーの変更",
         "paragraphs": [
           "当社は、本プライバシーポリシーを随時更新することがあります。変更は、更新された最終更新日とともに本ページに反映されます。変更後も本アプリの利用を継続した場合、更新後のポリシーに同意したものとみなされます。"
         ]
       }
     ],
     "contact": {
-      "title": "14. お問い合わせ",
+      "title": "15. お問い合わせ",
       "body": "本プライバシーポリシーについてご質問がある場合、サポートが必要な場合、またはお客様のデータの削除をリクエストしたい場合は、以下までお問い合わせください。",
       "formPrefix": "このサイトの",
       "formLink": "お問い合わせフォーム",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "利用規約",
-    "lastUpdated": "最終更新日: 2026年11月15日",
+    "lastUpdated": "最終更新日: 2026年12月22日",
     "privacyPolicyLabel": "プライバシーポリシー",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "無料プラン",
             "lists": [
               [
-                "最大5口座",
+                "最大6口座",
+                "最大3件の投資口座",
                 "最大9つの支出/収入カテゴリ",
                 "最大5つの定期取引ルール",
                 "最大5つの時間単価エントリ",
@@ -1304,6 +1315,7 @@
       "account": "口座",
       "allAccounts": "すべての口座",
       "feeling": "気持ち",
+      "allTags": "すべてのタグ",
       "allFeelings": "すべての気持ち",
       "feelings": {
         "happy": "満足できた",
@@ -1355,7 +1367,30 @@
       "statementDays": "締め日は{statement}日、支払い日は{due}日",
       "statementDaysAfter": "締め日は{statement}日、支払期日はその{days}日後",
       "activity": "取引履歴",
-      "empty": "口座はまだありません"
+      "empty": "口座はまだありません",
+      "investment": {
+        "holdings": "保有資産",
+        "invested": "投資額",
+        "gain": "損益",
+        "heatmap": "ヒートマップ",
+        "cash": "現金",
+        "nextContribution": "次回の積立: {amount}, {date}",
+        "interestRate": "年{rate}",
+        "matures": "{date}に満期",
+        "matured": "{date}に満期済み",
+        "kinds": {
+          "stock": "株式",
+          "etf": "ETF",
+          "crypto": "暗号資産",
+          "metal": "貴金属",
+          "savings": "預金・貯蓄",
+          "fund": "ファンド",
+          "retirement": "年金",
+          "bond": "債券",
+          "property": "不動産",
+          "other": "その他"
+        }
+      }
     },
     "netWorth": {
       "now": "純資産",
@@ -1603,7 +1638,8 @@
       "receipt": "領収書",
       "noReceipt": "領収書なし",
       "typedIn": "入力した金額",
-      "partClaimed": "一部を申請",
+      "linked": "取引にリンク済み",
+      "receipts": "{count, plural, other {領収書 # 枚}}",
       "notConverted": "{currency} ではありません",
       "filing": "申告",
       "formDue": "Form {form} · 期限 {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "立て替え中",
       "reimbursed": "返金済み",
       "reimbursableHint": "誰かが返してくれる支出です。立て替えページで請求できます。",
-      "countAsExpense": "支出として計上",
-      "countAsExpenseHint": "この振替を選んだカテゴリの支出として合計、予算、グラフに計上します。2つの口座間のお金の移動はこれまで通り行われます。",
+      "transferCountAs": "集計方法",
       "feeling": "気分はどうですか？",
       "nudgeSmall": "これはあなたの約 {hours} 分の労働時間です",
       "nudgePause": "少し考えて：約 {hours} の労働量です",
@@ -1815,6 +1850,8 @@
         "loanDue": "支払額",
         "paidNote": "支払い: {name}",
         "paymentNotePlaceholder": "支払いメモ",
+        "cardDesignSuggested": "{name} 向け",
+        "genre_issuer": "銀行・ウォレット",
         "genre_mascot": "マスコット",
         "genre_minimal": "ミニマル",
         "genre_gradient": "グラデーション",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "抽象アート",
         "genre_anime": "アニメ",
         "genre_retro": "レトロ",
-        "genre_cute": "かわいい"
+        "genre_cute": "かわいい",
+        "investmentNote": "現金、保有資産、価格はアプリで管理します。それ以外はここで変更できます。"
       },
       "album": {
         "createTitle": "新規アルバム",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "金利が {from}% から {to}% に変わります。すでに発生した利息をそのまま残すなら今日から、入力ミスの修正なら最初から適用してください。",
         "rateChangeFromStart": "最初から",
         "rateChangeFromToday": "今日から",
+        "rateChangeInstalment": "今日から返済額は {amount} になります。いまの残高を残り {months} か月で返す、銀行と同じ計算です。",
         "currencyChangeTitle": "口座の通貨を変更しますか？",
         "currencyChangeMessage": "残高は最新レートで {from} から {to} に換算されます。既存の記録は元の通貨のまま残ります。",
         "currencyChangeAction": "換算して変更",
@@ -2472,7 +2511,7 @@
     "signOut": "サインアウト",
     "tabs": {
       "transactions": "取引",
-      "breakdown": "内訳",
+      "insights": "インサイト",
       "balances": "残高"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "他の人がこのグループを変更中です。少し待ってからもう一度お試しください。",
       "stale": "開いている間に誰かがこのグループを変更しました。いまの内容を確認して、もう一度お試しください。",
       "saveFailed": "このグループへの変更を保存できませんでした。もう一度お試しください。"
+    },
+    "insights": {
+      "byMember": "メンバー別の日別支出",
+      "paidVsShare": "支払額と負担額",
+      "paidAmount": "支払い {value}",
+      "shareAmount": "負担 {value}",
+      "paidMore": "多く支払い",
+      "paidLess": "少なく支払い",
+      "even": "精算済み",
+      "perDayTitle": "日別の支出",
+      "average": "1日平均 {value}",
+      "biggest": "高額な支出",
+      "paidBy": "{name}が支払い",
+      "paidByYou": "あなたが支払い",
+      "noneForPerson": "この人の支出はまだありません"
     }
   }
 }

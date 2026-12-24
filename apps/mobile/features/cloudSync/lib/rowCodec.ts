@@ -97,7 +97,8 @@ export function decodeRow(
   return row;
 }
 
-function parseStored(json: string | null): Row {
+/** A stored row's JSON; empty when it cannot be read. */
+export function parseStored(json: string | null): Row {
   if (!json) return {};
   try {
     const parsed: unknown = JSON.parse(json);
@@ -192,4 +193,18 @@ export function diffRevs(remote: Iterable<RevEntry>, local: Iterable<RevEntry>):
       removed.push({ table: entry.table, id: entry.id });
   }
   return { changed, removed };
+}
+
+/** What the ids of an investment's contributions start with (investmentContributions.ts). */
+export const GENERATED_ID = 'ic:';
+
+/**
+ * Whether the cloud's copy of a contribution stands over this phone's. Every
+ * phone that adds one names it alike, so one added here before ever seeing the
+ * cloud's is that same one: what was corrected or deleted there since holds,
+ * unless this phone's was edited too, which only a delete beats.
+ */
+export function generatedElsewhere(stored: Row, local: Row): boolean {
+  if (!String(local.id).startsWith(GENERATED_ID) || local.deleted_at != null) return false;
+  return stored.deleted_at != null || local.updated_at === local.created_at;
 }

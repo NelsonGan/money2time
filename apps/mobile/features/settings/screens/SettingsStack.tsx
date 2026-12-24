@@ -5,6 +5,7 @@ import { PaymentAlertSourceScreen } from '~/features/autoLog/screens/PaymentAler
 import { PaymentAlertsSettingsScreen } from '~/features/autoLog/screens/PaymentAlertsSettingsScreen';
 import { AccountScreen } from '~/features/cloudSync/screens/AccountScreen';
 import { CloudSyncScreen } from '~/features/cloudSync/screens/CloudSyncScreen';
+import { InvestmentSettingsScreen } from '~/features/investments/screens/InvestmentSettingsScreen';
 import { ItemsScreen } from '~/features/items/screens';
 import { LedgerEditorScreen } from '~/features/ledgers/screens/LedgerEditorScreen';
 import { LedgersScreen } from '~/features/ledgers/screens/LedgersScreen';
@@ -16,6 +17,7 @@ import { LedgerSharingScreen } from '~/features/sharedLedgers/screens/LedgerShar
 import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { WidgetsScreen } from '~/features/widgets/screens/WidgetsScreen';
+import { I18n } from '~/lib/i18n';
 import {
   type SettingsStackNavigationProp,
   SettingsStackNavigator,
@@ -28,16 +30,17 @@ import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenSettingsScreenRequest } from '~/services/settingsNavigation';
+import { setSettingToShow } from '~/services/settingToShow';
 import { requestOpenTab } from '~/services/tabNavigation';
 import type { CategoryType, TransactionWithRelations } from '~/types';
 
-import { AccountSettingsScreen } from './AccountSettingsScreen';
 import { AccountsScreen } from './AccountsScreen';
 import { AppIconScreen } from './AppIconScreen';
 import { AppLockScreen } from './AppLockScreen';
 import { AutoBackupScreen } from './AutoBackupScreen';
 import { AutoLogSettingsScreen } from './AutoLogSettingsScreen';
 import { AutoLogTutorialScreen } from './AutoLogTutorialScreen';
+import { BillDueCardScreen, BillDueRemindersScreen } from './BillDueReminderScreens';
 import { BottomBarScreen } from './BottomBarScreen';
 import { CategoriesScreen } from './CategoriesScreen';
 import { DataManagementScreen } from './DataManagementScreen';
@@ -45,6 +48,7 @@ import { DisplaySettingsScreen } from './DisplaySettingsScreen';
 import { ExchangeRatesScreen } from './ExchangeRatesScreen';
 import { HourlyValueScreen } from './HourlyValueScreen';
 import { HourlyValueSettingsScreen } from './HourlyValueSettingsScreen';
+import { McpScreen } from './McpScreen';
 import { MonthCycleScreen } from './MonthCycleScreen';
 import { NotificationDetailScreen } from './NotificationDetailScreen';
 import { NotificationsScreen } from './NotificationsScreen';
@@ -57,6 +61,8 @@ import { RecurringSettingsScreen } from './RecurringSettingsScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { ShareAndEarnScreen } from './ShareAndEarnScreen';
 import { StatementImportListScreen, StatementImportScreen } from './StatementImportScreen';
+import { TagsScreen } from './TagsScreen';
+import { VersionScreen } from './VersionScreen';
 import { WebDashboardScreen } from './WebDashboardScreen';
 import { WidgetPreviewsScreen } from './WidgetPreviewsScreen';
 
@@ -78,10 +84,10 @@ interface SettingsStackProps {
   /** `source` names the entry point, for the paywall funnel's attribution. */
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
-  onOpenAssistant?: () => void;
   onOpenFriendGroups: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
+  onOpenMcpTutorial: (id: string) => void;
   /** The Spending map is a root screen (full-bleed map, above the tab bar). */
   onOpenSpendingMap: () => void;
   onOpenEditTransaction: (transaction: TransactionWithRelations) => void;
@@ -103,7 +109,6 @@ function SettingsHomeRoute({
   scrollToTopToken,
   onOpenProPaywall,
   onOpenSettleUp,
-  onOpenAssistant,
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
@@ -111,7 +116,6 @@ function SettingsHomeRoute({
   scrollToTopToken: number;
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
-  onOpenAssistant?: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
   onOpenSpendingMap: () => void;
@@ -119,20 +123,25 @@ function SettingsHomeRoute({
   return (
     <SettingsScreen
       scrollToTopToken={scrollToTopToken}
+      // Dispatched for the reason subscribeOpenSettingsScreenRequest's listener gives.
+      onOpenScreen={(screen) => navigation.dispatch(CommonActions.navigate(screen))}
       onOpenDisplay={() => navigation.navigate('DisplaySettings')}
       onOpenHourlyValue={() => navigation.navigate('HourlyValue')}
-      onOpenAccountSettings={() => navigation.navigate('AccountSettings')}
       onOpenAccounts={() => navigation.navigate('Accounts')}
+      onOpenInvestments={() => navigation.navigate('Investments')}
       onOpenItems={() => navigation.navigate('Items')}
       onOpenAlbums={() => requestOpenAlbumsTab('albums')}
       onOpenGroups={() => requestOpenAlbumsTab('groups')}
       onOpenSpendingMap={onOpenSpendingMap}
       onOpenExchangeRates={() => navigation.navigate('ExchangeRates')}
       onOpenCategories={() => navigation.navigate('Categories')}
+      onOpenTags={() => navigation.navigate('Tags')}
+      onOpenVersion={() => navigation.navigate('Version')}
       onOpenRecurring={() => navigation.navigate('Recurring')}
       onOpenInstalments={onOpenInstalments}
       onOpenNotifications={() => navigation.navigate('Notifications')}
       onOpenDataManagement={() => navigation.navigate('DataManagement')}
+      onOpenMcp={() => navigation.navigate('Mcp')}
       onOpenWebDashboard={() => navigation.navigate('WebDashboard')}
       onOpenCloudSync={() => navigation.navigate('CloudSync')}
       onOpenAccount={() => navigation.navigate('Account')}
@@ -151,7 +160,6 @@ function SettingsHomeRoute({
       onOpenProManagement={() => navigation.navigate('ProManagement')}
       onOpenShareAndEarn={() => navigation.navigate('ShareAndEarn')}
       onOpenSettleUp={onOpenSettleUp}
-      onOpenAssistant={onOpenAssistant}
       onOpenTutorials={onOpenTutorials}
       onCreateLedger={() => navigation.navigate('LedgerEditor')}
       onManageLedgers={() => navigation.navigate('Ledgers')}
@@ -172,10 +180,10 @@ export function SettingsStack({
   onOpenWageEditor,
   onOpenProPaywall,
   onOpenSettleUp,
-  onOpenAssistant,
   onOpenFriendGroups,
   onOpenInstalments,
   onOpenTutorials,
+  onOpenMcpTutorial,
   onOpenSpendingMap,
   onOpenEditTransaction,
   onOpenAddTransaction,
@@ -254,7 +262,6 @@ export function SettingsStack({
               scrollToTopToken={scrollToTopToken}
               onOpenProPaywall={onOpenProPaywall}
               onOpenSettleUp={onOpenSettleUp}
-              onOpenAssistant={onOpenAssistant}
               onOpenInstalments={onOpenInstalments}
               onOpenTutorials={onOpenTutorials}
               onOpenSpendingMap={onOpenSpendingMap}
@@ -309,12 +316,6 @@ export function SettingsStack({
         {(props) => {
           stackNavigationRef.current = props.navigation;
           return <HourlyValueSettingsScreen onBack={() => props.navigation.goBack()} />;
-        }}
-      </SettingsStackNavigator.Screen>
-      <SettingsStackNavigator.Screen name="AccountSettings">
-        {(props) => {
-          stackNavigationRef.current = props.navigation;
-          return <AccountSettingsScreen onBack={() => props.navigation.goBack()} />;
         }}
       </SettingsStackNavigator.Screen>
       <SettingsStackNavigator.Screen name="ExchangeRates">
@@ -372,6 +373,12 @@ export function SettingsStack({
           );
         }}
       </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Investments">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return <InvestmentSettingsScreen onBack={() => props.navigation.goBack()} />;
+        }}
+      </SettingsStackNavigator.Screen>
       <SettingsStackNavigator.Screen name="RecurringSettings">
         {(props) => {
           stackNavigationRef.current = props.navigation;
@@ -392,9 +399,23 @@ export function SettingsStack({
       <SettingsStackNavigator.Screen name="NotificationDetail">
         {(props) => {
           stackNavigationRef.current = props.navigation;
+          const { type } = props.route.params;
+          return type === 'billDue' ? (
+            <BillDueRemindersScreen
+              onBack={() => props.navigation.goBack()}
+              onOpenCard={(accountId) => props.navigation.navigate('BillDueCard', { accountId })}
+            />
+          ) : (
+            <NotificationDetailScreen type={type} onBack={() => props.navigation.goBack()} />
+          );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="BillDueCard">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
           return (
-            <NotificationDetailScreen
-              type={props.route.params.type}
+            <BillDueCardScreen
+              accountId={props.route.params.accountId}
               onBack={() => props.navigation.goBack()}
             />
           );
@@ -442,10 +463,17 @@ export function SettingsStack({
               onOpenInsights={() => requestOpenTab('insights')}
               onOpenInstalments={onOpenInstalments}
               onOpenSettleUp={onOpenSettleUp}
-              onOpenLocations={() => props.navigation.navigate('AccountSettings')}
+              onOpenLocations={() => {
+                setSettingToShow(I18n.t('locations.settings_title'));
+                props.navigation.navigate('DisplaySettings');
+              }}
               onOpenTaxRelief={() => props.navigation.navigate('TaxRelief')}
               onOpenReimbursements={() => props.navigation.navigate('Reimbursements')}
               onOpenFriendGroups={onOpenFriendGroups}
+              onOpenDisplaySettings={() => props.navigation.navigate('DisplaySettings')}
+              onOpenMcp={() => props.navigation.navigate('Mcp')}
+              onOpenReceipts={() => props.navigation.navigate('Receipts')}
+              onOpenNotifications={() => props.navigation.navigate('Notifications')}
             />
           );
         }}
@@ -472,6 +500,18 @@ export function SettingsStack({
           stackNavigationRef.current = props.navigation;
           return (
             <AccountScreen
+              onBack={() => props.navigation.goBack()}
+              onOpenCloudSync={() => props.navigation.navigate('CloudSync')}
+            />
+          );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Mcp">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return (
+            <McpScreen
+              onOpenTutorial={onOpenMcpTutorial}
               onBack={() => props.navigation.goBack()}
               onOpenCloudSync={() => props.navigation.navigate('CloudSync')}
             />
@@ -653,6 +693,23 @@ export function SettingsStack({
               onBack={() => props.navigation.goBack()}
               onOpenEditTransaction={onOpenEditTransaction}
               onOpenSettings={() => props.navigation.navigate('ReceiptSettings')}
+            />
+          );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Version">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return <VersionScreen onBack={() => props.navigation.goBack()} />;
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="Tags">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return (
+            <TagsScreen
+              onBack={() => props.navigation.goBack()}
+              onOpenEditTransaction={onOpenEditTransaction}
             />
           );
         }}

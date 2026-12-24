@@ -26,12 +26,15 @@ describe('clampSessionHours', () => {
     expect(clampSessionHours(1)).toBe(1);
     expect(clampSessionHours(4)).toBe(4);
     expect(clampSessionHours(8)).toBe(8);
+    expect(clampSessionHours(12)).toBe(12);
+    expect(clampSessionHours(24)).toBe(24);
   });
 
-  it('clamps to what iOS will actually keep alive', () => {
+  it('clamps to the supported duration range', () => {
     expect(clampSessionHours(0)).toBe(LIVE_EARNINGS_MIN_HOURS);
     expect(clampSessionHours(-3)).toBe(LIVE_EARNINGS_MIN_HOURS);
-    expect(clampSessionHours(24)).toBe(LIVE_EARNINGS_MAX_HOURS);
+    expect(clampSessionHours(25)).toBe(LIVE_EARNINGS_MAX_HOURS);
+    expect(clampSessionHours(48)).toBe(LIVE_EARNINGS_MAX_HOURS);
   });
 
   it('falls back to the minimum for any non-finite input', () => {
@@ -51,10 +54,12 @@ describe('duration parts', () => {
     expect(durationHoursFromParts(3, 30)).toBe(3.5);
   });
 
-  it('allows a one-minute session and clamps the eight-hour edge', () => {
+  it('allows a one-minute session and clamps the 24-hour edge', () => {
     expect(durationHoursFromParts(0, 0)).toBe(LIVE_EARNINGS_MIN_HOURS);
-    expect(durationHoursFromParts(8, 45)).toBe(LIVE_EARNINGS_MAX_HOURS);
+    expect(durationHoursFromParts(12, 30)).toBe(12.5);
+    expect(durationHoursFromParts(24, 45)).toBe(LIVE_EARNINGS_MAX_HOURS);
     expect(sessionMinutesFromHours(LIVE_EARNINGS_MIN_HOURS)).toBe(1);
+    expect(sessionMinutesFromHours(LIVE_EARNINGS_MAX_HOURS)).toBe(24 * 60);
   });
 });
 
@@ -63,7 +68,8 @@ describe('sessionEndFor', () => {
     expect(sessionEndFor(START, 3.5)).toBe(START + 3.5 * MS_PER_HOUR);
   });
 
-  it('never lands more than the iOS ceiling past the start', () => {
+  it('never lands more than the maximum duration past the start', () => {
+    expect(sessionEndFor(START, 16)).toBe(START + 16 * MS_PER_HOUR);
     expect(sessionEndFor(START, 50)).toBe(START + LIVE_EARNINGS_MAX_HOURS * MS_PER_HOUR);
   });
 });
@@ -152,5 +158,6 @@ describe('formatElapsedClock', () => {
 
   it('freezes at the session length once the session is over', () => {
     expect(formatElapsedClock(target, START + 100 * MS_PER_HOUR)).toBe('8:00:00');
+    expect(formatElapsedClock(session(24, 18), START + 100 * MS_PER_HOUR)).toBe('24:00:00');
   });
 });

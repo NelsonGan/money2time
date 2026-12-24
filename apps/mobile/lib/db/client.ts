@@ -10,6 +10,7 @@ import { newAppUserId, nowIso } from '~/utils/id';
 
 import { backfillFirstAppOpen } from './backfillFirstAppOpen';
 import { busyWaitSync } from './busyWaitSync';
+import { finalizingConnection } from './finalizingConnection';
 import { DEFAULT_LEDGER_ID, setActiveLedgerId } from './ledgerScope';
 import { type MigrationRunResult, runMigrations } from './migrations';
 import { settingsTable } from './schema';
@@ -173,6 +174,23 @@ export function getSQLite(): SQLiteDatabase {
   return sqlite;
 }
 
+/**
+ * A backup can yield between batches without mixing in concurrent writes.
+ * Keep the read transaction off the app connection so edits still commit
+ * normally in WAL mode. Closing also rolls back a failed read.
+ */
+export async function withReadSnapshot<T>(read: (db: SQLiteDatabase) => Promise<T>): Promise<T> {
+  const db = openDatabaseSync(DB_NAME, { useNewConnection: true });
+  try {
+    db.execSync('PRAGMA query_only = ON; BEGIN');
+    const result = await read(db);
+    db.execSync('COMMIT');
+    return result;
+  } finally {
+    db.closeSync();
+  }
+}
+
 let drizzleDb: ReturnType<typeof drizzle> | null = null;
 let drizzleConnection: SQLiteDatabase | null = null;
 
@@ -184,7 +202,10 @@ let drizzleConnection: SQLiteDatabase | null = null;
 export function getDb() {
   const connection = getSQLite();
   if (!drizzleDb || drizzleConnection !== connection) {
-    drizzleDb = drizzle(connection, devSqlLogger ? { logger: devSqlLogger } : undefined);
+    drizzleDb = drizzle(
+      finalizingConnection(connection),
+      devSqlLogger ? { logger: devSqlLogger } : undefined,
+    );
     drizzleConnection = connection;
   }
   return drizzleDb;

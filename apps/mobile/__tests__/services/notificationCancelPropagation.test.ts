@@ -1,9 +1,9 @@
 /**
  * The asymmetry between swallowing a schedule failure and swallowing a cancel.
  *
- * `notifications.native` swallows the transient iOS XPC teardown (Sentry
- * MONEY2TIME-R) because every caller is a whole-schedule sync that re-runs on
- * the next foreground. `cancelLiveEarningsStart` is the exception: it is the
+ * Ordinary recurring reminders swallow the transient iOS XPC teardown (Sentry
+ * MONEY2TIME-R) and reschedule on the next foreground. Trial reminders handle
+ * their own retries (trialReminder.test.ts). `cancelLiveEarningsStart` is the
  * guard that stops the live-earnings reminder and push-to-start being armed at
  * once, and on the push path `syncLiveEarningsAutoStart` has already registered
  * the schedule by the time it runs. A cancel that quietly does nothing there

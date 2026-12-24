@@ -102,6 +102,7 @@ describe('POST /notifications', () => {
   const originalCrypto = globalThis.crypto;
   let answers: (() => Response)[];
   let fetchMock: jest.Mock;
+  let logs: jest.SpyInstance;
   let waits: Promise<unknown>[];
   const ctx = { waitUntil: (promise: Promise<unknown>) => waits.push(promise) };
   const sent = () =>
@@ -128,7 +129,7 @@ describe('POST /notifications', () => {
     jest.mocked(consumeQuota).mockClear();
     charged.clear();
     batches.length = 0;
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    logs = jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
   afterEach(() => {
@@ -181,6 +182,30 @@ describe('POST /notifications', () => {
     expect(rest).toHaveLength(0);
   });
 
+  it.each(['{"transactions":[]}', '{"results":[]}', '{"results":[null,{"i":8}]}'])(
+    'keeps data collection off and bills once when Ember answers %s',
+    async (invalid) => {
+      answers.push(completion(invalid), completion(ANSWER));
+      const response = await worker.fetch(
+        request('/notifications'),
+        {
+          ...env,
+          MODEL: 'meta/muse-ember-1.1',
+          BACKUP_MODEL: CLAUDE,
+        },
+        ctx,
+      );
+      expect(response.status).toBe(200);
+      const [ember, haiku] = sent();
+      expect(ember.provider).toEqual({ data_collection: 'deny' });
+      expect(ember.reasoning).toEqual({ effort: 'minimal', exclude: true });
+      expect(haiku.model).toBe(CLAUDE);
+      expect(haiku.provider).toMatchObject({ order: ['anthropic'], data_collection: 'deny' });
+      expect(haiku.reasoning).toEqual({ enabled: false });
+      expect(batches).toHaveLength(1);
+    },
+  );
+
   it('reviews only what a free allowance has left and returns the rest as skipped', async () => {
     jest.mocked(checkQuota).mockResolvedValue(quota(38));
     answers.push(
@@ -223,6 +248,28 @@ describe('POST /notifications', () => {
     });
     expect(sent()[1].provider).toEqual({ data_collection: 'deny' });
     await Promise.all(waits);
+    expect(consumeQuota).not.toHaveBeenCalled();
+  });
+
+  it('never forwards a provider echo of an alert in error responses, analytics or logs', async () => {
+    const privateText = 'PRIVATE_ALERT_ABC';
+    answers.push(
+      () => new Response(privateText, { status: 400 }),
+      () => new Response(privateText),
+    );
+    const response = await worker.fetch(request('/notifications'), env, ctx);
+    expect(response.status).toBe(502);
+    await Promise.all(waits);
+    const analytics = fetchMock.mock.calls.filter(([url]) => String(url).includes('/batch/'));
+    expect(analytics).toHaveLength(1);
+    expect(
+      JSON.stringify([
+        await response.json(),
+        analytics,
+        jest.mocked(console.error).mock.calls,
+        logs.mock.calls,
+      ]),
+    ).not.toContain(privateText);
     expect(consumeQuota).not.toHaveBeenCalled();
   });
 
@@ -306,6 +353,20 @@ describe('POST /notifications', () => {
 
 describe('notification review parsing', () => {
   const parsed = parseNotificationRequest(body).request;
+
+  it('keeps a reordered partial result on its own alert, even with a quoted index', () => {
+    expect(
+      normalizeNotificationResults(
+        {
+          results: [
+            { i: '2', decision: 'unsure' },
+            { i: null, decision: 'ignore' },
+          ],
+        },
+        parsed,
+      ),
+    ).toEqual([{ id: 'n3', decision: 'unsure' }]);
+  });
 
   it('turns malformed answers into unsure and leaves unanswered ones out', () => {
     expect(

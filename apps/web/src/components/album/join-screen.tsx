@@ -100,13 +100,14 @@ const WIDE_FROM = { sm: "sm:max-w-none", lg: "lg:max-w-none" } as const;
  * keeps a phone's column, up to the width given as `wide`, from which it lays
  * out in columns.
  */
-export function Page({ children, action, wide }: { children: ReactNode; action?: ReactNode; wide?: keyof typeof WIDE_FROM }) {
+export function Page({ children, action, wide, homeLabel }: { children: ReactNode; action?: ReactNode; wide?: keyof typeof WIDE_FROM; homeLabel?: string }) {
   const t = useTranslations("album");
   const { go } = useSite();
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 lg:px-10 lg:pt-7">
       <header className="mb-5 flex items-center justify-between gap-3">
-        <button type="button" onClick={() => go({ name: "home" })} aria-label={t("home.title")}>
+        {/* Home is the groups list; on the MCP host (`homeLabel`), the connected assistants. */}
+        <button type="button" onClick={() => go({ name: "home" })} aria-label={homeLabel ?? t("home.title")}>
           <Wordmark />
         </button>
         {action}

@@ -49,9 +49,9 @@ const OUT_DIR = path.resolve(ROOT, process.env.TUTORIAL_OUT_DIR ?? 'assets/tutor
 const RAW_DIR = path.resolve(ROOT, process.env.TUTORIAL_RAW_DIR ?? '.tutorial-raw');
 
 // The output is lossy WebP (scripts/lib/screenshotWebp.mjs). The whole set
-// rides the native binary (it is deliberately kept out of
-// `expo.updates.assetPatternsToBeBundled` so it does not eat the 1000-asset OTA
-// cap), so those bytes are app download size.
+// rides the native binary, so those bytes are app download size, and every
+// frame that changes is downloaded by every installed app with the next
+// over-the-air update (unchanged frames are reused from the binary).
 
 /** Marker red. Bright enough to survive the downscale on a dark screenshot. */
 const RED = 0xff2f3aff;

@@ -128,9 +128,7 @@ export class AiTrace {
           role: 'user',
           content: record.spanName.startsWith('receipt_')
             ? '[receipt image and prompt withheld]'
-            : record.spanName.startsWith('assistant')
-              ? '[question and financial data withheld]'
-              : '[prompt and notification text withheld]',
+            : '[prompt and notification text withheld]',
         },
       ],
       $ai_output_choices: record.error
@@ -138,7 +136,7 @@ export class AiTrace {
         : [
             {
               role: 'assistant',
-              content: record.spanName.startsWith('assistant') ? '[answer withheld]' : '[scan result withheld]',
+              content: '[scan result withheld]',
             },
           ],
       ...(this.sessionId ? { $session_id: this.sessionId, $ai_session_id: this.sessionId } : {}),

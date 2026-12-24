@@ -23,6 +23,11 @@ function dayLabel(dayKey: string, withYear: boolean, locale: string): string {
   return formatter.format(date);
 }
 
+/** "Mar 3" for a `YYYY-MM-DD` day, in the app's language. */
+export function formatAlbumDay(dayKey: string, locale: string = I18n.locale ?? 'en'): string {
+  return dayLabel(dayKey, false, locale);
+}
+
 /** Human-friendly "Mar 3 – Mar 9" range from two transaction date strings. */
 export function formatAlbumDateRange(
   startDate: string | null,

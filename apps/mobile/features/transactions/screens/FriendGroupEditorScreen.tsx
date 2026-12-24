@@ -4,12 +4,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import {
+  FormFieldError,
   FormScrollView,
   Input,
   SETTINGS_HORIZONTAL_PADDING,
   SettingsHeader,
   SettingsPageLayout,
   Text,
+  useFormValidation,
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
@@ -97,7 +99,16 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
   const dirty =
     cleanPresetName(name) !== (original?.name ?? '') ||
     draftMembers.join('\n') !== (original?.members ?? []).join('\n');
-  const canSave = dirty && cleanPresetName(name).length > 0 && draftMembers.length > 0;
+  // Save stays tappable once something changed; a missing name or member is
+  // said on tap rather than by a greyed-out button.
+  const canSave = dirty;
+  const form = useFormValidation();
+  const saveErrors = {
+    name:
+      cleanPresetName(name).length === 0 &&
+      I18n.t('transactions.editor.split.preset_name_required'),
+    members: draftMembers.length === 0 && I18n.t('friend_groups.need_member'),
+  };
 
   usePreventRemove(dirty && !leaving, ({ data }) => {
     Alert.alert(I18n.t('friend_groups.discard_title'), undefined, [
@@ -147,6 +158,7 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
   };
 
   const handleSave = () => {
+    if (!form.validate(saveErrors)) return;
     const saved = parseSplitPresets(settings.splitPresetsJson);
     const isNew = !original || !saved.some((preset) => preset.id === original.id);
     // A free user keeps editing the groups they have; only another one is Pro.
@@ -223,6 +235,7 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
         }
       />
       <FormScrollView
+        form={form}
         className="flex-1"
         keyboardDismissMode="on-drag"
         contentContainerStyle={[
@@ -231,8 +244,11 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
         ]}
       >
         <Input
+          ref={form.field('name')}
           testID="friend-group-name"
           label={I18n.t('friend_groups.name_label')}
+          required
+          error={form.errorFor(saveErrors.name)}
           value={name}
           onChangeText={setName}
           placeholder={I18n.t('transactions.editor.split.preset_name_placeholder')}
@@ -243,8 +259,8 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
           maxLength={40}
         />
 
-        <View>
-          <Text variant="label" tone="muted" className="mb-2.5 px-1">
+        <View ref={form.field('members')} className="gap-2.5">
+          <Text variant="label" tone="muted" className="px-1">
             {I18n.t('friend_groups.members_label')}
           </Text>
           <SplitWithCard
@@ -256,6 +272,7 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
             onRenameDraftChange={setRenameDraft}
             onAddDraftChange={setAddDraft}
           />
+          <FormFieldError message={form.errorFor(saveErrors.members)} />
         </View>
 
         {original ? (

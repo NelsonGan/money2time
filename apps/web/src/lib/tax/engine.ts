@@ -1,6 +1,7 @@
 /**
- * The app's Tax Relief rules, imported as they are: the one place the Web
- * Dashboard reaches into apps/mobile for code. The app is the source of
+ * The app's Tax Relief rules, imported as they are: where the Web Dashboard
+ * reaches into apps/mobile for code (with src/lib/backup/receipts.ts, which
+ * reads receipt lists with apps/mobile/utils/receiptList.ts). The app is the source of
  * truth for every line, cap, rate, form and deadline, so the dashboard's
  * estimate is the phone's, figure for figure; never copy the rules here.
  *

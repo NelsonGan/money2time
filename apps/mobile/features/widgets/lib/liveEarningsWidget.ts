@@ -54,12 +54,13 @@ export interface LiveEarningsWidgetPayload extends LiveEarningsAccent {
 }
 
 /**
- * Minute by minute for the first hour, then every five.
+ * Minute by minute for the first hour, then every five minutes (or coarser for
+ * sessions longer than ~10 hours so a full 24-hour shift still fits inside one
+ * timeline without freezing mid-shift).
  *
- * The fine window covers the stretch someone actually watches; past it a
- * five-minute step keeps a whole 8-hour session inside one timeline. Spending
- * the entry budget evenly instead would either run out mid-shift or move in
- * visible jumps from the start.
+ * The fine window covers the stretch someone actually watches; past it the
+ * coarse step keeps the whole session inside one timeline. Spending the entry
+ * budget evenly instead would move in visible jumps from the start.
  */
 export const LIVE_EARNINGS_FINE_STEP_MINUTES = 1;
 export const LIVE_EARNINGS_FINE_WINDOW_MINUTES = 60;
@@ -91,6 +92,15 @@ export function buildLiveEarningsTicks(
 
   if (from >= session.endsAt) return [tickAt(session.endsAt)];
 
+  const totalRemainingMinutes = (session.endsAt - from) / MS_PER_MINUTE;
+  const fineTicks = Math.floor(LIVE_EARNINGS_FINE_WINDOW_MINUTES / LIVE_EARNINGS_FINE_STEP_MINUTES);
+  const remainingSlots = Math.max(1, LIVE_EARNINGS_MAX_TICKS - 1 - fineTicks);
+  const remainingAfterFine = Math.max(0, totalRemainingMinutes - LIVE_EARNINGS_FINE_WINDOW_MINUTES);
+  const coarseStepMinutes = Math.max(
+    LIVE_EARNINGS_COARSE_STEP_MINUTES,
+    Math.ceil(remainingAfterFine / remainingSlots),
+  );
+
   const ticks: LiveEarningsTick[] = [];
   let at = from;
   // One slot is held back for the closing tick at the session end.
@@ -100,7 +110,7 @@ export function buildLiveEarningsTicks(
     const step =
       elapsed < LIVE_EARNINGS_FINE_WINDOW_MINUTES
         ? LIVE_EARNINGS_FINE_STEP_MINUTES
-        : LIVE_EARNINGS_COARSE_STEP_MINUTES;
+        : coarseStepMinutes;
     at += step * MS_PER_MINUTE;
   }
   ticks.push(tickAt(session.endsAt));

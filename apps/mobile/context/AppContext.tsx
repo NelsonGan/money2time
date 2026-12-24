@@ -20,7 +20,6 @@ import {
 
 import {
   DEFAULT_CURRENCY,
-  DEFAULT_TRANSACTION_FILTERS,
   ONBOARDING_DEFAULT_GROUPS,
   ONBOARDING_MINIMAL_ACCOUNTS,
   ONBOARDING_MINIMAL_EXPENSE_CATEGORIES,
@@ -79,11 +78,16 @@ import {
   undonePaymentRows,
   undonePaymentsRows,
 } from '~/features/albums/lib/groupRows';
-import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib/groupRules';
-import { albumEntryValue } from '~/features/albums/lib/memberShare';
+import { billHasPayments, billPeople } from '~/features/albums/lib/groupRules';
+import {
+  albumBreakdownRow,
+  countsInAlbumBreakdown,
+  groupBillShareEntry,
+} from '~/features/albums/lib/memberShare';
 import {
   listGroupCategories,
   listGroupExpenses,
+  listGroupMembers,
   myGroupsCurrencies,
   notifyAlbumGroups,
   syncAlbumCover,
@@ -93,6 +97,7 @@ import {
   type GroupEnv,
   projectGroup,
   type ProjectHints,
+  setPaymentAccountAmount,
 } from '~/features/albums/services/albumGroupSync';
 import {
   followProfileName,
@@ -100,8 +105,6 @@ import {
   isExpectedGroupWriteError,
   writeGroup,
 } from '~/features/albums/services/albumGroupWrites';
-import { forgetAssistantChat } from '~/features/assistant/lib/savedChat';
-import { deleteAllThreads, deleteLedgerThreads } from '~/features/assistant/lib/threads';
 import { parsePaymentAlertPrefs, serializePaymentAlertPrefs } from '~/features/autoLog/lib/prefs';
 import { persistAutoLogTransaction } from '~/features/autoLog/persistTransaction';
 import { budgetRateToFreeze, storedBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
@@ -131,19 +134,42 @@ import {
   type InstalmentProgress,
   isInstalmentPlan,
 } from '~/features/instalments/lib/instalmentPlan';
+import { useMarketPrices } from '~/features/investments/hooks/useMarketPrices';
+import { followsMarket, isJoinedPrice, pricesToKeep } from '~/features/investments/lib/autoPrice';
+import type { InterestTerms } from '~/features/investments/lib/interest';
+import { withInterest } from '~/features/investments/lib/interestLines';
+import {
+  groupEntriesByHolding,
+  holdingPosition,
+  investmentTotals,
+} from '~/features/investments/lib/investmentMath';
+import { paidOutName } from '~/features/investments/lib/payouts';
+import { priceInCurrency } from '~/features/investments/lib/priceCurrency';
+import {
+  isSameInvestment,
+  soloAccountIds,
+  soloHoldingOf,
+  withAccountNames,
+} from '~/features/investments/lib/soloInvestments';
+import {
+  convertAsTraded,
+  convertToday,
+  type InvestmentPayoutDraft,
+  type InvestmentTradeDraft,
+  payoutReceived,
+  planTradeMoney,
+  tradeInHoldingCurrency,
+} from '~/features/investments/lib/tradeMoney';
 import { computeItemStats } from '~/features/items/utils';
 import { type StarterAccountSeed } from '~/features/onboarding/lib/starterAccounts';
 import { requestAutomationTag } from '~/features/places/lib/automationTag';
 import { asksForLocationsOffer, requestLocationsOffer } from '~/features/places/lib/locationsOffer';
-import {
-  buildRefundNote,
-  countsTowardSpending,
-  NO_REIMBURSEMENT,
-} from '~/features/reimbursements/lib/reimbursementMath';
+import { buildRefundNote, NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import {
   cancelLedgerBillDueReminders,
   forgetScheduledBillDueReminders,
 } from '~/features/settings/billDueReminders';
+import { wageForMonth } from '~/features/settings/lib/wageMonths';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -154,12 +180,16 @@ import {
 } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { syncTaxReminders } from '~/features/taxRelief/services/taxReminders';
 import type { TaxClaim, TaxProfile } from '~/features/taxRelief/types';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
+import {
+  countAccountsTowardFreeLimit,
+  countInvestmentAccounts,
+} from '~/features/transactions/lib/accountEntryGate';
 import { accountAmountAfterMove } from '~/features/transactions/lib/bulkEdit';
 import {
   pickDefaultAccountId,
   pickPaybackAccountId,
 } from '~/features/transactions/lib/entryDefaults';
+import { linkedTransactions } from '~/features/transactions/lib/linkedTransactions';
 import {
   type AccountCurrencyLookup,
   buildPaybackRows,
@@ -201,7 +231,6 @@ import {
   canChargeTransferFee,
   EMPTY_TRANSFER_FEE_INDEX,
   indexTransferFees,
-  isTransferFee,
   planTransferFeeWrite,
   sameTransferFeeIndex,
   transferFeeAccountAmount,
@@ -214,6 +243,7 @@ import {
 } from '~/features/transactions/lib/transferFee';
 import { normalizeLiveEarningsSchedule } from '~/features/widgets/lib/liveEarningsSchedule';
 import { useStableData } from '~/hooks/useStableData';
+import { useToday } from '~/hooks/useToday';
 import { getDb, getSQLite, initializeDatabase } from '~/lib/db/client';
 import {
   copyLedgerRows,
@@ -253,6 +283,13 @@ import {
 } from '~/lib/repositories/budgetTemplatesRepository';
 import { categoriesRepository } from '~/lib/repositories/categoriesRepository';
 import { exchangeRatesRepository } from '~/lib/repositories/exchangeRatesRepository';
+import { runDueContributions } from '~/lib/repositories/investmentContributions';
+import {
+  type InvestmentHoldingInput,
+  type InvestmentPriceInput,
+  investmentsRepository,
+  type InvestmentTradeInput,
+} from '~/lib/repositories/investmentsRepository';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
 import { type LedgerInput, ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { transactionLocationFields } from '~/lib/repositories/mappers';
@@ -282,6 +319,7 @@ import {
   EntryLedgerGoneError,
   locationChanges,
   locationInputOf,
+  movesOtherAccounts,
   summarizeSplits,
   type TransactionLocationInput,
   transactionsRepository,
@@ -297,6 +335,7 @@ import {
   trackEvent,
 } from '~/services/analytics';
 import { startAppIconSync, supportsAppIconSwitching } from '~/services/appIcon';
+import { reportAppLoadFailure } from '~/services/appLoadFailure';
 import {
   registerBackgroundTask,
   runAutoBackupIfDue,
@@ -344,11 +383,15 @@ import {
   type Category,
   DEFAULT_QUICK_ENTRY_PREFS,
   type ExchangeRate,
+  type InvestmentContribution,
+  type InvestmentEntry,
+  type InvestmentHolding,
   isLocatedAlbum,
   type Item,
   type ItemWithStats,
   type Ledger,
   type LocatedAlbum,
+  type MarketPrice,
   type MonthCycleInput,
   type MonthlyWageSettings,
   NO_TRANSACTION_LOCATION,
@@ -362,7 +405,6 @@ import {
   type ReceiptSplit,
   type RecurringTransactionRule,
   type SplitPreset,
-  type TransactionFilters,
   type TransactionSplit,
   type TransactionWithRelations,
   type UserSettings,
@@ -370,6 +412,7 @@ import {
   type WeekStartsOn,
 } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { nextAmountMask } from '~/utils/amountMask';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import {
   buildRateTable,
@@ -403,19 +446,21 @@ import { newId, nowIso } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
+import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
-import { countsAsExpenseRow } from '~/utils/spending';
-import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
+import { storedDateNow } from '~/utils/transactionDate';
 import {
+  createTransactionDisplayValue,
   reconcileTransactionRow,
   reconcileTransactionRows,
   reuseUnchangedTransactions,
-  transactionSearchText,
+  transactionsForIds,
+  updateTransactionsByDateDesc,
 } from '~/utils/transactions';
 import {
   editDropsDayOrder,
   insertTransactionsByDateDesc,
-  sortTransactions,
+  transactionsAfterTimeZoneChange,
 } from '~/utils/transactionSorting';
 
 /** A row of the split editor, as `saveAlbumBill` takes it: a person and their share of the whole bill. */
@@ -543,10 +588,7 @@ export interface CreateBudgetTemplateInput {
  */
 export interface TransactionsContextValue {
   transactions: TransactionWithRelations[];
-  filteredTransactions: TransactionWithRelations[];
   accountBalances: AccountBalance[];
-  transactionFilters: TransactionFilters;
-  activeAccountFilter: string | null;
 }
 
 export interface InstalmentPlanUpdate {
@@ -558,7 +600,7 @@ export interface InstalmentPlanUpdate {
   categoryId?: string;
 }
 
-interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccountFilter'> {
+interface AppContextValue extends Omit<AppState, 'transactions'> {
   monthlyWages: MonthlyWageSettings[];
 
   // Multi-currency / FX
@@ -571,6 +613,14 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   refreshExchangeRates: () => Promise<RateRefreshResult>;
   /** Set/override a manual rate (1 reporting = `rate` quoteCurrency). */
   setManualExchangeRate: (quoteCurrency: string, rate: number) => void;
+  /**
+   * Replace a manual rate with the feed's. False when it could not be fetched:
+   * the manual rate stays then, as it does once `stillWanted` says no.
+   */
+  restoreAutomaticExchangeRate: (
+    quoteCurrency: string,
+    stillWanted: () => boolean,
+  ) => Promise<boolean>;
   changeMainCurrency: (change: CurrencyChange) => void;
 
   /** Currency codes the user has added on the Multi currency page. */
@@ -581,9 +631,6 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   removeFxCurrency: (code: string) => void;
   /** Persist a new display order for the tracked sub-currencies. */
   reorderFxCurrencies: (codes: string[]) => void;
-  setActiveAccountFilter: (accountId: string | null) => void;
-  setTransactionFilters: (filters: Partial<TransactionFilters>) => void;
-  resetTransactionFilters: () => void;
   refreshAll: () => void;
   refreshSettings: () => void;
 
@@ -760,7 +807,13 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     groupId: string,
     debt: GroupDebt,
     accountId: string | null,
-    opts?: { record?: boolean; replacing?: readonly string[]; date?: string },
+    opts?: {
+      record?: boolean;
+      replacing?: readonly string[];
+      date?: string;
+      /** What the user's part came to in `accountId`'s currency, as they set it. */
+      accountAmount?: number | null;
+    },
   ) => Promise<void>;
   /**
    * Deletes a payment between members (its row in the Transactions tab,
@@ -780,19 +833,38 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     rows: AlbumBillRowInput[],
     existingId?: string,
   ) => Promise<{ id: string; mine: boolean } | null>;
-  /** A group's bill that is no longer split: it leaves the group, for everyone, and stays the user's own entry. */
-  detachAlbumBill: (transactionId: string) => Promise<boolean>;
   /** A group's bill's own fields, saved on the user's entry alone (nothing goes to the group). */
   saveAlbumBillOwnFields: (
     transactionId: string,
     fields: Pick<
       CreateTransactionInput,
-      'details' | 'receiptUri' | 'sentiment' | 'reimbursable' | 'accountId'
+      | 'details'
+      | 'tags'
+      | 'receiptUri'
+      | 'extraReceiptUris'
+      | 'sentiment'
+      | 'reimbursable'
+      | 'accountId'
     > &
       Partial<TransactionLocationInput>,
   ) => void;
   /** Puts shared albums' entries on an account, on this phone only. Returns how many took it. */
   setGroupEntriesAccount: (transactionIds: readonly string[], accountId: string) => number;
+  /**
+   * Puts the user's side of a shared album's payment (its settlements) on one
+   * of their accounts, on this phone only: the group's payment is unchanged.
+   */
+  setGroupPaymentAccount: (
+    groupId: string,
+    settlementIds: readonly string[],
+    accountId: string,
+    details: {
+      direction: 'paid' | 'received';
+      crossCurrency: boolean;
+      /** What it came to in the account's currency, as the user set it (null: as priced). */
+      accountAmount?: number | null;
+    },
+  ) => void;
   /**
    * A bulk edit's day or title on shared albums' bills, for everyone (one
    * change per album). Returns the ids that are such bills: the caller edits
@@ -825,6 +897,70 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
   getAlbumStats: (albumId: string) => AlbumStats;
 
+  /** What the open ledger's investment accounts own, and each holding's dated history. */
+  investmentHoldings: InvestmentHolding[];
+  investmentEntries: InvestmentEntry[];
+  /**
+   * Add a holding with what is owned of it, to an account or (`accountId` null)
+   * as an account of its own. `priceNow` is what a unit is worth today, null
+   * when that is what it cost.
+   */
+  addInvestment: (
+    holding: Omit<InvestmentHoldingInput, 'accountId'>,
+    into: { accountId: string } | { accountId: null; accountGroup: string | null },
+    trade: InvestmentTradeDraft,
+    priceNow: number | null,
+    /** The yearly rate it earns from that day on, in percent. */
+    rate?: number | null,
+  ) => string;
+  updateInvestment: (
+    id: string,
+    updates: Partial<Omit<InvestmentHoldingInput, 'accountId'>>,
+  ) => void;
+  deleteInvestment: (id: string) => void;
+  /** Record a buy or a sale, or rewrite one (`entryId`), with the transfer that moves its money. */
+  saveInvestmentTrade: (holdingId: string, trade: InvestmentTradeDraft, entryId?: string) => void;
+  /** Record a dividend, interest or rent, or correct one (`entryId`), with the income it is. */
+  saveInvestmentPayout: (
+    holdingId: string,
+    payout: InvestmentPayoutDraft,
+    entryId?: string,
+  ) => void;
+  /** Sets what is put into a holding by itself, or stops it (null). Those already due are added. */
+  saveInvestmentContribution: (
+    holdingId: string,
+    contribution: InvestmentContribution | null,
+  ) => void;
+  /** Sets how a holding earns interest by itself, with its first `rate` when it has none. */
+  saveInvestmentInterest: (
+    holdingId: string,
+    interest: InterestTerms,
+    rate: { date: string; rate: number } | null,
+  ) => void;
+  /** Record the yearly rate it earns from a day on, or correct one (`entryId`). */
+  saveInvestmentRate: (
+    holdingId: string,
+    rate: { date: string; rate: number },
+    entryId?: string,
+  ) => void;
+  /** Record every `from` units becoming `to`, or correct it (`entryId`). */
+  saveInvestmentSplit: (
+    holdingId: string,
+    split: { date: string; from: number; to: number },
+    entryId?: string,
+  ) => void;
+  /** Take units, with what they cost, to another account or (`accountId` null) one of their own. */
+  moveInvestment: (holdingId: string, move: { quantity: number; accountId: string | null }) => void;
+  /** Removes a line of a holding's history with the transfer or income made with it; a move, both its lines. */
+  deleteInvestmentEntry: (id: string) => void;
+  setInvestmentPrices: (prices: readonly InvestmentPriceInput[]) => void;
+  /** What followed assets were worth each day; already part of `investmentEntries`. */
+  marketPrices: MarketPrice[];
+  /** Fetches automatic prices now. */
+  refreshMarketPrices: () => Promise<void>;
+  /** Correct a recorded price, or move it to another day. */
+  correctInvestmentPrice: (entryId: string, price: number, date: string) => void;
+
   /** Tax Relief: the open ledger's tax profiles and their claims. */
   taxProfiles: TaxProfile[];
   taxClaims: TaxClaim[];
@@ -846,8 +982,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     },
   ) => void;
   deleteTaxProfile: (id: string) => void;
-  /** Claims whole entries for one line; an entry on another line of the profile moves. */
-  claimTaxTransactions: (profileId: string, reliefKey: string, transactionIds: string[]) => void;
+  /** Tags an entry to a claim, or (null) takes its tag off; the entry leaves any other claim. */
+  tagTaxClaim: (claimId: string, transactionId: string | null) => void;
   addManualTaxClaim: (profileId: string, input: ManualTaxClaimInput) => string;
   updateTaxClaim: (
     id: string,
@@ -857,8 +993,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
       label?: string | null;
       date?: string | null;
       note?: string | null;
-      /** A typed-in amount's receipt photo. */
-      receiptUri?: string | null;
+      /** The claim's own receipts, in order (replaces the list). */
+      receiptUris?: string[];
     },
   ) => void;
   removeTaxClaims: (ids: string[]) => void;
@@ -1037,8 +1173,13 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
         | 'reimbursementsCountAsExpense'
         | 'showTransactionAccount'
         | 'showTransactionTime'
+        | 'showTransactionPerson'
+        | 'showInvestmentsInAccounts'
+        | 'includeInvestmentsInTotals'
+        | 'totalsCurrency'
         | 'showAccountPickerBalances'
         | 'highlightRecurringTransactions'
+        | 'recurringCalendarDesign'
         | 'navTabsJson'
         | 'splitPresetsJson'
       >
@@ -1048,10 +1189,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   updateWageConfigForMonth: (month: string, config: WageConfig) => void;
   deleteWageConfigForMonth: (month: string) => void;
   toggleDisplayMode: () => void;
-  /** Flip the assets-page eye (settings.hideAccountBalances), from the stored value. */
-  toggleHideAccountBalances: () => void;
-  /** Flip the Net Assets card's own eye (settings.hideNetAssets), from the stored value. */
-  toggleHideNetAssets: () => void;
+  /** Move the assets pages' eye one step: hide the totals, hide every amount, show all. */
+  cycleAmountMask: () => void;
   canUseTimeDisplayMode: boolean;
 
   getAccountById: (id: string) => Account | undefined;
@@ -1090,7 +1229,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /**
    * Finish onboarding. `starterAccounts`, the accounts step's picks, are
    * created when there are any; otherwise `seedDefaultAccounts` adds the
-   * starter set.
+   * starter set. `starterInvestments`, the investments step's picks, come on
+   * top of either.
    */
   completeOnboarding: (options?: CompleteOnboardingOptions) => {
     createdAccounts: number;
@@ -1180,12 +1320,16 @@ function computeAlbumStats(
     transactions,
     valueForDisplay,
     reimbursementsCountAsExpense,
+    rateTable,
+    base,
   }: {
     albums: Album[];
     shares: ReturnType<typeof listAlbumShares>;
     transactions: TransactionWithRelations[];
     valueForDisplay: (amount: number, dateIso: string) => number;
     reimbursementsCountAsExpense: boolean;
+    rateTable: RateTable;
+    base: string;
   },
   transactionIdsByAlbum: ReadonlyMap<string, readonly string[]>,
 ): Map<string, AlbumStats> {
@@ -1193,14 +1337,39 @@ function computeAlbumStats(
   if (albums.length === 0) return map;
   const transactionById = new Map(transactions.map((tx) => [tx.id, tx]));
 
-  const sharedIds = new Set(shares.map((share) => share.ledgerId));
+  const shareById = new Map(shares.map((share) => [share.ledgerId, share]));
   albums.forEach((album) => {
-    const member = sharedIds.has(album.id) ? ({ kind: 'self' } as const) : null;
+    // Count the same saved shares and part payments as personal album Insights.
+    const share = shareById.get(album.id);
+    const selfId = share
+      ? (selfMember(listGroupMembers(share.ledgerId), share.userId)?.id ?? null)
+      : null;
+    const bills =
+      share && selfId
+        ? new Map(
+            listGroupExpenses(share.ledgerId)
+              .filter((bill) => !bill.deletedAt)
+              .map((bill) => [bill.id, groupBillShareEntry(bill, selfId, () => '')]),
+          )
+        : null;
+    const table = share
+      ? rateTableWithAlbumRates(rateTable, { base, rates: albumRatesInto(album.fxRates, base) })
+      : rateTable;
     let totalSpent = 0;
     let transactionCount = 0;
     let startDate: string | null = null;
     let endDate: string | null = null;
-    for (const id of transactionIdsByAlbum.get(album.id) ?? []) {
+    const ids = transactionIdsByAlbum.get(album.id) ?? [];
+    // A payment may sync before its album link. Until both arrive, the
+    // card and the album page must use the same set of entries.
+    const albumEntries = new Map<string, TransactionWithRelations>();
+    if (bills) {
+      for (const id of ids) {
+        const entry = transactionById.get(id);
+        if (entry) albumEntries.set(id, entry);
+      }
+    }
+    for (const id of ids) {
       // A deleted transaction is gone from the loaded list, which is exactly
       // the join on live rows the stats used to be read with.
       const row = transactionById.get(id);
@@ -1209,9 +1378,17 @@ function computeAlbumStats(
       // Only the spend is filtered. The transaction count and the trip's
       // first/last dates describe the album itself, so a reimbursable
       // expense must not shorten the trip or make the card under-count.
-      if (countsAsExpenseRow(row) && countsTowardSpending(row, reimbursementsCountAsExpense)) {
-        const value = valueForDisplay(row.reportingAmount ?? row.amount, row.date);
-        totalSpent += albumEntryValue(row, value, member) ?? 0;
+      if (
+        countsInAlbumBreakdown(
+          row,
+          bills ? { isBill: bills.has(row.id) } : null,
+          reimbursementsCountAsExpense,
+        )
+      ) {
+        const own = share
+          ? albumBreakdownRow(row, bills?.get(row.id), { kind: 'self' }, base, table, albumEntries)
+          : row;
+        if (own) totalSpent += valueForDisplay(own.reportingAmount ?? own.amount, own.date);
       }
       if (startDate === null || row.date < startDate) startDate = row.date;
       if (endDate === null || row.date > endDate) endDate = row.date;
@@ -1286,6 +1463,7 @@ function optimisticPaybackTransfer(input: {
     note: input.note,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     sentiment: 'neutral',
     ...NO_REIMBURSEMENT,
     countsAsExpense: false,
@@ -1606,24 +1784,29 @@ function seedMinimalCategoriesIfMissing() {
 interface CompleteOnboardingOptions {
   seedDefaultAccounts?: boolean;
   starterAccounts?: StarterAccountSeed[];
+  starterInvestments?: StarterAccountSeed[];
 }
 
 /**
  * Create the accounts picked in onboarding, in the default set's groups. Like
  * the default set it skips a name that exists and stays inside the free plan.
+ * Investment accounts have a limit and names of their own: Revolut can be both
+ * a wallet and a broker.
  */
 function createStarterAccounts(seeds: StarterAccountSeed[], currency: string) {
-  const groupOrder: string[] = [...ONBOARDING_DEFAULT_GROUPS];
+  const groupOrder: string[] = [...ONBOARDING_DEFAULT_GROUPS, 'Investments'];
+  const seedKey = ({ name, type }: Pick<Account, 'name' | 'type'>) =>
+    `${type === 'investment'}:${accountNameSeedKey(name)}`;
   const existingAccounts = accountsRepository.list();
-  const existing = new Set(existingAccounts.map((account) => accountNameSeedKey(account.name)));
-  let remainingSlots = Math.max(
-    PRO_LIMITS.FREE_MAX_ACCOUNTS - countAccountsTowardFreeLimit(existingAccounts),
-    0,
-  );
+  const existing = new Set(existingAccounts.map(seedKey));
+  let accountSlots = PRO_LIMITS.FREE_MAX_ACCOUNTS - countAccountsTowardFreeLimit(existingAccounts);
+  let investmentSlots =
+    PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS - countInvestmentAccounts(existingAccounts);
   let createdAccounts = 0;
   seeds.forEach((seed) => {
-    if (remainingSlots <= 0) return;
-    const key = accountNameSeedKey(seed.name);
+    const investing = seed.type === 'investment';
+    if ((investing ? investmentSlots : accountSlots) <= 0) return;
+    const key = seedKey(seed);
     if (existing.has(key)) return;
     // A group only when an account goes in it (create() reuses an existing
     // one), at the default set's position.
@@ -1641,7 +1824,8 @@ function createStarterAccounts(seeds: StarterAccountSeed[], currency: string) {
     });
     existing.add(key);
     createdAccounts += 1;
-    remainingSlots -= 1;
+    if (investing) investmentSlots -= 1;
+    else accountSlots -= 1;
   });
   return createdAccounts;
 }
@@ -1703,6 +1887,7 @@ function createLedgerRows(
           ? accountsRepository.getBalances().map((row) => [row.accountId, row.balance])
           : [],
       ),
+      soloInvestments: soloAccountIds(investmentsRepository.listHoldings()),
     };
   });
   // The month cycle is the ledger's own from the start (migration 076).
@@ -1722,6 +1907,7 @@ function createLedgerRows(
       parts: choice.parts,
       currency: { from: source.currency, to: input.currencyCode },
       loanBalances: source.loanBalances,
+      soloInvestments: source.soloInvestments,
       nowIso: now,
       today: dayKeyFromDateLocal(new Date()),
     }),
@@ -1834,19 +2020,13 @@ function autoCreateCurrentBudgets(
   return created;
 }
 
-/** The wage row that applies right now: the current month's entry, else the
- *  first listed one. Shared by refreshAll and refreshWages so the two paths
+/** The wage row that applies right now. Shared by refreshAll and refreshWages so the two paths
  *  can't drift. */
 function selectEffectiveCurrentWage(
   allWages: MonthlyWageSettings[],
   monthCycle: MonthCycleInput = 1,
 ): MonthlyWageSettings | null {
-  const currentMonthKey = financialMonthKeyForDate(new Date(), monthCycle);
-  return (
-    allWages.find((item) => normalizeMonthKey(item.month) === currentMonthKey) ??
-    allWages[0] ??
-    null
-  );
+  return wageForMonth(allWages, financialMonthKeyForDate(new Date(), monthCycle));
 }
 
 function buildNormalizedRateHistory(history: MonthlyWageSettings[]) {
@@ -1869,16 +2049,6 @@ function buildNormalizedRateHistory(history: MonthlyWageSettings[]) {
     .map((entry) => ({ month: entry.month, rate: entry.rate }));
 }
 
-function buildEffectiveFilters(
-  filters: TransactionFilters,
-  activeAccountFilter: string | null,
-): TransactionFilters {
-  return {
-    ...filters,
-    accountId: activeAccountFilter ?? filters.accountId,
-  };
-}
-
 /** An expense or income: a logged entry, as opposed to money moving between accounts. */
 function isLoggedEntryType(type: TransactionWithRelations['type']): boolean {
   return type === 'expense' || type === 'income';
@@ -1896,9 +2066,6 @@ function trackSplitBillCreated(splits: readonly { isSelf: boolean; isPayer?: boo
 
 /** Erases the user's own data. Shared ledgers stay (see `deletePersonalLedgerRows`). */
 function purgeAllData() {
-  // The assistant's chats talk about the data being erased.
-  forgetAssistantChat();
-  deleteAllThreads();
   // Budgets go too: a surviving default template would recreate a ghost
   // budget (pointing at deleted categories) on the very next load.
   deletePersonalLedgerRows();
@@ -1914,9 +2081,6 @@ function purgeAllData() {
 
 /** Replaces the open ledger's data only; the other ledgers keep theirs. */
 function purgeDataForImport() {
-  // The assistant's chats about this ledger talk about the data being replaced.
-  forgetAssistantChat();
-  deleteLedgerThreads(getActiveLedgerId());
   const db = getDb();
   const sqlite = getSQLite();
   const ledgerId = getActiveLedgerId();
@@ -1934,6 +2098,7 @@ function purgeDataForImport() {
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
   db.delete(categoriesTable).where(inActiveLedger(categoriesTable)).run();
   db.delete(accountsTable).where(inActiveLedger(accountsTable)).run();
+  investmentsRepository.purgeOpenLedger();
   db.delete(recurringRulesTable).where(inActiveLedger(recurringRulesTable)).run();
   db.delete(accountGroupsTable).where(inActiveLedger(accountGroupsTable)).run();
   db.delete(budgetTemplatesTable).where(inActiveLedger(budgetTemplatesTable)).run();
@@ -1947,10 +2112,9 @@ function purgeDataForImport() {
 
 /** Clears the open ledger's transactions only. */
 function purgeTransactionsOnly() {
-  forgetAssistantChat();
-  deleteLedgerThreads(getActiveLedgerId());
   const db = getDb();
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
+  investmentsRepository.forgetTradeMoney();
   // Capture links cannot survive deletion of the entire ledger.
   db.delete(autoLogCapturesTable).where(inActiveLedger(autoLogCapturesTable)).run();
 }
@@ -1992,166 +2156,6 @@ function indexTransactionsByAccount(
   });
 
   return byAccountId;
-}
-
-function applyTransactionFilters(
-  transactions: TransactionWithRelations[],
-  filters: TransactionFilters,
-  noteSearchTextById?: Map<string, string>,
-): TransactionWithRelations[] {
-  const searchTerm = filters.search.trim().toLowerCase();
-  const dateRange = filters.dateRange;
-  // Stored dates compare as text only against bounds in the same form.
-  const storedRange = dateRange ? storedDayRange(dateRange) : null;
-  const dateRangeStart = storedRange?.start;
-  const dateRangeEnd = storedRange?.end;
-  const minAmount = filters.minAmount;
-  const maxAmount = filters.maxAmount;
-  const excludedAccountIdSet = new Set(filters.excludedAccountIds);
-  const excludedIncomeCategoryIdSet = new Set(filters.excludedIncomeCategoryIds);
-  const excludedExpenseCategoryIdSet = new Set(filters.excludedExpenseCategoryIds);
-  const hasDateRange = filters.dateRange !== null;
-  const hasAccountFilter = filters.accountId !== null;
-  const hasExcludedAccountFilter = excludedAccountIdSet.size > 0;
-  const hasIncomeCategoryFilter = filters.incomeCategoryId !== null;
-  const hasExpenseCategoryFilter = filters.expenseCategoryId !== null;
-  const hasExcludedIncomeCategoryFilter = excludedIncomeCategoryIdSet.size > 0;
-  const hasExcludedExpenseCategoryFilter = excludedExpenseCategoryIdSet.size > 0;
-  const hasCategoryFilter = filters.categoryId !== null;
-  const hasMinAmount = filters.minAmount !== null;
-  const hasMaxAmount = filters.maxAmount !== null;
-  const hasTypeFilter = filters.type !== 'all';
-  const requiresLegacyTransferTypeCheck =
-    filters.type === 'transfer' || filters.type === 'balance_adjustment';
-  const hasSearchFilter = searchTerm.length > 0;
-  const hasAnyFilter =
-    hasDateRange ||
-    hasAccountFilter ||
-    hasExcludedAccountFilter ||
-    hasIncomeCategoryFilter ||
-    hasExpenseCategoryFilter ||
-    hasExcludedIncomeCategoryFilter ||
-    hasExcludedExpenseCategoryFilter ||
-    hasCategoryFilter ||
-    hasMinAmount ||
-    hasMaxAmount ||
-    hasTypeFilter ||
-    hasSearchFilter;
-
-  if (!hasAnyFilter) {
-    return filters.sortBy === 'date_desc'
-      ? transactions
-      : sortTransactions(transactions, filters.sortBy);
-  }
-
-  const filtered: TransactionWithRelations[] = [];
-
-  const matchesExcludedCategory = (
-    transaction: TransactionWithRelations,
-    excludedCategoryIdSet: ReadonlySet<string>,
-  ) => {
-    if (!transaction.categoryId) return false;
-    return (
-      excludedCategoryIdSet.has(transaction.categoryId) ||
-      (!!transaction.categoryParentId && excludedCategoryIdSet.has(transaction.categoryParentId))
-    );
-  };
-
-  // Selecting a parent category includes its child sub-categories: a transaction
-  // matches when filed directly under the selected category or under one of its
-  // children (i.e. its category's parent is the selected category).
-  const matchesIncludedCategory = (transaction: TransactionWithRelations, categoryId: string) =>
-    transaction.categoryId === categoryId || transaction.categoryParentId === categoryId;
-
-  for (let index = 0; index < transactions.length; index += 1) {
-    const transaction = transactions[index];
-    const isLegacyBalanceAdjustmentTransfer =
-      hasTypeFilter && requiresLegacyTransferTypeCheck
-        ? transaction.type === 'transfer' &&
-          !!transaction.accountId &&
-          !transaction.fromAccountId &&
-          !transaction.toAccountId
-        : false;
-    const matchesType = !hasTypeFilter
-      ? true
-      : filters.type === 'balance_adjustment'
-        ? transaction.type === 'balance_adjustment' || isLegacyBalanceAdjustmentTransfer
-        : filters.type === 'transfer'
-          ? transaction.type === 'transfer' && !isLegacyBalanceAdjustmentTransfer
-          : transaction.type === filters.type;
-    if (!matchesType) continue;
-
-    if (hasDateRange) {
-      if (
-        (dateRangeStart && transaction.date < dateRangeStart) ||
-        (dateRangeEnd && transaction.date > dateRangeEnd)
-      ) {
-        continue;
-      }
-    }
-
-    if (hasAccountFilter) {
-      const matchesAccount =
-        transaction.accountId === filters.accountId ||
-        transaction.fromAccountId === filters.accountId ||
-        transaction.toAccountId === filters.accountId;
-      if (!matchesAccount) continue;
-    }
-
-    if (hasExcludedAccountFilter) {
-      if (
-        (transaction.accountId && excludedAccountIdSet.has(transaction.accountId)) ||
-        (transaction.fromAccountId && excludedAccountIdSet.has(transaction.fromAccountId)) ||
-        (transaction.toAccountId && excludedAccountIdSet.has(transaction.toAccountId))
-      ) {
-        continue;
-      }
-    }
-
-    if (transaction.type === 'income' && hasIncomeCategoryFilter) {
-      if (!matchesIncludedCategory(transaction, filters.incomeCategoryId as string)) continue;
-    }
-    if (transaction.type === 'expense' && hasExpenseCategoryFilter) {
-      if (!matchesIncludedCategory(transaction, filters.expenseCategoryId as string)) continue;
-    }
-    if (
-      transaction.type === 'income' &&
-      hasExcludedIncomeCategoryFilter &&
-      matchesExcludedCategory(transaction, excludedIncomeCategoryIdSet)
-    ) {
-      continue;
-    }
-    if (
-      transaction.type === 'expense' &&
-      hasExcludedExpenseCategoryFilter &&
-      matchesExcludedCategory(transaction, excludedExpenseCategoryIdSet)
-    ) {
-      continue;
-    }
-    if (
-      !hasIncomeCategoryFilter &&
-      !hasExpenseCategoryFilter &&
-      hasCategoryFilter &&
-      (transaction.type === 'income' || transaction.type === 'expense') &&
-      !matchesIncludedCategory(transaction, filters.categoryId as string)
-    ) {
-      continue;
-    }
-    if (hasMinAmount && minAmount !== null && transaction.amount < minAmount) continue;
-    if (hasMaxAmount && maxAmount !== null && transaction.amount > maxAmount) continue;
-
-    if (hasSearchFilter) {
-      const text = noteSearchTextById?.get(transaction.id) ?? transactionSearchText(transaction);
-      if (!text.includes(searchTerm)) continue;
-    }
-
-    filtered.push(transaction);
-  }
-
-  if (filters.sortBy === 'date_desc') {
-    return filtered;
-  }
-  return sortTransactions(filtered, filters.sortBy);
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -2214,6 +2218,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // re-renders every consumer, defeating the two-context split.
   const transactionsRef = useRef<TransactionWithRelations[]>(transactions);
   transactionsRef.current = transactions;
+  const linked = useMemo(() => linkedTransactions(transactions), [transactions]);
+  const linkedRef = useRef(linked);
+  linkedRef.current = linked;
   // Counts the full reloads of the list, so a create can tell whether one
   // ran between its optimistic row and its write (see reconcileTransactionRow).
   const transactionReloadsRef = useRef(0);
@@ -2231,6 +2238,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const taxProfiles = useStableData(taxProfilesState);
   const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
   const taxClaims = useStableData(taxClaimsState);
+  const [investmentHoldingsState, setInvestmentHoldings] = useState<InvestmentHolding[]>([]);
+  const holdingRows = useStableData(investmentHoldingsState);
+  const investmentHoldings = useMemo(
+    () => withAccountNames(holdingRows, accounts),
+    [accounts, holdingRows],
+  );
+  const [investmentEntriesState, setInvestmentEntries] = useState<InvestmentEntry[]>([]);
+  const investmentEntryRows = useStableData(investmentEntriesState);
+  const investmentEntriesRef = useRef<InvestmentEntry[]>(investmentEntryRows);
+  investmentEntriesRef.current = investmentEntryRows;
   const taxClaimsRef = useRef<TaxClaim[]>(taxClaims);
   taxClaimsRef.current = taxClaims;
   const [itemsState, setItems] = useState<Item[]>([]);
@@ -2242,10 +2259,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // The latest list, for callbacks that only look a budget up.
   const periodBudgetsRef = useRef(periodBudgets);
   periodBudgetsRef.current = periodBudgets;
-  const [transactionFilters, setTransactionFiltersState] = useState<TransactionFilters>(
-    DEFAULT_TRANSACTION_FILTERS,
-  );
-  const [activeAccountFilter, setActiveAccountFilter] = useState<string | null>(null);
   const [insightsPreferencesJson, setInsightsPreferencesJson] = useState<string | null>(null);
   const [calendarPreferencesJson, setCalendarPreferencesJson] = useState<string | null>(null);
   const [notificationPrefsState, setNotificationPrefs] = useState<NotificationPreferences>(
@@ -2330,6 +2343,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [rateTableState, setRateTable] = useState<RateTable>(() => emptyRateTable());
   const rateTable = useStableData(rateTableState);
+  const {
+    entries: pricedInvestmentEntries,
+    prices: marketPrices,
+    refresh: refreshMarketPricesIfDue,
+  } = useMarketPrices(investmentHoldings, investmentEntryRows, rateTable);
+  const currentDay = useToday();
+  const investmentEntries = useMemo(
+    () => withInterest(investmentHoldings, pricedInvestmentEntries, currentDay),
+    [investmentHoldings, pricedInvestmentEntries, currentDay],
+  );
+  const refreshMarketPrices = useCallback(
+    () => refreshMarketPricesIfDue({ force: true }),
+    [refreshMarketPricesIfDue],
+  );
 
   // Refs let the create/update callbacks read the latest rate table + reporting
   // currency without being recreated (and re-subscribing consumers) on every FX
@@ -2376,7 +2403,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // before the undo removes them, so a bill at 0 is restored at the rate that
   // transfer used (`splitRestoreRates`).
   const undonePaybackOf = useCallback((splitId: string) => {
-    const parent = transactionsRef.current.find((tx) => tx.splits?.some((s) => s.id === splitId));
+    const parent = linkedRef.current.bills.find((tx) => tx.splits?.some((s) => s.id === splitId));
     const split = parent?.splits?.find((s) => s.id === splitId);
     if (!split) return undefined;
     const transfer = split.paidTransactionId
@@ -2440,13 +2467,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // frozen reporting figure, because that is the number every expense
       // total reads. Without it a foreign-currency loan repayment would be
       // counted at face value in the reporting currency.
-      countsAsExpense = false,
+      countTransfer = false,
     ): {
       reportingCurrency: string | null;
       reportingAmount: number | null;
       fxRate: number | null;
     } => {
-      if ((type === 'transfer' && !countsAsExpense) || type === 'balance_adjustment') {
+      if ((type === 'transfer' && !countTransfer) || type === 'balance_adjustment') {
         return { reportingCurrency: null, reportingAmount: null, fxRate: null };
       }
       const reporting = reportingCurrencyRef.current;
@@ -2611,6 +2638,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
         feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
       });
+      try {
+        runDueContributions(({ name }) => String(I18n.t('investments.bought_note', { name })));
+      } catch (error) {
+        // They stay due, and the rest of the app still loads.
+        reportError(error, { scope: 'investment_contributions' });
+      }
       perfMark('recurring_run');
       const trueHourlyRate = effectiveCurrentWage?.trueHourlyRate ?? 0;
 
@@ -2638,6 +2671,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextAlbums = albumsRepository.list();
       const nextTaxProfiles = taxReliefRepository.listProfiles();
       const nextTaxClaims = taxReliefRepository.listClaims();
+      const nextInvestmentHoldings = investmentsRepository.listHoldings();
+      const nextInvestmentEntries = investmentsRepository.listEntries(nextInvestmentHoldings);
       void syncTaxReminders();
       const nextItems = itemsRepository.list();
 
@@ -2706,6 +2741,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAlbums(nextAlbums);
       setTaxProfiles(nextTaxProfiles);
       setTaxClaims(nextTaxClaims);
+      setInvestmentHoldings(nextInvestmentHoldings);
+      setInvestmentEntries(nextInvestmentEntries);
       setItems(nextItems);
       setBudgetTemplates(nextBudgetTemplates);
       setPeriodBudgets(nextPeriodBudgets);
@@ -2716,8 +2753,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // gets the retry card instead of the app. It swallows migration throws and
       // repository read failures alike, so without an explicit report these are
       // completely invisible in error tracking — the users worst affected are exactly
-      // the ones we hear nothing from.
-      reportError(error, { scope: 'app_load' });
+      // the ones we hear nothing from. A load that failed in the background is
+      // the exception: the effect below retries it in front, and only a retry
+      // that fails there is reported (`reportAppLoadFailure` says why).
+      reportAppLoadFailure(error);
       setLoadError(getErrorMessage(error, I18n.t('errors.data_load_failed')));
     }
   }, [scheduleReminders]);
@@ -2787,6 +2826,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAlbums = useCallback(() => {
     setAlbums(albumsRepository.list());
+  }, []);
+
+  const refreshInvestments = useCallback(() => {
+    const holdings = investmentsRepository.listHoldings();
+    setInvestmentHoldings(holdings);
+    setInvestmentEntries(investmentsRepository.listEntries(holdings));
   }, []);
 
   const refreshTaxRelief = useCallback(() => {
@@ -2934,34 +2979,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshAll]);
 
-  const setTransactionFilters = useCallback((filters: Partial<TransactionFilters>) => {
-    setTransactionFiltersState((prev) => ({ ...prev, ...filters }));
-  }, []);
-
-  const resetTransactionFilters = useCallback(() => {
-    setTransactionFiltersState(DEFAULT_TRANSACTION_FILTERS);
-  }, []);
-
-  const effectiveFilters = useMemo(
-    () => buildEffectiveFilters(transactionFilters, activeAccountFilter),
-    [activeAccountFilter, transactionFilters],
-  );
-  const hasSearchFilter = effectiveFilters.search.trim().length > 0;
-  const noteSearchTextByTransactionId = useMemo(() => {
-    if (!hasSearchFilter) return undefined;
-    return new Map(
-      transactions.map((transaction) => [transaction.id, transactionSearchText(transaction)]),
-    );
-  }, [hasSearchFilter, transactions]);
-
-  const filteredTransactions = useMemo(
-    () =>
-      perfSpan('tx_filter', () =>
-        applyTransactionFilters(transactions, effectiveFilters, noteSearchTextByTransactionId),
-      ),
-    [effectiveFilters, noteSearchTextByTransactionId, transactions],
-  );
-
   const runMutation = useCallback(
     <T,>(operation: () => T, options?: { fallbackMessage?: string; refresh?: () => void }): T => {
       try {
@@ -3051,8 +3068,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ): number | null => {
       const acct = accounts.find((a) => a.id === accountId);
       if (!acct) return null;
-      const balanceNow = () =>
-        accountsRepository.getBalances().find((b) => b.accountId === accountId)?.balance ?? null;
+      const balanceNow = () => {
+        const raw = accountsRepository.getBalances().find((b) => b.accountId === accountId);
+        if (!raw) return null;
+        // The editor types an investment account's cash, trades included.
+        return acct.type === 'investment'
+          ? raw.balance + investmentsRepository.cashDelta(accountId)
+          : raw.balance;
+      };
       if (acct.currency === toCurrency) {
         updateAccount(accountId, { ...otherUpdates, currency: toCurrency });
         return balanceNow();
@@ -3100,12 +3123,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             startingBalance: normalizeMoneyAmount(acct.startingBalance * rate),
           });
           transactionsRepository.redenominateAccount(accountId, toCurrency, rate);
+          investmentsRepository.redenominateAccount(accountId, rate);
         },
         {
           refresh: () => {
             // refreshTransactions also re-reads balances — skip the duplicate.
             refreshAccountsAndGroups({ withBalances: false });
             refreshTransactions();
+            refreshInvestments();
           },
         },
       );
@@ -3124,7 +3149,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // cannot report a saved change as failed.
       return balanceNow();
     },
-    [accounts, refreshAccountsAndGroups, refreshTransactions, runMutation, updateAccount],
+    [
+      accounts,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+      updateAccount,
+    ],
   );
 
   const deleteAccount = useCallback(
@@ -3139,7 +3171,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const hadCustomLogo =
         isCustomLogoId(account?.logoId) ||
         isCustomLogoId(account?.goalEmoji) ||
-        isCustomLogoId(account?.cardDesign);
+        isCustomLogoId(account?.cardDesign) ||
+        // What it holds can wear uploaded logos too.
+        investmentHoldings.some(
+          (holding) => holding.accountId === id && isCustomLogoId(holding.logoId),
+        );
       // A goal's cover photo is not shared, but it is reclaimed through the same
       // sweep rather than unlinked here: the soft-delete has already run by the
       // time this fires, so the row no longer counts as a live reference.
@@ -3160,13 +3196,589 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             // on listing a deleted loan's repayment and counting it in the
             // monthly commitment until something forced a full reload.
             refreshRecurringRules();
+            refreshInvestments();
           },
         },
       );
       if (hadCustomLogo || hadGoalCover) runDeferredWrite(() => runUserAssetGc());
       void trackEvent(AnalyticsEvents.ACCOUNT_DELETED);
     },
-    [refreshAccountsAndGroups, refreshRecurringRules, refreshTransactions, runMutation],
+    [
+      investmentHoldings,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshRecurringRules,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  // Money that moves needs a rate: counted one for one, a purchase in ringgit
+  // would take as many dollars. The forms offer no account without one.
+  const convertOrThrow = useCallback((amount: number, from: string, to: string) => {
+    const { value, rateUsed } = convert(amount, from, to, rateTableRef.current);
+    if (from !== to && rateUsed === null) {
+      throw new Error(`${I18n.t('albums.rates.no_rate')} (${from} → ${to})`);
+    }
+    return value;
+  }, []);
+
+  // Deleted on another phone since it was picked, an account asks for another:
+  // saved without it, the money would go unrecorded.
+  const moneyAccountOrThrow = useCallback(
+    (id: string | null): Account | null => {
+      const found = accounts.find((account) => account.id === id);
+      if (id !== null && !found) throw new Error(I18n.t('transactions.editor.choose_account'));
+      return found ?? null;
+    },
+    [accounts],
+  );
+
+  /**
+   * A trade as the repository stores it: what it does to the account's cash,
+   * and the transfer when another account pays or is paid. One being corrected
+   * (`current`) keeps the rate its money moved at.
+   */
+  const buildInvestmentTrade = useCallback(
+    (
+      holding: Pick<InvestmentHolding, 'name' | 'unit' | 'currency'>,
+      account: Pick<Account, 'id' | 'currency'> | undefined,
+      draft: InvestmentTradeDraft,
+      current: InvestmentEntry | null = null,
+    ): InvestmentTradeInput => {
+      if (!account) throw new Error('Investment account not found');
+      const figures = tradeInHoldingCurrency(draft, holding, rateTableRef.current);
+      if (!figures) throw new Error('No rate for the typed currency');
+      const moneyAccount = moneyAccountOrThrow(draft.moneyAccountId);
+      const today = convertToday(draft.currency, account, moneyAccount, convertOrThrow);
+      const { cashAmount, transfer } = planTradeMoney(
+        draft,
+        account,
+        moneyAccount,
+        // Typed in another currency, there is nothing to keep it in proportion to.
+        current && draft.currency === holding.currency
+          ? convertAsTraded(
+              current,
+              account,
+              moneyAccount,
+              current.transactionId ? transactionsRepository.getById(current.transactionId) : null,
+              today,
+            )
+          : today,
+      );
+      return {
+        type: draft.type,
+        date: draft.date,
+        ...figures,
+        cashAmount,
+        transfer: transfer && {
+          ...transfer,
+          type: 'transfer',
+          date: dateForNewTransaction(draft.date),
+          note: String(
+            I18n.t(draft.type === 'buy' ? 'investments.bought_note' : 'investments.sold_note', {
+              name: holding.name,
+            }),
+          ),
+        },
+      };
+    },
+    [convertOrThrow, moneyAccountOrThrow],
+  );
+
+  const addInvestment = useCallback<AppContextValue['addInvestment']>(
+    (holding, into, draft, priceNow, rate = null) => {
+      const openingIn = (account: Pick<Account, 'id' | 'currency'> | undefined) => ({
+        trade: buildInvestmentTrade(holding, account, draft),
+        price: priceNow,
+        priceDate: dayKeyFromDateLocal(new Date()),
+        rate,
+      });
+      const solo = into.accountId === null;
+      const id = runMutation(
+        () => {
+          if (into.accountId !== null) {
+            const { accountId } = into;
+            return investmentsRepository.createHolding(
+              { ...holding, accountId },
+              openingIn(accounts.find((a) => a.id === accountId)),
+            );
+          }
+          const currency = reportingCurrencyRef.current;
+          return accountsRepository.createSoloInvestment(
+            {
+              name: holding.name,
+              type: 'investment',
+              logoId: holding.logoId,
+              accountGroup: into.accountGroup,
+              currency,
+              startingBalance: 0,
+              includeInTotals: true,
+            },
+            holding,
+            (accountId) => openingIn({ id: accountId, currency }),
+          );
+        },
+        {
+          refresh: () => {
+            const moved = draft.moneyAccountId && draft.moneyAccountId !== into.accountId;
+            // A new account needs a row in the balances; with a transfer,
+            // refreshTransactions reads those too.
+            if (solo) refreshAccountsAndGroups({ withBalances: !moved });
+            refreshInvestments();
+            if (moved) refreshTransactions();
+          },
+        },
+      );
+      if (solo) void trackEvent(AnalyticsEvents.ACCOUNT_CREATED, { type: 'investment' });
+      void trackEvent(AnalyticsEvents.INVESTMENT_ADDED, {
+        solo,
+        kind: holding.kind,
+        trackedBy: holding.unit === 'value' ? 'value' : 'units',
+        fromCatalog: holding.assetId !== null,
+        pricing: holding.priceSource,
+        interest: rate === null ? 'none' : (holding.interest?.every ?? 'none'),
+        moneyFrom: !draft.moneyAccountId
+          ? 'none'
+          : draft.moneyAccountId === into.accountId
+            ? 'account_cash'
+            : 'other_account',
+      });
+      return id;
+    },
+    [
+      accounts,
+      buildInvestmentTrade,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  const updateInvestment = useCallback<AppContextValue['updateInvestment']>(
+    (id, updates) => {
+      const before = investmentHoldings.find((holding) => holding.id === id);
+      const solo = before && soloHoldingOf(before.accountId, investmentHoldings);
+      // The name and logo of one on its own are its account's (`withAccountNames`).
+      const { name, logoId, ...own } = updates;
+      const followed = before !== undefined && followsMarket(before);
+      const follows = before !== undefined && followsMarket({ ...before, ...updates });
+      // Let go, it keeps what it last followed.
+      const keep =
+        followed && !follows
+          ? pricesToKeep(investmentEntries.filter((entry) => entry.holdingId === id))
+          : [];
+      runMutation(() => investmentsRepository.updateHolding(id, solo ? own : updates, keep), {
+        refresh: refreshInvestments,
+      });
+      if (followed !== follows) {
+        void trackEvent(AnalyticsEvents.INVESTMENT_PRICING_CHANGED, {
+          pricing: follows ? 'auto' : 'manual',
+          kind: updates.kind ?? before!.kind,
+        });
+      }
+      if (solo) {
+        if (name !== undefined || logoId !== undefined) {
+          updateAccount(solo.accountId, {
+            ...(name !== undefined ? { name } : {}),
+            ...(logoId !== undefined ? { logoId } : {}),
+          });
+        }
+        return;
+      }
+      if (before && 'logoId' in updates) sweepIfCustomAssetDropped(before.logoId, updates.logoId);
+    },
+    [investmentEntries, investmentHoldings, refreshInvestments, runMutation, updateAccount],
+  );
+
+  const deleteInvestment = useCallback<AppContextValue['deleteInvestment']>(
+    (id) => {
+      const before = investmentHoldings.find((holding) => holding.id === id);
+      if (before && soloHoldingOf(before.accountId, investmentHoldings)) {
+        // It is the account: deleting that takes its history and transfers too.
+        deleteAccount(before.accountId);
+        return;
+      }
+      const movedMoney = investmentEntries.some(
+        (entry) => entry.holdingId === id && entry.transactionId,
+      );
+      runMutation(() => investmentsRepository.deleteHolding(id), {
+        refresh: () => {
+          refreshInvestments();
+          if (movedMoney) refreshTransactions();
+        },
+      });
+      if (before) sweepIfCustomAssetDropped(before.logoId, null);
+    },
+    [
+      deleteAccount,
+      investmentEntries,
+      investmentHoldings,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  const saveInvestmentTrade = useCallback<AppContextValue['saveInvestmentTrade']>(
+    (holdingId, draft, entryId) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      if (!holding) return;
+      const current = investmentEntries.find((entry) => entry.id === entryId) ?? null;
+      const trade = buildInvestmentTrade(
+        holding,
+        accounts.find((a) => a.id === holding.accountId),
+        draft,
+        current,
+      );
+      const hadTransfer = current?.transactionId != null;
+      runMutation(() => investmentsRepository.saveTrade(holdingId, trade, entryId), {
+        refresh: () => {
+          refreshInvestments();
+          if (trade.transfer || hadTransfer) refreshTransactions();
+        },
+      });
+      if (!entryId) {
+        void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, {
+          // Units got for nothing: a bonus share, an airdrop, a staking reward.
+          type: draft.type === 'buy' && draft.price === 0 ? 'free' : draft.type,
+          kind: holding.kind,
+        });
+      }
+    },
+    [
+      accounts,
+      buildInvestmentTrade,
+      investmentEntries,
+      investmentHoldings,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  const saveInvestmentContribution = useCallback<AppContextValue['saveInvestmentContribution']>(
+    (holdingId, contribution) => {
+      // The default refreshAll adds what is due, as it does for a recurring rule.
+      runMutation(() => investmentsRepository.setContribution(holdingId, contribution));
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      void trackEvent(AnalyticsEvents.INVESTMENT_CONTRIBUTION_SAVED, {
+        action: !contribution ? 'stopped' : holding?.contribution ? 'changed' : 'started',
+        ...(holding ? { kind: holding.kind } : {}),
+        ...(contribution ? { pattern: contribution.pattern } : {}),
+      });
+    },
+    [investmentHoldings, runMutation],
+  );
+
+  const saveInvestmentInterest = useCallback<AppContextValue['saveInvestmentInterest']>(
+    (holdingId, interest, rate) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      runMutation(() => investmentsRepository.saveInterest(holdingId, interest, rate), {
+        refresh: refreshInvestments,
+      });
+      void trackEvent(AnalyticsEvents.INVESTMENT_INTEREST_SAVED, {
+        action: rate ? 'started' : 'changed',
+        every: interest.every,
+        fixedTerm: interest.maturesOn !== null,
+        ...(holding ? { kind: holding.kind } : {}),
+      });
+    },
+    [investmentHoldings, refreshInvestments, runMutation],
+  );
+
+  const saveInvestmentRate = useCallback<AppContextValue['saveInvestmentRate']>(
+    (holdingId, rate, entryId) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      runMutation(() => investmentsRepository.saveRate(holdingId, rate, entryId), {
+        refresh: refreshInvestments,
+      });
+      void trackEvent(AnalyticsEvents.INVESTMENT_INTEREST_SAVED, {
+        action: 'rate',
+        ...(holding?.interest
+          ? { every: holding.interest.every, fixedTerm: holding.interest.maturesOn !== null }
+          : {}),
+        ...(holding ? { kind: holding.kind } : {}),
+      });
+    },
+    [investmentHoldings, refreshInvestments, runMutation],
+  );
+
+  const saveInvestmentPayout = useCallback<AppContextValue['saveInvestmentPayout']>(
+    (holdingId, draft, entryId) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      const account = accounts.find((item) => item.id === holding?.accountId);
+      if (!holding || !account) return;
+      const paid = priceInCurrency(
+        draft.amount,
+        draft.currency,
+        holding.currency,
+        rateTableRef.current,
+      );
+      if (paid === null) throw new Error('No rate for the typed currency');
+      const amount = normalizeMoneyAmount(paid);
+      const current = investmentEntries.find((entry) => entry.id === entryId) ?? null;
+      const reinvested = draft.reinvestedUnits;
+      // Put back at once, it passes through the investment account's own cash.
+      const receiver = reinvested !== null ? account : moneyAccountOrThrow(draft.moneyAccountId);
+      const income = current?.transactionId
+        ? transactionsRepository.getById(current.transactionId)
+        : null;
+      const received = receiver
+        ? payoutReceived(
+            draft,
+            holding.currency,
+            receiver,
+            current && { amount: current.price, income },
+            convertOrThrow,
+          )
+        : 0;
+      // Corrected, it stays counted in Income at the rate of when it was paid.
+      const counted =
+        receiver &&
+        (income?.fxRate &&
+        income.currency === receiver.currency &&
+        income.reportingCurrency === reportingCurrencyRef.current
+          ? {
+              reportingCurrency: income.reportingCurrency,
+              reportingAmount: normalizeMoneyAmount(received * income.fxRate),
+              fxRate: income.fxRate,
+            }
+          : buildSnapshot('income', received, receiver.currency));
+      const name = I18n.t(`investments.payout.${paidOutName(holding)}`);
+      runMutation(
+        () =>
+          investmentsRepository.savePayout(
+            holdingId,
+            {
+              date: draft.date,
+              amount,
+              keptIn: draft.keptIn,
+              recordedAt: draft.recordedAt,
+              standsIn: draft.standsIn,
+              income: receiver && {
+                type: 'income',
+                amount: received,
+                currency: receiver.currency,
+                accountAmount: null,
+                ...counted,
+                accountId: receiver.id,
+                categoryId: draft.categoryId,
+                date: dateForNewTransaction(draft.date),
+                note: `${name}, ${holding.name}`,
+              },
+              reinvest:
+                reinvested === null
+                  ? null
+                  : {
+                      type: 'buy',
+                      date: draft.date,
+                      quantity: reinvested,
+                      price: amount / reinvested,
+                      fee: 0,
+                      cashAmount: -received,
+                      transfer: null,
+                    },
+            },
+            entryId,
+          ),
+        {
+          refresh: () => {
+            refreshInvestments();
+            if (receiver || current?.transactionId) refreshTransactions();
+          },
+        },
+      );
+      if (!entryId) {
+        void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, {
+          type:
+            reinvested !== null
+              ? 'reinvested_dividend'
+              : draft.keptIn
+                ? 'kept_dividend'
+                : 'dividend',
+          kind: holding.kind,
+        });
+      }
+    },
+    [
+      accounts,
+      buildSnapshot,
+      convertOrThrow,
+      investmentEntries,
+      investmentHoldings,
+      moneyAccountOrThrow,
+      refreshInvestments,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  const saveInvestmentSplit = useCallback<AppContextValue['saveInvestmentSplit']>(
+    (holdingId, split, entryId) => {
+      runMutation(() => investmentsRepository.saveSplit(holdingId, split, entryId), {
+        refresh: refreshInvestments,
+      });
+      if (!entryId) {
+        const kind = investmentHoldings.find((item) => item.id === holdingId)?.kind;
+        void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, { type: 'split', kind });
+      }
+    },
+    [investmentHoldings, refreshInvestments, runMutation],
+  );
+
+  const moveInvestment = useCallback<AppContextValue['moveInvestment']>(
+    (holdingId, { quantity, accountId }) => {
+      const holding = investmentHoldings.find((item) => item.id === holdingId);
+      const target = accounts.find((item) => item.id === accountId);
+      if (!holding || (accountId !== null && (!target || isAccountArchived(target)))) {
+        throw new Error(I18n.t('errors.generic_operation_failed'));
+      }
+      const entriesByHolding = groupEntriesByHolding(investmentEntries);
+      const entriesOf = (id: string) => entriesByHolding.get(id) ?? [];
+      const before = holdingPosition(holding, entriesOf(holdingId));
+      const price = holding.unit === 'value' ? null : before.price;
+      const date = dayKeyFromDateLocal(new Date());
+      const from = {
+        holdingId,
+        quantity,
+        date,
+        emptied:
+          soloHoldingOf(holding.accountId, investmentHoldings) && quantity >= before.quantity
+            ? holding.accountId
+            : undefined,
+      };
+      // More of something already there joins it.
+      const same =
+        accountId &&
+        investmentHoldings.find(
+          (other) => other.accountId === accountId && isSameInvestment(other, holding),
+        );
+      const {
+        kind,
+        name,
+        symbol,
+        logoId,
+        unit,
+        currency,
+        assetId,
+        priceSource,
+        interest = null,
+      } = holding;
+      const details = {
+        kind,
+        name,
+        symbol,
+        logoId,
+        unit,
+        currency,
+        assetId,
+        priceSource,
+        interest,
+      };
+      const source = accounts.find((item) => item.id === holding.accountId);
+      runMutation(
+        () => {
+          if (same) {
+            const there = holdingPosition(same, entriesOf(same.id));
+            // The fresher price of the two is what all of it is worth.
+            const fresher = (before.priceDate ?? '') > (there.priceDate ?? '');
+            accountsRepository.moveInvestment(from, {
+              holdingId: same.id,
+              price: fresher ? price : null,
+            });
+            return;
+          }
+          accountsRepository.moveInvestment(from, {
+            account: accountId ?? {
+              name,
+              type: 'investment',
+              logoId,
+              accountGroup: source?.accountGroup ?? null,
+              currency: reportingCurrencyRef.current,
+              startingBalance: 0,
+              includeInTotals: true,
+            },
+            holding: details,
+            // Today's market price comes along by itself; an older one would not.
+            price: entriesOf(holdingId).some((entry) => isJoinedPrice(entry) && entry.date === date)
+              ? null
+              : price,
+          });
+        },
+        {
+          refresh: () => {
+            if (accountId === null || from.emptied) refreshAccountsAndGroups();
+            refreshInvestments();
+          },
+        },
+      );
+      if (accountId === null) {
+        void trackEvent(AnalyticsEvents.ACCOUNT_CREATED, { type: 'investment' });
+      }
+      void trackEvent(AnalyticsEvents.INVESTMENT_TRADED, { type: 'move', kind });
+    },
+    [
+      accounts,
+      investmentEntries,
+      investmentHoldings,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      runMutation,
+    ],
+  );
+
+  const deleteInvestmentEntry = useCallback<AppContextValue['deleteInvestmentEntry']>(
+    (id) => {
+      const line = investmentEntries.find((item) => item.id === id);
+      const moveId = line?.type === 'move' ? line.moveId : null;
+      if (moveId) {
+        // An account made for the units can go with it, with anything else
+        // recorded in it, and one it emptied come back.
+        runMutation(() => accountsRepository.undoInvestmentMove(moveId), {
+          refresh: () => {
+            refreshAccountsAndGroups({ withBalances: false });
+            refreshTransactions();
+            refreshRecurringRules();
+            refreshInvestments();
+          },
+        });
+        return;
+      }
+      const movedMoney = investmentEntries.some((entry) => entry.id === id && entry.transactionId);
+      runMutation(() => investmentsRepository.deleteEntry(id), {
+        refresh: () => {
+          refreshInvestments();
+          if (movedMoney) refreshTransactions();
+        },
+      });
+    },
+    [
+      investmentEntries,
+      refreshAccountsAndGroups,
+      refreshInvestments,
+      refreshRecurringRules,
+      refreshTransactions,
+      runMutation,
+    ],
+  );
+
+  const setInvestmentPrices = useCallback<AppContextValue['setInvestmentPrices']>(
+    (prices) => {
+      if (prices.length === 0) return;
+      runMutation(() => investmentsRepository.setPrices(prices), { refresh: refreshInvestments });
+      void trackEvent(AnalyticsEvents.INVESTMENT_PRICES_UPDATED, { count: prices.length });
+    },
+    [refreshInvestments, runMutation],
+  );
+
+  const correctInvestmentPrice = useCallback<AppContextValue['correctInvestmentPrice']>(
+    (entryId, price, date) =>
+      runMutation(() => investmentsRepository.correctPrice(entryId, price, date), {
+        refresh: refreshInvestments,
+      }),
+    [refreshInvestments, runMutation],
   );
 
   const reorderAccounts = useCallback(
@@ -3600,12 +4212,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [refreshTaxRelief, runMutation],
   );
 
-  const claimTaxTransactions = useCallback<AppContextValue['claimTaxTransactions']>(
-    (profileId, reliefKey, transactionIds) =>
-      runMutation(
-        () => taxReliefRepository.claimTransactions(profileId, reliefKey, transactionIds),
-        { refresh: refreshTaxRelief },
-      ),
+  const tagTaxClaim = useCallback<AppContextValue['tagTaxClaim']>(
+    (claimId, transactionId) =>
+      runMutation(() => taxReliefRepository.tagClaim(claimId, transactionId), {
+        refresh: refreshTaxRelief,
+      }),
     [refreshTaxRelief, runMutation],
   );
 
@@ -3868,6 +4479,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Always in the paying account's own currency.
           accountAmount: null,
           receiptUri: null,
+          extraReceiptUris: [],
         },
         getActiveLedgerId(),
       );
@@ -3891,6 +4503,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         note: normalizedInput.note ?? null,
         details: null,
         receiptUri: null,
+        extraReceiptUris: [],
         sentiment: 'neutral',
         reimbursable: false,
         reimbursedAt: null,
@@ -3966,7 +4579,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         input.type,
         normalizedAmount,
         input.currency,
-        input.countsAsExpense ?? false,
+        !!(input.countsAsExpense || input.countsAsIncome),
       );
       // Freeze the account-currency value when the entry currency differs from
       // the account's own currency (e.g. spending EUR from an MYR account via the
@@ -3997,6 +4610,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           toAmount: input.toAmount ?? null,
           accountAmount: computedAccountAmount,
           receiptUri: input.receiptUri ?? null,
+          extraReceiptUris: input.extraReceiptUris ?? [],
         },
         getActiveLedgerId(),
       );
@@ -4019,7 +4633,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
+        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
         reimbursable: normalizedInput.reimbursable ?? false,
         reimbursedAt: normalizedInput.reimbursedAt ?? null,
@@ -4027,6 +4643,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reimbursementTransactionId: normalizedInput.reimbursementTransactionId ?? null,
         reimbursementOfId: normalizedInput.reimbursementOfId ?? null,
         countsAsExpense: normalizedInput.countsAsExpense ?? false,
+        countsAsIncome: normalizedInput.countsAsIncome ?? false,
         feeOfId: normalizedInput.feeOfId ?? null,
         dayOrder: null,
         createdBy: normalizedInput.createdBy,
@@ -4223,14 +4840,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (afterWrite) runDeferredWrite(() => afterWrite(true));
         return;
       }
-      const transactionById = new Map(
-        transactionsRef.current.map((transaction) => [transaction.id, transaction]),
-      );
+      const requestedIds = new Set(requested.map((update) => update.id));
+      const transactionById = transactionsForIds(transactionsRef.current, requestedIds);
       // A transfer's fee keeps its day, its place under the transfer and the
       // side that paid it: a new date (the editor, bulk edit, the Web
       // Dashboard), a drag or a new account on the fee's side moves the fee
       // with it, unless the same call moves the fee itself.
-      const feeByTransferId = indexTransferFees(transactionsRef.current);
+      const feeByTransferId = indexTransferFees(linkedRef.current.fees);
       // A shared album's bill is filed under one of the album's categories,
       // the group's for everyone: a new category on one (a bulk edit) goes
       // to its group, and the entry follows from there.
@@ -4293,7 +4909,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         editGroupBillsRef.current?.(ids, { category });
       }
       if (feeByTransferId.size > 0) {
-        const requestedIds = new Set(requested.map((update) => update.id));
         requested.forEach(({ id, input }) => {
           const fee = feeByTransferId.get(id);
           if (!fee || requestedIds.has(fee.id)) return;
@@ -4343,7 +4958,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               }
             }
           }
-          if (Object.keys(follow).length > 0) updates.push({ id: fee.id, input: follow });
+          if (Object.keys(follow).length > 0) {
+            transactionById.set(fee.id, fee);
+            updates.push({ id: fee.id, input: follow });
+          }
         });
       }
       const normalizedUpdates: { id: string; input: Partial<CreateTransactionInput> }[] = [];
@@ -4386,13 +5004,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // totals with nothing on screen to explain why. An explicit
         // `countsAsExpense` in the input is the caller's decision and wins.
         if (
-          currentTransaction?.countsAsExpense &&
+          (currentTransaction?.countsAsExpense || currentTransaction?.countsAsIncome) &&
           !('countsAsExpense' in normalizedInput) &&
+          !('countsAsIncome' in normalizedInput) &&
           (('type' in normalizedInput && normalizedInput.type !== 'transfer') ||
             ('toAccountId' in normalizedInput &&
               normalizedInput.toAccountId !== currentTransaction.toAccountId))
         ) {
-          normalizedInput = { ...normalizedInput, countsAsExpense: false };
+          normalizedInput = { ...normalizedInput, countsAsExpense: false, countsAsIncome: false };
         }
         // A caller that says nothing about the count but carries
         // `categoryId: null` (a transfer save from a surface with no category
@@ -4402,9 +5021,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // stopped being counted falls through, since the clear above set the
         // flag false.
         if (
-          currentTransaction?.countsAsExpense &&
+          (currentTransaction?.countsAsExpense || currentTransaction?.countsAsIncome) &&
           currentTransaction.categoryId &&
-          normalizedInput.countsAsExpense !== false &&
+          !('countsAsExpense' in normalizedInput || 'countsAsIncome' in normalizedInput) &&
           'categoryId' in normalizedInput &&
           normalizedInput.categoryId == null
         ) {
@@ -4415,26 +5034,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // A counted transfer needs one too: the reporting figure is the number
         // every expense total reads.
         const affectsSnapshot =
-          ('amount' in normalizedInput || 'currency' in normalizedInput) &&
+          ('amount' in normalizedInput ||
+            'currency' in normalizedInput ||
+            'countsAsIncome' in normalizedInput ||
+            'countsAsExpense' in normalizedInput) &&
           !('reportingAmount' in normalizedInput);
         const effectiveType = normalizedInput.type ?? currentTransaction?.type ?? 'expense';
-        const effectiveCountsAsExpense =
-          'countsAsExpense' in normalizedInput
-            ? !!normalizedInput.countsAsExpense
-            : !!currentTransaction?.countsAsExpense;
-        const isCountedTransferRow = effectiveType === 'transfer' && effectiveCountsAsExpense;
-        if (affectsSnapshot && (effectiveType !== 'transfer' || isCountedTransferRow)) {
+        const counted = !!(
+          (normalizedInput.countsAsExpense ?? currentTransaction?.countsAsExpense) ||
+          (normalizedInput.countsAsIncome ?? currentTransaction?.countsAsIncome)
+        );
+        if (
+          affectsSnapshot &&
+          (effectiveType !== 'transfer' ||
+            counted ||
+            currentTransaction?.countsAsIncome ||
+            currentTransaction?.countsAsExpense)
+        ) {
           const nextAmount = normalizedInput.amount ?? currentTransaction?.amount ?? 0;
           const nextCurrency =
             normalizedInput.currency ??
             currentTransaction?.currency ??
             reportingCurrencyRef.current;
-          const snap = buildSnapshot(
-            effectiveType,
-            nextAmount,
-            nextCurrency,
-            effectiveCountsAsExpense,
-          );
+          const snap = buildSnapshot(effectiveType, nextAmount, nextCurrency, counted);
           normalizedInput = {
             ...normalizedInput,
             reportingCurrency: snap.reportingCurrency,
@@ -4509,28 +5131,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const nextUpdatedAt = nowIso();
       setTransactions((prev) =>
-        sortTransactions(
-          prev.map((tx) => {
-            const input = inputById.get(tx.id);
-            if (!input) return tx;
-            const relations = relationById.get(tx.id);
-            const updated = { ...tx, ...input, updatedAt: nextUpdatedAt };
-            if ('accountId' in input && relations) updated.accountName = relations.accountName;
-            if ('fromAccountId' in input && relations) {
-              updated.fromAccountName = relations.fromAccountName;
-            }
-            if ('toAccountId' in input && relations)
-              updated.toAccountName = relations.toAccountName;
-            if ('categoryId' in input && relations) {
-              updated.categoryName = relations.categoryName;
-              updated.categoryIcon = relations.categoryIcon;
-              updated.categoryParentId = relations.categoryParentId;
-              updated.categoryParentName = relations.categoryParentName;
-            }
-            return updated;
-          }),
-          'date_desc',
-        ),
+        updateTransactionsByDateDesc(prev, (tx) => {
+          const input = inputById.get(tx.id);
+          if (!input) return tx;
+          const relations = relationById.get(tx.id);
+          const updated = { ...tx, ...input, updatedAt: nextUpdatedAt };
+          if ('accountId' in input && relations) updated.accountName = relations.accountName;
+          if ('fromAccountId' in input && relations) {
+            updated.fromAccountName = relations.fromAccountName;
+          }
+          if ('toAccountId' in input && relations) updated.toAccountName = relations.toAccountName;
+          if ('categoryId' in input && relations) {
+            updated.categoryName = relations.categoryName;
+            updated.categoryIcon = relations.categoryIcon;
+            updated.categoryParentId = relations.categoryParentId;
+            updated.categoryParentName = relations.categoryParentName;
+          }
+          return updated;
+        }),
       );
       runDeferredWrite(() => {
         // The rows this write changed. `reload` is set when it changed rows
@@ -4541,6 +5159,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           transactionsRepository.updateMany(normalizedUpdates, nextUpdatedAt);
           stored = true;
+          // A transfer that no longer pays for its trade: the trade let go of it.
+          if (
+            normalizedUpdates.some(
+              ({ id, input }) =>
+                movesOtherAccounts(input) &&
+                investmentEntriesRef.current.some((entry) => entry.transactionId === id),
+            )
+          ) {
+            refreshInvestments();
+          }
           // Shared ledgers: an entry given to someone else takes its refund
           // and its split paybacks with it (those were stamped from it).
           normalizedUpdates.forEach(({ id, input }) => {
@@ -4602,6 +5230,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       accounts,
       buildSnapshot,
       reconcileStoredTransactions,
+      refreshInvestments,
       scheduleRefreshTransactions,
       resolveCategoryDefaultNote,
       resolveRelationNames,
@@ -4704,13 +5333,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * nothing changed then. True when it was made.
    */
   const sendGroupWrite = useCallback(
-    async (
-      groupId: string,
-      rows: readonly GroupRowWrite[],
-      opts?: { reason?: 'close_even' },
-    ): Promise<boolean> => {
+    async (groupId: string, rows: readonly GroupRowWrite[]): Promise<boolean> => {
       try {
-        writeGroup(groupId, rows, opts);
+        writeGroup(groupId, rows);
         return true;
       } catch (error) {
         if (!isExpectedGroupWriteError(error)) reportError(error, { scope: 'album_group_write' });
@@ -4722,10 +5347,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   /** The user's own member in a group, while they are still in it. */
-  const groupSelf = useCallback((groupId: string, env: GroupEnv): AlbumMember | null => {
-    const members = albumGroupsRepository.listMembers(groupId);
-    return canEditGroup(members, env.userId) ? selfMember(members, env.userId) : null;
-  }, []);
+  const groupSelf = useCallback(
+    (groupId: string, env: GroupEnv): AlbumMember | null =>
+      selfMember(albumGroupsRepository.listMembers(groupId), env.userId),
+    [],
+  );
 
   /**
    * After a change made here: with Simplify on, a group that has come out
@@ -4978,8 +5604,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const undoing = new Set(undo.map((write) => String(write.row.id)));
         // Record a payment pays the two people's own debt on their own bills
         // whether or not the group simplifies, so the bills between them
-        // (and the user's entries for them) are paid, as its sheet says.
-        const simplified = !record && albumGroupsRepository.simplifiesDebts(groupId);
+        // (and the user's entries for them) are paid, as its sheet says; in
+        // a group that simplifies, after the simplified debt between them,
+        // along its bills (`recordPaymentRows`).
+        const simplifies = albumGroupsRepository.simplifiesDebts(groupId);
+        const simplified = !record && simplifies;
         const today = dayKeyFromDateLocal(new Date());
         // A debt across more bills than one change takes (`MAX_WRITE_ROWS`)
         // is paid in parts, each its own act, until all of it is paid.
@@ -5013,7 +5642,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Keep an edit atomic, including all legs of a simplified payment.
           // The write validator rejects oversized edits without undoing anything.
           const rows = record
-            ? recordPaymentRows(open, remaining, previous, opts.replacing ? Infinity : maxRows)
+            ? recordPaymentRows(
+                open,
+                remaining,
+                previous,
+                opts.replacing ? Infinity : maxRows,
+                simplifies,
+              )
             : settleDebt(open, remaining, { simplified, maxRows });
           if (rows.length === 0) break;
           const ids = batchPaymentIds(rows.length, record ? RECORDING_BATCH_PREFIX : '');
@@ -5050,6 +5685,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // their entries go on the chosen account, and the payment counts.
         if (!recorded) return;
         projectGroup(groupId, env, { hints: { accounts: paidThrough } });
+        if (opts.accountAmount != null && paidThrough.size) {
+          setPaymentAccountAmount(groupId, self.id, [...paidThrough.keys()], opts.accountAmount);
+        }
         void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_RECORDED, {
           direction:
             debt.from === self.id ? 'paid' : debt.to === self.id ? 'received' : 'between_others',
@@ -5162,7 +5800,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const entry = {
           accountId: input.accountId ?? null,
           details: input.details ?? null,
+          tags: input.tags,
           receiptUri: input.receiptUri ?? null,
+          extraReceiptUris: input.extraReceiptUris ?? [],
           sentiment: input.sentiment ?? 'neutral',
           reimbursable: input.reimbursable ?? false,
           // Where it happened is the user's own too, never sent to the group.
@@ -5175,7 +5815,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           existingId &&
           (!current ||
             (current.details ?? null) !== entry.details ||
+            (entry.tags !== undefined && current.tags !== entry.tags) ||
             (current.receiptUri ?? null) !== entry.receiptUri ||
+            receiptListColumnValue(current.extraReceiptUris) !==
+              receiptListColumnValue(entry.extraReceiptUris) ||
             (current.sentiment ?? 'neutral') !== entry.sentiment ||
             (current.reimbursable ?? false) !== entry.reimbursable ||
             locationChanges(current, entry))
@@ -5185,8 +5828,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Its account comes from the projection below, which works out its
           // account amount for it.
           transactionsRepository.update(existingId, {
+            tags: entry.tags,
             details: entry.details,
             receiptUri: entry.receiptUri,
+            extraReceiptUris: entry.extraReceiptUris,
             sentiment: entry.sentiment,
             reimbursable: entry.reimbursable,
             ...locationInputOf(entry),
@@ -5268,7 +5913,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactionId: string,
       fields: Pick<
         CreateTransactionInput,
-        'details' | 'receiptUri' | 'sentiment' | 'reimbursable' | 'accountId'
+        | 'details'
+        | 'tags'
+        | 'receiptUri'
+        | 'extraReceiptUris'
+        | 'sentiment'
+        | 'reimbursable'
+        | 'accountId'
       > &
         Partial<TransactionLocationInput>,
     ) => {
@@ -5276,8 +5927,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!tx?.albumGroupId) return;
       try {
         transactionsRepository.update(transactionId, {
+          tags: fields.tags,
           details: fields.details ?? null,
           receiptUri: fields.receiptUri ?? null,
+          extraReceiptUris: fields.extraReceiptUris ?? [],
           sentiment: fields.sentiment ?? 'neutral',
           reimbursable: fields.reimbursable ?? false,
           ...locationInputOf(fields),
@@ -5305,6 +5958,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return applied;
     },
     [afterGroupWrite, setGroupEntryAccount],
+  );
+
+  const setGroupPaymentAccount = useCallback<AppContextValue['setGroupPaymentAccount']>(
+    (groupId, settlementIds, accountId, details) => {
+      const env = groupEnvFor(groupId);
+      if (!env || settlementIds.length === 0) return;
+      try {
+        // What the user picks for a payment wins over where it went before
+        // (`ProjectHints.accounts`), and stays: its shares keep the account.
+        const picked = new Map(settlementIds.map((id) => [id, accountId]));
+        const moved = projectGroup(groupId, env, { hints: { accounts: picked } });
+        // Then the amount the account really got (or gave), at the user's rate.
+        const self = groupSelf(groupId, env);
+        const priced =
+          !!self &&
+          details.accountAmount != null &&
+          setPaymentAccountAmount(groupId, self.id, settlementIds, details.accountAmount);
+        if (moved || priced) {
+          void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_ACCOUNT_SET, {
+            direction: details.direction,
+            cross_currency: details.crossCurrency,
+            amount_set: priced,
+          });
+        }
+      } catch (error) {
+        reportError(error, { scope: 'album_group_payment' });
+      } finally {
+        afterGroupWrite();
+      }
+    },
+    [afterGroupWrite, groupEnvFor, groupSelf],
   );
 
   const editGroupBills = useCallback(
@@ -5366,37 +6050,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [afterGroupWrite, groupEnvFor, sendGroupWrite],
   );
   editGroupBillsRef.current = editGroupBills;
-
-  /** A group's bill that is no longer split: it leaves the group, for everyone, and stays the user's own entry. */
-  const detachAlbumBill = useCallback(
-    async (transactionId: string): Promise<boolean> => {
-      const tx = transactionsRef.current.find((item) => item.id === transactionId);
-      const groupId = tx?.albumGroupId;
-      if (!groupId) return true;
-      // Unmarked first, so no pass over the group between the delete and
-      // this takes the entry with the bill. Clearing its album category too
-      // returns it to a plain entry of the user's own (able to pick its own
-      // category and move between albums).
-      transactionsRepository.update(transactionId, {
-        albumGroupId: null,
-        albumCategory: null,
-        albumCategoryName: null,
-        albumCategoryIcon: null,
-      });
-      const sent = await sendGroupWrite(groupId, [deletedBillRow(transactionId)]);
-      if (!sent) {
-        transactionsRepository.update(transactionId, {
-          albumGroupId: groupId,
-          albumCategory: tx.albumCategory,
-          albumCategoryName: tx.albumCategoryName,
-          albumCategoryIcon: tx.albumCategoryIcon,
-        });
-      }
-      afterGroupWrite();
-      return sent;
-    },
-    [afterGroupWrite, sendGroupWrite],
-  );
 
   /** The group's bill a share belongs to, when its album is shared on this phone. */
   const groupBillOf = useCallback((splitId: string) => {
@@ -5665,17 +6318,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const reimbursementIdSet = new Set(uniqueIds);
       // A transfer's fee goes with it: the fee was charged on that transfer.
       // Deleting only the fee leaves the transfer as it was.
-      transactionsRef.current.forEach((tx) => {
-        if (
-          isTransferFee(tx) &&
-          reimbursementIdSet.has(tx.feeOfId as string) &&
-          !reimbursementIdSet.has(tx.id)
-        ) {
+      linkedRef.current.fees.forEach((tx) => {
+        if (tx.feeOfId && reimbursementIdSet.has(tx.feeOfId) && !reimbursementIdSet.has(tx.id)) {
           uniqueIds.push(tx.id);
         }
       });
       const reopenExpenseIds: string[] = [];
-      transactionsRef.current.forEach((tx) => {
+      linkedRef.current.reimbursements.forEach((tx) => {
         if (reimbursementIdSet.has(tx.id) && tx.reimbursementTransactionId) {
           if (!reimbursementIdSet.has(tx.reimbursementTransactionId)) {
             uniqueIds.push(tx.reimbursementTransactionId);
@@ -5701,15 +6350,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const payBackRestoreByParentId = new Map<string, number>(); // bill id → back on the Me row
       // parentId → one undone payback, for the rate a bill at 0 is restored at
       const undoneByParentId = new Map<string, ReturnType<typeof undonePaybackOf>>();
-      transactionsRef.current.forEach((tx) => {
-        if (idSet.has(tx.id) && tx.splits && tx.splits.length > 0) {
+      linkedRef.current.bills.forEach((tx) => {
+        if (idSet.has(tx.id)) {
           parentTxIdsWithSplits.add(tx.id);
         }
         // A part the user paid a friend back is an expense of its own, cut out
         // of the bill that friend paid. Deleting it puts the part back on what
         // is still owed; once the rest is paid too the bill is settled, so the
         // part just goes with its expense.
-        const stillOwesPayer = !!billPayer(tx.splits) && !billPayer(tx.splits)?.paidAt;
+        const payer = billPayer(tx.splits);
+        const stillOwesPayer = !!payer && !payer.paidAt;
         tx.splits?.forEach((s) => {
           if (s.paidTransactionId && idSet.has(s.paidTransactionId) && isPayBackPart(s)) {
             droppedPayBackParts.set(s.id, tx.id);
@@ -5739,67 +6389,70 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const reopenExpenseIdSet = new Set(reopenExpenseIds);
       setTransactions((prev) =>
-        prev
-          .filter((tx) => !idSet.has(tx.id))
-          .map((tx) => {
-            // An expense can need both treatments in one bulk delete (its
-            // refund row and a paid split's transfer both going), so reopening
-            // is merged in rather than returned early.
-            const reopened = reopenExpenseIdSet.has(tx.id)
-              ? {
-                  reimbursedAt: null,
-                  reimbursementAccountId: null,
-                  reimbursementTransactionId: null,
+        updateTransactionsByDateDesc(prev, (tx) => {
+          if (idSet.has(tx.id)) return null;
+          // An expense can need both treatments in one bulk delete (its
+          // refund row and a paid split's transfer both going), so reopening
+          // is merged in rather than returned early.
+          const reopened = reopenExpenseIdSet.has(tx.id)
+            ? {
+                reimbursedAt: null,
+                reimbursementAccountId: null,
+                reimbursementTransactionId: null,
+              }
+            : null;
+          if (
+            !tx.splits?.some(
+              (split) =>
+                droppedPayBackParts.has(split.id) ||
+                (split.paidTransactionId && idSet.has(split.paidTransactionId)),
+            )
+          ) {
+            return reopened ? { ...tx, ...reopened } : tx;
+          }
+          const restore = restoreByParentId.get(tx.id) ?? 0;
+          const backOnSelf = payBackRestoreByParentId.get(tx.id) ?? 0;
+          const reopenedSplitIds: string[] = [];
+          const updatedSplits = foldReopenedSplits(
+            tx.splits
+              .filter((s) => !droppedPayBackParts.has(s.id))
+              .map((s) =>
+                s.isSelf && backOnSelf > 0
+                  ? { ...s, amount: normalizeMoneyAmount(s.amount + backOnSelf) }
+                  : s,
+              )
+              .map((s) => {
+                if (s.paidTransactionId && idSet.has(s.paidTransactionId)) {
+                  reopenedSplitIds.push(s.id);
+                  return { ...s, paidAt: null, paidTransactionId: null };
                 }
-              : null;
-            if (!tx.splits || tx.splits.length === 0) {
-              return reopened ? { ...tx, ...reopened } : tx;
-            }
-            const restore = restoreByParentId.get(tx.id) ?? 0;
-            const backOnSelf = payBackRestoreByParentId.get(tx.id) ?? 0;
-            const reopenedSplitIds: string[] = [];
-            const updatedSplits = foldReopenedSplits(
-              tx.splits
-                .filter((s) => !droppedPayBackParts.has(s.id))
-                .map((s) =>
-                  s.isSelf && backOnSelf > 0
-                    ? { ...s, amount: normalizeMoneyAmount(s.amount + backOnSelf) }
-                    : s,
+                return s;
+              }),
+            reopenedSplitIds,
+            nowIso(),
+          );
+          return {
+            ...tx,
+            ...reopened,
+            ...(restore > 0
+              ? rescaleSplitAdjustedAmounts(tx, tx.amount + restore, () =>
+                  splitRestoreRates(
+                    tx,
+                    rateTableRef.current,
+                    accountCurrencyOf,
+                    undoneByParentId.get(tx.id),
+                  ),
                 )
-                .map((s) => {
-                  if (s.paidTransactionId && idSet.has(s.paidTransactionId)) {
-                    reopenedSplitIds.push(s.id);
-                    return { ...s, paidAt: null, paidTransactionId: null };
-                  }
-                  return s;
-                }),
-              reopenedSplitIds,
-              nowIso(),
-            );
-            return {
-              ...tx,
-              ...reopened,
-              ...(restore > 0
-                ? rescaleSplitAdjustedAmounts(tx, tx.amount + restore, () =>
-                    splitRestoreRates(
-                      tx,
-                      rateTableRef.current,
-                      accountCurrencyOf,
-                      undoneByParentId.get(tx.id),
-                    ),
-                  )
-                : null),
-              splits: updatedSplits,
-              splitsSummary: summarizeSplits(updatedSplits),
-            };
-          }),
+              : null),
+            splits: updatedSplits,
+            splitsSummary: summarizeSplits(updatedSplits),
+          };
+        }),
       );
       // A deleted transaction's receipt image is no longer referenced by any
       // live row, so its file should be reclaimed — otherwise it lingers on disk
       // and rides along in every backup forever.
-      const deletedHadReceipt = transactionsRef.current.some(
-        (tx) => idSet.has(tx.id) && !!tx.receiptUri,
-      );
+      const deletedHadReceipt = linkedRef.current.receipts.some((tx) => idSet.has(tx.id));
       // With no split or refund to put back, the rows taken out above are the
       // whole change, so only the balances need reading again.
       const removedRowsOnly =
@@ -5811,6 +6464,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         let reload = !removedRowsOnly;
         try {
           transactionsRepository.softDeleteMany(uniqueIds);
+          // A trade it paid for is not paid for from anywhere any more.
+          if (investmentEntriesRef.current.some((entry) => idSet.has(entry.transactionId ?? ''))) {
+            refreshInvestments();
+          }
           if (parentTxIdsWithSplits.size > 0) {
             transactionSplitsRepository.softDeleteByTransactionIds(
               Array.from(parentTxIdsWithSplits),
@@ -5890,7 +6547,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         else refreshAccountBalances();
       });
     },
-    [accountCurrencyOf, deleteGroupEntries, refreshAccountBalances, scheduleRefreshTransactions],
+    [
+      accountCurrencyOf,
+      deleteGroupEntries,
+      refreshAccountBalances,
+      refreshInvestments,
+      scheduleRefreshTransactions,
+    ],
   );
 
   const updateTransaction = useCallback(
@@ -5905,9 +6568,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transfer: TransferForFee & { createdAt: string; dayOrder: number | null },
       draft: TransferFeeDraft | null,
     ) => {
-      const existing =
-        transactionsRef.current.find((tx) => isTransferFee(tx) && tx.feeOfId === transfer.id) ??
-        null;
+      const existing = linkedRef.current.fees.find((tx) => tx.feeOfId === transfer.id) ?? null;
       const write = planTransferFeeWrite({
         transfer,
         draft,
@@ -6145,6 +6806,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         note,
         details: null,
         receiptUri: null,
+        extraReceiptUris: [],
         sentiment: 'neutral',
         ...NO_REIMBURSEMENT,
         reimbursementOfId: id,
@@ -6347,7 +7009,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
+        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
         ...NO_REIMBURSEMENT,
         reimbursable: normalizedInput.reimbursable ?? false,
@@ -7332,6 +7996,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           accountAmount: accountAmountFor(parent.currency, rowPlan.amount),
           details: null,
           receiptUri: null,
+          extraReceiptUris: [],
           dayOrder: null,
           createdAt: paidAtIso,
           updatedAt: paidAtIso,
@@ -7536,8 +8201,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'reimbursementsCountAsExpense'
           | 'showTransactionAccount'
           | 'showTransactionTime'
+          | 'showTransactionPerson'
+          | 'showInvestmentsInAccounts'
+          | 'includeInvestmentsInTotals'
+          | 'totalsCurrency'
           | 'showAccountPickerBalances'
           | 'highlightRecurringTransactions'
+          | 'recurringCalendarDesign'
           | 'navTabsJson'
           | 'splitPresetsJson'
         >
@@ -7633,6 +8303,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         dayKeyFromDateLocal(new Date()),
       );
       reloadRateTable(base);
+    },
+    [reloadRateTable],
+  );
+
+  const restoreAutomaticExchangeRate = useCallback(
+    async (quoteCurrency: string, stillWanted: () => boolean): Promise<boolean> => {
+      const base = reportingCurrencyRef.current;
+      await refreshRatesNow(() => (stillWanted() ? quoteCurrency : undefined));
+      reloadRateTable(reportingCurrencyRef.current);
+      setSettings(settingsRepository.get());
+      return exchangeRatesRepository.getRate(base, quoteCurrency)?.source === 'api';
     },
     [reloadRateTable],
   );
@@ -7748,8 +8429,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // to the default — reading as "already correct" for the one device that most
   // needs the repair. `syncAppIcon` rather than `applyAppIcon` because the two
   // differ over exactly that case; its header says why. `startAppIconSync`
-  // wraps it so an Android sync that ran with no activity in front waits for
-  // the foreground instead of failing; its header says why too.
+  // wraps it so a sync that ran with the app out of front (no Android activity,
+  // an iOS background launch) waits for the foreground instead of failing; its
+  // header says why too.
   const chosenAppIcon = settings?.appIcon;
   useEffect(() => {
     if (!chosenAppIcon || !supportsAppIconSwitching) return;
@@ -7847,11 +8529,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // reload on the first foreground of each new day so due recurring entries
   // (and the weekly notification body) materialize without a cold start.
   const lastFullRefreshDayRef = useRef(dayKeyFromDateLocal(new Date()));
+  const [timeZoneVersion, setTimeZoneVersion] = useState(0);
   useEffect(() => {
     const sub = RNAppState.addEventListener('change', (state: AppStateStatus) => {
       if (state !== 'active') return;
-      // The phone may have changed time zone while the app was away.
-      syncLocalDaysWithTimeZone();
+      // A legacy instant can change days even if today is still the same.
+      if (syncLocalDaysWithTimeZone()) {
+        setTransactions(transactionsAfterTimeZoneChange);
+        setTimeZoneVersion((version) => version + 1);
+      }
       const today = dayKeyFromDateLocal(new Date());
       if (today === lastFullRefreshDayRef.current) return;
       lastFullRefreshDayRef.current = today;
@@ -7923,22 +8609,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   // Reads the stored value, not the rendered one, so two quick taps on the eye
-  // flip it twice instead of writing the same value twice.
-  const toggleHideAccountBalances = useCallback(() => {
-    const next = !settingsRepository.get().hideAccountBalances;
+  // move it two steps instead of writing the same one twice.
+  const cycleAmountMask = useCallback(() => {
+    const next = nextAmountMask(settingsRepository.get());
     runMutation(
       () => {
-        settingsRepository.updateSettings({ hideAccountBalances: next });
-      },
-      { refresh: refreshSettings },
-    );
-  }, [refreshSettings, runMutation]);
-
-  const toggleHideNetAssets = useCallback(() => {
-    const next = !settingsRepository.get().hideNetAssets;
-    runMutation(
-      () => {
-        settingsRepository.updateSettings({ hideNetAssets: next });
+        settingsRepository.updateSettings(next);
       },
       { refresh: refreshSettings },
     );
@@ -8146,14 +8822,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   transactionCountRef.current = transactions.length;
   const getTransactionCount = useCallback(() => transactionCountRef.current, []);
 
-  // Non-reactive count of transactions that carry a receipt image, read on
-  // demand so the editor can gate receipt uploads on the free-plan limit
+  // Non-reactive count of the receipts transactions carry (all of an entry's,
+  // migration 109), read on demand so the editor can gate receipt uploads on the free-plan limit
   // without subscribing to transaction churn.
-  // Typed-in tax amounts keep their own receipt (migration 104); those count too.
+  // Tax claims keep their own receipts (migrations 104 and 109); each counts too.
   const getReceiptCount = useCallback(
     () =>
-      transactionsRef.current.reduce((total, tx) => (tx.receiptUri ? total + 1 : total), 0) +
-      taxClaimsRef.current.reduce((total, claim) => (claim.receiptUri ? total + 1 : total), 0),
+      transactionsRef.current.reduce(
+        (total, tx) => total + allReceipts(tx.receiptUri, tx.extraReceiptUris).length,
+        0,
+      ) + taxClaimsRef.current.reduce((total, claim) => total + claim.receiptUris.length, 0),
     [],
   );
 
@@ -8239,7 +8917,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const targetMonth = financialMonthKeyForIso(dateIso, monthCycle);
       return getHourlyRateForMonth(targetMonth);
     },
-    [getHourlyRateForMonth, monthCycle],
+    // The local month of an instant depends on the device's time zone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [getHourlyRateForMonth, monthCycle, timeZoneVersion],
   );
 
   const isTimeDisplayMode = settings?.displayMode === 'time';
@@ -8248,46 +8928,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!isTimeDisplayMode) {
         return amount;
       }
-      const targetMonth = financialMonthKeyForIso(dateIso, monthCycle);
-      const rate = getHourlyRateForMonth(targetMonth);
-      return amountToHoursByRate(amount, rate);
+      return amountToHoursByRate(amount, getTrueHourlyRateForDate(dateIso));
     },
-    [getHourlyRateForMonth, isTimeDisplayMode, monthCycle],
+    [getTrueHourlyRateForDate, isTimeDisplayMode],
   );
 
-  const displayValueByTransactionId = useMemo(() => {
-    if (!isTimeDisplayMode) return null;
-    const next = new Map<string, number>();
-    const hourlyRateByMonth = new Map<string, number>();
-    transactions.forEach((transaction) => {
-      const monthKey = financialMonthKeyForIso(transaction.date, monthCycle);
-      let rate = hourlyRateByMonth.get(monthKey);
-      if (rate === undefined) {
-        rate = getHourlyRateForMonth(monthKey);
-        hourlyRateByMonth.set(monthKey, rate);
-      }
-      next.set(
-        transaction.id,
-        amountToHoursByRate(transaction.reportingAmount ?? transaction.amount, rate),
-      );
-    });
-    return next;
-  }, [getHourlyRateForMonth, isTimeDisplayMode, transactions, monthCycle]);
-
-  // The per-transaction map is read via a render-synced ref so this callback's
-  // identity doesn't change on every write in time mode (which would rebuild
-  // the useApp() value). It still changes when the display mode or the wage
-  // history changes — the signals consumers' memos actually need.
-  const displayValueByTransactionIdRef = useRef(displayValueByTransactionId);
-  displayValueByTransactionIdRef.current = displayValueByTransactionId;
-  const getDisplayValueForTransaction = useCallback(
-    (transaction: TransactionWithRelations) => {
-      if (!isTimeDisplayMode) return transaction.amount;
-      return (
-        displayValueByTransactionIdRef.current?.get(transaction.id) ??
-        valueForDisplay(transaction.reportingAmount ?? transaction.amount, transaction.date)
-      );
-    },
+  // The resolver and its cache live for one display mode, cycle and wage
+  // history. Saving a row leaves every other row's value available.
+  const getDisplayValueForTransaction = useMemo(
+    () => createTransactionDisplayValue(isTimeDisplayMode, valueForDisplay),
     [isTimeDisplayMode, valueForDisplay],
   );
 
@@ -8312,25 +8961,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     transactions,
     valueForDisplay,
     reimbursementsCountAsExpense,
+    rateTable,
+    base: settings?.currencyCode ?? DEFAULT_CURRENCY,
   };
   const albumStatsInputsRef = useRef(albumStatsInputs);
   albumStatsInputsRef.current = albumStatsInputs;
   const albumStatsCacheRef = useRef<{
-    inputs: typeof albumStatsInputs & { shares: ReturnType<typeof listAlbumShares> };
+    inputs: typeof albumStatsInputs & {
+      shares: ReturnType<typeof listAlbumShares>;
+      groupRows: readonly unknown[];
+    };
     byId: Map<string, AlbumStats>;
   } | null>(null);
 
   const getAlbumStats = useCallback(
     (albumId: string): AlbumStats => {
-      const inputs = { ...albumStatsInputsRef.current, shares: listAlbumShares() };
+      const shares = listAlbumShares();
+      // Each shared album's bills and members, the same arrays until they
+      // change: a shared album's card counts the user's share of its bills.
+      const groupRows = shares.flatMap((share) => [
+        listGroupExpenses(share.ledgerId),
+        listGroupMembers(share.ledgerId),
+      ]);
+      const inputs = { ...albumStatsInputsRef.current, shares, groupRows };
       let cache = albumStatsCacheRef.current;
       if (
         !cache ||
         cache.inputs.albums !== inputs.albums ||
         cache.inputs.shares !== inputs.shares ||
+        cache.inputs.groupRows.length !== groupRows.length ||
+        cache.inputs.groupRows.some((rows, index) => rows !== groupRows[index]) ||
         cache.inputs.transactions !== inputs.transactions ||
         cache.inputs.valueForDisplay !== inputs.valueForDisplay ||
-        cache.inputs.reimbursementsCountAsExpense !== inputs.reimbursementsCountAsExpense
+        cache.inputs.reimbursementsCountAsExpense !== inputs.reimbursementsCountAsExpense ||
+        cache.inputs.rateTable !== inputs.rateTable ||
+        cache.inputs.base !== inputs.base
       ) {
         cache = { inputs, byId: computeAlbumStats(inputs, getAlbumEntryIds()) };
         albumStatsCacheRef.current = cache;
@@ -8680,9 +9345,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!ledgersRepository.getById(ledgerId)) return;
         settingsRepository.updateActiveLedgerId(ledgerId);
         setActiveLedgerId(ledgerId);
-        // Filters name the old ledger's accounts and categories.
-        setTransactionFiltersState(DEFAULT_TRANSACTION_FILTERS);
-        setActiveAccountFilter(null);
         // Drop the old ledger's rows rather than diff against them: no id is
         // shared between ledgers, so nothing could be reused.
         setTransactions([]);
@@ -8798,17 +9460,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetTransactionsOnly = useCallback(() => {
     const historyUserId = settings?.appUserId;
-    runMutation(() => {
-      purgeTransactionsOnly();
-      resetTransactionFilters();
-    });
+    runMutation(purgeTransactionsOnly);
     resetAutomationCaptureData(historyUserId);
     // Deleting every transaction orphans their receipt images; reclaim them.
     runDeferredWrite(() => {
       runUserAssetGc();
     });
     void trackEvent(AnalyticsEvents.DATA_RESET, { scope: 'transactions_only' });
-  }, [resetTransactionFilters, runMutation, settings?.appUserId]);
+  }, [runMutation, settings?.appUserId]);
 
   const importMoneyManagerBackup = useCallback(
     async (uri: string, fileName?: string) => {
@@ -8880,6 +9539,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         shouldRefreshAccounts = true;
       }
 
+      if (options?.starterInvestments && options.starterInvestments.length > 0) {
+        createdAccounts += createStarterAccounts(options.starterInvestments, preferredCurrency);
+        shouldRefreshAccounts = true;
+      }
+
       settingsRepository.updateSettings({
         onboardingCompleted: true,
       });
@@ -8908,11 +9572,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return [];
     }
     const reporting = settings?.currencyCode ?? rateTable.base;
-    return rawAccountBalances.map((b) => {
+    const investmentAccountIds = new Set(
+      accounts.filter((a) => a.type === 'investment').map((a) => a.id),
+    );
+    const entriesByHolding = groupEntriesByHolding(investmentEntries);
+    return rawAccountBalances.map((raw) => {
+      let b = raw;
+      if (investmentAccountIds.has(raw.accountId)) {
+        // Transactions only know this account's cash; what it owns is on top.
+        const totals = investmentTotals(
+          { id: raw.accountId, currency: raw.currency },
+          investmentHoldings,
+          entriesByHolding,
+          (amount, from, to) => convert(amount, from, to, rateTable).value,
+        );
+        const cash = normalizeMoneyAmount(raw.balance + totals.cashDelta);
+        b = { ...raw, cash, balance: normalizeMoneyAmount(cash + totals.value) };
+      }
       const { value, rateUsed } = convert(b.balance, b.currency, reporting, rateTable);
       return { ...b, convertedBalance: rateUsed === null ? null : value };
     });
-  }, [rawAccountBalances, hasSettings, isLoading, rateTable, settings?.currencyCode]);
+  }, [
+    accounts,
+    rawAccountBalances,
+    hasSettings,
+    investmentEntries,
+    investmentHoldings,
+    isLoading,
+    rateTable,
+    settings?.currencyCode,
+  ]);
 
   // Savings-goal achievement detection. Lives here (not on any button) so
   // organic transfers, income, recurring auto-saves, and target edits all
@@ -9034,14 +9723,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             listExchangeRates,
             refreshExchangeRates,
             setManualExchangeRate,
+            restoreAutomaticExchangeRate,
             changeMainCurrency,
             fxCurrencies,
             addFxCurrency,
             removeFxCurrency,
             reorderFxCurrencies,
-            setActiveAccountFilter,
-            setTransactionFilters,
-            resetTransactionFilters,
             refreshAll,
             refreshSettings,
             createAccount,
@@ -9093,9 +9780,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             settleGroupDebt,
             deleteGroupRecording,
             saveAlbumBill,
-            detachAlbumBill,
             saveAlbumBillOwnFields,
             setGroupEntriesAccount,
+            setGroupPaymentAccount,
             editGroupBills,
             deleteGroupBills,
             addTransactionsToAlbum,
@@ -9106,12 +9793,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             getAlbumIdByTransaction,
             getAlbumTransactions,
             getAlbumStats,
+            investmentHoldings,
+            investmentEntries,
+            addInvestment,
+            updateInvestment,
+            deleteInvestment,
+            saveInvestmentTrade,
+            saveInvestmentPayout,
+            saveInvestmentContribution,
+            saveInvestmentInterest,
+            saveInvestmentRate,
+            saveInvestmentSplit,
+            moveInvestment,
+            deleteInvestmentEntry,
+            setInvestmentPrices,
+            marketPrices,
+            refreshMarketPrices,
+            correctInvestmentPrice,
             taxProfiles,
             taxClaims,
             createTaxProfile,
             updateTaxProfile,
             deleteTaxProfile,
-            claimTaxTransactions,
+            tagTaxClaim,
             addManualTaxClaim,
             updateTaxClaim,
             removeTaxClaims,
@@ -9158,8 +9862,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             updateWageConfigForMonth,
             deleteWageConfigForMonth,
             toggleDisplayMode,
-            toggleHideAccountBalances,
-            toggleHideNetAssets,
+            cycleAmountMask,
             canUseTimeDisplayMode,
             getAccountById,
             getCategoryById,
@@ -9206,14 +9909,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       listExchangeRates,
       refreshExchangeRates,
       setManualExchangeRate,
+      restoreAutomaticExchangeRate,
       changeMainCurrency,
       fxCurrencies,
       addFxCurrency,
       removeFxCurrency,
       reorderFxCurrencies,
-      setActiveAccountFilter,
-      setTransactionFilters,
-      resetTransactionFilters,
       refreshAll,
       refreshSettings,
       createAccount,
@@ -9264,9 +9965,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       settleGroupDebt,
       deleteGroupRecording,
       saveAlbumBill,
-      detachAlbumBill,
       saveAlbumBillOwnFields,
       setGroupEntriesAccount,
+      setGroupPaymentAccount,
       editGroupBills,
       deleteGroupBills,
       addTransactionsToAlbum,
@@ -9277,12 +9978,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       getAlbumIdByTransaction,
       getAlbumTransactions,
       getAlbumStats,
+      investmentHoldings,
+      investmentEntries,
+      addInvestment,
+      updateInvestment,
+      deleteInvestment,
+      saveInvestmentTrade,
+      saveInvestmentPayout,
+      saveInvestmentContribution,
+      saveInvestmentInterest,
+      saveInvestmentRate,
+      saveInvestmentSplit,
+      moveInvestment,
+      deleteInvestmentEntry,
+      setInvestmentPrices,
+      marketPrices,
+      refreshMarketPrices,
+      correctInvestmentPrice,
       taxProfiles,
       taxClaims,
       createTaxProfile,
       updateTaxProfile,
       deleteTaxProfile,
-      claimTaxTransactions,
+      tagTaxClaim,
       addManualTaxClaim,
       updateTaxClaim,
       removeTaxClaims,
@@ -9329,8 +10047,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateWageConfigForMonth,
       deleteWageConfigForMonth,
       toggleDisplayMode,
-      toggleHideAccountBalances,
-      toggleHideNetAssets,
+      cycleAmountMask,
       canUseTimeDisplayMode,
       getAccountById,
       getCategoryById,
@@ -9369,12 +10086,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const transactionsValue = useMemo<TransactionsContextValue>(
     () => ({
       transactions,
-      filteredTransactions,
       accountBalances,
-      transactionFilters,
-      activeAccountFilter,
     }),
-    [transactions, filteredTransactions, accountBalances, transactionFilters, activeAccountFilter],
+    [transactions, accountBalances],
   );
 
   // Every payback transfer by id, for the activity list's tint and folding.
@@ -9384,23 +10098,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const paybackIndex = useMemo(() => {
     const albumNames = new Map(albums.map((album) => [album.id, album.name]));
     const next = perfSpan('payback_index', () =>
-      indexPaybacks(transactions, (albumGroupId) => albumNames.get(albumGroupId) ?? null),
+      indexPaybacks(linked.bills, (albumGroupId) => albumNames.get(albumGroupId) ?? null),
     );
     if (samePaybackIndex(paybackIndexRef.current, next)) return paybackIndexRef.current;
     paybackIndexRef.current = next;
     return next;
-  }, [albums, transactions]);
+  }, [albums, linked.bills]);
   // Each transfer's fee, for the editor and the lists; the same object back
   // while the fees do not change.
   const transferFeeIndexRef = useRef<TransferFeeIndex>(EMPTY_TRANSFER_FEE_INDEX);
   const transferFeeIndex = useMemo(() => {
-    const next = perfSpan('fee_index', () => buildTransferFeeIndex(transactions));
+    const next = perfSpan('fee_index', () => buildTransferFeeIndex(linked.fees));
     if (sameTransferFeeIndex(transferFeeIndexRef.current, next)) {
       return transferFeeIndexRef.current;
     }
     transferFeeIndexRef.current = next;
     return next;
-  }, [transactions]);
+  }, [linked.fees]);
   // Paybacks with no transfer get a row of their own in the activity lists,
   // built from their split; the same array back while they do not change.
   const paybackRowsRef = useRef<TransactionWithRelations[]>(EMPTY_PAYBACK_ROWS);
@@ -9409,12 +10123,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const next = reusePaybackRows(
       paybackRowsRef.current,
       perfSpan('payback_rows', () =>
-        buildPaybackRows(transactions, (accountId) => currencyById.get(accountId), rateTable),
+        buildPaybackRows(linked.bills, (accountId) => currencyById.get(accountId), rateTable),
       ),
     ) as TransactionWithRelations[];
     paybackRowsRef.current = next.length === 0 ? EMPTY_PAYBACK_ROWS : next;
     return paybackRowsRef.current;
-  }, [accounts, rateTable, transactions]);
+  }, [accounts, rateTable, linked.bills]);
 
   if (!settings) {
     if (isLoading) {
@@ -9501,9 +10215,8 @@ export function TransactionsWhileVisible({
 }
 
 /**
- * Gives the tree below it only the transactions `keep` accepts, in
- * `transactions` and `filteredTransactions`: the Insights pages of a shared
- * ledger viewed for one person read their own transactions through this.
+ * Gives the tree below it only the transactions `keep` accepts.
+ * Shared ledger Insights uses this to show one person’s transactions.
  * Balances are left alone. A null `keep` passes the state through unchanged.
  */
 export function TransactionsKeptBy({
@@ -9520,7 +10233,6 @@ export function TransactionsKeptBy({
         ? {
             ...live,
             transactions: live.transactions.filter(keep),
-            filteredTransactions: live.filteredTransactions.filter(keep),
           }
         : live,
     [keep, live],
@@ -9529,8 +10241,7 @@ export function TransactionsKeptBy({
 }
 
 /**
- * Subscribe to volatile transaction-derived state (transactions,
- * filteredTransactions, accountBalances, filters). Components that do NOT need
+ * Subscribe to transactions and account balances. Components that do NOT need
  * this data should use `useApp()` instead so they don't re-render on every
  * transaction mutation. Inside a hidden tab this is the state from when the tab
  * was last visible (see `TransactionsWhileVisible`).

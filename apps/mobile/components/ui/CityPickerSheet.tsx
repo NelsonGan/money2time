@@ -1,5 +1,5 @@
 import { MapPin, Search, X } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -51,28 +51,32 @@ export function CityPickerSheet({ visible, onClose, onSelect }: CityPickerSheetP
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<City[]>([]);
   const [searching, setSearching] = useState(false);
-  const requestId = useRef(0);
+  const trimmed = query.trim();
 
   useEffect(() => {
     if (!visible) return;
-    const trimmed = query.trim();
     if (!trimmed) {
       setResults([]);
       setSearching(false);
       return;
     }
     setSearching(true);
-    const id = ++requestId.current;
+    const controller = new AbortController();
+    const { signal } = controller;
     const handle = setTimeout(() => {
-      void searchCities(trimmed).then((cities) => {
-        // Ignore stale responses from superseded keystrokes.
-        if (id !== requestId.current) return;
+      void searchCities(trimmed, { signal }).then((cities) => {
+        if (signal.aborted) return;
         setResults(cities);
         setSearching(false);
       });
     }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(handle);
-  }, [query, visible]);
+    return () => {
+      clearTimeout(handle);
+      // A first search may still be unpacking the database when the sheet
+      // closes or the query is cleared. Discard that result too.
+      controller.abort();
+    };
+  }, [trimmed, visible]);
 
   const handleClose = () => {
     // Blur the search field before the native Modal tears down. Dismissing
@@ -94,8 +98,6 @@ export function CityPickerSheet({ visible, onClose, onSelect }: CityPickerSheetP
     handleClose();
     runAfterInteractions(() => onSelect(location));
   };
-
-  const trimmed = query.trim();
 
   return (
     <ThemeModal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>

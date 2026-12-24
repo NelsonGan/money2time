@@ -2,33 +2,23 @@ import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ArrowLeftRight,
-  ArrowRight,
-  Calendar,
   Camera,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Clock,
   Coins,
   CreditCard,
   FileText,
-  Hash,
   Images,
   Layers,
   Pencil,
-  Power,
   Receipt,
   ReceiptText,
-  Repeat,
   Settings2,
   SplitSquareHorizontal,
-  Tag,
-  Timer,
   Trash2,
-  Type,
   UsersRound,
-  Wallet,
 } from 'lucide-react-native';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -36,7 +26,6 @@ import {
   Alert,
   type GestureResponderEvent,
   Keyboard,
-  type LayoutChangeEvent,
   Platform,
   Pressable,
   ScrollView,
@@ -68,22 +57,18 @@ import { TabletContentContainer } from '~/components/layout/TabletContentContain
 import {
   AccountLogo,
   AccountPickerSheet,
-  Button,
   CategoryEmoji,
   CategoryGrid,
   CategoryPickerSheet,
   CurrencyPickerSheet,
-  SegmentedToggle,
-  SubscriptionLogo,
   Text,
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
-import { InfoTooltipButton } from '~/components/ui/info-tooltip';
+import { ReceiptThumbnailStrip } from '~/components/ui/ReceiptThumbnailStrip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
-import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
+import { ThemeModal } from '~/components/ui/theme-modal';
 import { PRO_LIMITS } from '~/constants/proLimits';
-import { getSubscriptionLogoMeta, suggestSubscriptionLogo } from '~/constants/subscriptionLogos';
 import { useApp, useTransferFeeIndex } from '~/context/AppContext';
 import { useSetSplitBillSession } from '~/context/SplitBillSession';
 import { useIsFlatIcons } from '~/context/ThemeContext';
@@ -96,6 +81,7 @@ import {
   albumCategoryPickerList,
   personalCategoryFor,
 } from '~/features/albums/lib/albumCategories';
+import { albumRatesInto } from '~/features/albums/lib/albumRates';
 import {
   describeInstalmentChoice,
   type InstalmentChoice,
@@ -118,27 +104,40 @@ import {
   ReceiptViewerModal,
   type SplitDraft,
   splitsHelpers,
-  SummaryRow,
   TransferFxModal,
 } from '~/features/transactions/components/editor';
 import {
   evaluateExpression,
   formatMoney,
 } from '~/features/transactions/components/editor/calculatorEngine';
-import { TransactionOptionsCard } from '~/features/transactions/components/editor/TransactionOptionsCard';
+import {
+  TransactionOptionsCard,
+  type TransferReportingChoice,
+  TransferReportingChoices,
+} from '~/features/transactions/components/editor/TransactionOptionsCard';
 import { TransferFeeSheet } from '~/features/transactions/components/editor/TransferFeeSheet';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
+import { TagPicker } from '~/features/transactions/components/TagPicker';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import {
   pickDefaultAccountId,
   pickPaybackAccountId,
 } from '~/features/transactions/lib/entryDefaults';
 import { resolveNoteChange } from '~/features/transactions/lib/noteSuggestionPick';
+import {
+  appendReceipts,
+  pendingReceiptCount,
+  receiptPickLimit,
+  receiptsDroppedByChange,
+  receiptsToDeleteOnDiscard,
+  receiptsToDeleteOnSave,
+  removeReceiptAt,
+  replaceReceiptAt,
+} from '~/features/transactions/lib/receiptDraft';
 import { draftPayer } from '~/features/transactions/lib/splitPayer';
 import {
   confirmsSplitBeforeAdd,
   resolveSplitSaveRoute,
-  usesAlbumCategoryPicker,
 } from '~/features/transactions/lib/splitSaveRoute';
 import {
   canChargeTransferFee,
@@ -147,7 +146,6 @@ import {
 } from '~/features/transactions/lib/transferFee';
 import { resolveBucketCategoryIds } from '~/features/transactions/utils/categoryKeywords';
 import { offscreenPageLimitFor, usePagerTabSync } from '~/hooks/usePagerTabSync';
-import { usePressScale } from '~/hooks/usePressScale';
 import { useProGate } from '~/hooks/useProGate';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
@@ -193,13 +191,7 @@ import {
 import { newId } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { perfInteraction } from '~/utils/perfTrace';
-import {
-  RECURRENCE_FREQUENCIES,
-  type RecurrenceFrequency,
-  recurrenceFrequencyOf,
-  type RepeatingPattern,
-  storedRecurrenceOf,
-} from '~/utils/recurringRules';
+import { allReceipts, splitReceipts } from '~/utils/receiptList';
 import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
 type ActiveField =
@@ -210,35 +202,12 @@ type ActiveField =
   | 'toAccount'
   | 'category'
   | 'note'
-  | 'ruleName'
-  | 'repeat'
-  | 'interval'
-  | 'ends'
-  | 'endDate'
-  | 'status'
   | null;
 
-type NonNullActiveField = Exclude<ActiveField, null>;
-type RecurrenceStatusValue = 'active' | 'paused';
 type TypeCardOption = {
   value: TransactionType;
   label: string;
-  bgClass: string;
-  borderClass: string;
 };
-
-const TOOL_ZONE_FIELDS: readonly NonNullActiveField[] = ['amount', 'repeat', 'ends'];
-
-// These fields render as a modal sheet over the editor — no inline tool zone.
-const SHEET_FIELDS: readonly NonNullActiveField[] = [
-  'account',
-  'fromAccount',
-  'toAccount',
-  'category',
-];
-
-// These fields open a popup modal calendar — no inline tool zone.
-const MODAL_FIELDS: readonly NonNullActiveField[] = ['date', 'endDate'];
 
 // Stable no-op for read-only (inactive) pager pages' category grids.
 const noopCategorySelect = () => {};
@@ -264,6 +233,8 @@ const NOTE_SUGGESTIONS_GAP = 8;
 // The options panel is pulled up into the COLLAPSE_PEEK air above the keypad
 // slot; the details box's keyboard lift is measured from it.
 const OPTIONS_PANEL_PULL_UP = 16;
+/** Edge of a receipt thumbnail in the editor's strip of them. */
+const RECEIPT_TRAY_THUMB_SIZE = 88;
 // Air left between the expanded details box and the top of the keyboard.
 const DETAILS_KEYBOARD_GAP = 12;
 // The expanded details box's height before it grows with the text.
@@ -283,46 +254,8 @@ const styles = StyleSheet.create({
   pager: {
     flex: 1,
   },
-  summaryContainer: {
-    flexGrow: 1,
-  },
   nudgeLabel: {
     fontSize: 11,
-  },
-  trailingSpacer: {
-    width: 14,
-  },
-  inlineSummaryInput: {
-    fontSize: 16,
-    textAlign: 'right',
-    // Without a right pad, iOS clips trailing spaces flush against the input
-    // edge — typing "uber " looks identical to "uber" until the next
-    // character lands. A small inset gives the cursor and trailing
-    // whitespace visible breathing room.
-    paddingRight: 2,
-  },
-  summaryDismissLayout: {
-    flexDirection: 'row',
-    flexGrow: 1,
-    alignItems: 'stretch',
-  },
-  summaryDismissGutter: {
-    width: 16,
-  },
-  summaryDismissColumn: {
-    flex: 1,
-    flexGrow: 1,
-    position: 'relative',
-  },
-  summaryDismissFiller: {
-    flex: 1,
-    minHeight: 1,
-  },
-  noteSuggestionsDropdown: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    zIndex: 30,
   },
   panel: {
     position: 'absolute',
@@ -406,9 +339,24 @@ const styles = StyleSheet.create({
   },
 });
 
+function selfSplitRow(
+  amount: number,
+  personName = I18n.t('transactions.editor.split.me_label'),
+): SplitDraft {
+  return {
+    id: newId(),
+    personName,
+    amount: amount.toFixed(2),
+    isSelf: true,
+    paybackAccountId: null,
+  };
+}
+
 /** How long a sheet takes to fade out before the next modal can open over it. */
 const MODAL_HANDOFF_MS = 320;
 interface TransactionEditorInitialValues {
+  id?: string;
+  albumGroupId?: string | null;
   type: TransactionType;
   amount: string;
   date: string;
@@ -429,8 +377,11 @@ interface TransactionEditorInitialValues {
   note: string;
   /** The longer free-text note kept beside `note`. */
   details: string;
-  /** Stored receipt relative path (e.g. `receipts/9f3c.jpg`), or null. */
+  tags: string | null;
+  /** Stored receipt relative path (e.g. `receipts/9f3c.jpg`), or null: the first receipt. */
   receiptUri: string | null;
+  /** The entry's receipts after the first, in order. */
+  extraReceiptUris?: string[];
   sentiment: TransactionSentiment;
   /** The "to be reimbursed" tick. */
   reimbursable: boolean;
@@ -438,6 +389,7 @@ interface TransactionEditorInitialValues {
   reimbursedAt: string | null;
   /** Whether a transfer is counted as spending (a loan repayment, say). */
   countsAsExpense: boolean;
+  countsAsIncome?: boolean;
   /** Shared ledgers: who added the entry (null = the ledger's owner). */
   createdBy: string | null;
   /** Shared ledgers: whose entry it is (null = the ledger's owner). */
@@ -467,7 +419,7 @@ interface TransactionEditorScreenProps {
   /**
    * Asked before a save through `onSubmitWithSplits` closes the editor, with
    * the rows about to be saved; false keeps the editor open with every edit
-   * in it (a shared album's bill losing its split asks first).
+   * in it when a change to shares with existing payments is cancelled.
    */
   confirmSplitSubmit?: (splits: SplitDraft[]) => Promise<boolean>;
   /**
@@ -482,13 +434,12 @@ interface TransactionEditorScreenProps {
   /**
    * A new expense starts split evenly with these people (an active album's
    * "Split with"), the user paying. The rows are as open to change as any
-   * split: removing every person makes it an ordinary expense.
+   * split: removing every other person assigns the payer the whole amount.
    */
   defaultSplitWith?: readonly { id: string; name: string }[];
   /**
    * The album `defaultSplitWith` comes from. With it, a new expense that
-   * starts split offers "Just for me": on, the expense is the user's own,
-   * not split at all, and Add saves it without showing the split.
+   * starts split offers "Just for me" to assign the full amount to the user.
    */
   defaultSplitAlbumName?: string;
   /**
@@ -501,14 +452,12 @@ interface TransactionEditorScreenProps {
    * clears for the next) only once it went. False keeps every edit in it
    * (the user was told why).
    */
-  groupBill?: boolean;
+  albumGroupId?: string | null;
   /**
    * A shared album's bill: its expense categories are the album's own, the
    * same for everyone.
    */
   albumCategories?: readonly AlbumCategoryDef[] | null;
-  titleOverride?: string;
-  subtitleOverride?: string;
   submitLabelOverride?: string;
   deleteLabel?: string;
   restrictTypeOptions?: TransactionType[];
@@ -518,31 +467,15 @@ interface TransactionEditorScreenProps {
    *  routes the user here from a transaction with unpaid friends). */
   openSplitBillOnMount?: boolean;
   initialAccountId?: string;
-  recurringOptions?: {
-    initialName?: string;
-    initialPattern?: RepeatingPattern;
-    initialInterval?: number;
-    initialEndDate?: string | null;
-    initialIsActive?: boolean;
-    initialLogoId?: string | null;
-    /** Pushes the subscription logo picker; the callback receives the choice. */
-    onOpenLogoPicker?: (session: {
-      selectedLogoId: string | null;
-      onSelect: (logoId: string | null) => void;
-    }) => void;
-    onSubmitRecurring: (payload: {
-      transaction: CreateTransactionInput;
-      recurring: {
-        name: string;
-        pattern: RepeatingPattern;
-        interval: number;
-        endDate: string | null;
-        isActive: boolean;
-        logoId: string | null;
-      };
-      /** A transfer rule's fee, written beside each run; null on every other rule. */
-      transferFee: TransferFeeDraft | null;
-    }) => void;
+  /**
+   * The entry is what a recurring rule writes on each run, not one of its own:
+   * what a rule does not keep (a split, receipts, tags, a place, the mood) is
+   * not offered, and the button hands the entry over and leaves the form open.
+   */
+  recurringTemplate?: {
+    /** The next run's date while another page can change it too. */
+    date?: string;
+    onReady: (transaction: CreateTransactionInput, transferFee: TransferFeeDraft | null) => void;
   };
   /** A line under the header that links somewhere (a payment's instalment plan). */
   headerNotice?: { label: string; actionLabel: string; onPress: () => void };
@@ -616,50 +549,6 @@ function storedDateFromDateInput(value: string): string | null {
   const local = new Date(parsed.year, parsed.month - 1, parsed.day);
   if (Number.isNaN(local.getTime())) return null;
   return dayKeyFromDateLocal(local);
-}
-
-function TypePill({
-  item,
-  selected,
-  onPress,
-}: {
-  item: TypeCardOption;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const themeColors = useThemeColors();
-  const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.94 });
-  const iconColor = selected
-    ? item.value === 'expense'
-      ? themeColors.error
-      : item.value === 'income'
-        ? themeColors.success
-        : themeColors.primary
-    : themeColors.textMuted;
-  return (
-    <Animated.View style={animatedStyle} className="flex-1">
-      <Pressable
-        onPress={() => {
-          void triggerHaptic('selection');
-          onPress();
-        }}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        className={cn(
-          'rounded-full border py-2 items-center flex-row justify-center gap-1.5',
-          selected ? `${item.bgClass} ${item.borderClass}` : 'bg-card border-border/30',
-        )}
-      >
-        <TransactionTypeGlyph type={item.value} color={iconColor} />
-        <Text
-          variant="caption"
-          className={cn(selected ? 'text-foreground' : 'text-muted-foreground')}
-        >
-          {item.label}
-        </Text>
-      </Pressable>
-    </Animated.View>
-  );
 }
 
 function TransactionTypeGlyph({
@@ -786,10 +675,8 @@ export function TransactionEditorScreen({
   initialSplits,
   defaultSplitWith,
   defaultSplitAlbumName,
-  groupBill = false,
+  albumGroupId = null,
   albumCategories = null,
-  titleOverride,
-  subtitleOverride,
   submitLabelOverride,
   deleteLabel = I18n.t('transactions.editor.delete_transaction'),
   restrictTypeOptions,
@@ -797,7 +684,7 @@ export function TransactionEditorScreen({
   hideSplitMode = false,
   openSplitBillOnMount = false,
   initialAccountId,
-  recurringOptions,
+  recurringTemplate,
   instalmentOptions,
   headerNotice,
   albumNote,
@@ -805,9 +692,11 @@ export function TransactionEditorScreen({
   groupMembers,
   initialTransferFee = null,
 }: TransactionEditorScreenProps) {
+  const groupBill = albumGroupId !== null;
   const {
     accounts,
     accountGroups,
+    albums,
     categories,
     settings,
     currentMonthWage,
@@ -873,11 +762,7 @@ export function TransactionEditorScreen({
     onClose();
     closeSplitPage();
   }, [closeAfterSave, closeSplitPage, confirmedSaving, onClose]);
-  const showBulkToggle = !onSubmitConfirmed && mode === 'create' && !recurringOptions;
-  // Sticky-numpad mode: the amount pad lives in an always-present, pull-down
-  // drawer instead of the shared bottom tool zone. Only the normal editor uses
-  // it; the recurring editor keeps the tool zone (it also hosts repeat/ends).
-  const useStickyNumpad = !recurringOptions;
+  const showBulkToggle = !onSubmitConfirmed && mode === 'create' && !recurringTemplate;
   const bulkCreateEnabled = showBulkToggle && quickEntryPrefs.bulkCreateEnabled;
   // Bumped after each bulk save so the numpad clears in place (NumpadPanel
   // keeps its own internal expression and won't re-sync from an emptied
@@ -929,6 +814,10 @@ export function TransactionEditorScreen({
   const [type, setType] = useState<TransactionType>(initialType);
   const [amount, setAmount] = useState(initialValues?.amount ?? '');
   const [date, setDate] = useState(initialValues?.date ?? toDateInput(new Date()));
+  const templateDate = recurringTemplate?.date;
+  useEffect(() => {
+    if (templateDate) setDate(templateDate);
+  }, [templateDate]);
   // A clock time picked on the date sheet's wheels (minutes after midnight),
   // offered while times show on the rows (Display settings). Null leaves the
   // date as it was: an edit keeps its own time, a new entry today gets the
@@ -978,6 +867,7 @@ export function TransactionEditorScreen({
   const [note, setNote] = useState(initialValues?.note ?? '');
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
+  const [tags, setTags] = useState(initialValues?.tags ?? null);
   const [details, setDetails] = useState(initialValues?.details ?? '');
   const [detailsEditing, setDetailsEditing] = useState(false);
   // Bottom edge of the details box inside the options panel, so the drawer can
@@ -988,8 +878,12 @@ export function TransactionEditorScreen({
   const [sentiment, setSentiment] = useState<TransactionSentiment>(
     initialValues?.sentiment ?? 'neutral',
   );
-  // Optional receipt image (relative path within the user-assets store).
-  const [receiptUri, setReceiptUri] = useState<string | null>(initialValues?.receiptUri ?? null);
+  // The entry's receipts (relative paths within the user-assets store), in
+  // order: the first saves as `receiptUri`, the rest as `extraReceiptUris`.
+  const [initialReceipts] = useState(() =>
+    allReceipts(initialValues?.receiptUri, initialValues?.extraReceiptUris),
+  );
+  const [receipts, setReceipts] = useState<string[]>(initialReceipts);
   // Where it happened. `locationSource` is how it was chosen; 'auto' is the
   // tag a new expense starts with, which a save keeps only while it is still
   // an expense dated today. An edit sends the location only once the user
@@ -1003,7 +897,7 @@ export function TransactionEditorScreen({
   const [placePickerVisible, setPlacePickerVisible] = useState(false);
   const autoTagEligible =
     mode === 'create' &&
-    !recurringOptions &&
+    !recurringTemplate &&
     !initialValues?.location &&
     settings.transactionLocationsEnabled &&
     settings.transactionLocationAutoTag;
@@ -1032,19 +926,21 @@ export function TransactionEditorScreen({
   // money-in entry too, which is the Reimbursements page's job.
   const [reimbursable, setReimbursable] = useState(initialValues?.reimbursable ?? false);
   const isReimbursed = !!initialValues?.reimbursedAt;
-  // A transfer the user wants counted as spending (a loan repayment, a card
-  // payment they think of as the month's cost), and the expense category it is
-  // filed under. A transfer moves money between two accounts, so a category is
-  // not asked for on the page itself; it lives in the options panel with the
-  // tick that gives it meaning. Only a transfer reads these; every other type
-  // writes false.
-  const [transferCountsAsExpense, setTransferCountsAsExpense] = useState(
-    initialValues?.type === 'transfer' && (initialValues?.countsAsExpense ?? false),
+  const [transferReporting, setTransferReporting] = useState<TransferReportingChoice>(
+    initialValues?.type !== 'transfer'
+      ? 'none'
+      : initialValues.countsAsExpense
+        ? 'expense'
+        : initialValues.countsAsIncome
+          ? 'income'
+          : 'none',
   );
+  const transferCounted = transferReporting !== 'none';
   const [transferCategoryId, setTransferCategoryId] = useState<string | null>(
     initialValues?.type === 'transfer' ? (initialValues?.categoryId ?? null) : null,
   );
-  const [transferCategoryPickerVisible, setTransferCategoryPickerVisible] = useState(false);
+  const [transferPicker, setTransferPicker] = useState<'reporting' | 'category' | null>(null);
+  const closeTransferPicker = useCallback(() => setTransferPicker(null), []);
   // A fee charged on the transfer (a card top-up's 1%, say). Saved as its own
   // expense row on the account that paid it; edited here with the transfer.
   // See features/transactions/lib/transferFee.ts.
@@ -1078,53 +974,104 @@ export function TransactionEditorScreen({
     void triggerHaptic('selection');
     setPickedMemberId(next);
   }, []);
-  // The receipt that was persisted when the editor opened. Used so editing the
-  // attachment cleans up orphaned files (the prior one on disk) without deleting
-  // the originally-saved file until the change is actually committed via Save.
-  const persistedReceiptRef = useRef<string | null>(initialValues?.receiptUri ?? null);
-  // Mirror of the current receipt + whether it was committed via Save, read by
+  // The receipts saved when the editor opened. A file picked since is the
+  // editor's until Save: replacing or removing it deletes it at once, and
+  // closing without saving deletes it. A saved one goes only once a Save
+  // drops it (features/transactions/lib/receiptDraft.ts).
+  const persistedReceiptsRef = useRef<string[]>(initialReceipts);
+  // Mirror of the current list + whether it was committed via Save, read by
   // the unmount cleanup so closing without saving doesn't leave an orphan file.
-  const receiptUriRef = useRef<string | null>(initialValues?.receiptUri ?? null);
+  const receiptsRef = useRef<string[]>(initialReceipts);
   const receiptCommittedRef = useRef(false);
-  const handleReceiptChange = useCallback((nextReceiptUri: string | null) => {
-    setReceiptUri((prev) => {
-      // Drop an in-session temp (a file saved this session that isn't the
-      // originally-persisted one) the moment it's replaced or removed.
-      if (prev && prev !== persistedReceiptRef.current && prev !== nextReceiptUri) {
-        deleteReceiptImage(prev);
-      }
-      return nextReceiptUri;
-    });
-    receiptUriRef.current = nextReceiptUri;
+  const handleReceiptsChange = useCallback((next: string[]) => {
+    for (const path of receiptsDroppedByChange(
+      receiptsRef.current,
+      next,
+      persistedReceiptsRef.current,
+    )) {
+      deleteReceiptImage(path);
+    }
+    receiptsRef.current = next;
+    setReceipts(next);
   }, []);
   // The viewfinder takes over the numpad slot while it is open, so the amount
   // and note stay on screen behind the shot being framed.
   const [receiptCameraOpen, setReceiptCameraOpen] = useState(false);
-  const handleAddReceipt = useCallback(() => {
-    // Attaching a receipt adds a new one to the free-plan total unless this
-    // transaction already has a persisted receipt (that row is already counted,
-    // so replacing it doesn't grow the total). Gate the former case only.
-    if (!persistedReceiptRef.current && !checkLimit('receipts', getReceiptCount())) {
-      return;
-    }
-    void triggerHaptic('selection');
+  // Which receipt the open viewfinder replaces, or null to add more.
+  const [receiptReplaceIndex, setReceiptReplaceIndex] = useState<number | null>(null);
+  // The strip of the entry's receipts, in the numpad's slot like the options.
+  const [receiptTrayOpen, setReceiptTrayOpen] = useState(false);
+  const openReceiptCamera = useCallback((replaceIndex: number | null) => {
     // No "camera or library?" prompt: the inline viewfinder carries its own
-    // album button, so the choice is one tap away instead of a dialog away.
+    // album and Files buttons, so the choice is one tap away instead of a
+    // dialog away.
+    setReceiptReplaceIndex(replaceIndex);
     setNumpadExpanded(true);
     setOptionsOpen(false);
     setReceiptCameraOpen(true);
-  }, [checkLimit, getReceiptCount]);
-  const handleReceiptCaptured = useCallback(
-    (path: string) => {
-      setReceiptCameraOpen(false);
-      handleReceiptChange(path);
+  }, []);
+  // How many receipts the viewfinder's album / Files may take at once: what
+  // the free plan leaves, counting the ones picked here and not saved yet.
+  const receiptCountWithPending = useCallback(
+    () =>
+      getReceiptCount() + pendingReceiptCount(receiptsRef.current, persistedReceiptsRef.current),
+    [getReceiptCount],
+  );
+  const [receiptPickMax, setReceiptPickMax] = useState(1);
+  const handleAddReceipt = useCallback(() => {
+    // Every receipt added counts toward the free plan's total.
+    const count = receiptCountWithPending();
+    if (!checkLimit('receipts', count)) return;
+    void triggerHaptic('selection');
+    setReceiptPickMax(receiptPickLimit(isPro, count));
+    openReceiptCamera(null);
+  }, [checkLimit, isPro, openReceiptCamera, receiptCountWithPending]);
+  // Swapping one the entry keeps does not grow the count: one pick, no gate.
+  const handleReplaceReceipt = useCallback(
+    (index: number) => {
+      void triggerHaptic('selection');
+      setReceiptPickMax(1);
+      openReceiptCamera(index);
     },
-    [handleReceiptChange],
+    [openReceiptCamera],
+  );
+  const handleReceiptsSaved = useCallback(
+    (paths: string[]) => {
+      setReceiptCameraOpen(false);
+      if (paths.length === 0) return;
+      void triggerHaptic('success');
+      const current = receiptsRef.current;
+      const next =
+        receiptReplaceIndex !== null
+          ? replaceReceiptAt(current, receiptReplaceIndex, paths[0]!)
+          : appendReceipts(current, paths);
+      handleReceiptsChange(next);
+      // Several now: the strip shows them (it was open already when adding
+      // from it). The first one alone goes back to the keypad, as before.
+      if (next.length > 1) setReceiptTrayOpen(true);
+      setReceiptReplaceIndex(null);
+    },
+    [handleReceiptsChange, receiptReplaceIndex],
+  );
+  const handleReceiptCaptured = useCallback(
+    (path: string) => handleReceiptsSaved([path]),
+    [handleReceiptsSaved],
   );
   const closeReceiptCamera = useCallback(() => {
     void triggerHaptic('selection');
     setReceiptCameraOpen(false);
+    setReceiptReplaceIndex(null);
   }, []);
+  const toggleReceiptTray = useCallback(() => {
+    setNumpadExpanded(true);
+    setOptionsOpen(false);
+    setReceiptTrayOpen((open) => !open);
+  }, []);
+  const closeReceiptTray = useCallback(() => {
+    void triggerHaptic('selection');
+    setReceiptTrayOpen(false);
+  }, []);
+  const receiptThumbnails = useMemo(() => receipts.map((path) => ({ path })), [receipts]);
   // Flagging an expense as reimbursable is the Pro gate for the feature. The
   // Reimbursements page itself stays open to everyone, and unticking is never
   // gated, so a lapsed subscriber can always clear a flag they already set.
@@ -1136,18 +1083,15 @@ export function TransactionEditorScreen({
     setReimbursable(next);
     void trackEvent(AnalyticsEvents.REIMBURSEMENT_FLAGGED, { reimbursable: next });
   }, [isReimbursed, reimbursable, requirePro]);
-  const handleToggleTransferExpense = useCallback(() => {
-    void triggerHaptic('selection');
-    const next = !transferCountsAsExpense;
-    setTransferCountsAsExpense(next);
-    // A counted transfer needs a category to be filed under, so ticking the
-    // box opens the picker straight away rather than leaving a second tap.
-    if (next && !transferCategoryId) setTransferCategoryPickerVisible(true);
-  }, [transferCategoryId, transferCountsAsExpense]);
+  const handleTransferReporting = useCallback((choice: TransferReportingChoice) => {
+    setTransferReporting(choice);
+    setTransferCategoryId(null);
+    setTransferPicker(choice === 'none' ? null : 'category');
+  }, []);
   const handleTransferCategorySelect = useCallback((nextCategoryId: string) => {
     void triggerHaptic('selection');
     setTransferCategoryId(nextCategoryId);
-    setTransferCategoryPickerVisible(false);
+    setTransferPicker(null);
   }, []);
   const toggleOptionsPanel = useCallback(() => {
     void triggerHaptic('selection');
@@ -1155,11 +1099,15 @@ export function TransactionEditorScreen({
     // or it would open off-screen.
     setNumpadExpanded(true);
     setReceiptCameraOpen(false);
+    setReceiptTrayOpen(false);
     setOptionsOpen((open) => !open);
   }, []);
-  // Full-screen preview opened from the action row's view-receipt button.
-  const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
+  // Full-screen preview of one receipt, opened from the strip: the index shown.
+  const [receiptViewerIndex, setReceiptViewerIndex] = useState<number | null>(null);
+  const viewedReceipt = receiptViewerIndex !== null ? (receipts[receiptViewerIndex] ?? null) : null;
   const handleRemoveReceipt = useCallback(() => {
+    const index = receiptViewerIndex;
+    if (index === null) return;
     void triggerHaptic('warning');
     Alert.alert(
       I18n.t('transactions.editor.receipt.remove_title'),
@@ -1170,31 +1118,37 @@ export function TransactionEditorScreen({
           text: I18n.t('transactions.editor.receipt.remove'),
           style: 'destructive',
           onPress: () => {
-            setReceiptViewerVisible(false);
-            handleReceiptChange(null);
+            setReceiptViewerIndex(null);
+            const next = removeReceiptAt(receiptsRef.current, index);
+            handleReceiptsChange(next);
+            if (next.length === 0) setReceiptTrayOpen(false);
           },
         },
       ],
     );
-  }, [handleReceiptChange]);
+  }, [handleReceiptsChange, receiptViewerIndex]);
   const handleCropReceipt = useCallback(
     (croppedFileUri: string) => {
-      handleReceiptChange(saveReceiptImage(croppedFileUri));
+      const index = receiptViewerIndex;
+      if (index === null) return;
+      handleReceiptsChange(
+        replaceReceiptAt(receiptsRef.current, index, saveReceiptImage(croppedFileUri)),
+      );
     },
-    [handleReceiptChange],
+    [handleReceiptsChange, receiptViewerIndex],
   );
-  // On unmount: if the editor closed without committing a Save, delete a
-  // freshly-picked file that never became the persisted attachment (create-mode
-  // attach-then-cancel, or a replace that was abandoned). The persisted file is
-  // left untouched — its row may still reference it.
+  // On unmount: if the editor closed without committing a Save, delete the
+  // files picked here that never became the saved attachments (create-mode
+  // attach-then-cancel, or a replace that was abandoned). The saved files are
+  // left untouched: the row still references them.
   useEffect(
     () => () => {
-      if (
-        !receiptCommittedRef.current &&
-        receiptUriRef.current &&
-        receiptUriRef.current !== persistedReceiptRef.current
-      ) {
-        deleteReceiptImage(receiptUriRef.current);
+      if (receiptCommittedRef.current) return;
+      for (const path of receiptsToDeleteOnDiscard(
+        receiptsRef.current,
+        persistedReceiptsRef.current,
+      )) {
+        deleteReceiptImage(path);
       }
     },
     [],
@@ -1251,22 +1205,20 @@ export function TransactionEditorScreen({
   // The active album's people, as the rows a new expense starts with. Read
   // once: the editor keeps its own rows after it opens.
   const [defaultSplitRows] = useState<SplitDraft[] | null>(() => {
-    if (mode !== 'create' || hasInitialSplits || hideSplitMode || recurringOptions) return null;
+    if (mode !== 'create' || hasInitialSplits || hideSplitMode || recurringTemplate) return null;
     if ((initialValues?.type ?? 'expense') !== 'expense') return null;
     if (!defaultSplitWith?.length) return null;
     // A free user at the unsettled split-bill limit starts unsplit, rather than
     // reviewing a split only to meet the paywall on save.
-    if (!isPro && getUnpaidSplitBillCount() >= PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS) {
+    if (
+      !groupBill &&
+      !isPro &&
+      getUnpaidSplitBillCount() >= PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS
+    ) {
       return null;
     }
     return [
-      {
-        id: newId(),
-        personName: I18n.t('transactions.editor.split.me_label'),
-        amount: '0.00',
-        isSelf: true,
-        paybackAccountId: null,
-      },
+      selfSplitRow(0),
       ...defaultSplitWith.map((person) => ({
         id: newId(),
         personName: person.name,
@@ -1289,25 +1241,9 @@ export function TransactionEditorScreen({
   const [instalmentDraft, setInstalmentDraft] = useState<InstalmentDraft | null>(null);
   const [splits, setSplits] = useState<SplitDraft[]>(initialSplits ?? defaultSplitRows ?? []);
   const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
-  // A shared album's group bill is filed under the album's categories, the same
-  // for everyone, not the user's own: those are worked out from it when it
-  // is saved. An entry of the user's own (no one else on the split — a solo
-  // shared album, "Just for me", or everyone removed) keeps its own categories;
-  // an entry of an album no longer shared (`!groupBill`) keeps its album ones.
-  // A new bill's title picks one by Quick Entry's keywords ("Lunch" → Food)
-  // until the user picks one themselves.
   const groupCategories = useMemo(
-    () =>
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: albumCategories !== null,
-        groupBill,
-        hasFriendSplits,
-        mode,
-        hasInitialSplits,
-      }) && albumCategories
-        ? albumCategoryPickerList(albumCategories)
-        : null,
-    [albumCategories, groupBill, hasFriendSplits, hasInitialSplits, mode],
+    () => (albumCategories ? albumCategoryPickerList(albumCategories) : null),
+    [albumCategories],
   );
   const categoryPickedRef = useRef(mode !== 'create');
   const albumCategoriesRef = useRef(albumCategories);
@@ -1354,74 +1290,10 @@ export function TransactionEditorScreen({
   // amount, so the user enters rows free-form and Done derives the amount.
   const [splitItemized, setSplitItemized] = useState(false);
 
-  const [recurrenceName, setRecurrenceName] = useState(recurringOptions?.initialName ?? '');
-  // Quarterly and semi-annually are saved as every 3 or 6 months, so a saved
-  // rule is read back into the frequency the user picks from.
-  const [initialRecurrence] = useState(() =>
-    recurrenceFrequencyOf(
-      recurringOptions?.initialPattern ?? 'monthly',
-      recurringOptions?.initialInterval ?? 1,
-    ),
-  );
-  const [recurrenceFrequency, setRecurrenceFrequency] = useState<RecurrenceFrequency>(
-    initialRecurrence.frequency,
-  );
-  const [recurrenceInterval, setRecurrenceInterval] = useState(String(initialRecurrence.interval));
-  const [recurrenceEndDate, setRecurrenceEndDate] = useState(
-    recurringOptions?.initialEndDate ? dayKeyFromIsoLocal(recurringOptions.initialEndDate) : '',
-  );
-  const [recurrenceEndMode, setRecurrenceEndMode] = useState<'never' | 'on_date'>(
-    recurringOptions?.initialEndDate ? 'on_date' : 'never',
-  );
-  const [recurrenceIsActive, setRecurrenceIsActive] = useState(
-    recurringOptions?.initialIsActive ?? true,
-  );
-  const [recurrenceLogoId, setRecurrenceLogoId] = useState<string | null>(
-    recurringOptions?.initialLogoId ?? null,
-  );
-  // A rule the user has *never* given a logo gets one suggested from its name,
-  // so typing "Netflix" fills the tile without a trip to the picker. Once they
-  // touch the picker (including to clear it) the suggestion stops overriding
-  // their choice.
-  const [logoPickedManually, setLogoPickedManually] = useState(
-    recurringOptions?.initialLogoId != null,
-  );
-  // What actually gets saved: the user's pick when they made one, otherwise a
-  // name match (null when nothing matches, which is the common case).
-  const suggestedRecurrenceLogo = useMemo(
-    () => (logoPickedManually ? null : suggestSubscriptionLogo(recurrenceName)),
-    [logoPickedManually, recurrenceName],
-  );
-  const effectiveRecurrenceLogoId = logoPickedManually
-    ? recurrenceLogoId
-    : (suggestedRecurrenceLogo?.id ?? null);
-
-  // A bundled id whose art is missing in this build reads as "no logo" rather
-  // than "custom": it is neither, and calling it custom is simply wrong.
-  const recurrenceLogoLabel = !hasSubscriptionLogoArt(effectiveRecurrenceLogoId)
-    ? I18n.t('recurring.logo.none')
-    : (getSubscriptionLogoMeta(effectiveRecurrenceLogoId)?.name ?? I18n.t('recurring.logo.custom'));
-
-  const recurrenceStatusValue: RecurrenceStatusValue = recurrenceIsActive ? 'active' : 'paused';
-
   const [activeField, setActiveField] = useState<ActiveField>('amount');
-  const initialActiveFieldRef = useRef<ActiveField>('amount');
-  const hasLeftInitialActiveFieldRef = useRef(false);
   const [fieldErrors, setFieldErrors] = useState<
-    Partial<
-      Record<
-        | 'rule_name'
-        | 'amount'
-        | 'account'
-        | 'category'
-        | 'from_account'
-        | 'to_account'
-        | 'end_date',
-        string
-      >
-    >
+    Partial<Record<'amount' | 'account' | 'category' | 'from_account' | 'to_account', string>>
   >({});
-  const [error, setError] = useState<string | null>(null);
   // Lightweight transient toast for validation failures — the inline field
   // errors can sit hidden behind the numpad, so surface a clear message on top.
   const [toast, setToast] = useState<string | null>(null);
@@ -1439,8 +1311,6 @@ export function TransactionEditorScreen({
     [],
   );
   const autoNoteFromCategoryRef = useRef<string | null>(null);
-  const editorScrollRef = useRef<ScrollViewInstance>(null);
-  const fieldOffsetsRef = useRef<Partial<Record<NonNullActiveField, number>>>({});
   const noteInputRef = useRef<TextInputInstance>(null);
   const noteBlurFrameRef = useRef<number | null>(null);
   const noteSuggestionsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1449,9 +1319,6 @@ export function TransactionEditorScreen({
   // so a keyboard that never commits anything can't swallow a later edit.
   const pickedNoteRef = useRef<string | null>(null);
   const [noteSuggestions, setNoteSuggestions] = useState<string[]>([]);
-  const [noteFieldFrame, setNoteFieldFrame] = useState<{ y: number; height: number } | null>(null);
-  const recurrenceNameRef = useRef<TextInputInstance>(null);
-  const recurrenceIntervalRef = useRef<TextInputInstance>(null);
   const hasSavedTypeSelectionRef = useRef<Record<TransactionType, boolean>>({
     expense: initialType === 'expense',
     income: initialType === 'income',
@@ -1484,33 +1351,19 @@ export function TransactionEditorScreen({
       categoryId: null,
     },
   });
-  const patternLabels: Record<RecurrenceFrequency, string> = {
-    daily: I18n.t('transactions.editor.daily'),
-    weekly: I18n.t('transactions.editor.weekly'),
-    monthly: I18n.t('transactions.editor.monthly'),
-    quarterly: I18n.t('transactions.editor.quarterly'),
-    semiannually: I18n.t('transactions.editor.semiannually'),
-    yearly: I18n.t('transactions.editor.yearly'),
-  };
   const blurNativeInputs = useCallback(() => {
     noteInputRef.current?.blur();
     detailsInputRef.current?.blur();
-    recurrenceNameRef.current?.blur();
-    recurrenceIntervalRef.current?.blur();
   }, []);
-  const isNativeKeyboardField = useCallback(
-    (field: ActiveField) => field === 'note' || field === 'ruleName' || field === 'interval',
-    [],
-  );
   const activateField = useCallback(
     (field: ActiveField) => {
-      if (!field || !isNativeKeyboardField(field)) {
+      if (field !== 'note') {
         blurNativeInputs();
         Keyboard.dismiss();
       }
       setActiveField(field);
     },
-    [blurNativeInputs, isNativeKeyboardField],
+    [blurNativeInputs],
   );
   const clearActiveField = useCallback(() => {
     activateField(null);
@@ -1544,26 +1397,18 @@ export function TransactionEditorScreen({
       {
         value: 'expense',
         label: I18n.t('transactions.filters.spent'),
-        bgClass: 'bg-destructive/8',
-        borderClass: 'border-destructive/50',
       },
       {
         value: 'income',
         label: I18n.t('transactions.filters.earned'),
-        bgClass: 'bg-success/10',
-        borderClass: 'border-success/50',
       },
       {
         value: 'transfer',
         label: I18n.t('transactions.filters.moved'),
-        bgClass: 'bg-primary/10',
-        borderClass: 'border-primary/50',
       },
       {
         value: 'balance_adjustment',
         label: I18n.t('transactions.filters.adjustment'),
-        bgClass: 'bg-primary/10',
-        borderClass: 'border-primary/50',
       },
     ];
     const allowedTypes: TransactionType[] =
@@ -1767,7 +1612,6 @@ export function TransactionEditorScreen({
   // the note field is being typed. iOS fires *Will* events for a smooth,
   // pre-animation lift; Android only has *Did*.
   useEffect(() => {
-    if (!useStickyNumpad) return;
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
     const showSub = Keyboard.addListener(showEvent, (event) => {
@@ -1783,7 +1627,7 @@ export function TransactionEditorScreen({
       showSub.remove();
       hideSub.remove();
     };
-  }, [useStickyNumpad]);
+  }, []);
 
   // The details box lives in the options panel, so it folds away with it.
   useEffect(() => {
@@ -1927,15 +1771,6 @@ export function TransactionEditorScreen({
     setAmount(initialValues.amount);
   }, [initialValues?.amount]);
 
-  useEffect(() => {
-    // In sticky mode the pad persists, so the live expression is cleared on
-    // confirm / bulk-reset instead of when focus leaves the amount field.
-    if (useStickyNumpad) return;
-    if (activeField !== 'amount') {
-      setAmountExpression('');
-    }
-  }, [activeField, useStickyNumpad]);
-
   // Sticky numpad stays open no matter which field is active — sheets, the date
   // modal, and even the note keyboard just overlay it.
 
@@ -2017,13 +1852,7 @@ export function TransactionEditorScreen({
     // Pre-assign ids so Mark Paid is available even in create mode (the editor
     // gates the action on `row.id` being present).
     return [
-      {
-        id: newId(),
-        personName: I18n.t('transactions.editor.split.me_label'),
-        amount: (portions[0] ?? 0).toFixed(2),
-        isSelf: true,
-        paybackAccountId: null,
-      },
+      selfSplitRow(portions[0] ?? 0),
       {
         id: newId(),
         personName: '',
@@ -2043,23 +1872,25 @@ export function TransactionEditorScreen({
   // the caller allows), and never alongside a split bill: a plan's payments
   // are the user's own.
   const instalmentsOffered =
-    !!instalmentOptions && type === 'expense' && !recurringOptions && !onSubmitConfirmed;
+    !!instalmentOptions && type === 'expense' && !recurringTemplate && !onSubmitConfirmed;
   const instalmentActive = instalmentsOffered && instalmentChoice !== null;
-  // Where the entry keeps a clock time, offered while rows show one. Not a
-  // recurring rule's start, an instalment plan's payments or a group's bill
-  // split with friends: those are stored as days (a group's for everyone in
-  // it, in any time zone).
+  // Older personal entries in a shared album become group bills only when split.
+  // A payment linked to a bill remains a payment.
+  const isAlbumBill =
+    groupBill &&
+    type === 'expense' &&
+    !hideSplitMode &&
+    (hasFriendSplits ||
+      (mode === 'create'
+        ? albumCategories !== null
+        : initialValues?.albumGroupId === albumGroupId)) &&
+    !instalmentActive;
+  // Group bills use a calendar day shared across time zones.
   const timeOffered =
-    settings.showTransactionTime &&
-    !recurringOptions &&
-    !instalmentActive &&
-    !(groupBill && hasFriendSplits);
+    settings.showTransactionTime && !recurringTemplate && !instalmentActive && !isAlbumBill;
   const shownTime = timeOffered ? (pickedTime ?? unpickedTime) : null;
   const shownTimeLabel =
     shownTime === null ? undefined : formatTimeOfDay(Math.floor(shownTime / 60), shownTime % 60);
-  const dateRowLabel = shownTimeLabel
-    ? `${formatDateDisplay(date, activeLocale)}, ${shownTimeLabel}`
-    : formatDateDisplay(date, activeLocale);
   // A friend paid this bill (the Split Bill page's Paid by). The amount here is
   // still the whole bill; the expense saved is the user's own share, on no
   // account until they pay that friend back (lib/splitPayer.ts).
@@ -2070,9 +1901,9 @@ export function TransactionEditorScreen({
   // user's share of it) and on a shared album's bill the user paid.
   const me = useSelfPerson();
   const sharePanel =
-    friendPayer || (groupBill && hasFriendSplits && type === 'expense')
+    friendPayer || isAlbumBill
       ? {
-          share: Number(splits.find((s) => s.isSelf)?.amount) || 0,
+          share: Number(hasFriendSplits ? splits.find((s) => s.isSelf)?.amount : amount) || 0,
           payerLabel: friendPayer
             ? I18n.t('transactions.editor.split.paid_by_chip', {
                 name: friendPayer.personName.trim() || I18n.t('transactions.settleUp.someone'),
@@ -2086,9 +1917,9 @@ export function TransactionEditorScreen({
         }
       : null;
   const canOpenSplitBill =
-    !hideSplitMode && type === 'expense' && !recurringOptions && !instalmentActive;
+    !hideSplitMode && type === 'expense' && !recurringTemplate && !instalmentActive;
   // "Just for me": a new expense that started split with an album's people
-  // is the user's own instead. It reads on whenever no one else is on the
+  // assigns the full share to the user. It reads on whenever no one else is on the
   // split (removing everyone on the Split Bill page says the same), and off
   // brings back the rows it took off.
   const offerJustForMe =
@@ -2151,18 +1982,19 @@ export function TransactionEditorScreen({
       // amount is derived on Done. Decided per open and held for the visit.
       const itemized = !(Number(amount) > 0);
       const hadSplits = splits.length > 0;
-      // With no one on the split, an album's entry ("Just for me", or
-      // everyone removed) starts again from the rows "Just for me" took off,
-      // else the album's people.
+      // A group bill opens with its actual participants, including a sole payer.
+      // An offline album can restore the friends removed by its switch.
       const albumRows = hadSplits
         ? null
-        : (justForMeRowsRef.current ??
-          (defaultSplitRows
-            ? {
-                splits: defaultSplitRows.map((row) => ({ ...row, id: newId() })),
-                splitEvenly: true,
-              }
-            : null));
+        : isAlbumBill
+          ? { splits: [selfSplitRow(Number(amount) || 0)], splitEvenly: true }
+          : (justForMeRowsRef.current ??
+            (defaultSplitRows
+              ? {
+                  splits: defaultSplitRows.map((row) => ({ ...row, id: newId() })),
+                  splitEvenly: true,
+                }
+              : null));
       const nextSplits = hadSplits ? splits : (albumRows?.splits ?? buildInitialSplitRows());
       // Fresh itemized rows must NOT start in split-evenly — there is no total
       // to divide, and the toggle is hidden on the itemized page.
@@ -2206,6 +2038,7 @@ export function TransactionEditorScreen({
       getUnpaidSplitBillCount,
       groupBill,
       startsAsUnsettledSplitBill,
+      isAlbumBill,
       navigation,
       splitEvenly,
       splitMode,
@@ -2457,20 +2290,17 @@ export function TransactionEditorScreen({
     return [acct, ...Array.from(set).filter((code) => code !== acct)];
   }, [accountCurrency, accountId, accounts, fxCurrencies, settings.currencyCode]);
 
-  // "Amount is being entered right now": drives the live-expression display. In
-  // sticky mode the pad always owns the amount, so keep showing the raw typed
-  // value (e.g. "656") the whole time — don't flip to a formatted "656.00" just
-  // because the note keyboard came up.
-  const amountLive = useStickyNumpad ? true : activeField === 'amount';
-
+  // The pad always owns the amount, so the raw typed value (e.g. "656") shows
+  // the whole time: it does not flip to a formatted "656.00" just because the
+  // note keyboard came up.
   const amountDisplay = useMemo(() => {
-    if (amountLive && amountExpression) {
+    if (amountExpression) {
       return `${entryCurrencySymbol}${amountExpression}`;
     }
     const num = Number(amount);
     if (!amount || !Number.isFinite(num)) return `${entryCurrencySymbol}${formatMoney(0)}`;
     return `${entryCurrencySymbol}${formatMoney(num)}`;
-  }, [amountLive, amount, amountExpression, entryCurrencySymbol]);
+  }, [amount, amountExpression, entryCurrencySymbol]);
 
   // For a cross-currency transfer, the credited amount in the destination
   // currency — shown next to the main amount and editable via TransferFxModal.
@@ -2510,19 +2340,39 @@ export function TransactionEditorScreen({
 
   // The main-currency snapshot for this entry. A transaction-specific override
   // wins over the cached rate without mutating the user's global FX settings.
+  const albumFxRates = isAlbumBill
+    ? albums.find((album) => album.id === albumGroupId)?.fxRates
+    : null;
+  const fixedAlbumRate = albumRatesInto(albumFxRates, settings.currencyCode)[
+    effectiveEntryCurrency
+  ];
+  // A group projection keeps its saved rate while currency and account match.
+  // An explicit album rate takes precedence on both new and existing bills.
+  const savedBillRate =
+    mode === 'edit' &&
+    initialValues?.currency === effectiveEntryCurrency &&
+    initialValues.accountId === accountId
+      ? initialCustomFxRate
+      : null;
+  const reportingRate = isAlbumBill
+    ? fixedAlbumRate
+      ? 1 / fixedAlbumRate
+      : savedBillRate
+    : customFxRate;
   const reportingConversion = useMemo(() => {
     const num = Number(amount);
     if (!num || !Number.isFinite(num)) return null;
     const automatic = convert(num, effectiveEntryCurrency, settings.currencyCode, rateTable);
-    if (customFxRate === null) return automatic;
+    if (reportingRate === null) return automatic;
     return {
-      value: reportingAmountFromRate(num, customFxRate) ?? automatic.value,
-      rateUsed: customFxRate,
+      value: reportingAmountFromRate(num, reportingRate) ?? automatic.value,
+      rateUsed: reportingRate,
     };
-  }, [amount, customFxRate, effectiveEntryCurrency, rateTable, settings.currencyCode]);
+  }, [amount, reportingRate, effectiveEntryCurrency, rateTable, settings.currencyCode]);
 
   const showReportingFxEditor =
-    !recurringOptions &&
+    !isAlbumBill &&
+    !recurringTemplate &&
     !isBalanceAdjustmentType &&
     !isTransferType &&
     effectiveEntryCurrency !== settings.currencyCode;
@@ -2605,7 +2455,7 @@ export function TransactionEditorScreen({
     splitConfirmedRef.current = false;
     // Two explicit save actions drive this: "Add" (bulk = false, closes) and
     // "Add" + bulk icon (bulk = true, stays open). Falls back to the persisted
-    // pref for the recurring editor's single Save button.
+    // pref when neither was pressed.
     // A plan is one save: the form closes after it, whatever bulk mode says.
     const bulk = !instalmentActive && (bulkOverride ?? bulkCreateEnabled);
     const purchaseAmount = onSubmitConfirmed
@@ -2646,11 +2496,10 @@ export function TransactionEditorScreen({
       // Build the submission payload; validate per type.
       let submitPayload: CreateTransactionInput | null = null;
       let preparedSubmitPayload: CreateTransactionInput | null = null;
-      let recurringSubmit: (() => void) | null = null;
+      let planSubmit: (() => void) | null = null;
 
       if (isBalanceAdjustmentType) {
         if (!accountId) {
-          setError(I18n.t('transactions.editor.error.complete_required'));
           setFieldErrors({ account: I18n.t('transactions.editor.error.required') });
           showToast(I18n.t('transactions.editor.error.complete_required'));
           activateField('account');
@@ -2666,6 +2515,7 @@ export function TransactionEditorScreen({
           fromAccountId: null,
           toAccountId: null,
           note: resolvedNote,
+          tags,
           // An adjustment has no options panel, so there is no details row to
           // show what was typed before switching to it. Keep what the row
           // already had rather than saving text nobody can see.
@@ -2686,7 +2536,6 @@ export function TransactionEditorScreen({
           transferErrors.to_account = I18n.t('transactions.editor.error.must_be_different_account');
         }
         if (Object.keys(transferErrors).length > 0) {
-          setError(I18n.t('transactions.editor.error.complete_required'));
           setFieldErrors(transferErrors);
           showToast(I18n.t('transactions.editor.error.complete_required'));
           if (transferErrors.from_account) activateField('fromAccount');
@@ -2724,12 +2573,12 @@ export function TransactionEditorScreen({
           fromAccountId,
           toAccountId,
           accountId: null,
-          // A transfer counted as spending carries the category it is filed
-          // under, exactly as a loan's own repayment rows do; an ordinary
-          // transfer carries none.
-          categoryId: transferCountsAsExpense ? transferCategoryId : null,
-          countsAsExpense: transferCountsAsExpense,
+          // Only a counted transfer has a reporting category.
+          categoryId: transferCounted ? transferCategoryId : null,
+          countsAsExpense: transferReporting === 'expense',
+          countsAsIncome: transferReporting === 'income',
           note: resolvedNote,
+          tags,
           details: resolvedDetails,
           sentiment: 'neutral',
           reimbursable: false,
@@ -2745,7 +2594,6 @@ export function TransactionEditorScreen({
         }
         if (!categoryId) baseErrors.category = I18n.t('transactions.editor.error.required');
         if (Object.keys(baseErrors).length > 0) {
-          setError(I18n.t('transactions.editor.error.complete_required'));
           setFieldErrors(baseErrors);
           showToast(I18n.t('transactions.editor.error.complete_required'));
           if (baseErrors.account) activateField('account');
@@ -2783,8 +2631,9 @@ export function TransactionEditorScreen({
           fromAccountId: null,
           toAccountId: null,
           note: resolvedNote,
+          tags,
           details: resolvedDetails,
-          receiptUri,
+          ...splitReceipts(receipts),
           sentiment,
           // Only an expense can be reimbursed; income keeps the column false so
           // switching type does not leave a stale flag behind.
@@ -2801,48 +2650,18 @@ export function TransactionEditorScreen({
         preparedSubmitPayload = submitPayload;
       }
 
-      // Recurring mode applies to expense/income AND transfer rules. Balance
-      // adjustments are never offered as a recurring type, so skip them. When a
-      // rule is being saved we hand off to onSubmitRecurring and clear the
-      // one-off submitPayload (the recurring route's onSubmit is a no-op).
-      if (recurringOptions && !isBalanceAdjustmentType && submitPayload) {
-        const normalizedName = recurrenceName.trim();
-        if (!normalizedName) {
-          setError(I18n.t('transactions.editor.error.enter_rule_name'));
-          setFieldErrors({ rule_name: I18n.t('transactions.editor.error.required') });
-          return;
-        }
-        const stored = storedRecurrenceOf(recurrenceFrequency, Number(recurrenceInterval));
-        const endDateDraft = recurrenceEndDate.trim();
-        const endDateIsoValue = storedDateFromDateInput(endDateDraft);
-        const endDateIso = recurrenceEndMode === 'on_date' ? endDateIsoValue : null;
-        if (recurrenceEndMode === 'on_date' && (!endDateDraft || !endDateIsoValue)) {
-          setError(I18n.t('transactions.editor.error.valid_end_date'));
-          setFieldErrors({ end_date: I18n.t('transactions.editor.error.required') });
-          return;
-        }
-        const capturedPayload = submitPayload;
-        preparedSubmitPayload = capturedPayload;
-        recurringSubmit = () => {
-          recurringOptions.onSubmitRecurring({
-            transaction: capturedPayload,
-            recurring: {
-              name: normalizedName,
-              pattern: stored.pattern,
-              interval: stored.interval,
-              endDate: endDateIso,
-              isActive: recurrenceIsActive,
-              logoId: effectiveRecurrenceLogoId,
-            },
-            transferFee: capturedPayload.type === 'transfer' ? transferFee : null,
-          });
-        };
-        submitPayload = null; // handled by recurringSubmit
+      if (recurringTemplate) {
+        if (!submitPayload) return;
+        settlePagerNow();
+        recurringTemplate.onReady(
+          submitPayload,
+          submitPayload.type === 'transfer' ? transferFee : null,
+        );
+        return;
       }
 
       // An expense paid in instalments is saved as a plan: the amount is its
-      // total and the date its first payment. Handed off the same way as a
-      // recurring rule.
+      // total and the date its first payment.
       if (
         instalmentActive &&
         instalmentChoice &&
@@ -2886,6 +2705,7 @@ export function TransactionEditorScreen({
           firstPaymentLater &&
           (capturedPayload.receiptUri ||
             capturedPayload.reimbursable ||
+            capturedPayload.tags ||
             capturedPayload.details?.trim())
         ) {
           showToast(I18n.t('instalments.extras_need_today'));
@@ -2894,7 +2714,7 @@ export function TransactionEditorScreen({
         if (firstPaymentLater) locationEventRef.current = null;
         // Jump the list to the first payment only when it exists.
         preparedSubmitPayload = firstPaymentLater ? null : capturedPayload;
-        recurringSubmit = () => {
+        planSubmit = () => {
           instalmentOptions.onSubmitPlan({ transaction: capturedPayload, choice: capturedChoice });
         };
         submitPayload = null;
@@ -2926,10 +2746,17 @@ export function TransactionEditorScreen({
       const splitSaveRoute = resolveSplitSaveRoute({
         splitMode,
         type,
-        isRecurring: !!recurringOptions,
+        isRecurring: !!recurringTemplate,
+        albumBill: isAlbumBill,
         rows: splits,
         hadPersistedSplits: hasInitialSplits,
       });
+      // With no other participant the payer owns the whole bill, including
+      // when the switch cleared the draft rows or the album has one member.
+      const billSplits: SplitDraft[] =
+        isAlbumBill && !hasFriendSplits && submitPayload
+          ? [selfSplitRow(submitPayload.amount, splits.find((row) => row.isSelf)?.personName)]
+          : splits;
       const useSplitsPath = splitSaveRoute === 'splits';
       // Whether this save adds an unsettled split bill. A bulk save lands after
       // a short delay, so the next entry's free-limit check counts it here.
@@ -2939,7 +2766,7 @@ export function TransactionEditorScreen({
         // Sum only UNPAID splits (Me + outstanding friends). Paid splits are
         // settled — their amounts have already been deducted from the parent
         // expense via Mark Paid, so they should not be counted here.
-        const sumOfUnpaidSplits = splits.reduce(
+        const sumOfUnpaidSplits = billSplits.reduce(
           (acc, s) => (s.paid ? acc : acc + (Number(s.amount) || 0)),
           0,
         );
@@ -2988,27 +2815,27 @@ export function TransactionEditorScreen({
         }
       }
 
-      if (preparedSubmitPayload) {
-        onSubmitReady?.(preparedSubmitPayload);
-      }
-
-      void triggerHaptic('success');
-      // Sent once, and only where the save has gone through: an awaited save
-      // that fails, or a split confirmation the user backs out of, sends none.
-      let locationEvent = locationEventRef.current;
-      locationEventRef.current = null;
-      const reportLocationSet = () => {
-        if (!locationEvent) return;
-        void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, { source: locationEvent });
-        locationEvent = null;
+      const finishSave = () => {
+        for (const path of receiptsToDeleteOnSave(receipts, persistedReceiptsRef.current)) {
+          deleteReceiptImage(path);
+        }
+        if (preparedSubmitPayload) onSubmitReady?.(preparedSubmitPayload);
+        void triggerHaptic('success');
+        if (locationEventRef.current) {
+          void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, {
+            source: locationEventRef.current,
+          });
+          locationEventRef.current = null;
+        }
+        if (ledgerPeople && pickedMemberId !== undefined && pickedMemberId !== defaultMemberId) {
+          void trackEvent(AnalyticsEvents.SHARED_LEDGER_ENTRY_ASSIGNED, { mode });
+        }
       };
       perfInteraction(
         mode === 'edit' ? 'editor_update' : bulk ? 'editor_bulk_save' : 'editor_save',
       );
-      if (ledgerPeople && pickedMemberId !== undefined && pickedMemberId !== defaultMemberId) {
-        void trackEvent(AnalyticsEvents.SHARED_LEDGER_ENTRY_ASSIGNED, { mode });
-      }
-      // Mark the current receipt as committed so the unmount cleanup keeps it.
+      // Committed before any wait, so the unmount cleanup keeps the receipt of
+      // a save still landing; a refused one takes it back.
       receiptCommittedRef.current = true;
 
       if (onSubmitConfirmed && submitPayload) {
@@ -3016,7 +2843,7 @@ export function TransactionEditorScreen({
         setConfirmedSaving(true);
         try {
           await onSubmitConfirmed(submitPayload);
-          reportLocationSet();
+          finishSave();
           settlePagerNow();
           // Closed once the remove guard is down (`closeAfterSave`).
           if (editorMountedRef.current) requestCloseAfterSave();
@@ -3035,7 +2862,7 @@ export function TransactionEditorScreen({
       };
       if (splitSaveRoute !== 'plain' && submitPayload && onSubmitWithSplits) {
         const capturedPayload = submitPayload;
-        const capturedSplits = useSplitsPath ? splits : [];
+        const capturedSplits = useSplitsPath ? billSplits : [];
         if (confirmSplitSubmit && !(await confirmSplitSubmit(capturedSplits))) return;
         if (groupBill) {
           // Waited for, adding several too: a refused save keeps this draft.
@@ -3049,12 +2876,11 @@ export function TransactionEditorScreen({
             if (editorMountedRef.current) setConfirmedSaving(false);
           }
           if (saved === false) {
-            // Not saved: the receipt still belongs to this unsaved entry.
             receiptCommittedRef.current = false;
             return;
           }
-          reportLocationSet();
           if (!bulk) {
+            finishSave();
             settlePagerNow();
             if (editorMountedRef.current) requestCloseAfterSave();
             return;
@@ -3070,11 +2896,9 @@ export function TransactionEditorScreen({
         const capturedPayload = submitPayload;
         deferredSubmit = () => onSubmit(capturedPayload, capturedExtras);
       } else {
-        deferredSubmit = recurringSubmit;
+        deferredSubmit = planSubmit;
       }
-      // The rest are optimistic saves that land with no wait (a group bill
-      // reported above already).
-      reportLocationSet();
+      finishSave();
 
       // Bulk create mode: keep the editor open and make the reset feel instant.
       // Reset the per-transaction fields (amount / note / receipt / splits) on
@@ -3088,15 +2912,17 @@ export function TransactionEditorScreen({
         // The captured payload already owns the receipt — detach it from the
         // editor without deleting the file, and reset the commit flag so the
         // next (not-yet-saved) entry starts clean.
-        receiptUriRef.current = null;
+        receiptsRef.current = [];
+        persistedReceiptsRef.current = [];
         receiptCommittedRef.current = false;
-        setReceiptUri(null);
+        setReceipts([]);
+        setReceiptTrayOpen(false);
         setAmount('');
         setAmountExpression('');
         setNote('');
         setDetails('');
+        setTags(null);
         setNoteSuggestions([]);
-        setError(null);
         setFieldErrors({});
         // The next entry starts split with the album's people again, as the
         // first did (a shared album's bill counts toward no free limit),
@@ -3145,12 +2971,6 @@ export function TransactionEditorScreen({
       settlePagerNow();
       onClose();
 
-      // The submission is committed — delete the previously-persisted receipt
-      // file if the user replaced or removed it this session (edit mode).
-      if (persistedReceiptRef.current && persistedReceiptRef.current !== receiptUri) {
-        deleteReceiptImage(persistedReceiptRef.current);
-      }
-
       if (deferredSubmit) {
         // Prefer landing the create behind the dismiss animation, but cap the
         // wait: `runAfterInteractions` alone is unbounded, and downstream
@@ -3160,7 +2980,7 @@ export function TransactionEditorScreen({
         runAfterInteractionsCapped(deferredSubmit, SUBMIT_MAX_DELAY_MS);
       }
     } catch (submitError) {
-      setError(getErrorMessage(submitError, I18n.t('errors.generic_operation_failed')));
+      showToast(getErrorMessage(submitError, I18n.t('errors.generic_operation_failed')));
     }
   };
 
@@ -3184,12 +3004,9 @@ export function TransactionEditorScreen({
   }, [closeSplitPage, splitRouteOpen, submitAfterSplitConfirm]);
 
   const title =
-    titleOverride ??
-    (mode === 'create'
+    mode === 'create'
       ? I18n.t('transactions.editor.title_create')
-      : I18n.t('transactions.editor.title_edit'));
-  const subtitle = subtitleOverride ?? null;
-  const submitLabel = submitLabelOverride ?? I18n.t('common.save');
+      : I18n.t('transactions.editor.title_edit');
   // Label for the below-the-numpad action(s): "Add" on a new entry, "Update"
   // when editing (honours an explicit override either way).
   const saveLabel =
@@ -3256,12 +3073,8 @@ export function TransactionEditorScreen({
     Keyboard.dismiss();
     setInstalmentSheetVisible(true);
   };
-  const summaryFlex = windowHeight < 650 ? 0.38 : windowHeight < 750 ? 0.42 : 0.46;
-  const isRecurringEditor = Boolean(recurringOptions);
-  const showSubtitle = Boolean(subtitle) && isRecurringEditor;
-  // The type selector lives in the header as swipeable tabs (create/edit). The
-  // recurring editor keeps its titled header + pill row.
-  const useTypeTabs = showTypeSelector && !isRecurringEditor;
+  // The type selector lives in the header as swipeable tabs (create/edit).
+  const useTypeTabs = showTypeSelector;
   const typeTint = useCallback(
     (value: TransactionType) =>
       value === 'expense'
@@ -3279,7 +3092,7 @@ export function TransactionEditorScreen({
   );
   const pagerRef = useRef<PagerView>(null);
   const initialTypeIndexRef = useRef(activeTypeIndex);
-  // useTypeTabs can be false (recurring editor), in which case the pager
+  // useTypeTabs can be false (only one type allowed), in which case the pager
   // never mounts and pagerRef stays null; syncing against activeTypeIndex is
   // then a harmless no-op.
   const {
@@ -3334,90 +3147,58 @@ export function TransactionEditorScreen({
   }, [categories, groupCategories]);
   const transferCategoryPreview = useMemo(
     () =>
-      transferCountsAsExpense && transferCategoryId
+      transferCounted && transferCategoryId
         ? (allCategoryPreviewById.get(transferCategoryId) ?? null)
         : null,
-    [allCategoryPreviewById, transferCategoryId, transferCountsAsExpense],
+    [allCategoryPreviewById, transferCategoryId, transferCounted],
   );
-  const inlineRecurringFields: ActiveField[] = ['ruleName', 'interval', 'status'];
-  const showToolZone =
-    activeField !== null &&
-    activeField !== 'note' &&
-    // In sticky mode the amount pad is its own drawer, not a tool-zone panel.
-    !(useStickyNumpad && activeField === 'amount') &&
-    !inlineRecurringFields.includes(activeField) &&
-    !SHEET_FIELDS.includes(activeField) &&
-    !MODAL_FIELDS.includes(activeField);
   const noteSuggestionsVisible = noteSuggestions.length > 0 && activeField === 'note';
-  const noteSuggestionsTop = noteFieldFrame ? noteFieldFrame.y + noteFieldFrame.height : null;
-  const effectiveSummaryFlex =
-    showToolZone && activeField === 'amount' ? Math.min(0.54, summaryFlex + 0.05) : summaryFlex;
-  const recurringToolZonePadding =
-    isRecurringEditor && showToolZone ? Math.max(520, Math.round(windowHeight * 0.62)) : 0;
   // Pinned bottom panel action row. A compact button row (account / split /
   // currency / sentiment / receipt) rides above the amount; buttons appear only
   // when relevant to the active type.
-  const showAccountChip = useStickyNumpad && !isTransferType && !isBalanceAdjustmentType;
-  const showSplitButton = !hideSplitMode && type === 'expense' && !recurringOptions;
+  const showAccountChip = !isTransferType && !isBalanceAdjustmentType;
+  const showSplitButton = !hideSplitMode && type === 'expense' && !recurringTemplate;
   const showCurrencyButton =
     !isTransferType && !isBalanceAdjustmentType && enabledCurrencies.length > 1;
-  const showSentimentButton = useStickyNumpad && type === 'expense';
+  const showSentimentButton = !recurringTemplate && type === 'expense';
   // Gear opens the options panel: the reimbursement tick on an expense, the
   // count-as-spending tick on a transfer, and the details note on all three.
-  // A recurring rule has its own editor shape (a loan's rule carries the
-  // setting from the loan itself).
   // Where it happened, a row of the options panel: offered with Locations on,
   // and always shown on an entry that already has a place, so it can be seen
   // and removed.
   const showLocationRow =
-    useStickyNumpad &&
-    !recurringOptions &&
+    !recurringTemplate &&
     (type === 'expense' || type === 'income') &&
     (settings.transactionLocationsEnabled || location !== null);
   const showOptionsButton =
-    useStickyNumpad &&
-    (type === 'expense' || type === 'income' || type === 'transfer') &&
-    !recurringOptions;
+    // A rule keeps only a transfer's reporting, and one into a loan takes the loan's own.
+    recurringTemplate
+      ? type === 'transfer' && selectedToAccount?.type !== 'loan'
+      : type === 'expense' || type === 'income' || type === 'transfer';
+  // Another type, or a loan to pay into, can take the panel's rows away.
+  useEffect(() => {
+    if (!showOptionsButton) setOptionsOpen(false);
+  }, [showOptionsButton]);
   // Lit when the panel is open or holds a tick, a note or a place worth noticing.
   const optionsActive =
     hasDetails ||
     (showLocationRow && location !== null) ||
-    (type === 'transfer' ? transferCountsAsExpense : type === 'expense' && reimbursable);
+    (type === 'transfer' ? transferCounted : type === 'expense' && reimbursable);
   // Receipt attach rides at the right end of the action row (money-in/out).
-  const showReceiptButton = useStickyNumpad && (type === 'expense' || type === 'income');
-  // A transfer's fee. A recurring rule sets it from the Fee row under To instead.
-  const showTransferFeeButton = useStickyNumpad && isTransferType;
+  const showReceiptButton = !recurringTemplate && (type === 'expense' || type === 'income');
+  const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
+  const showTransferFeeButton = isTransferType;
   // Currency now lives on the amount card, not the action row.
   const showActionRow =
-    useStickyNumpad &&
-    (showAccountChip ||
-      showSplitButton ||
-      showSentimentButton ||
-      showReceiptButton ||
-      showTransferFeeButton ||
-      showOptionsButton);
+    showAccountChip ||
+    showSplitButton ||
+    showSentimentButton ||
+    showReceiptButton ||
+    showTransferFeeButton ||
+    showOptionsButton;
   // Compact 4-row pad with flat, short keys; save row owns the bottom inset.
   const numpadBodyHeight = numpadBodyHeightFor(windowHeight);
   const numpadFooterBottomPad = numpadFooterPadFor(safeAreaInsets.bottom);
-  const summaryBottomPadding = isRecurringEditor
-    ? showToolZone
-      ? recurringToolZonePadding
-      : 196
-    : showToolZone
-      ? 92
-      : 16;
-  const summaryContainerStyle = useMemo(
-    () => ({ flex: showToolZone ? effectiveSummaryFlex : 1 }),
-    [effectiveSummaryFlex, showToolZone],
-  );
-  const scrollContentStyle = useMemo(
-    () => [styles.summaryContainer, { paddingBottom: summaryBottomPadding, flexGrow: 1 }],
-    [summaryBottomPadding],
-  );
-  const toolZoneContainerStyle = useMemo(
-    () => ({ flex: 1 - effectiveSummaryFlex }),
-    [effectiveSummaryFlex],
-  );
   // Bottom padding for the sticky background so its last row clears the pinned
   // panel. Keyed only on the measured panel height (NOT the collapse state) so
   // toggling the numpad doesn't change this style — which would bust CategoryGrid's
@@ -3426,61 +3207,6 @@ export function TransactionEditorScreen({
     () => ({ paddingHorizontal: 16, paddingTop: 14, paddingBottom: panelHeight + 24 }),
     [panelHeight],
   );
-
-  const scrollFieldIntoView = useCallback((field: NonNullActiveField) => {
-    const y = fieldOffsetsRef.current[field];
-    if (typeof y !== 'number') return;
-
-    const targetY = Math.max(0, y - 24);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        editorScrollRef.current?.scrollTo({ y: targetY, animated: true });
-      });
-    });
-  }, []);
-
-  const registerFieldLayout = useCallback(
-    (field: NonNullActiveField) => (event: LayoutChangeEvent) => {
-      fieldOffsetsRef.current[field] = event.nativeEvent.layout.y;
-      const shouldSkipInitialAutoScroll =
-        !hasLeftInitialActiveFieldRef.current && field === initialActiveFieldRef.current;
-      if (
-        !shouldSkipInitialAutoScroll &&
-        activeField === field &&
-        showToolZone &&
-        TOOL_ZONE_FIELDS.includes(field)
-      ) {
-        scrollFieldIntoView(field);
-      }
-    },
-    [activeField, scrollFieldIntoView, showToolZone],
-  );
-
-  useEffect(() => {
-    if (!activeField || isNativeKeyboardField(activeField)) return;
-    blurNativeInputs();
-    Keyboard.dismiss();
-  }, [activeField, blurNativeInputs, isNativeKeyboardField]);
-
-  useEffect(() => {
-    if (hasLeftInitialActiveFieldRef.current) return;
-    if (activeField === initialActiveFieldRef.current) return;
-    hasLeftInitialActiveFieldRef.current = true;
-  }, [activeField]);
-
-  useEffect(() => {
-    if (!activeField || !showToolZone) return;
-    if (!TOOL_ZONE_FIELDS.includes(activeField)) return;
-    if (!hasLeftInitialActiveFieldRef.current && activeField === initialActiveFieldRef.current) {
-      return;
-    }
-    scrollFieldIntoView(activeField);
-  }, [activeField, scrollFieldIntoView, showToolZone]);
-
-  const focusNoteField = useCallback(() => {
-    activateField('note');
-    requestAnimationFrame(() => noteInputRef.current?.focus());
-  }, [activateField]);
 
   const handleNoteFocus = useCallback(() => {
     pickedNoteRef.current = null;
@@ -3505,37 +3231,6 @@ export function TransactionEditorScreen({
     });
   }, []);
 
-  const focusRecurrenceIntervalField = useCallback(() => {
-    activateField('interval');
-    requestAnimationFrame(() => recurrenceIntervalRef.current?.focus());
-  }, [activateField]);
-
-  const focusRecurrenceEndDateField = useCallback(() => {
-    activateField('endDate');
-  }, [activateField]);
-
-  const handleRecurrenceEndDateSelect = useCallback(
-    (nextDate: string) => {
-      setRecurrenceEndDate(nextDate);
-      activateField('status');
-    },
-    [activateField],
-  );
-  const handleRecurrenceStatusChange = useCallback(
-    (nextStatus: RecurrenceStatusValue) => {
-      setRecurrenceIsActive(nextStatus === 'active');
-      activateField('status');
-    },
-    [activateField],
-  );
-  const recurrenceStatusOptions = useMemo(
-    () => [
-      { value: 'active' as const, label: I18n.t('transactions.editor.active') },
-      { value: 'paused' as const, label: I18n.t('transactions.editor.paused') },
-    ],
-    [],
-  );
-
   const handleDateSelect = useCallback(
     (nextDate: string) => {
       setDate(nextDate);
@@ -3554,41 +3249,16 @@ export function TransactionEditorScreen({
     }
   }, []);
 
-  const handleAmountConfirm = useCallback(
-    (val: string) => {
-      setAmount(formatMoney(Number(val)));
-      setAmountExpression('');
-      // Sticky mode: the pad is always present and the category grid / accounts
-      // sit behind it, so there is nothing to reveal — just settle the value.
-      if (useStickyNumpad) {
-        return;
-      }
-      // Only auto-jump if the next field is empty — don't yank focus when the
-      // user is just touching up the amount on an already-filled transaction.
-      if (isTransferType) {
-        activateField(fromAccountId ? null : 'fromAccount');
-      } else {
-        activateField(accountId ? null : 'account');
-      }
-    },
-    [accountId, activateField, fromAccountId, isTransferType, useStickyNumpad],
-  );
-
   // Tapping the amount display dismisses the note keyboard (bringing the numpad
-  // back); in the classic layout it activates the amount tool zone.
+  // back). Whatever was borrowing the pad's slot steps aside.
   const handleAmountRowPress = useCallback(() => {
-    if (useStickyNumpad) {
-      void triggerHaptic('selection');
-      noteInputRef.current?.blur();
-      // Tapping the amount pulls the pad back up (and dismisses the note
-      // keyboard). Whatever was borrowing the pad's slot steps aside.
-      setNumpadExpanded(true);
-      setOptionsOpen(false);
-      activateField(null);
-      return;
-    }
-    activateField('amount');
-  }, [activateField, useStickyNumpad]);
+    void triggerHaptic('selection');
+    noteInputRef.current?.blur();
+    setNumpadExpanded(true);
+    setOptionsOpen(false);
+    setReceiptTrayOpen(false);
+    activateField(null);
+  }, [activateField]);
 
   // Toolbar sentiment: neutral -> happy -> sad -> neutral.
   const cycleSentiment = useCallback(() => {
@@ -3606,34 +3276,14 @@ export function TransactionEditorScreen({
       // group's, and the account only says where the user's money moved. An
       // entry of the user's own in a shared album, split with nobody, is not
       // the group's yet and follows its account like any other.
-      if (!(groupBill && mode === 'edit' && hasFriendSplits)) {
+      if (!(isAlbumBill && mode === 'edit')) {
         setEntryCurrency(accountCurrency(nextAccountId));
         resetCustomFx();
       }
-      // Sticky mode picks the category from the always-visible background grid,
-      // so just close the account sheet instead of opening the category modal.
-      if (useStickyNumpad) {
-        clearActiveField();
-        return;
-      }
-      if (isBalanceAdjustmentType) {
-        activateField('amount');
-        return;
-      }
-      activateField(categoryId ? null : 'category');
+      // The category is picked from the grid behind, which is always there.
+      clearActiveField();
     },
-    [
-      accountCurrency,
-      activateField,
-      categoryId,
-      clearActiveField,
-      groupBill,
-      hasFriendSplits,
-      isBalanceAdjustmentType,
-      mode,
-      resetCustomFx,
-      useStickyNumpad,
-    ],
+    [accountCurrency, clearActiveField, isAlbumBill, mode, resetCustomFx],
   );
 
   const handleFromAccountSelect = useCallback(
@@ -3736,13 +3386,6 @@ export function TransactionEditorScreen({
     [],
   );
 
-  const handleNoteFieldLayout = useCallback((event: LayoutChangeEvent) => {
-    const { y, height } = event.nativeEvent.layout;
-    setNoteFieldFrame((previous) =>
-      previous && previous.y === y && previous.height === height ? previous : { y, height },
-    );
-  }, []);
-
   const handleCategorySelect = useCallback(
     (nextCategoryId: string) => {
       setCategoryId(nextCategoryId);
@@ -3830,158 +3473,6 @@ export function TransactionEditorScreen({
         : null,
     [groupCategories],
   );
-
-  const renderToolPanel = () => {
-    switch (activeField) {
-      case 'amount':
-        return (
-          <View className="flex-1">
-            {!isTransferType && !isBalanceAdjustmentType && enabledCurrencies.length > 1 ? (
-              <>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                  style={{ flexGrow: 0, maxHeight: 52 }}
-                  contentContainerStyle={{
-                    gap: 8,
-                    paddingHorizontal: 16,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                  }}
-                >
-                  {enabledCurrencies.map((code) => {
-                    const selected = code === entryCurrency;
-                    return (
-                      <Pressable
-                        key={code}
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          setEntryCurrency(code);
-                          resetCustomFx();
-                        }}
-                        className={cn(
-                          'px-3.5 py-1.5 rounded-full border',
-                          selected
-                            ? 'bg-primary/15 border-primary/50'
-                            : 'bg-secondary/40 border-transparent',
-                        )}
-                      >
-                        <Text
-                          variant="caption"
-                          className={selected ? 'text-primary' : 'text-muted-foreground'}
-                        >
-                          {code}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
-                <View className="mb-1 h-[1px] bg-border/40" />
-              </>
-            ) : null}
-            <View className="flex-1">
-              <NumpadPanel
-                resetNonce={bulkEntryNonce}
-                key={splitAmountRevision}
-                initialExpression={amount}
-                onBackgroundPress={clearActiveField}
-                onValueChange={handleAmountValueChange}
-                onConfirm={handleAmountConfirm}
-              />
-            </View>
-          </View>
-        );
-      case 'repeat':
-        return (
-          <View className="flex-1 px-5 pt-3">
-            <Text variant="caption" tone="muted" className="mb-3">
-              {I18n.t('transactions.editor.repeat')}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {RECURRENCE_FREQUENCIES.map((p) => (
-                <Pressable
-                  key={p}
-                  onPress={() => {
-                    void triggerHaptic('selection');
-                    setRecurrenceFrequency(p);
-                    focusRecurrenceIntervalField();
-                  }}
-                  className={cn(
-                    'w-[48%] rounded-2xl border px-3.5 py-3.5',
-                    recurrenceFrequency === p
-                      ? 'border-primary/50 bg-primary/10'
-                      : 'border-border/40 bg-card',
-                  )}
-                >
-                  <Text
-                    className={cn(recurrenceFrequency === p ? 'text-primary' : 'text-foreground')}
-                  >
-                    {patternLabels[p]}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Pressable
-              accessible={false}
-              onPress={clearActiveField}
-              style={styles.summaryDismissFiller}
-            />
-          </View>
-        );
-      case 'ends':
-        return (
-          <View className="flex-1 px-5 pt-3">
-            <Text variant="caption" tone="muted" className="mb-3">
-              {I18n.t('transactions.editor.ends')}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {[
-                { value: 'never' as const, label: I18n.t('transactions.editor.never') },
-                { value: 'on_date' as const, label: I18n.t('transactions.editor.on_date') },
-              ].map((opt) => (
-                <Pressable
-                  key={opt.value}
-                  onPress={() => {
-                    void triggerHaptic('selection');
-                    if (opt.value === 'never') {
-                      setRecurrenceEndMode('never');
-                      setRecurrenceEndDate('');
-                      activateField('status');
-                    } else {
-                      setRecurrenceEndMode('on_date');
-                      if (!recurrenceEndDate) setRecurrenceEndDate(date);
-                      focusRecurrenceEndDateField();
-                    }
-                  }}
-                  className={cn(
-                    'w-[48%] rounded-2xl border px-3.5 py-3.5',
-                    recurrenceEndMode === opt.value
-                      ? 'border-primary/50 bg-primary/10'
-                      : 'border-border/40 bg-card',
-                  )}
-                >
-                  <Text
-                    className={cn(
-                      recurrenceEndMode === opt.value ? 'text-primary' : 'text-foreground',
-                    )}
-                  >
-                    {opt.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <Pressable
-              accessible={false}
-              onPress={clearActiveField}
-              style={styles.summaryDismissFiller}
-            />
-          </View>
-        );
-      default:
-        return null;
-    }
-  };
 
   // A large tappable account card used on the transfer (From / To) and
   // balance-adjustment backgrounds. Inactive pager pages render it read-only.
@@ -4118,871 +3609,6 @@ export function TransactionEditorScreen({
     );
   };
 
-  // The single-page (recurring editor) field form. Unlike renderStickyBackground,
-  // this is only ever rendered for the active type, so it reads live editor state
-  // directly — there is no inactive/peeked-page variant to mirror.
-  const renderFields = () => {
-    const pageIsTransfer = isTransferType;
-    const pageIsBalanceAdj = isBalanceAdjustmentType;
-    const pageSel = { accountId, fromAccountId, toAccountId, categoryId };
-    const pageAccount = pageSel.accountId ? (accountById.get(pageSel.accountId) ?? null) : null;
-    const pageFromAccount = pageSel.fromAccountId
-      ? (accountById.get(pageSel.fromAccountId) ?? null)
-      : null;
-    const pageToAccount = pageSel.toAccountId
-      ? (accountById.get(pageSel.toAccountId) ?? null)
-      : null;
-    const pageAccountName = pageAccount?.name ?? null;
-    const pageFromAccountName = pageFromAccount?.name ?? null;
-    const pageToAccountName = pageToAccount?.name ?? null;
-    const pageCategory = pageSel.categoryId
-      ? (allCategoryPreviewById.get(pageSel.categoryId) ?? null)
-      : null;
-    const pageTone = amountTone;
-    const pageNudge = workTimeNudgeParts;
-    const pageTransferReceived = transferReceivedLabel;
-    const pageReportingEquiv = reportingEquivLabel;
-    const pageActiveField = activeField;
-    const pageFieldErrors = fieldErrors;
-    const pageRegisterLayout = registerFieldLayout;
-    return (
-      <ScrollView
-        ref={editorScrollRef}
-        className="flex-1"
-        contentContainerStyle={scrollContentStyle}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        onScrollBeginDrag={clearActiveField}
-      >
-        <View style={styles.summaryDismissLayout}>
-          <Pressable
-            accessible={false}
-            onPress={clearActiveField}
-            style={styles.summaryDismissGutter}
-          />
-          <View style={styles.summaryDismissColumn}>
-            <Pressable accessible={false} onPress={clearActiveField}>
-              {/* Summary rows */}
-              <View
-                className="bg-card/60 border border-border/25 overflow-hidden"
-                style={{
-                  borderRadius: 20,
-                }}
-              >
-                {/* Sticky mode moves the date onto the numpad's date key. */}
-                {!pageIsBalanceAdj && !useStickyNumpad ? (
-                  <>
-                    {/* Date row */}
-                    <View onLayout={pageRegisterLayout('date')}>
-                      <SummaryRow
-                        label={I18n.t('transactions.editor.date')}
-                        value={dateRowLabel}
-                        isActive={pageActiveField === 'date'}
-                        onPress={() => activateField('date')}
-                        rightElement={null}
-                      >
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2">
-                            <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                              <Calendar size={13} color={themeColors.textMuted} />
-                            </View>
-                            <Text variant="caption" tone="muted">
-                              {I18n.t('transactions.editor.date')}
-                            </Text>
-                          </View>
-                          <Text variant="body">{dateRowLabel}</Text>
-                        </View>
-                      </SummaryRow>
-                    </View>
-
-                    <View className="h-[1px] bg-border/15 mx-4" />
-                  </>
-                ) : null}
-
-                {/* Amount row */}
-                <View onLayout={pageRegisterLayout('amount')}>
-                  <SummaryRow
-                    label={I18n.t('transactions.editor.amount')}
-                    isActive={false}
-                    onPress={handleAmountRowPress}
-                    rightElement={null}
-                  >
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
-                        <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                          <Hash size={13} color={themeColors.textMuted} />
-                        </View>
-                        <Text variant="caption" tone="muted">
-                          {I18n.t('transactions.editor.amount')}
-                        </Text>
-                      </View>
-                      <View style={{ maxWidth: '55%' }} className="items-end">
-                        <Text
-                          variant="heading"
-                          numberOfLines={1}
-                          style={{
-                            fontSize:
-                              amountDisplay.length > 12 ? 14 : amountDisplay.length > 9 ? 18 : 24,
-                          }}
-                          className={cn(
-                            pageTone === 'error'
-                              ? 'text-destructive'
-                              : pageTone === 'success'
-                                ? 'text-success'
-                                : 'text-foreground',
-                          )}
-                        >
-                          {amountDisplay}
-                        </Text>
-                        {pageTransferReceived ? (
-                          <Pressable
-                            onPress={() => setTransferFxModalVisible(true)}
-                            hitSlop={6}
-                            className="mt-0.5 flex-row items-center gap-1"
-                          >
-                            <Text
-                              variant="caption"
-                              numberOfLines={1}
-                              style={{ color: themeColors.primary }}
-                            >
-                              {pageTransferReceived}
-                            </Text>
-                            <Pencil size={11} color={themeColors.primary} />
-                          </Pressable>
-                        ) : null}
-                        {pageReportingEquiv ? (
-                          <Text variant="caption" tone="muted" numberOfLines={1} className="mt-0.5">
-                            {pageReportingEquiv}
-                          </Text>
-                        ) : null}
-                      </View>
-                    </View>
-                    {pageNudge ? (
-                      <Text
-                        variant="caption"
-                        tone="muted"
-                        className="text-right mt-0.5"
-                        style={styles.nudgeLabel}
-                      >
-                        {pageNudge.before}
-                        <Text variant="caption" tone="primary" style={styles.nudgeLabel}>
-                          {pageNudge.hours}
-                        </Text>
-                        {pageNudge.after}
-                      </Text>
-                    ) : null}
-                  </SummaryRow>
-                </View>
-
-                <View className="h-[1px] bg-border/15 mx-4" />
-
-                {/* Account row(s) */}
-                {pageIsTransfer ? (
-                  <>
-                    <View onLayout={pageRegisterLayout('fromAccount')}>
-                      <SummaryRow
-                        label={I18n.t('transactions.editor.from')}
-                        isActive={pageActiveField === 'fromAccount'}
-                        onPress={() => activateField('fromAccount')}
-                        valueTone={pageFieldErrors.from_account ? 'error' : 'default'}
-                        rightElement={null}
-                      >
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                            <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                              <CreditCard size={13} color={themeColors.textMuted} />
-                            </View>
-                            <Text variant="caption" tone="muted">
-                              {I18n.t('transactions.editor.from')}
-                            </Text>
-                          </View>
-                          <View className="flex-row items-center justify-end gap-1.5 max-w-[58%]">
-                            {pageFromAccount ? (
-                              <AccountLogo
-                                logoId={pageFromAccount.logoId}
-                                type={pageFromAccount.type}
-                                goalEmoji={pageFromAccount.goalEmoji}
-                                size={20}
-                              />
-                            ) : null}
-                            <Text
-                              variant="body"
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                              className={cn(
-                                'text-right shrink',
-                                pageFromAccountName ? '' : 'text-muted-foreground/60',
-                              )}
-                            >
-                              {pageFromAccountName ?? I18n.t('transactions.editor.choose_account')}
-                            </Text>
-                          </View>
-                        </View>
-                      </SummaryRow>
-                    </View>
-                    <View className="px-4 py-1">
-                      <View className="flex-row items-center">
-                        <View className="h-[1px] flex-1 bg-border/15" />
-                        <Pressable
-                          onPress={handleSwapTransferAccounts}
-                          accessibilityRole="button"
-                          accessibilityLabel={I18n.t('transactions.editor.swap_accounts')}
-                          className="mx-2.5 h-8 w-8 rounded-full border border-primary/35 bg-primary/10 items-center justify-center active:opacity-85"
-                        >
-                          <ArrowLeftRight size={14} color={themeColors.primary} />
-                        </Pressable>
-                        <View className="h-[1px] flex-1 bg-border/15" />
-                      </View>
-                    </View>
-                    <View onLayout={pageRegisterLayout('toAccount')}>
-                      <SummaryRow
-                        label={I18n.t('transactions.editor.to')}
-                        isActive={pageActiveField === 'toAccount'}
-                        onPress={() => activateField('toAccount')}
-                        valueTone={pageFieldErrors.to_account ? 'error' : 'default'}
-                        rightElement={null}
-                      >
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                            <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                              <ArrowRight size={13} color={themeColors.textMuted} />
-                            </View>
-                            <Text variant="caption" tone="muted">
-                              {I18n.t('transactions.editor.to')}
-                            </Text>
-                          </View>
-                          <View className="flex-row items-center justify-end gap-1.5 max-w-[58%]">
-                            {pageToAccount ? (
-                              <AccountLogo
-                                logoId={pageToAccount.logoId}
-                                type={pageToAccount.type}
-                                goalEmoji={pageToAccount.goalEmoji}
-                                size={20}
-                              />
-                            ) : null}
-                            <Text
-                              variant="body"
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                              className={cn(
-                                'text-right shrink',
-                                pageToAccountName ? '' : 'text-muted-foreground/60',
-                              )}
-                            >
-                              {pageToAccountName ?? I18n.t('transactions.editor.choose_account')}
-                            </Text>
-                          </View>
-                        </View>
-                      </SummaryRow>
-                    </View>
-                    {/* A rule's fee, written beside each run. The one-off
-                        editor has the Fee chip in its action row instead. */}
-                    {recurringOptions ? (
-                      <>
-                        <View className="h-[1px] bg-border/15 mx-4" />
-                        <SummaryRow
-                          label={I18n.t('transactions.editor.transfer_fee.chip_label')}
-                          isActive={transferFeeSheetVisible}
-                          onPress={() => {
-                            clearActiveField();
-                            openTransferFeeSheet();
-                          }}
-                          rightElement={null}
-                        >
-                          <View className="flex-row items-center justify-between">
-                            <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                              <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                                <Receipt size={13} color={themeColors.textMuted} />
-                              </View>
-                              <Text variant="caption" tone="muted">
-                                {I18n.t('transactions.editor.transfer_fee.chip_label')}
-                              </Text>
-                            </View>
-                            <Text
-                              variant="body"
-                              numberOfLines={1}
-                              className={cn(
-                                'text-right shrink max-w-[58%]',
-                                transferFeeLabel ? '' : 'text-muted-foreground/60',
-                              )}
-                            >
-                              {transferFeeLabel ?? I18n.t('transactions.editor.optional')}
-                            </Text>
-                          </View>
-                        </SummaryRow>
-                        {/* Count as expense, and the category it is filed
-                            under: the one-off editor's options-panel switch,
-                            stamped onto every run. A rule paying into a loan
-                            follows the loan's own setting instead, so the
-                            switch is not offered there. */}
-                        {pageToAccount?.type !== 'loan' ? (
-                          <>
-                            <View className="h-[1px] bg-border/15 mx-4" />
-                            <SummaryRow
-                              label={I18n.t('transactions.editor.transfer_expense_label')}
-                              isActive={false}
-                              onPress={() => {
-                                clearActiveField();
-                                handleToggleTransferExpense();
-                              }}
-                              rightElement={null}
-                            >
-                              <View className="flex-row items-center justify-between">
-                                <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                                  <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                                    <Wallet size={13} color={themeColors.textMuted} />
-                                  </View>
-                                  <Text variant="caption" tone="muted" numberOfLines={1}>
-                                    {I18n.t('transactions.editor.transfer_expense_label')}
-                                  </Text>
-                                  <InfoTooltipButton
-                                    title={I18n.t('transactions.editor.transfer_expense_label')}
-                                    infoTooltip={I18n.t(
-                                      'transactions.editor.transfer_expense_tooltip',
-                                    )}
-                                  />
-                                </View>
-                                <Switch
-                                  value={transferCountsAsExpense}
-                                  onValueChange={() => {
-                                    clearActiveField();
-                                    handleToggleTransferExpense();
-                                  }}
-                                  trackColor={{
-                                    false: `${themeColors.mutedForeground}40`,
-                                    true: themeColors.primary,
-                                  }}
-                                  ios_backgroundColor={`${themeColors.mutedForeground}40`}
-                                  thumbColor="#FFFFFF"
-                                  accessibilityLabel={I18n.t(
-                                    'transactions.editor.transfer_expense_label',
-                                  )}
-                                />
-                              </View>
-                            </SummaryRow>
-                            {transferCountsAsExpense ? (
-                              <>
-                                <View className="h-[1px] bg-border/15 mx-4" />
-                                <SummaryRow
-                                  label={I18n.t('transactions.editor.category')}
-                                  isActive={transferCategoryPickerVisible}
-                                  onPress={() => {
-                                    clearActiveField();
-                                    setTransferCategoryPickerVisible(true);
-                                  }}
-                                  rightElement={null}
-                                >
-                                  <View className="flex-row items-center justify-between">
-                                    <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                                      <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                                        <Tag size={13} color={themeColors.textMuted} />
-                                      </View>
-                                      <Text variant="caption" tone="muted">
-                                        {I18n.t('transactions.editor.category')}
-                                      </Text>
-                                    </View>
-                                    <View className="flex-row items-center justify-end gap-1.5 max-w-[58%]">
-                                      {transferCategoryPreview ? (
-                                        <CategoryEmoji
-                                          icon={transferCategoryPreview.icon}
-                                          size={20}
-                                        />
-                                      ) : null}
-                                      <Text
-                                        variant="body"
-                                        numberOfLines={1}
-                                        ellipsizeMode="tail"
-                                        className={cn(
-                                          'text-right shrink',
-                                          transferCategoryPreview ? '' : 'text-muted-foreground/60',
-                                        )}
-                                      >
-                                        {transferCategoryPreview?.name ??
-                                          I18n.t('transactions.editor.choose_category')}
-                                      </Text>
-                                    </View>
-                                  </View>
-                                </SummaryRow>
-                              </>
-                            ) : null}
-                          </>
-                        ) : null}
-                      </>
-                    ) : null}
-                  </>
-                ) : (
-                  <View onLayout={pageRegisterLayout('account')}>
-                    <SummaryRow
-                      label={I18n.t('transactions.editor.account')}
-                      isActive={pageActiveField === 'account'}
-                      onPress={() => activateField('account')}
-                      valueTone={pageFieldErrors.account ? 'error' : 'default'}
-                      rightElement={null}
-                    >
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                          <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                            <CreditCard size={13} color={themeColors.textMuted} />
-                          </View>
-                          <Text variant="caption" tone="muted">
-                            {I18n.t('transactions.editor.account')}
-                          </Text>
-                        </View>
-                        <View className="flex-row items-center justify-end gap-1.5 max-w-[58%]">
-                          {pageAccount ? (
-                            <AccountLogo
-                              logoId={pageAccount.logoId}
-                              type={pageAccount.type}
-                              goalEmoji={pageAccount.goalEmoji}
-                              size={20}
-                            />
-                          ) : null}
-                          <Text
-                            variant="body"
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                            className={cn(
-                              'text-right shrink',
-                              pageAccountName ? '' : 'text-muted-foreground/60',
-                            )}
-                          >
-                            {pageAccountName ?? I18n.t('transactions.editor.choose_account')}
-                          </Text>
-                        </View>
-                      </View>
-                    </SummaryRow>
-                  </View>
-                )}
-
-                {/* Category row (hidden for transfers and balance adjustments) */}
-                {!pageIsTransfer && !pageIsBalanceAdj ? (
-                  <>
-                    <View className="h-[1px] bg-border/15 mx-4" />
-                    <View onLayout={pageRegisterLayout('category')}>
-                      <SummaryRow
-                        label={I18n.t('transactions.editor.category')}
-                        isActive={pageActiveField === 'category'}
-                        onPress={() => activateField('category')}
-                        valueTone={pageFieldErrors.category ? 'error' : 'default'}
-                        rightElement={null}
-                      >
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                            <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                              <Hash size={13} color={themeColors.textMuted} />
-                            </View>
-                            <Text variant="caption" tone="muted">
-                              {I18n.t('transactions.editor.category')}
-                            </Text>
-                          </View>
-                          <View className="flex-row items-center justify-end gap-1.5 max-w-[58%]">
-                            {pageCategory ? (
-                              <CategoryEmoji icon={pageCategory.icon} size={20} />
-                            ) : null}
-                            <Text
-                              variant="body"
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                              className={cn(
-                                'text-right shrink',
-                                pageCategory ? '' : 'text-muted-foreground/60',
-                              )}
-                            >
-                              {pageCategory?.name ?? I18n.t('transactions.editor.choose_category')}
-                            </Text>
-                          </View>
-                        </View>
-                      </SummaryRow>
-                    </View>
-                  </>
-                ) : null}
-
-                {!pageIsBalanceAdj ? (
-                  <>
-                    <View className="h-[1px] bg-border/15 mx-4" />
-
-                    {/* Note row */}
-                    <View onLayout={handleNoteFieldLayout}>
-                      <SummaryRow
-                        label={I18n.t('transaction_detail.note')}
-                        isActive={pageActiveField === 'note'}
-                        onPress={focusNoteField}
-                        rightElement={null}
-                      >
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2">
-                            <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                              <FileText size={13} color={themeColors.textMuted} />
-                            </View>
-                            <Text variant="caption" tone="muted">
-                              {I18n.t('transaction_detail.note')}
-                            </Text>
-                          </View>
-                          <View className="max-w-[66%] min-w-[40%]">
-                            <TextInput
-                              ref={noteInputRef}
-                              value={note}
-                              onChangeText={handleNoteChange}
-                              placeholder={I18n.t('transactions.editor.optional')}
-                              placeholderTextColor={`${themeColors.mutedForeground}99`}
-                              returnKeyType="done"
-                              onFocus={handleNoteFocus}
-                              onBlur={handleNoteBlur}
-                              autoCorrect={false}
-                              autoComplete="off"
-                              spellCheck={false}
-                              style={[
-                                SINGLE_LINE_TEXT_INPUT_STYLE,
-                                styles.inlineSummaryInput,
-                                { color: themeColors.text },
-                              ]}
-                            />
-                          </View>
-                        </View>
-                      </SummaryRow>
-                    </View>
-                  </>
-                ) : null}
-              </View>
-
-              {/* Split Bill now lives in the numpad drawer toolbar. */}
-
-              {/* Recurring options (traditional form inputs, secondary) */}
-              {recurringOptions ? (
-                <View className="mt-3 rounded-[20px] bg-card/60 border border-border/25 overflow-hidden">
-                  {/* Rule name */}
-                  <View>
-                    <SummaryRow
-                      label={I18n.t('transactions.editor.rule_name')}
-                      isActive={pageActiveField === 'ruleName'}
-                      onPress={() => {
-                        activateField('ruleName');
-                        requestAnimationFrame(() => recurrenceNameRef.current?.focus());
-                      }}
-                      rightElement={<View style={styles.trailingSpacer} />}
-                    >
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2">
-                          <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                            <Type size={13} color={themeColors.textMuted} />
-                          </View>
-                          <Text variant="caption" tone="muted">
-                            {I18n.t('transactions.editor.rule_name')}
-                          </Text>
-                          {pageFieldErrors.rule_name ? (
-                            <Text variant="label" tone="error">
-                              {' '}
-                              *
-                            </Text>
-                          ) : null}
-                        </View>
-                        <View className="max-w-[55%] min-w-[30%]">
-                          <TextInput
-                            ref={recurrenceNameRef}
-                            value={recurrenceName}
-                            onChangeText={setRecurrenceName}
-                            placeholder={I18n.t('transactions.editor.rule_name_placeholder')}
-                            placeholderTextColor={`${themeColors.muted}99`}
-                            returnKeyType="done"
-                            onFocus={() => setActiveField('ruleName')}
-                            onBlur={() =>
-                              setActiveField((prev) => (prev === 'ruleName' ? null : prev))
-                            }
-                            style={[
-                              SINGLE_LINE_TEXT_INPUT_STYLE,
-                              styles.inlineSummaryInput,
-                              { color: themeColors.text },
-                            ]}
-                          />
-                        </View>
-                      </View>
-                    </SummaryRow>
-                  </View>
-
-                  {recurringOptions.onOpenLogoPicker ? (
-                    <>
-                      <View className="h-[1px] bg-border/15 mx-4" />
-
-                      {/* Subscription logo */}
-                      <SummaryRow
-                        label={I18n.t('recurring.logo.label')}
-                        isActive={false}
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          recurringOptions.onOpenLogoPicker?.({
-                            selectedLogoId: effectiveRecurrenceLogoId,
-                            onSelect: (logoId) => {
-                              setRecurrenceLogoId(logoId);
-                              setLogoPickedManually(true);
-                            },
-                          });
-                        }}
-                        rightElement={null}
-                      >
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2">
-                            <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                              <Repeat size={13} color={themeColors.textMuted} />
-                            </View>
-                            <Text variant="caption" tone="muted">
-                              {I18n.t('recurring.logo.label')}
-                            </Text>
-                          </View>
-                          <View className="flex-row items-center gap-2">
-                            {hasSubscriptionLogoArt(effectiveRecurrenceLogoId) ? (
-                              <SubscriptionLogo logoId={effectiveRecurrenceLogoId} size={26} />
-                            ) : null}
-                            <Text variant="body" numberOfLines={1}>
-                              {recurrenceLogoLabel}
-                            </Text>
-                            <ChevronDown size={14} color={themeColors.textMuted} />
-                          </View>
-                        </View>
-                      </SummaryRow>
-                    </>
-                  ) : null}
-
-                  <View className="h-[1px] bg-border/15 mx-4" />
-
-                  {/* Repeat pattern */}
-                  <View onLayout={pageRegisterLayout('repeat')}>
-                    <SummaryRow
-                      label={I18n.t('transactions.editor.repeat')}
-                      isActive={pageActiveField === 'repeat'}
-                      onPress={() => activateField('repeat')}
-                      rightElement={null}
-                    >
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2">
-                          <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                            <Repeat size={13} color={themeColors.textMuted} />
-                          </View>
-                          <Text variant="caption" tone="muted">
-                            {I18n.t('transactions.editor.repeat')}
-                          </Text>
-                        </View>
-                        <Text variant="body">{patternLabels[recurrenceFrequency]}</Text>
-                      </View>
-                    </SummaryRow>
-                  </View>
-
-                  <View className="h-[1px] bg-border/15 mx-4" />
-
-                  {/* Every N interval */}
-                  <View>
-                    <SummaryRow
-                      label={I18n.t('transactions.editor.every_interval')}
-                      isActive={pageActiveField === 'interval'}
-                      onPress={() => {
-                        activateField('interval');
-                        requestAnimationFrame(() => recurrenceIntervalRef.current?.focus());
-                      }}
-                      rightElement={<View style={styles.trailingSpacer} />}
-                    >
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2">
-                          <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                            <Timer size={13} color={themeColors.textMuted} />
-                          </View>
-                          <Text variant="caption" tone="muted">
-                            {I18n.t('transactions.editor.every_interval')}
-                          </Text>
-                        </View>
-                        <View className="min-w-[40px]">
-                          <TextInput
-                            ref={recurrenceIntervalRef}
-                            value={recurrenceInterval}
-                            onChangeText={setRecurrenceInterval}
-                            placeholder="1"
-                            placeholderTextColor={`${themeColors.muted}99`}
-                            keyboardType="number-pad"
-                            returnKeyType="done"
-                            onFocus={() => setActiveField('interval')}
-                            onBlur={() =>
-                              setActiveField((prev) => (prev === 'interval' ? null : prev))
-                            }
-                            style={[
-                              SINGLE_LINE_TEXT_INPUT_STYLE,
-                              styles.inlineSummaryInput,
-                              { color: themeColors.text },
-                            ]}
-                          />
-                        </View>
-                      </View>
-                    </SummaryRow>
-                  </View>
-
-                  <View className="h-[1px] bg-border/15 mx-4" />
-
-                  {/* Ends */}
-                  <View onLayout={pageRegisterLayout('ends')}>
-                    <SummaryRow
-                      label={I18n.t('transactions.editor.ends')}
-                      isActive={pageActiveField === 'ends'}
-                      onPress={() => activateField('ends')}
-                      rightElement={null}
-                    >
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2">
-                          <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                            <Clock size={13} color={themeColors.textMuted} />
-                          </View>
-                          <Text variant="caption" tone="muted">
-                            {I18n.t('transactions.editor.ends')}
-                          </Text>
-                        </View>
-                        <Text variant="body">
-                          {recurrenceEndMode === 'never'
-                            ? I18n.t('transactions.editor.never')
-                            : recurrenceEndDate || I18n.t('transactions.editor.on_date')}
-                        </Text>
-                      </View>
-                    </SummaryRow>
-                  </View>
-
-                  {recurrenceEndMode === 'on_date' ? (
-                    <>
-                      <View className="h-[1px] bg-border/15 mx-4" />
-                      <View onLayout={pageRegisterLayout('endDate')}>
-                        <SummaryRow
-                          label={I18n.t('transactions.editor.end_date')}
-                          isActive={pageActiveField === 'endDate'}
-                          valueTone={pageFieldErrors.end_date ? 'error' : 'default'}
-                          onPress={() => {
-                            activateField('endDate');
-                          }}
-                          rightElement={null}
-                        >
-                          <View className="flex-row items-center justify-between">
-                            <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                              <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                                <Calendar size={13} color={themeColors.textMuted} />
-                              </View>
-                              <Text variant="caption" tone="muted">
-                                {I18n.t('transactions.editor.end_date')}
-                              </Text>
-                            </View>
-                            <Text
-                              variant="body"
-                              numberOfLines={1}
-                              ellipsizeMode="tail"
-                              className={cn(
-                                'max-w-[58%] text-right',
-                                recurrenceEndDate ? '' : 'text-muted-foreground/60',
-                                pageFieldErrors.end_date ? 'text-destructive' : '',
-                              )}
-                            >
-                              {recurrenceEndDate
-                                ? formatDateDisplay(recurrenceEndDate, activeLocale)
-                                : I18n.t('transactions.editor.on_date')}
-                            </Text>
-                          </View>
-                        </SummaryRow>
-                      </View>
-                    </>
-                  ) : null}
-
-                  <View className="h-[1px] bg-border/15 mx-4" />
-
-                  {/* Status */}
-                  <View>
-                    <SummaryRow
-                      label={I18n.t('transactions.editor.status')}
-                      isActive={pageActiveField === 'status'}
-                      onPress={() => {
-                        activateField('status');
-                      }}
-                      rightElement={null}
-                    >
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2">
-                          <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
-                            <Power size={13} color={themeColors.textMuted} />
-                          </View>
-                          <Text variant="caption" tone="muted">
-                            {I18n.t('transactions.editor.status')}
-                          </Text>
-                        </View>
-                        <SegmentedToggle
-                          value={recurrenceStatusValue}
-                          onChange={handleRecurrenceStatusChange}
-                          options={recurrenceStatusOptions}
-                          size="compact"
-                          className="w-[138px]"
-                        />
-                      </View>
-                    </SummaryRow>
-                  </View>
-                </View>
-              ) : null}
-
-              {/* Error message */}
-              {error ? (
-                <View className="mt-2 px-2">
-                  <Text variant="caption" tone="error">
-                    {error}
-                  </Text>
-                </View>
-              ) : null}
-            </Pressable>
-
-            {/* Note suggestions dropdown — outside Pressable so taps aren't intercepted */}
-            {noteSuggestionsVisible && noteSuggestionsTop !== null ? (
-              <Animated.View
-                entering={FadeIn.duration(120)}
-                exiting={FadeOut.duration(120)}
-                style={[
-                  styles.noteSuggestionsDropdown,
-                  {
-                    top: noteSuggestionsTop,
-                    borderWidth: 1,
-                    borderColor: `${themeColors.border}25`,
-                    borderTopLeftRadius: 0,
-                    borderTopRightRadius: 0,
-                    borderBottomLeftRadius: 18,
-                    borderBottomRightRadius: 18,
-                    backgroundColor: themeColors.card,
-                    overflow: 'hidden',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 6 },
-                    shadowOpacity: 0.08,
-                    shadowRadius: 12,
-                    elevation: 6,
-                  },
-                ]}
-              >
-                {noteSuggestions.map((suggestion, index) => (
-                  <React.Fragment key={suggestion}>
-                    {index > 0 ? <View className="h-[1px] bg-border/15 mx-4" /> : null}
-                    <Pressable
-                      style={styles.noteSuggestionRow}
-                      onPress={() => handleSelectNoteSuggestion(suggestion)}
-                    >
-                      <Text variant="body" numberOfLines={1} style={{ color: themeColors.text }}>
-                        {suggestion}
-                      </Text>
-                    </Pressable>
-                  </React.Fragment>
-                ))}
-              </Animated.View>
-            ) : null}
-
-            <Pressable
-              accessible={false}
-              onPress={clearActiveField}
-              style={styles.summaryDismissFiller}
-            />
-          </View>
-          <Pressable
-            accessible={false}
-            onPress={clearActiveField}
-            style={styles.summaryDismissGutter}
-          />
-        </View>
-      </ScrollView>
-    );
-  };
-
   return (
     <SafeAreaView className="flex-1 bg-background" edges={[]}>
       <View
@@ -5016,16 +3642,7 @@ export function TransactionEditorScreen({
               >
                 <ChevronLeft size={14} color={themeColors.textSoft} />
               </Pressable>
-              {!useTypeTabs ? (
-                <View>
-                  <Text variant="subheading">{title}</Text>
-                  {showSubtitle ? (
-                    <Text variant="caption" tone="muted">
-                      {subtitle}
-                    </Text>
-                  ) : null}
-                </View>
-              ) : null}
+              {!useTypeTabs ? <Text variant="subheading">{title}</Text> : null}
             </View>
 
             {useTypeTabs ? (
@@ -5066,8 +3683,8 @@ export function TransactionEditorScreen({
               </View>
             ) : null}
 
-            {/* Right slot: in sticky mode the save action lives below the numpad,
-                so here we keep only Delete (edit) and the recurring Save. */}
+            {/* Right slot: the save action lives below the numpad,
+                so here we keep only Delete (edit). */}
             <View className="flex-1 flex-row items-center justify-end gap-2">
               {mode === 'edit' && onDelete ? (
                 // Match the back button exactly (size + secondary circle) so the
@@ -5081,17 +3698,6 @@ export function TransactionEditorScreen({
                 >
                   <Trash2 size={14} color={themeColors.coral} />
                 </Pressable>
-              ) : null}
-              {!useStickyNumpad ? (
-                <Button
-                  size="sm"
-                  haptic="none"
-                  onPress={() => {
-                    void handleSubmit();
-                  }}
-                >
-                  <Text>{submitLabel}</Text>
-                </Button>
               ) : null}
             </View>
           </View>
@@ -5122,27 +3728,8 @@ export function TransactionEditorScreen({
             </View>
           ) : null}
 
-          {showTypeSelector && !useTypeTabs ? (
-            <View
-              className="px-4 pb-2"
-              onStartShouldSetResponder={shouldHandleBackgroundPress}
-              onResponderRelease={clearActiveField}
-            >
-              <View className="flex-row gap-2 mt-1">
-                {availableTypeCards.map((item) => (
-                  <TypePill
-                    key={item.value}
-                    item={item}
-                    selected={type === item.value}
-                    onPress={() => handleTypeChange(item.value)}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
-
           {useTypeTabs ? (
-            <View style={summaryContainerStyle}>
+            <View style={styles.pager}>
               <PagerView
                 ref={pagerRef}
                 style={styles.pager}
@@ -5159,764 +3746,821 @@ export function TransactionEditorScreen({
                 ))}
               </PagerView>
             </View>
-          ) : useStickyNumpad ? (
-            <View style={summaryContainerStyle}>{renderStickyBackground(type, true)}</View>
           ) : (
-            <View style={summaryContainerStyle}>{renderFields()}</View>
+            <View style={styles.pager}>{renderStickyBackground(type, true)}</View>
           )}
-
-          {showToolZone ? (
-            <View
-              style={toolZoneContainerStyle}
-              className="border-t-2 border-border/50 bg-secondary/30"
-              onStartShouldSetResponder={shouldHandleBackgroundPress}
-              onResponderRelease={clearActiveField}
-            >
-              <View className="items-center pt-1.5 pb-1">
-                <View className="h-[3.5px] w-10 rounded-full bg-border/60" />
-              </View>
-              <Animated.View
-                key={activeField}
-                entering={FadeIn.duration(180)}
-                exiting={FadeOut.duration(120)}
-                className="flex-1"
-              >
-                {renderToolPanel()}
-              </Animated.View>
-            </View>
-          ) : null}
         </TabletContentContainer>
       </View>
-      {useStickyNumpad ? (
-        <Animated.View
-          style={[
-            styles.panel,
-            { backgroundColor: themeColors.card, borderColor: themeColors.border },
-            panelAnimatedStyle,
-          ]}
-          onLayout={(event) => {
-            // Reserve the background's bottom padding for the full panel; only
-            // capture height while the numpad shows so a keyboard-driven collapse
-            // (numpad hidden) doesn't shrink it.
-            if (keyboardVisible) return;
-            const measured = event.nativeEvent.layout.height;
-            setPanelHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
-          }}
-        >
-          {/* Floating collapse chevron — sits above the whole panel at the top
+      <Animated.View
+        style={[
+          styles.panel,
+          { backgroundColor: themeColors.card, borderColor: themeColors.border },
+          panelAnimatedStyle,
+        ]}
+        onLayout={(event) => {
+          // Reserve the background's bottom padding for the full panel; only
+          // capture height while the numpad shows so a keyboard-driven collapse
+          // (numpad hidden) doesn't shrink it.
+          if (keyboardVisible) return;
+          const measured = event.nativeEvent.layout.height;
+          setPanelHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
+        }}
+      >
+        {/* Floating collapse chevron — sits above the whole panel at the top
               right (above the handle), so it's reachable in both states. */}
-          <Pressable
-            onPress={toggleNumpad}
+        <Pressable
+          onPress={toggleNumpad}
+          accessibilityRole="button"
+          accessibilityLabel={numpadExpanded ? 'Hide keypad' : 'Show keypad'}
+          hitSlop={10}
+          style={[
+            styles.collapseChevron,
+            { backgroundColor: themeColors.card, borderColor: themeColors.border },
+          ]}
+          className="h-9 w-9 items-center justify-center rounded-full border active:opacity-70"
+        >
+          {numpadExpanded ? (
+            <ChevronDown size={18} color={themeColors.textMuted} />
+          ) : (
+            <ChevronUp size={18} color={themeColors.textMuted} />
+          )}
+        </Pressable>
+
+        {/* Grab handle at the very top of the panel — tap to toggle, or drag
+              up/down to pull the numpad open / closed. */}
+        <GestureDetector gesture={handleGesture}>
+          <View
             accessibilityRole="button"
             accessibilityLabel={numpadExpanded ? 'Hide keypad' : 'Show keypad'}
-            hitSlop={10}
-            style={[
-              styles.collapseChevron,
-              { backgroundColor: themeColors.card, borderColor: themeColors.border },
-            ]}
-            className="h-9 w-9 items-center justify-center rounded-full border active:opacity-70"
+            className="items-center pb-0.5 pt-2.5"
           >
-            {numpadExpanded ? (
-              <ChevronDown size={18} color={themeColors.textMuted} />
-            ) : (
-              <ChevronUp size={18} color={themeColors.textMuted} />
-            )}
-          </Pressable>
+            <View className="h-1 w-10 rounded-full bg-border/70" />
+          </View>
+        </GestureDetector>
 
-          {/* Grab handle at the very top of the panel — tap to toggle, or drag
-              up/down to pull the numpad open / closed. */}
-          <GestureDetector gesture={handleGesture}>
-            <View
-              accessibilityRole="button"
-              accessibilityLabel={numpadExpanded ? 'Hide keypad' : 'Show keypad'}
-              className="items-center pb-0.5 pt-2.5"
-            >
-              <View className="h-1 w-10 rounded-full bg-border/70" />
-            </View>
-          </GestureDetector>
-
-          {/* Action row: account chip + split + currency + sentiment + receipt.
+        {/* Action row: account chip + split + currency + sentiment + receipt.
               Scrolls horizontally when the chips (e.g. a long account name) run
               past the edge instead of wrapping. */}
-          {showActionRow ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              style={styles.actionRow}
-              contentContainerStyle={styles.actionRowContent}
-            >
-              {/* A friend paid: no account to pick until the user pays them
+        {showActionRow ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            style={styles.actionRow}
+            contentContainerStyle={styles.actionRowContent}
+          >
+            {/* A friend paid: no account to pick until the user pays them
                   back, and the panel under the amount says who paid. */}
-              {showAccountChip && !owesFriendPayer ? (
-                <Pressable
-                  onPress={() => {
-                    void triggerHaptic('selection');
-                    activateField('account');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={I18n.t('transactions.editor.account')}
-                  // A long account name is cut short; "Choose account" never is.
-                  style={selectedAccount ? styles.accountChip : undefined}
-                  className={cn(
-                    'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
-                    fieldErrors.account
-                      ? 'border-destructive/50 bg-destructive/5'
-                      : 'border-border/30 bg-secondary/60',
-                  )}
-                >
-                  {selectedAccount ? (
-                    <AccountLogo
-                      logoId={selectedAccount.logoId}
-                      type={selectedAccount.type}
-                      goalEmoji={selectedAccount.goalEmoji}
-                      size={16}
-                    />
-                  ) : (
-                    <CreditCard size={14} color={themeColors.textMuted} />
-                  )}
-                  <Text
-                    variant="caption"
-                    numberOfLines={1}
-                    className={cn('shrink', selectedAccount ? '' : 'text-muted-foreground')}
-                  >
-                    {selectedAccount?.name ?? I18n.t('transactions.editor.choose_account')}
-                  </Text>
-                  <ChevronDown size={12} color={themeColors.textMuted} />
-                </Pressable>
-              ) : null}
-              {instalmentsOffered ? (
-                <Pressable
-                  onPress={openInstalmentSheet}
-                  disabled={hasFriendSplits}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: instalmentActive, disabled: hasFriendSplits }}
-                  accessibilityLabel={
-                    instalmentActive && instalmentChoice
-                      ? I18n.t(`instalments.chip_active.${instalmentChoice.frequency}`, {
-                          count: instalmentChoice.count,
-                        })
-                      : I18n.t('instalments.chip_label')
-                  }
-                  className={cn(
-                    'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
-                    instalmentActive
-                      ? 'border-primary/40 bg-primary/15'
-                      : 'border-border/30 bg-secondary/60',
-                  )}
-                  style={{ opacity: hasFriendSplits ? 0.4 : 1 }}
-                >
-                  <ClayIcon
-                    name="settings/instalments"
-                    size={18}
-                    flatSize={15}
-                    flatColor={instalmentActive ? themeColors.primary : themeColors.textMuted}
-                  />
-                  <Text
-                    variant="caption"
-                    numberOfLines={1}
-                    className={instalmentActive ? 'text-primary' : ''}
-                  >
-                    {instalmentActive && instalmentChoice
-                      ? I18n.t(`instalments.chip_active.${instalmentChoice.frequency}`, {
-                          count: instalmentChoice.count,
-                        })
-                      : I18n.t('instalments.chip_label')}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {showSplitButton ? (
-                <Pressable
-                  onPress={() => handleOpenSplitBill()}
-                  disabled={!canOpenSplitBill}
-                  accessibilityRole="button"
-                  accessibilityLabel={I18n.t('transactions.editor.split.button_label')}
-                  className={cn(
-                    'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
-                    splitMode && splits.some((s) => !s.isSelf)
-                      ? 'bg-primary/15 border-primary/40'
-                      : 'bg-secondary/60 border-border/30',
-                  )}
-                  style={{ opacity: canOpenSplitBill ? 1 : 0.4 }}
-                >
-                  {/* Category art reads as clay; flat mode gets the line glyph
-                      the other chips in this row use. */}
-                  {isFlatIcons ? (
-                    <SplitSquareHorizontal
-                      size={15}
-                      color={
-                        splitMode && splits.some((s) => !s.isSelf)
-                          ? themeColors.primary
-                          : themeColors.textMuted
-                      }
-                    />
-                  ) : (
-                    <CategoryEmoji icon="coins-checkmark" size={16} />
-                  )}
-                  <Text variant="caption" numberOfLines={1}>
-                    {I18n.t('transactions.editor.split.button_short')}
-                  </Text>
-                  {splitBillsUnpaidCount > 0 ? (
-                    <View className="h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
-                      <Text className="text-white text-[10px] font-bold leading-[13px]">
-                        {splitBillsUnpaidCount}
-                      </Text>
-                    </View>
-                  ) : null}
-                </Pressable>
-              ) : null}
-              {showSentimentButton ? (
-                <Pressable
-                  onPress={cycleSentiment}
-                  accessibilityRole="button"
-                  accessibilityLabel={I18n.t('transactions.editor.sentiment_label')}
-                  className="h-9 w-9 items-center justify-center rounded-full border border-border/30 bg-secondary/60 active:opacity-70"
-                >
-                  <SentimentIcon sentiment={sentiment} size={22} />
-                </Pressable>
-              ) : null}
-              {showReceiptButton ? (
-                // Once a receipt is attached the camera turns into a view button;
-                // replace/remove then live inside the full-screen preview.
-                <Pressable
-                  onPress={() => {
-                    void triggerHaptic('selection');
-                    if (receiptUri) setReceiptViewerVisible(true);
-                    else handleAddReceipt();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={I18n.t('transactions.editor.receipt.label')}
-                  className={cn(
-                    'h-9 flex-row items-center justify-center gap-1.5 rounded-full border active:opacity-70',
-                    receiptUri
-                      ? 'border-primary/40 bg-primary/15 px-3.5'
-                      : 'w-9 border-border/30 bg-secondary/60',
-                  )}
-                >
-                  {receiptUri ? (
-                    <>
-                      {isFlatIcons ? (
-                        <ReceiptText size={15} color={themeColors.primary} />
-                      ) : (
-                        <CategoryEmoji icon="invoice" size={15} />
-                      )}
-                      <Text variant="caption" className="font-medium text-primary">
-                        {I18n.t('transactions.editor.receipt.label')}
-                      </Text>
-                    </>
-                  ) : (
-                    <Camera size={16} color={themeColors.textMuted} />
-                  )}
-                </Pressable>
-              ) : null}
-              {showTransferFeeButton ? (
-                <Pressable
-                  onPress={openTransferFeeSheet}
-                  accessibilityRole="button"
-                  accessibilityLabel={I18n.t('transactions.editor.transfer_fee.title')}
-                  accessibilityValue={transferFeeLabel ? { text: transferFeeLabel } : undefined}
-                  className={cn(
-                    'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
-                    transferFeeLabel
-                      ? 'border-primary/40 bg-primary/15'
-                      : 'border-border/30 bg-secondary/60',
-                  )}
-                >
-                  <Receipt
-                    size={15}
-                    color={transferFeeLabel ? themeColors.primary : themeColors.textMuted}
-                  />
-                  <Text
-                    variant="caption"
-                    numberOfLines={1}
-                    className={transferFeeLabel ? 'text-primary' : ''}
-                  >
-                    {transferFeeLabel
-                      ? I18n.t('transactions.editor.transfer_fee.chip_active', {
-                          amount: transferFeeLabel,
-                        })
-                      : I18n.t('transactions.editor.transfer_fee.chip_label')}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {showOptionsButton ? (
-                <Pressable
-                  onPress={toggleOptionsPanel}
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: optionsOpen }}
-                  accessibilityLabel={I18n.t('reimbursements.options_title')}
-                  className={cn(
-                    'h-9 w-9 items-center justify-center rounded-full border active:opacity-70',
-                    optionsOpen || optionsActive
-                      ? 'border-primary/40 bg-primary/15'
-                      : 'border-border/30 bg-secondary/60',
-                  )}
-                >
-                  <Settings2
+            {showAccountChip && !owesFriendPayer ? (
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  activateField('account');
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('transactions.editor.account')}
+                // A long account name is cut short; "Choose account" never is.
+                style={selectedAccount ? styles.accountChip : undefined}
+                className={cn(
+                  'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
+                  fieldErrors.account
+                    ? 'border-destructive/50 bg-destructive/5'
+                    : 'border-border/30 bg-secondary/60',
+                )}
+              >
+                {selectedAccount ? (
+                  <AccountLogo
+                    logoId={selectedAccount.logoId}
+                    type={selectedAccount.type}
+                    goalEmoji={selectedAccount.goalEmoji}
                     size={16}
+                  />
+                ) : (
+                  <CreditCard size={14} color={themeColors.textMuted} />
+                )}
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className={cn('shrink', selectedAccount ? '' : 'text-muted-foreground')}
+                >
+                  {selectedAccount?.name ?? I18n.t('transactions.editor.choose_account')}
+                </Text>
+                <ChevronDown size={12} color={themeColors.textMuted} />
+              </Pressable>
+            ) : null}
+            {instalmentsOffered ? (
+              <Pressable
+                onPress={openInstalmentSheet}
+                disabled={hasFriendSplits}
+                accessibilityRole="button"
+                accessibilityState={{ selected: instalmentActive, disabled: hasFriendSplits }}
+                accessibilityLabel={
+                  instalmentActive && instalmentChoice
+                    ? I18n.t(`instalments.chip_active.${instalmentChoice.frequency}`, {
+                        count: instalmentChoice.count,
+                      })
+                    : I18n.t('instalments.chip_label')
+                }
+                className={cn(
+                  'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
+                  instalmentActive
+                    ? 'border-primary/40 bg-primary/15'
+                    : 'border-border/30 bg-secondary/60',
+                )}
+                style={{ opacity: hasFriendSplits ? 0.4 : 1 }}
+              >
+                <ClayIcon
+                  name="settings/instalments"
+                  size={18}
+                  flatSize={15}
+                  flatColor={instalmentActive ? themeColors.primary : themeColors.textMuted}
+                />
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className={instalmentActive ? 'text-primary' : ''}
+                >
+                  {instalmentActive && instalmentChoice
+                    ? I18n.t(`instalments.chip_active.${instalmentChoice.frequency}`, {
+                        count: instalmentChoice.count,
+                      })
+                    : I18n.t('instalments.chip_label')}
+                </Text>
+              </Pressable>
+            ) : null}
+            {showSplitButton ? (
+              <Pressable
+                onPress={() => handleOpenSplitBill()}
+                disabled={!canOpenSplitBill}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('transactions.editor.split.button_label')}
+                className={cn(
+                  'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
+                  splitMode && splits.some((s) => !s.isSelf)
+                    ? 'bg-primary/15 border-primary/40'
+                    : 'bg-secondary/60 border-border/30',
+                )}
+                style={{ opacity: canOpenSplitBill ? 1 : 0.4 }}
+              >
+                {/* Category art reads as clay; flat mode gets the line glyph
+                      the other chips in this row use. */}
+                {isFlatIcons ? (
+                  <SplitSquareHorizontal
+                    size={15}
                     color={
-                      optionsOpen || optionsActive ? themeColors.primary : themeColors.textMuted
+                      splitMode && splits.some((s) => !s.isSelf)
+                        ? themeColors.primary
+                        : themeColors.textMuted
                     }
                   />
-                </Pressable>
-              ) : null}
-            </ScrollView>
-          ) : null}
+                ) : (
+                  <CategoryEmoji icon="coins-checkmark" size={16} />
+                )}
+                <Text variant="caption" numberOfLines={1}>
+                  {I18n.t('transactions.editor.split.button_short')}
+                </Text>
+                {splitBillsUnpaidCount > 0 ? (
+                  <View className="h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
+                    <Text className="text-white text-[10px] font-bold leading-[13px]">
+                      {splitBillsUnpaidCount}
+                    </Text>
+                  </View>
+                ) : null}
+              </Pressable>
+            ) : null}
+            {showSentimentButton ? (
+              <Pressable
+                onPress={cycleSentiment}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('transactions.editor.sentiment_label')}
+                className="h-9 w-9 items-center justify-center rounded-full border border-border/30 bg-secondary/60 active:opacity-70"
+              >
+                <SentimentIcon sentiment={sentiment} size={22} />
+              </Pressable>
+            ) : null}
+            {showReceiptButton ? (
+              // Once a receipt is attached the camera turns into a receipts
+              // button: it opens the strip of them in the keypad's slot, where
+              // each opens in the full-screen preview (replace / crop / remove)
+              // and Add takes more.
+              <Pressable
+                onPress={() => {
+                  if (receipts.length === 0) {
+                    handleAddReceipt();
+                    return;
+                  }
+                  void triggerHaptic('selection');
+                  toggleReceiptTray();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('transactions.editor.receipt.label')}
+                accessibilityValue={
+                  receipts.length > 1
+                    ? { text: I18n.t('receipts.count_label', { count: receipts.length }) }
+                    : undefined
+                }
+                accessibilityState={
+                  receipts.length > 0 ? { expanded: receiptTrayVisible } : undefined
+                }
+                className={cn(
+                  'h-9 flex-row items-center justify-center gap-1.5 rounded-full border active:opacity-70',
+                  receipts.length > 0
+                    ? 'border-primary/40 bg-primary/15 px-3.5'
+                    : 'w-9 border-border/30 bg-secondary/60',
+                )}
+              >
+                {receipts.length > 0 ? (
+                  <>
+                    {isFlatIcons ? (
+                      <ReceiptText size={15} color={themeColors.primary} />
+                    ) : (
+                      <CategoryEmoji icon="invoice" size={15} />
+                    )}
+                    <Text variant="caption" className="font-medium text-primary">
+                      {I18n.t('transactions.editor.receipt.label')}
+                    </Text>
+                    {receipts.length > 1 ? (
+                      <View className="h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+                        <Text
+                          variant="label"
+                          className="font-semibold text-primary-foreground"
+                          style={{ fontVariant: ['tabular-nums'] }}
+                        >
+                          {receipts.length}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </>
+                ) : (
+                  <Camera size={16} color={themeColors.textMuted} />
+                )}
+              </Pressable>
+            ) : null}
+            {showTransferFeeButton ? (
+              <Pressable
+                onPress={openTransferFeeSheet}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('transactions.editor.transfer_fee.title')}
+                accessibilityValue={transferFeeLabel ? { text: transferFeeLabel } : undefined}
+                className={cn(
+                  'h-9 flex-row items-center gap-1.5 rounded-full border px-3 active:opacity-70',
+                  transferFeeLabel
+                    ? 'border-primary/40 bg-primary/15'
+                    : 'border-border/30 bg-secondary/60',
+                )}
+              >
+                <Receipt
+                  size={15}
+                  color={transferFeeLabel ? themeColors.primary : themeColors.textMuted}
+                />
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className={transferFeeLabel ? 'text-primary' : ''}
+                >
+                  {transferFeeLabel
+                    ? I18n.t('transactions.editor.transfer_fee.chip_active', {
+                        amount: transferFeeLabel,
+                      })
+                    : I18n.t('transactions.editor.transfer_fee.chip_label')}
+                </Text>
+              </Pressable>
+            ) : null}
+            {showOptionsButton ? (
+              <Pressable
+                onPress={toggleOptionsPanel}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: optionsOpen }}
+                accessibilityLabel={I18n.t('reimbursements.options_title')}
+                className={cn(
+                  'h-9 w-9 items-center justify-center rounded-full border active:opacity-70',
+                  optionsOpen || optionsActive
+                    ? 'border-primary/40 bg-primary/15'
+                    : 'border-border/30 bg-secondary/60',
+                )}
+              >
+                <Settings2
+                  size={16}
+                  color={optionsOpen || optionsActive ? themeColors.primary : themeColors.textMuted}
+                />
+              </Pressable>
+            ) : null}
+          </ScrollView>
+        ) : null}
 
-          {/* Amount + Note — one card split by a divider. Amount sits on the
+        {/* Amount + Note — one card split by a divider. Amount sits on the
               left (no label); tapping it brings the pad back. The bottom margin
               doubles as the clean gap above the keyboard when the note is typed.
               The whole card is a drag target for expand/collapse (see
               cardDragGesture); taps on the amount / note still pass through. */}
-          <GestureDetector gesture={cardDragGesture}>
-            <View className="mx-4 mb-3 mt-2 rounded-2xl border border-border/25 bg-secondary/30">
-              <Pressable
-                onPress={handleAmountRowPress}
-                accessibilityRole="button"
-                className="flex-row items-center justify-between px-4 pb-2 pt-3"
-              >
-                <View className="shrink">
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.panelAmount,
-                      amountDisplay.length > 12
-                        ? { fontSize: 24, lineHeight: 30 }
-                        : amountDisplay.length > 9
-                          ? { fontSize: 30, lineHeight: 37 }
-                          : { fontSize: 34, lineHeight: 42 },
-                    ]}
-                    className={cn(
-                      amountTone === 'error'
-                        ? 'text-destructive'
-                        : amountTone === 'success'
-                          ? 'text-success'
-                          : 'text-foreground',
-                    )}
-                  >
-                    {amountDisplay}
-                  </Text>
-                  {workTimeNudgeParts ? (
-                    <Text variant="caption" tone="muted" style={styles.nudgeLabel}>
-                      {workTimeNudgeParts.before}
-                      <Text variant="caption" tone="primary" style={styles.nudgeLabel}>
-                        {workTimeNudgeParts.hours}
-                      </Text>
-                      {workTimeNudgeParts.after}
+        <GestureDetector gesture={cardDragGesture}>
+          <View className="mx-4 mb-3 mt-2 rounded-2xl border border-border/25 bg-secondary/30">
+            <Pressable
+              onPress={handleAmountRowPress}
+              accessibilityRole="button"
+              className="flex-row items-center justify-between px-4 pb-2 pt-3"
+            >
+              <View className="shrink">
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.panelAmount,
+                    amountDisplay.length > 12
+                      ? { fontSize: 24, lineHeight: 30 }
+                      : amountDisplay.length > 9
+                        ? { fontSize: 30, lineHeight: 37 }
+                        : { fontSize: 34, lineHeight: 42 },
+                  ]}
+                  className={cn(
+                    amountTone === 'error'
+                      ? 'text-destructive'
+                      : amountTone === 'success'
+                        ? 'text-success'
+                        : 'text-foreground',
+                  )}
+                >
+                  {amountDisplay}
+                </Text>
+                {workTimeNudgeParts ? (
+                  <Text variant="caption" tone="muted" style={styles.nudgeLabel}>
+                    {workTimeNudgeParts.before}
+                    <Text variant="caption" tone="primary" style={styles.nudgeLabel}>
+                      {workTimeNudgeParts.hours}
                     </Text>
-                  ) : null}
-                  {instalmentSummary ? (
-                    <Pressable
-                      onPress={openInstalmentSheet}
-                      hitSlop={6}
-                      accessibilityRole="button"
-                      className="active:opacity-70"
-                    >
-                      <Text variant="caption" tone="primary" numberOfLines={2}>
-                        {instalmentSummary}
-                      </Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-                {showCurrencyButton || transferReceivedLabel || reportingEquivLabel ? (
-                  <View className="items-end gap-1 pl-2">
-                    {/* Currency selector lives here now — the amount row has room on
-                      its right, so it reads as "amount, in this currency". */}
-                    {showCurrencyButton ? (
-                      <Pressable
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          setCurrencyPickerVisible(true);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={entryCurrency}
-                        className="h-8 flex-row items-center gap-1 rounded-full border border-border/40 bg-card px-2.5 active:opacity-70"
-                      >
-                        <Coins size={13} color={themeColors.textMuted} />
-                        <Text variant="caption" className="font-medium">
-                          {entryCurrency}
-                        </Text>
-                        <ChevronDown size={11} color={themeColors.textMuted} />
-                      </Pressable>
-                    ) : null}
-                    {transferReceivedLabel ? (
-                      <Pressable
-                        onPress={() => setTransferFxModalVisible(true)}
-                        hitSlop={6}
-                        className="flex-row items-center gap-1"
-                      >
-                        <Text
-                          variant="caption"
-                          numberOfLines={1}
-                          style={{ color: themeColors.primary }}
-                        >
-                          {transferReceivedLabel}
-                        </Text>
-                        <Pencil size={11} color={themeColors.primary} />
-                      </Pressable>
-                    ) : null}
-                    {reportingEquivLabel ? (
-                      <Pressable
-                        onPress={openReportingFxEditor}
-                        hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('transactions.editor.fx_edit')}
-                        className="flex-row items-center gap-1 active:opacity-70"
-                      >
-                        <Text variant="caption" tone="muted" numberOfLines={1}>
-                          {reportingEquivLabel}
-                        </Text>
-                        <Pencil size={11} color={themeColors.primary} />
-                      </Pressable>
-                    ) : null}
-                  </View>
+                    {workTimeNudgeParts.after}
+                  </Text>
                 ) : null}
-              </Pressable>
-
-              {sharePanel || offerJustForMe ? (
-                // The split in one card under the amount: who paid and the
-                // user's share, and "Just for me", which takes the split off.
-                <View className="mx-3 mb-3 overflow-hidden rounded-xl bg-secondary/60">
-                  {sharePanel ? (
-                    // Opens the split, as the account chip it stands in for did.
+                {instalmentSummary ? (
+                  <Pressable
+                    onPress={openInstalmentSheet}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    className="active:opacity-70"
+                  >
+                    <Text variant="caption" tone="primary" numberOfLines={2}>
+                      {instalmentSummary}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+              {showCurrencyButton || transferReceivedLabel || reportingEquivLabel ? (
+                <View className="items-end gap-1 pl-2">
+                  {/* Currency selector lives here now — the amount row has room on
+                      its right, so it reads as "amount, in this currency". */}
+                  {showCurrencyButton ? (
                     <Pressable
-                      onPress={() => handleOpenSplitBill()}
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        setCurrencyPickerVisible(true);
+                      }}
                       accessibilityRole="button"
-                      accessibilityLabel={`${I18n.t('transactions.editor.split.your_share_label')} ${formatAmount(
-                        sharePanel.share,
-                        settings,
-                        { currencyCode: entryCurrency },
-                      )}, ${sharePanel.payerLabel}`}
-                      className="flex-row items-center px-3 py-2 active:opacity-70"
+                      accessibilityLabel={entryCurrency}
+                      className="h-8 flex-row items-center gap-1 rounded-full border border-border/40 bg-card px-2.5 active:opacity-70"
                     >
-                      <View className="shrink flex-row items-center gap-1.5">
-                        <UsersRound size={14} color={themeColors.textMuted} />
-                        <Text variant="caption" tone="muted" numberOfLines={1}>
-                          {I18n.t('transactions.editor.split.your_share_label')}
-                        </Text>
-                        <Text variant="bodyStrong" numberOfLines={1} className="shrink">
-                          {formatAmount(sharePanel.share, settings, {
-                            currencyCode: entryCurrency,
-                          })}
-                        </Text>
-                      </View>
-                      <View className="mx-2.5 h-5 w-[1px] bg-border/40" />
-                      <View className="flex-1 flex-row items-center gap-1.5">
-                        <PersonAvatar
-                          name={sharePanel.avatarName}
-                          partyKey={sharePanel.avatarKey}
-                          size={20}
-                          imageUri={sharePanel.avatarUri}
-                        />
-                        <Text variant="caption" numberOfLines={1} className="shrink">
-                          {sharePanel.payerLabel}
-                        </Text>
-                      </View>
+                      <Coins size={13} color={themeColors.textMuted} />
+                      <Text variant="caption" className="font-medium">
+                        {entryCurrency}
+                      </Text>
+                      <ChevronDown size={11} color={themeColors.textMuted} />
                     </Pressable>
                   ) : null}
-                  {sharePanel && offerJustForMe ? (
-                    <View className="mx-3 h-[1px] bg-border/40" />
-                  ) : null}
-                  {offerJustForMe ? (
+                  {transferReceivedLabel ? (
                     <Pressable
-                      onPress={() => handleJustForMeChange(!justForMe)}
-                      hitSlop={{ top: 4, bottom: 4 }}
-                      accessibilityRole="switch"
-                      accessibilityState={{ checked: justForMe }}
-                      accessibilityLabel={I18n.t('transactions.editor.split.just_for_me')}
-                      accessibilityHint={I18n.t('transactions.editor.split.just_for_me_hint', {
-                        album: defaultSplitAlbumName,
-                      })}
-                      className="flex-row items-center justify-between py-1 pl-3 pr-1.5 active:opacity-70"
+                      // A rule converts at the rate of each run: it keeps no amount of its own.
+                      disabled={!!recurringTemplate}
+                      onPress={() => setTransferFxModalVisible(true)}
+                      hitSlop={6}
+                      className="flex-row items-center gap-1"
                     >
                       <Text
                         variant="caption"
-                        className="min-w-0 flex-1 font-medium"
                         numberOfLines={1}
+                        style={{ color: themeColors.primary }}
                       >
-                        {I18n.t('transactions.editor.split.just_for_me')}
+                        {transferReceivedLabel}
                       </Text>
-                      <Switch
-                        value={justForMe}
-                        onValueChange={handleJustForMeChange}
-                        style={styles.justForMeSwitch}
-                        trackColor={{
-                          false: `${themeColors.mutedForeground}40`,
-                          true: themeColors.primary,
-                        }}
-                        ios_backgroundColor={`${themeColors.mutedForeground}40`}
-                        thumbColor="#FFFFFF"
-                        importantForAccessibility="no"
-                        accessibilityElementsHidden
-                      />
+                      {recurringTemplate ? null : <Pencil size={11} color={themeColors.primary} />}
+                    </Pressable>
+                  ) : null}
+                  {reportingEquivLabel ? (
+                    <Pressable
+                      disabled={!showReportingFxEditor}
+                      onPress={openReportingFxEditor}
+                      hitSlop={6}
+                      accessibilityRole={showReportingFxEditor ? 'button' : 'text'}
+                      accessibilityLabel={
+                        showReportingFxEditor
+                          ? I18n.t('transactions.editor.fx_edit')
+                          : reportingEquivLabel
+                      }
+                      className="flex-row items-center gap-1 active:opacity-70"
+                    >
+                      <Text variant="caption" tone="muted" numberOfLines={1}>
+                        {reportingEquivLabel}
+                      </Text>
+                      {showReportingFxEditor ? (
+                        <Pencil size={11} color={themeColors.primary} />
+                      ) : null}
                     </Pressable>
                   ) : null}
                 </View>
               ) : null}
+            </Pressable>
 
-              <View className="h-[1px] bg-border/20" />
-
-              {/* Note — focusing it raises the keyboard. Measured with the
-                  album row under it, so the suggestions float above both. */}
-              <View
-                onLayout={(event) => {
-                  const measured = event.nativeEvent.layout.height;
-                  setNoteRowHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
-                }}
-              >
-                <View className="flex-row items-center gap-2.5 px-4 py-3.5">
-                  <FileText size={16} color={themeColors.textMuted} />
-                  <TextInput
-                    ref={noteInputRef}
-                    value={note}
-                    onChangeText={handleNoteChange}
-                    placeholder={I18n.t('transactions.editor.optional')}
-                    placeholderTextColor={`${themeColors.mutedForeground}99`}
-                    returnKeyType="done"
-                    onFocus={handleNoteFocus}
-                    onBlur={handleNoteBlur}
-                    onSubmitEditing={() => noteInputRef.current?.blur()}
-                    autoCorrect={false}
-                    autoComplete="off"
-                    spellCheck={false}
-                    style={[
-                      SINGLE_LINE_TEXT_INPUT_STYLE,
-                      styles.noteInput,
-                      { color: themeColors.text },
-                    ]}
-                  />
-                </View>
-                {albumNote ? (
-                  <>
-                    <View className="h-[1px] bg-border/20" />
-                    <Pressable
-                      onPress={() => {
-                        void triggerHaptic('selection');
-                        albumNote.onOpenAlbum();
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={albumNote.albumName}
-                      className="flex-row items-center gap-2.5 px-4 py-3 active:opacity-70"
-                    >
-                      <Images size={16} color={themeColors.textMuted} />
-                      <Text variant="body" numberOfLines={1} className="flex-1">
-                        {albumNote.albumName}
+            {sharePanel || offerJustForMe ? (
+              // The split in one card under the amount: who paid and the
+              // user's share, and "Just for me", which assigns the full share to the user.
+              <View className="mx-3 mb-3 overflow-hidden rounded-xl bg-secondary/60">
+                {sharePanel ? (
+                  // Opens the split, as the account chip it stands in for did.
+                  <Pressable
+                    onPress={() => handleOpenSplitBill()}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${I18n.t('transactions.editor.split.your_share_label')} ${formatAmount(
+                      sharePanel.share,
+                      settings,
+                      { currencyCode: entryCurrency },
+                    )}, ${sharePanel.payerLabel}`}
+                    className="flex-row items-center px-3 py-2 active:opacity-70"
+                  >
+                    <View className="shrink flex-row items-center gap-1.5">
+                      <UsersRound size={14} color={themeColors.textMuted} />
+                      <Text variant="caption" tone="muted" numberOfLines={1}>
+                        {I18n.t('transactions.editor.split.your_share_label')}
                       </Text>
-                      <ChevronRight size={16} color={themeColors.textMuted} />
-                    </Pressable>
-                  </>
+                      <Text variant="bodyStrong" numberOfLines={1} className="shrink">
+                        {formatAmount(sharePanel.share, settings, {
+                          currencyCode: entryCurrency,
+                        })}
+                      </Text>
+                    </View>
+                    <View className="mx-2.5 h-5 w-[1px] bg-border/40" />
+                    <View className="flex-1 flex-row items-center gap-1.5">
+                      <PersonAvatar
+                        name={sharePanel.avatarName}
+                        partyKey={sharePanel.avatarKey}
+                        size={20}
+                        imageUri={sharePanel.avatarUri}
+                      />
+                      <Text variant="caption" numberOfLines={1} className="shrink">
+                        {sharePanel.payerLabel}
+                      </Text>
+                    </View>
+                  </Pressable>
+                ) : null}
+                {sharePanel && offerJustForMe ? (
+                  <View className="mx-3 h-[1px] bg-border/40" />
+                ) : null}
+                {offerJustForMe ? (
+                  <Pressable
+                    onPress={() => handleJustForMeChange(!justForMe)}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked: justForMe }}
+                    accessibilityLabel={I18n.t('transactions.editor.split.just_for_me')}
+                    accessibilityHint={I18n.t('transactions.editor.split.just_for_me_hint', {
+                      album: defaultSplitAlbumName,
+                    })}
+                    className="flex-row items-center justify-between py-1 pl-3 pr-1.5 active:opacity-70"
+                  >
+                    <Text
+                      variant="caption"
+                      className="min-w-0 flex-1 font-medium"
+                      numberOfLines={1}
+                    >
+                      {I18n.t('transactions.editor.split.just_for_me')}
+                    </Text>
+                    <Switch
+                      value={justForMe}
+                      onValueChange={handleJustForMeChange}
+                      style={styles.justForMeSwitch}
+                      trackColor={{
+                        false: `${themeColors.mutedForeground}40`,
+                        true: themeColors.primary,
+                      }}
+                      ios_backgroundColor={`${themeColors.mutedForeground}40`}
+                      thumbColor="#FFFFFF"
+                      importantForAccessibility="no"
+                      accessibilityElementsHidden
+                    />
+                  </Pressable>
                 ) : null}
               </View>
-            </View>
-          </GestureDetector>
+            ) : null}
 
-          {/* Collapsible region (numpad + save). Always mounted — collapsing
+            <View className="h-[1px] bg-border/20" />
+
+            {/* Note — focusing it raises the keyboard. Measured with the
+                  album row under it, so the suggestions float above both. */}
+            <View
+              onLayout={(event) => {
+                const measured = event.nativeEvent.layout.height;
+                setNoteRowHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
+              }}
+            >
+              <View className="flex-row items-center gap-2.5 px-4 py-2.5">
+                <FileText size={16} color={themeColors.textMuted} />
+                <TextInput
+                  ref={noteInputRef}
+                  value={note}
+                  onChangeText={handleNoteChange}
+                  placeholder={I18n.t('transactions.editor.optional')}
+                  placeholderTextColor={`${themeColors.mutedForeground}99`}
+                  returnKeyType="done"
+                  onFocus={handleNoteFocus}
+                  onBlur={handleNoteBlur}
+                  onSubmitEditing={() => noteInputRef.current?.blur()}
+                  autoCorrect={false}
+                  autoComplete="off"
+                  spellCheck={false}
+                  style={[
+                    SINGLE_LINE_TEXT_INPUT_STYLE,
+                    styles.noteInput,
+                    { color: themeColors.text },
+                  ]}
+                />
+                {recurringTemplate ? null : (
+                  <TagPicker
+                    value={tags}
+                    onChange={setTags}
+                    type={type}
+                    note={note}
+                    categoryId={
+                      isTransferType
+                        ? transferCounted
+                          ? transferCategoryId
+                          : null
+                        : isBalanceAdjustmentType
+                          ? null
+                          : categoryId
+                    }
+                    editingId={initialValues?.id}
+                  />
+                )}
+              </View>
+              {albumNote ? (
+                <>
+                  <View className="h-[1px] bg-border/20" />
+                  <Pressable
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      albumNote.onOpenAlbum();
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={albumNote.albumName}
+                    className="flex-row items-center gap-2.5 px-4 py-3 active:opacity-70"
+                  >
+                    <Images size={16} color={themeColors.textMuted} />
+                    <Text variant="body" numberOfLines={1} className="flex-1">
+                      {albumNote.albumName}
+                    </Text>
+                    <ChevronRight size={16} color={themeColors.textMuted} />
+                  </Pressable>
+                </>
+              ) : null}
+            </View>
+          </View>
+        </GestureDetector>
+
+        {/* Collapsible region (numpad + save). Always mounted — collapsing
               slides it off-screen via the panel translate rather than unmounting,
               so the amount card smoothly pulls down. The peek padding is the
               margin left below the card when collapsed. */}
-          <View
-            style={styles.collapsible}
-            onLayout={(event) => {
-              const measured = event.nativeEvent.layout.height;
-              setCollapsibleHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
-            }}
-          >
-            {receiptCameraOpen ? (
-              /* The viewfinder takes the numpad's slot, so framing a receipt
+        <View
+          style={styles.collapsible}
+          onLayout={(event) => {
+            const measured = event.nativeEvent.layout.height;
+            setCollapsibleHeight((prev) => (Math.abs(prev - measured) < 1 ? prev : measured));
+          }}
+        >
+          {receiptCameraOpen ? (
+            /* The viewfinder takes the numpad's slot, so framing a receipt
                  never leaves the entry you are part-way through filling in. */
-              <View style={{ paddingBottom: numpadFooterBottomPad }}>
-                <AppErrorBoundary fallback={<CameraUnavailable onDismiss={closeReceiptCamera} />}>
-                  <Suspense
-                    fallback={
-                      <View
-                        className="mx-4 items-center justify-center rounded-[22px] bg-black"
-                        style={{ height: numpadBodyHeight + 12 }}
-                      >
-                        <ActivityIndicator color="#fff" />
-                      </View>
-                    }
-                  >
-                    <InlineReceiptCamera
-                      viewfinderHeight={numpadBodyHeight + 12}
-                      onCaptured={handleReceiptCaptured}
-                      onFilePicked={handleReceiptCaptured}
-                      onClose={closeReceiptCamera}
-                    />
-                  </Suspense>
-                </AppErrorBoundary>
-              </View>
-            ) : (
-              <>
-                <View style={{ height: numpadBodyHeight }}>
-                  {optionsOpen ? (
-                    /* Options take the keypad's place, not the whole drawer:
+            <View style={{ paddingBottom: numpadFooterBottomPad }}>
+              <AppErrorBoundary fallback={<CameraUnavailable onDismiss={closeReceiptCamera} />}>
+                <Suspense
+                  fallback={
+                    <View
+                      className="mx-4 items-center justify-center rounded-[22px] bg-black"
+                      style={{ height: numpadBodyHeight + 12 }}
+                    >
+                      <ActivityIndicator color="#fff" />
+                    </View>
+                  }
+                >
+                  <InlineReceiptCamera
+                    viewfinderHeight={numpadBodyHeight + 12}
+                    onCaptured={handleReceiptCaptured}
+                    albumPickLimit={receiptPickMax}
+                    onSavedMany={handleReceiptsSaved}
+                    onClose={closeReceiptCamera}
+                  />
+                </Suspense>
+              </AppErrorBoundary>
+            </View>
+          ) : (
+            <>
+              <View style={{ height: numpadBodyHeight }}>
+                {optionsOpen ? (
+                  /* Options take the keypad's place, not the whole drawer:
                        Save stays put underneath, so switching an option on and
                        saving is two taps rather than three. The negative margin
                        claws back the COLLAPSE_PEEK the drawer reserves above
                        the keypad, which is more air than the card needs. It
                        scrolls only on a phone too short for every row. */
-                    <ScrollView
-                      ref={optionsScrollRef}
-                      className="flex-1"
-                      style={{ marginTop: -OPTIONS_PANEL_PULL_UP }}
-                      contentContainerClassName="px-5 pb-2"
-                      keyboardShouldPersistTaps="handled"
-                      scrollEnabled={!detailsEditing}
-                      showsVerticalScrollIndicator={false}
-                      alwaysBounceVertical={false}
-                    >
-                      {detailsEditing ? (
-                        <>
-                          {/* Typing the longer note: the box expands in place,
+                  <ScrollView
+                    ref={optionsScrollRef}
+                    className="flex-1"
+                    style={{ marginTop: -OPTIONS_PANEL_PULL_UP }}
+                    contentContainerClassName="px-5 pb-2"
+                    keyboardShouldPersistTaps="handled"
+                    scrollEnabled={!detailsEditing}
+                    showsVerticalScrollIndicator={false}
+                    alwaysBounceVertical={false}
+                  >
+                    {detailsEditing ? (
+                      <>
+                        {/* Typing the longer note: the box expands in place,
                               the drawer rides the keyboard so the box sits right
                               on it, and the other options step aside until Done. */}
-                          <View className="mb-1.5 flex-row items-center justify-between px-1">
-                            <Text variant="caption" tone="muted" className="uppercase">
-                              {I18n.t('transactions.editor.details.title')}
-                            </Text>
-                            <Pressable
-                              onPress={() => {
-                                void triggerHaptic('selection');
-                                detailsInputRef.current?.blur();
-                              }}
-                              accessibilityRole="button"
-                              hitSlop={8}
-                              className="active:opacity-70"
-                            >
-                              <Text variant="caption" tone="primary" className="font-semibold">
-                                {I18n.t('common.done')}
-                              </Text>
-                            </Pressable>
-                          </View>
-                          <View
-                            onLayout={(event) => {
-                              const { y, height } = event.nativeEvent.layout;
-                              const bottom = y + height;
-                              setDetailsBoxBottom((prev) =>
-                                Math.abs(prev - bottom) < 1 ? prev : bottom,
-                              );
+                        <View className="mb-1.5 flex-row items-center justify-between px-1">
+                          <Text variant="caption" tone="muted" className="uppercase">
+                            {I18n.t('transactions.editor.details.title')}
+                          </Text>
+                          <Pressable
+                            onPress={() => {
+                              void triggerHaptic('selection');
+                              detailsInputRef.current?.blur();
                             }}
-                            className="rounded-2xl border border-primary/30 bg-secondary/40 px-4 py-3"
+                            accessibilityRole="button"
+                            hitSlop={8}
+                            className="active:opacity-70"
                           >
-                            <TextInput
-                              ref={detailsInputRef}
-                              value={details}
-                              onChangeText={setDetails}
-                              multiline
-                              maxLength={DETAILS_MAX_LENGTH}
-                              textAlignVertical="top"
-                              onBlur={() => setDetailsEditing(false)}
-                              accessibilityLabel={I18n.t('transactions.editor.details.title')}
-                              placeholder={I18n.t('transactions.editor.details.empty')}
-                              placeholderTextColor={`${themeColors.mutedForeground}99`}
-                              selectionColor={themeColors.primary}
-                              style={[
-                                styles.detailsInput,
-                                {
-                                  color: themeColors.text,
-                                  minHeight: DETAILS_EXPANDED_MIN_HEIGHT,
-                                  // Grows with the text until it fills the
-                                  // slot, then scrolls inside.
-                                  maxHeight: Math.max(
-                                    DETAILS_EXPANDED_MIN_HEIGHT,
-                                    numpadBodyHeight - DETAILS_SLOT_CHROME,
-                                  ),
-                                },
-                              ]}
-                            />
-                            {/* Only near the cap, so a long paste is not cut
+                            <Text variant="caption" tone="primary" className="font-semibold">
+                              {I18n.t('common.done')}
+                            </Text>
+                          </Pressable>
+                        </View>
+                        <View
+                          onLayout={(event) => {
+                            const { y, height } = event.nativeEvent.layout;
+                            const bottom = y + height;
+                            setDetailsBoxBottom((prev) =>
+                              Math.abs(prev - bottom) < 1 ? prev : bottom,
+                            );
+                          }}
+                          className="rounded-2xl border border-primary/30 bg-secondary/40 px-4 py-3"
+                        >
+                          <TextInput
+                            ref={detailsInputRef}
+                            value={details}
+                            onChangeText={setDetails}
+                            multiline
+                            maxLength={DETAILS_MAX_LENGTH}
+                            textAlignVertical="top"
+                            onBlur={() => setDetailsEditing(false)}
+                            accessibilityLabel={I18n.t('transactions.editor.details.title')}
+                            placeholder={I18n.t('transactions.editor.details.empty')}
+                            placeholderTextColor={`${themeColors.mutedForeground}99`}
+                            selectionColor={themeColors.primary}
+                            style={[
+                              styles.detailsInput,
+                              {
+                                color: themeColors.text,
+                                minHeight: DETAILS_EXPANDED_MIN_HEIGHT,
+                                // Grows with the text until it fills the
+                                // slot, then scrolls inside.
+                                maxHeight: Math.max(
+                                  DETAILS_EXPANDED_MIN_HEIGHT,
+                                  numpadBodyHeight - DETAILS_SLOT_CHROME,
+                                ),
+                              },
+                            ]}
+                          />
+                          {/* Only near the cap, so a long paste is not cut
                                 off without a word. */}
-                            {details.length >= DETAILS_MAX_LENGTH - DETAILS_COUNTER_THRESHOLD ? (
-                              <Text variant="caption" tone="muted" className="mt-1 self-end">
-                                {`${details.length}/${DETAILS_MAX_LENGTH}`}
-                              </Text>
-                            ) : null}
-                          </View>
-                        </>
-                      ) : (
-                        <TransactionOptionsCard
-                          type={type}
-                          details={details}
-                          onEditDetails={() => setDetailsEditing(true)}
-                          people={ledgerPeople}
-                          memberId={memberId}
-                          createdBy={initialValues?.createdBy}
-                          onSelectMember={handleSelectMember}
-                          reimbursable={reimbursable}
-                          isReimbursed={isReimbursed}
-                          onToggleReimbursable={handleToggleReimbursable}
-                          countsAsExpense={transferCountsAsExpense}
-                          onToggleCountsAsExpense={handleToggleTransferExpense}
-                          category={transferCategoryPreview}
-                          onPickCategory={() => setTransferCategoryPickerVisible(true)}
-                          location={
-                            showLocationRow
-                              ? {
-                                  placeName: location?.placeName ?? null,
-                                  onPress: () => setPlacePickerVisible(true),
-                                }
-                              : undefined
-                          }
-                          album={
-                            albumOption?.expenseOnly && type !== 'expense' ? undefined : albumOption
-                          }
-                        />
-                      )}
-                    </ScrollView>
-                  ) : (
-                    <NumpadPanel
-                      compact
-                      onScreen={numpadExpanded}
-                      resetNonce={bulkEntryNonce}
-                      key={splitAmountRevision}
-                      initialExpression={amount}
-                      onValueChange={handleAmountValueChange}
-                      onConfirm={handleAmountConfirm}
-                      onDatePress={() => activateField('date')}
-                      dateLabel={formatDateDisplay(date, activeLocale)}
-                      timeLabel={shownTimeLabel}
-                    />
-                  )}
-                </View>
-                <View
-                  className="flex-row gap-2.5 px-4 pt-2"
-                  style={{ paddingBottom: numpadFooterBottomPad }}
-                >
-                  {showBulkToggle && !instalmentActive ? (
-                    <Pressable
-                      onPress={() => {
-                        void handleSubmit(true);
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${saveLabel} · ${I18n.t('transactions.editor.bulk_mode')}`}
-                      className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl border border-primary/50 bg-primary/12 active:opacity-80"
-                    >
-                      <Layers size={16} color={themeColors.primary} />
-                      <Text variant="bodyStrong" className="text-primary">
-                        {saveLabel}
+                          {details.length >= DETAILS_MAX_LENGTH - DETAILS_COUNTER_THRESHOLD ? (
+                            <Text variant="caption" tone="muted" className="mt-1 self-end">
+                              {`${details.length}/${DETAILS_MAX_LENGTH}`}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </>
+                    ) : (
+                      <TransactionOptionsCard
+                        type={type}
+                        details={details}
+                        onEditDetails={
+                          recurringTemplate ? undefined : () => setDetailsEditing(true)
+                        }
+                        people={recurringTemplate ? null : ledgerPeople}
+                        memberId={memberId}
+                        createdBy={initialValues?.createdBy}
+                        onSelectMember={handleSelectMember}
+                        reimbursable={reimbursable}
+                        isReimbursed={isReimbursed}
+                        onToggleReimbursable={handleToggleReimbursable}
+                        reporting={transferReporting}
+                        onPickReporting={() => setTransferPicker('reporting')}
+                        category={transferCategoryPreview}
+                        onPickCategory={() => setTransferPicker('category')}
+                        location={
+                          showLocationRow
+                            ? {
+                                placeName: location?.placeName ?? null,
+                                onPress: () => setPlacePickerVisible(true),
+                              }
+                            : undefined
+                        }
+                        album={
+                          albumOption?.expenseOnly && type !== 'expense' ? undefined : albumOption
+                        }
+                      />
+                    )}
+                  </ScrollView>
+                ) : receiptTrayVisible ? (
+                  /* The entry's receipts take the keypad's place, as the
+                       options do: tap one to see, replace, crop or remove it,
+                       or Add for more. Save stays underneath. */
+                  <View
+                    className="flex-1 px-5"
+                    style={{ marginTop: -OPTIONS_PANEL_PULL_UP }}
+                    testID="editor-receipt-tray"
+                  >
+                    <View className="mb-2 flex-row items-center justify-between px-1">
+                      <Text variant="caption" tone="muted" className="uppercase">
+                        {`${I18n.t('receipts.title')} · ${receipts.length}`}
                       </Text>
-                    </Pressable>
-                  ) : null}
+                      <Pressable
+                        onPress={closeReceiptTray}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                        className="active:opacity-70"
+                      >
+                        <Text variant="caption" tone="primary" className="font-semibold">
+                          {I18n.t('common.done')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                    <ReceiptThumbnailStrip
+                      receipts={receiptThumbnails}
+                      onPressReceipt={setReceiptViewerIndex}
+                      onAdd={handleAddReceipt}
+                      size={RECEIPT_TRAY_THUMB_SIZE}
+                      testID="editor-receipt-strip"
+                    />
+                  </View>
+                ) : (
+                  <NumpadPanel
+                    onScreen={numpadExpanded}
+                    resetNonce={bulkEntryNonce}
+                    key={splitAmountRevision}
+                    initialExpression={amount}
+                    onValueChange={handleAmountValueChange}
+                    onDatePress={() => activateField('date')}
+                    dateLabel={formatDateDisplay(date, activeLocale)}
+                    timeLabel={shownTimeLabel}
+                  />
+                )}
+              </View>
+              <View
+                className="flex-row gap-2.5 px-4 pt-2"
+                style={{ paddingBottom: numpadFooterBottomPad }}
+              >
+                {showBulkToggle && !instalmentActive ? (
                   <Pressable
-                    disabled={confirmedSaving}
                     onPress={() => {
-                      void handleSubmit(false);
+                      void handleSubmit(true);
                     }}
                     accessibilityRole="button"
-                    accessibilityState={{ busy: confirmedSaving }}
-                    className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-primary active:opacity-90"
+                    accessibilityLabel={`${saveLabel} · ${I18n.t('transactions.editor.bulk_mode')}`}
+                    className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl border border-primary/50 bg-primary/12 active:opacity-80"
                   >
-                    {confirmedSaving ? <ActivityIndicator size="small" color="#fff" /> : null}
-                    <Text variant="bodyStrong" className="text-primary-foreground">
+                    <Layers size={16} color={themeColors.primary} />
+                    <Text variant="bodyStrong" className="text-primary">
                       {saveLabel}
                     </Text>
                   </Pressable>
-                </View>
-              </>
-            )}
-          </View>
-        </Animated.View>
-      ) : null}
+                ) : null}
+                <Pressable
+                  disabled={confirmedSaving}
+                  onPress={() => {
+                    void handleSubmit(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ busy: confirmedSaving }}
+                  className="h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-primary active:opacity-90"
+                >
+                  {confirmedSaving ? <ActivityIndicator size="small" color="#fff" /> : null}
+                  <Text variant="bodyStrong" className="text-primary-foreground">
+                    {saveLabel}
+                  </Text>
+                </Pressable>
+              </View>
+            </>
+          )}
+        </View>
+      </Animated.View>
 
       {/* Note suggestions. A sibling of the bottom panel rather than a child of
           the amount card, because the list is taller than that card *and* than
@@ -5927,7 +4571,7 @@ export function TransactionEditorScreen({
           Anchored to the screen it is always within its parent's bounds and
           always the topmost view, so the first tap lands. It carries the panel's
           translate so it stays glued to the note row as the keyboard opens. */}
-      {useStickyNumpad && noteSuggestionsVisible && collapsibleHeight > 0 && noteRowHeight > 0 ? (
+      {noteSuggestionsVisible && collapsibleHeight > 0 && noteRowHeight > 0 ? (
         <Animated.View
           style={[
             styles.floatingSuggestions,
@@ -6033,17 +4677,37 @@ export function TransactionEditorScreen({
           }}
         />
       ) : null}
-      {/* Expense categories for a transfer counted as spending; the page's own
-          category grid is empty on a transfer. */}
-      <CategoryPickerSheet
-        visible={transferCategoryPickerVisible}
-        onClose={() => setTransferCategoryPickerVisible(false)}
-        parents={categoryDataByType.expense.parents}
-        childByParent={categoryDataByType.expense.childByParent}
-        allowParentSelection
-        selectedCategoryId={transferCategoryId}
-        onSelect={handleTransferCategorySelect}
-      />
+      {/* Keep both steps in one native modal so the category picker can open immediately. */}
+      <ThemeModal
+        visible={transferPicker !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={closeTransferPicker}
+      >
+        {transferPicker === 'reporting' ? (
+          <TransferReportingChoices
+            value={transferReporting}
+            onChange={handleTransferReporting}
+            onClose={closeTransferPicker}
+          />
+        ) : (
+          <CategoryPickerSheet
+            overlay
+            visible={transferPicker === 'category'}
+            onClose={closeTransferPicker}
+            parents={
+              categoryDataByType[transferReporting === 'income' ? 'income' : 'expense'].parents
+            }
+            childByParent={
+              categoryDataByType[transferReporting === 'income' ? 'income' : 'expense']
+                .childByParent
+            }
+            allowParentSelection
+            selectedCategoryId={transferCategoryId}
+            onSelect={handleTransferCategorySelect}
+          />
+        )}
+      </ThemeModal>
       <CurrencyPickerSheet
         visible={currencyPickerVisible}
         onClose={() => setCurrencyPickerVisible(false)}
@@ -6076,15 +4740,19 @@ export function TransactionEditorScreen({
         />
       ) : null}
       <ReceiptViewerModal
-        visible={receiptViewerVisible}
-        fileUri={getReceiptUri(receiptUri)}
-        onClose={() => setReceiptViewerVisible(false)}
+        visible={viewedReceipt !== null}
+        fileUri={getReceiptUri(viewedReceipt)}
+        onClose={() => setReceiptViewerIndex(null)}
         onReplace={() => {
-          setReceiptViewerVisible(false);
-          handleAddReceipt();
+          const index = receiptViewerIndex;
+          setReceiptViewerIndex(null);
+          if (index !== null) handleReplaceReceipt(index);
         }}
         onCrop={handleCropReceipt}
         onRemove={handleRemoveReceipt}
+        index={receiptViewerIndex ?? 0}
+        count={receipts.length}
+        onChangeIndex={setReceiptViewerIndex}
       />
       {instalmentsOffered ? (
         <InstalmentSheet
@@ -6137,13 +4805,6 @@ export function TransactionEditorScreen({
           clearActiveField();
           reopenInstalmentSheet();
         }}
-      />
-      <DatePickerModal
-        visible={activeField === 'endDate'}
-        value={recurrenceEndDate || date}
-        title={I18n.t('transactions.editor.end_date')}
-        onSelect={handleRecurrenceEndDateSelect}
-        onClose={clearActiveField}
       />
       {toast ? (
         <Animated.View

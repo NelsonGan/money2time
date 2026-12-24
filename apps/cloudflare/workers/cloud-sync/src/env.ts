@@ -1,3 +1,4 @@
+import type { MarketRpc } from './mcp/investments';
 import type { NotificationsRpc } from './push';
 
 export interface Env {
@@ -11,6 +12,7 @@ export interface Env {
   SYNC_HUB: DurableObjectNamespace;
   /** POSTs to /api/auth per client IP. */
   AUTH_LIMITER?: RateLimit;
+  MCP_LIMITER?: RateLimit;
   /** Live-update nudges per user. */
   NOTIFY_LIMITER?: RateLimit;
   /** Sign-in codes per recipient address. */
@@ -20,9 +22,30 @@ export interface Env {
    * tokens and the sends. Unset (a local run without it): no push at all.
    */
   NOTIFICATIONS?: NotificationsRpc;
+  /**
+   * The market-data Worker's RPC entrypoint: what followed investments are
+   * worth. Unset (a local run without it): at the last price typed.
+   */
+  MARKET?: MarketRpc;
+  /**
+   * The website's Worker (apps/web), which serves the MCP host's pages: the
+   * connection page and the connected assistants. Unset (a local run without
+   * it): those paths are not found.
+   */
+  WEB?: Fetcher;
 
   /** Public origin of this Worker, e.g. https://workers-cloud-sync.money2time.com. */
   BETTER_AUTH_URL: string;
+  /** Dedicated MCP resource and OAuth issuer, separate from the app API. */
+  MCP_ORIGIN: string;
+  /**
+   * Accounts that may sign in with a password, comma-separated emails: only
+   * the directory reviewers' sample account (sample@money2time.com). Nobody
+   * else has a password, and nobody can sign up with one.
+   */
+  REVIEW_ACCOUNTS?: string;
+  /** OpenAI's domain-verification token, served at /.well-known/openai-apps-challenge on the MCP host. */
+  OPENAI_APPS_CHALLENGE?: string;
   BETTER_AUTH_SECRET: string;
   /** Origin of shared-ledger invite links, e.g. https://ledger.money2time.com. Falls back to BETTER_AUTH_URL. */
   INVITE_URL?: string;

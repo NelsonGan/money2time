@@ -1,9 +1,17 @@
 import { PRO_LIMITS } from '~/constants/proLimits';
 import type { Account } from '~/types';
 
-/** Savings goals have their own limit and do not use an account slot. */
+/** Savings goals and investment accounts have their own limits and do not use an account slot. */
 export function countAccountsTowardFreeLimit(accounts: readonly Account[]): number {
-  return accounts.filter((account) => account.deletedAt == null && account.type !== 'goal').length;
+  return accounts.filter(
+    ({ deletedAt, type }) => deletedAt == null && type !== 'goal' && type !== 'investment',
+  ).length;
+}
+
+/** The accounts that use the investment limit. Being over it never blocks a new transaction. */
+export function countInvestmentAccounts(accounts: readonly Account[]): number {
+  return accounts.filter(({ deletedAt, type }) => deletedAt == null && type === 'investment')
+    .length;
 }
 
 /**

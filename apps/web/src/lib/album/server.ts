@@ -202,12 +202,28 @@ export async function handleAlbumApi(request: Request, upstream: Upstream): Prom
         }),
       );
     }
+    if (parts[1] === "password") {
+      // Only the directory reviewers' sample account has a password; the
+      // Worker refuses any other address.
+      const email = text(body.email, 254);
+      const password = text(body.password, 256);
+      if (!email || !password) return json({ error: "bad_request" }, 400);
+      return signIn(await call("/api/auth/sign-in/email", { method: "POST", auth: false, body: { email, password } }));
+    }
     if (parts[1] === "email") {
       const email = text(body.email, 254);
       const otp = text(body.otp, 12);
       if (!email || !otp) return json({ error: "bad_request" }, 400);
       return signIn(await call("/api/auth/sign-in/email-otp", { method: "POST", auth: false, body: { email, otp } }));
     }
+  }
+
+  // Only the signed-in user can grant or change MCP access. Accept no row data.
+  if (parts.length === 1 && parts[0] === "mcp" && method === "POST") {
+    const body = await readBody(request);
+    if (!body) return json({ error: "bad_request" }, 400);
+    const { kind, id, action, account, mode } = body;
+    return authed("/v1/mcp", { method, body: { kind, id, action, account, mode } });
   }
 
   // ------------------------------------------------------------ invites --

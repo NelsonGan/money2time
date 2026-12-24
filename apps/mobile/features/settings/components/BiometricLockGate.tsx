@@ -1,25 +1,36 @@
 import { Lock } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Keyboard, Platform, View } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 
 import { Button, Text, ThemeModal } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { setAppLocked } from '~/features/settings/lib/appLockState';
+import { createUnlockPrompter } from '~/features/settings/lib/unlockPrompter';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useThemeVars } from '~/hooks/useThemeVars';
 import { I18n } from '~/lib/i18n';
-import { authenticateWithBiometrics, getBiometricLabel } from '~/services/biometricAuth';
+import {
+  authenticateWithBiometrics,
+  cancelBiometricPrompt,
+  getBiometricLabel,
+} from '~/services/biometricAuth';
 
 /**
  * Full-screen biometric gate. When the Pro-only "App Lock" setting is on, the
  * app is covered by an opaque overlay that requires biometric/device auth to
  * dismiss — on launch and whenever the app returns from the background.
  *
- * Rendered through a Modal so it sits above every other native layer (including
- * any open RN Modal/sheet) and captures the Android hardware back button while
- * locked. Never locks when the setting is off; if the user is no longer Pro the
- * setting is turned off after their next unlock, so a lapsed subscriber loses
- * the feature but whoever holds the phone never gets past the lock by it.
+ * Rendered through a Modal, which captures the Android hardware back button and
+ * sits above any open RN Modal/sheet there. On iOS a Modal is refused while
+ * another one, or a modal screen, is up, so there the lock is also drawn over
+ * the whole window. The Modal stays: while it is up, nothing else can be
+ * presented on top of that.
+ *
+ * Never locks when the setting is off; if the user is no longer Pro the setting
+ * is turned off after their next unlock, so a lapsed subscriber loses the
+ * feature but whoever holds the phone never gets past the lock by it.
  */
 export function BiometricLockGate({
   onLockStateChange,
@@ -30,6 +41,7 @@ export function BiometricLockGate({
   onLockStateChange?: (locked: boolean) => void;
 } = {}) {
   const themeColors = useThemeColors();
+  const themeVars = useThemeVars();
   const { settings, updateSettings } = useApp();
   const { isPro, isLoading } = usePro();
   const enabled = settings.biometricLockEnabled;
@@ -51,7 +63,16 @@ export function BiometricLockGate({
   // avoids re-locking the instant a successful unlock returns to `active`.
   const wentToBackgroundRef = useRef(false);
   const backgroundedAtRef = useRef(0);
-  const authingRef = useRef(false);
+  // One prompt request at a time; an Unlock tap replaces a request that never
+  // reached the screen.
+  const [prompter] = useState(() =>
+    createUnlockPrompter({
+      authenticate: () => authenticateWithBiometrics(I18n.t('settings.app_lock.unlock_prompt')),
+      cancel: cancelBiometricPrompt,
+    }),
+  );
+  // An auto-prompt that came due while the app was away; it runs on return.
+  const promptPendingRef = useRef(false);
   // Read inside the AppState listener via a ref so changing the delay doesn't
   // resubscribe the listener.
   const delayMsRef = useRef(delaySeconds * 1000);
@@ -93,11 +114,15 @@ export function BiometricLockGate({
         backgroundedAtRef.current = Date.now();
         return;
       }
+      if (next === 'active' && promptPendingRef.current) {
+        promptPendingRef.current = false;
+        setPromptToken((token) => token + 1);
+      }
       if (next === 'active' && wentToBackgroundRef.current) {
         wentToBackgroundRef.current = false;
         // Skip the foreground event produced by the auth sheet itself (belt and
         // suspenders for platforms where the prompt briefly backgrounds the app).
-        if (authingRef.current) return;
+        if (prompter.isAuthenticating) return;
         if (!enabled) return;
         const awayMs = Date.now() - backgroundedAtRef.current;
         const shouldLock = delayMsRef.current <= 0 || awayMs >= delayMsRef.current;
@@ -108,23 +133,19 @@ export function BiometricLockGate({
       }
     });
     return () => sub.remove();
-  }, [enabled]);
+  }, [enabled, prompter]);
 
   // Clear any active lock the moment the feature is disabled.
   useEffect(() => {
     if (!enabled) setLocked(false);
   }, [enabled]);
 
-  const runAuth = useCallback(async () => {
-    if (authingRef.current) return;
-    authingRef.current = true;
-    try {
-      const ok = await authenticateWithBiometrics(I18n.t('settings.app_lock.unlock_prompt'));
-      if (ok) setLocked(false);
-    } finally {
-      authingRef.current = false;
-    }
-  }, []);
+  const runAuth = useCallback(
+    async (fromButton = false) => {
+      if (await prompter.run(fromButton)) setLocked(false);
+    },
+    [prompter],
+  );
 
   const visible = enabled && locked;
 
@@ -133,6 +154,8 @@ export function BiometricLockGate({
   useEffect(() => {
     setAppLocked(visible);
     onLockStateChange?.(visible);
+    // The keyboard is above everything, and would type into a field behind the lock.
+    if (visible) Keyboard.dismiss();
   }, [visible, onLockStateChange]);
 
   // Auto-prompt whenever the overlay is shown (and on each re-foreground while
@@ -140,41 +163,62 @@ export function BiometricLockGate({
   // fingerprint sheet reliably appears.
   useEffect(() => {
     if (!visible) return;
-    const timer = setTimeout(() => void runAuth(), 300);
+    const timer = setTimeout(() => {
+      // Android ignores a prompt requested while the app is in the background
+      // (e.g. the screen went off within the delay), so wait for the return.
+      // Only `background`: a cold start can still read `unknown`/`inactive`
+      // here with no later change event to run the pending prompt.
+      if (AppState.currentState === 'background') {
+        promptPendingRef.current = true;
+        return;
+      }
+      void runAuth();
+    }, 300);
     return () => clearTimeout(timer);
   }, [visible, promptToken, runAuth]);
 
-  return (
-    <ThemeModal
-      visible={visible}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      presentationStyle="overFullScreen"
-      // Swallow the Android hardware back button so the user cannot navigate
-      // underneath the lock.
-      onRequestClose={() => {}}
+  const cover = (
+    <View
+      className="flex-1 items-center justify-center px-8"
+      style={{ backgroundColor: themeColors.background }}
     >
       <View
-        className="flex-1 items-center justify-center px-8"
-        style={{ backgroundColor: themeColors.background }}
+        style={{ backgroundColor: `${themeColors.primary}14` }}
+        className="h-20 w-20 items-center justify-center rounded-full"
       >
-        <View
-          style={{ backgroundColor: `${themeColors.primary}14` }}
-          className="h-20 w-20 items-center justify-center rounded-full"
-        >
-          <Lock size={34} color={themeColors.primary} />
-        </View>
-        <Text variant="heading" className="mt-6 text-center">
-          {I18n.t('settings.app_lock.locked_title')}
-        </Text>
-        <Text variant="friendly" tone="muted" className="mt-2 text-center">
-          {I18n.t('settings.app_lock.locked_subtitle', { method: label })}
-        </Text>
-        <Button className="mt-8 w-full" onPress={() => void runAuth()}>
-          <Text>{I18n.t('settings.app_lock.unlock_action')}</Text>
-        </Button>
+        <Lock size={34} color={themeColors.primary} />
       </View>
-    </ThemeModal>
+      <Text variant="heading" className="mt-6 text-center">
+        {I18n.t('settings.app_lock.locked_title')}
+      </Text>
+      <Text variant="friendly" tone="muted" className="mt-2 text-center">
+        {I18n.t('settings.app_lock.locked_subtitle', { method: label })}
+      </Text>
+      <Button className="mt-8 w-full" onPress={() => void runAuth(true)}>
+        <Text>{I18n.t('settings.app_lock.unlock_action')}</Text>
+      </Button>
+    </View>
+  );
+
+  return (
+    <>
+      <ThemeModal
+        visible={visible}
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        presentationStyle="overFullScreen"
+        // Swallow the Android hardware back button so the user cannot navigate
+        // underneath the lock.
+        onRequestClose={() => {}}
+      >
+        {cover}
+      </ThemeModal>
+      {visible && Platform.OS === 'ios' ? (
+        <FullWindowOverlay>
+          <View style={[{ flex: 1 }, themeVars]}>{cover}</View>
+        </FullWindowOverlay>
+      ) : null}
+    </>
   );
 }

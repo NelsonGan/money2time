@@ -12,7 +12,7 @@ import {
   MAX_DAY_KEY_YEAR,
   normalizeMoneyAmount,
 } from '~/utils/formatters';
-import { clampStatementDate, DAY_IN_MS, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
+import { clampStatementDate, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
 
 export interface LoanMathInput {
   /** Current account balance in the loan's currency: what is still owed. */
@@ -49,6 +49,13 @@ export interface LoanMathInput {
    * figure is not reported and nothing else changes.
    */
   startDate?: string | null;
+  /**
+   * The rate changes a variable rate loan has been through (its
+   * `loanRateChanges`). Only the interest saved reads them: the schedule it is
+   * measured against is the one the lender re-solved at every change, not one
+   * that charged today's rate from the first instalment.
+   */
+  rateChanges?: readonly LoanRateChange[] | null;
   /** The evaluation date (YYYY-MM-DD or ISO); injected so the math stays pure. */
   todayIso: string;
 }
@@ -295,6 +302,12 @@ function addMonthsToDayKey(dayKey: string, months: number): string {
   );
 }
 
+/** Whole days added to a day key. */
+function addDaysToDayKey(dayKey: string, days: number): string {
+  const base = toLocalDate(dayKey);
+  return dayKeyFromDateLocal(new Date(base.getFullYear(), base.getMonth(), base.getDate() + days));
+}
+
 /**
  * The loan's last monthly rest on or before `today`: its anchor day moved on
  * by whole months. A loan copied into another ledger is anchored here with
@@ -363,6 +376,162 @@ function elapsedInstalments(startDayKey: string, todayKey: string, termMonths: n
     elapsed += 1;
   }
   return elapsed;
+}
+
+/**
+ * Where a variable rate loan's schedule stands after `elapsed` instalments,
+ * the way a lender runs it: each instalment is charged at the rate in force on
+ * its due date, and whenever that rate moves the instalment is re-solved on
+ * what is still owed over the instalments left, so the loan still ends on its
+ * final instalment. Before the first recorded change the earliest rate
+ * applies, which is the rate the loan was on until anything was recorded.
+ *
+ * Unrounded, like {@link scheduledBalanceAfter}, which is what it reduces to
+ * when the rate never moves.
+ */
+function scheduledBalanceWithRateChanges(
+  principal: number,
+  startDayKey: string,
+  termMonths: number,
+  changes: readonly LoanRateChange[],
+  elapsed: number,
+): number {
+  if (elapsed >= termMonths) return 0;
+  let balance = principal;
+  let monthlyRate: number | null = null;
+  let instalment = 0;
+  for (let paid = 0; paid < elapsed; paid += 1) {
+    const due = addMonthsToDayKey(startDayKey, paid + 1);
+    let inForce = changes[0]!;
+    for (const change of changes) {
+      if (change.from <= due) inForce = change;
+      else break;
+    }
+    const rate = monthlyRateFrom(inForce.annualRatePercent);
+    if (rate !== monthlyRate) {
+      instalment = instalmentFor(balance, rate, termMonths - paid);
+      monthlyRate = rate;
+    }
+    balance = balance * (1 + rate) - instalment;
+  }
+  return Math.max(0, balance);
+}
+
+/**
+ * The instalment a lender sets when a variable rate moves partway through a
+ * loan: what is owed when the new rate takes effect, repaid at that rate over
+ * the instalments the contract has left, so the loan still ends on the date it
+ * always did.
+ *
+ * This is what a bank's letter quotes when its base rate moves, and not what
+ * the editor's rate field works out by itself: that one prices the whole
+ * contract at the new rate from the first instalment, on the amount first
+ * borrowed, which on a 35 year mortgage five years in reads about 0.7% a
+ * month high and pulls the payoff five months early.
+ *
+ * Instalments due before `effectiveFrom` were charged at the old rate and are
+ * behind the loan; the rest are re-solved. This month's instalment, fallen due
+ * but not paid yet (`unpaidDueDate`), is still owed at its old amount, so it is
+ * taken off what the new instalment has to clear rather than spread over the
+ * months left. Paying ahead is not an
+ * instalment owed, so a borrower who has overpaid gets the lower instalment
+ * their lower balance earns, as a bank re-solving over the remaining term
+ * gives them.
+ *
+ * A loan without a real start date (the editor fills today in for one saved
+ * without it, and re-solving from that would restart the whole term) counts
+ * its instalments left the way its card does instead: off the balance and
+ * the old instalment.
+ *
+ * Null when there is nothing to re-solve: no balance, no term, no instalment
+ * left, or no start date and no old instalment to count from.
+ */
+export function instalmentAfterRateChange(input: {
+  /** What is owed today, in the loan's currency. */
+  balance: number;
+  /** The new annual rate on the reducing balance, as a percentage. */
+  annualRatePercent: number | null;
+  termMonths: number | null | undefined;
+  /** Contract start date (YYYY-MM-DD). */
+  startDate: string | null | undefined;
+  /** The day the new rate takes effect (see {@link LoanRateChangeDecision.effectiveFrom}). */
+  effectiveFrom: string;
+  /** The instalment and rate the loan was on until now. */
+  previousInstalment?: number | null;
+  previousRatePercent?: number | null;
+  /**
+   * The due date of an instalment that has fallen due and not been paid, as
+   * {@link overdueSince} reports it, or null when the loan is up to date.
+   */
+  unpaidDueDate?: string | null;
+  todayIso: string;
+}): { instalment: number; instalmentsLeft: number } | null {
+  const { balance, termMonths, startDate } = input;
+  if (!Number.isFinite(balance) || balance <= 0) return null;
+  if (termMonths == null || !Number.isInteger(termMonths) || termMonths <= 0) return null;
+  const newRate = monthlyRateFrom(input.annualRatePercent);
+  const previous = input.previousInstalment;
+  const oldRate = monthlyRateFrom(input.previousRatePercent ?? null);
+  const hasStart =
+    startDate != null &&
+    /^\d{4}-\d{2}-\d{2}/.test(startDate) &&
+    toDayKey(startDate) < toDayKey(input.todayIso);
+  if (!hasStart) {
+    // No calendar to count the instalments left on, so they are the ones the
+    // loan card already shows: what the old instalment takes to clear the
+    // balance at the old rate. That keeps the payoff where the borrower was
+    // told it was, which restarting the term from today would not.
+    if (previous == null || !Number.isFinite(previous) || previous <= 0) return null;
+    const left = paymentsToClear(balance, previous, oldRate);
+    if (left == null) return null;
+    const instalmentsLeft = Math.min(termMonths, Math.max(1, Math.round(left)));
+    return {
+      instalment: normalizeMoneyAmount(instalmentFor(balance, newRate, instalmentsLeft)),
+      instalmentsLeft,
+    };
+  }
+  const start = toDayKey(startDate);
+  // Instalments due before the new rate takes effect.
+  let behind = 0;
+  while (
+    behind < termMonths &&
+    addMonthsToDayKey(start, behind + 1) < toDayKey(input.effectiveFrom)
+  ) {
+    behind += 1;
+  }
+  const instalmentsLeft = termMonths - behind;
+  if (instalmentsLeft <= 0) return null;
+
+  // This month's instalment, fallen due before the new rate takes effect but
+  // not in the balance yet: still owed at its old amount. It takes both the
+  // repayments ({@link overdueSince}: none recorded this cycle) and the
+  // balance (about one old instalment above what the old instalment clears
+  // over the months left) to say so. Either alone misreads a loan: the balance
+  // cannot tell a payment not yet made from an instalment the borrower set
+  // below the schedule, and a borrower who keeps the balance up to date by hand
+  // records no repayments at all.
+  const unpaid = input.unpaidDueDate ? toDayKey(input.unpaidDueDate) : null;
+  let owedAtOldAmount = 0;
+  if (
+    unpaid != null &&
+    unpaid > start &&
+    unpaid < toDayKey(input.effectiveFrom) &&
+    previous != null &&
+    Number.isFinite(previous) &&
+    previous > 0
+  ) {
+    const clearedByOld =
+      oldRate > 0
+        ? (previous * (1 - Math.pow(1 + oldRate, -instalmentsLeft))) / oldRate
+        : previous * instalmentsLeft;
+    if (balance - clearedByOld >= previous / 2) owedAtOldAmount = Math.min(balance, previous);
+  }
+  const toClear = balance - owedAtOldAmount;
+  if (!(toClear > 0)) return null;
+  return {
+    instalment: normalizeMoneyAmount(instalmentFor(toClear, newRate, instalmentsLeft)),
+    instalmentsLeft,
+  };
 }
 
 function isUsableContract(principal: number, termMonths: number): boolean {
@@ -493,23 +662,19 @@ export function canPayLoanFrom(account: { type: AccountType }): boolean {
 
 /**
  * Whether the Pay sheet of a card or loan offers `source` to pay it by hand.
- * A loan takes what can fund its repayment (see {@link canPayLoanFrom}); a
- * card takes a bank account, never another card or a loan. Either can also be
- * paid once from savings, so a live goal is offered too. An archived account
- * never is.
+ * Both take what can fund a loan's repayment (see {@link canPayLoanFrom}): a
+ * bank account or another card, since a pay-later account is often settled by
+ * card. Either can also be paid once from savings, so a live goal is offered
+ * too. Another loan or an archived account never is.
  */
-export function canPayLiabilityByHandFrom(
-  liabilityType: AccountType,
-  source: {
-    type: AccountType;
-    archivedAt?: string | null;
-    goalArchivedAt?: string | null;
-    loanArchivedAt?: string | null;
-  },
-): boolean {
+export function canPayLiabilityByHandFrom(source: {
+  type: AccountType;
+  archivedAt?: string | null;
+  goalArchivedAt?: string | null;
+  loanArchivedAt?: string | null;
+}): boolean {
   if (isAccountArchived(source)) return false;
-  if (source.type === 'goal') return true;
-  return liabilityType === 'loan' ? canPayLoanFrom(source) : source.type === 'debit';
+  return source.type === 'goal' || canPayLoanFrom(source);
 }
 
 /**
@@ -556,42 +721,36 @@ export function loanRepaymentReporting(destination: LoanReportingAccount | null 
   return { countsAsExpense: true, categoryId: destination.loanPaymentCategoryId ?? null };
 }
 
-/**
- * How a recurring transfer rule saved from the editor is reported. A rule
- * paying into a loan follows the loan (`loanRepaymentReporting`), whatever the
- * editor held; any other rule follows the editor's "Count as expense" switch
- * and the category picked under it, as a one-off transfer does.
- */
-/**
- * A transfer rule's own Count as expense setting: what its editor opens with,
- * and what a Web Dashboard edit that leaves the switch out keeps. A rule paying
- * into a loan has none of its own (its flag and category are the loan's), and
- * neither does one whose destination is gone, so re-pointing such a rule at
- * another account starts it as a plain transfer, as it was before the switch
- * existed, rather than counting it under the loan's category.
- */
+interface TransferReporting {
+  countsAsExpense: boolean;
+  countsAsIncome?: boolean;
+  categoryId: string | null;
+}
+
+// Loan rules inherit their destination's settings and have no independent choice.
 export function ownTransferRuleReporting(
-  rule: { type: string; countsAsExpense: boolean; categoryId: string | null },
+  rule: TransferReporting & { type: string },
   destination: LoanReportingAccount | null | undefined,
-): { countsAsExpense: boolean; categoryId: string | null } {
-  if (
-    rule.type !== 'transfer' ||
-    !destination ||
-    destination.type === 'loan' ||
-    !rule.countsAsExpense
-  ) {
+): TransferReporting {
+  if (rule.type !== 'transfer' || !destination || destination.type === 'loan') {
     return { countsAsExpense: false, categoryId: null };
   }
-  return { countsAsExpense: true, categoryId: rule.categoryId };
+  return transferRuleReporting(destination, rule);
 }
 
 export function transferRuleReporting(
   destination: LoanReportingAccount | null | undefined,
-  editor: { countsAsExpense?: boolean | null; categoryId?: string | null },
-): { countsAsExpense: boolean; categoryId: string | null } {
+  editor: {
+    countsAsExpense?: boolean | null;
+    countsAsIncome?: boolean | null;
+    categoryId?: string | null;
+  },
+): TransferReporting {
   if (destination?.type === 'loan') return loanRepaymentReporting(destination);
-  if (!editor.countsAsExpense) return { countsAsExpense: false, categoryId: null };
-  return { countsAsExpense: true, categoryId: editor.categoryId ?? null };
+  const categoryId = editor.categoryId ?? null;
+  if (editor.countsAsExpense) return { countsAsExpense: true, categoryId };
+  if (editor.countsAsIncome) return { countsAsExpense: false, countsAsIncome: true, categoryId };
+  return { countsAsExpense: false, categoryId: null };
 }
 
 /**
@@ -833,6 +992,14 @@ export interface LoanRateChangeDecision {
   previousRatePercent: number;
   /** The rate the save carries, unrounded. */
   nextRatePercent: number;
+  /**
+   * The day the new rate takes effect if it applies from today: today, or
+   * tomorrow when today is one of the loan's monthly rests. A rest charges the
+   * month that ends on it, and that month ran at the old rate; charging it at
+   * the new one because the change was recorded that day would add a month of
+   * the new rate the lender never charged.
+   */
+  effectiveFrom: string;
   /** The history to store if the new rate applies from today. */
   changes: LoanRateChange[];
 }
@@ -876,15 +1043,20 @@ export function pendingLoanRateChange(
   const today = toDayKey(todayIso);
   const anchor = loanLedgerAnchor(account, today);
   if (anchor >= today) return null;
+  const effectiveFrom =
+    lastLoanRestOnOrBefore(anchor, today) === today ? addDaysToDayKey(today, 1) : today;
   const existing = loanRateChangesOf(account);
   const history =
     existing.length > 0 ? existing : [{ from: anchor, annualRatePercent: previousRatePercent }];
   return {
     previousRatePercent,
     nextRatePercent,
+    effectiveFrom,
     changes: [
-      ...history.filter((change) => change.from !== today),
-      { from: today, annualRatePercent: nextRatePercent },
+      // A second change on the same day replaces the first; so does one still
+      // waiting to take effect tomorrow.
+      ...history.filter((change) => change.from < today),
+      { from: effectiveFrom, annualRatePercent: nextRatePercent },
     ],
   };
 }
@@ -975,12 +1147,22 @@ export function computeLoanProgress(input: LoanMathInput): LoanProgress {
     if (instalmentsTotal == null || input.startDate == null) return null;
     if (!(principal > 0)) return null;
     const elapsed = elapsedInstalments(toDayKey(input.startDate), todayKey, instalmentsTotal);
-    const scheduledRemaining = scheduledBalanceAfter(
-      principal,
-      monthlyRate,
-      instalmentsTotal,
-      elapsed,
-    );
+    // A loan whose rate has moved is measured against the schedule its lender
+    // re-solved at each move. Pricing the whole schedule at today's rate
+    // instead (which is all the contract's total can say) would put the
+    // scheduled balance well above one paid to the letter at the lower rate it
+    // started on, and greet that borrower with thousands "saved".
+    const rateChanges = loanRateChangesOf({ loanRateChanges: input.rateChanges });
+    const scheduledRemaining =
+      rateChanges.length > 0
+        ? scheduledBalanceWithRateChanges(
+            principal,
+            toDayKey(input.startDate),
+            instalmentsTotal,
+            rateChanges,
+            elapsed,
+          )
+        : scheduledBalanceAfter(principal, monthlyRate, instalmentsTotal, elapsed);
     // Run through the same amortization as the actual side, deliberately, and
     // not as `payment x (term - elapsed) - scheduledRemaining`. The instalment
     // is rounded to cents and so is a hair larger than the exact annuity
@@ -1312,6 +1494,18 @@ interface RepaymentTransaction {
   accountId?: string | null;
   fromAccountId?: string | null;
   toAccountId?: string | null;
+  /** As entered, in the paying account's currency. */
+  amount?: number | null;
+  /** What reached the loan, in its own currency, on a cross-currency transfer. */
+  toAmount?: number | null;
+}
+
+interface RepaymentCycleAccount {
+  id: string;
+  loanPaymentDay?: number | null;
+  loanStartDate?: string | null;
+  createdAt?: string | null;
+  loanMonthlyPayment?: number | null;
 }
 
 /**
@@ -1321,6 +1515,37 @@ interface RepaymentTransaction {
  * edge case. A false "overdue" alarm costs more trust than a late nudge.
  */
 export const REPAYMENT_GRACE_DAYS = 7;
+
+/** Local midnight `days` calendar days earlier, so a clock change cannot move it a day. */
+function daysBefore(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - days);
+}
+
+/**
+ * The two dates that bound the cycles the app can judge, as local midnights:
+ * the first instalment (a month after the start date) and the day the loan
+ * was added, on the phone's own calendar. Either is null when missing or
+ * unreadable, as a hand-edited backup can leave them.
+ */
+function watchedCycleAnchors(account: RepaymentCycleAccount): {
+  firstDue: Date | null;
+  created: Date | null;
+} {
+  let firstDue: Date | null = null;
+  if (account.loanStartDate) {
+    const start = toLocalDate(account.loanStartDate);
+    if (!Number.isNaN(start.getTime())) {
+      firstDue = clampStatementDate(start.getFullYear(), start.getMonth() + 1, start.getDate());
+    }
+  }
+  let created: Date | null = null;
+  if (account.createdAt) {
+    // `createdAt` is an instant: the day it fell on here, not its UTC date.
+    const day = toLocalDate(dayKeyFromIsoLocal(account.createdAt));
+    if (!Number.isNaN(day.getTime())) created = day;
+  }
+  return { firstDue, created };
+}
 
 /**
  * The due date a loan has missed, or null when it is up to date.
@@ -1339,12 +1564,7 @@ export const REPAYMENT_GRACE_DAYS = 7;
  * flashing chip for payments it was never in a position to see.
  */
 export function overdueSince(
-  account: {
-    id: string;
-    loanPaymentDay?: number | null;
-    loanStartDate?: string | null;
-    createdAt?: string | null;
-  },
+  account: RepaymentCycleAccount,
   transactions: RepaymentTransaction[],
   now: Date,
 ): string | null {
@@ -1359,30 +1579,123 @@ export function overdueSince(
       : clampStatementDate(now.getFullYear(), now.getMonth() - 1, account.loanPaymentDay);
   if (lastDue.getTime() > now.getTime()) return null;
 
-  if (account.loanStartDate) {
-    // Instalments run from one month after the loan was taken out.
-    const start = toLocalDate(account.loanStartDate);
-    const firstDue = clampStatementDate(start.getFullYear(), start.getMonth() + 1, start.getDate());
-    if (lastDue.getTime() < firstDue.getTime()) return null;
-  }
+  const { firstDue, created } = watchedCycleAnchors(account);
+  // Instalments run from one month after the loan was taken out.
+  if (firstDue != null && lastDue.getTime() < firstDue.getTime()) return null;
   // Up to and including the day the loan was added. A cycle closing that very
   // day was not one the app was in a position to watch either: a borrower who
   // enters their loan on its own payment day has already paid the lender, and
   // greeting them with a red overdue chip on a loan they set up minutes ago is
   // the false alarm this guard exists to prevent.
-  if (account.createdAt && lastDue.getTime() <= toLocalDate(account.createdAt).getTime()) {
-    return null;
-  }
+  if (created != null && lastDue.getTime() <= created.getTime()) return null;
 
   // Compared by day: a transaction's stored day never moves with the phone's
   // time zone (see `utils/transactionDate`).
-  const windowStart = new Date(lastDue.getTime() - REPAYMENT_GRACE_DAYS * DAY_IN_MS);
-  const windowStartDay = dayKeyFromDateLocal(windowStart);
+  const windowStartDay = dayKeyFromDateLocal(daysBefore(lastDue, REPAYMENT_GRACE_DAYS));
   const paid = transactions.some(
     (tx) =>
       tx.type === 'transfer' &&
       tx.toAccountId === account.id &&
       dayKeyFromIsoLocal(tx.date) >= windowStartDay,
   );
-  return paid ? null : dayKeyFromDateLocal(lastDue);
+  if (paid) return null;
+  // Paid ahead: the lender takes the instalment out of the advance instead.
+  const cover = loanAdvanceCover(account, transactions, now);
+  if (cover != null && cover.advance >= -INSTALMENT_EPSILON) return null;
+  return dayKeyFromDateLocal(lastDue);
+}
+
+/** What a loan has repaid beyond the instalments due so far. */
+export interface LoanAdvanceCover {
+  /**
+   * Repaid since the app started watching, less every instalment that has
+   * fallen due since, in the loan's currency. Negative is arrears.
+   */
+  advance: number;
+  /** The last upcoming due date the advance pays in full, or null if none. */
+  paidUpTo: string | null;
+}
+
+/** Most upcoming instalments an advance is said to cover: the longest loan the form takes. */
+const MAX_COVER_CYCLES = MAX_LOAN_TERM_MONTHS;
+
+/**
+ * The loan's advance payment, worked out the way a Malaysian flexi or
+ * semi-flexi home loan statement shows it.
+ *
+ * Every repayment goes in as an advance ("Cr Advance Pymt"). It comes off what
+ * is owed that day, so it stops earning interest at once, and the balance walk
+ * ({@link accrueReducingBalance}) already counts it that way. On each due date
+ * the lender pays the instalment out of the advance ("Dr Advance Pymt") and
+ * splits it into interest and principal, so the balance owed does not move.
+ * A borrower who has paid ahead is therefore not in arrears until the advance
+ * runs out, which is what this measures.
+ *
+ * Only cycles the app was watching count, the ones {@link overdueSince} judges:
+ * from the first instalment due after the loan was added (and after its first
+ * instalment), with the repayments from the day it was added, or from the
+ * grace window before that instalment if it opens earlier.
+ * Every cycle is charged today's instalment, as the app does not keep the old
+ * ones a rate change replaced.
+ */
+export function loanAdvanceCover(
+  account: RepaymentCycleAccount,
+  transactions: readonly RepaymentTransaction[],
+  now: Date,
+): LoanAdvanceCover | null {
+  const day = account.loanPaymentDay;
+  const instalment = account.loanMonthlyPayment ?? 0;
+  if (day == null || !(instalment > 0) || Number.isNaN(now.getTime())) return null;
+
+  const { firstDue, created } = watchedCycleAnchors(account);
+  if (firstDue == null && created == null) return null;
+
+  // The first due date the app was watching: on or after the first
+  // instalment, and after the day the loan was added. It falls in the month of
+  // the later of the two or the one after.
+  const from =
+    firstDue != null && (created == null || firstDue.getTime() > created.getTime())
+      ? firstDue
+      : created!;
+  const year = from.getFullYear();
+  let month = from.getMonth();
+  const isWatched = (date: Date) =>
+    (firstDue == null || date.getTime() >= firstDue.getTime()) &&
+    (created == null || date.getTime() > created.getTime());
+  if (!isWatched(clampStatementDate(year, month, day))) month += 1;
+  const dueAt = (offset: number) => clampStatementDate(year, month + offset, day);
+
+  // From the first cycle's grace window, or from the day the loan was added
+  // when that is earlier: a repayment the app saw recorded is an advance even
+  // with the first instalment weeks away. Nothing dated after today: a
+  // repayment scheduled for later has not reached the lender yet.
+  const graceWindowStart = daysBefore(dueAt(0), REPAYMENT_GRACE_DAYS);
+  const windowStartDay = dayKeyFromDateLocal(
+    created != null && created.getTime() < graceWindowStart.getTime() ? created : graceWindowStart,
+  );
+  const todayDay = dayKeyFromDateLocal(now);
+  let advance = 0;
+  for (const tx of transactions) {
+    if (tx.type !== 'transfer' || tx.toAccountId !== account.id) continue;
+    const txDay = dayKeyFromIsoLocal(tx.date);
+    if (txDay < windowStartDay || txDay > todayDay) continue;
+    const credited = tx.toAmount ?? tx.amount ?? 0;
+    if (Number.isFinite(credited) && credited > 0) advance += credited;
+  }
+
+  // Due dates on or before `now`, counted rather than walked, so a decades-old
+  // loan is charged every one of its instalments.
+  let elapsed = (now.getFullYear() - year) * 12 + (now.getMonth() - month) + 1;
+  if (elapsed > 0 && dueAt(elapsed - 1).getTime() > now.getTime()) elapsed -= 1;
+  elapsed = Math.max(0, elapsed);
+  advance -= instalment * elapsed;
+
+  // The upcoming instalments the advance pays whole.
+  const covered = Math.min(
+    MAX_COVER_CYCLES,
+    Math.max(0, Math.floor((advance + INSTALMENT_EPSILON) / instalment)),
+  );
+  const paidUpTo = covered > 0 ? dayKeyFromDateLocal(dueAt(elapsed + covered - 1)) : null;
+
+  return { advance: normalizeMoneyAmount(advance), paidUpTo };
 }

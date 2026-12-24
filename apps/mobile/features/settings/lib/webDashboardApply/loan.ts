@@ -19,8 +19,9 @@ const WEB = { source: 'web_dashboard' } as const;
  * in the order AccountEditorScreen makes the same calls on Save, delete and archive.
  */
 export const loanApply: ApplyModule = {
-  select: (): LoanExtra => ({
+  select: (app): LoanExtra => ({
     ruleName: (name) => String(I18n.t('accounts.loan.autopay_rule_name', { name })),
+    loanTransactions: (loanId) => app.getTransactionsByAccount(loanId),
   }),
   apply: (app, step, { created }) => {
     if (step.action === 'create') {

@@ -1,27 +1,34 @@
-import {
-  billHasPayments,
-  billPeople,
-  canEditGroup,
-  isCurrentMember,
-} from '~/features/albums/lib/groupRules';
+import { selfMember } from '~/features/albums/lib/albumPeople';
+import { billHasPayments, billPeople, isCurrentMember } from '~/features/albums/lib/groupRules';
 
 // Who may do what in a shared album. The Worker keeps the same rules; these
 // are what the screens offer.
 
+const row = (id: string, userId: string | null, deletedAt: string | null = null) => ({
+  id,
+  groupId: 'trip',
+  name: id,
+  userId,
+  sortOrder: 0,
+  createdAt: '',
+  updatedAt: '',
+  deletedAt,
+});
 const members = [
-  { id: 'me', userId: 'u-me' },
-  { id: 'aisha', userId: 'u-aisha' },
+  row('me', 'u-me'),
+  row('aisha', 'u-aisha'),
   // Left the album: their row and bills stay.
-  { id: 'ben', userId: null },
+  row('ben', null),
 ];
 
 describe('anyone in the album can change it', () => {
   it('lets everyone still in it change anything, and nobody who left', () => {
-    expect(canEditGroup(members, 'u-me')).toBe(true);
-    expect(canEditGroup(members, 'u-aisha')).toBe(true);
-    expect(canEditGroup(members, 'u-ben')).toBe(false);
-    expect(canEditGroup(members, null)).toBe(false);
-    expect(canEditGroup([{ id: 'me', userId: 'u-me', deletedAt: 'x' }], 'u-me')).toBe(false);
+    // The writes act as the user's own member, found only while they are in it.
+    expect(selfMember(members, 'u-me')?.id).toBe('me');
+    expect(selfMember(members, 'u-aisha')?.id).toBe('aisha');
+    expect(selfMember(members, 'u-ben')).toBeNull();
+    expect(selfMember(members, null)).toBeNull();
+    expect(selfMember([row('me', 'u-me', 'x')], 'u-me')).toBeNull();
   });
 
   it('puts only people still in it on a bill, and keeps whoever is already on it', () => {

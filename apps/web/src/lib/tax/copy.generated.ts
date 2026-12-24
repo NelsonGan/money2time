@@ -359,6 +359,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Din indkomst",
+      "more": "Flere fradrag",
       "automatic": "Automatisk",
       "spending": "Dine udgifter",
       "statements": "Kontoudtog & indbetalinger",
@@ -367,6 +369,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Gaver & nedslag"
     },
     "sectionNotes": {
+      "income": "Ud fra hvordan du tjener penge, fra din profil. Tryk på en række for at tilføje.",
+      "more": "Mindre almindelige fradrag. Tilføj dem, der gælder for dig.",
       "spending": "Gem kvitteringer. Tryk på et fradrag for at se, hvad der tæller, og hvad der ikke gør.",
       "statements": "Brug dine årsopgørelser eller lønsedler. Ingen kvittering nødvendig.",
       "business": "Gem fakturaer og kvitteringer; private udgifter og anlægsinvesteringer tæller ikke.",
@@ -745,6 +749,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Dein Einkommen",
+      "more": "Weitere Entlastungen",
       "automatic": "Automatisch",
       "spending": "Deine Ausgaben",
       "statements": "Auszüge & Beiträge",
@@ -753,6 +759,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Spenden & Steuerrabatte"
     },
     "sectionNotes": {
+      "income": "Je nachdem, wie du verdienst, laut deinem Profil. Tippe auf eine Zeile, um etwas hinzuzufügen.",
+      "more": "Seltenere Entlastungen. Füge hinzu, was auf dich zutrifft.",
       "spending": "Belege aufbewahren. Tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.",
       "statements": "Nutze deine Jahresabrechnungen oder Gehaltszettel. Kein Beleg nötig.",
       "business": "Rechnungen und Belege aufbewahren; Privat- und Kapitalausgaben zählen nicht.",
@@ -1131,6 +1139,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Your income",
+      "more": "More reliefs",
       "automatic": "Automatic",
       "spending": "Your spending",
       "statements": "Statements & contributions",
@@ -1139,6 +1149,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donations & rebates"
     },
     "sectionNotes": {
+      "income": "Based on how you earn, from your profile. Tap a row to add.",
+      "more": "Less common reliefs. Add any that apply to you.",
       "spending": "Keep receipts. Tap a relief to see what counts and what doesn’t.",
       "statements": "Use your annual statements or payslips. No receipt needed.",
       "business": "Keep invoices and receipts; private and capital spending don’t count.",
@@ -1517,6 +1529,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Tus ingresos",
+      "more": "Más desgravaciones",
       "automatic": "Automáticas",
       "spending": "Tus gastos",
       "statements": "Extractos y aportaciones",
@@ -1525,6 +1539,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donaciones y bonificaciones"
     },
     "sectionNotes": {
+      "income": "Según cómo ganas dinero, de tu perfil. Toca una fila para añadir.",
+      "more": "Desgravaciones menos comunes. Añade las que te correspondan.",
       "spending": "Guarda los recibos. Toca una desgravación para ver qué cuenta y qué no.",
       "statements": "Usa tus certificados anuales o nóminas. No necesitas recibo.",
       "business": "Guarda facturas y recibos; los gastos personales y de capital no cuentan.",
@@ -1903,6 +1919,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Ang kita mo",
+      "more": "Iba pang relief",
       "automatic": "Awtomatiko",
       "spending": "Mga gastos mo",
       "statements": "Mga statement at kontribusyon",
@@ -1911,6 +1929,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Mga donasyon at rebate"
     },
     "sectionNotes": {
+      "income": "Batay sa paraan ng pagkita mo, mula sa profile mo. I-tap ang isang row para magdagdag.",
+      "more": "Mga relief na hindi gaanong karaniwan. Idagdag ang mga para sa iyo.",
       "spending": "Itabi ang mga resibo. I-tap ang isang relief para makita kung ano ang pasok at hindi pasok.",
       "statements": "Gamitin ang annual statement o payslip mo. Hindi na kailangan ng resibo.",
       "business": "Itabi ang mga invoice at resibo; hindi kasama ang personal at capital na gastos.",
@@ -2289,6 +2309,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Vos revenus",
+      "more": "Autres allègements",
       "automatic": "Automatiques",
       "spending": "Vos dépenses",
       "statements": "Relevés et cotisations",
@@ -2297,6 +2319,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Dons et abattements"
     },
     "sectionNotes": {
+      "income": "Selon votre façon de gagner de l’argent, d’après votre profil. Touchez une ligne pour ajouter.",
+      "more": "Allègements moins courants. Ajoutez ceux qui vous concernent.",
       "spending": "Conservez vos reçus. Touchez un allègement pour voir ce qui compte ou non.",
       "statements": "Utilisez vos relevés annuels ou fiches de paie. Aucun reçu requis.",
       "business": "Conservez factures et reçus ; les dépenses privées et d’investissement ne comptent pas.",
@@ -2675,6 +2699,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "आपकी आय",
+      "more": "और राहतें",
       "automatic": "अपने आप",
       "spending": "आपका खर्च",
       "statements": "स्टेटमेंट और योगदान",
@@ -2683,6 +2709,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "दान और रिबेट"
     },
     "sectionNotes": {
+      "income": "आपकी प्रोफ़ाइल के अनुसार, आप कैसे कमाते हैं। जोड़ने के लिए किसी पंक्ति पर टैप करें।",
+      "more": "कम आम राहतें। जो आप पर लागू हों, उन्हें जोड़ें।",
       "spending": "रसीदें संभालकर रखें। किसी छूट पर टैप करके देखें कि क्या मान्य है और क्या नहीं।",
       "statements": "अपने वार्षिक स्टेटमेंट या पेस्लिप का उपयोग करें। रसीद की आवश्यकता नहीं है।",
       "business": "इनवॉइस और रसीदें रखें; निजी और पूंजीगत खर्च शामिल नहीं होते।",
@@ -3061,6 +3089,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Penghasilanmu",
+      "more": "Keringanan lainnya",
       "automatic": "Otomatis",
       "spending": "Pengeluaran Anda",
       "statements": "Laporan & iuran",
@@ -3069,6 +3099,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donasi & rebat"
     },
     "sectionNotes": {
+      "income": "Sesuai cara kamu berpenghasilan, dari profilmu. Ketuk baris untuk menambahkan.",
+      "more": "Keringanan yang lebih jarang. Tambahkan yang berlaku untukmu.",
       "spending": "Simpan kwitansi. Ketuk keringanan untuk melihat apa yang termasuk dan tidak.",
       "statements": "Pakai laporan tahunan atau slip gaji Anda. Tanpa kwitansi.",
       "business": "Simpan faktur dan kwitansi; pengeluaran pribadi dan modal tidak dihitung.",
@@ -3447,6 +3479,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Il tuo reddito",
+      "more": "Altre detrazioni",
       "automatic": "Automatiche",
       "spending": "Le tue spese",
       "statements": "Estratti e contributi",
@@ -3455,6 +3489,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donazioni e sgravi"
     },
     "sectionNotes": {
+      "income": "In base a come guadagni, dal tuo profilo. Tocca una riga per aggiungere.",
+      "more": "Detrazioni meno comuni. Aggiungi quelle che ti riguardano.",
       "spending": "Conserva le ricevute. Tocca una detrazione per vedere cosa conta e cosa no.",
       "statements": "Usa i riepiloghi annuali o le buste paga. Nessuna ricevuta richiesta.",
       "business": "Conserva fatture e ricevute; le spese private e in conto capitale non contano.",
@@ -3833,6 +3869,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "あなたの収入",
+      "more": "その他の控除",
       "automatic": "自動",
       "spending": "あなたの支出",
       "statements": "明細と拠出金",
@@ -3841,6 +3879,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "寄付と税額控除"
     },
     "sectionNotes": {
+      "income": "プロフィールの収入の種類に合わせて表示します。行をタップして追加。",
+      "more": "あまり使われない控除です。該当するものを追加してください。",
       "spending": "領収書を保管しましょう。項目をタップすると、対象・対象外を確認できます。",
       "statements": "年間明細や給与明細を使用します。領収書は不要です。",
       "business": "請求書と領収書を保管してください。私的支出や資本的支出は対象外です。",
@@ -4219,6 +4259,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "내 소득",
+      "more": "기타 공제",
       "automatic": "자동",
       "spending": "내 지출",
       "statements": "명세서 및 납입금",
@@ -4227,6 +4269,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "기부 및 세액 감면"
     },
     "sectionNotes": {
+      "income": "프로필의 소득 유형에 따라 표시돼요. 행을 탭해 추가하세요.",
+      "more": "흔하지 않은 공제예요. 해당하는 항목을 추가하세요.",
       "spending": "영수증을 보관하세요. 항목을 탭하면 공제 가능 여부를 확인할 수 있습니다.",
       "statements": "연간 명세서나 급여명세서를 사용하세요. 영수증은 필요 없습니다.",
       "business": "인보이스와 영수증을 보관하세요. 개인 지출과 자본적 지출은 제외됩니다.",
@@ -4605,6 +4649,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Pendapatan anda",
+      "more": "Lagi pelepasan",
       "automatic": "Automatik",
       "spending": "Perbelanjaan anda",
       "statements": "Penyata & caruman",
@@ -4613,6 +4659,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Derma & rebat"
     },
     "sectionNotes": {
+      "income": "Mengikut cara anda memperoleh pendapatan, daripada profil anda. Ketik satu baris untuk menambah.",
+      "more": "Pelepasan yang kurang biasa. Tambah yang berkaitan dengan anda.",
       "spending": "Simpan resit. Ketik pelepasan untuk lihat apa yang dikira dan tidak.",
       "statements": "Guna penyata tahunan atau slip gaji anda. Tiada resit diperlukan.",
       "business": "Simpan invois dan resit; perbelanjaan peribadi dan modal tidak dikira.",
@@ -4991,6 +5039,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Inntekten din",
+      "more": "Flere fradrag",
       "automatic": "Automatisk",
       "spending": "Dine utgifter",
       "statements": "Utskrifter og innskudd",
@@ -4999,6 +5049,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Gaver og skattereduksjoner"
     },
     "sectionNotes": {
+      "income": "Basert på hvordan du tjener penger, fra profilen din. Trykk på en rad for å legge til.",
+      "more": "Mindre vanlige fradrag. Legg til dem som gjelder deg.",
       "spending": "Ta vare på kvitteringer. Trykk på et fradrag for å se hva som teller og ikke.",
       "statements": "Bruk årsoppgaver eller lønnsslipper. Ingen kvittering nødvendig.",
       "business": "Ta vare på fakturaer og kvitteringer; private og kapitalutgifter teller ikke.",
@@ -5377,6 +5429,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Je inkomen",
+      "more": "Meer aftrekposten",
       "automatic": "Automatisch",
       "spending": "Je uitgaven",
       "statements": "Overzichten en bijdragen",
@@ -5385,6 +5439,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Giften en kortingen"
     },
     "sectionNotes": {
+      "income": "Op basis van hoe je verdient, uit je profiel. Tik op een rij om iets toe te voegen.",
+      "more": "Minder gebruikelijke aftrekposten. Voeg toe wat voor jou geldt.",
       "spending": "Bewaar bonnen. Tik op een aftrekpost om te zien wat wel en niet telt.",
       "statements": "Gebruik je jaaropgaven of loonstroken. Geen bon nodig.",
       "business": "Bewaar facturen en bonnen; privé- en kapitaaluitgaven tellen niet mee.",
@@ -5763,6 +5819,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Twoje dochody",
+      "more": "Więcej ulg",
       "automatic": "Automatyczne",
       "spending": "Twoje wydatki",
       "statements": "Zestawienia i składki",
@@ -5771,6 +5829,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Darowizny i zniżki"
     },
     "sectionNotes": {
+      "income": "Zgodnie z tym, jak zarabiasz, według Twojego profilu. Stuknij wiersz, aby dodać.",
+      "more": "Rzadziej stosowane ulgi. Dodaj te, które Cię dotyczą.",
       "spending": "Zachowaj paragony. Dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.",
       "statements": "Użyj rocznych zestawień lub pasków wypłat. Paragony nie są potrzebne.",
       "business": "Zachowaj faktury i paragony; wydatki prywatne i kapitałowe się nie wliczają.",
@@ -6149,6 +6209,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Sua renda",
+      "more": "Mais deduções",
       "automatic": "Automáticas",
       "spending": "Seus gastos",
       "statements": "Extratos e contribuições",
@@ -6157,6 +6219,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Doações e abatimentos"
     },
     "sectionNotes": {
+      "income": "Conforme a forma como você ganha dinheiro, do seu perfil. Toque numa linha para adicionar.",
+      "more": "Deduções menos comuns. Adicione as que se aplicam a você.",
       "spending": "Guarde os recibos. Toque em uma dedução para ver o que entra e o que não entra.",
       "statements": "Use seus informes anuais ou holerites. Não precisa de recibo.",
       "business": "Guarde faturas e recibos; gastos pessoais e de capital não entram.",
@@ -6535,6 +6599,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Ваш доход",
+      "more": "Другие вычеты",
       "automatic": "Автоматические",
       "spending": "Ваши траты",
       "statements": "Выписки и взносы",
@@ -6543,6 +6609,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Пожертвования и скидки"
     },
     "sectionNotes": {
+      "income": "По способам заработка из вашего профиля. Нажмите строку, чтобы добавить.",
+      "more": "Менее распространённые вычеты. Добавьте те, что вам подходят.",
       "spending": "Сохраняйте чеки. Нажмите на вычет, чтобы увидеть, что подходит, а что нет.",
       "statements": "Используйте годовые выписки или расчётные листки. Чеки не нужны.",
       "business": "Сохраняйте счета и чеки; личные и капитальные расходы не учитываются.",
@@ -6921,6 +6989,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Din inkomst",
+      "more": "Fler avdrag",
       "automatic": "Automatiska",
       "spending": "Dina utgifter",
       "statements": "Utdrag och inbetalningar",
@@ -6929,6 +6999,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Gåvor och skattereduktioner"
     },
     "sectionNotes": {
+      "income": "Utifrån hur du tjänar pengar, från din profil. Tryck på en rad för att lägga till.",
+      "more": "Mindre vanliga avdrag. Lägg till dem som gäller dig.",
       "spending": "Spara kvitton. Tryck på ett avdrag för att se vad som räknas och inte.",
       "statements": "Använd dina årsbesked eller lönebesked. Inget kvitto behövs.",
       "business": "Spara fakturor och kvitton; privata utgifter och kapitalutgifter räknas inte.",
@@ -7307,6 +7379,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "รายได้ของคุณ",
+      "more": "ค่าลดหย่อนอื่นๆ",
       "automatic": "อัตโนมัติ",
       "spending": "รายจ่ายของคุณ",
       "statements": "ใบแจ้งยอดและเงินสมทบ",
@@ -7315,6 +7389,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "เงินบริจาคและส่วนลดภาษี"
     },
     "sectionNotes": {
+      "income": "ตามวิธีหารายได้ในโปรไฟล์ของคุณ แตะแถวเพื่อเพิ่ม",
+      "more": "ค่าลดหย่อนที่ใช้ไม่บ่อย เพิ่มรายการที่ตรงกับคุณ",
       "spending": "เก็บใบเสร็จไว้ แตะรายการลดหย่อนเพื่อดูว่าอะไรนับและไม่นับ",
       "statements": "ใช้ใบแจ้งยอดประจำปีหรือสลิปเงินเดือน ไม่ต้องใช้ใบเสร็จ",
       "business": "เก็บใบแจ้งหนี้และใบเสร็จไว้ ค่าใช้จ่ายส่วนตัวและรายจ่ายฝ่ายทุนไม่นับรวม",
@@ -7693,6 +7769,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Gelirin",
+      "more": "Diğer indirimler",
       "automatic": "Otomatik",
       "spending": "Harcamalarınız",
       "statements": "Ekstreler ve katkılar",
@@ -7701,6 +7779,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Bağışlar ve vergi indirimleri"
     },
     "sectionNotes": {
+      "income": "Profilindeki gelir türlerine göre. Eklemek için bir satıra dokun.",
+      "more": "Daha az kullanılan indirimler. Sana uyanları ekle.",
       "spending": "Fişlerinizi saklayın. Neyin dahil olup olmadığını görmek için bir indirime dokunun.",
       "statements": "Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın. Fiş gerekmez.",
       "business": "Fatura ve fişleri saklayın; kişisel ve sermaye harcamaları dahil değildir.",
@@ -8079,6 +8159,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Ваш дохід",
+      "more": "Інші пільги",
       "automatic": "Автоматично",
       "spending": "Ваші витрати",
       "statements": "Виписки та внески",
@@ -8087,6 +8169,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Пожертви та знижки"
     },
     "sectionNotes": {
+      "income": "За способами заробітку з вашого профілю. Торкніться рядка, щоб додати.",
+      "more": "Менш поширені пільги. Додайте ті, що стосуються вас.",
       "spending": "Зберігайте чеки. Торкніться пільги, щоб побачити, що підходить, а що ні.",
       "statements": "Використовуйте річні виписки або розрахункові листки. Чеки не потрібні.",
       "business": "Зберігайте рахунки та чеки; особисті й капітальні витрати не враховуються.",
@@ -8465,6 +8549,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "Thu nhập của bạn",
+      "more": "Các khoản giảm trừ khác",
       "automatic": "Tự động",
       "spending": "Chi tiêu của bạn",
       "statements": "Sao kê & khoản đóng góp",
@@ -8473,6 +8559,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Quyên góp & giảm thuế"
     },
     "sectionNotes": {
+      "income": "Theo cách bạn kiếm tiền trong hồ sơ. Chạm vào một dòng để thêm.",
+      "more": "Các khoản giảm trừ ít gặp hơn. Thêm khoản phù hợp với bạn.",
       "spending": "Giữ lại hóa đơn. Nhấn vào từng mục giảm trừ để xem khoản nào được tính và không được tính.",
       "statements": "Dùng sao kê năm hoặc phiếu lương. Không cần hóa đơn.",
       "business": "Giữ lại hóa đơn và chứng từ; chi tiêu cá nhân và chi phí đầu tư tài sản cố định không được tính.",
@@ -8851,6 +8939,8 @@ export const TAX_COPY: Record<
       }
     },
     "sections": {
+      "income": "你的收入",
+      "more": "更多减免",
       "automatic": "自动",
       "spending": "你的支出",
       "statements": "结单与供款",
@@ -8859,6 +8949,8 @@ export const TAX_COPY: Record<
       "sg_adjustments": "捐款与回扣"
     },
     "sectionNotes": {
+      "income": "根据档案中的收入方式显示。轻点一行即可添加。",
+      "more": "较少用到的减免。添加适用于你的项目。",
       "spending": "保留收据。点选任一减免项，查看哪些可申报、哪些不可。",
       "statements": "使用年度结单或薪资单。无需收据。",
       "business": "保留发票和收据；私人及资本性开支不计入。",

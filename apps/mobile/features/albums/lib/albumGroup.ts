@@ -172,6 +172,89 @@ function countedPayments(
 }
 
 /**
+ * The act a group payment was recorded in: payments recorded together have
+ * ids `<batch>.<n>` (`batchPaymentIds`), and share `<batch>`. Null for a
+ * payment recorded on its own.
+ */
+export function settlementBatchOf(settlementId: string | null | undefined): string | null {
+  if (!settlementId) return null;
+  const dot = settlementId.indexOf('.');
+  return dot > 0 ? settlementId.slice(0, dot) : null;
+}
+
+/** One of a member's own payments in the group: paid to them (`in`) or by them (`out`). */
+export interface OwnPayment {
+  settlementId: string;
+  currency: string;
+  amount: number;
+  direction: 'in' | 'out';
+}
+
+/**
+ * One act's own payments in one currency, both ways: the member was paid and
+ * paid in the same act. A debt paid with "Simplify group debts" on goes
+ * along the group's bills, through the members in between (`settleDebt`);
+ * a debt paid between two members sets off what they owe each other on
+ * their bills; closing an even group pays circles nobody owes on
+ * (`evenPayments`). Only the difference, `net`, is money that reached the
+ * member or left them: the rest of what came in only set off what went out.
+ */
+export interface SetOffAct {
+  in: OwnPayment[];
+  out: OwnPayment[];
+  /** What came in less what went out, in cents: above zero, money reached the member. */
+  net: number;
+}
+
+/**
+ * The acts in which the member was both paid and paid (`SetOffAct`), act by
+ * act (`settlementBatchOf`) and currency. A payment recorded on its own is
+ * never one.
+ */
+export function setOffActs(payments: readonly OwnPayment[]): SetOffAct[] {
+  const acts = new Map<string, SetOffAct>();
+  for (const payment of payments) {
+    const batch = settlementBatchOf(payment.settlementId);
+    if (!batch) continue;
+    const key = `${batch}|${payment.currency}`;
+    const act = acts.get(key) ?? { in: [], out: [], net: 0 };
+    const amount = Math.max(0, cents(payment.amount));
+    if (payment.direction === 'in') act.in.push(payment);
+    else act.out.push(payment);
+    act.net += payment.direction === 'in' ? amount : -amount;
+    acts.set(key, act);
+  }
+  return [...acts.values()].filter((act) => act.in.length > 0 && act.out.length > 0);
+}
+
+/**
+ * What the member was paid in acts where they paid at least as much
+ * (`SetOffAct.net` not above zero): all of it only set off what they paid,
+ * so none of it is a payback that reached them. In an act that paid them
+ * more than they paid, what came in still reads as paybacks in full: a
+ * payment is one row, and which part of it was set off is nobody's to say.
+ * The accounts are right either way, since what went out leaves the account
+ * it landed in.
+ */
+export function setOffReceipts(payments: readonly OwnPayment[]): Set<string> {
+  const ids = new Set<string>();
+  for (const act of setOffActs(payments)) {
+    if (act.net <= 0) for (const payment of act.in) ids.add(payment.settlementId);
+  }
+  return ids;
+}
+
+/** The member's own payments on one bill, from their side of it (`localBill`). */
+export function ownPaymentsOf(bill: Pick<LocalBill, 'payments'>, currency: string): OwnPayment[] {
+  return bill.payments.map((payment) => ({
+    settlementId: payment.settlementId,
+    currency,
+    amount: payment.amount,
+    direction: payment.kind === 'received' ? 'in' : 'out',
+  }));
+}
+
+/**
  * A group's live settlements by the bill they are for. Whoever goes through
  * every bill of a group asks each one for its own payments, instead of
  * searching all of them once per bill and member.
@@ -221,7 +304,7 @@ export interface LocalPayment {
 }
 
 /** The user's own side of a bill, as rows. */
-interface LocalBill {
+export interface LocalBill {
   kind: 'paid' | 'owes';
   /** The expense's amount now: what is left of it after the payments. */
   amount: number;

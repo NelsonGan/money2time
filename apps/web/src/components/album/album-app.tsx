@@ -13,7 +13,7 @@ import { Spinner } from "./ui";
  * group.money2time.com: one page that reads where it is from the address.
  *
  *   /join/<code>   an invite: sign in, join, then the web or the app
- *   /a/<share>     an album (`?tab=breakdown|balances`)
+ *   /a/<share>     an album (`?tab=insights|balances`; `breakdown` is the old name of `insights`)
  *   /              the visitor's shared albums, or sign-in
  *
  * Moving between them is `history.pushState`, so Back works as on any site,

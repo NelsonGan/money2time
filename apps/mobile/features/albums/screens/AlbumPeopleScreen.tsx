@@ -43,6 +43,7 @@ import {
   type SplitWithRow,
 } from '../components/SplitWithCard';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
+import { useSharedAlbumNets } from '../hooks/useSharedAlbumNets';
 import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
 import {
   type AlbumGroupPerson,
@@ -88,6 +89,8 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
   const simplifies = useSyncExternalStore(subscribeAlbumGroups, () =>
     share ? groupSimplifiesDebts(share.ledgerId) : false,
   );
+  // Whether the user still has bills open here, even ones that come to nothing.
+  const openHere = useSharedAlbumNets(settings.currencyCode).has(albumId);
   const splitPresets = useMemo(
     () => parseSplitPresets(settings.splitPresetsJson),
     [settings.splitPresetsJson],
@@ -350,7 +353,13 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
     void triggerHaptic('warning');
     Alert.alert(
       I18n.t('albums.share.leave_title', { name: album.name }),
-      I18n.t('albums.share.leave_message'),
+      // Leaving with money still open: say so first.
+      [
+        openHere ? I18n.t('albums.share.leave_open_balance') : null,
+        I18n.t('albums.share.leave_message'),
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {

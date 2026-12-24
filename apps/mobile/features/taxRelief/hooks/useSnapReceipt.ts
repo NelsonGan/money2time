@@ -2,15 +2,12 @@ import { useCallback } from 'react';
 import { Alert, Platform } from 'react-native';
 
 import { useApp } from '~/context/AppContext';
+import { receiptPickLimit } from '~/features/transactions/lib/receiptDraft';
 import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
-import {
-  pickAndSaveReceiptImage,
-  type PickReceiptResult,
-  type ReceiptSource,
-} from '~/services/receiptPicker';
+import { pickAndSaveReceipts, type ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage } from '~/services/userAssets';
 import { choiceAlertButtons } from '~/utils/choiceAlert';
 
@@ -21,34 +18,46 @@ import type { TaxClaimView } from './useTaxProfileView';
 export interface ReceiptPromptOptions {
   title: string;
   subtitle?: string;
-  /** Gets the stored receipt's path and where it came from. */
-  onSaved: (path: string, source: ReceiptSource) => void;
+  /** Gets the stored receipts' paths, in the order picked, and where they came from. */
+  onSaved: (paths: string[], source: ReceiptSource) => void;
   /** Runs when the free limit opens the paywall instead, so a sheet can close out of its way. */
   onBlocked?: () => void;
-  /** Swapping a receipt already kept: the count does not grow, so the free limit does not apply. */
+  /** Swapping a receipt already kept: one is picked, and the free limit does not apply. */
   replacing?: boolean;
+  /** Receipts picked but not saved yet (a sheet still open): they count toward the free limit. */
+  pending?: number;
 }
 
 /**
- * Asks camera, library or a file (a PDF or an image) for a receipt, as the
- * Receipts page does, under the same free receipt limit.
+ * Asks camera, library or files (PDFs or images) for receipts, as the Receipts
+ * page does, under the same free receipt limit. The library and Files take
+ * several at once, up to what the free limit leaves.
  */
 export function useReceiptPrompt() {
   const { getReceiptCount } = useApp();
-  const { checkLimit } = useProGate();
+  const { isPro, checkLimit } = useProGate();
 
   return useCallback(
-    ({ title, subtitle, onSaved, onBlocked, replacing = false }: ReceiptPromptOptions) => {
-      if (!replacing && !checkLimit('receipts', getReceiptCount())) {
+    ({
+      title,
+      subtitle,
+      onSaved,
+      onBlocked,
+      replacing = false,
+      pending = 0,
+    }: ReceiptPromptOptions) => {
+      const count = getReceiptCount() + pending;
+      if (!replacing && !checkLimit('receipts', count)) {
         onBlocked?.();
         return;
       }
+      const limit = replacing ? 1 : receiptPickLimit(isPro, count);
       void triggerHaptic('selection');
       const pick = async (source: ReceiptSource) => {
-        const result: PickReceiptResult = await pickAndSaveReceiptImage(source);
+        const result = await pickAndSaveReceipts(source, limit);
         if (result.status !== 'saved') return;
         void triggerHaptic('success');
-        onSaved(result.path, source);
+        onSaved(result.paths, source);
       };
       Alert.alert(
         title,
@@ -74,60 +83,61 @@ export function useReceiptPrompt() {
         { cancelable: true },
       );
     },
-    [checkLimit, getReceiptCount],
+    [checkLimit, getReceiptCount, isPro],
   );
 }
 
 /**
- * Attaches a receipt photo to a claim that has none: to its entry, or to the
- * claim itself for an amount typed in (which has no entry to hold one).
+ * Attaches receipts to a claim that has none (its own, or its tagged entry's):
+ * they are kept on the claim, which is the amount they prove.
  */
 export function useSnapReceipt(currency: string) {
-  const { updateTransaction, updateTaxClaim } = useApp();
+  const { updateTaxClaim } = useApp();
   const askForReceipt = useReceiptPrompt();
 
   return useCallback(
     (view: TaxClaimView) => {
       const { claim, transaction } = view;
-      if (transaction ? transaction.receiptUri : claim.receiptUri) return;
-      // Names the entry, so the photo taken is the right one.
-      const name = transaction
-        ? transaction.note?.trim() || transaction.categoryName || ''
-        : (claim.label ?? '');
-      const subtitle = transaction
-        ? `${formatTaxDate(transaction.date)} · ${formatTaxMoney(Math.abs(transaction.amount), transaction.currency)}`
-        : [
-            claim.date ? formatTaxDate(claim.date) : '',
-            view.value != null ? formatTaxMoney(view.value, currency) : '',
-          ]
-            .filter(Boolean)
-            .join(' · ') || undefined;
+      if (view.receipts.length > 0) return;
+      // Names the claim, so the photo taken is the right one.
+      const name =
+        claim.label?.trim() || transaction?.note?.trim() || transaction?.categoryName || '';
+      const date = claim.date ?? transaction?.date ?? null;
+      const subtitle =
+        [
+          date ? formatTaxDate(date) : '',
+          view.value != null ? formatTaxMoney(view.value, currency) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined;
       askForReceipt({
         title: name
           ? I18n.t('tax_relief.snap_title', { name })
           : I18n.t('transactions.editor.receipt.label'),
         subtitle,
-        onSaved: (path, source) => {
-          if (transaction) updateTransaction(transaction.id, { receiptUri: path });
-          else updateTaxClaim(claim.id, { receiptUri: path });
+        onSaved: (paths, source) => {
+          updateTaxClaim(claim.id, { receiptUris: [...claim.receiptUris, ...paths] });
           void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, {
             source,
-            target: transaction ? 'entry' : 'amount',
+            target: 'amount',
+            count: paths.length,
           });
         },
       });
     },
-    [askForReceipt, currency, updateTaxClaim, updateTransaction],
+    [askForReceipt, currency, updateTaxClaim],
   );
 }
 
-/** Puts a new receipt photo on a typed-in claim, deleting the one it replaces. */
-export function replaceClaimReceipt(
-  updateTaxClaim: (id: string, patch: { receiptUri: string | null }) => void,
-  claim: { id: string; receiptUri: string | null },
-  next: string | null,
+/**
+ * Sets a claim's own receipts, deleting the files it no longer keeps. Only
+ * for files the claim held: an entry's receipt is the entry's to delete.
+ */
+export function replaceClaimReceipts(
+  updateTaxClaim: (id: string, patch: { receiptUris: string[] }) => void,
+  claim: { id: string; receiptUris: string[] },
+  next: string[],
 ) {
-  const previous = claim.receiptUri;
-  updateTaxClaim(claim.id, { receiptUri: next });
-  if (previous && previous !== next) deleteReceiptImage(previous);
+  updateTaxClaim(claim.id, { receiptUris: next });
+  for (const path of claim.receiptUris) if (!next.includes(path)) deleteReceiptImage(path);
 }

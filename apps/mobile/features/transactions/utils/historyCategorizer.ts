@@ -60,10 +60,14 @@ function extractCjkPhrases(text: string): string[] {
   return phrases;
 }
 
+export function isHistoryWord(token: string): boolean {
+  return token.length >= 2 && !STOPWORDS.has(token);
+}
+
 function extractLatinTokens(text: string): string[] {
   const lower = text.toLowerCase();
   const matches = lower.match(LATIN_WORD_PATTERN) ?? [];
-  return matches.filter((token) => token.length >= 2 && !STOPWORDS.has(token));
+  return matches.filter(isHistoryWord);
 }
 
 function matchesLatinWord(text: string, token: string): boolean {

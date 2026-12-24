@@ -3,8 +3,13 @@
 // (`getAppIconName()` is null without an activity) and `setAlternateAppIcon`
 // rejects with a NullPointerException from its `currentActivity!!`. The sync
 // must wait for the foreground and try again instead of reporting it.
+//
+// PostHog 01a185ab: iOS refuses the change unless the app is in front, so a
+// background launch rejected with "The operation was cancelled." That waits for
+// the foreground too.
 
 const mockPlatform = { OS: 'android' };
+const mockAppState = { currentState: 'active' };
 const mockGetAppIconName = jest.fn<string | null, []>();
 const mockSetAlternateAppIcon = jest.fn<Promise<string | null>, [string | null]>();
 type ChangeListener = (state: string) => void;
@@ -16,7 +21,12 @@ const mockAddEventListener = jest.fn((_type: string, listener: ChangeListener) =
 
 jest.mock('react-native', () => ({
   Platform: mockPlatform,
-  AppState: { addEventListener: mockAddEventListener },
+  AppState: {
+    addEventListener: mockAddEventListener,
+    get currentState() {
+      return mockAppState.currentState;
+    },
+  },
 }));
 jest.mock('expo-alternate-app-icons', () => ({
   supportsAlternateIcons: true,
@@ -39,6 +49,7 @@ const emitAppState = (state: string) => {
 describe('startAppIconSync', () => {
   beforeEach(() => {
     mockPlatform.OS = 'android';
+    mockAppState.currentState = 'active';
     mockGetAppIconName.mockReset();
     mockSetAlternateAppIcon.mockReset();
     mockAddEventListener.mockClear();
@@ -260,7 +271,7 @@ describe('startAppIconSync', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it('reports an iOS failure at once, where the activity problem does not exist', async () => {
+  it('reports an iOS failure at once when the app was in front throughout', async () => {
     mockPlatform.OS = 'ios';
     mockGetAppIconName.mockReturnValue(null);
     const refused = new Error('refused');
@@ -271,6 +282,105 @@ describe('startAppIconSync', () => {
     await flush();
 
     expect(onError).toHaveBeenCalledWith(refused);
-    expect(mockAddEventListener).not.toHaveBeenCalled();
+    expect(mockListeners.size).toBe(0);
+  });
+
+  it('holds an iOS sync refused in the background until the app is in front', async () => {
+    mockPlatform.OS = 'ios';
+    // Launched in the background (the auto-backup task), home screen out of step.
+    mockAppState.currentState = 'background';
+    mockGetAppIconName.mockReturnValue(null);
+    mockSetAlternateAppIcon
+      .mockRejectedValueOnce(new Error('The operation was cancelled.'))
+      .mockResolvedValueOnce('Purse');
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockListeners.size).toBe(1);
+
+    mockAppState.currentState = 'active';
+    emitAppState('active');
+    await flush();
+
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(2);
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockListeners.size).toBe(0);
+  });
+
+  it('holds an iOS sync that was refused after the app left the front', async () => {
+    mockPlatform.OS = 'ios';
+    mockGetAppIconName.mockReturnValue(null);
+    let rejectFirstTry: (error: Error) => void = () => {};
+    mockSetAlternateAppIcon.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => (rejectFirstTry = reject)),
+    );
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+    mockAppState.currentState = 'inactive';
+    emitAppState('inactive');
+    rejectFirstTry(new Error('The operation was cancelled.'));
+    await flush();
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockListeners.size).toBe(1);
+
+    mockSetAlternateAppIcon.mockResolvedValueOnce('Purse');
+    mockAppState.currentState = 'active';
+    emitAppState('active');
+    await flush();
+
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(2);
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockListeners.size).toBe(0);
+  });
+
+  it('retries an iOS sync refused while the app was away and back before the answer', async () => {
+    mockPlatform.OS = 'ios';
+    mockGetAppIconName.mockReturnValue(null);
+    let rejectFirstTry: (error: Error) => void = () => {};
+    mockSetAlternateAppIcon
+      .mockImplementationOnce(() => new Promise((_resolve, reject) => (rejectFirstTry = reject)))
+      .mockResolvedValueOnce('Purse');
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+    // Started in front, left, and came back before iOS answered the first try.
+    mockAppState.currentState = 'background';
+    emitAppState('background');
+    mockAppState.currentState = 'active';
+    emitAppState('active');
+    rejectFirstTry(new Error('The operation was cancelled.'));
+    await flush();
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(2);
+    expect(mockListeners.size).toBe(0);
+  });
+
+  it('reports an iOS failure that repeats with the app in front', async () => {
+    mockPlatform.OS = 'ios';
+    mockAppState.currentState = 'background';
+    mockGetAppIconName.mockReturnValue(null);
+    const stillFailing = new Error('still failing');
+    mockSetAlternateAppIcon
+      .mockRejectedValueOnce(new Error('The operation was cancelled.'))
+      .mockRejectedValueOnce(stillFailing);
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+    mockAppState.currentState = 'active';
+    emitAppState('active');
+    await flush();
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(stillFailing);
+    expect(mockListeners.size).toBe(0);
   });
 });

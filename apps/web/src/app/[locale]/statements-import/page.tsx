@@ -6,6 +6,7 @@ import { isLocale, type Locale } from "@/i18n/routing";
 import {
   breadcrumbLd,
   jsonLd,
+  NO_CARD,
   pageAlternates,
   pageOpenGraph,
   pageTwitter,
@@ -17,7 +18,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/statements-import">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.statementsImport" });

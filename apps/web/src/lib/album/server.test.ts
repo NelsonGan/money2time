@@ -178,3 +178,29 @@ test("an album read is passed through as the Worker sent it; a refusal is still 
   assert.equal(refused.status, 409);
   assert.deepEqual(await refused.json(), { error: "busy" });
 });
+
+test("MCP access changes require the signed-in cookie and CSRF header and never forward row values", async () => {
+  const { calls, upstream } = worker();
+  const decision = { kind: "connections", action: "set_mode", id: "abc", account: "u", mode: "full" };
+  const post = { method: "POST", body: { ...decision, values: { amount: 500 } } };
+  assert.equal((await handleAlbumApi(request("/api/mcp", { ...post, csrf: false }), upstream)).status, 403);
+  assert.equal((await handleAlbumApi(request("/api/mcp", { ...post, cookie: null }), upstream)).status, 401);
+  assert.equal((await handleAlbumApi(request("/api/mcp", post), upstream)).status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].auth, "Bearer tok");
+  assert.equal(calls[0].path, "/v1/mcp");
+  assert.deepEqual(calls[0].body, decision);
+});
+
+test("the reviewers' sample account signs in with a password through the Worker's password route", async () => {
+  const { calls, upstream } = worker(() => Response.json({ token: "pw-token", user: { id: "u1", email: "sample@money2time.com", name: "Sample" } }));
+  const res = await handleAlbumApi(request("/api/session/password", { method: "POST", body: { email: "sample@money2time.com", password: "long enough secret" }, cookie: null }), upstream);
+  assert.equal(res.status, 200);
+  assert.ok(!(await res.text()).includes("pw-token"));
+  assert.match(res.headers.get("set-cookie") ?? "", new RegExp(`^${SESSION_COOKIE}=pw-token;`));
+  assert.equal(calls[0].path, "/api/auth/sign-in/email");
+  assert.deepEqual(calls[0].body, { email: "sample@money2time.com", password: "long enough secret" });
+  const missing = await handleAlbumApi(request("/api/session/password", { method: "POST", body: { email: "sample@money2time.com" }, cookie: null }), upstream);
+  assert.equal(missing.status, 400);
+  assert.equal(calls.length, 1);
+});

@@ -157,8 +157,8 @@ gh pr create --title "Update What's New for the <slug> release across all locale
   --body "...<!-- describes $(git rev-parse HEAD) -->"
 ```
 
-A change confined to `apps/app-studio` and the skills runs only the `App Studio` workflow and
-cuts no store build. Body: one opening line ("Two lines this release, in all 23 locales:"),
+A merge confined to `apps/app-studio` and the skills uploads both store builds
+and sends no OTA update. Body: one opening line ("Two lines this release, in all 23 locales:"),
 the **English note in a fenced block**, then a sentence per line saying which app PR it came
 from as `#NNN`, with the *why* for anything a reader would not guess from the bullet. Close
 with the rotating-quote note and that `pnpm exec tsc --noEmit` passes. Append this session's own

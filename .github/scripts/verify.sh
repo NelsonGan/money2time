@@ -21,7 +21,8 @@ else
   grep -q '^apps/web/' <<<"$changed" && apps+=(web)
   grep -q '^apps/app-studio/' <<<"$changed" && apps+=(app-studio)
   for worker in $(grep -oE '^apps/cloudflare/workers/[^/]+' <<<"$changed" | sort -u); do
-    apps+=("${worker#apps/cloudflare/}")
+    # A Worker this branch deletes has nothing left to check.
+    if [ -f "$worker/package.json" ]; then apps+=("${worker#apps/cloudflare/}"); fi
   done
 fi
 [ ${#apps[@]} -eq 0 ] && { echo "Nothing changed."; exit 0; }
@@ -40,7 +41,7 @@ for app in "${apps[@]}"; do
   case "$app" in
     mobile)
       deps apps/mobile
-      (cd apps/mobile && pnpm run check && pnpm test --silent) ;;
+      (cd apps/mobile && pnpm run check && pnpm test --silent && ../../.github/scripts/check-fingerprint.sh) ;;
     web)
       deps apps/web
       (cd apps/web && pnpm run lint && pnpm test && node scripts/validate-messages.mjs \

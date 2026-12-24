@@ -21,6 +21,12 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
   return null;
 }
 
+export async function fetchRevenueCatOfferingByIdentifier(
+  _identifier: string,
+): Promise<RevenueCatOffering | null | undefined> {
+  return null;
+}
+
 export function subscribeToRevenueCatCustomerStateUpdates(
   _listener: RevenueCatCustomerStateUpdateListener,
 ) {
@@ -37,6 +43,7 @@ export async function trackRevenueCatPaywallImpression(
 export async function purchaseRevenueCatPackage(
   _packageIdentifier: string,
   _offeringIdentifier?: string | null,
+  _options?: { exactOffering?: boolean },
 ): Promise<RevenueCatActionResult> {
   return {
     customerState: null,

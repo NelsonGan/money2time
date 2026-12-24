@@ -1,5 +1,8 @@
 // Cloud Sync Worker. See README.md > Cloudflare > Cloud-sync Worker.
 //
+//   /mcp, /oauth/*, /.well-known/oauth-*  MCP and OAuth discovery (src/mcp)
+//   GET|PUT /upload/<secret>[/<file>|files]  receipt files for upload_receipts
+//   POST /v1/mcp               authorize, change access or disconnect a client
 //   /api/auth/*                 Better Auth (Apple, Google, email code; sending a code needs Turnstile)
 //   GET    /v1/account          who is signed in and whether the account is Pro
 //   POST   /v1/account/status {appUserId} → {isPro, limited} for this phone (Pro reaches 5 phones)
@@ -40,6 +43,11 @@
 // A daily cron clears expired sign-in codes, invite links and old rate-limit rows.
 
 import { isAppleRevocationConfigured, revokeAppleTokens, storeAppleRefreshToken } from './apple';
+import { activeSession } from './mcp/access';
+import { metadata, oauth } from './mcp/oauth';
+import { mcp } from './mcp/server';
+import { decide } from './mcp/reviews';
+import { sweepUploads, uploadRoute } from './mcp/uploads';
 import { getAuth } from './auth';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
@@ -100,6 +108,7 @@ export { SyncHub } from './live';
 export { AccountPro } from './accountProEntrypoint';
 
 const SEND_CODE_PATH = '/api/auth/email-otp/send-verification-otp';
+const PASSWORD_PATH = '/api/auth/sign-in/email';
 
 /**
  * The only Better Auth routes the app uses. Everything else Better Auth
@@ -111,6 +120,8 @@ const AUTH_ROUTES: Readonly<Record<string, 'GET' | 'POST'>> = {
   '/api/auth/sign-in/social': 'POST',
   [SEND_CODE_PATH]: 'POST',
   '/api/auth/sign-in/email-otp': 'POST',
+  // Directory reviewers' sample account only (authGate).
+  [PASSWORD_PATH]: 'POST',
   '/api/auth/sign-out': 'POST',
   '/api/auth/ok': 'GET',
 };
@@ -137,6 +148,45 @@ export default {
       // The invite host only opens invite links: sign-in and the API answer
       // on BETTER_AUTH_URL alone.
       if (isInviteOnlyHost(env, url) && !(join && request.method === 'GET')) {
+        return json({ error: 'not_found' }, 404);
+      }
+      if (url.host === hostOf(env.MCP_ORIGIN)) {
+        // Never expose the phone API or Better Auth on the MCP host.
+        if (url.origin !== env.MCP_ORIGIN) return json({ error: 'not_found' }, 404);
+        if (
+          request.method === 'GET' &&
+          url.pathname === '/.well-known/openai-apps-challenge' &&
+          env.OPENAI_APPS_CHALLENGE
+        ) {
+          // Exactly the token, as OpenAI's domain verification reads it.
+          return new Response(env.OPENAI_APPS_CHALLENGE, {
+            headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' },
+          });
+        }
+        if (request.method === 'GET' && url.pathname.startsWith('/.well-known/')) {
+          const info = metadata(env, url.pathname);
+          if (info) return info;
+        }
+        if (url.pathname.startsWith('/upload/')) return await uploadRoute(request, url, env);
+        if (url.pathname === '/mcp' || url.pathname.startsWith('/oauth/')) {
+          const origin = request.headers.get('origin');
+          if (
+            url.pathname === '/mcp' &&
+            origin &&
+            origin !== url.origin &&
+            origin !== 'https://claude.ai' &&
+            origin !== 'https://chatgpt.com'
+          )
+            return json({ error: 'forbidden' }, 403);
+          const key = 'mcp:' + (request.headers.get('cf-connecting-ip') ?? 'unknown');
+          if (env.MCP_LIMITER && !(await env.MCP_LIMITER.limit({ key })).success)
+            return json({ error: 'rate_limited' }, 429);
+          return url.pathname === '/mcp' ? await mcp(request, env) : await oauth(request, url, env);
+        }
+        // Everything else on this host is the website's (apps/web): the
+        // sign-in and approval page an authorization opens (/connect/<id>),
+        // the connected assistants (/), and that page's /api and files.
+        if (env.WEB) return await env.WEB.fetch(request);
         return json({ error: 'not_found' }, 404);
       }
       if (url.pathname.startsWith('/api/auth/')) {
@@ -182,10 +232,15 @@ export default {
         Date.now() - RATE_LIMIT_ROW_TTL_MS,
       ),
       expiredInvitesStatement(env),
+      ...['mcp_reviews', 'mcp_grants', 'mcp_clients'].map((table) =>
+        env.AUTH_DB.prepare('DELETE FROM ' + table + ' WHERE expires_at < ?').bind(Date.now()),
+      ),
       env.AUTH_DB.prepare('DELETE FROM album_push_events WHERE created_at < ?1').bind(
         Date.now() - CLAIM_TTL_MS,
       ),
     ]);
+    // Upload rows outlive their grant (ON DELETE SET NULL) until swept here.
+    await sweepUploads(env);
   },
 } satisfies ExportedHandler<Env>;
 
@@ -200,6 +255,12 @@ async function authGate(request: Request, url: URL, env: Env): Promise<Response 
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.AUTH_LIMITER && !(await env.AUTH_LIMITER.limit({ key: ip })).success) {
     return json({ error: 'rate_limited' }, 429);
+  }
+  if (url.pathname === PASSWORD_PATH) {
+    const body = await readJson<{ email: unknown }>(request.clone());
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const allowed = csv(env.REVIEW_ACCOUNTS).map((address) => address.toLowerCase());
+    return email && allowed.includes(email) ? null : json({ error: 'not_found' }, 404);
   }
   if (url.pathname !== SEND_CODE_PATH) return null;
   const body = await readJson<{ email: unknown; type: unknown }>(request.clone());
@@ -247,9 +308,22 @@ async function routeAuthenticated(
     const body = await readJson<{ appUserId: unknown; storePro: unknown }>(request);
     const appUserId = isValidAppUserId(body?.appUserId) ? body.appUserId : null;
     const storePro = typeof body?.storePro === 'boolean' ? body.storePro : undefined;
-    const auth = await authenticateBatch(request, env, ctx, (token) =>
-      checkInStatements(env, SESSION_USER_SUBQUERY, token, appUserId),
-    );
+    const auth = await authenticateBatch(request, env, ctx, (token) => {
+      const statements = checkInStatements(env, SESSION_USER_SUBQUERY, token, appUserId);
+      // Status carries an install id only after markLinked. A credentials
+      // request alone may be followed by Cancel. Independently check session
+      // validity in SQL because this runs in the session lookup batch.
+      if (appUserId)
+        statements.push(
+          env.AUTH_DB.prepare(
+            `INSERT OR IGNORE INTO sync_linked_phones(user_id, app_user_id, session_id)
+         SELECT p.user_id, p.app_user_id, s.id FROM session s
+         JOIN account_phones p ON p.user_id=s.userId
+         WHERE s.token=?1 AND p.app_user_id=?2 AND ${activeSession}`,
+          ).bind(token, appUserId),
+        );
+      return statements;
+    });
     if (!auth) return json({ error: 'unauthorized' }, 401);
     const pro = await checkInPhoneDetailed(env, auth.user.id, appUserId, {
       storePro,
@@ -283,9 +357,8 @@ async function routeAuthenticated(
       : undefined;
     const dbIndex = appUserId !== null ? 3 : 2;
     const preloadedDb = auth.extra
-      ? (((auth.extra[dbIndex]?.results as SyncDatabaseRow[] | undefined)?.[0] ?? null) as
-          | SyncDatabaseRow
-          | null)
+      ? (((auth.extra[dbIndex]?.results as SyncDatabaseRow[] | undefined)?.[0] ??
+          null) as SyncDatabaseRow | null)
       : undefined;
     const pro = await checkInPhoneDetailed(env, auth.user.id, appUserId, {
       storePro,
@@ -429,10 +502,8 @@ async function routeAuthenticated(
     ]);
     if (!auth) return json({ error: 'unauthorized' }, 401);
     const ledger = auth.extra
-      ? (parseAccessRow(
-          (auth.extra[0]?.results as AccessQueryRow[] | undefined)?.[0],
-          auth.user.id,
-        )?.ledger ?? null)
+      ? (parseAccessRow((auth.extra[0]?.results as AccessQueryRow[] | undefined)?.[0], auth.user.id)
+          ?.ledger ?? null)
       : await ledgerForMedia(env, ledgerMedia[1], auth.user.id);
     if (!ledger) return json({ error: 'not_found' }, 404);
     // A shared ledger's images: writing needs the ledger active (anyone in it Pro).
@@ -468,6 +539,11 @@ async function routeAuthenticated(
 async function route(request: Request, url: URL, env: Env, user: SessionUser): Promise<Response> {
   const { pathname } = url;
   const method = request.method;
+
+  if (pathname === '/v1/mcp' && method === 'POST') {
+    if (!request.headers.has('authorization')) return json({ error: 'unauthorized' }, 401);
+    return decide(env, user.id, request);
+  }
 
   if (pathname === '/v1/account/install' && method === 'DELETE') {
     // Signing out: this install no longer makes the account Pro, and its App

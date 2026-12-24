@@ -5,6 +5,7 @@ import {
   Linking,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -15,12 +16,14 @@ import { Button, FatButton, Text, ThemeModal } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
+import { useCloudSyncEnabled } from '~/features/cloudSync/CloudSyncContext';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
+import { requestOpenInvestments } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
@@ -33,6 +36,7 @@ import {
   announcementBadgeLabel,
   announcementCtaLabel,
   announcementPageBody,
+  announcementPagesForBuild,
   announcementPagesForPlatform,
   announcementPageTitle,
   type FeatureAnnouncement,
@@ -58,6 +62,13 @@ import {
   NotificationReviewShowcase,
   WebDashboardShowcase,
 } from './AppUpdatesShowcases';
+import {
+  BulkAlbumShowcase,
+  McpAssistantsShowcase,
+  MultiReceiptsShowcase,
+  NotificationTransfersShowcase,
+  ReceiptsExportShowcase,
+} from './AssistantsReceiptsAlbumsShowcases';
 import { AutoLogShowcase } from './AutoLogShowcase';
 import {
   AutoReviewShowcase,
@@ -87,7 +98,19 @@ import { ExcelExportShowcase } from './ExcelExportShowcase';
 import { FinancialMonthShowcase } from './FinancialMonthShowcase';
 import { GoalsShowcase } from './GoalsShowcase';
 import { GroupsTabShowcase } from './GroupsTabShowcase';
+import {
+  GroupsUpdateShowcase,
+  ReceiptZoomShowcase,
+  TransactionTimeShowcase,
+} from './GroupsTimesReceiptsShowcases';
 import { IconStyleShowcase } from './IconStyleShowcase';
+import {
+  BankDesignsShowcase,
+  BillRemindersShowcase,
+  InvestmentsShowcase,
+  LoansAheadShowcase,
+  TransactionTagsShowcase,
+} from './InvestmentsTagsCardsLoansShowcases';
 import { ItemsShowcase } from './ItemsShowcase';
 import { LiveEarningsShowcase } from './LiveEarningsShowcase';
 import { LoanAccountShowcase } from './LoanAccountShowcase';
@@ -170,7 +193,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenInstalments?: () => void;
   /** Open Who owes you (Settle Up). */
   onOpenSettleUp?: () => void;
-  /** Open Settings > Personalize, where Locations lives. */
+  /** Open Settings > Display, where Locations lives. */
   onOpenLocations?: () => void;
   /** Open Settings > Tax relief. */
   onOpenTaxRelief?: () => void;
@@ -178,6 +201,14 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenReimbursements?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
+  /** Open Settings > Display, where Show time lives. */
+  onOpenDisplaySettings?: () => void;
+  /** Open Settings > MCP, where an assistant is connected. */
+  onOpenMcp?: () => void;
+  /** Open the Receipts page, where Export lives. */
+  onOpenReceipts?: () => void;
+  /** Open Settings > Notifications, where card bill reminders are set. */
+  onOpenNotifications?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -258,10 +289,15 @@ export function FeatureAnnouncementModal({
   onOpenTaxRelief,
   onOpenReimbursements,
   onOpenFriendGroups,
+  onOpenDisplaySettings,
+  onOpenMcp,
+  onOpenReceipts,
+  onOpenNotifications,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
   const isPro = useIsPro();
+  const cloudSyncEnabled = useCloudSyncEnabled();
   const insets = useSafeAreaInsets();
   // A readable column on a wide screen (iPad, the open iPhone Duo).
   const sheetColumnStyle = useSheetColumnStyle();
@@ -276,9 +312,16 @@ export function FeatureAnnouncementModal({
 
   // A page for a feature this platform cannot have (a Live Activity off iOS)
   // is dropped, so the pager, the dots and Done all count the real pages.
+  // A Cloud Sync page (MCP) is dropped too in a build without Cloud Sync.
   const pages = useMemo(
-    () => (announcement ? announcementPagesForPlatform(announcement, Platform.OS) : []),
-    [announcement],
+    () =>
+      announcement
+        ? announcementPagesForBuild(
+            announcementPagesForPlatform(announcement, Platform.OS),
+            cloudSyncEnabled,
+          )
+        : [],
+    [announcement, cloudSyncEnabled],
   );
 
   const page = pages[pageIndex] ?? null;
@@ -295,7 +338,10 @@ export function FeatureAnnouncementModal({
 
   // Match the dev preview width so the calendar grid renders full (7 columns,
   // all rows, income + expense) instead of being squished.
-  const showcaseWidth = Math.min(338, windowWidth - MODAL_HORIZONTAL * 2 - PANEL_PADDING * 2);
+  const showcaseWidth = Math.min(
+    338,
+    windowWidth - insets.left - insets.right - MODAL_HORIZONTAL * 2 - PANEL_PADDING * 2,
+  );
 
   // A page CTA is only live when its handler is wired — otherwise the page
   // falls back to the normal Done/Next flow.
@@ -336,6 +382,13 @@ export function FeatureAnnouncementModal({
     openReimbursements: onOpenReimbursements,
     openAccountsTab: () => requestOpenTab('accounts'),
     openFriendGroups: onOpenFriendGroups,
+    openDisplaySettings: onOpenDisplaySettings,
+    // Its page only shows in a build with Cloud Sync (see the pages above).
+    openMcp: onOpenMcp,
+    openReceipts: onOpenReceipts,
+    openNotifications: onOpenNotifications,
+    // A tab inside the Accounts page, reached through its bridge.
+    openInvestments: requestOpenInvestments,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -453,211 +506,250 @@ export function FeatureAnnouncementModal({
       onRequestClose={handleDismissRequest}
     >
       <View
-        className="flex-1 justify-end bg-black/50 px-4"
-        style={{ paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }}
+        className="flex-1 justify-end bg-black/50"
+        // Clear of the iPhone Duo's side strip, which takes the taps under it.
+        style={{
+          paddingTop: insets.top + spacing.md,
+          paddingBottom: insets.bottom + spacing.md,
+          paddingLeft: insets.left + MODAL_HORIZONTAL,
+          paddingRight: insets.right + MODAL_HORIZONTAL,
+        }}
       >
         <View
           className="overflow-hidden rounded-[30px] border border-border/30 bg-background shadow-float"
-          style={sheetColumnStyle}
+          style={[sheetColumnStyle, styles.sheet]}
         >
-          {/* Hero panel — progress dots and the real widget preview sit on the
+          {/* A page taller than the screen (a long language on a small phone)
+              scrolls its preview and copy, and its buttons stay in view below.
+              Keyed by page, so Next or Back always opens a page at its top. */}
+          <ScrollView key={page.key} style={styles.scroll} bounces={false}>
+            {/* In the scroll, over the hero panel: it never covers the copy. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('common.close')}
+              onPress={handleDismissRequest}
+              hitSlop={8}
+              style={[
+                styles.closeBtn,
+                { backgroundColor: colors.card, borderColor: withColorAlpha(colors.text, 0.08) },
+              ]}
+            >
+              <X size={17} color={colors.textSoft} />
+            </Pressable>
+            {/* Hero panel — progress dots and the real widget preview sit on the
               tinted panel so there is no white bar at the top. */}
-          <View style={[styles.panel, { backgroundColor: withColorAlpha(accentColor, 0.1) }]}>
-            {pageCount > 1 ? (
-              <View style={styles.dotsRow}>
-                {pages.map((item, index) => (
-                  <View
-                    key={item.key}
-                    style={[
-                      styles.dot,
-                      {
-                        width: index === pageIndex ? 18 : 7,
-                        backgroundColor:
-                          index === pageIndex ? accentColor : withColorAlpha(colors.text, 0.16),
-                      },
-                    ]}
-                  />
-                ))}
-              </View>
-            ) : null}
-            <View style={styles.showcaseSlot}>
-              {page.visual === 'taxRelief' ? (
-                <TaxReliefShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'accountNotes' ? (
-                <AccountNotesShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'reimbursementExport' ? (
-                <ReimbursementExportShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'hideNetAssets' ? (
-                <HideNetAssetsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'groupsTab' ? (
-                <GroupsTabShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'locationTagging' ? (
-                <LocationTaggingShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'sharedAlbums' ? (
-                <SharedAlbumsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'splitFriendPaid' ? (
-                <SplitFriendPaidShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'splitMethods' ? (
-                <SplitMethodsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'albumIcons' ? (
-                <AlbumIconsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'periodBudgets' ? (
-                <PeriodBudgetsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'splitPartPayments' ? (
-                <SplitPartPaymentsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'batchScan' ? (
-                <BatchScanShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'archiveAccounts' ? (
-                <ArchiveAccountsShowcase width={Math.round(showcaseWidth * 0.86)} />
-              ) : page.visual === 'autoReview' ? (
-                <AutoReviewShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'insightsRedesign' ? (
-                <InsightsRedesignShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'instalmentPlans' ? (
-                <InstalmentPlanShowcase width={Math.round(showcaseWidth * 0.86)} />
-              ) : page.visual === 'cloudSync' ? (
-                <CloudSyncShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'ledgers' ? (
-                <LedgersShowcase width={Math.round(showcaseWidth * 0.86)} />
-              ) : page.visual === 'sharedLedgers' ? (
-                <SharedLedgersShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'webDashboard' ? (
-                <WebDashboardShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'notificationReview' ? (
-                <NotificationReviewShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'fasterScans' ? (
-                <FasterScansShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'cardDesigns' ? (
-                <CardDesignsShowcase width={Math.round(showcaseWidth * 0.8)} />
-              ) : page.visual === 'bottomBar' ? (
-                <BottomBarShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'androidScreenshot' ? (
-                <AndroidScreenshotShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'accountLabels' ? (
-                <TransactionAccountsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'amountSearch' ? (
-                <AmountSearchShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'monthCycle' ? (
-                <MonthCycleShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'transactionReorder' ? (
-                <TransactionReorderShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'homeCards' ? (
-                <HomeCardsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'itemIcons' ? (
-                <ItemIconsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'goalCovers' ? (
-                <GoalCoversShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'freeTrial' || page.visual === 'freeAccounts' ? (
-                <TrialAccountsShowcase
-                  kind={page.visual === 'freeTrial' ? 'trial' : 'accounts'}
-                  width={Math.round(showcaseWidth * 0.92)}
-                />
-              ) : page.visual === 'ricecal' ? (
-                <RiceCalShowcase width={Math.round(showcaseWidth * 0.96)} />
-              ) : page.visual === 'liveEarnings' ? (
-                <LiveEarningsShowcase width={Math.round(showcaseWidth * 0.96)} />
-              ) : page.visual === 'appIcon' ? (
-                <AppIconShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'loanInterest' ? (
-                <LoanInterestShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'subscriptionLogos' ? (
-                <SubscriptionLogoShowcase width={Math.round(showcaseWidth * 0.96)} />
-              ) : page.visual === 'recurringForecast' ? (
-                <RecurringForecastShowcase width={Math.round(showcaseWidth * 0.96)} />
-              ) : page.visual === 'tutorials' ? (
-                <TutorialsShowcase width={Math.round(showcaseWidth * 0.94)} />
-              ) : page.visual === 'loanInstalment' ? (
-                <LoanInstalmentShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'review' ? (
-                <ReviewShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'loanAccount' ? (
-                <LoanAccountShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'workingDays' ? (
-                <WorkingDaysShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'transactionFx' ? (
-                <TransactionFxShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'mascots' ? (
-                <MascotsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'iconStyle' ? (
-                <IconStyleShowcase width={Math.round(showcaseWidth * 0.96)} />
-              ) : page.visual === 'backup' ? (
-                <BackupShowcase width={Math.round(showcaseWidth * 0.8)} />
-              ) : page.visual === 'goals' ? (
-                <GoalsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'financialMonth' ? (
-                <FinancialMonthShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'excelExport' ? (
-                <ExcelExportShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'voice' ? (
-                <VoiceShowcase width={Math.round(showcaseWidth * 0.84)} />
-              ) : page.visual === 'shareEarn' ? (
-                <ShareEarnShowcase width={Math.round(showcaseWidth * 0.9)} />
-              ) : page.visual === 'albums' ? (
-                <AlbumShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'budget' ? (
-                <BudgetShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'items' ? (
-                <ItemsShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'receiptSplit' ? (
-                <ReceiptSplitShowcase width={Math.round(showcaseWidth * 0.88)} />
-              ) : page.visual === 'addSplitSelector' ? (
-                <AddSplitShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'autoLog' ? (
-                <AutoLogShowcase width={Math.round(showcaseWidth * 0.9)} />
-              ) : page.visual === 'accountLogos' ? (
-                <AccountLogoShowcase width={Math.round(showcaseWidth * 0.9)} />
-              ) : page.visual === 'multiCurrency' ? (
-                <MultiCurrencyShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'redesign' ? (
-                <RedesignShowcase width={Math.round(showcaseWidth * 0.92)} />
-              ) : page.visual === 'appLock' ? (
-                <AppLockShowcase width={Math.round(showcaseWidth * 0.72)} />
-              ) : (
-                <WidgetShowcase
-                  kind={visualToKind(page.visual)}
-                  width={showcaseWidth}
-                  hidePro={page.hidePro}
-                />
-              )}
-            </View>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('common.close')}
-            onPress={handleDismissRequest}
-            hitSlop={8}
-            style={[
-              styles.closeBtn,
-              { backgroundColor: colors.card, borderColor: withColorAlpha(colors.text, 0.08) },
-            ]}
-          >
-            <X size={17} color={colors.textSoft} />
-          </Pressable>
-
-          <View style={styles.body}>
-            <View style={styles.textArea}>
-              {page.badge ? (
-                <View
-                  className="mb-2 self-start rounded-full border px-2.5 py-1"
-                  style={{
-                    backgroundColor: withColorAlpha(accentColor, 0.12),
-                    borderColor: withColorAlpha(accentColor, 0.24),
-                  }}
-                >
-                  <Text variant="label" style={{ color: accentColor }}>
-                    {announcementBadgeLabel(page.badge)}
-                  </Text>
+            <View style={[styles.panel, { backgroundColor: withColorAlpha(accentColor, 0.1) }]}>
+              {pageCount > 1 ? (
+                <View style={styles.dotsRow}>
+                  {pages.map((item, index) => (
+                    <View
+                      key={item.key}
+                      style={[
+                        styles.dot,
+                        {
+                          width: index === pageIndex ? 18 : 7,
+                          backgroundColor:
+                            index === pageIndex ? accentColor : withColorAlpha(colors.text, 0.16),
+                        },
+                      ]}
+                    />
+                  ))}
                 </View>
               ) : null}
-              <Text variant="heading" style={{ color: colors.text }}>
-                {announcementPageTitle(announcement, page)}
-              </Text>
-              <Text variant="friendly" tone="muted" className="mt-2">
-                {announcementPageBody(announcement, page)}
-              </Text>
+              <View style={styles.showcaseSlot}>
+                {page.visual === 'investments' ? (
+                  <InvestmentsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'transactionTags' ? (
+                  <TransactionTagsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'bankDesigns' ? (
+                  <BankDesignsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'billReminders' ? (
+                  <BillRemindersShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'loansAhead' ? (
+                  <LoansAheadShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'mcpAssistants' ? (
+                  <McpAssistantsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'notificationTransfers' ? (
+                  <NotificationTransfersShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'receiptsExport' ? (
+                  <ReceiptsExportShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'bulkAlbum' ? (
+                  <BulkAlbumShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'multiReceipts' ? (
+                  <MultiReceiptsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'groupsUpdate' ? (
+                  <GroupsUpdateShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'transactionTime' ? (
+                  <TransactionTimeShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'receiptZoom' ? (
+                  <ReceiptZoomShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'taxRelief' ? (
+                  <TaxReliefShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'accountNotes' ? (
+                  <AccountNotesShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'reimbursementExport' ? (
+                  <ReimbursementExportShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'hideNetAssets' ? (
+                  <HideNetAssetsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'groupsTab' ? (
+                  <GroupsTabShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'locationTagging' ? (
+                  <LocationTaggingShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'sharedAlbums' ? (
+                  <SharedAlbumsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'splitFriendPaid' ? (
+                  <SplitFriendPaidShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'splitMethods' ? (
+                  <SplitMethodsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'albumIcons' ? (
+                  <AlbumIconsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'periodBudgets' ? (
+                  <PeriodBudgetsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'splitPartPayments' ? (
+                  <SplitPartPaymentsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'batchScan' ? (
+                  <BatchScanShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'archiveAccounts' ? (
+                  <ArchiveAccountsShowcase width={Math.round(showcaseWidth * 0.86)} />
+                ) : page.visual === 'autoReview' ? (
+                  <AutoReviewShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'insightsRedesign' ? (
+                  <InsightsRedesignShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'instalmentPlans' ? (
+                  <InstalmentPlanShowcase width={Math.round(showcaseWidth * 0.86)} />
+                ) : page.visual === 'cloudSync' ? (
+                  <CloudSyncShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'ledgers' ? (
+                  <LedgersShowcase width={Math.round(showcaseWidth * 0.86)} />
+                ) : page.visual === 'sharedLedgers' ? (
+                  <SharedLedgersShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'webDashboard' ? (
+                  <WebDashboardShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'notificationReview' ? (
+                  <NotificationReviewShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'fasterScans' ? (
+                  <FasterScansShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'cardDesigns' ? (
+                  <CardDesignsShowcase width={Math.round(showcaseWidth * 0.8)} />
+                ) : page.visual === 'bottomBar' ? (
+                  <BottomBarShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'androidScreenshot' ? (
+                  <AndroidScreenshotShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'accountLabels' ? (
+                  <TransactionAccountsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'amountSearch' ? (
+                  <AmountSearchShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'monthCycle' ? (
+                  <MonthCycleShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'transactionReorder' ? (
+                  <TransactionReorderShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'homeCards' ? (
+                  <HomeCardsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'itemIcons' ? (
+                  <ItemIconsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'goalCovers' ? (
+                  <GoalCoversShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'freeTrial' || page.visual === 'freeAccounts' ? (
+                  <TrialAccountsShowcase
+                    kind={page.visual === 'freeTrial' ? 'trial' : 'accounts'}
+                    width={Math.round(showcaseWidth * 0.92)}
+                  />
+                ) : page.visual === 'ricecal' ? (
+                  <RiceCalShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'liveEarnings' ? (
+                  <LiveEarningsShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'appIcon' ? (
+                  <AppIconShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'loanInterest' ? (
+                  <LoanInterestShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'subscriptionLogos' ? (
+                  <SubscriptionLogoShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'recurringForecast' ? (
+                  <RecurringForecastShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'tutorials' ? (
+                  <TutorialsShowcase width={Math.round(showcaseWidth * 0.94)} />
+                ) : page.visual === 'loanInstalment' ? (
+                  <LoanInstalmentShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'review' ? (
+                  <ReviewShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'loanAccount' ? (
+                  <LoanAccountShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'workingDays' ? (
+                  <WorkingDaysShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'transactionFx' ? (
+                  <TransactionFxShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'mascots' ? (
+                  <MascotsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'iconStyle' ? (
+                  <IconStyleShowcase width={Math.round(showcaseWidth * 0.96)} />
+                ) : page.visual === 'backup' ? (
+                  <BackupShowcase width={Math.round(showcaseWidth * 0.8)} />
+                ) : page.visual === 'goals' ? (
+                  <GoalsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'financialMonth' ? (
+                  <FinancialMonthShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'excelExport' ? (
+                  <ExcelExportShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'voice' ? (
+                  <VoiceShowcase width={Math.round(showcaseWidth * 0.84)} />
+                ) : page.visual === 'shareEarn' ? (
+                  <ShareEarnShowcase width={Math.round(showcaseWidth * 0.9)} />
+                ) : page.visual === 'albums' ? (
+                  <AlbumShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'budget' ? (
+                  <BudgetShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'items' ? (
+                  <ItemsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'receiptSplit' ? (
+                  <ReceiptSplitShowcase width={Math.round(showcaseWidth * 0.88)} />
+                ) : page.visual === 'addSplitSelector' ? (
+                  <AddSplitShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'autoLog' ? (
+                  <AutoLogShowcase width={Math.round(showcaseWidth * 0.9)} />
+                ) : page.visual === 'accountLogos' ? (
+                  <AccountLogoShowcase width={Math.round(showcaseWidth * 0.9)} />
+                ) : page.visual === 'multiCurrency' ? (
+                  <MultiCurrencyShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'redesign' ? (
+                  <RedesignShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'appLock' ? (
+                  <AppLockShowcase width={Math.round(showcaseWidth * 0.72)} />
+                ) : (
+                  <WidgetShowcase
+                    kind={visualToKind(page.visual)}
+                    width={showcaseWidth}
+                    hidePro={page.hidePro}
+                  />
+                )}
+              </View>
             </View>
 
+            <View style={styles.bodyCopy}>
+              <View style={styles.textArea}>
+                {page.badge ? (
+                  <View
+                    className="mb-2 self-start rounded-full border px-2.5 py-1"
+                    style={{
+                      backgroundColor: withColorAlpha(accentColor, 0.12),
+                      borderColor: withColorAlpha(accentColor, 0.24),
+                    }}
+                  >
+                    <Text variant="label" style={{ color: accentColor }}>
+                      {announcementBadgeLabel(page.badge)}
+                    </Text>
+                  </View>
+                ) : null}
+                <Text variant="heading" style={{ color: colors.text }}>
+                  {announcementPageTitle(announcement, page)}
+                </Text>
+                <Text variant="friendly" tone="muted" className="mt-2">
+                  {announcementPageBody(announcement, page)}
+                </Text>
+              </View>
+            </View>
+          </ScrollView>
+
+          <View style={styles.bodyFooter}>
             {secondaryCta ? (
               <Pressable
                 accessibilityRole="button"
@@ -681,7 +773,6 @@ export function FeatureAnnouncementModal({
                 )}
               </Pressable>
             ) : null}
-
             <View style={[styles.footer, secondaryCta ? styles.footerWithCta : null]}>
               {pageIndex > 0 ? (
                 <Button variant="ghost" size="sm" className="flex-1" onPress={handlePrevious}>
@@ -743,9 +834,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 14,
   },
-  body: {
+  // Never taller than the space above the home indicator; the scroll gives.
+  sheet: {
+    maxHeight: '100%',
+  },
+  scroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  bodyCopy: {
     paddingHorizontal: 22,
     paddingTop: 18,
+  },
+  bodyFooter: {
+    paddingHorizontal: 22,
     paddingBottom: 22,
   },
   textArea: {

@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privacybeleid",
-    "lastUpdated": "Laatst bijgewerkt: 7 december 2026",
+    "lastUpdated": "Laatst bijgewerkt: 16 december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Wijzigingen in dit beleid",
+        "title": "13. AI-assistenten (MCP-connector)",
+        "paragraphs": [
+          "De MCP-connector is optioneel. Hiermee kan een AI-assistent die je kiest, zoals Claude, ChatGPT of Gemini, je Money2Time-gegevens lezen en, als je dat toestaat, wijzigen. Hij werkt alleen als Cloud Sync is ingeschakeld en je een actief Pro-abonnement hebt, en pas nadat je bent ingelogd op mcp.money2time.com en die assistent hebt goedgekeurd.",
+          "Bij het koppelen kies je de toegang van de assistent: Alleen lezen (Read only); Bevestigen in agent (Confirm in agent), waarbij elke wijziging in de assistent aan je wordt getoond voordat die wordt opgeslagen; of Volledig toestaan (Full allow), waarbij wijzigingen direct worden opgeslagen. De assistent kan dan je Cloud Sync-gegevens lezen, zoals transacties, rekeningen, categorieën, budgetten, terugkerende regels, gedeelde rekeningen en looninstellingen, en de totalen die onze server daaruit berekent, zoals saldi, uitgavenoverzichten en budgetvoortgang. Hij ontvangt nooit je inloggegevens, apparaatvoorkeuren, afbeeldingen of de gedeelde boeken en albums van anderen.",
+          "Wat de assistent leest, wordt verzonden naar het bedrijf dat hem beheert en wordt verwerkt volgens de eigen voorwaarden en het eigen privacybeleid van dat bedrijf, niet de onze. Koppel alleen assistenten die je vertrouwt, en controleer of je assistent wijzigingen automatisch goedkeurt.",
+          "Voor elke gekoppelde assistent bewaren we de registratie en het callback-adres ervan, de toegang die je hebt gekozen en de toegangs- en vernieuwingstokens ervan, die alleen als hashes worden bewaard. Toegangstokens zijn één uur geldig, en een koppeling is 30 dagen geldig en wordt verlengd zolang de assistent hem gebruikt. Een wijziging die op je bevestiging wacht, wordt maximaal tien minuten versleuteld bewaard. Om bedragen in andere valuta op te tellen, kan onze server Frankfurter om de wisselkoersen van die dag vragen en stuurt daarbij alleen valutacodes. De koppelingspagina's gebruiken geen analysetools.",
+          "Je kunt je assistenten op elk moment bekijken en ontkoppelen op mcp.money2time.com, en als je de toegang van een assistent wijzigt, worden de openstaande wijzigingen ervan geannuleerd. Als je Cloud Sync uitschakelt, Pro verliest of uitlogt op je laatste telefoon, stopt alle toegang, en als je je account verwijdert, worden alle koppelingen verwijderd."
+        ]
+      },
+      {
+        "title": "14. Wijzigingen in dit beleid",
         "paragraphs": [
           "We kunnen dit privacybeleid van tijd tot tijd bijwerken. Wijzigingen worden op deze pagina weergegeven met een bijgewerkte datum bij Laatst bijgewerkt. Voortgezet gebruik van de App na wijzigingen geldt als acceptatie van het bijgewerkte beleid."
         ]
       }
     ],
     "contact": {
-      "title": "14. Contact opnemen",
+      "title": "15. Contact opnemen",
       "body": "Als je vragen hebt over dit privacybeleid, support nodig hebt of verwijdering van je gegevens wilt aanvragen, neem dan contact met ons op via:",
       "formPrefix": "Je kunt ook het",
       "formLink": "contactformulier",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Gebruiksvoorwaarden",
-    "lastUpdated": "Laatst bijgewerkt: 15 november 2026",
+    "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
     "privacyPolicyLabel": "Privacybeleid",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Gratis abonnement",
             "lists": [
               [
-                "Maximaal 5 rekeningen",
+                "Maximaal 6 rekeningen",
+                "Maximaal 3 beleggingsrekeningen",
                 "Maximaal 9 uitgaven-/inkomstencategorieën",
                 "Maximaal 5 regels voor terugkerende transacties",
                 "Maximaal 5 uurtariefvermeldingen",
@@ -1304,6 +1315,7 @@
       "account": "Rekening",
       "allAccounts": "Alle rekeningen",
       "feeling": "Gevoel",
+      "allTags": "Alle tags",
       "allFeelings": "Elk gevoel",
       "feelings": {
         "happy": "Voelde goed",
@@ -1355,7 +1367,30 @@
       "statementDays": "Afschrift op dag {statement}, betaling op dag {due}",
       "statementDaysAfter": "Afschrift op dag {statement}, te betalen {days} dagen later",
       "activity": "Activiteit",
-      "empty": "Nog geen rekeningen"
+      "empty": "Nog geen rekeningen",
+      "investment": {
+        "holdings": "Posities",
+        "invested": "Geïnvesteerd",
+        "gain": "Winst",
+        "heatmap": "Heatmap",
+        "cash": "Contant",
+        "nextContribution": "Volgende inleg: {amount}, {date}",
+        "interestRate": "{rate} per jaar",
+        "matures": "Loopt af op {date}",
+        "matured": "Afgelopen op {date}",
+        "kinds": {
+          "stock": "Aandelen",
+          "etf": "ETF's",
+          "crypto": "Crypto",
+          "metal": "Edelmetalen",
+          "savings": "Sparen & deposito's",
+          "fund": "Fondsen",
+          "retirement": "Pensioen",
+          "bond": "Obligaties",
+          "property": "Vastgoed",
+          "other": "Overig"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettovermogen",
@@ -1603,7 +1638,8 @@
       "receipt": "Bon",
       "noReceipt": "Geen bon",
       "typedIn": "Ingetypt bedrag",
-      "partClaimed": "Deels geclaimd",
+      "linked": "Gekoppelde transactie",
+      "receipts": "{count, plural, one {# bon} other {# bonnen}}",
       "notConverted": "Niet in {currency}",
       "filing": "Aangifte",
       "formDue": "Formulier {form} · uiterlijk {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Vergoeding in afwachting",
       "reimbursed": "Al terugbetaald",
       "reimbursableHint": "Een uitgave die iemand terugbetaalt. Vorder hem op de pagina Vergoedingen.",
-      "countAsExpense": "Tellen als uitgave",
-      "countAsExpenseHint": "Telt deze overboeking als uitgave in je totalen, budgetten en grafieken, onder de gekozen categorie. Het geld gaat nog steeds gewoon van de ene rekening naar de andere.",
+      "transferCountAs": "Meetellen als",
       "feeling": "Hoe voel je je?",
       "nudgeSmall": "Dat is ongeveer {hours} van je tijd",
       "nudgePause": "Even nadenken: ~{hours} werktijd",
@@ -1815,6 +1850,8 @@
         "loanDue": "Te betalen bedrag",
         "paidNote": "Betaald: {name}",
         "paymentNotePlaceholder": "Betalingsnotitie",
+        "cardDesignSuggested": "Voor {name}",
+        "genre_issuer": "Banken en wallets",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimalistisch",
         "genre_gradient": "Kleurverloop",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Abstracte kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Schattig"
+        "genre_cute": "Schattig",
+        "investmentNote": "Contant geld, posities en prijzen beheer je in de app. De rest kun je hier wijzigen."
       },
       "album": {
         "createTitle": "Nieuw album",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "De rente verandert van {from}% naar {to}%. Pas hem toe vanaf vandaag om de al berekende rente te behouden, of vanaf het begin als je een fout corrigeert.",
         "rateChangeFromStart": "Vanaf het begin",
         "rateChangeFromToday": "Vanaf vandaag",
+        "rateChangeInstalment": "Vanaf vandaag wordt je termijnbedrag {amount}: wat je nu schuldig bent, terugbetaald over de {months} resterende maanden, zoals je bank het berekent.",
         "currencyChangeTitle": "Rekeningvaluta wijzigen?",
         "currencyChangeMessage": "Het saldo wordt tegen de nieuwste koers omgerekend van {from} naar {to}. Bestaande boekingen behouden hun oorspronkelijke valuta.",
         "currencyChangeAction": "Omrekenen en wijzigen",
@@ -2472,7 +2511,7 @@
     "signOut": "Afmelden",
     "tabs": {
       "transactions": "Transacties",
-      "breakdown": "Verdeling",
+      "insights": "Inzichten",
       "balances": "Saldo's"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Iemand anders wijzigt deze groep. Probeer het zo opnieuw.",
       "stale": "Iemand heeft deze groep intussen gewijzigd. Bekijk hem nu en probeer het opnieuw.",
       "saveFailed": "De wijziging in deze groep kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "insights": {
+      "byMember": "Dagelijkse uitgaven per lid",
+      "paidVsShare": "Betaald vs. aandeel",
+      "paidAmount": "Betaald {value}",
+      "shareAmount": "Aandeel {value}",
+      "paidMore": "meer betaald",
+      "paidLess": "minder betaald",
+      "even": "gelijk",
+      "perDayTitle": "Uitgaven per dag",
+      "average": "Daggemiddelde {value}",
+      "biggest": "Grootste uitgaven",
+      "paidBy": "Betaald door {name}",
+      "paidByYou": "Betaald door jou",
+      "noneForPerson": "Nog niets voor deze persoon"
     }
   }
 }

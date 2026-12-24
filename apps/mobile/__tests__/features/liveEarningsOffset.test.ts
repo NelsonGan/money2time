@@ -19,10 +19,11 @@ describe('maxStartedMinutesAgo', () => {
   it('stops one minute short of the whole session, which would already be over', () => {
     expect(maxStartedMinutesAgo(1)).toBe(59);
     expect(maxStartedMinutesAgo(8)).toBe(479);
+    expect(maxStartedMinutesAgo(24)).toBe(1439);
   });
 
   it('clamps the duration first, so a nonsense session still gives a sane bound', () => {
-    expect(maxStartedMinutesAgo(99)).toBe(maxStartedMinutesAgo(8));
+    expect(maxStartedMinutesAgo(99)).toBe(maxStartedMinutesAgo(24));
     expect(maxStartedMinutesAgo(0)).toBe(maxStartedMinutesAgo(LIVE_EARNINGS_MIN_HOURS));
   });
 });
@@ -68,7 +69,7 @@ describe('the start-time wheels', () => {
   });
 
   it('always end on the hour the user is in', () => {
-    for (const hours of [1, 2, 4, 8]) {
+    for (const hours of [1, 2, 4, 8, 12, 24]) {
       const buckets = startHourBucketsFor(NOW, hours);
       expect(new Date(buckets[buckets.length - 1]).getHours()).toBe(13);
     }
@@ -91,7 +92,7 @@ describe('the start-time wheels', () => {
   });
 
   it('never offer a combination the clamp would move', () => {
-    for (const hours of [1, 2, 4, 8]) {
+    for (const hours of [1, 2, 4, 8, 12, 24]) {
       for (const bucket of startHourBucketsFor(NOW, hours)) {
         for (const minute of startMinuteOptionsFor(NOW, hours, bucket)) {
           const at = bucket + minute * MS_PER_MINUTE;
@@ -144,12 +145,13 @@ describe('a backdated session', () => {
     expect(earnedByNow(backdated(0, 8, NOW), NOW)).toBe(0);
   });
 
-  it('ends earlier in wall-clock time, so the iOS ceiling is never at risk', () => {
+  it('ends earlier in wall-clock time when backdated', () => {
     expect(backdated(120, 8, NOW).endsAt - NOW).toBeLessThan(8 * 60 * 60 * 1000);
+    expect(backdated(240, 12, NOW).endsAt - NOW).toBe(8 * 60 * 60 * 1000);
   });
 
   it('is never already finished at the earliest time the wheels reach', () => {
-    for (const hours of [1, 2, 4, 8]) {
+    for (const hours of [1, 2, 4, 8, 12, 24]) {
       const session = backdated(maxStartedMinutesAgo(hours), hours, NOW);
       expect(session.endsAt).toBeGreaterThan(NOW);
     }

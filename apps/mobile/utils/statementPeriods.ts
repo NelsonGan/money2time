@@ -1,14 +1,19 @@
-import type { Account, MonthCycleInput, TransactionType, TransactionWithRelations } from '~/types';
-import { financialMonthKeyForIso } from '~/utils/financialMonth';
+import type {
+  Account,
+  MonthCycleInput,
+  TransactionSplit,
+  TransactionType,
+  TransactionWithRelations,
+} from '~/types';
+import { financialMonthKeyForIso, financialMonthRange } from '~/utils/financialMonth';
 import {
   dayKeyFromDateLocal,
   monthKeyFromDateLocal,
   monthKeyFromIsoLocal,
 } from '~/utils/formatters';
-import { dateOfStoredDate } from '~/utils/transactionDate';
+import { dateOfStoredDate, toStoredDate } from '~/utils/transactionDate';
 
-export const DAY_IN_MS = 24 * 60 * 60 * 1000;
-
+/** The days one statement bills, both ends included: it closes on its own date (`end`). */
 export interface StatementPeriod {
   start: Date;
   end: Date;
@@ -33,6 +38,24 @@ export function formatStatementRangeSublabel(
   return `${formatter.format(start)} – ${formatter.format(endInclusive)}`;
 }
 
+/**
+ * The days a financial month covers ("Nov 25 – Dec 24"), shown under its name:
+ * a month is named after the one it starts in, so on a payday cycle most of
+ * "November" falls in December. Null when it is just the calendar month.
+ */
+export function monthCycleRangeLabel(
+  monthKey: string,
+  cycle: MonthCycleInput,
+  locale: string,
+): string | null {
+  const { start, endInclusive } = financialMonthRange(monthKey, cycle);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(endInclusive.getTime())) return null;
+  const isCalendarMonth =
+    start.getDate() === 1 &&
+    endInclusive.getTime() === new Date(start.getFullYear(), start.getMonth() + 1, 0).getTime();
+  return isCalendarMonth ? null : formatStatementRangeSublabel(start, endInclusive, locale);
+}
+
 export function formatStatementDateLabel(date: Date, locale: string): string {
   return getRangeFormatter(locale).format(date);
 }
@@ -42,28 +65,59 @@ export function clampStatementDate(year: number, month: number, day: number): Da
   return new Date(year, month, Math.min(Math.max(day, 1), lastDay));
 }
 
-export function getCurrentStatementCycleStart(statementDay: number, now: Date): Date {
+/**
+ * The latest statement date on or before `now`. A statement has the entries of
+ * its own date on it, as a bank's does, so what comes after starts the day after.
+ */
+export function latestStatementDate(statementDay: number, now: Date): Date {
   const thisMonth = clampStatementDate(now.getFullYear(), now.getMonth(), statementDay);
   if (thisMonth.getTime() <= now.getTime()) return thisMonth;
   return clampStatementDate(now.getFullYear(), now.getMonth() - 1, statementDay);
 }
 
+/** The statement date `offset` statements after `statementDate`. */
+function shiftStatementDate(statementDate: Date, statementDay: number, offset: number): Date {
+  return clampStatementDate(
+    statementDate.getFullYear(),
+    statementDate.getMonth() + offset,
+    statementDay,
+  );
+}
+
+/**
+ * The statement date the period `now` is in counts from: the last one before
+ * today, since a statement day is still the last day of its own period.
+ */
+export function statementPeriodAnchor(statementDay: number, now: Date): Date {
+  return latestStatementDate(statementDay, addCalendarDays(now, -1));
+}
+
+/**
+ * The month a period is picked by: the one it starts in. From day 28 on, a
+ * period starts at the very end of a month or, after a short one, on the 1st
+ * of the next, so it goes by the month it closes in, which most of it is in.
+ * Every period has a month of its own either way.
+ */
+export function statementPeriodMonth(
+  anchor: Date,
+  statementDay: number,
+): { year: number; monthIndex: number } {
+  const month = statementDay >= 28 ? shiftStatementDate(anchor, statementDay, 1) : anchor;
+  return { year: month.getFullYear(), monthIndex: month.getMonth() };
+}
+
+/** The period after the statement of `anchor`, or `offset` periods from it. */
 export function statementPeriodFromAnchor(
-  anchorCycleStart: Date,
+  anchor: Date,
   statementDay: number,
   offset: number,
 ): StatementPeriod {
-  const start = clampStatementDate(
-    anchorCycleStart.getFullYear(),
-    anchorCycleStart.getMonth() + offset,
-    statementDay,
-  );
-  const end = clampStatementDate(
-    anchorCycleStart.getFullYear(),
-    anchorCycleStart.getMonth() + offset + 1,
-    statementDay,
-  );
-  return { start, end, key: monthKeyFromDateLocal(end) };
+  const end = shiftStatementDate(anchor, statementDay, offset + 1);
+  return {
+    start: addCalendarDays(shiftStatementDate(anchor, statementDay, offset), 1),
+    end,
+    key: monthKeyFromDateLocal(end),
+  };
 }
 
 /** Next occurrence of a day-of-month strictly after `after` (clamped to month length). */
@@ -124,7 +178,7 @@ export function getCreditCycleDates(
       dueDate: dueDay == null ? null : nextOccurrenceOfMonthDay(dueDay, now),
     };
   }
-  const lastStatement = getCurrentStatementCycleStart(statementDay, now);
+  const lastStatement = latestStatementDate(statementDay, now);
   if (hasUnpaidEarlierStatement && dueDaysAfterStatement != null) {
     // Shown even once its date has passed: it is the bill that is late.
     const earlier = earlierStatement(statementDay, dueDaysAfterStatement, now);
@@ -132,7 +186,7 @@ export function getCreditCycleDates(
   }
   const statementDate = hasUnpaidStatement
     ? lastStatement
-    : statementPeriodFromAnchor(lastStatement, statementDay, 0).end;
+    : shiftStatementDate(lastStatement, statementDay, 1);
   let dueDate: Date | null = null;
   if (dueDaysAfterStatement != null)
     dueDate = addCalendarDays(statementDate, dueDaysAfterStatement);
@@ -153,8 +207,8 @@ export function earlierStatement(
   dueDaysAfterStatement: number,
   now: Date,
 ): { statementDate: Date; dueDate: Date } | null {
-  const lastStatement = getCurrentStatementCycleStart(statementDay, now);
-  const statementDate = statementPeriodFromAnchor(lastStatement, statementDay, -1).start;
+  const lastStatement = latestStatementDate(statementDay, now);
+  const statementDate = shiftStatementDate(lastStatement, statementDay, -1);
   const dueDate = addCalendarDays(statementDate, dueDaysAfterStatement);
   return dueDate.getTime() > lastStatement.getTime() ? { statementDate, dueDate } : null;
 }
@@ -177,10 +231,10 @@ export function nextDueDateAfterStatement(
     const earlier = earlierStatement(statementDay, dueDaysAfterStatement, now);
     if (earlier && earlier.dueDate.getTime() >= today) return earlier.dueDate;
   }
-  const lastStatement = getCurrentStatementCycleStart(statementDay, now);
+  const lastStatement = latestStatementDate(statementDay, now);
   const lastDue = addCalendarDays(lastStatement, dueDaysAfterStatement);
   if (lastDue.getTime() >= today) return lastDue;
-  const nextStatement = statementPeriodFromAnchor(lastStatement, statementDay, 0).end;
+  const nextStatement = shiftStatementDate(lastStatement, statementDay, 1);
   return addCalendarDays(nextStatement, dueDaysAfterStatement);
 }
 
@@ -211,13 +265,13 @@ export function creditDueColumns(
   if (dueDaysAfterStatement == null || statementDay == null) {
     return { creditDueDay: dueDay, creditDueDaysAfterStatement: null };
   }
-  const latest = getCurrentStatementCycleStart(statementDay, now);
+  const latest = latestStatementDate(statementDay, now);
   const due = addCalendarDays(latest, dueDaysAfterStatement);
   // Older readers put the due day on its first date after the statement, so
   // they can show nothing later than the next statement date. A grace period
   // that reaches past it saves that day: the closest they can show, early
   // rather than a month early.
-  const nextStatement = statementPeriodFromAnchor(latest, statementDay, 0).end;
+  const nextStatement = shiftStatementDate(latest, statementDay, 1);
   const creditDueDay = (due.getTime() > nextStatement.getTime() ? nextStatement : due).getDate();
   return { creditDueDay, creditDueDaysAfterStatement: dueDaysAfterStatement };
 }
@@ -228,18 +282,45 @@ export function statementPeriodKeyForTransactionDate(
 ): string {
   const date = dateOfStoredDate(transactionIsoDate);
   if (Number.isNaN(date.getTime())) return monthKeyFromIsoLocal(transactionIsoDate);
-  const cycleStart = clampStatementDate(date.getFullYear(), date.getMonth(), statementDay);
-  // Cycle is [cycleStart, nextCycleStart). If date < cycleStart, it's in the previous cycle.
-  const actualCycleStart =
-    date.getTime() >= cycleStart.getTime()
-      ? cycleStart
-      : clampStatementDate(date.getFullYear(), date.getMonth() - 1, statementDay);
-  const cycleEnd = clampStatementDate(
-    actualCycleStart.getFullYear(),
-    actualCycleStart.getMonth() + 1,
-    statementDay,
-  );
-  return monthKeyFromDateLocal(cycleEnd);
+  // The statement that bills it: this month's up to its own date, else the next.
+  const thisMonth = clampStatementDate(date.getFullYear(), date.getMonth(), statementDay);
+  const statementDate =
+    startOfDay(date).getTime() <= thisMonth.getTime()
+      ? thisMonth
+      : shiftStatementDate(thisMonth, statementDay, 1);
+  return monthKeyFromDateLocal(statementDate);
+}
+
+type BilledTransaction = Pick<TransactionWithRelations, 'type' | 'date'> & {
+  id?: string;
+  accountId?: string | null;
+  fromAccountId?: string | null;
+  splits?: readonly Pick<TransactionSplit, 'paidAt' | 'paidTransactionId'>[] | null;
+};
+
+/**
+ * The day the bank charged each entry of a card. That is its own date, except
+ * for a friend's payback into another account: it takes their share off the
+ * bill and adds a transfer out of the card on the day they paid, though the
+ * bank charged the whole bill on the bill's own day. `transactions` are the
+ * card's, the bills among them.
+ */
+function billedDates(
+  transactions: readonly BilledTransaction[],
+): (transaction: BilledTransaction) => string {
+  const bills = new Map<string, BilledTransaction>();
+  for (const bill of transactions) {
+    for (const { paidAt, paidTransactionId } of bill.splits ?? []) {
+      if (paidAt && paidTransactionId) bills.set(paidTransactionId, bill);
+    }
+  }
+  return (transaction) => {
+    const bill =
+      transaction.type === 'transfer' && transaction.id ? bills.get(transaction.id) : undefined;
+    return bill?.accountId && bill.accountId === transaction.fromAccountId
+      ? bill.date
+      : transaction.date;
+  };
 }
 
 export function bucketTransactionsByAccountPeriod(
@@ -248,10 +329,11 @@ export function bucketTransactionsByAccountPeriod(
   monthCycle: MonthCycleInput = 1,
 ): Map<string, TransactionWithRelations[]> {
   const map = new Map<string, TransactionWithRelations[]>();
+  const billedOn = statementDay != null ? billedDates(transactions) : null;
   transactions.forEach((transaction) => {
     const key =
-      statementDay != null
-        ? statementPeriodKeyForTransactionDate(transaction.date, statementDay)
+      statementDay != null && billedOn
+        ? statementPeriodKeyForTransactionDate(billedOn(transaction), statementDay)
         : financialMonthKeyForIso(transaction.date, monthCycle);
     const list = map.get(key);
     if (list) list.push(transaction);
@@ -264,7 +346,11 @@ export function bucketTransactionsByAccountPeriod(
 export interface CreditSummary {
   /** Billed on an issued statement and not yet paid. */
   payable: number;
-  /** Spent since the last statement, not billed yet. */
+  /**
+   * Spent since the last statement, not billed yet. Negative when more has
+   * been paid into the card than it owes: that credit is the card's whole
+   * balance, so `payable + outstanding` always equals the balance.
+   */
   outstanding: number;
   /**
    * The part of `payable` billed before the latest statement: what is still
@@ -313,48 +399,63 @@ export function creditDeltaForAccountTransaction(
   return 0;
 }
 
+/**
+ * Money paid into a card: a transfer to it, or a refund or cashback logged on
+ * it as income. Either settles the billed statement before newer spending.
+ */
 export function isCreditPaymentTransaction(
-  tx: { type: TransactionType; toAccountId?: string | null },
+  tx: { type: TransactionType; accountId?: string | null; toAccountId?: string | null },
   creditAccountId: string,
 ) {
-  return tx.type === 'transfer' && tx.toAccountId === creditAccountId;
+  return (
+    (tx.type === 'transfer' && tx.toAccountId === creditAccountId) ||
+    (tx.type === 'income' && tx.accountId === creditAccountId)
+  );
 }
 
 /**
  * Splits a credit card's balance into what an issued statement still bills
  * (payable) and what has been spent since (outstanding). Both come out in the
  * card's own currency, since `balance` and the per-transaction deltas are.
+ *
+ * An overpaid card (a negative balance) bills nothing: its credit is carried
+ * as a negative `outstanding`, so the card shows what it really holds rather
+ * than 0. A friend's payback counts from the day of its bill (`billedDates`).
  */
 export function computeCreditCycleSummary(
   account: Pick<Account, 'id' | 'creditStatementDay'>,
-  txns: (CreditDeltaTransaction & { date: string })[],
+  txns: (CreditDeltaTransaction & BilledTransaction)[],
   balance: number,
   now: Date,
 ): CreditSummary {
-  if (!account.creditStatementDay) {
-    return { outstanding: Math.max(0, balance), payable: 0, earlierPayable: 0 };
+  if (balance < 0 || !account.creditStatementDay) {
+    return { outstanding: balance, payable: 0, earlierPayable: 0 };
   }
-  const currentCycleStart = getCurrentStatementCycleStart(account.creditStatementDay, now);
-  // Cycle starts as stored dates (a bare day), which a transaction's stored
-  // date compares against as text (see `utils/transactionDate`).
-  const currentCycleStartIso = dayKeyFromDateLocal(currentCycleStart);
-  const previousCycleStartIso = dayKeyFromDateLocal(
-    statementPeriodFromAnchor(currentCycleStart, account.creditStatementDay, -1).start,
+  const lastStatement = latestStatementDate(account.creditStatementDay, now);
+  // First days of the two cycles as stored dates (a bare day), which a
+  // transaction's stored date compares against as text (`utils/transactionDate`).
+  const firstDayAfter = (statementDate: Date) =>
+    dayKeyFromDateLocal(addCalendarDays(statementDate, 1));
+  const currentCycleStartIso = firstDayAfter(lastStatement);
+  const previousCycleStartIso = firstDayAfter(
+    shiftStatementDate(lastStatement, account.creditStatementDay, -1),
   );
+  const billedOn = billedDates(txns);
   let cycleDelta = 0;
   let previousCycleDelta = 0;
   txns.forEach((tx) => {
-    if (tx.date < previousCycleStartIso) return;
-    // Credit-card payments should settle statement payable first.
+    // An instant an older version stored is on the day it was here.
+    const date = toStoredDate(billedOn(tx));
+    if (date < previousCycleStartIso) return;
+    // Payments and refunds settle the statement payable first.
     if (isCreditPaymentTransaction(tx, account.id)) return;
     const delta = creditDeltaForAccountTransaction(tx, account.id);
-    if (tx.date < currentCycleStartIso) previousCycleDelta += delta;
+    if (date < currentCycleStartIso) previousCycleDelta += delta;
     else cycleDelta += delta;
   });
   const outstandingFromCycle = Math.max(0, cycleDelta);
-  const cappedBalance = Math.max(0, balance);
-  const outstanding = Math.min(outstandingFromCycle, cappedBalance);
-  const payable = Math.max(0, cappedBalance - outstanding);
+  const outstanding = Math.min(outstandingFromCycle, balance);
+  const payable = Math.max(0, balance - outstanding);
   // Payments settle the oldest bill first, so whatever is owed beyond the
   // latest statement's own charges is left from an earlier one.
   const earlierPayable = Math.max(0, payable - Math.max(0, previousCycleDelta));

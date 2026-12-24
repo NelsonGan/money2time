@@ -26,7 +26,7 @@ import { billEffect } from './billEffect';
  */
 export function othersBillRows(
   bills: readonly AlbumExpense[],
-  entryIds: ReadonlySet<string>,
+  entryIds: Pick<ReadonlySet<string>, 'has'>,
   selfId: string | null,
   groupId: string,
   categories: readonly AlbumCategoryDef[],
@@ -55,6 +55,7 @@ export function othersBillRows(
       note: bill.note,
       details: null,
       receiptUri: null,
+      extraReceiptUris: [],
       recurrencePattern: 'none',
       recurrenceInterval: 1,
       recurrenceEndDate: null,

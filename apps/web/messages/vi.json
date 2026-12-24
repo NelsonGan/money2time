@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Chính sách quyền riêng tư",
-    "lastUpdated": "Cập nhật lần cuối: ngày 7 tháng 12 năm 2026",
+    "lastUpdated": "Cập nhật lần cuối: ngày 16 tháng 12 năm 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Thay đổi đối với chính sách này",
+        "title": "13. Trợ lý AI (Trình kết nối MCP)",
+        "paragraphs": [
+          "Trình kết nối MCP là tùy chọn. Trình kết nối này cho phép một trợ lý AI do bạn chọn, chẳng hạn Claude, ChatGPT hoặc Gemini, đọc dữ liệu Money2Time của bạn và, nếu bạn cho phép, thay đổi dữ liệu đó. Trình kết nối chỉ hoạt động khi Cloud Sync được bật và bạn có gói Pro đang hoạt động, và chỉ sau khi bạn đăng nhập tại mcp.money2time.com và phê duyệt trợ lý đó.",
+          "Khi kết nối, bạn chọn quyền truy cập của trợ lý: Chỉ đọc (Read only); Xác nhận trong agent (Confirm in agent), trong đó mỗi thay đổi được hiển thị cho bạn trong trợ lý trước khi được lưu; hoặc Cho phép toàn bộ (Full allow), trong đó các thay đổi được lưu ngay lập tức. Sau đó, trợ lý có thể đọc dữ liệu Cloud Sync của bạn, chẳng hạn giao dịch, tài khoản, danh mục, ngân sách, quy tắc định kỳ, hóa đơn chia và cài đặt lương, cùng các tổng số mà máy chủ của chúng tôi tính ra từ dữ liệu đó, chẳng hạn số dư, tóm tắt chi tiêu và tiến độ ngân sách. Trợ lý không bao giờ nhận được thông tin đăng nhập, tùy chọn thiết bị, hình ảnh của bạn, hay sổ và album chia sẻ của người khác.",
+          "Những gì trợ lý đọc được gửi đến công ty vận hành trợ lý đó và được xử lý theo điều khoản và chính sách quyền riêng tư riêng của công ty đó, không phải của chúng tôi. Chỉ kết nối những trợ lý bạn tin tưởng, và kiểm tra xem trợ lý của bạn có tự động phê duyệt thay đổi hay không.",
+          "Với mỗi trợ lý đã kết nối, chúng tôi lưu thông tin đăng ký và địa chỉ callback của trợ lý, quyền truy cập bạn đã chọn, cùng token truy cập và token làm mới của trợ lý, chỉ được lưu dưới dạng mã băm. Token truy cập có hiệu lực trong một giờ, còn một kết nối có hiệu lực trong 30 ngày và được gia hạn trong khi trợ lý còn sử dụng. Một thay đổi đang chờ bạn xác nhận được lưu ở dạng mã hóa trong tối đa mười phút. Để cộng tổng các khoản tiền bằng đơn vị tiền tệ khác, máy chủ của chúng tôi có thể yêu cầu Frankfurter cung cấp tỷ giá hối đoái trong ngày, chỉ gửi mã tiền tệ. Các trang kết nối không sử dụng công cụ phân tích.",
+          "Bạn có thể xem và ngắt kết nối các trợ lý của mình tại mcp.money2time.com bất cứ lúc nào, và việc thay đổi quyền truy cập của một trợ lý sẽ hủy các thay đổi đang chờ của trợ lý đó. Việc tắt Cloud Sync, mất gói Pro hoặc đăng xuất khỏi điện thoại cuối cùng của bạn sẽ dừng mọi quyền truy cập, và việc xóa tài khoản của bạn sẽ xóa mọi kết nối."
+        ]
+      },
+      {
+        "title": "14. Thay đổi đối với chính sách này",
         "paragraphs": [
           "Chúng tôi có thể cập nhật Chính sách quyền riêng tư này theo thời gian. Các thay đổi sẽ được phản ánh trên trang này cùng ngày Cập nhật lần cuối mới. Việc tiếp tục sử dụng Ứng dụng sau khi có thay đổi đồng nghĩa với việc chấp nhận chính sách đã cập nhật."
         ]
       }
     ],
     "contact": {
-      "title": "14. Liên hệ với chúng tôi",
+      "title": "15. Liên hệ với chúng tôi",
       "body": "Nếu bạn có bất kỳ câu hỏi nào về Chính sách quyền riêng tư này, cần hỗ trợ hoặc muốn yêu cầu xóa dữ liệu của mình, vui lòng liên hệ với chúng tôi tại:",
       "formPrefix": "Bạn cũng có thể dùng",
       "formLink": "biểu mẫu liên hệ",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Điều khoản sử dụng",
-    "lastUpdated": "Cập nhật lần cuối: ngày 15 tháng 11 năm 2026",
+    "lastUpdated": "Cập nhật lần cuối: ngày 22 tháng 12 năm 2026",
     "privacyPolicyLabel": "Chính sách quyền riêng tư",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Gói miễn phí",
             "lists": [
               [
-                "Tối đa 5 tài khoản",
+                "Tối đa 6 tài khoản",
+                "Tối đa 3 tài khoản đầu tư",
                 "Tối đa 9 danh mục chi tiêu/thu nhập",
                 "Tối đa 5 quy tắc giao dịch định kỳ",
                 "Tối đa 5 mục mức lương theo giờ",
@@ -1304,6 +1315,7 @@
       "account": "Tài khoản",
       "allAccounts": "Tất cả tài khoản",
       "feeling": "Cảm giác",
+      "allTags": "Tất cả thẻ",
       "allFeelings": "Mọi cảm giác",
       "feelings": {
         "happy": "Thấy đáng",
@@ -1355,7 +1367,30 @@
       "statementDays": "Sao kê ngày {statement}, đến hạn ngày {due}",
       "statementDaysAfter": "Sao kê ngày {statement}, đến hạn sau {days} ngày",
       "activity": "Hoạt động",
-      "empty": "Chưa có tài khoản nào"
+      "empty": "Chưa có tài khoản nào",
+      "investment": {
+        "holdings": "Danh mục nắm giữ",
+        "invested": "Đã đầu tư",
+        "gain": "Lãi",
+        "heatmap": "Bản đồ nhiệt",
+        "cash": "Tiền mặt",
+        "nextContribution": "Lần góp tiếp theo: {amount}, {date}",
+        "interestRate": "{rate} mỗi năm",
+        "matures": "Đáo hạn {date}",
+        "matured": "Đã đáo hạn {date}",
+        "kinds": {
+          "stock": "Cổ phiếu",
+          "etf": "ETF",
+          "crypto": "Tiền mã hóa",
+          "metal": "Kim loại quý",
+          "savings": "Tiết kiệm & tiền gửi",
+          "fund": "Quỹ",
+          "retirement": "Hưu trí",
+          "bond": "Trái phiếu",
+          "property": "Bất động sản",
+          "other": "Khác"
+        }
+      }
     },
     "netWorth": {
       "now": "Tài sản ròng",
@@ -1603,7 +1638,8 @@
       "receipt": "Biên lai",
       "noReceipt": "Chưa có biên lai",
       "typedIn": "Số tiền nhập tay",
-      "partClaimed": "Khai một phần",
+      "linked": "Đã liên kết giao dịch",
+      "receipts": "{count, plural, other {# biên lai}}",
       "notConverted": "Không phải {currency}",
       "filing": "Nộp tờ khai",
       "formDue": "Form {form} · hạn {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Chờ hoàn tiền",
       "reimbursed": "Đã hoàn",
       "reimbursableHint": "Khoản chi người khác sẽ trả lại. Đòi lại ở trang Hoàn tiền.",
-      "countAsExpense": "Tính là chi tiêu",
-      "countAsExpenseHint": "Tính khoản chuyển này là chi tiêu trong tổng, ngân sách và biểu đồ của bạn, theo danh mục bạn chọn. Tiền vẫn chuyển giữa hai tài khoản như thường.",
+      "transferCountAs": "Tính là",
       "feeling": "Bạn cảm thấy thế nào?",
       "nudgeSmall": "Khoảng {hours} thời gian của bạn",
       "nudgePause": "Đáng suy nghĩ: ~{hours} làm việc",
@@ -1815,6 +1850,8 @@
         "loanDue": "Số tiền phải trả",
         "paidNote": "Đã trả: {name}",
         "paymentNotePlaceholder": "Ghi chú thanh toán",
+        "cardDesignSuggested": "Dành cho {name}",
+        "genre_issuer": "Ngân hàng và ví",
         "genre_mascot": "Linh vật",
         "genre_minimal": "Tối giản",
         "genre_gradient": "Chuyển màu",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Nghệ thuật trừu tượng",
         "genre_anime": "Anime",
         "genre_retro": "Cổ điển",
-        "genre_cute": "Dễ thương"
+        "genre_cute": "Dễ thương",
+        "investmentNote": "Tiền mặt, danh mục và giá được quản lý trong ứng dụng. Phần còn lại bạn có thể đổi ở đây."
       },
       "album": {
         "createTitle": "Album mới",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Lãi suất đổi từ {from}% sang {to}%. Áp dụng từ hôm nay để giữ nguyên lãi đã tính, hoặc từ đầu nếu bạn đang sửa một sai sót.",
         "rateChangeFromStart": "Từ đầu",
         "rateChangeFromToday": "Từ hôm nay",
+        "rateChangeInstalment": "Từ hôm nay, khoản trả góp của bạn là {amount}: số nợ hiện tại, trả trong {months} tháng còn lại, đúng như ngân hàng tính.",
         "currencyChangeTitle": "Đổi tiền tệ của tài khoản?",
         "currencyChangeMessage": "Số dư sẽ được quy đổi từ {from} sang {to} theo tỷ giá mới nhất. Các giao dịch hiện có vẫn giữ nguyên tiền tệ gốc.",
         "currencyChangeAction": "Quy đổi và thay đổi",
@@ -2472,7 +2511,7 @@
     "signOut": "Đăng xuất",
     "tabs": {
       "transactions": "Giao dịch",
-      "breakdown": "Phân tích",
+      "insights": "Thống kê",
       "balances": "Số dư"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Có người khác đang thay đổi nhóm này. Hãy thử lại sau giây lát.",
       "stale": "Có người đã thay đổi nhóm này khi bạn đang mở. Hãy xem lại ngay và thử lại.",
       "saveFailed": "Không thể lưu thay đổi cho nhóm này. Hãy thử lại."
+    },
+    "insights": {
+      "byMember": "Chi tiêu hằng ngày theo thành viên",
+      "paidVsShare": "Đã trả so với phần chia",
+      "paidAmount": "Đã trả {value}",
+      "shareAmount": "Phần {value}",
+      "paidMore": "trả nhiều hơn",
+      "paidLess": "trả ít hơn",
+      "even": "hòa",
+      "perDayTitle": "Chi tiêu theo ngày",
+      "average": "Trung bình mỗi ngày {value}",
+      "biggest": "Khoản chi lớn nhất",
+      "paidBy": "{name} đã trả",
+      "paidByYou": "Bạn đã trả",
+      "noneForPerson": "Chưa có gì của người này"
     }
   }
 }

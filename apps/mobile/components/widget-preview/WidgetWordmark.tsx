@@ -6,9 +6,9 @@ import { Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { FONT } from '~/utils/fonts';
 
-const APP_LOGO_SOURCE = require('../../assets/app-icons/classic/icon-light.png');
+const APP_LOGO_SOURCE = require('../../assets/app-icons/classic/preview-light.png');
 
-/** Mirrors the native widget wordmark, using the shipped launcher headshot. */
+/** The 256px picker preview covers the small widget logo even at 3x. */
 export function WidgetWordmark({ width = 116 }: { width?: number }) {
   const themeColors = useThemeColors();
   const size = width * 0.22;

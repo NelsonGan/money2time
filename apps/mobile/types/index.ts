@@ -1,4 +1,6 @@
+import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
+import type { InterestTerms } from '~/features/investments/lib/interest';
 
 export type DisplayMode = 'money' | 'time';
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -122,6 +124,25 @@ export interface LiveEarningsSchedule {
   shiftHours: number;
 }
 
+/** When a card bill reminder can fire, in days before the due date (0: on it). */
+export type BillDueDaysBefore = 7 | 3 | 1 | 0;
+
+/** Which days before a bill, and at what time of day (local), to remind about it. */
+export interface BillDueSchedule {
+  /** Days before the due date, longest first; 0 is the due date itself. */
+  daysBefore: BillDueDaysBefore[];
+  hour: number;
+  minute: number;
+}
+
+/** One credit card set apart from the default card bill reminders. */
+export interface BillDueCardPref {
+  /** False: no reminders for this card. */
+  enabled: boolean;
+  /** Its own days and time; null follows the default. */
+  custom: BillDueSchedule | null;
+}
+
 export interface NotificationPreferences {
   dailyCheckin: {
     enabled: boolean;
@@ -132,11 +153,15 @@ export interface NotificationPreferences {
     enabled: boolean;
   };
   /**
-   * A reminder the day before a credit card's bill is due, for every card
-   * with a due date that still owes something (see `billDueReminderFor`).
+   * Reminders before a credit card's bill is due, for every card with a due
+   * date that still owes something (see `billDueRemindersFor`): one for each
+   * of `daysBefore`, at `hour`:`minute` that day, unless the card is set
+   * apart in `cards`. The phone's own, like the rest of these settings.
    */
-  billDue: {
+  billDue: BillDueSchedule & {
     enabled: boolean;
+    /** Cards set apart from the default, by account id; a card not here follows it. */
+    cards: Record<string, BillDueCardPref>;
   };
   /**
    * Push notifications from the user's groups (shared albums): someone else
@@ -185,7 +210,7 @@ export interface ProcessedRecurringRule {
   currency: string;
 }
 
-export type AccountType = 'debit' | 'credit' | 'goal' | 'loan';
+export type AccountType = 'debit' | 'credit' | 'goal' | 'loan' | 'investment';
 
 /**
  * How a loan's interest is worked out, and so what an early or extra
@@ -263,7 +288,7 @@ export interface UserSettings {
   /** Number of working hours represented by one displayed working day. */
   workingHoursPerDay: number;
   hapticsEnabled: boolean;
-  /** Settings > Personalize > Locations. Off by default; device-local. */
+  /** Settings > Display > Locations. Off by default; device-local. */
   transactionLocationsEnabled: boolean;
   /** With Locations on, a new expense starts tagged with where you are. */
   transactionLocationAutoTag: boolean;
@@ -345,17 +370,27 @@ export interface UserSettings {
   showTransactionAccount: boolean;
   /** Whether transaction rows show the time they happened, when they have one. Off by default. */
   showTransactionTime: boolean;
+  /** Whether rows in a shared ledger name whose entry it is (the photo on the icon stays). */
+  showTransactionPerson: boolean;
+  /** The Accounts page lists investments too, besides their own tab. Off by default. */
+  showInvestmentsInAccounts: boolean;
+  /** Investments count in Net Assets, those left out of totals one by one aside. Off by default. */
+  includeInvestmentsInTotals: boolean;
+  /** The currency the totals on Accounts and Investments show in; null for the main one (`useTotalsCurrency`). */
+  totalsCurrency: string | null;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
-  /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */
+  /** The assets pages' eye, on its second step: every amount is masked (`amountMaskOf`). */
   hideAccountBalances: boolean;
-  /** Whether the Accounts page masks only its Net Assets card (the card's own eye). */
+  /** The same eye on its first step: only the figures at the top of the page are masked. */
   hideNetAssets: boolean;
   /**
    * Whether entries a recurring rule made (`isRecurringRunTransaction`) get a
    * tinted background in the transaction lists. Off by default.
    */
   highlightRecurringTransactions: boolean;
+  /** The look of the Recurring page's calendar, picked in Recurring settings. */
+  recurringCalendarDesign: RecurringCalendarDesign;
   /** The bottom bar's tabs as stored. Null means the default set; read with parseNavTabs. */
   navTabsJson: string | null;
   /** Saved offline split-bill friend presets as stored JSON. Null means none. */
@@ -586,6 +621,143 @@ export interface Account {
    * three directly.
    */
   archivedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+/** What a holding is, in the order the pickers show them. */
+export const INVESTMENT_KINDS = [
+  'stock',
+  'etf',
+  'savings',
+  'crypto',
+  'metal',
+  'fund',
+  'retirement',
+  'bond',
+  'property',
+  'other',
+] as const;
+export type InvestmentKind = (typeof INVESTMENT_KINDS)[number];
+
+/**
+ * What one unit of a holding is. `value` is for things with no unit to count
+ * (a robo-advisor, a house): the user keeps what it is worth instead. See
+ * `holdingPosition`.
+ */
+export const INVESTMENT_UNITS = ['share', 'coin', 'gram', 'ounce', 'unit', 'value'] as const;
+export type InvestmentUnit = (typeof INVESTMENT_UNITS)[number];
+
+export const PRICE_SOURCES = ['manual', 'auto'] as const;
+type PriceSource = (typeof PRICE_SOURCES)[number];
+
+/** What one unit of an asset was worth on a day, as the market-data Worker said. */
+export interface MarketPrice {
+  assetId: string;
+  /** Local day, YYYY-MM-DD. */
+  day: string;
+  price: number;
+  currency: string;
+  /** When the provider saw it. */
+  asOf: string;
+}
+
+/** Money put into a holding by itself, such as EPF from a salary (lib/contributions). */
+export interface InvestmentContribution {
+  /** Names what it adds, on every phone alike, and stays when the investment moves. */
+  id: string;
+  /** In the holding's currency. */
+  amount: number;
+  /** The account that pays; null when that is not tracked. */
+  moneyAccountId: string | null;
+  pattern: Exclude<RecurrencePattern, 'none'>;
+  interval: number;
+  /** The day of the month it returns to after a shorter one, as a recurring rule's. */
+  anchorDay: number | null;
+  /** Local day of the first, YYYY-MM-DD. The rest follow from it (`dueContributions`). */
+  startDate: string;
+}
+
+/** One thing an investment account owns. Its units and worth come from its entries. */
+export interface InvestmentHolding {
+  id: string;
+  accountId: string;
+  kind: InvestmentKind;
+  name: string;
+  /** Ticker or coin symbol, as an exchange or a price feed knows it. */
+  symbol: string | null;
+  /** A bundled asset logo, an account logo, or a `custom:account-logos/…` upload. */
+  logoId: string | null;
+  unit: InvestmentUnit;
+  /** The currency it is priced in, which need not be the account's. */
+  currency: string;
+  /** It is its account, rather than one of several in it: see `soloHoldingOf`. */
+  solo: boolean;
+  /** The listed asset it was picked as (constants/investmentAssets); null for one typed in. */
+  assetId: string | null;
+  /** Whether its price is typed or follows the asset's on the market (lib/autoPrice). */
+  priceSource: PriceSource;
+  /** Only something tracked by its worth has one. */
+  contribution?: InvestmentContribution | null;
+  /** How it earns interest by itself; null when it does not. Only something tracked by its worth does. */
+  interest?: InterestTerms | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+/**
+ * What a line of a holding's history can be:
+ * - `buy` and `sell` move units for money (`quantity` at `price` each);
+ * - `price` is what a unit was worth that day;
+ * - `dividend` is money it paid out (interest and rent too): `price` is all of
+ *   it, and the income entry it made is `transactionId`. `quantity` is 0, or the
+ *   same amount when it stayed in something tracked by its worth;
+ * - `split` turns every `price` units into `quantity` (10 for 1: 10 and 1);
+ * - `move` takes units to another account, or brings them from one: `quantity`
+ *   is below or above zero, and `price` what each had cost;
+ * - `rate` is the yearly rate it earns from that day on, in percent, as `price`
+ *   (lib/interest). `quantity` is interest earned and not paid yet where it was
+ *   moved from, else 0.
+ */
+export const INVESTMENT_ENTRY_TYPES = [
+  'buy',
+  'sell',
+  'price',
+  'dividend',
+  'split',
+  'move',
+  'rate',
+] as const;
+export type InvestmentEntryType = (typeof INVESTMENT_ENTRY_TYPES)[number];
+
+/** One line of a holding's history. */
+export interface InvestmentEntry {
+  id: string;
+  holdingId: string;
+  type: InvestmentEntryType;
+  /** Local day, YYYY-MM-DD. */
+  date: string;
+  /** Units moved, or the amount of money when tracked by worth; see `INVESTMENT_ENTRY_TYPES`. */
+  quantity: number;
+  /**
+   * Per unit, in the holding's currency. Tracked by worth: 1 on a trade, and
+   * the whole worth on a price.
+   */
+  price: number;
+  fee: number;
+  /** Signed change to the account's cash, in the account's currency; null when the money is not tracked. */
+  cashAmount: number | null;
+  /** The transfer that brought the money from, or took it to, another account; a dividend's income. */
+  transactionId: string | null;
+  /** Shared by both lines of a move, and by the price that came along with it. */
+  moveId: string | null;
+  /** On a move: what the units had paid out by then, which goes with them. */
+  moveIncome: number | null;
+  /** Who wrote the row: `manual`, or a price feed's own name. */
+  source: string;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -1147,12 +1319,20 @@ export interface Transaction {
    * title). Searched alongside it. Null when empty.
    */
   details: string | null;
+  /** Space-separated, normalized hashtags, e.g. "#work #travel". */
+  tags?: string | null;
   /**
    * Relative path (within the user-assets store) of an optional receipt image,
    * e.g. `receipts/9f3c.jpg`. Resolve to a file uri with `getReceiptUri`. Null
-   * when no receipt is attached.
+   * when no receipt is attached. The first of the entry's receipts.
    */
   receiptUri: string | null;
+  /**
+   * The entry's receipts after the first (photos or PDFs), in the order added
+   * (migration 109). Empty for most entries. Read every receipt with
+   * `allReceipts(receiptUri, extraReceiptUris)` (utils/receiptList.ts).
+   */
+  extraReceiptUris: string[];
   recurrencePattern: RecurrencePattern;
   recurrenceInterval: number;
   recurrenceEndDate: string | null;
@@ -1173,15 +1353,11 @@ export interface Transaction {
    */
   reimbursementOfId: string | null;
   /**
-   * A transfer the user asked to be counted as spending — today only a loan
-   * repayment made while the loan's "count instalment as expense" toggle is
-   * on. Stamped at write time, never derived, so flipping the toggle later
-   * cannot rewrite totals the user has already read.
-   *
-   * Analytics only. Account balances, statement periods and asset history
-   * always treat the row as the transfer it is. See `utils/spending.ts`.
+   * Mutually exclusive reporting choices. Both default to false. Balances
+   * and statements always use the underlying transfer (see utils/spending).
    */
   countsAsExpense: boolean;
+  countsAsIncome?: boolean;
   /**
    * On a transfer fee's expense row, the transfer it was charged on. The fee
    * is an ordinary expense on the account that paid it, so balances and
@@ -1624,6 +1800,7 @@ export interface RecurringTransactionRule {
    * counts as spending without the engine reading the account back.
    */
   countsAsExpense: boolean;
+  countsAsIncome?: boolean;
   /**
    * Set on an instalment plan only (null on every ordinary rule): how many
    * payments the plan has, what they add up to, and when the first one falls.
@@ -1686,6 +1863,11 @@ export interface AccountBalance {
    * null when no rate is available for this currency.
    */
   convertedBalance: number | null;
+  /**
+   * Investment accounts only: the part of `balance` that is uninvested cash.
+   * The rest is what the holdings are worth.
+   */
+  cash?: number;
 }
 
 export interface AppState {
@@ -1697,7 +1879,6 @@ export interface AppState {
   accounts: Account[];
   categories: Category[];
   transactions: TransactionWithRelations[];
-  activeAccountFilter: string | null;
 }
 
 // Payment alerts (shown to users as Notifications): bank and wallet notifications
@@ -1871,8 +2052,11 @@ export interface PaymentAlertPrefs {
   aiReview: NotificationAiReviewPrefs;
 }
 
-/** Which transaction types AI auto-review may log; others stay for the user. */
-export type NotificationAiLogTypes = 'both' | 'expense' | 'income';
+/**
+ * Which transaction types AI auto-review may log on their own; others stay for
+ * the user. `none` logs neither: only transfers (`pairTransfers`) are logged.
+ */
+export type NotificationAiLogTypes = 'both' | 'expense' | 'income' | 'none';
 
 /**
  * There is no account choice: auto-review logs a notification to the account
@@ -1886,6 +2070,13 @@ export interface NotificationAiReviewPrefs {
    * posted again, or a second alert for it. On unless the user turns it off.
    */
   skipDuplicates: boolean;
+  /**
+   * Pair an expense from one app with the same amount arriving in another
+   * account from another app minutes apart, and log them as one transfer
+   * between the two accounts. On unless the user turns it off; the Transfers
+   * choice beside Expenses and Income in the settings.
+   */
+  pairTransfers: boolean;
 }
 
 /**
@@ -1923,6 +2114,8 @@ export const LEDGER_QUICK_ENTRY_KEYS = [
  */
 export interface LedgerPrefs {
   defaultPaybackAccountId?: string | null;
+  /** The currency its Accounts and Investments totals show in; null follows its main one. */
+  totalsCurrency?: string | null;
   /**
    * The ledger's month cycle (`settings.first_day_of_month` and
    * `first_day_overrides_json` for the default ledger). Absent on a ledger

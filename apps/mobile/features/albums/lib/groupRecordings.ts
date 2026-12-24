@@ -149,6 +149,7 @@ export function groupPaymentRows(
     note: title,
     details: null,
     receiptUri: null,
+    extraReceiptUris: [],
     recurrencePattern: 'none',
     recurrenceInterval: 1,
     recurrenceEndDate: null,

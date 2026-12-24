@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AlbumApp } from "@/components/album/album-app";
 import { isLocale } from "@/i18n/routing";
 import { GROUPS_ORIGIN } from "@/lib/platform";
-import { pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
+import { NO_CARD, pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
 
 /**
  * Served at group.money2time.com, which `src/proxy.ts` rewrites to this route:
@@ -13,7 +13,7 @@ import { pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
  */
 export async function generateMetadata({ params }: PageProps<"/[locale]/album">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) return {};
+  if (!isLocale(locale)) return NO_CARD;
   const t = await getTranslations({ locale, namespace: "metadata.album" });
   const title = t("title");
   const description = t("description");

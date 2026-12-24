@@ -50,10 +50,9 @@ describe('month pager virtualization', () => {
       ...readPagerSource(relativePath).matchAll(/windowSize[:=]\s*\{?(\d+)/g),
     ].map((match) => Number(match[1]));
 
-    // A pager built out of `windowSize` viewports keeps `(windowSize - 1) / 2`
-    // of them either side of the visible page. Below 3 the neighbouring month
-    // is only rendered mid-swipe, which is what made the clipping bug so easy
-    // to hit in the first place.
+    // Keep a full viewport of overscan on either side in the shared defaults.
+    // Calendar's list overrides this after splash. Its half-viewport of
+    // overscan still intersects both adjacent pages at rest.
     expect(windowSizes.length).toBeGreaterThan(0);
     windowSizes.forEach((windowSize) => expect(windowSize).toBeGreaterThanOrEqual(3));
   });

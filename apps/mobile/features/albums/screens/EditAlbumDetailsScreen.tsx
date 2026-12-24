@@ -1,11 +1,19 @@
 import { ChevronRight, Lock, Pencil, Trash2 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ImportingOverlay } from '~/components/feedback/ImportingOverlay';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { CategoryEmoji, FatButton, Input, SettingsHeader, Text } from '~/components/ui';
+import {
+  CategoryEmoji,
+  FatButton,
+  FormScrollView,
+  Input,
+  SettingsHeader,
+  Text,
+  useFormValidation,
+} from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
 import { useApp } from '~/context/AppContext';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
@@ -88,21 +96,23 @@ export function EditAlbumDetailsScreen({
     [location],
   );
 
-  const canSave = name.trim().length > 0;
+  const form = useFormValidation();
+  const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
 
   const handleSave = useCallback(() => {
-    if (!canSave) return;
+    if (!form.validate({ name: nameError })) return;
     updateAlbum(albumId, { name: name.trim(), icon, startDate, endDate });
     if (locationDirty) setAlbumLocation(albumId, location);
     onClose();
   }, [
     albumId,
-    canSave,
     endDate,
+    form,
     icon,
     location,
     locationDirty,
     name,
+    nameError,
     onClose,
     setAlbumLocation,
     startDate,
@@ -130,10 +140,10 @@ export function EditAlbumDetailsScreen({
           }
         />
 
-        <ScrollView
+        <FormScrollView
+          form={form}
           className="flex-1"
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
-          keyboardShouldPersistTaps="handled"
         >
           {/* Icon and name share a row, as in the category and goal editors:
               the icon is the album's line in the category lists. */}
@@ -146,7 +156,10 @@ export function EditAlbumDetailsScreen({
             />
             <View className="flex-1">
               <Input
+                ref={form.field('name')}
                 label={I18n.t('albums.name_label')}
+                required
+                error={form.errorFor(nameError)}
                 placeholder={I18n.t('albums.name_placeholder')}
                 value={name}
                 onChangeText={setName}
@@ -221,7 +234,7 @@ export function EditAlbumDetailsScreen({
               <AlbumRatesCard albumId={albumId} />
             </>
           ) : null}
-        </ScrollView>
+        </FormScrollView>
 
         <View
           className="border-t border-border/30 bg-background px-5 pt-3"
@@ -230,8 +243,8 @@ export function EditAlbumDetailsScreen({
           <FatButton
             label={I18n.t('common.save')}
             onPress={handleSave}
-            disabled={!canSave}
-            haptic="success"
+            // A failed save buzzes its own warning instead.
+            haptic={nameError ? 'none' : 'success'}
           />
         </View>
       </TabletContentContainer>

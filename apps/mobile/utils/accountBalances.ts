@@ -1,4 +1,4 @@
-import type { AccountType } from '~/types';
+import type { AccountType, Transaction, UserSettings } from '~/types';
 
 /**
  * Account types that represent money owed rather than money held. Their
@@ -11,6 +11,30 @@ import type { AccountType } from '~/types';
  */
 export function isLiabilityAccountType(accountType: AccountType): boolean {
   return accountType === 'credit' || accountType === 'loan';
+}
+
+/**
+ * An account money is spent from day to day. Goals, loans and investments are
+ * fed by transfers, so they are never where an entry lands unless picked.
+ */
+export function isEverydayAccount(account: { type: AccountType }): boolean {
+  return account.type !== 'goal' && account.type !== 'loan' && account.type !== 'investment';
+}
+
+/**
+ * The accounts as Net Assets counts them: every investment is left out of the
+ * totals unless the setting has them in. The same list when nothing changes.
+ */
+export function accountsForNetAssets<T extends { type: AccountType; includeInTotals: boolean }>(
+  accounts: T[],
+  settings: Pick<UserSettings, 'includeInvestmentsInTotals'>,
+): T[] {
+  if (settings.includeInvestmentsInTotals) return accounts;
+  const leftOut = (account: T) => account.type === 'investment' && account.includeInTotals;
+  if (!accounts.some(leftOut)) return accounts;
+  return accounts.map((account) =>
+    leftOut(account) ? { ...account, includeInTotals: false } : account,
+  );
 }
 
 /**
@@ -53,4 +77,45 @@ export function computeAccountBalance(parts: AccountBalanceParts): number {
   return isLiabilityAccountType(parts.type)
     ? startingBalance + expense + transfersOut - income - transfersIn + adjustments
     : startingBalance + income + transfersIn - expense - transfersOut + adjustments;
+}
+
+type BalanceBucket = 'income' | 'expense' | 'transfersIn' | 'transfersOut' | 'adjustments';
+
+/** The part of a transaction that moves balances. */
+export type BalanceTransaction = Pick<
+  Transaction,
+  'type' | 'amount' | 'accountId' | 'fromAccountId' | 'toAccountId' | 'toAmount' | 'accountAmount'
+>;
+
+/**
+ * What one transaction adds to each account's `AccountBalanceParts`, in that
+ * account's currency: the rows `accountsRepository.getBalances` sums in SQL.
+ */
+export function balanceMovements(
+  transaction: BalanceTransaction,
+): { accountId: string; bucket: BalanceBucket; amount: number }[] {
+  const { type, accountId, fromAccountId, toAccountId, amount } = transaction;
+  const own = transaction.accountAmount ?? amount;
+  const moves: { accountId: string | null; bucket: BalanceBucket; amount: number }[] =
+    type === 'transfer'
+      ? [
+          { accountId: toAccountId, bucket: 'transfersIn', amount: transaction.toAmount ?? amount },
+          { accountId: fromAccountId, bucket: 'transfersOut', amount },
+        ]
+      : [
+          {
+            accountId,
+            bucket: type === 'balance_adjustment' ? 'adjustments' : type,
+            amount: own,
+          },
+        ];
+  return moves.flatMap((move) =>
+    move.accountId && move.amount ? [{ ...move, accountId: move.accountId }] : [],
+  );
+}
+
+/** What one movement does to the balance of an account of this type. */
+export function balanceDelta(type: AccountType, bucket: BalanceBucket, amount: number): number {
+  const none = { income: 0, expense: 0, transfersIn: 0, transfersOut: 0, adjustments: 0 };
+  return computeAccountBalance({ type, startingBalance: 0, ...none, [bucket]: amount });
 }

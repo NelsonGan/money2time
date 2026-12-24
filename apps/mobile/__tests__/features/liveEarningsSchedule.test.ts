@@ -1,3 +1,4 @@
+import { LIVE_EARNINGS_MAX_HOURS, MS_PER_HOUR } from '~/features/widgets/lib/liveEarnings';
 import {
   buildScheduleRegistration,
   DEFAULT_LIVE_EARNINGS_SCHEDULE,
@@ -10,7 +11,11 @@ import {
 } from '~/features/widgets/lib/liveEarningsSchedule';
 import type { LiveEarningsSchedule } from '~/types';
 
-import { MIN_SHIFT_MINUTES } from '../../../cloudflare/workers/live-earnings/src/limits';
+import {
+  MAX_SESSION_MS,
+  MAX_SHIFT_MINUTES,
+  MIN_SHIFT_MINUTES,
+} from '../../../cloudflare/workers/live-earnings/src/limits';
 
 describe('normalizeScheduleDays', () => {
   it('sorts and deduplicates', () => {
@@ -44,17 +49,21 @@ describe('normalizeLiveEarningsSchedule', () => {
     expect(result.minute).toBe(DEFAULT_LIVE_EARNINGS_SCHEDULE.minute);
   });
 
-  it('clamps the duration to the window iOS allows', () => {
-    expect(normalizeLiveEarningsSchedule({ hours: 40 }).hours).toBe(8);
+  it('clamps the duration to the supported range', () => {
+    expect(normalizeLiveEarningsSchedule({ hours: 40 }).hours).toBe(24);
     expect(normalizeLiveEarningsSchedule({ hours: 0 }).hours).toBe(1 / 60);
-    expect(normalizeLiveEarningsSchedule({ shiftHours: 40 }).shiftHours).toBe(8);
+    expect(normalizeLiveEarningsSchedule({ shiftHours: 40 }).shiftHours).toBe(24);
     expect(normalizeLiveEarningsSchedule({ shiftHours: 0 }).shiftHours).toBe(1 / 60);
   });
 
-  it('keeps both durations at minute precision', () => {
+  it('keeps both durations at minute precision, including shifts longer than 8 hours', () => {
     expect(normalizeLiveEarningsSchedule({ hours: 2.5, shiftHours: 7.75 })).toMatchObject({
       hours: 2.5,
       shiftHours: 7.75,
+    });
+    expect(normalizeLiveEarningsSchedule({ hours: 10.5, shiftHours: 24 })).toMatchObject({
+      hours: 10.5,
+      shiftHours: 24,
     });
   });
 
@@ -155,14 +164,18 @@ describe('scheduleEndClock', () => {
     expect(at(23, 45, 8)).toEqual({ hour: 7, minute: 45 });
   });
 
-  it('clamps a duration the iOS ceiling would not allow', () => {
-    expect(at(9, 0, 99)).toEqual({ hour: 17, minute: 0 });
+  it('clamps a duration past the 24-hour ceiling', () => {
+    expect(at(9, 0, 12)).toEqual({ hour: 21, minute: 0 });
+    expect(at(9, 0, 24)).toEqual({ hour: 9, minute: 0 });
+    expect(at(9, 0, 99)).toEqual({ hour: 9, minute: 0 });
   });
 });
 
 describe('buildScheduleRegistration', () => {
-  it('never emits a duration the registration endpoint rejects', () => {
+  it('agrees with the Worker on the min and max shift limits', () => {
     expect(build({ shiftHours: 1 / 60 }).durationMinutes).toBeGreaterThanOrEqual(MIN_SHIFT_MINUTES);
+    expect(build({ shiftHours: LIVE_EARNINGS_MAX_HOURS }).durationMinutes).toBe(MAX_SHIFT_MINUTES);
+    expect(LIVE_EARNINGS_MAX_HOURS * MS_PER_HOUR).toBe(MAX_SESSION_MS);
   });
 
   const copy = {
@@ -216,8 +229,10 @@ describe('buildScheduleRegistration', () => {
     expect(build({ days: [3, 1, 1] as LiveEarningsSchedule['days'] }).days).toEqual([1, 3]);
   });
 
-  it('clamps the duration to what a Live Activity can actually run for', () => {
-    expect(build({ shiftHours: 99 }).durationMinutes).toBe(480);
+  it('clamps the duration to the supported range', () => {
+    expect(build({ shiftHours: 99 }).durationMinutes).toBe(1440);
+    expect(build({ shiftHours: 24 }).durationMinutes).toBe(1440);
+    expect(build({ shiftHours: 12 }).durationMinutes).toBe(720);
     expect(build({ shiftHours: 0 }).durationMinutes).toBe(1);
     expect(build({ shiftHours: 7.5 }).durationMinutes).toBe(450);
   });

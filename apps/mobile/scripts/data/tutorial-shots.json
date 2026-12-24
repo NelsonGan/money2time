@@ -4,24 +4,24 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.047,
-        "y": 0.15,
-        "w": 0.908,
-        "h": 0.137,
+        "x": 0.1642,
+        "y": 0.0824,
+        "w": 0.6766,
+        "h": 0.0984,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "accounts-2": {
-    "source": "RAW/set-accounts.png",
+    "source": "RAW/set-money.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.689,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0498,
+        "y": 0.4901,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -40,48 +40,48 @@
     ]
   },
   "accounts-4": {
-    "source": "RAW/acc-new.png",
+    "source": "RAW/acct-new.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.173,
-        "w": 0.674,
-        "h": 0.043,
+        "x": 0.0448,
+        "y": 0.1705,
+        "w": 0.9104,
+        "h": 0.0995,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "accounts-5": {
-    "source": "RAW/accounts-5.png",
+    "source": "RAW/picker.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.325,
-        "w": 0.13,
-        "h": 0.022,
-        "radius": 0.02,
-        "pad": 0.008
+        "x": 0.0249,
+        "y": 0.3238,
+        "w": 0.194,
+        "h": 0.0252,
+        "radius": 0.03,
+        "pad": 0.004
       },
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.565,
-        "w": 0.1,
-        "h": 0.022,
-        "radius": 0.02,
-        "pad": 0.008
+        "x": 0.0249,
+        "y": 0.6087,
+        "w": 0.1393,
+        "h": 0.0252,
+        "radius": 0.03,
+        "pad": 0.004
       },
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.688,
-        "w": 0.11,
-        "h": 0.022,
-        "radius": 0.02,
-        "pad": 0.008
+        "x": 0.0249,
+        "y": 0.7334,
+        "w": 0.1542,
+        "h": 0.0252,
+        "radius": 0.03,
+        "pad": 0.004
       }
     ]
   },
@@ -208,57 +208,58 @@
     ]
   },
   "app-lock-1": {
-    "source": "RAW/set-applock.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.588,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.6667,
+        "y": 0.7407,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "app-lock-2": {
-    "source": "RAW/app-lock-2.png",
+    "source": "RAW/app-lock.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.164,
-        "w": 0.9,
-        "h": 0.088,
+        "x": 0.0597,
+        "y": 0.1602,
+        "w": 0.8806,
+        "h": 0.0572,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "automations-1": {
-    "source": "RAW/set-automation.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.631,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.3582,
+        "y": 0.7407,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "automations-2": {
-    "source": "RAW/automations-2.png",
+    "source": "RAW/automation.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.774,
-        "y": 0.157,
-        "w": 0.172,
-        "h": 0.025,
-        "radius": 0.015
+        "x": 0.0622,
+        "y": 0.1815,
+        "w": 0.8756,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
@@ -276,72 +277,212 @@
     ]
   },
   "backup-1": {
-    "source": "RAW/set-datamgmt.png",
+    "source": "RAW/set-lower.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.667,
-        "y": 0.551,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.3582,
+        "y": 0.5492,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "backup-2": {
-    "source": "RAW/backup-2.png",
+    "source": "RAW/data.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.164,
-        "w": 0.9,
-        "h": 0.07,
+        "x": 0.0622,
+        "y": 0.159,
+        "w": 0.8756,
+        "h": 0.0656,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "backup-3": {
-    "source": "RAW/backup-3.png",
+    "source": "RAW/autobackup.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.398,
-        "w": 0.9,
-        "h": 0.5,
+        "x": 0.0547,
+        "y": 0.5973,
+        "w": 0.8905,
+        "h": 0.2998,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "backup-4": {
+    "source": "RAW/data.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0622,
+        "y": 0.2723,
+        "w": 0.8756,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "backup-5": {
+    "source": "RAW/data.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0622,
+        "y": 0.333,
+        "w": 0.8756,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "restore-purchase-iphone-1": {
+    "source": "RAW/ios-settings.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.4233,
+        "w": 0.9005,
+        "h": 0.0549,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
-  "backup-4": {
-    "source": "RAW/backup-4.png",
+  "restore-purchase-iphone-2": {
+    "source": "RAW/ios-paywall.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.295,
-        "w": 0.9,
-        "h": 0.114,
+        "x": 0.1965,
+        "y": 0.7071,
+        "w": 0.2844,
+        "h": 0.0244,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.012
       }
     ]
   },
-  "backup-5": {
-    "source": "RAW/backup-5.png",
+  "restore-purchase-android-1": {
+    "source": "RAW/and-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.428,
-        "w": 0.9,
-        "h": 0.127,
+        "x": 0.0491,
+        "y": 0.4064,
+        "w": 0.9028,
+        "h": 0.052,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.004
+      }
+    ]
+  },
+  "restore-purchase-android-2": {
+    "source": "RAW/and-paywall.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.2278,
+        "y": 0.7698,
+        "w": 0.2778,
+        "h": 0.0231,
+        "radius": 0.03,
+        "pad": 0.012
+      }
+    ]
+  },
+  "move-pro-1": {
+    "source": "RAW/ios-settings-pro-out.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.2703,
+        "y": 0.2189,
+        "w": 0.3458,
+        "h": 0.0252,
+        "radius": 0.03,
+        "pad": 0.01
+      }
+    ]
+  },
+  "move-pro-2": {
+    "source": "RAW/ios-signin.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.5416,
+        "w": 0.9005,
+        "h": 0.1354,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-3": {
+    "source": "RAW/ios-syncoff.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.4908,
+        "w": 0.9005,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-4": {
+    "source": "RAW/and-signin.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0491,
+        "y": 0.4348,
+        "w": 0.9028,
+        "h": 0.1283,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-5": {
+    "source": "RAW/ios-choice.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.5259,
+        "w": 0.9005,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "move-pro-6": {
+    "source": "RAW/ios-synced.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.8201,
+        "y": 0.1728,
+        "w": 0.0672,
+        "h": 0.0137,
+        "radius": 0.03,
+        "pad": 0.02
       }
     ]
   },
@@ -374,58 +515,58 @@
     ]
   },
   "budgets-3": {
-    "source": "RAW/budgets-3.png",
+    "source": "RAW/budget-cat.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.505,
-        "w": 0.94,
-        "h": 0.058,
+        "x": 0.0274,
+        "y": 0.2128,
+        "w": 0.9453,
+        "h": 0.286,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "budgets-4": {
-    "source": "RAW/budgets-3b.png",
+    "source": "RAW/budget-edit.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.353,
-        "w": 0.94,
-        "h": 0.35,
+        "x": 0.0473,
+        "y": 0.4691,
+        "w": 0.908,
+        "h": 0.3318,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "budgets-6": {
-    "source": "RAW/budgets-5.png",
+    "source": "RAW/budget.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.196,
-        "w": 0.94,
-        "h": 0.115,
+        "x": 0.0522,
+        "y": 0.1636,
+        "w": 0.898,
+        "h": 0.2597,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "budgets-7": {
-    "source": "RAW/budgets-6.png",
+    "source": "RAW/budget.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.427,
-        "w": 0.94,
-        "h": 0.16,
+        "x": 0.0522,
+        "y": 0.4401,
+        "w": 0.8955,
+        "h": 0.085,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -486,66 +627,70 @@
     ]
   },
   "calendar-1": {
-    "source": "RAW/calendar-1.png",
+    "source": "RAW/cal-month.png",
     "marks": [
       {
         "type": "rect",
         "x": 0.301,
-        "y": 0.604,
-        "w": 0.124,
-        "h": 0.071,
-        "radius": 0.02
+        "y": 0.5355,
+        "w": 0.1244,
+        "h": 0.0709,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "calendar-2": {
-    "source": "RAW/calendar-2.png",
+    "source": "RAW/tab-calendar.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.274,
-        "w": 0.9,
-        "h": 0.03,
-        "radius": 0.02
+        "x": 0.0348,
+        "y": 0.278,
+        "w": 0.9303,
+        "h": 0.0309,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "calendar-3": {
-    "source": "RAW/calendar-3.png",
+    "source": "RAW/tab-calendar.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.044,
-        "y": 0.196,
-        "w": 0.913,
-        "h": 0.061,
-        "radius": 0.03
+        "x": 0.0448,
+        "y": 0.1979,
+        "w": 0.9129,
+        "h": 0.0618,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "calendar-4": {
-    "source": "RAW/calendar-4.png",
+    "source": "RAW/cal-year.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.361,
-        "y": 0.522,
-        "w": 0.276,
-        "h": 0.128,
-        "radius": 0.02
+        "x": 0.6542,
+        "y": 0.6247,
+        "w": 0.2985,
+        "h": 0.1098,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "categories-1": {
-    "source": "RAW/set-categories.png",
+    "source": "RAW/set-money.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.498,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.3582,
+        "y": 0.6365,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -620,86 +765,86 @@
     ]
   },
   "categories-6": {
-    "source": "RAW/categories-5.png",
+    "source": "RAW/ed-home.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.395,
-        "w": 0.47,
-        "h": 0.107,
-        "radius": 0.028,
-        "pad": 0.004
+        "x": 0.0547,
+        "y": 0.2128,
+        "w": 0.8905,
+        "h": 0.1144,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "change-how-it-looks-1": {
-    "source": "RAW/set-display.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.481,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0498,
+        "y": 0.5942,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "change-how-it-looks-2": {
-    "source": "RAW/change-how-it-looks-2.png",
+    "source": "RAW/display.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.096,
-        "y": 0.432,
-        "w": 0.808,
-        "h": 0.062,
+        "x": 0.0746,
+        "y": 0.1831,
+        "w": 0.8507,
+        "h": 0.0572,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "change-how-it-looks-3": {
-    "source": "RAW/change-how-it-looks-2.png",
+    "source": "RAW/display.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.096,
-        "y": 0.538,
-        "w": 0.808,
-        "h": 0.062,
+        "x": 0.0746,
+        "y": 0.2437,
+        "w": 0.8507,
+        "h": 0.0572,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "change-how-it-looks-4": {
-    "source": "RAW/change-how-it-looks-2.png",
+    "source": "RAW/display.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.096,
-        "y": 0.645,
-        "w": 0.808,
-        "h": 0.062,
+        "x": 0.0622,
+        "y": 0.3028,
+        "w": 0.8756,
+        "h": 0.0595,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "change-how-it-looks-5": {
-    "source": "RAW/disp-mid.png",
+    "source": "RAW/display.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.096,
-        "y": 0.521,
-        "w": 0.808,
-        "h": 0.062,
+        "x": 0.0622,
+        "y": 0.3635,
+        "w": 0.8756,
+        "h": 0.0595,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -731,29 +876,30 @@
     ]
   },
   "credit-cards-3": {
-    "source": "RAW/credit-cards-3.png",
+    "source": "RAW/acc-credit-closed.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.19,
-        "y": 0.7,
-        "w": 0.46,
-        "h": 0.021,
-        "radius": 0.015,
-        "pad": 0.003
+        "x": 0.204,
+        "y": 0.4668,
+        "w": 0.4129,
+        "h": 0.0229,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "credit-cards-4": {
-    "source": "RAW/credit-cards-4.png",
+    "source": "RAW/acc-credit-open.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.646,
-        "y": 0.795,
-        "w": 0.11,
-        "h": 0.055,
-        "radius": 0.03
+        "x": 0.6393,
+        "y": 0.7082,
+        "w": 0.1343,
+        "h": 0.0526,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
@@ -771,84 +917,85 @@
     ]
   },
   "financial-month-1": {
-    "source": "RAW/set-display.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.481,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0498,
+        "y": 0.5942,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "financial-month-2": {
-    "source": "RAW/disp-mid.png",
+    "source": "RAW/display.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.096,
-        "y": 0.842,
-        "w": 0.808,
-        "h": 0.062,
+        "x": 0.0622,
+        "y": 0.7132,
+        "w": 0.8756,
+        "h": 0.0595,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "financial-month-3": {
-    "source": "RAW/financial-month-3.png",
+    "source": "RAW/month.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.175,
-        "w": 0.9,
-        "h": 0.087,
+        "x": 0.0597,
+        "y": 0.159,
+        "w": 0.8806,
+        "h": 0.0595,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "financial-month-4": {
-    "source": "RAW/financial-month-4.png",
+    "source": "RAW/month-25.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.663,
-        "y": 0.65,
-        "w": 0.289,
-        "h": 0.096,
-        "radius": 0.032,
+        "x": 0.6642,
+        "y": 0.6076,
+        "w": 0.2861,
+        "h": 0.0927,
+        "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "find-a-transaction-1": {
-    "source": "RAW/find-a-transaction-1.png",
+    "source": "RAW/tab-calendar.png",
     "marks": [
       {
         "type": "circle",
-        "x": 0.469,
-        "y": 0.084,
-        "w": 0.087,
-        "h": 0.04
+        "x": 0.6609,
+        "y": 0.0843,
+        "w": 0.0871,
+        "h": 0.04,
+        "pad": 0.006
       }
     ]
   },
   "find-a-transaction-2": {
-    "source": "RAW/find-a-transaction-2.png",
+    "source": "RAW/search.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.04,
-        "y": 0.14,
-        "w": 0.79,
-        "h": 0.052,
-        "radius": 0.035,
-        "pad": 0.005
+        "x": 0.0448,
+        "y": 0.1384,
+        "w": 0.7836,
+        "h": 0.0606,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
@@ -888,16 +1035,16 @@
     ]
   },
   "find-your-way-around-1": {
-    "source": "RAW/tab-calendar.png",
+    "source": "RAW/cal-month.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.074,
-        "y": 0.904,
-        "w": 0.163,
-        "h": 0.066,
+        "x": 0.0738,
+        "y": 0.9039,
+        "w": 0.1633,
+        "h": 0.0664,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -906,12 +1053,12 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.246,
-        "y": 0.904,
-        "w": 0.163,
-        "h": 0.066,
+        "x": 0.2463,
+        "y": 0.9039,
+        "w": 0.1633,
+        "h": 0.0664,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -949,11 +1096,11 @@
       {
         "type": "rect",
         "x": 0.762,
-        "y": 0.904,
-        "w": 0.163,
-        "h": 0.066,
+        "y": 0.9039,
+        "w": 0.1633,
+        "h": 0.0664,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -1004,12 +1151,12 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.081,
-        "y": 0.475,
-        "w": 0.838,
-        "h": 0.062,
-        "radius": 0.03,
-        "pad": 0.004
+        "x": 0.688,
+        "y": 0.5275,
+        "w": 0.232,
+        "h": 0.0445,
+        "radius": 0.05,
+        "pad": 0.006
       }
     ]
   },
@@ -1056,56 +1203,56 @@
     ]
   },
   "goals-1": {
-    "source": "RAW/goals-1.png",
+    "source": "RAW/tab-accounts.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.345,
-        "y": 0.093,
-        "w": 0.145,
-        "h": 0.031,
-        "radius": 0.025,
+        "x": 0.5008,
+        "y": 0.1857,
+        "w": 0.228,
+        "h": 0.0667,
+        "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "goals-2": {
-    "source": "RAW/goals-2.png",
+    "source": "RAW/tab-goals.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.363,
-        "y": 0.497,
-        "w": 0.275,
-        "h": 0.043,
-        "radius": 0.04,
-        "pad": 0.005
+        "x": 0.3731,
+        "y": 0.6293,
+        "w": 0.2546,
+        "h": 0.04,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "goals-3": {
-    "source": "RAW/goals-3.png",
+    "source": "RAW/goal-new.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.383,
-        "w": 0.55,
-        "h": 0.056,
+        "x": 0.0498,
+        "y": 0.5263,
+        "w": 0.5995,
+        "h": 0.0606,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "goals-4": {
-    "source": "RAW/goals-4.png",
+    "source": "RAW/goal-new-2.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.798,
-        "w": 0.9,
-        "h": 0.05,
+        "x": 0.0348,
+        "y": 0.7872,
+        "w": 0.9303,
+        "h": 0.0503,
         "radius": 0.03,
         "pad": 0.006
       }
@@ -1138,14 +1285,14 @@
     ]
   },
   "import-data-1": {
-    "source": "RAW/set-import.png",
+    "source": "RAW/set-lower.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.495,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0498,
+        "y": 0.5492,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -1189,16 +1336,16 @@
     ]
   },
   "import-data-4": {
-    "source": "RAW/import-data-4.png",
+    "source": "RAW/data.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.619,
-        "w": 0.9,
-        "h": 0.27,
+        "x": 0.0622,
+        "y": 0.4394,
+        "w": 0.8756,
+        "h": 0.1201,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
@@ -1259,37 +1406,37 @@
     ]
   },
   "items-1": {
-    "source": "RAW/items-1.png",
+    "source": "RAW/tab-accounts.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.5,
-        "y": 0.093,
-        "w": 0.13,
-        "h": 0.031,
-        "radius": 0.025,
+        "x": 0.7289,
+        "y": 0.1857,
+        "w": 0.2289,
+        "h": 0.0667,
+        "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "items-2": {
-    "source": "RAW/items-2.png",
+    "source": "RAW/item-edit.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.427,
-        "w": 0.63,
-        "h": 0.056,
+        "x": 0.0498,
+        "y": 0.4268,
+        "w": 0.592,
+        "h": 0.0618,
         "radius": 0.03,
         "pad": 0.006
       },
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.53,
-        "w": 0.9,
-        "h": 0.05,
+        "x": 0.0498,
+        "y": 0.5278,
+        "w": 0.9005,
+        "h": 0.0507,
         "radius": 0.03,
         "pad": 0.006
       }
@@ -1310,95 +1457,100 @@
     ]
   },
   "items-4": {
-    "source": "RAW/items-4.png",
+    "source": "RAW/tab-items.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.28,
-        "y": 0.352,
-        "w": 0.31,
-        "h": 0.036,
-        "radius": 0.025,
+        "x": 0.2886,
+        "y": 0.3135,
+        "w": 0.2687,
+        "h": 0.0389,
+        "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "items-5": {
-    "source": "RAW/items-5.png",
+    "source": "RAW/item-edit.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.595,
-        "w": 0.9,
-        "h": 0.05,
+        "x": 0.0398,
+        "y": 0.5847,
+        "w": 0.9204,
+        "h": 0.0503,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "loans-1": {
-    "source": "RAW/loans-1.png",
+    "source": "RAW/loan-new.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.56,
-        "y": 0.172,
-        "w": 0.14,
-        "h": 0.04,
-        "radius": 0.025
+        "x": 0.5216,
+        "y": 0.1732,
+        "w": 0.2023,
+        "h": 0.0435,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "loans-2": {
-    "source": "RAW/loans-2.png",
+    "source": "RAW/loan-rate.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
-        "y": 0.415,
-        "w": 0.908,
-        "h": 0.19,
-        "radius": 0.03
+        "x": 0.0398,
+        "y": 0.2471,
+        "w": 0.9204,
+        "h": 0.4027,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "loans-3": {
-    "source": "RAW/loans-3.png",
+    "source": "RAW/loan-collect.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
-        "y": 0.615,
-        "w": 0.908,
-        "h": 0.07,
-        "radius": 0.03
+        "x": 0.0398,
+        "y": 0.3318,
+        "w": 0.9204,
+        "h": 0.1968,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "loans-4": {
-    "source": "RAW/loans-4.png",
+    "source": "RAW/loan-card.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
-        "y": 0.505,
-        "w": 0.908,
-        "h": 0.1,
-        "radius": 0.03
+        "x": 0.0522,
+        "y": 0.6076,
+        "w": 0.898,
+        "h": 0.167,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "loans-5": {
-    "source": "RAW/loans-5.png",
+    "source": "RAW/loan-open.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
-        "y": 0.43,
-        "w": 0.908,
-        "h": 0.12,
-        "radius": 0.03
+        "x": 0.0746,
+        "y": 0.6945,
+        "w": 0.8557,
+        "h": 0.1693,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
@@ -1416,28 +1568,29 @@
     ]
   },
   "log-an-expense-1": {
-    "source": "RAW/log-an-expense-1.png",
+    "source": "RAW/cal-month.png",
     "marks": [
       {
         "type": "circle",
-        "x": 0.801,
-        "y": 0.81,
-        "w": 0.149,
-        "h": 0.069
+        "x": 0.8109,
+        "y": 0.833,
+        "w": 0.1393,
+        "h": 0.0641,
+        "pad": 0.006
       }
     ]
   },
   "log-an-expense-2": {
-    "source": "RAW/log-an-expense-2.png",
+    "source": "RAW/add-menu.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.663,
-        "w": 0.462,
-        "h": 0.125,
+        "x": 0.0348,
+        "y": 0.6545,
+        "w": 0.4527,
+        "h": 0.1396,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -1455,29 +1608,30 @@
     ]
   },
   "log-an-expense-4": {
-    "source": "RAW/log-an-expense-4.png",
+    "source": "RAW/tab-calendar.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.293,
-        "w": 0.9,
-        "h": 0.062,
-        "radius": 0.03
+        "x": 0.0498,
+        "y": 0.312,
+        "w": 0.9005,
+        "h": 0.0789,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "log-by-voice-1": {
-    "source": "RAW/log-by-voice-1.png",
+    "source": "RAW/add-menu.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.508,
-        "y": 0.806,
-        "w": 0.462,
-        "h": 0.125,
+        "x": 0.5124,
+        "y": 0.8066,
+        "w": 0.4552,
+        "h": 0.1396,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -1494,136 +1648,137 @@
     ]
   },
   "log-by-voice-3": {
-    "source": "RAW/log-by-voice-3.png",
+    "source": "RAW/quick.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.048,
-        "y": 0.457,
-        "w": 0.904,
-        "h": 0.09,
+        "x": 0.0597,
+        "y": 0.4634,
+        "w": 0.8806,
+        "h": 0.0572,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "multi-currency-1": {
-    "source": "RAW/set-multicurrency.png",
+    "source": "RAW/set-money.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.667,
-        "y": 0.534,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.6667,
+        "y": 0.783,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "multi-currency-2": {
-    "source": "RAW/multi-currency-2.png",
+    "source": "RAW/fx-none.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.09,
-        "y": 0.183,
-        "w": 0.82,
-        "h": 0.052,
+        "x": 0.0622,
+        "y": 0.159,
+        "w": 0.8756,
+        "h": 0.0656,
         "radius": 0.03,
         "pad": 0.006
       },
       {
         "type": "rect",
-        "x": 0.383,
-        "y": 0.352,
-        "w": 0.12,
-        "h": 0.028,
-        "radius": 0.03,
-        "pad": 0.006
-      }
-    ]
-  },
-  "multi-currency-3": {
-    "source": "RAW/multi-currency-3.png",
-    "marks": [
-      {
-        "type": "rect",
-        "x": 0.05,
-        "y": 0.395,
-        "w": 0.9,
-        "h": 0.05,
-        "radius": 0.03,
-        "pad": 0.005
-      }
-    ]
-  },
-  "multi-currency-4": {
-    "source": "RAW/multi-currency-4.png",
-    "marks": [
-      {
-        "type": "rect",
-        "x": 0.585,
-        "y": 0.263,
-        "w": 0.32,
-        "h": 0.033,
-        "radius": 0.03,
-        "pad": 0.006
-      }
-    ]
-  },
-  "multi-currency-5": {
-    "source": "RAW/multi-currency-5.png",
-    "marks": [
-      {
-        "type": "rect",
-        "x": 0.751,
-        "y": 0.867,
-        "w": 0.166,
+        "x": 0.374,
+        "y": 0.315,
+        "w": 0.1476,
         "h": 0.029,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
-  "notifications-1": {
-    "source": "RAW/set-notifications.png",
+  "multi-currency-3": {
+    "source": "RAW/fx.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.667,
-        "y": 0.488,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0547,
+        "y": 0.3547,
+        "w": 0.8905,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "multi-currency-4": {
+    "source": "RAW/fx.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0622,
+        "y": 0.2258,
+        "w": 0.8756,
+        "h": 0.0652,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "multi-currency-5": {
+    "source": "RAW/ed-exp.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.7363,
+        "y": 0.8604,
+        "w": 0.194,
+        "h": 0.0343,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "notifications-1": {
+    "source": "RAW/tab-settings.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.6667,
+        "y": 0.5942,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
   "notifications-2": {
-    "source": "RAW/notif.png",
+    "source": "RAW/notifications.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.583,
-        "w": 0.9,
-        "h": 0.131,
+        "x": 0.0697,
+        "y": 0.3913,
+        "w": 0.8607,
+        "h": 0.0652,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "notifications-3": {
-    "source": "RAW/notifications-3.png",
+    "source": "RAW/daily.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
-        "y": 0.222,
-        "w": 0.908,
-        "h": 0.055,
-        "radius": 0.03
+        "x": 0.0622,
+        "y": 0.159,
+        "w": 0.8756,
+        "h": 0.0595,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
@@ -1678,14 +1833,14 @@
     ]
   },
   "recurring-1": {
-    "source": "RAW/set-recurring.png",
+    "source": "RAW/set-money.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.498,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0498,
+        "y": 0.783,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -1696,12 +1851,12 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.042,
-        "y": 0.147,
-        "w": 0.916,
-        "h": 0.143,
-        "radius": 0.03,
-        "pad": 0.005
+        "x": 0.05,
+        "y": 0.33,
+        "w": 0.9,
+        "h": 0.378,
+        "radius": 0.05,
+        "pad": 0.012
       }
     ]
   },
@@ -1710,10 +1865,10 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.04,
-        "y": 0.228,
-        "w": 0.92,
-        "h": 0.135,
+        "x": 0.036,
+        "y": 0.5005,
+        "w": 0.93,
+        "h": 0.114,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -1724,10 +1879,10 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.895,
-        "w": 0.9,
-        "h": 0.05,
+        "x": 0.053,
+        "y": 0.161,
+        "w": 0.895,
+        "h": 0.099,
         "radius": 0.035,
         "pad": 0.005
       }
@@ -1738,10 +1893,10 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.044,
-        "y": 0.639,
-        "w": 0.893,
-        "h": 0.181,
+        "x": 0.053,
+        "y": 0.375,
+        "w": 0.895,
+        "h": 0.243,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -1752,50 +1907,65 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.04,
-        "y": 0.158,
-        "w": 0.92,
-        "h": 0.145,
-        "radius": 0.035,
-        "pad": 0.004
-      }
-    ]
-  },
-  "reimbursements-1": {
-    "source": "RAW/rb-1.png",
-    "marks": [
-      {
-        "type": "circle",
-        "x": 0.882,
-        "y": 0.427,
-        "w": 0.078,
-        "h": 0.036
-      }
-    ]
-  },
-  "reimbursements-2": {
-    "source": "RAW/rb-2.png",
-    "marks": [
-      {
-        "type": "rect",
-        "x": 0.046,
-        "y": 0.688,
-        "w": 0.908,
-        "h": 0.055,
+        "x": 0.052,
+        "y": 0.401,
+        "w": 0.896,
+        "h": 0.077,
         "radius": 0.03,
         "pad": 0.004
       }
     ]
   },
-  "reimbursements-3": {
-    "source": "RAW/set-claimback.png",
+  "recurring-7": {
+    "source": "RAW/recurring-7.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.488,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.053,
+        "y": 0.643,
+        "w": 0.895,
+        "h": 0.061,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "reimbursements-1": {
+    "source": "RAW/ed-tools.png",
+    "marks": [
+      {
+        "type": "circle",
+        "x": 0.8823,
+        "y": 0.4241,
+        "w": 0.0779,
+        "h": 0.0359,
+        "pad": 0.006
+      }
+    ]
+  },
+  "reimbursements-2": {
+    "source": "RAW/ed-opts.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.0464,
+        "y": 0.688,
+        "w": 0.908,
+        "h": 0.0549,
+        "radius": 0.03,
+        "pad": 0.006
+      }
+    ]
+  },
+  "reimbursements-3": {
+    "source": "RAW/set-lower.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.3582,
+        "y": 0.368,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -1872,16 +2042,16 @@
     ]
   },
   "scan-a-receipt-1": {
-    "source": "RAW/scan-a-receipt-1.png",
+    "source": "RAW/add-menu.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.806,
-        "w": 0.462,
-        "h": 0.125,
+        "x": 0.0348,
+        "y": 0.8066,
+        "w": 0.4527,
+        "h": 0.1396,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -1933,28 +2103,28 @@
     ]
   },
   "scan-a-receipt-5": {
-    "source": "RAW/scan-a-receipt-5.png",
+    "source": "RAW/receipts.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.318,
-        "w": 0.44,
-        "h": 0.27,
-        "radius": 0.028,
-        "pad": 0.004
+        "x": 0.0498,
+        "y": 0.3253,
+        "w": 0.437,
+        "h": 0.2681,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "see-prices-in-hours-1": {
-    "source": "RAW/set-hourly.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.488,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.3582,
+        "y": 0.5942,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -1966,9 +2136,9 @@
       {
         "type": "rect",
         "x": 0.05,
-        "y": 0.208,
+        "y": 0.1495,
         "w": 0.9,
-        "h": 0.175,
+        "h": 0.183,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -2001,54 +2171,55 @@
     ]
   },
   "see-prices-in-hours-5": {
-    "source": "RAW/see-prices-in-hours-5.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "circle",
-        "x": 0.833,
-        "y": 0.0847,
+        "x": 0.8333,
+        "y": 0.0824,
         "w": 0.0945,
-        "h": 0.039
+        "h": 0.0435,
+        "pad": 0.006
       }
     ]
   },
   "see-prices-in-hours-6": {
-    "source": "RAW/see-prices-in-hours-6.png",
+    "source": "RAW/cal-time.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.04,
-        "y": 0.196,
-        "w": 0.92,
-        "h": 0.062,
+        "x": 0.0448,
+        "y": 0.1979,
+        "w": 0.9129,
+        "h": 0.0618,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "sentiment-1": {
-    "source": "RAW/sentiment-1.png",
+    "source": "RAW/ed-tools.png",
     "marks": [
       {
-        "type": "rect",
-        "x": 0.635,
-        "y": 0.428,
-        "w": 0.078,
-        "h": 0.036,
-        "radius": 0.02
+        "type": "circle",
+        "x": 0.6857,
+        "y": 0.4241,
+        "w": 0.0779,
+        "h": 0.0359,
+        "pad": 0.006
       }
     ]
   },
   "sentiment-2": {
-    "source": "RAW/sentiment-2.png",
+    "source": "RAW/ed-face.png",
     "marks": [
       {
-        "type": "rect",
-        "x": 0.635,
-        "y": 0.428,
-        "w": 0.078,
-        "h": 0.036,
-        "radius": 0.02
+        "type": "circle",
+        "x": 0.6857,
+        "y": 0.4241,
+        "w": 0.0779,
+        "h": 0.0359,
+        "pad": 0.006
       }
     ]
   },
@@ -2066,14 +2237,14 @@
     ]
   },
   "settle-up-1": {
-    "source": "RAW/set-balances.png",
+    "source": "RAW/set-lower.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.667,
-        "y": 0.618,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.0498,
+        "y": 0.1869,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -2126,98 +2297,100 @@
     "marks": []
   },
   "split-a-bill-1": {
-    "source": "RAW/split-a-bill-1.png",
+    "source": "RAW/ed-exp.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.452,
-        "y": 0.801,
-        "w": 0.165,
-        "h": 0.034,
-        "radius": 0.025,
-        "pad": 0.005
+        "x": 0.7529,
+        "y": 0.7963,
+        "w": 0.1824,
+        "h": 0.0359,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "split-a-bill-2": {
-    "source": "RAW/sb-main.png",
+    "source": "RAW/split.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.037,
-        "y": 0.515,
-        "w": 0.926,
-        "h": 0.24,
+        "x": 0.0373,
+        "y": 0.5137,
+        "w": 0.9254,
+        "h": 0.2403,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "split-a-bill-3": {
-    "source": "RAW/sb-shares.png",
+    "source": "RAW/split-shares.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.037,
-        "y": 0.254,
-        "w": 0.865,
-        "h": 0.05,
+        "x": 0.0473,
+        "y": 0.2597,
+        "w": 0.8383,
+        "h": 0.0389,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "split-a-bill-4": {
-    "source": "RAW/split-a-bill-4.png",
+    "source": "RAW/split-saved.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.437,
-        "y": 0.786,
-        "w": 0.16,
-        "h": 0.041,
+        "x": 0.7537,
+        "y": 0.4245,
+        "w": 0.2239,
+        "h": 0.0355,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "split-a-bill-5": {
-    "source": "RAW/split-a-bill-5.png",
+    "source": "RAW/split-list.png",
     "marks": [
       {
-        "type": "circle",
-        "x": 0.918,
-        "y": 0.303,
-        "w": 0.05,
-        "h": 0.023
+        "type": "rect",
+        "x": 0.0498,
+        "y": 0.5934,
+        "w": 0.9005,
+        "h": 0.0789,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "split-a-bill-6": {
-    "source": "RAW/sb-main.png",
+    "source": "RAW/split-tax.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.037,
-        "y": 0.768,
-        "w": 0.926,
+        "x": 0.0373,
+        "y": 0.7677,
+        "w": 0.9254,
         "h": 0.087,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "split-by-item-1": {
-    "source": "RAW/split-by-item-1.png",
+    "source": "RAW/add-split.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.505,
-        "y": 0.655,
-        "w": 0.465,
-        "h": 0.135,
+        "x": 0.5124,
+        "y": 0.6545,
+        "w": 0.4552,
+        "h": 0.1396,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2278,124 +2451,125 @@
     ]
   },
   "the-add-button-1": {
-    "source": "RAW/the-add-button-1.png",
+    "source": "RAW/add-menu.png",
     "marks": [
       {
         "type": "circle",
-        "x": 0.889,
-        "y": 0.604,
-        "w": 0.061,
-        "h": 0.028
+        "x": 0.8781,
+        "y": 0.6007,
+        "w": 0.0746,
+        "h": 0.0343,
+        "pad": 0.006
       }
     ]
   },
   "the-add-button-2": {
-    "source": "RAW/the-add-button-2.png",
+    "source": "RAW/quick.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.192,
-        "w": 0.9,
-        "h": 0.083,
+        "x": 0.0597,
+        "y": 0.1819,
+        "w": 0.8806,
+        "h": 0.0572,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "the-add-button-3": {
-    "source": "RAW/the-add-button-3.png",
+    "source": "RAW/quick-2.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.435,
-        "w": 0.9,
-        "h": 0.53,
+        "x": 0.0547,
+        "y": 0.222,
+        "w": 0.8905,
+        "h": 0.6751,
         "radius": 0.03,
         "pad": 0.006
       }
     ]
   },
   "transfers-1": {
-    "source": "RAW/transfers-1.png",
+    "source": "RAW/add-menu.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.508,
-        "y": 0.663,
-        "w": 0.462,
-        "h": 0.125,
+        "x": 0.5124,
+        "y": 0.6545,
+        "w": 0.4552,
+        "h": 0.1396,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "transfers-2": {
-    "source": "RAW/transfers-2.png",
+    "source": "RAW/ed-exp.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.618,
-        "y": 0.093,
-        "w": 0.175,
-        "h": 0.023,
-        "radius": 0.02,
-        "pad": 0.008
+        "x": 0.6136,
+        "y": 0.0927,
+        "w": 0.1733,
+        "h": 0.0252,
+        "radius": 0.03,
+        "pad": 0.006
       }
     ]
   },
   "transfers-3": {
-    "source": "RAW/transfers-3.png",
+    "source": "RAW/ed-tr-blank.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.04,
-        "y": 0.288,
-        "w": 0.92,
-        "h": 0.083,
+        "x": 0.0398,
+        "y": 0.2826,
+        "w": 0.9204,
+        "h": 0.0858,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "transfers-4": {
-    "source": "RAW/transfers-4.png",
+    "source": "RAW/ed-transfer.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.5,
-        "y": 0.887,
-        "w": 0.47,
-        "h": 0.05,
+        "x": 0.5124,
+        "y": 0.897,
+        "w": 0.4527,
+        "h": 0.0481,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "transfers-5": {
-    "source": "RAW/transfers-5.png",
+    "source": "RAW/tr-list.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.297,
-        "w": 0.9,
-        "h": 0.055,
+        "x": 0.0498,
+        "y": 0.6323,
+        "w": 0.9005,
+        "h": 0.058,
         "radius": 0.03,
-        "pad": 0.005
+        "pad": 0.006
       }
     ]
   },
   "update-your-pay-1": {
-    "source": "RAW/set-hourly.png",
+    "source": "RAW/tab-settings.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.488,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.3582,
+        "y": 0.5942,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -2407,7 +2581,7 @@
       {
         "type": "rect",
         "x": 0.801,
-        "y": 0.795,
+        "y": 0.831,
         "w": 0.149,
         "h": 0.069,
         "radius": 0.035
@@ -2510,30 +2684,30 @@
     ]
   },
   "transfers-6": {
-    "source": "RAW/tr-fee.png",
+    "source": "RAW/ed-tr-fee.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.037,
-        "y": 0.388,
-        "w": 0.925,
-        "h": 0.256,
+        "x": 0.0348,
+        "y": 0.3833,
+        "w": 0.9303,
+        "h": 0.2597,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "transfers-7": {
-    "source": "RAW/tr-expense.png",
+    "source": "RAW/ed-tr-opts.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
+        "x": 0.0464,
         "y": 0.688,
         "w": 0.908,
-        "h": 0.055,
+        "h": 0.0549,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2564,16 +2738,16 @@
     ]
   },
   "spending-map-1": {
-    "source": "RAW/loc-prompt.png",
+    "source": "RAW/loc-offer.png",
     "marks": [
       {
         "type": "rect",
         "x": 0.092,
-        "y": 0.812,
-        "w": 0.816,
-        "h": 0.059,
+        "y": 0.8124,
+        "w": 0.8159,
+        "h": 0.0595,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2590,28 +2764,29 @@
     ]
   },
   "spending-map-2": {
-    "source": "RAW/loc-editor.png",
+    "source": "RAW/ed-loc.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.046,
-        "y": 0.744,
+        "x": 0.0464,
+        "y": 0.7441,
         "w": 0.908,
-        "h": 0.055,
+        "h": 0.0549,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
   "spending-map-3": {
-    "source": "RAW/loc-cal.png",
+    "source": "RAW/map-home.png",
     "marks": [
       {
         "type": "circle",
-        "x": 0.365,
-        "y": 0.084,
-        "w": 0.087,
-        "h": 0.04
+        "x": 0.5564,
+        "y": 0.0843,
+        "w": 0.0871,
+        "h": 0.04,
+        "pad": 0.006
       }
     ]
   },
@@ -2634,10 +2809,10 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.433,
-        "y": 0.427,
-        "w": 0.3,
-        "h": 0.036,
+        "x": 0.4328,
+        "y": 0.4241,
+        "w": 0.3002,
+        "h": 0.0359,
         "radius": 0.03,
         "pad": 0.006
       }
@@ -2648,12 +2823,12 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.466,
-        "w": 0.94,
-        "h": 0.11,
+        "x": 0.0373,
+        "y": 0.5263,
+        "w": 0.9254,
+        "h": 0.1053,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2662,12 +2837,12 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.03,
-        "y": 0.698,
-        "w": 0.94,
-        "h": 0.098,
+        "x": 0.0439,
+        "y": 0.751,
+        "w": 0.9129,
+        "h": 0.0595,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2676,12 +2851,12 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.035,
-        "y": 0.897,
-        "w": 0.93,
-        "h": 0.048,
+        "x": 0.0348,
+        "y": 0.8974,
+        "w": 0.9303,
+        "h": 0.0481,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2690,11 +2865,11 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.28,
-        "w": 0.9,
-        "h": 0.096,
-        "radius": 0.03,
+        "x": 0.0498,
+        "y": 0.3341,
+        "w": 0.9005,
+        "h": 0.3158,
+        "radius": 0.06,
         "pad": 0.004
       }
     ]
@@ -2704,24 +2879,24 @@
     "marks": [
       {
         "type": "rect",
-        "x": 0.665,
-        "y": 0.514,
-        "w": 0.24,
-        "h": 0.04,
-        "radius": 0.03,
+        "x": 0.607,
+        "y": 0.5717,
+        "w": 0.3035,
+        "h": 0.0481,
+        "radius": 0.06,
         "pad": 0.006
       }
     ]
   },
   "tax-relief-1": {
-    "source": "RAW/tax-tile.png",
+    "source": "RAW/set-lower.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.358,
-        "y": 0.487,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.6667,
+        "y": 0.368,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -2775,7 +2950,7 @@
       {
         "type": "rect",
         "x": 0.044,
-        "y": 0.857,
+        "y": 0.902,
         "w": 0.913,
         "h": 0.059,
         "radius": 0.03,
@@ -2784,14 +2959,14 @@
     ]
   },
   "tax-relief-6": {
-    "source": "RAW/tax-pick.png",
+    "source": "RAW/tax-amount.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.044,
-        "y": 0.902,
-        "w": 0.913,
-        "h": 0.059,
+        "x": 0.052,
+        "y": 0.588,
+        "w": 0.896,
+        "h": 0.05,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -2840,16 +3015,16 @@
     ]
   },
   "bottom-bar-1": {
-    "source": "RAW/disp-mid.png",
+    "source": "RAW/display.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.096,
-        "y": 0.628,
-        "w": 0.808,
-        "h": 0.062,
+        "x": 0.0622,
+        "y": 0.4241,
+        "w": 0.8756,
+        "h": 0.0595,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.006
       }
     ]
   },
@@ -2988,14 +3163,14 @@
     ]
   },
   "web-dashboard-1": {
-    "source": "RAW/wd-tile.png",
+    "source": "RAW/set-lower.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.05,
-        "y": 0.494,
-        "w": 0.279,
-        "h": 0.133,
+        "x": 0.6667,
+        "y": 0.5492,
+        "w": 0.2786,
+        "h": 0.1327,
         "radius": 0.03,
         "pad": 0.004
       }
@@ -3024,6 +3199,132 @@
         "y": 0.37,
         "w": 0.896,
         "h": 0.062,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-1": {
+    "source": "RAW/g-bill.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.064,
+        "y": 0.466,
+        "w": 0.873,
+        "h": 0.086,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-2": {
+    "source": "RAW/g-txns.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.046,
+        "y": 0.55,
+        "w": 0.908,
+        "h": 0.056,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-3": {
+    "source": "RAW/g-bal.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.046,
+        "y": 0.48,
+        "w": 0.908,
+        "h": 0.402,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-4": {
+    "source": "RAW/g-pay.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.037,
+        "y": 0.593,
+        "w": 0.925,
+        "h": 0.048,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-5": {
+    "source": "RAW/g-fx.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.037,
+        "y": 0.531,
+        "w": 0.925,
+        "h": 0.042,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-6": {
+    "source": "RAW/g-bal.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.723,
+        "y": 0.495,
+        "w": 0.197,
+        "h": 0.029,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-7": {
+    "source": "RAW/g-txns.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.046,
+        "y": 0.428,
+        "w": 0.908,
+        "h": 0.077,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-8": {
+    "source": "RAW/g-people.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.052,
+        "y": 0.477,
+        "w": 0.896,
+        "h": 0.057,
+        "radius": 0.03,
+        "pad": 0.004
+      }
+    ]
+  },
+  "split-costs-in-a-group-9": {
+    "source": "RAW/g-insights.png",
+    "marks": [
+      {
+        "type": "rect",
+        "x": 0.044,
+        "y": 0.402,
+        "w": 0.913,
+        "h": 0.048,
         "radius": 0.03,
         "pad": 0.004
       }

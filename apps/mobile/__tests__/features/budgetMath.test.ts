@@ -9,6 +9,7 @@ import {
   countRootAllocations,
   pickAutoCreateTemplate,
 } from '~/features/budget/lib/budgetMath';
+import { createBudgetPager } from '~/features/budget/lib/budgetPager';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import type { BudgetTemplate, Category, PeriodBudget, TransactionWithRelations } from '~/types';
 
@@ -663,5 +664,70 @@ describe('weekly and yearly budgets', () => {
       ['2026-10-19', null],
       ['2026-10-26', null],
     ]);
+  });
+});
+
+describe('createBudgetPager', () => {
+  const budget = makeBudget({ periodKey: '2026-06' });
+  const options = {
+    clock: { ...CLOCK, monthCycle: 25 },
+    budgets: [budget],
+    categories: [makeCategory('food')],
+    rateTable: { base: 'USD', rates: { USD: 1 }, asOfDate: null },
+    albumIdOf: () => null,
+    reimbursementsCountAsExpense: false,
+  };
+
+  it('preserves day and drag order, transfer attribution, exclusions and custom boundaries', () => {
+    const transactions = [
+      makeTransaction({ id: 'later', date: '2026-07-25' }),
+      makeTransaction({
+        id: 'fee',
+        date: '2026-07-24',
+        type: 'transfer',
+        countsAsExpense: true,
+        fromAccountId: 'cash',
+      }),
+      makeTransaction({ id: 'refund', date: '2026-07-24', reimbursable: true }),
+      makeTransaction({ id: 'gone', date: '2026-07-23', deletedAt: '2026-07-24' }),
+      makeTransaction({ id: 'first', date: '2026-06-25T08:00:00.000', dayOrder: 70000000 }),
+      makeTransaction({ id: 'second', date: '2026-06-25T12:00:00.000' }),
+      makeTransaction({ id: 'earlier', date: '2026-04-24' }),
+      makeTransaction({ id: 'salary', date: '2025-01-02', type: 'income' }),
+    ];
+    const pager = createBudgetPager({ ...options, transactions });
+    expect(pager.months).toEqual(computeBudgetPagerMonths({ ...options, transactions }));
+    expect(pager.pageForMonth('2026-06')).toEqual(
+      buildBudgetMonthPage({ ...options, monthKey: '2026-06' }),
+    );
+    const model = pager.summaryFor(budget)!;
+    const rows = pager.expensesInRange(model.range);
+    expect(rows.map((r) => r.id)).toEqual(['first', 'second', 'fee']);
+    expect(rows[2]).toMatchObject({ type: 'expense', accountId: 'cash' });
+    expect(model.summary.totalSpent).toBe(30);
+    expect(pager.summaryFor(budget)).toBe(model);
+    const changed = createBudgetPager({
+      ...options,
+      transactions,
+      reimbursementsCountAsExpense: true,
+    });
+    expect(changed.summaryFor(budget)?.summary.totalSpent).toBe(40);
+  });
+
+  it('only reads the requested month and reuses a summary across its pages', () => {
+    const albumIdOf = jest.fn(() => null);
+    const transactions = Array.from({ length: 20000 }, (_, i) =>
+      makeTransaction({
+        id: String(i),
+        date: i === 0 ? '2026-07-01' : '2025-01-01',
+      }),
+    );
+    const pager = createBudgetPager({ ...options, transactions, albumIdOf });
+    const page = pager.pageForMonth('2026-06');
+    expect(pager.pageForMonth('2026-06')).toBe(page);
+    expect(albumIdOf).not.toHaveBeenCalled();
+    expect(pager.summaryFor(page.month!)?.summary.totalSpent).toBe(10);
+    expect(pager.summaryFor(budget)?.summary.totalSpent).toBe(10);
+    expect(albumIdOf).toHaveBeenCalledTimes(1);
   });
 });

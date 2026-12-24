@@ -17,7 +17,7 @@ const files = new Map<string, Content>();
 const dirs = new Set<string>();
 // Every path the bundled database was unpacked to, in order.
 const copies: string[] = [];
-const connections: { closeSync: jest.Mock }[] = [];
+const connections: { closeSync: jest.Mock; getAllAsync: jest.Mock }[] = [];
 let schemaReadError: Error | null = null;
 let closeError: Error | null = null;
 
@@ -114,10 +114,10 @@ jest.mock('expo-sqlite', () => ({
         if (sql.includes('sqlite_master')) return { n: hasCities() ? 1 : 0 };
         throw new Error(`unexpected query: ${sql}`);
       },
-      getAllSync: () => {
+      getAllAsync: jest.fn(async () => {
         if (!hasCities()) throw new Error('no such table: cities');
         return [ROW];
-      },
+      }),
     };
     connections.push(db);
     return db;
@@ -154,6 +154,29 @@ describe('offline cities database', () => {
     expect(results.map((city) => city.name)).toEqual(['Tokyo']);
     expect(copies).toEqual([DEST]);
     expect(files.get(MARKER)).toBe(String(CITIES_DB_VERSION));
+  });
+
+  it('shares the first copy and skips a superseded query before it reaches SQLite', async () => {
+    const { searchCities } = loadCitiesDb();
+    const controller = new AbortController();
+    const stale = searchCities('to', { signal: controller.signal });
+    const current = searchCities('tokyo');
+    controller.abort();
+    await expect(stale).resolves.toEqual([]);
+    await expect(current).resolves.toHaveLength(1);
+    expect(copies).toEqual([DEST]);
+    expect(connections[0].getAllAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards a result when the field is cleared during a query', async () => {
+    const { searchCities } = loadCitiesDb();
+    await searchCities('tokyo');
+    const controller = new AbortController();
+    connections[0].getAllAsync.mockImplementationOnce(async () => {
+      controller.abort();
+      return [ROW];
+    });
+    await expect(searchCities('to', { signal: controller.signal })).resolves.toEqual([]);
   });
 
   it('keeps an intact current copy without copying again', async () => {

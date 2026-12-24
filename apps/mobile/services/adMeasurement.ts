@@ -7,8 +7,8 @@
  *
  * - in a development bundle, unless the network's own `EXPO_PUBLIC_…_DEV=1`
  *   (then with the SDK's debug logging on);
- * - in any release build that is not the store's (`preview`, anything but
- *   `production`), which only testers install;
+ * - in any release build that is not the store's (anything but `production`),
+ *   which only testers install;
  * - on Google Play's pre-launch test devices (`test_lab`, Firebase Test Lab),
  *   which are not installs from ads;
  * - when the device is in the EEA (with the EU's outermost regions and Åland),
@@ -124,7 +124,7 @@ export type AdMeasurementDecision =
   | { start: true; debug: boolean }
   | {
       start: false;
-      reason: 'platform' | 'development' | 'preview' | 'test_lab' | 'consent_region';
+      reason: 'platform' | 'development' | 'not_production' | 'test_lab' | 'consent_region';
     };
 
 export function decideAdMeasurement(input: {
@@ -144,7 +144,7 @@ export function decideAdMeasurement(input: {
   if (input.isDevelopment && !input.devOverride) return { start: false, reason: 'development' };
   if (!input.isDevelopment) {
     if (input.appVariant === 'test_lab') return { start: false, reason: 'test_lab' };
-    if (input.appVariant !== 'production') return { start: false, reason: 'preview' };
+    if (input.appVariant !== 'production') return { start: false, reason: 'not_production' };
   }
   const consentRegion = input.regionCodes.some((code) =>
     AD_CONSENT_REGIONS.has((code ?? '').toUpperCase()),

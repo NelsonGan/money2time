@@ -21,6 +21,7 @@ import {
   CategoryEmoji,
   type CategoryPickerOption,
   CategoryPickerSheet,
+  FormFieldError,
   FormScrollView,
   Input,
   SegmentedToggle,
@@ -31,6 +32,7 @@ import {
   SettingsHeader,
   SettingsPageLayout,
   Text,
+  useFormValidation,
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
@@ -298,7 +300,9 @@ export function CategoryEditor({
     return () => clearTimeout(timer);
   }, [name, iconManuallyPicked, parentId]);
 
-  const canSave = name.trim().length > 0;
+  // Save stays tappable; a missing name is said under the field.
+  const form = useFormValidation();
+  const nameError = name.trim().length === 0 && I18n.t('form_errors.name_required');
 
   const hasReassignTargets = reassignParents.length > 0 || reassignChildByParent.size > 0;
 
@@ -368,7 +372,7 @@ export function CategoryEditor({
             ) : undefined
           }
         />
-        <FormScrollView contentContainerStyle={CATEGORY_EDITOR_SCROLL_CONTENT_STYLE}>
+        <FormScrollView form={form} contentContainerStyle={CATEGORY_EDITOR_SCROLL_CONTENT_STYLE}>
           <View className="gap-4">
             {/* Icon and name share a row: the tile is the height of the input
                 shell, and `items-end` lines the two up under the name's label
@@ -384,9 +388,18 @@ export function CategoryEditor({
                 onOpenIconPicker={onOpenIconPicker}
               />
               <View className="flex-1">
-                <Input label={I18n.t('categories.name')} value={name} onChangeText={setName} />
+                <Input
+                  ref={form.field('name')}
+                  label={I18n.t('categories.name')}
+                  required
+                  invalid={!!form.errorFor(nameError)}
+                  value={name}
+                  onChangeText={setName}
+                />
               </View>
             </View>
+            {/* Under the row, so the icon tile stays level with the field. */}
+            <FormFieldError message={form.errorFor(nameError)} className="-mt-2" />
 
             {disableParentSelect ? null : (
               <View>
@@ -439,7 +452,7 @@ export function CategoryEditor({
         <SettingsActionBar
           onCancel={onClose}
           onSave={() => {
-            if (!canSave) return;
+            if (!form.validate({ name: nameError })) return;
             const normalizedIcon = icon.trim();
             onSubmit({
               name: name.trim(),
@@ -447,7 +460,6 @@ export function CategoryEditor({
               parentId,
             });
           }}
-          saveDisabled={!canSave}
         />
         <CategoryPickerSheet
           visible={parentPickerOpen}

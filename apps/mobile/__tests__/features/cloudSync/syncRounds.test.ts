@@ -75,6 +75,10 @@ let pushError: Error | null;
 let pushedRows: Map<string, Record<string, unknown>>;
 /** The next pull brings a change (another phone wrote to `cloud`). */
 let remoteChanged: boolean;
+/** What other phones wrote, which reaches this phone's replica with its next pull. */
+let arriving: (() => void) | null;
+/** Runs once inside the next replica transaction: a save while a sync is under way. */
+let duringFlush: (() => void) | null;
 /** Turso's engine refuses every pull into this replica (see stuckReplica.test.ts). */
 let stuckPull: boolean;
 const STUCK = 'database sync engine error: unable to checkpoint synced portion of WAL';
@@ -165,6 +169,8 @@ beforeEach(() => {
   walSize = 0;
   pushError = null;
   remoteChanged = false;
+  arriving = null;
+  duringFlush = null;
   stuckPull = false;
   stuckMessage = STUCK;
   pushedRows = new Map();
@@ -185,6 +191,8 @@ beforeEach(() => {
       cloud.exec('BEGIN');
       try {
         await fn();
+        duringFlush?.();
+        duringFlush = null;
         cloud.exec('COMMIT');
       } catch (error) {
         cloud.exec('ROLLBACK');
@@ -194,6 +202,8 @@ beforeEach(() => {
     pull: async () => {
       calls.push('pull');
       if (stuckPull) throw new Error(stuckMessage);
+      arriving?.();
+      arriving = null;
       const changed = remoteChanged;
       remoteChanged = false;
       return changed;
@@ -281,6 +291,298 @@ it("keeps another phone's settings edit when only a device-local setting changed
   expect(app.prepare('SELECT last_rate_fetch_at FROM settings').get()?.last_rate_fetch_at).toBe(
     '2026-11-08T08:00:00Z',
   );
+});
+
+describe('the settings row migration 118 queues', () => {
+  /** Another phone saves the settings; this one gets them with its next pull. */
+  const savedElsewhere = (change: Record<string, unknown>, without?: string) => {
+    arriving = () => {
+      const { rev: _rev, ...settings } = cloudRow('primary')!;
+      if (without) delete settings[without];
+      const data = { ...settings, ...change, updated_at: '2026-11-07T21:00:00Z' };
+      cloud
+        .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'primary'")
+        .run(JSON.stringify(data));
+      remoteChanged = true;
+    };
+  };
+  /** The cloud's settings as an app before the migration wrote them, already synced here. */
+  const fromOlderApp = (change: Record<string, unknown> = {}) => {
+    const {
+      rev: _rev,
+      include_investments_in_totals: _counted,
+      recurring_calendar_design: _design,
+      ...old
+    } = cloudRow('primary')!;
+    const data = { ...old, show_investments_in_accounts: 1, ...change };
+    cloud
+      .prepare("UPDATE sync_rows SET data = ? WHERE row_id = 'primary'")
+      .run(JSON.stringify(data));
+  };
+  /** This phone updates: its columns were captured without the new one, then the migration runs. */
+  const migrate = () =>
+    app.exec(`
+      UPDATE sync_state SET value = replace(replace(replace(value,
+          'include_investments_in_totals,', ''), 'recurring_calendar_design,', ''), 'totals_currency,', '')
+        WHERE key = 'capture_version';
+      UPDATE settings SET show_investments_in_accounts = 1;
+      UPDATE settings SET show_investments_in_accounts = 0;
+    `);
+  const local = () =>
+    app
+      .prepare(
+        'SELECT currency_code, include_investments_in_totals AS counted, show_investments_in_accounts AS shown FROM settings',
+      )
+      .get();
+
+  beforeEach(async () => {
+    await engine.uploadAllReplacingCloud();
+    fromOlderApp();
+  });
+
+  it('does not undo settings saved on a phone that updated first', async () => {
+    savedElsewhere({
+      currency_code: 'SGD',
+      include_investments_in_totals: 1,
+      show_investments_in_accounts: 0,
+    });
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({
+      currency_code: 'SGD',
+      include_investments_in_totals: 1,
+    });
+    expect(local()).toEqual({ currency_code: 'SGD', counted: 1, shown: 0 });
+  });
+
+  it('does not take the daily rate download for a newer edit', async () => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'SGD' });
+    expect(local()).toMatchObject({ currency_code: 'SGD', counted: 1 });
+  });
+
+  it('keeps what an older app here pulled but could not store', async () => {
+    fromOlderApp({ include_investments_in_totals: 1, show_investments_in_accounts: 0 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 1 });
+    expect(local()).toMatchObject({ counted: 1 });
+  });
+
+  it('remembers what was last synced when the first sync fails after its pull', async () => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    duringFlush = () => {
+      throw new Error('killed');
+    };
+    await expect(engine.syncNow()).rejects.toThrow('killed');
+    duringFlush = null;
+    await engine.syncNow();
+    expect(local()).toMatchObject({ currency_code: 'SGD', counted: 1 });
+  });
+
+  it('goes up after what a phone still to update saved', async () => {
+    savedElsewhere({ currency_code: 'SGD', show_investments_in_accounts: 1 });
+    migrate();
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({
+      currency_code: 'SGD',
+      include_investments_in_totals: 0,
+      show_investments_in_accounts: 0,
+    });
+    expect(local()).toEqual({ currency_code: 'SGD', counted: 0, shown: 0 });
+  });
+
+  it('takes settings this phone pulled before it had a place for them', async () => {
+    fromOlderApp({
+      include_investments_in_totals: 1,
+      show_investments_in_accounts: 0,
+      totals_currency: 'SGD',
+      recurring_calendar_design: 'journal',
+    });
+    savedElsewhere({ currency_code: 'JPY' });
+    migrate();
+    await engine.syncNow();
+    const taken = {
+      currency_code: 'JPY',
+      totals_currency: 'SGD',
+      recurring_calendar_design: 'journal',
+    };
+    expect(cloudRow('primary')).toMatchObject({ ...taken, include_investments_in_totals: 1 });
+    expect(app.prepare('SELECT * FROM settings').get()).toMatchObject(taken);
+  });
+
+  it('sends only what changed here, such as a use counted by auto-log', async () => {
+    savedElsewhere({ currency_code: 'JPY', include_investments_in_totals: 1 });
+    app.exec('UPDATE settings SET quick_entry_prefs_json = \'{"autoLogUsageCount":5}\'');
+    migrate();
+    await engine.syncNow();
+    const both = { currency_code: 'JPY', quick_entry_prefs_json: '{"autoLogUsageCount":5}' };
+    expect(cloudRow('primary')).toMatchObject({ ...both, include_investments_in_totals: 1 });
+    expect(app.prepare('SELECT * FROM settings').get()).toMatchObject(both);
+  });
+
+  it('keeps investments turned off again while the first choice was going up', async () => {
+    migrate();
+    app.exec('UPDATE settings SET include_investments_in_totals = 1');
+    duringFlush = () => app.exec('UPDATE settings SET include_investments_in_totals = 0');
+    await engine.syncNow();
+    await engine.syncNow();
+    expect(local()).toMatchObject({ counted: 0 });
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
+  });
+
+  it.each([
+    ['currency_code', 'THB'],
+    ['include_investments_in_totals', 1],
+    // Came with the same update, so the last synced copy does not have it.
+    ['recurring_calendar_design', 'journal'],
+  ])('still sends an edit made here: %s', async (column, value) => {
+    savedElsewhere({ profile_name: 'Sam' });
+    migrate();
+    app
+      .prepare(`UPDATE settings SET ${column} = ?, updated_at = '2026-11-06T09:00:00Z'`)
+      .run(value);
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ [column]: value });
+    expect(app.prepare(`SELECT ${column} AS v FROM settings`).get()?.v).toBe(value);
+  });
+
+  it.each(['profile_name', 'totals_currency'])(
+    'keeps %s, which can be empty, when saved while the sync runs',
+    async (column) => {
+      savedElsewhere({ include_investments_in_totals: 1 });
+      migrate();
+      duringFlush = () => app.exec(`UPDATE settings SET ${column} = 'SGD'`);
+      await engine.syncNow();
+      await engine.syncNow();
+      expect(app.prepare('SELECT * FROM settings').get()).toMatchObject({
+        [column]: 'SGD',
+        include_investments_in_totals: 1,
+      });
+      expect(cloudRow('primary')).toMatchObject({
+        [column]: 'SGD',
+        include_investments_in_totals: 1,
+      });
+    },
+  );
+
+  it("keeps another phone's quick entry choices beside a use counted here", async () => {
+    fromOlderApp({ quick_entry_prefs_json: '{"autoLogUsageCount":4,"account":"a"}' });
+    app.exec(
+      'UPDATE settings SET quick_entry_prefs_json = \'{"autoLogUsageCount":5,"account":"a"}\'',
+    );
+    savedElsewhere({ quick_entry_prefs_json: '{"autoLogUsageCount":4,"account":"b"}' });
+    migrate();
+    await engine.syncNow();
+    expect(JSON.parse(String(cloudRow('primary')?.quick_entry_prefs_json))).toEqual({
+      autoLogUsageCount: 5,
+      account: 'b',
+    });
+  });
+
+  it('keeps a currency changed here with its own symbol', async () => {
+    fromOlderApp({ currency_code: 'SEK', currency_symbol: 'kr' });
+    app.exec("UPDATE settings SET currency_code = 'NOK', currency_symbol = 'kr'");
+    savedElsewhere({ currency_code: 'EUR', currency_symbol: '€' });
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'NOK', currency_symbol: 'kr' });
+  });
+
+  it.each([null, '1'])('covers an app that kept no columns (%s)', async (version) => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    app.prepare("UPDATE sync_state SET value = ? WHERE key = 'capture_version'").run(version);
+    await engine.syncNow();
+    expect(local()).toMatchObject({ currency_code: 'SGD', counted: 1 });
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'SGD' });
+  });
+
+  it('keeps a setting saved while the sync was taking the cloud copy', async () => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    migrate();
+    duringFlush = () =>
+      app.exec("UPDATE settings SET currency_code = 'THB', updated_at = '2026-11-08T09:00:00Z'");
+    await engine.syncNow();
+    expect(local()).toMatchObject({ currency_code: 'THB' });
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'THB' });
+  });
+
+  it('downloads the images the settings it took name', async () => {
+    const photo = 'avatars/avatar.jpg';
+    savedElsewhere({ profile_avatar_uri: photo, include_investments_in_totals: 1 });
+    migrate();
+    await engine.syncNow();
+    expect((apiDownloadMedia as jest.Mock).mock.calls.map((call) => call[2])).toContain(photo);
+  });
+
+  it('still gets those images after a push that failed', async () => {
+    const photo = 'avatars/avatar.jpg';
+    savedElsewhere({ profile_avatar_uri: photo, include_investments_in_totals: 1 });
+    migrate();
+    addTransaction('lunch', 12);
+    pushError = new Error('offline');
+    await expect(engine.syncNow()).rejects.toThrow('offline');
+    expect(app.prepare('SELECT path FROM sync_media_missing').all()).toEqual([{ path: photo }]);
+  });
+
+  it('sends the new setting when no other phone saved anything', async () => {
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
+  });
+
+  it('leaves a phone that updated and synced before alone', async () => {
+    fromOlderApp({ include_investments_in_totals: 1, show_investments_in_accounts: 0 });
+    app.exec("UPDATE settings SET include_investments_in_totals = 1, updated_at = '2026-11-06'");
+    await engine.syncNow();
+    app.exec("UPDATE settings SET include_investments_in_totals = 0, updated_at = '2026-11-06'");
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ include_investments_in_totals: 0 });
+  });
+});
+
+it('sends whether investments count after taking a cloud copy from before that setting', async () => {
+  await engine.uploadAllReplacingCloud();
+  const { rev: _rev, include_investments_in_totals: _counted, ...old } = cloudRow('primary')!;
+  cloud
+    .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-old' WHERE row_id = 'primary'")
+    .run(JSON.stringify({ ...old, theme_color: 'ocean', show_investments_in_accounts: 1 }));
+  // A choice made here before, which taking the cloud copy discards.
+  app.exec('UPDATE settings SET include_investments_in_totals = 1');
+  await engine.replaceLocalWithCloud();
+  await engine.syncNow();
+  expect(cloudRow('primary')).toMatchObject({
+    theme_color: 'ocean',
+    include_investments_in_totals: 0,
+    show_investments_in_accounts: 0,
+  });
+});
+
+it('still applies what a pull brought when the push after it failed', async () => {
+  await engine.uploadAllReplacingCloud();
+  await engine.syncNow();
+  arriving = () => {
+    const { rev: _rev, ...settings } = cloudRow('primary')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'primary'")
+      .run(JSON.stringify({ ...settings, profile_name: 'Sam' }));
+    remoteChanged = true;
+  };
+  addTransaction('lunch', 12);
+  pushError = new Error('offline');
+  await expect(engine.syncNow()).rejects.toThrow('offline');
+  pushError = null;
+  await engine.syncNow();
+  expect(app.prepare('SELECT profile_name AS name FROM settings').get()?.name).toBe('Sam');
 });
 
 it('pushes a change already in the replica that an earlier push did not carry', async () => {
@@ -553,6 +855,131 @@ describe('shared ledgers', () => {
   });
 });
 
+describe('tax returns in a shared ledger', () => {
+  const FAMILY = {
+    ledgerId: 'family',
+    shareId: 'family-share',
+    role: 'owner' as const,
+    name: 'Family',
+    ownerName: 'Owner',
+    memberCount: 2,
+    active: true,
+  };
+  const inCopy = (db: DatabaseSync, table: string, id: string) =>
+    !!db.prepare('SELECT 1 FROM sync_rows WHERE table_name = ? AND row_id = ?').get(table, id);
+
+  it('move into the ledger once, from the copy an older version kept them in', async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    // An older version kept a return made before the ledger was shared in the
+    // user's own copy (its rows routed there whatever their ledger).
+    removeSharedLedger('family');
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('return', 'family', 'MY', 2026, 'Me', ?, ?)",
+      )
+      .run(now, now);
+    app
+      .prepare(
+        "INSERT INTO tax_claims (id, profile_id, relief_key, amount, label, date, created_at, updated_at) VALUES ('epf', 'return', 'epf', 4000, 'EPF', '2026-12-01', ?, ?)",
+      )
+      .run(now, now);
+    await engine.syncNow();
+    expect(inCopy(cloud, 'tax_profiles', 'return')).toBe(true);
+    saveSharedLedger(FAMILY);
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+
+    await engine.syncNow();
+    await ledgerEngine.syncNow();
+    expect(inCopy(ledgerCloud, 'tax_profiles', 'return')).toBe(true);
+    expect(inCopy(ledgerCloud, 'tax_claims', 'epf')).toBe(true);
+    // Only once the ledger has them do they leave the user's own copy.
+    expect(inCopy(cloud, 'tax_profiles', 'return')).toBe(true);
+    await engine.syncNow();
+    expect(inCopy(cloud, 'tax_profiles', 'return')).toBe(false);
+    expect(inCopy(cloud, 'tax_claims', 'epf')).toBe(false);
+    expect(app.prepare("SELECT id FROM tax_claims WHERE id = 'epf'").get()).toBeTruthy();
+
+    // Done once: the next round attaches nothing again.
+    await engine.syncNow();
+    expect(
+      app.prepare("SELECT value FROM sync_state WHERE key = 'attached:family-share'").get()?.value,
+    ).toBe('1');
+    ledgerCloud.close();
+  });
+
+  it('leave a ledger this phone holds none in attached', async () => {
+    const { ledgerCloud } = shareFamily({ attached: true, detached: true });
+    await engine.syncNow();
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+    await engine.syncNow();
+    expect(
+      app.prepare("SELECT value FROM sync_state WHERE key = 'attached:family-share'").get()?.value,
+    ).toBe('1');
+    ledgerCloud.close();
+  });
+
+  it("show a member the ledger's returns at once after an update, with no new change", async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    // An older version pulled this row with the ledger but never wrote it.
+    ledgerCloud.prepare('INSERT INTO sync_rows VALUES (?, ?, ?, ?, ?, ?)').run(
+      'tax_profiles',
+      'owners-return',
+      JSON.stringify({
+        id: 'owners-return',
+        ledger_id: 'family',
+        country: 'MY',
+        year: 2026,
+        name: 'Alex',
+        answers_json: '{}',
+        income_json: '{}',
+        sort_order: 0,
+        created_at: now,
+        updated_at: now,
+      }),
+      'rev-owner',
+      'owners-phone',
+      1,
+    );
+    app.exec("INSERT INTO sync_state VALUES ('apply_pending:family-share', '0')");
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+    // Cloud Sync off: only the shared ledger syncs, never the user's own copy.
+    await ledgerEngine.syncNow();
+    expect(app.prepare("SELECT name FROM tax_profiles WHERE id = 'owners-return'").get()).toEqual({
+      name: 'Alex',
+    });
+    ledgerCloud.close();
+  });
+
+  it('move an owner’s returns into the ledger with Cloud Sync off', async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('return', 'family', 'MY', 2026, 'Me', ?, ?)",
+      )
+      .run(now, now);
+    // Made by an older version, which sent it nowhere but the user's own copy.
+    app.exec("DELETE FROM sync_outbox WHERE table_name = 'tax_profiles'");
+    app.exec("DELETE FROM sync_state WHERE key = 'ledger_routed_tables'");
+    await ledgerEngine.syncNow();
+    expect(inCopy(ledgerCloud, 'tax_profiles', 'return')).toBe(true);
+    ledgerCloud.close();
+  });
+
+  it('sync a return made in the ledger with the ledger, not the user', async () => {
+    const { ledgerEngine, ledgerCloud } = shareFamily({ attached: true, detached: true });
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('ours', 'family', 'MY', 2026, 'Us', ?, ?)",
+      )
+      .run(now, now);
+    await engine.syncNow();
+    await ledgerEngine.syncNow();
+    expect(inCopy(ledgerCloud, 'tax_profiles', 'ours')).toBe(true);
+    expect(inCopy(cloud, 'tax_profiles', 'ours')).toBe(false);
+    ledgerCloud.close();
+  });
+});
+
 describe('with one pull per sync', () => {
   beforeEach(async () => {
     addTransaction('lunch', 12);
@@ -673,6 +1100,53 @@ describe('images', () => {
     addTransaction('t0', 1, { receipt_uri: 'receipts/r0.jpg' });
     await expect(engine.syncNow()).rejects.toThrow(code);
     expect(apiUploadMedia).toHaveBeenCalledTimes(1);
+  });
+
+  // Ledger icons were not synced before: phones that already have the rows
+  // still have to send, or get, the pictures.
+  it('of a column an update starts syncing are sent and fetched once, on the channel of their row', async () => {
+    const { ledgerCloud } = shareFamily({ attached: true, detached: true });
+    await engine.syncNow();
+    const { CURRENT_SYNCED_SHAPE } = jest.requireActual<
+      typeof import('~/features/cloudSync/lib/syncTables')
+    >('~/features/cloudSync/lib/syncTables');
+    const { ledgers: _added, ...assets } = CURRENT_SYNCED_SHAPE.assets;
+    const icon = (id: string, file: string) =>
+      app
+        .prepare(
+          `INSERT INTO ledgers (id, emoji, sort_order, created_at, updated_at) VALUES (?, ?, 1, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET emoji = excluded.emoji`,
+        )
+        .run(id, `category-icons/${file}`, now, now);
+    icon('here', 'here.png');
+    icon('elsewhere', 'elsewhere.png');
+    icon('family', 'family.png');
+    app.exec('DELETE FROM sync_outbox; DELETE FROM sync_media_pending');
+    files.add('user-assets/category-icons/here.png');
+    files.add('user-assets/category-icons/family.png');
+    app
+      .prepare("UPDATE sync_state SET value = ? WHERE key = 'synced_shape'")
+      .run(JSON.stringify({ ...CURRENT_SYNCED_SHAPE, assets }));
+    (apiUploadMedia as jest.Mock).mockReset().mockResolvedValue(undefined);
+    (apiDownloadMedia as jest.Mock).mockReset().mockRejectedValue(new Error('404'));
+    await engine.syncNow();
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'category-icons/here.png',
+    ]);
+    const queued = (table: string) =>
+      app
+        .prepare(`SELECT path, channel FROM ${table}`)
+        .all()
+        .map((row) => ({ ...row }));
+    expect(queued('sync_media_missing')).toEqual([
+      { path: 'category-icons/elsewhere.png', channel: 'personal' },
+    ]);
+    // The shared ledger's own waits for that ledger's sync.
+    const [shared, ...others] = queued('sync_media_pending');
+    expect(shared).toMatchObject({ path: 'category-icons/family.png' });
+    expect(shared.channel).not.toBe('personal');
+    expect(others).toEqual([]);
+    ledgerCloud.close();
   });
 
   it('download one a pulled row names at once, while failed ones wait', async () => {
@@ -806,6 +1280,77 @@ describe("the choice screen's last change", () => {
   });
 });
 
+describe('tax claims tagged to the same entry', () => {
+  const claim = (id: string) =>
+    app.prepare('SELECT * FROM tax_claims WHERE id = ?').get(id) as
+      | Record<string, unknown>
+      | undefined;
+  /** A claim in the cloud copy, as another phone sent it. */
+  const putCloudClaim = (id: string, amount: number) =>
+    cloud.prepare('INSERT OR REPLACE INTO sync_rows VALUES (?, ?, ?, ?, ?, ?)').run(
+      'tax_claims',
+      id,
+      JSON.stringify({
+        id,
+        profile_id: 'return',
+        relief_key: 'medical_serious',
+        transaction_id: 'clinic',
+        amount,
+        label: 'Clinic',
+        date: '2026-11-05',
+        created_at: '2026-11-06T00:00:00.000Z',
+        updated_at: '2026-11-06T00:00:00.000Z',
+      }),
+      `rev-${id}`,
+      'another-phone',
+      1,
+    );
+  const addLocalClaim = (id: string, amount: number) =>
+    app
+      .prepare(
+        "INSERT INTO tax_claims (id, profile_id, relief_key, transaction_id, amount, label, date, receipt_uri, created_at, updated_at) VALUES (?, 'return', 'medical_serious', 'clinic', ?, 'Dental', '2026-11-05', 'receipts/mine.jpg', ?, ?)",
+      )
+      .run(id, amount, now, now);
+
+  beforeEach(async () => {
+    app
+      .prepare(
+        "INSERT INTO tax_profiles (id, ledger_id, country, year, name, created_at, updated_at) VALUES ('return', 'default', 'MY', 2026, 'Me', ?, ?)",
+      )
+      .run(now, now);
+    addTransaction('clinic', -450);
+    await engine.syncNow();
+    calls = [];
+  });
+
+  // Every claim is an amount with its own description and receipts, so a
+  // clash on the entry costs the higher id its tag, never the amount.
+  it("keep this phone's amount, untagged, when the other phone's sorts first", async () => {
+    addLocalClaim('z-local', 450);
+    await engine.syncNow();
+    putCloudClaim('a-cloud', 200);
+    remoteChanged = true;
+    await engine.syncNow();
+    expect(claim('a-cloud')).toMatchObject({ transaction_id: 'clinic', amount: 200 });
+    expect(claim('z-local')).toMatchObject({
+      transaction_id: null,
+      amount: 450,
+      receipt_uri: 'receipts/mine.jpg',
+      deleted_at: null,
+    });
+  });
+
+  it("write the other phone's amount untagged when this phone's sorts first", async () => {
+    addLocalClaim('a-local', 450);
+    await engine.syncNow();
+    putCloudClaim('z-cloud', 200);
+    remoteChanged = true;
+    await engine.syncNow();
+    expect(claim('a-local')).toMatchObject({ transaction_id: 'clinic', amount: 450 });
+    expect(claim('z-cloud')).toMatchObject({ transaction_id: null, amount: 200, deleted_at: null });
+  });
+});
+
 describe('exchange rates', () => {
   const addRate = (id: string, quote: string, source: 'api' | 'manual', rate = 1.5) =>
     app
@@ -872,6 +1417,24 @@ describe('exchange rates', () => {
     app.exec("DELETE FROM exchange_rates WHERE id = 'jpy'");
     await engine.syncNow();
     expect(cloudRate('jpy')).toBeNull();
+  });
+
+  it('return to automatic on every phone, keeping the number until its next download', async () => {
+    addRate('jpy', 'JPY', 'manual', 150);
+    await engine.syncNow();
+    app.exec("UPDATE exchange_rates SET rate = 155, source = 'api' WHERE id = 'jpy'");
+    await engine.syncNow();
+    expect(cloudRate('jpy')).toBeNull();
+    expect(rateRow('jpy')).toMatchObject({ rate: 155, source: 'api' });
+
+    addRate('eur', 'EUR', 'manual', 0.9);
+    await engine.syncNow();
+    // Another phone returned it to automatic.
+    cloud.exec("DELETE FROM sync_rows WHERE row_id = 'eur'");
+    remoteChanged = true;
+    await engine.syncNow();
+    expect(rateRow('eur')).toMatchObject({ rate: 0.9, source: 'api', updated_at: '' });
+    expect(outboxCount()).toBe(0);
   });
 
   it("keep this phone's downloaded rates over an older version's", async () => {

@@ -193,3 +193,71 @@ CREATE TABLE IF NOT EXISTS album_push_events (
   PRIMARY KEY (ledger_id, activity_id)
 );
 CREATE INDEX IF NOT EXISTS album_push_events_created_idx ON album_push_events (created_at);
+
+-- MCP clients register exact callback URLs. A pending authorization
+-- becomes a single-use code, then a revocable grant with rotating tokens.
+CREATE TABLE IF NOT EXISTS mcp_clients (
+  id TEXT PRIMARY KEY NOT NULL,
+  redirects TEXT NOT NULL,
+  method TEXT NOT NULL,
+  secret_hash TEXT,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mcp_grants (
+  id TEXT PRIMARY KEY NOT NULL,
+  client_id TEXT NOT NULL REFERENCES mcp_clients(id) ON DELETE CASCADE,
+  redirect TEXT NOT NULL,
+  challenge TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('read', 'confirm', 'full')),
+  state TEXT,
+  user_id TEXT REFERENCES "user"(id) ON DELETE CASCADE,
+  code TEXT UNIQUE,
+  access TEXT UNIQUE,
+  refresh TEXT UNIQUE,
+  access_until INTEGER,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mcp_grants_user ON mcp_grants(user_id);
+CREATE TABLE IF NOT EXISTS mcp_reviews (
+  id TEXT PRIMARY KEY NOT NULL,
+  grant_id TEXT NOT NULL REFERENCES mcp_grants(id) ON DELETE CASCADE,
+  channel TEXT NOT NULL CHECK (channel IN ('form', 'chat', 'full')),
+  args_hash TEXT,
+  payload TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mcp_reviews_grant ON mcp_reviews(grant_id);
+CREATE INDEX IF NOT EXISTS mcp_reviews_expiry ON mcp_reviews(expires_at);
+CREATE INDEX IF NOT EXISTS mcp_grants_expiry ON mcp_grants(expires_at);
+CREATE INDEX IF NOT EXISTS mcp_clients_expiry ON mcp_clients(expires_at);
+-- Receipt files an MCP client reserved (upload_receipts): the hashed link
+-- secret, the media path the file goes to, when it arrived and when a write
+-- first named it (after which it can no longer be replaced). A row outlives
+-- its grant so the daily sweep can still delete a file nothing attached.
+CREATE TABLE IF NOT EXISTS mcp_uploads (
+  link TEXT NOT NULL,
+  path TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  grant_id TEXT REFERENCES mcp_grants(id) ON DELETE SET NULL,
+  name TEXT NOT NULL,
+  sort_order INTEGER NOT NULL,
+  uploaded_at INTEGER,
+  proposed_at INTEGER,
+  expires_at INTEGER NOT NULL,
+  PRIMARY KEY (link, path)
+);
+CREATE INDEX IF NOT EXISTS mcp_uploads_grant ON mcp_uploads(grant_id);
+CREATE INDEX IF NOT EXISTS mcp_uploads_user_path ON mcp_uploads(user_id, path);
+CREATE INDEX IF NOT EXISTS mcp_uploads_expiry ON mcp_uploads(expires_at);
+
+-- Credentials can be requested before the user chooses which copy to keep.
+-- The app sends its install id on /account/status only once linked.
+CREATE TABLE IF NOT EXISTS sync_linked_phones (
+  user_id TEXT NOT NULL,
+  app_user_id TEXT NOT NULL,
+  session_id TEXT NOT NULL REFERENCES "session"(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, app_user_id, session_id),
+  FOREIGN KEY (user_id, app_user_id) REFERENCES account_phones(user_id, app_user_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS sync_linked_session ON sync_linked_phones(session_id);

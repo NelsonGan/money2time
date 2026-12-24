@@ -1,26 +1,39 @@
 name: CI / CD
 
-# Path-aware pipeline. The `changes` job classifies the diff once and every
-# downstream job keys off it, so a change only pays for the pipeline it can
-# actually affect: a Worker-, website-, App Studio- or docs-only merge to main
-# never kicks off an iOS + Android store build, a website- or App Studio-only
-# PR skips the app's jobs, and a docs- or Worker-only one skips the bundle. The
-# Workers, the website and App Studio have their own path-filtered workflows
-# (cloudflare.yml, web.yml, app-studio.yml). Skipped jobs still report as
-# successful to branch protection, which is why this gates jobs with `if:`
-# instead of workflow-level `paths:` (a workflow skipped by a path filter
-# leaves required checks pending forever).
+# Every push to main builds both store binaries. Path filters limit OTA
+# updates, bundle checks and PR checks to relevant changes.
 #
 # `checks`, `lint` and `bundle` run side by side on their own runners, all
 # from the pnpm store cache in .github/actions/node-deps, and `test` is the
 # one check that says all three passed.
+#
+# Releases (README: OTA updates). RiceCal's CI / CD works the same way.
+#
+# A push to main that changes the app ships it over the air: `beta` deploys
+# main's JavaScript as a signed HotUpdater bundle to the `beta` channel, which
+# TestFlight installs follow, on every platform where a recorded store build
+# has the commit's fingerprint (.github/scripts/ota-decide.sh), after the
+# Workers it calls have deployed (wait-for-backend.sh), and never twice or over
+# a newer bundle (ota-pending.sh). `soak` then waits an hour (the `ota-soak`
+# environment's wait timer), and `promote` copies the same bundle to
+# `production` at 100%, unless it was disabled on beta, a newer merge on the
+# same fingerprint replaces it, or production already has it or something
+# newer (ota-promote.sh). A native change (a new fingerprint) ships in no
+# update: it waits for the next store build.
+#
+# Every push to main also uploads to TestFlight and Play production review.
+# Play managed publishing holds approved releases until manual publication.
+#
+# Both a store build and an update first check that the update server accepts
+# the production client key (check-ota-env.sh). `ota.yml` lists bundles,
+# changes a rollout, disables one, or promotes a beta bundle early.
 
 # Give each run a clear title in the Actions list so production, PR, manual,
 # and branch runs are easy to tell apart at a glance.
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('PR · #{0}', github.event.number)
-   || github.event_name == 'workflow_dispatch' && format('Manual · {0}/{1}{2}', github.event.inputs.platform, github.event.inputs.profile, (github.event.inputs.submit == 'false' || github.event.inputs.profile != 'production') && ' · build only' || '')
-   || github.ref == 'refs/heads/main' && 'Production Release'
+   || github.event_name == 'workflow_dispatch' && format('Manual · {0}/{1}{2}', github.event.inputs.platform, github.event.inputs.profile, (github.event.inputs.profile == 'production' && github.event.inputs.submit == 'false') && ' · build only' || '')
+   || github.ref == 'refs/heads/main' && 'Main · store builds and updates'
    || format('Branch · {0}', github.ref_name) }}
 
 on:
@@ -37,25 +50,21 @@ on:
         options:
           - ios
           - android
+          - all
       profile:
-        description: EAS profile
+        description: 'production: a store build now. ota: send main as an update, to beta now and production an hour later, as a merge does (main only). development: a cloud dev-client build.'
         type: choice
         default: production
         options:
           - production
-          - preview
+          - ota
           - development
       submit:
-        description: Submit the build to the store (off builds only, and may run from any branch)
+        description: 'Upload the store build (TestFlight, Play review). Off: build only, which may run from any branch'
         type: boolean
         default: true
 
-# Only pull request runs cancel each other here. A push to main gets a group of
-# its own: a Worker- or docs-only merge used to start a run in the same group
-# as the running release and cancel the store build before `changes` had even
-# seen that it touches no app path, and its own run then built nothing. The
-# store build cancels an older one at the job level instead (`deploy`), so only
-# a push that builds the app replaces a release.
+# Only PR runs cancel each other. Each platform queues its store uploads.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
@@ -65,14 +74,14 @@ env:
   # its local build plugin is named after it too.
   EAS_CLI_VERSION: 27.5.0
   # Paths that cannot change the shipped binary; anything else is an app
-  # change. Read by `changes` and by `plan`'s newer-release check.
+  # change. Read by `changes` and by `promote`.
   NON_APP_PATHS: '^(apps/cloudflare/|apps/web/|apps/app-studio/|\.github/|\.claude/|\.agents/|\.codex/|\.vscode/)|(^|/)[^/]*\.md$|^LICENSE$'
 
 jobs:
   # Classifies the diff into the three flags the jobs below gate on:
   #   app     — anything that can reach the mobile binary (gates the
-  #             production store build)
-  #   checks  — anything the app's `pnpm run check` / `pnpm test` can see (the
+  #             OTA update)
+  #   checks  — every push to main, and PRs touching anything the app's `pnpm run check` / `pnpm test` can see (the
   #             `checks` and `lint` jobs), i.e. everything outside apps/web/
   #             and apps/app-studio/. prettier only sees apps/mobile, the
   #             root docs and .github/, but jest, the typecheck and eslint's
@@ -96,7 +105,7 @@ jobs:
       checks: ${{ steps.classify.outputs.checks }}
       bundle: ${{ steps.classify.outputs.bundle }}
     steps:
-      # Every other job waits for this one, so it fetches as little as it can:
+      # Checks and OTA planning wait for this job, so it fetches as little as it can:
       # the diff below compares two trees and never reads a file, so the
       # commits come without their blobs (the app's artwork and the store
       # screenshots are hundreds of MB) and only .github/ is written to disk.
@@ -126,7 +135,7 @@ jobs:
           if [ "$EVENT" = "pull_request" ]; then
             # PR runs check out the merge commit; parent 1 is the base branch,
             # so this diff is exactly the PR's changes.
-            if files=$(git diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
+            if files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
               resolved=true
             fi
           elif [ "$EVENT" = "push" ]; then
@@ -135,9 +144,9 @@ jobs:
             # squash-merge to main looks like anyway.
             if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
               && git fetch --depth=1 origin "$BEFORE" 2>/dev/null \
-              && files=$(git diff --name-only --no-renames "$BEFORE" HEAD 2>/dev/null); then
+              && files=$(git -c core.quotePath=false diff --name-only --no-renames "$BEFORE" HEAD 2>/dev/null); then
               resolved=true
-            elif files=$(git diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
+            elif files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD 2>/dev/null); then
               resolved=true
             fi
           fi
@@ -155,6 +164,8 @@ jobs:
 
           app=false
           checks=false
+          # Every main build waits for Checks and Lint before uploading.
+          [ "$EVENT" = push ] && checks=true
           bundle=false
           # These classifications write each grep's matches to a file and test
           # that file, rather than piping one grep into a `grep -q` that exits on
@@ -162,12 +173,12 @@ jobs:
           # reader exits early, the writer takes SIGPIPE (141) once the diff is
           # big enough to still be writing, and pipefail hands that 141 to the
           # `if`, so a genuine app change classifies as `app=false` and the push
-          # never cuts a store build. It is size-dependent, so it passed on every
+          # never sends an update. It is size-dependent, so it passed on every
           # normal diff and first bit on a 2,265-file one. Keep these unpiped.
           grep -qvE '^apps/(web|app-studio)/' changed.txt && checks=true
           # Paths that cannot change the shipped binary (NON_APP_PATHS, above).
           # Anything else counts as an app change, so an unrecognised path
-          # always builds the app.
+          # always triggers OTA planning.
           grep -vE "$NON_APP_PATHS" changed.txt > app_paths.txt || true
           [ -s app_paths.txt ] && app=true
           # The bundle job also runs for a change to the job itself.
@@ -184,8 +195,9 @@ jobs:
   #
   # Both jobs run inside apps/mobile. They also read the Workers (jest, the
   # typecheck and ESLint's import rules follow the tests' imports into
-  # apps/cloudflare/workers/*/src), but never apps/web/ or apps/app-studio/,
-  # so a change confined to those two has nothing to run here.
+  # apps/cloudflare/workers/*/src). Of apps/web/ jest reads a few files it checks
+  # the app against, and of apps/app-studio/ nothing, so a PR confined to those
+  # two runs nothing here.
   checks:
     name: Checks
     needs: changes
@@ -199,7 +211,8 @@ jobs:
         working-directory: apps/mobile
     steps:
       # Only what the checks read: the app, the Workers its tests import, the
-      # website's copy of the category keywords (syncCategoryKeywords.test.ts),
+      # website's code two of them check against (syncCategoryKeywords.test.ts and
+      # mcpBalances.test.ts),
       # the agent skills (.claude/ and its generated .agents/ copy, which
       # agentInstructions.test.ts checks), and .github/ plus the root files
       # (README.md and the other docs prettier and the analytics test read,
@@ -215,7 +228,7 @@ jobs:
             .github
             apps/cloudflare
             apps/mobile
-            apps/web/src/lib/album/keywords
+            apps/web/src/lib
             patches
 
       - name: Set up dependencies
@@ -232,6 +245,13 @@ jobs:
 
       - name: Run tests
         run: pnpm test
+
+      # fingerprint.json is the fingerprint every store build embeds and that
+      # an update checks against the recorded store builds (`plan`). A
+      # native change that does not update it could go out as an update to
+      # binaries without that native code, so a stale file fails here.
+      - name: Check that fingerprint.json is current
+        run: ../../.github/scripts/check-fingerprint.sh
 
   lint:
     name: Lint
@@ -290,11 +310,11 @@ jobs:
   # earlier runs or by main, never by another pull request): when the cache
   # for this key already exists the job stops after looking it up, and when it
   # does not, the job bundles and saves it. The store build does not wait for
-  # it either way; it bundles again itself.
+  # it either way; it bundles again itself, and so does an update.
   bundle:
     name: Bundle (${{ matrix.platform }})
     needs: changes
-    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.bundle == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'pull_request') && needs.changes.outputs.bundle == 'true'
     strategy:
       # Each platform reports on its own: one failing does not cancel the other.
       fail-fast: false
@@ -404,100 +424,147 @@ jobs:
   # that would double-deploy the Worker on every push to main.
 
   plan:
-    name: Production · Plan
-    # Does not wait for `checks` and `lint`. The store build starts beside
-    # them and waits for them only before it submits (see "Wait for the
-    # checks" in `deploy`), so the two minutes they take are spent while the
-    # build compiles instead of before it starts. A commit whose checks fail is
-    # still built, and the build is thrown away: it takes a build number, and
-    # nothing reaches either store. It also still replaces a release already
-    # building (`deploy`'s concurrency), so a red commit merged during a green
-    # one's build means neither ships until the next green push. RiceCal's
-    # workflow has always worked this way; checks that passed on the pull
-    # request almost never fail on `main`, and two app merges close together
-    # are much more common, where replacing the older build is what saves time.
+    name: Plan updates
     needs: changes
-    # A push to main only cuts a store build when something in the push can
-    # reach the binary — a Worker-only or docs-only merge stops here. Manual
-    # dispatch always builds (that is what it is for).
     if: >-
       (github.event_name == 'push' && needs.changes.outputs.app == 'true')
-      || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile != 'development')
+      || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     outputs:
-      include: ${{ steps.matrix.outputs.include }}
-      release: ${{ steps.newer.outputs.release || 'true' }}
+      ota: ${{ steps.matrix.outputs.ota }}
+      updates: ${{ steps.matrix.outputs.updates }}
     steps:
-      # Pushes no longer cancel each other at the workflow level, so two app
-      # merges close together both get here. Whichever store build starts
-      # last cancels the other (`deploy`'s concurrency), so if this older run
-      # got here after the newer one, it would cancel the build of the newer
-      # code. When main has already moved on with an app change, the newer
-      # run ships this commit too, and this one stands down. Fails open.
+      # Updates and uploaded store builds come from main only, and only main is
+      # given the lookup's credentials, so say so before checking anything out.
+      - name: Verify branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Updates run only from main (got ${{ github.ref }})."
+          exit 1
+
+      # The app and its lockfile: an update needs the fingerprint, which hashes
+      # the native packages in node_modules and the files hot-updater.config.ts
+      # lists, and the HotUpdater CLI. The whole history without blobs, for
+      # `ota-pending.sh`, which compares commits.
       - name: Check out repository
-        if: github.event_name == 'push'
         uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           filter: blob:none
-          sparse-checkout: .github
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
 
-      - name: Check for a newer app change on main
-        id: newer
-        if: github.event_name == 'push'
-        shell: bash
-        run: |
-          set -uo pipefail
-          if ! git fetch --depth=1 --filter=blob:none origin main 2>/dev/null \
-            || ! git diff --name-only --no-renames "$GITHUB_SHA" FETCH_HEAD > newer.txt 2>/dev/null; then
-            echo "Could not compare with main; releasing."
-            echo "release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          grep -vE "$NON_APP_PATHS" newer.txt > newer_app.txt || true
-          if [ -s newer_app.txt ]; then
-            echo "main ($(git rev-parse --short FETCH_HEAD)) already has newer app changes; its own run ships them with this commit:"
-            sed 's/^/  /' newer_app.txt
-            echo "release=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "release=true" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
 
-      - name: Resolve build matrix
+      - name: Decide how each platform ships
         id: matrix
         shell: bash
+        working-directory: apps/mobile
+        env:
+          EVENT: ${{ github.event_name }}
+          PLATFORM: ${{ github.event.inputs.platform }}
+          # A D1 Read token, only on main: no run of another branch gets it,
+          # and it cannot write anything.
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.OTA_D1_READ_TOKEN || '' }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo 'include=[{"platform":"ios","label":"iOS","os":"xcode-27","profile":"production"},{"platform":"android","label":"Android","os":"ubuntu-latest","profile":"production"}]' >> "$GITHUB_OUTPUT"
-          else
-            if [ "${{ inputs.platform }}" = "ios" ]; then
-              os="xcode-27"
-              label="iOS"
+          set -euo pipefail
+          ota=()
+          summary() { [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "$*" >> "$GITHUB_STEP_SUMMARY"; }
+          case "$EVENT:${PLATFORM:-all}" in
+            push:* | *:all) platforms=(ios android) ;;
+            *) platforms=("$PLATFORM") ;;
+          esac
+
+          # An update reaches only store builds with this commit's
+          # fingerprint. A push skips a platform that has none (a native
+          # change: it ships with the next store build); a dispatch, which
+          # asked for it, fails instead.
+          for p in "${platforms[@]}"; do
+            decision=$(../../.github/scripts/ota-decide.sh "$p")
+            if [ "$decision" = ota ]; then
+              ota+=("$p")
+            elif [ "$decision" != store ]; then
+              echo "::error::Could not tell whether an update of this commit can ship on $p (the line above says why: the OTA database could not be reached, or fingerprint.json is stale). Re-run."
+              exit 1
+            elif [ "$EVENT" = push ]; then
+              echo "::notice::No update for $p: no store build has this commit's native fingerprint (the line above says why). It ships with the next store build."
+              summary "### $p: no update, this commit needs a store build"
             else
-              os="ubuntu-latest"
-              label="Android"
+              echo "::error::An update of this commit cannot ship on $p: no uploaded store build has its fingerprint. Cut a store build (profile production)."
+              exit 1
             fi
-            echo "include=[{\"platform\":\"${{ inputs.platform }}\",\"label\":\"$label\",\"os\":\"$os\",\"profile\":\"${{ inputs.profile }}\"}]" >> "$GITHUB_OUTPUT"
+          done
+          # Then drop each platform whose beta channel already has this
+          # commit's bundle, so a repeat sends nothing twice. A push also
+          # steps aside for a newer merge's bundle already there (two runs
+          # can finish out of order); a dispatch fails on one.
+          # Every platform the update is for, sent now or before: `promote`
+          # takes them to production, so a re-run whose beta deploy sends
+          # nothing (it already went) still promotes.
+          updates="${ota[*]-}"
+          if [ "${#ota[@]}" -gt 0 ]; then
+            on_newer=fail
+            [ "$EVENT" = push ] && on_newer=skip
+            pending=$(CHANNEL=beta ROLLOUT=100 ON_NEWER=$on_newer ../../.github/scripts/ota-pending.sh "${ota[*]}")
+            ota=()
+            for p in $pending; do ota+=("\"$p\""); done
+            [ -n "$pending" ] || summary "### Nothing sent: beta already has this commit's bundle, or a newer one"
           fi
+          join() { local IFS=,; echo "[$*]"; }
+          echo "ota=$(join "${ota[@]+"${ota[@]}"}")" >> "$GITHUB_OUTPUT"
+          echo "updates=$updates" >> "$GITHUB_OUTPUT"
+          echo "Updates:      $(join "${ota[@]+"${ota[@]}"}")"
+
+  # Store builds never wait for OTA eligibility or deployment.
+  store_plan:
+    name: Plan store builds
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_dispatch' && inputs.profile == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      store: ${{ steps.plan.outputs.store }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: apps/mobile/version.json
+          sparse-checkout-cone-mode: false
+      - id: plan
+        env:
+          PLATFORM: ${{ github.event_name == 'push' && 'all' || inputs.platform }}
+        run: |
+          version=$(jq -er .version apps/mobile/version.json)
+          store=$(jq -cn --arg p "$PLATFORM" '[
+            {platform:"ios",label:"iOS",os:"xcode-27",profile:"production"},
+            {platform:"android",label:"Android",os:"ubuntu-latest",profile:"production"}
+          ] | map(select($p == "all" or .platform == $p))')
+          echo "store=$store" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "### Store builds: version $version" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
-    needs: plan
-    if: >-
-      needs.plan.outputs.release == 'true'
-      && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile != 'development'))
-    # A newer store build of the same platform and profile replaces this one.
-    # Job-level, so only a run that gets this far (an app change) cancels a
-    # release; a skipped job never joins the group.
-    # A build-only dispatch has a group of its own, so trying a build on `main`
-    # does not cancel a release.
+    needs: store_plan
     concurrency:
-      group: store-build-${{ github.ref }}-${{ matrix.platform }}-${{ matrix.profile }}${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.submit == 'false' || github.event.inputs.profile != 'production') && '-build-only' || '' }}
-      cancel-in-progress: true
+      group: store-build-${{ github.ref }}-${{ matrix.platform }}-${{ matrix.profile }}${{ github.event_name == 'workflow_dispatch' && github.event.inputs.submit == 'false' && '-build-only' || '' }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.include) }}
+        include: ${{ fromJSON(needs.store_plan.outputs.store) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions:
@@ -505,12 +572,15 @@ jobs:
       # For "Wait for the checks", which reads this run's jobs.
       actions: read
     env:
-      # Whether this run ends in a store. A push always does. A dispatch does
-      # when it asks to and builds the production profile, the only one
-      # `eas.json` has a submit profile for. A run that does not submit builds
+      # Whether this run uploads to a store. Pushes always do. A dispatch
+      # does when it asks to and builds the production profile, the only one
+      # `eas.json` has a submit profile for. A run that does not upload builds
       # and stops, from any branch: the way to try a change to the store build
       # before it is on `main`.
       WILL_SUBMIT: ${{ github.event_name != 'workflow_dispatch' || (inputs.submit && inputs.profile == 'production') }}
+      # The manually chosen version from version.json, which app.config.ts
+      # reads; EAS passes the job's environment to the local build.
+      APP_VERSION: ${{ needs.store_plan.outputs.version }}
     steps:
       # Only a build that will be submitted has to come from `main`.
       - name: Verify branch
@@ -568,7 +638,7 @@ jobs:
       #
       # All three caches below are restored here and saved right after
       # "Build app", not at the end of the job: a build whose upload to the
-      # store fails, or that a newer push cancels afterwards, still leaves
+      # store fails, or that a user cancels afterwards, still leaves
       # them for the next one.
       #
       # Gradle's downloads and unpacked libraries. The key is the app's
@@ -714,14 +784,24 @@ jobs:
         id: output
         shell: bash
         run: |
-          if [ "${{ matrix.platform }}" = "ios" ]; then
-            ext=ipa
-          elif [ "${{ matrix.profile }}" = "production" ]; then
-            ext=aab
-          else
-            ext=apk
-          fi
+          if [ "${{ matrix.platform }}" = "ios" ]; then ext=ipa; else ext=aab; fi
           echo "file=./build/money2time-${{ matrix.platform }}-${{ matrix.profile }}.$ext" >> "$GITHUB_OUTPUT"
+
+      # The binary inlines the production environment's OTA client key, and a
+      # store build that cannot reach the update server could never be
+      # corrected over the air, nor could any bundle for its fingerprint. So
+      # the check the OTA job makes runs here, on the environment the build is
+      # about to read, before the build's twenty minutes are spent. RiceCal's
+      # store build makes the same check.
+      - name: Check the production environment reaches the update server
+        if: matrix.profile == 'production'
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/production.env"' EXIT
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
+          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
 
       - name: Build app
         id: build
@@ -813,6 +893,44 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/wait-for-jobs.sh Checks Lint
 
+      # The backend this commit calls must be live before the app that calls
+      # it reaches a store: a successful `cloudflare.yml` run that includes the newest Worker change (.github/scripts/wait-for-backend.sh). A build usually takes long enough
+      # that this finds it deployed. The history it reads is fetched first
+      # (without blobs), since this job checks out one commit.
+      - name: Wait for the backend to deploy
+        if: env.WILL_SUBMIT == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT_TIMEOUT_SECONDS: 1200
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --quiet --unshallow --filter=blob:none origin
+          fi
+          .github/scripts/wait-for-backend.sh
+
+      # Hands the binary to `register`, which records it as this fingerprint's
+      # store build. Sealed (.github/scripts/store-build-handoff.sh): this
+      # repository is public, and anyone signed in to GitHub could download a
+      # plain run artifact. Kept before the submit, so a submit that worked
+      # always has its binary; `register` records it only when this job's
+      # "Submit build" step succeeded, so a build the store never got cannot
+      # let an update target it.
+      - name: Seal the build for registration
+        if: env.WILL_SUBMIT == 'true'
+        run: .github/scripts/store-build-handoff.sh seal "apps/mobile/${{ steps.output.outputs.file }}" "$RUNNER_TEMP/handoff"
+
+      - name: Keep the sealed build for registration
+        if: env.WILL_SUBMIT == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-build-${{ matrix.platform }}
+          path: ${{ runner.temp }}/handoff
+          retention-days: 3
+          if-no-files-found: error
+          # "Re-run failed jobs" seals the rebuilt binary under the same name.
+          overwrite: true
+
+      # `register` finds this step by its name.
       - name: Submit build
         if: env.WILL_SUBMIT == 'true'
         working-directory: apps/mobile
@@ -822,6 +940,425 @@ jobs:
             --profile ${{ matrix.profile }} \
             --path ${{ steps.output.outputs.file }} \
             --non-interactive
+
+  # Records each uploaded store build: its fingerprint and version in the OTA
+  # database's money2time_store_builds table, which `plan` reads to send an
+  # update only where installed apps can take it and to pick the next store
+  # version, and the binary in
+  # HotUpdater's registry (`native-build import`), whose built-in JavaScript the
+  # first OTA after a fresh install patches from. In the `ota` environment,
+  # which only main can use and which holds the D1 write token, the R2 keys and
+  # the key that opens the sealed binary. Each platform looks for its own
+  # artifact, so one platform's failed build leaves the other's registration.
+  register:
+    name: Production · Register (${{ matrix.label }})
+    needs: [store_plan, deploy]
+    if: >-
+      !cancelled() && needs.store_plan.result == 'success'
+      && needs.store_plan.outputs.store != '[]' && needs.store_plan.outputs.store != ''
+      && (github.event_name == 'push' || (inputs.profile == 'production' && inputs.submit))
+      && github.ref == 'refs/heads/main'
+    # A native import also uploads shared assets. Queue every registration.
+    concurrency:
+      group: ota-storage
+      queue: max
+    environment: ota
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.store_plan.outputs.store) }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+
+      # Records exactly the builds that were submitted: this platform's store
+      # build job is read back (the latest attempt of each job, so "Re-run
+      # failed jobs" sees the build it re-ran), and only a "Submit build" step
+      # that succeeded counts. One cut off mid-submit (a user cancels
+      # this job) may still have reached the store, so it fails this job for a
+      # person to check rather than guess. A submitted build whose sealed copy
+      # cannot be downloaded fails it too, so a binary in the store is never
+      # silently left unrecorded.
+      - name: Fetch the sealed build
+        id: artifact
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: store-build-${{ matrix.platform }}
+          JOB: Production · App (${{ matrix.label }} · ${{ matrix.profile }})
+        run: |
+          set -uo pipefail
+          # "missing" when the answer has no such job at all, which is not an
+          # answer: it is asked again, and never read as "not submitted".
+          for attempt in 1 2 3 4 5; do
+            if submitted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
+                --jq '[.jobs[] | select(.name == env.JOB)] | if length == 0 then "missing" else ([.[0].steps[]? | select(.name == "Submit build") | .conclusion] | first // "none") end') \
+              && [ "$submitted" != missing ]; then break; fi
+            [ "$attempt" -eq 5 ] && { echo "::error::Could not find $JOB among this run's jobs, so this cannot tell whether it submitted a build."; exit 1; }
+            sleep 10
+          done
+          case "$submitted" in
+            success) ;;
+            cancelled)
+              echo "::error::$JOB was cancelled during its submit, so the build may or may not be in the store. If it is, record it with .github/scripts/ota-store-builds.sh record; until then no update reaches its fingerprint."
+              exit 1 ;;
+            *)
+              echo "$JOB did not submit a build (Submit build: $submitted), so there is nothing to record."
+              echo "found=false" >> "$GITHUB_OUTPUT"
+              exit 0 ;;
+          esac
+          for attempt in 1 2 3 4 5; do
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "$NAME" -D "$RUNNER_TEMP/sealed"; then
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            rm -rf "$RUNNER_TEMP/sealed"
+            sleep 15
+          done
+          echo "::error::The ${{ matrix.platform }} build went to the store, but $NAME could not be downloaded (expired after 3 days?), so it is not recorded. Record it with .github/scripts/ota-store-builds.sh record, or cut a new store build."
+          exit 1
+
+      - name: Set up dependencies
+        if: steps.artifact.outputs.found == 'true'
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
+
+      # The record `plan` decides by first, then HotUpdater's registry. The
+      # binary is read with `import --dry-run`, which records nothing and
+      # reports what it read whether it accepts the build, already has it, or
+      # refuses it. It needs the credentials: for a build it accepts it asks
+      # the registry whether that build is already there, and without them it
+      # errors before reporting. The row is written only when the binary
+      # carries fingerprint.json's fingerprint.
+      # The registry import only adds the patch base for the first OTA after
+      # a fresh install, so a failed import only warns. The dry run keeps
+      # every fingerprint candidate. The import selects the one verified
+      # below, even when the Android dex also holds other SHA-256 strings.
+      - name: Register the store build
+        if: steps.artifact.outputs.found == 'true'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.store_plan.outputs.version }}
+          STORE_BUILD_HANDOFF_KEY: ${{ secrets.STORE_BUILD_HANDOFF_KEY }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -uo pipefail
+          file=$(../../.github/scripts/store-build-handoff.sh open "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/store-build") || exit 1
+          fingerprint=$(jq -r ".${PLATFORM}.hash" fingerprint.json)
+          pnpm exec hot-updater native-build import "$file" --channel production --dry-run --json > read.json 2>&1 || true
+          artifact=$(sed -n '/^{/,$p' read.json | tail -n 1 | jq -c '.artifact // empty' 2>/dev/null)
+          if [ -z "$artifact" ]; then
+            echo "::error::Could not read the submitted $PLATFORM binary:"
+            tail -n 20 read.json
+            exit 1
+          fi
+          if ! jq -e --arg f "$fingerprint" '.fingerprintCandidates | index($f)' <<<"$artifact" > /dev/null; then
+            echo "::error::The submitted $PLATFORM binary does not carry fingerprint.json's fingerprint ($fingerprint); not recording it, so no update reaches this native code."
+            exit 1
+          fi
+          # A binary that differs from version.json is an error
+          # to look at, though it is in the store and is recorded as it is.
+          version=$(jq -r '.appVersion // ""' <<<"$artifact")
+          if [ "$version" != "$VERSION" ]; then
+            echo "::error::The uploaded $PLATFORM binary has the version \"$version\", not $VERSION as planned. Check that APP_VERSION reaches app.config.ts in the store build."
+            mismatch=1
+          fi
+          ../../.github/scripts/ota-store-builds.sh record "$PLATFORM" "$fingerprint" \
+            "$(jq -r '.appVersion // ""' <<<"$artifact")" "$(jq -r '.buildNumber // ""' <<<"$artifact")" "$GITHUB_SHA" || exit 1
+          if ! HOT_UPDATER_IMPORT_FINGERPRINT="$fingerprint" node --import ../../.github/scripts/ota-store-base.mjs \
+            ./node_modules/hot-updater/dist/index.mjs native-build import "$file" --channel production --json > import.json; then
+            problems=$(sed -n '/^{/,$p' import.json | tail -n 1 | jq -r '[.problems[]?.code] | join(", ")' 2>/dev/null)
+            echo "::warning::HotUpdater did not import the $PLATFORM build (${problems:-see the log}); its first OTA downloads the whole bundle instead of a patch."
+            tail -n 5 import.json
+          fi
+          rm -rf "$RUNNER_TEMP/store-build" "$RUNNER_TEMP/sealed"
+          exit "${mismatch:-0}"
+
+      # `native-build import` stores the whole binary (150 to 270 MB) in R2 as
+      # well as the JS bundle it shipped with, and patches only ever read the
+      # JS bundle. This marks the store build and deletes the binaries,
+      # keeping every registered build (README: OTA storage and retention).
+      # The registration above already succeeded, so a failure here only
+      # warns; the daily OTA storage run deletes what is left.
+      - name: Mark the store build and delete the binaries
+        if: steps.artifact.outputs.found == 'true'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs --platform "$PLATFORM" --apply \
+            || echo "::warning::Could not mark the $PLATFORM store build or delete its binaries; the daily OTA storage run tries again."
+
+  # Deploys main's JavaScript to the `beta` channel as a signed HotUpdater
+  # bundle, on every merge that changes the app (and on an `ota` dispatch), on
+  # the platforms `plan` found store builds for. TestFlight installs follow
+  # beta (services/otaUpdates.native.ts); `promote` copies the same bundle to
+  # production an hour later. The bundle is built inside the EAS production
+  # environment (`eas env:pull`), so it inlines the same EXPO_PUBLIC_* values as
+  # the store build, the HotUpdater client key among them. Devices find it at
+  # their next check, download it in the background and run it at their next
+  # launch; a bundle that fails its first launch is rolled back on the device.
+  #
+  # One job and one `hot-updater deploy` for every platform, as in RiceCal:
+  # HotUpdater writes all of them in one transaction, so iOS never gets the new
+  # bundle without Android.
+  beta:
+    name: Beta · Update (${{ join(fromJSON(needs.plan.outputs.ota), ', ') }})
+    needs: plan
+    if: >-
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'ota'))
+      && needs.plan.outputs.ota != '[]' && needs.plan.outputs.ota != ''
+    environment: ota
+    # Never overlap an upload with the daily storage prune.
+    concurrency:
+      group: ota-storage
+      queue: max
+    runs-on: ubuntu-latest
+    # Both waits below have deadlines of their own (the checks' and the
+    # Workers'), and the deploy bundles both platforms.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      # For "Wait for the checks", which reads this run's jobs.
+      actions: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      # The whole history, without blobs, for `ota-pending.sh`.
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
+
+      - name: Set up EAS CLI
+        uses: expo/expo-github-action@v9
+        with:
+          eas-version: ${{ env.EAS_CLI_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # The same CLI the store build uploads its source maps with, which
+      # hot-updater.config.ts runs as each platform's bundle is built.
+      - name: Install posthog-cli
+        run: npm install --global @posthog/cli@0.18.10
+
+      # An update reaches devices within a minute, so a commit whose checks
+      # fail must never get this far: the jobs `Test` reports on, waited for by
+      # name (`Test` itself does not exist until they finish). The deploy
+      # bundles with Metro itself and stops before uploading if that fails.
+      - name: Wait for the checks
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-jobs.sh Checks Lint
+
+      # An update is out in minutes, so it must not reach a phone before the
+      # Workers its JavaScript calls. Beta phones use the production backend.
+      # RiceCal's update job waits the same way.
+      - name: Wait for the Workers to deploy
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/wait-for-backend.sh
+
+      # Inside the concurrency group, right before uploading, the check `plan`
+      # made, again: a deploy that waited here behind another, or "Re-run
+      # failed jobs", which does not run `plan`, must neither send this
+      # commit's bundle twice nor publish older JavaScript over a newer bundle.
+      # A merge's run steps aside for a newer merge's bundle.
+      - name: Check what beta already has
+        id: pending
+        env:
+          PLATFORMS: ${{ join(fromJSON(needs.plan.outputs.ota), ' ') }}
+          CHANNEL: beta
+          ROLLOUT: 100
+          ON_NEWER: ${{ github.event_name == 'push' && 'skip' || 'fail' }}
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          pending=$(../../.github/scripts/ota-pending.sh "$PLATFORMS")
+          echo "platforms=$pending" >> "$GITHUB_OUTPUT"
+
+      # The same check the store build makes, on the environment this bundle
+      # inlines: a bundle whose client key the server refuses would leave its
+      # phones unable to ask for the next one. And PostHog's credentials, so a
+      # bundle whose crash stacks would stay unreadable is refused before uploading.
+      - name: Check the production environment
+        if: steps.pending.outputs.platforms != ''
+        id: production-env
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/production.env" > /dev/null
+          ../../.github/scripts/check-ota-env.sh "$RUNNER_TEMP/production.env"
+          # Babel inlines public variables. Invalidate even on an env-only change.
+          echo "public=$(grep '^EXPO_PUBLIC_' "$RUNNER_TEMP/production.env" | LC_ALL=C sort | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          for name in POSTHOG_CLI_API_KEY POSTHOG_CLI_PROJECT_ID; do
+            grep -q "^$name=.." "$RUNNER_TEMP/production.env" || {
+              echo "::error::$name is not in the EAS production environment, so this bundle's crashes would be unreadable."; exit 1; }
+          done
+
+      # A deploy patches a fresh install's first update from the scope's marked
+      # store build. Marks the build most production installs run, so the
+      # patch fits the phones that have it (README: OTA storage and retention).
+      # A failure only warns: the deploy then patches from the build marked
+      # before, or the newest.
+      - name: Mark the store builds
+        if: steps.pending.outputs.platforms != ''
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        run: |
+          pnpm exec node ../../.github/scripts/ota-native-builds.mjs --mark-only --apply \
+            || echo "::warning::Could not mark the store builds; this update patches from the build marked before, or the newest."
+
+      # Only Metro transforms, never .env files, signed bundles or source maps.
+      - name: Restore OTA Metro cache
+        if: steps.pending.outputs.platforms != ''
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/ota-metro
+          key: ota-metro-v1-${{ runner.os }}-${{ steps.production-env.outputs.public }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.*', 'apps/mobile/metro.config.*', 'apps/mobile/tailwind.config.*', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
+
+      - name: Deploy the bundle
+        id: deploy
+        if: steps.pending.outputs.platforms != ''
+        env:
+          PLATFORMS: ${{ steps.pending.outputs.platforms }}
+          CHANNEL: beta
+          ROLLOUT: 100
+          # hot-updater.config.ts uploads each platform's source map to PostHog
+          # before anything is published, and with this set a missing key or
+          # a failed upload fails the deploy, as in RiceCal. Promotion reuses
+          # the bundle, so production's crashes read with the same maps.
+          OTA_SOURCE_MAPS: required
+          OTA_ASSET_INDEX: '1'
+          EXPO_METRO_CACHE_OUTPUT_DIR: ${{ runner.temp }}/ota-metro
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}
+        # Use the exact production snapshot validated and hashed above.
+        run: |
+          node -e '
+            process.loadEnvFile(process.env.RUNNER_TEMP + "/production.env")
+            require("node:child_process").execFileSync("../../.github/scripts/ota-deploy.sh", {stdio: "inherit"})
+          '
+
+      - name: Remove production variables
+        if: always()
+        run: rm -f "$RUNNER_TEMP/production.env"
+
+      # Reads back what phones will be served, and warns as the catalog nears
+      # its size limit (README: OTA updates). RiceCal's update job ends the
+      # same way.
+      - name: Doctor
+        if: always() && steps.deploy.outcome == 'success'
+        env:
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+          HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.HOT_UPDATER_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          HOT_UPDATER_BUNDLE_SIGNING_KEY: ${{ secrets.HOT_UPDATER_BUNDLE_SIGNING_KEY }}
+        run: pnpm exec hot-updater doctor --server-base-url https://ota.money2time.com
+
+  # The hour a beta bundle runs on TestFlight before production gets it. The
+  # wait is the `ota-soak` environment's wait timer (60 minutes), so no runner
+  # is held. To send it sooner, promote it with ota.yml (`promote`); this job
+  # then finds production already has it. Cancelling the run, or disabling the
+  # bundle on beta (ota.yml), keeps it from production.
+  #
+  # It follows `beta` when that sent the bundle, and also when `beta` had
+  # nothing to send because beta already had it (a re-run), so a run whose
+  # deploy published and then failed still promotes once it is re-run.
+  soak:
+    name: Beta · Soak an hour
+    needs: [plan, beta]
+    if: >-
+      !cancelled() && needs.plan.outputs.updates != ''
+      && (needs.beta.result == 'success' || needs.beta.result == 'skipped')
+    environment: ota-soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Hour on beta done
+        run: echo "Promoting the beta bundle to production."
+
+  # Copies this commit's beta bundle to production at 100%, unless it was
+  # disabled on beta, a newer merge on the same fingerprint replaced it (that
+  # merge's own run promotes it, so a reverted merge never reaches production),
+  # or production already has it or something newer (ota-promote.sh).
+  promote:
+    name: Production · Promote (${{ needs.plan.outputs.updates }})
+    needs: [plan, soak]
+    environment: ota
+    # Recheck eligibility after waiting for other promotions.
+    concurrency:
+      group: ota-production
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      # The whole history, without blobs, to compare this commit with main.
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            apps/mobile
+            patches
+
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
+        with:
+          directory: apps/mobile
+          node-version: 24
+
+      - name: Promote to production
+        env:
+          PLATFORMS: ${{ needs.plan.outputs.updates }}
+          # Promotion only changes the database: the bundle's files are reused.
+          HOT_UPDATER_CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+        run: ../../.github/scripts/ota-promote.sh "$PLATFORMS"
 
   dev-build:
     name: Dev · Build (${{ github.event.inputs.platform }})

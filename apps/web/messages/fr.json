@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "lastUpdated": "Dernière mise à jour : 7 décembre 2026",
+    "lastUpdated": "Dernière mise à jour : 16 décembre 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Modifications de cette politique",
+        "title": "13. Assistants IA (connecteur MCP)",
+        "paragraphs": [
+          "Le connecteur MCP est facultatif. Il permet à un assistant IA de votre choix, comme Claude, ChatGPT ou Gemini, de lire vos données Money2Time et, si vous l'y autorisez, de les modifier. Il ne fonctionne qu'avec Cloud Sync activé et un abonnement Pro actif, et seulement après que vous vous êtes connecté sur mcp.money2time.com et avez approuvé cet assistant.",
+          "Lors de la connexion, vous choisissez l'accès de l'assistant : Lecture seule (Read only) ; Confirmer dans l'agent (Confirm in agent), où chaque modification vous est présentée dans l'assistant avant d'être enregistrée ; ou Autorisation complète (Full allow), où les modifications sont enregistrées immédiatement. L'assistant peut ensuite lire vos données Cloud Sync, comme les transactions, comptes, catégories, budgets, règles récurrentes, notes partagées et paramètres de salaire, ainsi que les totaux que notre serveur en calcule, comme les soldes, les résumés des dépenses et la progression des budgets. Il ne reçoit jamais vos identifiants de connexion, les préférences de votre appareil, vos images, ni les carnets et albums partagés d'autres personnes.",
+          "Ce que lit l'assistant est envoyé à l'entreprise qui l'exploite et traité selon les conditions et la politique de confidentialité propres à cette entreprise, et non selon les nôtres. Ne connectez que des assistants en qui vous avez confiance, et vérifiez si votre assistant approuve les modifications automatiquement.",
+          "Pour chaque assistant connecté, nous stockons son enregistrement et son adresse de callback, l'accès que vous avez choisi, ainsi que ses jetons d'accès et d'actualisation, conservés uniquement sous forme de hachages. Les jetons d'accès sont valables une heure, et une connexion dure 30 jours et se renouvelle tant que l'assistant l'utilise. Une modification en attente de votre confirmation est conservée, chiffrée, pendant dix minutes au maximum. Pour additionner des montants dans d'autres devises, notre serveur peut demander à Frankfurter les taux de change du jour, en n'envoyant que des codes de devise. Les pages de connexion n'utilisent pas d'outils d'analyse.",
+          "Vous pouvez voir et déconnecter vos assistants sur mcp.money2time.com à tout moment, et modifier l'accès d'un assistant annule ses modifications en attente. Désactiver Cloud Sync, perdre Pro ou vous déconnecter de votre dernier téléphone met fin à tout accès, et supprimer votre compte supprime toutes les connexions."
+        ]
+      },
+      {
+        "title": "14. Modifications de cette politique",
         "paragraphs": [
           "Nous pouvons mettre à jour cette politique de confidentialité de temps à autre. Les changements seront indiqués sur cette page avec une date de dernière mise à jour actualisée. L'utilisation continue de l'App après les changements vaut acceptation de la politique mise à jour."
         ]
       }
     ],
     "contact": {
-      "title": "14. Nous contacter",
+      "title": "15. Nous contacter",
       "body": "Si vous avez des questions sur cette politique de confidentialité, besoin d'assistance ou souhaitez demander la suppression de vos données, veuillez nous contacter à :",
       "formPrefix": "Vous pouvez aussi utiliser le",
       "formLink": "formulaire de contact",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Conditions d'utilisation",
-    "lastUpdated": "Dernière mise à jour : 15 novembre 2026",
+    "lastUpdated": "Dernière mise à jour : 22 décembre 2026",
     "privacyPolicyLabel": "Politique de confidentialité",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Formule gratuite",
             "lists": [
               [
-                "Jusqu'à 5 comptes",
+                "Jusqu'à 6 comptes",
+                "Jusqu'à 3 comptes de placement",
                 "Jusqu'à 9 catégories de dépenses/revenus",
                 "Jusqu'à 5 règles de transactions récurrentes",
                 "Jusqu'à 5 entrées de taux horaire",
@@ -1304,6 +1315,7 @@
       "account": "Compte",
       "allAccounts": "Tous les comptes",
       "feeling": "Ressenti",
+      "allTags": "Tous les tags",
       "allFeelings": "Tous les ressentis",
       "feelings": {
         "happy": "Ça faisait du bien",
@@ -1355,7 +1367,30 @@
       "statementDays": "Relevé le jour {statement}, échéance le jour {due}",
       "statementDaysAfter": "Relevé le {statement} du mois, échéance {days} jours plus tard",
       "activity": "Activité",
-      "empty": "Aucun compte pour l'instant"
+      "empty": "Aucun compte pour l'instant",
+      "investment": {
+        "holdings": "Positions",
+        "invested": "Investi",
+        "gain": "Gain",
+        "heatmap": "Carte thermique",
+        "cash": "Liquidités",
+        "nextContribution": "Prochain versement: {amount}, {date}",
+        "interestRate": "{rate} par an",
+        "matures": "Échéance le {date}",
+        "matured": "Échu le {date}",
+        "kinds": {
+          "stock": "Actions",
+          "etf": "ETF",
+          "crypto": "Crypto",
+          "metal": "Métaux précieux",
+          "savings": "Épargne et dépôts",
+          "fund": "Fonds",
+          "retirement": "Retraite",
+          "bond": "Obligations",
+          "property": "Immobilier",
+          "other": "Autre"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimoine net",
@@ -1603,7 +1638,8 @@
       "receipt": "Reçu",
       "noReceipt": "Sans reçu",
       "typedIn": "Montant saisi",
-      "partClaimed": "Déduit en partie",
+      "linked": "Transaction liée",
+      "receipts": "{count, plural, one {# reçu} other {# reçus}}",
       "notConverted": "Pas en {currency}",
       "filing": "Déclaration",
       "formDue": "Form {form} · à rendre le {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Remboursement en attente",
       "reimbursed": "Déjà remboursé",
       "reimbursableHint": "Une dépense qu'on vous remboursera. Réclamez-la sur la page Remboursements.",
-      "countAsExpense": "Compter comme dépense",
-      "countAsExpenseHint": "Compte ce virement comme une dépense dans vos totaux, budgets et graphiques, dans la catégorie choisie. L'argent est toujours transféré entre les deux comptes comme d'habitude.",
+      "transferCountAs": "Comptabiliser comme",
       "feeling": "Comment vous sentez-vous ?",
       "nudgeSmall": "C'est environ {hours} de votre temps",
       "nudgePause": "À réfléchir : ~{hours} de travail",
@@ -1815,6 +1850,8 @@
         "loanDue": "Montant dû",
         "paidNote": "Payé : {name}",
         "paymentNotePlaceholder": "Note de paiement",
+        "cardDesignSuggested": "Pour {name}",
+        "genre_issuer": "Banques et portefeuilles",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimaliste",
         "genre_gradient": "Dégradé",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Art abstrait",
         "genre_anime": "Anime",
         "genre_retro": "Rétro",
-        "genre_cute": "Mignon"
+        "genre_cute": "Mignon",
+        "investmentNote": "Ses liquidités, positions et prix se gèrent dans l’app. Vous pouvez modifier le reste ici."
       },
       "album": {
         "createTitle": "Nouvel album",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Le taux passe de {from}% à {to}%. Appliquez-le à partir d'aujourd'hui pour conserver les intérêts déjà facturés, ou depuis le début si vous corrigez une erreur.",
         "rateChangeFromStart": "Depuis le début",
         "rateChangeFromToday": "À partir d'aujourd'hui",
+        "rateChangeInstalment": "À partir d'aujourd'hui, votre mensualité passe à {amount} : ce que vous devez maintenant, remboursé sur les {months} mois restants, comme le calcule votre banque.",
         "currencyChangeTitle": "Changer la devise du compte ?",
         "currencyChangeMessage": "Le solde sera converti de {from} en {to} au dernier taux. Les écritures existantes conservent leur devise d'origine.",
         "currencyChangeAction": "Convertir et changer",
@@ -2472,7 +2511,7 @@
     "signOut": "Se déconnecter",
     "tabs": {
       "transactions": "Transactions",
-      "breakdown": "Répartition",
+      "insights": "Analyses",
       "balances": "Soldes"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Quelqu'un d'autre modifie ce groupe. Réessayez dans un instant.",
       "stale": "Quelqu'un a modifié ce groupe entre-temps. Jetez-y un œil maintenant et réessayez.",
       "saveFailed": "Impossible d'enregistrer la modification de ce groupe. Réessayez."
+    },
+    "insights": {
+      "byMember": "Dépenses quotidiennes par membre",
+      "paidVsShare": "Payé vs part",
+      "paidAmount": "Payé {value}",
+      "shareAmount": "Part {value}",
+      "paidMore": "a payé plus",
+      "paidLess": "a payé moins",
+      "even": "à l’équilibre",
+      "perDayTitle": "Dépenses par jour",
+      "average": "Moyenne par jour {value}",
+      "biggest": "Plus grosses dépenses",
+      "paidBy": "Payé par {name}",
+      "paidByYou": "Payé par vous",
+      "noneForPerson": "Rien pour cette personne"
     }
   }
 }

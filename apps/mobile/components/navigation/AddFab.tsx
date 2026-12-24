@@ -28,7 +28,7 @@ interface AddFabButtonProps {
 
 /**
  * The clay +'s frame. Its disc is 109 of the art's 128 px tall, so on screen
- * it is the floating row's height: the same as the Assistant's Ask pill.
+ * it is the floating row's height.
  */
 export const ADD_FAB_SIZE = 56;
 /** The flat +'s primary disc: the floating row's height, like the clay disc. */
@@ -36,10 +36,9 @@ const FLAT_FAB_SIZE = 48;
 /** The clay disc's centre sits 60 px down its 128 px art: moved down onto the frame's. */
 const CLAY_DISC_NUDGE = ADD_FAB_SIZE * (0.5 - 60 / 128);
 /**
- * The floating row every main page has just above the tab bar's clearance:
- * the Assistant button's height. The + sits on its centre line, so the two
- * buttons line up across the screen and the Assistant button is at the same
- * height on every page, with or without a + beside it.
+ * The floating row just above the tab bar's clearance. The + sits on its
+ * centre line, so anything else floating in the row (Home's Today pill, a
+ * page's own +) lines up with it across the screen.
  */
 export const FLOATING_ROW_HEIGHT = 48;
 /** The + row's gap above the tab bar's clearance (negative: centred on the floating row). */

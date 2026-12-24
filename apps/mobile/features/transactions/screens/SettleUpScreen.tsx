@@ -12,9 +12,6 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import { CategoryEmoji, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
-import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
-import { settleUpPage } from '~/features/assistant/lib/pageFacts';
-import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { ActivitySearchRow } from '~/features/transactions/components/ActivitySearchRow';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { SettleUpDateHeader } from '~/features/transactions/components/SettleUpDateHeader';
@@ -73,8 +70,6 @@ export function SettleUpScreen({
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const bottomNavInset = useBottomNavContentInset();
-  // Clear of the floating Assistant button, which shows with the tab bar.
-  const assistantFabInset = useAssistantFabInset();
   const { settings } = useApp();
 
   const [tab, setTab] = useState<SettleUpTab>('people');
@@ -181,29 +176,6 @@ export function SettleUpScreen({
     (value: number, currency: string) => formatCurrency(value, currencySymbolForCode(currency)),
     [],
   );
-  // The balances outside albums, as the hero and the People tab show them.
-  const assistantPage = useMemo<AssistantPage>(() => {
-    const money = (value: number) => formatCurrency(value, settings.currencySymbol);
-    return settleUpPage(
-      summary.people
-        .filter((person) => person.unpaidBillCount > 0)
-        .map((person) => ({
-          name: person.name ?? I18n.t('transactions.settleUp.someone'),
-          net:
-            person.netReporting >= 0
-              ? `owes you ${money(person.netReporting)}`
-              : `you owe ${money(-person.netReporting)}`,
-        })),
-      summary.owedToYouReporting > 0
-        ? `${I18n.t('transactions.settleUp.owed_to_you')} ${money(summary.owedToYouReporting)}`
-        : undefined,
-      summary.youOweReporting > 0
-        ? `${I18n.t('transactions.settleUp.you_owe_tag')} ${money(summary.youOweReporting)}`
-        : undefined,
-    );
-  }, [summary, settings.currencySymbol]);
-  useAssistantPage('settleUp', assistantPage);
-
   const tabs: { value: SettleUpTab; label: string }[] = [
     { value: 'people', label: I18n.t('transactions.settleUp.tab_person') },
     { value: 'transactions', label: I18n.t('transactions.settleUp.tab_transactions') },
@@ -214,8 +186,7 @@ export function SettleUpScreen({
     paddingTop: 4,
     // As a page in the bottom bar the floating bar overlays the list; as a
     // pushed route the inset is 0 and only the home indicator needs clearing.
-    paddingBottom:
-      Math.max(insets.bottom, bottomNavInset) + (bottomNavInset > 0 ? assistantFabInset : 0) + 24,
+    paddingBottom: Math.max(insets.bottom, bottomNavInset) + 24,
   };
 
   // The hero is the one number that matters: what the user is owed or owes

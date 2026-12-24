@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: December 7, 2026",
+    "lastUpdated": "Last updated: December 16, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Changes to This Policy",
+        "title": "13. AI Assistants (MCP Connector)",
+        "paragraphs": [
+          "The MCP connector is optional. It lets an AI assistant you choose, such as Claude, ChatGPT or Gemini, read your Money2Time data and, if you allow it, change it. It works only with Cloud Sync turned on and an active Pro plan, and only after you sign in at mcp.money2time.com and approve that assistant.",
+          "When you connect, you choose the assistant's access: Read only; Confirm in agent, where each change is shown to you in the assistant before it is saved; or Full allow, where changes are saved immediately. The assistant can then read your Cloud Sync data, such as transactions, accounts, categories, budgets, recurring rules, split bills and wage settings, and the totals our server works out from it, such as balances, spending summaries and budget progress. It never receives your sign-in details, device preferences, images, or other people's shared ledgers and albums.",
+          "What the assistant reads is sent to the company that runs it and is handled under that company's own terms and privacy policy, not ours. Connect only assistants you trust, and check whether your assistant approves changes automatically.",
+          "For each connected assistant we store its registration and callback address, the access you chose, and its access and refresh tokens, kept only as hashes. Access tokens last one hour, and a connection lasts 30 days and renews while the assistant uses it. A change waiting for your confirmation is kept, encrypted, for up to ten minutes. To total amounts in other currencies, our server may ask Frankfurter for the day's exchange rates, sending only currency codes. The connection pages do not use analytics.",
+          "You can see and disconnect your assistants at mcp.money2time.com at any time, and changing an assistant's access cancels its pending changes. Turning off Cloud Sync, losing Pro or signing out of your last phone stops all access, and deleting your account removes every connection."
+        ]
+      },
+      {
+        "title": "14. Changes to This Policy",
         "paragraphs": [
           "We may update this Privacy Policy from time to time. Changes will be reflected on this page with an updated Last updated date. Continued use of the App after changes constitutes acceptance of the updated policy."
         ]
       }
     ],
     "contact": {
-      "title": "14. Contact Us",
+      "title": "15. Contact Us",
       "body": "If you have any questions about this Privacy Policy, need support, or want to request deletion of your data, please contact us at:",
       "formPrefix": "You can also use the",
       "formLink": "contact form",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Terms of Use",
-    "lastUpdated": "Last updated: November 15, 2026",
+    "lastUpdated": "Last updated: December 22, 2026",
     "privacyPolicyLabel": "Privacy Policy",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Free Plan",
             "lists": [
               [
-                "Up to 5 accounts",
+                "Up to 6 accounts",
+                "Up to 3 investment accounts",
                 "Up to 9 expense/income categories",
                 "Up to 5 recurring transaction rules",
                 "Up to 5 hourly rate entries",
@@ -1304,6 +1315,7 @@
       "account": "Account",
       "allAccounts": "All accounts",
       "feeling": "Feeling",
+      "allTags": "All tags",
       "allFeelings": "Any feeling",
       "feelings": {
         "happy": "Felt good",
@@ -1355,7 +1367,30 @@
       "statementDays": "Statement on day {statement}, due on day {due}",
       "statementDaysAfter": "Statement on day {statement}, due {days} days later",
       "activity": "Activity",
-      "empty": "No accounts yet"
+      "empty": "No accounts yet",
+      "investment": {
+        "holdings": "Holdings",
+        "invested": "Invested",
+        "gain": "Gain",
+        "heatmap": "Heatmap",
+        "cash": "Cash",
+        "nextContribution": "Next contribution: {amount}, {date}",
+        "interestRate": "{rate} a year",
+        "matures": "Matures {date}",
+        "matured": "Matured {date}",
+        "kinds": {
+          "stock": "Stocks",
+          "etf": "ETFs",
+          "crypto": "Crypto",
+          "metal": "Precious metals",
+          "savings": "Savings & deposits",
+          "fund": "Funds",
+          "retirement": "Retirement",
+          "bond": "Bonds",
+          "property": "Property",
+          "other": "Other"
+        }
+      }
     },
     "netWorth": {
       "now": "Net worth",
@@ -1603,7 +1638,8 @@
       "receipt": "Receipt",
       "noReceipt": "No receipt",
       "typedIn": "Amount typed in",
-      "partClaimed": "Part claimed",
+      "linked": "Linked transaction",
+      "receipts": "{count, plural, one {# receipt} other {# receipts}}",
       "notConverted": "Not in {currency}",
       "filing": "Filing",
       "formDue": "Form {form} · due {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Pending reimbursement",
       "reimbursed": "Already paid back",
       "reimbursableHint": "An expense someone will pay you back for. Claim it on the Reimbursements page.",
-      "countAsExpense": "Count as expense",
-      "countAsExpenseHint": "Counts this transfer as spending in your totals, budgets and charts, filed under the category you pick. The money still moves between the two accounts as usual.",
+      "transferCountAs": "Count as",
       "feeling": "How do you feel?",
       "nudgeSmall": "That's about {hours} of your time",
       "nudgePause": "Worth a pause: ~{hours} of work",
@@ -1815,6 +1850,8 @@
         "loanDue": "Amount due",
         "paidNote": "Paid: {name}",
         "paymentNotePlaceholder": "Payment note",
+        "cardDesignSuggested": "For {name}",
+        "genre_issuer": "Banks & wallets",
         "genre_mascot": "Mascot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradient",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Abstract art",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Cute"
+        "genre_cute": "Cute",
+        "investmentNote": "Its cash, holdings and prices are kept in the app. Here you can change the rest."
       },
       "album": {
         "createTitle": "New Album",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "The rate is changing from {from}% to {to}%. Apply it from today to keep the interest already charged as it is, or from the start if you are correcting a mistake.",
         "rateChangeFromStart": "From the start",
         "rateChangeFromToday": "From today",
+        "rateChangeInstalment": "From today, your instalment becomes {amount}: what you owe now, repaid over the {months} months left, as your bank works it out.",
         "currencyChangeTitle": "Change account currency?",
         "currencyChangeMessage": "The balance will be converted from {from} to {to} at the latest rate. Existing entries keep their original currency.",
         "currencyChangeAction": "Convert & change",
@@ -2472,7 +2511,7 @@
     "signOut": "Sign out",
     "tabs": {
       "transactions": "Transactions",
-      "breakdown": "Breakdown",
+      "insights": "Insights",
       "balances": "Balances"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Someone else is changing this group. Try again in a moment.",
       "stale": "Someone changed this group while you were on it. Have a look at it now and try again.",
       "saveFailed": "Couldn't save the change to this group. Try again."
+    },
+    "insights": {
+      "byMember": "Daily spending by member",
+      "paidVsShare": "Paid vs share",
+      "paidAmount": "Paid {value}",
+      "shareAmount": "Share {value}",
+      "paidMore": "paid more",
+      "paidLess": "paid less",
+      "even": "even",
+      "perDayTitle": "Spending per day",
+      "average": "Daily average {value}",
+      "biggest": "Biggest bills",
+      "paidBy": "Paid by {name}",
+      "paidByYou": "Paid by you",
+      "noneForPerson": "Nothing for them yet"
     }
   }
 }

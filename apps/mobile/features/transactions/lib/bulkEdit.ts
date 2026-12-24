@@ -12,6 +12,11 @@ export interface BulkTransactionChanges {
   incomeCategoryId?: string;
   /** Applied only to selected expense transactions. */
   expenseCategoryId?: string;
+  /**
+   * The album the selection goes into, or null to take it out of its albums.
+   * Not a transaction field: the host applies it with `useBulkTransactionAlbum`.
+   */
+  albumId?: string | null;
 }
 
 /** What a bulk edit needs to know about each selected entry. */

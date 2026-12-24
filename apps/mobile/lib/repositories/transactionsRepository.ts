@@ -20,6 +20,7 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 import { escapeLike, rankNoteSuggestions } from '~/utils/noteSuggestions';
 import { perfSpan } from '~/utils/perfTrace';
+import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { storedDayRange, toStoredDate } from '~/utils/transactionDate';
 import { sortTransactions } from '~/utils/transactionSorting';
 
@@ -33,6 +34,7 @@ import {
   type TransactionRelationLookups,
   transactionRelations,
 } from './mappers';
+import { forgetLostTradeTransfers } from './tradeTransfers';
 import { transactionSplitsRepository } from './transactionSplitsRepository';
 
 /**
@@ -86,8 +88,11 @@ export interface CreateTransactionInput {
   note?: string | null;
   /** Longer free-text note kept beside `note`. */
   details?: string | null;
+  tags?: string | null;
   /** Relative path of an attached receipt image, e.g. `receipts/9f3c.jpg`. */
   receiptUri?: string | null;
+  /** The entry's receipts after the first, in order (photos or PDFs). */
+  extraReceiptUris?: string[];
   sentiment?: TransactionSentiment;
   /** Marks an expense as one someone else will pay back. */
   reimbursable?: boolean;
@@ -101,6 +106,7 @@ export interface CreateTransactionInput {
    * repayment). Analytics only; see `utils/spending.ts`.
    */
   countsAsExpense?: boolean;
+  countsAsIncome?: boolean;
   /** Set on a transfer fee's expense row; points at the transfer it was charged on. */
   feeOfId?: string | null;
   /** Written by a drag reorder only; a new row always starts unordered. */
@@ -242,6 +248,11 @@ function normalizeTransactionInput<T extends Partial<CreateTransactionInput>>(in
   };
 }
 
+/** Whether an edit can take a transfer away from the accounts it was between. */
+export function movesOtherAccounts(input: Partial<CreateTransactionInput>): boolean {
+  return 'type' in input || 'fromAccountId' in input || 'toAccountId' in input;
+}
+
 /** Who added an entry is fixed at its insert: an update never carries it. */
 function withoutCreator<T extends Partial<CreateTransactionInput>>(input: T): T {
   if (!('createdBy' in input)) return input;
@@ -293,11 +304,11 @@ const IN_CLAUSE_SCAN_THRESHOLD = 900;
 
 function attachSplits(transactions: TransactionWithRelations[]): void {
   if (transactions.length === 0) return;
-  const ids = transactions.map((t) => t.id);
   const grouped =
-    ids.length > IN_CLAUSE_SCAN_THRESHOLD
+    transactions.length > IN_CLAUSE_SCAN_THRESHOLD
       ? transactionSplitsRepository.listAllActiveGrouped()
-      : transactionSplitsRepository.listByTransactionIds(ids);
+      : transactionSplitsRepository.listByTransactionIds(transactions.map((t) => t.id));
+  if (grouped.size === 0) return;
   for (const transaction of transactions) {
     const splits = grouped.get(transaction.id);
     if (splits && splits.length > 0) {
@@ -457,11 +468,12 @@ function buildSqlPredicates(normalized: TransactionFilters) {
   ];
 
   if (normalized.search.trim()) {
-    const term = `%${normalized.search.trim().toLowerCase()}%`;
+    const term = normalized.search.trim().toLowerCase();
     predicates.push(
       or(
-        sql`lower(coalesce(${transactionsTable.note}, '')) like ${term}`,
-        sql`lower(coalesce(${transactionsTable.details}, '')) like ${term}`,
+        sql`instr(lower(coalesce(${transactionsTable.note}, '')), ${term}) > 0`,
+        sql`instr(lower(coalesce(${transactionsTable.details}, '')), ${term}) > 0`,
+        sql`instr(coalesce(${transactionsTable.tags}, ''), ${term}) > 0`,
       ),
     );
   }
@@ -518,6 +530,20 @@ class TransactionsRepository {
     const requiresLegacyTransferTypeCheck =
       normalized.type === 'transfer' || normalized.type === 'balance_adjustment';
 
+    // SQL has already applied the range, account, amount and search. A normal
+    // launch has no remaining filters, so keep the array the loader just built.
+    if (
+      normalized.type === 'all' &&
+      !hasExcludedAccountFilter &&
+      !hasIncomeCategoryFilter &&
+      !hasExpenseCategoryFilter &&
+      !hasCategoryFilter &&
+      !hasExcludedIncomeCategoryFilter &&
+      !hasExcludedExpenseCategoryFilter
+    ) {
+      return perfSpan('tx_sort', () => sortTransactions(transactions, normalized.sortBy));
+    }
+
     const filtered = transactions.filter((transaction) => {
       const isLegacyBalanceAdjustmentTransfer =
         requiresLegacyTransferTypeCheck &&
@@ -546,12 +572,12 @@ class TransactionsRepository {
         }
       }
 
-      if (transaction.type === 'income' && hasIncomeCategoryFilter) {
+      if (countsAsIncomeRow(transaction) && hasIncomeCategoryFilter) {
         if (!matchesIncludedCategory(transaction, normalized.incomeCategoryId as string)) {
           return false;
         }
       }
-      if (transaction.type === 'expense' && hasExpenseCategoryFilter) {
+      if (countsAsExpenseRow(transaction) && hasExpenseCategoryFilter) {
         if (!matchesIncludedCategory(transaction, normalized.expenseCategoryId as string)) {
           return false;
         }
@@ -560,20 +586,20 @@ class TransactionsRepository {
         !hasIncomeCategoryFilter &&
         !hasExpenseCategoryFilter &&
         hasCategoryFilter &&
-        (transaction.type === 'income' || transaction.type === 'expense') &&
+        (countsAsIncomeRow(transaction) || countsAsExpenseRow(transaction)) &&
         !matchesIncludedCategory(transaction, normalized.categoryId as string)
       ) {
         return false;
       }
       if (
-        transaction.type === 'income' &&
+        countsAsIncomeRow(transaction) &&
         hasExcludedIncomeCategoryFilter &&
         matchesExcludedCategory(transaction, excludedIncomeCategoryIdSet)
       ) {
         return false;
       }
       if (
-        transaction.type === 'expense' &&
+        countsAsExpenseRow(transaction) &&
         hasExcludedExpenseCategoryFilter &&
         matchesExcludedCategory(transaction, excludedExpenseCategoryIdSet)
       ) {
@@ -666,6 +692,19 @@ class TransactionsRepository {
   }
 
   /**
+   * A transaction's own fields in any ledger: a payment is one event whichever
+   * ledger was open when it was logged.
+   */
+  getStored(id: string): Transaction | null {
+    const row = getDb()
+      .select()
+      .from(transactionsTable)
+      .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
+      .get();
+    return row ? toTransaction(row) : null;
+  }
+
+  /**
    * Loads many transactions (with relations + splits) in a fixed number of
    * queries via batched IN lookups, instead of N per-id round trips. Order is
    * not preserved — callers that need ordering should sort the result.
@@ -752,7 +791,9 @@ class TransactionsRepository {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
+        extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
         reimbursable: normalizedInput.reimbursable ?? false,
         reimbursedAt: normalizedInput.reimbursedAt ?? null,
@@ -760,6 +801,7 @@ class TransactionsRepository {
         reimbursementTransactionId: normalizedInput.reimbursementTransactionId ?? null,
         reimbursementOfId: normalizedInput.reimbursementOfId ?? null,
         countsAsExpense: normalizedInput.countsAsExpense ?? false,
+        countsAsIncome: normalizedInput.countsAsIncome ?? false,
         feeOfId: normalizedInput.feeOfId ?? null,
         dayOrder: null,
         instalmentRuleId: normalizedInput.instalmentRuleId ?? null,
@@ -790,13 +832,15 @@ class TransactionsRepository {
   update(id: string, updates: Partial<CreateTransactionInput>) {
     const db = getDb();
     const normalizedUpdates = normalizeTransactionInput(withoutCreator(updates));
+    const now = nowIso();
     db.update(transactionsTable)
       .set({
         ...normalizedUpdates,
-        updatedAt: nowIso(),
+        updatedAt: now,
       })
       .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
       .run();
+    if (movesOtherAccounts(updates)) forgetLostTradeTransfers(now);
   }
 
   /**
@@ -827,6 +871,7 @@ class TransactionsRepository {
           .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
           .run();
       }
+      if (updates.some(({ input }) => movesOtherAccounts(input))) forgetLostTradeTransfers(now);
       sqlite.execSync('COMMIT');
     } catch (error) {
       sqlite.execSync('ROLLBACK');
@@ -876,6 +921,7 @@ class TransactionsRepository {
         )
         .run();
     }
+    forgetLostTradeTransfers(now);
   }
 
   /** Moves every non-deleted transaction in `fromCategoryIds` to `toCategoryId`. */
@@ -889,24 +935,6 @@ class TransactionsRepository {
           isNull(transactionsTable.deletedAt),
           inActiveLedger(transactionsTable),
           inArray(transactionsTable.categoryId, fromCategoryIds),
-        ),
-      )
-      .run();
-  }
-
-  softDeleteByAccountId(accountId: string) {
-    const db = getDb();
-    const now = nowIso();
-    db.update(transactionsTable)
-      .set({ deletedAt: now, updatedAt: now })
-      .where(
-        and(
-          isNull(transactionsTable.deletedAt),
-          or(
-            eq(transactionsTable.accountId, accountId),
-            eq(transactionsTable.fromAccountId, accountId),
-            eq(transactionsTable.toAccountId, accountId),
-          ),
         ),
       )
       .run();

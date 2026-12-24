@@ -28,7 +28,7 @@ export const KNOWN_MEDIA_FOLDERS: ReadonlySet<string> = new Set([
   'receipts',
   'subscription-logos',
 ]);
-const MAX_BYTES = 15 * 1024 * 1024;
+export const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 const MAX_EXISTS_BATCH = 100;
 const CONTENT_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -161,7 +161,7 @@ export async function putMedia(
   if (!Number.isFinite(length) || length <= 0 || !request.body) {
     return json({ error: 'length_required' }, 411);
   }
-  if (length > MAX_BYTES) return json({ error: 'too_large' }, 413);
+  if (length > MAX_MEDIA_BYTES) return json({ error: 'too_large' }, 413);
   const key = mediaKey(space, path);
   let counted: 'replaced' | 'counted' | 'full';
   let body: ArrayBuffer | ReadableStream = request.body;
@@ -192,6 +192,40 @@ export async function putMedia(
     throw error;
   }
   return json({ ok: true });
+}
+
+/**
+ * Stores bytes already read and checked (an MCP receipt upload), counted
+ * against the quota as putMedia counts them. Returns false when the space is full.
+ */
+export async function storeMedia(
+  env: Env,
+  space: MediaSpace,
+  path: string,
+  bytes: ArrayBuffer,
+): Promise<boolean> {
+  const contentType = contentTypeFor(path);
+  if (!isValidAssetPath(path) || !isKnownMediaFolder(path) || !contentType) {
+    throw new Error('bad_path');
+  }
+  const key = mediaKey(space, path);
+  const counted = await countNewImage(env, space, key);
+  if (counted === 'full') return false;
+  try {
+    await withR2Retry(() => env.MEDIA.put(key, bytes, { httpMetadata: { contentType } }));
+  } catch (error) {
+    if (counted === 'counted') await adjustCount(env, space, -1);
+    throw error;
+  }
+  return true;
+}
+
+/** Deletes one stored file and gives its place in the quota back. */
+export async function deleteMedia(env: Env, space: MediaSpace, path: string): Promise<void> {
+  const key = mediaKey(space, path);
+  if (!(await withR2Retry(() => env.MEDIA.head(key)))) return;
+  await withR2Retry(() => env.MEDIA.delete(key));
+  await adjustCount(env, space, -1);
 }
 
 /** At most this many images per space, a backstop against runaway uploads. */

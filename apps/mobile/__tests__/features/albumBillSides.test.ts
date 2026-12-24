@@ -1,5 +1,7 @@
 import {
   albumBillSides,
+  billShareFraction,
+  billShareValue,
   billToMain,
   isBillPaymentEntry,
   openByBill,
@@ -141,6 +143,26 @@ describe('albumBillSides', () => {
     expect(isBillPaymentEntry('b4:t:e333c45c')).toBe(true);
     expect(isBillPaymentEntry('b4')).toBe(false);
     expect(isBillPaymentEntry('3f1c2a9e-0b7d-4c1e-9a4b-2d6f8e1c0a55')).toBe(false);
+    // A recurring run's bill, and a payment of an act recorded together.
+    expect(isBillPaymentEntry('rr:rule1:2026-01-01')).toBe(false);
+    expect(isBillPaymentEntry('rr:rule1:2026-01-01:x:e333c45c')).toBe(true);
+    expect(isBillPaymentEntry('b4:t:rec-e333c45c.2')).toBe(true);
+  });
+
+  it('omits unpriced, uninvolved and zero-amount rows from share subtotals', () => {
+    const entry = { amount: 60000, currency: 'VND', reportingCurrency: 'MYR', fxRate: 1 / 6200 };
+    expect(billShareFraction(entry, 30000, 'MYR')).toBe(0.5);
+    expect(billShareFraction({ ...entry, fxRate: null }, 30000, 'MYR')).toBe(0);
+    expect(billShareFraction(entry, 30000, 'USD')).toBe(0);
+    expect(billShareFraction(entry, null, 'MYR')).toBe(0);
+    expect(billShareFraction({ ...entry, amount: 0 }, 30000, 'MYR')).toBe(0);
+  });
+
+  it('keeps the exact saved share even when rescaling a rounded bill changed the last sen', () => {
+    const entry = { amount: 60000, reportingAmount: 9.67 };
+    expect(billShareValue(entry, 60000, 1 / 6200)).toBe(9.67);
+    expect(billShareValue(entry, 31000, 1 / 6200)).toBe(5);
+    expect(billShareValue(entry, null, 1 / 6200)).toBe(9.67);
   });
 
   it("reads a bill in its entry's main currency", () => {

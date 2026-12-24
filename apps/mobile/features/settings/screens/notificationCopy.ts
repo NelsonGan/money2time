@@ -1,6 +1,6 @@
 import { I18n } from '~/lib/i18n';
 import { monthlyReminderDay } from '~/services/notifications.shared';
-import type { UserSettings, WeekStartsOn } from '~/types';
+import type { BillDueDaysBefore, UserSettings, WeekStartsOn } from '~/types';
 import { formatTimeOfDay } from '~/utils/formatters';
 
 /**
@@ -60,4 +60,16 @@ export function reviewReminderStatus(
           day: monthlyReminderDay(settings.firstDayOfMonth),
         });
   return `${day} ${formatTimeOfDay(time.hour, time.minute)}`;
+}
+
+const BILL_DUE_DAY_KEYS: Record<BillDueDaysBefore, string> = {
+  7: 'notifications.bill_due.day_7',
+  3: 'notifications.bill_due.day_3',
+  1: 'notifications.bill_due.day_1',
+  0: 'notifications.bill_due.day_0',
+};
+
+/** "3 days before", "On the due date": one card bill reminder day, in full. */
+export function billDueDaysBeforeLabel(day: BillDueDaysBefore): string {
+  return I18n.t(BILL_DUE_DAY_KEYS[day]);
 }

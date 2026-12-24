@@ -45,7 +45,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'insights-2',
         title: 'Switch the chart',
-        body: 'The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub.',
+        body: 'The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub.',
       },
       {
         image: 'insights-3',
@@ -85,7 +85,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'review-2',
         title: 'Pick a window',
-        body: 'The filter button in the top right sets the period: a week, a month, a year, or a custom range. It can also leave expense categories out. The strip under the header moves between finished periods.',
+        body: 'The filter button in the top right sets the period: a week, a month or a year. It can also leave accounts, expense categories or income categories out. The strip under the header moves between finished periods.',
       },
       {
         image: 'review-3',
@@ -109,7 +109,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'spending-map-1',
         title: 'Turn on Locations',
-        body: 'Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations.',
+        body: 'Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Display, then Locations.',
       },
       {
         image: 'spending-map-2',

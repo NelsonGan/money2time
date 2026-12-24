@@ -27,7 +27,7 @@ export function OverviewView() {
   const before = useMemo(() => totals(previous), [previous]);
   const spendParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.spending)), [model.people, current]);
   const incomeParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.earning)), [model.people, current]);
-  const netWorth = model.accounts.filter((a) => a.includeInTotals).reduce((sum, a) => sum + a.netBase, 0);
+  const netWorth = model.accounts.filter((a) => a.counted).reduce((sum, a) => sum + a.netBase, 0);
   const netWorthHours = hoursAt(model, netWorth);
 
   // Cash flow always shows the twelve months up to the end of the period.
@@ -91,7 +91,7 @@ export function OverviewView() {
           tone="neutral"
           label={t("netWorth")}
           value={f.value({ money: netWorth, hours: netWorthHours })}
-          sub={t("netWorthNote", { count: model.accounts.filter((a) => a.includeInTotals).length })}
+          sub={t("netWorthNote", { count: model.accounts.filter((a) => a.counted).length })}
         />
       </div>
 
@@ -240,7 +240,7 @@ export function OverviewView() {
         <Card title={t("accountsTitle")} icon="settings/accounts" action={<ViewAll onClick={() => navigate("accounts")} />}>
           <div className="space-y-0.5">
             {model.accounts
-              .filter((a) => a.includeInTotals)
+              .filter((a) => a.counted)
               .sort((a, b) => Math.abs(b.netBase) - Math.abs(a.netBase))
               .slice(0, 5)
               .map((account) => (

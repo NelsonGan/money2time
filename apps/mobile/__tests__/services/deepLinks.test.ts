@@ -345,14 +345,17 @@ describe('handleMoney2TimeDeepLink', () => {
       expect(consumePendingLiveEarningsStart()).toEqual({ hours: 6 });
     });
 
-    it('clamps an out-of-range duration to what iOS allows', () => {
+    it('clamps an out-of-range duration to the 24-hour maximum', () => {
       handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=99', makeNavigationRef());
-      expect(consumePendingLiveEarningsStart()).toEqual({ hours: 8 });
+      expect(consumePendingLiveEarningsStart()).toEqual({ hours: 24 });
     });
 
-    it('preserves a scheduled duration with minute precision', () => {
-      handleMoney2TimeDeepLink('money2time://live-earnings?start=1&hours=7.5', makeNavigationRef());
-      expect(consumePendingLiveEarningsStart()).toEqual({ hours: 7.5 });
+    it('preserves a scheduled duration over 8 hours with minute precision', () => {
+      handleMoney2TimeDeepLink(
+        'money2time://live-earnings?start=1&hours=12.5',
+        makeNavigationRef(),
+      );
+      expect(consumePendingLiveEarningsStart()).toEqual({ hours: 12.5 });
     });
 
     it('falls back to the minimum when the duration is missing or junk', () => {

@@ -7,6 +7,7 @@ module.exports = {
   moduleNameMapper: {
     '^~/lib/i18n$': '<rootDir>/__tests__/__mocks__/i18n.ts',
     '^~/services/haptics$': '<rootDir>/__tests__/__mocks__/haptics.ts',
+    '^~/modules/pdf-thumbnail$': '<rootDir>/__tests__/__mocks__/pdfThumbnail.ts',
     '^~/lib/db/client$': '<rootDir>/__tests__/__mocks__/dbClient.ts',
     '^expo-localization$': '<rootDir>/__tests__/__mocks__/expo-localization.ts',
     '^drizzle-orm$': '<rootDir>/__tests__/__mocks__/drizzle.ts',
@@ -14,13 +15,13 @@ module.exports = {
     '\\.(png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/__tests__/__mocks__/imageAsset.ts',
     '^~/(.*)$': '<rootDir>/$1',
   },
-  // @noble/* (the Web Dashboard's crypto), supercluster with its kdbush
-  // (the spending map's clustering) and marked (the Assistant's Markdown)
-  // ship ES modules only; compile them like
-  // the app's own sources. The leading `(?!\.pnpm/)` lets pnpm's virtual store
+  // @noble/* (the Web Dashboard's crypto) and supercluster with its kdbush
+  // (the spending map's clustering) ship ES modules only, and Skia's counter of
+  // canvas ids (bootstrap/skiaViewIds.ts) is reached in its sources; compile
+  // them like the app's own. The leading `(?!\.pnpm/)` lets pnpm's virtual store
   // paths fall through to the nested `node_modules/<pkg>` segment.
   transformIgnorePatterns: [
-    '/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/|marked/))',
+    '/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/|@shopify/react-native-skia/src/))',
   ],
   transform: {
     '^.+\\.[tj]sx?$': [

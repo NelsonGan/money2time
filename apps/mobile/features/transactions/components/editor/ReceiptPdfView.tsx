@@ -1,10 +1,13 @@
 import type { ComponentType } from 'react';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { WebView as WebViewType, WebViewProps } from 'react-native-webview';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { usePdfPreview } from '~/hooks/usePdfPreview';
+
+import { ZoomableReceiptImage } from './ZoomableReceiptImage';
 
 /**
  * `react-native-webview`, if this binary has it. Required, not imported: a
@@ -32,7 +35,7 @@ const styles = StyleSheet.create({
   },
 });
 
-/** The document card: Android's viewer, and iOS's when the PDF fails to load. */
+/** The document card, when the PDF cannot be drawn. */
 function PdfCard() {
   return (
     <View className="items-center gap-3 rounded-3xl bg-white/10 px-10 py-8">
@@ -45,16 +48,30 @@ function PdfCard() {
 }
 
 /**
- * A receipt kept as a PDF, in the full-screen receipt viewer. iOS draws it in
- * a web view, which renders PDFs; Android's web view cannot, so there the
- * viewer shows a document card and its Share button opens the PDF in another
- * app.
+ * The PDF's first page drawn as an image, zoomable like a photo receipt:
+ * Android's viewer (its web view cannot show a PDF; Share opens the whole
+ * document in another app), and iOS's when the web view cannot. The document
+ * card while it is drawn, and when it cannot be.
+ */
+function PdfFirstPage({ fileUri }: { fileUri: string }) {
+  // The screen's longer side, so turning the phone keeps the same drawing
+  // (and the zoom).
+  const { width, height } = useWindowDimensions();
+  const preview = usePdfPreview(fileUri, Math.max(width, height));
+  if (!preview.uri) return <PdfCard />;
+  return <ZoomableReceiptImage fileUri={preview.uri} onError={preview.onError} />;
+}
+
+/**
+ * A receipt kept as a PDF, in the full-screen receipt viewer. iOS draws every
+ * page in a web view, which renders PDFs; Android shows the first page (see
+ * PdfFirstPage).
  */
 export function ReceiptPdfView({ fileUri }: { fileUri: string }) {
   const WebView = Platform.OS === 'ios' ? loadWebView() : null;
   const webRef = useRef<WebViewType>(null);
   const [failed, setFailed] = useState(false);
-  if (!WebView || failed) return <PdfCard />;
+  if (!WebView || failed) return <PdfFirstPage fileUri={fileUri} />;
   const folder = fileUri.slice(0, fileUri.lastIndexOf('/') + 1);
   return (
     <View {...REPLAY_PRIVATE} style={styles.web}>

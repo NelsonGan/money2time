@@ -40,6 +40,30 @@ it('rejects the retired notification mode without AI, entitlement calls or scan 
   }
 });
 
+// App builds from before the Assistant's removal still call its routes; they
+// must read "unavailable" (5xx), not a failed question (404), and spend nothing.
+it.each(['/assistant', '/assistant/credits', '/assistant/cancel'])(
+  'answers the retired %s route with 503 unavailable',
+  async (path) => {
+    const fetchMock = jest.fn();
+    const previous = global.fetch;
+    global.fetch = fetchMock;
+    try {
+      const response = await worker.fetch(
+        new Request(`https://scanner.test${path}`, { method: 'POST', body: '{}' }),
+        {} as never,
+        { waitUntil: jest.fn() } as never,
+      );
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: 'unavailable' });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(getEntitlement).not.toHaveBeenCalled();
+    } finally {
+      global.fetch = previous;
+    }
+  },
+);
+
 describe('per-IP limits', () => {
   const ctx = { waitUntil: jest.fn() } as never;
   const blocked = { limit: jest.fn(async () => ({ success: false })) };

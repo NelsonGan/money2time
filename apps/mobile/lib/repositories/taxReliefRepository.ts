@@ -10,6 +10,7 @@ import {
   taxProfilesTable,
 } from '~/lib/db/schema';
 import { newId, nowIso } from '~/utils/id';
+import { allReceipts, splitReceipts } from '~/utils/receiptList';
 
 /** A JSON object column, or `{}` for anything that is not one. */
 function parseObject(raw: string | null | undefined): Record<string, unknown> {
@@ -49,7 +50,7 @@ export function toTaxClaim(row: TaxClaimRow): TaxClaim {
     label: row.label ?? null,
     date: row.date ?? null,
     note: row.note ?? null,
-    receiptUri: row.receiptUri ?? null,
+    receiptUris: allReceipts(row.receiptUri, row.extraReceiptUris),
     createdAt: row.createdAt,
   };
 }
@@ -62,13 +63,25 @@ export interface CreateTaxProfileInput {
   income?: Record<string, unknown>;
 }
 
+/** An amount made from an entry: what it is filled in with. */
+export interface TaxClaimFromEntry {
+  transactionId: string;
+  /** The entry's value in the profile's currency; null when it has none (typed in later). */
+  amount: number | null;
+  label: string | null;
+  /** The entry's day (YYYY-MM-DD). */
+  date: string | null;
+}
+
 export interface ManualTaxClaimInput {
   reliefKey: string;
   amount: number;
   label: string;
   date?: string | null;
   note?: string | null;
-  receiptUri?: string | null;
+  receiptUris?: string[];
+  /** An entry tagged to it from the start. */
+  transactionId?: string | null;
 }
 
 function inTransaction(work: () => void) {
@@ -189,12 +202,13 @@ class TaxReliefRepository {
   }
 
   /**
-   * Claims whole entries for one line. An entry already claimed for another
-   * line of this profile moves to this one (keeping a partial amount only
-   * when it stays on the same line).
+   * Makes an amount from each entry for one line, filled in from it once
+   * (`amount`, `label`, `date`; the amount then no longer follows the entry).
+   * An entry already on another line of this profile moves to this one,
+   * keeping its amount.
    */
-  claimTransactions(profileId: string, reliefKey: string, transactionIds: string[]) {
-    const wanted = [...new Set(transactionIds)];
+  claimTransactions(profileId: string, reliefKey: string, entries: TaxClaimFromEntry[]) {
+    const wanted = [...new Map(entries.map((entry) => [entry.transactionId, entry])).values()];
     if (wanted.length === 0) return;
     const db = getDb();
     const now = nowIso();
@@ -206,19 +220,22 @@ class TaxReliefRepository {
           and(
             eq(taxClaimsTable.profileId, profileId),
             isNull(taxClaimsTable.deletedAt),
-            inArray(taxClaimsTable.transactionId, wanted),
+            inArray(
+              taxClaimsTable.transactionId,
+              wanted.map((entry) => entry.transactionId),
+            ),
           ),
         )
         .all()
         .map((row) => [row.transactionId, row]),
     );
     inTransaction(() => {
-      for (const transactionId of wanted) {
-        const current = existing.get(transactionId);
+      for (const entry of wanted) {
+        const current = existing.get(entry.transactionId);
         if (current) {
           if (current.reliefKey === reliefKey) continue;
           db.update(taxClaimsTable)
-            .set({ reliefKey, amount: null, updatedAt: now })
+            .set({ reliefKey, amount: current.amount ?? entry.amount, updatedAt: now })
             .where(eq(taxClaimsTable.id, current.id))
             .run();
           continue;
@@ -228,12 +245,13 @@ class TaxReliefRepository {
             id: newId(),
             profileId,
             reliefKey,
-            transactionId,
-            amount: null,
-            label: null,
-            date: null,
+            transactionId: entry.transactionId,
+            amount: entry.amount,
+            label: entry.label,
+            date: entry.date,
             note: null,
             receiptUri: null,
+            extraReceiptUris: [],
             createdAt: now,
             updatedAt: now,
             deletedAt: null,
@@ -243,26 +261,63 @@ class TaxReliefRepository {
     });
   }
 
+  /**
+   * Tags an entry to a claim (or, with null, takes its tag off). An entry is
+   * tagged to one claim of a profile at most: one it was tagged to before
+   * keeps its amount and loses the tag.
+   */
+  tagClaim(claimId: string, transactionId: string | null) {
+    const db = getDb();
+    const claim = db
+      .select()
+      .from(taxClaimsTable)
+      .where(and(eq(taxClaimsTable.id, claimId), isNull(taxClaimsTable.deletedAt)))
+      .get();
+    if (!claim || claim.transactionId === transactionId) return;
+    const now = nowIso();
+    inTransaction(() => {
+      if (transactionId) {
+        db.update(taxClaimsTable)
+          .set({ transactionId: null, updatedAt: now })
+          .where(
+            and(
+              eq(taxClaimsTable.profileId, claim.profileId),
+              eq(taxClaimsTable.transactionId, transactionId),
+              isNull(taxClaimsTable.deletedAt),
+            ),
+          )
+          .run();
+      }
+      db.update(taxClaimsTable)
+        .set({ transactionId, updatedAt: now })
+        .where(eq(taxClaimsTable.id, claimId))
+        .run();
+    });
+  }
+
   addManualClaim(profileId: string, input: ManualTaxClaimInput): string {
+    const db = getDb();
     const id = newId();
     const now = nowIso();
-    getDb()
-      .insert(taxClaimsTable)
-      .values({
-        id,
-        profileId,
-        reliefKey: input.reliefKey,
-        transactionId: null,
-        amount: input.amount,
-        label: input.label,
-        date: input.date ?? null,
-        note: input.note ?? null,
-        receiptUri: input.receiptUri ?? null,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      })
-      .run();
+    inTransaction(() => {
+      db.insert(taxClaimsTable)
+        .values({
+          id,
+          profileId,
+          reliefKey: input.reliefKey,
+          transactionId: null,
+          amount: input.amount,
+          label: input.label,
+          date: input.date ?? null,
+          note: input.note ?? null,
+          ...splitReceipts(input.receiptUris ?? []),
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        })
+        .run();
+    });
+    if (input.transactionId) this.tagClaim(id, input.transactionId);
     return id;
   }
 
@@ -274,12 +329,18 @@ class TaxReliefRepository {
       label?: string | null;
       date?: string | null;
       note?: string | null;
-      receiptUri?: string | null;
+      /** The claim's own receipts, in order: replaces the whole list. */
+      receiptUris?: string[];
     },
   ) {
+    const { receiptUris, ...rest } = patch;
     getDb()
       .update(taxClaimsTable)
-      .set({ ...patch, updatedAt: nowIso() })
+      .set({
+        ...rest,
+        ...(receiptUris !== undefined ? splitReceipts(receiptUris) : {}),
+        updatedAt: nowIso(),
+      })
       .where(and(eq(taxClaimsTable.id, id), isNull(taxClaimsTable.deletedAt)))
       .run();
   }

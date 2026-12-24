@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Integritetspolicy",
-    "lastUpdated": "Senast uppdaterad: 7 december 2026",
+    "lastUpdated": "Senast uppdaterad: 16 december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Ändringar av denna policy",
+        "title": "13. AI-assistenter (MCP-koppling)",
+        "paragraphs": [
+          "MCP-kopplingen är valfri. Den låter en AI-assistent som du väljer, till exempel Claude, ChatGPT eller Gemini, läsa dina Money2Time-data och, om du tillåter det, ändra dem. Den fungerar bara när Cloud Sync är på och du har en aktiv Pro-prenumeration, och först efter att du har loggat in på mcp.money2time.com och godkänt den assistenten.",
+          "När du ansluter väljer du assistentens åtkomst: Endast läsning (Read only); Bekräfta i agenten (Confirm in agent), där varje ändring visas för dig i assistenten innan den sparas; eller Fullt tillstånd (Full allow), där ändringar sparas direkt. Assistenten kan sedan läsa dina Cloud Sync-data, till exempel transaktioner, konton, kategorier, budgetar, återkommande regler, delade notor och löneinställningar, och de summor som vår server räknar fram ur dem, till exempel saldon, utgiftssammanställningar och budgetframsteg. Den får aldrig dina inloggningsuppgifter, enhetsinställningar, bilder eller andra personers delade kassaböcker och album.",
+          "Det som assistenten läser skickas till företaget som driver den och hanteras enligt det företagets egna villkor och integritetspolicy, inte våra. Anslut bara assistenter som du litar på, och kontrollera om din assistent godkänner ändringar automatiskt.",
+          "För varje ansluten assistent lagrar vi dess registrering och callback-adress, den åtkomst du valde samt dess åtkomst- och uppdateringstoken, som bara sparas som hashvärden. Åtkomsttoken gäller i en timme, och en anslutning gäller i 30 dagar och förnyas så länge assistenten använder den. En ändring som väntar på din bekräftelse sparas krypterad i upp till tio minuter. För att summera belopp i andra valutor kan vår server be Frankfurter om dagens växelkurser och skickar då bara valutakoder. Anslutningssidorna använder inga analysverktyg.",
+          "Du kan när som helst se och koppla från dina assistenter på mcp.money2time.com, och om du ändrar en assistents åtkomst avbryts dess väntande ändringar. Om du stänger av Cloud Sync, förlorar Pro eller loggar ut från din sista telefon upphör all åtkomst, och om du raderar ditt konto tas alla anslutningar bort."
+        ]
+      },
+      {
+        "title": "14. Ändringar av denna policy",
         "paragraphs": [
           "Vi kan uppdatera denna integritetspolicy från tid till annan. Ändringar visas på den här sidan med ett uppdaterat datum för Senast uppdaterad. Fortsatt användning av appen efter ändringar innebär att du accepterar den uppdaterade policyn."
         ]
       }
     ],
     "contact": {
-      "title": "14. Kontakta oss",
+      "title": "15. Kontakta oss",
       "body": "Om du har frågor om denna integritetspolicy, behöver support eller vill begära radering av dina data, kontakta oss på:",
       "formPrefix": "Du kan också använda",
       "formLink": "kontaktformuläret",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Användarvillkor",
-    "lastUpdated": "Senast uppdaterad: 15 november 2026",
+    "lastUpdated": "Senast uppdaterad: 22 december 2026",
     "privacyPolicyLabel": "Integritetspolicy",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Gratisplan",
             "lists": [
               [
-                "Upp till 5 konton",
+                "Upp till 6 konton",
+                "Upp till 3 investeringskonton",
                 "Upp till 9 utgifts-/inkomstkategorier",
                 "Upp till 5 regler för återkommande transaktioner",
                 "Upp till 5 poster för timlön",
@@ -1304,6 +1315,7 @@
       "account": "Konto",
       "allAccounts": "Alla konton",
       "feeling": "Känsla",
+      "allTags": "Alla taggar",
       "allFeelings": "Valfri känsla",
       "feelings": {
         "happy": "Kändes bra",
@@ -1355,7 +1367,30 @@
       "statementDays": "Kontoutdrag dag {statement}, förfaller dag {due}",
       "statementDaysAfter": "Faktura dag {statement}, förfaller {days} dagar senare",
       "activity": "Aktivitet",
-      "empty": "Inga konton ännu"
+      "empty": "Inga konton ännu",
+      "investment": {
+        "holdings": "Innehav",
+        "invested": "Investerat",
+        "gain": "Vinst",
+        "heatmap": "Värmekarta",
+        "cash": "Kontanter",
+        "nextContribution": "Nästa insättning: {amount}, {date}",
+        "interestRate": "{rate} per år",
+        "matures": "Förfaller {date}",
+        "matured": "Förföll {date}",
+        "kinds": {
+          "stock": "Aktier",
+          "etf": "ETF:er",
+          "crypto": "Krypto",
+          "metal": "Ädelmetaller",
+          "savings": "Sparande och inlåning",
+          "fund": "Fonder",
+          "retirement": "Pension",
+          "bond": "Obligationer",
+          "property": "Fastigheter",
+          "other": "Övrigt"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettoförmögenhet",
@@ -1603,7 +1638,8 @@
       "receipt": "Kvitto",
       "noReceipt": "Inget kvitto",
       "typedIn": "Inskrivet belopp",
-      "partClaimed": "Delvis yrkat",
+      "linked": "Kopplad transaktion",
+      "receipts": "{count, plural, one {# kvitto} other {# kvitton}}",
       "notConverted": "Inte i {currency}",
       "filing": "Deklaration",
       "formDue": "Formulär {form} · senast {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Väntar på ersättning",
       "reimbursed": "Redan återbetalad",
       "reimbursableHint": "En utgift som någon betalar tillbaka. Kräv den på sidan Ersättningar.",
-      "countAsExpense": "Räkna som utgift",
-      "countAsExpenseHint": "Räknar den här överföringen som utgift i dina summor, budgetar och diagram, under kategorin du väljer. Pengarna flyttas fortfarande mellan de två kontona som vanligt.",
+      "transferCountAs": "Räkna som",
       "feeling": "Hur känner du dig?",
       "nudgeSmall": "Det är ungefär {hours} av din tid",
       "nudgePause": "Värt att tänka på: ~{hours} arbetstid",
@@ -1815,6 +1850,8 @@
         "loanDue": "Belopp att betala",
         "paidNote": "Betalt: {name}",
         "paymentNotePlaceholder": "Betalningsanteckning",
+        "cardDesignSuggested": "För {name}",
+        "genre_issuer": "Banker och plånböcker",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalistiskt",
         "genre_gradient": "Gradient",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Abstrakt konst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Gulligt"
+        "genre_cute": "Gulligt",
+        "investmentNote": "Kontanter, innehav och priser sköts i appen. Resten kan du ändra här."
       },
       "album": {
         "createTitle": "Nytt album",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Räntan ändras från {from}% till {to}%. Tillämpa den från idag för att behålla redan debiterad ränta, eller från början om du rättar ett fel.",
         "rateChangeFromStart": "Från början",
         "rateChangeFromToday": "Från idag",
+        "rateChangeInstalment": "Från idag blir din månadsbetalning {amount}: det du är skyldig nu, återbetalt under de {months} månader som är kvar, så som din bank räknar.",
         "currencyChangeTitle": "Ändra kontots valuta?",
         "currencyChangeMessage": "Saldot räknas om från {from} till {to} med den senaste kursen. Befintliga poster behåller sin ursprungliga valuta.",
         "currencyChangeAction": "Räkna om och ändra",
@@ -2472,7 +2511,7 @@
     "signOut": "Logga ut",
     "tabs": {
       "transactions": "Transaktioner",
-      "breakdown": "Fördelning",
+      "insights": "Insikter",
       "balances": "Saldon"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "Någon annan ändrar gruppen just nu. Försök igen om en stund.",
       "stale": "Någon ändrade gruppen medan du var här. Titta igenom den nu och försök igen.",
       "saveFailed": "Det gick inte att spara ändringen i gruppen. Försök igen."
+    },
+    "insights": {
+      "byMember": "Dagliga utgifter per medlem",
+      "paidVsShare": "Betalat mot andel",
+      "paidAmount": "Betalat {value}",
+      "shareAmount": "Andel {value}",
+      "paidMore": "betalat mer",
+      "paidLess": "betalat mindre",
+      "even": "jämnt",
+      "perDayTitle": "Utgifter per dag",
+      "average": "Dagligt snitt {value}",
+      "biggest": "Största räkningarna",
+      "paidBy": "Betalat av {name}",
+      "paidByYou": "Betalat av dig",
+      "noneForPerson": "Inget för dem ännu"
     }
   }
 }

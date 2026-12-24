@@ -24,7 +24,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'accounts-1',
         title: 'See where you stand',
-        body: 'The Accounts tab totals everything you own and everything you owe into one net figure. The eye on the card hides it.',
+        body: 'The Accounts tab totals everything you own and everything you owe into one net figure. Tap the eye once to hide that figure, twice to hide every amount.',
       },
       {
         image: 'accounts-2',
@@ -34,7 +34,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'accounts-6',
         title: 'Add one',
-        body: `The plus on a group adds an account straight into it. The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts.`,
+        body: `The plus on a group adds an account straight into it. The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts, plus ${PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS} investment accounts.`,
       },
       {
         image: 'accounts-4',
@@ -120,28 +120,33 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'recurring-2',
-        title: 'See the monthly damage',
-        body: 'Recurring commitments adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day.',
+        title: 'See the month at a glance',
+        body: 'The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro.',
       },
       {
         image: 'recurring-3',
-        title: 'Add a rule',
-        body: 'The plus in the bottom right. It is the same form as a normal entry, so a repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
+        title: 'Fill in the entry',
+        body: 'Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
       },
       {
         image: 'recurring-4',
         title: 'Give it a brand',
-        body: 'Type the name and the logo fills in on its own. Tap Logo to change it or upload your own.',
+        body: 'The name comes from your note, and the logo fills in on its own. Tap the logo to change it or upload your own.',
       },
       {
         image: 'recurring-5',
         title: 'Set how often',
-        body: 'Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval. Ends can be a date or never.',
+        body: 'Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval, a start and an optional end date. Then Save.',
       },
       {
         image: 'recurring-6',
         title: 'It logs itself',
-        body: 'On the due date the entry appears on your calendar, ready to edit if the amount changed.',
+        body: 'On the due date the entry appears on Home, ready to edit if the amount changed.',
+      },
+      {
+        image: 'recurring-7',
+        title: 'Change, pause or delete it',
+        body: 'Tap a rule on the Recurring page. The pencil by the amount opens its entry, the rows below change when it repeats, Active pauses it, and the bin deletes it. Entries it already made stay.',
       },
     ],
   },
@@ -209,7 +214,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'items-1',
         title: 'Open the Items tab',
-        body: 'It sits next to Accounts and Goals. The free plan includes five items.',
+        body: 'It is in the row at the top of the Accounts tab. The free plan includes five items.',
       },
       {
         image: 'items-2',
@@ -224,7 +229,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'items-4',
         title: 'Watch it get cheaper',
-        body: 'An $850 machine kept for 196 days costs $4.34 a day, and that number keeps falling.',
+        body: 'An $850 machine kept for 195 days costs $4.36 a day, and that number keeps falling.',
       },
       {
         image: 'items-5',
@@ -288,7 +293,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'financial-month-1',
         title: 'Open Display',
-        body: 'Settings, then Display. The two day settings are near the bottom.',
+        body: 'Settings, then Display. The two day settings are under LANGUAGE & REGION.',
       },
       {
         image: 'financial-month-2',
@@ -335,7 +340,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'credit-cards-3',
         title: 'They show up on the card',
-        body: 'The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you the day before.',
+        body: 'The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you 3 days and 1 day before, or on the days you pick.',
       },
       {
         image: 'credit-cards-4',

@@ -125,6 +125,20 @@ export function isReliefLine(line: TaxLine): boolean {
   return line.kind === 'auto' || line.kind === 'statement' || line.kind === 'expense';
 }
 
+/**
+ * The lines with claims that new answers would drop (unticking Business drops
+ * the business lines), so their claims stop counting until the answers change
+ * back. Pure.
+ */
+export function linesDropped(
+  before: TaxYearRules | null,
+  after: TaxYearRules | null,
+  hasClaims: (lineKey: string) => boolean,
+): TaxLine[] {
+  const kept = new Set(after?.lines.map((line) => line.key));
+  return (before?.lines ?? []).filter((line) => !kept.has(line.key) && hasClaims(line.key));
+}
+
 /** Lines whose entries are claimed from the user's transactions (all but `auto`). */
 export function takesClaims(line: TaxLine): boolean {
   return line.kind !== 'auto';

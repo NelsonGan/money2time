@@ -89,3 +89,41 @@ describe('getSQLite', () => {
     expect(() => getSQLite()).toThrow('disk I/O error');
   });
 });
+
+describe('withReadSnapshot', () => {
+  it('pins a read transaction across yields and leaves the writer open', async () => {
+    jest.resetModules();
+    const writer = makeConnection(jest.fn());
+    const reader = makeConnection(jest.fn());
+    openDatabaseSync.mockReset().mockReturnValueOnce(writer).mockReturnValueOnce(reader);
+    const { getSQLite, withReadSnapshot } = require('../../lib/db/client');
+    expect(getSQLite()).toBe(writer);
+    const result = await withReadSnapshot(async (db: unknown) => {
+      expect(db).toBe(reader);
+      expect(reader.execSync).toHaveBeenCalledWith('PRAGMA query_only = ON; BEGIN');
+      await Promise.resolve();
+      expect(getSQLite()).toBe(writer);
+      expect(reader.closeSync).not.toHaveBeenCalled();
+      return 'done';
+    });
+    expect(result).toBe('done');
+    expect(openDatabaseSync).toHaveBeenLastCalledWith('money2time.db', { useNewConnection: true });
+    expect(reader.execSync).toHaveBeenLastCalledWith('COMMIT');
+    expect(reader.closeSync).toHaveBeenCalledTimes(1);
+    expect(writer.closeSync).not.toHaveBeenCalled();
+  });
+
+  it('closes a failed snapshot without committing or returning a partial backup', async () => {
+    jest.resetModules();
+    const reader = makeConnection(jest.fn());
+    openDatabaseSync.mockReset().mockReturnValue(reader);
+    const { withReadSnapshot } = require('../../lib/db/client');
+    await expect(
+      withReadSnapshot(async () => {
+        throw new Error('read failed');
+      }),
+    ).rejects.toThrow('read failed');
+    expect(reader.execSync).not.toHaveBeenCalledWith('COMMIT');
+    expect(reader.closeSync).toHaveBeenCalledTimes(1);
+  });
+});

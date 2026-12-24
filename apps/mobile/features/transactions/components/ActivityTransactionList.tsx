@@ -22,7 +22,6 @@ import {
 import { Text, TimeValueInline } from '~/components/ui';
 import { LIST_BOTTOM_PADDING } from '~/constants/designSystem';
 import { useApp, usePaybackIndex, useTransferFeeIndex } from '~/context/AppContext';
-import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import { PaybackGroupRow } from '~/features/transactions/components/PaybackGroupRow';
 import { PaybackSettlementRow } from '~/features/transactions/components/PaybackSettlementRow';
 import { TransactionItem } from '~/features/transactions/components/TransactionItem';
@@ -33,6 +32,12 @@ import {
   TransactionReorderProvider,
   useTransactionReorder,
 } from '~/features/transactions/components/transactionReorder';
+import {
+  type ActivityDay,
+  type DaySubtotalOptions,
+  daySubtotals,
+  groupActivityDays,
+} from '~/features/transactions/lib/activityDays';
 import {
   foldPaybackRows,
   isPaybackRow,
@@ -54,9 +59,8 @@ import { cn } from '~/utils';
 import { readableColumnPadding } from '~/utils/adaptiveLayout';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatDayHeaderParts } from '~/utils/dayHeader';
-import { dayKeyFromIsoLocal, formatAmount, formatCurrency, formatHours } from '~/utils/formatters';
+import { formatAmount, formatCurrency, formatHours } from '~/utils/formatters';
 import { isRecurringRunTransaction } from '~/utils/recurringRules';
-import { countsAsExpenseRow, isCountedTransfer } from '~/utils/spending';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 export type TransactionDisplaySettings = Pick<
@@ -76,23 +80,11 @@ export type TransactionDisplaySettings = Pick<
 // the top — the "June 2 doesn't scroll while June 1 does" bug. Its height rides
 // in the row's own data so a resize repaints only the spacer, not every cell.
 type ActivityRow =
-  | {
-      kind: 'day';
-      id: string;
-      dayKey: string;
-      dateLabel: string;
-      weekdayLabel: string;
-      incomeSubtotal: number;
-      expenseSubtotal: number;
-      /** The day's net when the list sums one (`subtotalNet`), else undefined. */
-      netSubtotal?: number;
-      transactions: TransactionWithRelations[];
-    }
+  | ActivityDay
   | { kind: 'item'; id: string; transaction: TransactionWithRelations }
   | { kind: 'spacer'; id: 'trailing-spacer'; height: number };
 
-type DayRow = Extract<ActivityRow, { kind: 'day' }>;
-
+const OFFSCREEN_LIST_PROPS = { initialDrawBatchSize: 1 };
 const MAINTAIN_VISIBLE_CONTENT_DISABLED = { disabled: true } as const;
 // Shared so an unselected list keeps one `selectedTransactionIds` identity.
 const NO_SELECTED_IDS: string[] = [];
@@ -124,11 +116,8 @@ interface ActivityTransactionListProps {
   /**
    * The account this list is scoped to, when it is scoped to one.
    *
-   * Only counted loan repayments read it. Such a repayment is spending for the
-   * account the money **left**, so it belongs in that account's subtotal and in
-   * the unscoped list; on the loan's own page it is money coming in against the
-   * debt, and adding it to that page's expense subtotal would read backwards
-   * (and in the wrong currency for a cross-currency repayment).
+   * A counted transfer belongs to the sending account for spending and to
+   * the receiving account for income. The unscoped list includes either.
    */
   subtotalAccountId?: string | null;
   /**
@@ -143,7 +132,7 @@ interface ActivityTransactionListProps {
    * reporting currency, and shows the net in green above zero or red below:
    * a shared album's list adds up what is still owed on each bill.
    */
-  subtotalNet?: SubtotalNet;
+  subtotalNet?: DaySubtotalOptions['subtotalNet'];
   getDisplayValueForTransaction: (transaction: TransactionWithRelations) => number;
   getTrueHourlyRateForDate: (dateIso: string) => number;
   /**
@@ -165,6 +154,8 @@ interface ActivityTransactionListProps {
    * render selection state.
    */
   reorderActive?: boolean;
+  /** Adjacent pager pages need only enough rows to fill the viewport. */
+  offscreen?: boolean;
   /** Toggle selection of every transaction under a day header (select-all). */
   onToggleDaySelection?: (transactionIds: string[]) => void;
   /**
@@ -224,24 +215,12 @@ interface ActivityTransactionListProps {
   highlightOnCreate?: boolean;
 }
 
-export interface SubtotalNet {
-  of: (transaction: TransactionWithRelations) => number;
-  /** Read out before a net above zero ("You lend") and below it ("You owe"). */
-  positiveLabel: string;
-  negativeLabel: string;
-}
-
 interface DayHeaderRowProps {
-  dateLabel: string;
-  weekdayLabel: string;
-  incomeSubtotal: number;
-  expenseSubtotal: number;
+  dayKey: string;
+  locale: string;
+  options: DaySubtotalOptions;
   /** What the spending subtotal is when it is not plain spending ("Your share"), read out with it. */
   subtotalLabel?: string;
-  /** Shown instead of the income and spending subtotals when set; see `subtotalNet`. */
-  netSubtotal?: number;
-  subtotalNet?: SubtotalNet;
-  isTimeMode: boolean;
   settings: TransactionDisplaySettings;
   selectionMode: boolean;
   allSelected: boolean;
@@ -252,21 +231,23 @@ interface DayHeaderRowProps {
   onToggleSelectAll?: (transactionIds: string[]) => void;
 }
 
-export const DayHeaderRow = memo(function DayHeaderRowImpl({
-  dateLabel,
-  weekdayLabel,
-  incomeSubtotal,
-  expenseSubtotal,
+const DayHeaderRow = memo(function DayHeaderRowImpl({
+  dayKey,
+  locale,
+  options,
   subtotalLabel,
-  netSubtotal,
-  subtotalNet,
-  isTimeMode,
   settings,
   selectionMode,
   allSelected,
   transactions,
   onToggleSelectAll,
 }: DayHeaderRowProps) {
+  const { isTimeMode, subtotalNet } = options;
+  const { dateLabel, weekdayLabel } = formatDayHeaderParts(dayKey, locale);
+  const { incomeSubtotal, expenseSubtotal, netSubtotal } = useMemo(
+    () => daySubtotals(transactions, options),
+    [transactions, options],
+  );
   const themeColors = useThemeColors();
 
   return (
@@ -372,10 +353,6 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
   );
 });
 
-function dayKeyFromIso(isoDate: string) {
-  return dayKeyFromIsoLocal(isoDate);
-}
-
 // Recycle pool key for a day cell, bucketed by transaction count so FlashList
 // reuses a cell onto a similarly-sized day instead of swapping a 1-item cell
 // for a 30-item one (which would mount/unmount dozens of rows in a single
@@ -405,6 +382,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   selectedTransactionIds = NO_SELECTED_IDS,
   selectionMode = false,
   reorderActive = true,
+  offscreen = false,
   onToggleDaySelection,
   isSelectable,
   emptyTitle,
@@ -533,79 +511,31 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       }));
     }
 
-    // Input is date-sorted, so each day's transactions arrive contiguously;
-    // grouping by key (rather than boundary detection) also tolerates stray
-    // non-contiguous duplicates by merging them into the first occurrence.
-    const dayRowsByKey = new Map<string, DayRow>();
-    const nextRows: ActivityRow[] = [];
+    return groupActivityDays(orderedTransactions);
+  }, [groupRows, listedTransactions, orderedTransactions]);
 
-    orderedTransactions.forEach((transaction) => {
-      const dayKey = dayKeyFromIso(transaction.date);
-      let dayRow = dayRowsByKey.get(dayKey);
-      if (!dayRow) {
-        const { dateLabel, weekdayLabel } = formatDayHeaderParts(dayKey, locale);
-        dayRow = {
-          kind: 'day',
-          id: `day-${dayKey}`,
-          dayKey,
-          dateLabel,
-          weekdayLabel,
-          incomeSubtotal: 0,
-          expenseSubtotal: 0,
-          netSubtotal: subtotalNet ? 0 : undefined,
-          transactions: [],
-        };
-        dayRowsByKey.set(dayKey, dayRow);
-        nextRows.push(dayRow);
-      }
-      if (subtotalNet) {
-        dayRow.netSubtotal = (dayRow.netSubtotal ?? 0) + subtotalNet.of(transaction);
-      }
-      // The row itself is pushed below exactly as it is — a counted loan
-      // repayment still renders as the transfer it is. Only the day's
-      // income/expense subtotals treat it as spending, and only on a page where
-      // the money actually left the account being totalled (see
-      // `subtotalAccountId`).
-      const countsHere =
-        countsAsExpenseRow(transaction) &&
-        (!isCountedTransfer(transaction) ||
-          subtotalAccountId == null ||
-          transaction.fromAccountId === subtotalAccountId);
-      if (
-        !subtotalNet &&
-        (transaction.type === 'income' || countsHere) &&
-        countsTowardSpending(transaction, reimbursementsCountAsExpense)
-      ) {
-        const value =
-          (isTimeMode
-            ? getDisplayValueForTransaction(transaction)
-            : subtotalCurrencyCode
-              ? (transaction.accountAmount ?? transaction.amount)
-              : (transaction.reportingAmount ?? transaction.amount)) *
-          (subtotalShareOf ? subtotalShareOf(transaction) : 1);
-        if (transaction.type === 'income') {
-          dayRow.incomeSubtotal += value;
-        } else {
-          dayRow.expenseSubtotal += value;
-        }
-      }
-      dayRow.transactions.push(transaction);
-    });
-
-    return nextRows;
-  }, [
-    getDisplayValueForTransaction,
-    groupRows,
-    isTimeMode,
-    listedTransactions,
-    locale,
-    orderedTransactions,
-    reimbursementsCountAsExpense,
-    subtotalAccountId,
-    subtotalCurrencyCode,
-    subtotalShareOf,
-    subtotalNet,
-  ]);
+  // Search can return years of history. Leave formatting and totals to
+  // FlashList's mounted headers, and keep the groups across display changes.
+  const subtotalOptions = useMemo<DaySubtotalOptions>(
+    () => ({
+      isTimeMode,
+      getDisplayValueForTransaction,
+      reimbursementsCountAsExpense,
+      subtotalAccountId,
+      subtotalCurrencyCode,
+      subtotalShareOf,
+      subtotalNet,
+    }),
+    [
+      isTimeMode,
+      getDisplayValueForTransaction,
+      reimbursementsCountAsExpense,
+      subtotalAccountId,
+      subtotalCurrencyCode,
+      subtotalShareOf,
+      subtotalNet,
+    ],
+  );
 
   // Render-synced ref so long-lived imperative handlers (scroll-to-day, the
   // highlight subscription) always read the latest rows without re-creating
@@ -940,14 +870,10 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                 afresh (see transactionReorder). */}
             <ReorderShiftView key={remountKey(item.id)} id={item.id}>
               <DayHeaderRow
-                dateLabel={item.dateLabel}
-                weekdayLabel={item.weekdayLabel}
-                incomeSubtotal={item.incomeSubtotal}
-                expenseSubtotal={item.expenseSubtotal}
+                dayKey={item.dayKey}
+                locale={locale}
+                options={subtotalOptions}
                 subtotalLabel={subtotalLabel}
-                netSubtotal={item.netSubtotal}
-                subtotalNet={subtotalNet}
-                isTimeMode={isTimeMode}
                 settings={subtotalSettings}
                 selectionMode={selectionMode}
                 allSelected={allSelected}
@@ -1080,7 +1006,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       displaySettings,
       getTrueHourlyRateForDate,
       highlightedId,
-      isTimeMode,
+      locale,
       measureDayCell,
       navigation,
       onTransactionLongPress,
@@ -1096,7 +1022,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       selectionMode,
       spacerEnabled,
       subtotalLabel,
-      subtotalNet,
+      subtotalOptions,
       subtotalSettings,
     ],
   );
@@ -1185,11 +1111,10 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
     void flashListRef.current?.scrollToIndex({ index, animated: false, viewOffset: 0 });
   }, [trailingSpacerHeight]);
 
-  // Bundle the row-state inputs FlashList must re-render on (selection, the
-  // post-create highlight, a saved drop) so a change actually repaints the rows.
+  // FlashList must also repaint headers when only their formatting or totals change.
   const listExtraData = useMemo(
-    () => ({ selectedTransactionIds, highlightedId, reorderVersion }),
-    [selectedTransactionIds, highlightedId, reorderVersion],
+    () => ({ selectedTransactionIds, highlightedId, reorderVersion, locale, subtotalOptions }),
+    [selectedTransactionIds, highlightedId, reorderVersion, locale, subtotalOptions],
   );
 
   const setFlashListRef = useCallback(
@@ -1283,7 +1208,11 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       extraData={listExtraData}
       keyExtractor={keyExtractor}
       getItemType={getItemType}
-      drawDistance={420}
+      // FlashList can mount a whole day of transactions per item. Measure one
+      // day at a time on the neighbouring pages and leave the scroll buffer
+      // for the page the user can actually scroll.
+      drawDistance={offscreen ? 0 : 420}
+      overrideProps={offscreen ? OFFSCREEN_LIST_PROPS : undefined}
       maintainVisibleContentPosition={MAINTAIN_VISIBLE_CONTENT_DISABLED}
       removeClippedSubviews
       bounces={!disableScrollBounce}

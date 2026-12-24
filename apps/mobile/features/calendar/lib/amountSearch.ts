@@ -55,40 +55,24 @@ export function parseAmountQuery(query: string): AmountQuery | null {
   return { whole: whole === '' ? '0' : whole, fraction };
 }
 
-/** `12.5` -> `"12.50"`: the digits of an amount as the list shows it. */
-export function amountSearchKey(amount: number): string {
-  return Math.abs(amount).toFixed(2);
-}
-
 /**
- * The amounts a transaction's row shows: its own amount, plus the
- * reporting-currency equivalent that `TransactionItem` draws beneath a foreign
- * expense or income (never beneath a transfer or balance adjustment), so a
- * search never matches a figure the user cannot see.
+ * Match the integer part and any cents typed so far. Only format candidates
+ * near that integer: a value just below it can round up, e.g. 11.999 to 12.00.
+ * Keeping toFixed as the final check matches the list even at half cents.
  */
-export function transactionAmountSearchKeys(tx: TransactionWithRelations): string[] {
-  const keys = [amountSearchKey(tx.amount)];
-  const showsReportingAmount =
-    (tx.type === 'expense' || tx.type === 'income') &&
-    tx.reportingAmount != null &&
-    tx.reportingCurrency != null &&
-    tx.reportingCurrency !== tx.currency;
-  if (showsReportingAmount) {
-    const reportingKey = amountSearchKey(tx.reportingAmount!);
-    if (reportingKey !== keys[0]) keys.push(reportingKey);
-  }
-  return keys;
-}
-
-/**
- * A whole number matches every amount with that integer part ("12" finds
- * 12.00 to 12.99), and a decimal matches by the cents typed so far ("12.5"
- * finds 12.50 to 12.59, "12.50" only 12.50). Typing "1" never floods the list
- * with 100 or 1,000, which a plain substring match would.
- */
-export function amountKeyMatches(key: string, query: AmountQuery): boolean {
-  const dot = key.indexOf('.');
-  if (key.slice(0, dot) !== query.whole) return false;
-  if (query.fraction === null) return true;
-  return key.slice(dot + 1).startsWith(query.fraction);
+export function amountMatcher(query: AmountQuery) {
+  const whole = Number(query.whole);
+  const prefix = `${query.whole}.${query.fraction ?? ''}`;
+  const matches = (value: number) => {
+    const magnitude = Math.abs(value);
+    return Math.abs(magnitude - whole) <= 1 && magnitude.toFixed(2).startsWith(prefix);
+  };
+  return (tx: TransactionWithRelations) =>
+    matches(tx.amount) ||
+    // Only foreign expenses and income show a second amount beneath the first.
+    ((tx.type === 'expense' || tx.type === 'income') &&
+      tx.reportingAmount != null &&
+      tx.reportingCurrency != null &&
+      tx.reportingCurrency !== tx.currency &&
+      matches(tx.reportingAmount));
 }

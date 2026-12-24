@@ -49,7 +49,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'budgets-7',
         title: 'Find the category that is blowing it',
-        body: 'Each row shows what is left and the percentage used. Expand it to see which subcategory is doing the damage.',
+        body: 'Each row shows what is left and the percentage used. Tap one to see every expense behind it.',
       },
     ],
   },
@@ -63,7 +63,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'goals-1',
         title: 'Open the Goals tab',
-        body: 'It sits next to Accounts. Existing goals also show in your net assets.',
+        body: 'It is in the row at the top of the Accounts tab. Existing goals also show in your net assets.',
       },
       {
         image: 'goals-2',
@@ -171,7 +171,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'instalment-plans-3',
         title: 'Add any interest or fee',
-        body: 'Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan.',
+        body: 'Open Interest or fee and type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan.',
       },
       {
         image: 'instalment-plans-4',
@@ -181,12 +181,12 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'instalment-plans-5',
         title: 'Track every plan',
-        body: `Settings, then Instalments shows what is due this month and what is left to pay. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
+        body: `Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
       },
       {
         image: 'instalment-plans-6',
         title: 'Pay early when you can',
-        body: 'Open a plan to see the schedule. Pay now logs the next payment today, and Pay off clears whatever is left in one go.',
+        body: 'Pay now logs the next payment today and stamps the card. Tap an open card to see its schedule, or to Pay off whatever is left in one go.',
       },
     ],
   },
@@ -233,12 +233,12 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'tax-relief-5',
         title: 'Claim from your spending',
-        body: 'Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app or a figure from a statement.',
+        body: 'Open a relief and tap Add amount. It works for an expense you already logged, something you paid outside the app, or a figure from a statement.',
       },
       {
         image: 'tax-relief-6',
-        title: 'Tick what counts',
-        body: `Pick the entries that qualify and tap Save. Each saved claim has Snap receipt to keep the proof with it. The free plan links up to ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} transactions across your profiles; amounts you type in do not count.`,
+        title: 'Type it in or tag the expense',
+        body: `Add a short description, type the amount on the pad, and add receipts to keep the proof. Tag a transaction links an expense you already logged and fills both in. The free plan tags up to ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} transactions across your profiles; amounts you type in do not count.`,
       },
       {
         image: 'tax-relief-7',

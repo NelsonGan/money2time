@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
-import { ImageOff, SquarePen } from 'lucide-react-native';
+import { Files, ImageOff, SquarePen } from 'lucide-react-native';
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { CategoryEmoji, Text, TimeValueInline } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { usePdfPreview } from '~/hooks/usePdfPreview';
 import { usePressScale } from '~/hooks/usePressScale';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -17,6 +18,8 @@ interface ReceiptCardProps {
   transaction: TransactionWithRelations;
   /** Receipt image file URI, pre-resolved by the parent (null when missing on disk). */
   receiptFileUri: string | null;
+  /** How many receipts the entry keeps: above one, a badge shows the count. */
+  receiptCount?: number;
   /** Amount already formatted for the active display mode (money or time). */
   amountText: string;
   isTimeMode: boolean;
@@ -40,6 +43,7 @@ const NEUTRAL_COLOR = '#FFFFFF';
 export const ReceiptCard = memo(function ReceiptCardImpl({
   transaction,
   receiptFileUri,
+  receiptCount = 1,
   amountText,
   isTimeMode,
   onOpenReceipt,
@@ -50,6 +54,10 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenUri, setBrokenUri] = useState<string | null>(null);
   const effectiveReceiptFileUri = receiptFileUri !== brokenUri ? receiptFileUri : null;
+  const pdf = !!effectiveReceiptFileUri && isPdfReceipt(effectiveReceiptFileUri);
+  // A PDF shows its first page once drawn; the document tile until then.
+  // Sized for the grid's half-width tile, filled by the page's width.
+  const pdfPreview = usePdfPreview(pdf ? effectiveReceiptFileUri : null, 240, { cover: true });
 
   const locale = I18n.locale ?? 'en';
   const title =
@@ -71,14 +79,31 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
       onPressOut={handlePressOut}
       accessibilityRole="button"
       accessibilityLabel={I18n.t('receipts.view_receipt')}
+      accessibilityValue={
+        receiptCount > 1
+          ? { text: I18n.t('receipts.count_label', { count: receiptCount }) }
+          : undefined
+      }
     >
       <Animated.View
         style={[animatedStyle, { aspectRatio: 3 / 4 }]}
         className="overflow-hidden rounded-2xl border border-border/40 shadow-soft"
       >
-        {/* Receipt image, a document tile for a PDF, or a placeholder when the
-            file is missing. */}
-        {effectiveReceiptFileUri && isPdfReceipt(effectiveReceiptFileUri) ? (
+        {/* Receipt image, a PDF's first page (a document tile until it is
+            drawn), or a placeholder when the file is missing. */}
+        {pdf && pdfPreview.uri ? (
+          <View style={StyleSheet.absoluteFill} className="bg-white">
+            <Image
+              {...REPLAY_PRIVATE}
+              source={{ uri: pdfPreview.uri }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              contentPosition="top"
+              transition={120}
+              onError={pdfPreview.onError}
+            />
+          </View>
+        ) : pdf ? (
           <View className="flex-1 items-center justify-center gap-1 bg-secondary pb-10">
             <CategoryEmoji icon="document" size={56} />
             <Text variant="label" tone="muted">
@@ -102,6 +127,24 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
             </Text>
           </View>
         )}
+
+        {/* Several receipts: their count, top-left. The viewer pages through them. */}
+        {receiptCount > 1 ? (
+          <View
+            className="absolute left-2 top-2 h-8 flex-row items-center gap-1 rounded-full px-2.5"
+            style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+            testID="receipt-card-count"
+          >
+            <Files size={13} color="#FFFFFF" />
+            <Text
+              variant="label"
+              className="font-semibold text-white"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {receiptCount}
+            </Text>
+          </View>
+        ) : null}
 
         {/* Edit button pinned to the top-right → opens the transaction. */}
         <Pressable

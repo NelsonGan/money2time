@@ -438,7 +438,7 @@ async function buildTransfer(
     ? withWebDashboardAlbumGroups(backup, readAlbumGroups())
     : backup;
   // A shared ledger's people, so its pages can be shown or split by person.
-  const data = withWebDashboardLedgerPeople(withAlbums, getLedgerPeople());
+  const data = withWebDashboardLedgerPeople(withAlbums, getLedgerPeople);
   await yieldToEventLoop();
   // A copy from before an app update that changed the backup's format is
   // not patched. Either way every row is serialized once, and that index is

@@ -14,6 +14,7 @@ import { triggerHaptic } from '~/services/haptics';
  */
 export function InsightPeriodSwitcher({
   label,
+  rangeLabel,
   onPrevious,
   onNext,
   onPressLabel,
@@ -24,6 +25,8 @@ export function InsightPeriodSwitcher({
   onLabelLayout,
 }: {
   label: string;
+  /** The days a month covers, under its name (`monthCycleRangeLabel`). */
+  rangeLabel?: string | null;
   onPrevious: () => void;
   onNext: () => void;
   onPressLabel?: () => void;
@@ -61,13 +64,23 @@ export function InsightPeriodSwitcher({
           disabled={!onPressLabel}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={label}
+          accessibilityLabel={[label, rangeLabel].filter(Boolean).join(', ')}
           accessibilityHint={onPressLabel ? I18n.t('settings.select_year_month') : undefined}
           className="min-w-12 items-center px-1.5 active:opacity-60"
         >
           <Text variant="caption" numberOfLines={1} style={{ color: themeColors.textSoft }}>
             {label}
           </Text>
+          {rangeLabel ? (
+            <Text
+              variant="caption"
+              tone="muted"
+              numberOfLines={1}
+              className="text-[12px] leading-[15px]"
+            >
+              {rangeLabel}
+            </Text>
+          ) : null}
         </Pressable>
       </View>
       <Pressable

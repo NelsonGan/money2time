@@ -1,5 +1,6 @@
+import { billShareFraction, billShareValue } from '~/features/albums/lib/albumBillSides';
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '~/features/albums/lib/albumCategories';
-import { albumRemovalPrompt, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
+import { albumRemovalPrompts, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
 import {
   openShares,
   pairwiseDebts,
@@ -8,6 +9,11 @@ import {
 } from '~/features/albums/lib/groupDebts';
 import { categoryRowId } from '~/features/albums/lib/groupPlan';
 import { deletedBillRow, undonePaymentRows } from '~/features/albums/lib/groupRows';
+import {
+  albumBreakdownRow,
+  countsInAlbumBreakdown,
+  groupBillShareEntry,
+} from '~/features/albums/lib/memberShare';
 import {
   albumLedgerId,
   ensureLocalAlbum,
@@ -19,13 +25,18 @@ import {
 import {
   evenGroupPayments,
   type GroupEnv,
+  paybackAccountFor,
   projectGroup,
+  setPaymentAccountAmount,
 } from '~/features/albums/services/albumGroupSync';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
 import {
   removeSharedLedger,
   saveSharedLedger,
 } from '~/features/cloudSync/services/sharedLedgerStore';
+import { periodTransactions } from '~/features/insights/lib/periodTransactions';
+import { daySubtotals } from '~/features/transactions/lib/activityDays';
+import { buildPaybackRows, indexPaybacks } from '~/features/transactions/lib/paybackGroups';
 import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp';
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
 import { getDb, getSQLite } from '~/lib/db/client';
@@ -226,6 +237,81 @@ describe('a bill another member paid', () => {
     expect(projectGroup(GROUP, env)).toBe(false);
   });
 
+  it('matches monthly spending when a VND share was paid in parts at different rates', () => {
+    const rated = (VND: number) => ({
+      ...env,
+      rateTable: { ...env.rateTable, rates: { MYR: 1, VND } },
+    });
+    groupRows.upsertExpense({
+      id: 'pho',
+      groupId: GROUP,
+      date: '2026-12-10',
+      note: 'Pho',
+      amount: 120000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'aisha',
+      shares: ['me', 'aisha'].map((memberId) => ({ memberId, amount: 60000 })),
+      createdBy: 'u-aisha',
+    });
+    projectGroup(GROUP, rated(6200));
+    groupRows.createSettlement({
+      id: 'part',
+      groupId: GROUP,
+      expenseId: 'pho',
+      fromMember: 'me',
+      toMember: 'aisha',
+      amount: 20000,
+      currency: 'VND',
+      date: '2026-12-12',
+      createdBy: 'u-me',
+    });
+    projectGroup(GROUP, rated(6150));
+    // The remaining 40,000 kept its original rate. The paid 20,000 was priced separately.
+    const entries = transactionsRepository.list();
+    const month = periodTransactions(
+      entries,
+      { start: '2026-12-01', end: '2026-12-31' },
+      new Set(),
+      true,
+    );
+    expect(month.map((row) => row.reportingAmount).sort()).toEqual([3.25, 6.45]);
+    const [bill] = albumGroupsRepository.listExpenses(GROUP);
+    const shares = groupBillShareEntry(bill, 'me', (id) => id);
+    const counted = entries.filter((row) =>
+      countsInAlbumBreakdown(row, { isBill: row.id === bill.id }, true),
+    );
+    expect(counted.map((row) => row.id)).toEqual(['pho']);
+    const row = albumBreakdownRow(
+      counted[0],
+      shares,
+      { kind: 'self' },
+      'MYR',
+      rated(6000).rateTable,
+      new Map(entries.map((entry) => [entry.id, entry])),
+    );
+    expect(row).toMatchObject({ amount: 60000, reportingAmount: 9.7 });
+    expect(billShareValue(row!, 60000, row!.fxRate!)).toBe(9.7);
+    const subtotal = daySubtotals([row!], {
+      isTimeMode: false,
+      getDisplayValueForTransaction: (entry) => entry.amount,
+      reimbursementsCountAsExpense: true,
+      subtotalShareOf: (entry) => billShareFraction(entry, 60000, 'MYR'),
+    });
+    expect(subtotal.expenseSubtotal).toBe(9.7);
+    // With the payment outside this album the saved cost is incomplete.
+    expect(
+      albumBreakdownRow(
+        counted[0],
+        shares,
+        { kind: 'self' },
+        'MYR',
+        rated(6000).rateTable,
+        new Map(),
+      )?.reportingAmount,
+    ).toBe(10);
+  });
+
   it('paid back in parts: each part is its own expense, the last puts the bill on its account', () => {
     addBill('dinner', 'aisha');
     pay('s1', 'dinner', 'me', 'aisha', 12, '2026-11-13T08:00:00.000Z', 'u-me');
@@ -269,7 +355,8 @@ describe('a bill the user paid', () => {
     };
     addBill('dinner', 'me');
     pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
-    projectGroup(GROUP, usd);
+    // Picked by the user: the bank holds another currency than the bill's.
+    projectGroup(GROUP, usd, { hints: { accounts: new Map([['s1', 'bank']]) } });
     const transfer = () =>
       app.all(
         'SELECT amount, currency, to_amount FROM transactions WHERE id = ?',
@@ -298,7 +385,7 @@ describe('a bill the user paid', () => {
     };
     addBill('dinner', 'me');
     pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
-    projectGroup(GROUP, noRate);
+    projectGroup(GROUP, noRate, { hints: { accounts: new Map([['s1', 'bank']]) } });
     const toAmount = () =>
       app.all('SELECT to_amount FROM transactions WHERE id = ?', 'dinner:t:s1')[0].to_amount;
     expect(toAmount()).toBe(10);
@@ -447,6 +534,277 @@ describe('a bill the user paid', () => {
     expect(liveTransactions()).toEqual([{ id: 'dinner', type: 'expense', amount: 60 }]);
     // Projected again without the hint, the row's own account stands.
     expect(projectGroup(GROUP, env)).toBe(false);
+  });
+});
+
+describe('a payback in another currency than "paid to"', () => {
+  // A trip in đồng: the bill paid from a đồng wallet ('cash'), the user's
+  // "paid to" account a ringgit bank ('bank').
+  const vnd: GroupEnv = {
+    ...env,
+    currencyOf: (id: string) => (id === 'cash' || id === 'cash2' ? 'VND' : 'MYR'),
+    rateTable: { base: 'MYR', rates: { MYR: 1, VND: 0.00016 }, asOfDate: null },
+  };
+  function addVndBill(id: string) {
+    groupRows.upsertExpense({
+      id,
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Banh Mi',
+      amount: 300000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'me',
+      shares: ['me', 'aisha', 'ben'].map((memberId) => ({ memberId, amount: 100000 })),
+      createdBy: 'u-me',
+    });
+  }
+  function payVnd(id: string, amount: number) {
+    groupRows.createSettlement({
+      id,
+      groupId: GROUP,
+      expenseId: 'banhmi',
+      fromMember: 'aisha',
+      toMember: 'me',
+      amount,
+      currency: 'VND',
+      date: '2026-11-13',
+      createdBy: 'u-aisha',
+      createdAt: '2026-11-13T08:00:00.000Z',
+    });
+  }
+
+  it('stays in the wallet the bill was paid from, in its own currency', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    projectGroup(GROUP, vnd);
+    expect(tx('banhmi')).toMatchObject({ amount: 200000, account_id: 'cash' });
+    // No transfer into the bank: the đồng never turned into ringgit.
+    expect(liveTransactions()).toEqual([{ id: 'banhmi', type: 'expense', amount: 200000 }]);
+    const aisha = transactionSplitsRepository
+      .listByTransactionId('banhmi')
+      .find((split) => split.settlementId === 's1');
+    expect(aisha?.paybackAccountId).toBe('cash');
+  });
+
+  it('follows the bill to the account it was moved to, not the one it was first on', () => {
+    addVndBill('banhmi');
+    projectGroup(GROUP, vnd);
+    projectGroup(GROUP, vnd, { expenseId: 'banhmi', hints: { entry: { accountId: 'cash2' } } });
+    expect(tx('banhmi')).toMatchObject({ account_id: 'cash2' });
+    payVnd('s1', 100000);
+    projectGroup(GROUP, vnd);
+    // No transfer back to the wallet the bill was first on.
+    expect(liveTransactions()).toEqual([{ id: 'banhmi', type: 'expense', amount: 200000 }]);
+  });
+
+  it('keeps the amount the user says the bank really got, through later syncs', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    expect(tx('banhmi:t:s1')).toMatchObject({ type: 'transfer', to_account_id: 'bank' });
+    expect(setPaymentAccountAmount(GROUP, 'me', ['s1'], 17.5)).toBe(true);
+    const toAmount = () =>
+      app.all('SELECT to_amount FROM transactions WHERE id = ?', 'banhmi:t:s1')[0].to_amount;
+    expect(toAmount()).toBe(17.5);
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+    // A rename (or fresh rates) leaves it as the user set it.
+    groupRows.updateMember(GROUP, 'aisha', { name: 'Ash' });
+    projectGroup(GROUP, {
+      ...vnd,
+      rateTable: { ...vnd.rateTable, rates: { MYR: 1, VND: 0.0002 } },
+    });
+    expect(toAmount()).toBe(17.5);
+  });
+
+  it('a set amount counts the part on no bill too, and adds up to the cent', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    groupRows.createSettlement({
+      id: 's2',
+      groupId: GROUP,
+      expenseId: null,
+      fromMember: 'aisha',
+      toMember: 'me',
+      amount: 100000,
+      currency: 'VND',
+      date: '2026-11-13',
+      createdBy: 'u-aisha',
+      createdAt: '2026-11-13T08:00:00.000Z',
+    });
+    projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    // RM33.33 for both halves: the bill's half holds RM16.67 of it.
+    setPaymentAccountAmount(GROUP, 'me', ['s1', 's2'], 33.33);
+    expect(tx('banhmi:t:s1')).toMatchObject({ type: 'transfer' });
+    expect(
+      app.all('SELECT to_amount FROM transactions WHERE id = ?', 'banhmi:t:s1')[0].to_amount,
+    ).toBe(16.67);
+  });
+
+  it('keeps the amount the bank got when the bill sat on a ringgit card', () => {
+    // The đồng bill was charged to a ringgit card: the payback moves ringgit
+    // from the card to the bank, at the card's rate, and the bank gets what
+    // the user says it really got.
+    const rated = {
+      ...vnd,
+      rateTable: { base: 'MYR', rates: { MYR: 1, VND: 6250 }, asOfDate: null },
+    };
+    addVndBill('banhmi');
+    projectGroup(GROUP, rated, { expenseId: 'banhmi', hints: { entry: { accountId: 'card' } } });
+    payVnd('s1', 100000);
+    projectGroup(GROUP, rated, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    const transfer = () =>
+      app.all(
+        'SELECT amount, currency, to_amount FROM transactions WHERE id = ?',
+        'banhmi:t:s1',
+      )[0];
+    expect(transfer()).toEqual({ amount: 16, currency: 'MYR', to_amount: null });
+    expect(setPaymentAccountAmount(GROUP, 'me', ['s1'], 15.5)).toBe(true);
+    expect(transfer()).toEqual({ amount: 16, currency: 'MYR', to_amount: 15.5 });
+    expect(projectGroup(GROUP, rated)).toBe(false);
+    expect(transfer().to_amount).toBe(15.5);
+    // The album's own rate reprices the card's side, never what the bank got.
+    projectGroup(GROUP, { ...rated, fixedRateFor: (code) => (code === 'VND' ? 1 / 5000 : null) });
+    expect(transfer()).toEqual({ amount: 20, currency: 'MYR', to_amount: 15.5 });
+  });
+
+  it('a set amount for what left the user, in whole cents that come to it', () => {
+    // The user pays Aisha 70,000 for her coffee and she pays them 30,000 on
+    // the banh mi, as one act: 40,000 left the bank, which says RM1.50.
+    addVndBill('banhmi');
+    groupRows.upsertExpense({
+      id: 'coffee',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Coffee',
+      amount: 140000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'aisha',
+      shares: ['me', 'aisha'].map((memberId) => ({ memberId, amount: 70000 })),
+      createdBy: 'u-aisha',
+    });
+    for (const [id, expenseId, from, to, amount] of [
+      ['act.0', 'coffee', 'me', 'aisha', 70000],
+      ['act.1', 'banhmi', 'aisha', 'me', 30000],
+    ] as const) {
+      groupRows.createSettlement({
+        id,
+        groupId: GROUP,
+        expenseId,
+        fromMember: from,
+        toMember: to,
+        amount,
+        currency: 'VND',
+        date: '2026-11-13',
+        createdBy: 'u-me',
+        createdAt: '2026-11-13T08:00:00.000Z',
+      });
+    }
+    const picked = new Map([
+      ['act.0', 'bank'],
+      ['act.1', 'bank'],
+    ]);
+    projectGroup(GROUP, vnd, { hints: { accounts: picked } });
+    expect(setPaymentAccountAmount(GROUP, 'me', ['act.0', 'act.1'], 1.5)).toBe(true);
+    const out = app.all('SELECT account_amount FROM transactions WHERE id = ?', 'coffee')[0];
+    const into = app.all('SELECT to_amount FROM transactions WHERE id = ?', 'banhmi:t:act.1')[0];
+    // RM2.63 out and RM1.13 in: the bank is RM1.50 down, to the cent.
+    expect([out.account_amount, into.to_amount]).toEqual([2.63, 1.13]);
+  });
+
+  it('a set amount is for what reached the user, when the act also had them pay', () => {
+    // Aisha pays the user 100,000 on the banh mi and the user pays her 40,000
+    // on her coffee, as one act: 60,000 reached the bank, which got RM10.
+    addVndBill('banhmi');
+    groupRows.upsertExpense({
+      id: 'coffee',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Coffee',
+      amount: 80000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'aisha',
+      shares: ['me', 'aisha'].map((memberId) => ({ memberId, amount: 40000 })),
+      createdBy: 'u-aisha',
+    });
+    for (const [id, expenseId, from, to, amount] of [
+      ['act.0', 'banhmi', 'aisha', 'me', 100000],
+      ['act.1', 'coffee', 'me', 'aisha', 40000],
+    ] as const) {
+      groupRows.createSettlement({
+        id,
+        groupId: GROUP,
+        expenseId,
+        fromMember: from,
+        toMember: to,
+        amount,
+        currency: 'VND',
+        date: '2026-11-13',
+        createdBy: 'u-me',
+        createdAt: '2026-11-13T08:00:00.000Z',
+      });
+    }
+    const picked = new Map([
+      ['act.0', 'bank'],
+      ['act.1', 'bank'],
+    ]);
+    projectGroup(GROUP, vnd, { hints: { accounts: picked } });
+    expect(setPaymentAccountAmount(GROUP, 'me', ['act.0', 'act.1'], 10)).toBe(true);
+    // RM16.67 came in and RM6.67 went out: the bank is RM10 up.
+    const into = app.all('SELECT to_amount FROM transactions WHERE id = ?', 'banhmi:t:act.0')[0];
+    const out = app.all(
+      'SELECT account_amount, account_id FROM transactions WHERE id = ?',
+      'coffee',
+    )[0];
+    expect(into.to_amount).toBe(16.67);
+    expect(out).toEqual({ account_amount: 6.67, account_id: 'bank' });
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+  });
+
+  it('one that already went to "paid to" stays there until the user moves it', () => {
+    addVndBill('banhmi');
+    payVnd('s1', 100000);
+    // As an older app sent it: into the bank, converted.
+    projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'bank']]) } });
+    expect(tx('banhmi:t:s1')).toMatchObject({ type: 'transfer', to_account_id: 'bank' });
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+    // The user picks the wallet from the Payment row: the transfer goes.
+    expect(projectGroup(GROUP, vnd, { hints: { accounts: new Map([['s1', 'cash']]) } })).toBe(true);
+    expect(tx('banhmi:t:s1').deleted_at).not.toBeNull();
+    expect(tx('banhmi')).toMatchObject({ amount: 200000, account_id: 'cash' });
+    expect(projectGroup(GROUP, vnd)).toBe(false);
+  });
+});
+
+describe('paybackAccountFor', () => {
+  const currencies: Record<string, string> = { bank: 'MYR', wallet: 'VND', usd: 'USD' };
+  const withPaidTo = (id: string | null) => ({
+    currencyOf: (account: string) => currencies[account] ?? null,
+    defaultPaybackAccountId: id,
+  });
+
+  it('is "paid to" when it holds the bill\'s currency', () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'MYR', 'wallet')).toBe('bank');
+  });
+
+  it("is the bill's own account when only that one holds the bill's currency", () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'VND', 'wallet')).toBe('wallet');
+    // The "paid to" account written on the share by default gives way too.
+    expect(paybackAccountFor(withPaidTo('bank'), 'VND', 'wallet', 'bank')).toBe('wallet');
+  });
+
+  it('keeps "paid to" when neither holds the bill\'s currency', () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'THB', 'usd')).toBe('bank');
+  });
+
+  it('keeps an account the share names that is not "paid to"', () => {
+    expect(paybackAccountFor(withPaidTo('bank'), 'VND', 'wallet', 'usd')).toBe('usd');
+  });
+
+  it('is the bill\'s own account without a "paid to" one', () => {
+    expect(paybackAccountFor(withPaidTo(null), 'VND', 'wallet')).toBe('wallet');
   });
 });
 
@@ -798,23 +1156,22 @@ describe('simplify group debts', () => {
     expect(albumGroupsRepository.simplifiesDebts(GROUP)).toBe(false);
   });
 
+  const add = (id: string, paidBy: string, owes: Record<string, number>) =>
+    groupRows.upsertExpense({
+      id,
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: id,
+      amount: Object.values(owes).reduce((sum, value) => sum + value, 0),
+      currency: 'MYR',
+      category: 'other',
+      paidBy,
+      shares: Object.entries(owes).map(([memberId, amount]) => ({ memberId, amount })),
+      createdBy: 'u-me',
+    });
+
   it('a debt paid past the user closes both their bills and leaves them even', () => {
     // Aisha owes the user 30; the user owes Ben 30: Aisha pays Ben.
-    const shares = (owes: Record<string, number>) =>
-      Object.entries(owes).map(([memberId, amount]) => ({ memberId, amount }));
-    const add = (id: string, paidBy: string, owes: Record<string, number>) =>
-      groupRows.upsertExpense({
-        id,
-        groupId: GROUP,
-        date: '2026-11-12',
-        note: id,
-        amount: Object.values(owes).reduce((sum, value) => sum + value, 0),
-        currency: 'MYR',
-        category: 'other',
-        paidBy,
-        shares: shares(owes),
-        createdBy: 'u-me',
-      });
     add('dinner', 'me', { me: 30, aisha: 30 });
     add('boat', 'ben', { ben: 30, me: 30 });
     projectGroup(GROUP, env);
@@ -826,17 +1183,401 @@ describe('simplify group debts', () => {
     );
     const simple = simplifyDebts(open);
     expect(simple).toEqual([{ from: 'aisha', to: 'ben', currency: 'MYR', amount: 30 }]);
-    // Recorded on Aisha's phone: the user's phone only sees the settlements.
+    // Recorded on Aisha's phone as one act: the user's phone only sees the settlements.
     settleDebt(open, simple[0]).forEach((item, index) =>
-      pay(`s${index}`, item.expenseId, item.from, item.to, item.amount, '2026-11-13T08:00:00.000Z'),
+      pay(
+        `act.${index}`,
+        item.expenseId,
+        item.from,
+        item.to,
+        item.amount,
+        '2026-11-13T08:00:00.000Z',
+      ),
     );
     projectGroup(GROUP, env);
     expect(balances()).toEqual({ Aisha: 0, Ben: 0 });
-    // Paid back for the dinner, and paid for the boat: 30 in, 30 out. Aisha
-    // said the user paid Ben, so it waits on no account until the user picks one.
-    expect(tx('dinner')).toMatchObject({ amount: 30 });
-    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
+    // The dinner's share is settled and so is the boat's, but the money only
+    // went through the user: 30 in, 30 out, all on the dinner's account. No
+    // payback lands in the "paid to" account, and the account comes out even.
+    expect(tx('dinner')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(liveTransactions()).toEqual([
+      { id: 'boat', type: 'expense', amount: 30 },
+      { id: 'dinner', type: 'expense', amount: 30 },
+    ]);
+    // Nobody paid the user, so the list shows no payback.
+    const list = transactionsRepository.list();
+    expect(buildPaybackRows(list, () => 'MYR', env.rateTable)).toEqual([]);
+    expect(indexPaybacks(list).size).toBe(0);
     expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('takes back a payback an older app put in the "paid to" account for money only passed along', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    // Ming Hui paying chun fei bi along the user's bills, as in Danang: Aisha
+    // pays Ben through the user.
+    pay('act.0', 'dinner', 'aisha', 'me', 30, '2026-11-13T08:00:00.000Z');
+    pay('act.1', 'boat', 'me', 'ben', 30, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+    // What an older app left: the dinner's payment landed in the bank, by a transfer.
+    transactionsRepository.createWithId('dinner:t:act.0', {
+      type: 'transfer',
+      amount: 30,
+      currency: 'MYR',
+      date: '2026-11-13',
+      accountId: null,
+      fromAccountId: 'cash',
+      toAccountId: 'bank',
+      categoryId: null,
+      note: 'Aisha: dinner',
+    });
+    app.connection.exec(
+      `UPDATE transaction_splits SET payback_account_id = 'bank', paid_transaction_id = 'dinner:t:act.0'
+        WHERE settlement_id = 'act.0'`,
+    );
+    expect(projectGroup(GROUP, env)).toBe(true);
+    expect(tx('dinner:t:act.0')).toMatchObject({ deleted_at: expect.any(String) });
+    expect(
+      transactionSplitsRepository
+        .listByTransactionId('dinner')
+        .filter((split) => split.settlementId === 'act.0')
+        .map((split) => [split.paybackAccountId, split.paidTransactionId]),
+    ).toEqual([['cash', null]]);
+    expect(liveTransactions()).toEqual([
+      { id: 'boat', type: 'expense', amount: 30 },
+      { id: 'dinner', type: 'expense', amount: 30 },
+    ]);
+  });
+
+  it('still lands a real payment in the "paid to" account when the act pays the user', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    // Aisha pays the user 30, and only that: money reached them.
+    pay('act.0', 'dinner', 'aisha', 'me', 30, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+    expect(tx('dinner:t:act.0')).toMatchObject({
+      type: 'transfer',
+      amount: 30,
+      from_account_id: 'cash',
+      to_account_id: 'bank',
+    });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
+    expect(indexPaybacks(transactionsRepository.list()).size).toBe(1);
+  });
+});
+
+describe('an act that both pays the user and has them pay', () => {
+  const add = (id: string, paidBy: string, owes: Record<string, number>) =>
+    groupRows.upsertExpense({
+      id,
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: id,
+      amount: Object.values(owes).reduce((sum, value) => sum + value, 0),
+      currency: 'MYR',
+      category: 'other',
+      paidBy,
+      shares: Object.entries(owes).map(([memberId, amount]) => ({ memberId, amount })),
+      createdBy: 'u-me',
+    });
+  const at = '2026-11-13T08:00:00.000Z';
+  const paybacks = () => indexPaybacks(transactionsRepository.list());
+  const splitOf = (billId: string, settlementId: string) =>
+    transactionSplitsRepository
+      .listByTransactionId(billId)
+      .find((split) => split.settlementId === settlementId);
+
+  it('money that reached the user lands in "paid to", and what they paid leaves it too', () => {
+    // Aisha owes 30 on the dinner, the user owes her 20 on the boat: she
+    // settles up both ways, 10 net to the user.
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'aisha', { aisha: 20, me: 20 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'aisha', 20, at);
+    projectGroup(GROUP, env);
+    expect(tx('dinner:t:act.0')).toMatchObject({
+      type: 'transfer',
+      amount: 30,
+      from_account_id: 'cash',
+      to_account_id: 'bank',
+    });
+    // The boat is paid out of the bank, where the 30 landed: bank +10 net.
+    expect(tx('boat')).toMatchObject({ amount: 20, account_id: 'bank' });
+    expect(paybacks().size).toBe(1);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('money that only set off what the user paid is no payback, and lands where theirs leaves', () => {
+    // The user owes Aisha 30 on the boat, she owes them 20 on the dinner:
+    // she records it both ways, 10 net from the user, on an account they
+    // have not picked yet.
+    add('dinner', 'me', { me: 20, aisha: 20 });
+    add('boat', 'aisha', { aisha: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 20, at);
+    pay('act.1', 'boat', 'me', 'aisha', 30, at);
+    projectGroup(GROUP, env);
+    // No transfer into "paid to": the 20 stays on the dinner's own account.
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(splitOf('dinner', 'act.0')?.paybackAccountId).toBe('cash');
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
+    expect(paybacks().size).toBe(0);
+    expect(buildPaybackRows(transactionsRepository.list(), () => 'MYR', env.rateTable)).toEqual([]);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('recorded on this phone, everything goes through the account picked, and stays there', () => {
+    add('dinner', 'me', { me: 20, aisha: 20 });
+    add('boat', 'aisha', { aisha: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 20, at, 'u-me');
+    pay('act.1', 'boat', 'me', 'aisha', 30, at, 'u-me');
+    const picked = new Map([
+      ['act.0', 'bank'],
+      ['act.1', 'bank'],
+    ]);
+    projectGroup(GROUP, env, { hints: { accounts: picked } });
+    // The 20 moves to the bank and the 30 leaves it: bank -10, as paid.
+    expect(tx('dinner:t:act.0')).toMatchObject({ amount: 20, to_account_id: 'bank' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'bank' });
+    expect(paybacks().size).toBe(0);
+    // A later sync, without the pick, leaves it as it is.
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('a debt between others recorded on this phone keeps the account picked for it', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at, 'u-me');
+    pay('act.1', 'boat', 'me', 'ben', 30, at, 'u-me');
+    const picked = new Map([
+      ['act.0', 'bank'],
+      ['act.1', 'bank'],
+    ]);
+    projectGroup(GROUP, env, { hints: { accounts: picked } });
+    expect(tx('dinner:t:act.0')).toMatchObject({ amount: 30, to_account_id: 'bank' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'bank' });
+    expect(paybacks().size).toBe(0);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('a debt between others recorded here, with no account to pick, stays where it lands', () => {
+    // Aisha pays Ben along the user's bills (Simplify): the user is only the
+    // middle, so the sheet offers no account and the act goes on with none.
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at, 'u-me');
+    pay('act.1', 'boat', 'me', 'ben', 30, at, 'u-me');
+    const none = new Map([
+      ['act.0', null],
+      ['act.1', null],
+    ]);
+    projectGroup(GROUP, env, { hints: { accounts: none } });
+    // Through the dinner's account, where the 30 came in: nothing moves.
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('a part of such a debt on no bill leaves the rest where any phone puts it', () => {
+    // Aisha owes the user on no bill, the user owes Ben for the boat: the
+    // user records Aisha paying Ben, which pays the boat with no account offered.
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', null, 'aisha', 'me', 30, at, 'u-me');
+    pay('act.1', 'boat', 'me', 'ben', 30, at, 'u-me');
+    projectGroup(GROUP, env, { hints: { accounts: new Map([['act.1', null]]) } });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('brings one bill in step from the act’s other bills', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    projectGroup(GROUP, env);
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    // The boat alone, as a sync of one bill does: it still pays from the dinner's account.
+    projectGroup(GROUP, env, { expenseId: 'boat' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    projectGroup(GROUP, env, { expenseId: 'dinner' });
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('counts what a payment paid on its share, as the entries show it', () => {
+    // 50 on a 30 share: the 20 past it pays nothing on the dinner (it is
+    // owed back), so the user got 30 and paid 30.
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 50, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(tx('boat')).toMatchObject({ account_id: 'cash' });
+    expect(paybacks().size).toBe(0);
+  });
+
+  it('a part of the user’s share paid in the act is set off too', () => {
+    add('dinner', 'me', { me: 30, aisha: 10 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 10, at);
+    pay('act.1', 'boat', 'me', 'ben', 10, at);
+    projectGroup(GROUP, env);
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    // The part is an expense of its own, out of the dinner's account.
+    expect(tx('boat:x:act.1')).toMatchObject({ type: 'expense', amount: 10, account_id: 'cash' });
+    expect(tx('boat')).toMatchObject({ amount: 20, account_id: null });
+    expect(paybacks().size).toBe(0);
+  });
+
+  it('undone, the act goes from both bills', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    groupRows.softDeleteSettlement(GROUP, 'act.0');
+    projectGroup(GROUP, env);
+    expect(liveTransactions()).toEqual([
+      { id: 'boat', type: 'expense', amount: 30 },
+      { id: 'dinner', type: 'expense', amount: 60 },
+    ]);
+    expect(tx('boat')).toMatchObject({ account_id: null });
+    expect(balances()).toEqual({ Aisha: 30, Ben: -30 });
+  });
+
+  it('an account picked later for one of its payments takes the whole act, and stays', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(tx('boat')).toMatchObject({ account_id: 'cash' });
+    // The user picks the bank for the boat's payment, as its entry's account
+    // picker does: that one bill, with the pick.
+    projectGroup(GROUP, env, {
+      expenseId: 'boat',
+      hints: { accounts: new Map([['act.1', 'bank']]) },
+    });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'bank' });
+    // The dinner's 30 follows to the bank, so the bank comes out even.
+    expect(tx('dinner:t:act.0')).toMatchObject({ amount: 30, to_account_id: 'bank' });
+    expect(paybacks().size).toBe(0);
+    // A later sync keeps the pick.
+    expect(projectGroup(GROUP, env)).toBe(false);
+    expect(tx('boat')).toMatchObject({ account_id: 'bank' });
+  });
+
+  it('a pick for what the user paid holds when the act paid them more', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'aisha', { aisha: 20, me: 20 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'aisha', 20, at);
+    projectGroup(GROUP, env);
+    expect(tx('boat')).toMatchObject({ account_id: 'bank' });
+    projectGroup(GROUP, env, {
+      expenseId: 'boat',
+      hints: { accounts: new Map([['act.1', 'wallet']]) },
+    });
+    expect(tx('boat')).toMatchObject({ account_id: 'wallet' });
+    expect(tx('dinner:t:act.0')).toMatchObject({ to_account_id: 'wallet' });
+    expect(projectGroup(GROUP, env)).toBe(false);
+    expect(tx('boat')).toMatchObject({ account_id: 'wallet' });
+  });
+
+  it('prefers an account over none when as much came in on each', () => {
+    add('dinner', 'me', { me: 15, aisha: 15 });
+    // A bill someone else says the user paid waits on no account.
+    groupRows.upsertExpense({
+      id: 'lunch',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'lunch',
+      amount: 30,
+      currency: 'MYR',
+      category: 'other',
+      paidBy: 'me',
+      shares: [
+        { memberId: 'me', amount: 15 },
+        { memberId: 'aisha', amount: 15 },
+      ],
+      createdBy: 'u-aisha',
+    });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 15, at);
+    pay('act.1', 'lunch', 'aisha', 'me', 15, at);
+    pay('act.2', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(tx('lunch')).toMatchObject({ account_id: null });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+  });
+
+  it('mends what an older app left with no "paid to" account: what went out on none', () => {
+    const noPaidTo = { ...env, defaultPaybackAccountId: null };
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, noPaidTo);
+    // As an older app left it: the 30 in on the dinner's account, the 30
+    // out on none, so the account reads 30 better off than it is.
+    app.connection.exec(
+      `UPDATE transaction_splits SET payback_account_id = NULL WHERE settlement_id = 'act.1';
+       UPDATE transactions SET account_id = NULL WHERE id = 'boat';`,
+    );
+    expect(projectGroup(GROUP, noPaidTo)).toBe(true);
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(projectGroup(GROUP, noPaidTo)).toBe(false);
+  });
+
+  it('a debt paid in parts, as one too big for a write is, sets off part by part', () => {
+    // Aisha owes the user 15 on each of two dinners, the user owes Ben 30:
+    // Aisha pays Ben through the user, two rows at a time.
+    add('dinner1', 'me', { me: 15, aisha: 15 });
+    add('dinner2', 'me', { me: 15, aisha: 15 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    projectGroup(GROUP, env);
+    for (let part = 0; part < 5; part += 1) {
+      const open = openShares(
+        albumGroupsRepository.listExpenses(GROUP),
+        albumGroupsRepository.listSettlements(GROUP),
+      );
+      const debt = simplifyDebts(open).find((item) => item.from === 'aisha' && item.to === 'ben');
+      if (!debt) break;
+      const rows = settleDebt(open, debt, { maxRows: 2 });
+      if (!rows.length) break;
+      rows.forEach((row, index) =>
+        pay(`part${part}.${index}`, row.expenseId, row.from, row.to, row.amount, at),
+      );
+    }
+    expect(
+      simplifyDebts(
+        openShares(
+          albumGroupsRepository.listExpenses(GROUP),
+          albumGroupsRepository.listSettlements(GROUP),
+        ),
+      ),
+    ).toEqual([]);
+    // Each part went through the user and back out: none of it is a payback.
+    projectGroup(GROUP, env);
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(paybacks().size).toBe(0);
+    expect(tx('boat')).toMatchObject({ account_id: 'cash' });
+    // The first part paid half the user's share: its own expense, out of the same account.
+    expect(
+      app.all(
+        "SELECT amount, account_id FROM transactions WHERE id LIKE 'boat:x:%' AND deleted_at IS NULL",
+      ),
+    ).toEqual([{ amount: 15, account_id: 'cash' }]);
+  });
+
+  it('a payment on its own, not one of an act, is never set off', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('solo-in', 'dinner', 'aisha', 'me', 30, at);
+    pay('solo-out', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(tx('dinner:t:solo-in')).toMatchObject({ to_account_id: 'bank' });
+    expect(tx('boat')).toMatchObject({ account_id: null });
   });
 });
 
@@ -893,6 +1634,11 @@ describe('payments recorded as one act', () => {
     expect(closeEven()).toBe(true);
     projectGroup(GROUP, env);
     expect(balances()).toEqual({ Aisha: 0, Ben: 0 });
+    // Nobody paid anybody: nothing lands in "paid to", and the boat is paid
+    // out of the dinner's account, which comes out even.
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(tx('boat')).toMatchObject({ amount: 10, account_id: 'cash' });
+    expect(indexPaybacks(transactionsRepository.list()).size).toBe(0);
     expect(live()).toHaveLength(3);
     // Nothing left to close; and a group with a real debt is left alone.
     expect(closeEven()).toBe(false);
@@ -1008,10 +1754,11 @@ describe('sharing and its end', () => {
     albumsRepository.softDelete(GROUP);
     expect(isAlbumDeleted(GROUP)).toBe(true);
     // The entry stays, under the user's own category, in no album: it can
-    // go in another album now, and its debt is settled on the Balances page.
-    expect(tx('dinner')).toMatchObject({ deleted_at: null, category_id: 'food' });
+    // go in another album now. What the user still owed on it went with the
+    // group, so nothing is left on the Balances page.
+    expect(tx('dinner')).toMatchObject({ deleted_at: null, category_id: 'food', amount: 30 });
     expect(albumCategory('dinner')).toBeNull();
-    expect(balances()).toEqual({ Aisha: -30 });
+    expect(balances()).toEqual({});
     app.connection.exec(`
       INSERT INTO albums (id, ledger_id, name, sort_order, created_at, updated_at)
         VALUES ('tokyo', 'default', 'Tokyo', 1, '${NOW}', '${NOW}');
@@ -1032,6 +1779,120 @@ describe('sharing and its end', () => {
     });
     expect(albumsRepository.getTransactionIds(GROUP)).toEqual(['dinner']);
     expect(albumCategory('dinner')).toBe('food');
+    // And with it what the user owes.
+    expect(balances()).toEqual({ Aisha: -30 });
+  });
+
+  it('takes a deleted album’s debts off Balances, both ways, and keeps what was paid', () => {
+    addBill('dinner', 'me');
+    addBill('lunch', 'aisha', 60);
+    // Ben paid back 10 of his 30 on dinner; Aisha all of hers.
+    pay('s1', 'dinner', 'ben', 'me', 10, '2026-11-13T08:00:00.000Z');
+    pay('s2', 'dinner', 'aisha', 'me', 30, '2026-11-13T09:00:00.000Z');
+    projectGroup(GROUP, env);
+    expect(balances()).toEqual({ Aisha: -20, Ben: 20 });
+    const before = liveTransactions();
+    removeSharedLedger(GROUP);
+    releaseAlbumGroup(GROUP);
+    // Left, not deleted: the debts are the user's own, on the Balances page.
+    expect(balances()).toEqual({ Aisha: -20, Ben: 20 });
+
+    albumsRepository.softDelete(GROUP);
+    // Settled with both: only the payments made are left, as history.
+    expect(balances()).toEqual({ Aisha: 0, Ben: 0 });
+    // Nothing the user spent or got back changes: the same entries, the same amounts.
+    expect(liveTransactions()).toEqual(before);
+    const live = (id: string) =>
+      transactionSplitsRepository
+        .listByTransactionId(id)
+        .map(({ isSelf, amount, paidAt, partOfSplitId, albumMemberId }) => ({
+          isSelf,
+          amount,
+          paid: !!paidAt,
+          part: !!partOfSplitId,
+          albumMemberId,
+        }));
+    // Dinner: the user's share, Aisha's paid share, and Ben's payment, now
+    // the first row of what is left of his share.
+    expect(live('dinner')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ isSelf: true }),
+        { isSelf: false, amount: 30, paid: true, part: false, albumMemberId: 'aisha' },
+        { isSelf: false, amount: 10, paid: true, part: false, albumMemberId: 'ben' },
+      ]),
+    );
+    expect(live('dinner')).toHaveLength(3);
+    // Lunch, which Aisha paid: only the user's own share is left.
+    expect(live('lunch')).toEqual([expect.objectContaining({ isSelf: true, amount: 20 })]);
+  });
+
+  it('brings a deleted album’s debts back whole when it is joined again after part payments', () => {
+    // The user paid dinner, Ben paid 10 of his 30 back; Aisha paid lunch and
+    // the user paid her 5 of their 20.
+    addBill('dinner', 'me');
+    addBill('lunch', 'aisha', 60);
+    pay('s1', 'dinner', 'ben', 'me', 10, '2026-11-13T08:00:00.000Z');
+    pay('s2', 'lunch', 'me', 'aisha', 5, '2026-11-13T09:00:00.000Z', 'u-me');
+    projectGroup(GROUP, env);
+    const before = balances();
+    const rows = (id: string) =>
+      app.all(
+        `SELECT id, amount, share_amount, paid_at IS NOT NULL AS paid, part_of_split_id
+         FROM transaction_splits WHERE transaction_id = ? AND deleted_at IS NULL ORDER BY id`,
+        id,
+      );
+    const dinner = rows('dinner');
+    const lunch = rows('lunch');
+    removeSharedLedger(GROUP);
+    releaseAlbumGroup(GROUP);
+    albumsRepository.softDelete(GROUP);
+
+    saveAlbumShare();
+    addBill('dinner', 'me');
+    addBill('lunch', 'aisha', 60);
+    pay('s1', 'dinner', 'ben', 'me', 10, '2026-11-13T08:00:00.000Z');
+    pay('s2', 'lunch', 'me', 'aisha', 5, '2026-11-13T09:00:00.000Z', 'u-me');
+    ensureLocalAlbum({ ledgerId: GROUP, name: 'Bali trip' });
+    projectGroup(GROUP, env);
+    // Ben still owes 20, each payment is a part of its share again, and none
+    // is a part of itself.
+    expect(balances()).toEqual(before);
+    expect(rows('dinner')).toEqual(dinner);
+    expect(rows('lunch')).toEqual(lunch);
+  });
+
+  it('takes the debts off Balances of an album deleted on another phone of the user’s', () => {
+    addBill('dinner', 'aisha');
+    projectGroup(GROUP, env);
+    app.connection.exec(`
+      UPDATE albums SET deleted_at = '${NOW}' WHERE id = '${GROUP}';
+      UPDATE album_transactions SET deleted_at = '${NOW}' WHERE album_id = '${GROUP}';
+    `);
+    removeSharedLedger(GROUP);
+    releaseAlbumGroup(GROUP);
+    expect(tx('dinner')).toMatchObject({ deleted_at: null, amount: 30 });
+    expect(balances()).toEqual({});
+  });
+
+  it('keeps the splits of the user’s own album when it is deleted', () => {
+    transactionsRepository.createWithId('taxi', {
+      type: 'expense',
+      amount: 40,
+      currency: 'MYR',
+      date: '2026-11-12',
+      accountId: 'cash',
+    } as Parameters<typeof transactionsRepository.create>[0]);
+    app.connection.exec(`
+      INSERT INTO albums (id, ledger_id, name, sort_order, created_at, updated_at)
+        VALUES ('tokyo', 'default', 'Tokyo', 1, '${NOW}', '${NOW}');
+      INSERT INTO album_transactions (id, album_id, transaction_id, sort_order, created_at, updated_at)
+        VALUES ('tokyo-link', 'tokyo', 'taxi', 0, '${NOW}', '${NOW}');
+      INSERT INTO transaction_splits (id, transaction_id, person_name, amount, is_self, sort_order, created_at, updated_at)
+        VALUES ('taxi-me', 'taxi', NULL, 20, 1, 0, '${NOW}', '${NOW}'),
+               ('taxi-sam', 'taxi', 'Sam', 20, 0, 1, '${NOW}', '${NOW}');
+    `);
+    albumsRepository.softDelete('tokyo');
+    expect(balances()).toEqual({ Sam: 20 });
   });
 
   it('keeps an entry another album holds when the album it came from is deleted', () => {
@@ -1477,9 +2338,9 @@ describe('taking a group’s bill out of its album', () => {
       { id: 'dinner:t:s1', type: 'transfer', amount: 10 },
     ]);
     const removal = planAlbumRemoval(GROUP, ['dinner'], transactionsRepository.list(), true);
-    expect(albumRemovalPrompt(removal, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
-      'delete_shared_paid',
-    );
+    expect(
+      albumRemovalPrompts(removal, albumGroupsRepository.listSettlements(GROUP), true),
+    ).toEqual(['delete_shared_paid']);
     takeOut(['dinner']);
     expect(liveTransactions()).toEqual([]);
     expect(albumGroupsRepository.listSettlements(GROUP).filter((s) => !s.deletedAt)).toHaveLength(
@@ -1533,8 +2394,8 @@ describe('taking a group’s bill out of its album', () => {
     expect(balances()).toEqual({ Aisha: -20 });
 
     const before = planAlbumRemoval(GROUP, ['dinner:x:s1'], transactionsRepository.list(), true);
-    expect(albumRemovalPrompt(before, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
-      'delete_payment',
+    expect(albumRemovalPrompts(before, albumGroupsRepository.listSettlements(GROUP), true)).toEqual(
+      ['delete_payment'],
     );
     expect(takeOut(['dinner:x:s1'])).toEqual({
       groupBills: [],
@@ -1562,8 +2423,8 @@ describe('taking a group’s bill out of its album', () => {
       transactionsRepository.list(),
       true,
     );
-    expect(albumRemovalPrompt(before, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
-      'delete_shared_paid',
+    expect(albumRemovalPrompts(before, albumGroupsRepository.listSettlements(GROUP), true)).toEqual(
+      ['delete_shared_paid'],
     );
     expect(takeOut(['dinner', 'dinner:x:s1'])).toEqual({
       groupBills: ['dinner'],

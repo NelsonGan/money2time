@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privatlivspolitik",
-    "lastUpdated": "Sidst opdateret: 7. december 2026",
+    "lastUpdated": "Sidst opdateret: 16. december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -633,14 +633,24 @@
         ]
       },
       {
-        "title": "13. Ændringer af denne politik",
+        "title": "13. AI-assistenter (MCP-connector)",
+        "paragraphs": [
+          "MCP-connectoren er valgfri. Den lader en AI-assistent, du vælger, f.eks. Claude, ChatGPT eller Gemini, læse dine Money2Time-data og, hvis du tillader det, ændre dem. Den virker kun, når Cloud Sync er slået til, og du har et aktivt Pro-abonnement, og kun efter at du har logget ind på mcp.money2time.com og godkendt den pågældende assistent.",
+          "Når du opretter forbindelsen, vælger du assistentens adgang: Kun læsning (Read only); Bekræft i agenten (Confirm in agent), hvor hver ændring vises for dig i assistenten, før den gemmes; eller Fuld tilladelse (Full allow), hvor ændringer gemmes med det samme. Assistenten kan derefter læse dine Cloud Sync-data, såsom transaktioner, konti, kategorier, budgetter, tilbagevendende regler, delte regninger og lønindstillinger, samt de totaler, vores server beregner ud fra dem, såsom saldi, forbrugsoversigter og budgetfremskridt. Den modtager aldrig dine loginoplysninger, enhedspræferencer, billeder eller andres delte regnskaber og albums.",
+          "Det, assistenten læser, sendes til den virksomhed, der driver den, og behandles efter den virksomheds egne vilkår og privatlivspolitik, ikke vores. Forbind kun assistenter, du har tillid til, og tjek, om din assistent godkender ændringer automatisk.",
+          "For hver forbundet assistent gemmer vi dens registrering og callback-adresse, den adgang, du valgte, samt dens adgangs- og opdateringstokens, som kun opbevares som hashværdier. Adgangstokens gælder i én time, og en forbindelse gælder i 30 dage og fornyes, mens assistenten bruger den. En ændring, der venter på din bekræftelse, opbevares krypteret i op til ti minutter. For at lægge beløb i andre valutaer sammen kan vores server bede Frankfurter om dagens valutakurser og sender da kun valutakoder. Forbindelsessiderne anvender ikke analyseværktøjer.",
+          "Du kan til enhver tid se dine assistenter og afbryde forbindelsen til dem på mcp.money2time.com, og hvis du ændrer en assistents adgang, annulleres dens ventende ændringer. Hvis du slår Cloud Sync fra, mister Pro eller logger ud af din sidste telefon, stopper al adgang, og hvis du sletter din konto, fjernes alle forbindelser."
+        ]
+      },
+      {
+        "title": "14. Ændringer af denne politik",
         "paragraphs": [
           "Vi kan opdatere denne privatlivspolitik fra tid til anden. Ændringer vil fremgå på denne side med en opdateret dato for Sidst opdateret. Fortsat brug af appen efter ændringer udgør accept af den opdaterede politik."
         ]
       }
     ],
     "contact": {
-      "title": "14. Kontakt os",
+      "title": "15. Kontakt os",
       "body": "Hvis du har spørgsmål om denne privatlivspolitik, har brug for support eller vil anmode om sletning af dine data, bedes du kontakte os på:",
       "formPrefix": "Du kan også bruge",
       "formLink": "kontaktformularen",
@@ -649,7 +659,7 @@
   },
   "terms": {
     "title": "Brugsvilkår",
-    "lastUpdated": "Sidst opdateret: 15. november 2026",
+    "lastUpdated": "Sidst opdateret: 22. december 2026",
     "privacyPolicyLabel": "Privatlivspolitik",
     "sections": [
       {
@@ -690,7 +700,8 @@
             "title": "Gratisplan",
             "lists": [
               [
-                "Op til 5 konti",
+                "Op til 6 konti",
+                "Op til 3 investeringskonti",
                 "Op til 9 udgifts-/indtægtskategorier",
                 "Op til 5 regler for tilbagevendende transaktioner",
                 "Op til 5 timelønsposter",
@@ -1304,6 +1315,7 @@
       "account": "Konto",
       "allAccounts": "Alle konti",
       "feeling": "Følelse",
+      "allTags": "Alle tags",
       "allFeelings": "Alle følelser",
       "feelings": {
         "happy": "Føltes godt",
@@ -1355,7 +1367,30 @@
       "statementDays": "Kontoudtog på dag {statement}, forfald på dag {due}",
       "statementDaysAfter": "Opgørelse på dag {statement}, forfalder {days} dage senere",
       "activity": "Aktivitet",
-      "empty": "Ingen konti endnu"
+      "empty": "Ingen konti endnu",
+      "investment": {
+        "holdings": "Beholdning",
+        "invested": "Investeret",
+        "gain": "Gevinst",
+        "heatmap": "Heatmap",
+        "cash": "Kontanter",
+        "nextContribution": "Næste indbetaling: {amount}, {date}",
+        "interestRate": "{rate} om året",
+        "matures": "Udløber {date}",
+        "matured": "Udløb {date}",
+        "kinds": {
+          "stock": "Aktier",
+          "etf": "ETF'er",
+          "crypto": "Krypto",
+          "metal": "Ædelmetaller",
+          "savings": "Opsparing og indlån",
+          "fund": "Fonde",
+          "retirement": "Pension",
+          "bond": "Obligationer",
+          "property": "Ejendom",
+          "other": "Andet"
+        }
+      }
     },
     "netWorth": {
       "now": "Formue",
@@ -1603,7 +1638,8 @@
       "receipt": "Kvittering",
       "noReceipt": "Ingen kvittering",
       "typedIn": "Beløb indtastet",
-      "partClaimed": "Delvist fradraget",
+      "linked": "Tilknyttet transaktion",
+      "receipts": "{count, plural, one {# kvittering} other {# kvitteringer}}",
       "notConverted": "Ikke i {currency}",
       "filing": "Indberetning",
       "formDue": "Form {form} · frist {date}",
@@ -1710,8 +1746,7 @@
       "reimbursable": "Afventer refusion",
       "reimbursed": "Allerede betalt tilbage",
       "reimbursableHint": "En udgift som en anden betaler tilbage. Kræv den på siden Refusioner.",
-      "countAsExpense": "Tæl som udgift",
-      "countAsExpenseHint": "Tæller denne overførsel som forbrug i dine totaler, budgetter og diagrammer under den kategori, du vælger. Pengene flyttes stadig mellem de to konti som normalt.",
+      "transferCountAs": "Medregn som",
       "feeling": "Hvordan har du det?",
       "nudgeSmall": "Det svarer til ca. {hours} af din tid",
       "nudgePause": "Tænk dig om: ~{hours} arbejde",
@@ -1815,6 +1850,8 @@
         "loanDue": "Beløb til betaling",
         "paidNote": "Betalt: {name}",
         "paymentNotePlaceholder": "Betalingsnote",
+        "cardDesignSuggested": "Til {name}",
+        "genre_issuer": "Banker og tegnebøger",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalistisk",
         "genre_gradient": "Gradient",
@@ -1827,7 +1864,8 @@
         "genre_abstract": "Abstrakt kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Sødt"
+        "genre_cute": "Sødt",
+        "investmentNote": "Kontanter, beholdning og priser styres i appen. Her kan du ændre resten."
       },
       "album": {
         "createTitle": "Nyt album",
@@ -2154,6 +2192,7 @@
         "rateChangeMessage": "Renten ændres fra {from}% til {to}%. Anvend den fra i dag for at beholde de renter, der allerede er beregnet, eller fra starten, hvis du retter en fejl.",
         "rateChangeFromStart": "Fra starten",
         "rateChangeFromToday": "Fra i dag",
+        "rateChangeInstalment": "Fra i dag bliver din ydelse {amount}: det, du skylder nu, tilbagebetalt over de {months} måneder, der er tilbage, sådan som din bank regner det ud.",
         "currencyChangeTitle": "Skift kontoens valuta?",
         "currencyChangeMessage": "Saldoen omregnes fra {from} til {to} til den seneste kurs. Eksisterende posteringer beholder deres oprindelige valuta.",
         "currencyChangeAction": "Omregn og skift",
@@ -2472,7 +2511,7 @@
     "signOut": "Log ud",
     "tabs": {
       "transactions": "Transaktioner",
-      "breakdown": "Fordeling",
+      "insights": "Indsigt",
       "balances": "Saldi"
     },
     "categories": {
@@ -2682,6 +2721,21 @@
       "busy": "En anden ændrer gruppen lige nu. Prøv igen om lidt.",
       "stale": "Nogen ændrede gruppen, mens du var her. Se den igennem nu, og prøv igen.",
       "saveFailed": "Ændringen i gruppen kunne ikke gemmes. Prøv igen."
+    },
+    "insights": {
+      "byMember": "Dagligt forbrug pr. medlem",
+      "paidVsShare": "Betalt mod andel",
+      "paidAmount": "Betalt {value}",
+      "shareAmount": "Andel {value}",
+      "paidMore": "betalt mere",
+      "paidLess": "betalt mindre",
+      "even": "lige",
+      "perDayTitle": "Forbrug pr. dag",
+      "average": "Dagligt gennemsnit {value}",
+      "biggest": "Største regninger",
+      "paidBy": "Betalt af {name}",
+      "paidByYou": "Betalt af dig",
+      "noneForPerson": "Intet for dem endnu"
     }
   }
 }

@@ -4,12 +4,23 @@ import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CategoryEmoji, Input, SegmentedToggle, SettingsHeader, Text } from '~/components/ui';
+import {
+  CategoryEmoji,
+  FormFieldError,
+  InfoTooltipButton,
+  Input,
+  SegmentedToggle,
+  SettingsHeader,
+  Text,
+  useFormValidation,
+} from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
 import {
   AllocationCategoryList,
   AllocationFooter,
   AllocationOptionRow,
+  allocationSaveErrors,
+  useAllocationFormScroller,
 } from '~/features/budget/components/AllocationEditor';
 import { BudgetTotalField } from '~/features/budget/components/BudgetTotalField';
 import {
@@ -124,7 +135,15 @@ export function BudgetTemplateEditorScreen({
     onOpenCategoryAllocation,
   });
 
-  const canSave = name.trim().length > 0 && draft.allocationsValid;
+  const form = useFormValidation();
+  useAllocationFormScroller(form, scrollRef);
+  const saveErrors = useMemo(
+    () => ({
+      name: name.trim().length === 0 && I18n.t('form_errors.name_required'),
+      ...allocationSaveErrors(draft, budgetSettings),
+    }),
+    [budgetSettings, draft, name],
+  );
 
   const monthCycle = monthCycleOf(settings);
   const { weekStartsOn } = settings;
@@ -148,7 +167,8 @@ export function BudgetTemplateEditorScreen({
   );
 
   const handleSave = useCallback(() => {
-    if (!canSave) return;
+    if (!form.validate(saveErrors)) return;
+    if (!draft.allocationsValid) return;
     void triggerHaptic('success');
     const input = {
       name: name.trim(),
@@ -168,17 +188,18 @@ export function BudgetTemplateEditorScreen({
   }, [
     backPopulate,
     backPopulateRange,
-    canSave,
     countUnbudgeted,
     createBudgetTemplate,
     currency,
     draft,
     emoji,
     existing,
+    form,
     isEditing,
     name,
     onClose,
     period,
+    saveErrors,
     updateBudgetTemplate,
   ]);
 
@@ -238,22 +259,31 @@ export function BudgetTemplateEditorScreen({
             </View>
             <View className="flex-1">
               <Input
+                ref={form.field('name')}
                 label={I18n.t('budget.name_label')}
+                required
+                invalid={!!form.errorFor(saveErrors.name)}
                 value={name}
                 onChangeText={setName}
                 placeholder={I18n.t('budget.name_placeholder')}
               />
             </View>
           </View>
+          {/* Under the row, so the icon tile stays level with the field. */}
+          <FormFieldError message={form.errorFor(saveErrors.name)} className="-mt-2" />
 
           <View>
-            <Text variant="label" tone="muted" className="mb-2.5 px-1">
-              {I18n.t('budget.repeats_label')}
-            </Text>
+            <View className="mb-2.5 flex-row items-center gap-1.5 px-1">
+              <Text variant="label" tone="muted">
+                {I18n.t('budget.repeats_label')}
+              </Text>
+              <InfoTooltipButton
+                title={I18n.t('budget.repeats_label')}
+                infoTooltip={budgetPeriodStartHint(period, weekStartsOn, settings.locale)}
+                iconSize={14}
+              />
+            </View>
             <SegmentedToggle value={period} options={periodOptions} onChange={setPeriod} />
-            <Text variant="caption" tone="muted" className="mt-2 px-1">
-              {budgetPeriodStartHint(period, weekStartsOn, settings.locale)}
-            </Text>
           </View>
 
           <BudgetTotalField
@@ -264,6 +294,8 @@ export function BudgetTemplateEditorScreen({
             onChangeCurrency={setCurrency}
             rate={rateToday}
             hint="template"
+            inputRef={form.field('total')}
+            error={form.errorFor(saveErrors.total)}
           />
 
           <AllocationCategoryList
@@ -275,20 +307,21 @@ export function BudgetTemplateEditorScreen({
             scrollableRef={scrollRef}
             settings={budgetSettings}
             themeColors={themeColors}
+            containerRef={form.field('allocations')}
+            error={form.errorFor(saveErrors.allocations)}
           />
 
           <AllocationOptionRow
-            title={I18n.t('budget.count_unbudgeted_title')}
-            caption={I18n.t(`budget.count_unbudgeted_caption_${period}`)}
+            label={I18n.t('budget.count_unbudgeted_title')}
+            info={I18n.t(`budget.count_unbudgeted_caption_${period}`)}
             value={countUnbudgeted}
-            onChange={setCountUnbudgeted}
-            themeColors={themeColors}
+            onValueChange={setCountUnbudgeted}
           />
 
           {backPopulateRange ? (
             <AllocationOptionRow
-              title={I18n.t(`budget.back_populate_title_${period}`)}
-              caption={I18n.t(
+              label={I18n.t(`budget.back_populate_title_${period}`)}
+              info={I18n.t(
                 backPopulateRange.keys.length === 1
                   ? `budget.back_populate_caption_${period}_one`
                   : `budget.back_populate_caption_${period}_other`,
@@ -304,8 +337,7 @@ export function BudgetTemplateEditorScreen({
                 },
               )}
               value={backPopulate}
-              onChange={setBackPopulate}
-              themeColors={themeColors}
+              onValueChange={setBackPopulate}
             />
           ) : null}
         </View>
@@ -322,7 +354,7 @@ export function BudgetTemplateEditorScreen({
         themeColors={themeColors}
         onCancel={onClose}
         onSave={handleSave}
-        saveDisabled={!canSave}
+        saveDisabled={false}
       />
     </SafeAreaView>
   );

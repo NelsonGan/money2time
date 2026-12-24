@@ -143,6 +143,8 @@ interface ReceiptScanContextValue {
     intent?: ScanIntent,
     /** A Back Tap screenshot: when the shortcut ran, for its location tag. */
     occurredAt?: string,
+    /** The account set on the Log Screenshot action, used over the one read off the screen. */
+    presetAccountId?: string,
   ) => Promise<ScanOutcome>;
   /** Open a 'ready' job in the review editor and remove its banner card. */
   openReadyJob: (id: string) => void;
@@ -352,6 +354,7 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
       intent: ScanIntent = 'quick',
       batch?: BatchRun,
       occurredAt?: string,
+      presetAccountId?: string,
     ): Promise<ScanOutcome> => {
       const appUserId = envRef.current.settings.appUserId?.trim();
       if (!appUserId) {
@@ -404,6 +407,7 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
           defaultIncomeCategoryId: scanEnv.quickEntryPrefs.defaultIncomeCategoryId,
           categoryMap: scanEnv.quickEntryPrefs.categoryMap,
           defaultAccountId: scanEnv.quickEntryPrefs.defaultAccountId,
+          presetAccountId,
         };
         // Every scan posts as an expense — receipts and screenshots alike — so
         // force the type and let an income line never slip in. The screenshot
@@ -595,12 +599,13 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
       source: ScanSource,
       intent: ScanIntent = 'quick',
       occurredAt?: string,
+      presetAccountId?: string,
     ): Promise<ScanOutcome> => {
       const id = newId();
       setJobsBoth((prev) => [...prev, { id, status: 'scanning', receiptUri: rel, intent }]);
       void triggerHaptic('selection');
       void trackEvent(AnalyticsEvents.RECEIPT_SCAN_STARTED, { source, intent, batchSize: 1 });
-      return runScan(id, rel, intent, undefined, occurredAt);
+      return runScan(id, rel, intent, undefined, occurredAt, presetAccountId);
     },
     [runScan, setJobsBoth],
   );
@@ -619,8 +624,13 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
   // is created (or the scan errors). The screenshot drain awaits this so it
   // clears its App Group entry only after the scan has taken ownership.
   const scanReceiptImageAsync = useCallback(
-    (rel: string, source: ScanSource, intent: ScanIntent = 'quick', occurredAt?: string) =>
-      startScanJob(rel, source, intent, occurredAt),
+    (
+      rel: string,
+      source: ScanSource,
+      intent: ScanIntent = 'quick',
+      occurredAt?: string,
+      presetAccountId?: string,
+    ) => startScanJob(rel, source, intent, occurredAt, presetAccountId),
     [startScanJob],
   );
 

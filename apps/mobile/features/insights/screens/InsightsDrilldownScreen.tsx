@@ -25,6 +25,7 @@ import { AlbumBillPreviewSheet } from '~/features/albums/components/AlbumBillPre
 import { AlbumBillViewToggle } from '~/features/albums/components/AlbumBillViewToggle';
 import { useAlbumCategories } from '~/features/albums/hooks/useAlbumCategories';
 import { useAlbumGroup } from '~/features/albums/hooks/useAlbumGroup';
+import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
 import {
   useAlbumBillPreview,
   useSharedAlbumBills,
@@ -47,6 +48,7 @@ import {
   BREAKDOWN_PIE_MIN_RADIUS,
   layoutBreakdownPieLabels,
 } from '~/features/insights/breakdownPieLayout';
+import { matchesDrilldownType } from '~/features/insights/lib/drilldownType';
 import { useSharedAlbum } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import {
   ActivityTransactionList,
@@ -79,7 +81,7 @@ type DrilldownTransactionFilter = 'income' | 'expense';
 
 const DRILLDOWN_DIRECT_PARENT_ROW_ID = '__direct-parent__';
 const EMPTY_DRILLDOWN_TRANSACTIONS: TransactionWithRelations[] = [];
-const NO_ENTRY_IDS: ReadonlySet<string> = new Set();
+const NO_ENTRIES: ReadonlyMap<string, TransactionWithRelations> = new Map();
 
 const BREAKDOWN_TINT_EXPENSE = '#D24B36';
 const BREAKDOWN_TINT_INCOME = '#1D9B63';
@@ -236,7 +238,7 @@ export function InsightsDrilldownScreen({
     settings,
     updateTransactionsBulk,
     deleteTransactionsBulk,
-    getAlbumTransactionIds,
+    getAlbumTransactions,
     getDisplayValueForTransaction: entryDisplayValue,
     getTrueHourlyRateForDate,
   } = useApp();
@@ -311,12 +313,15 @@ export function InsightsDrilldownScreen({
 
   // In album mode, restrict to transactions still in the album so removals
   // disappear immediately (membership edits trigger a full reload of `albums`).
-  // `albums` is included so membership edits (which trigger a full reload)
-  // recompute this immediately.
-  const albumMemberIds = useMemo(
-    () => (payload.albumId ? new Set(getAlbumTransactionIds(payload.albumId)) : null),
+  // Keep paid parts alongside the requested bills. A payment can change
+  // an entry without changing its album membership.
+  const albumEntries = useMemo(
+    () =>
+      payload.albumId
+        ? new Map(getAlbumTransactions(payload.albumId).map((row) => [row.id, row]))
+        : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-    [payload.albumId, getAlbumTransactionIds, albums],
+    [payload.albumId, getAlbumTransactions, albums, transactions],
   );
   // A shared album, or one the user is no longer in, by its own categories.
   const album = payload.albumId ? albums.find((item) => item.id === payload.albumId) : undefined;
@@ -330,7 +335,7 @@ export function InsightsDrilldownScreen({
   const groupBills = useSharedAlbumBills(
     album,
     albumGroup,
-    albumMemberIds ?? NO_ENTRY_IDS,
+    albumEntries ?? NO_ENTRIES,
     groupCategories,
   );
   const { billSides, othersBillById, othersBillsCounted, ownShareOf, subtotalNet } = groupBills;
@@ -354,7 +359,7 @@ export function InsightsDrilldownScreen({
     member === null
       ? memberName
       : member?.kind === 'person'
-        ? I18n.t('assistant.chart.columns.member_share', { name: memberName })
+        ? I18n.t('albums.bill.member_share', { name: memberName })
         : I18n.t('albums.bill.day_share');
   // The debt view always belongs to the viewer, even after picking someone else.
   const headerName = showingBreakdown ? memberName : me.name;
@@ -403,7 +408,7 @@ export function InsightsDrilldownScreen({
     const nextTransactionById = new Map<string, TransactionWithRelations>();
     transactions.forEach((transaction) => {
       if (!requestedTransactionIds.has(transaction.id)) return;
-      if (albumMemberIds && !albumMemberIds.has(transaction.id)) return;
+      if (albumEntries && !albumEntries.has(transaction.id)) return;
       // When scoped to a category, drop transactions whose category was changed
       // away from this root (e.g. via bulk edit) so they disappear immediately
       // instead of lingering until the next reload.
@@ -434,7 +439,7 @@ export function InsightsDrilldownScreen({
       payloadTransactionById: nextTransactionById,
     };
   }, [
-    albumMemberIds,
+    albumEntries,
     breakdownRow,
     showingBreakdown,
     member,
@@ -609,7 +614,7 @@ export function InsightsDrilldownScreen({
     const targetType = drilldownTypeFilter === 'income' ? 'income' : 'expense';
     const filtered: TransactionWithRelations[] = [];
     scopedTransactions.forEach((transaction) => {
-      if (transaction.type === targetType) {
+      if (matchesDrilldownType(transaction, targetType)) {
         filtered.push(transaction);
       }
     });
@@ -906,20 +911,22 @@ export function InsightsDrilldownScreen({
   const handleCloseBulkUpdate = useCallback(() => {
     setShowBulkUpdate(false);
   }, []);
+  // The album the bulk edit can move the selection into (none of a group's).
+  const bulkAlbum = useBulkTransactionAlbum(selectedTransactionIds, payloadTransactionById);
+  const applyBulkAlbum = bulkAlbum.apply;
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
       const updates = buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
         payloadTransactionById.get(id),
       );
-      if (updates.length > 0) {
-        updateTransactionsBulk(updates);
-        void triggerHaptic('success');
-      }
+      if (updates.length > 0) updateTransactionsBulk(updates);
+      if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
+      if (updates.length > 0 || changes.albumId !== undefined) void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, payloadTransactionById, updateTransactionsBulk],
+    [applyBulkAlbum, selectedTransactionIds, payloadTransactionById, updateTransactionsBulk],
   );
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -1474,6 +1481,7 @@ export function InsightsDrilldownScreen({
         categoryTypes={selectionCategoryTypes}
         offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}
+        albumChoice={bulkAlbum.choice}
         onApply={handleApplyBulkUpdate}
       />
       <DuplicateTransactionsDatePicker

@@ -33,7 +33,11 @@ export interface TaxClaim {
   /** A typed-in amount's date (YYYY-MM-DD). */
   date: string | null;
   note: string | null;
-  /** A typed-in amount's receipt photo (`receipts/x.jpg`); an entry's is on the entry. */
-  receiptUri: string | null;
+  /**
+   * The claim's own receipts (`receipts/x.jpg`, `receipts/y.pdf`), in the order
+   * added. A typed-in amount's are all here; a claimed entry's own receipt is
+   * on the entry, and these are any more kept for the claim.
+   */
+  receiptUris: string[];
   createdAt: string;
 }

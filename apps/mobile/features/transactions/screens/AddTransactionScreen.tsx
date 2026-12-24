@@ -119,8 +119,10 @@ export function AddTransactionScreen({
           regularAmount: choice.amount ?? null,
           memberId: transaction.memberId,
           firstPayment: {
+            tags: transaction.tags ?? null,
             details: transaction.details ?? null,
             receiptUri: transaction.receiptUri ?? null,
+            extraReceiptUris: transaction.extraReceiptUris ?? [],
             sentiment: transaction.sentiment,
             reimbursable: transaction.reimbursable ?? false,
             ...locationInputOf(transaction),
@@ -157,7 +159,7 @@ export function AddTransactionScreen({
       // it. Never kept as a bill of the user's own in its place, which nobody
       // else would get: when it did not go, the user was told why and the
       // editor stays open.
-      if (albumGroupId && splits.some((row) => !row.isSelf)) {
+      if (albumGroupId) {
         const saved = await saveAlbumBill(albumGroupId, input, albumBillRows(splits));
         if (saved?.mine) requestHighlightTransaction(saved.id);
         return saved !== null;
@@ -236,12 +238,13 @@ export function AddTransactionScreen({
       // own. The plans page's add button still starts one.
       instalmentOptions={albumGroupId && !startInstalmentPlan ? undefined : instalmentOptions}
       defaultSplitWith={splitWith}
-      // "Just for me" takes the album's split off this one expense.
+      // "Just for me" assigns the whole expense to its payer.
       defaultSplitAlbumName={splitWith.length > 0 ? targetAlbum?.name : undefined}
       // Split with the album's people: Add shows the split before it saves.
       confirmSplitBeforeAdd={splitWith.length > 0}
-      groupBill={groupBill}
-      albumCategories={groupBill ? groupCategories : null}
+      albumGroupId={albumGroupId}
+      // A plan started from the plans page is the user's own: their categories.
+      albumCategories={groupBill && !startInstalmentPlan ? groupCategories : null}
       groupMembers={groupBill ? groupMembers : undefined}
     />
   );

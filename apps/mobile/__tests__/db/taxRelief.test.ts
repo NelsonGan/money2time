@@ -6,9 +6,10 @@ import { taxReliefRepository } from '~/lib/repositories/taxReliefRepository';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
-// Tax profiles and their claims on real SQLite (migration 102): an entry
-// counts toward one line of a profile, claiming it again moves it, and a
-// profile takes its claims with it.
+// Tax profiles and their claims on real SQLite (migrations 102, 104, 109 and
+// 110): every claim is an amount, an entry is tagged to one amount of a
+// profile at most (claiming it again moves it), and a profile takes its
+// claims with it.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
@@ -38,6 +39,13 @@ beforeEach(() => {
 
 afterEach(() => app.close());
 
+const fromEntry = (transactionId: string, amount = 10) => ({
+  transactionId,
+  amount,
+  label: `Entry ${transactionId}`,
+  date: '2026-11-12',
+});
+
 const newProfile = (name = 'Me') =>
   taxReliefRepository.createProfile({
     country: 'MY',
@@ -63,20 +71,65 @@ describe('tax relief storage', () => {
 
   it('keeps an entry on one line of a profile, moving it when claimed elsewhere', () => {
     const id = newProfile();
-    taxReliefRepository.claimTransactions(id, 'lifestyle', ['t1', 't2', 't1']);
-    taxReliefRepository.claimTransactions(id, 'sports', ['t2']);
-    const claims = taxReliefRepository.listClaims();
-    expect(claims.map((claim) => [claim.transactionId, claim.reliefKey]).sort()).toEqual([
-      ['t1', 'lifestyle'],
-      ['t2', 'sports'],
+    taxReliefRepository.claimTransactions(id, 'lifestyle', [
+      fromEntry('t1'),
+      fromEntry('t2'),
+      fromEntry('t1'),
     ]);
+    taxReliefRepository.claimTransactions(id, 'sports', [fromEntry('t2', 99)]);
+    const claims = taxReliefRepository.listClaims();
+    expect(
+      claims
+        .map((claim) => [claim.transactionId, claim.reliefKey, claim.amount, claim.label])
+        .sort(),
+    ).toEqual([
+      ['t1', 'lifestyle', 10, 'Entry t1'],
+      // Moved with the amount it was made with.
+      ['t2', 'sports', 10, 'Entry t2'],
+    ]);
+  });
+
+  it('tags an entry to one amount of a profile at most', () => {
+    const id = newProfile();
+    const first = taxReliefRepository.addManualClaim(id, {
+      reliefKey: 'medical_serious',
+      amount: 450,
+      label: 'Dental',
+      transactionId: 't1',
+    });
+    const second = taxReliefRepository.addManualClaim(id, {
+      reliefKey: 'medical_serious',
+      amount: 120,
+      label: 'Checkup',
+    });
+    const claim = (claimId: string) =>
+      taxReliefRepository.listClaims().find((entry) => entry.id === claimId);
+    expect(claim(first)?.transactionId).toBe('t1');
+
+    // Tagging t1 to the second takes it off the first, which keeps its amount.
+    taxReliefRepository.tagClaim(second, 't1');
+    expect(claim(second)).toMatchObject({ transactionId: 't1', amount: 120 });
+    expect(claim(first)).toMatchObject({ transactionId: null, amount: 450 });
+
+    taxReliefRepository.tagClaim(second, null);
+    expect(claim(second)?.transactionId).toBeNull();
+    // A new amount tagged to an entry another amount holds takes it over.
+    taxReliefRepository.tagClaim(first, 't2');
+    const third = taxReliefRepository.addManualClaim(id, {
+      reliefKey: 'lifestyle',
+      amount: 5,
+      label: 'Third',
+      transactionId: 't2',
+    });
+    expect(claim(third)?.transactionId).toBe('t2');
+    expect(claim(first)?.transactionId).toBeNull();
   });
 
   it('lets the same entry count in two profiles (a spouse’s return)', () => {
     const mine = newProfile('Me');
     const spouse = newProfile('Spouse');
-    taxReliefRepository.claimTransactions(mine, 'lifestyle', ['t1']);
-    taxReliefRepository.claimTransactions(spouse, 'lifestyle', ['t1']);
+    taxReliefRepository.claimTransactions(mine, 'lifestyle', [fromEntry('t1')]);
+    taxReliefRepository.claimTransactions(spouse, 'lifestyle', [fromEntry('t1')]);
     expect(taxReliefRepository.listClaims()).toHaveLength(2);
   });
 
@@ -87,7 +140,7 @@ describe('tax relief storage', () => {
       amount: 4_000,
       label: 'EPF statement',
     });
-    taxReliefRepository.claimTransactions(id, 'lifestyle', ['t1']);
+    taxReliefRepository.claimTransactions(id, 'lifestyle', [fromEntry('t1')]);
     taxReliefRepository.updateClaim(manual, { amount: 3_500 });
     expect(taxReliefRepository.listClaims().find((claim) => claim.id === manual)).toMatchObject({
       transactionId: null,
@@ -105,13 +158,13 @@ describe('tax relief storage', () => {
     expect(live.n).toBe(0);
   });
 
-  it('keeps a typed-in amount’s receipt photo on the claim (migration 104)', () => {
+  it('keeps a claim’s receipts in order: the first in receipt_uri, the rest as JSON (109)', () => {
     const id = newProfile();
-    const withPhoto = taxReliefRepository.addManualClaim(id, {
+    const withPhotos = taxReliefRepository.addManualClaim(id, {
       reliefKey: 'medical_serious',
       amount: 850,
       label: 'Clinic bill',
-      receiptUri: 'receipts/clinic.jpg',
+      receiptUris: ['receipts/clinic.jpg', 'receipts/invoice.pdf', 'receipts/clinic.jpg'],
     });
     const without = taxReliefRepository.addManualClaim(id, {
       reliefKey: 'lifestyle',
@@ -120,13 +173,33 @@ describe('tax relief storage', () => {
     });
     const claim = (claimId: string) =>
       taxReliefRepository.listClaims().find((entry) => entry.id === claimId);
-    expect(claim(withPhoto)?.receiptUri).toBe('receipts/clinic.jpg');
-    expect(claim(without)?.receiptUri).toBeNull();
+    const columns = (claimId: string) =>
+      app.connection
+        .prepare(
+          'SELECT receipt_uri AS first, extra_receipt_uris AS rest FROM tax_claims WHERE id = ?',
+        )
+        .get(claimId) as { first: string | null; rest: string | null };
+    expect(claim(withPhotos)?.receiptUris).toEqual(['receipts/clinic.jpg', 'receipts/invoice.pdf']);
+    expect(columns(withPhotos)).toEqual({
+      first: 'receipts/clinic.jpg',
+      rest: '["receipts/invoice.pdf"]',
+    });
+    expect(claim(without)?.receiptUris).toEqual([]);
+    expect(columns(without)).toEqual({ first: null, rest: null });
 
-    taxReliefRepository.updateClaim(without, { receiptUri: 'receipts/gym.jpg' });
-    expect(claim(without)?.receiptUri).toBe('receipts/gym.jpg');
-    taxReliefRepository.updateClaim(withPhoto, { receiptUri: null });
-    expect(claim(withPhoto)?.receiptUri).toBeNull();
+    taxReliefRepository.updateClaim(without, { receiptUris: ['receipts/gym.jpg'] });
+    expect(claim(without)?.receiptUris).toEqual(['receipts/gym.jpg']);
+    expect(columns(without).rest).toBeNull();
+    taxReliefRepository.updateClaim(withPhotos, { receiptUris: [] });
+    expect(claim(withPhotos)?.receiptUris).toEqual([]);
+
+    // An older app that only knows receipt_uri cleared the first: the rest still read.
+    app.connection
+      .prepare(
+        `UPDATE tax_claims SET receipt_uri = NULL, extra_receipt_uris = '["receipts/b.jpg"]' WHERE id = ?`,
+      )
+      .run(without);
+    expect(claim(without)?.receiptUris).toEqual(['receipts/b.jpg']);
   });
 
   it('shows only the open ledger’s profiles', () => {

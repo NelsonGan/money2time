@@ -1,19 +1,16 @@
-import { ChevronRight, ImagePlus, QrCode, Wallet } from 'lucide-react-native';
+import { ImagePlus, Trash2, Wallet } from 'lucide-react-native';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, View } from 'react-native';
 
 import {
-  AccountLogo,
   AccountPickerSheet,
-  SettingsHeader,
-  SettingsPageLayout,
-  Text,
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
 } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
 import { pickPaybackAccountId } from '~/features/transactions/lib/entryDefaults';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
@@ -31,8 +28,6 @@ interface SettleUpSettingsScreenProps {
  * receipt without a QR attached).
  */
 export function SettleUpSettingsScreen({ onBack }: SettleUpSettingsScreenProps) {
-  const themeColors = useThemeColors();
-  const insets = useSafeAreaInsets();
   const { settings, updateSettings, accounts, accountGroups, getAccountById } = useApp();
 
   const [accountPickerVisible, setAccountPickerVisible] = useState(false);
@@ -63,7 +58,6 @@ export function SettleUpSettingsScreen({ onBack }: SettleUpSettingsScreenProps) 
   );
 
   const handlePickQr = useCallback(async () => {
-    void triggerHaptic('selection');
     await pickLibraryImage(
       (uri) => {
         const previous = settings.paymentQrUri;
@@ -77,127 +71,69 @@ export function SettleUpSettingsScreen({ onBack }: SettleUpSettingsScreenProps) 
   }, [settings.paymentQrUri, updateSettings]);
 
   const handleRemoveQr = useCallback(() => {
-    void triggerHaptic('warning');
     const previous = settings.paymentQrUri;
     updateSettings({ paymentQrUri: null });
     if (previous) deletePaymentQr(previous);
   }, [settings.paymentQrUri, updateSettings]);
 
   return (
-    <SettingsPageLayout>
-      <SettingsHeader
-        className="px-5 pt-5 pb-3"
-        onBack={onBack}
-        title={I18n.t('transactions.settleUp.settings_title')}
-      />
+    <SettingsRowsPage
+      title={I18n.t('transactions.settleUp.settings_title')}
+      onBack={onBack}
+      overlay={
+        <AccountPickerSheet
+          visible={accountPickerVisible}
+          onClose={() => setAccountPickerVisible(false)}
+          accounts={accounts}
+          accountGroups={accountGroups}
+          selectedAccountId={defaultPaybackAccountId}
+          onSelect={handlePickDefaultAccount}
+        />
+      }
+    >
+      {/* New splits pre-fill their payback with it. */}
+      <SettingsRowGroup>
+        <SettingsRow
+          icon={Wallet}
+          label={I18n.t('transactions.settleUp.default_account_title')}
+          info={I18n.t('transactions.settleUp.default_account_subtitle')}
+          value={defaultPaybackAccount?.name ?? I18n.t('common.no_account')}
+          onPress={() => setAccountPickerVisible(true)}
+        />
+      </SettingsRowGroup>
 
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: 4,
-          paddingBottom: insets.bottom + 24,
-        }}
+      {/* Attached once and shared onto every receipt. */}
+      <SettingsRowGroup
+        title={I18n.t('transactions.settleUp.qr_card_title')}
+        info={I18n.t('transactions.settleUp.qr_card_subtitle')}
       >
-        {/* Default paid-to account: new splits pre-fill their payback with it */}
-        <View className="mt-2 rounded-[24px] border border-border/25 bg-card/60 px-4 py-4">
-          <View className="flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/15">
-              <Wallet size={20} color={themeColors.primary} />
-            </View>
-            <View className="flex-1">
-              <Text variant="bodyStrong">
-                {I18n.t('transactions.settleUp.default_account_title')}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {I18n.t('transactions.settleUp.default_account_subtitle')}
-              </Text>
-            </View>
+        {effectiveQrUri ? (
+          <View className="items-center py-4">
+            <Image
+              {...REPLAY_PRIVATE}
+              source={{ uri: effectiveQrUri }}
+              style={{ width: 200, height: 200, borderRadius: 18, backgroundColor: '#fff' }}
+              resizeMode="contain"
+              onError={() => setBrokenQrUri(effectiveQrUri)}
+            />
           </View>
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              setAccountPickerVisible(true);
-            }}
-            className="mt-4 flex-row items-center justify-between rounded-2xl bg-secondary/50 px-3.5 py-3 active:opacity-70"
-          >
-            <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-              {defaultPaybackAccount ? (
-                <AccountLogo
-                  logoId={defaultPaybackAccount.logoId}
-                  type={defaultPaybackAccount.type}
-                  goalEmoji={defaultPaybackAccount.goalEmoji}
-                  size={22}
-                />
-              ) : null}
-              <Text variant="body" numberOfLines={1}>
-                {defaultPaybackAccount?.name ?? I18n.t('common.no_account')}
-              </Text>
-            </View>
-            <ChevronRight size={16} color={themeColors.textMuted} />
-          </Pressable>
-        </View>
-
-        {/* Payment QR card, attached once and shared onto every receipt */}
-        <View className="mt-6 rounded-[24px] border border-border/25 bg-card/60 px-4 py-4">
-          <View className="flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/15">
-              <QrCode size={20} color={themeColors.primary} />
-            </View>
-            <View className="flex-1">
-              <Text variant="bodyStrong">{I18n.t('transactions.settleUp.qr_card_title')}</Text>
-              <Text variant="caption" tone="muted">
-                {I18n.t('transactions.settleUp.qr_card_subtitle')}
-              </Text>
-            </View>
-          </View>
-
-          {effectiveQrUri ? (
-            <View className="mt-4 items-center">
-              <Pressable onPress={handlePickQr} className="active:opacity-80">
-                <Image
-                  {...REPLAY_PRIVATE}
-                  source={{ uri: effectiveQrUri }}
-                  style={{ width: 220, height: 220, borderRadius: 18, backgroundColor: '#fff' }}
-                  resizeMode="contain"
-                  onError={() => setBrokenQrUri(effectiveQrUri)}
-                />
-              </Pressable>
-              <View className="mt-3.5 flex-row items-center gap-8">
-                <Pressable onPress={handlePickQr} hitSlop={8}>
-                  <Text variant="body" className="text-primary font-medium">
-                    {I18n.t('transactions.settleUp.qr_replace')}
-                  </Text>
-                </Pressable>
-                <Pressable onPress={handleRemoveQr} hitSlop={8}>
-                  <Text variant="body" className="text-destructive font-medium">
-                    {I18n.t('common.remove')}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          ) : (
-            <Pressable
-              onPress={handlePickQr}
-              className="mt-4 flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/40 py-3.5 active:opacity-70"
-            >
-              <ImagePlus size={16} color={themeColors.primary} />
-              <Text variant="body" className="text-primary font-medium">
-                {I18n.t('transactions.settleUp.qr_add')}
-              </Text>
-            </Pressable>
+        ) : null}
+        <SettingsRow
+          icon={ImagePlus}
+          label={I18n.t(
+            effectiveQrUri ? 'transactions.settleUp.qr_replace' : 'transactions.settleUp.qr_add',
           )}
-        </View>
-      </ScrollView>
-
-      <AccountPickerSheet
-        visible={accountPickerVisible}
-        onClose={() => setAccountPickerVisible(false)}
-        accounts={accounts}
-        accountGroups={accountGroups}
-        selectedAccountId={defaultPaybackAccountId}
-        onSelect={handlePickDefaultAccount}
-      />
-    </SettingsPageLayout>
+          onPress={() => void handlePickQr()}
+        />
+        {effectiveQrUri ? (
+          <SettingsRow
+            icon={Trash2}
+            danger
+            label={I18n.t('common.remove')}
+            onPress={handleRemoveQr}
+          />
+        ) : null}
+      </SettingsRowGroup>
+    </SettingsRowsPage>
   );
 }

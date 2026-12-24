@@ -82,7 +82,20 @@ export interface FeatureAnnouncementPage {
     | 'taxRelief'
     | 'accountNotes'
     | 'reimbursementExport'
-    | 'hideNetAssets';
+    | 'hideNetAssets'
+    | 'groupsUpdate'
+    | 'transactionTime'
+    | 'receiptZoom'
+    | 'mcpAssistants'
+    | 'notificationTransfers'
+    | 'receiptsExport'
+    | 'bulkAlbum'
+    | 'multiReceipts'
+    | 'investments'
+    | 'transactionTags'
+    | 'bankDesigns'
+    | 'billReminders'
+    | 'loansAhead';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -122,7 +135,12 @@ export interface FeatureAnnouncementPage {
     | 'openTaxRelief'
     | 'openReimbursements'
     | 'openAccountsTab'
-    | 'openFriendGroups';
+    | 'openFriendGroups'
+    | 'openDisplaySettings'
+    | 'openMcp'
+    | 'openReceipts'
+    | 'openInvestments'
+    | 'openNotifications';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -138,6 +156,11 @@ export interface FeatureAnnouncementPage {
    * only fires while the user has no cloud backup target (see the modal).
    */
   confirmDismiss?: 'backup';
+  /**
+   * Show this page only in a build with Cloud Sync, the way Settings shows MCP
+   * only there. Filter with `announcementPagesForBuild`.
+   */
+  requiresCloudSync?: boolean;
   /**
    * Hide the "PRO" ribbon on the widget showcase. Use when a widget visual is
    * reused to illustrate an in-app (non-Pro) feature, e.g. the calendar home.
@@ -219,6 +242,17 @@ export function announcementPagesForPlatform(
   platformOS: string,
 ): FeatureAnnouncementPage[] {
   return announcement.pages.filter((page) => !page.platform || page.platform === platformOS);
+}
+
+/**
+ * The pages this build can show: a page for a Cloud Sync feature (MCP) is
+ * dropped from a build without Cloud Sync, whose Settings has no way to it.
+ */
+export function announcementPagesForBuild(
+  pages: readonly FeatureAnnouncementPage[],
+  cloudSyncAvailable: boolean,
+): FeatureAnnouncementPage[] {
+  return pages.filter((page) => !page.requiresCloudSync || cloudSyncAvailable);
 }
 
 /** Where the Insights button lands: Trends is Pro, so a free user opens Breakdown. */
@@ -309,6 +343,16 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_accounts_tab');
     case 'openFriendGroups':
       return I18n.t('news.cta.open_friend_groups');
+    case 'openDisplaySettings':
+      return I18n.t('news.cta.open_display_settings');
+    case 'openMcp':
+      return I18n.t('news.cta.open_mcp');
+    case 'openReceipts':
+      return I18n.t('news.cta.open_receipts');
+    case 'openInvestments':
+      return I18n.t('news.cta.open_investments');
+    case 'openNotifications':
+      return I18n.t('news.cta.open_notifications');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

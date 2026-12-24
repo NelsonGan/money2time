@@ -28,6 +28,7 @@ const LEDGER_CHILD_TABLES = [
   ['budget_template_categories', 'template_id', 'budget_templates'],
   ['monthly_budget_categories', 'budget_id', 'monthly_budgets'],
   ['tax_claims', 'profile_id', 'tax_profiles'],
+  ['investment_entries', 'holding_id', 'investment_holdings'],
 ] as const;
 
 class LedgersRepository {
