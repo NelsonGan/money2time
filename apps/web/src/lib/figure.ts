@@ -12,7 +12,7 @@ export function figureEms(text: string): number {
     else if (/[MWmwм₩]/.test(char)) width += 0.88;
     else if (/[.,'’\s]/u.test(char)) width += 0.19;
     else if (/[1ijl]/.test(char)) width += 0.3;
-    else width += /\p{Lu}/u.test(char) ? 0.68 : 0.6;
+    else width += /[0₱\p{Lu}]/u.test(char) ? 0.68 : 0.6;
   }
   return Math.round(width * 100) / 100;
 }
