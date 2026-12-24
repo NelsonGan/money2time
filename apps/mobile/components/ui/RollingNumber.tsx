@@ -38,8 +38,7 @@ function isDigit(char: string): boolean {
   return char >= '0' && char <= '9';
 }
 
-/** The size, up to `fontSize`, at which `value` fits its row. */
-export function rollingSize(value: string, fontSize: number, maxWidth: number): number {
+function fittingSize(value: string, fontSize: number, maxWidth: number): number {
   let ems = 0;
   for (const char of value) {
     ems += isDigit(char) ? DIGIT_EM : /[\s.,'’:]/.test(char) ? NARROW_EM : WIDE_EM;
@@ -104,7 +103,7 @@ export const RollingNumber = React.memo(function RollingNumberImpl({
   fontSize: wantedSize,
   maxWidth,
 }: RollingNumberProps) {
-  const fontSize = rollingSize(value, wantedSize, maxWidth);
+  const fontSize = fittingSize(value, wantedSize, maxWidth);
   const lineHeight = Math.round(fontSize * LINE_HEIGHT);
   const chars = [...value];
   const { solid, clear } = usePageFade();

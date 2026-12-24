@@ -3,7 +3,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
+  FadeInDown,
   FadeOut,
+  FadeOutUp,
   SensorType,
   type SharedValue,
   useAnimatedReaction,
@@ -18,7 +20,6 @@ import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import type { PlaceId } from '~/components/postcard/scenes.generated';
-import { RollingNumber, rollingSize } from '~/components/ui/RollingNumber';
 import { Text } from '~/components/ui/text';
 import { Banknote } from '~/features/settings/components/moneyChanger/Banknote';
 import type { NoteStock } from '~/features/settings/components/moneyChanger/noteStock';
@@ -45,6 +46,7 @@ import {
   type Weighing,
 } from '~/features/settings/lib/scales';
 import { triggerHaptic } from '~/services/haptics';
+import { fitFontSize } from '~/utils/fitFontSize';
 
 // Made by scripts/render-scales.py, which also has the frames below.
 const STAND = require('../../../../assets/scales/stand.webp');
@@ -75,8 +77,8 @@ const LABEL = { width: 121, size: 27, inset: 1.5 } as const;
 const DIAL = 39.6;
 const UNPAID_INK = '#9E3140';
 
-/** The page has slid in by then, so the rest of the pile does not slow it. */
-const PILE_READY_MS = 700;
+/** The first hour is weighed by then, so building the rest of the pile slows nothing. */
+const PILE_READY_MS = 2800;
 /** How far the beam and the pans follow the phone as it is tilted. */
 const LEAN = { beam: 16, mostBeam: 5, pan: 24, mostPan: 8 } as const;
 const SWAY = { mass: 1, stiffness: 55, damping: 7 };
@@ -339,7 +341,20 @@ function Label({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <RollingNumber value={text} fontSize={size} maxWidth={width} />
+      <Animated.View
+        key={text}
+        entering={FadeInDown.duration(280).withInitialValues({ transform: [{ translateY: 12 }] })}
+        exiting={FadeOutUp.duration(140)}
+      >
+        <Text
+          variant="display"
+          numberOfLines={1}
+          allowFontScaling={false}
+          style={{ fontSize: size, lineHeight: size * 1.24 }}
+        >
+          {text}
+        </Text>
+      </Animated.View>
     </View>
   );
 }
@@ -471,7 +486,7 @@ export function Scales({
   const clockSize = { width: CLOCK_FRAME, height: CLOCK_FRAME };
   // Both sides in one size, as the two halves of a sum.
   const labelSize = Math.min(
-    ...[hours, pay].map((text) => rollingSize(text, LABEL.size * scale, LABEL.width * scale)),
+    ...[hours, pay].map((text) => fitFontSize(text, LABEL.width * scale, LABEL.size * scale)),
   );
   return (
     <Pressable
