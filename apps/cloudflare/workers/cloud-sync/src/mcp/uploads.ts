@@ -568,7 +568,7 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
     env,
     cloud,
     { id: slot.grant_id, user_id: slot.user_id },
-    { link, path: slot.path, transaction: slot.transaction_id },
+    { link, paths: [slot.path], transaction: slot.transaction_id },
   ).catch((error: unknown) => {
     console.error('[cloud-sync] attach', error instanceof Error ? error.message : 'unknown');
     return false;

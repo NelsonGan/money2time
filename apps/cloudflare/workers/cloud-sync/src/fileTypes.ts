@@ -45,8 +45,7 @@ export const typeOf = (head: Uint8Array): FileType | null =>
  * Whether the app may store this under `path`. A PDF must be one, and anything
  * else some image, but not the one its extension names: the app keeps a photo
  * it cannot re-encode as it is, and calls a type it does not know `.png`
- * (`extensionFor` in the app's services/userAssets.ts). A refused image stops
- * every later sync of an app from before 2026-12-24, so a real photo never is.
+ * (`extensionFor` in the app's services/userAssets.ts).
  */
 export function isStorable(path: string, head: Uint8Array): boolean {
   if (path.toLowerCase().endsWith('.pdf')) return startsAs('pdf', head);

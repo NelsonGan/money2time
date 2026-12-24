@@ -361,7 +361,13 @@ export async function uploadMedia(
   try {
     result = await file.upload(url, {
       httpMethod: 'PUT',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        // The sync goes on past a refused image (`sendImage` in syncEngine.ts).
+        // Without this the Worker says a file it leaves out was stored, since
+        // an app from before that stops syncing at a refusal.
+        'X-Image-Refusals': '1',
+      },
     });
   } catch {
     // The upload broke on the phone (connection lost, cancelled), as a failed

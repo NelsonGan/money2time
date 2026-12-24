@@ -83,6 +83,25 @@ export function contentTypeFor(path: string): string | null {
  */
 const RETRYABLE_UPLOAD_BYTES = 4 * 1024 * 1024;
 
+/**
+ * Sent by an app that leaves a refused image behind and syncs the rest
+ * (`uploadMedia` in the app's cloudSyncApi.ts). One from before 2026-12-24 does
+ * not: a refusal stops its every later sync, so none of its rows go up again.
+ */
+export const REFUSALS_HEADER = 'x-image-refusals';
+
+/**
+ * The answer for data that is no image or PDF, which is never stored. An older
+ * app is told all is well: its other phones show the row's fallback, and it
+ * keeps syncing. It does send such files: anything named `.pdf`, or an image
+ * it could not re-encode.
+ */
+function wrongType(request: Request, path: string): Response {
+  if (request.headers.has(REFUSALS_HEADER)) return json({ error: 'wrong_type' }, 415);
+  console.warn('[cloud-sync] left out a file that is not what it says', path);
+  return json({ ok: true, stored: false });
+}
+
 export function mediaKey(space: MediaSpace, path: string): string {
   return `${space.prefix}${path}`;
 }
@@ -114,7 +133,9 @@ export async function putMedia(
   }
   if (length > MAX_MEDIA_BYTES) return json({ error: 'too_large' }, 413);
   const key = mediaKey(space, path);
-  if (length > RETRYABLE_UPLOAD_BYTES) return putLarge(env, space, path, request.body, length);
+  if (length > RETRYABLE_UPLOAD_BYTES) {
+    return putLarge(env, space, path, request, request.body, length);
+  }
   // Overlap reading the small image body with the R2 HEAD + D1 quota check.
   // A phone that drops mid-upload fails the read: its client error, not ours.
   const [room, bytes] = await Promise.all([
@@ -127,7 +148,7 @@ export async function putMedia(
       ? json({ error: 'incomplete_body' }, 400)
       : isStorable(path, headOf(bytes))
         ? null
-        : json({ error: 'wrong_type' }, 415);
+        : wrongType(request, path);
   if (refused) {
     await room.release();
     return refused;
@@ -157,6 +178,7 @@ async function putLarge(
   env: Env,
   space: MediaSpace,
   path: string,
+  request: Request,
   body: ReadableStream<Uint8Array>,
   length: number,
 ): Promise<Response> {
@@ -174,16 +196,16 @@ async function putLarge(
   } catch {
     return json({ error: 'incomplete_body' }, 400);
   }
-  const refuse = async (error: string, status: number) => {
-    // Read to the end: answering with the body still arriving drops the
-    // connection, and the phone never learns why it was refused.
+  // Read to the end first: answering with the body still arriving drops the
+  // connection, and the phone never learns why it was refused.
+  const refuse = async (answer: Response) => {
     while (!(await reader.read().catch(() => ({ done: true }))).done);
-    return json({ error }, status);
+    return answer;
   };
-  if (!isStorable(path, head.subarray(0, HEAD_BYTES))) return refuse('wrong_type', 415);
+  if (!isStorable(path, head.subarray(0, HEAD_BYTES))) return refuse(wrongType(request, path));
   const key = mediaKey(space, path);
   const room = await reserve(env, space, key, length);
-  if (!room) return refuse('quota', 507);
+  if (!room) return refuse(json({ error: 'quota' }, 507));
   // R2 takes only a stream whose length is known.
   const { readable, writable } = new FixedLengthStream(length);
   const sent = (async () => {

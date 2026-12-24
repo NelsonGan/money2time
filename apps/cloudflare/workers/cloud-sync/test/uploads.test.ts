@@ -318,6 +318,59 @@ test('a chat file is attached at once with Full allow, or handed over as a chang
   assert.deepEqual(handed.attach.changes[0].values, { receipt_uri: handed.files[0].path });
 });
 
+test('every chat file is attached when the first write’s answer is lost, whether or not it saved', async (t) => {
+  for (const saved of [false, true]) {
+    const { f, call } = await setup(t, { callback: chatgpt, full: true });
+    fileHost(t, { 'https://files.oaiusercontent.com/a': () => new Response(pdf) });
+    const inner = globalThis.fetch;
+    let lost = 0;
+    globalThis.fetch = (async (input: any, init?: RequestInit) => {
+      if (!String(init?.body).includes('BEGIN IMMEDIATE') || lost++) return inner(input, init);
+      if (saved) await inner(input, init);
+      throw new TypeError('connection lost');
+    }) as typeof fetch;
+    const result = await call('upload_chat_files', {
+      files: ['a', 'b', 'c'].map((name) =>
+        file('https://files.oaiusercontent.com/a', `${name}.pdf`),
+      ),
+      transaction_id: 'lunch',
+    });
+    globalThis.fetch = inner;
+    assert.equal(result.status, 'attached');
+    assert.deepEqual(
+      lunch(f).receipts,
+      result.files.map((x: any) => x.path),
+    );
+  }
+});
+
+test('a chat file whose store fails keeps its record, so the sweep deletes what was written', async (t) => {
+  const { f, rpc } = await setup(t, { callback: chatgpt });
+  fileHost(t, { 'https://files.oaiusercontent.com/a': () => new Response(pdf) });
+  t.mock.method(console, 'error', () => undefined);
+  const media = f.env.MEDIA as any;
+  const { put, delete: remove } = media;
+  // R2 keeps the file but answers with an error, and is still down for a delete.
+  media.put = async (...args: unknown[]) => {
+    await put.apply(media, args);
+    throw new Error('put: internal (10002)');
+  };
+  media.delete = async () => {
+    throw new Error('delete: internal (10002)');
+  };
+  const failed = await rpc('tools/call', {
+    name: 'upload_chat_files',
+    arguments: { files: [file('https://files.oaiusercontent.com/a', 'a.pdf')] },
+  });
+  assert.equal(failed.status, 500);
+  assert.equal(f.media.size, 1);
+  Object.assign(media, { put, delete: remove });
+  f.auth.exec('UPDATE mcp_uploads SET expires_at=1');
+  const { default: worker } = await import('../src/index.ts');
+  await worker.scheduled({} as ScheduledController, f.env);
+  assert.equal(f.media.size, 0);
+});
+
 test('nothing but ChatGPT’s file host is fetched, at first or after a redirect', async (t) => {
   const { f, refusal } = await setup(t, { callback: chatgpt });
   const loop = 'https://files.oaiusercontent.com/loop';
@@ -466,6 +519,9 @@ function openBox(
   return {
     byId,
     document,
+    /** What the assistant was last told. */
+    told: () =>
+      posted.filter((message) => message.method === 'ui/update-model-context').at(-1)?.params,
     asked: () => asked,
     settle,
     states: () => byId.list.children.map((li: any) => li.children[1].textContent),
@@ -556,6 +612,47 @@ test('files picked in the box bring up Done, also in a chat reopened before it w
   states = ['uploaded', 'uploaded'];
   await box.start();
   assert.equal(box.byId.done.hidden, false);
+});
+
+test('files the assistant sends while the user is in another tab are not put down to the user', async (t) => {
+  let states = ['waiting', 'waiting'];
+  const box = openBox(t, () => ({ status: 200, states }));
+  box.document.hidden = true;
+  await box.start();
+  assert.equal(box.asked(), 1);
+  states = ['uploaded', 'uploaded'];
+  await box.wait(3000);
+  assert.equal(box.asked(), 1);
+  box.document.hidden = false;
+  await box.wait(3000);
+  assert.deepEqual(box.states(), ['Uploaded', 'Uploaded']);
+  assert.equal(box.byId.done.hidden, true);
+  assert.match(box.byId.sub.textContent, /nothing for you to upload/);
+});
+
+test('the assistant is told which files are on the transaction already, so it does not write them again', async (t) => {
+  let attached = true;
+  const box = openBox(
+    t,
+    () => ({ status: 200, states: ['waiting', 'waiting'] }),
+    () => ({ status: 200, body: { attached } }),
+  );
+  await box.start();
+  await box.pick(0);
+  assert.equal(
+    box.told().content[0].text,
+    'Upload box: already attached a.pdf (receipts/a.pdf), do not write it again; still waiting for b.pdf.',
+  );
+  attached = false;
+  await box.pick(1);
+  assert.equal(
+    box.told().content[0].text,
+    'Upload box: uploaded b.pdf (receipts/b.pdf); already attached a.pdf (receipts/a.pdf), do not write it again; all files are in.',
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(box.told().structuredContent)), {
+    uploaded: ['receipts/b.pdf'],
+    attached: ['receipts/a.pdf'],
+  });
 });
 
 test('an answer older than an upload does not undo it', async (t) => {

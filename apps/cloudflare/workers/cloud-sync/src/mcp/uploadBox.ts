@@ -123,7 +123,9 @@ function onResult(r){
 // minutes and every 15 after that, until every file is in or the link closes.
 function check(){
   clearTimeout(timer);
-  if(document.hidden)return again();
+  // The first one also out of sight: it tells the files that were in already
+  // from the ones the assistant sends while the user is elsewhere.
+  if(document.hidden&&!first)return again();
   fetch(link+'/files').then(function(res){
     if(res.status===404)return expire();
     if(!res.ok)return;
@@ -187,10 +189,16 @@ function place(files){
   note.hidden=!misses.length;resize();
 }
 function tellModel(){
-  var up=slots.filter(function(s){return s.state==='uploaded'||s.state==='attached'});
+  var up=slots.filter(function(s){return s.state==='uploaded'}),on=slots.filter(function(s){return s.state==='attached'});
   var rest=slots.filter(function(s){return s.state!=='uploaded'&&s.state!=='attached'});
-  var text='Upload box: '+(up.length?'uploaded '+up.map(function(s){return s.name+' ('+s.path+')'}).join(', '):'nothing uploaded yet')+(rest.length?'; still waiting for '+rest.map(function(s){return s.name}).join(', '):'; all files are in')+'.';
-  request('ui/update-model-context',{content:[{type:'text',text:text}],structuredContent:{uploaded:up.map(function(s){return s.path})}}).catch(function(){});
+  var names=function(list){return list.map(function(s){return s.name+' ('+s.path+')'}).join(', ')},path=function(s){return s.path};
+  // Attached files need no write: one naming them could drop a receipt that was there before.
+  var said=[];
+  if(up.length)said.push('uploaded '+names(up));
+  if(on.length)said.push('already attached '+names(on)+', do not write '+(on.length>1?'them':'it')+' again');
+  if(!said.length)said.push('nothing uploaded yet');
+  said.push(rest.length?'still waiting for '+rest.map(function(s){return s.name}).join(', '):'all files are in');
+  request('ui/update-model-context',{content:[{type:'text',text:'Upload box: '+said.join('; ')+'.'}],structuredContent:{uploaded:up.map(path),attached:on.map(path)}}).catch(function(){});
 }
 function render(){
   list.textContent='';

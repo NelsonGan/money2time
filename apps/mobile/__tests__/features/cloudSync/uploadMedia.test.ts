@@ -66,6 +66,18 @@ it("keeps the Worker's refusals apart", async () => {
   expect((await refused(413, '{"error":"too_large"}')).status).toBe(413);
 });
 
+// Without it the Worker takes the app for one that stops syncing at a refused
+// image, and answers that a file it left out was stored.
+it('says that it copes with a refused image, by the name the Worker reads', async () => {
+  const upload = jest.fn().mockResolvedValue({ status: 200, body: '{"ok":true}', headers: {} });
+  await uploadMedia('token', '/v1/media', 'receipts/r.jpg', fileThat(upload));
+  const { headers } = upload.mock.calls[0][1] as { headers: Record<string, string> };
+  // On a path variable, so the app's typecheck does not pull in the Worker's types.
+  const media = '../../../../cloudflare/workers/cloud-sync/src/media';
+  const { REFUSALS_HEADER } = require(media) as { REFUSALS_HEADER: string };
+  expect(Object.keys(headers).map((name) => name.toLowerCase())).toContain(REFUSALS_HEADER);
+});
+
 it('succeeds on a 2xx answer', async () => {
   await expect(
     uploadMedia(

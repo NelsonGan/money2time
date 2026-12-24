@@ -56,6 +56,8 @@ export const MAX_ACCOUNT_BYTES = 5 * GB;
  * it cannot use up the storage its owner's own copy needs.
  */
 export const MAX_SHARED_BYTES = 1 * GB;
+/** Nor by filling several: what an owner's shared ledgers and albums may take together. */
+export const MAX_ALL_SHARED_BYTES = 4 * GB;
 /** At most this many images per space, a backstop against floods of tiny files. */
 const MAX_OBJECTS = 20_000;
 /** A space measured this recently is not listed again for one more refused upload. */
@@ -125,7 +127,7 @@ async function take(env: Env, space: MediaSpace, files: number, bytes: number): 
 }
 
 /**
- * Adds the bytes only where they fit both caps. Also refuses while a space of
+ * Adds the bytes only where they fit every cap. Also refuses while a space of
  * the owner has no row yet, since their total is not known then: `recount`
  * measures it and the upload tries again.
  */
@@ -134,6 +136,8 @@ async function takeBytes(env: Env, space: MediaSpace, bytes: number): Promise<bo
     `UPDATE media_bytes SET bytes = bytes + ?2
      WHERE prefix = ?1 AND bytes + ?2 <= ?3
        AND (SELECT SUM(b.bytes) FROM media_bytes b WHERE b.owner_user_id = ?4) + ?2 <= ?5
+       AND (ledger_id IS NULL OR (SELECT SUM(b.bytes) FROM media_bytes b
+         WHERE b.owner_user_id = ?4 AND b.ledger_id IS NOT NULL) + ?2 <= ?6)
        AND EXISTS (SELECT 1 FROM media_bytes b WHERE b.prefix = 'u/' || ?4 || '/')
        AND NOT EXISTS (
          SELECT 1 FROM shared_ledgers s LEFT JOIN media_bytes b ON b.prefix = 'l/' || s.id || '/'
@@ -147,6 +151,7 @@ async function takeBytes(env: Env, space: MediaSpace, bytes: number): Promise<bo
       space.ledgerId === null ? MAX_ACCOUNT_BYTES : MAX_SHARED_BYTES,
       space.ownerId,
       MAX_ACCOUNT_BYTES,
+      MAX_ALL_SHARED_BYTES,
     )
     .first();
   return row !== null;

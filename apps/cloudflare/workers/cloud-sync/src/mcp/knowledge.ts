@@ -3350,7 +3350,7 @@ export const topics: Topic[] = [
     facts: [
       'Cloud Sync copies the same data a backup holds: accounts, categories, transactions, splits, recurring rules, hourly value history, budgets, items, albums, ledgers, tax relief profiles and claims, and your settings.',
       'Images you add sync too, such as receipt photos, covers, logos and payment QR codes.',
-      'An account can hold 5 GB of images and PDF receipts, up to 15 MB each. A ledger or trip you share counts towards yours, up to 1 GB each. When it is full, everything but new images keeps syncing.',
+      'An account can hold 5 GB of images and PDF receipts, up to 15 MB each. A ledger or trip you share counts towards yours, up to 1 GB each and 4 GB together. When it is full, everything but new images keeps syncing.',
       'Some settings stay on each phone: App Lock, the app icon, notification and automation setup, the backup destination, location tagging, and which ledger is open.',
       'Bank notifications captured for logging, and the merchant categories the app learned from them, stay on the phone that received them.',
       'Exchange rates you typed yourself sync. Rates downloaded automatically are refreshed by each phone on its own.',

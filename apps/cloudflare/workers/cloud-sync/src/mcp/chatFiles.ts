@@ -10,7 +10,7 @@
 import type { GroupDb } from '../albumGroups';
 import type { Env } from '../env';
 import { typeOf } from '../fileTypes';
-import { deleteMedia, headOf, MAX_MEDIA_BYTES, storeMedia, userSpace } from '../media';
+import { headOf, MAX_MEDIA_BYTES, storeMedia, userSpace } from '../media';
 import { random } from './access';
 import { attachArrived, receiptChange } from './attach';
 import { refOf } from './icons';
@@ -131,20 +131,14 @@ export async function saveChatFiles(
       const path = `${folder}/${crypto.randomUUID()}.${type}`;
       // Recorded before it is stored, so the sweep finds it whatever fails next.
       await recordUpload(env, grant, { link, path, name, order });
-      const space = userSpace(grant.user_id);
-      let stored = false;
-      try {
-        stored = await storeMedia(env, space, path, bytes);
-      } finally {
-        // Else the attach below, and the count of open uploads, would take it for a file.
-        if (!stored) {
-          await deleteMedia(env, space, path).catch(() => undefined);
-          await env.AUTH_DB.prepare('DELETE FROM mcp_uploads WHERE link=? AND path=?')
-            .bind(link, path)
-            .run();
-        }
+      if (!(await storeMedia(env, userSpace(grant.user_id), path, bytes))) {
+        // Nothing was written, so nothing is left to sweep. Kept, the record
+        // would pass for a file in the attach below.
+        await env.AUTH_DB.prepare('DELETE FROM mcp_uploads WHERE link=? AND path=?')
+          .bind(link, path)
+          .run();
+        throw new InputError('cloud storage for this account is full');
       }
-      check(stored, 'cloud storage for this account is full');
       saved.push({ name, path });
     } catch (error) {
       if (!(error instanceof InputError)) throw error;
@@ -163,9 +157,7 @@ export async function saveChatFiles(
   if (typeof transaction === 'string') {
     if (
       grant.mode === 'full' &&
-      (await attachArrived(env, cloud, grant, { link, path: paths[0], transaction }).catch(
-        () => false,
-      ))
+      (await attachArrived(env, cloud, grant, { link, paths, transaction }).catch(() => false))
     )
       return {
         ...done,

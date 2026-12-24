@@ -1623,6 +1623,7 @@ assistants' share these rules:
 | One file                                         | 15 MB                                         | 413    | `src/media.ts`      |
 | One account, with the ledgers and albums it owns | 5 GB                                          | 507    | `src/mediaUsage.ts` |
 | One shared ledger or album                       | 1 GB of its owner's 5                         | 507    | `src/mediaUsage.ts` |
+| All shared ledgers and albums of an account      | 4 GB of its 5                                 | 507    | `src/mediaUsage.ts` |
 | Files in one space                               | 20,000                                        | 507    | `src/mediaUsage.ts` |
 | Uploads from the app, per person                 | 1,200 a minute                                | 429    | `MEDIA_LIMITER`     |
 | What the file is                                 | a real image, or a PDF where the name says so | 415    | `src/fileTypes.ts`  |
@@ -1630,10 +1631,14 @@ assistants' share these rules:
 **An app from before 2026-12-24 stops syncing at a refused image**: it sends
 images before rows, and one that keeps failing keeps every row on the phone.
 Newer ones leave the image behind, sync the rest and try it again later (6 hours,
-an hour when storage is full, a minute after a 429). So never tighten these
-without asking what the older app does. The app route takes any image under any
-image extension because the app names a photo of a type it does not know `.png`;
-an assistant's file must be what its extension says.
+an hour when storage is full, a minute after a 429), and say so with
+`X-Image-Refusals: 1`. Without that header a file that is no image or PDF is
+answered 200 (`"stored": false`) and left out, since the older app does send
+such files: anything named `.pdf`, or a picture it could not re-encode. The other
+limits answer every app alike, so never tighten them without asking what the
+older app does. The app route takes any image under any image extension because
+the app names a photo of a type it does not know `.png`; an assistant's file must
+be what its extension says.
 
 `media_bytes` holds what each space stores. An upload takes its bytes there
 before it is written and gives them back if the write fails; a replaced file

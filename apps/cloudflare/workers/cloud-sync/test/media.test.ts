@@ -13,9 +13,15 @@ import {
   getMedia,
   ledgerSpace,
   putMedia,
+  REFUSALS_HEADER,
   userSpace,
 } from '../src/media.ts';
-import { MAX_ACCOUNT_BYTES, MAX_SHARED_BYTES, recountSpaces } from '../src/mediaUsage.ts';
+import {
+  MAX_ACCOUNT_BYTES,
+  MAX_ALL_SHARED_BYTES,
+  MAX_SHARED_BYTES,
+  recountSpaces,
+} from '../src/mediaUsage.ts';
 
 // The error R2 threw in production on 2026-11-06 (PostHog 01a1ae5f, 01a1ae9d).
 const R2_INTERNAL = 'We encountered an internal error. Please try again. (10001)';
@@ -138,13 +144,15 @@ function fixture(t: TestContext, fail: Partial<Record<Op, number>>, error?: stri
 };
 
 const space = userSpace('u1');
+/** What an app that syncs on past a refused image sends. */
+const copes = { [REFUSALS_HEADER]: '1' };
 const image = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 
-function upload(body: Uint8Array = image): Request {
+function upload(body: Uint8Array = image, headers: Record<string, string> = copes): Request {
   return new Request('https://sync.test/v1/media/receipts/a.jpg', {
     method: 'PUT',
     body,
-    headers: { 'content-length': String(body.byteLength) },
+    headers: { 'content-length': String(body.byteLength), ...headers },
   });
 }
 
@@ -353,7 +361,7 @@ test('data that is no image is refused, small or streamed, and charged to nobody
       method: 'PUT',
       body: stream,
       duplex: 'half',
-      headers: { 'content-length': String(6 * 1024 * 1024) },
+      headers: { 'content-length': String(6 * 1024 * 1024), ...copes },
     } as RequestInit),
   );
   assert.equal(streamed.status, 415);
@@ -363,6 +371,29 @@ test('data that is no image is refused, small or streamed, and charged to nobody
   assert.equal(charged() ?? 0, 0);
   const gif = await putMedia(env, space, 'receipts/a.gif', upload(samples.gif));
   assert.equal(gif.status, 200);
+});
+
+test('an app that would stop syncing at a refusal is told all is well, and the file is still not stored', async (t) => {
+  t.mock.method(console, 'warn', () => undefined);
+  const { env, r2, count, charged } = fixture(t, {});
+  const large = new Uint8Array(4 * 1024 * 1024 + 1);
+  large.set(text('<svg xmlns='));
+  for (const [path, body] of [
+    // What the released app does send: a web page saved as a PDF, and a
+    // drawing it could not re-encode.
+    ['receipts/a.pdf', text('<!doctype html>')],
+    ['receipts/b.png', large],
+  ] as const) {
+    const res = await putMedia(env, space, path, upload(body, {}));
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { ok: true, stored: false });
+  }
+  assert.equal(r2.objects.size, 0);
+  assert.equal(count(), 0);
+  assert.equal(charged() ?? 0, 0);
+  // Everything else is answered as it is to any app.
+  assert.equal((await putMedia(env, space, 'receipts/a.jpg', upload(image, {}))).status, 200);
+  assert.equal(r2.objects.size, 1);
 });
 
 /** Shares a ledger of u1's, and returns its space. */
@@ -461,6 +492,20 @@ test('a shared ledger cannot take all its owner’s storage', async (t) => {
   setCharged(db, home.prefix, MAX_SHARED_BYTES - 10);
   assert.equal(await put(env, home, 'receipts/b.jpg', 11), 507);
   assert.equal(await put(env, space, 'receipts/b.jpg', 11), 200);
+});
+
+test('nor can all of them together: a gigabyte is left for the owner’s own copy', async (t) => {
+  const { env, db, charged } = fixture(t, {});
+  const spaces = Array.from({ length: 5 }, (_, i) => share(db, `album${i}`));
+  assert.equal(await put(env, spaces[4], 'receipts/a.jpg', 100), 200);
+  for (const { prefix } of spaces.slice(0, 4)) setCharged(db, prefix, MAX_ALL_SHARED_BYTES / 4);
+  setCharged(db, spaces[4].prefix, 0);
+  assert.equal(await put(env, spaces[4], 'receipts/b.jpg', 11), 507);
+  assert.equal(await put(env, space, 'receipts/b.jpg', 11), 200);
+  assert.equal(charged(), 11);
+  // The owner's own files count towards the account alone.
+  setCharged(db, spaces[0].prefix, MAX_ALL_SHARED_BYTES / 4 - 11);
+  assert.equal(await put(env, spaces[4], 'receipts/b.jpg', 11), 200);
 });
 
 test('uploads at once cannot pass the cap together', async (t) => {

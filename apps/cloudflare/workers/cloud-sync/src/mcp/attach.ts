@@ -59,15 +59,17 @@ export async function receiptChange(cloud: GroupDb, id: string, paths: string[])
 
 /**
  * Attaches what has arrived on `link` to the transaction, and says whether
- * `path` is on it now. Taking every file that has arrived lets one of several
- * uploads at once attach them all. Trying again is safe, also after a write
- * whose outcome was lost: a path the row already holds is not added twice.
+ * `paths`, the files this call answers for, are all on it now. Taking every
+ * file that has arrived lets one of several uploads at once attach them all;
+ * one that another write holds is left to it, unless it is this call's own.
+ * Trying again is safe, also after a write whose outcome was lost (which holds
+ * its files): a path the row already holds is not added twice.
  */
 export async function attachArrived(
   env: Env,
   cloud: GroupDb,
   grant: { id: string; user_id: string },
-  { link, path, transaction }: { link: string; path: string; transaction: string },
+  { link, paths, transaction }: { link: string; paths: string[]; transaction: string },
 ): Promise<boolean> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     if (attempt) await new Promise((done) => setTimeout(done, 50 * attempt * Math.random()));
@@ -80,9 +82,9 @@ export async function attachArrived(
     if (!allowed) return false;
     const { results } = await env.AUTH_DB.prepare(
       `SELECT path FROM mcp_uploads WHERE link=? AND user_id=? AND uploaded_at IS NOT NULL
-       AND (proposed_at IS NULL OR path=?) ORDER BY sort_order`,
+       AND (proposed_at IS NULL OR path IN (SELECT value FROM json_each(?))) ORDER BY sort_order`,
     )
-      .bind(link, grant.user_id, path)
+      .bind(link, grant.user_id, JSON.stringify(paths))
       .all<{ path: string }>();
     let batch;
     try {
