@@ -58,9 +58,11 @@ import {
   encodeRow,
   generatedElsewhere,
   makeRev,
+  parseStored,
   type RevEntry,
   type Row,
   rowKey,
+  type RowValue,
   sameExceptUpdatedAt,
 } from '../lib/rowCodec';
 import {
@@ -124,6 +126,13 @@ const LEDGER_ROUTES_STATE_KEY = 'ledger_routed_tables';
 const LEDGER_ROUTED_TABLES: readonly SyncTable[] = SYNC_TABLES.filter(isLedgerScoped);
 /** This phone's data replaces the cloud copy on the next personal sync. */
 const REPLACE_STATE_KEY = 'replace_cloud';
+/**
+ * Set while the settings row migration 118 queued waits to go up
+ * (`mergeMigratedSettings`): the settings columns this phone had before it.
+ */
+const MIGRATED_SETTINGS_KEY = 'settings_118_queued';
+/** The cloud's settings as this phone last synced them, kept while that row waits. */
+const MIGRATED_BASE_KEY = 'settings_118_base';
 /** A replica WAL past this is checkpointed after a sync. */
 const CHECKPOINT_WAL_BYTES = 4 * 1024 * 1024;
 /** Images that failed to download are tried again at most this often. */
@@ -652,16 +661,125 @@ export function enableCapture(): void {
     }
   };
   const signature = captureSignature(localColumns('settings'));
-  if (getState('capture_version') === signature) {
+  const previous = getState('capture_version');
+  if (previous === signature) {
     create();
     return;
   }
+  // An app from before the signature was kept says nothing of its columns.
+  const justMigrated =
+    hasColumnNamed(signature, COUNTED) &&
+    (previous
+      ? !hasColumnNamed(previous, COUNTED)
+      : !!db.getFirstSync(
+          `SELECT 1 FROM sync_row_meta WHERE table_name = 'settings' AND channel = '${PERSONAL_CHANNEL}'`,
+        ));
   // Triggers an earlier app version (or schema) made are replaced, once.
   db.withTransactionSync(() => {
     for (const table of SYNC_TABLES) db.execSync(dropCaptureTriggersSql(table));
     create();
     setState('capture_version', signature);
+    if (justMigrated) setState(MIGRATED_SETTINGS_KEY, columnsIn(previous ?? ''));
   });
+}
+
+/** What migration 118 added, and what it turned off. */
+const COUNTED = 'include_investments_in_totals';
+const SHOWN = 'show_investments_in_accounts';
+/** Settings that only make sense together: a change to one keeps the others with it. */
+const LINKED_SETTINGS: readonly (readonly string[])[] = [
+  ['currency_code', 'currency_symbol'],
+  ['first_day_of_month', 'first_day_overrides_json'],
+];
+/** The columns in a `captureSignature`. */
+const columnsIn = (signature: string) => signature.split(':')[1] ?? '';
+const hasColumnNamed = (signature: string, column: string) =>
+  columnsIn(signature).split(',').includes(column);
+
+/**
+ * The settings to store when their row waits because migration 118 queued it:
+ * the cloud's, with only what was changed on this phone since its last sync.
+ * Sent whole, the row would undo every setting changed on another phone since,
+ * the main currency too. Null for any other row, which goes up as it is.
+ *
+ * What changed here is told by value, never by `updated_at`: the daily rate
+ * download stamps that too.
+ */
+function mergeMigratedSettings(
+  table: string,
+  seenRev: string | undefined,
+  stored: StoredRow,
+  local: Row,
+): Row | null {
+  if (table !== 'settings' || !seenRev) return null;
+  const known = getState(MIGRATED_SETTINGS_KEY);
+  if (known === null) return null;
+  const cloud = parseStored(stored.data);
+  const savedBase = getState(MIGRATED_BASE_KEY);
+  const base = savedBase ? parseStored(savedBase) : null;
+  const cloudIsNewer = String(cloud.updated_at ?? '') >= String(local.updated_at ?? '');
+  // Without the copy last synced, all there is to go by is when each was saved.
+  if (!base && !cloudIsNewer) return null;
+  const had = new Set(known ? known.split(',') : Object.keys(base ?? {}));
+  const defaults = columnDefaults('settings');
+  const changed = (column: string): boolean => {
+    const value = local[column] ?? null;
+    if (column === COUNTED || column === SHOWN) return value !== 0;
+    if (!base) return false;
+    // One the update added starts at its default here, whatever the base has:
+    // the app before it could not store what it pulled.
+    return had.has(column) && column in base
+      ? value !== base[column]
+      : value !== (defaults.get(column) ?? null);
+  };
+  const changedHere = (column: string) =>
+    (LINKED_SETTINGS.find((group) => group.includes(column)) ?? [column]).some(changed);
+  const merged: Row = { ...local };
+  for (const column of Object.keys(local)) {
+    if (column === 'id' || isDeviceLocalColumn(table, column) || !(column in cloud)) continue;
+    // An app before the migration still has its old default.
+    if (column === SHOWN && !(COUNTED in cloud)) continue;
+    if (column === 'updated_at' ? cloudIsNewer : !changedHere(column))
+      merged[column] = cloud[column];
+    // Holds the use counts beside the choices, so its keys are told apart.
+    else if (column === 'quick_entry_prefs_json')
+      merged[column] = mergeJsonKeys(base?.[column], local[column], cloud[column]);
+  }
+  return merged;
+}
+
+/** The cloud's JSON object with the keys changed here; this phone's if either is no object. */
+function mergeJsonKeys(base: RowValue | undefined, local: RowValue, cloud: RowValue): RowValue {
+  const read = (json: RowValue | undefined): Record<string, unknown> | null => {
+    try {
+      const value: unknown = JSON.parse(String(json ?? '{}'));
+      return value && typeof value === 'object' && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  };
+  const [was, here, there] = [read(base), read(local), read(cloud)];
+  if (!was || !here || !there) return local;
+  for (const key of new Set([...Object.keys(was), ...Object.keys(here)])) {
+    if (JSON.stringify(was[key]) === JSON.stringify(here[key])) continue;
+    if (key in here) there[key] = here[key];
+    else delete there[key];
+  }
+  return JSON.stringify(there);
+}
+
+/** Each column's default, for the plain values settings use (`0`, `'spiral'`). */
+function columnDefaults(table: string): Map<string, RowValue> {
+  return new Map(
+    getSQLite()
+      .getAllSync<{ name: string; dflt_value: string | null }>(`PRAGMA table_info("${table}")`)
+      .map(({ name, dflt_value: raw }) => {
+        if (raw === null || raw.toUpperCase() === 'NULL') return [name, null];
+        return [name, raw.startsWith("'") ? raw.slice(1, -1).replace(/''/g, "'") : Number(raw)];
+      }),
+  );
 }
 
 export function disableCapture(): void {
@@ -972,6 +1090,8 @@ export class SyncEngine {
   private applyFailure: Error | null = null;
   /** When images that failed to download are next tried (see downloadMedia). */
   private missingRetryAt = 0;
+  /** Images named by rows the flush took from the cloud, for the end of the sync. */
+  private readonly adoptedImages = new Set<string>();
 
   constructor(private readonly config: EngineConfig) {}
 
@@ -1321,6 +1441,14 @@ export class SyncEngine {
             }
             if (written) collectAssetRefs(table, row, assets);
             recordRev(table, stored.row_id, stored.rev, PERSONAL_CHANNEL);
+            // From an app before migration 118: the assistant counts investments
+            // until the row says what this phone goes by.
+            if (written && table === 'settings' && !(COUNTED in row)) {
+              db.runSync(`UPDATE settings SET ${COUNTED} = 0, ${SHOWN} = 0`);
+              db.runSync(ENQUEUE_ROW_SQL, [table, stored.row_id]);
+              setState(MIGRATED_SETTINGS_KEY, [...cols].join(','));
+              setState(MIGRATED_BASE_KEY, null);
+            }
           }
         }
         ensureDefaultLedger();
@@ -1368,11 +1496,15 @@ export class SyncEngine {
       appliedRows += await this.applyRemoteChanges({ attaching: true });
       enqueueLedgerRows(this.config.ledgerId ?? '', this.channel);
     }
+    if (this.isPersonal) await this.keepMigratedBase();
     // The cloud's latest before the flush, so it sees a row deleted elsewhere
     // that this phone changed meanwhile (`deletedElsewhere`). It is the only
     // pull: a change pushed by another phone after it comes with that phone's
     // live nudge, or the next scheduled sync.
     const pulled = !attaching && (await this.pullOrRebuild());
+    // Until it is applied below: a push that fails first must not lose sight of it.
+    const pendingKey = this.isPersonal ? 'apply_pending' : `apply_pending:${this.channel}`;
+    if (pulled) setState(pendingKey, '1');
     const droppedRows =
       this.isPersonal && getState(REPLACE_STATE_KEY) === '1'
         ? await this.dropCloudRowsNotHere()
@@ -1400,7 +1532,6 @@ export class SyncEngine {
     if (attaching) setState(attachedKey(this.channel), '1');
     // Also re-applies after an apply that failed, which a later pull with no
     // new changes would otherwise never retry.
-    const pendingKey = this.isPersonal ? 'apply_pending' : `apply_pending:${this.channel}`;
     if (pulled || this.applyFailure || getState(pendingKey) !== '0') {
       setState(pendingKey, '1');
       this.removalsDeferred = false;
@@ -1409,7 +1540,8 @@ export class SyncEngine {
       // the next sync retries.
       if (!this.removalsDeferred && !this.applyFailure) setState(pendingKey, '0');
     }
-    await this.downloadMedia(new Set());
+    await this.downloadMedia(this.adoptedImages);
+    this.adoptedImages.clear();
     await this.checkpointIfLarge();
     return { appliedRows, pushed, applyError: this.applyFailure };
   }
@@ -1517,6 +1649,22 @@ export class SyncEngine {
     this.deviceNameRecorded = true;
   }
 
+  /**
+   * Before a pull replaces them: the settings this phone last synced, for
+   * `mergeMigratedSettings`. Kept in the app's database, as a sync that fails after
+   * its pull leaves only the newer copy in the replica.
+   */
+  private async keepMigratedBase(): Promise<void> {
+    if (getState(MIGRATED_SETTINGS_KEY) === null) return;
+    const seen = getSQLite().getFirstSync<{ row_id: string; rev: string }>(
+      "SELECT row_id, rev FROM sync_row_meta WHERE table_name = 'settings' AND channel = ?",
+      [this.channel],
+    );
+    if (!seen) return;
+    const stored = (await this.storedRows('settings', [seen.row_id])).get(seen.row_id);
+    if (stored?.rev === seen.rev) setState(MIGRATED_BASE_KEY, stored.data);
+  }
+
   /** The stored data and revision of `ids` in one table, read in batches. */
   private async storedRows(table: string, ids: string[]): Promise<Map<string, StoredRow>> {
     const found = new Map<string, StoredRow>();
@@ -1616,7 +1764,8 @@ export class SyncEngine {
 
       const results: { table: string; id: string; seq: number; rev: string | null }[] = [];
       // Local rows that take the cloud's delete instead (`deletedElsewhere`).
-      const adopted: { table: string; id: string; data: string }[] = [];
+      // Or settings merged with the cloud's, `from` what they were here.
+      const adopted: { table: string; id: string; data: string; from?: Row }[] = [];
       const assets = new Set<string>();
       await replica.transaction(async () => {
         for (const entry of batch) {
@@ -1677,7 +1826,10 @@ export class SyncEngine {
             results.push({ table, id, seq: entry.seq, rev: before.rev });
             continue;
           }
-          const data = encodeRow(table, local, before?.data ?? null, !this.isPersonal);
+          const merged =
+            before && !restoring ? mergeMigratedSettings(table, seen, before, local) : null;
+          const data = encodeRow(table, merged ?? local, before?.data ?? null, !this.isPersonal);
+          if (merged) adopted.push({ table, id, data, from: local });
           // Only device-local columns changed (a backup timestamp, say), with
           // at most the `updated_at` that saving them stamps: the cloud copy
           // stays as it is.
@@ -1705,7 +1857,7 @@ export class SyncEngine {
           // was queued when that row was written (and stays queued until it
           // is up), so editing the amount of a photographed expense, or any
           // setting beside the profile photo, uploads nothing again.
-          collectAssetRefs(table, local, assets, storedAssetRefs(table, before?.data));
+          collectAssetRefs(table, merged ?? local, assets, storedAssetRefs(table, before?.data));
         }
         // Queued before the replica commits these rows: an app killed in
         // between must not leave a stored row naming an image that no queue
@@ -1731,19 +1883,47 @@ export class SyncEngine {
           restoreKey,
           Object.keys(restoreIntent).length ? JSON.stringify(restoreIntent) : null,
         );
+        if (results.some((r) => r.table === 'settings')) {
+          setState(MIGRATED_SETTINGS_KEY, null);
+          setState(MIGRATED_BASE_KEY, null);
+        }
         if (!adopted.length) return;
         setState('applying', '1');
         try {
-          for (const { table, id, data } of adopted) {
+          for (const { table, id, data, from } of adopted) {
             const row = decodeRow(table, data, localColumns(table), !this.isPersonal);
-            if (row && writeRowSafely(table, row, !this.isPersonal) === true) adoptedRows += 1;
-            // Not written: forget the revision, so the next pull applies it.
-            else recordRev(table, id, null, this.channel);
+            if (row && from) {
+              // A setting saved while this ran stays, and its own entry sends it.
+              const now = db.getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [id]);
+              for (const column of Object.keys(row))
+                if (column !== 'id' && now && now[column] !== from[column])
+                  row[column] = now[column];
+            }
+            if (!row || writeRowSafely(table, row, !this.isPersonal) !== true) {
+              // Not written: forget the revision, so the next pull applies it.
+              recordRev(table, id, null, this.channel);
+              continue;
+            }
+            adoptedRows += 1;
+            if (row.deleted_at == null) collectAssetRefs(table, row, this.adoptedImages);
+            queueMissingMedia(
+              [...this.adoptedImages].filter((path) => !assetFile(path).exists),
+              this.channel,
+            );
           }
         } finally {
           setState('applying', '0');
         }
       });
+    }
+    // Nothing was queued after all: no later edit is to be taken for the update's.
+    if (
+      this.isPersonal &&
+      getState(MIGRATED_SETTINGS_KEY) !== null &&
+      !db.getFirstSync("SELECT 1 FROM sync_outbox WHERE table_name = 'settings'")
+    ) {
+      setState(MIGRATED_SETTINGS_KEY, null);
+      setState(MIGRATED_BASE_KEY, null);
     }
     return { pushed: changedRows, adopted: adoptedRows };
   }
