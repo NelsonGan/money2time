@@ -5221,10 +5221,10 @@ const tr = {
     changes_for_everyone:
       'Bu defter paylaşılıyor, bu yüzden bu değişiklik içindeki herkesi etkiler.',
     leave_unsent:
-      'Bu defterdeki son kayıtlarınız henüz gönderilmedi. Şimdi ayrılırsanız kaybolurlar.',
+      'Bu defterdeki bazı kayıtlar veya fotoğraflar henüz gönderilmedi. Şimdi ayrılırsanız kaybolurlar.',
     leave_anyway: 'Yine de ayrıl',
     sign_out_unsent:
-      'Sizinle paylaşılan defterlerdeki bazı kayıtlar henüz gönderilmedi. Çıkış yapmak bu defterleri kayıtlarla birlikte bu telefondan kaldırır.',
+      'Sizinle paylaşılan defterlerdeki bazı kayıtlar veya fotoğraflar henüz gönderilmedi. Çıkış yapmak bu defterleri bu telefondan kaldırır ve gönderilmeyenler kaybolur.',
     sign_out_anyway: 'Yine de çıkış yap',
     sign_out_joined_note:
       'Sizinle paylaşılan defterler, yeniden giriş yapana kadar bu telefondan kaldırılır.',

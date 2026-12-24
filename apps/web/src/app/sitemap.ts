@@ -75,7 +75,7 @@ const routes: Route[] = [
   {
     path: '',
     changeFrequency: 'monthly',
-    lastModified: '2026-11-20',
+    lastModified: '2026-12-25',
     priority: 1,
   },
   {

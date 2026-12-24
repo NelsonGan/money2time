@@ -4923,9 +4923,10 @@ const zhHant = {
     no_longer_shared: '這個帳本已不再共享。',
     reset_keeps_shared: '共享帳本不會更改。如需移除，請退出或停止共享。',
     changes_for_everyone: '此帳本是共享的，因此會對其中的所有人生效。',
-    leave_unsent: '你在此帳本中的最新紀錄尚未傳送。現在退出將遺失這些紀錄。',
+    leave_unsent: '此帳本中有紀錄或照片尚未傳送。現在退出將會遺失。',
     leave_anyway: '仍然退出',
-    sign_out_unsent: '與你共享的帳本中有紀錄尚未傳送。登出會將這些帳本連同紀錄從此手機移除。',
+    sign_out_unsent:
+      '與你共享的帳本中有紀錄或照片尚未傳送。登出會將這些帳本從此手機移除，尚未傳送的內容將會遺失。',
     sign_out_anyway: '仍然登出',
     sign_out_joined_note: '與你共享的帳本會從此手機移除，直到你再次登入。',
     removed_title: '共享帳本已移除',

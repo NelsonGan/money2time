@@ -5285,10 +5285,10 @@ const de = {
       'Geteilte Bücher bleiben unverändert. Verlasse ein Buch oder beende das Teilen, um es zu entfernen.',
     changes_for_everyone: 'Dieses Buch ist geteilt, daher ändert sich das für alle darin.',
     leave_unsent:
-      'Deine neuesten Einträge in diesem Buch wurden noch nicht gesendet. Wenn du es jetzt verlässt, gehen sie verloren.',
+      'Einige Einträge oder Fotos in diesem Buch wurden noch nicht gesendet. Wenn du es jetzt verlässt, gehen sie verloren.',
     leave_anyway: 'Trotzdem verlassen',
     sign_out_unsent:
-      'Einige Einträge in Büchern, die mit dir geteilt wurden, sind noch nicht gesendet. Beim Abmelden werden diese Bücher samt den Einträgen von diesem Telefon entfernt.',
+      'Einige Einträge oder Fotos in Büchern, die mit dir geteilt wurden, sind noch nicht gesendet. Beim Abmelden werden diese Bücher von diesem Telefon entfernt, und alles noch nicht Gesendete geht verloren.',
     sign_out_anyway: 'Trotzdem abmelden',
     sign_out_joined_note:
       'Mit dir geteilte Bücher verschwinden von diesem Telefon, bis du dich wieder anmeldest.',

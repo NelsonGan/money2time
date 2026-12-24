@@ -48,7 +48,20 @@ jest.mock('~/services/resetAutomationCaptureData', () => ({
   resetAutomationCaptureData: jest.fn(),
 }));
 jest.mock('expo-document-picker', () => ({}));
-jest.mock('expo-file-system/next', () => ({ File: class {}, Paths: {} }));
+/** The images on this phone, by the end of their path. */
+const mockImagesOnDisk = new Set<string>();
+jest.mock('expo-file-system/next', () => ({
+  File: class {
+    private readonly path: string;
+    constructor(...parts: unknown[]) {
+      this.path = String(parts[parts.length - 1]);
+    }
+    get exists() {
+      return [...mockImagesOnDisk].some((image) => this.path.endsWith(image));
+    }
+  },
+  Paths: {},
+}));
 jest.mock('expo-sharing', () => ({}));
 jest.mock('~/services/userAssets', () => ({
   listUserAssetFilesForBackup: () => [
@@ -594,6 +607,64 @@ describe('ledgersRepository on SQLite', () => {
       }
     },
   );
+
+  it('keeps a member from leaving with an image the cloud refused, unless they insist', async () => {
+    saveSharedLedger({
+      ledgerId: 'work',
+      shareId: 'share-1',
+      role: 'member',
+      name: 'Work',
+      ownerName: 'Sam',
+      memberCount: 2,
+      active: true,
+    });
+    mockImagesOnDisk.add('receipts/only.jpg');
+    try {
+      // Its row went up without it, so nothing else is left to send.
+      harness.connection.exec(
+        "INSERT INTO sync_media_pending (path, channel) VALUES ('receipts/only.jpg', 'share-1')",
+      );
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(true);
+      await expect(sharedLedgerSync.leave('work')).rejects.toMatchObject({
+        code: 'unsent_changes',
+      });
+      expect(harness.all("SELECT id FROM ledgers WHERE id = 'work'")).toHaveLength(1);
+      // Another ledger's or the user's own image says nothing about this one.
+      harness.connection.exec("UPDATE sync_media_pending SET channel = 'personal'");
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(false);
+      // Nor does one the user has deleted since, which is still queued.
+      harness.connection.exec("UPDATE sync_media_pending SET channel = 'share-1'");
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(true);
+      mockImagesOnDisk.clear();
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(false);
+    } finally {
+      mockImagesOnDisk.clear();
+      removeSharedLedger('work');
+    }
+  });
+
+  it('does not count the refused cover of a shared album, which stays on the phone', () => {
+    saveSharedLedger({
+      ledgerId: 'album-1',
+      shareId: 'share-2',
+      role: 'member',
+      name: 'Trip',
+      ownerName: 'Sam',
+      memberCount: 2,
+      active: true,
+      kind: 'album',
+    });
+    mockImagesOnDisk.add('covers/trip.jpg');
+    try {
+      harness.connection.exec(
+        "INSERT INTO sync_media_pending (path, channel) VALUES ('covers/trip.jpg', 'share-2')",
+      );
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(false);
+    } finally {
+      mockImagesOnDisk.clear();
+      removeSharedLedger('album-1');
+    }
+  });
 
   // A shared album's id is whatever its owner sent. One that names a ledger
   // here would route that ledger's rows to the album's database.

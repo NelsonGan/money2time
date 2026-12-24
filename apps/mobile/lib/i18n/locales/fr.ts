@@ -5277,10 +5277,10 @@ const fr = {
       'Les carnets partagés ne changent pas. Pour en retirer un, quittez-le ou arrêtez de le partager.',
     changes_for_everyone: 'Ce carnet est partagé : cela le modifie pour tous ses membres.',
     leave_unsent:
-      "Vos dernières entrées dans ce carnet n'ont pas encore été envoyées. Si vous le quittez maintenant, elles seront perdues.",
+      "Certaines entrées ou photos de ce carnet n'ont pas encore été envoyées. Si vous le quittez maintenant, elles seront perdues.",
     leave_anyway: 'Quitter quand même',
     sign_out_unsent:
-      "Certaines entrées de carnets partagés avec vous n'ont pas encore été envoyées. La déconnexion retire ces carnets de ce téléphone, avec ces entrées.",
+      "Certaines entrées ou photos de carnets partagés avec vous n'ont pas encore été envoyées. La déconnexion retire ces carnets de ce téléphone, et ce qui n'a pas été envoyé est perdu.",
     sign_out_anyway: 'Se déconnecter quand même',
     sign_out_joined_note:
       "Les carnets partagés avec vous quittent ce téléphone jusqu'à votre prochaine connexion.",

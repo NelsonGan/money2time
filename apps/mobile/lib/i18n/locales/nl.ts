@@ -5257,10 +5257,10 @@ const nl = {
       'Gedeelde boeken veranderen niet. Verlaat een boek of stop met delen om het te verwijderen.',
     changes_for_everyone: 'Dit boek is gedeeld, dus dit verandert het voor iedereen erin.',
     leave_unsent:
-      'Je nieuwste boekingen in dit boek zijn nog niet verstuurd. Als je het nu verlaat, gaan ze verloren.',
+      "Sommige boekingen of foto's in dit boek zijn nog niet verstuurd. Als je het nu verlaat, gaan ze verloren.",
     leave_anyway: 'Toch verlaten',
     sign_out_unsent:
-      'Sommige boekingen in boeken die met je gedeeld zijn, zijn nog niet verstuurd. Uitloggen verwijdert die boeken van deze telefoon, met die boekingen.',
+      "Sommige boekingen of foto's in boeken die met je gedeeld zijn, zijn nog niet verstuurd. Uitloggen verwijdert die boeken van deze telefoon, en wat niet verstuurd is, gaat verloren.",
     sign_out_anyway: 'Toch uitloggen',
     sign_out_joined_note:
       'Boeken die met je gedeeld zijn, verdwijnen van deze telefoon tot je weer inlogt.',
