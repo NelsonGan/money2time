@@ -1959,7 +1959,6 @@ const tr = {
     hourly_period_monthly: 'Aylık',
     hourly_period_yearly: 'Yıllık',
     hourly_suffix_hourly: '/sa',
-    hourly_suffix_weekly: '/hf',
     hourly_suffix_monthly: '/ay',
     hourly_suffix_yearly: '/yıl',
     hourly_history: 'Geçmiş',

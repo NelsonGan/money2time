@@ -1970,7 +1970,6 @@ const de = {
     hourly_period_monthly: 'Monatlich',
     hourly_period_yearly: 'Jährlich',
     hourly_suffix_hourly: '/Std',
-    hourly_suffix_weekly: '/Wo',
     hourly_suffix_monthly: '/Mon',
     hourly_suffix_yearly: '/Jahr',
     hourly_history: 'Verlauf',

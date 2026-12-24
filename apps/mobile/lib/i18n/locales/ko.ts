@@ -1921,7 +1921,6 @@ const ko = {
     hourly_period_monthly: '월간',
     hourly_period_yearly: '연간',
     hourly_suffix_hourly: '/시',
-    hourly_suffix_weekly: '/주',
     hourly_suffix_monthly: '/월',
     hourly_suffix_yearly: '/년',
     hourly_history: '기록',

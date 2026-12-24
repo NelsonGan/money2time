@@ -113,7 +113,8 @@ export const RollingNumber = React.memo(function RollingNumberImpl({
       accessible
       accessibilityRole="text"
       accessibilityLabel={value}
-      style={[styles.row, { height: lineHeight }]}
+      // As wide as its room, not its text: the digits move in it, so it has to stay put.
+      style={[styles.row, { width: maxWidth, height: lineHeight }]}
     >
       {chars.map((char, index) => {
         // Counted from the end, so the cents stay the cents as the amount

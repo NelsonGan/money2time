@@ -1964,7 +1964,6 @@ const fr = {
     hourly_period_monthly: 'Mensuel',
     hourly_period_yearly: 'Annuel',
     hourly_suffix_hourly: '/h',
-    hourly_suffix_weekly: '/sem',
     hourly_suffix_monthly: '/mois',
     hourly_suffix_yearly: '/an',
     hourly_history: 'Historique',

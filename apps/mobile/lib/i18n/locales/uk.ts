@@ -1952,7 +1952,6 @@ const uk = {
     hourly_period_monthly: 'За місяць',
     hourly_period_yearly: 'За рік',
     hourly_suffix_hourly: '/год',
-    hourly_suffix_weekly: '/тиж',
     hourly_suffix_monthly: '/міс',
     hourly_suffix_yearly: '/рік',
     hourly_history: 'Історія',

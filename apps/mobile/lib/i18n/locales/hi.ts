@@ -1937,7 +1937,6 @@ const hi = {
     hourly_period_monthly: 'मासिक',
     hourly_period_yearly: 'वार्षिक',
     hourly_suffix_hourly: '/घंटा',
-    hourly_suffix_weekly: '/सप्ताह',
     hourly_suffix_monthly: '/माह',
     hourly_suffix_yearly: '/वर्ष',
     hourly_history: 'इतिहास',

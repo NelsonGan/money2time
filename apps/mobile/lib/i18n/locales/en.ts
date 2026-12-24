@@ -1922,7 +1922,6 @@ const en = {
     hourly_period_monthly: 'Monthly',
     hourly_period_yearly: 'Yearly',
     hourly_suffix_hourly: '/hr',
-    hourly_suffix_weekly: '/wk',
     hourly_suffix_monthly: '/mo',
     hourly_suffix_yearly: '/yr',
     hourly_history: 'History',

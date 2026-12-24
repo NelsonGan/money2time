@@ -1872,7 +1872,6 @@ const zhHant = {
     hourly_period_monthly: '每月',
     hourly_period_yearly: '每年',
     hourly_suffix_hourly: '/時',
-    hourly_suffix_weekly: '/週',
     hourly_suffix_monthly: '/月',
     hourly_suffix_yearly: '/年',
     hourly_history: '記錄',

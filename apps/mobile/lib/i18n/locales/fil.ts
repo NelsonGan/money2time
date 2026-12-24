@@ -1970,7 +1970,6 @@ const fil = {
     hourly_period_monthly: 'Buwanan',
     hourly_period_yearly: 'Taunan',
     hourly_suffix_hourly: '/oras',
-    hourly_suffix_weekly: '/linggo',
     hourly_suffix_monthly: '/buwan',
     hourly_suffix_yearly: '/taon',
     hourly_history: 'History',

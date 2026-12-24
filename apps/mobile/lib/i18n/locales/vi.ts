@@ -1933,7 +1933,6 @@ const vi = {
     hourly_period_monthly: 'Theo tháng',
     hourly_period_yearly: 'Theo năm',
     hourly_suffix_hourly: '/giờ',
-    hourly_suffix_weekly: '/tuần',
     hourly_suffix_monthly: '/tháng',
     hourly_suffix_yearly: '/năm',
     hourly_history: 'Lịch sử',

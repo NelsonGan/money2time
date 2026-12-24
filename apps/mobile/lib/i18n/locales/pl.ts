@@ -1957,7 +1957,6 @@ const pl = {
     hourly_period_monthly: 'Miesięcznie',
     hourly_period_yearly: 'Rocznie',
     hourly_suffix_hourly: '/godz.',
-    hourly_suffix_weekly: '/tydz.',
     hourly_suffix_monthly: '/mies.',
     hourly_suffix_yearly: '/rok',
     hourly_history: 'Historia',

@@ -1,6 +1,11 @@
 import { I18n } from '~/lib/i18n';
 import type { MonthlyWageSettings, WageConfig, WageType } from '~/types';
-import { computeHourlyRates, normalizeMoneyAmount, normalizeMonthKey } from '~/utils/formatters';
+import {
+  computeHourlyRates,
+  formatCurrency,
+  normalizeMoneyAmount,
+  normalizeMonthKey,
+} from '~/utils/formatters';
 
 /** The "/hr", "/mo" or "/yr" after a pay amount. */
 export const WAGE_SUFFIX_KEY: Record<WageType, string> = {
@@ -62,12 +67,20 @@ export function sameWageConfig(a: WageConfig, b: WageConfig): boolean {
   );
 }
 
-/** The newest month's entry, which a new month starts from. */
-export function latestWageEntry(history: MonthlyWageSettings[]): MonthlyWageSettings | undefined {
-  return history.reduce<MonthlyWageSettings | undefined>(
-    (latest, item) => (!latest || item.month > latest.month ? item : latest),
-    undefined,
-  );
+/**
+ * Whether new pay starts an entry for `currentMonth` rather than change the
+ * one in force. An earlier month keeps its pay, which its amounts are converted at.
+ */
+export function startsNewMonth(
+  inForce: Pick<MonthlyWageSettings, 'month'>,
+  currentMonth: string,
+): boolean {
+  return inForce.month < currentMonth;
+}
+
+/** "RM4,800" or "RM4,812.50": the cents only when there are any. */
+export function formatPay(amount: number, currencySymbol: string): string {
+  return formatCurrency(amount, currencySymbol).replace(/\.00$/, '');
 }
 
 /** "37.5h", to two decimals at most. */

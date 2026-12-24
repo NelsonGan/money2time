@@ -1,9 +1,10 @@
 import {
+  formatPay,
   hasHourlyRate,
   incomeByPeriod,
-  latestWageEntry,
   rateChangePercent,
   sameWageConfig,
+  startsNewMonth,
   wageConfigOf,
   wageForMonth,
 } from '~/features/settings/lib/wageMonths';
@@ -28,16 +29,6 @@ function entry(overrides: Partial<MonthlyWageSettings>): MonthlyWageSettings {
 }
 
 describe('wageMonths', () => {
-  it('starts a new month from the latest one', () => {
-    const history = [
-      entry({ id: 'march', month: '2026-03' }),
-      entry({ id: 'may', month: '2026-05' }),
-      entry({ id: 'april', month: '2026-04' }),
-    ];
-    expect(latestWageEntry(history)?.id).toBe('may');
-    expect(latestWageEntry([])).toBeUndefined();
-  });
-
   it('reads the editable config, rounding a converted amount to cents', () => {
     expect(
       wageConfigOf(
@@ -50,6 +41,21 @@ describe('wageMonths', () => {
       workdaysPerWeek: 5,
       commuteMinutesPerWorkday: 45,
     });
+  });
+
+  it('keeps the pay of an earlier month when it changes now', () => {
+    const march = entry({ month: '2026-03' });
+    expect(startsNewMonth(march, '2026-12')).toBe(true);
+    expect(startsNewMonth(march, '2026-03')).toBe(false);
+    // Pay entered ahead of time is still this entry's to change.
+    expect(startsNewMonth(march, '2026-02')).toBe(false);
+    expect(startsNewMonth(entry({ month: '2025-12' }), '2026-01')).toBe(true);
+  });
+
+  it('writes pay without empty cents', () => {
+    expect(formatPay(4800, 'RM')).toBe('RM4,800');
+    expect(formatPay(4812.5, 'RM')).toBe('RM4,812.50');
+    expect(formatPay(28500000, 'Rp')).toBe('Rp28,500,000');
   });
 
   it('needs pay and hours for an hourly value', () => {

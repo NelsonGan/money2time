@@ -1953,7 +1953,6 @@ const ru = {
     hourly_period_monthly: 'В месяц',
     hourly_period_yearly: 'В год',
     hourly_suffix_hourly: '/ч',
-    hourly_suffix_weekly: '/нед',
     hourly_suffix_monthly: '/мес',
     hourly_suffix_yearly: '/год',
     hourly_history: 'История',

@@ -1949,7 +1949,6 @@ const sv = {
     hourly_period_monthly: 'Månadsvis',
     hourly_period_yearly: 'Årsvis',
     hourly_suffix_hourly: '/tim',
-    hourly_suffix_weekly: '/v',
     hourly_suffix_monthly: '/mån',
     hourly_suffix_yearly: '/år',
     hourly_history: 'Historik',

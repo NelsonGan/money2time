@@ -1953,7 +1953,6 @@ const it = {
     hourly_period_monthly: 'Mensile',
     hourly_period_yearly: 'Annuale',
     hourly_suffix_hourly: '/h',
-    hourly_suffix_weekly: '/sett',
     hourly_suffix_monthly: '/mese',
     hourly_suffix_yearly: '/anno',
     hourly_history: 'Cronologia',

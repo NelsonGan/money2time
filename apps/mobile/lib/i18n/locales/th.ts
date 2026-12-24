@@ -1921,7 +1921,6 @@ const th = {
     hourly_period_monthly: 'รายเดือน',
     hourly_period_yearly: 'รายปี',
     hourly_suffix_hourly: '/ชม.',
-    hourly_suffix_weekly: '/สัปดาห์',
     hourly_suffix_monthly: '/เดือน',
     hourly_suffix_yearly: '/ปี',
     hourly_history: 'ประวัติ',

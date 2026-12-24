@@ -7,7 +7,16 @@ import type { PlaceId } from '~/components/postcard/scenes.generated';
 import { Text } from '~/components/ui/text';
 import { useResolvedTheme } from '~/context/ThemeContext';
 
-import { ENGRAVINGS, NOTE_HEIGHT, NOTE_WIDTH, PICTURE, PLATE } from './engravings.generated';
+import {
+  ENGRAVINGS,
+  NOTE_HEIGHT,
+  NOTE_WIDTH,
+  PICTURE,
+  PLATE,
+  SMALL_ENGRAVINGS,
+  SMALL_PLATE,
+  SMALL_WIDTH,
+} from './engravings.generated';
 import { type NoteStock, noteStock } from './noteStock';
 
 /** A note `width` wide is this tall. */
@@ -20,28 +29,33 @@ export const Banknote = memo(function BanknoteImpl({
   stock,
   place,
   width,
+  corner = 9,
+  shadow = '0 -2px 12px rgba(58, 44, 24, 0.16)',
 }: {
   stock: NoteStock;
   place: PlaceId;
   width: number;
+  corner?: number;
+  shadow?: string;
 }) {
   const scale = width / NOTE_WIDTH;
+  const isSmall = width <= SMALL_WIDTH;
   return (
-    <View style={[styles.note, { width, height: noteHeight(width) }]}>
+    <View style={{ width, height: noteHeight(width), borderRadius: corner, boxShadow: shadow }}>
       <LinearGradient
         colors={stock.paper}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0.4 }}
-        style={[StyleSheet.absoluteFill, styles.paper]}
+        style={[StyleSheet.absoluteFill, { borderRadius: corner }]}
       />
       <Image
-        source={PLATE}
+        source={isSmall ? SMALL_PLATE : PLATE}
         tintColor={stock.ink}
         contentFit="fill"
         style={StyleSheet.absoluteFill}
       />
       <Image
-        source={ENGRAVINGS[place]}
+        source={(isSmall ? SMALL_ENGRAVINGS : ENGRAVINGS)[place]}
         tintColor={stock.ink}
         contentFit="fill"
         style={{
@@ -105,11 +119,6 @@ export const renderCurrencyNote = (currency: { code: string; symbol: string }) =
 );
 
 const styles = StyleSheet.create({
-  note: {
-    borderRadius: 9,
-    boxShadow: '0 -2px 12px rgba(58, 44, 24, 0.16)',
-  },
-  paper: { borderRadius: 9 },
   small: {
     borderRadius: 4,
     alignItems: 'center',

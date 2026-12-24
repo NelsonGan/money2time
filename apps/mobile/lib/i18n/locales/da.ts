@@ -1951,7 +1951,6 @@ const da = {
     hourly_period_monthly: 'Månedlig',
     hourly_period_yearly: 'Årlig',
     hourly_suffix_hourly: '/t',
-    hourly_suffix_weekly: '/uge',
     hourly_suffix_monthly: '/md',
     hourly_suffix_yearly: '/år',
     hourly_history: 'Historik',

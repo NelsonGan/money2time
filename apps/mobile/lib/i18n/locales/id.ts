@@ -1955,7 +1955,6 @@ const id = {
     hourly_period_monthly: 'Bulanan',
     hourly_period_yearly: 'Tahunan',
     hourly_suffix_hourly: '/jam',
-    hourly_suffix_weekly: '/mgg',
     hourly_suffix_monthly: '/bln',
     hourly_suffix_yearly: '/thn',
     hourly_history: 'Riwayat',

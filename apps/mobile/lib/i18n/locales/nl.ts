@@ -1965,7 +1965,6 @@ const nl = {
     hourly_period_monthly: 'Maandelijks',
     hourly_period_yearly: 'Jaarlijks',
     hourly_suffix_hourly: '/u',
-    hourly_suffix_weekly: '/wk',
     hourly_suffix_monthly: '/mnd',
     hourly_suffix_yearly: '/jr',
     hourly_history: 'Geschiedenis',

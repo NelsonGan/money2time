@@ -1,7 +1,8 @@
+import { Trash2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 
-import { SelectField, SettingsHeader, SettingsPageLayout } from '~/components/ui';
+import { HeaderIconButton, SelectField, SettingsHeader, SettingsPageLayout } from '~/components/ui';
 import { DEFAULT_WAGE_CONFIG } from '~/constants/appDefaults';
 import { useApp } from '~/context/AppContext';
 import { OnboardingStepLayout } from '~/features/onboarding/components/OnboardingStepLayout';
@@ -10,10 +11,11 @@ import {
   buildMonthOptions,
   formatMonthLabel,
   hasHourlyRate,
-  latestWageEntry,
   sameWageConfig,
   wageConfigOf,
+  wageForMonth,
 } from '~/features/settings/lib/wageMonths';
+import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { WageConfig } from '~/types';
@@ -31,7 +33,8 @@ interface WageEditorScreenProps {
  * same form as onboarding, with commute and other extra time opening in place.
  */
 export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
-  const { settings, monthlyWages, updateWageConfigForMonth } = useApp();
+  const { settings, monthlyWages, updateWageConfigForMonth, deleteWageConfigForMonth } = useApp();
+  const { coral } = useThemeColors();
   const activeLocale = settings.locale ?? I18n.locale ?? 'en';
   const isAdding = !monthKey;
 
@@ -45,11 +48,11 @@ export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
       : financialMonthKeyForDate(new Date(), monthCycleOf(settings)),
   );
   const [initialConfig] = useState<WageConfig>(() => {
-    // Editing starts from that month; a new month from the latest one, since
-    // a raise or a new job usually changes only the pay.
+    // Editing starts from that month; a new month from the pay it has so far,
+    // since a raise or a new job usually changes only the pay.
     const entry = monthKey
       ? history.find((item) => item.month === initialMonth)
-      : latestWageEntry(history);
+      : wageForMonth(history, initialMonth);
     return entry ? wageConfigOf(entry) : { ...DEFAULT_WAGE_CONFIG };
   });
   const [config, setConfig] = useState<WageConfig>(initialConfig);
@@ -102,6 +105,27 @@ export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
     save();
   };
 
+  const handleDelete = () => {
+    Alert.alert(
+      I18n.t('settings.hourly_delete_title'),
+      I18n.t('settings.hourly_delete_message', {
+        month: formatMonthLabel(initialMonth, activeLocale),
+      }),
+      [
+        { text: I18n.t('common.cancel'), style: 'cancel' },
+        {
+          text: I18n.t('common.delete'),
+          style: 'destructive',
+          onPress: () => {
+            void triggerHaptic('warning');
+            deleteWageConfigForMonth(initialMonth);
+            onClose();
+          },
+        },
+      ],
+    );
+  };
+
   return (
     <SettingsPageLayout>
       <SettingsHeader
@@ -112,6 +136,15 @@ export function WageEditorScreen({ monthKey, onClose }: WageEditorScreenProps) {
             : formatMonthLabel(initialMonth, activeLocale)
         }
         onBack={onClose}
+        rightAccessory={
+          isAdding ? undefined : (
+            <HeaderIconButton
+              onPress={handleDelete}
+              icon={<Trash2 size={18} color={coral} />}
+              label={I18n.t('common.delete')}
+            />
+          )
+        }
       />
       <OnboardingStepLayout
         revealBelowOnKeyboard

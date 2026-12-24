@@ -1957,7 +1957,6 @@ const pt = {
     hourly_period_monthly: 'Mensal',
     hourly_period_yearly: 'Anual',
     hourly_suffix_hourly: '/h',
-    hourly_suffix_weekly: '/sem',
     hourly_suffix_monthly: '/mês',
     hourly_suffix_yearly: '/ano',
     hourly_history: 'Histórico',

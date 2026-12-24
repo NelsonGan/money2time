@@ -1948,7 +1948,6 @@ const nb = {
     hourly_period_monthly: 'Månedlig',
     hourly_period_yearly: 'Årlig',
     hourly_suffix_hourly: '/t',
-    hourly_suffix_weekly: '/uke',
     hourly_suffix_monthly: '/mnd',
     hourly_suffix_yearly: '/år',
     hourly_history: 'Historikk',
