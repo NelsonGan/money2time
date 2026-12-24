@@ -3100,6 +3100,7 @@ const zhHant = {
     search_currency: '搜尋貨幣',
     no_currency_match: '沒有相符的貨幣',
     edit_rate_title: '編輯匯率',
+    convert_from: '從 {{code}} 換算',
     remove_currency: '移除',
     change_title: '更改主貨幣？',
     change_warning: '即使切換回來，歷史總額也可能改變。',

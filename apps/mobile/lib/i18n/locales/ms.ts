@@ -178,6 +178,7 @@ const ms = {
     search_currency: 'Cari mata wang',
     no_currency_match: 'Tiada mata wang sepadan',
     edit_rate_title: 'Edit kadar',
+    convert_from: 'Tukar daripada {{code}}',
     remove_currency: 'Buang',
     change_title: 'Tukar mata wang utama?',
     change_warning: 'Jumlah terdahulu mungkin berubah walaupun anda bertukar semula.',

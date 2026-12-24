@@ -3206,6 +3206,7 @@ const en = {
     search_currency: 'Search currency',
     no_currency_match: 'No matching currency',
     edit_rate_title: 'Edit rate',
+    convert_from: 'Convert from {{code}}',
     remove_currency: 'Remove',
     change_title: 'Change main currency?',
     change_warning: 'Past totals may change, even if you switch back.',

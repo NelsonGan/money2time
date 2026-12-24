@@ -1,4 +1,4 @@
-import { RefreshCw, Trash2, X } from 'lucide-react-native';
+import { ArrowUpDown, RefreshCw, Trash2, X } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
@@ -31,6 +31,8 @@ interface RateSheetProps {
   isManual: boolean;
   canUseAutomatic: boolean;
   canRemove: boolean;
+  /** Puts its note on the counter; null while it is there. */
+  onConvert: ((code: string) => void) | null;
   onClose: () => void;
   onSave: (code: string, rate: number) => void;
   /** False when the rate could not be fetched. */
@@ -69,6 +71,7 @@ function RateForm({
   isManual,
   canUseAutomatic,
   canRemove,
+  onConvert,
   onClose,
   onSave,
   onUseAutomatic,
@@ -189,6 +192,18 @@ function RateForm({
 
       <View className="mt-3">
         <SettingsRowGroup>
+          {onConvert ? (
+            <SettingsRow
+              icon={ArrowUpDown}
+              label={I18n.t('exchange_rates.convert_from', { code })}
+              disabled={!canSave}
+              onPress={() => {
+                // With the rate that was just typed, which is what it is for.
+                onConvert(code);
+                save();
+              }}
+            />
+          ) : null}
           {canUseAutomatic ? (
             <SettingsSwitchRow
               icon={RefreshCw}

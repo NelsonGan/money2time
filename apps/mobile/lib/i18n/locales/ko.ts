@@ -177,6 +177,7 @@ const ko = {
     search_currency: '통화 검색',
     no_currency_match: '일치하는 통화 없음',
     edit_rate_title: '환율 편집',
+    convert_from: '{{code}}에서 환산',
     remove_currency: '삭제',
     change_title: '주 통화를 변경할까요?',
     change_warning: '원래 통화로 돌아가도 과거 합계가 달라질 수 있습니다.',

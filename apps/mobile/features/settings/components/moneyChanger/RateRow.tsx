@@ -1,4 +1,4 @@
-import { GripVertical } from 'lucide-react-native';
+import { ChevronRight, GripVertical } from 'lucide-react-native';
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -45,7 +45,10 @@ interface RateRowProps {
   startAfter: number;
   canReorder: boolean;
   machine: Machine;
-  onPress: (code: string) => void;
+  /** Opens the currency; null for the main one, which has no rate to open. */
+  onOpen: ((code: string) => void) | null;
+  /** Puts its note on the counter. */
+  onConvert: (code: string) => void;
 }
 
 /** Tints a row while it is being moved, so that it stands out in the dark theme too. */
@@ -60,7 +63,10 @@ function Lifted({ color }: { color: string }) {
   );
 }
 
-/** A line of the board: a currency, and what the note on the counter is worth in it. */
+/**
+ * A line of the board: a currency, and what the note on the counter is worth in it.
+ * Its small note goes up to the counter; the rest of the line opens the currency.
+ */
 export const RateRow = memo(function RateRowImpl({
   code,
   name,
@@ -75,10 +81,19 @@ export const RateRow = memo(function RateRowImpl({
   startAfter,
   canReorder,
   machine,
-  onPress,
+  onOpen,
+  onConvert,
 }: RateRowProps) {
   const start = startOf(canReorder);
   const spoken = /\d/.test(figure) ? figure : null;
+  const convert = () => {
+    void triggerHaptic('medium');
+    onConvert(code);
+  };
+  const open = () => {
+    void triggerHaptic('selection');
+    onOpen?.(code);
+  };
   return (
     <View style={[styles.row, { width, backgroundColor: machine.board }]}>
       {canReorder ? <Lifted color={machine.lifted} /> : null}
@@ -97,14 +112,11 @@ export const RateRow = memo(function RateRowImpl({
         <View style={{ width: start }} />
       )}
       <Pressable
-        onPress={() => {
-          void triggerHaptic('medium');
-          onPress(code);
-        }}
+        onPress={convert}
         accessibilityRole="button"
-        accessibilityLabel={[code, name, spoken, detail, tag].filter(Boolean).join(', ')}
+        accessibilityLabel={I18n.t('exchange_rates.convert_from', { code })}
         className="active:opacity-60"
-        style={styles.press}
+        style={styles.notePress}
       >
         {/* A tapped row's note goes up to the counter, and the main one's comes down for it. */}
         <LayoutAnimationConfig skipEntering>
@@ -119,6 +131,14 @@ export const RateRow = memo(function RateRowImpl({
             </Animated.View>
           </View>
         </LayoutAnimationConfig>
+      </Pressable>
+      <Pressable
+        onPress={onOpen ? open : convert}
+        accessibilityRole="button"
+        accessibilityLabel={[code, name, spoken, detail, tag].filter(Boolean).join(', ')}
+        className="active:opacity-60"
+        style={styles.press}
+      >
         <View style={styles.words}>
           <View style={styles.codeLine}>
             <Text variant="bodyStrong" style={[styles.code, { color: machine.digit }]}>
@@ -132,6 +152,14 @@ export const RateRow = memo(function RateRowImpl({
               >
                 {tag}
               </Text>
+            ) : null}
+            {onOpen ? (
+              <ChevronRight
+                size={13}
+                color={machine.soft}
+                strokeWidth={2.4}
+                style={styles.chevron}
+              />
             ) : null}
           </View>
           <Text numberOfLines={1} style={[styles.detail, { color: machine.soft }]}>
@@ -160,6 +188,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  notePress: { height: ROW_HEIGHT, justifyContent: 'center', paddingRight: GAP },
   press: {
     flex: 1,
     height: ROW_HEIGHT,
@@ -173,6 +202,7 @@ const styles = StyleSheet.create({
   codeLine: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   code: { fontSize: 15, lineHeight: 19 },
   tag: { flexShrink: 1, fontSize: 11, lineHeight: 15 },
+  chevron: { alignSelf: 'center', marginLeft: -4 },
   detail: { fontSize: 11, lineHeight: 15 },
   rule: { position: 'absolute', left: SIDE, right: SIDE, bottom: 0, height: 1 },
 });

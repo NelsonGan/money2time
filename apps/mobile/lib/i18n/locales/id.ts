@@ -177,6 +177,7 @@ const id = {
     search_currency: 'Cari mata uang',
     no_currency_match: 'Tidak ada mata uang yang cocok',
     edit_rate_title: 'Edit kurs',
+    convert_from: 'Konversi dari {{code}}',
     remove_currency: 'Hapus',
     change_title: 'Ubah mata uang utama?',
     change_warning: 'Total sebelumnya bisa berubah meski Anda beralih kembali.',

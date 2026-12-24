@@ -179,6 +179,7 @@ const da = {
     search_currency: 'Søg valuta',
     no_currency_match: 'Ingen matchende valuta',
     edit_rate_title: 'Rediger kurs',
+    convert_from: 'Omregn fra {{code}}',
     remove_currency: 'Fjern',
     change_title: 'Skift hovedvaluta?',
     change_warning: 'Tidligere totaler kan ændre sig, selv hvis du skifter tilbage.',

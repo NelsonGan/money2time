@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check, Pencil, Plus, RefreshCw } from 'lucide-react-native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -72,7 +72,11 @@ function MachineKey({
   const machine = machineOf(useResolvedTheme() === 'dark');
   const accent = useAccent();
   const down = useSharedValue(isOn ? 1 : 0);
+  // A quick tap is let go of only after `onPress`, by the handler from before it, so the
+  // handler has to look up whether the key is on now.
+  const isOnNow = useRef(isOn);
   useEffect(() => {
+    isOnNow.current = isOn;
     down.set(withSpring(isOn ? 1 : 0, springPresets.snappy));
   }, [down, isOn]);
   const faceStyle = useAnimatedStyle(() => ({
@@ -82,7 +86,7 @@ function MachineKey({
     <Pressable
       onPress={onPress}
       onPressIn={() => down.set(withSpring(1, springPresets.pressIn))}
-      onPressOut={() => down.set(withSpring(isOn ? 1 : 0, springPresets.pressOut))}
+      onPressOut={() => down.set(withSpring(isOnNow.current ? 1 : 0, springPresets.pressOut))}
       disabled={isBusy}
       hitSlop={round ? 8 : { top: 6, bottom: 6, left: 3, right: 3 }}
       accessibilityRole={isRadio ? 'radio' : 'button'}

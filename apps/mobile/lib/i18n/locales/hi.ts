@@ -178,6 +178,7 @@ const hi = {
     search_currency: 'मुद्रा खोजें',
     no_currency_match: 'कोई मेल खाती मुद्रा नहीं',
     edit_rate_title: 'दर संपादित करें',
+    convert_from: '{{code}} से बदलें',
     remove_currency: 'हटाएँ',
     change_title: 'मुख्य मुद्रा बदलें?',
     change_warning: 'वापस बदलने पर भी पुराने कुल अलग हो सकते हैं।',

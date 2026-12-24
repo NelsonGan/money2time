@@ -178,6 +178,7 @@ const vi = {
     search_currency: 'Tìm tiền tệ',
     no_currency_match: 'Không có tiền tệ phù hợp',
     edit_rate_title: 'Sửa tỷ giá',
+    convert_from: 'Quy đổi từ {{code}}',
     remove_currency: 'Xóa',
     change_title: 'Đổi tiền tệ chính?',
     change_warning: 'Tổng trước đây có thể thay đổi ngay cả khi bạn chuyển lại.',

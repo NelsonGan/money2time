@@ -179,6 +179,7 @@ const tr = {
     search_currency: 'Para birimi ara',
     no_currency_match: 'Eşleşen para birimi yok',
     edit_rate_title: 'Kuru düzenle',
+    convert_from: '{{code}} biriminden çevir',
     remove_currency: 'Kaldır',
     change_title: 'Ana para birimi değiştirilsin mi?',
     change_warning: 'Eski para birimine dönseniz bile geçmiş toplamlar değişebilir.',

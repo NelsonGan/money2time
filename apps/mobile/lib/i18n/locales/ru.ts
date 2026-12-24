@@ -179,6 +179,7 @@ const ru = {
     search_currency: 'Поиск валюты',
     no_currency_match: 'Нет подходящей валюты',
     edit_rate_title: 'Изменить курс',
+    convert_from: 'Пересчитать из {{code}}',
     remove_currency: 'Удалить',
     change_title: 'Сменить основную валюту?',
     change_warning: 'Прежние итоги могут измениться, даже если вернуть валюту обратно.',

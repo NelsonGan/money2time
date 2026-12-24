@@ -180,6 +180,7 @@ const sv = {
     search_currency: 'Sök valuta',
     no_currency_match: 'Ingen matchande valuta',
     edit_rate_title: 'Redigera kurs',
+    convert_from: 'Räkna om från {{code}}',
     remove_currency: 'Ta bort',
     change_title: 'Byta huvudvaluta?',
     change_warning: 'Tidigare summor kan ändras även om du byter tillbaka.',

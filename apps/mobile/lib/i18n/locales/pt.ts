@@ -179,6 +179,7 @@ const pt = {
     search_currency: 'Buscar moeda',
     no_currency_match: 'Nenhuma moeda correspondente',
     edit_rate_title: 'Editar taxa',
+    convert_from: 'Converter de {{code}}',
     remove_currency: 'Remover',
     change_title: 'Alterar a moeda principal?',
     change_warning: 'Os totais anteriores podem mudar mesmo se voltar à moeda anterior.',

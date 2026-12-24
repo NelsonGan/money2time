@@ -1605,10 +1605,10 @@ export const topics: Topic[] = [
     facts: [
       `Free plan: ${limits.FREE_MAX_SUBCURRENCIES} extra currency (sub-currency). Pro: unlimited. Currencies your accounts or groups use do not count toward the limit.`,
       'The page is also a converter. The banknote at the top is the money you have, and the board under it shows what that is worth in each of your other currencies. Tap one of the round amounts, or the pencil to type any other.',
-      'Tap a currency on the board to put its banknote at the top and convert from it instead. Tap the main currency on the board to go back.',
+      'Tap the small banknote beside a currency on the board to put it at the top and convert from it instead, or tap the currency and then Convert from. Tap the main currency on the board to go back.',
       'Add a currency with + at the top right. Drag the dots at the left of a row to reorder.',
       'Rates update automatically about once a day from public reference rates when the app opens, and work offline with the last rates. The round button under the board (Update rates) fetches the latest now.',
-      'To type your own rate, tap the currency on the board, then the rate on its banknote. It is marked Manual, and automatic updates never overwrite it. Use automatic rate, in the same place, goes back to the daily rate, and Remove takes the currency off the board.',
+      'To type your own rate, tap the currency on the board, or the rate on its banknote when it is at the top, and change it in the sheet that opens. It is marked Manual, and automatic updates never overwrite it. Use automatic rate, in the same place, goes back to the daily rate, and Remove takes the currency off the board.',
       'To use a different rate for just one entry, tap the converted amount on the entry screen and type the exact rate. Your saved rates stay unchanged.',
       'Each entry saves the rate it was logged at, so old totals do not change when rates move.',
       'Tap Main currency on the banknote to change it. The app shows the rate and warns that past totals may change, even if you switch back. Accounts, entries and budgets keep their original amounts and currencies. Each ledger has its own main currency.',

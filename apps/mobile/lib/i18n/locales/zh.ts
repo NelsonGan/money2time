@@ -3099,6 +3099,7 @@ const zh = {
     search_currency: '搜索货币',
     no_currency_match: '没有匹配的货币',
     edit_rate_title: '编辑汇率',
+    convert_from: '从 {{code}} 换算',
     remove_currency: '移除',
     change_title: '更改主货币？',
     change_warning: '即使切换回来，历史总额也可能发生变化。',
