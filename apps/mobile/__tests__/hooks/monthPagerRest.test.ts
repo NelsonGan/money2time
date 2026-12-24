@@ -126,6 +126,24 @@ describe('month pager follows the page the list rests on', () => {
     expect(pager.activeIndexRef.current).toBe(CENTER - 1);
   });
 
+  it('keeps the page picked right after a scroll, before the new scroll starts', () => {
+    // The old offset is still waiting to be checked when the user taps.
+    const actions = [
+      (pager: ReturnType<typeof render>) => pager.scrollToRelative(1),
+      (pager: ReturnType<typeof render>) => pager.jumpToIndex(CENTER + 1),
+      (pager: ReturnType<typeof render>) => pager.setActiveIndex(CENTER + 1),
+    ];
+    for (const pick of actions) {
+      pagerTest.reset();
+      const pager = render();
+      pager.handleScroll(scrollTo(CENTER * PAGE));
+      jest.advanceTimersByTime(100);
+      pick(pager);
+      jest.advanceTimersByTime(200);
+      expect(pager.activeIndexRef.current).toBe(CENTER + 1);
+    }
+  });
+
   it('leaves the page alone while the list rests between pages', () => {
     const pager = render();
     pager.handleScroll(scrollTo(CENTER * PAGE + PAGE / 3));

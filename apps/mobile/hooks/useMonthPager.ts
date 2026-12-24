@@ -75,14 +75,25 @@ export function useMonthPager({
     [totalSlots],
   );
 
+  // The pending check of which page the list rests on (`handleScroll`). Every
+  // way of choosing a page cancels it: it holds the offset from before, and
+  // would put the old page back if the new scroll's first event came late.
+  const restTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelRestCheck = useCallback(() => {
+    if (restTimerRef.current) clearTimeout(restTimerRef.current);
+    restTimerRef.current = null;
+  }, []);
+  useEffect(() => cancelRestCheck, [cancelRestCheck]);
+
   const setActiveIndex = useCallback(
     (nextIndex: number) => {
+      cancelRestCheck();
       const clampedIndex = clampIndex(nextIndex);
       if (clampedIndex === activeIndexRef.current) return;
       activeIndexRef.current = clampedIndex;
       setActiveIndexState(clampedIndex);
     },
-    [clampIndex],
+    [cancelRestCheck, clampIndex],
   );
 
   useEffect(() => {
@@ -132,19 +143,12 @@ export function useMonthPager({
   // the page it rests on is the active one. Waiting for it to stop keeps an
   // arrow tap's animation, which starts from the old page, from briefly
   // committing that page.
-  const restTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (restTimerRef.current) clearTimeout(restTimerRef.current);
-    },
-    [],
-  );
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { contentOffset, layoutMeasurement } = event.nativeEvent;
       const offsetX = contentOffset.x;
       const measuredWidth = layoutMeasurement?.width;
-      if (restTimerRef.current) clearTimeout(restTimerRef.current);
+      cancelRestCheck();
       restTimerRef.current = setTimeout(() => {
         restTimerRef.current = null;
         // A list that has not made its first jump yet reports the start of
@@ -154,20 +158,19 @@ export function useMonthPager({
         if (index !== null) setActiveIndex(index);
       }, PAGER_REST_MS);
     },
-    [initialIndex, pageWidth, setActiveIndex],
+    [cancelRestCheck, initialIndex, pageWidth, setActiveIndex],
   );
 
   const handleScrollToIndexFailed = useCallback(
     (info: { index: number }) => {
       const clampedIndex = clampIndex(info.index);
-      activeIndexRef.current = clampedIndex;
-      setActiveIndexState(clampedIndex);
+      setActiveIndex(clampedIndex);
       listRef.current?.scrollToOffset({
         offset: clampedIndex * pageWidth,
         animated: false,
       });
     },
-    [clampIndex, listRef, pageWidth],
+    [clampIndex, listRef, pageWidth, setActiveIndex],
   );
 
   const getItemLayout = useCallback(
@@ -185,21 +188,19 @@ export function useMonthPager({
     (direction: 1 | -1) => {
       const nextIndex = clampIndex(activeIndexRef.current + direction);
       if (nextIndex === activeIndexRef.current) return;
-      activeIndexRef.current = nextIndex;
-      setActiveIndexState(nextIndex);
+      setActiveIndex(nextIndex);
       listRef.current?.scrollToIndex({ index: nextIndex, animated: true });
     },
-    [clampIndex, listRef],
+    [clampIndex, listRef, setActiveIndex],
   );
 
   const jumpToIndex = useCallback(
     (index: number) => {
       const nextIndex = clampIndex(index);
-      activeIndexRef.current = nextIndex;
-      setActiveIndexState(nextIndex);
+      setActiveIndex(nextIndex);
       listRef.current?.scrollToIndex({ index: nextIndex, animated: false });
     },
-    [clampIndex, listRef],
+    [clampIndex, listRef, setActiveIndex],
   );
 
   return {
