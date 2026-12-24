@@ -11,25 +11,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useResolvedTheme } from '~/context/ThemeContext';
-import { NOTE_HEIGHT, THREAD, tiltOf } from '~/features/settings/lib/hourNote';
+import { FRAME, NOTE_HEIGHT, THREAD, tiltOf } from '~/features/settings/lib/hourNote';
 
+const VIOLET = '#B49CEB';
+const BLUE = '#8DBFEF';
+const MINT = '#93D9C0';
 /** Once down the thread and once more, so it can slide without running out. */
-const COLORS = [
-  '#F3B3CF',
-  '#C6B4F2',
-  '#A6D3F2',
-  '#B2E6C8',
-  '#F6DFA0',
-  '#F3B3CF',
-  '#C6B4F2',
-  '#A6D3F2',
-  '#B2E6C8',
-  '#F6DFA0',
-  '#F3B3CF',
-] as const;
+const COLORS = [VIOLET, BLUE, MINT, BLUE, VIOLET, BLUE, MINT, BLUE, VIOLET] as const;
 
-/** Inside the note's inner frame. */
-const INSET = 14.4;
 const FOLLOW = { mass: 1, stiffness: 120, damping: 22 };
 
 /**
@@ -50,7 +39,7 @@ export function TiltSensor({ tilt }: { tilt: SharedValue<number> }) {
 /** The security thread: a strip of foil whose colours slide as the phone is tilted. */
 export function NoteFoil({ scale, tilt }: { scale: number; tilt?: SharedValue<number> }) {
   const isDark = useResolvedTheme() === 'dark';
-  const height = (NOTE_HEIGHT - INSET * 2) * scale;
+  const height = (NOTE_HEIGHT - FRAME * 2) * scale;
   const style = useAnimatedStyle(() => ({
     transform: [{ translateY: -height * (0.5 + (tilt?.value ?? 0) * 0.5) }],
   }));
@@ -60,10 +49,10 @@ export function NoteFoil({ scale, tilt }: { scale: number; tilt?: SharedValue<nu
         styles.thread,
         {
           left: THREAD.x * scale,
-          top: INSET * scale,
+          top: FRAME * scale,
           width: THREAD.width * scale,
           height,
-          opacity: isDark ? 0.6 : 0.85,
+          opacity: isDark ? 0.8 : 1,
         },
       ]}
     >

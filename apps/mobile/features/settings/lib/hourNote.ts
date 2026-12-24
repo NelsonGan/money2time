@@ -10,11 +10,13 @@ import { incomeByPeriod } from './wageMonths';
 /** A note is drawn in these units, then scaled to its place. */
 export const NOTE_WIDTH = 362;
 export const NOTE_HEIGHT = 172;
+/** The printed frame, this far in from the edge. Nothing inside it is drawn across it. */
+export const FRAME = 14;
 
 /** The round portrait at the right, which is a clock too: a mark for every minute. */
 export const PORTRAIT = { x: NOTE_WIDTH - 84, y: NOTE_HEIGHT / 2, radius: 46 } as const;
 /** Down the middle: the security thread of a single note, the strap of a bundle. */
-export const THREAD = { x: 172, width: 11 } as const;
+export const THREAD = { x: 175.25, width: 4.5 } as const;
 export const STRAP = { x: 147, width: 61 } as const;
 /** What is printed at the left stays clear of the strap. */
 export const PRINT = { x: 26, width: STRAP.x - 26 - 6 } as const;
@@ -209,13 +211,16 @@ function lineThrough(points: readonly Point[], isClosed: boolean): string {
 
 /** Lines that part and cross again on their way over the paper. */
 export function wavesPath({
+  left = 0,
   width,
   top,
   height,
   lines,
   swells,
   lean = 0,
+  shown = 1,
 }: {
+  left?: number;
   width: number;
   top: number;
   height: number;
@@ -223,16 +228,18 @@ export function wavesPath({
   swells: number;
   /** Moves where the band is at its widest. */
   lean?: number;
+  /** How much of its way it goes, from the left. */
+  shown?: number;
 }): string {
   const steps = Math.round(swells * 7);
   let path = '';
   for (let line = 0; line < lines; line += 1) {
     const phase = (line / lines) * Math.PI;
-    const points = Array.from({ length: steps + 1 }, (_, step): Point => {
+    const points = Array.from({ length: Math.round(steps * shown) + 1 }, (_, step): Point => {
       const t = step / steps;
       const reach = 0.675 + 0.325 * Math.cos(t * Math.PI + lean);
       const y = Math.sin(t * swells * TURN + phase) * reach + Math.sin(t * TURN + phase * 2) * 0.25;
-      return [t * width, top + height / 2 + (y / 1.25) * (height / 2)];
+      return [left + t * width, top + height / 2 + (y / 1.25) * (height / 2)];
     });
     path += lineThrough(points, false);
   }
@@ -279,6 +286,35 @@ function lacePath(): string {
   return path;
 }
 
+/** Where the strands meet, a small seal over each corner: dots for a round-capped stroke. */
+function cornersPath(): string {
+  const { inset } = LACE;
+  return [inset, NOTE_WIDTH - inset]
+    .flatMap((x) => [inset, NOTE_HEIGHT - inset].map((y) => `M${x} ${y}h0`))
+    .join('');
+}
+
+const WINDOW = { length: 9, gap: 7, corner: 1.2 };
+
+/** The thread is woven into the paper, and shows in these windows down its length. */
+function windowsPath(): string {
+  const { length, gap, corner } = WINDOW;
+  const { x, width } = THREAD;
+  const count = Math.round((NOTE_HEIGHT - FRAME * 2) / (length + gap));
+  const step = (NOTE_HEIGHT - FRAME * 2) / count;
+  const [right, turn] = [x + width, corner];
+  let path = '';
+  for (let i = 0; i < count; i += 1) {
+    const top = FRAME + i * step + gap / 2;
+    const bottom = top + step - gap;
+    path +=
+      `M${x + turn} ${top}H${right - turn}Q${right} ${top} ${right} ${top + turn}` +
+      `V${bottom - turn}Q${right} ${bottom} ${right - turn} ${bottom}` +
+      `H${x + turn}Q${x} ${bottom} ${x} ${bottom - turn}V${top + turn}Q${x} ${top} ${x + turn} ${top}Z`;
+  }
+  return path;
+}
+
 /** The marks of the minutes from `from` up to `to`, clockwise from twelve. */
 export function minutesPath(
   { x, y }: { x: number; y: number },
@@ -297,9 +333,13 @@ export function minutesPath(
 
 /** The engraving every note shares. */
 export interface NoteEngraving {
+  /** The sheet, with the windows cut out of it under the even-odd rule. */
+  paper: string;
+  windows: string;
   waves: string;
   ripples: string;
   lace: string;
+  corners: string;
   rosette: string;
 }
 
@@ -307,16 +347,16 @@ let engraving: NoteEngraving | null = null;
 
 /** Worked out by the first note shown, not at app start, where this file is loaded. */
 export function noteEngraving(): NoteEngraving {
-  engraving ??= {
-    waves: wavesPath({
-      width: NOTE_WIDTH,
-      top: 16,
-      height: NOTE_HEIGHT - 32,
-      lines: 16,
-      swells: 2.5,
-    }),
+  if (engraving) return engraving;
+  // The waves end under the portrait, with no scraps of them beyond it.
+  const inFrame = { left: FRAME, width: NOTE_WIDTH - FRAME * 2, shown: 0.78 };
+  const windows = windowsPath();
+  engraving = {
+    paper: `M0 0H${NOTE_WIDTH}V${NOTE_HEIGHT}H0Z${windows}`,
+    windows,
+    waves: wavesPath({ ...inFrame, top: 16, height: NOTE_HEIGHT - 32, lines: 16, swells: 2.5 }),
     ripples: wavesPath({
-      width: NOTE_WIDTH,
+      ...inFrame,
       top: 38,
       height: NOTE_HEIGHT - 76,
       lines: 10,
@@ -324,6 +364,7 @@ export function noteEngraving(): NoteEngraving {
       lean: 2,
     }),
     lace: lacePath(),
+    corners: cornersPath(),
     rosette: rosettePath(47, 58, 18, 6),
   };
   return engraving;

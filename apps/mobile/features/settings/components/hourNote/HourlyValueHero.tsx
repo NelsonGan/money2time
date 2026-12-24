@@ -66,7 +66,6 @@ export function HourlyValueHero({
   locale,
   width,
   isShown,
-  onOpenNote,
   onChangePay,
 }: {
   /** The wage the app converts today's amounts with. */
@@ -76,9 +75,7 @@ export function HourlyValueHero({
   locale: string;
   width: number;
   isShown: boolean;
-  /** Opens the month the note is from. */
-  onOpenNote: () => void;
-  /** Opens the pay for the current month. */
+  /** Opens the pay for the current month, from the pills and from the note. */
   onChangePay: () => void;
 }) {
   const [period, setPeriod] = useState<NotePeriod>('hour');
@@ -103,6 +100,8 @@ export function HourlyValueHero({
   const hours = formatHours(wage.hoursWorkedPerWeek);
   const hoursLabel = I18n.t('wage.hours_label');
   const extra = commuteHoursPerWeek > 0 ? formatHours(commuteHoursPerWeek) : null;
+  const strap =
+    period === 'hour' ? '' : formatStrapHours(hoursFor(worth[period], wage.trueHourlyRate));
 
   return (
     <View className="pt-1">
@@ -132,15 +131,20 @@ export function HourlyValueHero({
       <View className="pb-3 pt-6">
         <NotePile
           print={print}
-          noteKey={`${wage.month} ${wage.trueHourlyRate} ${paid}`}
+          // The entry as it was saved: its worth also moves with exchange rates.
+          noteKey={`${wage.id} ${wage.updatedAt}`}
           period={period}
-          hoursLabel={
-            period === 'hour' ? '' : formatStrapHours(hoursFor(worth[period], wage.trueHourlyRate))
-          }
+          hoursLabel={strap}
           width={width}
           isShown={isShown}
-          accessibilityLabel={`${month}, ${money(worth.hour)}${I18n.t('settings.hourly_suffix_hourly')}`}
-          onPress={onOpenNote}
+          accessibilityLabel={[
+            month,
+            `${money(worth.hour)}${I18n.t('settings.hourly_suffix_hourly')}`,
+            strap,
+          ]
+            .filter(Boolean)
+            .join(', ')}
+          onPress={onChangePay}
         />
       </View>
       <PeriodSwitch

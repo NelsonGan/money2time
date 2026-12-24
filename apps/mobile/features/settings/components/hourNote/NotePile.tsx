@@ -37,7 +37,7 @@ import { NoteStrap } from './NoteStrap';
 
 const DEEPEST = pileOf('year').depth;
 /** How far apart the notes of a pile show at its edge. */
-const EDGE_STEP = 1.5;
+const EDGE_STEP = 1.75;
 /** The page has slid in by then, so mounting the notes that fly does not slow it. */
 const FLYERS_READY_MS = 700;
 /** The strap goes on as the last note lands. */
@@ -80,9 +80,15 @@ function PileEdges({
           height={(NOTE_HEIGHT + DEEPEST) * scale}
           viewBox={`0 0 ${NOTE_WIDTH} ${NOTE_HEIGHT + DEEPEST}`}
         >
-          <Path d={NOTE_EDGES} stroke={stock.ink} strokeWidth={0.5} opacity={0.34} />
+          {/* Fainter in a pile of bundles, or its edge would be one dark block. */}
+          <Path
+            d={NOTE_EDGES}
+            stroke={stock.ink}
+            strokeWidth={0.5}
+            opacity={isBundled ? 0.16 : 0.32}
+          />
           {isBundled ? (
-            <Path d={BUNDLE_EDGES} stroke={stock.ink} strokeWidth={0.9} opacity={0.5} />
+            <Path d={BUNDLE_EDGES} stroke={stock.ink} strokeWidth={0.8} opacity={0.42} />
           ) : null}
         </Svg>
       </View>
@@ -183,8 +189,9 @@ export function NotePile({
   } else if (scene.print !== print) {
     setScene({ ...scene, print });
   }
-  const { count, old } = scene;
+  const { count } = scene;
   const length = countLength(count);
+  const top = scene.old ?? print;
 
   const target = pileOf(period).depth;
   const depth = useSharedValue(target);
@@ -231,13 +238,13 @@ export function NotePile({
           pointerEvents="none"
         >
           <PileEdges
-            stock={print.stock}
+            stock={top.stock}
             width={width}
             depth={depth}
             isBundled={pileOf(period).bundles > 1}
           />
           <View style={[styles.top, { borderRadius: NOTE_CORNER * scale }]}>
-            <NoteFace print={old ?? print} width={width} tilt={tilt} />
+            <NoteFace print={top} width={width} tilt={tilt} />
           </View>
           {hoursLabel ? (
             <NoteStrap

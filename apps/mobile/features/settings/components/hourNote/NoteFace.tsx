@@ -4,7 +4,9 @@ import { Platform, StyleSheet, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import Svg, {
   Circle,
+  ClipPath,
   Defs,
+  G,
   LinearGradient,
   Path,
   Rect,
@@ -15,12 +17,14 @@ import Svg, {
 import { useResolvedTheme } from '~/context/ThemeContext';
 import type { CardStock } from '~/features/instalments/lib/paymentCard';
 import {
+  FRAME,
   minutesPath,
   NOTE_HEIGHT,
   NOTE_WIDTH,
   noteEngraving,
   PORTRAIT,
   PRINT,
+  THREAD,
 } from '~/features/settings/lib/hourNote';
 import { fitFontSize } from '~/utils/fitFontSize';
 
@@ -55,13 +59,20 @@ export interface NotePrint {
   paidMinutes: number;
 }
 
-/** The face `words` are printed in, and the size that keeps them clear of the strap. */
-function setWords(words: string): { fontFamily: string | undefined; fontSize: number } {
+/** Capitals are set apart, as on real money. Scripts without them join up or stand alone. */
+const IS_CAPITALS = /^[\p{Lu}'’ ]+$/u;
+/** The money face's capitals are narrower on an iPhone than those a size is worked out for. */
+const MONEY_FACE_ROOM = Platform.select({ ios: 1.12, default: 1 });
+
+/** How `words` are printed, at the size that keeps them clear of the strap. */
+function setWords(words: string) {
   const isMoneyFace = Platform.OS !== 'ios' || IN_MONEY_FACE.test(words);
+  const isCapitals = IS_CAPITALS.test(words);
   return {
     fontFamily: isMoneyFace ? MONEY_FACE : undefined,
-    // Its capitals are narrower than the heavy ones the size is worked out for.
-    fontSize: fitFontSize(words, PRINT.width * (isMoneyFace ? 1.2 : 1), 19),
+    fontSize: fitFontSize(words, PRINT.width * (isMoneyFace ? MONEY_FACE_ROOM : 1), 19),
+    letterSpacing: isCapitals ? 0.7 : 0,
+    wordSpacing: isCapitals ? 2 : 0,
   };
 }
 
@@ -82,7 +93,7 @@ export const NoteFace = React.memo(function NoteFaceImpl({
   const { stock, words, serial, paidMinutes } = print;
   const theme = useResolvedTheme();
   const isDark = theme === 'dark';
-  const { waves, ripples, lace, rosette } = noteEngraving();
+  const { paper, windows, waves, ripples, lace, corners, rosette } = noteEngraving();
   const scale = width / NOTE_WIDTH;
   const portrait = PORTRAIT.radius * 2 * scale;
 
@@ -98,6 +109,8 @@ export const NoteFace = React.memo(function NoteFaceImpl({
         },
       ]}
     >
+      {/* Under the paper, seen through its windows. */}
+      <NoteFoil scale={scale} tilt={tilt} />
       <Svg
         width={width}
         height={NOTE_HEIGHT * scale}
@@ -110,10 +123,24 @@ export const NoteFace = React.memo(function NoteFaceImpl({
             <Stop offset="0.48" stopColor={stock.blank} />
             <Stop offset="1" stopColor={stock.paper} />
           </LinearGradient>
+          <ClipPath id="sheet">
+            <Path d={paper} />
+          </ClipPath>
         </Defs>
-        <Rect width={NOTE_WIDTH} height={NOTE_HEIGHT} fill="url(#paper)" />
-        <Path d={waves} fill="none" stroke={stock.edge} strokeWidth={0.7} />
-        <Path d={ripples} fill="none" stroke={stock.ink} strokeWidth={0.45} opacity={0.2} />
+        <Path d={paper} fill="url(#paper)" fillRule="evenodd" />
+        <Rect
+          x={THREAD.x}
+          y={FRAME}
+          width={THREAD.width}
+          height={NOTE_HEIGHT - FRAME * 2}
+          fill={stock.ink}
+          opacity={0.08}
+        />
+        <Path d={windows} fill="none" stroke={stock.ink} strokeWidth={0.5} opacity={0.3} />
+        <G clipPath="url(#sheet)" clipRule="evenodd">
+          <Path d={waves} fill="none" stroke={stock.edge} strokeWidth={0.7} />
+          <Path d={ripples} fill="none" stroke={stock.ink} strokeWidth={0.45} opacity={0.2} />
+        </G>
         <Path d={lace} fill="none" stroke={stock.ink} strokeWidth={0.7} opacity={0.5} />
         <Rect
           x={5}
@@ -126,16 +153,22 @@ export const NoteFace = React.memo(function NoteFaceImpl({
           opacity={0.45}
         />
         <Rect
-          x={14}
-          y={14}
-          width={NOTE_WIDTH - 28}
-          height={NOTE_HEIGHT - 28}
+          x={FRAME}
+          y={FRAME}
+          width={NOTE_WIDTH - FRAME * 2}
+          height={NOTE_HEIGHT - FRAME * 2}
           rx={4}
           fill="none"
           stroke={stock.ink}
           strokeWidth={0.8}
           opacity={0.45}
         />
+        <G strokeLinecap="round">
+          <Path d={corners} stroke={stock.paper} strokeWidth={9.6} />
+          <Path d={corners} stroke={stock.ink} strokeWidth={9.6} opacity={0.5} />
+          <Path d={corners} stroke={stock.paper} strokeWidth={8} />
+          <Path d={corners} stroke={stock.ink} strokeWidth={3} opacity={0.6} />
+        </G>
         <Circle cx={PORTRAIT.x} cy={PORTRAIT.y} r={69} fill={stock.paper} />
         <Path d={rosette} fill="none" stroke={stock.ink} strokeWidth={0.55} opacity={0.75} />
         <Path
@@ -198,7 +231,6 @@ export const NoteFace = React.memo(function NoteFaceImpl({
           },
         ]}
       />
-      <NoteFoil scale={scale} tilt={tilt} />
     </View>
   );
 });

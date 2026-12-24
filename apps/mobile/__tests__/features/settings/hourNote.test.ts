@@ -2,6 +2,7 @@ import {
   countBetween,
   countLength,
   flyerPose,
+  FRAME,
   FLYERS,
   hoursFor,
   minutesPath,
@@ -189,18 +190,37 @@ describe('older notes', () => {
 });
 
 describe('the engraving', () => {
-  const { waves, ripples, lace, rosette } = noteEngraving();
+  const { paper, windows, waves, ripples, lace, corners, rosette } = noteEngraving();
 
-  it('stays on the paper', () => {
+  it('stays inside the printed frame', () => {
     for (const path of [waves, ripples, rosette]) {
       expect(path).not.toMatch(/NaN|undefined|Infinity/);
       for (const [x, y] of pointsOf(path)) {
-        expect(x).toBeGreaterThanOrEqual(-1);
-        expect(x).toBeLessThanOrEqual(NOTE_WIDTH + 1);
-        expect(y).toBeGreaterThanOrEqual(0);
-        expect(y).toBeLessThanOrEqual(NOTE_HEIGHT);
+        expect(x).toBeGreaterThanOrEqual(FRAME);
+        expect(x).toBeLessThanOrEqual(NOTE_WIDTH - FRAME);
+        expect(y).toBeGreaterThanOrEqual(FRAME);
+        expect(y).toBeLessThanOrEqual(NOTE_HEIGHT - FRAME);
       }
     }
+  });
+
+  it('cuts windows for the thread out of the paper, clear of the frame', () => {
+    expect(paper.endsWith(windows)).toBe(true);
+    const cut = windows.split('Z').filter(Boolean);
+    expect(cut).toHaveLength(9);
+    for (const window of cut) {
+      const [, top] = window.slice(1).split('H')[0]!.split(' ').map(Number);
+      const heights = [...window.matchAll(/V([\d.]+)/g)].map(([, y]) => Number(y));
+      expect(top).toBeGreaterThan(FRAME);
+      expect(Math.max(...heights)).toBeLessThan(NOTE_HEIGHT - FRAME);
+      const sides = [...window.matchAll(/H([\d.]+)/g)].map(([, x]) => Number(x));
+      expect(Math.min(...sides)).toBeGreaterThanOrEqual(THREAD.x);
+      expect(Math.max(...sides)).toBeLessThanOrEqual(THREAD.x + THREAD.width);
+    }
+  });
+
+  it('has a seal on each corner of the lace', () => {
+    expect(corners.match(/M/g)).toHaveLength(4);
   });
 
   it('closes the lace at the corners', () => {

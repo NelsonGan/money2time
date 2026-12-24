@@ -5,6 +5,7 @@ import {
   latestWageEntry,
   rateChangePercent,
   sameWageConfig,
+  startsNewMonth,
   wageConfigOf,
   wageForMonth,
 } from '~/features/settings/lib/wageMonths';
@@ -51,6 +52,15 @@ describe('wageMonths', () => {
       workdaysPerWeek: 5,
       commuteMinutesPerWorkday: 45,
     });
+  });
+
+  it('keeps the pay of an earlier month when it changes now', () => {
+    const march = entry({ month: '2026-03' });
+    expect(startsNewMonth(march, '2026-12')).toBe(true);
+    expect(startsNewMonth(march, '2026-03')).toBe(false);
+    // Pay entered ahead of time is still this entry's to change.
+    expect(startsNewMonth(march, '2026-02')).toBe(false);
+    expect(startsNewMonth(entry({ month: '2025-12' }), '2026-01')).toBe(true);
   });
 
   it('writes pay without empty cents', () => {

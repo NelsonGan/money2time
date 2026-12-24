@@ -29,6 +29,7 @@ import {
   formatMonthLabel,
   formatPay,
   rateChangePercent,
+  startsNewMonth,
   WAGE_SUFFIX_KEY,
 } from '~/features/settings/lib/wageMonths';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
@@ -118,15 +119,16 @@ export function HourlyValueScreen({
     onOpenWageEditor();
   }, [checkLimit, monthlyWages.length, onOpenWageEditor]);
 
-  // An earlier month's pay still applying now is not edited in place: that
-  // would convert that month's amounts at the new pay. It starts this month's
-  // entry from it instead.
+  const isFromEarlier =
+    currentMonthWage !== null &&
+    startsNewMonth(currentMonthWage, financialMonthKeyForDate(new Date(), monthCycleOf(settings)));
   const changePay = () => {
     if (!currentMonthWage) return;
-    const currentMonth = financialMonthKeyForDate(new Date(), monthCycleOf(settings));
-    if (currentMonthWage.month < currentMonth) addMonth();
+    if (isFromEarlier) addMonth();
     else onOpenWageEditor(currentMonthWage.month);
   };
+  /** Left out when the only month is the note above, which opens it. */
+  const hasHistory = monthlyWages.length > 1 || isFromEarlier;
 
   const highest = useMemo(
     () => Math.max(0, ...monthlyWages.map((wage) => wage.trueHourlyRate)),
@@ -191,8 +193,7 @@ export function HourlyValueScreen({
       </View>
 
       <FlatList
-        // A single month is the note above, so there is no pile to show.
-        data={current && monthlyWages.length > 1 ? monthlyWages : []}
+        data={hasHistory ? monthlyWages : []}
         keyExtractor={(wage) => wage.id}
         renderItem={renderNote}
         initialNumToRender={FIRST_NOTES}
@@ -216,11 +217,9 @@ export function HourlyValueScreen({
                 locale={locale}
                 width={width}
                 isShown={isShown}
-                // Not the month drawn: just after it is deleted, that one is still there.
-                onOpenNote={() => currentMonthWage && openMonth(currentMonthWage.month)}
                 onChangePay={changePay}
               />
-              {monthlyWages.length > 1 ? (
+              {hasHistory ? (
                 <Text variant="subheading" className="pb-3 pt-6">
                   {I18n.t('settings.hourly_history')}
                 </Text>

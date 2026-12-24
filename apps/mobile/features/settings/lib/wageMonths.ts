@@ -75,6 +75,17 @@ export function latestWageEntry(history: MonthlyWageSettings[]): MonthlyWageSett
   );
 }
 
+/**
+ * Whether new pay starts an entry for `currentMonth` rather than change the
+ * one in force. An earlier month keeps its pay, which its amounts are converted at.
+ */
+export function startsNewMonth(
+  inForce: Pick<MonthlyWageSettings, 'month'>,
+  currentMonth: string,
+): boolean {
+  return inForce.month < currentMonth;
+}
+
 /** "RM4,800" or "RM4,812.50": the cents only when there are any. */
 export function formatPay(amount: number, currencySymbol: string): string {
   return formatCurrency(amount, currencySymbol).replace(/\.00$/, '');

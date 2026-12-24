@@ -1,20 +1,24 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 
 import { Text } from '~/components/ui/text';
 import type { CardStock } from '~/features/instalments/lib/paymentCard';
 import { minutesPath, NOTE_WIDTH, noteLength, wavesPath } from '~/features/settings/lib/hourNote';
 import { usePressScale } from '~/hooks/usePressScale';
+import { withColorAlpha } from '~/utils/color';
 import { fitFontSize } from '~/utils/fitFontSize';
+
+import { NOTE_CORNER } from './NoteFace';
 
 /** A tucked note's whole height, and how much of it the next one leaves showing. */
 const STRIP_HEIGHT = 74;
 const STRIP_SHOWN = 60;
 /** The last one, which nothing covers. */
 const LAST_HEIGHT = 66;
-const CORNER = 12;
+/** The printed frame, this far in from the edge. */
+const FRAME = 4.5;
 const SIDE = 13;
 const GAP = 11;
 const DIAL = 42;
@@ -31,7 +35,7 @@ function stripWaves(): string {
     width: NOTE_WIDTH,
     top: -10,
     height: STRIP_HEIGHT + 20,
-    lines: 14,
+    lines: 9,
     swells: 2.5,
   });
   return waves;
@@ -102,15 +106,30 @@ export function NoteStrip({
         ]}
       >
         <View style={styles.paper}>
-          <Svg
-            width={width}
-            height={STRIP_HEIGHT}
-            viewBox={`0 0 ${NOTE_WIDTH} ${STRIP_HEIGHT}`}
-            preserveAspectRatio="none"
-          >
-            <Path d={stripWaves()} fill="none" stroke={stock.edge} strokeWidth={0.7} />
-          </Svg>
-          <View style={[styles.frame, { borderColor: stock.ink }]} />
+          <View style={[styles.frame, { borderColor: withColorAlpha(stock.ink, 0.3) }]}>
+            <Svg
+              width={width}
+              height={STRIP_HEIGHT}
+              viewBox={`0 0 ${NOTE_WIDTH} ${STRIP_HEIGHT}`}
+              preserveAspectRatio="none"
+            >
+              {/* Clear paper behind the month and its pay. */}
+              <Defs>
+                <LinearGradient
+                  id="fade"
+                  x1={0}
+                  y1={0}
+                  x2={NOTE_WIDTH}
+                  y2={0}
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <Stop offset="0.3" stopColor={stock.edge} stopOpacity={0} />
+                  <Stop offset="0.62" stopColor={stock.edge} stopOpacity={0.8} />
+                </LinearGradient>
+              </Defs>
+              <Path d={stripWaves()} fill="none" stroke="url(#fade)" strokeWidth={0.7} />
+            </Svg>
+          </View>
         </View>
         <View style={styles.row}>
           <Svg width={DIAL} height={DIAL} viewBox={`0 0 ${DIAL} ${DIAL}`}>
@@ -185,23 +204,23 @@ export function NoteStrip({
 
 const styles = StyleSheet.create({
   note: {
-    borderRadius: CORNER,
+    borderRadius: NOTE_CORNER,
     boxShadow: '0 -2px 9px rgba(58, 44, 24, 0.12)',
   },
   paper: {
     ...StyleSheet.absoluteFill,
-    borderRadius: CORNER,
+    borderRadius: NOTE_CORNER,
     overflow: 'hidden',
   },
   frame: {
     position: 'absolute',
-    top: 4.5,
-    left: 4.5,
-    right: 4.5,
+    top: FRAME,
+    left: FRAME,
+    right: FRAME,
     height: STRIP_HEIGHT,
     borderWidth: 1,
     borderRadius: 8,
-    opacity: 0.3,
+    overflow: 'hidden',
   },
   row: {
     height: STRIP_SHOWN,
