@@ -30,7 +30,7 @@ export function Letter() {
           <figcaption className="mt-3 text-foreground-soft">{t("quoteAuthor")}</figcaption>
         </figure>
 
-        <div className="mt-10 max-w-[38em] space-y-5 text-[clamp(17px,1.35vw,20px)] leading-[1.6] text-pretty lg:mt-14">
+        <div className="letter-text mt-10 max-w-[38em] space-y-5 text-[clamp(17px,1.35vw,20px)] leading-[1.6] text-pretty lg:mt-14">
           <p>{t.rich("paragraph1", { book: (chunks) => <cite>{chunks}</cite> })}</p>
           <p>
             {t.rich("paragraph2", {

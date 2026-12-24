@@ -120,7 +120,7 @@ export function Shelf({
         )}
       </div>
       {/* In the tab order, so it can be scrolled by key. */}
-      <ul ref={row} tabIndex={0} aria-label={label} className={`shelf mt-14 lg:mt-20 ${className}`}>
+      <ul ref={row} tabIndex={0} aria-label={label} className={`shelf mt-9 lg:mt-20 ${className}`}>
         {children}
       </ul>
     </>

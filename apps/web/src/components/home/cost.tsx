@@ -9,6 +9,9 @@ import { LINE_HOURS, marketFor, useMoney, type PriceKey } from "@/lib/money";
 /** From here up the label sits on the bar instead of after it. */
 const ROOMY_HOURS = 4;
 
+/** What a phone leaves out: the rest already say it, from the cheapest to the dearest. */
+const EXTRA: readonly PriceKey[] = ["iceCream", "cinema", "pizza", "beers", "dogFood", "gym"];
+
 /** The hours marked along the top. */
 const MARKS = [4, 8, 12] as const;
 
@@ -62,14 +65,14 @@ export function Cost() {
         </div>
       </div>
 
-      <dl className="cost-list mt-20 pl-(--gutter) lg:mt-28">
+      <dl className="cost-list mt-12 pl-(--gutter) sm:mt-20 lg:mt-28">
         {things.map((key, index) => {
           const hours = money.hoursFor(prices[key]);
           const label = money.priceDuration(key);
           const lines = Math.floor(hours / LINE_HOURS);
 
           return (
-            <div key={key} className="cost-row">
+            <div key={key} className="cost-row" data-extra={EXTRA.includes(key) || undefined}>
               <dt>{names(key)}</dt>
               <dd className="tabular text-foreground-soft">{money.price(key)}</dd>
               <dd

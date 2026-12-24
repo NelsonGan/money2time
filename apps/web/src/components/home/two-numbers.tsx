@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { Roll } from "@/components/home/roll";
@@ -32,6 +32,7 @@ export function TwoNumbers({
   const money = useMoney();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (picked || index === THINGS.length - 1) return;
@@ -42,6 +43,18 @@ export function TwoNumbers({
       : window.setTimeout(() => setIndex(index + 1), index === 0 ? 1500 : 850);
     return () => window.clearTimeout(timer);
   }, [index, picked]);
+
+  // On a phone the list is one line that scrolls, so it follows what is shown.
+  useEffect(() => {
+    const row = list.current;
+    const shown = row?.children[index] as HTMLElement | undefined;
+    if (!row || !shown) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({
+      behavior: still ? "instant" : "smooth",
+      left: shown.offsetLeft - (row.clientWidth - shown.offsetWidth) / 2,
+    });
+  }, [index]);
 
   const pick = (thing: number) => {
     setPicked(true);
@@ -85,7 +98,7 @@ export function TwoNumbers({
           <Roll text={price} />
         </p>
 
-        <ul className="opening-things">
+        <ul ref={list} className="opening-things">
           {figures.map(({ hours, key, price }, thing) => (
             <li key={key}>
               <button

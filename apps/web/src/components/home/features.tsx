@@ -31,7 +31,7 @@ export function Features() {
   const tg = useTranslations("screenshotGallery");
 
   return (
-    <section id="features" className="features py-24 lg:py-36">
+    <section id="features" className="features py-18 lg:py-36">
       <Shelf
         title={<h2 className="heading max-w-[11em]">{t("title")}</h2>}
         label={tg("ariaLabel")}
@@ -57,13 +57,11 @@ export function Features() {
         ))}
       </Shelf>
 
-      <dl className="mt-20 grid gap-x-12 gap-y-10 px-(--gutter) sm:grid-cols-2 lg:mt-28 lg:grid-cols-3">
+      <dl className="also">
         {LISTED.map((feature) => (
-          <div key={feature} className="border-t border-foreground/15 pt-5">
+          <div key={feature}>
             <dt className="item-title">{t(`${feature}.title`)}</dt>
-            <dd className="mt-2 max-w-[27em] text-foreground-soft text-pretty">
-              {t(`${feature}.body`)}
-            </dd>
+            <dd>{t(`${feature}.body`)}</dd>
           </div>
         ))}
       </dl>

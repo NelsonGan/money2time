@@ -294,14 +294,21 @@ body:has(> .site) {
     container-type: inline-size;
   }
 
+  /*
+   * Up to a small tablet: the headline, then the two halves with the app across
+   * them, so a phone's first screen holds the whole idea. The rest follows.
+   */
   .opening {
-    --phone: min(76cqi, 330px);
-    --column: calc(100cqi - var(--gutter) * 2);
+    --phone: min(62cqi, 300px);
+    --column: calc(50cqi - var(--gutter) - 8px);
 
     position: relative;
     display: grid;
-    grid-template: "price" "hours" "things" "title" "get" "phone" / minmax(0, 1fr);
-    padding: 12px var(--gutter) 0;
+    grid-template: "title title" "price hours" "phone phone" "things things" "get get" / minmax(
+        0,
+        1fr
+      ) minmax(0, 1fr);
+    padding: 8px var(--gutter) 0;
     overflow: clip;
 
     .heading {
@@ -311,10 +318,12 @@ body:has(> .site) {
 
   .opening-title {
     grid-area: title;
+    padding-bottom: 22px;
   }
 
   .opening-price {
     grid-area: price;
+    padding-top: 16px;
   }
 
   .opening-time {
@@ -323,29 +332,38 @@ body:has(> .site) {
 
   .opening-hours {
     grid-area: hours;
+    padding-top: 16px;
     color: var(--primary);
+    text-align: right;
   }
 
   .opening-get {
     grid-area: get;
   }
 
+  /* One line that scrolls, straight under what it changes. */
   .opening-things {
     display: flex;
     grid-area: things;
-    flex-wrap: wrap;
-    gap: 2px 18px;
-    margin: 14px 0 34px;
-    color: var(--foreground-muted);
+    gap: 4px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 14px calc(var(--gutter) - 14px);
+    overflow-x: auto;
+    border-top: 1px solid var(--foreground);
+    color: var(--foreground-soft);
     font-weight: 500;
+    white-space: nowrap;
+    scrollbar-width: none;
 
     button {
-      padding: 4px 0;
+      padding: 9px 14px;
+      border-radius: 999px;
       transition: color 0.2s;
     }
 
-    button:is(:hover, [aria-pressed="true"]) {
-      color: var(--foreground);
+    button[aria-pressed="true"] {
+      background: var(--foreground);
+      color: #fff;
     }
   }
 
@@ -356,19 +374,27 @@ body:has(> .site) {
   }
 
   .opening .lead {
-    margin-top: 18px;
+    margin-top: 14px;
   }
 
-  /* On a phone it rises behind the app only, where there are no words to cross. */
   .opening-field {
-    grid-area: phone;
-    margin: 40px calc(var(--gutter) * -1) 0;
+    grid-area: hours / hours / phone / hours;
+    margin-right: calc(var(--gutter) * -1);
+    padding-right: var(--gutter);
     background: var(--primary);
     clip-path: inset(calc(100% - var(--level) * 100%) 0 0);
     transition: clip-path 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
 
-    .opening-time {
+    .opening-hours {
+      color: #fff;
+    }
+
+    .opening-get {
       display: none;
+    }
+
+    .opening-time {
+      display: block;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -379,8 +405,10 @@ body:has(> .site) {
   .opening-phone {
     position: relative;
     grid-area: phone;
-    height: 440px;
-    margin: 88px auto 0;
+    height: min(calc(var(--phone) * 1.52), 52svh);
+    margin: 22px auto 0;
+    /* Cut at its foot only, so the shadow still falls to either side. */
+    clip-path: inset(-120px -120px 0);
   }
 
   @media (min-width: 1024px) {
@@ -403,14 +431,33 @@ body:has(> .site) {
       padding-bottom: 44px;
     }
 
+    .opening-price,
+    .opening-hours {
+      padding-top: 0;
+    }
+
     .opening-title {
       align-self: end;
     }
 
     .opening-things {
       flex-direction: column;
+      gap: 2px;
       margin: 18px 0 0;
+      padding: 0;
+      overflow: visible;
+      border: 0;
+      color: var(--foreground-muted);
       font-size: 17px;
+
+      button {
+        padding: 4px 0;
+      }
+
+      button:is(:hover, [aria-pressed="true"]) {
+        background: none;
+        color: var(--foreground);
+      }
     }
 
     /* Placed from the page's edge, so the copy inside the field lands on it exactly. */
@@ -424,11 +471,6 @@ body:has(> .site) {
       flex-direction: column;
       align-items: flex-end;
       width: var(--column);
-    }
-
-    /* The figure leaving may be wider, and the next still ends at the edge. */
-    .opening-hours {
-      text-align: right;
     }
 
     .opening-rate {
@@ -460,9 +502,14 @@ body:has(> .site) {
       grid-area: auto;
       inset: 0 0 0 50%;
       margin: 0;
+      padding: 0;
 
-      :is(.opening-hours, .opening-rate, .lead) {
+      :is(.opening-rate, .lead) {
         color: #fff;
+      }
+
+      .opening-get {
+        display: block;
       }
 
       a {
@@ -474,13 +521,14 @@ body:has(> .site) {
       align-self: end;
       height: auto;
       margin: 0 0 calc(var(--phone) * -0.1);
+      clip-path: none;
     }
   }
 
   /* ------------------------------------------------------------- cost ---- */
 
   .cost {
-    padding-top: clamp(96px, 10vw, 144px);
+    padding-top: clamp(72px, 10vw, 144px);
     /* Not hidden: that would make it the scroller the bars below watch. */
     overflow: clip;
   }
@@ -532,19 +580,7 @@ body:has(> .site) {
     color: var(--foreground-muted);
     font-size: 14px;
     white-space: nowrap;
-    /* Before its line on a phone, where the last one stands close to the edge. */
-    transform: translateX(calc(-100% + 2px));
-
-    @media (min-width: 1024px) {
-      transform: translateX(-50%);
-    }
-
-    /* No room between the others in languages with a long word for it. */
-    @media (max-width: 639px) {
-      &:nth-of-type(2) {
-        display: none;
-      }
-    }
+    transform: translateX(-50%);
   }
 
   .cost-bar {
@@ -643,12 +679,69 @@ body:has(> .site) {
     }
   }
 
+  /* On a phone a name and its time share a line, and the bar has the next to itself. */
+  @media (max-width: 639px) {
+    .cost-list {
+      --row: 40px;
+
+      display: block;
+    }
+
+    .cost-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: 0 10px;
+      margin-bottom: 16px;
+
+      &[data-extra] {
+        display: none;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      dt {
+        padding: 0;
+      }
+
+      /* Room for the time, which is set at the line's far end. */
+      &:not(:has([data-size="folded"])) > .tabular {
+        padding-right: 6em;
+      }
+    }
+
+    .cost-mark {
+      display: none;
+    }
+
+    .cost-bar {
+      grid-column: 1 / -1;
+      height: 18px;
+      margin-top: 5px;
+      background: none;
+
+      &:not([data-size="folded"]) b {
+        position: absolute;
+        right: var(--gutter);
+        bottom: calc(100% + 5px);
+        margin: 0;
+        padding: 0;
+        background: none;
+        -webkit-text-fill-color: currentColor;
+      }
+    }
+  }
+
   /* A name and its price stay level with the first line of a folded bar. */
-  .cost-row:has([data-size="folded"]) > :is(dt, .tabular) {
-    display: flex;
-    align-items: center;
-    align-self: start;
-    min-height: var(--row);
+  @media (min-width: 640px) {
+    .cost-row:has([data-size="folded"]) > :is(dt, .tabular) {
+      display: flex;
+      align-items: center;
+      align-self: start;
+      min-height: var(--row);
+    }
   }
 
   /* The bars run out from the left as they come into view, where the browser can. */
@@ -660,9 +753,9 @@ body:has(> .site) {
         animation-range: entry 0% entry 220%;
       }
 
+      /* A block is there from the start: half of one would cut its figure up. */
       .cost-bar[data-size="folded"] i {
-        animation-name: block-out;
-        animation-range: entry 0% entry 60%;
+        animation: none;
       }
     }
   }
@@ -783,7 +876,7 @@ body:has(> .site) {
 
   /* The rating holds one side, and the row runs off the other. */
   .testimonials {
-    padding-block: clamp(96px, 10vw, 144px);
+    padding-block: clamp(72px, 10vw, 144px);
 
     @media (min-width: 1024px) {
       display: grid;
@@ -803,6 +896,47 @@ body:has(> .site) {
     }
   }
 
+  /* On a phone the rating shares the heading's line, and each review has a panel as tall as the rest. */
+  @media (max-width: 1023px) {
+    .testimonials > :first-child > :first-child {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-end;
+      justify-content: space-between;
+
+      .rating {
+        margin: 0;
+        font-size: clamp(76px, 20vw, 132px);
+        line-height: 0.8;
+      }
+    }
+
+    .reviews > li {
+      padding: 24px;
+      border: 0;
+      border-radius: 20px;
+      background: var(--background-subtle);
+
+      figure {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      blockquote {
+        font-size: 16px;
+        line-height: 1.45;
+      }
+
+      figcaption {
+        margin-top: auto;
+        padding-top: 24px;
+      }
+    }
+  }
+
   .rating {
     display: flex;
     gap: 0.06em;
@@ -818,8 +952,8 @@ body:has(> .site) {
   }
 
   .reviews {
-    grid-auto-columns: min(80vw, 380px);
-    gap: 40px;
+    grid-auto-columns: min(82vw, 380px);
+    gap: 12px;
 
     @media (min-width: 1024px) {
       grid-auto-columns: 420px;
@@ -842,6 +976,52 @@ body:has(> .site) {
 
   .features {
     background: var(--background-subtle);
+  }
+
+  /* What there is no picture for: two short columns on a phone. */
+  .also {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 18px;
+    margin-top: 56px;
+    padding-inline: var(--gutter);
+
+    > div {
+      padding-top: 14px;
+      border-top: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+    }
+
+    dt {
+      hyphens: auto;
+      font-size: 17px;
+    }
+
+    dd {
+      margin-top: 6px;
+      color: var(--foreground-soft);
+      font-size: 15px;
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    @media (min-width: 640px) {
+      gap: 40px 48px;
+
+      dt {
+        font-size: 21px;
+      }
+
+      dd {
+        max-width: 27em;
+        font-size: inherit;
+        line-height: inherit;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 112px;
+    }
   }
 
   /* The phones stand behind one line that runs under all of them, and step up when pointed at. */
@@ -872,7 +1052,7 @@ body:has(> .site) {
   /* ------------------------------------------------------------ films ---- */
 
   .logging {
-    padding-block: clamp(96px, 10vw, 144px);
+    padding-block: clamp(72px, 10vw, 144px);
     overflow: clip;
 
     > .heading {
@@ -882,7 +1062,7 @@ body:has(> .site) {
   }
 
   .films {
-    margin-top: 56px;
+    margin-top: 36px;
   }
 
   .film {
@@ -1014,19 +1194,51 @@ body:has(> .site) {
 
   .letter {
     display: grid;
-    gap: 64px;
-    padding: clamp(96px, 10vw, 144px) var(--gutter);
+    /* The heading, the book with its line beside it, then the letter. */
+    grid-template: "title title" "book quote" "text text" / auto minmax(0, 1fr);
+    gap: 32px 34px;
+    padding: clamp(72px, 10vw, 144px) var(--gutter);
     background: var(--background-subtle);
 
+    > .book {
+      grid-area: book;
+    }
+
+    @media (max-width: 1023px) {
+      > :not(.book) {
+        display: contents;
+      }
+
+      .heading {
+        grid-area: title;
+      }
+
+      .letter-quote {
+        hyphens: auto;
+        font-size: clamp(18px, 5.9vw, 34px);
+      }
+
+      figure {
+        grid-area: quote;
+        align-self: center;
+        margin: 0;
+      }
+
+      .letter-text {
+        grid-area: text;
+        margin: 0;
+      }
+    }
+
     @media (min-width: 1024px) {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template: "book text" / minmax(0, 5fr) minmax(0, 7fr);
       gap: 48px;
     }
   }
 
   .letter-quote {
     max-width: 15em;
-    font-size: clamp(28px, 3vw, 44px);
+    font-size: clamp(30px, 3vw, 44px);
     font-weight: 600;
     letter-spacing: calc(var(--tracking) * 0.8);
     line-height: calc(var(--leading) + 0.1);
@@ -1035,12 +1247,18 @@ body:has(> .site) {
 
   /* The book as it stands on a table: a cover, and the edge of its pages. */
   .book {
-    --width: clamp(170px, 21vw, 300px);
+    --width: clamp(92px, 30vw, 200px);
     --thick: calc(var(--width) * 0.15);
 
     align-self: center;
     width: var(--width);
-    margin-left: calc(var(--width) * 0.12);
+
+    @media (min-width: 1024px) {
+      --width: clamp(170px, 21vw, 300px);
+
+      margin-left: calc(var(--width) * 0.12);
+    }
+
     perspective: 1500px;
 
     > div {
@@ -1090,6 +1308,15 @@ body:has(> .site) {
 
   /* ---------------------------------------------------------- closing ---- */
 
+  /* Both store buttons across a phone's width. */
+  @media (max-width: 639px) {
+    :is(.opening-get, .closing-half) a {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding-inline: 12px;
+    }
+  }
+
   .closing {
     display: grid;
 
@@ -1106,8 +1333,8 @@ body:has(> .site) {
   .closing-half {
     display: flex;
     flex-direction: column;
-    gap: 72px;
-    padding: clamp(56px, 6vw, 96px) var(--gutter);
+    gap: clamp(40px, 6vw, 72px);
+    padding: clamp(44px, 6vw, 96px) var(--gutter);
     container-type: inline-size;
   }
 
@@ -1160,11 +1387,5 @@ body:has(> .site) {
 @keyframes bar-out {
   from {
     clip-path: inset(1px 100% 1px 0);
-  }
-}
-
-@keyframes block-out {
-  from {
-    clip-path: polygon(0 1px, 0 1px, 0 var(--full), 0 var(--full), 0 100%, 0 100%);
   }
 }
