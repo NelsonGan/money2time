@@ -953,6 +953,13 @@ export function hasUnpushedChanges(channel: string): boolean {
   return getState(unpushedKey(channel)) === '1';
 }
 
+/** Whether a channel has images the cloud does not have yet, such as ones it refused. */
+export function hasPendingImages(channel: string): boolean {
+  return !!getSQLite().getFirstSync('SELECT 1 FROM sync_media_pending WHERE channel = ? LIMIT 1', [
+    channel,
+  ]);
+}
+
 /** Forgets everything this phone knew about the cloud copy (sign-out, account switch). */
 export function resetLocalSyncState(): void {
   disableCapture();

@@ -595,6 +595,34 @@ describe('ledgersRepository on SQLite', () => {
     },
   );
 
+  it('keeps a member from leaving with an image the cloud refused, unless they insist', async () => {
+    saveSharedLedger({
+      ledgerId: 'work',
+      shareId: 'share-1',
+      role: 'member',
+      name: 'Work',
+      ownerName: 'Sam',
+      memberCount: 2,
+      active: true,
+    });
+    try {
+      // Its row went up without it, so nothing else is left to send.
+      harness.connection.exec(
+        "INSERT INTO sync_media_pending (path, channel) VALUES ('receipts/only.jpg', 'share-1')",
+      );
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(true);
+      await expect(sharedLedgerSync.leave('work')).rejects.toMatchObject({
+        code: 'unsent_changes',
+      });
+      expect(harness.all("SELECT id FROM ledgers WHERE id = 'work'")).toHaveLength(1);
+      // Another ledger's or the user's own image says nothing about this one.
+      harness.connection.exec("UPDATE sync_media_pending SET channel = 'personal'");
+      expect(sharedLedgerSync.joinedHaveUnsent()).toBe(false);
+    } finally {
+      removeSharedLedger('work');
+    }
+  });
+
   // A shared album's id is whatever its owner sent. One that names a ledger
   // here would route that ledger's rows to the album's database.
   it('refuses to join a shared album whose id is one of this phone’s ledgers', async () => {

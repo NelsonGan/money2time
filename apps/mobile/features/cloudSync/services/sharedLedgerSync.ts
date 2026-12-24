@@ -59,6 +59,7 @@ import {
 import {
   deleteReplicaFiles,
   dropPersonalOutbox,
+  hasPendingImages,
   hasUnpushedChanges,
   pendingSharedChangeCount,
   type RestoreSnapshot,
@@ -949,10 +950,16 @@ class SharedLedgerSync {
   /**
    * Whether entries made on this phone have not all reached a ledger's
    * database, paused or not: still queued, or flushed into its replica by a
-   * sync whose push failed (recorded, so it holds across a restart).
+   * sync whose push failed (recorded, so it holds across a restart). So is an
+   * image the cloud refused, whose row went up without it: the only copy may
+   * be here.
    */
   private hasUnsent(ledger: SharedLedger): boolean {
-    return pendingSharedChangeCount([ledger.ledgerId]) > 0 || hasUnpushedChanges(ledger.shareId);
+    return (
+      pendingSharedChangeCount([ledger.ledgerId]) > 0 ||
+      hasUnpushedChanges(ledger.shareId) ||
+      hasPendingImages(ledger.shareId)
+    );
   }
 
   /** Sign-out: whether a joined ledger, which leaves the phone with it, has unsent entries. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Ticks } from "@/components/home/dial";
@@ -30,6 +30,12 @@ export function Cost() {
   const { prices, takeHome: usual } = marketFor(useLocale());
   const [takeHome, setTakeHome] = useState(usual);
   const money = useMoney(takeHome);
+  const slider = useRef<HTMLInputElement>(null);
+
+  // It can be dragged before the page's scripts are running, and that drag is never reported.
+  useEffect(() => {
+    if (slider.current) setTakeHome(Number(slider.current.value));
+  }, []);
 
   /** A step people recognise: 20, 200, 2,000, whatever suits the currency. */
   const step = 10 ** Math.floor(Math.log10(usual)) / 50;
@@ -58,6 +64,7 @@ export function Cost() {
               <line x1="0" x2="100%" y1="50%" y2="50%" pathLength={72} className="ticks" />
             </svg>
             <input
+              ref={slider}
               id="pay"
               type="range"
               // Whole steps either side of the usual pay, so the slider can always return to it.
