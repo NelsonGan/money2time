@@ -1186,6 +1186,7 @@ const nb = {
         choose_file: 'Velg fil (PDF eller bilde)',
         share: 'Del',
         file_too_large: 'Filen er for stor. Velg en under 15 MB.',
+        file_wrong_type: 'Velg en PDF eller et bilde.',
         replace: 'Erstatt',
         save_to_photos: 'Lagre i Bilder',
         save_success: 'Kvitteringen er lagret i Bilder.',

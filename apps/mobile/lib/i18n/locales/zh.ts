@@ -1142,6 +1142,7 @@ const zh = {
         choose_file: '选择文件（PDF 或图片）',
         share: '分享',
         file_too_large: '文件太大。请选择小于 15 MB 的文件。',
+        file_wrong_type: '请选择 PDF 或图片。',
         replace: '替换',
         save_to_photos: '存储到照片',
         save_success: '收据已存储到照片。',

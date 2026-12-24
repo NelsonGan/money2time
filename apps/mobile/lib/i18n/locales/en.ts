@@ -1157,6 +1157,7 @@ const en = {
         choose_file: 'Choose file (PDF or image)',
         share: 'Share',
         file_too_large: 'This file is too big. Choose one under 15 MB.',
+        file_wrong_type: 'Choose a PDF or an image.',
         replace: 'Replace',
         save_to_photos: 'Save to photos',
         save_success: 'Receipt saved to photos.',

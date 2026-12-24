@@ -1186,6 +1186,7 @@ const tr = {
         choose_file: 'Dosya seç (PDF veya görsel)',
         share: 'Paylaş',
         file_too_large: "Bu dosya çok büyük. 15 MB'tan küçük bir dosya seçin.",
+        file_wrong_type: 'Bir PDF veya görsel seçin.',
         replace: 'Değiştir',
         save_to_photos: 'Fotoğraflara kaydet',
         save_success: 'Fiş, Fotoğraflar’a kaydedildi.',

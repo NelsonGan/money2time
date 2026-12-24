@@ -1186,6 +1186,7 @@ const sv = {
         choose_file: 'Välj fil (PDF eller bild)',
         share: 'Dela',
         file_too_large: 'Filen är för stor. Välj en under 15 MB.',
+        file_wrong_type: 'Välj en PDF eller en bild.',
         replace: 'Ersätt',
         save_to_photos: 'Spara i Bilder',
         save_success: 'Kvittot har sparats i Bilder.',

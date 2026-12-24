@@ -1189,6 +1189,7 @@ const fil = {
         choose_file: 'Pumili ng file (PDF o larawan)',
         share: 'Ibahagi',
         file_too_large: 'Masyadong malaki ang file na ito. Pumili ng mas maliit sa 15 MB.',
+        file_wrong_type: 'Pumili ng PDF o larawan.',
         replace: 'Palitan',
         save_to_photos: 'I-save sa Photos',
         save_success: 'Na-save ang resibo sa Photos.',

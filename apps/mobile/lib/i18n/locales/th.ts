@@ -1181,6 +1181,7 @@ const th = {
         choose_file: 'เลือกไฟล์ (PDF หรือรูปภาพ)',
         share: 'แชร์',
         file_too_large: 'ไฟล์นี้ใหญ่เกินไป เลือกไฟล์ที่เล็กกว่า 15 MB',
+        file_wrong_type: 'เลือกไฟล์ PDF หรือรูปภาพ',
         replace: 'แทนที่',
         save_to_photos: 'บันทึกลงรูปภาพ',
         save_success: 'บันทึกใบเสร็จลงรูปภาพแล้ว',

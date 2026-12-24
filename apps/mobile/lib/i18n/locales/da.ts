@@ -1185,6 +1185,7 @@ const da = {
         choose_file: 'Vælg fil (PDF eller billede)',
         share: 'Del',
         file_too_large: 'Filen er for stor. Vælg en under 15 MB.',
+        file_wrong_type: 'Vælg en PDF eller et billede.',
         replace: 'Erstat',
         save_to_photos: 'Gem i Fotos',
         save_success: 'Kvitteringen er gemt i Fotos.',

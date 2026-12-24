@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { I18n } from '~/lib/i18n';
 import { withReportedOverlay } from '~/services/overlayPresence';
@@ -13,6 +13,23 @@ export type ReceiptSource = 'camera' | 'library' | 'file';
 
 /** Cloud Sync stores files up to 15 MB (the cloud-sync Worker's `MAX_BYTES`). */
 const MAX_RECEIPT_FILE_BYTES = 15 * 1024 * 1024;
+
+/**
+ * What the file picker offers. On iOS every file, checked once picked: asked
+ * for PDFs by type, it let a user on iOS 27.3.1 select none of theirs.
+ */
+const PICKER_TYPES = Platform.OS === 'ios' ? ['*/*'] : ['application/pdf', 'image/*'];
+
+/** Whether a picked file is a PDF or an image, by its type or else its name; null for neither. */
+function receiptFileKind(asset: DocumentPicker.DocumentPickerAsset): 'pdf' | 'image' | null {
+  const type = asset.mimeType ?? '';
+  const name = asset.name ?? '';
+  if (type === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
+  if (type.startsWith('image/') || /\.(jpe?g|png|hei[cf]|webp|gif|tiff?|bmp)$/i.test(name)) {
+    return 'image';
+  }
+  return null;
+}
 
 /**
  * Outcome of a receipt pick. Callers that offer an automatic camera→library
@@ -170,14 +187,15 @@ async function pickAndSaveReceiptFile(): Promise<PickReceiptResult> {
 
 /**
  * The file picker for up to `limit` receipts. A PDF over Cloud Sync's size
- * limit is skipped with an alert; the others are kept.
+ * limit, or a file that is neither a PDF nor an image, is skipped with an alert;
+ * the others are kept.
  */
 async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResult> {
   const paths: string[] = [];
   try {
     const result = await withReportedOverlay(() =>
       DocumentPicker.getDocumentAsync({
-        type: ['application/pdf', 'image/*'],
+        type: PICKER_TYPES,
         copyToCacheDirectory: true,
         multiple: limit > 1,
       }),
@@ -191,9 +209,14 @@ async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResul
       Alert.alert(I18n.t('transactions.editor.receipt.too_many', { count: limit }));
     }
     let tooLarge = false;
+    let wrongType = false;
     for (const asset of assets) {
-      const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(asset.name ?? '');
-      if (!pdf) {
+      const kind = receiptFileKind(asset);
+      if (!kind) {
+        wrongType = true;
+        continue;
+      }
+      if (kind === 'image') {
         paths.push(await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }));
         continue;
       }
@@ -205,6 +228,7 @@ async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResul
       }
       paths.push(saveReceiptImage(asset.uri, true));
     }
+    if (wrongType) Alert.alert(I18n.t('transactions.editor.receipt.file_wrong_type'));
     if (tooLarge) Alert.alert(I18n.t('transactions.editor.receipt.file_too_large'));
   } catch {
     Alert.alert(I18n.t('accounts.logo.upload_failed'));
