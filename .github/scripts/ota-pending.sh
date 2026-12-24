@@ -11,9 +11,12 @@
 # GITHUB_SHA set, and the history fetched. CHANNEL is the channel (default
 # production). Reads only.
 #
-# Per platform it looks at the newest enabled release on CHANNEL, the one
-# phones get, whose message ends in its commit's "(<sha7>)" as ota-deploy.sh
-# writes it (a promoted release keeps its message):
+# Per platform it looks at the newest enabled release on CHANNEL for this
+# commit's native fingerprint (fingerprint.json at GITHUB_SHA), the one the
+# store builds this update is for get, whose message ends in its commit's
+# "(<sha7>)" as ota-deploy.sh writes it (a promoted release keeps its message).
+# A newer release on another fingerprint (after a native change) reaches other
+# store builds only, so it neither replaces nor blocks this one:
 #
 #   none, or an older commit this one descends from   send
 #   this commit, at this rollout                       skip: already sent, so
@@ -64,7 +67,13 @@ list_page() { # <platform> [--cursor <id>]
 
 pending=()
 for p in $1; do
-  # The newest enabled release, as "<id> <rollout cohorts of 1000> <commit>",
+  # The native build this commit's update is for.
+  if ! fingerprint=$(git show "$GITHUB_SHA:apps/mobile/fingerprint.json" | jq -er ".$p.hash"); then
+    echo "::error::Could not read the $p fingerprint of ${GITHUB_SHA::7}, so this run cannot tell which releases its phones get." >&2
+    exit 1
+  fi
+
+  # The newest enabled release on that fingerprint, as "<id> <rollout cohorts of 1000> <commit>",
   # or nothing. The list is newest first (release ids are time-ordered), a
   # page at a time, so an enabled release behind a hundred disabled ones is
   # still found. <commit> is the "(<sha7>)" the whole message ends with, or
@@ -75,9 +84,13 @@ for p in $1; do
       echo "::error::Could not list the $p releases on $channel, so this run cannot tell what phones already have." >&2
       exit 1
     fi
-    if ! answer=$(jq -er '
-        if type != "array" then error("not a list") else
-          ([.[] | select(.enabled == true or .enabled == 1)] | first
+    # A release without a fingerprint fails the run rather than be skipped,
+    # since skipping it could send older code over it.
+    if ! answer=$(jq -er --arg fp "$fingerprint" '
+        if type != "array" then error("not a list")
+        elif any(.[]; (.fingerprint_hash | type) != "string") then error("a release has no fingerprint")
+        else
+          ([.[] | select((.enabled == true or .enabled == 1) and .fingerprint_hash == $fp)] | first
            | if . == null then "" else
                "\(.id) \(.rollout_cohort_count) \(([(.message // "") | capture("\\((?<sha>[0-9a-f]{7})\\)\\z")][0].sha) // "-")"
              end)
