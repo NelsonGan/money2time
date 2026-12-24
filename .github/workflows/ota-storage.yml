@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github
+            apps/cloudflare/d1/ota/migrations
             apps/mobile
             patches
       - &pnpm
