@@ -276,7 +276,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'multi-currency-5',
         title: 'Keep rates fresh',
-        body: 'The round button gets the latest. To use a rate of your own, tap the currency and type it.',
+        body: 'The round button gets the latest. To use a rate of your own, tap the currency on the board, or the rate on its note when it is at the top.',
       },
       {
         image: 'multi-currency-6',

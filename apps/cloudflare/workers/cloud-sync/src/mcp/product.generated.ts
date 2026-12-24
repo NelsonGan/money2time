@@ -910,7 +910,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Keep rates fresh",
-        "The round button gets the latest. To use a rate of your own, tap the currency and type it."
+        "The round button gets the latest. To use a rate of your own, tap the currency on the board, or the rate on its note when it is at the top."
       ],
       [
         "Log in either one",

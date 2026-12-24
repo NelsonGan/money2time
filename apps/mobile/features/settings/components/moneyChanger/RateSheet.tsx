@@ -196,9 +196,9 @@ function RateForm({
             <SettingsRow
               icon={ArrowUpDown}
               label={I18n.t('exchange_rates.convert_from', { code })}
+              disabled={!canSave}
               onPress={() => {
                 // With the rate that was just typed, which is what it is for.
-                if (!canSave) return;
                 onConvert(code);
                 save();
               }}

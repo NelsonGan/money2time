@@ -1608,7 +1608,7 @@ export const topics: Topic[] = [
       'Tap the small banknote beside a currency on the board to put it at the top and convert from it instead, or tap the currency and then Convert from. Tap the main currency on the board to go back.',
       'Add a currency with + at the top right. Drag the dots at the left of a row to reorder.',
       'Rates update automatically about once a day from public reference rates when the app opens, and work offline with the last rates. The round button under the board (Update rates) fetches the latest now.',
-      'To type your own rate, tap the currency on the board and change the rate in the sheet that opens. It is marked Manual, and automatic updates never overwrite it. Use automatic rate, in the same place, goes back to the daily rate, and Remove takes the currency off the board.',
+      'To type your own rate, tap the currency on the board, or the rate on its banknote when it is at the top, and change it in the sheet that opens. It is marked Manual, and automatic updates never overwrite it. Use automatic rate, in the same place, goes back to the daily rate, and Remove takes the currency off the board.',
       'To use a different rate for just one entry, tap the converted amount on the entry screen and type the exact rate. Your saved rates stay unchanged.',
       'Each entry saves the rate it was logged at, so old totals do not change when rates move.',
       'Tap Main currency on the banknote to change it. The app shows the rate and warns that past totals may change, even if you switch back. Accounts, entries and budgets keep their original amounts and currencies. Each ledger has its own main currency.',
