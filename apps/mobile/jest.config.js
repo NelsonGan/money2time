@@ -16,10 +16,13 @@ module.exports = {
     '^~/(.*)$': '<rootDir>/$1',
   },
   // @noble/* (the Web Dashboard's crypto) and supercluster with its kdbush
-  // (the spending map's clustering) ship ES modules only; compile them like
-  // the app's own sources. The leading `(?!\.pnpm/)` lets pnpm's virtual store
+  // (the spending map's clustering) ship ES modules only, and Skia's counter of
+  // canvas ids (bootstrap/skiaViewIds.ts) is reached in its sources; compile
+  // them like the app's own. The leading `(?!\.pnpm/)` lets pnpm's virtual store
   // paths fall through to the nested `node_modules/<pkg>` segment.
-  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/))'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/|@shopify/react-native-skia/src/))',
+  ],
   transform: {
     '^.+\\.[tj]sx?$': [
       'ts-jest',
