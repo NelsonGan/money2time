@@ -1,5 +1,14 @@
 import type { GroupDb } from '../albumGroups';
-import { check, type Change, type Row, type Table, type Value, type Input } from './input';
+import {
+  check,
+  naming,
+  recordOf,
+  type Change,
+  type Row,
+  type Table,
+  type Value,
+  type Input,
+} from './input';
 
 // The phone sums account_amount and reporting_amount independently, falling
 // back to the face value when absent. Resolve the currencies before approval
@@ -25,6 +34,10 @@ export function affectsAmounts({ table, op, before, after }: Change) {
     ].some((key) => before?.[key] !== after[key])
   );
 }
+
+/** Whether a converted figure goes the way of the amount: the phone can hold a negative one, or 0. */
+const follows = (converted: Value, amount: number) =>
+  Math.sign(Number(converted)) === Math.sign(amount);
 
 export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Input[]) {
   const transactions = changes.filter(affectsAmounts);
@@ -55,7 +68,7 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
     source.data = JSON.parse(String(row.data));
     source.rev = String(row.rev);
   });
-  for (const change of transactions) {
+  const prepare = (change: Change) => {
     const row = change.after!;
     const values = inputs[changes.indexOf(change)];
     const account = (id: Value) => sources.get('accounts:' + id)?.data?.currency;
@@ -81,10 +94,10 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
       check(account(row.from_account_id) === row.currency, 'Use the currency of from_account_id');
       const destination = account(row.to_account_id);
       if (destination !== row.currency)
-        check(Number(row.to_amount) > 0, 'Supply to_amount in ' + destination);
+        check(follows(row.to_amount, amount), 'Supply to_amount in ' + destination);
       else
         check(row.to_amount == null || row.to_amount === amount, 'Check same-currency to_amount');
-      if (!row.counts_as_expense && !row.counts_as_income) continue;
+      if (!row.counts_as_expense && !row.counts_as_income) return;
     }
     if (!transfer && currency) {
       if (currency === row.currency)
@@ -95,13 +108,10 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
       else {
         if (currency === reporting && row.account_amount == null && row.reporting_amount != null)
           row.account_amount = row.reporting_amount;
-        check(
-          Number(row.account_amount) * Math.sign(amount) > 0,
-          'Supply account_amount in ' + currency,
-        );
+        check(follows(row.account_amount, amount), 'Supply account_amount in ' + currency);
       }
     }
-    if (row.type === 'balance_adjustment') continue;
+    if (row.type === 'balance_adjustment') return;
     check(
       !row.reporting_currency || row.reporting_currency === reporting,
       'Check reporting_currency against the ledger',
@@ -120,16 +130,19 @@ export async function prepareAmounts(db: GroupDb, changes: Change[], inputs: Inp
         );
         row.reporting_amount = row.account_amount;
       }
-      check(Number(row.reporting_amount) > 0, 'Supply reporting_amount in ' + reporting);
+      check(follows(row.reporting_amount, amount), 'Supply reporting_amount in ' + reporting);
     }
     row.reporting_currency = reporting;
+    // Nothing to work a rate out from: the one it has stays.
+    if (amount === 0) return;
     if (
       row.fx_rate == null ||
       Math.round(Number(row.fx_rate) * amount * 100) / 100 !== row.reporting_amount
     )
       row.fx_rate = Number(row.reporting_amount) / amount;
     check(Number.isFinite(row.fx_rate), 'Invalid FX rate');
-  }
+  };
+  for (const change of transactions) naming(recordOf(change), () => prepare(change));
   // Rows created or edited by this batch already have their own guards.
   return missing.flatMap(({ table, id, rev }) => (rev ? [{ table, id, rev }] : []));
 }

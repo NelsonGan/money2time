@@ -1,11 +1,15 @@
 import React from 'react';
 import { View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 
 import { Mascot, type MascotName } from '~/components/feedback/Mascot';
-import { Text } from '~/components/ui';
+import { TurningText } from '~/components/ui/turning-text';
 
 /** Shared mascot size so every onboarding page matches. */
 export const ONBOARDING_HEADER_MASCOT_SIZE = 64;
+
+/** A title that takes more or fewer lines in a new language moves what is below it. */
+export const HEADER_SHIFT = LinearTransition.duration(240);
 
 interface OnboardingStepHeaderProps {
   title: string;
@@ -27,13 +31,16 @@ export function OnboardingStepHeader({ title, subtitle, mascot }: OnboardingStep
           <Mascot size={ONBOARDING_HEADER_MASCOT_SIZE} name={mascot} animate={false} />
         </View>
       ) : null}
-      <Text variant="title" className="text-foreground" accessibilityRole="header">
+      {/* They change in front of the user on the step that picks the language. */}
+      <TurningText variant="title" className="text-foreground" accessibilityRole="header">
         {title}
-      </Text>
+      </TurningText>
       {subtitle ? (
-        <Text variant="friendly" tone="muted" className="mt-2">
-          {subtitle}
-        </Text>
+        <Animated.View className="mt-2" layout={HEADER_SHIFT}>
+          <TurningText variant="friendly" tone="muted" delay={60}>
+            {subtitle}
+          </TurningText>
+        </Animated.View>
       ) : null}
     </View>
   );

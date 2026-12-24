@@ -17,6 +17,7 @@ function lookup(fxCurrencies: string[], patch: Partial<EditLookup> = {}): EditLo
     accountGroups: [],
     categories: [],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR', ...fxCurrencies, 'USD'],

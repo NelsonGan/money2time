@@ -1,4 +1,9 @@
 import {
+  type ConvertAmount,
+  groupEntriesByHolding,
+  investmentTotals,
+} from '~/features/investments/lib/investmentMath';
+import {
   accrueReducingBalance,
   loanAccrualRatePercent,
   loanAccruesInterest,
@@ -6,8 +11,8 @@ import {
   type LoanLedgerMovement,
   loanRateChangesOf,
 } from '~/features/loans/lib/loanMath';
-import type { Account, Transaction } from '~/types';
-import { computeAccountBalance, getNetAssetContribution } from '~/utils/accountBalances';
+import type { Account, InvestmentEntry, InvestmentHolding, Transaction } from '~/types';
+import { balanceDelta, balanceMovements, getNetAssetContribution } from '~/utils/accountBalances';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 
 /**
@@ -80,21 +85,36 @@ export function showOnlyAssetHistoryAccount(
   return next;
 }
 
+/** How many accounts the choices change on the chart; one that matches the default changes none. */
+export function countAssetHistoryOverrides(
+  overrides: AssetHistoryAccountOverrides,
+  accounts: readonly AccountVisibility[],
+): number {
+  return accounts.filter(
+    ({ id, includeInTotals }) => (overrides[id] ?? includeInTotals) !== includeInTotals,
+  ).length;
+}
+
 /**
  * Drops choices for deleted accounts and choices that now match the account's
  * own "Include in totals" (so a later change to that switch reaches the chart).
+ * `accounts` are as Net Assets counts them and `own` as each is set: with all
+ * investments left out, hiding one changes nothing today, but it was picked by
+ * hand and must hold when they count again, so a choice goes once it matches both.
  * Returns the same object when nothing changed, so it is safe in a state setter.
  */
 export function pruneAssetHistoryOverrides(
   overrides: AssetHistoryAccountOverrides,
   accounts: readonly AccountVisibility[],
+  own: readonly AccountVisibility[] = accounts,
 ): AssetHistoryAccountOverrides {
   const accountById = new Map(accounts.map((account) => [account.id, account]));
+  const ownById = new Map(own.map((account) => [account.id, account.includeInTotals]));
   let changed = false;
   const next: AssetHistoryAccountOverrides = {};
   Object.entries(overrides).forEach(([accountId, included]) => {
     const account = accountById.get(accountId);
-    if (!account || included === account.includeInTotals) {
+    if (!account || (included === account.includeInTotals && included === ownById.get(accountId))) {
       changed = true;
       return;
     }
@@ -164,6 +184,10 @@ interface AccountLedger {
 
 export interface AssetHistoryLedger {
   accounts: AccountLedger[];
+  investments: {
+    holdings: readonly InvestmentHolding[];
+    entriesByHolding: ReadonlyMap<string, readonly InvestmentEntry[]>;
+  };
 }
 
 /**
@@ -176,6 +200,8 @@ export interface AssetHistoryLedger {
 export function buildAssetHistoryLedger(input: {
   accounts: readonly LedgerAccount[];
   transactions: readonly LedgerTransaction[];
+  investmentHoldings: readonly InvestmentHolding[];
+  investmentEntries: readonly InvestmentEntry[];
   monthKeyOf: (transaction: LedgerTransaction) => string;
 }): AssetHistoryLedger {
   const ledgerById = new Map<string, AccountLedger>();
@@ -187,56 +213,26 @@ export function buildAssetHistoryLedger(input: {
     });
   });
 
-  // Each amount goes through computeAccountBalance in its own bucket, so a
-  // liability's sign flip comes from the Accounts tab's formula, not a copy.
-  const add = (
-    accountId: string | null,
-    bucket: 'income' | 'expense' | 'transfersIn' | 'transfersOut' | 'adjustments',
-    amount: number,
-    transaction: LedgerTransaction,
-  ) => {
-    if (!accountId || !amount) return;
-    const ledger = ledgerById.get(accountId);
-    if (!ledger) return;
-    const monthKey = input.monthKeyOf(transaction);
-    const delta = computeAccountBalance({
-      type: ledger.account.type,
-      startingBalance: 0,
-      income: bucket === 'income' ? amount : 0,
-      expense: bucket === 'expense' ? amount : 0,
-      transfersIn: bucket === 'transfersIn' ? amount : 0,
-      transfersOut: bucket === 'transfersOut' ? amount : 0,
-      adjustments: bucket === 'adjustments' ? amount : 0,
-    });
-    ledger.deltaByMonth.set(monthKey, (ledger.deltaByMonth.get(monthKey) ?? 0) + delta);
-    ledger.loanMovements?.push({ date: transaction.date, delta, monthKey });
-  };
-
+  // Each amount goes through the Accounts tab's own formula, so a liability's
+  // sign flip is not a copy of it.
   input.transactions.forEach((transaction) => {
-    const accountAmount = transaction.accountAmount ?? transaction.amount;
-    switch (transaction.type) {
-      case 'income':
-        add(transaction.accountId, 'income', accountAmount, transaction);
-        break;
-      case 'expense':
-        add(transaction.accountId, 'expense', accountAmount, transaction);
-        break;
-      case 'transfer':
-        add(
-          transaction.toAccountId,
-          'transfersIn',
-          transaction.toAmount ?? transaction.amount,
-          transaction,
-        );
-        add(transaction.fromAccountId, 'transfersOut', transaction.amount, transaction);
-        break;
-      case 'balance_adjustment':
-        add(transaction.accountId, 'adjustments', accountAmount, transaction);
-        break;
+    for (const { accountId, bucket, amount } of balanceMovements(transaction)) {
+      const ledger = ledgerById.get(accountId);
+      if (!ledger) continue;
+      const monthKey = input.monthKeyOf(transaction);
+      const delta = balanceDelta(ledger.account.type, bucket, amount);
+      ledger.deltaByMonth.set(monthKey, (ledger.deltaByMonth.get(monthKey) ?? 0) + delta);
+      ledger.loanMovements?.push({ date: transaction.date, delta, monthKey });
     }
   });
 
-  return { accounts: Array.from(ledgerById.values()) };
+  return {
+    accounts: Array.from(ledgerById.values()),
+    investments: {
+      holdings: input.investmentHoldings,
+      entriesByHolding: groupEntriesByHolding(input.investmentEntries),
+    },
+  };
 }
 
 /**
@@ -245,8 +241,9 @@ export function buildAssetHistoryLedger(input: {
  * `monthEndDayKey` is the last day of that financial month; a loan's interest
  * is charged at its rests up to that day, or up to today for a month still
  * running or yet to come, since interest not charged yet is not owed. Each
- * balance is converted with `toReportingCurrency`, which the caller backs with
- * the same rate table the Accounts tab converts with.
+ * balance is converted with `convert`, which the caller backs with the same
+ * rate table the Accounts tab converts with. An investment account adds what
+ * its holdings were worth on that day, at the last price known by then.
  */
 export function assetHistoryTotalForMonth(
   ledger: AssetHistoryLedger,
@@ -254,7 +251,8 @@ export function assetHistoryTotalForMonth(
     monthKey: string;
     monthEndDayKey: string;
     todayDayKey: string;
-    toReportingCurrency: (amount: number, currency: string) => number;
+    reportingCurrency: string;
+    convert: ConvertAmount;
   },
 ): number {
   const accrueUntil =
@@ -277,9 +275,20 @@ export function assetHistoryTotalForMonth(
         if (monthKey <= input.monthKey) balance += delta;
       });
     }
+    if (account.type === 'investment') {
+      const { holdings, entriesByHolding } = ledger.investments;
+      const { value, cashDelta } = investmentTotals(
+        account,
+        holdings,
+        entriesByHolding,
+        input.convert,
+        input.monthEndDayKey,
+      );
+      balance = normalizeMoneyAmount(balance + cashDelta) + value;
+    }
     total += getNetAssetContribution(
       account.type,
-      input.toReportingCurrency(normalizeMoneyAmount(balance), account.currency),
+      input.convert(normalizeMoneyAmount(balance), account.currency, input.reportingCurrency),
     );
   });
   return normalizeMoneyAmount(total);

@@ -119,6 +119,7 @@ export function AddTransactionScreen({
           regularAmount: choice.amount ?? null,
           memberId: transaction.memberId,
           firstPayment: {
+            tags: transaction.tags ?? null,
             details: transaction.details ?? null,
             receiptUri: transaction.receiptUri ?? null,
             extraReceiptUris: transaction.extraReceiptUris ?? [],

@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/index.ts';
 import { digest } from '../src/mcp/access.ts';
+import { apply as applyChanges } from '../src/mcp/data.ts';
+import { followedAsset, position, readHoldings } from '../src/mcp/investments.ts';
 import { CODE_LIFETIME } from '../src/mcp/oauth.ts';
 import { fixture, origin } from './mcpFixture.ts';
 import { generate, withPhone } from './mcpSchema.mjs';
-import { generate as generateProduct } from './mcpProduct.mjs';
+import { generate as generateProduct, generateIcons } from './mcpProduct.mjs';
 
 test(
   'personal schema matches the migrated phone database',
@@ -26,6 +29,10 @@ test(
     assert.equal(
       await generateProduct(),
       readFileSync(new URL('../src/mcp/product.generated.ts', import.meta.url), 'utf8'),
+    );
+    assert.equal(
+      await generateIcons(),
+      readFileSync(new URL('../src/mcp/icons.generated.ts', import.meta.url), 'utf8'),
     );
   },
 );
@@ -136,8 +143,8 @@ test('MCP bearer cannot change permissions, switch account, access other tables 
   const { rpc, call, tokens } = await connected(f);
   assert.equal((await rpc('initialize', {}, 'session-lee')).status, 401);
   assert.equal((await (await rpc('initialize')).json()).result.protocolVersion, '2025-11-25');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 15);
-  assert.equal((await call('describe_data')).tables.length, 23);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 17);
+  assert.equal((await call('describe_data')).tables.length, 25);
   assert.equal(
     (await call('read_rows', { table: 'settings' })).rows[0].data.app_user_id,
     undefined,
@@ -401,7 +408,14 @@ test('the MCP origin isolates discovery and transport from sign-in, session and 
   const f = fixture();
   t.after(f.close);
   // Without the website's binding, its pages are simply not found here.
-  for (const path of ['/', '/connect/' + 'a'.repeat(64), '/api/auth/ok', '/v1/account', '/v1/mcp', '/v1/sync/credentials']) {
+  for (const path of [
+    '/',
+    '/connect/' + 'a'.repeat(64),
+    '/api/auth/ok',
+    '/v1/account',
+    '/v1/mcp',
+    '/v1/sync/credentials',
+  ]) {
     assert.equal((await worker.fetch(new Request(origin + path), f.env)).status, 404);
   }
   // With it, every path that is not MCP or OAuth goes to the website as it
@@ -456,7 +470,7 @@ test('user-selected read-only access limits discovery, calls and refresh', async
   const rpc = (method: string, params = {}) =>
     f.post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, rotated.access_token);
   const { result } = await (await rpc('tools/list')).json();
-  assert.equal(result.tools.length, 12);
+  assert.equal(result.tools.length, 13);
   assert.ok(result.tools.every((tool: any) => tool.annotations.readOnlyHint));
   // A read-only connection can still ask how the app works.
   const help = await (
@@ -712,8 +726,9 @@ test(
       settings: { theme_mode: 'dark' },
       ledgers: { name: 'Trips' },
       account_groups: { name: 'Group' },
-      accounts: { name: 'Wallet', currency: 'MYR', type: 'debit' },
-      categories: { name: 'Meals', type: 'expense', icon: 'food' },
+      // Of the one type that can hold investments, so every table has a parent.
+      accounts: { name: 'Wallet', currency: 'MYR', type: 'investment' },
+      categories: { name: 'Meals', type: 'expense', icon: 'meal' },
       monthly_wage_settings: {
         month: '2026-12',
         wage_type: 'hourly',
@@ -751,7 +766,7 @@ test(
       transaction_splits: { transaction_id: 'transactions', amount: 4, is_self: 1 },
       albums: { name: 'Trip' },
       album_transactions: { transaction_id: 'transactions', album_id: 'albums' },
-      items: { name: 'Bag', icon_id: 'bag', purchase_date: '2026-12-16', currency: 'MYR' },
+      items: { name: 'Bag', icon_id: 'camera-bag', purchase_date: '2026-12-16', currency: 'MYR' },
       budget_templates: { name: 'Plan' },
       budget_template_categories: { template_id: 'budget_templates', category_id: 'categories' },
       monthly_budgets: { month: '2026-12', template_id: 'budget_templates' },
@@ -771,6 +786,22 @@ test(
         transaction_id: 'transactions',
         relief_key: 'example',
         amount: 4,
+      },
+      investment_holdings: {
+        ledger_id: 'default',
+        account_id: 'accounts',
+        kind: 'stock',
+        name: 'Apple',
+        unit: 'share',
+        currency: 'USD',
+      },
+      investment_entries: {
+        holding_id: 'investment_holdings',
+        type: 'buy',
+        date: '2026-12-16',
+        quantity: 2,
+        price: 100,
+        cash_amount: -800,
       },
     };
     const tables = (await call('describe_data')).tables;
@@ -838,6 +869,8 @@ test(
       ledger_profiles: { name: 'Me' },
       tax_profiles: { name: 'Tax return' },
       tax_claims: { note: 'Lunch receipt' },
+      investment_holdings: { symbol: 'AAPL' },
+      investment_entries: { price: 110 },
     };
     for (const op of ['update', 'delete', 'restore']) {
       const requests = [];
@@ -854,7 +887,7 @@ test(
           values: op === 'update' ? edits[table] : undefined,
         });
       }
-      assert.equal(requests.length, op === 'update' ? 23 : op === 'delete' ? 22 : 21);
+      assert.equal(requests.length, op === 'update' ? 25 : op === 'delete' ? 24 : 23);
       if (op === 'delete') requests.reverse();
       for (const batch of [requests.slice(0, 20), requests.slice(20)]) {
         const { id } = await call('write_changes', { changes: batch });
@@ -889,7 +922,7 @@ test('only the account owner can opt into Full allow and read-only is a permanen
   assert.equal((await setMode('other')).status, 400);
   assert.equal((await setMode('full')).status, 200);
   assert.equal((await call('change_status', { id: proposal.id })).status, 'expired_or_unknown');
-  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 14);
+  assert.equal((await (await rpc('tools/list')).json()).result.tools.length, 16);
   assert.deepEqual(f.notices, []);
   await assert.rejects(
     call('write_changes', {
@@ -1501,6 +1534,62 @@ test('balances in another currency use a manual rate, else the day’s live rate
   assert.equal(loan.net_worth, 400 - 12 - 100 - 900);
 });
 
+test('a transfer counted as income is income of the receiving account, as the app reports it', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'savings', {
+    ledger_id: 'default',
+    currency: 'MYR',
+    type: 'debit',
+    name: 'Savings',
+  });
+  f.seed('categories', 'salary', { ledger_id: 'default', name: 'Salary', type: 'income' });
+  const tx = (id: string, data: object) =>
+    f.seed('transactions', id, {
+      ledger_id: 'default',
+      currency: 'MYR',
+      type: 'transfer',
+      ...data,
+    });
+  tx('in', {
+    from_account_id: 'cash',
+    to_account_id: 'savings',
+    amount: 250,
+    counts_as_income: 1,
+    category_id: 'salary',
+    date: '2026-12-10',
+  });
+  // Written by a phone from before migration 112: no counts_as_income at all.
+  tx('old', {
+    from_account_id: 'savings',
+    to_account_id: 'cash',
+    amount: 3,
+    counts_as_expense: 0,
+    date: '2026-12-11',
+  });
+  tx('pay', { type: 'income', account_id: 'cash', amount: 1000, date: '2026-12-01' });
+  const range = { fromDate: '2026-12-01', toDate: '2026-12-31' };
+  const income = await call('summarize_transactions', {
+    ...range,
+    kind: 'income',
+    groupBy: 'account',
+    top: 2,
+  });
+  assert.equal(income.total, 1250);
+  assert.deepEqual(
+    income.groups.map((g: { account: string; total: number }) => [g.account, g.total]),
+    [
+      ['Cash', 1000],
+      ['Savings', 250],
+    ],
+  );
+  assert.equal(income.largest[1].counts_as_income, true);
+  assert.match(income.notes, /transfers marked as income/);
+  const spending = await call('summarize_transactions', { ...range, kind: 'spending' });
+  assert.equal(spending.total, 12);
+});
+
 test('question tools follow the app on runs, shared trips, deleted categories, fees, interest and ledger months', async (t) => {
   const f = fixture();
   t.after(f.close);
@@ -2011,4 +2100,1733 @@ test('uploads stay honest after the link: sweeps, locks, caps, big files and fil
     ).result.content[0].text,
     /Too many open uploads/,
   );
+});
+
+test('an investment with an automatic price is worth what the market says', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const asked: unknown[] = [];
+  let down = false;
+  const gold = { assetId: 'metal/gold', currency: 'USD' };
+  Object.assign(f.env, {
+    MARKET: {
+      daily: async (...args: unknown[]) => {
+        asked.push(args);
+        if (down) throw new Error('unreachable');
+        return [
+          { ...gold, day: '2026-09-30', price: 1 },
+          { ...gold, day: '2026-11-30', price: 3110.34768 },
+          { ...gold, day: '2026-12-01', price: 6220.69536 },
+        ];
+      },
+    },
+  });
+  const { call } = await connected(f);
+  f.seed('exchange_rates', 'fx', {
+    base_currency: 'MYR',
+    quote_currency: 'USD',
+    rate: 0.25,
+    source: 'manual',
+    as_of_date: '2026-12-01',
+  });
+  f.seed('accounts', 'bars', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Gold',
+  });
+  const holding = {
+    ledger_id: 'default',
+    account_id: 'bars',
+    kind: 'metal',
+    name: 'Gold',
+    unit: 'gram',
+    currency: 'MYR',
+    solo: 1,
+    asset_id: 'metal/gold',
+  };
+  f.seed('investment_holdings', 'gold', { ...holding, price_source: 'auto' });
+  const entry = { holding_id: 'gold', quantity: 0, fee: 0 };
+  f.seed('investment_entries', 'b', {
+    ...entry,
+    type: 'buy',
+    date: '2026-10-05',
+    quantity: 10,
+    price: 300,
+  });
+  // Typed on a day the market has too: the market's counts.
+  f.seed('investment_entries', 'p', { ...entry, type: 'price', date: '2026-12-01', price: 9 });
+
+  const owned = async () =>
+    (await call('account_balances')).accounts.find((a: { id: string }) => a.id === 'bars')
+      .investment;
+  assert.deepEqual((await owned()).holdings[0], {
+    id: 'gold',
+    name: 'Gold',
+    symbol: null,
+    kind: 'metal',
+    currency: 'MYR',
+    units: 10,
+    unit: 'gram',
+    // Dollars an ounce, in ringgit a gram.
+    last_price: 800,
+    automatic_price: true,
+    price_date: '2026-12-01',
+    value: 8000,
+    invested: 3000,
+    income: 0,
+    gain: 5000,
+    gain_from_sales: 0,
+  });
+  assert.deepEqual(asked[0], [['metal/gold'], '2026-10-04', '9999-12-31']);
+  const history = await call('balance_history', { fromMonth: '2026-10', toMonth: '2026-12' });
+  assert.deepEqual(
+    history.accounts.find((a: { id: string }) => a.id === 'bars').balances,
+    [3000, 4000, 8000],
+  );
+  // Without the market it is worth what was typed last.
+  down = true;
+  const typed = await owned();
+  assert.equal(typed.holdings_value, 90);
+  // And the assistant is told that the price is an old one.
+  assert.equal(typed.holdings[0].automatic_price, false);
+  // So is one whose price is typed, or that is another thing than its asset by now.
+  assert.equal(followedAsset({ ...holding, price_source: 'manual' }), null);
+  assert.equal(followedAsset({ ...holding, price_source: 'auto', kind: 'stock' }), null);
+  assert.equal(followedAsset({ ...holding, price_source: 'auto', unit: 'value' }), null);
+});
+
+test('an investment account counts its cash and its holdings at the last recorded price', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('exchange_rates', 'fx', {
+    base_currency: 'MYR',
+    quote_currency: 'USD',
+    rate: 0.25,
+    source: 'manual',
+    as_of_date: '2026-12-01',
+  });
+  f.seed('accounts', 'broker', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Broker',
+  });
+  // 1,000 comes in, 800 of it buys two Apple shares.
+  f.seed('transactions', 'fund', {
+    ledger_id: 'default',
+    type: 'transfer',
+    currency: 'MYR',
+    amount: 1000,
+    from_account_id: 'cash',
+    to_account_id: 'broker',
+    date: '2026-10-05',
+  });
+  f.seed('investment_holdings', 'apple', {
+    ledger_id: 'default',
+    account_id: 'broker',
+    kind: 'stock',
+    name: 'Apple',
+    symbol: 'AAPL',
+    unit: 'share',
+    currency: 'USD',
+  });
+  const entry = (id: string, data: object) =>
+    f.seed('investment_entries', id, { holding_id: 'apple', quantity: 0, fee: 0, ...data });
+  entry('buy', { type: 'buy', date: '2026-10-05', quantity: 2, price: 100, cash_amount: -800 });
+  entry('nov', { type: 'price', date: '2026-11-20', price: 150 });
+  entry('gone', { type: 'price', date: '2026-11-25', price: 9, deleted_at: '2026-11-26' });
+
+  // Gold kept as an account of its own, renamed since it was added.
+  f.seed('accounts', 'bars', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Home gold',
+    include_in_totals: 0,
+  });
+  f.seed('investment_holdings', 'gold', {
+    ledger_id: 'default',
+    account_id: 'bars',
+    kind: 'metal',
+    name: 'Gold',
+    unit: 'gram',
+    currency: 'MYR',
+    solo: 1,
+  });
+  f.seed('investment_entries', 'bought', {
+    holding_id: 'gold',
+    type: 'buy',
+    date: '2026-10-05',
+    quantity: 10,
+    price: 500,
+  });
+
+  const now = await call('account_balances');
+  const bars = now.accounts.find((a: { id: string }) => a.id === 'bars');
+  assert.equal(bars.investment.holdings[0].name, 'Home gold');
+  const broker = now.accounts.find((a: { id: string }) => a.id === 'broker');
+  // 200 left in cash, and two shares at 150 USD, four ringgit to the dollar.
+  assert.equal(broker.balance, 1400);
+  assert.deepEqual(broker.investment, {
+    cash: 200,
+    holdings_value: 1200,
+    // The 1,000 that came in, not the 800 of it the shares cost.
+    invested: 1000,
+    income: 0,
+    gain: 400,
+    gain_from_sales: 0,
+    holdings: [
+      {
+        id: 'apple',
+        name: 'Apple',
+        symbol: 'AAPL',
+        kind: 'stock',
+        currency: 'USD',
+        units: 2,
+        unit: 'share',
+        last_price: 150,
+        price_date: '2026-11-20',
+        value: 300,
+        invested: 200,
+        income: 0,
+        gain: 100,
+        gain_from_sales: 0,
+      },
+    ],
+  });
+  const history = await call('balance_history', { toMonth: '2026-12' });
+  assert.deepEqual(
+    history.accounts.find((a: { id: string }) => a.id === 'broker').balances,
+    [1000, 1400, 1400],
+  );
+  // An app from before the setting counted investments; with it off they are left out.
+  assert.equal(broker.include_in_totals, 1);
+  f.seed('settings', 'primary', { currency_code: 'MYR', include_investments_in_totals: 0 });
+  const without = await call('account_balances');
+  assert.equal(without.net_worth, now.net_worth - 1400);
+  assert.match(without.notes, /Include in Net Assets is off/);
+  const past = await call('balance_history', { toMonth: '2026-12' });
+  assert.equal(past.net_worth.at(-1), history.net_worth.at(-1) - 1400);
+  f.seed('settings', 'primary', { currency_code: 'MYR', include_investments_in_totals: 1 });
+  assert.equal((await call('account_balances')).net_worth, now.net_worth);
+  // Bought before anything else was recorded, it starts the history.
+  entry('early', { type: 'buy', date: '2026-08-10', quantity: 1, price: 100 });
+  assert.equal((await call('balance_history', { toMonth: '2026-12' })).months[0], '2026-08');
+  // A price only says what something is worth: it cannot move the account's cash.
+  await assert.rejects(
+    call('write_changes', {
+      changes: [
+        {
+          table: 'investment_entries',
+          op: 'create',
+          values: {
+            holding_id: 'apple',
+            type: 'price',
+            date: '2026-12-01',
+            quantity: 0,
+            price: 160,
+            cash_amount: -100,
+          },
+        },
+      ],
+    }),
+    /Only a buy or sell has a fee or cash_amount/,
+  );
+});
+
+test('a currency change converts what trades did to the cash of the account too', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'broker', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Broker',
+  });
+  f.seed('investment_holdings', 'gold', {
+    ledger_id: 'default',
+    account_id: 'broker',
+    kind: 'metal',
+    name: 'Gold',
+    unit: 'gram',
+    currency: 'MYR',
+  });
+  f.seed('investment_entries', 'bought', {
+    holding_id: 'gold',
+    type: 'buy',
+    date: '2026-10-05',
+    quantity: 2,
+    price: 400,
+    cash_amount: -800,
+  });
+  const revOf = async (table: string, id: string) =>
+    (await call('read_rows', { table, where: { id } })).rows[0].rev;
+  const account = {
+    table: 'accounts',
+    op: 'update',
+    id: 'broker',
+    rev: await revOf('accounts', 'broker'),
+    values: { currency: 'USD' },
+  };
+  const alone = await call('write_changes', { changes: [account] });
+  assert.equal(
+    (await call('confirm_changes', { id: alone.id, decision: 'approve' })).status,
+    'conflict',
+  );
+  const cash = {
+    table: 'investment_entries',
+    op: 'update',
+    id: 'bought',
+    rev: await revOf('investment_entries', 'bought'),
+    values: { cash_amount: -200 },
+  };
+  const both = await call('write_changes', { changes: [account, cash] });
+  assert.equal(
+    (await call('confirm_changes', { id: both.id, decision: 'approve' })).status,
+    'applied',
+  );
+});
+
+test('a deposit an assistant adds earns interest by itself, as in the app', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  f.seed('accounts', 'savings', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Savings',
+  });
+  const apply = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const refused = async (change: object) => {
+    const res = await rpc('tools/call', {
+      name: 'write_changes',
+      arguments: { changes: [change] },
+    });
+    return (await res.json()).result.isError;
+  };
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const holding = (id: string, interest: object) => ({
+    table: 'investment_holdings',
+    op: 'create',
+    id,
+    values: {
+      ledger_id: 'default',
+      account_id: 'savings',
+      currency: 'MYR',
+      kind: 'savings',
+      name: id,
+      unit: 'value',
+      ...interest,
+    },
+  });
+  const line = (id: string, holding_id: string, values: object) => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, date: ago(10), quantity: 0, ...values },
+  });
+  assert.equal(
+    await apply(
+      holding('pocket', { interest_every: 'daily' }),
+      line('in', 'pocket', { type: 'buy', quantity: 10_000, price: 1 }),
+      line('rate', 'pocket', { type: 'rate', price: 3.65 }),
+    ),
+    'applied',
+  );
+  const { accounts } = await call('account_balances', {});
+  const { investment } = accounts.find(({ id }: { id: string }) => id === 'savings');
+  assert.equal(investment.holdings_value, 10_010);
+  assert.deepEqual(investment.holdings[0].interest, {
+    yearly_rate_percent: 3.65,
+    rate_is_yield: false,
+    paid: 'daily',
+    earned_not_paid_yet: 0,
+  });
+
+  assert.equal(
+    await refused(holding('flag', { interest_every: 'daily', interest_paid_out: 7 })),
+    true,
+  );
+  assert.equal(
+    await refused(holding('no-term', { interest_every: 'daily', interest_renews: 1 })),
+    true,
+  );
+  // A term needs both its days, a payment at its end needs a term, and only money earns.
+  assert.equal(await refused(holding('half', { interest_every: 'maturity' })), true);
+  assert.equal(
+    await refused(
+      holding('back', {
+        interest_every: 'maturity',
+        interest_start_date: ago(0),
+        interest_matures_on: ago(30),
+      }),
+    ),
+    true,
+  );
+  assert.equal(await refused(holding('units', { interest_every: 'daily', unit: 'unit' })), true);
+  assert.equal(await refused(line('slip', 'pocket', { type: 'rate', price: 355 })), true);
+
+  // One rate a day, and only where it earns.
+  assert.equal(await apply(line('twice', 'pocket', { type: 'rate', price: 5 })), 'conflict');
+  assert.equal(await apply(holding('plain', {})), 'applied');
+  assert.equal(await apply(line('idle', 'plain', { type: 'rate', price: 5 })), 'conflict');
+  // What it earned can be taken out, and no more than that.
+  const out = (id: string, quantity: number) =>
+    line(id, 'pocket', { type: 'sell', date: ago(0), quantity, price: 1 });
+  assert.equal(await apply(out('all', 10_010)), 'applied');
+  assert.equal(await refused(out('more', 50)), true);
+  // Paid once a month instead, that money would not have been there.
+  const { rows } = await call('read_rows', {
+    table: 'investment_holdings',
+    where: { id: 'pocket' },
+  });
+  const monthly = (interest_every: string) => ({
+    table: 'investment_holdings',
+    op: 'update',
+    id: 'pocket',
+    rev: rows[0].rev,
+    values: { interest_every },
+  });
+  assert.equal(await refused(monthly('yearly')), true);
+  assert.equal(await refused({ ...monthly('daily'), values: { interest_tax: 0 } }), false);
+});
+
+test('a payout kept in needs something tracked by its worth, and a contribution all its fields', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  f.seed('accounts', 'savings', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'MYR',
+    name: 'Savings',
+  });
+  const holding = { ledger_id: 'default', account_id: 'savings', currency: 'MYR' };
+  f.seed('investment_holdings', 'epf', {
+    ...holding,
+    kind: 'retirement',
+    name: 'EPF',
+    unit: 'value',
+  });
+  f.seed('investment_holdings', 'fund', { ...holding, kind: 'fund', name: 'Fund', unit: 'unit' });
+  const apply = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const refused = async (change: object) => {
+    const res = await rpc('tools/call', {
+      name: 'write_changes',
+      arguments: { changes: [change] },
+    });
+    return (await res.json()).result.isError;
+  };
+  const paid = (id: string, holding_id: string, quantity: number) => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, type: 'dividend', date: '2026-03-01', price: 500, quantity },
+  });
+  assert.equal(await apply(paid('kept', 'epf', 500)), 'applied');
+  assert.equal(await apply(paid('units', 'fund', 500)), 'conflict');
+  assert.equal(await apply(paid('out', 'fund', 0)), 'applied');
+  assert.equal(await refused(paid('part', 'epf', 200)), true);
+
+  const repeat = async (id: string, values: object) => ({
+    table: 'investment_holdings',
+    op: 'update',
+    id,
+    rev: (await call('read_rows', { table: 'investment_holdings', where: { id } })).rows[0].rev,
+    values,
+  });
+  const monthly = {
+    repeat_amount: 1200,
+    repeat_pattern: 'monthly',
+    repeat_interval: 1,
+    repeat_start_date: '2027-01-25',
+  };
+  assert.equal(await refused(await repeat('epf', { repeat_amount: 1200 })), true);
+  assert.equal(await refused(await repeat('fund', monthly)), true);
+  assert.equal(
+    await apply(await repeat('epf', { ...monthly, repeat_account_id: 'nobody' })),
+    'conflict',
+  );
+  f.seed('accounts', 'closed', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Closed',
+    archived_at: '2026-01-01T00:00:00.000Z',
+  });
+  assert.equal(
+    await apply(await repeat('epf', { ...monthly, repeat_account_id: 'closed' })),
+    'conflict',
+  );
+  assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  // One that moved away left its id here: the new one has its own.
+  const idOf = async () =>
+    (await call('read_rows', { table: 'investment_holdings', where: { id: 'epf' } })).rows[0].data
+      .repeat_id;
+  const first = await idOf();
+  const none = Object.fromEntries(
+    ['amount', 'account_id', 'pattern', 'interval', 'anchor_day', 'start_date'].map((field) => [
+      `repeat_${field}`,
+      null,
+    ]),
+  );
+  assert.equal(await apply(await repeat('epf', none)), 'applied');
+  assert.equal(await apply(await repeat('epf', monthly)), 'applied');
+  assert.ok(first && (await idOf()) !== first);
+  // From the old start, weekly ones would be added for days long past.
+  assert.equal(await refused(await repeat('epf', { repeat_pattern: 'weekly' })), true);
+  assert.equal(
+    await apply(await repeat('epf', { repeat_pattern: 'weekly', repeat_start_date: '2027-02-01' })),
+    'applied',
+  );
+});
+
+test('units got for nothing keep the last price of a holding', () => {
+  const buy = (date: string, quantity: number, price: number) => ({
+    holding_id: 'gold',
+    type: 'buy',
+    date,
+    quantity,
+    price,
+  });
+  const [holding] = readHoldings(
+    [{ id: 'gold', account_id: 'bars', name: 'Gold', unit: 'gram' }],
+    [buy('2026-01-01', 10, 100), buy('2026-03-01', 1, 0)],
+    new Map(),
+  );
+  assert.equal(position(holding).value, 1100);
+});
+
+test('units bring what they had paid out along, and amounts round as the app does', () => {
+  const at = (unit: string, ...entries: object[]) =>
+    position(
+      readHoldings(
+        [{ id: 'h', account_id: 'a', name: 'Fund', unit }],
+        entries.map((entry) => ({ holding_id: 'h', date: '2026-01-01', ...entry })),
+        new Map(),
+      )[0],
+    );
+  const arrived = at('unit', { type: 'move', quantity: 4, price: 100, move_income: 20 });
+  assert.deepEqual([arrived.income, arrived.incomeHeld, arrived.gain], [0, 20, 20]);
+  assert.equal(at('unit', { type: 'buy', quantity: 1, price: 1.005 }).value, 1);
+  // Saved in the same instant, units arrive before they leave again.
+  const through = [
+    { type: 'move', quantity: -4, price: 100 },
+    { type: 'move', quantity: 4, price: 100 },
+  ];
+  assert.equal(at('unit', ...through).quantity, 0);
+});
+
+test('an investment on its own goes by its account until anything else is in there', () => {
+  const row = (id: string, solo: number) => ({ id, account_id: 'bars', name: 'Gold', solo });
+  const names = new Map([['bars', 'Home gold']]);
+  assert.deepEqual(
+    readHoldings([row('gold', 1)], [], names).map(({ name }) => name),
+    ['Home gold'],
+  );
+  assert.deepEqual(
+    readHoldings([row('gold', 1), row('more', 0)], [], names).map(({ name }) => name),
+    ['Gold', 'Gold'],
+  );
+});
+
+test('dividends, splits and moves are worked out as the app does, and checked before they are written', async (t) => {
+  const line = (type: string, date: string, quantity: number, price: number) => ({
+    holding_id: 'h',
+    type,
+    date,
+    quantity,
+    price,
+  });
+  const [holding] = readHoldings(
+    [{ id: 'h', account_id: 'a', name: 'Apple', unit: 'share' }],
+    [
+      line('buy', '2026-01-01', 10, 100),
+      line('dividend', '2026-02-01', 0, 50),
+      line('split', '2026-03-01', 10, 1),
+      line('move', '2026-04-01', -90, 10),
+      line('merger', '2026-05-01', 3, 7),
+    ],
+    new Map(),
+  );
+  const { quantity, price, invested, income, gain } = position(holding);
+  assert.deepEqual(
+    { quantity, price, invested, income, gain },
+    {
+      quantity: 10,
+      price: 10,
+      invested: 100,
+      income: 50,
+      gain: 5,
+    },
+  );
+
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('investment_holdings', 'apple', {
+    ledger_id: 'default',
+    account_id: 'cash',
+    kind: 'stock',
+    name: 'Apple',
+    unit: 'share',
+    currency: 'MYR',
+  });
+  f.seed('investment_entries', 'owned', {
+    holding_id: 'apple',
+    type: 'buy',
+    date: '2026-11-01',
+    quantity: 5,
+    price: 1,
+    fee: 0,
+  });
+  const write = (values: object) =>
+    call('write_changes', {
+      changes: [
+        {
+          table: 'investment_entries',
+          op: 'create',
+          values: { holding_id: 'apple', date: '2026-12-01', quantity: 0, price: 1, ...values },
+        },
+      ],
+    });
+  await assert.rejects(write({ type: 'dividend', quantity: 2 }), /quantity of 0/);
+  await assert.rejects(write({ type: 'dividend', price: 0 }), /amount paid out as price/);
+  await assert.rejects(write({ type: 'split', quantity: 0 }), /quantity above zero/);
+  await assert.rejects(write({ type: 'move', quantity: 0, move_id: 'm' }), /not zero/);
+  await assert.rejects(write({ type: 'move', quantity: 1, transaction_id: 'x' }), /transaction_id/);
+  await assert.rejects(write({ type: 'move', quantity: 1 }), /same move_id/);
+  await assert.rejects(write({ type: 'move', quantity: 1, move_id: ' ' }), /same move_id/);
+  await assert.rejects(write({ type: 'dividend', move_income: 5 }), /move_income/);
+  await assert.rejects(write({ type: 'buy', quantity: 1, cash_amount: 5 }), /below zero/);
+  await assert.rejects(write({ type: 'buy', quantity: 1, transaction_id: 'x' }), /its cash_amount/);
+  assert.equal((await write({ type: 'dividend', price: 12.5 })).status, 'pending');
+  assert.equal((await write({ type: 'move', quantity: -3, move_id: 'm' })).status, 'pending');
+});
+
+test('an investment and the money it moved are changed together or not at all', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  f.seed('accounts', 'bars', { ...own, type: 'investment', name: 'Bars' });
+  for (const [id, account_id] of [
+    ['apple', 'broker'],
+    ['more', 'bars'],
+  ])
+    f.seed('investment_holdings', id, {
+      ...own,
+      account_id,
+      kind: 'stock',
+      name: 'Apple',
+      unit: 'share',
+    });
+  const transfer = {
+    ...own,
+    type: 'transfer',
+    amount: 100,
+    date: '2026-12-01',
+    recurrence_interval: 1,
+  };
+  f.seed('transactions', 'in', {
+    ...transfer,
+    from_account_id: 'cash',
+    to_account_id: 'broker',
+  });
+  f.seed('transactions', 'out', {
+    ...transfer,
+    from_account_id: 'broker',
+    to_account_id: 'cash',
+  });
+  const line = (id: string, values: object, holding_id = 'apple') => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, date: '2026-12-01', quantity: 1, price: 100, ...values },
+  });
+  const change = async (table: string, id: string, op: string, values?: object) => ({
+    table,
+    id,
+    op,
+    rev: (await call('read_rows', { table, where: { id }, includeDeleted: true })).rows[0].rev,
+    ...(values && { values }),
+  });
+  const outcome = async (...changes: object[]) => {
+    const { id } = await call('write_changes', { changes });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const bought = { type: 'buy', cash_amount: -100 };
+  // Money that leaves the broker paid for no purchase there.
+  assert.equal(await outcome(line('buy', { ...bought, transaction_id: 'out' })), 'conflict');
+  assert.equal(await outcome(line('buy', { ...bought, transaction_id: 'in' })), 'applied');
+  assert.equal(await outcome(line('twice', { ...bought, transaction_id: 'in' })), 'conflict');
+  // Undone alone, the bank would stay paid for nothing.
+  assert.equal(await outcome(await change('investment_entries', 'buy', 'delete')), 'conflict');
+  const untracked = { cash_amount: null, transaction_id: null };
+  assert.equal(
+    await outcome(await change('investment_entries', 'buy', 'update', untracked)),
+    'conflict',
+  );
+  assert.equal(
+    await outcome(line('paid', { type: 'dividend', quantity: 0, transaction_id: 'out' })),
+    'conflict',
+  );
+  // The transfer can be annotated, not sent elsewhere under the purchase.
+  assert.equal(
+    await outcome(await change('transactions', 'in', 'update', { note: 'x' })),
+    'applied',
+  );
+  assert.equal(
+    await outcome(await change('transactions', 'in', 'update', { to_account_id: 'bars' })),
+    'conflict',
+  );
+
+  // Nor can it come back pointing elsewhere, or be leaned on while deleted.
+  const gone = { deleted_at: '2026-12-02T00:00:00.000Z' };
+  f.seed('transactions', 'old', {
+    ...transfer,
+    ...gone,
+    from_account_id: 'broker',
+    to_account_id: 'cash',
+  });
+  f.seed('investment_entries', 'orphan', {
+    holding_id: 'apple',
+    type: 'buy',
+    date: '2026-12-01',
+    quantity: 1,
+    price: 100,
+    fee: 0,
+    cash_amount: -100,
+    transaction_id: 'old',
+  });
+  assert.equal(await outcome(await change('transactions', 'old', 'restore')), 'conflict');
+  assert.equal(
+    await outcome(await change('investment_entries', 'orphan', 'update', { cash_amount: -90 })),
+    'conflict',
+  );
+  // Money paid out is income under a category.
+  f.seed('transactions', 'plain', {
+    ...own,
+    type: 'income',
+    amount: 9,
+    date: '2026-12-01',
+    account_id: 'cash',
+    recurrence_interval: 1,
+  });
+  assert.equal(
+    await outcome(
+      line('paid', { type: 'dividend', quantity: 0, price: 9, transaction_id: 'plain' }),
+    ),
+    'conflict',
+  );
+
+  const moved = { type: 'move', move_id: 'm', move_income: 5 };
+  const left = line('left', { ...moved, quantity: -1 });
+  const arrived = line('arrived', { ...moved, quantity: 1 }, 'more');
+  assert.equal(await outcome(left), 'conflict');
+  assert.equal(
+    await outcome(left, { ...arrived, values: { ...arrived.values, price: 90 } }),
+    'conflict',
+  );
+  const worth = { type: 'price', quantity: 0, price: 200, move_id: 'm' };
+  // The price that came along is for the units that arrived, not any others.
+  assert.equal(await outcome(left, arrived, line('worth', worth)), 'conflict');
+  assert.equal(await outcome(left, arrived, line('worth', worth, 'more')), 'applied');
+  assert.equal(await outcome(await change('investment_entries', 'left', 'delete')), 'conflict');
+  const both = [
+    await change('investment_entries', 'left', 'delete'),
+    await change('investment_entries', 'arrived', 'delete'),
+  ];
+  assert.equal(await outcome(...both), 'conflict');
+  assert.equal(
+    await outcome(...both, await change('investment_entries', 'worth', 'delete')),
+    'applied',
+  );
+  const holdingRejects = async (values: object, reason: RegExp) =>
+    assert.rejects(
+      call('write_changes', {
+        changes: [await change('investment_holdings', 'apple', 'update', values)],
+      }),
+      reason,
+    );
+  await holdingRejects({ account_id: 'bars' }, /Record a move/);
+  await holdingRejects({ currency: 'USD' }, /keeps its unit and currency/);
+  await holdingRejects({ unit: 'gram' }, /keeps its unit and currency/);
+
+  // Ten ringgit of cost are not ten dollars of it.
+  const abroad = { ...own, currency: 'USD', kind: 'stock', name: 'Apple', unit: 'share' };
+  f.seed('investment_holdings', 'dollars', { ...abroad, account_id: 'bars' });
+  assert.equal(
+    await outcome(
+      line('left2', { ...moved, quantity: -1, move_id: 'm2' }),
+      line('arrived2', { ...moved, quantity: 1, move_id: 'm2' }, 'dollars'),
+    ),
+    'conflict',
+  );
+  assert.equal(
+    await outcome(
+      await change('investment_entries', 'buy', 'delete'),
+      await change('transactions', 'in', 'delete'),
+    ),
+    'applied',
+  );
+  // What an account holds is only counted in an investment account.
+  assert.equal(
+    await outcome(await change('accounts', 'broker', 'update', { type: 'debit' })),
+    'conflict',
+  );
+  const holding = { table: 'investment_holdings', op: 'create', id: 'stray' };
+  assert.equal(
+    await outcome({ ...holding, values: { ...abroad, account_id: 'cash' } }),
+    'conflict',
+  );
+  assert.equal(await outcome({ ...holding, values: { ...abroad, account_id: 'bars' } }), 'applied');
+});
+
+test('entries of one batch count in the order they were checked in', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  f.seed('investment_holdings', 'apple', {
+    ...own,
+    account_id: 'broker',
+    kind: 'stock',
+    name: 'Apple',
+    unit: 'share',
+  });
+  const line = (id: string, type: string, quantity: number, price: number, more = {}) => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id: 'apple', date: '2026-12-01', type, quantity, price, ...more },
+  });
+  // Named so that reading them back by id would split before buying.
+  const { id } = await call('write_changes', {
+    changes: [
+      line('worth', 'price', 0, 12),
+      line('z_buy', 'buy', 1, 100),
+      line('a_split', 'split', 10, 1),
+      line('x_sell', 'sell', 10, 10, { cash_amount: 100 }),
+    ],
+  });
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'applied');
+  const { rows } = await call('read_rows', { table: 'investment_entries' });
+  const [apple] = readHoldings(
+    [{ id: 'apple', account_id: 'broker', unit: 'share' }],
+    rows.map(({ data }: { data: object }) => data),
+    new Map(),
+  );
+  const { quantity, realised, short, price } = position(apple);
+  assert.deepEqual([quantity, realised, short.size, price], [0, 0, 0, 12]);
+
+  // A sale brings its money in, unless the fee was more than it made.
+  const sell = (cash_amount: number, fee = 0) =>
+    call('write_changes', {
+      changes: [line('more', 'buy', 1, 100), line('sale', 'sell', 1, 100, { cash_amount, fee })],
+    });
+  await assert.rejects(sell(-100), /brings cash in/);
+  await assert.rejects(sell(20, 120), /brings cash in/);
+  await assert.rejects(sell(-5000, 100), /brings cash in/);
+  assert.equal((await sell(-20, 120)).status, 'pending');
+});
+
+test('nothing sells or moves more of an investment than there is by then', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  for (const [id, unit] of [
+    ['apple', 'share'],
+    ['robo', 'value'],
+  ])
+    f.seed('investment_holdings', id, {
+      ...own,
+      account_id: 'broker',
+      kind: 'other',
+      name: id,
+      unit,
+    });
+  const seed = (id: string, holding_id: string, type: string, date: string, quantity: number) =>
+    f.seed('investment_entries', id, {
+      holding_id,
+      type,
+      date,
+      quantity,
+      price: 1,
+      fee: 0,
+      created_at: date,
+    });
+  seed('bought', 'apple', 'buy', '2026-10-01', 10);
+  seed('sold', 'apple', 'sell', '2026-10-10', 6);
+  seed('deposit', 'robo', 'buy', '2026-10-01', 100);
+  const line = (values: object) => ({
+    table: 'investment_entries',
+    op: 'create',
+    values: { holding_id: 'apple', type: 'sell', date: '2026-12-01', price: 1, ...values },
+  });
+  const change = async (id: string, op: string, values?: object) => ({
+    table: 'investment_entries',
+    id,
+    op,
+    rev: (await call('read_rows', { table: 'investment_entries', where: { id } })).rows[0].rev,
+    ...(values && { values }),
+  });
+  const propose = (...changes: object[]) => call('write_changes', { changes });
+  const refused = (...changes: object[]) =>
+    assert.rejects(propose(...changes), /taking out more than is held on its day/);
+
+  await refused(line({ quantity: 50 }));
+  await refused(line({ quantity: 5 }));
+  // Four are left today, but not before they were bought.
+  await refused(line({ quantity: 4, date: '2026-09-01' }));
+  // Nor two at once that are each few enough.
+  await refused(line({ quantity: 3 }), line({ quantity: 2 }));
+  await refused(line({ type: 'move', quantity: -5, move_id: 'm' }));
+  await refused(line({ holding_id: 'robo', quantity: 100.01 }));
+  assert.equal((await propose(line({ holding_id: 'robo', quantity: 100 }))).status, 'pending');
+  // What a sale took has to stay bought.
+  await refused(await change('bought', 'delete'));
+  await refused(await change('bought', 'update', { quantity: 5 }));
+  await refused(await change('bought', 'update', { date: '2026-10-11' }));
+  await refused(await change('bought', 'update', { holding_id: 'robo' }));
+  const both = [await change('bought', 'delete'), await change('sold', 'delete')];
+  assert.equal((await propose(...both)).status, 'pending');
+  // Bought and sold together is fine, and so is a new investment with its history.
+  const more = [line({ type: 'buy', quantity: 1 }), line({ quantity: 5 })];
+  assert.equal((await propose(...more)).status, 'pending');
+
+  // The phone sells the rest while the assistant waits for an answer.
+  const { id } = await propose(line({ quantity: 4 }));
+  seed('phone', 'apple', 'sell', '2026-11-01', 4);
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'conflict');
+
+  // One that was short already (its purchase has yet to sync) can be corrected.
+  seed('early', 'apple', 'sell', '2026-08-01', 1);
+  assert.equal((await propose(await change('early', 'update', { price: 2 }))).status, 'pending');
+  // Not made worse.
+  await refused(await change('early', 'update', { quantity: 1000 }));
+});
+
+test('a sale the phone sends while an approved one is being saved is not sold twice', async () => {
+  const cloud = new DatabaseSync(':memory:');
+  cloud.exec(
+    'CREATE TABLE sync_rows (table_name TEXT, row_id TEXT, data TEXT, rev TEXT, origin TEXT, updated_at INTEGER, PRIMARY KEY (table_name, row_id))',
+  );
+  const put = (table: string, id: string, data: object) =>
+    cloud
+      .prepare('INSERT INTO sync_rows VALUES (?,?,?,?,?,0)')
+      .run(table, id, JSON.stringify({ id, ...data }), 'rev-' + id, 'phone');
+  const line = (type: string, date: string) => ({
+    holding_id: 'apple',
+    type,
+    date,
+    quantity: 4,
+    price: 1,
+    fee: 0,
+  });
+  put('investment_holdings', 'apple', { name: 'Apple', unit: 'share', ledger_id: 'default' });
+  put('investment_entries', 'bought', line('buy', '2026-10-01'));
+  let meanwhile = () => {};
+  const db = {
+    queryAll: async (list: { sql: string; args: any[] }[]) => {
+      const rows = list.map(({ sql, args }) => cloud.prepare(sql).all(...args));
+      meanwhile();
+      return rows;
+    },
+    transaction: async (list: { sql: string; args: any[] }[]) => {
+      cloud.exec('BEGIN');
+      try {
+        for (const { sql, args } of list) cloud.prepare(sql).all(...args);
+        cloud.exec('COMMIT');
+        return true;
+      } catch {
+        cloud.exec('ROLLBACK');
+        return false;
+      }
+    },
+  } as unknown as Parameters<typeof applyChanges>[0];
+  const sell = (id: string) => ({
+    changes: [
+      {
+        table: 'investment_entries' as const,
+        id,
+        op: 'create',
+        rev: null,
+        before: null,
+        after: { id, ...line('sell', '2026-12-01') },
+      },
+    ],
+    dependencies: [],
+  });
+  meanwhile = () => {
+    meanwhile = () => {};
+    put('investment_entries', 'phone', line('sell', '2026-11-01'));
+  };
+  assert.equal(await applyChanges(db, sell('assistant')), false);
+  cloud.exec("DELETE FROM sync_rows WHERE row_id='phone'");
+  assert.equal(await applyChanges(db, sell('assistant')), true);
+  cloud.close();
+});
+
+test('an automatic price is only for what has one, and a wrong name is told the right one', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('accounts', 'broker', {
+    ledger_id: 'default',
+    type: 'investment',
+    currency: 'USD',
+    name: 'Broker',
+  });
+  const holding = {
+    ledger_id: 'default',
+    account_id: 'broker',
+    kind: 'stock',
+    name: 'Mine',
+    unit: 'share',
+    currency: 'USD',
+    price_source: 'auto',
+  };
+  const create = (values: object) =>
+    call('write_changes', {
+      changes: [{ table: 'investment_holdings', op: 'create', values: { ...holding, ...values } }],
+    });
+  await assert.rejects(create({ asset_id: 'stock/aapl' }), /Did you mean stock\/apple\?/);
+  await assert.rejects(create({ asset_id: 'stock/google' }), /stock\/alphabet/);
+  await assert.rejects(create({ asset_id: 'stock/x9', symbol: 'NVDA' }), /stock\/nvidia/);
+  await assert.rejects(
+    create({ asset_id: 'stock/zzzzzz' }),
+    /No market price for stock\/zzzzzz\. Choose from market_assets/,
+  );
+  assert.equal((await create({ asset_id: 'stock/apple' })).status, 'pending');
+  assert.equal(
+    (await create({ asset_id: 'stock/zzzzzz', price_source: 'manual' })).status,
+    'pending',
+  );
+  const { market_assets } = await call('describe_data', { table: 'investment_holdings' });
+  assert.ok(market_assets.includes('stock/apple (AAPL)'));
+  assert.equal((await call('describe_data', { table: 'accounts' })).market_assets, undefined);
+
+  // One the list has lost since can still be renamed.
+  f.seed('investment_holdings', 'gone', { ...holding, asset_id: 'stock/delisted' });
+  const { rev } = (await call('read_rows', { table: 'investment_holdings', where: { id: 'gone' } }))
+    .rows[0];
+  const rename = { table: 'investment_holdings', op: 'update', id: 'gone', rev };
+  assert.equal(
+    (await call('write_changes', { changes: [{ ...rename, values: { name: 'Old' } }] })).status,
+    'pending',
+  );
+});
+
+test('what was made by selling is told, also for what was sold entirely', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('exchange_rates', 'fx', {
+    base_currency: 'MYR',
+    quote_currency: 'USD',
+    rate: 0.25,
+    source: 'manual',
+    as_of_date: '2026-12-01',
+  });
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  const trade = (holding_id: string, type: string, quantity: number, price: number, fee = 0) =>
+    f.seed('investment_entries', holding_id + type, {
+      holding_id,
+      type,
+      quantity,
+      price,
+      fee,
+      date: type === 'buy' ? '2026-10-01' : '2026-11-01',
+    });
+  for (const [id, currency] of [
+    ['apple', 'USD'],
+    ['tesla', 'MYR'],
+    ['gold', 'MYR'],
+  ])
+    f.seed('investment_holdings', id, {
+      ...own,
+      currency,
+      account_id: 'broker',
+      kind: 'stock',
+      name: id,
+      unit: 'share',
+    });
+  // Four of ten sold: 200 less 5 in fees, for what cost 100.
+  trade('apple', 'buy', 10, 25);
+  trade('apple', 'sell', 4, 50, 5);
+  trade('tesla', 'buy', 2, 100);
+  trade('tesla', 'sell', 2, 80);
+  // Sold for what it cost, it was still owned.
+  trade('gold', 'buy', 1, 100);
+  trade('gold', 'sell', 1, 100);
+  const { accounts, notes } = await call('account_balances');
+  const { investment } = accounts.find((a: { id: string }) => a.id === 'broker');
+  assert.equal(investment.holdings.length, 1);
+  assert.equal(investment.holdings[0].gain_from_sales, 95);
+  assert.deepEqual(
+    investment.sold.map((item: { id: string }) => item.id),
+    ['gold', 'tesla'],
+  );
+  assert.deepEqual(investment.sold.slice(1), [
+    {
+      id: 'tesla',
+      name: 'tesla',
+      symbol: null,
+      kind: 'stock',
+      currency: 'MYR',
+      income: 0,
+      gain_from_sales: -40,
+    },
+  ]);
+  // 95 USD at four ringgit, less the 40 lost.
+  assert.equal(investment.gain_from_sales, 340);
+  assert.match(notes, /gain_from_sales is what selling made/);
+});
+
+test('logos and icons can be found, and only ones the app has are written', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const first = async (kind: string, query: string) =>
+    (await call('find_icons', { kind, query })).icons[0]?.id;
+  assert.equal(await first('account_logo', 'maybank malaysia'), 'malaysia/maybank');
+  assert.equal(await first('account_logo', 'bitcoin'), 'crypto/bitcoin');
+  assert.equal(await first('investment_logo', 'AAPL'), 'stock/apple');
+  assert.equal(await first('investment_logo', 'hermes'), 'stock/hermes');
+  assert.equal(await first('subscription_logo', 'netflix'), 'global/netflix');
+  assert.equal(await first('category_icon', 'meal'), 'meal');
+  assert.equal(await first('item_icon', 'acoustic guitar'), 'acoustic-guitar');
+  assert.equal(await first('card_design', 'bauhaus'), 'abstract/bauhaus');
+  assert.equal(await first('card_design', 'maybank tiger'), 'issuer/malaysia-maybank-tiger');
+  assert.equal(await first('category_icon', 'zzzz'), undefined);
+  // Told once, not in every style.
+  const { icons } = await call('find_icons', { kind: 'category_icon', query: 'meal' });
+  assert.ok(icons[0].other_styles.includes('bold/meal'));
+  assert.ok(!icons.some((icon: { id: string }) => icon.id === 'bold/meal'));
+  const { fields } = await call('describe_data', { table: 'recurring_rules' });
+  assert.equal(fields.logo_id.icon_kind, 'subscription_logo');
+
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  const rows: Record<string, object> = {
+    accounts: { ...own, name: 'Bank', type: 'debit' },
+    categories: { ledger_id: 'default', name: 'Food', type: 'expense', icon: 'meal' },
+    albums: { ledger_id: 'default', name: 'Bali' },
+    items: { currency: 'MYR', name: 'Guitar', purchase_date: '2026-12-01' },
+    ledgers: { name: 'Shop', currency_code: 'MYR' },
+  };
+  const saved = async (table: string, field: string, value: string) => {
+    const { changes } = await call('write_changes', {
+      changes: [{ table, op: 'create', values: { ...rows[table], [field]: value } }],
+    });
+    return changes[0].after[field];
+  };
+  for (const [table, field, value] of [
+    ['accounts', 'logo_id', 'malaysia/maybank'],
+    ['accounts', 'logo_id', 'stock/apple'],
+    ['accounts', 'card_design', 'abstract/bauhaus'],
+    ['accounts', 'card_design', 'issuer/malaysia-maybank-tiger'],
+    ['categories', 'icon', 'emoji:ℹ️'],
+    ['accounts', 'goal_emoji', 'bold/meal'],
+    ['categories', 'icon', 'emoji:🇲🇾'],
+    ['albums', 'icon', 'meal'],
+    ['items', 'icon_id', 'acoustic-guitar'],
+    ['ledgers', 'emoji', 'emoji:💼'],
+  ])
+    assert.equal(await saved(table, field, value), value);
+  // As the app stores an emoji.
+  assert.equal(await saved('categories', 'icon', '🍜'), 'emoji:🍜');
+  for (const [table, field, value, reason] of [
+    ['accounts', 'logo_id', 'maybank', /Did you mean .*malaysia\/maybank/],
+    ['accounts', 'logo_id', 'https://example.com/logo.png', /no account logo/],
+    ['accounts', 'logo_id', 'emoji:🏦', /no account logo/],
+    ['accounts', 'card_design', 'gold', /find_icons \(kind card_design\)/],
+    ['categories', 'icon', 'emoji:food', /no category icon/],
+    ['categories', 'icon', 'custom:account-logos/a.png', /no category icon/],
+    ['categories', 'icon', 'custom:category-icons/../a.png', /no category icon/],
+    ['items', 'icon_id', 'meal', /no item icon/],
+    // Others see a ledger's icon: never a picture of the user's own.
+    ['ledgers', 'emoji', 'custom:category-icons/a.png', /no category icon/],
+    // A picture the cloud copy does not hold.
+    ['accounts', 'logo_id', 'custom:account-logos/a.png', /Not uploaded: account-logos\/a\.png/],
+  ] as const)
+    await assert.rejects(saved(table, field, value), reason, `${table}.${field} ${value}`);
+
+  // A trip's category is drawn in the app's own style, whoever looks at it.
+  const { rev: lunch } = (
+    await call('read_rows', { table: 'transactions', where: { id: 'lunch' } })
+  ).rows[0];
+  const tripIcon = (icon: string) =>
+    call('write_changes', {
+      changes: [
+        {
+          table: 'transactions',
+          op: 'update',
+          id: 'lunch',
+          rev: lunch,
+          values: { album_category_icon: icon },
+        },
+      ],
+    });
+  await assert.rejects(tripIcon('bold/meal'), /Did you mean meal[,?]/);
+  assert.equal((await tripIcon('meal')).status, 'pending');
+
+  // A logo the app has since dropped does not stop other edits.
+  f.seed('accounts', 'old', { ...rows.accounts, logo_id: 'malaysia/gone' });
+  const { rev } = (await call('read_rows', { table: 'accounts', where: { id: 'old' } })).rows[0];
+  const edit = { table: 'accounts', op: 'update', id: 'old', rev };
+  assert.equal(
+    (await call('write_changes', { changes: [{ ...edit, values: { name: 'New' } }] })).status,
+    'pending',
+  );
+
+  // A listed investment comes with its logo, unless another is chosen.
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  const holding = async (values: object) => {
+    const base = { ...own, account_id: 'broker', kind: 'stock', name: 'X', unit: 'share' };
+    const { changes } = await call('write_changes', {
+      changes: [{ table: 'investment_holdings', op: 'create', values: { ...base, ...values } }],
+    });
+    return changes[0].after.logo_id;
+  };
+  assert.equal(await holding({ asset_id: 'stock/apple' }), 'stock/apple');
+  assert.equal(await holding({ asset_id: 'stock/apple', logo_id: 'stock/tesla' }), 'stock/tesla');
+  assert.equal(await holding({ asset_id: 'stock/apple', logo_id: null }), null);
+  assert.equal(await holding({}), null);
+});
+
+test('upload_images adds the user’s own picture as a logo, icon or cover, and it can be used again', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call, rpc } = await connected(f);
+  const fail = async (args: object) =>
+    (await (await rpc('tools/call', { name: 'upload_images', arguments: args })).json()).result
+      .content[0].text;
+  assert.match(
+    await fail({ files: ['logo.pdf'], use: 'account_logo' }),
+    /Use jpg, jpeg, png or webp/,
+  );
+  assert.match(await fail({ files: ['logo.heic'], use: 'account_logo' }), /Unsupported file/);
+  assert.match(await fail({ files: ['logo.png'], use: 'payment_qr' }), /use is one of/);
+  assert.match(await fail({ files: ['logo.png'], use: 'constructor' }), /use is one of/);
+  assert.match(await fail({ files: ['logo.png'] }), /Say what the pictures are for/);
+
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const upload = async (use: string) => {
+    const { link, files } = await call('upload_images', { files: ['mine.png'], use });
+    const [{ path, uploadUrl }] = files;
+    const states = async () =>
+      (await (await f.send(new URL(link).pathname + '/files')).json()).files;
+    assert.deepEqual(await states(), [{ name: 'mine.png', path, state: 'waiting' }]);
+    const put = () =>
+      f.send(new URL(uploadUrl).pathname, {
+        method: 'PUT',
+        body: png,
+        headers: { 'content-length': String(png.byteLength) },
+      });
+    return { path, put };
+  };
+  const apply = async (table: string, id: string, values: object) => {
+    const { rev } = (await call('read_rows', { table, where: { id } })).rows[0];
+    const proposal = await call('write_changes', {
+      changes: [{ table, op: 'update', id, rev, values }],
+    });
+    return (await call('confirm_changes', { id: proposal.id, decision: 'approve' })).status;
+  };
+  f.seed('albums', 'bali', { ledger_id: 'default', name: 'Bali' });
+
+  const logo = await upload('account_logo');
+  assert.match(logo.path, /^custom:account-logos\/[0-9a-f-]{36}\.png$/);
+  await assert.rejects(apply('accounts', 'cash', { logo_id: logo.path }), /Not uploaded/);
+  assert.equal((await logo.put()).status, 200);
+  const stored = logo.path.slice('custom:'.length);
+  assert.equal(f.media.get('u/lee/' + stored)!.contentType, 'image/png');
+  assert.equal(await apply('accounts', 'cash', { logo_id: logo.path }), 'applied');
+  // What was approved cannot be swapped, and the daily sweep keeps it.
+  assert.equal((await logo.put()).status, 409);
+
+  const cover = await upload('trip_cover');
+  assert.match(cover.path, /^album-covers\//);
+  await cover.put();
+  assert.equal(await apply('albums', 'bali', { cover_photo_uri: cover.path }), 'applied');
+  const icon = await upload('category_icon');
+  await icon.put();
+  assert.equal(await apply('albums', 'bali', { icon: icon.path }), 'applied');
+
+  // It is offered again, for an investment too: the two share their pictures.
+  const again = await call('find_icons', { kind: 'investment_logo' });
+  assert.deepEqual(again.uploaded, [{ id: logo.path, used_by: ['Cash'] }]);
+  assert.deepEqual((await call('find_icons', { kind: 'category_icon' })).uploaded, [
+    { id: icon.path, used_by: ['Bali'] },
+  ]);
+  assert.deepEqual((await call('find_icons', { kind: 'item_icon' })).uploaded, []);
+});
+
+test('the gain of a portfolio is what it is worth over the money put in, as in the app', async (t) => {
+  const shared = JSON.parse(readFileSync(new URL('./moneyPutIn.json', import.meta.url), 'utf8'));
+  for (const { ringgitPerDollar, accounts } of shared.expected) {
+    const f = fixture();
+    t.after(f.close);
+    const { call } = await connected(f);
+    f.seed('exchange_rates', 'fx', {
+      base_currency: 'MYR',
+      quote_currency: 'USD',
+      rate: 1 / ringgitPerDollar,
+      source: 'manual',
+      as_of_date: '2026-12-01',
+    });
+    const { market_prices: quotes, ...tables } = shared.tables;
+    Object.assign(f.env, {
+      MARKET: {
+        daily: async () =>
+          quotes.map(({ asset_id: assetId, ...quote }: any) => ({ assetId, ...quote })),
+      },
+    });
+    for (const [table, rows] of Object.entries(tables))
+      for (const { id, ...row } of rows as { id: string }[]) f.seed(table, id, row);
+    const found = (await call('account_balances')).accounts.filter(
+      (account: { type: string }) => account.type === 'investment',
+    );
+    assert.deepEqual(
+      Object.fromEntries(
+        found.map(({ id, balance, investment }: any) => [
+          id,
+          { balance, invested: investment.invested, gain: investment.gain },
+        ]),
+      ),
+      accounts,
+    );
+  }
+});
+
+test('a chat without upload_images can set a logo, icon or cover from an upload_receipts picture', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const put = (url: string, body: Uint8Array) =>
+    f.send(new URL(url).pathname, {
+      method: 'PUT',
+      body,
+      headers: { 'content-length': String(body.byteLength) },
+    });
+  const png = (last: number) =>
+    new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, last]);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'broker', { ...own, type: 'investment', name: 'Broker' });
+  f.seed('investment_holdings', 'pendle', {
+    ...own,
+    account_id: 'broker',
+    kind: 'crypto',
+    name: 'Pendle',
+    unit: 'coin',
+  });
+  f.seed('albums', 'bali', { ledger_id: 'default', name: 'Bali' });
+  const propose = async (table: string, id: string, values: object) => {
+    const { rev } = (await call('read_rows', { table, where: { id } })).rows[0];
+    return call('write_changes', { changes: [{ table, op: 'update', id, rev, values }] });
+  };
+  const decide = async (id: string, decision = 'approve') =>
+    (await call('confirm_changes', { id, decision })).status;
+  const setLogo = (logo_id: string) => propose('investment_holdings', 'pendle', { logo_id });
+
+  const { files, link, instructions } = await call('upload_receipts', {
+    files: ['pendle.png', 'scan.pdf'],
+  });
+  assert.match(instructions, /logo, icon or cover/);
+  const [logo, pdf] = files;
+  await assert.rejects(setLogo(logo.path), /Not uploaded: receipts\//);
+  await assert.rejects(setLogo(pdf.path), /scan\.pdf cannot be drawn there/);
+  await assert.rejects(setLogo('receipts/made-up.png'), /upload_receipts takes a jpg/);
+  assert.equal((await put(logo.uploadUrl, png(1))).status, 200);
+
+  // Proposed twice it is copied once, to where the phone looks for a logo.
+  const first = await setLogo(logo.path);
+  const path = first.changes[0].after.logo_id;
+  assert.match(path, /^custom:account-logos\/[0-9a-f-]{36}\.png$/);
+  const second = await setLogo('custom:' + logo.path);
+  assert.equal(second.changes[0].after.logo_id, path);
+  const stored = 'u/lee/' + path.slice('custom:'.length);
+  assert.equal(f.media.get(stored)!.contentType, 'image/png');
+  // The link still lists only the files it was made for.
+  const listed = await (await f.send(new URL(link).pathname + '/files')).json();
+  assert.equal(listed.files.length, 2);
+
+  // While a write holds the copy, replacing the picture would change nothing.
+  assert.equal((await put(logo.uploadUrl, png(2))).status, 409);
+  assert.equal(listed.files[0].state, 'attached');
+  assert.equal(await decide(first.id, 'decline'), 'declined');
+  assert.equal(await decide(second.id, 'decline'), 'declined');
+  await new Promise((resolve) => setTimeout(resolve, 2));
+  assert.equal((await put(logo.uploadUrl, png(2))).status, 200);
+
+  // A refused write stores nothing.
+  const before = f.media.size;
+  await assert.rejects(
+    call('write_changes', {
+      changes: [
+        {
+          table: 'investment_holdings',
+          op: 'update',
+          id: 'pendle',
+          rev: 'stale',
+          values: { logo_id: logo.path },
+        },
+      ],
+    }),
+    /Stale revision/,
+  );
+  assert.equal(f.media.size, before);
+
+  // The replacement gets a copy of its own.
+  const third = await setLogo(logo.path);
+  const saved = 'u/lee/' + third.changes[0].after.logo_id.slice('custom:'.length);
+  assert.notEqual(saved, stored);
+  assert.equal(f.media.get(saved)!.bytes.at(-1), 2);
+  assert.equal(await decide(third.id), 'applied');
+
+  const trip = await propose('albums', 'bali', { icon: logo.path, cover_photo_uri: logo.path });
+  assert.match(trip.changes[0].after.icon, /^custom:category-icons\//);
+  assert.match(trip.changes[0].after.cover_photo_uri, /^album-covers\//);
+  assert.equal(await decide(trip.id), 'applied');
+
+  // The sweep keeps what was saved and drops the receipt and the declined copy.
+  f.auth.prepare('UPDATE mcp_uploads SET expires_at=1').run();
+  await worker.scheduled({} as ScheduledController, f.env);
+  assert.ok(f.media.has(saved));
+  assert.ok(f.media.has('u/lee/' + trip.changes[0].after.cover_photo_uri));
+  assert.ok(!f.media.has(stored));
+  assert.ok(!f.media.has('u/lee/' + logo.path));
+
+  // A receipt kept from before, which no link knows, is copied too.
+  f.media.set('u/lee/receipts/old.jpg', { bytes: png(3) });
+  const old = await propose('albums', 'bali', { cover_photo_uri: 'receipts/old.jpg' });
+  assert.match(old.changes[0].after.cover_photo_uri, /^album-covers\//);
+
+  // Copies count towards the open uploads of a connection.
+  await decide(old.id, 'decline');
+  for (let i = 0; i < 4; i++) await call('upload_receipts', { files: Array(20).fill('x.png') });
+  await call('upload_receipts', { files: Array(19).fill('x.png') });
+  const full = f.media.size;
+  await assert.rejects(
+    propose('albums', 'bali', { icon: 'receipts/old.jpg' }),
+    /Too many open uploads/,
+  );
+  assert.equal(f.media.size, full);
+  assert.match(
+    (await call('describe_data', { table: 'albums' })).guidance,
+    /if you do not have that tool, upload_receipts/,
+  );
+});
+
+test('an edit the app would undo from a shared trip is refused, and what is the user’s own is saved', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR', recurrence_interval: 1 };
+  f.seed('accounts', 'bank', {
+    ledger_id: 'default',
+    type: 'debit',
+    currency: 'MYR',
+    name: 'Bank',
+  });
+  f.seed('albums', 'bali', { ledger_id: 'default', name: 'Bali trip' });
+  const bill = { ...own, type: 'expense', amount: 60, date: '2026-12-09', album_group_id: 'bali' };
+  f.seed('transactions', 'dinner', { ...bill, account_id: 'cash' });
+  f.seed('transactions', 'theirs', { ...bill, account_id: null });
+  f.seed('transaction_splits', 'payer', { transaction_id: 'theirs', is_payer: 1, amount: 0 });
+  const payback = {
+    ...own,
+    type: 'transfer',
+    from_account_id: 'cash',
+    to_account_id: 'bank',
+    amount: 30,
+    date: '2026-12-19',
+  };
+  f.seed('transactions', 'dinner:t:s1', payback);
+  f.seed('transaction_splits', 'share', {
+    transaction_id: 'dinner',
+    paid_transaction_id: 'dinner:t:s1',
+    settlement_id: 's1',
+    amount: 30,
+  });
+  // The same outside a shared trip is an ordinary split bill.
+  f.seed('transactions', 'lunch-paid', payback);
+  f.seed('transaction_splits', 'lunch-share', {
+    transaction_id: 'lunch',
+    paid_transaction_id: 'lunch-paid',
+    amount: 30,
+  });
+  const propose = (table: string, id: string, values?: object, op = 'update') =>
+    call('write_changes', {
+      changes: [{ table, op, id, rev: 'old', ...(values ? { values } : {}) }],
+    });
+  await assert.rejects(
+    propose('transactions', 'dinner:t:s1', { date: '2026-12-09' }),
+    /transactions dinner:t:s1: Kept by the shared trip "Bali trip".*\(date\).*undone and recorded again/,
+  );
+  await assert.rejects(propose('transactions', 'dinner', { amount: 50 }), /this bill again/);
+  await assert.rejects(propose('transactions', 'theirs', { account_id: 'cash' }), /account_id/);
+  await assert.rejects(propose('transactions', 'dinner:t:s1', undefined, 'delete'), /delete/);
+  await assert.rejects(propose('transaction_splits', 'share', { amount: 20 }), /splits share/);
+  // A part the user paid is an expense the app keeps in the trip.
+  f.seed('transactions', 'theirs:x:s2', { ...bill, album_group_id: null, account_id: 'cash' });
+  f.seed('transaction_splits', 'part', {
+    transaction_id: 'theirs',
+    paid_transaction_id: 'theirs:x:s2',
+    settlement_id: 's2',
+    amount: 0,
+  });
+  f.seed('transaction_splits', 'me', { transaction_id: 'dinner', is_self: 1, amount: 30 });
+  f.seed('transaction_splits', 'unpaid', { transaction_id: 'dinner', amount: 30 });
+  for (const [id, transaction_id] of [
+    ['in-trip', 'theirs:x:s2'],
+    ['not-in-trip', 'dinner:t:s1'],
+  ])
+    f.seed('album_transactions', id, { album_id: 'bali', transaction_id });
+  await assert.rejects(propose('album_transactions', 'in-trip', undefined, 'delete'), /delete/);
+  // Undone in the trip: its share no longer names it.
+  f.seed('transactions', 'dinner:t:undone', { ...payback, deleted_at: '2026-12-20' });
+  await assert.rejects(
+    propose('transactions', 'dinner:t:undone', undefined, 'restore'),
+    /Kept by the shared trip/,
+  );
+  await assert.rejects(
+    propose('transactions', 'dinner', { album_category_icon: 'emoji:🍜' }),
+    /album_category_icon/,
+  );
+  // The app only keeps an account where the user's money goes.
+  // Moving a share onto a bill of the trip is for the trip too.
+  await assert.rejects(
+    propose('transaction_splits', 'lunch-share', { transaction_id: 'dinner' }),
+    /transaction_id/,
+  );
+  for (const [id, payback_account_id] of [
+    ['me', 'bank'],
+    ['payer', 'bank'],
+  ])
+    await assert.rejects(propose('transaction_splits', id, { payback_account_id }), /payback/);
+  for (const [table, id, values] of [
+    ['transaction_splits', 'unpaid', { payback_account_id: 'bank' }],
+    ['transaction_splits', 'me', { person_name: 'Myself' }],
+    ['album_transactions', 'in-trip', { sort_order: 2 }],
+    ['transactions', 'theirs', { details: 'Their treat' }],
+    ['transaction_splits', 'part', { payback_account_id: 'bank' }],
+    ['transactions', 'dinner', { account_id: 'bank' }],
+    ['transactions', 'dinner:t:s1', { details: 'By transfer' }],
+    ['transaction_splits', 'share', { payback_account_id: 'bank' }],
+    ['transactions', 'lunch-paid', { date: '2026-12-09' }],
+  ] as const)
+    assert.equal((await propose(table, id, values)).status, 'pending', id);
+
+  // It joins the trip while the change waits for the user.
+  const { id } = await propose('transactions', 'lunch-paid', { date: '2026-12-09' });
+  f.cloud.exec(
+    "UPDATE sync_rows SET data=json_set(data,'$.album_group_id','bali') WHERE row_id='lunch'",
+  );
+  assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'conflict');
+});
+
+test('a negative amount the phone holds can be corrected, and an error names its record', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  f.seed('transactions', 'refunded', {
+    ledger_id: 'default',
+    type: 'income',
+    currency: 'MYR',
+    account_id: 'cash',
+    date: '2026-12-10',
+    amount: -40,
+    reporting_currency: 'MYR',
+    reporting_amount: -40,
+    fx_rate: 1,
+    recurrence_interval: 1,
+  });
+  const change = (id: string, values: object) => ({
+    table: 'transactions',
+    op: 'update',
+    id,
+    rev: 'old',
+    values,
+  });
+  const propose = (...changes: object[]) => call('write_changes', { changes });
+  // A bill paid back in full holds 0: it can move account, not turn negative.
+  f.seed('accounts', 'usd', { ledger_id: 'default', type: 'debit', currency: 'USD', name: 'USD' });
+  f.seed('transactions', 'settled', {
+    ledger_id: 'default',
+    type: 'expense',
+    currency: 'MYR',
+    account_id: 'cash',
+    date: '2026-12-10',
+    amount: 0,
+    recurrence_interval: 1,
+  });
+  await propose(change('settled', { account_id: 'usd', account_amount: 0 }));
+  await assert.rejects(propose(change('settled', { amount: -50 })), /Invalid amount -50/);
+  const { changes } = await propose(change('refunded', { amount: -65 }));
+  assert.equal(changes[0].after.amount, -65);
+  assert.equal(changes[0].after.reporting_amount, -65);
+  assert.equal(
+    (await propose(change('refunded', { note: 'Taken back' }))).changes[0].after.note,
+    'Taken back',
+  );
+  await assert.rejects(
+    propose(change('refunded', { amount: -1 }), change('lunch', { amount: -5 })),
+    /transactions lunch: Invalid amount -5: use one above zero/,
+  );
+  await assert.rejects(
+    propose(change('refunded', { amount: -1 }), { ...change('lunch', { amount: 5 }), rev: '' }),
+    /Change 2 \(transactions lunch\): Read the row/,
+  );
+});
+
+test('a field that was never set is told as such when asked for', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const { rows } = await call('read_rows', {
+    table: 'accounts',
+    fields: ['name', 'credit_due_days_after_statement', 'include_in_totals'],
+  });
+  assert.deepEqual(rows[0], {
+    rev: 'old',
+    data: {
+      id: 'cash',
+      name: 'Cash',
+      credit_due_days_after_statement: null,
+      include_in_totals: 1,
+    },
+  });
+  // A filter finds it by what it reads as.
+  const found = async (where: object) =>
+    (await call('read_rows', { table: 'accounts', where })).rows.length;
+  assert.equal(await found({ include_in_totals: 1 }), 1);
+  assert.equal(await found({ include_in_totals: 0 }), 0);
+  assert.equal(await found({ credit_due_day: null }), 1);
+});
+
+test('a card is billed for the day it is where the user is', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T17:00:00Z') });
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'card', { ...own, type: 'credit', name: 'Card', credit_statement_day: 19 });
+  const spent = { ...own, type: 'expense', account_id: 'card', amount: 60, date: '2026-12-09' };
+  f.seed('transactions', 'dinner', spent);
+  const card = async (args = {}) => {
+    const { accounts } = await call('account_balances', args);
+    return accounts.find(({ id }: { id: string }) => id === 'card');
+  };
+  // 1 AM on December 19 in Kuala Lumpur, still the 18th in UTC.
+  const there = await card({ today: '2026-12-19' });
+  assert.deepEqual([there.last_statement_date, there.payable], ['2026-12-19', 60]);
+  const utc = await card();
+  assert.deepEqual([utc.last_statement_date, utc.payable], ['2026-11-19', 0]);
+  await assert.rejects(card({ today: '2026-12-25' }), /2026-12-18 in UTC/);
+});
+
+test('write_changes only names the confirmation its connection has', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { id, rpc } = await connected(f);
+  const listed = async () => {
+    const { tools } = (await (await rpc('tools/list')).json()).result;
+    const { description } = tools.find((tool: { name: string }) => tool.name === 'write_changes');
+    return {
+      named: description.includes('confirm_changes'),
+      there: tools.some((tool: { name: string }) => tool.name === 'confirm_changes'),
+      description,
+    };
+  };
+  const confirm = await listed();
+  assert.deepEqual([confirm.named, confirm.there], [true, true]);
+  await f.post(
+    '/v1/mcp',
+    { kind: 'connections', action: 'set_mode', account: 'lee', id, mode: 'full' },
+    'session-lee',
+  );
+  const full = await listed();
+  assert.deepEqual([full.named, full.there], [false, false]);
+  assert.match(full.description, /save immediately/);
+});
+
+test('something tracked by its worth is bought and sold in money, not units', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const own = { ledger_id: 'default', currency: 'MYR' };
+  f.seed('accounts', 'savings', { ...own, type: 'investment', name: 'Savings' });
+  for (const [id, unit] of [
+    ['epf', 'value'],
+    ['fund', 'unit'],
+  ])
+    f.seed('investment_holdings', id, {
+      ...own,
+      account_id: 'savings',
+      kind: 'retirement',
+      name: id,
+      unit,
+    });
+  const line = (id: string, values: object, holding_id = 'epf') => ({
+    table: 'investment_entries',
+    op: 'create',
+    id,
+    values: { holding_id, type: 'buy', date: '2026-01-05', quantity: 5000, price: 1, ...values },
+  });
+  const save = async (change: object) => {
+    const { id } = await call('write_changes', { changes: [change] });
+    return (await call('confirm_changes', { id, decision: 'approve' })).status;
+  };
+  const refused = (change: object) => assert.rejects(save(change), /"epf" has unit value/);
+  // One EPF at 5,000 would be worth 1, at a loss of 4,999.
+  await refused(line('one', { quantity: 1, price: 5000 }));
+  assert.equal(await save(line('in', {})), 'applied');
+  assert.equal(await save(line('gift', { quantity: 10, price: 0 })), 'applied');
+  // Money that was paid is not a gift.
+  await refused(line('paid', { price: 0, cash_amount: -5000 }));
+  await refused(line('out', { type: 'sell', quantity: 1, price: 100 }));
+  await refused(line('split', { type: 'split', quantity: 10, price: 1 }));
+  const { rev } = (await call('read_rows', { table: 'investment_entries', where: { id: 'in' } }))
+    .rows[0];
+  const edit = { table: 'investment_entries', op: 'update', id: 'in', rev };
+  await refused({ ...edit, values: { price: 3 } });
+  assert.equal(await save({ ...edit, values: { quantity: 6000 } }), 'applied');
+  assert.equal(await save(line('units', { quantity: 1, price: 5000 }, 'fund')), 'applied');
+});
+
+test('tags are written as the app reads them, and anything it would not show is refused', async (t) => {
+  const f = fixture();
+  t.after(f.close);
+  const { call } = await connected(f);
+  const tag = async (tags: string | null) => {
+    const { rev } = (await call('read_rows', { table: 'transactions', where: { id: 'lunch' } }))
+      .rows[0];
+    const { id } = await call('write_changes', {
+      changes: [{ table: 'transactions', op: 'update', id: 'lunch', rev, values: { tags } }],
+    });
+    assert.equal((await call('confirm_changes', { id, decision: 'approve' })).status, 'applied');
+    return (await call('read_rows', { table: 'transactions', where: { id: 'lunch' } })).rows[0].data
+      .tags;
+  };
+  assert.equal(await tag('#Work  #work #客户 #काम'), '#work #客户 #काम');
+  for (const wrong of ['work trip', '#a,#b', '#work trip', '#'])
+    await assert.rejects(tag(wrong), /hashtags separated by spaces/);
+  assert.equal(await tag(''), null);
+  assert.equal(await tag(null), null);
 });

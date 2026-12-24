@@ -4,13 +4,10 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
-  Eye,
-  EyeOff,
   GripVertical,
   Pencil,
   Plus,
   Trash2,
-  Wallet,
   X,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -34,7 +31,6 @@ import { DatePickerModal, MonthYearWheelPicker } from '~/components/datePicker';
 import { monthsBetween, shiftYearMonth, yearMonthFromKey } from '~/components/datePicker/monthJump';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { ColumnCornerView } from '~/components/layout/ColumnGutter';
-import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
@@ -47,7 +43,6 @@ import {
   CategoryEmoji,
   type CategoryPickerOption,
   CategoryPickerSheet,
-  ClayIcon,
   CurrencyPickerSheet,
   fieldErrorClassName,
   FormFieldError,
@@ -69,8 +64,17 @@ import {
 import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
+import { investmentLogoName } from '~/constants/investmentAssets';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { useBulkTransactionAlbum } from '~/features/albums/hooks/useBulkTransactionAlbum';
+import { InvestmentShapeCards } from '~/features/investments/components/InvestmentShapeCards';
+import { InvestmentSummary } from '~/features/investments/components/InvestmentSummary';
+import { useInvestmentAccounts } from '~/features/investments/hooks/useInvestmentAccounts';
+import { useInvestmentMoney } from '~/features/investments/hooks/useInvestmentMoney';
+import { formatGainRatio } from '~/features/investments/lib/investmentFormat';
+import { overviewOf } from '~/features/investments/lib/investmentOverview';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -81,6 +85,7 @@ import {
   instalmentAfterRateChange,
   isContractTrackingRule,
   isRepaymentRule,
+  loanAdvanceCover,
   loanInterestModelOf,
   loanRateChangesOf,
   loanRateHistoryIsStale,
@@ -115,14 +120,15 @@ import {
   MONTH_PAGER_TOTAL_SLOTS,
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { AddTransactionScreen, EditTransactionScreen } from '~/features/transactions/screens';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useIndexedScrollToTopRefs } from '~/hooks/useIndexedScrollToTopRefs';
 import { useMonthPager } from '~/hooks/useMonthPager';
+import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { useTotalsCurrency } from '~/hooks/useTotalsCurrency';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
@@ -144,10 +150,20 @@ import {
 } from '~/types';
 import { cn } from '~/utils';
 import { isAccountArchived } from '~/utils/accountArchive';
-import { flowTypeForBalanceDelta, isLiabilityAccountType } from '~/utils/accountBalances';
+import {
+  accountsForNetAssets,
+  flowTypeForBalanceDelta,
+  isLiabilityAccountType,
+} from '~/utils/accountBalances';
+import { amountMaskOf } from '~/utils/amountMask';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
-import { convert, currencyNameForCode, currencySymbolForCode } from '~/utils/currency';
+import {
+  convert,
+  convertForTotals,
+  currencyNameForCode,
+  currencySymbolForCode,
+} from '~/utils/currency';
 import {
   addFinancialMonths,
   financialMonthAnchorForToday,
@@ -168,16 +184,17 @@ import {
   creditDeltaForAccountTransaction,
   creditDueColumns,
   type CreditSummary,
-  DAY_IN_MS,
   DEFAULT_DUE_DAYS_AFTER_STATEMENT,
   formatStatementDateLabel,
   formatStatementRangeSublabel,
-  getCurrentStatementCycleStart,
   isDueDaysAfterStatement,
   MAX_DUE_DAYS_AFTER_STATEMENT,
+  monthCycleRangeLabel,
   nextDueDateAfterStatement,
   nextOccurrenceOfMonthDay,
+  statementPeriodAnchor,
   statementPeriodFromAnchor,
+  statementPeriodMonth,
 } from '~/utils/statementPeriods';
 import { storedDateNow } from '~/utils/transactionDate';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
@@ -275,171 +292,6 @@ const CREDIT_DUE_RULE_OPTIONS: readonly CreditDueRule[] = ['day_of_month', 'days
 const LOAN_INTEREST_MODEL_OPTIONS: readonly LoanInterestModel[] = ['reducing', 'flat'];
 /** The seeded expense category a loan repayment is filed under by default. */
 const DEFAULT_LOAN_CATEGORY_NAME = 'bills';
-
-type AccountsSummaryRenderValue = (
-  amount: number,
-  options?: {
-    variant?: React.ComponentProps<typeof Text>['variant'];
-    tone?: React.ComponentProps<typeof Text>['tone'];
-    textClassName?: string;
-    iconColor?: string;
-  },
-) => React.ReactNode;
-
-type AccountsSummaryThemeColors = {
-  success: string;
-  error: string;
-  primary: string;
-  text: string;
-};
-
-function AccountsSummaryBlock({
-  assets,
-  debt,
-  net,
-  themeColors,
-  renderValue,
-  onPressNetAssets,
-  hidden = false,
-  onToggleHidden,
-  inline = false,
-}: {
-  assets: number;
-  debt: number;
-  net: number;
-  themeColors: AccountsSummaryThemeColors;
-  renderValue: AccountsSummaryRenderValue;
-  onPressNetAssets?: () => void;
-  /** Whether the three totals are masked by the card's own eye. */
-  hidden?: boolean;
-  /** The card's own eye. Omitted while the page's eye masks every balance. */
-  onToggleHidden?: () => void;
-  /**
-   * Net assets, assets and debt in one row across the wide page: net assets
-   * a third of it on iPad, half on the open Duo (`'halves'`), so the divider
-   * falls on the fold instead of a figure.
-   */
-  inline?: boolean | 'halves';
-}) {
-  const netIsNegative = net < 0;
-  // Positive/zero net uses the neutral foreground tone instead of the user's
-  // theme accent — the net-assets readout is a factual number, not a brand
-  // moment, and the foreground reads consistently across all theme colors.
-  // Negative net keeps destructive red as a clear bad signal.
-  const netAccent = netIsNegative ? themeColors.error : themeColors.text;
-  const netLabelClass = netIsNegative ? 'text-destructive' : 'text-foreground';
-  const netValueClass = netIsNegative ? 'text-destructive' : 'text-foreground';
-
-  return (
-    <View
-      className={cn(
-        'w-full overflow-hidden rounded-2xl border border-border/45 bg-card',
-        inline && 'flex-row',
-      )}
-    >
-      {/* Hero: Net Assets. The eye sits beside the pressable, not inside it,
-          so a screen reader reaches it as a button of its own. */}
-      <View
-        className={cn(
-          'relative',
-          // Halves: an exact half, since flex would share out the space after
-          // this cell's padding and leave it wider than the other half.
-          inline && (inline === 'halves' ? 'w-1/2 justify-center' : 'flex-1 justify-center'),
-        )}
-      >
-        <Pressable
-          onPress={
-            onPressNetAssets
-              ? () => {
-                  void triggerHaptic('selection');
-                  onPressNetAssets();
-                }
-              : undefined
-          }
-          disabled={!onPressNetAssets}
-          className="px-4 pt-3.5 pb-3 active:opacity-85"
-          accessibilityRole={onPressNetAssets ? 'button' : undefined}
-          accessibilityLabel={I18n.t('accounts.net_assets')}
-        >
-          <View className="flex-row items-center gap-1.5">
-            <Wallet size={12} color={netAccent} strokeWidth={2.4} />
-            <Text variant="label" className={cn('text-[10px]', netLabelClass)}>
-              {I18n.t('accounts.net_assets')}
-            </Text>
-            {onPressNetAssets ? (
-              <ChevronRight size={12} color={netAccent} strokeWidth={2.4} />
-            ) : null}
-          </View>
-          <View className="mt-1.5">
-            {renderValue(net, {
-              variant: 'monoLg',
-              textClassName: netValueClass,
-              iconColor: netAccent,
-            })}
-          </View>
-        </Pressable>
-        {onToggleHidden ? (
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onToggleHidden();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t(
-              hidden ? 'accounts.show_net_assets' : 'accounts.hide_net_assets',
-            )}
-            className="absolute right-3 top-2.5 h-7 w-7 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-          >
-            {hidden ? (
-              <EyeOff size={14} color={themeColors.text} strokeWidth={2.2} />
-            ) : (
-              <Eye size={14} color={themeColors.text} strokeWidth={2.2} />
-            )}
-          </Pressable>
-        ) : null}
-      </View>
-
-      {/* Divider */}
-      <View className={inline ? 'w-px bg-border/40' : 'h-px bg-border/40'} />
-
-      {/* Footer: Assets / Debt side-by-side */}
-      <View className={cn('flex-row', inline && (inline === 'halves' ? 'flex-1' : 'flex-[2]'))}>
-        <View className={cn('flex-1 px-4 py-2.5', inline && 'justify-center')}>
-          <View className="flex-row items-center gap-1.5">
-            <ArrowUpRight size={12} color={themeColors.success} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px] text-success">
-              {I18n.t('accounts.assets')}
-            </Text>
-          </View>
-          <View className="mt-1">
-            {renderValue(assets, {
-              variant: inline ? 'monoLg' : 'mono',
-              textClassName: 'text-success',
-              iconColor: themeColors.success,
-            })}
-          </View>
-        </View>
-        <View className="w-px bg-border/40" />
-        <View className={cn('flex-1 px-4 py-2.5', inline && 'justify-center')}>
-          <View className="flex-row items-center gap-1.5">
-            <ArrowDownRight size={12} color={themeColors.error} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px] text-destructive">
-              {I18n.t('accounts.debt')}
-            </Text>
-          </View>
-          <View className="mt-1">
-            {renderValue(debt, {
-              variant: inline ? 'monoLg' : 'mono',
-              textClassName: 'text-destructive',
-              iconColor: themeColors.error,
-            })}
-          </View>
-        </View>
-      </View>
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   rowTypePill: {
@@ -653,24 +505,32 @@ function ChoiceChips<T extends string>({
 function AccountEditorSheet({
   account,
   presetGroupName = null,
+  presetType = 'debit',
   currentBalance,
+  isSoloInvestment = false,
   defaultCurrencyCode: propDefaultCurrencyCode,
   accountGroups,
   onClose,
   onSave,
   onDelete,
+  onAddSoloInvestment,
   onOpenMultiCurrency,
   onOpenLogoPicker,
   onOpenCardDesignPicker,
 }: {
   account: Account | null;
   presetGroupName?: string | null;
+  /** The type a new account starts on. */
+  presetType?: AccountType;
   currentBalance: number;
+  /** The account is one investment, not a broker, so it has no cash of its own. */
+  isSoloInvestment?: boolean;
   defaultCurrencyCode: string;
   accountGroups: AccountGroup[];
   onClose: () => void;
   onSave: (input: AccountEditorInput) => void;
   onDelete?: () => void;
+  onAddSoloInvestment?: (accountGroup: string | null) => void;
   onOpenMultiCurrency?: () => void;
   onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
   onOpenCardDesignPicker: (session: CardDesignPickerSession) => void;
@@ -681,7 +541,7 @@ function AccountEditorSheet({
 
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
-  const [type, setType] = useState<AccountType>('debit');
+  const [type, setType] = useState<AccountType>(presetType);
   const [accountGroupId, setAccountGroupId] = useState<string>('none');
   const [logoId, setLogoId] = useState<string | null>(null);
   const [cardDesign, setCardDesign] = useState<string | null>(null);
@@ -920,7 +780,7 @@ function AccountEditorSheet({
     } else {
       setName('');
       setNote('');
-      setType('debit');
+      setType(presetType);
       setLogoId(null);
       setCardDesign(null);
       setAccountGroupId(
@@ -953,7 +813,14 @@ function AccountEditorSheet({
       setLoanPaymentCategoryId(null);
       setCurrency(defaultCurrencyCode);
     }
-  }, [account, accountGroupIdByName, currentBalance, defaultCurrencyCode, presetGroupName]);
+  }, [
+    account,
+    accountGroupIdByName,
+    currentBalance,
+    defaultCurrencyCode,
+    presetGroupName,
+    presetType,
+  ]);
 
   // Inline auto-repayment keeps v1 simple: only accounts already in the loan's
   // currency can feed it, matching the goal editor's auto-save picker.
@@ -1211,7 +1078,8 @@ function AccountEditorSheet({
     ],
   );
 
-  const logoMeta = getAccountLogoMeta(logoId);
+  // An investment on its own wears what it is rather than an institution's logo.
+  const logoName = getAccountLogoMeta(logoId)?.name ?? investmentLogoName(logoId, account?.name);
   const archiveLabel = String(
     I18n.t(account?.type === 'loan' ? 'accounts.loan.archive_action' : 'accounts.archive_action'),
   );
@@ -1683,6 +1551,13 @@ function AccountEditorSheet({
                 </View>
               )}
             </View>
+            {!isEdit && type === 'investment' && onAddSoloInvestment ? (
+              <InvestmentShapeCards
+                onPickSolo={() =>
+                  onAddSoloInvestment(accountGroupNameById.get(accountGroupId) ?? null)
+                }
+              />
+            ) : null}
             <Input
               ref={form.field('name')}
               label={I18n.t('accounts.account_name')}
@@ -1706,7 +1581,11 @@ function AccountEditorSheet({
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
-                  onOpenLogoPicker({ selectedLogoId: logoId, onSelect: setLogoId });
+                  onOpenLogoPicker({
+                    selectedLogoId: logoId,
+                    onSelect: setLogoId,
+                    investing: editedType === 'investment',
+                  });
                 }}
                 className="flex-row items-center gap-3 rounded-2xl border border-border/30 bg-secondary/30 px-4 py-3"
                 accessibilityRole="button"
@@ -1715,11 +1594,11 @@ function AccountEditorSheet({
                 <AccountLogo logoId={logoId} type={isEdit ? account.type : type} size={36} />
                 <Text
                   variant="body"
-                  tone={logoMeta ? undefined : 'muted'}
+                  tone={logoName ? undefined : 'muted'}
                   numberOfLines={1}
                   className="flex-1"
                 >
-                  {logoMeta ? logoMeta.name : I18n.t('accounts.logo.add')}
+                  {logoName ?? I18n.t('accounts.logo.add')}
                 </Text>
                 {logoId ? (
                   <Pressable
@@ -2199,8 +2078,9 @@ function AccountEditorSheet({
             ) : null}
 
             {/* A new loan's balance comes from the contract, so the field only
-                appears on an existing one, for reconciliation. */}
-            {isNewLoan ? null : (
+                appears on an existing one, for reconciliation. An investment
+                on its own has no cash to type. */}
+            {isNewLoan || isSoloInvestment ? null : (
               <Input
                 ref={form.field('balance')}
                 required
@@ -2208,9 +2088,11 @@ function AccountEditorSheet({
                 label={
                   editedType === 'loan'
                     ? I18n.t('accounts.loan.balance_owed_label')
-                    : isEdit
-                      ? I18n.t('accounts.current_balance')
-                      : I18n.t('accounts.starting_balance')
+                    : editedType === 'investment'
+                      ? I18n.t('investments.cash_label')
+                      : isEdit
+                        ? I18n.t('accounts.current_balance')
+                        : I18n.t('accounts.starting_balance')
                 }
                 labelAccessory={
                   editedType === 'loan' ? (
@@ -2408,14 +2290,23 @@ function buildLoanRepaymentRule({
 export function AccountEditorScreen({
   accountId,
   presetGroupName = null,
+  presetType = 'debit',
   onClose,
+  onCreated,
+  onAddSoloInvestment,
   onOpenMultiCurrency,
   onOpenLogoPicker,
   onOpenCardDesignPicker,
 }: {
   accountId?: string;
   presetGroupName?: string | null;
+  /** The type a new account starts on. */
+  presetType?: AccountType;
   onClose: () => void;
+  /** Leaves the editor once an account has been made; `onClose` when left out. */
+  onCreated?: (accountId: string, type: AccountType) => void;
+  /** Leaves the form to add an investment that is an account of its own, in this group. */
+  onAddSoloInvestment?: (accountGroup: string | null) => void;
   onOpenMultiCurrency?: () => void;
   onOpenLogoPicker: (session: AccountLogoPickerSession) => void;
   onOpenCardDesignPicker: (session: CardDesignPickerSession) => void;
@@ -2424,6 +2315,7 @@ export function AccountEditorScreen({
     accounts,
     accountGroups,
     settings,
+    investmentHoldings,
     currentMonthWage,
     createAccount,
     updateAccount,
@@ -2440,11 +2332,13 @@ export function AccountEditorScreen({
   } = useApp();
   const { accountBalances } = useTransactions();
   const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
 
   const account = accountId ? (accounts.find((a) => a.id === accountId) ?? null) : null;
-  const currentBalance = account
-    ? (accountBalances.find((b) => b.accountId === account.id)?.balance ?? account.startingBalance)
-    : 0;
+  const accountBalance = accountBalances.find((b) => b.accountId === account?.id);
+  // What an investment account owns is not typed here, only its cash.
+  const currentBalance =
+    accountBalance?.cash ?? accountBalance?.balance ?? account?.startingBalance ?? 0;
 
   const handleSave = useCallback(
     (input: AccountEditorInput) => {
@@ -2452,7 +2346,7 @@ export function AccountEditorScreen({
         // Gate at save time rather than at the "add" tap, because the type is
         // chosen inside this editor and the editor is now reachable directly
         // from the accounts header as well as from a group card.
-        if (!checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
+        if (!canAddAccount(input.type)) return;
         if (input.type === 'loan') {
           const activeLoanCount = accounts.filter(
             (a) => a.type === 'loan' && a.loanArchivedAt == null,
@@ -2499,7 +2393,8 @@ export function AccountEditorScreen({
             currency: input.currency || DEFAULT_CURRENCY,
           });
         }
-        onClose();
+        if (onCreated) onCreated(newAccountId, input.type);
+        else onClose();
         return;
       }
 
@@ -2776,6 +2671,7 @@ export function AccountEditorScreen({
       account,
       accounts,
       changeAccountCurrency,
+      canAddAccount,
       checkLimit,
       setAccountArchived,
       setLoanArchived,
@@ -2788,6 +2684,7 @@ export function AccountEditorScreen({
       currentBalance,
       currentMonthWage?.trueHourlyRate,
       onClose,
+      onCreated,
       rateTable,
       settings,
       updateAccount,
@@ -2803,7 +2700,22 @@ export function AccountEditorScreen({
   return (
     <AccountEditorSheet
       account={account}
+      onAddSoloInvestment={
+        onAddSoloInvestment &&
+        ((group) => {
+          if (!canAddAccount('investment')) return;
+          onAddSoloInvestment(
+            // Its own form has no group to pick, so it joins the other investments.
+            group ??
+              accounts.find((item) => item.type === 'investment' && item.accountGroup)
+                ?.accountGroup ??
+              null,
+          );
+        })
+      }
+      isSoloInvestment={account !== null && soloHoldingOf(account.id, investmentHoldings) !== null}
       presetGroupName={presetGroupName}
+      presetType={presetType}
       currentBalance={currentBalance}
       defaultCurrencyCode={settings.currencyCode}
       accountGroups={accountGroups}
@@ -2821,6 +2733,7 @@ export function AccountEditorScreen({
 function accountTypeChipIcon(type: AccountType): string {
   if (type === 'credit') return 'credit-card';
   if (type === 'loan') return 'bill-calendar';
+  if (type === 'investment') return 'investment-chart';
   return 'bank';
 }
 
@@ -2833,6 +2746,7 @@ function accountTypeLabel(type: AccountType): string {
   if (type === 'credit') return String(I18n.t('accounts.type_credit'));
   if (type === 'loan') return String(I18n.t('accounts.type_loan'));
   if (type === 'debit') return String(I18n.t('accounts.type_debit'));
+  if (type === 'investment') return String(I18n.t('accounts.type_investment'));
   return ACCOUNT_TYPE_OPTIONS.find((option) => option.value === type)?.label ?? type;
 }
 
@@ -3049,20 +2963,22 @@ export function PayCreditCardScreen({
   const isLoan = account?.type === 'loan';
   const fromAccounts = useMemo(
     () =>
-      account
-        ? accounts.filter((a) => a.id !== accountId && canPayLiabilityByHandFrom(account.type, a))
-        : [],
+      account ? accounts.filter((a) => a.id !== accountId && canPayLiabilityByHandFrom(a)) : [],
     [account, accounts, accountId],
   );
   // With no payment to remember yet, a loan opens on the account its recurring
-  // repayment uses, else on the first account that is not a card: a card is
-  // offered for a loan, but charging it should be picked, never a default.
+  // repayment uses, else on the first bank account, else savings: a card is
+  // offered, but charging it should be picked, never a default.
   const fallbackFromAccountId = useMemo(() => {
     const ruleSource = isLoan
       ? recurringRules.find((rule) => isRepaymentRule(rule, accountId))?.fromAccountId
       : null;
     if (ruleSource && fromAccounts.some((a) => a.id === ruleSource)) return ruleSource;
-    return (fromAccounts.find((a) => a.type !== 'credit') ?? fromAccounts[0])?.id ?? null;
+    const first =
+      fromAccounts.find((a) => a.type === 'debit') ??
+      fromAccounts.find((a) => a.type !== 'credit') ??
+      fromAccounts[0];
+    return first?.id ?? null;
   }, [accountId, fromAccounts, isLoan, recurringRules]);
 
   // In the liability's own currency, like every other balance on its card.
@@ -3508,15 +3424,20 @@ interface AccountsScreenProps {
   onOpenAddTransaction?: (accountId: string) => void;
   onOpenTransaction?: (transaction: TransactionWithRelations) => void;
   onOpenTransactionSplitBadge?: (transaction: TransactionWithRelations) => void;
-  onOpenSettings?: () => void;
   onOpenNetAssetsInsight?: () => void;
-  onOpenAccountEditor?: (params?: { accountId?: string; presetGroupName?: string }) => void;
+  onOpenAccountEditor?: (params?: {
+    accountId?: string;
+    presetGroupName?: string;
+    presetType?: AccountType;
+  }) => void;
   onOpenPayCreditCard?: (accountId: string) => void;
   onOpenCreateGroup?: () => void;
   useNativeBackGesture?: boolean;
   safeAreaEdges?: Edge[];
-  /** Hides the overview title row + its inline settings/eye actions (the tab provides them). */
-  hideOverviewHeader?: boolean;
+  /** The Investments tab: only those accounts, under what they come to. */
+  investmentsOnly?: boolean;
+  onUpdatePrices?: () => void;
+  onOpenInvestmentInsights?: () => void;
 }
 
 export function AccountsScreen({
@@ -3529,21 +3450,21 @@ export function AccountsScreen({
   onOpenAddTransaction,
   onOpenTransaction,
   onOpenTransactionSplitBadge,
-  onOpenSettings,
   onOpenNetAssetsInsight,
   onOpenAccountEditor,
   onOpenPayCreditCard,
   onOpenCreateGroup,
   useNativeBackGesture = false,
   safeAreaEdges = ['top'],
-  hideOverviewHeader = false,
+  investmentsOnly = false,
+  onUpdatePrices,
+  onOpenInvestmentInsights,
 }: AccountsScreenProps = {}) {
   const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
   const { contentWidth: windowWidth } = useDeviceLayout();
   // iPad and the open Duo: the overview lays its groups out in two columns.
   const overviewColumns = useWideTabColumns();
-  const { onFold = false } = useContentFrame();
   const accountRowThemeColors = useMemo(
     () => ({
       accent: themeColors.accent,
@@ -3590,13 +3511,13 @@ export function AccountsScreen({
     reorderAccounts,
     reorderAccountGroups,
     renameAccountGroup,
-    toggleHideAccountBalances,
-    toggleHideNetAssets,
+    rateTable,
     updateTransactionsBulk,
   } = useApp();
   const monthCycle = monthCycleOf(settings);
   const { accountBalances, transactions } = useTransactions();
-  const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
+  const investmentMoney = useInvestmentMoney();
 
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(accountId);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
@@ -3644,9 +3565,8 @@ export function AccountsScreen({
   // The overview follows the saved eye, shared with the assets page. An
   // account's detail has no eye and always shows its numbers.
   const hideAccountBalances = settings.hideAccountBalances && !selectedAccount;
-  // The Net Assets card's own eye masks just its totals; the page's eye masks
-  // everything, the card included.
-  const hideNetAssetsOnly = settings.hideNetAssets && !hideAccountBalances;
+  // The eye's first step masks just the figures at the top of the page.
+  const hideTotals = amountMaskOf(settings) !== 'none';
   const edgeSwipeBackHandler = useCallback(() => {
     if (addTransactionAccountId) {
       setAddTransactionAccountId(null);
@@ -3697,7 +3617,7 @@ export function AccountsScreen({
   const pagerAnchorDate = useMemo(() => {
     const now = new Date();
     if (usesStatementPeriods && selectedAccountStatementDay != null) {
-      return getCurrentStatementCycleStart(selectedAccountStatementDay, now);
+      return statementPeriodAnchor(selectedAccountStatementDay, now);
     }
     return financialMonthAnchorForToday(monthCycle);
   }, [selectedAccountStatementDay, usesStatementPeriods, monthCycle]);
@@ -3767,16 +3687,18 @@ export function AccountsScreen({
         selectedAccountStatementDay,
         activePagerOffset,
       );
-      const endInclusive = new Date(period.end.getTime() - DAY_IN_MS);
       return {
         key: period.key,
-        label: formatStatementRangeSublabel(period.start, endInclusive, activeLocale),
+        label: formatStatementRangeSublabel(period.start, period.end, activeLocale),
+        rangeLabel: null,
       };
     }
     const monthDate = addFinancialMonths(pagerAnchorDate, activePagerOffset, monthCycle);
+    const key = financialMonthKeyForDate(monthDate, monthCycle);
     return {
-      key: financialMonthKeyForDate(monthDate, monthCycle),
+      key,
       label: formatMonthYearLabel(monthDate, activeLocale),
+      rangeLabel: monthCycleRangeLabel(key, monthCycle, activeLocale),
     };
   }, [
     activeLocale,
@@ -3790,10 +3712,10 @@ export function AccountsScreen({
   // the month it starts in, a financial month by its key.
   const pagerAnchorMonth = useMemo(
     () =>
-      usesStatementPeriods
-        ? { year: pagerAnchorDate.getFullYear(), monthIndex: pagerAnchorDate.getMonth() }
+      selectedAccountStatementDay != null
+        ? statementPeriodMonth(pagerAnchorDate, selectedAccountStatementDay)
         : yearMonthFromKey(financialMonthKeyForDate(pagerAnchorDate, monthCycle)),
-    [pagerAnchorDate, monthCycle, usesStatementPeriods],
+    [pagerAnchorDate, monthCycle, selectedAccountStatementDay],
   );
   const activePagerMonth = useMemo(
     () => shiftYearMonth(pagerAnchorMonth, activePagerOffset),
@@ -3872,10 +3794,6 @@ export function AccountsScreen({
     [normalizedSelectedTransactionTotal, settings.currencySymbol],
   );
   const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
-  const balanceToggleLabel = hideAccountBalances
-    ? I18n.t('accounts.show_balances')
-    : I18n.t('accounts.hide_balances');
-
   const formatVisibleBalance = useCallback(
     (amount: number, currencyCode?: string) => {
       if (hideAccountBalances) return MASKED_BALANCE_VALUE;
@@ -3930,41 +3848,6 @@ export function AccountsScreen({
     },
     [formatVisibleBalance, hideAccountBalances, settings.displayMode],
   );
-  const renderSummaryValue = useCallback<AccountsSummaryRenderValue>(
-    (amount, options = {}) => {
-      if (!hideNetAssetsOnly) return renderVisibleBalanceNode(amount, options);
-      return (
-        <Text
-          variant={options.variant ?? 'caption'}
-          tone={options.tone ?? 'default'}
-          className={options.textClassName}
-        >
-          {MASKED_BALANCE_VALUE}
-        </Text>
-      );
-    },
-    [hideNetAssetsOnly, renderVisibleBalanceNode],
-  );
-
-  const renderBalanceToggleButton = useCallback(
-    () => (
-      <Button
-        size="icon"
-        variant="secondary"
-        className="h-10 w-10 rounded-full"
-        accessibilityLabel={balanceToggleLabel}
-        onPress={toggleHideAccountBalances}
-      >
-        {hideAccountBalances ? (
-          <ClayIcon name="ui/eye-off" size={24} flatSize={18} />
-        ) : (
-          <ClayIcon name="ui/eye" size={24} flatSize={18} />
-        )}
-      </Button>
-    ),
-    [balanceToggleLabel, hideAccountBalances, toggleHideAccountBalances],
-  );
-
   const handleToggleGroup = useCallback((cardId: string) => {
     void triggerHaptic('selection');
     setCollapsedGroupIds((prev) => {
@@ -4069,16 +3952,8 @@ export function AccountsScreen({
     return new Map(accountBalances.map((item) => [item.accountId, item.balance]));
   }, [accountBalances]);
 
-  // Balances converted to the reporting currency, for cross-currency totals.
-  // Falls back to the native balance when no rate is available.
-  const convertedBalanceMap = useMemo(() => {
-    return new Map(
-      accountBalances.map((item) => [item.accountId, item.convertedBalance ?? item.balance]),
-    );
-  }, [accountBalances]);
-
   const loanSummaryByAccountId = useMemo(() => {
-    if (managementOnly) return new Map<string, LoanCardSummary>();
+    if (managementOnly || investmentsOnly) return new Map<string, LoanCardSummary>();
     const loanAccounts = accounts.filter((account) => account.type === 'loan');
     if (loanAccounts.length === 0) return new Map<string, LoanCardSummary>();
 
@@ -4107,11 +3982,21 @@ export function AccountsScreen({
         rateChanges: account.loanRateChanges ?? null,
         todayIso,
       });
+      const loanTransactions = getTransactionsByAccount(account.id);
+      const paidUpTo = progress.isPaidOff
+        ? null
+        : (loanAdvanceCover(account, loanTransactions, now)?.paidUpTo ?? null);
       next.set(account.id, {
         progress,
-        overdueSince: progress.isPaidOff
-          ? null
-          : overdueSince(account, getTransactionsByAccount(account.id), now),
+        overdueSince: progress.isPaidOff ? null : overdueSince(account, loanTransactions, now),
+        // Never past the last instalment: an advance bigger than what is left
+        // clears the loan sooner than it covers instalments.
+        paidUpTo:
+          paidUpTo != null &&
+          progress.projectedPayoffDate != null &&
+          paidUpTo > progress.projectedPayoffDate
+            ? progress.projectedPayoffDate
+            : paidUpTo,
       });
     });
     return next;
@@ -4157,27 +4042,51 @@ export function AccountsScreen({
     return next;
   }, [balanceMap, grossLoanIds, loanSummaryByAccountId]);
 
-  const pageConvertedBalanceMap = useMemo(() => {
-    if (loanSummaryByAccountId.size === 0) return convertedBalanceMap;
-    const next = new Map(convertedBalanceMap);
-    loanSummaryByAccountId.forEach((summary, loanId) => {
-      if (!grossLoanIds.has(loanId)) return;
-      const native = balanceMap.get(loanId);
-      const converted = convertedBalanceMap.get(loanId);
-      // Carried across at whatever rate the balance itself was converted at, so
-      // a foreign-currency loan lands in the reporting currency like the rest.
-      // A settled loan has nothing to scale and nothing to convert.
-      const rate = native != null && native !== 0 && converted != null ? converted / native : 1;
-      next.set(loanId, summary.progress.leftToPay * rate);
-    });
-    return next;
-  }, [balanceMap, convertedBalanceMap, grossLoanIds, loanSummaryByAccountId]);
+  // The same balances in the currency of the totals. Straight from each
+  // account's own, so an account already in it adds up to the cent.
+  const { currency: totalsCurrency } = useTotalsCurrency();
+  const pageConvertedBalanceMap = useMemo(
+    () =>
+      new Map(
+        accounts.map((account) => [
+          account.id,
+          convertForTotals(
+            pageBalanceMap.get(account.id) ?? account.startingBalance,
+            account.currency,
+            totalsCurrency,
+            settings.currencyCode,
+            rateTable,
+          ),
+        ]),
+      ),
+    [accounts, pageBalanceMap, rateTable, settings.currencyCode, totalsCurrency],
+  );
 
+  const investmentByAccountId = useInvestmentAccounts();
+  // As Net Assets does: every account that counts, archived ones too.
+  const investmentsOverview = useMemo(() => {
+    const views = investmentsOnly ? [...investmentByAccountId.values()] : [];
+    return overviewOf(
+      views.filter(({ account }) => account.includeInTotals),
+      totalsCurrency,
+      (amount, from, to) => convertForTotals(amount, from, to, settings.currencyCode, rateTable),
+      // The accounts Update prices opens with.
+      views.filter(({ account }) => !isAccountArchived(account)),
+    );
+  }, [investmentByAccountId, investmentsOnly, rateTable, settings.currencyCode, totalsCurrency]);
+
+  const { showInvestmentsInAccounts, includeInvestmentsInTotals } = settings;
+  // The Investments tab adds its own up whatever the setting.
+  const countedAccounts = useMemo(
+    () =>
+      investmentsOnly ? accounts : accountsForNetAssets(accounts, { includeInvestmentsInTotals }),
+    [accounts, includeInvestmentsInTotals, investmentsOnly],
+  );
   const { total, assetsTotal, debtTotal } = useMemo(() => {
-    if (managementOnly) return { total: 0, assetsTotal: 0, debtTotal: 0 };
+    if (managementOnly || investmentsOnly) return { total: 0, assetsTotal: 0, debtTotal: 0 };
     let assets = 0;
     let debt = 0;
-    for (const account of accounts) {
+    for (const account of countedAccounts) {
       if (!account.includeInTotals) continue;
       const balance = pageConvertedBalanceMap.get(account.id) ?? account.startingBalance;
       if (isLiabilityAccountType(account.type)) {
@@ -4191,9 +4100,9 @@ export function AccountsScreen({
       assetsTotal: normalizeMoneyAmount(assets),
       debtTotal: normalizeMoneyAmount(debt),
     };
-  }, [accounts, managementOnly, pageConvertedBalanceMap]);
+  }, [countedAccounts, investmentsOnly, managementOnly, pageConvertedBalanceMap]);
   const creditSummaryByAccountId = useMemo(() => {
-    if (managementOnly) return new Map<string, CreditSummary>();
+    if (managementOnly || investmentsOnly) return new Map<string, CreditSummary>();
     const creditAccounts = accounts.filter((account) => account.type === 'credit');
     if (creditAccounts.length === 0) return new Map<string, CreditSummary>();
 
@@ -4214,13 +4123,18 @@ export function AccountsScreen({
   const { stackAccounts, archivedAccounts } = useMemo(() => {
     const live: Account[] = [];
     const archived: Account[] = [];
-    for (const account of accounts) {
+    for (const account of countedAccounts) {
       if (account.type === 'goal') continue;
+      const listed =
+        account.type === 'investment'
+          ? investmentsOnly || showInvestmentsInAccounts
+          : !investmentsOnly;
+      if (!listed) continue;
       if (isAccountArchived(account)) archived.push(account);
       else live.push(account);
     }
     return { stackAccounts: live, archivedAccounts: archived };
-  }, [accounts]);
+  }, [countedAccounts, investmentsOnly, showInvestmentsInAccounts]);
 
   const { accountGroupSections, groupCards, staticCards } = useMemo(() => {
     const knownNames = new Set<string>();
@@ -4459,13 +4373,19 @@ export function AccountsScreen({
   );
   const handleAddAccountToGroup = useCallback(
     (card: GroupCard) => {
-      if (!checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) return;
+      // A group of investments takes another one.
+      const presetType =
+        card.accounts.length > 0 && card.accounts.every(({ type }) => type === 'investment')
+          ? 'investment'
+          : undefined;
+      if (!canAddAccount(presetType)) return;
       void triggerHaptic('selection');
       onOpenAccountEditor?.({
         presetGroupName: card.kind === 'ungrouped' ? undefined : card.label,
+        presetType,
       });
     },
-    [accounts, checkLimit, onOpenAccountEditor],
+    [canAddAccount, onOpenAccountEditor],
   );
   const handleAddTransactionForAccount = useCallback(
     (targetAccountId: string) => {
@@ -4759,6 +4679,7 @@ export function AccountsScreen({
           ) : (
             <MonthControlsHeader
               monthLabel={activePagerPeriod.label}
+              monthRangeLabel={activePagerPeriod.rangeLabel}
               onPrevMonth={() => scrollToRelativePage(-1)}
               onNextMonth={() => scrollToRelativePage(1)}
               onMonthPress={() => setIsMonthPickerOpen(true)}
@@ -4871,6 +4792,92 @@ export function AccountsScreen({
     />
   );
 
+  const summaryValue = (amount: number) =>
+    hideTotals ? MASKED_BALANCE_VALUE : formatVisibleBalance(amount, totalsCurrency);
+  const { gainRatio } = investmentsOverview;
+  // A sign can stand for several currencies, so one that was picked is named.
+  const totalLabel = (key: string) =>
+    totalsCurrency === settings.currencyCode
+      ? String(I18n.t(key))
+      : `${I18n.t(key)} · ${totalsCurrency}`;
+  const overviewHeader = investmentsOnly ? (
+    <AssetsHeader
+      label={totalLabel('investments.total_value')}
+      value={
+        hideTotals
+          ? MASKED_BALANCE_VALUE
+          : investmentMoney.money(investmentsOverview.balance, investmentsOverview.currency)
+      }
+      timeValue={investmentMoney.inHours && !hideTotals}
+      // With nothing ever bought there is nothing to look into.
+      onPress={investmentsOverview.hasHistory ? onOpenInvestmentInsights : undefined}
+      // Hidden totals hide whether they are up or down, too.
+      stats={
+        gainRatio === null
+          ? []
+          : hideTotals
+            ? [
+                {
+                  text: MASKED_BALANCE_VALUE,
+                  accessibilityLabel: `${I18n.t('investments.gain')}, ${MASKED_BALANCE_VALUE}`,
+                },
+              ]
+            : [
+                {
+                  icon: gainRatio < 0 ? ArrowDownRight : ArrowUpRight,
+                  text: formatGainRatio(gainRatio),
+                  tone: gainRatio === 0 ? 'muted' : gainRatio < 0 ? 'error' : 'success',
+                  accessibilityLabel: `${I18n.t('investments.gain')}, ${formatGainRatio(gainRatio)}`,
+                },
+              ]
+      }
+    />
+  ) : (
+    <AssetsHeader
+      label={totalLabel('accounts.net_assets')}
+      value={summaryValue(total)}
+      negative={total < 0 && !hideTotals}
+      timeValue={settings.displayMode === 'time' && trueHourlyRate > 0 && !hideTotals}
+      onPress={onOpenNetAssetsInsight}
+      stats={[
+        {
+          icon: ArrowUpRight,
+          text: summaryValue(assetsTotal),
+          tone: 'success',
+          accessibilityLabel: `${I18n.t('accounts.assets')}, ${summaryValue(assetsTotal)}`,
+        },
+        {
+          icon: ArrowDownRight,
+          text: summaryValue(debtTotal),
+          tone: 'error',
+          accessibilityLabel: `${I18n.t('accounts.debt')}, ${summaryValue(debtTotal)}`,
+        },
+      ]}
+    />
+  );
+
+  const investmentsHeader =
+    stackAccounts.length === 0 && archivedAccounts.length === 0 ? (
+      <EmptyState
+        title={I18n.t('investments.empty_title')}
+        message={I18n.t('investments.tab_empty')}
+        mascotMood="curious"
+        action={{
+          label: String(I18n.t('investments.add')),
+          onPress: () => onOpenAccountEditor?.({ presetType: 'investment' }),
+        }}
+      />
+    ) : (
+      <InvestmentSummary
+        overview={investmentsOverview}
+        className="mb-6"
+        hideTotal
+        hideBalances={hideAccountBalances}
+        onUpdatePrices={() => onUpdatePrices?.()}
+        onOpenInsights={() => onOpenInvestmentInsights?.()}
+      />
+    );
+
   return withBackGesture(
     <SettingsPageLayout
       edges={safeAreaEdges}
@@ -4938,54 +4945,18 @@ export function AccountsScreen({
         )
       ) : (
         <>
-          <MonthControlsHeader
-            title={I18n.t('accounts.title')}
-            monthLabel=""
-            onPrevMonth={() => {}}
-            onNextMonth={() => {}}
-            hideNavigation
-            hideTitleRow={hideOverviewHeader}
-            showAccent={false}
-            contentMaxWidth={overviewColumns.maxWidth}
-            actions={
-              hideOverviewHeader ? undefined : (
-                <>
-                  {onOpenSettings ? (
-                    <Button
-                      size="icon"
-                      variant="secondary"
-                      haptic="selection"
-                      className="h-10 w-10 rounded-full"
-                      onPress={onOpenSettings}
-                    >
-                      <ClayIcon name="ui/settings" size={24} flatSize={18} />
-                    </Button>
-                  ) : null}
-                  {renderBalanceToggleButton()}
-                </>
-              )
-            }
-          >
-            <AccountsSummaryBlock
-              assets={assetsTotal}
-              debt={debtTotal}
-              net={total}
-              themeColors={themeColors}
-              renderValue={renderSummaryValue}
-              onPressNetAssets={onOpenNetAssetsInsight}
-              hidden={hideNetAssetsOnly}
-              onToggleHidden={hideAccountBalances ? undefined : toggleHideNetAssets}
-              inline={overviewColumns.columns === 2 && (onFold ? 'halves' : true)}
-            />
-          </MonthControlsHeader>
+          {overviewHeader}
           <AccountCardStack
+            header={investmentsOnly ? investmentsHeader : undefined}
             accounts={stackAccounts}
             archivedAccounts={archivedAccounts}
             accountGroups={accountGroups}
             balanceMap={pageBalanceMap}
             convertedBalanceMap={pageConvertedBalanceMap}
+            totalsCurrency={totalsCurrency}
             creditSummaryByAccountId={creditSummaryByAccountId}
             loanSummaryByAccountId={loanSummaryByAccountId}
+            investmentByAccountId={investmentByAccountId}
             scrollViewRef={accountsOverviewScrollRef}
             settings={settings}
             trueHourlyRate={trueHourlyRate}

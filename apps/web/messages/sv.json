@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Användarvillkor",
-    "lastUpdated": "Senast uppdaterad: 15 november 2026",
+    "lastUpdated": "Senast uppdaterad: 22 december 2026",
     "privacyPolicyLabel": "Integritetspolicy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gratisplan",
             "lists": [
               [
-                "Upp till 5 konton",
+                "Upp till 6 konton",
+                "Upp till 3 investeringskonton",
                 "Upp till 9 utgifts-/inkomstkategorier",
                 "Upp till 5 regler för återkommande transaktioner",
                 "Upp till 5 poster för timlön",
@@ -1314,6 +1315,7 @@
       "account": "Konto",
       "allAccounts": "Alla konton",
       "feeling": "Känsla",
+      "allTags": "Alla taggar",
       "allFeelings": "Valfri känsla",
       "feelings": {
         "happy": "Kändes bra",
@@ -1365,7 +1367,30 @@
       "statementDays": "Kontoutdrag dag {statement}, förfaller dag {due}",
       "statementDaysAfter": "Faktura dag {statement}, förfaller {days} dagar senare",
       "activity": "Aktivitet",
-      "empty": "Inga konton ännu"
+      "empty": "Inga konton ännu",
+      "investment": {
+        "holdings": "Innehav",
+        "invested": "Investerat",
+        "gain": "Vinst",
+        "heatmap": "Värmekarta",
+        "cash": "Kontanter",
+        "nextContribution": "Nästa insättning: {amount}, {date}",
+        "interestRate": "{rate} per år",
+        "matures": "Förfaller {date}",
+        "matured": "Förföll {date}",
+        "kinds": {
+          "stock": "Aktier",
+          "etf": "ETF:er",
+          "crypto": "Krypto",
+          "metal": "Ädelmetaller",
+          "savings": "Sparande och inlåning",
+          "fund": "Fonder",
+          "retirement": "Pension",
+          "bond": "Obligationer",
+          "property": "Fastigheter",
+          "other": "Övrigt"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettoförmögenhet",
@@ -1825,6 +1850,8 @@
         "loanDue": "Belopp att betala",
         "paidNote": "Betalt: {name}",
         "paymentNotePlaceholder": "Betalningsanteckning",
+        "cardDesignSuggested": "För {name}",
+        "genre_issuer": "Banker och plånböcker",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalistiskt",
         "genre_gradient": "Gradient",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Abstrakt konst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Gulligt"
+        "genre_cute": "Gulligt",
+        "investmentNote": "Kontanter, innehav och priser sköts i appen. Resten kan du ändra här."
       },
       "album": {
         "createTitle": "Nytt album",

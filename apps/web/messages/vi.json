@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Điều khoản sử dụng",
-    "lastUpdated": "Cập nhật lần cuối: ngày 15 tháng 11 năm 2026",
+    "lastUpdated": "Cập nhật lần cuối: ngày 22 tháng 12 năm 2026",
     "privacyPolicyLabel": "Chính sách quyền riêng tư",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gói miễn phí",
             "lists": [
               [
-                "Tối đa 5 tài khoản",
+                "Tối đa 6 tài khoản",
+                "Tối đa 3 tài khoản đầu tư",
                 "Tối đa 9 danh mục chi tiêu/thu nhập",
                 "Tối đa 5 quy tắc giao dịch định kỳ",
                 "Tối đa 5 mục mức lương theo giờ",
@@ -1314,6 +1315,7 @@
       "account": "Tài khoản",
       "allAccounts": "Tất cả tài khoản",
       "feeling": "Cảm giác",
+      "allTags": "Tất cả thẻ",
       "allFeelings": "Mọi cảm giác",
       "feelings": {
         "happy": "Thấy đáng",
@@ -1365,7 +1367,30 @@
       "statementDays": "Sao kê ngày {statement}, đến hạn ngày {due}",
       "statementDaysAfter": "Sao kê ngày {statement}, đến hạn sau {days} ngày",
       "activity": "Hoạt động",
-      "empty": "Chưa có tài khoản nào"
+      "empty": "Chưa có tài khoản nào",
+      "investment": {
+        "holdings": "Danh mục nắm giữ",
+        "invested": "Đã đầu tư",
+        "gain": "Lãi",
+        "heatmap": "Bản đồ nhiệt",
+        "cash": "Tiền mặt",
+        "nextContribution": "Lần góp tiếp theo: {amount}, {date}",
+        "interestRate": "{rate} mỗi năm",
+        "matures": "Đáo hạn {date}",
+        "matured": "Đã đáo hạn {date}",
+        "kinds": {
+          "stock": "Cổ phiếu",
+          "etf": "ETF",
+          "crypto": "Tiền mã hóa",
+          "metal": "Kim loại quý",
+          "savings": "Tiết kiệm & tiền gửi",
+          "fund": "Quỹ",
+          "retirement": "Hưu trí",
+          "bond": "Trái phiếu",
+          "property": "Bất động sản",
+          "other": "Khác"
+        }
+      }
     },
     "netWorth": {
       "now": "Tài sản ròng",
@@ -1825,6 +1850,8 @@
         "loanDue": "Số tiền phải trả",
         "paidNote": "Đã trả: {name}",
         "paymentNotePlaceholder": "Ghi chú thanh toán",
+        "cardDesignSuggested": "Dành cho {name}",
+        "genre_issuer": "Ngân hàng và ví",
         "genre_mascot": "Linh vật",
         "genre_minimal": "Tối giản",
         "genre_gradient": "Chuyển màu",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Nghệ thuật trừu tượng",
         "genre_anime": "Anime",
         "genre_retro": "Cổ điển",
-        "genre_cute": "Dễ thương"
+        "genre_cute": "Dễ thương",
+        "investmentNote": "Tiền mặt, danh mục và giá được quản lý trong ứng dụng. Phần còn lại bạn có thể đổi ở đây."
       },
       "album": {
         "createTitle": "Album mới",

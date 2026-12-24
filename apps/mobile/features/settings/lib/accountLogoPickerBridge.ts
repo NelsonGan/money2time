@@ -7,6 +7,8 @@
 export interface AccountLogoPickerSession {
   selectedLogoId: string | null;
   onSelect: (logoId: string | null) => void;
+  /** For an investment: open on brokers and exchanges rather than the country's banks. */
+  investing?: boolean;
 }
 
 let pending: AccountLogoPickerSession | null = null;

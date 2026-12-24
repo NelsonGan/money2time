@@ -59,6 +59,9 @@ export function niceTicks(low: number, high: number, targetCount = 4, minStep = 
  * rest, like a savings rate in a month that spent several times its income:
  * one -350% month would otherwise squash every other month into a flat line.
  * Values past a cap are drawn pinned to that edge (see `buildPlotPoints`).
+ *
+ * With `snapToTicks` off, for a chart with no value axis, there are no ticks and
+ * the range stays as tight as the values, so the line fills the plot.
  */
 export function buildTrendLineScale(
   series: readonly TrendLineSeriesValues[],
@@ -67,7 +70,14 @@ export function buildTrendLineScale(
     minStep = 0,
     floor = Number.NEGATIVE_INFINITY,
     ceiling = Number.POSITIVE_INFINITY,
-  }: { zeroBased: boolean; minStep?: number; floor?: number; ceiling?: number },
+    snapToTicks = true,
+  }: {
+    zeroBased: boolean;
+    minStep?: number;
+    floor?: number;
+    ceiling?: number;
+    snapToTicks?: boolean;
+  },
 ): TrendLineScale {
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
@@ -87,9 +97,11 @@ export function buildTrendLineScale(
     high = Math.max(0, high);
   }
   // Float noise (1500 vs 1500.0000000000002) still counts as a flat line.
-  if (high - low <= 1e-9 * Math.max(1, Math.abs(high))) {
+  // A tight range can be of prices far below 1, so there it is all relative.
+  const least = snapToTicks ? 1 : 0;
+  if (high - low <= 1e-9 * Math.max(least, Math.abs(high))) {
     // A flat line sits in the middle rather than hard against an edge.
-    const pad = Math.max(1, Math.abs(high) * 0.1);
+    const pad = Math.max(least, Math.abs(high) * 0.1) || 1;
     low = zeroBased && low >= 0 ? 0 : low - pad;
     high += pad;
   } else if (!zeroBased) {
@@ -100,6 +112,7 @@ export function buildTrendLineScale(
   // Headroom never reaches past a cap, so the edge stays the cap.
   low = Math.max(floor, low);
   high = Math.min(ceiling, high);
+  if (!snapToTicks) return { min: low, max: high, ticks: [] };
   const ticks = niceTicks(low, high, 4, minStep);
   // Snapping to round ticks never reaches past a cap either (a -150 floor
   // with 100-wide steps would otherwise stretch the range to -200).

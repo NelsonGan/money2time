@@ -191,6 +191,19 @@ describe('parseAutoLogPendingScansJson', () => {
     expect(parsed[0].path).toBe('/group/autolog-scans/s1.png');
   });
 
+  it('reads the account set on the action, and entries without one', () => {
+    const json = JSON.stringify([
+      { id: 's1', path: '/a.png', accountId: 'acc-1' },
+      { id: 's2', path: '/b.png' },
+      { id: 's3', path: '/c.png', accountId: null },
+    ]);
+    expect(parseAutoLogPendingScansJson(json).map((e) => e.accountId)).toEqual([
+      'acc-1',
+      undefined,
+      undefined,
+    ]);
+  });
+
   it('degrades to empty rather than throwing on a malformed blob', () => {
     expect(parseAutoLogPendingScansJson(null)).toEqual([]);
     expect(parseAutoLogPendingScansJson('')).toEqual([]);

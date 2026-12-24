@@ -1,6 +1,6 @@
 import { AlertCircle, GripVertical } from 'lucide-react-native';
 import React, { useEffect } from 'react';
-import { Platform, Pressable, Switch, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import type Animated from 'react-native-reanimated';
 import { type AnimatedRef, measure, scrollTo, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { scheduleOnUI } from 'react-native-worklets';
 import {
   CategoryEmoji,
   FormFieldError,
+  FormSwitchRow,
   type FormValidation,
   SettingsActionBar,
   Text,
@@ -357,36 +358,11 @@ export function AllocationFooter({
   );
 }
 
-/** Titled switch row used for the budget editor options. */
-export function AllocationOptionRow({
-  title,
-  caption,
-  value,
-  onChange,
-  themeColors,
-}: {
-  title: string;
-  caption: string;
-  value: boolean;
-  onChange: (next: boolean) => void;
-  themeColors: ColorPalette;
-}) {
+/** One of the budget editor's options, on a card of its own. */
+export function AllocationOptionRow(props: React.ComponentProps<typeof FormSwitchRow>) {
   return (
-    <View className="flex-row items-center justify-between gap-3 rounded-2xl border border-border/40 bg-card px-4 py-3">
-      <View className="min-w-0 flex-1">
-        <Text variant="body">{title}</Text>
-        <Text variant="caption" tone="muted" className="mt-0.5">
-          {caption}
-        </Text>
-      </View>
-      <Switch
-        value={value}
-        onValueChange={(next) => {
-          void triggerHaptic('selection');
-          onChange(next);
-        }}
-        trackColor={{ true: themeColors.primary }}
-      />
+    <View className="rounded-2xl border border-border/40 bg-card px-4 py-3">
+      <FormSwitchRow {...props} />
     </View>
   );
 }

@@ -25,6 +25,7 @@ describe('insight groups', () => {
       'savings_rate',
       'budget',
       'trends',
+      'investments',
       'expense_sentiment',
     ]);
   });

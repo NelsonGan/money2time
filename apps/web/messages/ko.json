@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "이용약관",
-    "lastUpdated": "마지막 업데이트: 2026년 11월 15일",
+    "lastUpdated": "마지막 업데이트: 2026년 12월 22일",
     "privacyPolicyLabel": "개인정보 처리방침",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "무료 플랜",
             "lists": [
               [
-                "최대 5개 계좌",
+                "최대 6개 계좌",
+                "최대 3개 투자 계좌",
                 "최대 9개 지출/수입 카테고리",
                 "최대 5개 반복 거래 규칙",
                 "최대 5개 시간당 가치 항목",
@@ -1314,6 +1315,7 @@
       "account": "계좌",
       "allAccounts": "모든 계좌",
       "feeling": "기분",
+      "allTags": "모든 태그",
       "allFeelings": "모든 기분",
       "feelings": {
         "happy": "만족스러웠어요",
@@ -1365,7 +1367,30 @@
       "statementDays": "명세서 발행일 {statement}일, 납부일 {due}일",
       "statementDaysAfter": "명세서 {statement}일, {days}일 후 결제",
       "activity": "거래 내역",
-      "empty": "아직 계좌가 없어요"
+      "empty": "아직 계좌가 없어요",
+      "investment": {
+        "holdings": "보유 자산",
+        "invested": "투자 원금",
+        "gain": "수익",
+        "heatmap": "히트맵",
+        "cash": "현금",
+        "nextContribution": "다음 납입: {amount}, {date}",
+        "interestRate": "연 {rate}",
+        "matures": "{date} 만기",
+        "matured": "{date} 만기됨",
+        "kinds": {
+          "stock": "주식",
+          "etf": "ETF",
+          "crypto": "암호화폐",
+          "metal": "귀금속",
+          "savings": "저축·예금",
+          "fund": "펀드",
+          "retirement": "연금",
+          "bond": "채권",
+          "property": "부동산",
+          "other": "기타"
+        }
+      }
     },
     "netWorth": {
       "now": "순자산",
@@ -1825,6 +1850,8 @@
         "loanDue": "납부 금액",
         "paidNote": "결제: {name}",
         "paymentNotePlaceholder": "결제 메모",
+        "cardDesignSuggested": "{name} 추천",
+        "genre_issuer": "은행 및 지갑",
         "genre_mascot": "마스코트",
         "genre_minimal": "미니멀",
         "genre_gradient": "그라데이션",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "추상 미술",
         "genre_anime": "애니메",
         "genre_retro": "레트로",
-        "genre_cute": "귀여운"
+        "genre_cute": "귀여운",
+        "investmentNote": "현금, 보유 자산, 가격은 앱에서 관리합니다. 나머지는 여기서 바꿀 수 있어요."
       },
       "album": {
         "createTitle": "새 앨범",

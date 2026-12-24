@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 
-import { isLocale, routing } from "@/i18n/routing";
+import { isLocale, type Locale, routing } from "@/i18n/routing";
 import {
   clayIconAsset,
   fitHeadline,
@@ -13,6 +13,7 @@ import {
   OgEyebrow,
   OgWordmark,
 } from "@/lib/og";
+import { cachedCard, cardNotFound, type DrawnCard } from "@/lib/og-cache";
 import { TUTORIALS, tutorialIcon } from "@/lib/tutorials";
 
 export const alt = "Money2Time tutorials";
@@ -37,20 +38,27 @@ export default async function Image({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale: raw } = await params;
-  const locale = isLocale(raw) ? raw : routing.defaultLocale;
+  const { locale } = await params;
 
+  if (!isLocale(locale)) {
+    return cardNotFound();
+  }
+
+  return cachedCard(`${locale}/tutorials`, () => draw(locale));
+}
+
+async function draw(locale: Locale): Promise<DrawnCard> {
   const t = await getTranslations({ locale, namespace: "tutorials" });
   const eyebrow = t("eyebrow");
   const title = t("title");
   const intro = t("intro");
 
-  const [fonts, icons] = await Promise.all([
+  const [{ complete, fonts }, icons] = await Promise.all([
     ogFonts([eyebrow, title, intro].join(""), locale),
     Promise.all(SHELF.map((icon) => clayIconAsset(icon))),
   ]);
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     (
       <OgBackdrop>
         <OgWordmark />
@@ -130,4 +138,6 @@ export default async function Image({
     ),
     { ...size, fonts },
   );
+
+  return { complete, image };
 }

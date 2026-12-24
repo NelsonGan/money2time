@@ -5,7 +5,13 @@ import {
 } from '@react-navigation/native-stack';
 
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
-import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
+import type {
+  AccountType,
+  BudgetPeriod,
+  CategoryType,
+  TransactionSentiment,
+  TransactionType,
+} from '~/types';
 
 export interface AddTransactionInitialValues {
   type?: TransactionType;
@@ -18,6 +24,7 @@ export interface AddTransactionInitialValues {
   toAccountId?: string | null;
   categoryId?: string | null;
   note?: string;
+  tags?: string | null;
   sentiment?: TransactionSentiment;
   /** Entry currency (e.g. from a scanned receipt). */
   currency?: string;
@@ -74,10 +81,53 @@ export type RootStackParamList = {
   // than params, so the route stays serializable.
   ReceiptSplit: undefined;
   AccountDetail: { accountId: string };
-  AccountEditor: { accountId?: string; presetGroupName?: string } | undefined;
+  AccountEditor:
+    | { accountId?: string; presetGroupName?: string; presetType?: AccountType }
+    | undefined;
   // Savings-goal create/edit form and full-page goal view.
   GoalEditor: { accountId?: string } | undefined;
   GoalDetail: { accountId: string };
+  /** An investment account: its holdings. Its cash movements stay on AccountDetail. */
+  InvestmentAccount: { accountId: string };
+  /** How investments have done: one portfolio's, or all of them. */
+  InvestmentInsights: { accountId: string };
+  /**
+   * Pick what to add; InvestmentEditor then asks how much of it. With no
+   * `accountId` it becomes an account of its own, in `accountGroup`.
+   */
+  AddInvestment: { accountId: string } | { accountGroup: string | null };
+  /** Add what was picked or typed to an account or on its own, or edit a holding (`holdingId`). */
+  InvestmentEditor:
+    | { accountId: string; assetId?: string; name?: string }
+    | { accountGroup: string | null; assetId?: string; name?: string }
+    | { holdingId: string };
+  InvestmentDetail: { holdingId: string };
+  /** Record a buy, sale or price, or correct one (`entryId`). `free`: units got for nothing. */
+  InvestmentEntry: {
+    holdingId: string;
+    type: 'buy' | 'sell' | 'price';
+    entryId?: string;
+    free?: boolean;
+  };
+  /** Record a dividend, interest or rent, or correct one (`entryId`). */
+  InvestmentPayout: {
+    holdingId: string;
+    entryId?: string;
+    due?: { date: string; amount: number };
+  };
+  /** Set how an investment earns interest by itself. */
+  InvestmentInterest: { holdingId: string };
+  /** Record the rate it earns from a day on, or correct one (`entryId`). */
+  InvestmentRate: { holdingId: string; entryId?: string };
+  /** Record a split, or correct one (`entryId`). */
+  InvestmentContribution: { holdingId: string };
+  InvestmentSplit: { holdingId: string; entryId?: string };
+  /** Take some or all of a holding to another account. */
+  InvestmentMove: { holdingId: string };
+  /** One account's prices, or every investment's with no `accountId`. */
+  UpdatePrices: { accountId: string } | undefined;
+  /** Fill in a holding's prices on several earlier days at once. */
+  PastPrices: { holdingId: string };
   // Full-page account logo picker. Its selected id + onSelect callback ride a
   // module bridge (accountLogoPickerBridge) rather than params, so the route
   // stays serializable.
@@ -92,9 +142,18 @@ export type RootStackParamList = {
   AccountGroupEditor: undefined;
   CategoryEditor: { categoryId?: string; parentId?: string; type?: CategoryType } | undefined;
   InsightsDrilldown: InsightsDrilldownPayload;
-  RecurringEditor: { ruleId?: string } | undefined;
+  /**
+   * The transaction a recurring rule writes, in the transaction editor: a new
+   * rule's first page, or a saved rule's, which hands it over through
+   * recurringTemplateBridge.
+   */
+  RecurringEditor: undefined;
+  /** When a rule repeats: a saved one, or a new one through newRecurringRuleBridge. */
+  RecurringRule: { ruleId: string } | undefined;
   SettingsRecurring: undefined;
   SettingsRecurringSettings: undefined;
+  /** Investment settings, from the gear on their tab. */
+  SettingsInvestments: undefined;
   SettingsInstalments: undefined;
   InstalmentPlan: { planId: string };
   SettingsAccounts: undefined;
@@ -113,7 +172,10 @@ export type RootStackParamList = {
   /** No month: add one, picked on the page. */
   SettingsWageEditor: { monthKey?: string } | undefined;
   ShareAndEarn: undefined;
-  ProPaywall: { source?: string; flashMessage?: string } | undefined;
+  /** `subscriptionsOnly`: without Lifetime, for a member the Lifetime sale sent here. */
+  ProPaywall: { source?: string; flashMessage?: string; subscriptionsOnly?: boolean } | undefined;
+  /** The Lifetime sale; opens `ProPaywall` in its place when it cannot be sold. */
+  LifetimeSale: { source: string };
   /** `group`: New Group, a shared album (the Albums page's Groups tab). */
   CreateAlbum: { initialTransactionIds?: string[]; group?: boolean } | undefined;
   AlbumDetail: { albumId: string };

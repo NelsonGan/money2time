@@ -32,7 +32,8 @@ export default defineConfig({
        * inside the deploy as Static Assets and are served read-only, so a
        * deploy replaces them all at once. Metadata routes (sitemap, robots,
        * manifest, the OG cards) are not prerendered by vinext and render per
-       * request, as do `/download` and the proxy's locale redirects.
+       * request, as do `/download` and the proxy's locale redirects. The OG
+       * cards are then kept in the edge cache (`src/lib/og-cache.ts`).
        */
       prerender: { routes: "*" },
       cache: { cdn: staticAssetsAdapter() },

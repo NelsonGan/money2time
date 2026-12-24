@@ -19,8 +19,11 @@
  * keeps a file while any row still names it.
  */
 
+import { GENERATED_ID } from '~/features/cloudSync/lib/rowCodec';
+import { contributionFrom } from '~/features/investments/lib/contributions';
 import { lastLoanRestOnOrBefore, loanLedgerAnchor } from '~/features/loans/lib/loanMath';
-import type { RecurrencePattern } from '~/types';
+import type { InvestmentContribution, RecurrencePattern } from '~/types';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 import { isAfterRecurringEndDate, nextRunAfter, runDayKeyOf } from '~/utils/recurringRules';
 import { toStoredDate } from '~/utils/transactionDate';
 
@@ -37,7 +40,8 @@ type Target =
   | 'monthly_budgets'
   | 'receipt_splits'
   | 'receipt_split_items'
-  | 'recurring_rules';
+  | 'recurring_rules'
+  | 'investment_holdings';
 
 interface TableSpec {
   table: string;
@@ -99,6 +103,59 @@ function keepPartPaymentsTogether(copies: Row[], sources: Row[]): void {
     if (first === undefined) continue;
     for (const index of rest) copies[index]!.part_of_split_id = copies[first]!.id;
   }
+}
+
+const REPEAT_COLUMNS = ['amount', 'account_id', 'pattern', 'interval', 'anchor_day', 'start_date'];
+
+/**
+ * Money added to an investment by itself goes on in the copy, under an id of its
+ * own (`contributionGoesOn` says from which day). Without the account that pays
+ * it stops, as a recurring rule does: it would become money from nowhere.
+ */
+function copyContribution(copy: Row, source: Row): void {
+  copy.repeat_id = null;
+  if (source.repeat_account_id == null || copy.repeat_account_id != null) return;
+  for (const column of REPEAT_COLUMNS) copy[`repeat_${column}`] = null;
+}
+
+/** A holding whose contribution left with a move still names it, by the id it has in the copy. */
+function keepContributionsNamed(copies: Row[], sources: Row[]): void {
+  const goesOn = new Map(
+    sources.flatMap((source, index) =>
+      source.repeat_amount == null
+        ? []
+        : [[source.repeat_id ?? source.id, copies[index]!.id] as const],
+    ),
+  );
+  sources.forEach(({ repeat_amount: amount, repeat_id: id }, index) => {
+    if (amount == null) copies[index]!.repeat_id = goesOn.get(id) ?? id;
+  });
+}
+
+/** A holding to copy, its contribution starting on the first day the source has yet to add. */
+function contributionGoesOn(row: Row, sqlite: SqliteLike): Row {
+  if (row.repeat_amount == null || row.repeat_start_date == null) return row;
+  const id = String(row.repeat_id ?? row.id);
+  const prefix = `${GENERATED_ID}${id}:`;
+  const added = sqlite.getAllSync<{ id: string }>(
+    // `;` comes right after `:`, so this is every id that starts with it.
+    'SELECT id FROM investment_entries WHERE id >= ? AND id < ?',
+    [prefix, `${GENERATED_ID}${id};`],
+  );
+  const { startDate, anchorDay } = contributionFrom(
+    {
+      id,
+      amount: Number(row.repeat_amount),
+      moneyAccountId: null,
+      pattern: row.repeat_pattern as InvestmentContribution['pattern'],
+      interval: Number(row.repeat_interval) || 1,
+      anchorDay: row.repeat_anchor_day == null ? null : Number(row.repeat_anchor_day),
+      startDate: String(row.repeat_start_date),
+    },
+    new Set(added.map((entry) => entry.id.slice(prefix.length))),
+    dayKeyFromDateLocal(new Date()),
+  );
+  return { ...row, repeat_start_date: startDate, repeat_anchor_day: anchorDay };
 }
 
 /** Parents before children, so a child's parent is already planned. */
@@ -207,6 +264,20 @@ export const LEDGER_COPY_TABLES: readonly TableSpec[] = [
     refs: { receipt_split_id: 'receipt_splits', item_id: 'receipt_split_items' },
     required: ['receipt_split_id', 'item_id'],
   },
+  {
+    table: 'investment_holdings',
+    owner: { ledger: true },
+    refs: { account_id: 'accounts', repeat_account_id: 'accounts' },
+    required: ['account_id'],
+    adjust: copyContribution,
+    finish: keepContributionsNamed,
+  },
+  {
+    table: 'investment_entries',
+    owner: { parent: 'holding_id', via: 'investment_holdings' },
+    refs: { holding_id: 'investment_holdings', transaction_id: 'transactions' },
+    required: ['holding_id'],
+  },
 ];
 
 /** Which id space a table's own ids belong to, when other rows point at them. */
@@ -221,6 +292,7 @@ const ID_SPACE: Record<string, Target | undefined> = {
   receipt_splits: 'receipt_splits',
   receipt_split_items: 'receipt_split_items',
   recurring_rules: 'recurring_rules',
+  investment_holdings: 'investment_holdings',
 };
 
 /** The rows of one table that a plan may copy (the plan filters further). */
@@ -337,10 +409,13 @@ export function copyLedgerRows(
     (spec) => {
       const scope = rowsOfSource(spec, sourceLedgerId);
       const live = spec.withDeleted ? '' : ' AND deleted_at IS NULL';
-      return sqlite.getAllSync<Row>(
+      const rows = sqlite.getAllSync<Row>(
         `SELECT * FROM ${spec.table} WHERE ${scope.where}${live}`,
         scope.params,
       );
+      return spec.table === 'investment_holdings'
+        ? rows.map((row) => contributionGoesOn(row, sqlite))
+        : rows;
     },
     targetLedgerId,
     newId,
@@ -396,7 +471,7 @@ export function withCopyNeeds(parts: Iterable<LedgerCopyPart>): Set<LedgerCopyPa
 
 /** The part an account of this type is copied with. */
 export function copyPartOfAccountType(type: unknown): LedgerCopyPart | null {
-  if (type === 'debit' || type === 'credit') return 'accounts';
+  if (type === 'debit' || type === 'credit' || type === 'investment') return 'accounts';
   if (type === 'goal') return 'goals';
   if (type === 'loan') return 'loans';
   return null;
@@ -444,9 +519,13 @@ export function isCopiedAccount(
   },
   parts: ReadonlySet<LedgerCopyPart>,
   loanBalances: ReadonlyMap<string, number>,
+  soloInvestments: ReadonlySet<string>,
 ): boolean {
   const part = copyPartOfAccountType(account.type);
   if (!part || !parts.has(part)) return false;
+  // Gold kept on its own is what is owned, which is history: without it only a
+  // broker's empty account would be left.
+  if (soloInvestments.has(account.id)) return false;
   // An archived everyday account is history, like an archived goal or loan.
   if (account.archivedAt != null) return false;
   if (part === 'goals') return account.goalArchivedAt == null;
@@ -465,6 +544,8 @@ export interface LedgerPartsCopy {
   currency: { from: string; to: string };
   /** What each of the source's loans still owes: a copied loan starts there. */
   loanBalances: ReadonlyMap<string, number>;
+  /** The source's accounts that are one investment each (`soloAccountIds`), which stay behind. */
+  soloInvestments: ReadonlySet<string>;
   /** Now, as an ISO instant: copied rows are created now, overdue rules move past it. */
   nowIso: string;
   /** Today's day key: a copied loan's balance is as of today, anchored on its last rest. */
@@ -513,6 +594,7 @@ export function ledgerPartsCopySpecs(copy: LedgerPartsCopy): TableSpec[] {
           },
           parts,
           copy.loanBalances,
+          copy.soloInvestments,
         ),
       adjust: fresh((account, source) => {
         if (account.type === 'loan') {

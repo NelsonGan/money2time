@@ -29,6 +29,7 @@ function lookup(patch: Partial<EditLookup> = {}): EditLookup {
       { ...category('gone', 'expense'), deletedAt: AT },
     ],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR'],

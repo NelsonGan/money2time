@@ -79,7 +79,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "getting-started-4",
           "title": "Pick your accounts",
-          "body": "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead."
+          "body": "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead. The next page does the same for where you invest."
         },
         {
           "image": "getting-started-5",
@@ -121,7 +121,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "see-prices-in-hours-2",
           "title": "Read your true hourly rate",
-          "body": "The big number at the top is what you actually earn per hour. Show as reads it per week, month, or year instead, and the timeline below tracks how it has moved month to month."
+          "body": "The big number at the top is what you actually earn per hour. Under it is the same income per week, month, and year, then the pay and hours it comes from. Tap the pay or the hours to change them."
         },
         {
           "image": "see-prices-in-hours-3",
@@ -169,7 +169,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-2",
           "title": "Accounts holds your money",
-          "body": "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides that figure when someone is looking over your shoulder."
+          "body": "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides your amounts when someone is looking over your shoulder."
         },
         {
           "image": "find-your-way-around-3",
@@ -184,7 +184,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-5",
           "title": "Settings has the rest",
-          "body": "Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top. Want a different page in the bar? Display, then Bottom bar."
+          "body": "Categories, recurring bills, backup, and every switch in the app. The name at the top left is your ledger: tap it to switch. Your tracking stats sit below. Want a different page in the bar? Display, then Bottom bar."
         }
       ]
     },
@@ -273,7 +273,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "change-how-it-looks-5",
           "title": "Change the app icon",
-          "body": "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows."
+          "body": "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards further down pick the two totals the calendar shows."
         }
       ]
     },
@@ -303,12 +303,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "notifications-2",
           "title": "Choose what reaches you",
-          "body": "A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Turn each one on or off with its switch."
+          "body": "A daily nudge to log, an alert when a recurring entry is created for you, reminders before a credit card bill is due, and a recap of the week and month. Turn each one on or off with its switch."
         },
         {
           "image": "notifications-3",
           "title": "Set the time",
-          "body": "Customize on the daily, weekly, and monthly rows picks the time. Put the daily reminder where your day actually ends, not where you wish it did."
+          "body": "Tap the daily, card bill, weekly, or monthly row to pick its time. Card bill due also picks which days before the bill, and each card can keep its own. Put the daily reminder where your day actually ends, not where you wish it did."
         }
       ]
     },
@@ -335,12 +335,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "update-your-pay-2",
           "title": "Add the month it changed",
-          "body": "The timeline holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year’s pay."
+          "body": "History holds one rate per month. Tap the plus rather than editing an old entry, so last year stays measured at last year’s pay."
         },
         {
           "image": "update-your-pay-3",
           "title": "Enter the new figure",
-          "body": "One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and the timeline shows the jump."
+          "body": "One page, filled in from your latest month: change the pay and save. From that month on, every amount converts at the new rate, and History shows the jump."
         }
       ]
     },
@@ -462,7 +462,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "transfers-7",
           "title": "Count the transfer too",
-          "body": "The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick its category. A fee still counts on its own."
+          "body": "The sliders button opens Count as. Choose Expense for money sent to family or a savings pot you think of as spent, or Income for money coming in, then pick a category. A fee still counts on its own."
         }
       ]
     },
@@ -536,7 +536,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "scan-a-receipt-5",
           "title": "Find them all later",
-          "body": "Settings, then Receipts, lists every photo you have attached, searchable by note and date."
+          "body": "Settings, then Receipts, lists every photo you have attached, searchable by note, category, amount and date."
         }
       ]
     },
@@ -600,7 +600,7 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "automations-2",
-          "title": "Tap Tutorial next to the one you want",
+          "title": "Tap Tutorial under the one you want",
           "body": "Log Card Payment fires on Apple Pay. Log Screenshot reads a payment screen after a Back Tap. New Transaction just opens the entry screen."
         },
         {
@@ -773,7 +773,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "accounts-1",
           "title": "See where you stand",
-          "body": "The Accounts tab totals everything you own and everything you owe into one net figure. The eye on the card hides it."
+          "body": "The Accounts tab totals everything you own and everything you owe into one net figure. Tap the eye once to hide that figure, twice to hide every amount."
         },
         {
           "image": "accounts-2",
@@ -783,7 +783,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "accounts-6",
           "title": "Add one",
-          "body": "The plus on a group adds an account straight into it. The free plan includes 6 accounts."
+          "body": "The plus on a group adds an account straight into it. The free plan includes 6 accounts, plus 3 investment accounts."
         },
         {
           "image": "accounts-4",
@@ -877,28 +877,33 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "recurring-2",
-          "title": "See the monthly damage",
-          "body": "Recurring commitments adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day."
+          "title": "See the month at a glance",
+          "body": "The figure on top is what is left to pay this month. Below it, every commitment sits on its day of the calendar and gets a tick once it is paid: swipe to turn the page, or tap a day to see only what is due then. The button in the top right changes the calendar design: two are free, the rest come with Pro."
         },
         {
           "image": "recurring-3",
-          "title": "Add a rule",
-          "body": "The plus in the bottom right. It is the same form as a normal entry, so a repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
+          "title": "Fill in the entry",
+          "body": "Tap the plus in the bottom right and add the entry the way you add any other, then Next. A repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
         },
         {
           "image": "recurring-4",
           "title": "Give it a brand",
-          "body": "Type the name and the logo fills in on its own. Tap Logo to change it or upload your own."
+          "body": "The name comes from your note, and the logo fills in on its own. Tap the logo to change it or upload your own."
         },
         {
           "image": "recurring-5",
           "title": "Set how often",
-          "body": "Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval. Ends can be a date or never."
+          "body": "Daily, weekly, monthly, quarterly, semi-annually or yearly, with an interval, a start and an optional end date. Then Save."
         },
         {
           "image": "recurring-6",
           "title": "It logs itself",
-          "body": "On the due date the entry appears on your calendar, ready to edit if the amount changed."
+          "body": "On the due date the entry appears on Home, ready to edit if the amount changed."
+        },
+        {
+          "image": "recurring-7",
+          "title": "Change, pause or delete it",
+          "body": "Tap a rule on the Recurring page. The pencil by the amount opens its entry, the rows below change when it repeats, Active pauses it, and the bin deletes it. Entries it already made stay."
         }
       ]
     },
@@ -974,7 +979,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "items-1",
           "title": "Open the Items tab",
-          "body": "It sits next to Accounts and Goals. The free plan includes five items."
+          "body": "It is in the row at the top of the Accounts tab. The free plan includes five items."
         },
         {
           "image": "items-2",
@@ -989,7 +994,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "items-4",
           "title": "Watch it get cheaper",
-          "body": "An $850 machine kept for 196 days costs $4.34 a day, and that number keeps falling."
+          "body": "An $850 machine kept for 195 days costs $4.36 a day, and that number keeps falling."
         },
         {
           "image": "items-5",
@@ -1059,7 +1064,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "financial-month-1",
           "title": "Open Display",
-          "body": "Settings, then Display. The two day settings are near the bottom."
+          "body": "Settings, then Display. The two day settings are under LANGUAGE & REGION."
         },
         {
           "image": "financial-month-2",
@@ -1106,7 +1111,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "credit-cards-3",
           "title": "They show up on the card",
-          "body": "The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you the day before."
+          "body": "The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you 3 days and 1 day before, or on the days you pick."
         },
         {
           "image": "credit-cards-4",
@@ -1165,7 +1170,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "budgets-7",
           "title": "Find the category that is blowing it",
-          "body": "Each row shows what is left and the percentage used. Expand it to see which subcategory is doing the damage."
+          "body": "Each row shows what is left and the percentage used. Tap one to see every expense behind it."
         }
       ]
     },
@@ -1187,7 +1192,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "goals-1",
           "title": "Open the Goals tab",
-          "body": "It sits next to Accounts. Existing goals also show in your net assets."
+          "body": "It is in the row at the top of the Accounts tab. Existing goals also show in your net assets."
         },
         {
           "image": "goals-2",
@@ -1295,7 +1300,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "instalment-plans-3",
           "title": "Add any interest or fee",
-          "body": "Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan."
+          "body": "Open Interest or fee and type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan."
         },
         {
           "image": "instalment-plans-4",
@@ -1305,12 +1310,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "instalment-plans-5",
           "title": "Track every plan",
-          "body": "Settings, then Instalments shows what is due this month and what is left to pay. The free plan includes 2 plans at a time."
+          "body": "Settings, then Instalments shows what is left to pay and a card for every plan, stamped with each payment. Tap a card to open it. The free plan includes 2 plans at a time."
         },
         {
           "image": "instalment-plans-6",
           "title": "Pay early when you can",
-          "body": "Open a plan to see the schedule. Pay now logs the next payment today, and Pay off clears whatever is left in one go."
+          "body": "Pay now logs the next payment today and stamps the card. Tap an open card to see its schedule, or to Pay off whatever is left in one go."
         }
       ]
     },
@@ -1752,7 +1757,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "insights-2",
           "title": "Switch the chart",
-          "body": "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
+          "body": "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, Investments, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
         },
         {
           "image": "insights-3",
@@ -1825,7 +1830,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "spending-map-1",
           "title": "Turn on Locations",
-          "body": "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations."
+          "body": "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Display, then Locations."
         },
         {
           "image": "spending-map-2",
@@ -1925,6 +1930,135 @@ export const TUTORIALS: Tutorial[] = [
       ]
     },
     {
+      "id": "restore-pro-on-iphone",
+      "category": "data",
+      "title": "Restore Pro on iPhone",
+      "summary": "Bought Pro on an iPhone before? Get it back after a reinstall or on a new phone, free.",
+      "keywords": [
+        "restore purchase",
+        "transfer purchase",
+        "subscription",
+        "lifetime",
+        "new phone",
+        "reinstall",
+        "lost pro",
+        "already paid",
+        "ios",
+        "ipad",
+        "apple id",
+        "apple"
+      ],
+      "steps": [
+        {
+          "image": "restore-purchase-iphone-1",
+          "title": "Open Upgrade to Pro",
+          "body": "First check that the App Store is signed in to the Apple Account that bought Pro. Then open Money2Time, go to Settings and tap Upgrade to Pro, or the sale banner in its place."
+        },
+        {
+          "image": "restore-purchase-iphone-2",
+          "title": "Tap Restore Purchases",
+          "body": "It is at the bottom of the page. You are not charged, and it works for subscriptions and Lifetime. If it finds nothing, the subscription may have ended, or Pro was bought with another account or on the other kind of phone."
+        },
+        {
+          "image": "move-pro-1",
+          "title": "Using two phones?",
+          "body": "Restoring moves Pro to this phone, and the other one loses it. To keep Pro on both, turn on Cloud Sync on each with the same account. It also works between iPhone and Android."
+        }
+      ]
+    },
+    {
+      "id": "restore-pro-on-android",
+      "category": "data",
+      "title": "Restore Pro on Android",
+      "summary": "Bought Pro on Android before? Get it back after a reinstall or on a new phone, free.",
+      "keywords": [
+        "restore purchase",
+        "transfer purchase",
+        "subscription",
+        "lifetime",
+        "new phone",
+        "reinstall",
+        "lost pro",
+        "already paid",
+        "play store",
+        "google",
+        "samsung",
+        "pixel"
+      ],
+      "steps": [
+        {
+          "image": "restore-purchase-android-1",
+          "title": "Open Upgrade to Pro",
+          "body": "First check that Google Play is signed in to the Google account that bought Pro. Then open Money2Time, go to Settings and tap Upgrade to Pro, or the sale banner in its place."
+        },
+        {
+          "image": "restore-purchase-android-2",
+          "title": "Tap Restore Purchases",
+          "body": "It is at the bottom of the page. You are not charged, and it works for subscriptions and Lifetime. If it finds nothing, the subscription may have ended, or Pro was bought with another account or on the other kind of phone."
+        },
+        {
+          "image": "move-pro-1",
+          "title": "Using two phones?",
+          "body": "Restoring moves Pro to this phone, and the other one loses it. To keep Pro on both, turn on Cloud Sync on each with the same account. It also works between iPhone and Android."
+        }
+      ]
+    },
+    {
+      "id": "pro-on-iphone-and-android",
+      "category": "data",
+      "title": "Pro on iPhone and Android",
+      "summary": "Bought Pro on one and switched to the other? Cloud Sync brings it along, both ways.",
+      "keywords": [
+        "restore purchase",
+        "transfer purchase",
+        "subscription",
+        "lifetime",
+        "new phone",
+        "reinstall",
+        "lost pro",
+        "already paid",
+        "move pro",
+        "ios to android",
+        "android to ios",
+        "switch phone",
+        "cross platform",
+        "app store",
+        "google play"
+      ],
+      "steps": [
+        {
+          "image": "move-pro-1",
+          "title": "Start on the phone with Pro",
+          "body": "The App Store and Google Play do not share purchases, so Restore Purchases cannot do this. Cloud Sync can. On the phone that has Pro, open Settings and tap Cloud Sync."
+        },
+        {
+          "image": "move-pro-2",
+          "title": "Sign in with Google or email",
+          "body": "Both work on iPhone and Android; Continue with Apple is only on iPhone. Already signed in with Apple? On Android, continue with email and use the address shown in Settings on your iPhone."
+        },
+        {
+          "image": "move-pro-3",
+          "title": "Turn on Cloud Sync",
+          "body": "Signing in does not start it, so tap Turn on Cloud Sync and wait until it says Synced."
+        },
+        {
+          "image": "move-pro-4",
+          "title": "Do the same on the other phone",
+          "body": "Open Settings, then Cloud Sync, sign in with the same account and turn it on. Do not buy Pro again: it unlocks once this phone has synced."
+        },
+        {
+          "image": "move-pro-5",
+          "title": "Keep the right data",
+          "body": "You only see this if this phone and the cloud both have entries, so check the counts. Use cloud replaces the data on this phone, which is backed up first. Choosing This phone replaces the cloud copy on every phone."
+        },
+        {
+          "image": "move-pro-6",
+          "title": "Both phones have Pro",
+          "body": "Look for the PRO badge in Settings. Stay signed in on the phone that bought Pro, even if you stop using it: signing out there takes Pro off the other phone. A subscription is still canceled in the store where you bought it."
+        }
+      ]
+    },
+    {
       "id": "import-data",
       "category": "data",
       "title": "Bring in your existing data",
@@ -2016,7 +2150,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "app-lock-1",
           "title": "Open App Lock",
-          "body": "Settings, then App Lock, under DATA."
+          "body": "Settings, then App Lock, under PREFERENCES."
         },
         {
           "image": "app-lock-2",

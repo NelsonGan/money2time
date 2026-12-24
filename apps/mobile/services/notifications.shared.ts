@@ -2,7 +2,19 @@ import {
   DEFAULT_LIVE_EARNINGS_SCHEDULE,
   normalizeLiveEarningsSchedule,
 } from '~/features/widgets/lib/liveEarningsSchedule';
-import type { NotificationPreferences, Weekday } from '~/types';
+import type {
+  BillDueCardPref,
+  BillDueDaysBefore,
+  BillDueSchedule,
+  NotificationPreferences,
+  Weekday,
+} from '~/types';
+
+/**
+ * The card bill reminders on offer, in days before the due date, longest
+ * first (the order the settings show them and the prefs keep them in).
+ */
+export const BILL_DUE_DAYS_BEFORE_OPTIONS: readonly BillDueDaysBefore[] = [7, 3, 1, 0];
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   dailyCheckin: {
@@ -13,8 +25,14 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   recurringAlert: {
     enabled: true,
   },
+  // Three days ahead leaves time to move money across before paying; the day
+  // before is the last nudge.
   billDue: {
     enabled: true,
+    daysBefore: [3, 1],
+    hour: 9,
+    minute: 0,
+    cards: {},
   },
   groupActivity: {
     enabled: true,
@@ -101,10 +119,12 @@ export const EAS_PROJECT_ID = '27dec73c-197f-4b74-87ae-542e75fc549e';
 /** Opens Tax Relief (its reminders). */
 export const TAX_RELIEF_URL = 'money2time://tax-relief';
 /**
- * Card bill reminders are one notification per card,
- * `m2t-bill-due-<ledgerId>:<accountId>`. A sync sees only the open ledger's
- * cards, so it finds and cancels that ledger's stale ones by the ledger's
- * prefix and leaves every other ledger's reminders alone.
+ * Card bill reminders are one notification per card and reminder day,
+ * `m2t-bill-due-<ledgerId>:<accountId>:<daysBefore>` (before reminder days
+ * could be chosen, `m2t-bill-due-<ledgerId>:<accountId>`). A sync sees only
+ * the open ledger's cards, so it finds and cancels that ledger's stale ones,
+ * the older form included, by the ledger's prefix and leaves every other
+ * ledger's reminders alone.
  */
 export const BILL_DUE_ID_PREFIX = 'm2t-bill-due-';
 
@@ -112,13 +132,18 @@ export function billDueLedgerPrefix(ledgerId: string): string {
   return `${BILL_DUE_ID_PREFIX}${ledgerId}:`;
 }
 
-export function billDueReminderId(ledgerId: string, accountId: string): string {
-  return `${billDueLedgerPrefix(ledgerId)}${accountId}`;
+export function billDueReminderId(
+  ledgerId: string,
+  accountId: string,
+  daysBefore: BillDueDaysBefore,
+): string {
+  return `${billDueLedgerPrefix(ledgerId)}${accountId}:${daysBefore}`;
 }
 
-/** One card's bill reminder, ready to schedule. */
+/** One of a card's bill reminders, ready to schedule. */
 export interface BillDueReminderRequest {
   accountId: string;
+  daysBefore: BillDueDaysBefore;
   date: Date;
   title: string;
   body: string;
@@ -231,10 +256,16 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
       enabled: asBoolean(recurringAlert.enabled, defaults.recurringAlert.enabled),
     },
     // Absent on every blob written before card bill reminders shipped, which
-    // reads as the default (on).
-    billDue: {
-      enabled: asBoolean(billDue.enabled, defaults.billDue.enabled),
-    },
+    // reads as the default (on). The days, time and cards came later: a blob
+    // with only `enabled` takes the default days and time, every card on them.
+    billDue: (() => {
+      const schedule = asBillDueSchedule(billDue, defaults.billDue);
+      return {
+        enabled: asBoolean(billDue.enabled, defaults.billDue.enabled),
+        ...schedule,
+        cards: asBillDueCards(billDue.cards, schedule),
+      };
+    })(),
     // Absent before groups' push notifications shipped: on, like the default.
     groupActivity: {
       enabled: asBoolean(groupActivity.enabled, defaults.groupActivity.enabled),
@@ -257,6 +288,46 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
     // which normalizes to the off-by-default schedule.
     liveEarningsStart: normalizeLiveEarningsSchedule(raw.liveEarningsStart),
   };
+}
+
+function asBillDueSchedule(
+  raw: Record<string, unknown>,
+  fallback: BillDueSchedule,
+): BillDueSchedule {
+  return {
+    daysBefore: asBillDueDaysBefore(raw.daysBefore, fallback.daysBefore),
+    hour: asIntInRange(raw.hour, 0, 23, fallback.hour),
+    minute: asIntInRange(raw.minute, 0, 59, fallback.minute),
+  };
+}
+
+/**
+ * The cards set apart from the default. An entry that is on with no schedule
+ * of its own is the default, so it is left out; a custom field that does not
+ * read falls back to the default's.
+ */
+function asBillDueCards(raw: unknown, fallback: BillDueSchedule): Record<string, BillDueCardPref> {
+  if (!isRecord(raw)) return {};
+  const cards: Record<string, BillDueCardPref> = {};
+  for (const [accountId, value] of Object.entries(raw)) {
+    if (!isRecord(value)) continue;
+    const enabled = asBoolean(value.enabled, true);
+    const custom = isRecord(value.custom) ? asBillDueSchedule(value.custom, fallback) : null;
+    if (enabled && !custom) continue;
+    cards[accountId] = { enabled, custom };
+  }
+  return cards;
+}
+
+/**
+ * The offered reminder days in `raw`, longest first, or `fallback` when it
+ * holds none: the screen keeps at least one chosen, so an empty or unreadable
+ * list is not a choice to keep.
+ */
+function asBillDueDaysBefore(raw: unknown, fallback: BillDueDaysBefore[]): BillDueDaysBefore[] {
+  if (!Array.isArray(raw)) return fallback;
+  const days = BILL_DUE_DAYS_BEFORE_OPTIONS.filter((option) => raw.includes(option));
+  return days.length > 0 ? days : fallback;
 }
 
 /**

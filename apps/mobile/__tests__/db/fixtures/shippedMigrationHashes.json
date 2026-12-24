@@ -107,5 +107,13 @@
   "109_extra_receipts.ts": "6df6a53925ca7d3c2d62e8239bd39c0ce8c7cbae7e69d79912e3f269fb1f0dd2",
   "110_tax_claim_amounts.ts": "3a8d759d735a453f965d544c8b81492a2f2f07cbcd7ab03fce00e8800d708b23",
   "111_drop_deleted_group_debts.ts": "8b2861dd78380b320a4f48b7185b8ba51a640c8d02ac2e9761b057ecdcf3ebc1",
-  "112_transfer_income.ts": "0864ca1b3dafd6cc947582353d6771b0f51a6246d3de32af3d89daab19f13d10"
+  "112_transfer_income.ts": "0864ca1b3dafd6cc947582353d6771b0f51a6246d3de32af3d89daab19f13d10",
+  "113_transaction_tags.ts": "0c66432c565d2014084a5d0b2c8eb4de051cb6c22ac43bf925904ed3c3b73367",
+  "114_show_transaction_person.ts": "5fcc61a0e468f09fe018f6e3edcaddd9f99b5054f8f4c414a3cce9536038feff",
+  "115_investments.ts": "b554f1e9392c44417bb0e0db93fa902616e3fa041d035f350a9a105c8a713276",
+  "116_investment_contributions.ts": "110ae92a6089c6aaeb40fe90c38c933b8861e941a421c7d31f5df65a8abf4dca",
+  "117_investment_interest.ts": "b4275deb4d51aca72562dc4ba69b5bef600b5c5f28b90ad687ed772c74e6a92a",
+  "118_investments_in_totals.ts": "0d69ca72043901b2e133dfc5176e3cf1be7950e2f87b00472d57623845dcfc0e",
+  "119_recurring_calendar_design.ts": "6a805155bf66a85c7cbc85b1f7bc8b07006b93dca47c33c2ef7a6e07f2ea0fc2",
+  "120_totals_currency.ts": "f1b47173ec1c2060ecc5d36f032cae8cd75261539dd251be29666b1a8ecd569e"
 }

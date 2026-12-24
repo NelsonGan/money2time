@@ -108,10 +108,11 @@ export type TransferMeta = {
    * `module:albumbill` edits (a shared album's bills, and Restore);
    * `ended-album-delete` that it deletes an album no longer shared;
    * `counted-transfer-rules` that a recurring transfer rule may carry
-   * `countsAsExpense` and its category. Absent
+   * `countsAsExpense` and its category; `issuer-cards` that account edits
+   * may set a bank or wallet design. Absent
    * from an older app, which refuses a field or module it does not know.
    *
-   * This page does not name `credit-due-days-after`, `ended-album-delete` or
+   * This page does not name `issuer-cards`, `credit-due-days-after`, `ended-album-delete` or
    * `counted-transfer-rules` in its `want`: they change nothing in what the phone sends, only what the
    * phone takes.
    */

@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Brugsvilkår",
-    "lastUpdated": "Sidst opdateret: 15. november 2026",
+    "lastUpdated": "Sidst opdateret: 22. december 2026",
     "privacyPolicyLabel": "Privatlivspolitik",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gratisplan",
             "lists": [
               [
-                "Op til 5 konti",
+                "Op til 6 konti",
+                "Op til 3 investeringskonti",
                 "Op til 9 udgifts-/indtægtskategorier",
                 "Op til 5 regler for tilbagevendende transaktioner",
                 "Op til 5 timelønsposter",
@@ -1314,6 +1315,7 @@
       "account": "Konto",
       "allAccounts": "Alle konti",
       "feeling": "Følelse",
+      "allTags": "Alle tags",
       "allFeelings": "Alle følelser",
       "feelings": {
         "happy": "Føltes godt",
@@ -1365,7 +1367,30 @@
       "statementDays": "Kontoudtog på dag {statement}, forfald på dag {due}",
       "statementDaysAfter": "Opgørelse på dag {statement}, forfalder {days} dage senere",
       "activity": "Aktivitet",
-      "empty": "Ingen konti endnu"
+      "empty": "Ingen konti endnu",
+      "investment": {
+        "holdings": "Beholdning",
+        "invested": "Investeret",
+        "gain": "Gevinst",
+        "heatmap": "Heatmap",
+        "cash": "Kontanter",
+        "nextContribution": "Næste indbetaling: {amount}, {date}",
+        "interestRate": "{rate} om året",
+        "matures": "Udløber {date}",
+        "matured": "Udløb {date}",
+        "kinds": {
+          "stock": "Aktier",
+          "etf": "ETF'er",
+          "crypto": "Krypto",
+          "metal": "Ædelmetaller",
+          "savings": "Opsparing og indlån",
+          "fund": "Fonde",
+          "retirement": "Pension",
+          "bond": "Obligationer",
+          "property": "Ejendom",
+          "other": "Andet"
+        }
+      }
     },
     "netWorth": {
       "now": "Formue",
@@ -1825,6 +1850,8 @@
         "loanDue": "Beløb til betaling",
         "paidNote": "Betalt: {name}",
         "paymentNotePlaceholder": "Betalingsnote",
+        "cardDesignSuggested": "Til {name}",
+        "genre_issuer": "Banker og tegnebøger",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalistisk",
         "genre_gradient": "Gradient",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Abstrakt kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Sødt"
+        "genre_cute": "Sødt",
+        "investmentNote": "Kontanter, beholdning og priser styres i appen. Her kan du ændre resten."
       },
       "album": {
         "createTitle": "Nyt album",

@@ -60,9 +60,11 @@ import {
 import { perfInteraction } from '~/utils/perfTrace';
 
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
+import { activeTag, extractTags } from '../lib/tags';
+import { applyTagSuggestion, entryTagSuggestions } from '../lib/tagSuggestions';
 import { matchCategoryByKeywords } from '../utils/categoryKeywords';
 import { categorizeFromHistory } from '../utils/historyCategorizer';
-import { parseQuickInput, replaceNoteInQuickInput } from '../utils/parseQuickInput';
+import { parseTaggedQuickInput, replaceNoteInQuickInput } from '../utils/parseQuickInput';
 
 interface QuickAddSheetProps {
   settings: UserSettings;
@@ -75,6 +77,7 @@ interface QuickAddSheetProps {
   initialDate?: string;
   initialAmount?: string;
   initialNote?: string;
+  initialTags?: string | null;
   initialCategoryId?: string | null;
   trueHourlyRate: number;
   quickEntryPrefs: QuickEntryPrefs;
@@ -99,6 +102,7 @@ export interface ExpandToDetailedValues {
   toAccountId: string | null;
   categoryId: string | null;
   note: string;
+  tags: string | null;
 }
 
 type SheetType = Extract<TransactionType, 'expense' | 'income'>;
@@ -352,6 +356,7 @@ export function QuickAddSheet({
   initialDate,
   initialAmount,
   initialNote,
+  initialTags,
   initialCategoryId,
   trueHourlyRate,
   quickEntryPrefs,
@@ -376,9 +381,8 @@ export function QuickAddSheet({
   const seedText = useMemo(() => {
     const amountPart = initialAmount?.trim() ?? '';
     const notePart = initialNote?.trim() ?? '';
-    if (amountPart && notePart) return `${amountPart} ${notePart}`;
-    return amountPart || notePart;
-  }, [initialAmount, initialNote]);
+    return [amountPart, notePart, initialTags].filter(Boolean).join(' ');
+  }, [initialAmount, initialNote, initialTags]);
 
   const [type, setType] = useState<SheetType>(defaultType);
   const [text, setText] = useState(seedText);
@@ -519,8 +523,10 @@ export function QuickAddSheet({
     transform: [{ translateY: keyboard.height.value }],
   }));
 
-  const parsedLive = useMemo(() => parseQuickInput(text), [text]);
-  const parsedSettled = useMemo(() => parseQuickInput(settledText), [settledText]);
+  const parsedLive = useMemo(() => parseTaggedQuickInput(text), [text]);
+  const fragment = activeTag(text);
+  const typingTag = fragment !== null;
+  const parsedSettled = useMemo(() => parseTaggedQuickInput(settledText), [settledText]);
 
   // Clear manual category override once the user types over the description
   // anchored when they last picked a category.
@@ -546,7 +552,9 @@ export function QuickAddSheet({
     suggestionsTimerRef.current = setTimeout(() => {
       try {
         const next = getDistinctNotesSuggestions(prefix).filter(
-          (note) => note.toLowerCase() !== prefix.toLowerCase(),
+          // Replaying a literal title like "Order #123" here would turn
+          // part of it into a tag. Full Entry can still suggest those titles.
+          (note) => note.toLowerCase() !== prefix.toLowerCase() && !extractTags(note).tags,
         );
         setNoteSuggestions(next);
       } catch {
@@ -622,6 +630,34 @@ export function QuickAddSheet({
   const effectiveAccountId = accountId ?? inferredAccountId ?? defaultAccountId;
 
   const manualCategoryId = manualCategoryByType[type] ?? null;
+  // Wait for the same pause as category inference before scanning the ledger.
+  // Typing # requests immediate completion, even without a note or price.
+  const suggestionNote =
+    typingTag || (parsedLive.amount && parsedLive.note && parsedLive.note === parsedSettled.note)
+      ? parsedLive.note
+      : null;
+  const suggestionCategoryId = typingTag ? (manualCategoryId ?? inferredCategoryId) : null;
+  const tagChoices = useMemo(
+    () =>
+      isClosing || suggestionNote === null
+        ? []
+        : entryTagSuggestions(
+            transactions,
+            { type, note: suggestionNote, categoryId: suggestionCategoryId },
+            typingTag ? 'all' : 'titles',
+          ),
+    [isClosing, suggestionNote, suggestionCategoryId, transactions, type, typingTag],
+  );
+  const suggestions = useMemo(() => {
+    const prefix = fragment?.normalize().toLowerCase() ?? '';
+    const selected = new Set(parsedLive.tags?.split(' '));
+    const tags = tagChoices
+      .filter((tag) => tag.startsWith(prefix) && !selected.has(tag))
+      .slice(0, fragment ? 8 : 2);
+    const chips = tags.map((label) => ({ label, isTag: true }));
+    if (!fragment) chips.push(...noteSuggestions.map((label) => ({ label, isTag: false })));
+    return chips;
+  }, [fragment, noteSuggestions, parsedLive.tags, tagChoices]);
   const activeCategoryId = manualCategoryId ?? inferredCategoryId ?? fallbackCategory?.id ?? null;
   const activeCategory = useMemo(
     () => categories.find((category) => category.id === activeCategoryId) ?? null,
@@ -689,6 +725,7 @@ export function QuickAddSheet({
       amount: parsedLive.amount,
       currency: entryCurrency,
       date,
+      tags: parsedLive.tags,
       note: noteTrimmed.length > 0 ? noteTrimmed : fallbackNote,
       sentiment: 'neutral',
       accountId: effectiveAccountId,
@@ -710,6 +747,7 @@ export function QuickAddSheet({
     onSubmit,
     parsedLive.amount,
     parsedLive.note,
+    parsedLive.tags,
     entryCurrency,
     submitDisabled,
     transactions.length,
@@ -726,8 +764,12 @@ export function QuickAddSheet({
   );
 
   const handleSuggestionPress = useCallback(
-    (suggestion: string) => {
+    (suggestion: string, isTag: boolean) => {
       void triggerHaptic('selection');
+      if (isTag) {
+        setText(applyTagSuggestion(text, suggestion));
+        return;
+      }
       const nextText = replaceNoteInQuickInput(text, suggestion);
       setText(nextText);
       setSettledText(nextText);
@@ -771,7 +813,7 @@ export function QuickAddSheet({
 
   const handleCategorySelect = useCallback(
     (id: string) => {
-      manualNoteAnchorRef.current = parseQuickInput(text).note.trim();
+      manualNoteAnchorRef.current = parseTaggedQuickInput(text).note.trim();
       setManualCategoryByType((prev) => ({ ...prev, [type]: id }));
       closePicker();
     },
@@ -813,6 +855,7 @@ export function QuickAddSheet({
       // the inferred/default one, so the full editor opens like the + FAB.
       categoryId: manualCategoryId ?? null,
       note: parsedLive.note.trim(),
+      tags: parsedLive.tags,
     };
     onExpandToDetailed(values);
   }, [
@@ -822,6 +865,7 @@ export function QuickAddSheet({
     onExpandToDetailed,
     parsedLive.amount,
     parsedLive.note,
+    parsedLive.tags,
     type,
   ]);
 
@@ -1014,7 +1058,7 @@ export function QuickAddSheet({
                     onSubmitEditing={handleSubmit}
                     style={[styles.primaryInput, { color: themeColors.text }]}
                   />
-                  {noteSuggestions.length > 0 ? (
+                  {suggestions.length > 0 ? (
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -1022,10 +1066,10 @@ export function QuickAddSheet({
                       contentContainerStyle={styles.suggestionStrip}
                       style={styles.suggestionInline}
                     >
-                      {noteSuggestions.map((suggestion) => (
+                      {suggestions.map(({ label, isTag }) => (
                         <Pressable
-                          key={suggestion}
-                          onPress={() => handleSuggestionPress(suggestion)}
+                          key={label}
+                          onPress={() => handleSuggestionPress(label, isTag)}
                           style={[
                             styles.suggestionChip,
                             {
@@ -1035,12 +1079,12 @@ export function QuickAddSheet({
                           ]}
                           hitSlop={4}
                         >
-                          <History size={10} color={themeColors.primary} />
+                          {!isTag ? <History size={10} color={themeColors.primary} /> : null}
                           <Text
                             style={[styles.suggestionChipText, { color: themeColors.text }]}
                             numberOfLines={1}
                           >
-                            {suggestion}
+                            {label}
                           </Text>
                         </Pressable>
                       ))}

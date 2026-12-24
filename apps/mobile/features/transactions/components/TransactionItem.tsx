@@ -17,6 +17,7 @@ import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
   type AlbumBillSide,
+  billShareValue,
   billToMain,
   openLabel,
   useAlbumBillSide,
@@ -459,7 +460,7 @@ const TransactionItemBody = memo(
       parts.filter((part): part is string => Boolean(part && part.trim().length > 0)).join(' · ');
 
     // In a shared ledger every row says whose it is: a photo on the icon and
-    // the first name on this line.
+    // the first name on this line (which Display can hide).
     const ledgerPeople = useOpenLedgerPeople();
     const person = ledgerPeople ? ledgerPeople.personFor(transaction.memberId) : null;
 
@@ -482,7 +483,10 @@ const TransactionItemBody = memo(
             : null;
     // Where it happened is not on the row: the entry and the map say it.
     const subtitlePrimary = person
-      ? joinSubtitleParts(subtitleBase, shortName(person.name))
+      ? joinSubtitleParts(
+          subtitleBase,
+          appSettings.showTransactionPerson ? shortName(person.name) : null,
+        )
       : billSide
         ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
           showDateInSubtitle
@@ -534,10 +538,7 @@ const TransactionItemBody = memo(
         ? formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency))
         : null;
     const shownAmount = billShare !== null ? billShare : transaction.amount;
-    const reportingAmount =
-      billShare !== null && billView !== 'breakdown'
-        ? billShare * toMain
-        : (transaction.reportingAmount ?? transaction.amount);
+    const reportingAmount = billShareValue(transaction, billShare, toMain);
     const nativeSymbol = currencySymbolForCode(transaction.currency);
     // A transaction is "foreign" when it was recorded in a subcurrency — its
     // frozen snapshot currency differs from the amount's own currency.
@@ -591,10 +592,8 @@ const TransactionItemBody = memo(
         : billSide
           ? billOwed
             ? billOwed.inMain
-            : billShowsShare && !isTimeMode && billShare !== null
-              ? billView === 'breakdown' && mainCurrency !== transaction.currency
-                ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
-                : billInMain(billShare)
+            : billShowsShare && !isTimeMode && mainCurrency !== transaction.currency
+              ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
               : null
           : isTimeMode
             ? rate > 0
@@ -794,7 +793,7 @@ const TransactionItemBody = memo(
                 {billSide.paid}
               </Text>
             </View>
-          ) : subtitlePrimary ? (
+          ) : subtitlePrimary || transaction.tags ? (
             <Text
               variant="caption"
               tone="muted"
@@ -802,6 +801,12 @@ const TransactionItemBody = memo(
               numberOfLines={1}
             >
               {subtitlePrimary}
+              {transaction.tags ? (
+                <Text variant="caption" className="text-primary">
+                  {subtitlePrimary ? ' · ' : ''}
+                  {transaction.tags}
+                </Text>
+              ) : null}
             </Text>
           ) : null}
           {paybackRow ? (
@@ -1428,6 +1433,7 @@ export const TransactionItem = memo(
     prev.transaction.reportingAmount === next.transaction.reportingAmount &&
     prev.transaction.fxRate === next.transaction.fxRate &&
     prev.transaction.note === next.transaction.note &&
+    prev.transaction.tags === next.transaction.tags &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&
     prev.transaction.instalmentCount === next.transaction.instalmentCount &&

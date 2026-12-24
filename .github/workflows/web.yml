@@ -23,12 +23,15 @@ on:
       - 'pnpm-workspace.yaml'
       - '.github/workflows/web.yml'
       - '.github/actions/node-deps/**'
-      # The dashboard bundles the app's tax rules and its receipt-list
-      # reader, so a change to them redeploys it.
+      # The dashboard bundles tax rules, receipt parsing and issuer artwork metadata.
+      - 'apps/mobile/features/investments/lib/interest.ts'
+      - 'apps/mobile/features/investments/lib/treemap.ts'
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
       - 'apps/mobile/utils/receiptList.ts'
+      - 'apps/mobile/constants/issuerCards.ts'
+      - 'apps/mobile/constants/issuerStyles.generated.ts'
   pull_request:
     paths:
       - 'apps/web/**'
@@ -40,14 +43,20 @@ on:
       # (`src/lib/album/album.test.ts`), so a change to them runs its tests.
       - 'apps/mobile/features/albums/lib/groupDebts.ts'
       - 'apps/mobile/features/albums/lib/groupPlan.ts'
+      # The ledger the dashboard's money put in is tested on, with the app's.
+      - 'apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json'
       # The Tax relief page runs the app's tax rules (`src/lib/tax/engine.ts`)
       # and shows its line names (`src/lib/tax/copy.test.ts` checks the copy).
+      - 'apps/mobile/features/investments/lib/interest.ts'
+      - 'apps/mobile/features/investments/lib/treemap.ts'
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
       - 'apps/mobile/lib/i18n/locales/**'
       # How a backup row lists its receipts (`src/lib/backup/receipts.ts`).
       - 'apps/mobile/utils/receiptList.ts'
+      - 'apps/mobile/constants/issuerCards.ts'
+      - 'apps/mobile/constants/issuerStyles.generated.ts'
   workflow_dispatch:
 
 # A newer push to a pull request replaces its older run. Production deploys
@@ -93,9 +102,14 @@ jobs:
             /patches/
             /apps/web/
             /apps/mobile/features/albums/lib/
+            /apps/mobile/features/investments/lib/interest.ts
+            /apps/mobile/features/investments/lib/treemap.ts
+            /apps/cloudflare/workers/cloud-sync/test/moneyPutIn.json
             /apps/mobile/features/taxRelief/
             /apps/mobile/lib/i18n/locales/
             /apps/mobile/utils/receiptList.ts
+            /apps/mobile/constants/issuerCards.ts
+            /apps/mobile/constants/issuerStyles.generated.ts
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps

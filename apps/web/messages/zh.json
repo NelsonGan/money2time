@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "使用条款",
-    "lastUpdated": "最后更新：2026 年 11 月 15 日",
+    "lastUpdated": "最后更新：2026 年 12 月 22 日",
     "privacyPolicyLabel": "隐私政策",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "免费计划",
             "lists": [
               [
-                "最多 5 个账户",
+                "最多 6 个账户",
+                "最多 3 个投资账户",
                 "最多 9 个支出/收入分类",
                 "最多 5 条周期性交易规则",
                 "最多 5 条时薪记录",
@@ -1314,6 +1315,7 @@
       "account": "账户",
       "allAccounts": "全部账户",
       "feeling": "感受",
+      "allTags": "全部标签",
       "allFeelings": "任何感受",
       "feelings": {
         "happy": "花得值",
@@ -1365,7 +1367,30 @@
       "statementDays": "账单日为 {statement} 日，还款日为 {due} 日",
       "statementDaysAfter": "每月 {statement} 日出账单，{days} 天后到期",
       "activity": "动态",
-      "empty": "还没有账户"
+      "empty": "还没有账户",
+      "investment": {
+        "holdings": "持仓",
+        "invested": "投入",
+        "gain": "收益",
+        "heatmap": "热力图",
+        "cash": "现金",
+        "nextContribution": "下次投入: {amount}, {date}",
+        "interestRate": "年利率 {rate}",
+        "matures": "{date} 到期",
+        "matured": "已于 {date} 到期",
+        "kinds": {
+          "stock": "股票",
+          "etf": "ETF",
+          "crypto": "加密货币",
+          "metal": "贵金属",
+          "savings": "储蓄和存款",
+          "fund": "基金",
+          "retirement": "退休金",
+          "bond": "债券",
+          "property": "房产",
+          "other": "其他"
+        }
+      }
     },
     "netWorth": {
       "now": "净资产",
@@ -1825,6 +1850,8 @@
         "loanDue": "应还金额",
         "paidNote": "已付：{name}",
         "paymentNotePlaceholder": "还款备注",
+        "cardDesignSuggested": "{name} 推荐",
+        "genre_issuer": "银行与钱包",
         "genre_mascot": "吉祥物",
         "genre_minimal": "极简",
         "genre_gradient": "渐变",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "抽象艺术",
         "genre_anime": "动漫",
         "genre_retro": "复古",
-        "genre_cute": "可爱"
+        "genre_cute": "可爱",
+        "investmentNote": "现金、持仓和价格在应用中管理。其他内容可在此修改。"
       },
       "album": {
         "createTitle": "新建相册",

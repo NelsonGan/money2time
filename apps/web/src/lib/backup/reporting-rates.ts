@@ -19,3 +19,23 @@ export function reportingRates(currency: string, rows: ExchangeRateRow[] = []) {
   for (const [code, row] of direct) rates.set(code, row.rate);
   return rates;
 }
+
+/**
+ * How the app adds up accounts: in the picked currency while it is still
+ * offered and has a rate, else the main one. The app only loads quotes kept
+ * against the main currency, so a reverse one does not count here, and money
+ * with no rate counts as main currency. The order of the sums is the app's too
+ * (`resolveRate`), or half a cent could round the other way.
+ */
+export function accountTotals(picked: string | null | undefined, main: string, offered: readonly string[], rows: ExchangeRateRow[] = []) {
+  const quotes = new Map([[main, 1]]);
+  for (const row of rows) {
+    if (row.base_currency === main && Number.isFinite(row.rate) && row.rate > 0) quotes.set(row.quote_currency, row.rate);
+  }
+  const currency = picked && offered.includes(picked) && quotes.has(picked) ? picked : main;
+  const convert = (amount: number, from: string) => {
+    if (from === currency) return amount;
+    return amount * ((1 / (quotes.get(from) ?? 1)) * (quotes.get(currency) ?? 1));
+  };
+  return { currency, convert };
+}

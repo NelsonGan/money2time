@@ -723,6 +723,7 @@ export function DashboardApp() {
       sharedAlbums: phoneTakesSharedAlbums(cached.meta),
       albumCategories: phoneTakesAlbumCategories(cached.meta),
       endedAlbumDelete: phoneTakesEndedAlbumDelete(cached.meta),
+      issuerCards: Array.isArray(cached.meta.features) && cached.meta.features.includes("issuer-cards"),
       incomeTransfers: Array.isArray(cached.meta?.features) && cached.meta.features.includes("income-transfers"),
       countedTransferRules: phoneTakesCountedTransferRules(cached.meta),
       error,

@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "利用規約",
-    "lastUpdated": "最終更新日: 2026年11月15日",
+    "lastUpdated": "最終更新日: 2026年12月22日",
     "privacyPolicyLabel": "プライバシーポリシー",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "無料プラン",
             "lists": [
               [
-                "最大5口座",
+                "最大6口座",
+                "最大3件の投資口座",
                 "最大9つの支出/収入カテゴリ",
                 "最大5つの定期取引ルール",
                 "最大5つの時間単価エントリ",
@@ -1314,6 +1315,7 @@
       "account": "口座",
       "allAccounts": "すべての口座",
       "feeling": "気持ち",
+      "allTags": "すべてのタグ",
       "allFeelings": "すべての気持ち",
       "feelings": {
         "happy": "満足できた",
@@ -1365,7 +1367,30 @@
       "statementDays": "締め日は{statement}日、支払い日は{due}日",
       "statementDaysAfter": "締め日は{statement}日、支払期日はその{days}日後",
       "activity": "取引履歴",
-      "empty": "口座はまだありません"
+      "empty": "口座はまだありません",
+      "investment": {
+        "holdings": "保有資産",
+        "invested": "投資額",
+        "gain": "損益",
+        "heatmap": "ヒートマップ",
+        "cash": "現金",
+        "nextContribution": "次回の積立: {amount}, {date}",
+        "interestRate": "年{rate}",
+        "matures": "{date}に満期",
+        "matured": "{date}に満期済み",
+        "kinds": {
+          "stock": "株式",
+          "etf": "ETF",
+          "crypto": "暗号資産",
+          "metal": "貴金属",
+          "savings": "預金・貯蓄",
+          "fund": "ファンド",
+          "retirement": "年金",
+          "bond": "債券",
+          "property": "不動産",
+          "other": "その他"
+        }
+      }
     },
     "netWorth": {
       "now": "純資産",
@@ -1825,6 +1850,8 @@
         "loanDue": "支払額",
         "paidNote": "支払い: {name}",
         "paymentNotePlaceholder": "支払いメモ",
+        "cardDesignSuggested": "{name} 向け",
+        "genre_issuer": "銀行・ウォレット",
         "genre_mascot": "マスコット",
         "genre_minimal": "ミニマル",
         "genre_gradient": "グラデーション",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "抽象アート",
         "genre_anime": "アニメ",
         "genre_retro": "レトロ",
-        "genre_cute": "かわいい"
+        "genre_cute": "かわいい",
+        "investmentNote": "現金、保有資産、価格はアプリで管理します。それ以外はここで変更できます。"
       },
       "album": {
         "createTitle": "新規アルバム",

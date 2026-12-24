@@ -19,6 +19,7 @@ import { TabletContentContainer } from '~/components/layout/TabletContentContain
 import { useBottomNavMinimize } from '~/components/navigation/BottomNavMinimize';
 import { FilterIconButton } from '~/components/navigation/FilterIconButton';
 import { IN_OUT_VALUE_TEXT_PROPS, InOutHeader } from '~/components/navigation/InOutHeader';
+import { MonthCapsuleLabel } from '~/components/navigation/MonthCapsuleLabel';
 import {
   AccountPickerSheet,
   CategoryPickerSheet,
@@ -47,6 +48,7 @@ import {
   DuplicateTransactionsDatePicker,
   MonthPagerPage,
 } from '~/features/transactions/components';
+import { AllTagsSheet, TagChip } from '~/features/transactions/components/TagPicker';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
 import {
   MONTH_PAGER_CENTER_INDEX,
@@ -54,6 +56,14 @@ import {
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
 import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
+import {
+  filterTagOptions,
+  tagCounts,
+  taggedTransactions,
+  tagsFromCounts,
+  toggleTag,
+  visibleTagOptions,
+} from '~/features/transactions/lib/tags';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import {
   useIndexedNotifyingHandlerRefs,
@@ -90,6 +100,7 @@ import {
 } from '~/utils/selectionFilter';
 import { countsAsExpenseRow, countsAsIncomeRow } from '~/utils/spending';
 import { whenSplashHidden } from '~/utils/splashState';
+import { monthCycleRangeLabel } from '~/utils/statementPeriods';
 import { groupLedgerMonths, transactionsForIds } from '~/utils/transactions';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
 
@@ -296,6 +307,8 @@ export function CalendarScreen({
   selectedDayKeyRef.current = selectedDayKey;
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [allTagsSheetOpen, setAllTagsSheetOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Debounced copy that actually drives the (potentially expensive) filtering,
   // so typing stays responsive instead of re-filtering on every keystroke.
@@ -347,14 +360,9 @@ export function CalendarScreen({
   const centerYear = useMemo(() => new Date().getFullYear(), []);
   const yearViewListRef = useRef<FlatList<number> | null>(null);
 
-  const [selectedTransactionIds, setSelectedTransactionIds] = useState<string[]>([]);
+  const [pickedTransactionIds, setPickedTransactionIds] = useState<string[]>([]);
   const [showDuplicatePicker, setShowDuplicatePicker] = useState(false);
   const [showBulkUpdate, setShowBulkUpdate] = useState(false);
-  const isSelectionMode = selectedTransactionIds.length > 0;
-  const isSelectionModeRef = useRef(isSelectionMode);
-  isSelectionModeRef.current = isSelectionMode;
-  const selectedTransactionCount = selectedTransactionIds.length;
-
   const closeFilterPicker = useCallback(() => setActiveFilterPicker(null), []);
   useEffect(() => {
     if (!showFilters) setActiveFilterPicker(null);
@@ -669,10 +677,28 @@ export function CalendarScreen({
     () => (isSearchOpen ? createCalendarSearch(filteredTransactions) : null),
     [isSearchOpen, filteredTransactions],
   );
-  const searchResults = useMemo(
-    () => search?.(debouncedSearchQuery) ?? [],
-    [search, debouncedSearchQuery],
+  const allTagCounts = useMemo(
+    () => (isSearchOpen ? tagCounts(filteredTransactions) : undefined),
+    [isSearchOpen, filteredTransactions],
   );
+  const allTags = useMemo(() => (allTagCounts ? tagsFromCounts(allTagCounts) : []), [allTagCounts]);
+  const orderedTagOptions = useMemo(
+    () => filterTagOptions(allTags, selectedTags, searchQuery),
+    [allTags, selectedTags, searchQuery],
+  );
+  const { visible: tagOptions, hiddenCount: hiddenTagCount } = useMemo(
+    () => visibleTagOptions(orderedTagOptions, selectedTags),
+    [orderedTagOptions, selectedTags],
+  );
+  const textResults = useMemo(() => search?.(debouncedSearchQuery), [search, debouncedSearchQuery]);
+  const searchResults = useMemo(
+    () =>
+      selectedTags.length
+        ? taggedTransactions(textResults ?? [], selectedTags)
+        : (textResults ?? []),
+    [selectedTags, textResults],
+  );
+  const tagList = useRef<FlatList<string>>(null);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -768,6 +794,11 @@ export function CalendarScreen({
   // right. On one pane it follows whichever pager is showing.
   const headerFollowsList = viewMode === 'day' || twoPane !== null;
   const displayedMonthLabel = headerFollowsList ? activeListMonthLabel : activeMonthLabel;
+  const displayedMonthRange = monthCycleRangeLabel(
+    financialMonthKeyForDate(headerFollowsList ? activeListMonthDate : activeMonthDate, monthCycle),
+    monthCycle,
+    activeLocale,
+  );
 
   // Build month data (header summary + month grid). `activeMonthData` is the
   // grid month; `activeListMonthData` feeds the list-view summary. Each month's
@@ -856,10 +887,25 @@ export function CalendarScreen({
     ],
   );
 
+  // Bulk actions must use the same rows as the list, even on the render
+  // before the effect below prunes picks hidden by a new tag or search.
+  const selectionRows = isSearchOpen ? searchResults : filteredTransactions;
   const selectedTransactionById = useMemo(
-    () => transactionsForIds(filteredTransactions, new Set(selectedTransactionIds)),
-    [filteredTransactions, selectedTransactionIds],
+    () => transactionsForIds(selectionRows, new Set(pickedTransactionIds)),
+    [selectionRows, pickedTransactionIds],
   );
+  const selectedTransactionIds = useMemo(
+    () =>
+      pickedTransactionIds.length === selectedTransactionById.size
+        ? pickedTransactionIds
+        : pickedTransactionIds.filter((id) => selectedTransactionById.has(id)),
+    [pickedTransactionIds, selectedTransactionById],
+  );
+  const isSelectionMode = selectedTransactionIds.length > 0;
+  const isSelectionModeRef = useRef(isSelectionMode);
+  isSelectionModeRef.current = isSelectionMode;
+  const selectedTransactionCount = selectedTransactionIds.length;
+
   const selectedTransactions = useMemo(
     () => [...selectedTransactionById.values()],
     [selectedTransactionById],
@@ -884,14 +930,12 @@ export function CalendarScreen({
   const selectionCanChangeAccount = selectedTransactions.some(canBulkChangeAccount);
 
   useEffect(() => {
-    if (selectedTransactionIds.every((id) => selectedTransactionById.has(id))) return;
+    if (pickedTransactionIds === selectedTransactionIds) return;
     // A reload or a filter removed a selected row. Leave newer taps alone.
-    setSelectedTransactionIds((previous) =>
-      previous === selectedTransactionIds
-        ? previous.filter((id) => selectedTransactionById.has(id))
-        : previous,
+    setPickedTransactionIds((previous) =>
+      previous === pickedTransactionIds ? selectedTransactionIds : previous,
     );
-  }, [selectedTransactionById, selectedTransactionIds]);
+  }, [pickedTransactionIds, selectedTransactionIds]);
 
   useEffect(() => {
     if (!isSelectionMode) {
@@ -1119,6 +1163,8 @@ export function CalendarScreen({
       searchInputRef.current?.focus();
       return;
     }
+    setSearchQuery('');
+    setSelectedTags([]);
     setIsSearchOpen(true);
   }, [isSearchOpen]);
 
@@ -1126,6 +1172,8 @@ export function CalendarScreen({
     void triggerHaptic('light');
     setSearchQuery('');
     searchInputRef.current?.blur();
+    setSelectedTags([]);
+    setAllTagsSheetOpen(false);
     setIsSearchOpen(false);
   }, []);
 
@@ -1325,11 +1373,11 @@ export function CalendarScreen({
   );
 
   // The selection bar's Cancel plays its own haptic.
-  const clearSelection = useCallback(() => setSelectedTransactionIds([]), []);
+  const clearSelection = useCallback(() => setPickedTransactionIds([]), []);
 
   const toggleDaySelection = useCallback((transactionIds: string[]) => {
     if (transactionIds.length === 0) return;
-    setSelectedTransactionIds((previous) => {
+    setPickedTransactionIds((previous) => {
       const allSelected = transactionIds.every((id) => previous.includes(id));
       if (allSelected) {
         const toRemove = new Set(transactionIds);
@@ -1342,7 +1390,7 @@ export function CalendarScreen({
   }, []);
 
   const toggleTransactionSelection = useCallback((transactionId: string) => {
-    setSelectedTransactionIds((previous) => {
+    setPickedTransactionIds((previous) => {
       const index = previous.indexOf(transactionId);
       if (index === -1) return [...previous, transactionId];
       if (previous.length === 1) return [];
@@ -1380,7 +1428,7 @@ export function CalendarScreen({
         toggleTransactionSelection(transaction.id);
         return;
       }
-      setSelectedTransactionIds([transaction.id]);
+      setPickedTransactionIds([transaction.id]);
     },
     [toggleTransactionSelection],
   );
@@ -1391,7 +1439,7 @@ export function CalendarScreen({
   }, [duplicableSelectedTransactions.length]);
 
   const handleDuplicated = useCallback(() => {
-    setSelectedTransactionIds([]);
+    setPickedTransactionIds([]);
   }, []);
 
   const handleOpenBulkUpdate = useCallback(() => {
@@ -1417,7 +1465,7 @@ export function CalendarScreen({
       if (changes.albumId !== undefined) applyBulkAlbum(changes.albumId);
       void triggerHaptic('success');
       setShowBulkUpdate(false);
-      setSelectedTransactionIds([]);
+      setPickedTransactionIds([]);
     },
     [applyBulkAlbum, selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
@@ -1425,9 +1473,14 @@ export function CalendarScreen({
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
     const idsToDelete = [...selectedTransactionIds];
+    const single = idsToDelete.length === 1;
     Alert.alert(
-      I18n.t('transactions.selection.delete_title'),
-      I18n.t('transactions.selection.delete_message', { count: idsToDelete.length }),
+      I18n.t(
+        single ? 'transactions.editor.delete_transaction' : 'transactions.selection.delete_title',
+      ),
+      single
+        ? I18n.t('transactions.editor.delete_confirm')
+        : I18n.t('transactions.selection.delete_message', { count: idsToDelete.length }),
       [
         { text: I18n.t('common.cancel'), style: 'cancel' },
         {
@@ -1436,7 +1489,7 @@ export function CalendarScreen({
           onPress: () => {
             deleteTransactionsBulk(idsToDelete);
             setShowBulkUpdate(false);
-            setSelectedTransactionIds([]);
+            setPickedTransactionIds([]);
           },
         },
       ],
@@ -1564,8 +1617,8 @@ export function CalendarScreen({
 
   // The button names where it zooms out to: the month, or with two panes
   // (month already beside the list) the year.
-  // The spending map's button takes the header room a long month name needs,
-  // so with it the month reads short ("Nov 2026").
+  // The tags and spending map buttons take the header room a long month name needs,
+  // so the phone header uses a short date ("Nov 2026").
   const showSpendingMapButton = settings.transactionLocationsEnabled || hasLocatedTransaction;
   const shortMonthLabel = useMemo(() => {
     const date = headerFollowsList ? activeListMonthDate : activeMonthDate;
@@ -1581,9 +1634,7 @@ export function CalendarScreen({
     viewMode === 'day'
       ? twoPane
         ? String(activeListMonthDate.getFullYear())
-        : showSpendingMapButton
-          ? shortMonthLabel
-          : displayedMonthLabel
+        : shortMonthLabel
       : String(activeMonthDate.getFullYear());
 
   const BackButton = useMemo(
@@ -1722,6 +1773,49 @@ export function CalendarScreen({
               onClose={handleCloseSearch}
             />
 
+            {isSearchOpen && tagOptions.length ? (
+              <FlatList
+                ref={tagList}
+                horizontal
+                data={tagOptions}
+                keyExtractor={(tag) => tag}
+                keyboardShouldPersistTaps="handled"
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+                renderItem={({ item: tag }) => (
+                  <TagChip
+                    tag={tag}
+                    selected={selectedTags.includes(tag)}
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      tagList.current?.scrollToOffset({ offset: 0, animated: false });
+                      setSelectedTags((current) => toggleTag(current, tag));
+                      if (searchQuery.trim().startsWith('#')) {
+                        setSearchQuery('');
+                      }
+                    }}
+                  />
+                )}
+                ListFooterComponent={
+                  hiddenTagCount > 0 ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('transactions.tags.title')}
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        searchInputRef.current?.blur();
+                        setAllTagsSheetOpen(true);
+                      }}
+                      className="min-h-10 flex-row items-center justify-center rounded-full border border-border/50 bg-card px-3 active:opacity-70"
+                    >
+                      <Text variant="caption" tone="primary">
+                        +{hiddenTagCount}
+                      </Text>
+                    </Pressable>
+                  ) : undefined
+                }
+              />
+            ) : null}
             {!isSearchOpen ? (
               <Reanimated.View
                 style={[styles.monthHeaderChrome, !twoPane && monthHeaderChromeStyle]}
@@ -1745,13 +1839,16 @@ export function CalendarScreen({
                             setIsMonthPickerOpen(true);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel={displayedMonthLabel}
+                          accessibilityLabel={[displayedMonthLabel, displayedMonthRange]
+                            .filter(Boolean)
+                            .join(', ')}
                           accessibilityHint={I18n.t('settings.select_year_month')}
                           className="px-2 active:opacity-80"
                         >
-                          <Text variant="bodyStrong" className="text-foreground tracking-tight">
-                            {displayedMonthLabel}
-                          </Text>
+                          <MonthCapsuleLabel
+                            label={displayedMonthLabel}
+                            rangeLabel={displayedMonthRange}
+                          />
                         </Pressable>
                       </View>
                       <Pressable
@@ -1936,6 +2033,18 @@ export function CalendarScreen({
           </View>
         ) : null}
       </View>
+
+      <AllTagsSheet
+        visible={allTagsSheetOpen}
+        tags={allTags}
+        counts={allTagCounts}
+        selected={selectedTags}
+        onToggle={(tag) => {
+          void triggerHaptic('selection');
+          setSelectedTags((current) => toggleTag(current, tag));
+        }}
+        onClose={() => setAllTagsSheetOpen(false)}
+      />
 
       <MonthYearWheelPicker
         visible={isMonthPickerOpen}

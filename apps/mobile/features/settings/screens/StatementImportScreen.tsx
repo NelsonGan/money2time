@@ -26,6 +26,7 @@ import {
   Card,
   CardContent,
   CurrencyPickerSheet,
+  InfoTooltipButton,
   SelectField,
   SETTINGS_FORM_BOTTOM_PADDING,
   SETTINGS_HORIZONTAL_PADDING,
@@ -49,6 +50,7 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type { Account, Category, TransactionType } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { isEverydayAccount } from '~/utils/accountBalances';
 import { formatAmount } from '~/utils/formatters';
 
 interface StatementImportScreenProps {
@@ -114,12 +116,11 @@ function getParseErrorMessage(error: unknown): string {
 
 export function StatementImportScreen({ onBack, onOpenList }: StatementImportScreenProps) {
   const { accounts: allAccounts, categories, settings, createTransaction } = useApp();
-  // Bank statements never import into savings goals or loans; money moves into
-  // both by transfer, not by an imported statement line. Archived accounts are
+  // Bank statements never import into savings goals, loans or investments; money
+  // moves into them by transfer, not by an imported statement line. Archived accounts are
   // put away, so they are not offered either.
   const accounts = useMemo(
-    () =>
-      allAccounts.filter((a) => a.type !== 'goal' && a.type !== 'loan' && !isAccountArchived(a)),
+    () => allAccounts.filter((a) => isEverydayAccount(a) && !isAccountArchived(a)),
     [allAccounts],
   );
   const themeColors = useThemeColors();
@@ -697,9 +698,23 @@ export function StatementImportScreen({ onBack, onOpenList }: StatementImportScr
 
                   {/* Statement currency */}
                   <View className="mt-4 gap-1.5">
-                    <Text variant="caption" className="text-[12px]">
-                      {I18n.t('statement_import.currency_label')}
-                    </Text>
+                    <View className="flex-row items-center gap-1.5">
+                      <Text variant="caption" className="text-[12px]">
+                        {I18n.t('statement_import.currency_label')}
+                      </Text>
+                      <InfoTooltipButton
+                        title={I18n.t('statement_import.currency_label')}
+                        infoTooltip={
+                          convertsToReporting
+                            ? I18n.t('statement_import.currency_hint_converted', {
+                                statement: importCurrency,
+                                reporting: settings.currencyCode,
+                              })
+                            : I18n.t('statement_import.currency_hint')
+                        }
+                        iconSize={14}
+                      />
+                    </View>
                     <Pressable
                       onPress={() => {
                         void triggerHaptic('selection');
@@ -710,14 +725,6 @@ export function StatementImportScreen({ onBack, onOpenList }: StatementImportScr
                       <Text variant="body">{importCurrency}</Text>
                       <ChevronRight size={16} color={themeColors.textMuted} />
                     </Pressable>
-                    <Text variant="caption" tone="muted" className="text-[11px]">
-                      {convertsToReporting
-                        ? I18n.t('statement_import.currency_hint_converted', {
-                            statement: importCurrency,
-                            reporting: settings.currencyCode,
-                          })
-                        : I18n.t('statement_import.currency_hint')}
-                    </Text>
                   </View>
 
                   {/* Account selector / mapping */}

@@ -245,9 +245,11 @@ export function BulkToolbar({ selected, onClear }: { selected: Tx[]; onClear: ()
   );
   const accountChoices = useMemo(
     () =>
-      accountOptions(model, { ungrouped: t("ungrouped"), goals: t("savingsGoals") }, (id) => {
-        const account = model.accountById.get(id);
-        return account?.type !== "goal" && (moveCurrency === undefined || account?.currency === moveCurrency);
+      accountOptions(model, { ungrouped: t("ungrouped"), goals: t("savingsGoals") }, {
+        filter: (id) => {
+          const account = model.accountById.get(id);
+          return account?.type !== "goal" && (moveCurrency === undefined || account?.currency === moveCurrency);
+        },
       }),
     [model, t, moveCurrency],
   );

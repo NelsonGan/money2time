@@ -200,6 +200,7 @@ export type LinkState = {
   /** The phone saves a recurring transfer counted as spending (`phoneTakesCountedTransferRules`). */
   countedTransferRules: boolean;
   incomeTransfers: boolean;
+  issuerCards: boolean;
   /** The last transfer that failed, if the latest one did. */
   error: string | null;
   /** Refresh was pressed with no phone around: show how to bring it. */

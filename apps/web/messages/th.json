@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "ข้อกำหนดการใช้งาน",
-    "lastUpdated": "อัปเดตล่าสุด: 15 พฤศจิกายน 2026",
+    "lastUpdated": "อัปเดตล่าสุด: 22 ธันวาคม 2026",
     "privacyPolicyLabel": "นโยบายความเป็นส่วนตัว",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "แผนฟรี",
             "lists": [
               [
-                "สูงสุด 5 บัญชี",
+                "สูงสุด 6 บัญชี",
+                "สูงสุด 3 บัญชีลงทุน",
                 "สูงสุด 9 หมวดหมู่ค่าใช้จ่าย/รายรับ",
                 "สูงสุด 5 กฎธุรกรรมประจำ",
                 "สูงสุด 5 รายการอัตรารายชั่วโมง",
@@ -1314,6 +1315,7 @@
       "account": "บัญชี",
       "allAccounts": "ทุกบัญชี",
       "feeling": "ความรู้สึก",
+      "allTags": "แท็กทั้งหมด",
       "allFeelings": "ทุกความรู้สึก",
       "feelings": {
         "happy": "รู้สึกดี",
@@ -1365,7 +1367,30 @@
       "statementDays": "ตัดรอบบิลวันที่ {statement} ครบกำหนดวันที่ {due}",
       "statementDaysAfter": "สรุปยอดวันที่ {statement} ครบกำหนดอีก {days} วันหลังจากนั้น",
       "activity": "ความเคลื่อนไหว",
-      "empty": "ยังไม่มีบัญชี"
+      "empty": "ยังไม่มีบัญชี",
+      "investment": {
+        "holdings": "สินทรัพย์ที่ถือ",
+        "invested": "เงินลงทุน",
+        "gain": "กำไร",
+        "heatmap": "ฮีตแมป",
+        "cash": "เงินสด",
+        "nextContribution": "เงินสมทบครั้งถัดไป: {amount}, {date}",
+        "interestRate": "{rate} ต่อปี",
+        "matures": "ครบกำหนด {date}",
+        "matured": "ครบกำหนดแล้ว {date}",
+        "kinds": {
+          "stock": "หุ้น",
+          "etf": "ETF",
+          "crypto": "คริปโต",
+          "metal": "โลหะมีค่า",
+          "savings": "เงินออมและเงินฝาก",
+          "fund": "กองทุน",
+          "retirement": "เกษียณ",
+          "bond": "พันธบัตร",
+          "property": "อสังหาริมทรัพย์",
+          "other": "อื่นๆ"
+        }
+      }
     },
     "netWorth": {
       "now": "ความมั่งคั่งสุทธิ",
@@ -1825,6 +1850,8 @@
         "loanDue": "ยอดที่ต้องชำระ",
         "paidNote": "จ่ายแล้ว: {name}",
         "paymentNotePlaceholder": "หมายเหตุการชำระ",
+        "cardDesignSuggested": "สำหรับ {name}",
+        "genre_issuer": "ธนาคารและกระเป๋าเงิน",
         "genre_mascot": "มาสคอต",
         "genre_minimal": "มินิมอล",
         "genre_gradient": "ไล่สี",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "ศิลปะนามธรรม",
         "genre_anime": "อนิเมะ",
         "genre_retro": "เรโทร",
-        "genre_cute": "น่ารัก"
+        "genre_cute": "น่ารัก",
+        "investmentNote": "เงินสด สินทรัพย์ที่ถือ และราคาจัดการในแอป ส่วนอื่นแก้ไขได้ที่นี่"
       },
       "album": {
         "createTitle": "อัลบั้มใหม่",

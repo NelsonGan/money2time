@@ -1,4 +1,5 @@
 import { DEFAULT_APP_ICON_ID, isAppIconId } from '~/constants/appIcons';
+import { asRecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import { albumCategoryIcon, albumCategoryLabel } from '~/features/albums/lib/albumCategoryName';
 import { parseSplitWithJson } from '~/features/albums/lib/albumPeople';
 import { parseAlbumRates } from '~/features/albums/lib/albumRates';
@@ -11,6 +12,8 @@ import {
   GROUP_SETTLEMENT_ID,
   isAlbumCategoryKey,
 } from '~/features/albums/lib/groupPlan';
+import { INTEREST_SCHEDULES } from '~/features/investments/lib/interest';
+import { storedTags } from '~/features/transactions/lib/tags';
 import { DEFAULT_LEDGER_ID } from '~/lib/db/ledgerScope';
 import type {
   AccountGroupRow,
@@ -25,6 +28,8 @@ import type {
   BudgetTemplateRow,
   CategoryRow,
   ExchangeRateRow,
+  InvestmentEntryRow,
+  InvestmentHoldingRow,
   ItemRow,
   LedgerRow,
   MonthlyBudgetCategoryRow,
@@ -58,6 +63,8 @@ import type {
   ExchangeRate,
   ExchangeRateSource,
   IconStyle,
+  InvestmentEntry,
+  InvestmentHolding,
   Item,
   Ledger,
   LoanRateChange,
@@ -82,7 +89,12 @@ import type {
   UserSettings,
   WeekStartsOn,
 } from '~/types';
-import { NO_TRANSACTION_LOCATION } from '~/types';
+import {
+  INVESTMENT_KINDS,
+  INVESTMENT_UNITS,
+  NO_TRANSACTION_LOCATION,
+  PRICE_SOURCES,
+} from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
 import { assetRefsInColumnValue } from '~/utils/receiptList';
 import { isAnchorDay } from '~/utils/recurringRules';
@@ -93,6 +105,7 @@ function asAccountType(value: string): Account['type'] {
     case 'credit':
     case 'goal':
     case 'loan':
+    case 'investment':
       return value;
     // Backward compatibility for old persisted values. Note 'savings' is a
     // legacy import string that folds to debit; the savings-goal type uses
@@ -300,6 +313,72 @@ export function toAccount(row: AccountRow): Account {
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
   };
+}
+
+function oneOf<T extends string>(options: readonly T[], value: string, fallback: T): T {
+  return (options as readonly string[]).includes(value) ? (value as T) : fallback;
+}
+
+const REPEATING_PATTERNS = ['daily', 'weekly', 'monthly', 'yearly'] as const;
+
+export function toInvestmentHolding(row: InvestmentHoldingRow): InvestmentHolding {
+  const {
+    ledgerId: _ledgerId,
+    repeatId,
+    repeatMoveId: _repeatMoveId,
+    repeatAmount: amount,
+    repeatAccountId,
+    repeatPattern,
+    repeatInterval,
+    repeatAnchorDay,
+    repeatStartDate: startDate,
+    interestEvery,
+    interestEffective: effective,
+    interestTax: tax,
+    interestPaidOut: paidOut,
+    interestStartDate,
+    interestMaturesOn: maturesOn,
+    interestRenews: renews,
+    ...holding
+  } = row;
+  const every = INTEREST_SCHEDULES.find((known) => known === interestEvery);
+  const pattern = REPEATING_PATTERNS.find((known) => known === repeatPattern);
+  return {
+    ...holding,
+    // One that repeats in a way only a newer app knows is left to that one.
+    contribution:
+      amount !== null && amount > 0 && pattern && startDate && row.unit === 'value'
+        ? {
+            id: repeatId ?? row.id,
+            amount,
+            moneyAccountId: repeatAccountId,
+            pattern,
+            interval: Math.max(1, repeatInterval ?? 1),
+            anchorDay: repeatAnchorDay,
+            startDate,
+          }
+        : null,
+    interest:
+      every && row.unit === 'value'
+        ? {
+            every,
+            effective,
+            tax: tax ?? 0,
+            paidOut,
+            startDate: interestStartDate,
+            maturesOn,
+            renews,
+          }
+        : null,
+    // A kind or unit from a newer app version still lists and counts.
+    kind: oneOf(INVESTMENT_KINDS, row.kind, 'other'),
+    unit: oneOf(INVESTMENT_UNITS, row.unit, 'unit'),
+    priceSource: oneOf(PRICE_SOURCES, row.priceSource, 'manual'),
+  };
+}
+
+export function toInvestmentEntry(row: InvestmentEntryRow): InvestmentEntry {
+  return { ...row, type: row.type as InvestmentEntry['type'] };
 }
 
 export function toAlbum(row: AlbumRow): Album {
@@ -732,6 +811,7 @@ export function toTransaction(row: TransactionRow): Transaction {
     categoryId: row.categoryId,
     note: row.note,
     details: row.details ?? null,
+    tags: storedTags(row.tags),
     receiptUri: row.receiptUri ?? null,
     extraReceiptUris: row.extraReceiptUris ?? [],
     recurrencePattern: asRecurrencePattern(row.recurrencePattern),
@@ -835,7 +915,7 @@ export const TRANSACTION_RAW_COLUMNS_SQL = `
   t.instalment_rule_id, t.instalment_number, t.created_by, t.member_id, t.fee_of_id,
   t.album_group_id, t.album_category, t.album_category_name, t.album_category_icon,
   t.latitude, t.longitude, t.place_name, t.place_address, t.place_id, t.place_category,
-  t.extra_receipt_uris, t.counts_as_income`;
+  t.extra_receipt_uris, t.counts_as_income, t.tags`;
 
 type RawValue = string | number | null;
 
@@ -884,6 +964,7 @@ export function toTransactionWithRelationsFromRaw(
     updatedAt: values[29] as string,
     deletedAt: values[30] as string | null,
     details: (values[31] as string | null) ?? null,
+    tags: storedTags(values[49]),
     instalmentRuleId: (values[32] as string | null) ?? null,
     instalmentNumber: (values[33] as number | null) ?? null,
     createdBy: (values[34] as string | null) ?? null,
@@ -901,16 +982,16 @@ export function toTransactionWithRelationsFromRaw(
       values[45],
       values[46],
     ),
-    accountName: (values[49] as string | null) ?? null,
-    fromAccountName: (values[50] as string | null) ?? null,
-    toAccountName: (values[51] as string | null) ?? null,
+    accountName: (values[50] as string | null) ?? null,
+    fromAccountName: (values[51] as string | null) ?? null,
+    toAccountName: (values[52] as string | null) ?? null,
     ...withAlbumCategory(values[38], values[39], values[40], {
-      categoryName: (values[52] as string | null) ?? null,
-      categoryParentId: (values[54] as string | null) ?? null,
-      categoryParentName: (values[55] as string | null) ?? null,
-      categoryIcon: (values[53] as string | null) ?? null,
+      categoryName: (values[53] as string | null) ?? null,
+      categoryParentId: (values[55] as string | null) ?? null,
+      categoryParentName: (values[56] as string | null) ?? null,
+      categoryIcon: (values[54] as string | null) ?? null,
     }),
-    instalmentCount: (values[56] as number | null) ?? null,
+    instalmentCount: (values[57] as number | null) ?? null,
   };
 }
 
@@ -983,6 +1064,7 @@ const TRANSACTION_SPARSE_DEFAULTS: Readonly<Record<string, RawValue>> = {
   // The loads that use this only read live rows.
   deleted_at: null,
   details: null,
+  tags: null,
   instalment_rule_id: null,
   instalment_number: null,
   created_by: null,
@@ -1190,6 +1272,7 @@ export function createTransactionAssembler(
       updatedAt: common[14] as string,
       deletedAt: null,
       details: null,
+      tags: null,
       instalmentRuleId: null,
       instalmentNumber: null,
       createdBy: null,
@@ -1379,10 +1462,15 @@ export function toSettings(row: SettingsRow): UserSettings {
     reimbursementsCountAsExpense: row.reimbursementsCountAsExpense ?? true,
     showTransactionAccount: row.showTransactionAccount ?? true,
     showTransactionTime: row.showTransactionTime ?? false,
+    showTransactionPerson: row.showTransactionPerson ?? true,
+    showInvestmentsInAccounts: row.showInvestmentsInAccounts ?? false,
+    includeInvestmentsInTotals: row.includeInvestmentsInTotals ?? false,
+    totalsCurrency: row.totalsCurrency ?? null,
     showAccountPickerBalances: row.showAccountPickerBalances ?? true,
     hideAccountBalances: row.hideAccountBalances ?? false,
     hideNetAssets: row.hideNetAssets ?? false,
     highlightRecurringTransactions: row.highlightRecurringTransactions ?? false,
+    recurringCalendarDesign: asRecurringCalendarDesign(row.recurringCalendarDesign),
     navTabsJson: row.navTabsJson ?? null,
     splitPresetsJson: row.splitPresetsJson ?? null,
     activeLedgerId: row.activeLedgerId || DEFAULT_LEDGER_ID,

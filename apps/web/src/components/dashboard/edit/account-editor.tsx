@@ -1,10 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useDeferredValue, useId, useMemo, useState, type FormEvent } from "react";
 
 import { ACCOUNT_LOGOS } from "@/lib/backup/assets.generated";
+import { creditPayable, lastPaidFrom } from "@/lib/backup/card-bill";
 import { CARD_DESIGN_GENRES, CARD_DESIGNS } from "@/lib/backup/card-designs.generated";
+import { cardsForLogo, getIssuerCard, initialCardFilter, type IssuerCard } from "@/lib/backup/issuer-cards";
 import { ACCOUNT_LOGO_COUNTRIES, ACCOUNT_LOGO_NAMES } from "@/lib/backup/logo-names.generated";
 import type { Account, AccountGroup } from "@/lib/backup/model";
 import type { AccountFields } from "@/lib/cloud/edits";
@@ -125,7 +127,7 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
   // The balance the editor opened on; a correction is worked out from it.
   const [openedBalance, setOpenedBalance] = useState(() => account?.balance ?? 0);
 
-  const special = account?.type === "loan" || account?.type === "goal";
+  const special = account?.type === "loan" || account?.type === "goal" || account?.type === "investment";
   const groupNames = useMemo(() => model.groups.map((group) => group.name), [model.groups]);
 
   const initial = useMemo<Draft>(() => {
@@ -312,7 +314,12 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
   const flowIsIncome = prompt?.kind === "balance" ? (account?.liability ? prompt.delta < 0 : prompt.delta >= 0) : true;
   const logoLabel = logoName(draft.logoId);
   const design = draft.cardDesign ? DESIGN_BY_ID.get(draft.cardDesign) : undefined;
-  const designLabel = !draft.cardDesign ? t("cardDesignPlain") : design ? t(`genre_${design.genre}`) : draft.cardDesign.startsWith("custom:") ? t("cardDesignUploads") : t("cardDesignPlain");
+  const issuer = draft.cardDesign ? getIssuerCard(draft.cardDesign) : undefined;
+  const designLabel = issuer
+    ? logoName(issuer.logoId)
+    : design
+      ? t(`genre_${design.genre}`)
+      : draft.cardDesign?.startsWith("custom:") ? t("cardDesignUploads") : t("cardDesignPlain");
   const typeLabel = (type: string) => (type === "debit" ? t("typeDebit") : type === "credit" ? t("typeCredit") : tc.has(`accountTypes.${type}`) ? tc(`accountTypes.${type}`) : type);
 
   if (ownEditor && account?.type === "loan") return <LoanEditor account={account} onClose={onClose} />;
@@ -361,10 +368,12 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
 
         {special ? (
           <p role="note" className="rounded-2xl bg-background-subtle px-3.5 py-2.5 text-[12.5px] leading-snug text-foreground-soft">
-            {t("specialNote")}
-            <button type="button" onClick={() => setOwnEditor(true)} disabled={busy} className="mt-2 flex h-9 items-center rounded-full border border-border bg-card px-3.5 text-[13px] font-bold text-foreground hover:bg-background-subtle disabled:opacity-50">
-              {account?.type === "loan" ? tl("editInLoans") : tg("editInGoals")}
-            </button>
+            {account?.type === "investment" ? t("investmentNote") : t("specialNote")}
+            {account?.type === "investment" ? null : (
+              <button type="button" onClick={() => setOwnEditor(true)} disabled={busy} className="mt-2 flex h-9 items-center rounded-full border border-border bg-card px-3.5 text-[13px] font-bold text-foreground hover:bg-background-subtle disabled:opacity-50">
+                {account?.type === "loan" ? tl("editInLoans") : tg("editInGoals")}
+              </button>
+            )}
           </p>
         ) : null}
 
@@ -537,7 +546,7 @@ function AccountForm({ account, presetGroup, onClose }: { account: Account | nul
       </form>
 
       {logoPicker ? <AccountLogoPickerSheet value={draft.logoId} onChange={(logoId) => set({ logoId })} onClose={() => setLogoPicker(false)} /> : null}
-      {designPicker ? <CardDesignPickerSheet value={draft.cardDesign} onChange={(cardDesign) => set({ cardDesign })} onClose={() => setDesignPicker(false)} /> : null}
+      {designPicker ? <CardDesignPickerSheet key={String(link.issuerCards)} issuerCards={link.issuerCards} logoId={draft.logoId} value={draft.cardDesign} onChange={(cardDesign) => set({ cardDesign })} onClose={() => setDesignPicker(false)} /> : null}
     </Sheet>
   );
 }
@@ -552,25 +561,58 @@ function TypeIcon({ type }: { type: string }) {
 const ACCOUNT_CATALOG = logoCatalog(ACCOUNT_LOGOS, ACCOUNT_LOGO_NAMES);
 const DEFAULT_COUNTRY = "united-states";
 
-/** The app's logo library: browse by country, or search every bank and wallet. */
-export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: string | null; onChange: (logoId: string | null) => void; onClose: () => void }) {
+/** Share country selection and worldwide search between logos and card artwork. */
+function useLogoBrowser(value: string | null, pinnedId?: string) {
   const t = useTranslations("dashboard.edit.account");
   const tr = useTranslations("dashboard.edit.rule");
   const f = useFormat();
   const countries = useMemo(() => logoCountries(ACCOUNT_CATALOG, ACCOUNT_LOGO_COUNTRIES, f.locale, tr("global")), [f.locale, tr]);
   const [query, setQuery] = useState("");
+  const search = useDeferredValue(query.trim());
   const [country, setCountry] = useState(() => {
     const slugs = countries.map((item) => item.slug);
-    const current = value?.split("/")[0];
+    const current = (pinnedId ?? value)?.split("/")[0];
     return current && slugs.includes(current) ? current : browserCountry(slugs, DEFAULT_COUNTRY);
   });
   const logos = useMemo(
     () =>
-      query.trim()
-        ? searchLogos(ACCOUNT_CATALOG, query, ACCOUNT_LOGO_COUNTRIES)
-        : ACCOUNT_CATALOG.filter((entry) => entry.country === country).sort((a, b) => a.name.localeCompare(b.name, f.locale)),
-    [query, country, f.locale],
+      search
+        ? searchLogos(ACCOUNT_CATALOG, search, ACCOUNT_LOGO_COUNTRIES)
+        : ACCOUNT_CATALOG.filter((entry) => entry.country === country).sort(
+            (a, b) => Number(b.id === pinnedId) - Number(a.id === pinnedId) || a.name.localeCompare(b.name, f.locale),
+          ),
+    [search, country, f.locale, pinnedId],
   );
+  const filters = (
+    <div className="mb-4 flex flex-wrap gap-2">
+      <label className="flex h-11 min-w-[200px] flex-1 items-center gap-2 rounded-2xl border border-border bg-background-subtle/60 px-3.5 focus-within:border-primary focus-within:bg-card">
+        <ClayImg name="ui/search" size={18} />
+        <span className="sr-only">{t("logoSearch")}</span>
+        <input
+          data-autofocus
+          type="search"
+          value={query}
+          placeholder={t("logoSearch")}
+          onChange={(event) => setQuery(event.target.value)}
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground-muted"
+        />
+      </label>
+      <Select aria-label={t("logoCountry")} value={country} disabled={Boolean(query.trim())} onChange={(event) => setCountry(event.target.value)} className="w-[200px]">
+        {countries.map((item) => (
+          <option key={item.slug} value={item.slug}>
+            {item.label}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+  return { logos, filters, countries };
+}
+
+/** The app's logo library: browse by country, or search every bank and wallet. */
+export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: string | null; onChange: (logoId: string | null) => void; onClose: () => void }) {
+  const t = useTranslations("dashboard.edit.account");
+  const { logos, filters } = useLogoBrowser(value);
   const pick = (logoId: string | null) => {
     onChange(logoId);
     onClose();
@@ -590,27 +632,7 @@ export function AccountLogoPickerSheet({ value, onChange, onClose }: { value: st
       }
     >
       <p className="-mt-2 mb-3 text-[13px] text-foreground-soft">{t("logoChooseSubtitle")}</p>
-      <div className="mb-4 flex flex-wrap gap-2">
-        <label className="flex h-11 min-w-[200px] flex-1 items-center gap-2 rounded-2xl border border-border bg-background-subtle/60 px-3.5 focus-within:border-primary focus-within:bg-card">
-          <ClayImg name="ui/search" size={18} />
-          <span className="sr-only">{t("logoSearch")}</span>
-          <input
-            data-autofocus
-            type="search"
-            value={query}
-            placeholder={t("logoSearch")}
-            onChange={(event) => setQuery(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground-muted"
-          />
-        </label>
-        <Select aria-label={t("logoCountry")} value={country} disabled={Boolean(query.trim())} onChange={(event) => setCountry(event.target.value)} className="w-[200px]">
-          {countries.map((item) => (
-            <option key={item.slug} value={item.slug}>
-              {item.label}
-            </option>
-          ))}
-        </Select>
-      </div>
+      {filters}
       {logos.length ? (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {logos.map(({ id, name }) => {
@@ -743,6 +765,13 @@ function GroupForm({ group, onClose }: { group: AccountGroup | null; onClose: ()
 function CardThumb({ id, width }: { id: string | null; width: number }) {
   const design = id ? DESIGN_BY_ID.get(id) : undefined;
   const height = Math.round(width / 1.6);
+  const issuer = id ? getIssuerCard(id) : undefined;
+  if (issuer) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- shared relief over the issuer's colours
+      <img src={`/dashboard-assets/card-motifs/${issuer.motif}.webp`} alt="" width={width} height={height} loading="lazy" draggable={false} className="shrink-0 rounded-[6px] object-cover" style={{ width, height, background: `linear-gradient(to right, ${issuer.colors.join(",")})` }} />
+    );
+  }
   return design ? (
     // eslint-disable-next-line @next/next/no-img-element -- small static artwork
     <img src={`/dashboard-assets/card-designs/${design.id}.webp`} alt="" width={width} height={height} draggable={false} className="shrink-0 rounded-[6px] object-cover" style={{ width, height }} />
@@ -752,9 +781,23 @@ function CardThumb({ id, width }: { id: string | null; width: number }) {
 }
 
 /** The app's card design library: the plain card, then every built-in design by genre. */
-function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | null; onChange: (id: string | null) => void; onClose: () => void }) {
+function CardDesignPickerSheet({ issuerCards, logoId, value, onChange, onClose }: {
+  issuerCards: boolean;
+  logoId: string | null;
+  value: string | null;
+  onChange: (id: string | null) => void;
+  onClose: () => void;
+}) {
   const t = useTranslations("dashboard.edit.account");
-  const [genre, setGenre] = useState<string>("all");
+  const tc = useTranslations("dashboard.common");
+  const [genre, setGenre] = useState<string>(() => issuerCards ? initialCardFilter(value, logoId) : "all");
+  const saved = value ? getIssuerCard(value) : undefined;
+  const { logos, filters, countries } = useLogoBrowser(logoId, saved?.logoId);
+  // A single letter can match nearly the entire catalogue. Expand only the current result set.
+  const [expanded, setExpanded] = useState<typeof logos | null>(null);
+  const visible = expanded === logos ? logos : logos.slice(0, 20);
+  const suggested = issuerCards ? cardsForLogo(logoId) : [];
+  const tabs = [...(suggested.length ? ["suggested"] : []), "all", ...(issuerCards ? ["issuer"] : []), ...CARD_DESIGN_GENRES];
   const designs = genre === "all" ? CARD_DESIGNS : CARD_DESIGNS.filter((design) => design.genre === genre);
   const pick = (id: string | null) => {
     onChange(id);
@@ -762,6 +805,14 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
   };
   const tile = (active: boolean) =>
     `flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border p-2 text-center transition-colors ${active ? "border-primary/40 bg-primary/15" : "border-transparent bg-background-subtle/70 hover:bg-background-subtle"}`;
+  const issuerTile = (card: IssuerCard) => {
+    const label = t("cardDesignTemplate", { genre: logoName(card.logoId) ?? t("genre_issuer"), number: card.number });
+    return (
+      <button key={card.id} type="button" aria-pressed={card.id === value} aria-label={label} title={label} onClick={() => pick(card.id)} className={tile(card.id === value)}>
+        <CardThumb id={card.id} width={140} />
+      </button>
+    );
+  };
   return (
     <Sheet
       wide
@@ -776,7 +827,7 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
       }
     >
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
-        {["all", ...CARD_DESIGN_GENRES].map((item) => (
+        {tabs.map((item) => (
           <button
             key={item}
             type="button"
@@ -786,11 +837,34 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
               genre === item ? "border-primary/50 bg-primary/15 text-primary-dark" : "border-border bg-card text-foreground-soft hover:text-foreground"
             }`}
           >
-            {item === "all" ? t("cardDesignAll") : t(`genre_${item}`)}
+            {item === "all" ? t("cardDesignAll") : item === "suggested" ? (
+              <><span aria-hidden="true">✧ </span>{t("cardDesignSuggested", { name: logoName(logoId) ?? "" })}</>
+            ) : t(`genre_${item}`)}
           </button>
         ))}
       </div>
+      {genre === "issuer" ? (
+        <>
+          {filters}
+          {logos.length === 0 ? <p className="py-6 text-center text-[13px] text-foreground-muted">{t("logoNoResults")}</p> : null}
+          {visible.map(({ id, name, country }) => (
+            <section key={id} className="mb-4">
+              <h3 className="mb-1 flex items-center gap-2 text-[13px] font-bold text-foreground-soft">
+                <AccountLogo logoId={id} name={name} size={20} />
+                {name} · {countries.find((entry) => entry.slug === country)?.label}
+              </h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{cardsForLogo(id).map(issuerTile)}</div>
+            </section>
+          ))}
+          {visible.length < logos.length ? (
+            <button type="button" onClick={() => setExpanded(logos)} className="w-full rounded-xl bg-background-subtle py-3 text-sm font-bold text-primary-dark">
+              {tc("viewAll")} ({logos.length})
+            </button>
+          ) : null}
+        </>
+      ) : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {genre === "suggested" ? suggested.map(issuerTile) : null}
         {genre === "all" ? (
           <button type="button" aria-pressed={!value} onClick={() => pick(null)} className={tile(!value)}>
             <CardThumb id={null} width={140} />
@@ -814,30 +888,6 @@ function CardDesignPickerSheet({ value, onChange, onClose }: { value: string | n
 
 // ------------------------------------------------------------------ payments --
 
-/** What a credit card's last statement still bills, in the card's currency, as the app reckons it. */
-function creditPayable(account: Account, txs: { type: string; date: Date; accountId: string | null; fromAccountId: string | null; toAccountId: string | null; originalAmount: number; currency: string; toAmount: number | null }[], convert: (amount: number, from: string) => number): number {
-  const statementDay = account.creditLimitDays?.statementDay;
-  const balance = Math.max(0, account.balance);
-  if (!statementDay) return 0;
-  const now = phoneNow();
-  const clamp = (year: number, month: number) => new Date(year, month, Math.min(statementDay, new Date(year, month + 1, 0).getDate()));
-  const thisMonth = clamp(now.getFullYear(), now.getMonth());
-  const cycleStart = thisMonth.getTime() <= now.getTime() ? thisMonth : clamp(now.getFullYear(), now.getMonth() - 1);
-  let delta = 0;
-  for (const tx of txs) {
-    if (tx.date < cycleStart) continue;
-    // Payments settle the statement first.
-    if (tx.type === "transfer" && tx.toAccountId === account.id) continue;
-    const own = convert(Math.abs(tx.originalAmount), tx.currency);
-    if (tx.type === "expense" && tx.accountId === account.id) delta += own;
-    else if (tx.type === "income" && tx.accountId === account.id) delta -= own;
-    else if (tx.type === "transfer" && tx.fromAccountId === account.id) delta += Math.abs(tx.originalAmount);
-    else if (tx.type === "balance_adjustment" && tx.accountId === account.id) delta += convert(tx.originalAmount, tx.currency);
-  }
-  const outstanding = Math.min(Math.max(0, delta), balance);
-  return Math.max(0, balance - outstanding);
-}
-
 /**
  * The app's "Pay credit card" and loan "Make a payment" sheet: a transfer from
  * an everyday account into the liability, reported as the loan's own
@@ -852,25 +902,20 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
   const formId = useId();
   const isLoan = account.type === "loan";
 
-  // Never from another debt, a goal, or anything archived.
-  const fromOk = (other: Account) => other.id !== account.id && !other.liability && other.type !== "goal" && !other.goal?.archived && !other.loan?.archived;
+  // From a bank account or another card; never a loan, a goal, an investment, or anything archived.
+  const fromOk = (other: Account) => other.id !== account.id && (!other.liability || other.type === "credit") && other.type !== "goal" && other.type !== "investment" && !other.archived;
   const payable = useMemo(() => {
     if (isLoan) {
       const remaining = Math.max(0, account.balance);
       const monthly = account.loan?.monthlyPayment ?? 0;
       return monthly > 0 ? Math.min(monthly, remaining) : remaining;
     }
-    return creditPayable(
-      account,
-      model.txs,
-      (amount, from) => convertAmount(model, amount, from, account.currency) ?? amount,
-    );
+    return creditPayable({ id: account.id, balance: account.balance, statementDay: account.creditLimitDays?.statementDay ?? null }, model.txs, phoneNow());
   }, [account, isLoan, model]);
   // The account it was last paid from, as the app remembers it.
   const lastFrom = useMemo(() => {
-    // The model's entries run newest first.
-    const last = model.txs.find((tx) => tx.type === "transfer" && tx.toAccountId === account.id && tx.fromAccountId);
-    const from = last?.fromAccountId ? model.accountById.get(last.fromAccountId) : undefined;
+    const last = lastPaidFrom(account.id, model.txs);
+    const from = last ? model.accountById.get(last) : undefined;
     return from && fromOk(from) ? from.id : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, account.id]);
@@ -881,14 +926,17 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
     const value = from && from.currency !== account.currency ? convertAmount(model, payable, account.currency, from.currency) : payable;
     return value !== null ? formatAmountInput(Math.round(value * 100) / 100, f.locale) : "";
   };
-  const firstFrom = lastFrom ?? model.accounts.find(fromOk)?.id ?? null;
+  // A card is offered but never the default, as in the app.
+  const firstFrom = lastFrom ?? (model.accounts.find((other) => fromOk(other) && !other.liability) ?? model.accounts.find(fromOk))?.id ?? null;
   const [fromId, setFromId] = useState<string | null>(firstFrom);
   const [amount, setAmount] = useState(() => suggest(firstFrom));
   const [note, setNote] = useState(() => t("paidNote", { name: account.name }));
   const [picker, setPicker] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const from = fromId ? (model.accountById.get(fromId) ?? null) : null;
+  // One archived while the sheet is open can no longer pay.
+  const picked = fromId ? model.accountById.get(fromId) : undefined;
+  const from = picked && fromOk(picked) ? picked : null;
   const value = evaluateAmount(amount, f.locale);
   const fromCurrency = from?.currency ?? account.currency;
   const cross = fromCurrency !== account.currency;
@@ -988,7 +1036,7 @@ export function PaySheet({ account, onClose }: { account: Account; onClose: () =
       </form>
       {picker ? (
         <AccountPickerSheet
-          value={fromId}
+          value={from?.id ?? null}
           filter={fromOk}
           title={t("payFrom")}
           onClose={() => setPicker(false)}

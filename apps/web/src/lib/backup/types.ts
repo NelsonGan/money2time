@@ -58,6 +58,65 @@ export type AccountRow = Row & {
   loan_interest_model?: string | null;
   loan_ledger_anchor_date?: string | null;
   loan_rate_changes_json?: string | null;
+  /** An everyday account's archive stamp (app migration 080); goals and loans keep their own. */
+  archived_at?: string | null;
+};
+
+/** One thing an investment account owns (app migration 115). */
+export type InvestmentHoldingRow = Row & {
+  account_id: string;
+  kind: string;
+  name: string;
+  symbol?: string | null;
+  logo_id?: string | null;
+  /** `value` when it is tracked by what it is worth rather than by units. */
+  unit: string;
+  currency: string;
+  /** It is its account (gold kept on its own), not one of several in a broker's. */
+  solo?: number | boolean | null;
+  /** The listed asset it was picked as (`stock/apple`), and `auto` when it follows that asset's market price. */
+  asset_id?: string | null;
+  price_source?: "manual" | "auto" | (string & {}) | null;
+  /** Money put in by itself: how much, how often and from which day. Null for none, absent from an older app. */
+  repeat_amount?: number | null;
+  repeat_pattern?: string | null;
+  repeat_interval?: number | null;
+  repeat_anchor_day?: number | null;
+  repeat_start_date?: string | null;
+  /** Interest it earns by itself (app migration 117): how often, on what terms. Null for none, absent from an older app. */
+  interest_every?: string | null;
+  interest_effective?: number | boolean | null;
+  interest_tax?: number | null;
+  interest_paid_out?: number | boolean | null;
+  interest_start_date?: string | null;
+  interest_matures_on?: string | null;
+  interest_renews?: number | boolean | null;
+};
+
+/** What a followed asset was worth on a day, as the phone downloaded it. */
+export type MarketPriceRow = {
+  asset_id: string;
+  day: string;
+  price: number;
+  currency: string;
+};
+
+/** A dated line of a holding: see `holdingPosition` for what each type does. */
+export type InvestmentEntryRow = Row & {
+  holding_id: string;
+  type: "buy" | "sell" | "price" | "dividend" | "split" | "move" | "rate" | (string & {});
+  date: string;
+  quantity?: number | null;
+  price: number;
+  fee?: number | null;
+  /** Signed change to the account's cash, in the account's currency. */
+  cash_amount?: number | null;
+  /** The transfer that paid for a trade, or the income a dividend was recorded as. */
+  transaction_id?: string | null;
+  /** Shared by both lines of a move, and by the price that came along. */
+  move_id?: string | null;
+  /** On units brought from another account: what they had paid out there. */
+  move_income?: number | null;
 };
 
 export type AccountGroupRow = Row & { name: string; sort_order?: number | null };
@@ -95,6 +154,7 @@ export type TransactionRow = Row & {
   reimbursement_of_id?: string | null;
   reimbursement_transaction_id?: string | null;
   details?: string | null;
+  tags?: string | null;
   reimbursed_at?: string | null;
   counts_as_expense?: number | null;
   counts_as_income?: number | null;
@@ -184,6 +244,8 @@ export type ExchangeRateRow = Row & {
   quote_currency: string;
   rate: number;
   as_of_date?: string | null;
+  /** "manual" when the user typed it; absent from older apps. */
+  source?: string | null;
 };
 
 export type RecurringRuleRow = Row & {
@@ -229,6 +291,10 @@ export type SettingsRow = Row & {
   fx_currencies_json?: string | null;
   /** Tint entries a recurring rule made (the app's migration 086). Absent from older apps: off. */
   highlight_recurring_transactions?: number | null;
+  /** Whether investments count in net worth. Missing before the app asked, when they did. */
+  include_investments_in_totals?: number | null;
+  /** The currency account totals show in; null for the main one. Absent from older apps. */
+  totals_currency?: string | null;
   /** Saved offline split-bill friend group presets (the app's migration 103); absent from older apps. */
   split_presets_json?: string | null;
 };
@@ -365,6 +431,11 @@ export type BackupTables = {
   /** Tax Relief (the app's migration 102); absent from an older app, which reads as none. */
   tax_profiles?: TaxProfileRow[];
   tax_claims?: TaxClaimRow[];
+  /** What investment accounts own (the app's migration 115); absent from an older app. */
+  investment_holdings?: InvestmentHoldingRow[];
+  investment_entries?: InvestmentEntryRow[];
+  /** The prices of what follows the market; absent from an older app. */
+  market_prices?: MarketPriceRow[];
   /**
    * Shared albums' groups, sent only to a page that names `shared-albums`
    * (the app's `webDashboardAlbumGroups.ts`); never in a backup, and absent

@@ -3,7 +3,11 @@ import './global.css';
 // OS may invoke it before any React component renders.
 import './services/autoBackupTaskRegistration';
 
-import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import {
+  CommonActions,
+  NavigationContainer,
+  useNavigationContainerRef,
+} from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
@@ -48,6 +52,7 @@ import {
   showsTransactionFab,
 } from '~/components/navigation/navTabs';
 import { SideNavRail } from '~/components/navigation/SideNavRail';
+import { TabActiveContext } from '~/components/navigation/TabActiveContext';
 import { TodayJumpFab } from '~/components/navigation/TodayJumpFab';
 import {
   AccountLogoPickerSheet,
@@ -116,6 +121,24 @@ import { InsightsDrilldownScreen, InsightsScreen } from '~/features/insights/scr
 import { useCanStartInstalmentPlan } from '~/features/instalments/hooks/useCanStartInstalmentPlan';
 import { InstalmentPlanScreen } from '~/features/instalments/screens/InstalmentPlanScreen';
 import { InstalmentPlansScreen } from '~/features/instalments/screens/InstalmentPlansScreen';
+import { soloHoldingOf } from '~/features/investments/lib/soloInvestments';
+import {
+  AddInvestmentScreen,
+  InvestmentAccountScreen,
+  InvestmentContributionScreen,
+  InvestmentDetailScreen,
+  InvestmentEditorScreen,
+  InvestmentEntryScreen,
+  InvestmentInsightsScreen,
+  InvestmentInterestScreen,
+  InvestmentMoveScreen,
+  InvestmentPayoutScreen,
+  InvestmentRateScreen,
+  InvestmentSettingsScreen,
+  InvestmentSplitScreen,
+  PastPricesScreen,
+  UpdatePricesScreen,
+} from '~/features/investments/screens';
 import { AssetsTab } from '~/features/items/components';
 import {
   consumePendingItemIconPicker,
@@ -124,7 +147,6 @@ import {
 import { ItemEditorScreen, ItemsScreen } from '~/features/items/screens';
 import { LedgerProGuard } from '~/features/ledgers/components/LedgerProGuard';
 import { LoanPayoffOverlay } from '~/features/loans/components';
-import { ownTransferRuleReporting, transferRuleReporting } from '~/features/loans/lib/loanMath';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import type { FeatureAnnouncement } from '~/features/news/featureAnnouncements';
 import { OnboardingFlow } from '~/features/onboarding/screens';
@@ -134,6 +156,8 @@ import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewP
 import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
 import { BiometricLockGate } from '~/features/settings/components/BiometricLockGate';
 import { CloudBackupPromptModal } from '~/features/settings/components/CloudBackupPromptModal';
+import { LanguageSheetHost } from '~/features/settings/components/LanguageSheetHost';
+import { LifetimeSaleHost } from '~/features/settings/components/LifetimeSaleHost';
 import { PaywallRepromptHost } from '~/features/settings/components/PaywallRepromptHost';
 import {
   consumePendingAccountLogoPicker,
@@ -148,6 +172,18 @@ import {
   consumePendingCategoryIconPicker,
   setPendingCategoryIconPicker,
 } from '~/features/settings/lib/categoryIconPickerBridge';
+import { LIFETIME_SALE_OTHER_PLANS_SOURCE } from '~/features/settings/lib/lifetimeSale';
+import {
+  newRecurringRuleBridge,
+  recurringTemplateBridge,
+} from '~/features/settings/lib/recurringRuleBridge';
+import {
+  type AccountOf,
+  type RecurringDetails,
+  recurringDetailsOf,
+  recurringRuleInputOf,
+  recurringTemplateOf,
+} from '~/features/settings/lib/recurringRuleDraft';
 import {
   consumePendingSubscriptionLogoPicker,
   setPendingSubscriptionLogoPicker,
@@ -162,12 +198,15 @@ import {
   ExchangeRatesScreen,
   HourlyValueScreen,
   HourlyValueSettingsScreen,
+  LifetimeSaleScreen,
   PayCreditCardScreen,
   ProPaywallScreen,
   QuickEntrySettingsScreen,
   ReceiptsScreen,
+  RecurringRuleScreen,
   RecurringScreen,
   RecurringSettingsScreen,
+  RecurringTemplateScreen,
   SettingsStack,
   ShareAndEarnScreen,
   WageEditorScreen,
@@ -181,7 +220,6 @@ import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
 import { TaxLineScreen } from '~/features/taxRelief/screens/TaxLineScreen';
 import { TaxProfileSetupScreen } from '~/features/taxRelief/screens/TaxProfileSetupScreen';
 import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
-import { TransactionEditorScreen } from '~/features/transactions/components';
 import { QuickAddWarmup } from '~/features/transactions/components/QuickAddWarmup';
 import { ReceiptCameraSheet } from '~/features/transactions/components/ReceiptCameraSheet';
 import {
@@ -189,7 +227,6 @@ import {
   VoiceQuickAddOverlay,
 } from '~/features/transactions/components/VoiceQuickAddOverlay';
 import { useNewTransactionGate } from '~/features/transactions/hooks/useNewTransactionGate';
-import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import {
   resolveAutoLogEntry,
   selectDrainableAutoLogEntries,
@@ -197,11 +234,6 @@ import {
 import { buildAutoLogCatalog } from '~/features/transactions/lib/autoLogCatalog';
 import { pickDefaultAccountId } from '~/features/transactions/lib/entryDefaults';
 import { setReceiptSplitLaunch } from '~/features/transactions/lib/receiptSplitBridge';
-import {
-  NO_RECURRING_RULE_FEE,
-  recurringRuleFeeDraft,
-  recurringRuleFeeFieldsOnSave,
-} from '~/features/transactions/lib/transferFee';
 import {
   AddTransactionScreen,
   EditTransactionScreen,
@@ -220,6 +252,7 @@ import { TutorialDetailScreen, TutorialsScreen } from '~/features/tutorials';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { useLiveEarningsSync } from '~/features/widgets/useLiveEarningsSync';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useNewAccountGate } from '~/hooks/useNewAccountGate';
 import { useProGate } from '~/hooks/useProGate';
 import { useRootScreenSettled } from '~/hooks/useRootScreenSettled';
 import { useThemeVars } from '~/hooks/useThemeVars';
@@ -263,11 +296,15 @@ import {
   markPromptHidden,
   markPromptVisible,
 } from '~/services/globalPromptCoordinator';
+import { triggerHaptic } from '~/services/haptics';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
 import { requestFocusInsight } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
+import { readNotificationScanHistory } from '~/services/notificationScanHistory';
 import { startOtaUpdates } from '~/services/otaUpdates';
+import { isAnyOverlayOpen } from '~/services/overlayPresence';
+import { requestPaymentAlertDrain } from '~/services/paymentAlertsBridge';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenPaywallRequest } from '~/services/paywallNavigation';
 import { initPostHog } from '~/services/posthog';
@@ -277,6 +314,7 @@ import { removeAssistantData } from '~/services/removedAssistantData';
 import { recordInsightsView } from '~/services/reviewPrompt';
 import { subscribeOpenScanReview } from '~/services/scanReviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
+import { setSettingToShow } from '~/services/settingToShow';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import { requestOpenTab, subscribeOpenTabRequest } from '~/services/tabNavigation';
 import { startTikTokAppEvents } from '~/services/tiktokAppEvents';
@@ -293,15 +331,16 @@ import {
   writeMoney2TimeWidgetSnapshot,
 } from '~/services/widgetSnapshot';
 import type {
+  AccountType,
   AddButtonAction,
   BudgetPeriod,
   CategoryType,
+  RecurringTransactionRule,
   TransactionWithRelations,
 } from '~/types';
 import { foldSpan, readableColumn } from '~/utils/adaptiveLayout';
 import { convert } from '~/utils/currency';
 import { financialMonthKeyForDate, monthCycleOf } from '~/utils/financialMonth';
-import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { runAfterInteractions } from '~/utils/interactions';
 import { perfInteraction, perfMark, perfSpan, perfStartupDone } from '~/utils/perfTrace';
 import { markSplashHidden, whenSplashHidden } from '~/utils/splashState';
@@ -322,7 +361,8 @@ type ActivityInsightType =
   | 'income_breakdown'
   | 'expense_trend'
   | 'expense_sentiment'
-  | 'asset_history';
+  | 'asset_history'
+  | 'investments';
 type ActivityInsightPeriodPreset = 'week' | 'month' | 'year' | 'custom';
 
 type FontScalingNativeComponent = {
@@ -399,9 +439,10 @@ const WIDE_TABS: ReadonlySet<MainTab> = new Set<MainTab>([
 ]);
 /**
  * Root routes with a wide layout of their own, given the whole window on iPad
- * instead of the readable column, and the fold frame on the open Duo.
+ * instead of the readable column, and the fold frame on the open Duo. The sale
+ * keeps its content in a column itself, on a colour that fills the window.
  */
-const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail']);
+const WIDE_ROUTES: ReadonlySet<string> = new Set(['AlbumDetail', 'LifetimeSale']);
 
 function MountedTab({
   name,
@@ -453,7 +494,7 @@ function MountedTab({
         <ColumnGutterProvider gutter={isWide ? slot.right : 0}>
           <ContentFrameProvider width={slot.width} height={frame.height} onFold={fold !== null}>
             <TransactionsWhileVisible key={resetKey} visible={active}>
-              {children}
+              <TabActiveContext.Provider value={active}>{children}</TabActiveContext.Provider>
             </TransactionsWhileVisible>
           </ContentFrameProvider>
         </ColumnGutterProvider>
@@ -534,12 +575,13 @@ function MainShellScreen({
     items,
     budgetTemplates,
     accounts,
+    investmentHoldings,
     accountGroups,
     updateQuickEntryPrefs,
-    toggleHideAccountBalances,
     settings,
   } = useApp();
   const { checkLimit } = useProGate();
+  const canAddAccount = useNewAccountGate();
   const newTransactionGate = useNewTransactionGate();
   const { startScan } = useReceiptScans();
   const navTabs = useMemo(() => parseNavTabs(settings.navTabsJson), [settings.navTabsJson]);
@@ -718,7 +760,11 @@ function MainShellScreen({
   }, [navigation]);
 
   useEffect(() => {
-    return subscribeOpenPaywallRequest(({ source, flashMessage }) => {
+    return subscribeOpenPaywallRequest(({ source, flashMessage, lifetimeSale }) => {
+      if (lifetimeSale) {
+        navigation.navigate('LifetimeSale', { source });
+        return;
+      }
       navigation.navigate('ProPaywall', { source, flashMessage });
     });
   }, [navigation]);
@@ -912,9 +958,15 @@ function MainShellScreen({
   );
   const openAccountDetail = useCallback(
     (accountId: string) => {
-      navigation.navigate('AccountDetail', { accountId });
+      const account = accounts.find((item) => item.id === accountId);
+      // An investment on its own opens as what it is; a broker lists what it holds.
+      const solo = soloHoldingOf(accountId, investmentHoldings);
+      if (solo) navigation.navigate('InvestmentDetail', { holdingId: solo.id });
+      else if (account?.type === 'investment')
+        navigation.navigate('InvestmentAccount', { accountId });
+      else navigation.navigate('AccountDetail', { accountId });
     },
-    [navigation],
+    [accounts, investmentHoldings, navigation],
   );
   const openGoalDetail = useCallback(
     (accountId: string) => {
@@ -969,7 +1021,7 @@ function MainShellScreen({
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
-        navigation.navigate('RecurringEditor', { ruleId });
+        navigation.navigate('RecurringRule', { ruleId });
       } else {
         navigation.navigate('RecurringEditor');
       }
@@ -1070,17 +1122,9 @@ function MainShellScreen({
     () => <ItemsScreen embedded safeAreaEdges={[]} onOpenItem={openItemEditor} />,
     [openItemEditor],
   );
-  // The Accounts and Goals eye. Saved as a setting so it survives a restart.
-  const hideAccountBalances = settings.hideAccountBalances;
   const renderAssetsGoals = useCallback(
-    () => (
-      <GoalsScreen
-        hideBalances={hideAccountBalances}
-        onOpenGoal={openGoalDetail}
-        onOpenGoalEditor={openGoalEditor}
-      />
-    ),
-    [hideAccountBalances, openGoalDetail, openGoalEditor],
+    () => <GoalsScreen embedded onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />,
+    [openGoalDetail, openGoalEditor],
   );
   const assetsGoalsActions = useMemo(
     () => <AddGoalButton onOpenGoalEditor={openGoalEditor} />,
@@ -1088,17 +1132,37 @@ function MainShellScreen({
   );
 
   const openAccountEditor = useCallback(
-    (params?: { accountId?: string; presetGroupName?: string }) => {
-      if (!params?.accountId && !checkLimit('accounts', countAccountsTowardFreeLimit(accounts))) {
-        return;
-      }
+    (params?: { accountId?: string; presetGroupName?: string; presetType?: AccountType }) => {
+      if (!params?.accountId && !canAddAccount(params?.presetType)) return;
       navigation.navigate('AccountEditor', params);
     },
-    [accounts, checkLimit, navigation],
+    [canAddAccount, navigation],
   );
   const openNewAccount = useCallback(() => {
     openAccountEditor();
   }, [openAccountEditor]);
+  const openNewInvestment = useCallback(
+    () => openAccountEditor({ presetType: 'investment' }),
+    [openAccountEditor],
+  );
+  const openInvestmentSettings = useCallback(
+    () => navigation.navigate('SettingsInvestments'),
+    [navigation],
+  );
+  const openUpdateAllPrices = useCallback(() => navigation.navigate('UpdatePrices'), [navigation]);
+  const openInvestment = useCallback(
+    (holdingId: string) => navigation.navigate('InvestmentDetail', { holdingId }),
+    [navigation],
+  );
+  const openInvestmentInsights = useCallback(
+    () =>
+      openActivityBreakdownInsight(
+        'investments',
+        financialMonthKeyForDate(new Date(), monthCycle),
+        { periodPreset: 'year' },
+      ),
+    [monthCycle, openActivityBreakdownInsight],
+  );
   const openPayCreditCard = useCallback(
     (payAccountId: string) => {
       navigation.navigate('PayCreditCard', { accountId: payAccountId });
@@ -1115,14 +1179,12 @@ function MainShellScreen({
     () => (
       <MemoAccountsScreen
         safeAreaEdges={[]}
-        hideOverviewHeader
         resetToRootToken={accountsResetToken}
         scrollToTopToken={accountsScrollTopToken}
         onOpenAccount={openAccountDetail}
         onOpenAddTransaction={openAddTransactionForAccount}
         onOpenTransaction={openTransactionEditor}
         onOpenTransactionSplitBadge={openTransactionSplitBill}
-        onOpenSettings={openAccountSettings}
         onOpenAccountEditor={openAccountEditor}
         onOpenPayCreditCard={openPayCreditCard}
         onOpenCreateGroup={openAccountGroupEditor}
@@ -1136,11 +1198,30 @@ function MainShellScreen({
       openAddTransactionForAccount,
       openTransactionEditor,
       openTransactionSplitBill,
-      openAccountSettings,
       openAccountEditor,
       openPayCreditCard,
       openAccountGroupEditor,
       openNetAssetsInsight,
+    ],
+  );
+  const renderAssetsInvestments = useCallback(
+    () => (
+      <MemoAccountsScreen
+        investmentsOnly
+        safeAreaEdges={[]}
+        scrollToTopToken={accountsScrollTopToken}
+        onOpenAccount={openAccountDetail}
+        onOpenAccountEditor={openAccountEditor}
+        onUpdatePrices={openUpdateAllPrices}
+        onOpenInvestmentInsights={openInvestmentInsights}
+      />
+    ),
+    [
+      accountsScrollTopToken,
+      openAccountDetail,
+      openAccountEditor,
+      openInvestmentInsights,
+      openUpdateAllPrices,
     ],
   );
   const openCategoryEditor = useCallback(
@@ -1302,13 +1383,14 @@ function MainShellScreen({
             active={activeTab === 'accounts'}
           >
             <MemoAssetsTab
-              hideBalances={hideAccountBalances}
-              onToggleBalances={toggleHideAccountBalances}
               resetToAccountsToken={accountsResetToken}
               onAddItem={openItemEditorFromAssets}
               onOpenAccountSettings={openAccountSettings}
               onAddAccount={openNewAccount}
               renderAccounts={renderAssetsAccounts}
+              renderInvestments={renderAssetsInvestments}
+              onOpenInvestmentSettings={openInvestmentSettings}
+              onAddInvestment={openNewInvestment}
               renderGoals={renderAssetsGoals}
               goalsActions={assetsGoalsActions}
               renderItems={renderAssetsItems}
@@ -1342,6 +1424,7 @@ function MainShellScreen({
               onOpenDrilldown={openInsightsDrilldown}
               onOpenTransaction={openTransactionEditor}
               onOpenProPaywall={openInsightsTrendPaywall}
+              onOpenInvestment={openInvestment}
               onOpenBudgetTemplates={openBudgetTemplates}
               onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
               onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
@@ -1740,7 +1823,15 @@ const PRO_STATUS_WAIT_MS = 10_000;
  * transactions. See plugins/withMoney2TimeAutoLog.js for the Swift side.
  */
 function AutoLogSync() {
-  const { accounts, categories, settings, quickEntryPrefs, createTransaction } = useApp();
+  const {
+    accounts,
+    categories,
+    settings,
+    quickEntryPrefs,
+    paymentAlertPrefs,
+    createTransaction,
+    updateTransaction,
+  } = useApp();
   const inSharedLedger = useOpenLedgerSharedAndActive();
   // `isPro` is a `false` placeholder until RevenueCat answers, and the drain
   // runs on mount, before it does. Acting on the placeholder rejected every
@@ -1783,7 +1874,9 @@ function AutoLogSync() {
     categories,
     settings,
     quickEntryPrefs,
+    paymentAlertPrefs,
     createTransaction,
+    updateTransaction,
     isPro,
     isStatusKnown,
   });
@@ -1792,7 +1885,9 @@ function AutoLogSync() {
     categories,
     settings,
     quickEntryPrefs,
+    paymentAlertPrefs,
     createTransaction,
+    updateTransaction,
     isPro,
     isStatusKnown,
   };
@@ -1905,13 +2000,22 @@ function AutoLogSync() {
         }
 
         // A bank alert for the same purchase may have been logged already.
-        const tapCheck = checkApplePayTap(entry, input);
+        const history = await readNotificationScanHistory(current.settings.appUserId);
+        const tapCheck = checkApplePayTap(entry, input, {
+          skipDuplicates: current.paymentAlertPrefs.aiReview.skipDuplicates,
+          accounts: current.accounts,
+          history,
+        });
         if (tapCheck.action === 'skip') {
           recordApplePayTap(entry, input, {
             status: 'duplicate',
             transactionId: tapCheck.transactionId,
             duplicateOf: tapCheck.twinCaptureId,
+            loggedAccountId: tapCheck.loggedAccountId,
           });
+          if (tapCheck.edit && tapCheck.transactionId) {
+            current.updateTransaction(tapCheck.transactionId, tapCheck.edit);
+          }
           consumed.push(entry.id);
           continue;
         }
@@ -1925,7 +2029,6 @@ function AutoLogSync() {
               recordApplePayTap(entry, input, {
                 status: 'logged',
                 transactionId,
-                supersedesCaptureId: tapCheck.supersedesCaptureId,
               }),
           });
           consumed.push(entry.id);
@@ -1940,7 +2043,11 @@ function AutoLogSync() {
 
       // Clear only what we actually consumed, so a create that threw is retried
       // rather than silently lost.
-      if (consumed.length > 0) await clearAutoLogPending(consumed);
+      if (consumed.length > 0) {
+        await clearAutoLogPending(consumed);
+        // A notification for one of these taps may be waiting in To review.
+        requestPaymentAlertDrain();
+      }
     } catch (error) {
       // The native side rejects when the App Group is unreachable (e.g. a build
       // whose entitlement is missing). Swallow it here so a foreground does not
@@ -2084,6 +2191,7 @@ function ScreenshotScanSync() {
             // the user looked at the payment. A shared image can be any age
             // (a receipt from lunch shared at home), so it is never tagged.
             Platform.OS === 'ios' ? entry.createdAt : undefined,
+            entry.accountId,
           );
         } catch (error) {
           // Couldn't even read/store the shot — report for visibility and drop
@@ -2201,6 +2309,165 @@ function GoalEditorRouteScreen({ route, navigation }: RootStackRouteProps<'GoalE
         navigation.navigate('CategoryIconPicker');
       }}
     />
+  );
+}
+
+function InvestmentAccountRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentAccount'>) {
+  const { accountId } = route.params;
+  return (
+    <InvestmentAccountScreen
+      accountId={accountId}
+      onClose={() => navigation.goBack()}
+      onEditAccount={() => navigation.navigate('AccountEditor', { accountId })}
+      onAddInvestment={() => navigation.navigate('AddInvestment', { accountId })}
+      onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
+      onUpdatePrices={() => navigation.navigate('UpdatePrices', { accountId })}
+      onOpenInsights={() => navigation.navigate('InvestmentInsights', { accountId })}
+      onOpenCash={() => navigation.navigate('AccountDetail', { accountId })}
+    />
+  );
+}
+
+function InvestmentInsightsRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentInsights'>) {
+  return (
+    <InvestmentInsightsScreen
+      accountId={route.params.accountId}
+      onClose={() => navigation.goBack()}
+      onOpenHolding={(holdingId) => navigation.navigate('InvestmentDetail', { holdingId })}
+    />
+  );
+}
+
+function AddInvestmentRouteScreen({ route, navigation }: RootStackRouteProps<'AddInvestment'>) {
+  const { params } = route;
+  return (
+    <AddInvestmentScreen
+      accountId={'accountId' in params ? params.accountId : undefined}
+      onClose={() => navigation.goBack()}
+      // Replaces the list, so saving lands back on the account.
+      onPick={(choice) => navigation.replace('InvestmentEditor', { ...params, ...choice })}
+    />
+  );
+}
+
+function InvestmentEditorRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentEditor'>) {
+  return (
+    <InvestmentEditorScreen
+      {...route.params}
+      onClose={() => navigation.goBack()}
+      onAdded={(holdingId) => {
+        if (!('accountGroup' in route.params)) {
+          navigation.goBack();
+          return;
+        }
+        // An account of its own opens, in place of the new-account form behind this.
+        navigation.dispatch((state) => {
+          const routes = [
+            ...state.routes.slice(0, -1).filter(({ name }) => name !== 'AccountEditor'),
+            { name: 'InvestmentDetail', params: { holdingId } },
+          ];
+          return CommonActions.reset({ ...state, routes, index: routes.length - 1 });
+        });
+      }}
+      onOpenLogoPicker={(session) => {
+        setPendingAccountLogoPicker(session);
+        navigation.navigate('AccountLogoPicker');
+      }}
+    />
+  );
+}
+
+function InvestmentDetailRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentDetail'>) {
+  const { holdingId } = route.params;
+  return (
+    <InvestmentDetailScreen
+      holdingId={holdingId}
+      onClose={() => navigation.goBack()}
+      onEdit={() => navigation.navigate('InvestmentEditor', { holdingId })}
+      onOpenEntry={(type, entryId) => {
+        if (type === 'dividend') navigation.navigate('InvestmentPayout', { holdingId, entryId });
+        else if (type === 'split') navigation.navigate('InvestmentSplit', { holdingId, entryId });
+        else if (type === 'rate') navigation.navigate('InvestmentRate', { holdingId, entryId });
+        else navigation.navigate('InvestmentEntry', { holdingId, type, entryId });
+      }}
+      onAddFreeUnits={() =>
+        navigation.navigate('InvestmentEntry', { holdingId, type: 'buy', free: true })
+      }
+      onOpenContribution={() => navigation.navigate('InvestmentContribution', { holdingId })}
+      onOpenInterest={() => navigation.navigate('InvestmentInterest', { holdingId })}
+      onCorrectInterest={(due) => navigation.navigate('InvestmentPayout', { holdingId, due })}
+      onMove={() => navigation.navigate('InvestmentMove', { holdingId })}
+      onAddPastPrices={() => navigation.navigate('PastPrices', { holdingId })}
+      onOpenCash={(accountId) => navigation.navigate('AccountDetail', { accountId })}
+    />
+  );
+}
+
+function InvestmentEntryRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentEntry'>) {
+  return <InvestmentEntryScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentPayoutRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentPayout'>) {
+  return <InvestmentPayoutScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentContributionRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentContribution'>) {
+  return <InvestmentContributionScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentInterestRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'InvestmentInterest'>) {
+  return <InvestmentInterestScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentRateRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentRate'>) {
+  return <InvestmentRateScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentSplitRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentSplit'>) {
+  return <InvestmentSplitScreen {...route.params} onClose={() => navigation.goBack()} />;
+}
+
+function InvestmentMoveRouteScreen({ route, navigation }: RootStackRouteProps<'InvestmentMove'>) {
+  return (
+    <InvestmentMoveScreen
+      {...route.params}
+      onClose={() => navigation.goBack()}
+      // With all of it gone, its own page behind this goes too.
+      onMoved={(all) => navigation.pop(all ? 2 : 1)}
+    />
+  );
+}
+
+function UpdatePricesRouteScreen({ route, navigation }: RootStackRouteProps<'UpdatePrices'>) {
+  return (
+    <UpdatePricesScreen accountId={route.params?.accountId} onClose={() => navigation.goBack()} />
+  );
+}
+
+function PastPricesRouteScreen({ route, navigation }: RootStackRouteProps<'PastPrices'>) {
+  return (
+    <PastPricesScreen holdingId={route.params.holdingId} onClose={() => navigation.goBack()} />
   );
 }
 
@@ -2403,7 +2670,8 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
       onOpenLocationSettings={() => {
         navigation.goBack();
         requestOpenTab('settings');
-        requestOpenSettingsScreen('AccountSettings');
+        setSettingToShow(I18n.t('locations.settings_title'));
+        requestOpenSettingsScreen('DisplaySettings');
       }}
     />
   );
@@ -2418,7 +2686,14 @@ function AccountEditorRouteScreen({ route, navigation }: RootStackRouteProps<'Ac
     <AccountEditorScreen
       accountId={route.params?.accountId}
       presetGroupName={route.params?.presetGroupName}
+      presetType={route.params?.presetType}
       onClose={() => navigation.goBack()}
+      // A new investment account is empty until something is added to it.
+      onCreated={(accountId, type) => {
+        if (type === 'investment') navigation.replace('InvestmentAccount', { accountId });
+        else navigation.goBack();
+      }}
+      onAddSoloInvestment={(accountGroup) => navigation.navigate('AddInvestment', { accountGroup })}
       onOpenMultiCurrency={() => navigation.navigate('SettingsMultiCurrency')}
       onOpenLogoPicker={(session) => {
         setPendingAccountLogoPicker(session);
@@ -2446,6 +2721,7 @@ function AccountLogoPickerRouteScreen({ navigation }: RootStackRouteProps<'Accou
     <AccountLogoPickerSheet
       selectedLogoId={session.selectedLogoId}
       onSelect={session.onSelect}
+      investing={session.investing}
       onClose={() => navigation.goBack()}
     />
   );
@@ -2700,12 +2976,55 @@ function TaxChecklistRouteScreen({ route, navigation }: RootStackRouteProps<'Tax
   );
 }
 
-function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPaywall'>) {
+/**
+ * Closes this route and no other. A plain `goBack()` pops whatever is on top,
+ * and a purchase or restore can finish after the member has swiped the paywall
+ * away and opened something else.
+ */
+function closePaywallRoute({
+  route,
+  navigation,
+}: RootStackRouteProps<'ProPaywall'> | RootStackRouteProps<'LifetimeSale'>) {
+  navigation.dispatch((state) => ({
+    ...CommonActions.goBack(),
+    source: route.key,
+    target: state.key,
+  }));
+}
+
+function ProPaywallRouteScreen(props: RootStackRouteProps<'ProPaywall'>) {
+  const { route, navigation } = props;
   return (
     <ProPaywallScreen
-      onClose={() => navigation.goBack()}
+      onClose={() => closePaywallRoute(props)}
+      onOpenLifetimeSale={() =>
+        navigation.replace('LifetimeSale', { source: route.params?.source ?? 'unknown' })
+      }
+      onOpenTutorial={(id) => {
+        void trackEvent(AnalyticsEvents.TUTORIAL_OPENED, { tutorial: id, source: 'paywall' });
+        navigation.navigate('TutorialDetail', { id });
+      }}
       source={route.params?.source}
       flashMessage={route.params?.flashMessage}
+      subscriptionsOnly={route.params?.subscriptionsOnly}
+    />
+  );
+}
+
+function LifetimeSaleRouteScreen(props: RootStackRouteProps<'LifetimeSale'>) {
+  const { route, navigation } = props;
+  const { source } = route.params;
+  return (
+    <LifetimeSaleScreen
+      source={source}
+      onClose={() => closePaywallRoute(props)}
+      onOtherPlans={() =>
+        navigation.replace('ProPaywall', {
+          source: LIFETIME_SALE_OTHER_PLANS_SOURCE,
+          subscriptionsOnly: true,
+        })
+      }
+      onUnavailable={() => navigation.replace('ProPaywall', { source })}
     />
   );
 }
@@ -2773,7 +3092,7 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
       onBack={() => navigation.goBack()}
       onOpenEditor={(ruleId) => {
         if (ruleId) {
-          navigation.navigate('RecurringEditor', { ruleId });
+          navigation.navigate('RecurringRule', { ruleId });
           return;
         }
         navigation.navigate('RecurringEditor');
@@ -2788,6 +3107,12 @@ function SettingsRecurringSettingsRouteScreen({
   navigation,
 }: RootStackRouteProps<'SettingsRecurringSettings'>) {
   return <RecurringSettingsScreen onBack={() => navigation.goBack()} />;
+}
+
+function SettingsInvestmentsRouteScreen({
+  navigation,
+}: RootStackRouteProps<'SettingsInvestments'>) {
+  return <InvestmentSettingsScreen onBack={() => navigation.goBack()} />;
 }
 
 function SettingsHourlyValueRouteScreen({
@@ -3004,163 +3329,143 @@ function InsightsDrilldownRouteScreen({
   );
 }
 
-function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'RecurringEditor'>) {
-  const { accounts, recurringRules, createRecurringRule, updateRecurringRule, rateTable } =
-    useApp();
-  const ruleId = route.params?.ruleId ?? null;
-  const editingRule = useMemo(
-    () => (ruleId ? (recurringRules.find((rule) => rule.id === ruleId) ?? null) : null),
+/** The transaction a recurring rule writes: a new rule's first page, or a saved rule's. */
+function RecurringEditorRouteScreen({ navigation }: RootStackRouteProps<'RecurringEditor'>) {
+  const [session] = useState(recurringTemplateBridge.consume);
+  // Only while on top: a second tap on Done would close the rule's page too.
+  const close = useCallback(() => {
+    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+  return (
+    <RecurringTemplateScreen
+      session={session}
+      onClose={close}
+      onNext={() => navigation.navigate('RecurringRule')}
+    />
+  );
+}
+
+function RecurringRuleRouteScreen({ route, navigation }: RootStackRouteProps<'RecurringRule'>) {
+  const {
+    accounts,
+    recurringRules,
+    createRecurringRule,
+    updateRecurringRule,
+    deleteRecurringRule,
+    rateTable,
+  } = useApp();
+  // Read once, like the state below: a quick tap on another rule changes the
+  // params of this page, and saving would write this rule over that one.
+  const [ruleId] = useState(() => route.params?.ruleId ?? null);
+  const rule = useMemo(
+    () => (ruleId ? (recurringRules.find((item) => item.id === ruleId) ?? null) : null),
     [recurringRules, ruleId],
   );
-  // The rule's fee as the editor opens it, in the paying account's currency,
-  // which the fee sheet edits.
-  const openedFee = useMemo(
-    () =>
-      editingRule
-        ? recurringRuleFeeDraft(editingRule, (amount, feeCurrency, accountId) => {
-            const accountCurrency = accounts.find((account) => account.id === accountId)?.currency;
-            return accountCurrency && accountCurrency !== feeCurrency
-              ? convert(amount, feeCurrency, accountCurrency, rateTable).value
-              : amount;
-          })
-        : null,
-    [accounts, editingRule, rateTable],
+  const [session] = useState(() => (ruleId ? null : newRecurringRuleBridge.consume()));
+  const accountOf: AccountOf = (id) => accounts.find((account) => account.id === id);
+  const convertAmount = (amount: number, from: string, to: string) =>
+    convert(amount, from, to, rateTable).value;
+
+  const [opened] = useState(() => (rule ? recurringDetailsOf(rule) : null));
+  const [details, setDetails] = useState(() => session?.details ?? opened);
+  const [openedTemplate] = useState(() =>
+    rule ? recurringTemplateOf(rule, accountOf, convertAmount) : null,
   );
+  const [template, setTemplate] = useState(() => session?.template ?? openedTemplate);
 
+  // The rule was deleted, here or on another phone, or a cold state restore
+  // left a new one without its transaction.
+  const isGone = ruleId ? rule === null : session === null;
   useEffect(() => {
-    if (!ruleId || editingRule) return;
-    if (navigation.canGoBack()) navigation.goBack();
-  }, [editingRule, navigation, ruleId]);
+    if (!isGone) return;
+    // With whatever is open over it (its transaction, the logo picker): going
+    // back once would close only that and leave this page empty.
+    const { routes, index } = navigation.getState();
+    const position = routes.findIndex((item) => item.key === route.key);
+    if (position > 0) navigation.pop(index - position + 1);
+  }, [isGone, navigation, route.key]);
+  if (isGone || !details || !template) return <View className="flex-1 bg-background" />;
 
-  if (ruleId && !editingRule) {
-    return <View className="flex-1 bg-background" />;
-  }
+  const changeDetails = (change: Partial<RecurringDetails>) => {
+    const next = { ...details, ...change };
+    setDetails(next);
+    session?.onDetailsChange(next);
+  };
+
+  const close = () => {
+    if (navigation.isFocused()) navigation.goBack();
+  };
+
+  const editTransaction = () => {
+    // A second tap would leave a session behind for the next new rule to open.
+    if (!navigation.isFocused()) return;
+    // A new rule's transaction is the page underneath.
+    if (!rule) {
+      navigation.goBack();
+      return;
+    }
+    recurringTemplateBridge.set({
+      template,
+      nextRunDate: details.nextRunDate,
+      onDone: (next) => {
+        setTemplate(next);
+        changeDetails({ nextRunDate: next.transaction.date });
+      },
+    });
+    navigation.navigate('RecurringEditor');
+  };
+
+  const save = (fallbackName: string) => {
+    // A second tap would save a new rule twice and close the pages below.
+    if (!navigation.isFocused()) return;
+    const input = recurringRuleInputOf({
+      template,
+      details,
+      fallbackName,
+      rule,
+      openedFee: openedTemplate?.transferFee ?? null,
+      accountOf,
+    });
+    void triggerHaptic('success');
+    // A new rule closes both its pages.
+    navigation.pop(rule ? 1 : 2);
+    runAfterInteractions(() => {
+      if (rule) updateRecurringRule(rule.id, input);
+      else createRecurringRule(input);
+    });
+  };
+
+  // The effect above closes the page once the rule is gone.
+  const confirmDelete = (item: RecurringTransactionRule) => {
+    void triggerHaptic('warning');
+    Alert.alert(
+      I18n.t('recurring.delete_rule'),
+      I18n.t('recurring.delete_confirm', { name: item.name }),
+      [
+        { text: I18n.t('common.cancel'), style: 'cancel' },
+        {
+          text: I18n.t('common.delete'),
+          style: 'destructive',
+          onPress: () => deleteRecurringRule(item.id),
+        },
+      ],
+    );
+  };
 
   return (
-    <TransactionEditorScreen
-      mode={editingRule ? 'edit' : 'create'}
-      onClose={() => {
-        if (navigation.canGoBack()) navigation.goBack();
+    <RecurringRuleScreen
+      template={template}
+      details={details}
+      onDetailsChange={changeDetails}
+      opened={opened}
+      onClose={close}
+      onEditTransaction={editTransaction}
+      onOpenLogoPicker={(logoSession) => {
+        setPendingSubscriptionLogoPicker(logoSession);
+        navigation.navigate('SubscriptionLogoPicker');
       }}
-      onSubmit={() => {}}
-      onDelete={undefined}
-      deleteLabel={undefined}
-      titleOverride={editingRule ? I18n.t('recurring.edit_rule') : I18n.t('recurring.new_rule')}
-      subtitleOverride={I18n.t('recurring.same_flow')}
-      submitLabelOverride={I18n.t('recurring.save_rule')}
-      restrictTypeOptions={['expense', 'income', 'transfer']}
-      initialTransferFee={openedFee}
-      recurringOptions={{
-        initialName: editingRule?.name,
-        initialPattern: editingRule?.recurrencePattern,
-        initialInterval: editingRule?.recurrenceInterval,
-        initialEndDate: editingRule?.endDate,
-        initialIsActive: editingRule?.isActive,
-        initialLogoId: editingRule?.logoId ?? null,
-        onOpenLogoPicker: (session) => {
-          setPendingSubscriptionLogoPicker(session);
-          navigation.navigate('SubscriptionLogoPicker');
-        },
-        onSubmitRecurring: ({ transaction, recurring, transferFee }) => {
-          const recurringTxType =
-            transaction.type === 'transfer'
-              ? 'transfer'
-              : transaction.type === 'income'
-                ? 'income'
-                : 'expense';
-          const basePayload = {
-            name: recurring.name,
-            type: recurringTxType,
-            amount: transaction.amount,
-            // Store the actual currency code (matching normal transactions),
-            // not the display symbol — runDueTransactions relies on this for
-            // FX conversion and cross-currency detection when the rule fires.
-            currency: transaction.currency,
-            note: transaction.note ?? null,
-            recurrencePattern: recurring.pattern,
-            recurrenceInterval: recurring.interval,
-            nextRunDate: transaction.date,
-            endDate: recurring.endDate,
-            isActive: recurring.isActive,
-            logoId: recurring.logoId,
-          } as const;
-          const effectiveAccountId = transaction.accountId ?? null;
-          // A rule paying into a loan inherits the loan's reporting setting.
-          // Every other transfer rule follows the choice in the editor.
-          const repaymentReporting = transferRuleReporting(
-            transaction.type === 'transfer' && transaction.toAccountId
-              ? accounts.find((account) => account.id === transaction.toAccountId)
-              : null,
-            transaction,
-          );
-          const payload =
-            transaction.type === 'transfer'
-              ? {
-                  ...basePayload,
-                  fromAccountId: transaction.fromAccountId ?? null,
-                  toAccountId: transaction.toAccountId ?? null,
-                  accountId: null,
-                  categoryId: repaymentReporting.categoryId,
-                  countsAsExpense: repaymentReporting.countsAsExpense,
-                  countsAsIncome: repaymentReporting.countsAsIncome ?? false,
-                  // Written beside every run, in the paying account's currency;
-                  // a fee left as it opened keeps what the rule stores.
-                  ...recurringRuleFeeFieldsOnSave({
-                    draft: transferFee,
-                    opened: openedFee,
-                    rule: editingRule,
-                    transfer: {
-                      fromAccountId: transaction.fromAccountId ?? null,
-                      toAccountId: transaction.toAccountId ?? null,
-                    },
-                    currencyOf: (accountId) =>
-                      accounts.find((account) => account.id === accountId)?.currency,
-                  }),
-                }
-              : {
-                  ...basePayload,
-                  accountId: effectiveAccountId,
-                  categoryId: transaction.categoryId ?? null,
-                  fromAccountId: null,
-                  toAccountId: null,
-                  // No longer a transfer, so there is nothing to stamp.
-                  countsAsExpense: false,
-                  countsAsIncome: false,
-                  ...NO_RECURRING_RULE_FEE,
-                };
-
-          if (editingRule) {
-            updateRecurringRule(editingRule.id, payload);
-          } else {
-            createRecurringRule(payload);
-          }
-        },
-      }}
-      initialValues={
-        editingRule
-          ? {
-              type: editingRule.type,
-              amount: String(editingRule.amount),
-              // Without this the editor falls back to the account currency, so
-              // reopening a rule entered in another currency and saving would
-              // silently redenominate it.
-              currency: editingRule.currency,
-              date: dayKeyFromIsoLocal(editingRule.nextRunDate),
-              accountId: editingRule.accountId,
-              fromAccountId: editingRule.fromAccountId,
-              toAccountId: editingRule.toAccountId,
-              // A transfer rule opens with its own reporting choice,
-              // none when its flag and category are a loan's.
-              ...(editingRule.type === 'transfer'
-                ? ownTransferRuleReporting(
-                    editingRule,
-                    accounts.find((account) => account.id === editingRule.toAccountId),
-                  )
-                : { categoryId: editingRule.categoryId }),
-              note: editingRule.note ?? '',
-            }
-          : undefined
-      }
+      onSave={save}
+      onDelete={rule ? () => confirmDelete(rule) : undefined}
     />
   );
 }
@@ -3205,6 +3510,13 @@ function AppContent() {
     setReadyNavigationKey(navigationLocaleKey);
     syncRootActiveScreen();
   }, [navigationLocaleKey, syncRootActiveScreen]);
+
+  // A new language starts the navigator over. The language is picked in Settings ›
+  // Display, so that is where the app comes back to.
+  const handleLanguageRebuilt = useCallback(() => {
+    requestOpenTab('settings');
+    requestOpenSettingsScreen('DisplaySettings');
+  }, []);
 
   const visibleScreen = introPaywallPending
     ? 'onboarding_paywall'
@@ -3326,14 +3638,14 @@ function AppContent() {
   // a tab swap (not a native push/pop), so presenting a modal here can't race a
   // navigation transition the way the old post-transaction trigger did.
   const maybeShowCloudBackupPrompt = useCallback(async () => {
-    const guards = cloudBackupGuardsRef.current;
-    if (
-      guards.blocked ||
+    const isScreenTaken = () =>
+      cloudBackupGuardsRef.current.blocked ||
       cloudBackupShowingRef.current ||
-      isAnyPromptVisible('cloudBackupPrompt')
-    ) {
-      return;
-    }
+      isAnyPromptVisible('cloudBackupPrompt') ||
+      // The language sheet is still open when a new language brings the app
+      // back to Settings.
+      isAnyOverlayOpen();
+    if (isScreenTaken()) return;
     const state = await getCloudBackupPromptState();
     const verdict = checkCloudBackupEligibility({
       state,
@@ -3344,13 +3656,7 @@ function AppContent() {
     if (!verdict.eligible) return;
     // Re-check after the async hop, then claim + present without awaiting in
     // between so nothing else can stack a second modal in the gap.
-    if (
-      cloudBackupShowingRef.current ||
-      cloudBackupGuardsRef.current.blocked ||
-      isAnyPromptVisible('cloudBackupPrompt')
-    ) {
-      return;
-    }
+    if (isScreenTaken()) return;
     cloudBackupShowingRef.current = true;
     markPromptVisible('cloudBackupPrompt');
     setCloudBackupPromptVisible(true);
@@ -3511,6 +3817,23 @@ function AppContent() {
             <RootStack.Screen name="AccountEditor" component={AccountEditorRouteScreen} />
             <RootStack.Screen name="GoalDetail" component={GoalDetailRouteScreen} />
             <RootStack.Screen name="GoalEditor" component={GoalEditorRouteScreen} />
+            <RootStack.Screen name="InvestmentAccount" component={InvestmentAccountRouteScreen} />
+            <RootStack.Screen name="InvestmentInsights" component={InvestmentInsightsRouteScreen} />
+            <RootStack.Screen name="AddInvestment" component={AddInvestmentRouteScreen} />
+            <RootStack.Screen name="InvestmentEditor" component={InvestmentEditorRouteScreen} />
+            <RootStack.Screen name="InvestmentDetail" component={InvestmentDetailRouteScreen} />
+            <RootStack.Screen name="InvestmentEntry" component={InvestmentEntryRouteScreen} />
+            <RootStack.Screen name="InvestmentPayout" component={InvestmentPayoutRouteScreen} />
+            <RootStack.Screen
+              name="InvestmentContribution"
+              component={InvestmentContributionRouteScreen}
+            />
+            <RootStack.Screen name="InvestmentInterest" component={InvestmentInterestRouteScreen} />
+            <RootStack.Screen name="InvestmentRate" component={InvestmentRateRouteScreen} />
+            <RootStack.Screen name="InvestmentSplit" component={InvestmentSplitRouteScreen} />
+            <RootStack.Screen name="InvestmentMove" component={InvestmentMoveRouteScreen} />
+            <RootStack.Screen name="UpdatePrices" component={UpdatePricesRouteScreen} />
+            <RootStack.Screen name="PastPrices" component={PastPricesRouteScreen} />
             <RootStack.Screen name="AccountLogoPicker" component={AccountLogoPickerRouteScreen} />
             <RootStack.Screen name="CardDesignPicker" component={CardDesignPickerRouteScreen} />
             <RootStack.Screen
@@ -3522,6 +3845,10 @@ function AppContent() {
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
+            <RootStack.Screen
+              name="SettingsInvestments"
+              component={SettingsInvestmentsRouteScreen}
+            />
             <RootStack.Screen
               name="SettingsRecurringSettings"
               component={SettingsRecurringSettingsRouteScreen}
@@ -3614,12 +3941,14 @@ function AppContent() {
             />
             <RootStack.Screen name="InsightsDrilldown" component={InsightsDrilldownRouteScreen} />
             <RootStack.Screen name="RecurringEditor" component={RecurringEditorRouteScreen} />
+            <RootStack.Screen name="RecurringRule" component={RecurringRuleRouteScreen} />
             <RootStack.Screen name="TaxProfileSetup" component={TaxProfileSetupRouteScreen} />
             <RootStack.Screen name="TaxLine" component={TaxLineRouteScreen} />
             <RootStack.Screen name="TaxGroup" component={TaxGroupRouteScreen} />
             <RootStack.Screen name="TaxIncome" component={TaxIncomeRouteScreen} />
             <RootStack.Screen name="TaxChecklist" component={TaxChecklistRouteScreen} />
             <RootStack.Screen name="ProPaywall" component={ProPaywallRouteScreen} />
+            <RootStack.Screen name="LifetimeSale" component={LifetimeSaleRouteScreen} />
           </RootStack.Navigator>
         </SplitBillSessionProvider>
       </NavigationContainer>
@@ -3690,7 +4019,8 @@ function AppContent() {
         onOpenSettleUp={() => navigationRef.navigate('SettleUp')}
         onOpenLocations={() => {
           requestOpenTab('settings');
-          requestOpenSettingsScreen('AccountSettings');
+          setSettingToShow(I18n.t('locations.settings_title'));
+          requestOpenSettingsScreen('DisplaySettings');
         }}
         onOpenTaxRelief={() => {
           requestOpenTab('settings');
@@ -3713,7 +4043,12 @@ function AppContent() {
           requestOpenTab('settings');
           requestOpenSettingsScreen('Receipts');
         }}
+        onOpenNotifications={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('Notifications');
+        }}
       />
+      <LanguageSheetHost appReady={navigationReady} onRebuilt={handleLanguageRebuilt} />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}
         onEnable={handleEnableCloudBackup}
@@ -3729,6 +4064,15 @@ function AppContent() {
       <LocationsOfferHost allowed={!biometricLocked && rootPromptsAllowed} />
       <AutomationTagHost />
       <AutoLogLimitPrompt
+        allowed={
+          navigationReady &&
+          !biometricLocked &&
+          rootPromptsAllowed &&
+          !featureAnnouncementVisible &&
+          !cloudBackupPromptVisible
+        }
+      />
+      <LifetimeSaleHost
         allowed={
           navigationReady &&
           !biometricLocked &&

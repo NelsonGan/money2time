@@ -1,6 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { DEFAULT_APP_ICON_ID } from '~/constants/appIcons';
+import { DEFAULT_RECURRING_CALENDAR_DESIGN } from '~/constants/recurringCalendarDesigns';
 import { busyWaitSync } from '~/lib/db/busyWaitSync';
 import { getDb, getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
@@ -37,6 +38,7 @@ const LEDGER_SETTING_KEYS = [
   'defaultPaybackAccountId',
   'firstDayOfMonth',
   'firstDayOverridesJson',
+  'totalsCurrency',
 ] as const;
 type LedgerSettingKey = (typeof LEDGER_SETTING_KEYS)[number];
 
@@ -133,6 +135,7 @@ class SettingsRepository {
       currencyCode: ledger.currencyCode ?? settings.currencyCode,
       currencySymbol: ledger.currencySymbol ?? ledger.currencyCode ?? settings.currencySymbol,
       defaultPaybackAccountId: prefs.defaultPaybackAccountId ?? null,
+      totalsCurrency: prefs.totalsCurrency ?? null,
       ...monthCycleForLedger(settings, prefs),
     };
   }
@@ -177,10 +180,15 @@ class SettingsRepository {
         | 'reimbursementsCountAsExpense'
         | 'showTransactionAccount'
         | 'showTransactionTime'
+        | 'showTransactionPerson'
+        | 'showInvestmentsInAccounts'
+        | 'includeInvestmentsInTotals'
+        | 'totalsCurrency'
         | 'showAccountPickerBalances'
         | 'hideAccountBalances'
         | 'hideNetAssets'
         | 'highlightRecurringTransactions'
+        | 'recurringCalendarDesign'
         | 'navTabsJson'
         | 'splitPresetsJson'
       >
@@ -209,6 +217,7 @@ class SettingsRepository {
       if (own.defaultPaybackAccountId !== undefined) {
         prefs.defaultPaybackAccountId = own.defaultPaybackAccountId;
       }
+      if (own.totalsCurrency !== undefined) prefs.totalsCurrency = own.totalsCurrency;
       if (own.firstDayOfMonth !== undefined || own.firstDayOverridesJson !== undefined) {
         // Both halves together: a ledger reads its own cycle only once it has a
         // start day, so saving just its custom months must store the day too.
@@ -479,10 +488,15 @@ class SettingsRepository {
         reimbursementsCountAsExpense: true,
         showTransactionAccount: true,
         showTransactionTime: false,
+        showTransactionPerson: true,
+        showInvestmentsInAccounts: false,
+        includeInvestmentsInTotals: false,
+        totalsCurrency: null,
         showAccountPickerBalances: true,
         hideAccountBalances: false,
         hideNetAssets: false,
         highlightRecurringTransactions: false,
+        recurringCalendarDesign: DEFAULT_RECURRING_CALENDAR_DESIGN,
         navTabsJson: null,
         splitPresetsJson: null,
         activeLedgerId: null,

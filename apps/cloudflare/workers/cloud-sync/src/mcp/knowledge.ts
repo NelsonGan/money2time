@@ -35,10 +35,14 @@ export const topics: Topic[] = [
     facts: [
       'Bottom bar (default): Calendar (home, every entry by day), Accounts (balances, with Goals and Items tabs at the top), Insights (charts, Review Spending and Budgeting), Albums (trips, with Groups and Map) and Settings. Change it in Settings > Preferences > Display > Bottom bar.',
       'The orange plus adds an entry: Quick entry, Full entry, Scan receipt, Voice entry and Split. The magnifier at the top of the Calendar searches every entry.',
-      'Settings > Preferences: Display (theme, language, app icon, bottom bar, first day of week), Hourly value, Notifications, and Widgets on iPhone.',
-      'Settings > Money: Personalize, Accounts, Items, Albums, Groups, Spending map, Receipts, Budget, Multi currency, Categories, Recurring transactions, Instalments, Quick Entry, Automation, Balances (settle up), Claim back and Tax relief.',
-      'Settings > Data: Cloud Sync, Statement Import, Data Management (backup, restore, Excel export, reset), Web Dashboard, MCP and App Lock.',
-      "Settings > Help & About: Tutorials, Manage Subscription, Replay onboarding, What's New, Rate Money2Time and Contact us. The Ledger card near the top of Settings switches between ledgers.",
+      'Settings > Preferences: Display (theme, language, app icon, bottom bar, display currency, first day of week, haptics, locations), Hourly value, Notifications, Quick Entry, Automation, App Lock, and Widgets on iPhone.',
+      'Settings > Money: Accounts, Investments, Items, Budget, Categories, Tags, Recurring transactions, Instalments and Multi currency.',
+      'Settings > Trips & sharing: Albums, Groups, Spending map and Balances (settle up).',
+      'Settings > Receipts & claims: Receipts, Claim back and Tax relief.',
+      'The magnifier at the top of Settings finds a page or a single setting by name, such as dark, haptics or currency, and opens it with the setting highlighted.',
+      'The profile card at the top of Settings has Cloud Sync and your account. The name at the top left is the open ledger; tap it to switch.',
+      'Settings > Data: Statement Import, Data Management (backup, restore, Excel export, reset), Web Dashboard and MCP.',
+      "Settings > Help & About: Tutorials, Manage Subscription, Replay onboarding, What's New, Rate Money2Time and Contact us. The ledger name at the top left of Settings switches between ledgers.",
     ],
     tutorials: ['find-your-way-around', 'change-the-bottom-bar'],
   },
@@ -73,7 +77,7 @@ export const topics: Topic[] = [
   {
     id: 'plus-button-tap-and-hold',
     title: 'Make the plus button skip the menu (tap and hold actions)',
-    where: 'Settings > Money > Quick Entry > Add button',
+    where: 'Settings > Preferences > Quick Entry > Add button',
     keywords: [
       'skip menu',
       'long press plus',
@@ -108,7 +112,7 @@ export const topics: Topic[] = [
   {
     id: 'auto-category-keywords',
     title: 'How the app picks a category for you (and how to change it)',
-    where: 'Settings > Money > Quick Entry',
+    where: 'Settings > Preferences > Quick Entry',
     keywords: [
       'auto categorize',
       'wrong category',
@@ -121,7 +125,7 @@ export const topics: Topic[] = [
       'Quick entry, voice entry and the Apple Pay automation pick a category on their own.',
       'Your own history wins first: a note you have used before gets the category you gave it last time.',
       'Otherwise the words in the note are matched to groups such as Food & Drinks, Groceries, Transport, Bills & Utilities, Shopping, Travel, Salary, Investment and Refund.',
-      'In Settings > Money > Quick Entry, under Expense and Income, tap a group to choose which of your categories it goes to. Changed rows show a Custom badge.',
+      'In Settings > Preferences > Quick Entry, under Expense and Income, tap a group to choose which of your categories it goes to. Changed rows show a Custom badge.',
       'The Default row sets the category used when nothing matches. Left unset it falls back to Other.',
     ],
     tutorials: ['the-add-button'],
@@ -129,7 +133,7 @@ export const topics: Topic[] = [
   {
     id: 'quick-entry-settings',
     title: 'Quick Entry settings',
-    where: 'Settings > Money > Quick Entry',
+    where: 'Settings > Preferences > Quick Entry',
     keywords: [
       'default account',
       'default currency',
@@ -246,7 +250,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Tap the date key on the keypad to pick another day. Quick entry has its own date button on the line under the input.',
-      'Times are only shown when Settings > Preferences > Display > Show time on transactions is on.',
+      'Times are only shown when Settings > Preferences > Display > Show time is on.',
       'With it on, a new entry for today gets the time you save it, and the date sheet lets you set or change the time. An entry for another day saves with no time unless you add one.',
       'Editing an entry keeps its time unless you change it.',
       'Group bills in shared albums and instalment plans use a day only, with no time.',
@@ -256,14 +260,14 @@ export const topics: Topic[] = [
   {
     id: 'tag-a-place',
     title: 'Tag an entry with a place',
-    where: 'Settings > Money > Personalize > Locations',
+    where: 'Settings > Preferences > Display > Locations',
     keywords: ['location', 'gps', 'where i spent', 'merchant location', 'map', 'place', 'auto tag'],
     facts: [
-      'Turn on Locations in Settings > Money > Personalize. You can also turn on Auto-tag new expenses so new expenses get your current spot.',
+      'Turn on Locations in Settings > Preferences > Display. You can also turn on Auto-tag new expenses so new expenses get your current spot.',
       'In Full entry, open the sliders button (Transaction options) and tap Location.',
       'Pick Current location, search for a place, choose from Recent places or Nearby, or drop a pin on the map.',
       'Use Remove location to clear it.',
-      'See tagged spending on the Spending map, from the map button on the Calendar or Settings > Money > Spending map.',
+      'See tagged spending on the Spending map, from the map button on the Calendar or Settings > Trips & sharing > Spending map.',
       'Place search needs a connection and has a daily limit.',
     ],
     tutorials: ['spending-map'],
@@ -324,7 +328,7 @@ export const topics: Topic[] = [
       'The scanned photo is not kept by default. To keep it attached, open the Receipts page, tap the gear, and turn on Save scanned receipts.',
       `On the free plan, scanning stops once you have ${limits.FREE_MAX_RECEIPTS} receipt images attached, even if photos are not being kept.`,
       'Scanning needs an internet connection: the photo is read by an online AI service.',
-      "A scan does not read or convert the receipt's currency. The amount is saved in your Quick Entry default currency if you set one, otherwise in the account's currency. Before scanning a receipt in another currency, turn that currency on in Settings > Money > Multi currency and pick it under Settings > Money > Quick Entry > Default currency, or open the entry afterwards (bell > View) and change its currency. Screenshots work the same way.",
+      "A scan does not read or convert the receipt's currency. The amount is saved in your Quick Entry default currency if you set one, otherwise in the account's currency. Before scanning a receipt in another currency, turn that currency on in Settings > Money > Multi currency and pick it under Settings > Preferences > Quick Entry > Default currency, or open the entry afterwards (bell > View) and change its currency. Screenshots work the same way.",
       'Scan to split is different: it keeps the currency printed on the receipt when it can read it.',
       "If the scanner shows Camera access needed, tap Allow camera access. If there is no such button because access was refused before, turn on Camera for Money2Time in your phone's settings. Meanwhile the Album button still scans photos you already have.",
     ],
@@ -364,7 +368,7 @@ export const topics: Topic[] = [
       'Say a note and an amount, like "lunch twelve dollars". Tap anywhere to stop.',
       'Voice entries are always saved as expenses. For income use Quick entry, or change the type after saving.',
       "It listens in the language set for the app and uses your phone's own speech recognition.",
-      'A preview lets you Discard, Edit or Save. Turn on Skip confirmation in Settings > Money > Quick Entry to save straight away.',
+      'A preview lets you Discard, Edit or Save. Turn on Skip confirmation in Settings > Preferences > Quick Entry to save straight away.',
       `Free plan: ${limits.FREE_VOICE_TOTAL_USES} voice entries in total, for life. Each time you start listening counts, even if nothing is said. Pro is unlimited.`,
       'The first time, allow the microphone and speech recognition. If no amount is heard, nothing is saved.',
       "If it says Voice entry unavailable (This device doesn't support voice input), the phone's speech recognition offers no language the app can listen in, for example an Android phone without a speech recognition service. Use Quick entry instead. If it says Microphone access needed, allow the microphone and speech recognition for Money2Time in your phone's settings.",
@@ -374,7 +378,7 @@ export const topics: Topic[] = [
   {
     id: 'receipts-gallery',
     title: 'The Receipts page: every attached receipt in one place',
-    where: 'Settings > Money > Receipts',
+    where: 'Settings > Receipts & claims > Receipts',
     keywords: [
       'receipt gallery',
       'all receipts',
@@ -394,7 +398,7 @@ export const topics: Topic[] = [
   {
     id: 'receipts-export-zip',
     title: 'Export receipts as a ZIP file',
-    where: 'Settings > Money > Receipts > share button',
+    where: 'Settings > Receipts & claims > Receipts > share button',
     keywords: [
       'download receipts',
       'export receipts',
@@ -416,7 +420,7 @@ export const topics: Topic[] = [
   {
     id: 'automation-apple-pay',
     title: 'Log Apple Pay card taps automatically (iPhone)',
-    where: 'Settings > Money > Automation > Log Card Payment',
+    where: 'Settings > Preferences > Automation > Log Card Payment',
     keywords: [
       'apple pay',
       'wallet automation',
@@ -429,7 +433,7 @@ export const topics: Topic[] = [
     facts: [
       'iPhone only. It uses a Shortcuts automation that runs when you tap a Wallet card.',
       'Make one automation per card, each with its own Account. The Tutorial button on the Automation page walks through every screen in Shortcuts, with a video too.',
-      'Auto-categorize by merchant (on by default) picks a category from the merchant name using your Quick Entry mapping, so you are not asked when you pay.',
+      'Auto-categorize (on by default) picks a category from the merchant name using your Quick Entry mapping, so you are not asked when you pay.',
       'Show subcategories adds subcategories to the Category list in the shortcut. It is off by default.',
       `Free plan: ${limits.FREE_MAX_AUTO_LOGS} automatic card logs in total, for life. Pro is unlimited.`,
     ],
@@ -438,7 +442,7 @@ export const topics: Topic[] = [
   {
     id: 'automation-back-tap',
     title: 'Open a new entry with Back Tap or any shortcut (iPhone)',
-    where: 'Settings > Money > Automation > New Transaction',
+    where: 'Settings > Preferences > Automation > New Transaction',
     keywords: [
       'back tap',
       'double tap back',
@@ -462,12 +466,13 @@ export const topics: Topic[] = [
   {
     id: 'automation-log-screenshot',
     title: 'Log a payment from a screenshot with Back Tap (iPhone)',
-    where: 'Settings > Money > Automation > Log Screenshot',
+    where: 'Settings > Preferences > Automation > Log Screenshot',
     keywords: ['screenshot', 'payment screen', 'back tap', 'e-wallet screenshot', 'capture screen'],
     facts: [
       'iPhone only. Back Tap on any payment or receipt screen and Money2Time captures it and reads the amount, merchant and account.',
       'Install the shortcut from the Automation page, then set it as a Back Tap action in iPhone Settings > Accessibility > Touch > Back Tap.',
       'The first time it runs, tap Always Allow so it can read the screenshot.',
+      'To always use one account, edit the shortcut and set Account on its Log Screenshot action. Left empty, the account is read from the screenshot, else your default account is used.',
       'Save screenshot as receipt keeps the screenshot attached to the entry. It is off by default.',
       `It uses the same scan allowance as receipt scanning: ${limits.FREE_MAX_RECEIPT_SCANS} in total on the free plan, unlimited with Pro.`,
     ],
@@ -476,7 +481,7 @@ export const topics: Topic[] = [
   {
     id: 'android-share-screenshot',
     title: 'Share a screenshot or receipt photo to log it (Android)',
-    where: 'Settings > Money > Automation > Share to Money2Time',
+    where: 'Settings > Preferences > Automation > Share to Money2Time',
     keywords: [
       'share sheet',
       'android screenshot',
@@ -495,10 +500,10 @@ export const topics: Topic[] = [
   {
     id: 'automation-defaults',
     title: 'Default account and category for automations',
-    where: 'Settings > Money > Automation > Configurations',
+    where: 'Settings > Preferences > Automation > Configurations',
     keywords: ['automation account', 'default category', 'where auto logs go'],
     facts: [
-      "Configurations shows the Default account and Default category. They are Quick Entry's defaults (Default account, and the Default row under Expense), not separate settings: tapping either opens Settings > Money > Quick Entry to change them.",
+      "Configurations shows the Default account and Default category. They are Quick Entry's defaults (Default account, and the Default row under Expense), not separate settings: tapping either opens Settings > Preferences > Quick Entry to change them.",
       'They are used when an automation does not set an account or category itself.',
     ],
     tutorials: ['automations'],
@@ -506,7 +511,7 @@ export const topics: Topic[] = [
   {
     id: 'notifications-android-setup',
     title: 'Set up logging from bank notifications on Android',
-    where: 'Settings > Money > Automation > Log from notifications',
+    where: 'Settings > Preferences > Automation > Log from notifications',
     keywords: [
       'notification access',
       'bank alerts',
@@ -539,7 +544,7 @@ export const topics: Topic[] = [
   {
     id: 'notifications-ios-setup',
     title: 'Set up logging from bank notifications on iPhone',
-    where: 'Settings > Money > Automation > Notifications',
+    where: 'Settings > Preferences > Automation > Log Notifications',
     keywords: [
       'ios notification automation',
       'log notification',
@@ -581,7 +586,7 @@ export const topics: Topic[] = [
   {
     id: 'notification-history',
     title: 'The Notifications review page and its history',
-    where: 'Calendar > bell > Review, or Settings > Money > Automation > History',
+    where: 'Calendar > bell > Review, or Settings > Preferences > Automation > History',
     keywords: [
       'notification history',
       'ignored notifications',
@@ -653,7 +658,7 @@ export const topics: Topic[] = [
     facts: [
       "When more than one currency is turned on, a currency button on the amount card lets you choose the entry's currency.",
       'The converted amount is shown. Tap it to enter the exact rate for this one entry; your saved rates stay unchanged.',
-      'Quick entry has its own currency button, and Settings > Money > Quick Entry > Default currency can keep a foreign currency selected.',
+      'Quick entry has its own currency button, and Settings > Preferences > Quick Entry > Default currency can keep a foreign currency selected.',
       `Free plan: ${limits.FREE_MAX_SUBCURRENCIES} extra currency. Pro is unlimited.`,
     ],
     tutorials: ['multi-currency'],
@@ -760,7 +765,7 @@ export const topics: Topic[] = [
       'Press and hold an entry to select it, tick the rest, then tap the pencil. You can set one date, set or clear the note, and move incomes and expenses to another account.',
       "Changing the category of many entries at once works from Insights lists and album pages, not from the Calendar or an account's list. Income and expense categories are set separately.",
       'Transfers, adjustments, transfer fees and shared group bills keep their accounts.',
-      "Albums moves the selected expenses into one of your albums, or None takes the selection out of its albums. Groups cannot be picked, and entries already in a group stay there.",
+      'Albums moves the selected expenses into one of your albums, or None takes the selection out of its albums. Groups cannot be picked, and entries already in a group stay there.',
       'Amounts cannot be changed in bulk; open each entry instead.',
     ],
     tutorials: ['bulk-edit'],
@@ -851,7 +856,7 @@ export const topics: Topic[] = [
       'save expense pro',
     ],
     facts: [
-      `On the free plan, new entries are blocked while you have more than ${limits.FREE_MAX_ACCOUNTS} accounts. Savings goals do not count.`,
+      `On the free plan, new entries are blocked while you have more than ${limits.FREE_MAX_ACCOUNTS} accounts. Savings goals and investment accounts do not count.`,
       'The app explains this when you tap the plus. Remove extra accounts or upgrade to Pro. Everything else keeps working.',
       'Automations and notification logging do not add entries in this state either.',
       'In a shared ledger that is active (anyone in it has Pro, owner or member), free members can still add entries.',
@@ -892,7 +897,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'No. The add screen has no repeat option.',
-      'Create a recurring rule instead in Settings > Money > Recurring transactions. It logs the entry on each due date.',
+      'Create a recurring rule instead in Settings > Money > Recurring transactions: tap the plus, fill in the entry on the same screen as any other, tap Next and choose how often. It logs the entry on each due date.',
     ],
     tutorials: ['recurring'],
   },
@@ -908,7 +913,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'No. The card-tap automation uses iPhone Shortcuts and is iPhone only.',
-      'On Android, turn on Log from notifications in Settings > Money > Automation and pick the wallet or bank app that notifies you of payments, or share payment screenshots to Money2Time.',
+      'On Android, turn on Log from notifications in Settings > Preferences > Automation and pick the wallet or bank app that notifies you of payments, or share payment screenshots to Money2Time.',
     ],
     tutorials: ['log-from-bank-notifications'],
   },
@@ -1003,14 +1008,108 @@ export const topics: Topic[] = [
     id: 'account-types',
     title: 'Which account types are there?',
     where: 'Accounts tab > + (New Account) > Type',
-    keywords: ['debit', 'credit card', 'loan', 'cash', 'bank account', 'account kind', 'e-wallet'],
+    keywords: [
+      'debit',
+      'credit card',
+      'loan',
+      'investment',
+      'cash',
+      'bank account',
+      'account kind',
+      'e-wallet',
+    ],
     facts: [
-      'There are three account types: Debit (cash, current, savings accounts and e-wallets), Credit (credit cards) and Loan (money you owe, with repayment tracking).',
+      'There are four account types: Debit (cash, current, savings accounts and e-wallets), Credit (credit cards), Loan (money you owe, with repayment tracking) and Investment (stocks, ETFs, crypto, gold, funds and anything else you hold for its value).',
       'Savings goals are kept separately on the Goals sub-tab and are not an account type you pick here.',
       'Credit adds Statement day and Due date fields. Loan adds the loan terms (interest type, amount, period, rate or total repayable, start date, Collect from).',
       'The type is chosen once, when you create the account. Edit Account shows it but does not let you change it.',
     ],
     tutorials: ['accounts', 'credit-cards', 'loans'],
+  },
+  {
+    id: 'investment-accounts',
+    title: 'How do I track investments like stocks, crypto or gold?',
+    where: 'Accounts tab > Investments > +, then Portfolio or Single investment',
+    keywords: [
+      'invest',
+      'investment',
+      'portfolio',
+      'stocks',
+      'shares',
+      'etf',
+      'crypto',
+      'bitcoin',
+      'gold',
+      'silver',
+      'unit trust',
+      'epf',
+      'retirement',
+      'property',
+      'update price',
+      'automatic price',
+      'heatmap',
+      'investment chart',
+      'live price',
+      'market price',
+      'profit and loss',
+      'dividend',
+      'interest',
+      'rent',
+      'reinvest',
+      'EPF dividend',
+      'monthly contribution',
+      'fixed deposit',
+      'FD',
+      'time deposit',
+      'certificate of deposit',
+      'CD',
+      'GIC',
+      'high yield savings',
+      'HYSA',
+      'money market fund',
+      'MMF',
+      'savings account interest',
+      'daily interest',
+      'digital bank interest',
+      'interest rate',
+      'APY',
+      'maturity date',
+      'stock split',
+      'bonus shares',
+      'staking',
+      'move broker',
+    ],
+    facts: [
+      'After choosing Investment, pick Portfolio for a place that holds many investments (a broker, an exchange, a wallet), or Single investment for one kept as its own account, such as gold bars, EPF or a fund.',
+      'The page of a portfolio shows the total value, the gain, how it splits by kind, every holding, and the cash not yet invested. A single investment opens straight on its chart, figures and history, and has no cash.',
+      'Tap + beside Holdings to add one to a portfolio. Pick from the list (popular stocks, ETFs, crypto, gold, silver and funds, with logos) or tap Add something else and type any name.',
+      'Holdings are counted in shares, coins, grams, ounces or units, or tracked by Total value for things without units, such as a robo-advisor, EPF or a property.',
+      'Popular stocks, ETFs, crypto, gold and silver can have their price updated automatically. They are marked with a small arrows icon in the list, and Market price is on when one is added. The prices come every half hour, and are close to the exchange price, not the exact quote.',
+      'To turn it off or on, open the holding, tap the pencil and use Market price. Turned off, it keeps the last price and you type the next ones; turned on, what you typed stays in its history and the market price counts from then on. Something typed in by hand can follow the market too when its symbol is a supported one.',
+      'Everything else has a price you type. Update prices lists every one of those on one page, and Oldest price shows how out of date they are. Things tracked by Total value, funds, retirement savings and many markets outside the US are typed.',
+      'A stock split still has to be recorded (three dots beside History, Stock split), with a market price too.',
+      'Past prices can be added too. Change the date on Update prices to record every holding on an earlier day, or open a holding and tap Past prices beside History to fill in several dates at once. The price chart and Asset history use them.',
+      'Each holding can be priced in its own currency. It is converted to the account currency with the exchange rates in Settings. To type a price in another currency, tap the currency symbol in the price field; the price is saved in the currency of the holding at the current rate.',
+      'Tap a holding for its price chart, average cost, amount invested and history. Buy, Sell and Update price record a new line; tap a line in History to correct or delete it. Each purchase there shows the gain or loss on what is left of it, and each sale what it made; for something tracked by its worth, each new value shows the change.',
+      'Paid from says where the money for a purchase came from: Not tracked, the cash in the investment account, or another account, which makes a transfer for you. Selling asks the same with Paid to.',
+      'Dividend, Interest or Rent (the button follows the kind of investment) records money it paid out: the amount, the date and where it was paid. Paid into the portfolio or a bank account, it is an income entry and counts in your monthly Income. Not tracked only counts it in the gain.',
+      'Reinvested, under Paid to, records the income and buys more with it at once: type the units you got.',
+      'For something tracked by Total value, such as EPF (KWSP), ASB, Tabung Haji, CPF or a deposit with no rate typed, Dividend or Interest starts on Kept in: what it paid stays in it, so its value and gain go up by that much. It is not money you put in and not Income. Type the amount on the statement; there is no need for Update value too, though typing the new balance afterwards does not count it twice. If a payout was recorded as Not tracked and the value was updated as well, its gain is counted twice: open the payout in History and choose Kept in.',
+      'A fixed deposit, a high-yield savings or digital bank account, or a money market fund earns its interest by itself. Add it from Savings & deposits in the list (many banks and apps of each country are there, with logos), type the amount and the Interest rate, and choose Yearly for the plain yearly rate or APY (AER) for a yield with compounding in it. Interest paid says how often: daily, weekly, monthly, quarterly, semi-annually, yearly or at maturity. For a deposit pick a Term, or a date, and whether it Renews or Ends at maturity; the form shows what it comes to. More options has interest that is paid out instead of staying in it, and tax withheld in percent.',
+      'Its page shows the rate, how far the term is, what was earned so far and not paid yet, the next interest, and what it comes to at maturity. Interest is added on the day it is due, so the value matches the bank: a deposit that pays at maturity keeps its value until then, with Earned so far growing beside it. In History, daily interest is one line a month.',
+      'When a bank changes its rate, tap Change rate and choose the day it applies from: interest before that day keeps the old rate. If the bank paid a slightly different amount, tap that interest in History and type the real one, or tap Update value and type the balance the bank shows. For a bonus on top, use Interest under the three dots. A rate of 0 stops the interest and keeps what was earned.',
+      'Any other investment tracked by Total value can earn interest too: open it, tap the three dots beside History and choose Earn interest. Rates are typed by you; the app does not look them up. A rate that differs by balance tier has to be typed as the one rate it comes to.',
+      'To add money by itself, such as a monthly EPF contribution, tap Add money on something tracked by Total value and choose how often under Repeat. The next one shows on its page: tap it to change the amount, date or account, or to stop it. Each is added on its day when the app is opened, and Paid from makes the transfer. It counts toward the free recurring limit.',
+      'Tap the three dots beside History for Free units (bonus shares, airdrops), Stock split (10 for 1, also a consolidation such as 1 for 10) and Move. For crypto, Rewards records staking rewards as free units.',
+      'Move takes some or all of an investment to another portfolio, or makes it a single investment, with what it cost. No gain or loss is recorded: the portfolio it leaves keeps the gain made there, and in the one it reaches it counts as money put in, at its worth that day. A single investment moved out entirely is archived.',
+      'Invested, on a portfolio, is the money you put in: its starting balance and transfers in, less transfers out, each as the amount that arrived, so exchange rates never change it. Purchases, sales and dividends paid outside the portfolio, or Not tracked, count as money in or out too. Its gain is everything it is worth now, cash included, less that, so gains from sales, dividends, interest and fees are all in it. The total on the Investments tab adds every account up this way, single investments too, where income recorded in the account, such as an EPF contribution from an employer, is money put in as well; a payout recorded with Dividend or Interest is still gain, and an expense is still a loss.',
+      'If Invested or the gain of a portfolio looks wrong because past trades were never recorded: record what you moved in and out as transfers, choose the cash in this account under Paid from for what you still hold, then edit the account and type the cash your broker shows and choose Record as account difference. That leaves Invested and your monthly Income alone and counts as gain or loss, for the trades that are missing. There is no need for made-up holdings, payouts or sales.',
+      'The gain of one holding, or of a single investment, compares what it is worth, and what it has paid out, with its average cost, fees included. The page of an investment also shows what it has paid out, and its Gain from sales.',
+      'Prices from before a split are shown in today units on the chart. A past price is typed as it was on that day.',
+      'The Investments tab beside Accounts lists only investments, with their total value, gain, split and Update prices for all of them at once. Its gear, and Investments in Settings, has two switches, both off at first. Show in Accounts lists investments on the Accounts tab too; without it they show only on their own tab. Include in Net Assets counts them in Net Assets and Asset history.',
+      'Tap the total on the Investments tab, or pick Investments from the menu in the top left of the Insights tab, for worth over time, cash included, against the money put in or by type, a heatmap where a tile is as big as the investment is worth and green or red by its gain, the gain of each investment, and dividends and interest. It shows a year at a time: use the arrows or swipe for another, or the filter button for All time or your own dates. Tap the total card of a portfolio for the same about it alone, over 3M, 6M, 1Y, All or your own dates.',
+      `Investments are left out of Net Assets and Asset history until Include in Net Assets is turned on in their settings. Then they count as Assets, at the last price known in each month, except an account with its own Include in totals off. The free plan includes ${limits.FREE_MAX_INVESTMENT_ACCOUNTS} of them, a portfolio or a single investment each, on top of its other accounts. Pro removes the limit.`,
+    ],
   },
   {
     id: 'change-account-type',
@@ -1023,7 +1122,7 @@ export const topics: Topic[] = [
       'change to credit card',
     ],
     facts: [
-      "No. An account's type (Debit, Credit or Loan) is fixed once it is created; Edit Account only displays it.",
+      "No. An account's type (Debit, Credit, Loan or Investment) is fixed once it is created; Edit Account only displays it.",
       'Nearest alternative: create a new account with the right type, move the entries over with bulk edit (press and hold an entry, tick the others, then the pencil moves incomes and expenses to another account), then archive or delete the old account.',
     ],
     tutorials: ['bulk-edit', 'accounts'],
@@ -1040,7 +1139,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       `The free plan includes ${limits.FREE_MAX_ACCOUNTS} accounts. Pro removes the limit.`,
-      'Debit, credit and loan accounts all count toward the 6. Savings goals do not; they have their own limit of 2 active goals.',
+      `Debit, credit and loan accounts count toward the ${limits.FREE_MAX_ACCOUNTS}. Investment accounts have their own limit of ${limits.FREE_MAX_INVESTMENT_ACCOUNTS}, and savings goals their own limit of ${limits.FREE_MAX_SAVINGS_GOALS} active goals.`,
       'Archived accounts still count. Only deleting an account frees a slot.',
       `Loans also have their own free limit: ${limits.FREE_MAX_LOANS} loan that is not archived.`,
       `If you have more than ${limits.FREE_MAX_ACCOUNTS} accounts on the free plan (for example after Pro ends), new transactions are blocked until you are back to ${limits.FREE_MAX_ACCOUNTS} or fewer, or subscribe. Everything else stays available.`,
@@ -1108,6 +1207,8 @@ export const topics: Topic[] = [
     title: 'Change how an account card looks (card designs)',
     where: 'Accounts tab > tap an account > gear (Edit Account) > Card design',
     keywords: [
+      'bank card design',
+      'wallet suggestions',
       'card skin',
       'card background',
       'theme for card',
@@ -1116,7 +1217,9 @@ export const topics: Topic[] = [
       'card colour',
     ],
     facts: [
-      "Card design puts artwork behind the account's card on the Accounts tab. There are 74 built-in designs in genres such as Mascot, Minimal, Gradient, Luxury, Texture, Marble & stone, Pattern, Nature, Space, Abstract art, Anime, Retro and Cute. Built-in designs are free.",
+      "Card design puts artwork behind the account's card on the Accounts tab. Built-in designs are free, including Banks & wallets, Mascot, Minimal, Gradient, Marble & stone, Nature and other styles.",
+      'Choose a built-in bank or wallet logo, then open Card design. The first tab (for example, For Maybank) shows four matching designs. Tap a design to preview it, tap Use this design, then save the account.',
+      'With any logo or no logo, open Banks & wallets to browse or search for a bank or wallet. Choosing artwork leaves your logo unchanged.',
       'Plain color is the default look. Remove card design goes back to it.',
       'Upload your own photo or artwork is part of Pro. You crop it to the card shape and choose Light text or Dark text, then Save design.',
       'Deleting an uploaded design sends any cards using it back to their plain color.',
@@ -1136,7 +1239,7 @@ export const topics: Topic[] = [
     facts: [
       'No. There is no colour picker for accounts or categories.',
       "An account's plain card colour is set automatically from its type and place in the list; an account left out of totals gets a grey card.",
-      'To change how an account looks, use Card design (74 built-in designs, or your own image with Pro) and a Logo. To change how a category looks, change its icon: illustrated Icons, any Emoji, or your own image with Pro.',
+      'To change how an account looks, use Card design (free built-in designs or your own image with Pro) and a Logo. To change how a category looks, change its icon: illustrated Icons, any Emoji, or your own image with Pro.',
     ],
     tutorials: ['categories'],
   },
@@ -1168,6 +1271,7 @@ export const topics: Topic[] = [
       'Net Assets is Assets minus Debt. Credit card and loan balances count as Debt; other accounts count as Assets.',
       'Every balance is converted into your main currency before it is added up.',
       'Accounts with Include in totals turned off are left out.',
+      'Investments are left out too, until you turn on Include in Net Assets: Accounts tab > Investments > gear, or Settings > Investments.',
       'Tap the Net Assets card to open the Asset Trends chart on Insights. Trends are part of Pro.',
     ],
     tutorials: ['accounts'],
@@ -1265,24 +1369,33 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Due date can be a Day of month or Days after statement (1 to 45 days). Days after statement needs a statement day to count from.',
-      'The expanded card shows Balance Payable (what the closed statement owes) and Outstanding Balance (spent since), plus the next statement and due dates.',
+      'The expanded card shows Balance Payable (what the closed statement still owes) and Outstanding Balance (spent since), plus the next statement and due dates.',
+      'A statement has the entries of its own date on it: with statement day 19, a period runs from the 20th to the 19th of the next month.',
+      "When a friend pays back their share of a bill charged to the card into another account, the share still counts in the statement of the bill's own date, as the bank charged it.",
+      'A refund or cashback logged as income on the card lowers Balance Payable first, like a payment, then Outstanding Balance.',
       'View Transactions on a credit card is browsed by statement period; swipe to see other periods.',
-      'The Card bill due reminder in Settings > Preferences > Notifications arrives the day before a card bill is due.',
+      'The Card bill due reminder in Settings > Preferences > Notifications arrives 3 days and 1 day before a card bill is due, or on the days you pick for each card.',
       "A credit card's balance is what you owe, so it shows as a positive number and counts as Debt in Net Assets. Spending raises it and a payment lowers it. A minus sign means you paid in more than you owed, or the starting balance was typed as a negative number; edit the account and enter what you owe without a minus.",
-      'Tap Pay on the expanded card to open Pay credit card. Pay from is the account the money leaves, and Amount starts at the Balance Payable: lower it for a part payment. It is saved as a transfer, so it is not counted as spending again.',
+      'Tap Pay on the expanded card to open Pay credit card. Pay from is the account the money leaves (a bank account, another card or savings), and Amount starts at the Balance Payable: lower it for a part payment. It is saved as a transfer, so it is not counted as spending again.',
       'Pay only records the payment in Money2Time. It does not move any money: pay the card the way you usually do, then record it here with Pay.',
     ],
     tutorials: ['credit-cards'],
   },
   {
     id: 'personalize-screen',
-    title: 'What the Personalize screen does',
-    where: 'Settings > Money > Personalize',
-    keywords: ['haptics', 'vibration', 'location tagging', 'auto-tag location', 'personalise'],
+    title: 'Where Haptics and Locations are (the old Personalize screen)',
+    where: 'Settings > Preferences > Display',
+    keywords: [
+      'personalize',
+      'personalise',
+      'haptics',
+      'vibration',
+      'location tagging',
+      'auto-tag location',
+    ],
     facts: [
-      'Personalize has two switches: Haptics (touch feedback across the app) and Locations (add places to your transactions).',
-      'With Locations on, Auto-tag new expenses tags new expenses with your current spot. It needs location permission; if it is off, the screen offers Allow or Open Settings.',
-      'Look, theme, language, bottom bar and month start are in Settings > Preferences > Display, not Personalize.',
+      'Personalize is now part of Display: Haptics (touch feedback across the app) and Locations (add places to your transactions) are under General there.',
+      'With Locations on, Auto-tag new expenses tags new expenses with your current spot. It needs location permission; if it is off, the page offers Allow or Open Settings.',
     ],
     tutorials: ['spending-map'],
   },
@@ -1343,7 +1456,7 @@ export const topics: Topic[] = [
   {
     id: 'ledgers-overview',
     title: 'Multiple ledgers (separate books)',
-    where: 'Settings > Ledger card (top of Settings)',
+    where: 'Settings > ledger name (top left)',
     keywords: [
       'separate books',
       'business and personal',
@@ -1355,7 +1468,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'A ledger is a separate set of books. Each ledger keeps its own accounts, goals, loans, categories, transactions, recurring entries, budgets, items, albums, month cycle and main currency. Your other settings, hourly value and backups cover all ledgers.',
-      'To switch, tap the Ledger card near the top of the Settings tab and pick a ledger. Manage ledgers on the same sheet lists them all.',
+      'To switch, tap the ledger name at the top left of the Settings tab and pick a ledger. Manage ledgers on the same sheet lists them all.',
       'Creating more ledgers is part of Pro. Your first ledger, Main, is always free.',
       'If Pro ends, extra ledgers are locked and the app opens Main. Nothing is deleted; they open again as they were when you renew.',
       'Recurring entries in a ledger that is not open catch up the next time you open it.',
@@ -1364,10 +1477,10 @@ export const topics: Topic[] = [
   {
     id: 'create-ledger',
     title: 'Create a new ledger and choose what it starts with',
-    where: 'Settings > Ledger card > New ledger',
+    where: 'Settings > ledger name (top left) > New ledger',
     keywords: ['new ledger', 'copy ledger', 'duplicate ledger', 'start fresh', 'starter accounts'],
     facts: [
-      'Tap the Ledger card on Settings, then New ledger (Pro). Give it an icon, a name and a Main currency.',
+      'Tap the ledger name at the top left of Settings, then New ledger (Pro). Give it an icon, a name and a Main currency.',
       'Under Start with, choose Copy from (which ledger) and which parts to bring: Accounts (at zero balance), Categories, Goals (starting at zero), Loans (at what is still owed), Recurring (from their next dates), Budgets, Items, Albums (without their entries) and Month cycle.',
       'Accounts and Categories are on by default. If you leave them off, the ledger gets a starter set: cash, digital wallet, checking, savings and a credit card, and a short list of everyday categories.',
       "Everything makes a full copy including all entries, budgets and albums, and keeps the source ledger's currency. Only Everything copies entries.",
@@ -1377,7 +1490,7 @@ export const topics: Topic[] = [
   {
     id: 'delete-ledger',
     title: 'Delete a ledger',
-    where: 'Settings > Ledger card > Manage ledgers > bin',
+    where: 'Settings > ledger name (top left) > Manage ledgers > bin',
     keywords: ['remove ledger', 'erase ledger'],
     facts: [
       'In Manage ledgers, tap the bin beside the ledger. It deletes the ledger with its entries, accounts, categories, budgets and albums. Other ledgers are not affected.',
@@ -1391,13 +1504,13 @@ export const topics: Topic[] = [
     keywords: ['move to ledger', 'transfer between ledgers', 'wrong ledger'],
     facts: [
       'No. Entries stay in the ledger they were made in, and there is no move-to-ledger option.',
-      'Nearest alternative: switch to the right ledger (Settings > Ledger card), add the entry there, and delete it from the wrong one. To start a new ledger with all existing entries, create it with Start with > Everything.',
+      'Nearest alternative: switch to the right ledger (Settings > ledger name (top left)), add the entry there, and delete it from the wrong one. To start a new ledger with all existing entries, create it with Start with > Everything.',
     ],
   },
   {
     id: 'share-ledger',
     title: 'Share a ledger with family or a partner',
-    where: 'Settings > Ledger card > Manage ledgers > people button (Sharing)',
+    where: 'Settings > ledger name (top left) > Manage ledgers > people button (Sharing)',
     keywords: [
       'household budget',
       'joint finances',
@@ -1619,9 +1732,9 @@ export const topics: Topic[] = [
       'end recurring',
     ],
     facts: [
-      'Open the rule and set Status to Paused. Paused rules move to a Paused section and add nothing until you set them back to Active.',
-      'Ends can be Never or an End date.',
-      'Delete rule removes it for good. Entries it already made stay.',
+      'Open the rule and turn Active off to pause it. Paused rules move to a Paused section and add nothing until you turn Active back on.',
+      'A rule runs until you stop it, or until its End date when you turn that on.',
+      'The bin at the top right of the rule deletes it for good. Entries it already made stay.',
       `Free plan: ${limits.FREE_MAX_RECURRING_RULES} recurring rules, paused ones included. Pro: unlimited.`,
       'If the app was not opened on a due day, missed entries are added with their own dates the next time you open it.',
       "A loan's automatic repayment and a goal's auto-save also show up here as rules.",
@@ -1634,7 +1747,7 @@ export const topics: Topic[] = [
     keywords: ['skip this month', 'skip payment', 'one-off skip', 'not charged this month'],
     facts: [
       'No. There is no skip button for a single run.',
-      "Nearest alternative: let it log, then delete that one entry. A run that already happened is never made again, even if you delete it. To stop it for a while, set the rule's Status to Paused.",
+      'Nearest alternative: let it log, then delete that one entry. A run that already happened is never made again, even if you delete it. To stop it for a while, open the rule and turn Active off.',
     ],
     tutorials: ['recurring'],
   },
@@ -1643,7 +1756,7 @@ export const topics: Topic[] = [
     title: 'Can a recurring rule stop after a set number of payments?',
     keywords: ['repeat 12 times', 'number of occurrences', 'end after', 'fixed number of payments'],
     facts: [
-      'No. A recurring rule ends Never or on an End date.',
+      'No. A recurring rule runs until you stop it, or until its End date.',
       'Nearest alternative: pick the end date of the last payment, or for a purchase paid in parts use Instalments, which splits it into 3, 6, 12, 24, 36 or a custom number of payments.',
     ],
     tutorials: ['recurring', 'instalment-plans'],
@@ -1656,7 +1769,7 @@ export const topics: Topic[] = [
     facts: [
       'No. There is no reminder before a recurring rule runs.',
       'What exists: Auto-charge alerts notify you when a recurring entry has been created, and Card bill due reminds you the day before a credit card bill is due. Both are in Settings > Preferences > Notifications.',
-      'To see what is coming, open Settings > Money > Recurring transactions: it shows a timeline of what is due when and a Next 7 days strip.',
+      'To see what is coming, open Settings > Money > Recurring transactions: a calendar shows every commitment on its day, with what is left to pay this month on top. Swipe to see other months.',
     ],
     tutorials: ['recurring'],
   },
@@ -1666,7 +1779,7 @@ export const topics: Topic[] = [
     where: 'Settings > Money > Recurring transactions',
     keywords: ['netflix logo', 'subscription icon', 'highlight recurring', 'lavender background'],
     facts: [
-      'Typing a rule name fills in a brand logo from over 2,000 subscriptions. Uploading your own logo is part of Pro.',
+      "A rule takes its name from the entry's note, and a known name fills in a brand logo from over 2,000 subscriptions. Tap the logo on the rule to pick another. Uploading your own logo is part of Pro.",
       'The settings button at the top of the Recurring page has Tint recurring entries, which gives entries made by your rules a soft lavender background in transaction lists.',
     ],
     tutorials: ['recurring'],
@@ -1692,6 +1805,7 @@ export const topics: Topic[] = [
       'First day of week can be Sunday, Monday or Saturday. It sets the calendar, weekly budgets and when the weekly review arrives.',
       'Monday is the default first day of the week.',
       'First day of month sets which day each month starts on, across insights, budgets, wages and the calendar. Default is 1.',
+      'A month is named after the month it starts in: starting on day 25, November runs Nov 25 to Dec 24. The dates show under the month name.',
       'The month cycle belongs to the open ledger; each ledger has its own.',
       'Clear customized months sends every month back to the default start day.',
     ],
@@ -1887,9 +2001,9 @@ export const topics: Topic[] = [
       'monthly spending chart',
     ],
     facts: [
-      'The menu in the top left of the Insights tab lists: Review Spending, Breakdown, Savings Rate, Budgeting, Trends and Expense Sentiment.',
+      'The menu in the top left of the Insights tab lists: Review Spending, Breakdown, Savings Rate, Budgeting, Trends, Investments and Expense Sentiment.',
       'Breakdown has Expense and Income tabs. Trends has Expense, Income, Category and Assets tabs.',
-      'Free: Review Spending, Breakdown, Savings Rate and Budgeting.',
+      'Free: Review Spending, Breakdown, Savings Rate, Budgeting and Investments.',
       'Pro: Trends (all four tabs) and Expense Sentiment. Free users see a preview with Upgrade to Pro.',
       'In time mode, chart amounts are shown as work time.',
     ],
@@ -2052,7 +2166,7 @@ export const topics: Topic[] = [
   {
     id: 'spending-map-details',
     title: 'Spending map: periods, totals and when the button shows',
-    where: 'Calendar tab > map button, or Settings > Money > Spending map',
+    where: 'Calendar tab > map button, or Settings > Trips & sharing > Spending map',
     keywords: [
       'map',
       'where I spend',
@@ -2068,7 +2182,7 @@ export const topics: Topic[] = [
       'The Spending map shows the places on your transactions as pins, with what you spent at each and a list of places underneath.',
       'Pick Month, Year or All, and move between periods with the arrows. Show all places zooms the map to fit them.',
       'A place where you only received income shows the amount in green.',
-      'The map button on the Calendar appears once Locations is turned on or a transaction has a place. It is also in Settings > Money > Spending map.',
+      'The map button on the Calendar appears once Locations is turned on or a transaction has a place. It is also in Settings > Trips & sharing > Spending map.',
       'Months follow your month cycle, like the Calendar. The map is free.',
       'Tap a pin, or a place in the list, to see its visits, what you spent there and every transaction at that place. Tap a transaction to open it. A numbered bubble zooms in to the places inside it.',
     ],
@@ -2077,10 +2191,10 @@ export const topics: Topic[] = [
   {
     id: 'locations-settings',
     title: 'Turning location tagging on or off',
-    where: 'Settings > Money > Personalize > Locations',
+    where: 'Settings > Preferences > Display > Locations',
     keywords: ['gps', 'location permission', 'geotag', 'auto-tag', 'turn off location'],
     facts: [
-      'Settings > Money > Personalize > Locations turns place tagging on or off.',
+      'Settings > Preferences > Display > Locations turns place tagging on or off.',
       'Auto-tag new expenses adds your current place to a new expense dated today, when location access is allowed.',
       'In an entry, Location lets you search for a place, pick a nearby or recent place, drop a pin, or remove the location.',
       'Place search has a daily limit. If reached, try again the next day or drop a pin.',
@@ -2105,7 +2219,7 @@ export const topics: Topic[] = [
       "Tap a card's eye to hide its amount.",
       'The filter button on the Calendar limits what it shows by accounts, income categories and expense categories, in Exclude or Include mode. Reset clears them.',
       'The header also has search (by text or amount), the Spending map button, and an Activity bell for scans and payment alerts waiting for you.',
-      'Show account on transactions and Show time on transactions in Display change what each row shows.',
+      'Show account and Show time in Display change what each row shows. With a shared ledger, Show name hides or shows whose entry each row is.',
     ],
     tutorials: ['calendar', 'find-a-transaction'],
   },
@@ -2125,10 +2239,10 @@ export const topics: Topic[] = [
       'does income change my rate',
     ],
     facts: [
-      'The Hourly value timeline holds one rate per month. Only add an entry when your income changes.',
+      'History on the Hourly value screen holds one rate per month. Only add an entry when your income changes.',
       "A month with no entry uses the closest earlier month's rate. Deleting an entry makes the months that used it fall back to the prior available month.",
       'Adding a month that already has an entry asks whether to Replace it.',
-      'Show as reads your rate per hour, week, month or year.',
+      'The top card shows what your hour is worth now, with the same income per week, month and year. Under it are your take-home pay, hours per week and extra work time; tap one to change it. If your last entry is from an earlier month, that adds this month and keeps the old entry.',
       `Free plan: up to ${limits.FREE_MAX_WAGE_ENTRIES} hourly rate entries. Pro: unlimited.`,
       'Your hourly value comes only from what you enter in Hourly value. Logging income, such as a bonus, does not change it. To count a yearly bonus, choose Yearly and enter your take-home pay for the year with the bonus included.',
     ],
@@ -2331,20 +2445,20 @@ export const topics: Topic[] = [
   {
     id: 'haptics',
     title: 'Turning vibration (haptics) off',
-    where: 'Settings > Money > Personalize > Haptics',
+    where: 'Settings > Preferences > Display > Haptics',
     keywords: ['vibration', 'vibrate', 'haptic feedback', 'touch feedback'],
     facts: [
-      'Settings > Money > Personalize > Haptics turns touch feedback on or off across the app.',
+      'Settings > Preferences > Display > Haptics turns touch feedback on or off across the app.',
       'It is on by default.',
     ],
   },
   {
     id: 'display-user-id',
     title: 'Finding your User ID',
-    where: 'Settings > Preferences > Display > User ID',
+    where: 'Settings > Version > User ID',
     keywords: ['user id', 'account id', 'support id', 'customer id'],
     facts: [
-      'Your User ID is at the top of Settings > Preferences > Display, partly hidden.',
+      'Your User ID is on the Version page, partly hidden. Tap the version at the bottom of Settings to open it.',
       'Tap the copy button next to it to copy it, for example when contacting support.',
     ],
   },
@@ -2441,6 +2555,7 @@ export const topics: Topic[] = [
       'split limit',
       'free plan split',
       'cannot split',
+      'too many people still owe me',
       'paywall split',
       'unsettled bills',
       'upgrade to split',
@@ -2458,7 +2573,7 @@ export const topics: Topic[] = [
     id: 'split-by-item-details',
     title: 'Split by item: people, portions and receipt fixes',
     where:
-      'Plus button > Split tab > Scan to split, or Settings > Money > Balances > Split a receipt',
+      'Plus button > Split tab > Scan to split, or Settings > Trips & sharing > Balances > Split a receipt',
     keywords: [
       'itemised',
       'itemized receipt',
@@ -2483,7 +2598,7 @@ export const topics: Topic[] = [
   {
     id: 'friend-groups',
     title: 'Friend groups (saved people for splits)',
-    where: 'Settings > Money > Balances (settle up) > people button at the top',
+    where: 'Settings > Trips & sharing > Balances (settle up) > people button at the top',
     keywords: [
       'split presets',
       'saved group',
@@ -2507,7 +2622,7 @@ export const topics: Topic[] = [
   {
     id: 'balances-overview',
     title: 'Balances: see who owes whom',
-    where: 'Settings > Money > Balances (settle up)',
+    where: 'Settings > Trips & sharing > Balances (settle up)',
     keywords: [
       'settle up',
       'who owes me',
@@ -2531,14 +2646,15 @@ export const topics: Topic[] = [
       'People you are even with move to a Settled up section.',
       'You can put Balances on the bottom bar from Settings > Preferences > Display > Bottom bar.',
       'With nothing split yet, the page offers Split a receipt to get started.',
-      'There is no Splits tab by default. Split bills you are owed or owe are listed here, in Settings > Money > Balances. To put Balances in the bottom bar, go to Settings > Preferences > Display > Bottom bar and tap the plus next to Balances under More pages. New splits start from the orange plus > Split tab.',
+      'There is no Splits tab by default. Split bills you are owed or owe are listed here, in Settings > Trips & sharing > Balances. To put Balances in the bottom bar, go to Settings > Preferences > Display > Bottom bar and tap the plus next to Balances under More pages. New splits start from the orange plus > Split tab.',
     ],
     tutorials: ['settle-up'],
   },
   {
     id: 'balances-part-payments',
     title: 'Record a part payment or undo a payment',
-    where: 'Settings > Money > Balances (settle up) > tap a person > tap a bill > Mark paid',
+    where:
+      'Settings > Trips & sharing > Balances (settle up) > tap a person > tap a bill > Mark paid',
     keywords: [
       'partial payment',
       'paid some back',
@@ -2563,7 +2679,7 @@ export const topics: Topic[] = [
   {
     id: 'settle-up-settings-qr',
     title: 'Settle Up settings: default account and payment QR',
-    where: 'Settings > Money > Balances (settle up) > gear button (Settle Up settings)',
+    where: 'Settings > Trips & sharing > Balances (settle up) > gear button (Settle Up settings)',
     keywords: [
       'payment QR',
       'DuitNow QR',
@@ -2584,7 +2700,8 @@ export const topics: Topic[] = [
   {
     id: 'send-split-receipt',
     title: 'Send a friend a receipt of what they owe',
-    where: 'Settings > Money > Balances (settle up) > tap a person > paper plane next to Settle up',
+    where:
+      'Settings > Trips & sharing > Balances (settle up) > tap a person > paper plane next to Settle up',
     keywords: [
       'share bill',
       'send bill to friend',
@@ -2949,7 +3066,7 @@ export const topics: Topic[] = [
   {
     id: 'claim-back-pro-and-flow',
     title: 'Claim back (reimbursements): how it works',
-    where: 'Settings > Money > Claim back',
+    where: 'Settings > Receipts & claims > Claim back',
     keywords: [
       'reimbursement',
       'expense claim',
@@ -2978,7 +3095,7 @@ export const topics: Topic[] = [
     id: 'claim-back-count-as-expense',
     title: 'Do reimbursable expenses count as spending?',
     where:
-      'Settings > Money > Claim back > gear button (Reimbursement settings) > Count as expense',
+      'Settings > Receipts & claims > Claim back > gear button (Reimbursement settings) > Count as expense',
     keywords: [
       'exclude from spending',
       'reimbursement in budget',
@@ -2996,7 +3113,7 @@ export const topics: Topic[] = [
   {
     id: 'claim-back-export',
     title: 'Export pending claims as a spreadsheet',
-    where: 'Settings > Money > Claim back > share button at the top',
+    where: 'Settings > Receipts & claims > Claim back > share button at the top',
     keywords: [
       'expense report',
       'excel',
@@ -3025,7 +3142,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-countries-years',
     title: 'Which countries and years does Tax Relief support?',
-    where: 'Settings > Money > Tax relief',
+    where: 'Settings > Receipts & claims > Tax relief',
     keywords: [
       'LHDN',
       'IRAS',
@@ -3049,7 +3166,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-free-vs-pro',
     title: 'Tax Relief on the free plan vs Pro',
-    where: 'Settings > Money > Tax relief',
+    where: 'Settings > Receipts & claims > Tax relief',
     keywords: [
       'tax relief limit',
       'tax pro',
@@ -3069,7 +3186,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-profiles',
     title: 'Tax profiles: edit, switch, delete',
-    where: 'Settings > Money > Tax relief',
+    where: 'Settings > Receipts & claims > Tax relief',
     keywords: [
       'tax profile',
       'change answers',
@@ -3090,7 +3207,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-claims-receipts',
     title: 'Claiming a relief: caps, tagged transactions and receipts',
-    where: 'Settings > Money > Tax relief > tap a relief',
+    where: 'Settings > Receipts & claims > Tax relief > tap a relief',
     keywords: [
       'tag expense tax',
       'relief cap',
@@ -3112,7 +3229,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-income-estimate',
     title: 'Income & tax paid, and the refund estimate',
-    where: 'Settings > Money > Tax relief > Income & tax paid',
+    where: 'Settings > Receipts & claims > Tax relief > Income & tax paid',
     keywords: [
       'tax refund estimate',
       'PCB',
@@ -3133,7 +3250,7 @@ export const topics: Topic[] = [
   {
     id: 'tax-relief-filing-reminders',
     title: 'Filing checklist, reminders and filing history',
-    where: 'Settings > Money > Tax relief > Filing checklist (bottom of the page)',
+    where: 'Settings > Receipts & claims > Tax relief > Filing checklist (bottom of the page)',
     keywords: [
       'tax deadline',
       'e-filing',
@@ -3188,7 +3305,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-overview',
     title: 'Cloud Sync: keep your data the same on all your phones',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'sync',
       'cloud',
@@ -3209,7 +3326,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Cloud Sync keeps a copy of your Money2Time data online so it stays the same on every phone you sign in on.',
-      'Open Settings > Data > Cloud Sync and choose Continue with Apple, Continue with Google or Continue with email. Email sign-in sends a 6-digit code; there is no password.',
+      'Open Settings > Cloud Sync and choose Continue with Apple, Continue with Google or Continue with email. Email sign-in sends a 6-digit code; there is no password.',
       'Continue with Apple is only offered on iPhone and iPad. Google and email work on both iOS and Android.',
       'Syncing your own data needs Pro. Signing in is free, and albums and ledgers others share with you sync without Pro.',
       'Changes reach your other phones within a few seconds while the app is open on both. Otherwise they arrive the next time the app opens. Changes made offline go up once you are back online.',
@@ -3221,7 +3338,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-what-syncs',
     title: 'What Cloud Sync copies, and what stays on each phone',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'what syncs',
       'photos sync',
@@ -3242,7 +3359,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-keep-which-data',
     title: 'Keep which data? The choice when you first turn on Cloud Sync',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'merge',
       'conflict',
@@ -3263,7 +3380,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-pro-on-several-phones',
     title: 'Using Pro on more than one phone',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'pro on two phones',
       'pro not working on new phone',
@@ -3274,15 +3391,17 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Sign in with the same account on each phone and turn on Cloud Sync. Once a phone has synced, it gets Pro too, for as long as any phone on the account has Pro.',
-      "Your account's Pro reaches up to 5 phones. If all 5 places are taken, sign out of Cloud Sync on a phone you no longer use. A phone left unused for 30 days frees its place too.",
+      "Your account's Pro reaches up to 5 phones. If all 5 places are taken, sign out of Cloud Sync on a phone you no longer use, but not on the phone that bought Pro. A phone left unused for 30 days frees its place too.",
+      'Stay signed in on the phone that bought Pro, even if you no longer use it. Signing out there takes Pro off the other phones on the account.',
       'A store Restore Purchases moves the purchase to the phone that restored it. Keep Cloud Sync running on both phones and both stay Pro.',
       'If you are signed in but have no Pro, the Cloud Sync screen says Syncing needs Pro and offers to get it.',
     ],
+    tutorials: ['pro-on-iphone-and-android'],
   },
   {
     id: 'cloud-sync-when-pro-ends',
     title: 'What happens to my synced data when Pro ends?',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: ['subscription expired', 'sync paused', 'cancel pro data', 'lose data', 'renew'],
     facts: [
       'Nothing is deleted. Cloud Sync shows Sync paused and your changes stay on this phone.',
@@ -3300,7 +3419,7 @@ export const topics: Topic[] = [
       'You can use Money2Time without an account. Your data stays on your phone.',
       'Tap Sign in at the bottom of the profile card at the top of Settings to open the Account page. Once signed in, the same spot shows your email.',
       'Signing in is free. It lets you create groups and join ledgers others share with you.',
-      'Signing in does not sync your data. Cloud Sync stays off until you turn it on in Settings > Data > Cloud Sync, and syncing your own data needs Pro.',
+      'Signing in does not sync your data. Cloud Sync stays off until you turn it on in Settings > Cloud Sync, and syncing your own data needs Pro.',
       'The Account page shows your email, your Cloud Sync status, and the Sign out and Delete account buttons.',
     ],
   },
@@ -3559,7 +3678,7 @@ export const topics: Topic[] = [
     facts: [
       'No. Money2Time does not log in to banks or pull transactions from them. Your data stays on your phone.',
       'To bring in past transactions, use Settings > Data > Statement Import with a statement file.',
-      "To log new payments automatically, use Log from notifications in Settings > Money > Automation. Android reads your bank app's notifications; on iPhone it works through a Shortcuts automation.",
+      "To log new payments automatically, use Log from notifications in Settings > Preferences > Automation. Android reads your bank app's notifications; on iPhone it works through a Shortcuts automation.",
       'On iPhone, an Apple Pay automation can log each tap of a Wallet card.',
       'On Android you can also share a screenshot of a payment to Money2Time to log it.',
     ],
@@ -3678,6 +3797,45 @@ export const topics: Topic[] = [
     ],
   },
   {
+    id: 'mcp-investments',
+    title: 'What can an assistant do with my investments through MCP?',
+    where: 'Settings > Data > MCP',
+    keywords: [
+      'ai assistant investments',
+      'ask claude about my investments',
+      'chatgpt portfolio',
+      'assistant record stock purchase',
+      'assistant buy or sell shares',
+      'profit from selling',
+      'gain from sales',
+    ],
+    facts: [
+      'It can tell what each investment is worth, its cost, gain and payouts, the uninvested cash, what selling made (also for ones sold entirely), and the value at each month end.',
+      'With write access it can add investments and record purchases, sales, prices, dividends and moves you tell it about. It only keeps records: it cannot place an order with a broker or an exchange.',
+      'It can add fixed deposits, savings and money market funds with their rate, and tell what they earn, what is still to be paid and when they mature. The interest is worked out as in the app.',
+      'Automatic prices are the same as in the app, and only for what the app has a price for. For anything else, tell it the current price.',
+      'As in the app, it cannot sell more than you hold on that day, or delete a purchase that a later sale needs. Correct the later sale first.',
+    ],
+  },
+  {
+    id: 'mcp-icons',
+    title: 'Can an assistant set logos and icons, or add my own picture?',
+    where: 'Settings > Data > MCP',
+    keywords: [
+      'assistant change icon',
+      'assistant bank logo',
+      'assistant upload logo',
+      'chatgpt category icon',
+      'claude custom icon',
+    ],
+    facts: [
+      'With write access it can pick any logo or icon the app has: for accounts and their card art, investments, subscriptions, categories, goals, trips, budgets, ledgers and items. Emoji work wherever the app takes them.',
+      'It can also use a picture of your own (jpg, png or webp, up to 15 MB): a logo, an icon, or the cover of a trip or goal. It gives you an upload box or a link that works for an hour. Pictures you added before can be used again.',
+      'A listed investment such as Apple or Bitcoin gets its logo by itself.',
+      'Your own card art, profile photo and payment QR are added in the app.',
+    ],
+  },
+  {
     id: 'mcp-limits-troubleshooting',
     title: 'What an assistant can and cannot do through MCP',
     where: 'Settings > Data > MCP',
@@ -3689,8 +3847,8 @@ export const topics: Topic[] = [
       'mcp privacy',
     ],
     facts: [
-      'It can read balances, net worth history, spending and income totals, budgets, recurring payments and split balances, search transactions, and with write access add, edit, delete or restore up to 20 records at once. It can also attach receipt PDFs or photos (up to 15 MB each).',
-      "It cannot move money, pay bills or trade. It cannot read your sign-in details, images, device preferences, or other people's shared ledgers and albums.",
+      'It can read balances, investments, net worth history, spending and income totals, budgets, recurring payments and split balances, search transactions, and with write access add, edit, delete or restore up to 20 records at once. It can also attach receipt PDFs or photos (up to 15 MB each), and set logos and icons.',
+      "It cannot move money, pay bills or trade. It cannot read your sign-in details, look at your images, read device preferences, or other people's shared ledgers and albums.",
       'What the assistant reads goes to the company that runs it, under its own privacy terms.',
       'If answers miss recent entries, open Money2Time on your phone so it syncs, then ask again.',
       'A connection lasts 30 days and renews while you use it. Connect again if it lapsed.',
@@ -3700,7 +3858,7 @@ export const topics: Topic[] = [
   {
     id: 'app-lock-details',
     title: 'App Lock: Face ID, fingerprint or passcode',
-    where: 'Settings > Data > App Lock',
+    where: 'Settings > Preferences > App Lock',
     keywords: [
       'lock',
       'face id',
@@ -3773,7 +3931,7 @@ export const topics: Topic[] = [
       'upgrade',
     ],
     facts: [
-      'Pro removes the free limits: unlimited accounts, categories, recurring rules, instalment plans, hourly rate entries, albums, items, budget templates, savings goals, loans, receipts, receipt scans, voice entries, split bills, friend groups, currencies and ledgers.',
+      'Pro removes the free limits: unlimited accounts, investment accounts, categories, recurring rules, instalment plans, hourly rate entries, albums, items, budget templates, savings goals, loans, receipts, receipt scans, voice entries, split bills, friend groups, currencies and ledgers.',
       'Pro-only features: Cloud Sync, sharing a ledger (joining is free), App Lock, long-term Trends in Insights, icon packs and custom icons, custom subscription logos, your own card designs, extra app icons, reimbursement tracking, and the tax relief refund estimate and filing summary.',
       'Home screen widgets: 2 on Free, 8 with Pro.',
       'On iPhone, Pro also gives unlimited Apple Pay and screenshot automations, and starting live earnings on a schedule.',
@@ -3797,7 +3955,7 @@ export const topics: Topic[] = [
       'entries per month',
     ],
     facts: [
-      `Free plan: ${limits.FREE_MAX_ACCOUNTS} accounts, ${limits.FREE_MAX_CATEGORIES} categories, ${limits.FREE_MAX_RECURRING_RULES} recurring rules, ${limits.FREE_MAX_WAGE_ENTRIES} hourly rate entries, ${limits.FREE_MAX_INSTALMENT_PLANS} instalment plans being paid at once, 1 ledger.`,
+      `Free plan: ${limits.FREE_MAX_ACCOUNTS} accounts, ${limits.FREE_MAX_INVESTMENT_ACCOUNTS} investment accounts, ${limits.FREE_MAX_CATEGORIES} categories, ${limits.FREE_MAX_RECURRING_RULES} recurring rules, ${limits.FREE_MAX_WAGE_ENTRIES} hourly rate entries, ${limits.FREE_MAX_INSTALMENT_PLANS} instalment plans being paid at once, 1 ledger.`,
       `Free plan: ${limits.FREE_MAX_ALBUMS} albums, ${limits.FREE_MAX_ITEMS} items, ${limits.FREE_MAX_BUDGET_TEMPLATES} budget template, ${limits.FREE_MAX_SAVINGS_GOALS} savings goals, ${limits.FREE_MAX_LOANS} loan, ${limits.FREE_MAX_UNSETTLED_SPLIT_BILLS} unsettled split bills at once, ${limits.FREE_MAX_FRIEND_GROUPS} friend groups.`,
       `Free plan: 2 currencies (your main currency plus ${limits.FREE_MAX_SUBCURRENCIES} sub-currency), ${limits.FREE_MAX_CUSTOM_LOGOS} custom account logos, ${limits.FREE_MAX_CUSTOM_LOGOS} custom item images, ${limits.FREE_MAX_RECEIPTS} receipt images attached in total.`,
       `Free plan lifetime totals: ${limits.FREE_MAX_RECEIPT_SCANS} receipt scans, ${limits.FREE_VOICE_TOTAL_USES} voice entries, ${limits.FREE_MAX_NOTIFICATION_AI_REVIEWS} AI reviews of bank notifications, and on iPhone ${limits.FREE_MAX_AUTO_LOGS} transactions logged by the Apple Pay automation.`,
@@ -3851,14 +4009,20 @@ export const topics: Topic[] = [
       'reinstall',
       'lost pro',
       'new phone pro',
+      'transfer purchase',
+      'pro iphone to android',
+      'pro android to iphone',
     ],
     facts: [
       'Open the upgrade page (Upgrade to Pro in Settings, or Manage Subscription while on Free) and tap Restore Purchases at the bottom.',
       'Be signed in to the same Apple ID or Google account that bought Pro.',
-      'If it says No previous purchases found, that store account has no Pro purchase.',
+      'If it says No previous purchases found, that store account has no active Pro: the subscription may have ended, or Pro was bought with another account or on the other platform.',
       'A restore moves the purchase to this phone. To keep Pro on several phones, use Cloud Sync with the same account on each.',
+      'Restore Purchases does not work between iPhone and Android, because the App Store and Google Play do not share purchases. To use Pro on the other platform, in either direction, turn on Cloud Sync on the phone that has Pro, then sign in with the same account on the other phone and turn it on there. Use Google or email to sign in, because Continue with Apple is only on iPhone. Someone already signed in with Apple can continue with email on Android, using the address shown in Settings on the iPhone. Stay signed in on the phone that bought Pro. Do not buy again.',
+      'A subscription used on the other platform is still billed, managed and canceled in the store where it was bought.',
       'If a payment is waiting for approval, Pro unlocks by itself once it completes. Do not buy again.',
     ],
+    tutorials: ['restore-pro-on-iphone', 'restore-pro-on-android', 'pro-on-iphone-and-android'],
   },
   {
     id: 'manage-cancel-subscription',
@@ -3944,7 +4108,7 @@ export const topics: Topic[] = [
     facts: [
       'Contact us opens an invitation to the Money2Time Discord community, for questions, bugs and feedback.',
       'You can also use the contact form at money2time.com/contact or email support@money2time.com.',
-      'Your User ID is in Settings > Preferences > Display, with a copy button.',
+      'Your User ID is on the Version page (tap the version at the bottom of Settings), with a copy button.',
     ],
   },
   {
@@ -3997,6 +4161,8 @@ export const topics: Topic[] = [
       'rm instead of myr',
       'currency symbol',
       'symbol',
+      'display currency',
+      'show total in usd',
       'show rm',
       'change symbol',
       'code instead of symbol',
@@ -4004,6 +4170,8 @@ export const topics: Topic[] = [
     facts: [
       'About 160 world currencies are available. Choose your main currency during onboarding and change it in Settings > Money > Multi currency.',
       `Free includes your main currency plus ${limits.FREE_MAX_SUBCURRENCIES} sub-currency. Pro allows unlimited currencies.`,
+      'Display currency in Settings > Preferences > Display shows the totals on Accounts and Investments in another of your currencies, at the current rates: Net Assets, Assets, Debt, group totals, and the total value, invested and gain of Investments. It is also behind the gear on Investments. It only changes how totals are shown: entries, balances and Insights stay as they are.',
+      'Display currency appears once you have more than one currency. If the picked one is removed, totals go back to the main currency.',
       'Exchange rates update from a daily feed. You can also set a rate by hand, marked Manual.',
       'Changing the main currency can change past totals. Accounts, entries and budgets keep their original amounts and currencies.',
       'Cryptocurrencies such as Bitcoin are not in the currency list.',
@@ -4066,12 +4234,11 @@ export const topics: Topic[] = [
       'mutual fund',
     ],
     facts: [
-      'No. There are no stock prices, portfolio holdings or market values, and no crypto currencies.',
-      'You can add an account for an investment or brokerage and update its balance yourself, so it counts in Net Assets.',
-      'Log money moved into it as a transfer.',
-      'When you type a new balance, choose Record as account difference so the change stays out of your income and spending charts.',
+      'Yes. An Investment account tracks stocks, ETFs, crypto, gold, silver, funds, retirement savings and property: what you own, what it cost, what it is worth and the gain.',
+      'Prices of popular stocks, ETFs, crypto, gold and silver update by themselves. For anything else you type the current price, or past ones, whenever you like, in any currency.',
+      'See How do I track investments like stocks, crypto or gold?',
     ],
-    tutorials: ['accounts', 'fix-a-balance', 'transfers'],
+    tutorials: ['accounts'],
   },
   {
     id: 'can-use-apple-watch',
@@ -4179,7 +4346,7 @@ export const topics: Topic[] = [
       'book',
     ],
     facts: [
-      'A ledger is a whole set of books with its own accounts, categories, entries, budgets and albums. Everyone starts with one, Main. Switch with the Ledger card near the top of Settings; more ledgers are part of Pro.',
+      'A ledger is a whole set of books with its own accounts, categories, entries, budgets and albums. Everyone starts with one, Main. Switch with the ledger name at the top left of Settings; more ledgers are part of Pro.',
       'An account is one place your money sits inside a ledger: a bank account, cash, an e-wallet, a credit card or a loan. Each has its own balance on the Accounts tab.',
       'An album gathers entries from any of your accounts into one total, such as a trip or a project. It stays on your phone. Find it on the Albums tab.',
       'A group is an album shared online with friends: everyone adds their own bills and sees the same balances. It is under Albums > Groups, is free and needs sign-in.',
@@ -4221,7 +4388,6 @@ export const topics: Topic[] = [
       'photo',
       'FREE badge',
       'PRO badge',
-      'days tracking',
       'logged',
       'tracking since',
       'stats',
@@ -4230,7 +4396,7 @@ export const topics: Topic[] = [
       'Tap the round picture at the top of Settings to choose a photo from your library. Tap Add your name (or your name) to type it, up to 40 characters.',
       'The badge next to your name reads FREE on the free plan and PRO once you have Pro.',
       "Tracking since shows the month of your earliest entry. Days tracking counts the days since then, Logged is how many entries you have, and This month counts this month's entries.",
-      'Sign in at the bottom of the card opens the Account page; once signed in it shows your email instead.',
+      'The Cloud Sync pill under your name opens Cloud Sync. Sign in at the bottom of the card opens the Account page; once signed in it shows your email instead.',
     ],
     tutorials: ['find-your-way-around'],
   },
@@ -4271,7 +4437,7 @@ export const topics: Topic[] = [
     facts: [
       'No. In Full entry an expense or income needs a category: saving without one marks it Required and shows Please complete required fields.',
       'Quick entry, voice entry and automations always pick a category for you. When nothing matches they use your Default category, or Other if none is set.',
-      'Set that fallback in Settings > Money > Quick Entry, under Expense and Income, with the Default row.',
+      'Set that fallback in Settings > Preferences > Quick Entry, under Expense and Income, with the Default row.',
       'Transfers have no category unless you turn on Count as expense.',
     ],
     tutorials: ['log-an-expense'],
@@ -4438,7 +4604,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'Money2Time is not tied to a country. It works with about 160 currencies and in 24 languages, and needs no bank connection.',
-      'During onboarding, Where does your money live? suggests popular local banks, e-wallets and cards with their logos, and you can switch country there or search for others.',
+      'During onboarding, Where does your money live? suggests popular local banks, e-wallets and cards with their logos, and you can switch country there or search for others. The step after it, Where do you invest?, does the same for brokers, crypto exchanges and funds.',
       'Tax Relief is the only country-specific feature, and covers Malaysia and Singapore only.',
     ],
     tutorials: ['getting-started', 'accounts'],
@@ -4447,7 +4613,7 @@ export const topics: Topic[] = [
   {
     id: 'automation-apple-pay-not-logging',
     title: 'Apple Pay taps stopped logging: what to check',
-    where: 'Settings > Money > Automation > Log Card Payment',
+    where: 'Settings > Preferences > Automation > Log Card Payment',
     keywords: [
       'apple pay not logging',
       'stopped logging',
@@ -4508,7 +4674,7 @@ export const topics: Topic[] = [
   {
     id: 'cloud-sync-same-entry-two-phones',
     title: 'Edited the same entry on two phones: which change is kept?',
-    where: 'Settings > Data > Cloud Sync',
+    where: 'Settings > Cloud Sync',
     keywords: [
       'sync conflict',
       'edited on two phones',
@@ -4576,9 +4742,9 @@ export const topics: Topic[] = [
       'expenses for taxes',
     ],
     facts: [
-      'Tax Relief in Settings > Money > Tax relief tracks claims and their receipts, for Malaysia and Singapore only.',
+      'Tax Relief in Settings > Receipts & claims > Tax relief tracks claims and their receipts, for Malaysia and Singapore only.',
       'Elsewhere there is no tax-deductible tag. Keep deductible costs in their own category or subcategory, then filter Breakdown to it, or use Export to Excel in Settings > Data > Data Management and filter the Category column.',
-      'For the proof, the share button on Settings > Money > Receipts exports the receipts listed as a ZIP, with a folder per year and month. Narrow the list first with search and the date range.',
+      'For the proof, the share button on Settings > Receipts & claims > Receipts exports the receipts listed as a ZIP, with a folder per year and month. Narrow the list first with search and the date range.',
     ],
     tutorials: ['tax-relief', 'insights', 'backup'],
   },
@@ -4600,7 +4766,7 @@ export const topics: Topic[] = [
     facts: [
       'There is no account type for money you lent. A Loan account is for money you owe.',
       'To track it as a debt, log the money you handed over as an expense, tap Split, choose Amount, turn Split evenly off, and enter 0 for Me and the full amount for the other person. Balances then shows what they owe you.',
-      'When they pay you back, open Settings > Money > Balances (settle up), tap the person and the bill, and tap Mark paid. Lower the amount for a part payment; the rest stays owed.',
+      'When they pay you back, open Settings > Trips & sharing > Balances (settle up), tap the person and the bill, and tap Mark paid. Lower the amount for a part payment; the rest stays owed.',
       'Or add a Debit account named for it, such as Lent to Sam, and record a transfer into it. Transfers are not counted as spending, and the account shows what is still out.',
     ],
     tutorials: ['split-a-bill', 'settle-up'],
@@ -4651,7 +4817,7 @@ export const topics: Topic[] = [
   {
     id: 'retirement-funds-epf-cpf',
     title: 'Track EPF, CPF or another retirement fund',
-    where: 'Accounts tab > + (New Account); Settings > Money > Tax relief',
+    where: 'Accounts tab > + (New Account); Settings > Receipts & claims > Tax relief',
     keywords: [
       'epf',
       'kwsp',
@@ -4669,7 +4835,7 @@ export const topics: Topic[] = [
     facts: [
       'Money2Time does not connect to EPF, CPF or any pension fund, so it cannot read your contributions or balance.',
       'To count the fund in Net Assets, add a Debit account for it from the plus on the Accounts tab and update its balance from your statement. When asked, choose Record as account difference so the change stays out of your income and spending.',
-      'For tax relief in Malaysia or Singapore, open Settings > Money > Tax relief, tap EPF or CPF (employee), then Add amount with the figure from your statement or EA form. No receipt is needed.',
+      'For tax relief in Malaysia or Singapore, open Settings > Receipts & claims > Tax relief, tap EPF or CPF (employee), then Add amount with the figure from your statement or EA form. No receipt is needed.',
       'In Malaysia, EPF shares one limit with life insurance or takaful, under EPF & life insurance.',
     ],
     tutorials: ['accounts', 'tax-relief', 'fix-a-balance'],
@@ -4711,7 +4877,7 @@ export const topics: Topic[] = [
     ],
     facts: [
       'No. The app does not forecast what your account balances will be on a future date.',
-      'Settings > Money > Recurring transactions shows Recurring commitments: what is still left to pay this month, the yearly cost, and a timeline of what is due when.',
+      'Settings > Money > Recurring transactions shows Recurring commitments: what is still left to pay this month, the monthly average, what is left this year, and a calendar of what is due when.',
       'The Budget page (Insights tab > top-left menu > Budgeting) shows what is left on each budget line and how many days are left in the period.',
       'A savings goal with a target date says whether you are on track and how much to save per month to catch up, and a loan shows when it will be paid off.',
     ],

@@ -10,12 +10,15 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 
+import { MonthCapsuleLabel } from './MonthCapsuleLabel';
+
 export function MonthControlsHeader({
   title,
   titleNode,
   subtitle,
   subNavigation,
   monthLabel,
+  monthRangeLabel,
   onPrevMonth,
   onNextMonth,
   onMonthPress,
@@ -37,6 +40,8 @@ export function MonthControlsHeader({
   /** Tabs between the title row and the month capsule (e.g. Insights' Expense / Income). */
   subNavigation?: React.ReactNode;
   monthLabel: string;
+  /** The days the month covers, under its name (`monthCycleRangeLabel`). */
+  monthRangeLabel?: string | null;
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onMonthPress?: () => void;
@@ -130,16 +135,14 @@ export function MonthControlsHeader({
                       }}
                       disabled={!onMonthPress}
                       accessibilityRole="button"
-                      accessibilityLabel={monthLabel}
+                      accessibilityLabel={[monthLabel, monthRangeLabel].filter(Boolean).join(', ')}
                       accessibilityHint={
                         onMonthPress ? I18n.t('settings.select_year_month') : undefined
                       }
                       className={cn(onMonthPress ? 'active:opacity-80' : undefined)}
                     >
                       <View className="px-2">
-                        <Text variant="bodyStrong" className="text-foreground tracking-tight">
-                          {monthLabel}
-                        </Text>
+                        <MonthCapsuleLabel label={monthLabel} rangeLabel={monthRangeLabel} />
                       </View>
                     </Pressable>
                   </View>

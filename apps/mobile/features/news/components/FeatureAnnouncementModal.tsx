@@ -23,6 +23,7 @@ import { I18n } from '~/lib/i18n';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
+import { requestOpenInvestments } from '~/services/assetsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
@@ -103,6 +104,13 @@ import {
   TransactionTimeShowcase,
 } from './GroupsTimesReceiptsShowcases';
 import { IconStyleShowcase } from './IconStyleShowcase';
+import {
+  BankDesignsShowcase,
+  BillRemindersShowcase,
+  InvestmentsShowcase,
+  LoansAheadShowcase,
+  TransactionTagsShowcase,
+} from './InvestmentsTagsCardsLoansShowcases';
 import { ItemsShowcase } from './ItemsShowcase';
 import { LiveEarningsShowcase } from './LiveEarningsShowcase';
 import { LoanAccountShowcase } from './LoanAccountShowcase';
@@ -185,7 +193,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenInstalments?: () => void;
   /** Open Who owes you (Settle Up). */
   onOpenSettleUp?: () => void;
-  /** Open Settings > Personalize, where Locations lives. */
+  /** Open Settings > Display, where Locations lives. */
   onOpenLocations?: () => void;
   /** Open Settings > Tax relief. */
   onOpenTaxRelief?: () => void;
@@ -193,12 +201,14 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenReimbursements?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
-  /** Open Settings > Display, where Show time on transactions lives. */
+  /** Open Settings > Display, where Show time lives. */
   onOpenDisplaySettings?: () => void;
   /** Open Settings > MCP, where an assistant is connected. */
   onOpenMcp?: () => void;
   /** Open the Receipts page, where Export lives. */
   onOpenReceipts?: () => void;
+  /** Open Settings > Notifications, where card bill reminders are set. */
+  onOpenNotifications?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -282,6 +292,7 @@ export function FeatureAnnouncementModal({
   onOpenDisplaySettings,
   onOpenMcp,
   onOpenReceipts,
+  onOpenNotifications,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
@@ -327,7 +338,10 @@ export function FeatureAnnouncementModal({
 
   // Match the dev preview width so the calendar grid renders full (7 columns,
   // all rows, income + expense) instead of being squished.
-  const showcaseWidth = Math.min(338, windowWidth - MODAL_HORIZONTAL * 2 - PANEL_PADDING * 2);
+  const showcaseWidth = Math.min(
+    338,
+    windowWidth - insets.left - insets.right - MODAL_HORIZONTAL * 2 - PANEL_PADDING * 2,
+  );
 
   // A page CTA is only live when its handler is wired — otherwise the page
   // falls back to the normal Done/Next flow.
@@ -372,6 +386,9 @@ export function FeatureAnnouncementModal({
     // Its page only shows in a build with Cloud Sync (see the pages above).
     openMcp: onOpenMcp,
     openReceipts: onOpenReceipts,
+    openNotifications: onOpenNotifications,
+    // A tab inside the Accounts page, reached through its bridge.
+    openInvestments: requestOpenInvestments,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -489,8 +506,14 @@ export function FeatureAnnouncementModal({
       onRequestClose={handleDismissRequest}
     >
       <View
-        className="flex-1 justify-end bg-black/50 px-4"
-        style={{ paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }}
+        className="flex-1 justify-end bg-black/50"
+        // Clear of the iPhone Duo's side strip, which takes the taps under it.
+        style={{
+          paddingTop: insets.top + spacing.md,
+          paddingBottom: insets.bottom + spacing.md,
+          paddingLeft: insets.left + MODAL_HORIZONTAL,
+          paddingRight: insets.right + MODAL_HORIZONTAL,
+        }}
       >
         <View
           className="overflow-hidden rounded-[30px] border border-border/30 bg-background shadow-float"
@@ -534,7 +557,17 @@ export function FeatureAnnouncementModal({
                 </View>
               ) : null}
               <View style={styles.showcaseSlot}>
-                {page.visual === 'mcpAssistants' ? (
+                {page.visual === 'investments' ? (
+                  <InvestmentsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'transactionTags' ? (
+                  <TransactionTagsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'bankDesigns' ? (
+                  <BankDesignsShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'billReminders' ? (
+                  <BillRemindersShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'loansAhead' ? (
+                  <LoansAheadShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'mcpAssistants' ? (
                   <McpAssistantsShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'notificationTransfers' ? (
                   <NotificationTransfersShowcase width={Math.round(showcaseWidth * 0.92)} />

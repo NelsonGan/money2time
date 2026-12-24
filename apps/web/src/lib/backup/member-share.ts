@@ -9,7 +9,7 @@
 
 import { reportingRates } from "./reporting-rates.ts";
 import type { ExchangeRateRow } from "./types";
-import { billPayer, type PayerSplit } from "./split-payer.ts";
+import { billPayer, isPayBackPart, type PayerSplit } from "./split-payer.ts";
 
 /** Who a breakdown is for: the user, or a person by their case-folded name. */
 export type TripMember = { kind: "self" } | { kind: "person"; key: string };
@@ -127,11 +127,38 @@ export function isBillPaymentEntry(id: string): boolean {
   return /^.+:[tx]:[A-Za-z0-9_-]+(\.\d+)?$/.test(id);
 }
 
+type GroupEntry = {
+  id: string;
+  originalAmount: number;
+  amount: number;
+  hours: number;
+  spending: boolean;
+  currency?: string;
+  type?: string;
+  savedReportingAmount?: number;
+};
+
+/** The viewer's expense plus any separate part payments must cover exactly their share. */
+function savedShareAmount(tx: GroupEntry, share: number, splits: readonly PayerSplit[], entries: ReadonlyMap<string, GroupEntry>): number | null {
+  if (tx.savedReportingAmount == null || tx.originalAmount > share) return null;
+  if (tx.originalAmount === share) return tx.savedReportingAmount;
+  let original = tx.originalAmount;
+  let saved = tx.savedReportingAmount;
+  for (const split of splits) {
+    if (!isPayBackPart(split) || !split.paid_transaction_id) continue;
+    const part = entries.get(split.paid_transaction_id);
+    if (part?.type !== "expense" || part.currency !== tx.currency || part.savedReportingAmount == null) return null;
+    original += part.originalAmount;
+    saved += part.savedReportingAmount;
+  }
+  return Math.round(original * 100) / 100 === share ? saved : null;
+}
+
 /**
- * Convert each selected share directly by the trip or app rate, just as
- * mobile does. Omit a foreign bill if neither a current nor a saved rate exists.
+ * Keep the viewer's saved cost when available. Other shares and whole bills
+ * use the trip or app rate. Skip bills without any conversion.
  */
-export function groupBreakdownTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number; spending: boolean }>(
+export function groupBreakdownTransactions<T extends GroupEntry>(
   entries: readonly T[],
   others: readonly T[],
   bills: ReadonlyMap<string, GroupShareBill>,
@@ -143,10 +170,12 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
 ): T[] {
   const scaled = (tx: T, share: number, whole: number): T[] =>
     share > 0 && whole > 0 ? [{ ...tx, amount: (tx.amount * share) / whole, hours: (tx.hours * share) / whole, spending: true }] : [];
+  const ownEntries = memberId === selfId ? new Map(entries.map((tx) => [tx.id, tx])) : null;
   const billRows = (tx: T, bill: GroupShareBill): T[] => {
     const share = groupBillShare(bill, memberId);
     if (!(share > 0)) return [];
-    const converted = toMain(share, tx);
+    const saved = ownEntries ? savedShareAmount(tx, share, splitsByTx.get(tx.id) ?? [], ownEntries) : null;
+    const converted = saved ?? toMain(share, tx);
     if (converted === null) return [];
     const amount = Math.round(converted * 100) / 100;
     return [{ ...tx, originalAmount: share, amount, hours: hoursFor(amount, tx), spending: true }];

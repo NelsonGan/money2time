@@ -74,6 +74,34 @@ export function billToMain(
   };
 }
 
+/** A saved or projected share already includes rounding and any paid parts.
+ * Use the rate only when showing a different amount from the entry's. */
+export function billShareValue(
+  entry: Pick<TransactionWithRelations, 'amount' | 'reportingAmount'>,
+  share: number | null,
+  rate: number,
+): number {
+  if (share === null) return entry.reportingAmount ?? entry.amount;
+  if (share === entry.amount && entry.reportingAmount != null) return entry.reportingAmount;
+  return share * rate;
+}
+
+// An unpriced foreign bill stays visible in its own currency. Its amount
+// must never be added to a day total labelled in the main currency.
+export function billShareFraction(
+  entry: Pick<TransactionWithRelations, 'amount' | 'currency' | 'reportingCurrency' | 'fxRate'>,
+  share: number | null,
+  base: string,
+): number {
+  if (!share || !entry.amount) return 0;
+  if (
+    entry.currency !== base &&
+    (entry.reportingCurrency !== base || !(entry.fxRate && entry.fxRate > 0))
+  )
+    return 0;
+  return share / entry.amount;
+}
+
 /** The row's side of its shared album's bill, or null outside a shared album's tab. */
 export function useAlbumBillSide(transactionId: string): AlbumBillSide | null {
   const sideOf = useContext(AlbumBillSidesContext);

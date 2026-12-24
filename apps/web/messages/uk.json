@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Умови використання",
-    "lastUpdated": "Останнє оновлення: 15 листопада 2026",
+    "lastUpdated": "Останнє оновлення: 22 грудня 2026",
     "privacyPolicyLabel": "Політика приватності",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "План Free",
             "lists": [
               [
-                "До 5 рахунків",
+                "До 6 рахунків",
+                "До 3 інвестиційних рахунків",
                 "До 9 категорій витрат/доходів",
                 "До 5 правил регулярних транзакцій",
                 "До 5 записів погодинної ставки",
@@ -1314,6 +1315,7 @@
       "account": "Рахунок",
       "allAccounts": "Усі рахунки",
       "feeling": "Відчуття",
+      "allTags": "Усі теги",
       "allFeelings": "Будь-яке відчуття",
       "feelings": {
         "happy": "Було приємно",
@@ -1365,7 +1367,30 @@
       "statementDays": "Виписка {statement}-го числа, платіж до {due}-го числа",
       "statementDaysAfter": "Виписка {statement}-го числа, оплата через {days} дн.",
       "activity": "Активність",
-      "empty": "Рахунків поки немає"
+      "empty": "Рахунків поки немає",
+      "investment": {
+        "holdings": "Активи",
+        "invested": "Вкладено",
+        "gain": "Прибуток",
+        "heatmap": "Теплова карта",
+        "cash": "Гроші",
+        "nextContribution": "Наступний внесок: {amount}, {date}",
+        "interestRate": "{rate} річних",
+        "matures": "Строк до {date}",
+        "matured": "Строк минув {date}",
+        "kinds": {
+          "stock": "Акції",
+          "etf": "ETF",
+          "crypto": "Криптовалюта",
+          "metal": "Дорогоцінні метали",
+          "savings": "Заощадження та вклади",
+          "fund": "Фонди",
+          "retirement": "Пенсія",
+          "bond": "Облігації",
+          "property": "Нерухомість",
+          "other": "Інше"
+        }
+      }
     },
     "netWorth": {
       "now": "Чистий капітал",
@@ -1825,6 +1850,8 @@
         "loanDue": "Сума до сплати",
         "paidNote": "Сплачено: {name}",
         "paymentNotePlaceholder": "Нотатка до оплати",
+        "cardDesignSuggested": "Для {name}",
+        "genre_issuer": "Банки й гаманці",
         "genre_mascot": "Маскот",
         "genre_minimal": "Мінімалізм",
         "genre_gradient": "Градієнт",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Абстракція",
         "genre_anime": "Аніме",
         "genre_retro": "Ретро",
-        "genre_cute": "Миле"
+        "genre_cute": "Миле",
+        "investmentNote": "Гроші, активи та ціни ведуться в застосунку. Решту можна змінити тут."
       },
       "album": {
         "createTitle": "Новий альбом",

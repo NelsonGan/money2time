@@ -33,6 +33,8 @@ export const SYNC_TABLES = [
   'ledger_profiles',
   'tax_profiles',
   'tax_claims',
+  'investment_holdings',
+  'investment_entries',
   'album_members',
   'album_expenses',
   'album_settlements',
@@ -192,10 +194,12 @@ export const ASSET_COLUMNS: Readonly<Partial<Record<SyncTable, readonly string[]
   albums: ['cover_photo_uri', 'icon'],
   accounts: ['logo_id', 'card_design', 'goal_cover_uri', 'goal_emoji'],
   categories: ['icon'],
+  ledgers: ['emoji'],
   budget_templates: ['emoji'],
   monthly_budgets: ['template_emoji'],
   items: ['icon_id'],
   recurring_rules: ['logo_id'],
+  investment_holdings: ['logo_id'],
   settings: ['profile_avatar_uri', 'payment_qr_uri'],
   ledger_profiles: ['avatar_uri'],
   // A shared album's cover, in the group's image space (migration 092).
@@ -216,9 +220,11 @@ export const MEANINGFUL_ROWS: Readonly<Partial<Record<SyncTable, true | ((row: R
     items: true,
     budget_templates: true,
     tax_profiles: true,
-    // A balance, a savings goal or a loan; a starter account at zero is not.
+    investment_holdings: true,
+    // A balance, a savings goal or a loan; a starter account at zero is not,
+    // nor an investment account with nothing in it (its holdings count above).
     accounts: (row) =>
-      row.type === 'goal' || row.type === 'loan' || Number(row.starting_balance ?? 0) !== 0,
+      ['goal', 'loan'].includes(String(row.type)) || Number(row.starting_balance ?? 0) !== 0,
     // Any ledger the user made; the default one is on every install.
     ledgers: (row) => row.id !== DEFAULT_LEDGER_ID,
   };
@@ -247,18 +253,20 @@ export const CURRENT_SYNCED_SHAPE: SyncedShape = { tables: SYNC_TABLES, assets: 
 
 /**
  * What an app update added to sync since `saved`: tables whose existing rows
- * must be uploaded, and whether image columns changed (existing images must
+ * must be uploaded, and tables with a new image column (existing images must
  * be queued too). Nothing for a phone that never saved a shape.
  */
 export function shapeAdditions(
   saved: SyncedShape | null,
   current: SyncedShape = CURRENT_SYNCED_SHAPE,
-): { newTables: string[]; assetsChanged: boolean } {
-  if (!saved) return { newTables: [], assetsChanged: false };
+): { newTables: string[]; newAssetTables: string[] } {
+  if (!saved) return { newTables: [], newAssetTables: [] };
   const known = new Set(saved.tables);
   const newTables = current.tables.filter((table) => !known.has(table));
-  const assetsChanged = Object.entries(current.assets).some(([table, columns]) =>
-    columns.some((column) => !(saved.assets[table] ?? []).includes(column)),
-  );
-  return { newTables, assetsChanged };
+  const newAssetTables = Object.entries(current.assets)
+    .filter(([table, columns]) =>
+      columns.some((column) => !(saved.assets[table] ?? []).includes(column)),
+    )
+    .map(([table]) => table);
+  return { newTables, newAssetTables };
 }

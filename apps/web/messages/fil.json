@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Mga Tuntunin ng Paggamit",
-    "lastUpdated": "Huling na-update: Nobyembre 15, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 22, 2026",
     "privacyPolicyLabel": "Patakaran sa Privacy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Free na Plano",
             "lists": [
               [
-                "Hanggang 5 account",
+                "Hanggang 6 account",
+                "Hanggang 3 investment account",
                 "Hanggang 9 na expense/income categories",
                 "Hanggang 5 recurring transaction rules",
                 "Hanggang 5 hourly rate entries",
@@ -1314,6 +1315,7 @@
       "account": "Account",
       "allAccounts": "Lahat ng account",
       "feeling": "Pakiramdam",
+      "allTags": "Lahat ng tag",
       "allFeelings": "Anumang pakiramdam",
       "feelings": {
         "happy": "Maganda ang pakiramdam",
@@ -1365,7 +1367,30 @@
       "statementDays": "Statement sa araw {statement}, due sa araw {due}",
       "statementDaysAfter": "Statement sa araw {statement}, due pagkalipas ng {days} araw",
       "activity": "Aktibidad",
-      "empty": "Wala pang account"
+      "empty": "Wala pang account",
+      "investment": {
+        "holdings": "Mga hawak",
+        "invested": "Ipinuhunan",
+        "gain": "Kita",
+        "heatmap": "Heatmap",
+        "cash": "Cash",
+        "nextContribution": "Susunod na hulog: {amount}, {date}",
+        "interestRate": "{rate} kada taon",
+        "matures": "Magma-mature sa {date}",
+        "matured": "Nag-mature noong {date}",
+        "kinds": {
+          "stock": "Mga stock",
+          "etf": "Mga ETF",
+          "crypto": "Crypto",
+          "metal": "Mahahalagang metal",
+          "savings": "Ipon at deposito",
+          "fund": "Mga pondo",
+          "retirement": "Pagreretiro",
+          "bond": "Mga bond",
+          "property": "Ari-arian",
+          "other": "Iba pa"
+        }
+      }
     },
     "netWorth": {
       "now": "Net worth",
@@ -1825,6 +1850,8 @@
         "loanDue": "Halagang babayaran",
         "paidNote": "Bayad: {name}",
         "paymentNotePlaceholder": "Note ng bayad",
+        "cardDesignSuggested": "Para sa {name}",
+        "genre_issuer": "Mga bangko at e-wallet",
         "genre_mascot": "Mascot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradient",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Abstract na sining",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Cute"
+        "genre_cute": "Cute",
+        "investmentNote": "Nasa app ang cash, mga hawak at presyo nito. Dito mo mababago ang iba pa."
       },
       "album": {
         "createTitle": "Bagong Album",

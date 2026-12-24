@@ -15,6 +15,7 @@ import { type HapticKind, triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { darkenColor, withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
+import { isSingleWord } from '~/utils/singleWord';
 
 import { Button } from './button';
 import { InfoTooltipButton } from './info-tooltip';
@@ -458,6 +459,51 @@ function ProCornerRibbon() {
 }
 
 /**
+ * The ledge colour of settings tiles and cards. Light mode: a soft translucent
+ * tint of the theme primary, so the ledge matches the active theme without the
+ * warm/olive cast of the raw border. Dark mode keeps the darkened theme border.
+ */
+function useSettingsLedgeColor(): string {
+  const themeColors = useThemeColors();
+  const isDark = useResolvedTheme() === 'dark';
+  return isDark ? darkenColor(themeColors.border, 0.22) : withColorAlpha(themeColors.primary, 0.32);
+}
+
+/**
+ * A static card on the same ledge as the settings tiles, for a page's own
+ * groups (the Version page's update status and details).
+ */
+export function SettingsLedgeCard({ className, style, children, ...props }: ViewProps) {
+  const themeColors = useThemeColors();
+  const isDark = useResolvedTheme() === 'dark';
+  const edgeColor = useSettingsLedgeColor();
+  return (
+    <View
+      className={cn('px-4', className)}
+      style={[
+        {
+          borderRadius: 22,
+          backgroundColor: themeColors.card,
+          borderWidth: 1,
+          borderColor: edgeColor,
+          borderBottomWidth: 5,
+          borderBottomColor: edgeColor,
+          shadowColor: isDark ? '#05070D' : '#1F2530',
+          shadowOpacity: isDark ? 0.32 : 0.1,
+          shadowRadius: 5,
+          shadowOffset: { width: 0, height: 2 },
+          elevation: 3,
+        },
+        style,
+      ]}
+      {...props}
+    >
+      {children}
+    </View>
+  );
+}
+
+/**
  * Compact square button used in the settings grid. Sits on a chunky "fat-button"
  * ledge (a darker bottom border) that compresses on press for a tactile feel.
  */
@@ -477,14 +523,8 @@ export function SettingsGridTile({
   const [pressed, setPressed] = React.useState(false);
   const leading = icon ?? (emoji ? <Text style={{ fontSize: 20 }}>{emoji}</Text> : null);
   const danger = tone === 'danger';
-  // Light mode: a soft translucent tint of the theme primary so the ledge
-  // matches the active theme without the warm/olive cast of the raw border.
-  // Dark mode keeps the darkened theme border.
-  const edgeColor = danger
-    ? darkenColor(themeColors.error, 0.18)
-    : isDark
-      ? darkenColor(themeColors.border, 0.22)
-      : withColorAlpha(themeColors.primary, 0.32);
+  const ledgeColor = useSettingsLedgeColor();
+  const edgeColor = danger ? darkenColor(themeColors.error, 0.18) : ledgeColor;
 
   // Fat-button "press-through": on press the ledge collapses and the tile gets
   // shorter from the top (it is bottom-anchored in the grid), so the face drops
@@ -552,7 +592,10 @@ export function SettingsGridTile({
       ) : null}
       <Text
         variant="caption"
-        numberOfLines={2}
+        // One long word would break in the middle, so it shrinks to fit instead.
+        numberOfLines={isSingleWord(label) ? 1 : 2}
+        adjustsFontSizeToFit={isSingleWord(label)}
+        minimumFontScale={0.75}
         className={cn(
           'mt-2 text-center leading-[15px]',
           danger ? 'text-destructive' : 'text-foreground',

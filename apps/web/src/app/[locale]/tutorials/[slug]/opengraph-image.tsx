@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 
-import { isLocale, routing } from "@/i18n/routing";
+import { isLocale, type Locale, routing } from "@/i18n/routing";
 import {
   clayIconAsset,
   fitHeadline,
@@ -15,6 +15,7 @@ import {
   OgWordmark,
   tutorialShotAsset,
 } from "@/lib/og";
+import { cachedCard, cardNotFound, type DrawnCard } from "@/lib/og-cache";
 import { getTutorial, TUTORIALS, tutorialIcon } from "@/lib/tutorials";
 
 export const alt = "Money2Time tutorial";
@@ -38,26 +39,32 @@ export default async function Image({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale: raw, slug } = await params;
-  const locale = isLocale(raw) ? raw : routing.defaultLocale;
+  const { locale, slug } = await params;
   const tutorial = getTutorial(slug);
 
-  if (!tutorial) {
-    return new Response("Not found", { status: 404 });
+  if (!isLocale(locale) || !tutorial) {
+    return cardNotFound();
   }
 
+  return cachedCard(`${locale}/tutorials/${tutorial.id}`, () => draw(locale, tutorial));
+}
+
+async function draw(
+  locale: Locale,
+  tutorial: NonNullable<ReturnType<typeof getTutorial>>,
+): Promise<DrawnCard> {
   const t = await getTranslations({ locale, namespace: "tutorials" });
   const eyebrow = `${t("title")} · ${t("stepCount", { count: tutorial.steps.length })}`;
 
   const cover = tutorial.steps.find((step) => step.image)?.image;
 
-  const [fonts, icon, screenshot] = await Promise.all([
+  const [{ complete, fonts }, icon, screenshot] = await Promise.all([
     ogFonts([eyebrow, tutorial.title, tutorial.summary].join(""), locale),
     clayIconAsset(tutorialIcon(tutorial.id)),
     cover ? tutorialShotAsset(cover) : undefined,
   ]);
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     (
       <OgBackdrop>
         <OgWordmark />
@@ -131,4 +138,6 @@ export default async function Image({
     ),
     { ...size, fonts },
   );
+
+  return { complete, image };
 }

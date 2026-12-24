@@ -151,6 +151,8 @@ export interface ResolveContext {
   defaultIncomeCategoryId?: string | null;
   categoryMap?: Partial<Record<string, string>>;
   defaultAccountId?: string | null;
+  /** The account set on the Log Screenshot action: used over a detected one. */
+  presetAccountId?: string | null;
 }
 
 function resolveCategoryId(scanned: ScannedTransaction, ctx: ResolveContext): string | null {
@@ -183,12 +185,15 @@ function resolveCategoryId(scanned: ScannedTransaction, ctx: ResolveContext): st
 }
 
 /**
- * The account a scanned transaction posts to. A screenshot scan may carry the
+ * The account a scanned transaction posts to: the one set on the Log
+ * Screenshot action, while it is live in the open ledger. Else a screenshot scan may carry the
  * account name the model matched the on-screen payment source against — an
  * exact (case-insensitive) name match wins; anything else (no detection, a
  * stale/renamed name) falls back to the default.
  */
 function resolveAccountId(ctx: ResolveContext, detectedAccount?: string): string | null {
+  const preset = ctx.accounts.find((a) => a.id === ctx.presetAccountId);
+  if (preset && !isAccountArchived(preset)) return preset.id;
   const wanted = detectedAccount?.trim().toLowerCase();
   if (wanted) {
     // Only live accounts: an archived card sharing a name with its

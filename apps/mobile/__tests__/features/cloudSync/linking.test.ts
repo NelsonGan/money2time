@@ -27,11 +27,11 @@ describe('shapeAdditions', () => {
   };
 
   it('finds nothing for a phone that never saved a shape', () => {
-    expect(shapeAdditions(null, v1)).toEqual({ newTables: [], assetsChanged: false });
+    expect(shapeAdditions(null, v1)).toEqual({ newTables: [], newAssetTables: [] });
   });
 
   it('finds nothing when the shape is unchanged', () => {
-    expect(shapeAdditions(v1, v1)).toEqual({ newTables: [], assetsChanged: false });
+    expect(shapeAdditions(v1, v1)).toEqual({ newTables: [], newAssetTables: [] });
   });
 
   it('finds tables an update started syncing', () => {
@@ -41,12 +41,12 @@ describe('shapeAdditions', () => {
 
   it('notices a new image column', () => {
     const v2 = { ...v1, assets: { ...v1.assets, albums: ['cover_photo_uri'] } };
-    expect(shapeAdditions(v1, v2).assetsChanged).toBe(true);
+    expect(shapeAdditions(v1, v2).newAssetTables).toEqual(['albums']);
   });
 
   it('ignores a removed table or column', () => {
     const v2: SyncedShape = { tables: ['settings'], assets: {} };
-    expect(shapeAdditions(v1, v2)).toEqual({ newTables: [], assetsChanged: false });
+    expect(shapeAdditions(v1, v2)).toEqual({ newTables: [], newAssetTables: [] });
   });
 });
 

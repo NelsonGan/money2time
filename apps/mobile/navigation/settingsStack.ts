@@ -6,7 +6,7 @@ import {
 
 import type { PaymentAlertChannel } from '~/types';
 
-export type NotificationDetailType = 'dailyCheckin' | 'weeklyReview' | 'monthlyReview';
+export type NotificationDetailType = 'dailyCheckin' | 'billDue' | 'weeklyReview' | 'monthlyReview';
 
 /**
  * Named after the Shortcuts action each iOS auto-log walkthrough sets up;
@@ -30,15 +30,19 @@ export type SettingsStackParamList = {
   MonthCycle: undefined;
   HourlyValue: undefined;
   HourlyValueSettings: undefined;
-  AccountSettings: undefined;
   Accounts: undefined;
+  Investments: undefined;
   Items: undefined;
   ExchangeRates: undefined;
   Categories: undefined;
+  Tags: undefined;
+  Version: undefined;
   Recurring: undefined;
   RecurringSettings: undefined;
   Notifications: undefined;
   NotificationDetail: { type: NotificationDetailType };
+  /** One credit card's bill reminders. */
+  BillDueCard: { accountId: string };
   DataManagement: undefined;
   News: undefined;
   AutoBackupSettings: undefined;

@@ -23,7 +23,9 @@ it('syncs tutorials with shared plan limits and their actual images to the websi
     expect(result.status).toBe(0);
 
     const catalog = readFileSync(path.join(web, 'src/lib/tutorials.generated.ts'), 'utf8');
-    expect(catalog).toContain(`The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts.`);
+    expect(catalog).toContain(
+      `The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts, plus ${PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS} investment accounts.`,
+    );
     expect(catalog).toContain('Add the calendar');
     expect(readFileSync(path.join(web, 'media/tutorials/widgets-4.webp'))).toEqual(
       readFileSync(path.join(root, 'assets/tutorials/widgets-4.webp')),

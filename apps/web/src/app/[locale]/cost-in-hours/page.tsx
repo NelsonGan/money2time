@@ -18,6 +18,7 @@ import { currencyOptions } from "@/lib/money";
 import {
   breadcrumbLd,
   jsonLd,
+  NO_CARD,
   pageAlternates,
   pageOpenGraph,
   pageTwitter,
@@ -38,7 +39,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/cost-in-hours">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.costInHours" });

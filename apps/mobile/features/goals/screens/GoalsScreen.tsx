@@ -1,11 +1,10 @@
-import { CircleCheck, PiggyBank, Target } from 'lucide-react-native';
+import { CircleCheck, Target } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { ColumnGrid } from '~/components/layout/ColumnGrid';
 import { useBottomNavScrollReporter } from '~/components/navigation/BottomNavMinimize';
-import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
   SETTINGS_LIST_BOTTOM_PADDING,
   SettingsPageLayout,
@@ -16,90 +15,35 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { GoalCard } from '~/features/goals/components/GoalCard';
 import { useGoals } from '~/features/goals/useGoals';
+import { AssetsHeader } from '~/features/items/components/AssetsHeader';
 import { useProGate } from '~/hooks/useProGate';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { amountMaskOf } from '~/utils/amountMask';
 import { formatAmount } from '~/utils/formatters';
 
-const NOOP = () => {};
 const GOAL_CARD_GAP = 10;
 const MASKED_VALUE = '••••';
 
 interface GoalsScreenProps {
-  /** Shared with the Accounts pane via the assets shell's eye toggle. */
-  hideBalances: boolean;
+  /** Under the assets tab, whose buttons and tabs sit in this page's header. */
+  embedded?: boolean;
   onOpenGoal: (accountId: string) => void;
   onOpenGoalEditor: (params?: { accountId?: string }) => void;
 }
 
-function GoalsSummaryBlock({
-  totalSavedLabel,
-  activeCount,
-  achievedCount,
-  themeColors,
-}: {
-  totalSavedLabel: string;
-  activeCount: number;
-  achievedCount: number;
-  themeColors: ReturnType<typeof useThemeColors>;
-}) {
-  return (
-    <View className="w-full overflow-hidden rounded-2xl border border-border/45 bg-card">
-      <View className="px-4 pb-3 pt-3.5">
-        <View className="flex-row items-center gap-1.5">
-          <PiggyBank size={12} color={themeColors.primary} strokeWidth={2.4} />
-          <Text variant="label" className="text-[10px] text-primary">
-            {I18n.t('goals.summary_total_saved')}
-          </Text>
-        </View>
-        <Text variant="monoLg" className="mt-1.5">
-          {totalSavedLabel}
-        </Text>
-      </View>
-
-      <View className="h-px bg-border/40" />
-
-      <View className="flex-row">
-        <View className="flex-1 px-4 py-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <Target size={12} color={themeColors.textMuted} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px]" tone="muted">
-              {I18n.t('goals.summary_active')}
-            </Text>
-          </View>
-          <Text variant="mono" className="mt-1">
-            {activeCount}
-          </Text>
-        </View>
-        <View className="w-px bg-border/40" />
-        <View className="flex-1 px-4 py-2.5">
-          <View className="flex-row items-center gap-1.5">
-            <CircleCheck size={12} color={themeColors.textMuted} strokeWidth={2.4} />
-            <Text variant="label" className="text-[10px]" tone="muted">
-              {I18n.t('goals.pace_achieved')}
-            </Text>
-          </View>
-          <Text variant="mono" className="mt-1">
-            {achievedCount}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 /**
  * The Goals pane of the assets page (Accounts | Goals | Items). Mirrors the
- * Items pane's structure — pinned summary block over an inset scroll of cards,
+ * Items pane's structure — pinned header over an inset scroll of cards,
  * EmptyState when there is nothing yet — so switching sub-tabs lines up.
  */
-export function GoalsScreen({ hideBalances, onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
+export function GoalsScreen({ embedded = false, onOpenGoal, onOpenGoalEditor }: GoalsScreenProps) {
   const { settings, currentMonthWage, convertToReporting } = useApp();
+  const mask = amountMaskOf(settings);
+  const hideBalances = mask === 'all';
   const { active, archived } = useGoals();
   const { checkLimit } = useProGate();
-  const themeColors = useThemeColors();
   const listNavInset = useSettingsBottomNavInset(SETTINGS_LIST_BOTTOM_PADDING);
   const reportBottomNavScroll = useBottomNavScrollReporter();
   const [showArchived, setShowArchived] = useState(false);
@@ -129,9 +73,31 @@ export function GoalsScreen({ hideBalances, onOpenGoal, onOpenGoalEditor }: Goal
     onOpenGoalEditor();
   };
 
+  const trueHourlyRate = currentMonthWage?.trueHourlyRate ?? 0;
+  const totalSavedLabel =
+    mask !== 'none'
+      ? MASKED_VALUE
+      : formatAmount(totalSaved, settings, {
+          trueHourlyRate,
+        });
+
+  const count = (label: string, value: number) => `${label} ${value}`;
+  const header = (
+    <AssetsHeader
+      label={String(I18n.t('goals.summary_total_saved'))}
+      value={totalSavedLabel}
+      timeValue={settings.displayMode === 'time' && trueHourlyRate > 0 && mask === 'none'}
+      stats={[
+        { icon: Target, text: count(String(I18n.t('goals.summary_active')), active.length) },
+        { icon: CircleCheck, text: count(String(I18n.t('goals.pace_achieved')), achievedCount) },
+      ]}
+    />
+  );
+
   if (active.length === 0 && archived.length === 0) {
     return (
-      <SettingsPageLayout edges={[]}>
+      <SettingsPageLayout edges={[]} contentMaxWidth={wideColumns.maxWidth}>
+        {embedded ? header : null}
         <EmptyState
           title={I18n.t('goals.empty_title')}
           message={I18n.t('goals.empty_message')}
@@ -143,33 +109,9 @@ export function GoalsScreen({ hideBalances, onOpenGoal, onOpenGoalEditor }: Goal
     );
   }
 
-  const totalSavedLabel = hideBalances
-    ? MASKED_VALUE
-    : formatAmount(totalSaved, settings, {
-        trueHourlyRate: currentMonthWage?.trueHourlyRate ?? 0,
-      });
-
   return (
     <SettingsPageLayout edges={[]} contentMaxWidth={wideColumns.maxWidth}>
-      {/* Same pinned-overview structure as the accounts and items panes so
-          the content lines up when switching sub-tabs. */}
-      <MonthControlsHeader
-        title=""
-        monthLabel=""
-        onPrevMonth={NOOP}
-        onNextMonth={NOOP}
-        hideTitleRow
-        hideNavigation
-        showAccent={false}
-        contentMaxWidth={wideColumns.maxWidth}
-      >
-        <GoalsSummaryBlock
-          totalSavedLabel={totalSavedLabel}
-          activeCount={active.length}
-          achievedCount={achievedCount}
-          themeColors={themeColors}
-        />
-      </MonthControlsHeader>
+      {header}
 
       <ScrollView
         className="flex-1"

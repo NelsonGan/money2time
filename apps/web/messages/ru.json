@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Условия использования",
-    "lastUpdated": "Последнее обновление: 15 ноября 2026 г.",
+    "lastUpdated": "Последнее обновление: 22 декабря 2026 г.",
     "privacyPolicyLabel": "Политика конфиденциальности",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Бесплатный план",
             "lists": [
               [
-                "До 5 счетов",
+                "До 6 счетов",
+                "До 3 инвестиционных счетов",
                 "До 9 категорий расходов/доходов",
                 "До 5 правил регулярных транзакций",
                 "До 5 записей почасовой ставки",
@@ -1314,6 +1315,7 @@
       "account": "Счёт",
       "allAccounts": "Все счета",
       "feeling": "Ощущение",
+      "allTags": "Все теги",
       "allFeelings": "Любое ощущение",
       "feelings": {
         "happy": "Было приятно",
@@ -1365,7 +1367,30 @@
       "statementDays": "Выписка {statement}-го числа, платёж до {due}-го числа",
       "statementDaysAfter": "Выписка {statement}-го числа, оплата через {days} дн.",
       "activity": "Активность",
-      "empty": "Счетов пока нет"
+      "empty": "Счетов пока нет",
+      "investment": {
+        "holdings": "Активы",
+        "invested": "Вложено",
+        "gain": "Прибыль",
+        "heatmap": "Тепловая карта",
+        "cash": "Деньги",
+        "nextContribution": "Следующий взнос: {amount}, {date}",
+        "interestRate": "{rate} годовых",
+        "matures": "Срок до {date}",
+        "matured": "Срок истёк {date}",
+        "kinds": {
+          "stock": "Акции",
+          "etf": "ETF",
+          "crypto": "Криптовалюта",
+          "metal": "Драгоценные металлы",
+          "savings": "Накопления и вклады",
+          "fund": "Фонды",
+          "retirement": "Пенсия",
+          "bond": "Облигации",
+          "property": "Недвижимость",
+          "other": "Другое"
+        }
+      }
     },
     "netWorth": {
       "now": "Чистый капитал",
@@ -1825,6 +1850,8 @@
         "loanDue": "Сумма к оплате",
         "paidNote": "Оплачено: {name}",
         "paymentNotePlaceholder": "Заметка к оплате",
+        "cardDesignSuggested": "Для {name}",
+        "genre_issuer": "Банки и кошельки",
         "genre_mascot": "Маскот",
         "genre_minimal": "Минимализм",
         "genre_gradient": "Градиент",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Абстракция",
         "genre_anime": "Аниме",
         "genre_retro": "Ретро",
-        "genre_cute": "Милое"
+        "genre_cute": "Милое",
+        "investmentNote": "Деньги, активы и цены ведутся в приложении. Остальное можно изменить здесь."
       },
       "album": {
         "createTitle": "Новый альбом",

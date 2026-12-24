@@ -38,7 +38,12 @@ export const schema = {
       "highlight_recurring_transactions": [ "integer", true, 0 ],
       "hide_net_assets": [ "integer", true, 0 ],
       "split_presets_json": [ "text", false ],
-      "show_transaction_time": [ "integer", true, 0 ]
+      "show_transaction_time": [ "integer", true, 0 ],
+      "show_transaction_person": [ "integer", true, 1 ],
+      "show_investments_in_accounts": [ "integer", true, 1 ],
+      "include_investments_in_totals": [ "integer", true, 0 ],
+      "recurring_calendar_design": [ "text", true, "spiral" ],
+      "totals_currency": [ "text", false ]
     },
     "unique": []
   },
@@ -261,7 +266,8 @@ export const schema = {
       "place_id": [ "text", false ],
       "place_category": [ "text", false ],
       "extra_receipt_uris": [ "text", false ],
-      "counts_as_income": [ "integer", true, 0 ]
+      "counts_as_income": [ "integer", true, 0 ],
+      "tags": [ "text", false ]
     },
     "unique": []
   },
@@ -539,5 +545,61 @@ export const schema = {
         ]
       }
     ]
+  },
+  "investment_holdings": {
+    "fields": {
+      "id": [ "text", true ],
+      "ledger_id": [ "text", true ],
+      "account_id": [ "text", true ],
+      "kind": [ "text", true ],
+      "name": [ "text", true ],
+      "symbol": [ "text", false ],
+      "logo_id": [ "text", false ],
+      "unit": [ "text", true ],
+      "currency": [ "text", true ],
+      "solo": [ "integer", true, 0 ],
+      "asset_id": [ "text", false ],
+      "price_source": [ "text", true, "manual" ],
+      "sort_order": [ "integer", true, 0 ],
+      "created_at": [ "text", true ],
+      "updated_at": [ "text", true ],
+      "deleted_at": [ "text", false ],
+      "repeat_id": [ "text", false ],
+      "repeat_move_id": [ "text", false ],
+      "repeat_amount": [ "real", false ],
+      "repeat_account_id": [ "text", false ],
+      "repeat_pattern": [ "text", false ],
+      "repeat_interval": [ "integer", false ],
+      "repeat_anchor_day": [ "integer", false ],
+      "repeat_start_date": [ "text", false ],
+      "interest_every": [ "text", false ],
+      "interest_effective": [ "integer", true, 0 ],
+      "interest_tax": [ "real", false ],
+      "interest_paid_out": [ "integer", true, 0 ],
+      "interest_start_date": [ "text", false ],
+      "interest_matures_on": [ "text", false ],
+      "interest_renews": [ "integer", true, 0 ]
+    },
+    "unique": []
+  },
+  "investment_entries": {
+    "fields": {
+      "id": [ "text", true ],
+      "holding_id": [ "text", true ],
+      "type": [ "text", true ],
+      "date": [ "text", true ],
+      "quantity": [ "real", true, 0 ],
+      "price": [ "real", true ],
+      "fee": [ "real", true, 0 ],
+      "cash_amount": [ "real", false ],
+      "transaction_id": [ "text", false ],
+      "move_id": [ "text", false ],
+      "move_income": [ "real", false ],
+      "source": [ "text", true, "manual" ],
+      "created_at": [ "text", true ],
+      "updated_at": [ "text", true ],
+      "deleted_at": [ "text", false ]
+    },
+    "unique": []
   }
 } as const;

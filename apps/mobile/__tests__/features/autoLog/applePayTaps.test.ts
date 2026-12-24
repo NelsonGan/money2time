@@ -1,231 +1,384 @@
+// One card purchase reported by the Log Card Payment action and by the bank's
+// notification: it must be logged once, whichever is handled first. Captures
+// are stored as processAlerts.ts stores them (no resolution on notifications).
+import {
+  applePayCaptureId,
+  checkApplePayTap,
+  recordApplePayTap,
+} from '~/features/autoLog/applePayTaps';
 import type { AutoLogPendingEntry } from '~/features/transactions/lib/autoLog';
-import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
-import type { PaymentAlertCapture } from '~/types';
+import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
+import {
+  type CreateTransactionInput,
+  transactionsRepository,
+} from '~/lib/repositories/transactionsRepository';
+import { reportError } from '~/services/errorReporting';
+import {
+  applyNotificationAiResults,
+  type NotificationReviewDeps,
+  settleNotificationsOfCardTaps,
+  undoNotificationAiReview,
+} from '~/services/notificationReview';
+import {
+  type NotificationScanHistoryEntry,
+  readNotificationScanHistory,
+  recordNotificationScan,
+} from '~/services/notificationScanHistory';
+import type { PaymentAlertPrefs, QuickEntryPrefs } from '~/types';
 
-const listSince = jest.fn<PaymentAlertCapture[], [string]>();
-const insert = jest.fn();
-const update = jest.fn();
-const reportError = jest.fn();
+import { account, category } from './helpers';
 
+jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
+jest.mock('~/services/notificationScanHistory', () => ({
+  readNotificationScanHistory: jest.fn(),
+  recordNotificationScan: jest.fn(),
+  getNotificationScanHistoryGeneration: jest.fn(() => 0),
+}));
 jest.mock('~/lib/repositories/paymentAlertCapturesRepository', () => ({
   paymentAlertCapturesRepository: {
-    listSince: (since: string) => listSince(since),
-    insert: (input: unknown) => insert(input),
-    update: (id: string, input: unknown) => update(id, input),
+    getById: jest.fn(),
+    getStored: jest.fn(),
+    update: jest.fn(),
+    insert: jest.fn(),
+    listSince: jest.fn(),
   },
 }));
-jest.mock('~/services/errorReporting', () => ({
-  reportError: (error: unknown, context: unknown) => reportError(error, context),
+jest.mock('~/lib/repositories/transactionsRepository', () => ({
+  transactionsRepository: { getById: jest.fn(), getStored: jest.fn() },
 }));
 
-import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
+type Row = Record<string, unknown> & { id: string };
+let history: Map<string, NotificationScanHistoryEntry>;
+let captures: Map<string, Row>;
+let transactions: Map<string, Row>;
+let skipDuplicates: boolean;
+const accounts = [
+  account({ id: 'maybank', name: 'Maybank' }),
+  account({ id: 'amex', name: 'Maybank 2 Gold Amex' }),
+];
+const at = (minute: number) => new Date(Date.UTC(2026, 11, 22, 4, minute)).toISOString();
 
-const TAP_AT = '2026-10-04T08:00:00.000Z';
+const save = (input: CreateTransactionInput) => {
+  const id = `tx${transactions.size + 1}`;
+  transactions.set(id, { createdAt: at(30), updatedAt: at(30), ...input, id });
+  return id;
+};
+const deps = (): NotificationReviewDeps => ({
+  appUserId: 'user',
+  generation: 0,
+  getCurrent: () => ({
+    appUserId: 'user',
+    accounts,
+    categories: [category()],
+    quickEntryPrefs: { defaultExpenseCategoryId: 'c1' } as QuickEntryPrefs,
+    paymentAlertPrefs: {
+      version: 1,
+      alertsEnabled: true,
+      sources: {},
+      ignorePhrases: [],
+      aiReview: { enabled: true, logTypes: 'both', skipDuplicates, pairTransfers: true },
+    } as PaymentAlertPrefs,
+    createTransaction: (input, meta) => {
+      const id = save(input);
+      meta?.onNotificationReviewPersisted?.(id);
+      return id;
+    },
+  }),
+});
 
-function tap(overrides: Partial<AutoLogPendingEntry> = {}): AutoLogPendingEntry {
-  return {
-    id: 'tap-1',
-    createdAt: TAP_AT,
-    amountRaw: 'RM12.30',
-    merchant: 'KFC',
-    cardName: 'Maybank Visa',
-    accountId: 'visa',
+/** A tap as AutoLogSync handles it. */
+function tap(id: string, minute: number, overrides: Partial<AutoLogPendingEntry> = {}) {
+  const entry: AutoLogPendingEntry = {
+    id,
+    createdAt: at(minute),
+    amountRaw: 'RM22.00',
+    merchant: 'Mcdonalds-Sungei Wang',
+    cardName: 'Maybank 2 Gold Amex',
+    accountId: 'amex',
     categoryId: null,
     provisional: false,
     ...overrides,
   };
-}
-
-function draft(overrides: Partial<CreateTransactionInput> = {}): CreateTransactionInput {
-  return {
+  const input = {
     type: 'expense',
-    amount: 12.3,
+    amount: 22,
     currency: 'MYR',
-    date: TAP_AT,
-    accountId: 'visa',
-    categoryId: 'food',
-    note: 'KFC',
-    sentiment: 'neutral',
-    ...overrides,
+    date: entry.createdAt,
+    accountId: entry.accountId ?? 'amex',
+    note: entry.merchant,
+    categoryId: entry.categoryId,
   } as CreateTransactionInput;
+  const check = checkApplePayTap(entry, input, {
+    skipDuplicates,
+    accounts,
+    history: [...history.values()],
+  });
+  if (check.action === 'skip') {
+    recordApplePayTap(entry, input, {
+      status: 'duplicate',
+      transactionId: check.transactionId,
+      duplicateOf: check.twinCaptureId,
+      loggedAccountId: check.loggedAccountId,
+    });
+    if (check.edit) Object.assign(transactions.get(check.transactionId!)!, check.edit);
+  } else {
+    recordApplePayTap(entry, input, { status: 'logged', transactionId: save(input) });
+  }
+  return check;
 }
 
-function capture(overrides: Partial<PaymentAlertCapture> = {}): PaymentAlertCapture {
-  return {
-    id: 'alert-1',
+function notify(id: string, minute: number, text = "RM22.00 at MCDONALDS-MUTIARA D' GERBANG") {
+  captures.set(id, {
+    id,
     channel: 'ios_alert',
-    sourceKey: 'maybank',
-    sourceLabel: 'Maybank',
-    capturedAt: '2026-10-04T08:03:00.000Z',
+    sourceKey: 'ios',
+    sourceLabel: null,
+    capturedAt: at(minute),
     nativeKey: null,
-    title: null,
-    body: 'RM12.30 spent at KFC',
-    status: 'logged',
-    reason: 'auto',
-    resolution: {
-      parse: {
-        kind: 'spend',
-        amount: 12.3,
-        currency: 'MYR',
-        currencyToken: 'RM',
-        secondary: null,
-        counterparty: 'KFC',
-        counterpartyLeadIn: 'at',
-        confidence: 'high',
-        signals: [],
-        parserVersion: 1,
-      },
-      accountId: 'visa',
-      certainty: 'certain',
-      bindingReason: 'source_single',
-      identifier: null,
-      candidateAccountIds: ['visa'],
-      categoryId: 'food',
-      categoryOrigin: 'keyword',
-      draftType: 'expense',
-      transferFromAccountId: null,
-      transferToAccountId: null,
-    },
-    parserVersion: 1,
-    transactionId: 'tx-alert',
+    status: 'pending',
+    reason: 'mode_review',
+    resolution: null,
+    transactionId: null,
     duplicateOf: null,
-    dedupeKey: 'abc',
-    createdAt: '2026-10-04T08:03:00.000Z',
-    updatedAt: '2026-10-04T08:03:00.000Z',
-    deletedAt: null,
-    ...overrides,
-  };
+    dedupeKey: id,
+  });
+  history.set(id, {
+    id,
+    capturedAt: at(minute),
+    sourceLabel: null,
+    text,
+    result: 'pending',
+    accountId: 'maybank',
+    channel: 'ios_alert',
+    amounts: [{ amount: 22, currency: 'MYR' }],
+    selectedAmount: { amount: 22, currency: 'MYR' },
+  });
 }
+const review = (id: string, note = "MCDONALDS-MUTIARA D' GERBANG") =>
+  applyNotificationAiResults(
+    [{ id, decision: 'expense', amount: 22, currency: 'MYR', note }],
+    'both',
+    deps(),
+  );
+const settle = () =>
+  settleNotificationsOfCardTaps(deps() as Parameters<typeof settleNotificationsOfCardTaps>[0]);
 
 beforeEach(() => {
-  listSince.mockReset();
-  insert.mockReset();
-  update.mockReset();
-  reportError.mockReset();
+  history = new Map();
+  captures = new Map();
+  transactions = new Map();
+  skipDuplicates = true;
+  const repo = jest.mocked(paymentAlertCapturesRepository);
+  const get = (id: string) => (captures.get(id) ?? null) as never;
+  repo.getById.mockImplementation(get);
+  repo.getStored.mockImplementation(get);
+  repo.insert.mockImplementation((input) => !!captures.set(input.id, { ...input }));
+  repo.update.mockImplementation((id, input) => void Object.assign(captures.get(id)!, input));
+  repo.listSince.mockImplementation(
+    (since) => [...captures.values()].filter((row) => String(row.capturedAt) >= since) as never,
+  );
+  jest
+    .mocked(transactionsRepository.getById)
+    .mockImplementation((id) => (transactions.get(id) ?? null) as never);
+  jest
+    .mocked(transactionsRepository.getStored)
+    .mockImplementation((id) => (transactions.get(id) ?? null) as never);
+  jest.mocked(readNotificationScanHistory).mockImplementation(async () => [...history.values()]);
+  jest
+    .mocked(recordNotificationScan)
+    .mockImplementation(async (_user, entry) => void history.set(entry.id, entry));
 });
 
-describe('checkApplePayTap', () => {
-  it('logs a tap no alert has seen', () => {
-    listSince.mockReturnValue([]);
-    expect(checkApplePayTap(tap(), draft())).toEqual({ action: 'log', supersedesCaptureId: null });
-  });
-
-  it('skips a tap the bank alert already logged', () => {
-    listSince.mockReturnValue([capture()]);
-    expect(checkApplePayTap(tap(), draft())).toEqual({
-      action: 'skip',
-      twinCaptureId: 'alert-1',
-      transactionId: 'tx-alert',
+describe('a card purchase the bank also notifies about', () => {
+  it('logs once when the tap is handled first', async () => {
+    tap('1', 0);
+    notify('alert', 1);
+    expect(await review('alert')).toMatchObject({ expense: 0, duplicates: 1 });
+    expect([...transactions.values()]).toMatchObject([{ accountId: 'amex' }]);
+    expect(captures.get('alert')).toMatchObject({
+      status: 'duplicate',
+      duplicateOf: 'apple_pay-1',
     });
   });
 
-  it('pairs a currency-symbol-only alert using the currency it actually logged', () => {
-    const previous = capture();
-    previous.resolution = {
-      ...previous.resolution!,
-      currency: 'MYR',
-      parse: { ...previous.resolution!.parse, currency: null },
-    };
-    listSince.mockReturnValue([previous]);
-    expect(checkApplePayTap(tap(), draft()).action).toBe('skip');
+  it("logs once when the notification is handled first, and moves it to the card's account", async () => {
+    notify('alert', 1);
+    await review('alert');
+    expect(tap('1', 0)).toMatchObject({ action: 'skip', edit: { accountId: 'amex' } });
+    expect([...transactions.values()]).toMatchObject([{ accountId: 'amex' }]);
+    // The bank's second alert for it is still recognized after the move.
+    notify('again', 2);
+    expect(await review('again')).toMatchObject({ expense: 0, duplicates: 1 });
+    // So is one that names no shop, still filed under the bank's account.
+    notify('unnamed', 3, 'RM22.00 charged to your card');
+    expect(await review('unnamed', '')).toMatchObject({ expense: 0, duplicates: 1 });
   });
 
-  it('logs over a bank alert still waiting in review, and hands back its id', () => {
-    listSince.mockReturnValue([capture({ status: 'pending', transactionId: null })]);
-    expect(checkApplePayTap(tap(), draft())).toEqual({
-      action: 'log',
-      supersedesCaptureId: 'alert-1',
+  it('leaves the account of an entry the user confirmed or edited', async () => {
+    notify('alert', 1);
+    await review('alert');
+    transactions.get('tx1')!.accountId = 'cash';
+    expect(tap('1', 0)).toMatchObject({ action: 'skip', edit: null });
+  });
+
+  it('moves an entry a location was added to, and takes the category picked for the card', async () => {
+    notify('alert', 1);
+    await review('alert');
+    Object.assign(transactions.get('tx1')!, { updatedAt: at(40), placeName: 'KLCC' });
+    tap('1', 0, { categoryId: 'client-meals' });
+    expect(transactions.get('tx1')).toMatchObject({
+      accountId: 'amex',
+      categoryId: 'client-meals',
+      placeName: 'KLCC',
     });
   });
 
-  it('logs when the amount differs or the alert is too far away in time', () => {
-    listSince.mockReturnValue([
-      capture({
-        id: 'other-amount',
-        resolution: {
-          ...capture().resolution!,
-          parse: { ...capture().resolution!.parse, amount: 9.9 },
-        },
-      }),
-      capture({ id: 'too-late', capturedAt: '2026-10-04T08:40:00.000Z' }),
-    ]);
-    expect(checkApplePayTap(tap(), draft()).action).toBe('log');
+  it('logs a second tap whose first one took the notification more than 15 minutes ago', async () => {
+    notify('alert', 10);
+    await review('alert');
+    expect(tap('1', 0).action).toBe('skip');
+    expect(tap('2', 20).action).toBe('log');
+    expect(transactions.size).toBe(2);
   });
 
-  it('does not log the same tap again after native acknowledgement fails', () => {
-    listSince.mockReturnValue([
-      capture({ id: 'apple_pay-tap-1', channel: 'apple_pay', sourceKey: 'apple_pay' }),
-    ]);
-    expect(checkApplePayTap(tap(), draft())).toEqual({
-      action: 'skip',
-      twinCaptureId: 'apple_pay-tap-1',
-      transactionId: 'tx-alert',
-    });
+  it('still sees an older notification took the tap, for one that names another shop', async () => {
+    tap('1', 14, { accountId: 'maybank' });
+    notify('alert', 0);
+    expect(await settle()).toBe(1);
+    notify('other', 16, 'RM22.00 at PETRONAS');
+    expect(await review('other', 'PETRONAS')).toMatchObject({ expense: 1, duplicates: 0 });
   });
 
-  it('never treats two Apple Pay taps as one payment', () => {
-    listSince.mockReturnValue([
-      capture({ id: 'apple_pay-tap-0', channel: 'apple_pay', sourceKey: 'apple_pay' }),
+  it('keeps the purchase when a friend pays the same amount back into another account', async () => {
+    notify('alert', 1);
+    await review('alert');
+    tap('1', 0, { accountId: 'maybank' });
+    notify('payback', 5, 'You received RM22.00 from ALI');
+    history.get('payback')!.accountId = 'cimb';
+    const live = deps();
+    const result = await applyNotificationAiResults(
+      [{ id: 'payback', decision: 'income', amount: 22, currency: 'MYR', note: 'ALI' }],
+      'both',
+      {
+        ...live,
+        getCurrent: () => ({
+          ...live.getCurrent(),
+          accounts: [...accounts, account({ id: 'cimb', name: 'CIMB' })],
+          saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
+        }),
+      },
+    );
+    expect(result).toMatchObject({ income: 1, transfers: 0 });
+    expect([...transactions.values()]).toMatchObject([
+      { type: 'expense', accountId: 'maybank' },
+      { type: 'income', accountId: 'cimb' },
     ]);
-    expect(checkApplePayTap(tap(), draft())).toEqual({ action: 'log', supersedesCaptureId: null });
   });
 
-  it('falls back to logging when the alert store cannot be read', () => {
-    listSince.mockImplementation(() => {
+  it.each([
+    ['still pairs a card top-up with the account it arrived in', "Touch 'n Go", 'Touch n Go', 1],
+    ['reads the shop from the notification when the tap has none', null, 'Touch n Go', 1],
+    ['does not pair a shop that only shares a word', 'Touch Cafe', 'Touch Cafe', 0],
+  ])('%s', async (_, merchant, shop, transfers) => {
+    notify('alert', 1, `RM22.00 at ${shop}`);
+    await review('alert', shop);
+    expect(tap('1', 0, { accountId: 'maybank', merchant }).action).toBe('skip');
+    notify('arrived', 2, 'You received RM22.00');
+    history.get('arrived')!.accountId = 'tng';
+    const live = deps();
+    const result = await applyNotificationAiResults(
+      [{ id: 'arrived', decision: 'income', amount: 22, currency: 'MYR' }],
+      'both',
+      {
+        ...live,
+        getCurrent: () => ({
+          ...live.getCurrent(),
+          accounts: [...accounts, account({ id: 'tng', name: "Touch 'n Go eWallet" })],
+          saveTransactionEdit: async (id, input) => !!Object.assign(transactions.get(id)!, input),
+        }),
+      },
+    );
+    expect(result).toMatchObject({ transfers });
+    expect([...transactions.values()].map((saved) => saved.type)).toEqual(
+      transfers ? ['transfer'] : ['expense', 'income'],
+    );
+  });
+
+  it('logs once when the notification was logged in another ledger', async () => {
+    notify('alert', 1);
+    await review('alert');
+    jest.mocked(transactionsRepository.getById).mockReturnValue(null);
+    expect(tap('1', 0).action).toBe('skip');
+  });
+
+  it('keeps two purchases of one amount as two, in either order', async () => {
+    tap('1', 0);
+    tap('2', 5);
+    notify('a', 1);
+    notify('b', 6);
+    await review('a');
+    await review('b');
+    expect(transactions.size).toBe(2);
+
+    captures.clear();
+    history.clear();
+    transactions.clear();
+    notify('a', 1);
+    await review('a');
+    tap('1', 0);
+    tap('2', 5);
+    expect(transactions.size).toBe(2);
+  });
+
+  it('does not log the same tap again after the queue failed to clear', () => {
+    tap('1', 0);
+    expect(tap('1', 0)).toMatchObject({ action: 'skip', twinCaptureId: applePayCaptureId('1') });
+    expect(transactions.size).toBe(1);
+  });
+
+  it('logs both when Skip duplicates is off', async () => {
+    skipDuplicates = false;
+    notify('alert', 1);
+    await review('alert');
+    expect(tap('1', 0).action).toBe('log');
+    notify('late', 2);
+    expect(await settle()).toBe(0);
+  });
+
+  it('logs the tap when the stored captures cannot be read', () => {
+    jest.mocked(paymentAlertCapturesRepository.listSince).mockImplementation(() => {
       throw new Error('db closed');
     });
-    expect(checkApplePayTap(tap(), draft())).toEqual({ action: 'log', supersedesCaptureId: null });
+    expect(tap('1', 0).action).toBe('log');
     expect(reportError).toHaveBeenCalled();
   });
 });
 
-describe('recordApplePayTap', () => {
-  it('stores a logged tap so a later alert recognizes it', () => {
-    recordApplePayTap(tap(), draft(), {
-      status: 'logged',
-      transactionId: 'tx-tap',
-      supersedesCaptureId: null,
+describe('settleNotificationsOfCardTaps', () => {
+  it('settles a waiting notification for a logged tap, and Undo keeps it waiting', async () => {
+    notify('alert', 1);
+    tap('1', 0);
+    expect(await settle()).toBe(1);
+    expect(history.get('alert')).toMatchObject({
+      result: 'none',
+      ai: { reason: 'duplicate', applied: true, seen: false },
     });
-    expect(insert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 'apple_pay-tap-1',
-        channel: 'apple_pay',
-        sourceKey: 'apple_pay',
-        status: 'logged',
-        transactionId: 'tx-tap',
-        capturedAt: TAP_AT,
-      }),
-    );
-    const stored = insert.mock.calls[0][0] as { resolution: { parse: { amount: number } } };
-    expect(stored.resolution.parse.amount).toBe(12.3);
-    expect(update).not.toHaveBeenCalled();
+    const undone = await undoNotificationAiReview('alert', {
+      ...deps(),
+      deleteTransaction: jest.fn(),
+    });
+    expect(undone).toBe(true);
+    expect(await settle()).toBe(0);
+    expect(history.get('alert')?.result).toBe('pending');
+    expect(transactions.size).toBe(1);
   });
 
-  it('marks the alert it replaced as a duplicate of the tap', () => {
-    recordApplePayTap(tap(), draft(), {
-      status: 'logged',
-      transactionId: 'tx-tap',
-      supersedesCaptureId: 'alert-1',
-    });
-    expect(update).toHaveBeenCalledWith('alert-1', {
-      status: 'duplicate',
-      reason: 'duplicate',
-      duplicateOf: 'apple_pay-tap-1',
-    });
-  });
-
-  it('records a skipped tap as a duplicate pointing at the alert', () => {
-    recordApplePayTap(tap(), draft(), {
-      status: 'duplicate',
-      transactionId: 'tx-alert',
-      duplicateOf: 'alert-1',
-    });
-    expect(insert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        status: 'duplicate',
-        duplicateOf: 'alert-1',
-        transactionId: 'tx-alert',
-      }),
-    );
+  it('leaves one that names another shop, or a refund', async () => {
+    tap('1', 0);
+    notify('other', 1, 'RM22.00 at PETRONAS');
+    notify('refund', 1, 'Refund of RM22.00 from MCDONALDS');
+    notify('zwrot', 1, 'Zwrot 22,00 MCDONALDS');
+    notify('iade', 1, 'MCDONALDS 22,00 iade edildi');
+    expect(await settle()).toBe(0);
   });
 });

@@ -264,6 +264,15 @@ export const GA4_ONLY_EVENTS = {
   LOAN_ARCHIVED: 'Loan Archived',
   LOAN_UNARCHIVED: 'Loan Unarchived',
 
+  // Investment accounts
+  INVESTMENT_ADDED: 'Investment Added',
+  INVESTMENT_TRADED: 'Investment Traded',
+  INVESTMENT_CONTRIBUTION_SAVED: 'Investment Contribution Saved',
+  INVESTMENT_INTEREST_SAVED: 'Investment Interest Saved',
+  INVESTMENT_PRICES_UPDATED: 'Investment Prices Updated',
+  INVESTMENT_PRICING_CHANGED: 'Investment Pricing Changed',
+  INVESTMENT_INSIGHTS_OPENED: 'Investment Insights Opened',
+
   // Categories
   CATEGORY_CREATED: 'Category Created',
   CATEGORY_DELETED: 'Category Deleted',
@@ -325,6 +334,8 @@ export const GA4_ONLY_EVENTS = {
   RECURRING_RULE_DELETED: 'Recurring Rule Deleted',
   /** The tint on entries a recurring rule made was switched on or off. */
   RECURRING_HIGHLIGHT_TOGGLED: 'Recurring Highlight Toggled',
+  /** Another look was picked for the Recurring page's calendar. */
+  RECURRING_CALENDAR_DESIGN_CHANGED: 'Recurring Calendar Design Changed',
 
   // Instalment plans (a purchase paid off in parts)
   INSTALMENT_PLAN_CREATED: 'Instalment Plan Created',
@@ -428,6 +439,7 @@ const FEATURE_BY_EVENT = {
   [GA4_ONLY_EVENTS.INSTALMENT_PLAN_CREATED]: 'instalments',
   [GA4_ONLY_EVENTS.GOAL_CREATED]: 'goals',
   [GA4_ONLY_EVENTS.LOAN_CREATED]: 'loans',
+  [GA4_ONLY_EVENTS.INVESTMENT_ADDED]: 'investments',
   [GA4_ONLY_EVENTS.BUDGET_TEMPLATE_CREATED]: 'budgets',
   [GA4_ONLY_EVENTS.ALBUM_CREATED]: 'albums',
   [GA4_ONLY_EVENTS.ITEM_CREATED]: 'items',

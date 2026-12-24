@@ -48,6 +48,7 @@ export function useWebDashboardEditor(onApplied: (count: number) => void): WebDa
         accountGroups: current.accountGroups,
         categories: current.categories,
         recurringRules: current.recurringRules,
+        investmentHoldings: current.investmentHoldings,
         // From the database, as the app's own balances are refreshed after each write.
         balances: new Map(
           accountsRepository.getBalances().map((item) => [item.accountId, item.balance]),

@@ -77,6 +77,7 @@ function lookup(
       category('salary', 'income'),
     ],
     recurringRules: [],
+    investmentHoldings: [],
     balances: new Map(),
     reportingCurrency: 'MYR',
     currencies: ['MYR'],

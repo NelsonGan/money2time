@@ -5,6 +5,7 @@ import type {
   PaymentAlertSource,
 } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { isEverydayAccount } from '~/utils/accountBalances';
 
 export interface AccountBinding {
   accountId: string | null;
@@ -26,12 +27,7 @@ export interface BindingInput {
  * entries where the user can no longer see them.
  */
 export function isPayableAccount(account: Account): boolean {
-  return (
-    !account.deletedAt &&
-    account.type !== 'goal' &&
-    account.type !== 'loan' &&
-    !isAccountArchived(account)
-  );
+  return !account.deletedAt && isEverydayAccount(account) && !isAccountArchived(account);
 }
 
 /** Only an account explicitly selected for this app or automation may be used. */

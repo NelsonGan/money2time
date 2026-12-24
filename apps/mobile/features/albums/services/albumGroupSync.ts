@@ -86,7 +86,13 @@ export interface ProjectHints {
   /** A bill the editor is saving: the fields that are the user's own. */
   entry?: Pick<
     CreateTransactionInput,
-    'accountId' | 'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable'
+    | 'accountId'
+    | 'details'
+    | 'tags'
+    | 'receiptUri'
+    | 'extraReceiptUris'
+    | 'sentiment'
+    | 'reimbursable'
   > &
     Partial<TransactionLocationInput>;
   /**
@@ -618,6 +624,7 @@ function projectExpense(
       ? null
       : {
           details: hints.entry?.details ?? null,
+          tags: hints.entry?.tags ?? null,
           receiptUri: hints.entry?.receiptUri ?? null,
           extraReceiptUris: hints.entry?.extraReceiptUris ?? [],
           sentiment: hints.entry?.sentiment ?? 'neutral',

@@ -39,6 +39,7 @@ describe('resolveStarterCountry', () => {
   it('reads the country from a currency only one country uses', () => {
     expect(resolveStarterCountry({ currencyCode: 'MYR', regionCode: 'US' })).toBe('malaysia');
     expect(resolveStarterCountry({ currencyCode: 'php' })).toBe('philippines');
+    expect(resolveStarterCountry({ currencyCode: 'GBP' })).toBe('united-kingdom');
   });
 
   it('leaves shared currencies to the device region', () => {
@@ -47,7 +48,7 @@ describe('resolveStarterCountry', () => {
   });
 
   it('falls back to the international brands', () => {
-    expect(resolveStarterCountry({ currencyCode: 'GBP', regionCode: 'GB' })).toBe(GLOBAL_COUNTRY);
+    expect(resolveStarterCountry({ currencyCode: 'KES', regionCode: 'KE' })).toBe(GLOBAL_COUNTRY);
     expect(resolveStarterCountry({ regionCode: 'AQ' })).toBe(GLOBAL_COUNTRY);
     expect(resolveStarterCountry({})).toBe(GLOBAL_COUNTRY);
   });

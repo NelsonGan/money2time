@@ -90,7 +90,12 @@ export interface FeatureAnnouncementPage {
     | 'notificationTransfers'
     | 'receiptsExport'
     | 'bulkAlbum'
-    | 'multiReceipts';
+    | 'multiReceipts'
+    | 'investments'
+    | 'transactionTags'
+    | 'bankDesigns'
+    | 'billReminders'
+    | 'loansAhead';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -133,7 +138,9 @@ export interface FeatureAnnouncementPage {
     | 'openFriendGroups'
     | 'openDisplaySettings'
     | 'openMcp'
-    | 'openReceipts';
+    | 'openReceipts'
+    | 'openInvestments'
+    | 'openNotifications';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -342,6 +349,10 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_mcp');
     case 'openReceipts':
       return I18n.t('news.cta.open_receipts');
+    case 'openInvestments':
+      return I18n.t('news.cta.open_investments');
+    case 'openNotifications':
+      return I18n.t('news.cta.open_notifications');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

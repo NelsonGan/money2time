@@ -1,4 +1,5 @@
 import { isInstalmentPlan } from '~/features/instalments/lib/instalmentPlan';
+import { soloAccountIds } from '~/features/investments/lib/soloInvestments';
 import {
   copiedRuleNextRun,
   copyPartOfAccountType,
@@ -11,6 +12,7 @@ import { accountsRepository } from '~/lib/repositories/accountsRepository';
 import { albumsRepository } from '~/lib/repositories/albumsRepository';
 import { budgetTemplatesRepository } from '~/lib/repositories/budgetTemplatesRepository';
 import { categoriesRepository } from '~/lib/repositories/categoriesRepository';
+import { investmentsRepository } from '~/lib/repositories/investmentsRepository';
 import { itemsRepository } from '~/lib/repositories/itemsRepository';
 import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { recurringRulesRepository } from '~/lib/repositories/recurringRulesRepository';
@@ -32,11 +34,12 @@ export function readLedgerCopySource(ledgerId: string): LedgerCopySource {
         ? accountsRepository.getBalances().map((row) => [row.accountId, row.balance] as const)
         : [],
     );
+    const soloInvestments = soloAccountIds(investmentsRepository.listHoldings());
     // The part each copyable account comes with, by id.
     const partOfAccount = new Map<string, LedgerCopyPart>();
     for (const account of accounts) {
       const part = copyPartOfAccountType(account.type);
-      if (part && isCopiedAccount(account, allParts, loanBalances)) {
+      if (part && isCopiedAccount(account, allParts, loanBalances, soloInvestments)) {
         partOfAccount.set(account.id, part);
       }
     }

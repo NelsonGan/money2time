@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Terma Penggunaan",
-    "lastUpdated": "Kemas kini terakhir: 15 November 2026",
+    "lastUpdated": "Kemas kini terakhir: 22 Disember 2026",
     "privacyPolicyLabel": "Dasar Privasi",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Pelan Percuma",
             "lists": [
               [
-                "Sehingga 5 akaun",
+                "Sehingga 6 akaun",
+                "Sehingga 3 akaun pelaburan",
                 "Sehingga 9 kategori perbelanjaan/pendapatan",
                 "Sehingga 5 peraturan transaksi berulang",
                 "Sehingga 5 entri kadar sejam",
@@ -1314,6 +1315,7 @@
       "account": "Akaun",
       "allAccounts": "Semua akaun",
       "feeling": "Perasaan",
+      "allTags": "Semua tag",
       "allFeelings": "Mana-mana perasaan",
       "feelings": {
         "happy": "Rasa puas",
@@ -1365,7 +1367,30 @@
       "statementDays": "Penyata pada hari ke-{statement}, perlu dibayar pada hari ke-{due}",
       "statementDaysAfter": "Penyata pada hari {statement}, perlu dibayar {days} hari kemudian",
       "activity": "Aktiviti",
-      "empty": "Belum ada akaun"
+      "empty": "Belum ada akaun",
+      "investment": {
+        "holdings": "Pegangan",
+        "invested": "Dilaburkan",
+        "gain": "Untung",
+        "heatmap": "Peta haba",
+        "cash": "Tunai",
+        "nextContribution": "Caruman seterusnya: {amount}, {date}",
+        "interestRate": "{rate} setahun",
+        "matures": "Matang {date}",
+        "matured": "Telah matang {date}",
+        "kinds": {
+          "stock": "Saham",
+          "etf": "ETF",
+          "crypto": "Kripto",
+          "metal": "Logam berharga",
+          "savings": "Simpanan & deposit",
+          "fund": "Dana",
+          "retirement": "Persaraan",
+          "bond": "Bon",
+          "property": "Hartanah",
+          "other": "Lain-lain"
+        }
+      }
     },
     "netWorth": {
       "now": "Aset bersih",
@@ -1825,6 +1850,8 @@
         "loanDue": "Jumlah perlu dibayar",
         "paidNote": "Dibayar: {name}",
         "paymentNotePlaceholder": "Nota bayaran",
+        "cardDesignSuggested": "Untuk {name}",
+        "genre_issuer": "Bank & e-dompet",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradien",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Seni abstrak",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Comel"
+        "genre_cute": "Comel",
+        "investmentNote": "Tunai, pegangan dan harganya diurus dalam aplikasi. Yang lain boleh ditukar di sini."
       },
       "album": {
         "createTitle": "Album Baharu",

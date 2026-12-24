@@ -15,17 +15,41 @@ import {
   splitBalances,
   summarizeTransactions,
 } from './history';
+import { findIcons, iconKinds, UPLOAD_FOLDERS } from './icons';
 import { check, InputError, object, type Input } from './input';
 import { READ, WRITE, SCOPE } from './oauth';
 import { protocol } from './protocol';
 import { stage, status, finish, answerForm, askInAgent, type Grant } from './reviews';
 import { schema } from './schema.generated';
 import { UPLOAD_BOX_URI, uploadBoxContents, uploadBoxListing } from './uploadBox';
-import { releaseUploads, requireStored, reserveUploads } from './uploads';
+import {
+  copyPictures,
+  receiptPictures,
+  releaseUploads,
+  requireStored,
+  reserveUploads,
+} from './uploads';
 
 const text = { type: 'string' };
 const table = { ...text, enum: Object.keys(schema) };
 const fields = { type: 'object', additionalProperties: { type: ['string', 'number', 'null'] } };
+const uploaded = {
+  properties: {
+    status: text,
+    link: text,
+    expiresAt: text,
+    files: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { name: text, path: text, uploadUrl: text },
+        required: ['name', 'path', 'uploadUrl'],
+      },
+    },
+    instructions: text,
+  },
+  required: ['link', 'files'],
+};
 const outputs = {
   get_profile: {
     properties: { id: { ...text, minLength: 1, pattern: '\\S' }, name: text },
@@ -40,6 +64,7 @@ const outputs = {
       operations: { type: 'array', items: text },
       fields: { type: 'object' },
       unique: { type: 'array' },
+      market_assets: { type: 'array', items: text },
       directory: { type: 'object' },
     },
   },
@@ -160,22 +185,18 @@ const outputs = {
     },
     required: ['status', 'id'],
   },
-  upload_receipts: {
+  upload_receipts: uploaded,
+  upload_images: uploaded,
+  find_icons: {
     properties: {
-      status: text,
-      link: text,
-      expiresAt: text,
-      files: {
+      icons: {
         type: 'array',
-        items: {
-          type: 'object',
-          properties: { name: text, path: text, uploadUrl: text },
-          required: ['name', 'path', 'uploadUrl'],
-        },
+        items: { type: 'object', properties: { id: text, name: text }, required: ['id', 'name'] },
       },
-      instructions: text,
+      uploaded: { type: 'array', items: { type: 'object' } },
+      notes: text,
     },
-    required: ['link', 'files'],
+    required: ['icons', 'uploaded'],
   },
   app_help: {
     properties: {
@@ -189,6 +210,7 @@ const outputs = {
   confirm_changes: { properties: { status: text, id: text }, required: ['status', 'id'] },
   change_status: { properties: { status: text }, required: ['status'] },
 };
+const uploadTools = new Set(['upload_receipts', 'upload_images']);
 function tool(
   name: keyof typeof outputs,
   description: string,
@@ -209,7 +231,7 @@ function tool(
       ...(name === 'get_profile' ? { 'openai/profile': true } : {}),
       // MCP Apps hosts show the upload box under the call; the slash form is
       // the extension's older spelling, which some hosts still read.
-      ...(name === 'upload_receipts'
+      ...(uploadTools.has(name)
         ? { ui: { resourceUri: UPLOAD_BOX_URI }, 'ui/resourceUri': UPLOAD_BOX_URI }
         : {}),
     },
@@ -251,6 +273,15 @@ const filters = {
   },
   ledgerId: ledger,
 };
+const WRITE_CHANGES =
+  'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. Money uses major units. Use local YYYY-MM-DD dates.';
+// How a write is confirmed depends on the connection, so its description only
+// names what that connection has.
+const CONFIRMING = {
+  full: ' This connection has Full allow: changes save immediately, with no confirmation step. For creates supply a stable unique id.',
+  form: ' Nothing is saved until the user approves the changes in the form this agent shows them.',
+  chat: ' Nothing is saved at first: the answer is pending. Present all its changes, ask the user, then call confirm_changes with their decision.',
+};
 const tools = [
   tool(
     'get_profile',
@@ -266,7 +297,7 @@ const tools = [
   ),
   tool(
     'read_rows',
-    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. List only the fields you need in fields to keep pages small. Pass next as after for more. To answer questions, prefer summarize_transactions, find_transactions, account_balances and balance_history over reading every transaction.',
+    'Read personal rows with revisions. Exact field filters in where. Transactions also support inclusive YYYY-MM-DD dates. List only the fields you need in fields to keep pages small: one that was never set then comes as null or its default, while without fields it is left out of the row. Pass next as after for more. To answer questions, prefer summarize_transactions, find_transactions, account_balances and balance_history over reading every transaction.',
     {
       table,
       fields: { type: 'array', items: text, minItems: 1, maxItems: 64 },
@@ -281,11 +312,16 @@ const tools = [
   ),
   tool(
     'account_balances',
-    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days, loan details with what is left to pay, and goals. Use it for "how much do I have or owe" questions.',
+    'Current balance of every account with net worth, assets and liabilities converted to the ledger currency. Includes credit card statement and due days with what the last statement still bills (payable) and what was spent since (outstanding), loan details with what is left to pay, investment holdings with their gain and what was made by selling, and goals. Use it for "how much do I have or owe" and "how are my investments doing" questions.',
     {
       includeArchived: {
         type: 'boolean',
         description: 'Also list archived accounts with no balance.',
+      },
+      today: {
+        ...day,
+        description:
+          "The user's local date, YYYY-MM-DD. Give it when you know it: on a card's statement day it decides which statement its spending is on. Defaults to today in UTC.",
       },
       ledgerId: ledger,
     },
@@ -293,7 +329,7 @@ const tools = [
   ),
   tool(
     'balance_history',
-    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
+    'Month-end balance of every account and net worth for each month, from all transactions in one call. Use it for net worth or any balance over time. Defaults to every month from the first transaction or investment to this month; narrow it with fromMonth and toMonth (YYYY-MM).',
     { fromMonth: text, toMonth: text, ledgerId: ledger },
     [],
   ),
@@ -410,8 +446,27 @@ const tools = [
     [],
   ),
   tool(
+    'find_icons',
+    "Find a logo or icon to set with write_changes: the app's own by brand or by what it shows, and the pictures the user added before. describe_data gives the icon_kind of each field that takes one. Use it before writing any logo or icon; never guess an id.",
+    {
+      kind: {
+        type: 'string',
+        enum: iconKinds,
+        description:
+          'account_logo for banks, e-wallets, brokers and an account that is one investment; investment_logo for stocks, coins, metals and funds; subscription_logo for services and bills; category_icon for categories, trips, goals and budgets; item_icon for belongings; card_design for the art of an account card.',
+      },
+      query: {
+        ...text,
+        description:
+          'A brand, or what it shows, in English, e.g. "maybank", "netflix", "coffee". A country narrows banks: "malaysia". Leave it out to see only the pictures the user added.',
+      },
+      limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Defaults to 20.' },
+    },
+    ['kind'],
+  ),
+  tool(
     'write_changes',
-    'Write one atomic batch of up to 20 records. Only applied means saved. For conflict, check references and revisions. If unknown, read back before retrying. Full allow saves immediately. Otherwise wait for confirmation in this agent. If pending, present all changes and ask the user before calling confirm_changes. Use describe_data first. For edits, deletes and restores send id and current rev from read_rows. Send only changed values. For creates supply a stable unique id in Full allow mode. Money uses major units. Use local YYYY-MM-DD dates.',
+    WRITE_CHANGES,
     {
       changes: {
         type: 'array',
@@ -447,6 +502,28 @@ const tools = [
       },
     },
     ['files'],
+    false,
+    false,
+  ),
+  tool(
+    'upload_images',
+    "Add the user's own picture as a logo, icon or cover (jpg, png or webp, up to 15 MB each). First look with find_icons: the app has most banks, brokers, subscriptions, stocks, coins and everyday icons. Works as upload_receipts does: it reserves a path per file name and returns an upload link valid for an hour. Upload each file to its uploadUrl with an HTTP PUT if you can run commands, otherwise the user picks it in the upload box or opens the link. A square picture fits a logo or icon best. Then set the path with write_changes in the field it is for. Saves nothing to any record on its own.",
+    {
+      files: {
+        type: 'array',
+        items: text,
+        minItems: 1,
+        maxItems: 20,
+        description: 'File names with their extension, e.g. ["my-bank.png"].',
+      },
+      use: {
+        type: 'string',
+        enum: Object.keys(UPLOAD_FOLDERS),
+        description:
+          'What the pictures are for: account_logo accounts.logo_id, investment_logo investment_holdings.logo_id, subscription_logo recurring_rules.logo_id, category_icon the icon of a category, trip, goal or budget, item_icon items.icon_id, trip_cover albums.cover_photo_uri, goal_cover accounts.goal_cover_uri.',
+      },
+    },
+    ['files', 'use'],
     false,
     false,
   ),
@@ -500,14 +577,20 @@ export async function mcp(request: Request, env: Env) {
     if (params.uri !== UPLOAD_BOX_URI) return failure(-32602, 'Resource not found', 200);
     return result({ contents: [uploadBoxContents(env)], ...rpc.cache });
   }
+  const channel = grant.mode === 'full' ? 'full' : rpc.formMode ? 'form' : 'chat';
   if (rpc.method === 'tools/list')
     return result({
-      tools: tools.filter(
-        (t) =>
-          t.annotations.readOnlyHint ||
-          (grant.mode !== 'read' &&
-            (t.name !== 'confirm_changes' || (grant.mode === 'confirm' && !rpc.formMode))),
-      ),
+      tools: tools
+        .filter(
+          (t) =>
+            t.annotations.readOnlyHint ||
+            (grant.mode !== 'read' && (t.name !== 'confirm_changes' || channel === 'chat')),
+        )
+        .map((t) =>
+          t.name === 'write_changes'
+            ? { ...t, description: t.description + CONFIRMING[channel] }
+            : t,
+        ),
       ...rpc.cache,
     });
   const { name, arguments: args = {} } = params;
@@ -546,10 +629,10 @@ export async function mcp(request: Request, env: Env) {
         value = await readRows(cloud, args);
         break;
       case 'account_balances':
-        value = await accountBalances(cloud, args);
+        value = await accountBalances(cloud, args, { market: env.MARKET });
         break;
       case 'balance_history':
-        value = await balanceHistory(cloud, args);
+        value = await balanceHistory(cloud, args, { market: env.MARKET });
         break;
       case 'summarize_transactions':
         value = await summarizeTransactions(cloud, args);
@@ -575,14 +658,15 @@ export async function mcp(request: Request, env: Env) {
           value = await answerForm(env, cloud, grant, params, args);
           break;
         }
-        const channel = grant.mode === 'full' ? 'full' : rpc.formMode ? 'form' : 'chat';
         if (channel === 'full' && Array.isArray(args.changes)) {
           check(
             args.changes.every((c) => c?.op !== 'create' || typeof c.id === 'string'),
             'Full allow requires a stable unique id for each create. Reuse that id on retries.',
           );
         }
-        const batch = await plan(cloud, args.changes);
+        const named = await receiptPictures(env, grant.user_id, args.changes);
+        const batch = await plan(cloud, named.changes);
+        await copyPictures(env, grant, named.copies);
         const { changes } = batch;
         batch.locked = await requireStored(env, grant.user_id, changes);
         const pending = await stage(env, grant, batch, channel, args).catch(async (error) => {
@@ -601,8 +685,15 @@ export async function mcp(request: Request, env: Env) {
               };
         break;
       }
+      case 'find_icons':
+        value = await findIcons(cloud, args);
+        break;
       case 'upload_receipts':
         value = await reserveUploads(env, grant, args.files);
+        break;
+      case 'upload_images':
+        check(args.use !== undefined, 'Say what the pictures are for in use');
+        value = await reserveUploads(env, grant, args.files, args.use);
         break;
       case 'confirm_changes':
         check(

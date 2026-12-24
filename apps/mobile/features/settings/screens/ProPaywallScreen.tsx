@@ -1,4 +1,14 @@
-import { ArrowUpCircle, Check, Crown, Gift, Minus, Quote, Star, X } from 'lucide-react-native';
+import {
+  ArrowUpCircle,
+  Check,
+  ChevronRight,
+  Crown,
+  Gift,
+  Minus,
+  Quote,
+  Star,
+  X,
+} from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -18,21 +28,36 @@ import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { Mascot, type MascotName } from '~/components/feedback/Mascot';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { Button, Text } from '~/components/ui';
+import { Button, FaqList, Text } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { PRO_LIMITS } from '~/constants/proLimits';
+import {
+  FREE_RECURRING_CALENDAR_DESIGNS,
+  RECURRING_CALENDAR_DESIGNS,
+} from '~/constants/recurringCalendarDesigns';
+import { useApp } from '~/context/AppContext';
 import { usePackagesByType, usePro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { useCloudSyncEnabled } from '~/features/cloudSync/CloudSyncContext';
 import { requestCloudSyncPrompt } from '~/features/cloudSync/lib/promptRequest';
 import { TrialTimeline } from '~/features/settings/components/TrialTimeline';
+import { useLifetimeSale } from '~/features/settings/hooks/useLifetimeSale';
+import { lifetimeSaleLastDay } from '~/features/settings/lib/lifetimeSale';
 import {
   buildPurchaseAnalytics,
   resolvePaywallVariant,
 } from '~/features/settings/lib/paywallAnalytics';
 import {
+  LIFETIME_UPGRADE_FAQ_KEYS,
+  PAYWALL_FAQ_KEYS,
+  PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME,
+  type PaywallFaqKey,
+  paywallFaqTutorials,
+} from '~/features/settings/lib/paywallFaq';
+import {
   buildPaywallPlanPresentation,
   getDefaultPaywallPlanId,
+  getOfferedPaywallPlans,
   type PaywallPlanKind,
   resolveSelectedPaywallPlan,
 } from '~/features/settings/lib/paywallPresentation';
@@ -40,6 +65,7 @@ import {
   buildTrialTimeline,
   trialReminderPermissionStep,
 } from '~/features/settings/lib/trialTimeline';
+import { loadLifetimeSaleOffer } from '~/features/settings/lifetimeSale';
 import { markPaywallShown } from '~/features/settings/paywallReprompt';
 import { refreshTrialReminder, rememberTrialPrice } from '~/features/settings/trialReminder';
 import { ensureTrialReminderPermission } from '~/features/settings/trialReminderPermission';
@@ -60,6 +86,7 @@ import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
+import { formatMonthDayLong } from '~/utils/formatters';
 import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
 
 /** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
@@ -69,6 +96,12 @@ interface ProPaywallScreenProps {
   onClose: () => void;
   source?: string;
   flashMessage?: string;
+  /** Leaves Lifetime out: the Lifetime sale the member came from sells it for less. */
+  subscriptionsOnly?: boolean;
+  /** Opens a tutorial from the questions. Without it (onboarding) they have no link. */
+  onOpenTutorial?: (id: string) => void;
+  /** Opens the Lifetime sale, listed instead of Lifetime while the member has it. */
+  onOpenLifetimeSale?: () => void;
 }
 
 const FLASH_MESSAGE_DURATION_MS = 3200;
@@ -440,6 +473,11 @@ function useCompareRows(voiceSupported: boolean): CompareRow[] {
         pro: UNLIMITED,
       },
       {
+        label: I18n.t('pro.investment_accounts_label'),
+        free: String(PRO_LIMITS.FREE_MAX_INVESTMENT_ACCOUNTS),
+        pro: UNLIMITED,
+      },
+      {
         label: I18n.t('pro.categories_label'),
         free: String(PRO_LIMITS.FREE_MAX_CATEGORIES),
         pro: UNLIMITED,
@@ -476,6 +514,11 @@ function useCompareRows(voiceSupported: boolean): CompareRow[] {
         label: I18n.t('pro.icon_packs_label'),
         free: false,
         pro: true,
+      },
+      {
+        label: I18n.t('pro.calendar_designs_label'),
+        free: String(FREE_RECURRING_CALENDAR_DESIGNS.length),
+        pro: String(RECURRING_CALENDAR_DESIGNS.length),
       },
       {
         label: I18n.t('pro.custom_subscription_logos_label'),
@@ -792,7 +835,14 @@ function promptToCancelRedundantSubscription() {
   ]);
 }
 
-export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallScreenProps) {
+export function ProPaywallScreen({
+  onClose,
+  source,
+  flashMessage,
+  subscriptionsOnly = false,
+  onOpenLifetimeSale,
+  onOpenTutorial,
+}: ProPaywallScreenProps) {
   const {
     isLoading,
     isPro,
@@ -804,6 +854,15 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
     restorePurchases,
   } = usePro();
   const packages = usePackagesByType(offering);
+  const { settings } = useApp();
+  const appUserId = settings.appUserId ?? null;
+  const sale = useLifetimeSale();
+  const saleReplacesLifetime = sale.active && !!onOpenLifetimeSale;
+  // Opened before `LifetimeSaleHost` has asked the store.
+  const saleUnknown = sale.eligible && sale.availability === 'unknown';
+  useEffect(() => {
+    if (saleUnknown) void loadLifetimeSaleOffer(appUserId).catch(reportError);
+  }, [appUserId, saleUnknown]);
   const isSubscriber = isRevenueCatCustomerStateSubscriber(customerState);
   // A subscriber can still move to Lifetime — but only if the offering exposes it.
   const lifetimePackage = packages.lifetime;
@@ -991,7 +1050,7 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
       });
 
     if (slots.length > 0) {
-      return slots;
+      return getOfferedPaywallPlans(slots, subscriptionsOnly || saleReplacesLifetime);
     }
 
     // Loaded offering with only non-standard package types: list them as-is.
@@ -1006,7 +1065,15 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
         priceLabel: pkg.localizedPriceString.trim() ? pkg.localizedPriceString : null,
         freeTrial: pkg.freeTrial,
       }));
-  }, [annualPercentOff, offering, packages.annual, packages.lifetime, packages.monthly]);
+  }, [
+    annualPercentOff,
+    offering,
+    packages.annual,
+    packages.lifetime,
+    packages.monthly,
+    saleReplacesLifetime,
+    subscriptionsOnly,
+  ]);
 
   const selectedPlan = resolveSelectedPaywallPlan(planOptions, selectedPlanChoice);
   const selectedPresentation = selectedPlan
@@ -1112,6 +1179,10 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
   );
 
   const defaultPlanId = getDefaultPaywallPlanId(planOptions);
+  // As a plan, or as the sale's row in its place.
+  const sellsLifetime =
+    planOptions.some((option) => option.kind === 'lifetime') ||
+    (saleReplacesLifetime && !subscriptionsOnly);
   const handleBuyPlan = useCallback(
     (pkg: RevenueCatPackage, priceLabel: string | null) => {
       if (storeActionInFlightRef.current) return;
@@ -1208,6 +1279,12 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
                 {I18n.t('pro.lifetime_desc')}
               </Text>
             </View>
+
+            <PaywallFaq
+              keys={LIFETIME_UPGRADE_FAQ_KEYS}
+              colors={colors}
+              onOpenTutorial={onOpenTutorial}
+            />
           </TabletContentContainer>
         </ScrollView>
 
@@ -1343,6 +1420,13 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
                   colors={colors}
                 />
               ))}
+              {saleReplacesLifetime && !subscriptionsOnly ? (
+                <LifetimeSaleRow
+                  onPress={onOpenLifetimeSale}
+                  disabled={isPurchasing || isRestoring}
+                  colors={colors}
+                />
+              ) : null}
             </View>
             {trialTimeline && selectedPlan?.priceLabel ? (
               <TrialTimeline
@@ -1368,6 +1452,12 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
             </Text>
             <CompareTable colors={colors} voiceSupported={voiceSupported} />
           </View>
+
+          <PaywallFaq
+            keys={sellsLifetime ? PAYWALL_FAQ_KEYS : PAYWALL_FAQ_KEYS_WITHOUT_LIFETIME}
+            colors={colors}
+            onOpenTutorial={onOpenTutorial}
+          />
 
           <PaywallLegalLinks
             colors={colors}
@@ -1570,6 +1660,73 @@ function PlanRow({
   );
 }
 
+/** In Lifetime's place: its regular price would contradict the sale. */
+function LifetimeSaleRow({
+  onPress,
+  disabled,
+  colors,
+}: {
+  onPress?: () => void;
+  disabled: boolean;
+  colors: PaywallColors;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      className={cn(
+        'flex-row items-center gap-3 rounded-[20px] border border-border/50 bg-card px-4 py-4 active:opacity-90',
+        disabled && 'opacity-60',
+      )}
+    >
+      {/* Lines up with the plans' radio buttons and chicks above. */}
+      <View className="w-6 items-center">
+        <Gift size={20} color={colors.primary} />
+      </View>
+      <Mascot size={40} name="premium-lifetime" />
+      <View className="flex-1 gap-1">
+        <Text className="text-base font-extrabold text-foreground">
+          {I18n.t('pro.lifetime')} · {I18n.t('pro.lifetime_sale_title')}
+        </Text>
+        <Text className="text-xs font-medium text-muted-foreground">
+          {I18n.t('pro.lifetime_sale_ends', { date: formatMonthDayLong(lifetimeSaleLastDay()) })}
+        </Text>
+      </View>
+      <ChevronRight size={20} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
+/** Getting Pro back, Pro across phones and Lifetime, answered before the purchase. */
+function PaywallFaq({
+  keys,
+  colors,
+  onOpenTutorial,
+}: {
+  keys: readonly PaywallFaqKey[];
+  colors: PaywallColors;
+  onOpenTutorial?: (id: string) => void;
+}) {
+  const links = onOpenTutorial
+    ? Object.fromEntries(
+        Object.entries(paywallFaqTutorials(Platform.OS)).map(([key, id]) => [
+          key,
+          { label: I18n.t('pro.faq.see_steps'), onPress: () => onOpenTutorial(id) },
+        ]),
+      )
+    : undefined;
+  return (
+    <View style={s.faqSection}>
+      <Text style={[s.sectionHeading, { color: colors.text }]}>
+        {I18n.t('cloud_sync.faq.title')}
+      </Text>
+      <FaqList keys={keys} scope="pro.faq.items" testID="paywall-faq" links={links} />
+    </View>
+  );
+}
+
 function PaywallLegalLinks({
   colors,
   isRestoring,
@@ -1759,6 +1916,9 @@ const s = StyleSheet.create({
 
   // Compare section
   compareSection: { marginTop: spacing.xl, gap: 4 },
+
+  // Questions
+  faqSection: { marginTop: spacing.xl, marginBottom: spacing.md, gap: 14 },
 
   // Comparison table
   table: {

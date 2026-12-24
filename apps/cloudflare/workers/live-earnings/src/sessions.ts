@@ -43,6 +43,7 @@ import {
   type ApnsCredentials,
   type ApnsEnvironment,
   isTerminalPushFailure,
+  prepareProviderToken,
   pushLiveActivity,
 } from './apns';
 import { earnedByNow, type EarningsSession, formatMoney, isSessionOver } from './earnings';
@@ -134,13 +135,15 @@ export interface SessionStore {
 export interface PushWindowDeps {
   store: SessionStore;
   credentials: ApnsCredentials | null;
+  /** Epoch ms when this invocation began. The next one follows a minute later. */
+  startedAt: number;
   /** Epoch ms. Read per tick, so the window follows the real clock. */
   now: () => number;
   sleep: (ms: number) => Promise<void>;
 }
 
 export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
-  const { store, credentials, now, sleep } = deps;
+  const { store, credentials, startedAt, now, sleep } = deps;
 
   if (!credentials) {
     // Not configured yet (no APNs secrets). Say so once per window rather than
@@ -150,24 +153,20 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     return;
   }
 
-  const startedAt = now();
-  const { results } = await store
-    .prepare(
-      `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
-              currency_symbol, last_pushed_text
-         FROM live_activity_sessions
-        WHERE ends_at > ?1
-        ORDER BY ends_at ASC
-        LIMIT ?2`,
-    )
-    .bind(startedAt - REAP_GRACE_MS, CRON_BATCH_SIZE)
-    .all<SessionRow>();
-
-  const rows = results ?? [];
+  const rows = await readSessions(deps);
   if (rows.length === 0) {
     // Nothing running. The reaper still has to catch rows whose end has passed
     // (they are no longer SELECTed), but not every minute of every idle day.
     if (isSweepMinute(startedAt)) await prune(store, startedAt, []).run();
+    return;
+  }
+
+  // A slow read can answer once the next invocation is pushing. Pushing as well
+  // would send every card two metered pushes at once.
+  if (now() - startedAt > WINDOW_DEADLINE_MS) {
+    console.warn(
+      'live-earnings: read the running sessions too late; leaving them to the next window',
+    );
     return;
   }
 
@@ -203,6 +202,8 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     // them all metered is what gets an app's budget revoked for a day.
     const metered = tick === 0;
 
+    // Every tick, not only the first: a refused or expired token is replaced once.
+    await prepareProviderToken(credentials, at);
     await Promise.all(
       rows
         .filter((row) => !doomed.has(row.push_token))
@@ -226,6 +227,39 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     ...persist(store, rows, pushedText, doomed, at),
     prune(store, at, [...doomed]),
   ]);
+}
+
+/**
+ * The sessions this window pushes. The window reads them once, so a read D1
+ * refuses (overloaded, resetting) would cost every card the whole minute: it is
+ * tried again a tick later instead, for as long as a tick could still run.
+ */
+async function readSessions({
+  store,
+  startedAt,
+  now,
+  sleep,
+}: PushWindowDeps): Promise<SessionRow[]> {
+  for (;;) {
+    try {
+      const { results } = await store
+        .prepare(
+          `SELECT push_token, app_user_id, environment, started_at, ends_at, hourly_rate,
+                  currency_symbol, last_pushed_text
+             FROM live_activity_sessions
+            WHERE ends_at > ?1
+            ORDER BY ends_at ASC
+            LIMIT ?2`,
+        )
+        .bind(startedAt - REAP_GRACE_MS, CRON_BATCH_SIZE)
+        .all<SessionRow>();
+      return results ?? [];
+    } catch (error) {
+      if (now() - startedAt + TICK_INTERVAL_MS > WINDOW_DEADLINE_MS) throw error;
+      console.warn('live-earnings: could not read the running sessions; trying again', error);
+      await sleep(TICK_INTERVAL_MS);
+    }
+  }
 }
 
 /** Spreads the idle reaper over one minute in ten. */

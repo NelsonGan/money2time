@@ -1,13 +1,16 @@
 // Read tools that answer questions from the whole history in one call, so an
 // assistant never pages every transaction: month-end balances, current
 // balances with net worth, spending summaries and transaction search.
+import { interestNow, type MarketRpc } from './investments';
 import type { GroupDb } from '../albumGroups';
 import {
   cents,
   categoryName,
   hourlyRate,
+  investmentsOf,
   isDay,
   loadBook,
+  moneyPutIn,
   MONTH,
   movements,
   parentOf,
@@ -15,11 +18,12 @@ import {
   type Book,
   type Tx,
 } from './book';
+import { cardBill, paybackBills } from './cards';
 import { check, type Input } from './input';
 import { accrueLoan, loanAccruesInterest, loanProgress, type LoanMovement } from './loans';
 
 const MAX_MONTHS = 360;
-type Clock = { now?: Date; live?: boolean };
+type Clock = { now?: Date; live?: boolean; market?: MarketRpc };
 
 function nextMonth(month: string) {
   const [year, index] = month.split('-').map(Number);
@@ -27,7 +31,10 @@ function nextMonth(month: string) {
 }
 
 function rateNotes(book: Book, accounts: Account[]) {
-  const used = new Set(accounts.map((a) => a.currency).filter((c) => c !== book.currency));
+  // An investment can be priced in another currency than its account's.
+  const ids = new Set(accounts.map((a) => a.id));
+  const priced = [...accounts, ...book.holdings.filter((h) => ids.has(h.accountId))];
+  const used = new Set(priced.map((a) => a.currency).filter((c) => c !== book.currency));
   return Object.fromEntries(
     [...used].map((code) => {
       const rate = book.rates.get(code);
@@ -66,6 +73,73 @@ function loanInfo(account: Account, balance: number, book: Book) {
   };
 }
 
+/** What an investment account owns, for its line in the balances. */
+function investmentInfo(book: Book, account: Account, balance: number) {
+  const { items, value, income, incomeHeld, realised, ...held } = investmentsOf(book, account);
+  // A portfolio's gain is all it is worth over the money put in; one that is a
+  // single investment has its cost, as on its page in the app.
+  const single = items.length === 1 && items[0]!.holding.solo;
+  const invested = single ? held.invested : moneyPutIn(book, account);
+  const sold = items.filter(
+    ({ own, holding }) =>
+      own.quantity === 0 && holding.entries.some((entry) => entry.type === 'sell'),
+  );
+  return {
+    cash: cents(balance - value),
+    holdings_value: value,
+    invested,
+    income,
+    gain: cents(single ? value - invested + incomeHeld : balance - invested),
+    gain_from_sales: realised,
+    holdings: items
+      .filter(({ own }) => own.quantity > 0)
+      .sort((a, b) => b.value - a.value)
+      .map(({ holding, own }) => {
+        const interest = interestNow(holding, book.today);
+        return {
+          id: holding.id,
+          name: holding.name,
+          symbol: holding.symbol,
+          kind: holding.kind,
+          currency: holding.currency,
+          // Tracked by what it is worth, its units mean nothing to the user.
+          ...(holding.unit === 'value'
+            ? {}
+            : { units: own.quantity, unit: holding.unit, last_price: own.price }),
+          ...(holding.follows ? { automatic_price: holding.live === true } : {}),
+          ...(interest ? { interest } : {}),
+          price_date: own.priceDay,
+          value: own.value,
+          invested: own.invested,
+          income: own.income,
+          gain: own.gain,
+          gain_from_sales: own.realised,
+        };
+      }),
+    // Nothing is left of these but what they made.
+    ...(sold.length > 0
+      ? {
+          sold: sold.map(({ holding, own }) => ({
+            id: holding.id,
+            name: holding.name,
+            symbol: holding.symbol,
+            kind: holding.kind,
+            currency: holding.currency,
+            income: own.income,
+            gain_from_sales: own.realised,
+          })),
+        }
+      : {}),
+  };
+}
+
+/** Says why investments the user has are missing from net worth. */
+function investmentsLeftOut(book: Book): string {
+  return book.investmentsCounted || !book.accounts.some(({ type }) => type === 'investment')
+    ? ''
+    : ' Investments are left out (include_in_totals 0) because Include in Net Assets is off in the investment settings of the app (settings.include_investments_in_totals). Say so when you give net worth.';
+}
+
 export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {}) {
   const book = await loadBook(db, input, clock);
   const now = book.monthOf(book.today);
@@ -77,8 +151,14 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
     'Use YYYY-MM for fromMonth and toMonth',
   );
   check(fromMonth === undefined || fromMonth <= toMonth, 'fromMonth must be on or before toMonth');
-  const first = book.txs.length ? book.txs[book.txs.length - 1].month : toMonth;
-  const start = (fromMonth as string | undefined) ?? (first < toMonth ? first : toMonth);
+  // Oldest first in each holding, which can be from before anything else recorded.
+  const first = [
+    ...book.txs.slice(-1).map((tx) => tx.month),
+    ...book.holdings.flatMap(({ entries: [oldest] }) =>
+      oldest ? [book.monthOf(String(oldest.date).slice(0, 10))] : [],
+    ),
+  ].reduce((a, b) => (a < b ? a : b), toMonth);
+  const start = (fromMonth as string | undefined) ?? first;
   const months: string[] = [];
   for (let month = start; month <= toMonth; month = nextMonth(month)) {
     months.push(month);
@@ -125,7 +205,13 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
             until,
           );
         })
-      : changes.get(account.id)!.map((delta) => cents((running += delta)));
+      : changes.get(account.id)!.map((delta, i) => {
+          running += delta;
+          if (account.type !== 'investment') return cents(running);
+          // Its entries only know its cash; what it owned that day is on top.
+          const { cash, value } = investmentsOf(book, account, ends[i]);
+          return cents(running + cash + value);
+        });
     if (account.counted) {
       balances.forEach((balance, i) => {
         // With no rate the app counts the account's own balance.
@@ -162,15 +248,28 @@ export async function balanceHistory(db: GroupDb, input: Input, clock: Clock = {
     ),
     accounts,
     notes:
-      `balances[i] is each account's balance on month_ends[i], in its own currency, as the app shows it (cards and loans list what is owed). net_worth, assets and liabilities are in ${book.currency}, count only include_in_totals accounts, and convert every month at today's rates, as the app's asset history does.` +
+      `balances[i] is each account's balance on month_ends[i], in its own currency, as the app shows it (cards and loans list what is owed). net_worth, assets and liabilities are in ${book.currency}, count only include_in_totals accounts, and convert every month at today's rates, as the app's asset history does.${investmentsLeftOut(book)}` +
       (unconverted
         ? ' Some accounts have no rate and count at their own balance, as the app does.'
         : ''),
   };
 }
 
+/** The user's own day, which nothing synced tells: it can be a day either side of this server's. */
+function userClock(today: unknown, clock: Clock): Clock {
+  if (today === undefined) return clock;
+  check(isDay(today), 'Use YYYY-MM-DD for today');
+  const now = new Date(today + 'T12:00:00Z');
+  const here = (clock.now ?? new Date()).toISOString().slice(0, 10);
+  check(
+    Math.abs(Date.parse(today) - Date.parse(here)) <= 86_400_000,
+    `today is the user's current date, and it is ${here} in UTC`,
+  );
+  return { ...clock, now };
+}
+
 export async function accountBalances(db: GroupDb, input: Input, clock: Clock = {}) {
-  const book = await loadBook(db, input, clock);
+  const book = await loadBook(db, input, userClock(input.today, clock));
   const { includeArchived = false } = input;
   check(typeof includeArchived === 'boolean', 'Invalid includeArchived');
   const balance = new Map(book.accounts.map((a) => [a.id, Number(a.raw.starting_balance) || 0]));
@@ -181,14 +280,20 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
       if (!last.has(id)) last.set(id, tx.day);
     }
   }
+  const bills = book.accounts.some((a) => a.type === 'credit' && a.raw.credit_statement_day)
+    ? await paybackBills(db, book)
+    : new Map();
   let assets = 0;
   let liabilities = 0;
   const unconverted: string[] = [];
   // A loan the lender charges interest on is walked as the app does.
-  const ownOf = (account: Account) =>
-    loanAccruesInterest(account.raw)
-      ? accrueLoan(account.raw, loanMoves(book, account.id), book.today)
-      : cents(balance.get(account.id)!);
+  const ownOf = (account: Account) => {
+    if (loanAccruesInterest(account.raw))
+      return accrueLoan(account.raw, loanMoves(book, account.id), book.today);
+    if (account.type !== 'investment') return cents(balance.get(account.id)!);
+    const { cash, value } = investmentsOf(book, account);
+    return cents(balance.get(account.id)! + cash + value);
+  };
   const accounts = book.accounts
     .map((account) => ({ account, own: ownOf(account) }))
     .filter(({ account, own }) => includeArchived || !account.archived || Math.abs(own) >= 0.005)
@@ -224,9 +329,13 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
               ...(raw.credit_due_days_after_statement != null
                 ? { due_days_after_statement: raw.credit_due_days_after_statement }
                 : {}),
+              ...cardBill(book, account, own, bills),
             }
           : {}),
         ...(loan ? { loan } : {}),
+        ...(account.type === 'investment'
+          ? { investment: investmentInfo(book, account, own) }
+          : {}),
         ...(raw.goal_target_amount != null
           ? {
               goal: {
@@ -254,7 +363,7 @@ export async function accountBalances(db: GroupDb, input: Input, clock: Clock = 
     liabilities: cents(liabilities),
     rates: rateNotes(book, book.accounts),
     accounts,
-    notes: `balance is in the account currency; cards and loans show what is owed. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts${includeArchived ? '' : '; archived accounts with no balance are hidden'}.${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
+    notes: `balance is in the account currency; cards and loans show what is owed, and every entry counts, future-dated ones too, as in the app. A card's balance is payable plus outstanding, the app's Balance Payable and Outstanding Balance: what is still owed of the statement of last_statement_date, which has that day's entries on it, and what was spent since. Compare a bank statement with these, not with balance. Without a statement_day all of it is outstanding. The split is for the date as_of, which is today in UTC unless today was given. A flat-rate loan also shows left_to_pay, what remains of its total repayable with interest. An investment account's balance is its cash plus its holdings at their last price, of price_date: the market's, checked every half hour, for one with automatic_price true, and otherwise what the user recorded; automatic_price false means the market had no price to give and the last recorded one is used. Each holding is in its own currency. For a portfolio (any investment account but one set up as a single investment, however many things it holds), invested is the money put in: what came from outside, less what went back out, each transfer as it arrived; its gain is its whole balance less that, so it has what sales made, dividends, interest and fees in it. For a holding, and a single investment, invested is what is still held cost, gain is on that with what it paid out, and gain_from_sales is what selling made, after fees, and is not part of that gain. So the gains of a portfolio's holdings need not add up to its own. sold lists what was sold entirely. net_worth, assets and liabilities are in ${book.currency} and count only include_in_totals accounts.${investmentsLeftOut(book)}${includeArchived ? '' : ' Archived accounts with no balance are hidden.'}${unconverted.length ? ` No rate for ${unconverted.join(', ')}: counted at the account's own balance, as the app does.` : ''}`,
   };
 }
 
@@ -397,6 +506,7 @@ function view(book: Book, tx: Tx) {
     ...(album ? { trip: album.name } : {}),
     ...(tx.reimbursable ? { reimbursable: true, reimbursed: tx.reimbursed } : {}),
     ...(tx.type === 'transfer' && tx.spending ? { counts_as_spending: true } : {}),
+    ...(tx.type === 'transfer' && tx.earning ? { counts_as_income: true } : {}),
   };
 }
 
@@ -466,7 +576,10 @@ function keyOf(book: Book, tx: Tx, group: Group): [string, string] {
           (tx.type === 'transfer' ? 'Transfers' : 'Uncategorized'),
       ];
     case 'account': {
-      const id = tx.type === 'transfer' ? tx.fromAccountId : tx.accountId;
+      // As the app attributes them: income to the receiving account, spending
+      // (and a plain transfer) to the sending one.
+      const id =
+        tx.type !== 'transfer' ? tx.accountId : tx.earning ? tx.toAccountId : tx.fromAccountId;
       return [id ?? 'none', (id && book.accountById.get(id)?.name) || 'No account'];
     }
     case 'trip': {
@@ -619,7 +732,7 @@ export async function summarizeTransactions(db: GroupDb, input: Input, clock: Cl
       kind === 'spending'
         ? 'Spending counts expenses and transfers marked as spending, as the app does; a refund logged as a negative expense lowers it.'
         : kind === 'income'
-          ? 'Income counts income entries, as the app does.'
+          ? 'Income counts income entries and transfers marked as income, as the app does.'
           : ''
     } Months are the user's financial months. A category includes its subcategories.${withHours ? ' hours_of_work divides each amount by the hourly wage set for its month.' : ''}`,
   };
@@ -1036,7 +1149,8 @@ export async function listRecurring(db: GroupDb, input: Input, clock: Clock = {}
           : 0;
       const active = r.is_active !== 0;
       if (active) {
-        if (r.type === 'income' || (r.type === 'transfer' && r.counts_as_income === 1)) income += monthly;
+        if (r.type === 'income' || (r.type === 'transfer' && r.counts_as_income === 1))
+          income += monthly;
         else if (r.type === 'expense' || (r.type === 'transfer' && r.counts_as_expense === 1))
           spending += monthly;
         spending += fee * perMonth;

@@ -27,6 +27,7 @@ import {
   monthCycleOf,
 } from '~/utils/financialMonth';
 import { formatMonthYearLabel } from '~/utils/formatters';
+import { monthCycleRangeLabel } from '~/utils/statementPeriods';
 import { bucketTransactionsByMonth } from '~/utils/transactions';
 
 const FLEX_ONE = { flex: 1 } as const;
@@ -205,6 +206,11 @@ export function AlbumMonthPicker({ selectedIds, onChange }: AlbumMonthPickerProp
     <View className="flex-1">
       <MonthControlsHeader
         monthLabel={activeMonthLabel}
+        monthRangeLabel={monthCycleRangeLabel(
+          financialMonthKeyForDate(activeMonthDate, monthCycle),
+          monthCycle,
+          activeLocale,
+        )}
         hideTitleRow
         showAccent={false}
         onPrevMonth={() => scrollToRelative(-1)}

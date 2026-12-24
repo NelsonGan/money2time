@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Termini di utilizzo",
-    "lastUpdated": "Ultimo aggiornamento: 15 novembre 2026",
+    "lastUpdated": "Ultimo aggiornamento: 22 dicembre 2026",
     "privacyPolicyLabel": "Informativa sulla privacy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Piano Free",
             "lists": [
               [
-                "Fino a 5 conti",
+                "Fino a 6 conti",
+                "Fino a 3 conti di investimento",
                 "Fino a 9 categorie di spese/entrate",
                 "Fino a 5 regole per transazioni ricorrenti",
                 "Fino a 5 voci di paga oraria",
@@ -1314,6 +1315,7 @@
       "account": "Conto",
       "allAccounts": "Tutti i conti",
       "feeling": "Sensazione",
+      "allTags": "Tutti i tag",
       "allFeelings": "Qualsiasi sensazione",
       "feelings": {
         "happy": "Bella sensazione",
@@ -1365,7 +1367,30 @@
       "statementDays": "Estratto conto il giorno {statement}, scadenza il giorno {due}",
       "statementDaysAfter": "Estratto il giorno {statement}, scadenza {days} giorni dopo",
       "activity": "Attività",
-      "empty": "Ancora nessun conto"
+      "empty": "Ancora nessun conto",
+      "investment": {
+        "holdings": "Posizioni",
+        "invested": "Investito",
+        "gain": "Guadagno",
+        "heatmap": "Mappa termica",
+        "cash": "Liquidità",
+        "nextContribution": "Prossimo versamento: {amount}, {date}",
+        "interestRate": "{rate} l'anno",
+        "matures": "Scade il {date}",
+        "matured": "Scaduto il {date}",
+        "kinds": {
+          "stock": "Azioni",
+          "etf": "ETF",
+          "crypto": "Cripto",
+          "metal": "Metalli preziosi",
+          "savings": "Risparmi e depositi",
+          "fund": "Fondi",
+          "retirement": "Pensione",
+          "bond": "Obbligazioni",
+          "property": "Immobili",
+          "other": "Altro"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimonio netto",
@@ -1825,6 +1850,8 @@
         "loanDue": "Importo dovuto",
         "paidNote": "Pagato: {name}",
         "paymentNotePlaceholder": "Nota pagamento",
+        "cardDesignSuggested": "Per {name}",
+        "genre_issuer": "Banche e portafogli",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimal",
         "genre_gradient": "Sfumatura",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Arte astratta",
         "genre_anime": "Anime",
         "genre_retro": "Retrò",
-        "genre_cute": "Carino"
+        "genre_cute": "Carino",
+        "investmentNote": "Liquidità, posizioni e prezzi si gestiscono nell’app. Qui puoi modificare il resto."
       },
       "album": {
         "createTitle": "Nuovo album",

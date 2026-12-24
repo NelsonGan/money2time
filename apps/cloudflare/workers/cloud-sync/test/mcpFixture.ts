@@ -26,7 +26,7 @@ export function fixture() {
   auth.exec("INSERT INTO sync_databases VALUES('lee','personal','http://local',NULL,NULL)");
   function seed(table: string, id: string, data: object) {
     cloud
-      .prepare("INSERT INTO sync_rows VALUES(?,?,?,'old','phone',?)")
+      .prepare("INSERT OR REPLACE INTO sync_rows VALUES(?,?,?,'old','phone',?)")
       .run(table, id, JSON.stringify({ id, ...data }), now);
   }
   seed('settings', 'primary', { currency_code: 'MYR', app_user_id: 'private' });
@@ -50,6 +50,10 @@ export function fixture() {
     MEDIA: {
       async head(key: string) {
         return media.has(key) ? { key } : null;
+      },
+      async get(key: string) {
+        const held = media.get(key);
+        return held ? { key, arrayBuffer: async () => new Uint8Array(held.bytes).buffer } : null;
       },
       async put(key: string, value: ArrayBuffer | ReadableStream, options?: any) {
         const bytes = new Uint8Array(await new Response(value).arrayBuffer());

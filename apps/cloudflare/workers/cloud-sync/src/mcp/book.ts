@@ -12,6 +12,17 @@
 //   value and reaches its destination at to_amount.
 import type { GroupDb } from '../albumGroups';
 import { check } from './input';
+import {
+  dayBefore,
+  type InvestmentHolding,
+  joinInterest,
+  joinMarketPrices,
+  type MarketRpc,
+  movedUnits,
+  position,
+  putInByLines,
+  readHoldings,
+} from './investments';
 
 const live = "json_extract(data,'$.deleted_at') IS NULL";
 export const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -34,6 +45,7 @@ export interface Account {
   currency: string;
   group: string | null;
   liability: boolean;
+  /** Counts in net worth: an investment also needs the setting for them all. */
   counted: boolean;
   archived: boolean;
   sortOrder: number;
@@ -62,6 +74,8 @@ export interface Tx {
    * and no rate it is the amount as entered, as the app counts it then.
    */
   value: number;
+  /** What was saved of it in the ledger's currency then, and that currency. */
+  reported: { amount: number; currency: string } | null;
   /** False when `value` is the entered amount for want of a rate. */
   converted: boolean;
   /** The rate saved with the entry into the ledger currency, if any. */
@@ -107,6 +121,12 @@ export interface Book {
   monthEnd: (month: string) => string;
   rates: Map<string, Rate>;
   toBase: (amount: number, currency: string) => number | null;
+  /** The app's setting for whether investments count in net worth. */
+  investmentsCounted: boolean;
+  /** What the investment accounts own. */
+  holdings: InvestmentHolding[];
+  /** What the units of each move between accounts were worth, by its id. */
+  moves: ReadonlyMap<string, number>;
 }
 
 /** The user's month cycle, as apps/web backup/dates.ts: a month starts on its first day (1 to 31). */
@@ -225,7 +245,7 @@ async function liveRates(base: string, wanted: string[]) {
 export async function loadBook(
   db: GroupDb,
   input: { ledgerId?: unknown },
-  options: { now?: Date; live?: boolean; currencies?: string[] } = {},
+  options: { now?: Date; live?: boolean; currencies?: string[]; market?: MarketRpc } = {},
 ): Promise<Book> {
   const { ledgerId = 'default' } = input;
   check(typeof ledgerId === 'string' && ledgerId.length > 0, 'Invalid ledgerId');
@@ -244,6 +264,8 @@ export async function loadBook(
     wageRows,
     rateRows,
     planRows,
+    holdingRows,
+    holdingEntryRows,
   ] = await db.queryAll([
     rows('settings', " AND row_id='primary'"),
     rows('ledgers', ` AND ${live}`),
@@ -264,6 +286,8 @@ export async function loadBook(
       sql: "SELECT row_id FROM sync_rows WHERE table_name='recurring_rules' AND json_extract(data,'$.instalment_count')>0",
       args: [],
     },
+    rows('investment_holdings', ` AND ${live}`),
+    rows('investment_entries', ` AND ${live}`),
   ]);
   const parse = (list: { data?: unknown }[]) =>
     list.map((row) => JSON.parse(String(row.data)) as Json);
@@ -290,6 +314,8 @@ export async function loadBook(
       : settings,
   );
 
+  // A phone on an app from before the setting has none, and counts them.
+  const investmentsCounted = settings.include_investments_in_totals !== 0;
   const accounts: Account[] = parse(accountRows)
     .filter(inLedger)
     .map((row) => ({
@@ -299,7 +325,7 @@ export async function loadBook(
       currency: String(row.currency || currency),
       group: str(row.account_group),
       liability: row.type === 'credit' || row.type === 'loan',
-      counted: row.include_in_totals !== 0,
+      counted: row.include_in_totals !== 0 && (row.type !== 'investment' || investmentsCounted),
       archived:
         row.archived_at != null || row.loan_archived_at != null || row.goal_archived_at != null,
       sortOrder: num(row.sort_order),
@@ -365,7 +391,29 @@ export async function loadBook(
         imply(row.currency, num(row.to_amount) / amount, day);
     }
   }
-  const foreign = new Set(accounts.map((a) => a.currency).filter((c) => c !== currency));
+  const typed = readHoldings(
+    parse(holdingRows).filter(inLedger),
+    parse(holdingEntryRows),
+    new Map(accounts.map((account) => [account.id, account.name])),
+  );
+  // A tool that values them passes the market; without it they are worth what was typed last.
+  const following = typed.filter(({ follows, entries }) => follows && entries.length > 0);
+  const marketPrices =
+    options.market && following.length > 0
+      ? await options.market
+          .daily(
+            [...new Set(following.map(({ follows }) => follows!))],
+            // A day more than owned: see `joinMarketPrices`.
+            dayBefore(
+              following.map(({ entries }) => String(entries[0]!.date).slice(0, 10)).sort()[0]!,
+            ),
+            '9999-12-31',
+          )
+          .catch(() => [])
+      : [];
+  const foreign = new Set(
+    [...accounts, ...typed, ...marketPrices].map((a) => a.currency).filter((c) => c !== currency),
+  );
   // An entry with its ledger-currency amount saved needs no rate.
   for (const row of rawTxs)
     if (
@@ -386,6 +434,17 @@ export async function loadBook(
     const rate = rates.get(code)?.rate;
     return rate ? amount * rate : null;
   };
+  const now = options.now ?? new Date();
+  const holdings = typed.map((holding) =>
+    joinInterest(
+      joinMarketPrices(holding, marketPrices, (from, to) => {
+        if (from === to) return 1;
+        const [base, unit] = [toBase(1, from), toBase(1, to)];
+        return base && unit ? base / unit : null;
+      }),
+      now.toISOString().slice(0, 10),
+    ),
+  );
 
   const plans = new Set(planRows.map((row) => String(row.row_id)));
   const txs: Tx[] = [];
@@ -421,6 +480,10 @@ export async function loadBook(
       amount,
       currency: code,
       value,
+      reported:
+        row.reporting_amount != null && row.reporting_currency
+          ? { amount: num(row.reporting_amount), currency: String(row.reporting_currency) }
+          : null,
       converted: reported != null,
       fxRate: row.reporting_currency === currency && num(row.fx_rate) > 0 ? num(row.fx_rate) : null,
       shared: row.album_group_id != null,
@@ -436,7 +499,12 @@ export async function loadBook(
       spending:
         (type === 'expense' || (type === 'transfer' && num(row.counts_as_expense) === 1)) &&
         !excluded,
-      earning: (type === 'income' || (type === 'transfer' && !num(row.counts_as_expense) && num(row.counts_as_income) === 1)) && !excluded,
+      earning:
+        (type === 'income' ||
+          (type === 'transfer' &&
+            !num(row.counts_as_expense) &&
+            num(row.counts_as_income) === 1)) &&
+        !excluded,
       reimbursable: type === 'expense' && !!num(row.reimbursable),
       reimbursed: row.reimbursed_at != null,
       recurring,
@@ -464,7 +532,6 @@ export async function loadBook(
   const wages = [...wageByMonth.values()]
     .sort((a, b) => (a.month < b.month ? -1 : 1))
     .map(({ month, rate }) => ({ month, rate }));
-  const now = options.now ?? new Date();
   return {
     ledgerId,
     currency,
@@ -479,7 +546,80 @@ export async function loadBook(
     monthEnd,
     rates,
     toBase,
+    investmentsCounted,
+    holdings,
+    moves: movedUnits(holdings),
   };
+}
+
+/** Between any two currencies, through the ledger's; the amount as it is without a rate, as in the app. */
+function convert(book: Book, amount: number, from: string, to: string) {
+  if (from === to) return amount;
+  const base = book.toBase(amount, from);
+  const unit = book.toBase(1, to);
+  return base == null || !unit ? amount : cents(base / unit);
+}
+
+/**
+ * What an investment account's holdings come to on a day (now, when left out:
+ * the user's day can be ahead of this server's), in its currency:
+ * its balance is the cash its entries add up to, plus `cash`, plus `value`.
+ */
+export function investmentsOf(book: Book, account: Account, until?: string) {
+  const items = book.holdings
+    .filter((holding) => holding.accountId === account.id)
+    .map((holding) => {
+      const own = position(holding, until);
+      return { holding, own, value: convert(book, own.value, holding.currency, account.currency) };
+    });
+  const total = (figure: 'invested' | 'income' | 'incomeHeld' | 'realised') =>
+    cents(
+      items.reduce(
+        (sum, { own, holding }) =>
+          sum + convert(book, own[figure], holding.currency, account.currency),
+        0,
+      ),
+    );
+  return {
+    items,
+    cash: items.reduce((sum, { own }) => sum + own.cash, 0),
+    value: cents(items.reduce((sum, { value }) => sum + value, 0)),
+    invested: total('invested'),
+    income: total('income'),
+    incomeHeld: total('incomeHeld'),
+    realised: total('realised'),
+  };
+}
+
+/**
+ * The money put into a portfolio, in its currency: its starting balance and
+ * transfers as they arrived, in less out, and what its lines brought from outside.
+ */
+export function moneyPutIn(book: Book, account: Account): number {
+  let putIn = num(account.raw.starting_balance);
+  const incomes = new Map<unknown, Tx>();
+  for (const tx of book.txs) {
+    if (tx.type === 'income') incomes.set(tx.id, tx);
+    if (tx.type !== 'transfer') continue;
+    for (const [id, delta] of movements(tx, book)) if (id === account.id) putIn += delta;
+  }
+  const paidOut = (transactionId: unknown) => {
+    const income = incomes.get(transactionId);
+    if (!income?.accountId) return null;
+    if (income.accountId === account.id) return 0;
+    if (book.accountById.get(income.accountId)?.currency === account.currency) return income.own;
+    if (income.currency === account.currency) return income.amount;
+    return income.reported?.currency === account.currency ? income.reported.amount : null;
+  };
+  for (const holding of book.holdings)
+    if (holding.accountId === account.id)
+      putIn += putInByLines(
+        holding,
+        book.moves,
+        (amount) => convert(book, amount, holding.currency, account.currency),
+        paidOut,
+      );
+  return cents(putIn);
 }
 
 /** The wage of the latest month at or before this one, as the app's hours use it. */

@@ -41,7 +41,7 @@ const self = { kind: 'self' } as const;
 describe('albumBreakdownRow', () => {
   const rates = { base: 'MYR', rates: { MYR: 1, VND: 6000 }, asOfDate: null };
 
-  it('reads a group bill by the group’s share at the album’s rate, not the saved one', () => {
+  it('keeps the saved reporting amount when the entry is exactly my share', () => {
     // Saved at last week's rate; the group's share at the album's 6,000.
     const entry = {
       currency: 'VND',
@@ -63,8 +63,37 @@ describe('albumBreakdownRow', () => {
     );
     expect(albumBreakdownRow(entry, bill, self, 'MYR', rates)).toMatchObject({
       amount: 60000,
-      reportingAmount: 10,
+      reportingAmount: 9.68,
     });
+    expect(albumBreakdownRow(entry, bill, null, 'MYR', rates)?.reportingAmount).toBe(20);
+    expect(
+      albumBreakdownRow(entry, bill, { kind: 'person', id: 'dan', name: 'Dan' }, 'MYR', rates)
+        ?.reportingAmount,
+    ).toBe(10);
+    // A missing quote at save time left a native amount in the reporting field.
+    expect(
+      albumBreakdownRow(
+        { ...entry, fxRate: null, reportingAmount: 60000 },
+        bill,
+        self,
+        'MYR',
+        rates,
+      )?.reportingAmount,
+    ).toBe(10);
+    expect(
+      albumBreakdownRow({ ...entry, reportingCurrency: 'USD' }, bill, self, 'MYR', rates)
+        ?.reportingAmount,
+    ).toBe(10);
+    // A payer still awaiting repayment has the whole bill in their ledger.
+    expect(
+      albumBreakdownRow(
+        { ...entry, amount: 120000, reportingAmount: 19.36 },
+        bill,
+        self,
+        'MYR',
+        rates,
+      )?.reportingAmount,
+    ).toBe(10);
   });
 
   it('keeps any other entry’s own rate, at the share of it that is the user’s', () => {

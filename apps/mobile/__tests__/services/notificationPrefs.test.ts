@@ -21,16 +21,89 @@ describe('DEFAULT_NOTIFICATION_PREFS', () => {
 });
 
 describe('card bill reminders', () => {
-  it('are on by default, including for prefs stored before they existed', () => {
-    expect(DEFAULT_NOTIFICATION_PREFS.billDue.enabled).toBe(true);
-    expect(normalizeNotificationPrefs({ recurringAlert: { enabled: false } }).billDue).toEqual({
+  it('are on by default, 3 days and 1 day before at 9:00, including for prefs stored before they existed', () => {
+    expect(DEFAULT_NOTIFICATION_PREFS.billDue).toEqual({
       enabled: true,
+      daysBefore: [3, 1],
+      hour: 9,
+      minute: 0,
+      cards: {},
+    });
+    expect(normalizeNotificationPrefs({ recurringAlert: { enabled: false } }).billDue).toEqual(
+      DEFAULT_NOTIFICATION_PREFS.billDue,
+    );
+  });
+
+  it('take the default days and time on prefs stored before those could be chosen', () => {
+    // Every blob from the first release of card bill reminders.
+    expect(normalizeNotificationPrefs({ billDue: { enabled: true } }).billDue).toEqual(
+      DEFAULT_NOTIFICATION_PREFS.billDue,
+    );
+    expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue).toEqual({
+      ...DEFAULT_NOTIFICATION_PREFS.billDue,
+      enabled: false,
     });
   });
 
   it('keep a stored choice', () => {
     expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue.enabled).toBe(false);
     expect(normalizeNotificationPrefs({ billDue: { enabled: 'no' } }).billDue.enabled).toBe(true);
+    const stored = { enabled: true, daysBefore: [7, 0], hour: 20, minute: 30, cards: {} };
+    expect(normalizeNotificationPrefs({ billDue: stored }).billDue).toEqual(stored);
+  });
+
+  it('fall back to the default time for an hour or minute out of range, keeping the rest', () => {
+    const read = (hour: unknown, minute: unknown) =>
+      normalizeNotificationPrefs({ billDue: { enabled: false, daysBefore: [7], hour, minute } })
+        .billDue;
+    expect(read(25, 30)).toEqual({
+      enabled: false,
+      daysBefore: [7],
+      hour: 9,
+      minute: 30,
+      cards: {},
+    });
+    expect(read(-1, 30).hour).toBe(9);
+    expect(read('20', 30).hour).toBe(9);
+    expect(read(20, 60)).toEqual({
+      enabled: false,
+      daysBefore: [7],
+      hour: 20,
+      minute: 0,
+      cards: {},
+    });
+  });
+
+  it("keep each card's own choice, and drop entries that say nothing", () => {
+    const read = (cards: unknown) =>
+      normalizeNotificationPrefs({ billDue: { enabled: true, daysBefore: [3], hour: 8, cards } })
+        .billDue.cards;
+    expect(
+      read({
+        amex: { enabled: true, custom: { daysBefore: [7, 0], hour: 20, minute: 30 } },
+        cimb: { enabled: false, custom: null },
+        // On with nothing of its own: the default, so not kept.
+        visa: { enabled: true, custom: null },
+        junk: 'x',
+      }),
+    ).toEqual({
+      amex: { enabled: true, custom: { daysBefore: [7, 0], hour: 20, minute: 30 } },
+      cimb: { enabled: false, custom: null },
+    });
+    // A custom field that does not read takes the default's.
+    expect(read({ amex: { enabled: true, custom: { daysBefore: [], hour: 99 } } })).toEqual({
+      amex: { enabled: true, custom: { daysBefore: [3], hour: 8, minute: 0 } },
+    });
+    expect(read('nope')).toEqual({});
+  });
+
+  it('keep only the offered days, longest first, and never none', () => {
+    const read = (daysBefore: unknown) =>
+      normalizeNotificationPrefs({ billDue: { enabled: true, daysBefore } }).billDue.daysBefore;
+    expect(read([0, 1, 1, 5, '3', 7])).toEqual([7, 1, 0]);
+    expect(read([])).toEqual(DEFAULT_NOTIFICATION_PREFS.billDue.daysBefore);
+    expect(read([2, 'x'])).toEqual(DEFAULT_NOTIFICATION_PREFS.billDue.daysBefore);
+    expect(read('3')).toEqual(DEFAULT_NOTIFICATION_PREFS.billDue.daysBefore);
   });
 });
 

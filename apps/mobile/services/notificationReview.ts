@@ -1,11 +1,15 @@
 import type { CreateTransactionMeta } from '~/context/AppContext';
+import { cardTapPayments, matchedNotifications } from '~/features/autoLog/applePayTaps';
 import { isPayableAccount } from '~/features/autoLog/lib/binding';
 import { resolveAlertCategory } from '~/features/autoLog/lib/categorize';
 import {
+  CARD_PAYMENT_WINDOW,
+  findCardPaymentMatch,
   findLoggedNotificationTwin,
   findTransferCounterpart,
   NOTIFICATION_REPOST_WINDOW,
   type NotificationLogRef,
+  shopIsAccount,
   type TransferSideRef,
   transferSourceOf,
 } from '~/features/autoLog/lib/dedupe';
@@ -324,7 +328,9 @@ function loggedNotificationsNear(
   const at = Date.parse(capturedAt);
   if (Number.isNaN(at)) return { twins, transferTwins, sides };
   const since = new Date(at - NOTIFICATION_REPOST_WINDOW).toISOString();
-  for (const capture of paymentAlertCapturesRepository.listSince(since)) {
+  const captures = paymentAlertCapturesRepository.listSince(since);
+  const cardShops = matchedNotifications(captures);
+  for (const capture of captures) {
     if (capture.status !== 'logged' || !capture.transactionId) continue;
     // listSince has no upper bound: skip later captures before reading their transactions.
     if (Date.parse(capture.capturedAt) - at > NOTIFICATION_REPOST_WINDOW) continue;
@@ -390,9 +396,107 @@ function loggedNotificationsNear(
       currency: saved.currency,
       accountId: saved.accountId,
       transactionId: capture.transactionId,
+      cardShop: cardShops.has(capture.id) ? (cardShops.get(capture.id) ?? saved.note) : undefined,
     });
   }
   return { twins, transferTwins, sides };
+}
+
+function cardTapsNear(capturedAt: string) {
+  const at = Date.parse(capturedAt);
+  if (Number.isNaN(at)) return [];
+  // Twice the window: what a tap near its edge was matched to can be older still.
+  return cardTapPayments(
+    paymentAlertCapturesRepository.listSince(new Date(at - 2 * CARD_PAYMENT_WINDOW).toISOString()),
+  );
+}
+
+/** Money coming back from the shop, in the app's languages: not the payment itself. */
+const REFUND_WORDS = new RegExp(
+  [
+    'refund|revers|\\bvoid|cancel|cashback|dikembalikan|bayaran balik|pulangan|pengembalian|ibinalik|isinauli',
+    'reembols|devolu|devuelt|reintegr|estorn|rembours|annul|rimbors|storn|erstatt|rückzahl|gutschrift',
+    'terugbetal|terugboek|teruggave|återbetal|tilbagebetal|tilbakebetal|refusjon|zwrot|\\biade',
+    'возврат|возвращ|отмен|повернен|скасован|退款|退回|退货|退貨|撤销|撤銷|返金|払戻|払い戻し|取消|キャンセル',
+    '환불|취소|คืนเงิน|hoàn tiền|hoàn trả|रिफंड|रिफ़ंड|वापस',
+  ].join('|'),
+  'iu',
+);
+
+/**
+ * Settle notifications waiting in To review for a payment a card tap already
+ * logged: the text holds the tap's amount and names its shop. It needs no AI,
+ * so the user is not asked to log the payment a second time when auto-review is
+ * off. They show as "Already logged", with Undo; one undone stays waiting.
+ */
+export function settleNotificationsOfCardTaps(
+  deps: Pick<NotificationReviewDeps, 'appUserId' | 'generation'> & {
+    getCurrent: () => { appUserId: string; paymentAlertPrefs: PaymentAlertPrefs };
+  },
+  now: () => Date = () => new Date(),
+): Promise<number> {
+  const work = decisions.then(async () => {
+    let settled = 0;
+    const isCurrent = () =>
+      deps.getCurrent().appUserId === deps.appUserId &&
+      getNotificationScanHistoryGeneration(deps.appUserId) === deps.generation;
+    const waiting = (await readNotificationScanHistory(deps.appUserId)).filter(
+      (entry) => entry.result === 'pending' && !entry.ai?.undone && !REFUND_WORDS.test(entry.text),
+    );
+    if (waiting.length === 0) return settled;
+    // Read once, from the oldest one waiting: each match checks its own times.
+    const taps = cardTapsNear(
+      waiting.reduce((a, b) => (Date.parse(b.capturedAt) < Date.parse(a.capturedAt) ? b : a))
+        .capturedAt,
+    );
+    if (taps.length === 0) return settled;
+    for (const entry of waiting) {
+      if (!isCurrent() || !deps.getCurrent().paymentAlertPrefs.aiReview.skipDuplicates) break;
+      if (paymentAlertCapturesRepository.getById(entry.id)?.status !== 'pending') continue;
+      for (const amount of entry.amounts ?? []) {
+        const tap = findCardPaymentMatch(
+          {
+            captureId: entry.id,
+            capturedAt: entry.capturedAt,
+            ...amount,
+            accountId: null,
+            merchant: null,
+          },
+          taps,
+          { incomingIs: 'notification', text: entry.text },
+        );
+        if (!tap) continue;
+        paymentAlertCapturesRepository.update(entry.id, {
+          status: 'duplicate',
+          reason: 'duplicate',
+          duplicateOf: tap.captureId,
+          title: null,
+          body: null,
+        });
+        await recordNotificationScan(
+          deps.appUserId,
+          {
+            ...entry,
+            result: 'none',
+            selectedAmount: amount,
+            ai: {
+              decision: 'ignore',
+              reason: 'duplicate',
+              applied: true,
+              seen: false,
+              reviewedAt: now().toISOString(),
+            },
+          },
+          deps.generation,
+        );
+        settled++;
+        break;
+      }
+    }
+    return settled;
+  });
+  decisions = work.catch(() => undefined);
+  return work;
 }
 
 /** The local amount candidate matching AI's amount; AI may only pick, never invent, money. */
@@ -615,27 +719,43 @@ export function applyNotificationAiResults(
         suggestNotificationCategory(entry, type, live.categories, live.quickEntryPrefs);
       const note = result.note?.trim() || notificationNote(entry);
       const near = loggedNotificationsNear(entry.capturedAt, halfOf);
-      const twin =
-        live.paymentAlertPrefs?.aiReview.skipDuplicates === false
-          ? null
-          : findLoggedNotificationTwin(
+      const skipsDuplicates = live.paymentAlertPrefs?.aiReview.skipDuplicates !== false;
+      const cardTap =
+        skipsDuplicates && type === 'expense'
+          ? findCardPaymentMatch(
               {
                 captureId: entry.id,
-                sourceKey: stored.sourceKey,
-                sourceLabel: stored.sourceLabel ?? entry.sourceLabel,
                 capturedAt: entry.capturedAt,
-                dedupeKey: stored.dedupeKey,
-                nativeKey: stored.nativeKey,
-                type,
                 amount: amount.amount,
                 currency: amount.currency,
                 accountId: account.id,
-                note,
+                merchant: note === (stored.sourceLabel ?? entry.sourceLabel) ? null : note,
               },
-              // A type the user has not set to log is only checked against
-              // transfer halves; any other repeat stays theirs to decide.
-              logsType ? near.twins : near.transferTwins,
-            );
+              cardTapsNear(entry.capturedAt),
+              { incomingIs: 'notification' },
+            )
+          : null;
+      const twin = !skipsDuplicates
+        ? null
+        : (cardTap ??
+          findLoggedNotificationTwin(
+            {
+              captureId: entry.id,
+              sourceKey: stored.sourceKey,
+              sourceLabel: stored.sourceLabel ?? entry.sourceLabel,
+              capturedAt: entry.capturedAt,
+              dedupeKey: stored.dedupeKey,
+              nativeKey: stored.nativeKey,
+              type,
+              amount: amount.amount,
+              currency: amount.currency,
+              accountId: account.id,
+              note,
+            },
+            // A type the user has not set to log is only checked against
+            // transfer halves; any other repeat stays theirs to decide.
+            logsType ? near.twins : near.transferTwins,
+          ));
       if (twin) {
         // Shown under "Sorted for you" as a duplicate; Undo brings it back to review.
         paymentAlertCapturesRepository.update(entry.id, {
@@ -683,6 +803,10 @@ export function applyNotificationAiResults(
               ].filter(
                 (candidate) =>
                   holdsMoney(candidate.accountId) &&
+                  // Paid by card: a purchase, unless the shop is the account the
+                  // money arrived in (an e-wallet topped up with a tap).
+                  (candidate.cardShop === undefined ||
+                    shopIsAccount(candidate.cardShop, account.name)) &&
                   (!candidate.transactionId || !!live.saveTransactionEdit),
               ),
             )

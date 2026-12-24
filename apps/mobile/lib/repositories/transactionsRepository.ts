@@ -34,6 +34,7 @@ import {
   type TransactionRelationLookups,
   transactionRelations,
 } from './mappers';
+import { forgetLostTradeTransfers } from './tradeTransfers';
 import { transactionSplitsRepository } from './transactionSplitsRepository';
 
 /**
@@ -87,6 +88,7 @@ export interface CreateTransactionInput {
   note?: string | null;
   /** Longer free-text note kept beside `note`. */
   details?: string | null;
+  tags?: string | null;
   /** Relative path of an attached receipt image, e.g. `receipts/9f3c.jpg`. */
   receiptUri?: string | null;
   /** The entry's receipts after the first, in order (photos or PDFs). */
@@ -244,6 +246,11 @@ function normalizeTransactionInput<T extends Partial<CreateTransactionInput>>(in
     ...dated,
     amount: normalizeMoneyAmount(dated.amount),
   };
+}
+
+/** Whether an edit can take a transfer away from the accounts it was between. */
+export function movesOtherAccounts(input: Partial<CreateTransactionInput>): boolean {
+  return 'type' in input || 'fromAccountId' in input || 'toAccountId' in input;
 }
 
 /** Who added an entry is fixed at its insert: an update never carries it. */
@@ -461,11 +468,12 @@ function buildSqlPredicates(normalized: TransactionFilters) {
   ];
 
   if (normalized.search.trim()) {
-    const term = `%${normalized.search.trim().toLowerCase()}%`;
+    const term = normalized.search.trim().toLowerCase();
     predicates.push(
       or(
-        sql`lower(coalesce(${transactionsTable.note}, '')) like ${term}`,
-        sql`lower(coalesce(${transactionsTable.details}, '')) like ${term}`,
+        sql`instr(lower(coalesce(${transactionsTable.note}, '')), ${term}) > 0`,
+        sql`instr(lower(coalesce(${transactionsTable.details}, '')), ${term}) > 0`,
+        sql`instr(coalesce(${transactionsTable.tags}, ''), ${term}) > 0`,
       ),
     );
   }
@@ -684,6 +692,19 @@ class TransactionsRepository {
   }
 
   /**
+   * A transaction's own fields in any ledger: a payment is one event whichever
+   * ledger was open when it was logged.
+   */
+  getStored(id: string): Transaction | null {
+    const row = getDb()
+      .select()
+      .from(transactionsTable)
+      .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
+      .get();
+    return row ? toTransaction(row) : null;
+  }
+
+  /**
    * Loads many transactions (with relations + splits) in a fixed number of
    * queries via batched IN lookups, instead of N per-id round trips. Order is
    * not preserved — callers that need ordering should sort the result.
@@ -770,6 +791,7 @@ class TransactionsRepository {
         categoryId: normalizedInput.categoryId ?? null,
         note: normalizedInput.note ?? null,
         details: normalizedInput.details ?? null,
+        tags: normalizedInput.tags ?? null,
         receiptUri: normalizedInput.receiptUri ?? null,
         extraReceiptUris: normalizedInput.extraReceiptUris ?? [],
         sentiment: normalizedInput.sentiment ?? 'neutral',
@@ -810,13 +832,15 @@ class TransactionsRepository {
   update(id: string, updates: Partial<CreateTransactionInput>) {
     const db = getDb();
     const normalizedUpdates = normalizeTransactionInput(withoutCreator(updates));
+    const now = nowIso();
     db.update(transactionsTable)
       .set({
         ...normalizedUpdates,
-        updatedAt: nowIso(),
+        updatedAt: now,
       })
       .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
       .run();
+    if (movesOtherAccounts(updates)) forgetLostTradeTransfers(now);
   }
 
   /**
@@ -847,6 +871,7 @@ class TransactionsRepository {
           .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
           .run();
       }
+      if (updates.some(({ input }) => movesOtherAccounts(input))) forgetLostTradeTransfers(now);
       sqlite.execSync('COMMIT');
     } catch (error) {
       sqlite.execSync('ROLLBACK');
@@ -896,6 +921,7 @@ class TransactionsRepository {
         )
         .run();
     }
+    forgetLostTradeTransfers(now);
   }
 
   /** Moves every non-deleted transaction in `fromCategoryIds` to `toCategoryId`. */
@@ -909,24 +935,6 @@ class TransactionsRepository {
           isNull(transactionsTable.deletedAt),
           inActiveLedger(transactionsTable),
           inArray(transactionsTable.categoryId, fromCategoryIds),
-        ),
-      )
-      .run();
-  }
-
-  softDeleteByAccountId(accountId: string) {
-    const db = getDb();
-    const now = nowIso();
-    db.update(transactionsTable)
-      .set({ deletedAt: now, updatedAt: now })
-      .where(
-        and(
-          isNull(transactionsTable.deletedAt),
-          or(
-            eq(transactionsTable.accountId, accountId),
-            eq(transactionsTable.fromAccountId, accountId),
-            eq(transactionsTable.toAccountId, accountId),
-          ),
         ),
       )
       .run();

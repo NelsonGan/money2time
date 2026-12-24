@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Warunki korzystania",
-    "lastUpdated": "Ostatnia aktualizacja: 15 listopada 2026 r.",
+    "lastUpdated": "Ostatnia aktualizacja: 22 grudnia 2026 r.",
     "privacyPolicyLabel": "Polityka prywatności",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Plan Free",
             "lists": [
               [
-                "Do 5 kont",
+                "Do 6 kont",
+                "Do 3 kont inwestycyjnych",
                 "Do 9 kategorii wydatków/przychodów",
                 "Do 5 reguł transakcji cyklicznych",
                 "Do 5 wpisów stawek godzinowych",
@@ -1314,6 +1315,7 @@
       "account": "Konto",
       "allAccounts": "Wszystkie konta",
       "feeling": "Odczucie",
+      "allTags": "Wszystkie tagi",
       "allFeelings": "Dowolne odczucie",
       "feelings": {
         "happy": "Było dobrze",
@@ -1365,7 +1367,30 @@
       "statementDays": "Wyciąg {statement}. dnia, termin płatności {due}. dnia",
       "statementDaysAfter": "Wyciąg w dniu {statement}, płatność {days} dni później",
       "activity": "Aktywność",
-      "empty": "Nie ma jeszcze kont"
+      "empty": "Nie ma jeszcze kont",
+      "investment": {
+        "holdings": "Pozycje",
+        "invested": "Zainwestowano",
+        "gain": "Zysk",
+        "heatmap": "Mapa cieplna",
+        "cash": "Gotówka",
+        "nextContribution": "Następna wpłata: {amount}, {date}",
+        "interestRate": "{rate} rocznie",
+        "matures": "Koniec {date}",
+        "matured": "Zakończona {date}",
+        "kinds": {
+          "stock": "Akcje",
+          "etf": "ETF-y",
+          "crypto": "Krypto",
+          "metal": "Metale szlachetne",
+          "savings": "Oszczędności i lokaty",
+          "fund": "Fundusze",
+          "retirement": "Emerytura",
+          "bond": "Obligacje",
+          "property": "Nieruchomości",
+          "other": "Inne"
+        }
+      }
     },
     "netWorth": {
       "now": "Majątek netto",
@@ -1825,6 +1850,8 @@
         "loanDue": "Kwota do zapłaty",
         "paidNote": "Zapłacono: {name}",
         "paymentNotePlaceholder": "Notatka płatności",
+        "cardDesignSuggested": "Dla {name}",
+        "genre_issuer": "Banki i portfele",
         "genre_mascot": "Maskotka",
         "genre_minimal": "Minimalizm",
         "genre_gradient": "Gradient",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Sztuka abstrakcyjna",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Urocze"
+        "genre_cute": "Urocze",
+        "investmentNote": "Gotówką, pozycjami i cenami zarządzasz w aplikacji. Resztę możesz zmienić tutaj."
       },
       "album": {
         "createTitle": "Nowy album",

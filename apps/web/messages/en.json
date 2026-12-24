@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Terms of Use",
-    "lastUpdated": "Last updated: November 15, 2026",
+    "lastUpdated": "Last updated: December 22, 2026",
     "privacyPolicyLabel": "Privacy Policy",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Free Plan",
             "lists": [
               [
-                "Up to 5 accounts",
+                "Up to 6 accounts",
+                "Up to 3 investment accounts",
                 "Up to 9 expense/income categories",
                 "Up to 5 recurring transaction rules",
                 "Up to 5 hourly rate entries",
@@ -1314,6 +1315,7 @@
       "account": "Account",
       "allAccounts": "All accounts",
       "feeling": "Feeling",
+      "allTags": "All tags",
       "allFeelings": "Any feeling",
       "feelings": {
         "happy": "Felt good",
@@ -1365,7 +1367,30 @@
       "statementDays": "Statement on day {statement}, due on day {due}",
       "statementDaysAfter": "Statement on day {statement}, due {days} days later",
       "activity": "Activity",
-      "empty": "No accounts yet"
+      "empty": "No accounts yet",
+      "investment": {
+        "holdings": "Holdings",
+        "invested": "Invested",
+        "gain": "Gain",
+        "heatmap": "Heatmap",
+        "cash": "Cash",
+        "nextContribution": "Next contribution: {amount}, {date}",
+        "interestRate": "{rate} a year",
+        "matures": "Matures {date}",
+        "matured": "Matured {date}",
+        "kinds": {
+          "stock": "Stocks",
+          "etf": "ETFs",
+          "crypto": "Crypto",
+          "metal": "Precious metals",
+          "savings": "Savings & deposits",
+          "fund": "Funds",
+          "retirement": "Retirement",
+          "bond": "Bonds",
+          "property": "Property",
+          "other": "Other"
+        }
+      }
     },
     "netWorth": {
       "now": "Net worth",
@@ -1825,6 +1850,8 @@
         "loanDue": "Amount due",
         "paidNote": "Paid: {name}",
         "paymentNotePlaceholder": "Payment note",
+        "cardDesignSuggested": "For {name}",
+        "genre_issuer": "Banks & wallets",
         "genre_mascot": "Mascot",
         "genre_minimal": "Minimal",
         "genre_gradient": "Gradient",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Abstract art",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Cute"
+        "genre_cute": "Cute",
+        "investmentNote": "Its cash, holdings and prices are kept in the app. Here you can change the rest."
       },
       "album": {
         "createTitle": "New Album",

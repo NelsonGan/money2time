@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Ketentuan Penggunaan",
-    "lastUpdated": "Terakhir diperbarui: 15 November 2026",
+    "lastUpdated": "Terakhir diperbarui: 22 Desember 2026",
     "privacyPolicyLabel": "Kebijakan Privasi",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Paket Gratis",
             "lists": [
               [
-                "Hingga 5 akun",
+                "Hingga 6 akun",
+                "Hingga 3 akun investasi",
                 "Hingga 9 kategori pengeluaran/pemasukan",
                 "Hingga 5 aturan transaksi berulang",
                 "Hingga 5 entri tarif per jam",
@@ -1314,6 +1315,7 @@
       "account": "Rekening",
       "allAccounts": "Semua rekening",
       "feeling": "Perasaan",
+      "allTags": "Semua tag",
       "allFeelings": "Semua perasaan",
       "feelings": {
         "happy": "Terasa menyenangkan",
@@ -1365,7 +1367,30 @@
       "statementDays": "Tagihan tanggal {statement}, jatuh tempo tanggal {due}",
       "statementDaysAfter": "Tagihan tanggal {statement}, jatuh tempo {days} hari kemudian",
       "activity": "Aktivitas",
-      "empty": "Belum ada rekening"
+      "empty": "Belum ada rekening",
+      "investment": {
+        "holdings": "Kepemilikan",
+        "invested": "Diinvestasikan",
+        "gain": "Keuntungan",
+        "heatmap": "Heatmap",
+        "cash": "Kas",
+        "nextContribution": "Setoran berikutnya: {amount}, {date}",
+        "interestRate": "{rate} per tahun",
+        "matures": "Jatuh tempo {date}",
+        "matured": "Sudah jatuh tempo {date}",
+        "kinds": {
+          "stock": "Saham",
+          "etf": "ETF",
+          "crypto": "Kripto",
+          "metal": "Logam mulia",
+          "savings": "Tabungan & deposito",
+          "fund": "Dana",
+          "retirement": "Pensiun",
+          "bond": "Obligasi",
+          "property": "Properti",
+          "other": "Lainnya"
+        }
+      }
     },
     "netWorth": {
       "now": "Kekayaan bersih",
@@ -1825,6 +1850,8 @@
         "loanDue": "Jumlah tagihan",
         "paidNote": "Dibayar: {name}",
         "paymentNotePlaceholder": "Catatan pembayaran",
+        "cardDesignSuggested": "Untuk {name}",
+        "genre_issuer": "Bank & dompet digital",
         "genre_mascot": "Maskot",
         "genre_minimal": "Minimalis",
         "genre_gradient": "Gradasi",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Seni abstrak",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Imut"
+        "genre_cute": "Imut",
+        "investmentNote": "Kas, kepemilikan, dan harganya diatur di aplikasi. Sisanya bisa kamu ubah di sini."
       },
       "album": {
         "createTitle": "Album Baru",

@@ -1,3 +1,4 @@
+import type { MarketRpc } from './mcp/investments';
 import type { NotificationsRpc } from './push';
 
 export interface Env {
@@ -21,6 +22,11 @@ export interface Env {
    * tokens and the sends. Unset (a local run without it): no push at all.
    */
   NOTIFICATIONS?: NotificationsRpc;
+  /**
+   * The market-data Worker's RPC entrypoint: what followed investments are
+   * worth. Unset (a local run without it): at the last price typed.
+   */
+  MARKET?: MarketRpc;
   /**
    * The website's Worker (apps/web), which serves the MCP host's pages: the
    * connection page and the connected assistants. Unset (a local run without

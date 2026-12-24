@@ -20,7 +20,7 @@ export const MAX_STARTER_ACCOUNTS = 5;
 /** The slug of the bucket of international brands (PayPal, Wise, Visa...). */
 export const GLOBAL_COUNTRY = 'global';
 
-export type StarterKind = 'cash' | 'wallet' | 'bank' | 'card';
+export type StarterKind = 'cash' | 'wallet' | 'bank' | 'card' | 'investment';
 
 interface CountryStarters {
   wallets: readonly string[];
@@ -107,6 +107,216 @@ export const STARTER_ACCOUNT_LISTS: Record<string, CountryStarters> = {
       'bank-of-america',
       'wells-fargo',
     ],
+  },
+  'united-kingdom': {
+    wallets: ['global/paypal', 'global/revolut', 'global/wise', 'curve'],
+    banks: [
+      'monzo',
+      'barclays',
+      'lloyds-bank',
+      'hsbc-uk',
+      'natwest',
+      'starling-bank',
+      'nationwide',
+      'santander-uk',
+      'halifax',
+      'chase-uk',
+      'tsb',
+      'first-direct',
+    ],
+    cards: ['barclays', 'american-express-uk', 'monzo', 'hsbc-uk', 'natwest', 'tesco-bank'],
+  },
+  australia: {
+    wallets: ['global/paypal', 'afterpay', 'zip'],
+    banks: [
+      'commonwealth-bank',
+      'westpac',
+      'nab',
+      'anz',
+      'macquarie',
+      'ing-australia',
+      'up',
+      'ubank',
+      'bankwest',
+      'stgeorge-bank',
+      'bendigo-bank',
+      'suncorp-bank',
+    ],
+    cards: ['commonwealth-bank', 'anz', 'westpac', 'nab', 'global/american-express'],
+  },
+  'new-zealand': {
+    wallets: ['global/paypal', 'global/wise'],
+    banks: [
+      'anz-new-zealand',
+      'asb-bank',
+      'bnz',
+      'westpac-new-zealand',
+      'kiwibank',
+      'tsb-new-zealand',
+      'rabobank-new-zealand',
+      'heartland-bank',
+    ],
+    cards: ['anz-new-zealand', 'asb-bank', 'bnz', 'westpac-new-zealand', 'global/american-express'],
+  },
+  canada: {
+    wallets: ['global/paypal', 'interac', 'koho'],
+    banks: [
+      'rbc',
+      'td-canada-trust',
+      'scotiabank',
+      'bmo',
+      'cibc',
+      'tangerine',
+      'national-bank-of-canada',
+      'desjardins',
+      'eq-bank',
+      'simplii-financial',
+      'wealthsimple',
+      'pc-financial',
+    ],
+    cards: [
+      'rbc',
+      'td-canada-trust',
+      'scotiabank',
+      'bmo',
+      'cibc',
+      'global/american-express',
+      'canadian-tire-bank',
+    ],
+  },
+  'hong-kong': {
+    wallets: ['alipayhk', 'octopus', 'china/wechat-pay'],
+    banks: [
+      'hsbc-hong-kong',
+      'hang-seng-bank',
+      'bank-of-china-hong-kong',
+      'standard-chartered-hong-kong',
+      'za-bank',
+      'mox-bank',
+      'bank-of-east-asia',
+      'citibank-hong-kong',
+      'dbs-hong-kong',
+      'livi-bank',
+      'welab-bank',
+    ],
+    cards: [
+      'hsbc-hong-kong',
+      'hang-seng-bank',
+      'standard-chartered-hong-kong',
+      'citibank-hong-kong',
+      'global/american-express',
+    ],
+  },
+  ireland: {
+    wallets: ['global/revolut', 'global/paypal'],
+    banks: ['aib', 'bank-of-ireland', 'permanent-tsb', 'an-post-money', 'global/n26'],
+    cards: ['aib', 'bank-of-ireland', 'avant-money', 'permanent-tsb'],
+  },
+  switzerland: {
+    wallets: ['twint', 'global/revolut', 'global/paypal'],
+    banks: [
+      'ubs',
+      'postfinance',
+      'raiffeisen-switzerland',
+      'zurcher-kantonalbank',
+      'neon-switzerland',
+      'yuh',
+      'migros-bank',
+      'alpian',
+    ],
+    cards: ['ubs', 'postfinance', 'global/american-express'],
+  },
+  austria: {
+    wallets: ['global/paypal', 'global/revolut', 'global/klarna'],
+    banks: [
+      'erste-bank',
+      'raiffeisen-austria',
+      'bank-austria',
+      'bawag',
+      'easybank',
+      'global/n26',
+      'oberbank',
+      'volksbank',
+    ],
+    cards: ['erste-bank', 'raiffeisen-austria', 'bank-austria', 'global/american-express'],
+  },
+  belgium: {
+    wallets: ['payconiq', 'global/paypal', 'global/revolut'],
+    banks: [
+      'kbc',
+      'belfius',
+      'bnp-paribas-fortis',
+      'ing-belgium',
+      'argenta',
+      'crelan',
+      'beobank',
+      'keytrade-bank',
+    ],
+    cards: ['kbc', 'belfius', 'ing-belgium', 'bnp-paribas-fortis'],
+  },
+  finland: {
+    wallets: ['mobilepay-finland', 'global/paypal', 'global/revolut'],
+    banks: [
+      'nordea-finland',
+      'danske-bank-finland',
+      's-pankki',
+      'aktia',
+      'saastopankki',
+      'pop-pankki',
+      'alandsbanken',
+    ],
+    cards: ['nordea-finland', 's-pankki'],
+  },
+  'united-arab-emirates': {
+    wallets: ['careem-pay', 'global/paypal', 'global/apple-pay'],
+    banks: [
+      'emirates-nbd',
+      'first-abu-dhabi-bank',
+      'abu-dhabi-commercial-bank',
+      'dubai-islamic-bank',
+      'mashreq',
+      'abu-dhabi-islamic-bank',
+      'rakbank',
+      'wio-bank',
+      'commercial-bank-of-dubai',
+    ],
+    cards: [
+      'emirates-nbd',
+      'first-abu-dhabi-bank',
+      'mashreq',
+      'rakbank',
+      'abu-dhabi-commercial-bank',
+    ],
+  },
+  'saudi-arabia': {
+    wallets: ['stc-pay', 'urpay', 'tamara'],
+    banks: [
+      'al-rajhi-bank-saudi-arabia',
+      'saudi-national-bank',
+      'riyad-bank',
+      'alinma-bank',
+      'sab',
+      'banque-saudi-fransi',
+      'arab-national-bank',
+      'bank-albilad',
+      'd360-bank',
+    ],
+    cards: ['al-rajhi-bank-saudi-arabia', 'saudi-national-bank', 'riyad-bank', 'alinma-bank'],
+  },
+  'south-africa': {
+    wallets: ['snapscan', 'global/paypal'],
+    banks: [
+      'capitec',
+      'standard-bank',
+      'fnb',
+      'nedbank',
+      'tymebank',
+      'discovery-bank',
+      'investec',
+      'african-bank',
+      'bank-zero',
+    ],
+    cards: ['fnb', 'discovery-bank', 'standard-bank', 'nedbank'],
   },
   philippines: {
     wallets: ['gcash', 'maya', 'grabpay-ph', 'shopeepay-philippines'],
@@ -559,7 +769,7 @@ export const STARTER_ACCOUNT_LISTS: Record<string, CountryStarters> = {
  * EUR) say nothing about where someone banks, so they are left to the device
  * region.
  */
-const CURRENCY_COUNTRY: Record<string, string> = {
+export const CURRENCY_COUNTRY: Record<string, string> = {
   MYR: 'malaysia',
   SGD: 'singapore',
   PHP: 'philippines',
@@ -573,6 +783,15 @@ const CURRENCY_COUNTRY: Record<string, string> = {
   KRW: 'south-korea',
   BRL: 'brazil',
   MXN: 'mexico',
+  ZAR: 'south-africa',
+  SAR: 'saudi-arabia',
+  AED: 'united-arab-emirates',
+  CHF: 'switzerland',
+  HKD: 'hong-kong',
+  CAD: 'canada',
+  NZD: 'new-zealand',
+  AUD: 'australia',
+  GBP: 'united-kingdom',
   DKK: 'denmark',
   NOK: 'norway',
   SEK: 'sweden',
@@ -604,7 +823,7 @@ export function resolveStarterCountry({
   return GLOBAL_COUNTRY;
 }
 
-function resolveLogos(country: string, entries: readonly string[]): AccountLogoMeta[] {
+export function resolveLogos(country: string, entries: readonly string[]): AccountLogoMeta[] {
   const logos: AccountLogoMeta[] = [];
   const seen = new Set<string>();
   for (const entry of entries) {
@@ -618,7 +837,7 @@ function resolveLogos(country: string, entries: readonly string[]): AccountLogoM
 }
 
 export interface StarterSection {
-  kind: Exclude<StarterKind, 'cash'>;
+  kind: Exclude<StarterKind, 'cash' | 'investment'>;
   logos: AccountLogoMeta[];
 }
 
@@ -655,7 +874,7 @@ const CARD_LOGO_IDS = listedIds((starters) => starters.cards);
  * What a logo found by search becomes: a wallet when it is one on some list,
  * a card when it is only ever a card (JCB, Visa, Nexi), else a bank.
  */
-export function starterKindForLogo(logoId: string): Exclude<StarterKind, 'cash'> {
+export function starterKindForLogo(logoId: string): StarterSection['kind'] {
   if (WALLET_LOGO_IDS.has(logoId)) return 'wallet';
   if (CARD_LOGO_IDS.has(logoId) && !BANK_LOGO_IDS.has(logoId)) return 'card';
   return 'bank';
@@ -663,7 +882,7 @@ export function starterKindForLogo(logoId: string): Exclude<StarterKind, 'cash'>
 
 export interface StarterSelection {
   kind: StarterKind;
-  /** Null for cash and for a bank typed by name that has no logo. */
+  /** Null for cash and for one typed by name that has no logo. */
   logoId: string | null;
   /** The brand's name, or what the user typed. */
   name: string;
@@ -682,30 +901,40 @@ export function starterSelectionKey(selection: StarterSelection) {
   return selection.kind === 'card' ? `card:${name}` : `account:${name}`;
 }
 
-/** The account groups the starter accounts go in; the same ones the default set uses. */
-const STARTER_GROUP_BY_KIND: Record<StarterKind, 'Cash' | 'Bank Accounts' | 'Credit Cards'> = {
+/** The account groups the starter accounts go in; all but the last are the default set's. */
+const STARTER_GROUP_BY_KIND = {
   cash: 'Cash',
   wallet: 'Cash',
   bank: 'Bank Accounts',
   card: 'Credit Cards',
-};
+  investment: 'Investments',
+} as const satisfies Record<StarterKind, string>;
+
+const STARTER_TYPE_BY_KIND = {
+  cash: 'debit',
+  wallet: 'debit',
+  bank: 'debit',
+  card: 'credit',
+  investment: 'investment',
+} as const satisfies Record<StarterKind, AccountType>;
 
 export interface StarterAccountSeed {
   name: string;
-  type: Extract<AccountType, 'debit' | 'credit'>;
+  type: Extract<AccountType, 'debit' | 'credit' | 'investment'>;
   accountGroup: string;
   logoId: string | null;
 }
 
 /**
- * The accounts to create for what was picked, in the order picked, at most
- * MAX_STARTER_ACCOUNTS. Cash takes `names.cash`, in the language the user
+ * The accounts to create for what one step picked, in the order picked, at
+ * most `max`. Cash takes `names.cash`, in the language the user
  * finished in, and a card is named "<brand> Card" through `names.card`, so a
  * bank and its card can both be picked without clashing.
  */
 export function starterAccountSeeds(
   selections: readonly StarterSelection[],
   names: { cash: string; card: (brand: string) => string },
+  max: number = MAX_STARTER_ACCOUNTS,
 ): StarterAccountSeed[] {
   const seen = new Set<string>();
   const seeds: StarterAccountSeed[] = [];
@@ -717,11 +946,11 @@ export function starterAccountSeeds(
     if (!brand) continue;
     seeds.push({
       name: selection.kind === 'card' ? names.card(brand) : brand,
-      type: selection.kind === 'card' ? 'credit' : 'debit',
+      type: STARTER_TYPE_BY_KIND[selection.kind],
       accountGroup: STARTER_GROUP_BY_KIND[selection.kind],
       logoId: selection.logoId,
     });
-    if (seeds.length >= MAX_STARTER_ACCOUNTS) break;
+    if (seeds.length >= max) break;
   }
   return seeds;
 }

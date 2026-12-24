@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Conditions d'utilisation",
-    "lastUpdated": "Dernière mise à jour : 15 novembre 2026",
+    "lastUpdated": "Dernière mise à jour : 22 décembre 2026",
     "privacyPolicyLabel": "Politique de confidentialité",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Formule gratuite",
             "lists": [
               [
-                "Jusqu'à 5 comptes",
+                "Jusqu'à 6 comptes",
+                "Jusqu'à 3 comptes de placement",
                 "Jusqu'à 9 catégories de dépenses/revenus",
                 "Jusqu'à 5 règles de transactions récurrentes",
                 "Jusqu'à 5 entrées de taux horaire",
@@ -1314,6 +1315,7 @@
       "account": "Compte",
       "allAccounts": "Tous les comptes",
       "feeling": "Ressenti",
+      "allTags": "Tous les tags",
       "allFeelings": "Tous les ressentis",
       "feelings": {
         "happy": "Ça faisait du bien",
@@ -1365,7 +1367,30 @@
       "statementDays": "Relevé le jour {statement}, échéance le jour {due}",
       "statementDaysAfter": "Relevé le {statement} du mois, échéance {days} jours plus tard",
       "activity": "Activité",
-      "empty": "Aucun compte pour l'instant"
+      "empty": "Aucun compte pour l'instant",
+      "investment": {
+        "holdings": "Positions",
+        "invested": "Investi",
+        "gain": "Gain",
+        "heatmap": "Carte thermique",
+        "cash": "Liquidités",
+        "nextContribution": "Prochain versement: {amount}, {date}",
+        "interestRate": "{rate} par an",
+        "matures": "Échéance le {date}",
+        "matured": "Échu le {date}",
+        "kinds": {
+          "stock": "Actions",
+          "etf": "ETF",
+          "crypto": "Crypto",
+          "metal": "Métaux précieux",
+          "savings": "Épargne et dépôts",
+          "fund": "Fonds",
+          "retirement": "Retraite",
+          "bond": "Obligations",
+          "property": "Immobilier",
+          "other": "Autre"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimoine net",
@@ -1825,6 +1850,8 @@
         "loanDue": "Montant dû",
         "paidNote": "Payé : {name}",
         "paymentNotePlaceholder": "Note de paiement",
+        "cardDesignSuggested": "Pour {name}",
+        "genre_issuer": "Banques et portefeuilles",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimaliste",
         "genre_gradient": "Dégradé",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Art abstrait",
         "genre_anime": "Anime",
         "genre_retro": "Rétro",
-        "genre_cute": "Mignon"
+        "genre_cute": "Mignon",
+        "investmentNote": "Ses liquidités, positions et prix se gèrent dans l’app. Vous pouvez modifier le reste ici."
       },
       "album": {
         "createTitle": "Nouvel album",

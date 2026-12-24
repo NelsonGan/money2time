@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Termos de Uso",
-    "lastUpdated": "Última atualização: 15 de novembro de 2026",
+    "lastUpdated": "Última atualização: 22 de dezembro de 2026",
     "privacyPolicyLabel": "Política de Privacidade",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Plano Gratuito",
             "lists": [
               [
-                "Até 5 contas",
+                "Até 6 contas",
+                "Até 3 contas de investimento",
                 "Até 9 categorias de despesas/receitas",
                 "Até 5 regras de transações recorrentes",
                 "Até 5 entradas de taxa horária",
@@ -1314,6 +1315,7 @@
       "account": "Conta",
       "allAccounts": "Todas as contas",
       "feeling": "Sentimento",
+      "allTags": "Todas as tags",
       "allFeelings": "Qualquer sentimento",
       "feelings": {
         "happy": "Valeu a pena",
@@ -1365,7 +1367,30 @@
       "statementDays": "Fatura no dia {statement}, vencimento no dia {due}",
       "statementDaysAfter": "Fechamento no dia {statement}, vence {days} dias depois",
       "activity": "Atividade",
-      "empty": "Nenhuma conta ainda"
+      "empty": "Nenhuma conta ainda",
+      "investment": {
+        "holdings": "Posições",
+        "invested": "Investido",
+        "gain": "Ganho",
+        "heatmap": "Mapa de calor",
+        "cash": "Dinheiro",
+        "nextContribution": "Próximo aporte: {amount}, {date}",
+        "interestRate": "{rate} ao ano",
+        "matures": "Vence em {date}",
+        "matured": "Venceu em {date}",
+        "kinds": {
+          "stock": "Ações",
+          "etf": "ETFs",
+          "crypto": "Cripto",
+          "metal": "Metais preciosos",
+          "savings": "Poupança e depósitos",
+          "fund": "Fundos",
+          "retirement": "Reforma",
+          "bond": "Obrigações",
+          "property": "Imóveis",
+          "other": "Outros"
+        }
+      }
     },
     "netWorth": {
       "now": "Patrimônio líquido",
@@ -1825,6 +1850,8 @@
         "loanDue": "Valor a pagar",
         "paidNote": "Pago: {name}",
         "paymentNotePlaceholder": "Nota de pagamento",
+        "cardDesignSuggested": "Para {name}",
+        "genre_issuer": "Bancos e carteiras",
         "genre_mascot": "Mascote",
         "genre_minimal": "Minimalista",
         "genre_gradient": "Degradê",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Arte abstrata",
         "genre_anime": "Anime",
         "genre_retro": "Retrô",
-        "genre_cute": "Fofo"
+        "genre_cute": "Fofo",
+        "investmentNote": "O dinheiro, as posições e os preços são geridos na app. Aqui pode alterar o resto."
       },
       "album": {
         "createTitle": "Novo álbum",

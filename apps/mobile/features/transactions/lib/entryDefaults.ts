@@ -1,5 +1,6 @@
 import type { Account, Category, TransactionType } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
+import { isEverydayAccount } from '~/utils/accountBalances';
 
 /**
  * Shared fallbacks for every entry flow (quick add, voice, receipt scan, and
@@ -41,10 +42,10 @@ export function pickDefaultAccountId(
   if (preferredId && live.some((account) => account.id === preferredId)) {
     return preferredId;
   }
-  // Only an everyday account is a fallback. A goal or a loan is only ever
+  // Only an everyday account is a fallback. A goal, a loan or an investment is only ever
   // where an entry goes because the user picked it; once every debit and
   // credit account is archived, an entry has no account until one is picked.
-  const everyday = live.filter((account) => account.type !== 'goal' && account.type !== 'loan');
+  const everyday = live.filter(isEverydayAccount);
   if (everyday.length === 0) return null;
   return [...everyday].sort(
     (a, b) => (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER),

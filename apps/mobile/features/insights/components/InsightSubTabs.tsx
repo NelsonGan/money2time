@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { ClayIcon, type ClayIconName, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -18,7 +18,7 @@ export type InsightSubTabOption = {
 
 /**
  * The tabs inside a grouped Insights page (Breakdown: Expense / Income;
- * Trends: Expense / Income / Category / Assets). Plain text tabs with a short
+ * Trends: Expense / Income / Category / Assets), and those of the assets page. Plain text tabs with a short
  * underline under the selected one, so they read as part of the title rather
  * than as another bar.
  */
@@ -27,11 +27,14 @@ export const InsightSubTabs = React.memo(function InsightSubTabsImpl({
   selectedValue,
   onSelect,
   accessibilityLabel,
+  selectedTabRef,
 }: {
   options: readonly InsightSubTabOption[];
   selectedValue: string;
   onSelect: (value: string) => void;
   accessibilityLabel?: string;
+  /** The selected tab, for a page that moves screen reader focus to it. */
+  selectedTabRef?: React.Ref<ViewInstance>;
 }) {
   const themeColors = useThemeColors();
   return (
@@ -48,6 +51,7 @@ export const InsightSubTabs = React.memo(function InsightSubTabsImpl({
         return (
           <Pressable
             key={option.value}
+            ref={isSelected ? selectedTabRef : undefined}
             onPress={() => onSelect(option.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
@@ -56,16 +60,19 @@ export const InsightSubTabs = React.memo(function InsightSubTabsImpl({
             className="min-h-9 flex-1 items-center justify-center px-1 active:opacity-70"
           >
             {option.icon ? (
-              <View
-                style={[
-                  styles.iconTile,
-                  {
-                    backgroundColor: isSelected
-                      ? withColorAlpha(themeColors.primary, 0.12)
-                      : 'transparent',
-                  },
-                ]}
-              >
+              <View style={styles.iconTile}>
+                {/* Always there and only faded: on Android a colour that comes
+                    and goes loses its rounded corners. */}
+                <View
+                  style={[
+                    StyleSheet.absoluteFill,
+                    styles.iconTileFill,
+                    {
+                      backgroundColor: withColorAlpha(themeColors.primary, 0.12),
+                      opacity: isSelected ? 1 : 0,
+                    },
+                  ]}
+                />
                 <ClayIcon
                   name={option.icon}
                   size={30}
@@ -118,9 +125,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 40,
     marginBottom: 2,
-    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  iconTileFill: {
+    borderRadius: 14,
   },
   underline: {
     marginTop: 4,

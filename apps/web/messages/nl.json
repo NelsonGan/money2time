@@ -659,7 +659,7 @@
   },
   "terms": {
     "title": "Gebruiksvoorwaarden",
-    "lastUpdated": "Laatst bijgewerkt: 15 november 2026",
+    "lastUpdated": "Laatst bijgewerkt: 22 december 2026",
     "privacyPolicyLabel": "Privacybeleid",
     "sections": [
       {
@@ -700,7 +700,8 @@
             "title": "Gratis abonnement",
             "lists": [
               [
-                "Maximaal 5 rekeningen",
+                "Maximaal 6 rekeningen",
+                "Maximaal 3 beleggingsrekeningen",
                 "Maximaal 9 uitgaven-/inkomstencategorieën",
                 "Maximaal 5 regels voor terugkerende transacties",
                 "Maximaal 5 uurtariefvermeldingen",
@@ -1314,6 +1315,7 @@
       "account": "Rekening",
       "allAccounts": "Alle rekeningen",
       "feeling": "Gevoel",
+      "allTags": "Alle tags",
       "allFeelings": "Elk gevoel",
       "feelings": {
         "happy": "Voelde goed",
@@ -1365,7 +1367,30 @@
       "statementDays": "Afschrift op dag {statement}, betaling op dag {due}",
       "statementDaysAfter": "Afschrift op dag {statement}, te betalen {days} dagen later",
       "activity": "Activiteit",
-      "empty": "Nog geen rekeningen"
+      "empty": "Nog geen rekeningen",
+      "investment": {
+        "holdings": "Posities",
+        "invested": "Geïnvesteerd",
+        "gain": "Winst",
+        "heatmap": "Heatmap",
+        "cash": "Contant",
+        "nextContribution": "Volgende inleg: {amount}, {date}",
+        "interestRate": "{rate} per jaar",
+        "matures": "Loopt af op {date}",
+        "matured": "Afgelopen op {date}",
+        "kinds": {
+          "stock": "Aandelen",
+          "etf": "ETF's",
+          "crypto": "Crypto",
+          "metal": "Edelmetalen",
+          "savings": "Sparen & deposito's",
+          "fund": "Fondsen",
+          "retirement": "Pensioen",
+          "bond": "Obligaties",
+          "property": "Vastgoed",
+          "other": "Overig"
+        }
+      }
     },
     "netWorth": {
       "now": "Nettovermogen",
@@ -1825,6 +1850,8 @@
         "loanDue": "Te betalen bedrag",
         "paidNote": "Betaald: {name}",
         "paymentNotePlaceholder": "Betalingsnotitie",
+        "cardDesignSuggested": "Voor {name}",
+        "genre_issuer": "Banken en wallets",
         "genre_mascot": "Mascotte",
         "genre_minimal": "Minimalistisch",
         "genre_gradient": "Kleurverloop",
@@ -1837,7 +1864,8 @@
         "genre_abstract": "Abstracte kunst",
         "genre_anime": "Anime",
         "genre_retro": "Retro",
-        "genre_cute": "Schattig"
+        "genre_cute": "Schattig",
+        "investmentNote": "Contant geld, posities en prijzen beheer je in de app. De rest kun je hier wijzigen."
       },
       "album": {
         "createTitle": "Nieuw album",

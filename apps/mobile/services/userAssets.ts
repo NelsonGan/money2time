@@ -15,6 +15,7 @@ import { newId } from '~/utils/id';
  *     card-designs/<id>.text-<tone>.jpg ← accounts.card_design
  *     goal-covers/<id>.<ext>     ← accounts.goal_cover_uri
  *     category-icons/<id>.<ext>  ← categories.icon, accounts.goal_emoji,
+ *                                  ledgers.emoji,
  *                                  budget_templates.emoji,
  *                                  monthly_budgets.template_emoji,
  *                                  albums.icon

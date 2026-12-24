@@ -43,6 +43,7 @@ function makeTx(overrides: Partial<TransactionWithRelations>): FullRow {
     toAmount: overrides.toAmount ?? null,
     accountAmount: overrides.accountAmount ?? null,
     details: overrides.details ?? null,
+    tags: overrides.tags ?? null,
     receiptUri: overrides.receiptUri ?? null,
     extraReceiptUris: overrides.extraReceiptUris ?? [],
     date: overrides.date ?? '2026-05-13T00:00:00.000Z',

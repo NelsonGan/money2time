@@ -9,6 +9,7 @@ import { isLocale, type Locale, routing } from "@/i18n/routing";
 import {
   jsonLd,
   localizedUrl,
+  NO_CARD,
   pageAlternates,
   pageOpenGraph,
   pageTwitter,
@@ -39,7 +40,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const tutorial = getTutorial(slug);
   if (!isLocale(locale) || !tutorial) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.tutorials" });
