@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DashboardApp } from "@/components/dashboard/dashboard-app";
 import { isLocale } from "@/i18n/routing";
 import { APP_ORIGIN } from "@/lib/platform";
-import { pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
+import { NO_CARD, pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
 
 /**
  * Served at app.money2time.com, which `src/proxy.ts` rewrites to this route;
@@ -15,7 +15,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/dashboard">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) {
-    return {};
+    return NO_CARD;
   }
 
   const t = await getTranslations({ locale, namespace: "metadata.dashboard" });

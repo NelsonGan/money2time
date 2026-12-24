@@ -82,10 +82,7 @@ describe('feature announcement state', () => {
           expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
         }
       };
-      expectNames(news.investments.body, [
-        strings.accounts.net_assets,
-        strings.assets.tab_investments,
-      ]);
+      expectNames(news.investments.body, [strings.assets.tab_investments]);
       // The showcase searches for the second example tag, so the copy names it.
       expectNames(news.tags.body, [
         strings.transactions.tags.examples.split(' ')[1],
@@ -409,13 +406,13 @@ describe('feature announcement state', () => {
     }
   });
 
-  it('names the real Locations, Personalize and Spending map labels in every language', () => {
+  it('names the real Locations, Display and Spending map labels in every language', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const news = strings.news.location_tagging;
       for (const name of [
         strings.locations.settings_title,
-        strings.settings.account_settings,
+        strings.settings.display,
         strings.locations.map_title,
       ]) {
         expect([locale, news.locations.body]).toEqual([locale, expect.stringContaining(name)]);

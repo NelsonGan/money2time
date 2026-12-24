@@ -1377,6 +1377,7 @@
         "nextContribution": "下次投入: {amount}, {date}",
         "interestRate": "年利率 {rate}",
         "matures": "{date} 到期",
+        "matured": "已于 {date} 到期",
         "kinds": {
           "stock": "股票",
           "etf": "ETF",

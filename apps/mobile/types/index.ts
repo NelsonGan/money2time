@@ -1,3 +1,4 @@
+import type { RecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import type { AlbumCategoryKey } from '~/features/albums/lib/groupPlan';
 import type { InterestTerms } from '~/features/investments/lib/interest';
 
@@ -287,7 +288,7 @@ export interface UserSettings {
   /** Number of working hours represented by one displayed working day. */
   workingHoursPerDay: number;
   hapticsEnabled: boolean;
-  /** Settings > Personalize > Locations. Off by default; device-local. */
+  /** Settings > Display > Locations. Off by default; device-local. */
   transactionLocationsEnabled: boolean;
   /** With Locations on, a new expense starts tagged with where you are. */
   transactionLocationAutoTag: boolean;
@@ -371,8 +372,12 @@ export interface UserSettings {
   showTransactionTime: boolean;
   /** Whether rows in a shared ledger name whose entry it is (the photo on the icon stays). */
   showTransactionPerson: boolean;
-  /** The Accounts page lists investments too, besides their own tab. */
+  /** The Accounts page lists investments too, besides their own tab. Off by default. */
   showInvestmentsInAccounts: boolean;
+  /** Investments count in Net Assets, those left out of totals one by one aside. Off by default. */
+  includeInvestmentsInTotals: boolean;
+  /** The currency the totals on Accounts and Investments show in; null for the main one (`useTotalsCurrency`). */
+  totalsCurrency: string | null;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** The assets pages' eye, on its second step: every amount is masked (`amountMaskOf`). */
@@ -384,6 +389,8 @@ export interface UserSettings {
    * tinted background in the transaction lists. Off by default.
    */
   highlightRecurringTransactions: boolean;
+  /** The look of the Recurring page's calendar, picked in Recurring settings. */
+  recurringCalendarDesign: RecurringCalendarDesign;
   /** The bottom bar's tabs as stored. Null means the default set; read with parseNavTabs. */
   navTabsJson: string | null;
   /** Saved offline split-bill friend presets as stored JSON. Null means none. */
@@ -2107,6 +2114,8 @@ export const LEDGER_QUICK_ENTRY_KEYS = [
  */
 export interface LedgerPrefs {
   defaultPaybackAccountId?: string | null;
+  /** The currency its Accounts and Investments totals show in; null follows its main one. */
+  totalsCurrency?: string | null;
   /**
    * The ledger's month cycle (`settings.first_day_of_month` and
    * `first_day_overrides_json` for the default ledger). Absent on a ledger

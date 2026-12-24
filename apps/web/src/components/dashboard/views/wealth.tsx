@@ -87,10 +87,15 @@ export function AccountsView() {
   const { labels, titles } = useMonthLabels(months);
 
   // The app's Accounts header: every account in totals, goals included, each
-  // as this page shows it (a flat loan by what is left to pay).
-  const inTotals = model.accounts.filter((a) => a.includeInTotals);
-  const assets = inTotals.filter((a) => !a.liability).reduce((s, a) => s + a.pageBase, 0);
-  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s - a.pageBase, 0);
+  // as this page shows it (a flat loan by what is left to pay), in the app's
+  // Display currency.
+  const inTotals = model.accounts.filter((a) => a.counted);
+  const sumOf = (list: Account[]) =>
+    list.reduce((s, a) => s + (a.liability ? -1 : 1) * model.inTotals(a.pageBalance, a.currency), 0);
+  // To the cent first, or a sum of nearly nothing would show as minus zero.
+  const total = (value: number) => f.moneyIn(Math.round(value * 100) / 100 || 0, model.totalsCurrency);
+  const assets = sumOf(inTotals.filter((a) => !a.liability));
+  const debts = inTotals.filter((a) => a.liability).reduce((s, a) => s + model.inTotals(a.pageBalance, a.currency), 0);
   const selectedTxs = useMemo(
     () =>
       selected
@@ -109,9 +114,9 @@ export function AccountsView() {
     <div className="space-y-5">
       <EditUnavailable state={link.editing} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Kpi icon="money-time/bank" tone="income" label={t("assets")} value={f.money(assets)} sub={t("inTotals", { count: inTotals.filter((a) => !a.liability).length })} />
-        <Kpi icon="money-time/card" tone="expense" label={t("debts")} value={f.money(debts)} sub={t("inTotals", { count: inTotals.filter((a) => a.liability).length })} />
-        <Kpi icon="insights/growth-analysis" tone="neutral" label={t("netWorth")} value={f.money(assets - debts)} sub={t("excluded", { count: model.accounts.length - inTotals.length })} />
+        <Kpi icon="money-time/bank" tone="income" label={t("assets")} value={total(assets)} sub={t("inTotals", { count: inTotals.filter((a) => !a.liability).length })} />
+        <Kpi icon="money-time/card" tone="expense" label={t("debts")} value={total(debts)} sub={t("inTotals", { count: inTotals.filter((a) => a.liability).length })} />
+        <Kpi icon="insights/growth-analysis" tone="neutral" label={t("netWorth")} value={total(assets - debts)} sub={t("excluded", { count: model.accounts.length - inTotals.length })} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
@@ -155,7 +160,7 @@ export function AccountsView() {
             </div>
           ) : null}
           {groups.map(([group, accounts]) => {
-            const total = accounts.filter((a) => a.includeInTotals).reduce((s, a) => s + a.pageBase, 0);
+            const groupTotal = sumOf(accounts.filter((a) => a.counted));
             const record = group ? fullModel.groups.find((item) => item.name === group) : undefined;
             return (
               <Card
@@ -163,7 +168,7 @@ export function AccountsView() {
                 title={group || t("ungrouped")}
                 action={
                   <>
-                    <span className="tabular text-[15px] font-extrabold text-foreground">{f.money(total)}</span>
+                    <span className="tabular text-[15px] font-extrabold text-foreground">{total(groupTotal)}</span>
                     {editable ? (
                       <>
                         {record || !group ? (
@@ -202,7 +207,7 @@ export function AccountsView() {
                             ) : null}
                             {accountType(account.type)}
                             {account.currency !== model.currency ? <Pill>{account.currency}</Pill> : null}
-                            {!account.includeInTotals ? <Pill>{t("notInTotals")}</Pill> : null}
+                            {!account.counted ? <Pill>{t("notInTotals")}</Pill> : null}
                           </p>
                         </div>
                         {/* Only where the row has room: it must not squeeze the name out. */}
@@ -385,12 +390,13 @@ function HoldingsCard({ account, investment }: { account: Account; investment: N
                   {holding.interest ? (
                     <p className="text-[12px] text-foreground-soft">
                       {t("interestRate", { rate: f.rate(holding.interest.rate) })}
-                      {holding.interest.maturesOn ? ` · ${t("matures", { date: f.day(holding.interest.maturesOn, "short") })}` : null}
+                      {/* With its year, as in the app: a term of a year or more ends on a day that looks like today's. */}
+                      {holding.interest.maturesOn ? ` · ${t(holding.interest.matured ? "matured" : "matures", { date: f.day(holding.interest.maturesOn) })}` : null}
                     </p>
                   ) : null}
                   {holding.contribution ? (
                     <p className="text-[12px] text-foreground-soft">
-                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(model.today)), "short") })}
+                      {t("nextContribution", { amount: f.moneyIn(holding.contribution.amount, holding.currency), date: f.day(nextContribution(holding.contribution, dayKeyOf(model.today))) })}
                     </p>
                   ) : null}
                 </div>
@@ -457,7 +463,7 @@ export function NetWorthView() {
     const start = resolved.months.length >= 12 ? resolved.start : shiftMonthKey(end, -11);
     return monthRange(start < model.firstMonth ? model.firstMonth : start, end);
   }, [resolved, model]);
-  const accounts = useMemo(() => model.accounts.filter((a) => a.includeInTotals), [model.accounts]);
+  const accounts = useMemo(() => model.accounts.filter((a) => a.counted), [model.accounts]);
   const history = useMemo(() => balanceHistory(model, months, accounts), [model, months, accounts]);
   const { labels, titles } = useMonthLabels(months);
 
@@ -473,7 +479,7 @@ export function NetWorthView() {
     .map(([group, list], i) => ({
       key: group || "_",
       label: group || t("ungrouped"),
-      value: list.filter((a) => a.includeInTotals && !a.liability).reduce((s, a) => s + a.netBase, 0),
+      value: list.filter((a) => a.counted && !a.liability).reduce((s, a) => s + a.netBase, 0),
       color: seriesColor(i),
     }))
     .filter((s) => s.value > 0)

@@ -23,6 +23,7 @@ export const INSIGHT_MENU_ENTRIES = [
   'savings_rate',
   'budget',
   'trends',
+  'investments',
   'expense_sentiment',
 ] as const;
 

@@ -128,20 +128,31 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
   // one, or the one its app is set to now (captured with none, or in another
   // ledger). Saving resolves it the same way.
   const { accounts, paymentAlertPrefs } = app;
+  // Each capture's app, read once rather than again for every waiting card
+  // each time the history changes (a backlog saves one alert at a time). A
+  // reload, or new accounts (a ledger removed or restored), starts afresh.
+  const sourceKeys = useMemo(() => {
+    void accounts;
+    void paymentAlertPrefs;
+    void retry;
+    return new Map<string, string>();
+  }, [accounts, paymentAlertPrefs, retry]);
   const reviewAccountIds = useMemo(() => {
     const ids: Record<string, string | null> = {};
     for (const entry of history) {
       if (entry.result !== 'pending') continue;
       // Only an Android notification can fall back to its app's account: read
       // the app from storage just for those.
-      const sourceKey =
-        entry.channel === 'android_notification'
-          ? paymentAlertCapturesRepository.getStored(entry.id)?.sourceKey
-          : null;
+      let sourceKey: string | undefined;
+      if (entry.channel === 'android_notification') {
+        sourceKey =
+          sourceKeys.get(entry.id) ?? paymentAlertCapturesRepository.getStored(entry.id)?.sourceKey;
+        if (sourceKey) sourceKeys.set(entry.id, sourceKey);
+      }
       ids[entry.id] = reviewAccountFor(entry, sourceKey, accounts, paymentAlertPrefs)?.id ?? null;
     }
     return ids;
-  }, [history, accounts, paymentAlertPrefs]);
+  }, [history, accounts, paymentAlertPrefs, sourceKeys]);
   useEffect(() => {
     if (loading) return;
     rememberReviewSelections(

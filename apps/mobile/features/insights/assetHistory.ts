@@ -85,21 +85,36 @@ export function showOnlyAssetHistoryAccount(
   return next;
 }
 
+/** How many accounts the choices change on the chart; one that matches the default changes none. */
+export function countAssetHistoryOverrides(
+  overrides: AssetHistoryAccountOverrides,
+  accounts: readonly AccountVisibility[],
+): number {
+  return accounts.filter(
+    ({ id, includeInTotals }) => (overrides[id] ?? includeInTotals) !== includeInTotals,
+  ).length;
+}
+
 /**
  * Drops choices for deleted accounts and choices that now match the account's
  * own "Include in totals" (so a later change to that switch reaches the chart).
+ * `accounts` are as Net Assets counts them and `own` as each is set: with all
+ * investments left out, hiding one changes nothing today, but it was picked by
+ * hand and must hold when they count again, so a choice goes once it matches both.
  * Returns the same object when nothing changed, so it is safe in a state setter.
  */
 export function pruneAssetHistoryOverrides(
   overrides: AssetHistoryAccountOverrides,
   accounts: readonly AccountVisibility[],
+  own: readonly AccountVisibility[] = accounts,
 ): AssetHistoryAccountOverrides {
   const accountById = new Map(accounts.map((account) => [account.id, account]));
+  const ownById = new Map(own.map((account) => [account.id, account.includeInTotals]));
   let changed = false;
   const next: AssetHistoryAccountOverrides = {};
   Object.entries(overrides).forEach(([accountId, included]) => {
     const account = accountById.get(accountId);
-    if (!account || included === account.includeInTotals) {
+    if (!account || (included === account.includeInTotals && included === ownById.get(accountId))) {
       changed = true;
       return;
     }

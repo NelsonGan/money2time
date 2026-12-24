@@ -65,10 +65,14 @@ describe('runRateRefreshIfDue', () => {
     const result = await refreshRatesNow();
 
     expect(result).toEqual({ ok: true, asOfDate: '2026-06-20', error: null });
-    expect(mockedRates.upsertApiRates).toHaveBeenCalledWith('USD', {
-      EUR: { rate: 0.9, asOfDate: '2026-06-20' },
-      VND: { rate: 25400, asOfDate: '2026-06-19' },
-    });
+    expect(mockedRates.upsertApiRates).toHaveBeenCalledWith(
+      'USD',
+      {
+        EUR: { rate: 0.9, asOfDate: '2026-06-20' },
+        VND: { rate: 25400, asOfDate: '2026-06-19' },
+      },
+      undefined,
+    );
     expect(mockedSettings.updateSettings).toHaveBeenCalledWith(
       expect.objectContaining({ lastRateFetchError: null }),
     );
@@ -188,10 +192,14 @@ describe('runRateRefreshIfDue', () => {
     const result = await refreshRatesNow();
 
     expect(result.ok).toBe(true);
-    expect(mockedRates.upsertApiRates).toHaveBeenCalledWith('TWD', {
-      USD: { rate: 1 / 32, asOfDate: '2026-06-20' },
-      VND: { rate: 810, asOfDate: '2026-06-20' },
-    });
+    expect(mockedRates.upsertApiRates).toHaveBeenCalledWith(
+      'TWD',
+      {
+        USD: { rate: 1 / 32, asOfDate: '2026-06-20' },
+        VND: { rate: 810, asOfDate: '2026-06-20' },
+      },
+      undefined,
+    );
   });
 
   it('always fetches against the pivot, never the reporting currency', async () => {

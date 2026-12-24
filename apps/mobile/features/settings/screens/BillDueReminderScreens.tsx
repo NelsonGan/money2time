@@ -1,22 +1,14 @@
-import { ChevronRight } from 'lucide-react-native';
 import React, { useCallback } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   AccountLogo,
   SegmentedToggle,
-  SETTINGS_FORM_BOTTOM_PADDING,
-  SETTINGS_HORIZONTAL_PADDING,
-  SettingsHeader,
-  SettingsPageLayout,
-  Text,
-  useSettingsBottomNavInset,
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
 } from '~/components/ui';
-import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
-import { triggerHaptic } from '~/services/haptics';
 import type { Account, BillDueCardPref, BillDueSchedule, NotificationPreferences } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { formatTimeOfDay } from '~/utils/formatters';
@@ -68,8 +60,6 @@ export function BillDueRemindersScreen({
   onOpenCard: (accountId: string) => void;
 }) {
   const { notificationPrefs } = useApp();
-  const bottomNavInset = useSettingsBottomNavInset();
-  const themeColors = useThemeColors();
   const billDue = notificationPrefs.billDue;
   const update = useUpdateBillDue();
   const cards = useCreditCards();
@@ -90,66 +80,27 @@ export function BillDueRemindersScreen({
   };
 
   return (
-    <SettingsPageLayout>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        <View style={styles.contentBody}>
-          <SettingsHeader
-            className="px-0 pt-5 pb-3"
-            onBack={onBack}
-            title={I18n.t('notifications.bill_due.label')}
-          />
-
-          <View style={styles.fieldGroup}>
-            <BillDueScheduleFields
-              schedule={billDue}
-              onChange={({ daysBefore, hour, minute }) => update({ daysBefore, hour, minute })}
+    <SettingsRowsPage title={I18n.t('notifications.bill_due.label')} onBack={onBack}>
+      <BillDueScheduleFields
+        schedule={billDue}
+        onChange={({ daysBefore, hour, minute }) => update({ daysBefore, hour, minute })}
+      />
+      {cards.length > 0 ? (
+        <SettingsRowGroup title={I18n.t('notifications.bill_due.cards')}>
+          {cards.map((account) => (
+            <SettingsRow
+              key={account.id}
+              leading={<AccountLogo logoId={account.logoId} type={account.type} size={26} />}
+              label={account.name}
+              detail={cardValue(account)}
+              // Without a due date there is nothing to remind about, so there
+              // is nothing to set either: the row only says so.
+              onPress={hasDueDate(account) ? () => onOpenCard(account.id) : undefined}
             />
-
-            {cards.length > 0 ? (
-              <View>
-                <Text variant="caption" tone="muted" className="mb-2.5 px-1">
-                  {I18n.t('notifications.bill_due.cards')}
-                </Text>
-                <View className="overflow-hidden rounded-2xl border border-border/30 bg-card">
-                  {cards.map((account, index) => {
-                    const value = cardValue(account);
-                    // Without a due date there is nothing to remind about, so
-                    // there is nothing to set either: the row only says so.
-                    const settable = hasDueDate(account);
-                    return (
-                      <Pressable
-                        key={account.id}
-                        disabled={!settable}
-                        accessibilityRole={settable ? 'button' : undefined}
-                        accessibilityLabel={`${account.name}, ${value}`}
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          onOpenCard(account.id);
-                        }}
-                        className={`min-h-14 flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${
-                          index > 0 ? 'border-t border-border/20' : ''
-                        }`}
-                      >
-                        <AccountLogo logoId={account.logoId} type={account.type} size={28} />
-                        <View className="flex-1">
-                          <Text variant="body" numberOfLines={1}>
-                            {account.name}
-                          </Text>
-                          <Text variant="caption" tone="muted" numberOfLines={1}>
-                            {value}
-                          </Text>
-                        </View>
-                        {settable ? <ChevronRight size={16} color={themeColors.muted} /> : null}
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            ) : null}
-          </View>
-        </View>
-      </ScrollView>
-    </SettingsPageLayout>
+          ))}
+        </SettingsRowGroup>
+      ) : null}
+    </SettingsRowsPage>
   );
 }
 
@@ -165,7 +116,6 @@ export function BillDueCardScreen({
   onBack: () => void;
 }) {
   const { notificationPrefs, getAccountById } = useApp();
-  const bottomNavInset = useSettingsBottomNavInset();
   const billDue = notificationPrefs.billDue;
   const update = useUpdateBillDue();
   const account = getAccountById(accountId);
@@ -190,47 +140,25 @@ export function BillDueCardScreen({
   };
 
   return (
-    <SettingsPageLayout>
-      <ScrollView className="flex-1" contentContainerStyle={[styles.scrollContent, bottomNavInset]}>
-        <View style={styles.contentBody}>
-          <SettingsHeader
-            className="px-0 pt-5 pb-3"
-            onBack={onBack}
-            title={account?.name ?? I18n.t('notifications.bill_due.label')}
-          />
-
-          <View style={styles.fieldGroup}>
-            <SegmentedToggle
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: 'default', label: I18n.t('notifications.bill_due.card_default') },
-                { value: 'custom', label: I18n.t('notifications.bill_due.card_custom') },
-                { value: 'off', label: I18n.t('notifications.bill_due.card_off') },
-              ]}
-            />
-
-            {mode === 'custom' && pref?.custom ? (
-              <BillDueScheduleFields
-                schedule={pref.custom}
-                onChange={(custom) => setPref({ enabled: true, custom })}
-              />
-            ) : null}
-          </View>
-        </View>
-      </ScrollView>
-    </SettingsPageLayout>
+    <SettingsRowsPage
+      title={account?.name ?? I18n.t('notifications.bill_due.label')}
+      onBack={onBack}
+    >
+      <SegmentedToggle
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: 'default', label: I18n.t('notifications.bill_due.card_default') },
+          { value: 'custom', label: I18n.t('notifications.bill_due.card_custom') },
+          { value: 'off', label: I18n.t('notifications.bill_due.card_off') },
+        ]}
+      />
+      {mode === 'custom' && pref?.custom ? (
+        <BillDueScheduleFields
+          schedule={pref.custom}
+          onChange={(custom) => setPref({ enabled: true, custom })}
+        />
+      ) : null}
+    </SettingsRowsPage>
   );
 }
-
-const styles = StyleSheet.create({
-  scrollContent: {
-    paddingBottom: SETTINGS_FORM_BOTTOM_PADDING,
-  },
-  contentBody: {
-    paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-  },
-  fieldGroup: {
-    gap: spacing.lg,
-  },
-});

@@ -1,4 +1,7 @@
-import { invalidateProviderToken } from '../../../cloudflare/workers/live-earnings/src/apns';
+import {
+  APNS_TIMEOUT_MS,
+  invalidateProviderToken,
+} from '../../../cloudflare/workers/live-earnings/src/apns';
 import {
   CRON_BATCH_SIZE,
   MAX_PUSHES_PER_WINDOW,
@@ -123,6 +126,7 @@ function runWindow(store: SessionStore, creds: ReturnType<typeof credentials> | 
   return runPushWindow({
     store,
     credentials: creds,
+    startedAt: NOW,
     now: () => {
       clock += dragMs;
       return clock;
@@ -229,6 +233,56 @@ describe('live-earnings push window', () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it('loses one push, not the window, when the connection to Apple drops', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { store, statements } = fakeStore([
+      row({ push_token: 'aaaa' }),
+      row({ push_token: 'bbbb' }),
+    ]);
+    const sent = stubApns();
+    const answer = global.fetch;
+    let dropped = false;
+    global.fetch = jest.fn(async (...args: Parameters<typeof fetch>) => {
+      if (!dropped && String(args[0]).endsWith('aaaa')) {
+        dropped = true;
+        throw new TypeError('Network connection lost.');
+      }
+      return answer(...args);
+    }) as unknown as typeof fetch;
+    await runWindow(store, credentials());
+
+    // The other card gets every push, and this one is back on the next tick.
+    expect(sent.filter((s) => s.token === 'bbbb')).toHaveLength(TICKS_PER_WINDOW);
+    expect(sent.filter((s) => s.token === 'aaaa')).toHaveLength(TICKS_PER_WINDOW - 1);
+    // The window still records what it sent, and drops nobody.
+    expect(statements.filter((s) => s.sql.startsWith('UPDATE'))).toHaveLength(2);
+    const del = statements.find((s) => s.sql.includes('DELETE FROM live_activity_sessions'));
+    expect(String(del?.args[1])).toBe('[]');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Network connection lost.'));
+  });
+
+  it('gives up on a connection that hangs instead of holding every card', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    const limits = jest.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(5));
+    const { store } = fakeStore([row({ push_token: 'aaaa' }), row({ push_token: 'bbbb' })]);
+    const sent = stubApns();
+    const answer = global.fetch;
+    global.fetch = jest.fn((...args: Parameters<typeof fetch>) => {
+      if (!String(args[0]).endsWith('aaaa')) return answer(...args);
+      // Never answers: only the caller's own time limit ends it.
+      return new Promise<Response>((_, reject) => {
+        const signal = args[1]?.signal;
+        signal?.addEventListener('abort', () => reject(signal.reason));
+      });
+    }) as unknown as typeof fetch;
+    await runWindow(store, credentials());
+
+    expect(sent.filter((s) => s.token === 'bbbb')).toHaveLength(TICKS_PER_WINDOW);
+    expect(limits).toHaveBeenCalledWith(APNS_TIMEOUT_MS);
+    expect(warn).toHaveBeenCalled();
+  }, 2_000);
+
   it('writes to D1 once per session, not once per tick', async () => {
     const { store, statements } = fakeStore([row()]);
     stubApns();
@@ -254,6 +308,106 @@ describe('live-earnings push window', () => {
     expect(statements.filter((s) => s.sql.includes('DELETE'))).toHaveLength(1);
     // The rows read, then one batch of three updates and the prune.
     expect(roundTrips.count).toBe(2);
+  });
+
+  /** D1 refusing the read of the running sessions `failures` times, then answering. */
+  function overloadedStore(rows: Row[], failures: number, onRead: () => void = () => {}) {
+    const { store, statements } = fakeStore(rows);
+    let reads = 0;
+    const overloaded: SessionStore = {
+      ...store,
+      prepare(sql: string) {
+        const prepared = store.prepare(sql);
+        return {
+          bind(...args: unknown[]) {
+            const bound = prepared.bind(...args);
+            return {
+              ...bound,
+              async all<T>() {
+                reads += 1;
+                onRead();
+                if (reads <= failures) throw new Error('D1_ERROR: D1 DB is overloaded.');
+                return bound.all<T>();
+              },
+            };
+          },
+        };
+      },
+    };
+    return { store: overloaded, statements, reads: () => reads };
+  }
+
+  it('reads the sessions again when D1 is overloaded, and loses one tick', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, reads } = overloadedStore([row({ hourly_rate: 3600 })], 1);
+
+    await runWindow(store, credentials());
+
+    expect(reads()).toBe(2);
+    expect(sent).toHaveLength(TICKS_PER_WINDOW - 1);
+    expect(sent.filter((push) => push.priority === '10')).toHaveLength(1);
+    warn.mockRestore();
+  });
+
+  it('fails, before the next window starts, when D1 stays overloaded', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    const { store, reads } = overloadedStore([row()], Infinity);
+
+    await expect(runWindow(store, credentials())).rejects.toThrow('overloaded');
+
+    expect(reads()).toBe(TICKS_PER_WINDOW);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it('sends nothing when a slow D1 answers after the next window has started', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    let clock = NOW;
+    // Refused after 30 s in D1's queue, then answered after 25 s: t+65s.
+    const { store, reads } = overloadedStore([row()], 1, () => {
+      clock += reads() === 1 ? 30_000 : 25_000;
+    });
+
+    await runPushWindow({
+      store,
+      credentials: credentials(),
+      startedAt: NOW,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+    });
+
+    expect(reads()).toBe(2);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it('counts the time spent before the window against its minute', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const sent = stubApns();
+    let clock = NOW + 12_000; // the start pass took 12 s
+    const { store, reads } = overloadedStore([row()], Infinity);
+
+    await expect(
+      runPushWindow({
+        store,
+        credentials: credentials(),
+        startedAt: NOW,
+        now: () => clock,
+        sleep: async (ms) => {
+          clock += ms;
+        },
+      }),
+    ).rejects.toThrow('overloaded');
+
+    expect(clock - NOW).toBeLessThanOrEqual(WINDOW_DEADLINE_MS);
+    expect(reads()).toBe(5);
+    expect(sent).toHaveLength(0);
+    warn.mockRestore();
   });
 
   // --- cost and blast radius ------------------------------------------------
@@ -320,6 +474,7 @@ describe('live-earnings push window', () => {
     await runPushWindow({
       store,
       credentials: credentials(),
+      startedAt: clock,
       now: () => clock,
       sleep: async (ms: number) => {
         clock += ms;

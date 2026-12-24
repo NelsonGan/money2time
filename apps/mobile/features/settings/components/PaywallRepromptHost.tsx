@@ -6,6 +6,7 @@ import { usePro } from '~/context/ProContext';
 import { isScreenFreeForAppLevelPrompt } from '~/services/appLevelPromptGate';
 import { reportError } from '~/services/errorReporting';
 
+import { useLifetimeSale } from '../hooks/useLifetimeSale';
 import { promptPaywallIfDue } from '../paywallReprompt';
 
 /**
@@ -26,15 +27,23 @@ const PROMPT_DELAY_MS = 2500;
  * voice capture or keyboard up and no widget or Back Tap link still opening;
  * otherwise it waits for the next foreground. It waits for a confirmed Pro
  * status, so the `false` placeholder RevenueCat starts with can never show it
- * to a Pro member. Renders nothing.
+ * to a Pro member. It waits while the member has
+ * the Lifetime sale, whose price this paywall would contradict. Renders nothing.
  */
 export function PaywallRepromptHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
   const { isPro, isStatusKnown, customerState } = usePro();
   const onboardingCompleted = !!settings.onboardingCompleted;
   const hasRenewingSubscription = !!customerState?.hasRenewingSubscription;
+  const sale = useLifetimeSale();
+  const hasSale = sale.eligible && sale.availability !== 'unavailable';
   const ready =
-    allowed && isStatusKnown && !isPro && !hasRenewingSubscription && onboardingCompleted;
+    allowed &&
+    !hasSale &&
+    isStatusKnown &&
+    !isPro &&
+    !hasRenewingSubscription &&
+    onboardingCompleted;
   const latest = useRef({ isPro, hasRenewingSubscription, isStatusKnown, onboardingCompleted });
   latest.current = { isPro, hasRenewingSubscription, isStatusKnown, onboardingCompleted };
   const runningRef = useRef(false);

@@ -268,7 +268,7 @@ export const settingsTable = sqliteTable('settings', {
     .default(false),
   workingHoursPerDay: real('working_hours_per_day').notNull().default(8),
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
-  // Migration 098: Settings > Personalize > Locations (off by default) and
+  // Migration 098: Settings > Display > Locations (off by default) and
   // whether a new expense starts tagged with where the phone is. Device-local.
   transactionLocationsEnabled: integer('transaction_locations_enabled', { mode: 'boolean' })
     .notNull()
@@ -345,11 +345,18 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionPerson: integer('show_transaction_person', { mode: 'boolean' })
     .notNull()
     .default(true),
-  // Whether the Accounts page lists investments too, besides their own tab. On
-  // by default.
+  // Whether the Accounts page lists investments too, besides their own tab. Off
+  // by default since migration 118 (the column itself was made with 1).
   showInvestmentsInAccounts: integer('show_investments_in_accounts', { mode: 'boolean' })
     .notNull()
-    .default(true),
+    .default(false),
+  // Migration 118: whether investments count in Net Assets. Off by default.
+  includeInvestmentsInTotals: integer('include_investments_in_totals', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  // Migration 120: the currency the totals on Accounts and Investments show in.
+  // Null follows the main currency.
+  totalsCurrency: text('totals_currency'),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()
@@ -367,6 +374,9 @@ export const settingsTable = sqliteTable('settings', {
   highlightRecurringTransactions: integer('highlight_recurring_transactions', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // The look of the Recurring page's calendar (migration 119). See
+  // constants/recurringCalendarDesigns.ts.
+  recurringCalendarDesign: text('recurring_calendar_design').notNull().default('spiral'),
   // The bottom bar's tabs, in order. Null means the default set; parse with
   // parseNavTabs.
   navTabsJson: text('nav_tabs_json'),

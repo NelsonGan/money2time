@@ -193,7 +193,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenInstalments?: () => void;
   /** Open Who owes you (Settle Up). */
   onOpenSettleUp?: () => void;
-  /** Open Settings > Personalize, where Locations lives. */
+  /** Open Settings > Display, where Locations lives. */
   onOpenLocations?: () => void;
   /** Open Settings > Tax relief. */
   onOpenTaxRelief?: () => void;
@@ -201,7 +201,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenReimbursements?: () => void;
   /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
-  /** Open Settings > Display, where Show time on transactions lives. */
+  /** Open Settings > Display, where Show time lives. */
   onOpenDisplaySettings?: () => void;
   /** Open Settings > MCP, where an assistant is connected. */
   onOpenMcp?: () => void;
@@ -338,7 +338,10 @@ export function FeatureAnnouncementModal({
 
   // Match the dev preview width so the calendar grid renders full (7 columns,
   // all rows, income + expense) instead of being squished.
-  const showcaseWidth = Math.min(338, windowWidth - MODAL_HORIZONTAL * 2 - PANEL_PADDING * 2);
+  const showcaseWidth = Math.min(
+    338,
+    windowWidth - insets.left - insets.right - MODAL_HORIZONTAL * 2 - PANEL_PADDING * 2,
+  );
 
   // A page CTA is only live when its handler is wired — otherwise the page
   // falls back to the normal Done/Next flow.
@@ -503,8 +506,14 @@ export function FeatureAnnouncementModal({
       onRequestClose={handleDismissRequest}
     >
       <View
-        className="flex-1 justify-end bg-black/50 px-4"
-        style={{ paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }}
+        className="flex-1 justify-end bg-black/50"
+        // Clear of the iPhone Duo's side strip, which takes the taps under it.
+        style={{
+          paddingTop: insets.top + spacing.md,
+          paddingBottom: insets.bottom + spacing.md,
+          paddingLeft: insets.left + MODAL_HORIZONTAL,
+          paddingRight: insets.right + MODAL_HORIZONTAL,
+        }}
       >
         <View
           className="overflow-hidden rounded-[30px] border border-border/30 bg-background shadow-float"

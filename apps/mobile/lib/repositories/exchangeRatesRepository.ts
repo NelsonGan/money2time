@@ -68,13 +68,18 @@ class ExchangeRatesRepository {
   }
 
   /**
-   * Bulk replace API-sourced rates for a base. Preserves manual overrides.
+   * Bulk replace API-sourced rates for a base. Preserves manual overrides,
+   * except that of `replaceManual`, which the user returned to automatic.
    *
    * Each pair carries its own `asOfDate`: the upstream feed blends providers
    * that publish on different schedules, so pairs in one refresh can legitimately
    * be observed on different days.
    */
-  upsertApiRates(base: string, rates: Record<string, { rate: number; asOfDate: string }>): void {
+  upsertApiRates(
+    base: string,
+    rates: Record<string, { rate: number; asOfDate: string }>,
+    replaceManual?: string,
+  ): void {
     const db = getDb();
     const sqlite = getSQLite();
     const now = nowIso();
@@ -93,7 +98,7 @@ class ExchangeRatesRepository {
         const existing = byQuote.get(quote);
         if (existing) {
           // Never clobber a manual override with an API value.
-          if (existing.source === 'manual') continue;
+          if (existing.source === 'manual' && quote !== replaceManual) continue;
           db.update(exchangeRatesTable)
             .set({ rate, asOfDate, source: 'api', updatedAt: now })
             .where(eq(exchangeRatesTable.id, existing.id))

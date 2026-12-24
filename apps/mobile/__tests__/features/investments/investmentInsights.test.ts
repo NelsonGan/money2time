@@ -2,6 +2,8 @@ import type { InvestmentAccountView } from '~/features/investments/hooks/useInve
 import {
   daysOf,
   firstOwned,
+  insightsOver,
+  kindsHeld,
   moveGains,
   payoutsOver,
   resultsOver,
@@ -237,5 +239,51 @@ describe('the heatmap', () => {
     expect(treemap([], 100, 100)).toEqual([]);
     expect(treemap([1], 0, 100)).toEqual([]);
     expect(treemap([5], 100, 50)).toEqual([{ x: 0, y: 0, width: 100, height: 50 }]);
+  });
+});
+
+describe('insightsOver', () => {
+  const over = (from: string, to: string, today: string) =>
+    insightsOver({ views: both, all: both, period: { from, to }, today, currency: 'MYR', convert });
+
+  it('tells a calendar year by month, up to today', () => {
+    const page = over('2026-01-01', '2026-12-31', '2026-10-15')!;
+    expect(page.monthly).toBe(true);
+    expect(page.days).toHaveLength(12);
+    expect(page.days[8]).toBe('2026-09-30');
+    // The month under way as of today; the two after it are still to come.
+    expect(page.days[9]).toBe('2026-10-15');
+    expect(page.points.map(({ day }) => day)).toEqual(page.days.slice(0, 10));
+  });
+
+  it('starts the line at the first purchase', () => {
+    const page = insightsOver({
+      views: [gold],
+      all: both,
+      period: { from: '2026-01-01', to: '2026-12-31' },
+      today: '2026-12-23',
+      currency: 'MYR',
+      convert,
+    })!;
+    expect(page.start).toBe(2);
+    expect(page.points[0]).toMatchObject({ day: '2026-03-31', worth: 5000 });
+  });
+
+  it('has nothing for a time before the first purchase or still to come', () => {
+    expect(over('2025-01-01', '2025-12-31', '2026-12-23')).toBeNull();
+    expect(over('2027-01-01', '2027-12-31', '2026-12-23')).toBeNull();
+  });
+
+  it('spreads any other period evenly from its first day owned', () => {
+    const page = over('1900-01-01', '2999-12-31', '2026-12-22')!;
+    expect(page.monthly).toBe(false);
+    expect(page.days[0]).toBe('2026-01-10');
+    expect(page.days.at(-1)).toBe('2026-12-22');
+    expect(page.start).toBe(0);
+  });
+
+  it('counts the kinds there are to split by', () => {
+    expect(kindsHeld([{ ...apple, solo: true }])).toBe(1);
+    expect(kindsHeld([apple])).toBe(2);
   });
 });

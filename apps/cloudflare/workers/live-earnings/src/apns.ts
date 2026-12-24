@@ -32,6 +32,12 @@ const HOST: Record<ApnsEnvironment, string> = {
 
 const TOKEN_TTL_MS = 50 * 60 * 1000;
 
+/**
+ * How long Apple has to answer one push. The pushes of a tick are awaited
+ * together, so without a limit one hung connection holds up every card.
+ */
+export const APNS_TIMEOUT_MS = 10_000;
+
 let cachedToken: { jwt: string; issuedAt: number; keyId: string } | null = null;
 
 function base64Url(bytes: Uint8Array): string {
@@ -132,9 +138,19 @@ export interface LiveActivityContentState {
 
 export interface ApnsPushResult {
   ok: boolean;
+  /** The HTTP status, or 0 when Apple never answered. */
   status: number;
   /** APNs `reason`, e.g. BadDeviceToken / ExpiredToken / Unregistered. */
   reason?: string;
+}
+
+/**
+ * The result of a push Apple never answered (dropped connection, timeout). It is
+ * returned, not thrown: the pushes of a tick go out together, and one that
+ * threw would end the window for every other card.
+ */
+function unanswered(error: unknown): ApnsPushResult {
+  return { ok: false, status: 0, reason: error instanceof Error ? error.message : String(error) };
 }
 
 /**
@@ -185,18 +201,24 @@ export async function pushLiveActivity(args: {
   // Let the finished card linger briefly rather than vanish mid-glance.
   if (event === 'end') aps['dismissal-date'] = Math.floor(now / 1000) + 60;
 
-  const response = await fetch(`https://${HOST[environment]}/3/device/${pushToken}`, {
-    method: 'POST',
-    headers: {
-      authorization: `bearer ${jwt}`,
-      'apns-topic': `${credentials.bundleId}.push-type.liveactivity`,
-      'apns-push-type': 'liveactivity',
-      'apns-priority': String(priority),
-      'apns-expiration': String(Math.floor(now / 1000) + 300),
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({ aps }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://${HOST[environment]}/3/device/${pushToken}`, {
+      method: 'POST',
+      headers: {
+        authorization: `bearer ${jwt}`,
+        'apns-topic': `${credentials.bundleId}.push-type.liveactivity`,
+        'apns-push-type': 'liveactivity',
+        'apns-priority': String(priority),
+        'apns-expiration': String(Math.floor(now / 1000) + 300),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ aps }),
+      signal: AbortSignal.timeout(APNS_TIMEOUT_MS),
+    });
+  } catch (error) {
+    return unanswered(error);
+  }
 
   if (response.status === 200) return { ok: true, status: 200 };
 
@@ -306,20 +328,26 @@ export async function startLiveActivity(args: {
     },
   };
 
-  const response = await fetch(`https://${HOST[environment]}/3/device/${pushToStartToken}`, {
-    method: 'POST',
-    headers: {
-      authorization: `bearer ${jwt}`,
-      'apns-topic': `${credentials.bundleId}.push-type.liveactivity`,
-      'apns-push-type': 'liveactivity',
-      // Metered, and rightly so: a start is one push per person per day, and a
-      // shift that begins ten minutes late has missed the point.
-      'apns-priority': '10',
-      'apns-expiration': String(args.expiresAt),
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://${HOST[environment]}/3/device/${pushToStartToken}`, {
+      method: 'POST',
+      headers: {
+        authorization: `bearer ${jwt}`,
+        'apns-topic': `${credentials.bundleId}.push-type.liveactivity`,
+        'apns-push-type': 'liveactivity',
+        // Metered, and rightly so: a start is one push per person per day, and a
+        // shift that begins ten minutes late has missed the point.
+        'apns-priority': '10',
+        'apns-expiration': String(args.expiresAt),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(APNS_TIMEOUT_MS),
+    });
+  } catch (error) {
+    return unanswered(error);
+  }
 
   if (response.status === 200) return { ok: true, status: 200 };
 

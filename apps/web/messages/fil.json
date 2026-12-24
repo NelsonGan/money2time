@@ -1377,6 +1377,7 @@
         "nextContribution": "Susunod na hulog: {amount}, {date}",
         "interestRate": "{rate} kada taon",
         "matures": "Magma-mature sa {date}",
+        "matured": "Nag-mature noong {date}",
         "kinds": {
           "stock": "Mga stock",
           "etf": "Mga ETF",

@@ -17,6 +17,7 @@ import type { InsightPoint } from '~/features/investments/lib/investmentInsights
 import type { AllocationSlice } from '~/features/investments/lib/investmentMath';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
+import { FONT } from '~/utils/fonts';
 
 const AXIS_WIDTH = 50;
 const LABELS_HEIGHT = 20;
@@ -25,6 +26,7 @@ const TOP = 10;
 /** What each kind was worth, stacked up to the whole. A finger along it picks a day. */
 export function KindAreaChart({
   points,
+  start,
   kinds,
   labels,
   width,
@@ -37,11 +39,15 @@ export function KindAreaChart({
   accessibilityValue,
 }: {
   points: readonly InsightPoint[];
+  /** The label the first point stands over; the rest follow it. */
+  start: number;
   /** From the bottom up. */
   kinds: readonly AllocationSlice['kind'][];
+  /** Every step along the bottom, also those without a point. */
   labels: readonly string[];
   width: number;
   height: number;
+  /** By label. */
   selected: number;
   onSelect: (index: number) => void;
   /** While a finger is dragging along it, the page must not scroll. */
@@ -54,6 +60,8 @@ export function KindAreaChart({
   const themeColors = useThemeColors();
   const plotWidth = Math.max(0, width - AXIS_WIDTH);
   const plotHeight = height - LABELS_HEIGHT - TOP;
+  const count = labels.length;
+  const last = start + points.length - 1;
   const { layers, scale } = useMemo(() => {
     // Overdrawn cash has no height, so the stack can stand above the worth.
     const heightOf = (point: InsightPoint, kind: AllocationSlice['kind']) =>
@@ -62,7 +70,7 @@ export function KindAreaChart({
     const range = buildTrendLineScale([tops], { zeroBased: true });
     const at = (index: number, value: number) => ({
       index,
-      x: bucketCenterX(index, points.length, plotWidth),
+      x: bucketCenterX(start + index, count, plotWidth),
       y: valueToY(value, range, TOP, plotHeight),
       value,
       clipped: null,
@@ -80,15 +88,17 @@ export function KindAreaChart({
       return { kind, path: `${top} ${bottom} Z` };
     });
     return { layers: stacked, scale: range };
-  }, [kinds, plotHeight, plotWidth, points]);
+  }, [count, kinds, plotHeight, plotWidth, points, start]);
 
-  const latest = useRef({ count: points.length, plotWidth, selected, onSelect, onScrub });
-  latest.current = { count: points.length, plotWidth, selected, onSelect, onScrub };
+  const latest = useRef({ count, start, last, plotWidth, selected, onSelect, onScrub });
+  latest.current = { count, start, last, plotWidth, selected, onSelect, onScrub };
   const responder = useMemo(() => {
     const pick = (x: number) => {
-      const { count, plotWidth: across, selected: current } = latest.current;
-      const index = bucketIndexAtX(x, count, across);
-      if (index < 0 || index === current) return;
+      const { plotWidth: across, selected: current } = latest.current;
+      const at = bucketIndexAtX(x, latest.current.count, across);
+      if (at < 0) return;
+      const index = Math.min(latest.current.last, Math.max(latest.current.start, at));
+      if (index === current) return;
       void triggerHaptic('selection');
       latest.current.onSelect(index);
     };
@@ -118,7 +128,7 @@ export function KindAreaChart({
   }, []);
 
   const labelStep = axisLabelStep([...labels], plotWidth);
-  const guideX = bucketCenterX(selected, points.length, plotWidth);
+  const guideX = bucketCenterX(selected, count, plotWidth);
   return (
     <View
       style={{ width, height }}
@@ -130,7 +140,7 @@ export function KindAreaChart({
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={({ nativeEvent }) => {
         const next = selected + (nativeEvent.actionName === 'increment' ? 1 : -1);
-        if (next >= 0 && next < points.length) onSelect(next);
+        if (next >= start && next <= last) onSelect(next);
       }}
       {...responder.panHandlers}
     >
@@ -152,7 +162,7 @@ export function KindAreaChart({
             d={path}
             fill={ALLOCATION_COLORS[kind]}
             fillOpacity={0.85}
-            stroke={themeColors.card}
+            stroke={themeColors.background}
             strokeWidth={1}
           />
         ))}
@@ -172,23 +182,30 @@ export function KindAreaChart({
           variant="caption"
           tone="muted"
           className="absolute text-[10px]"
-          style={{ left: plotWidth + 6, top: valueToY(tick, scale, TOP, plotHeight) - 7 }}
+          style={{
+            left: plotWidth + 6,
+            top: valueToY(tick, scale, TOP, plotHeight) - 7,
+            fontFamily: FONT.regular,
+            fontWeight: '400',
+          }}
           numberOfLines={1}
         >
           {formatAxisValue(tick)}
         </Text>
       ))}
       {labels.map((label, index) =>
-        isAxisLabelShown(index, labels.length, labelStep) ? (
+        isAxisLabelShown(index, count, labelStep) ? (
           <Text
-            key={points[index]!.day}
+            key={index}
             variant="caption"
             tone="muted"
             className="absolute text-center text-[10px]"
             style={{
               width: 50,
-              left: bucketCenterX(index, labels.length, plotWidth) - 25,
+              left: bucketCenterX(index, count, plotWidth) - 25,
               top: height - LABELS_HEIGHT + 4,
+              fontFamily: FONT.regular,
+              fontWeight: '400',
             }}
             numberOfLines={1}
           >

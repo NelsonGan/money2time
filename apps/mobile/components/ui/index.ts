@@ -15,6 +15,7 @@ export { CategoryIconPickerSheet } from './CategoryIconPickerSheet';
 export { buildCategoryPickerOptions, CategoryPickerSheet } from './CategoryPickerSheet';
 export { ClayIcon, type ClayIconName } from './ClayIcon';
 export { CurrencyPickerSheet } from './CurrencyPickerSheet';
+export { FaqList } from './faq-list';
 export { FatButton } from './fat-button';
 export {
   type FieldError,
@@ -48,6 +49,19 @@ export {
   SettingsStatTile,
   useSettingsBottomNavInset,
 } from './settings';
+export {
+  SETTINGS_ROW_CLASS,
+  SettingsCheckRow,
+  SettingsGroupTitle,
+  SettingsRow,
+  SettingsRowGroup,
+  SettingsRowsPage,
+  SettingsSelectRow,
+  SettingsSwitchRow,
+  ShownSetting,
+  ShownSettingScope,
+} from './settings-rows';
+export { SettingsSheetRow } from './settings-sheet-row';
 export { SubscriptionLogo } from './SubscriptionLogo';
 export { SubscriptionLogoPickerSheet } from './SubscriptionLogoPickerSheet';
 export { Text, TextClassContext } from './text';

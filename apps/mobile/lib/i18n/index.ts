@@ -137,6 +137,14 @@ function setAppLocale(locale: string) {
   I18n.locale = next;
 }
 
+/** One text in another language than the app's, for showing what a choice would look like. */
+function translateIn(locale: string, key: string): string {
+  const base = locale.split('-')[0];
+  if (base && base !== locale) loadLocale(base);
+  loadLocale(locale);
+  return I18n.t(key, { locale });
+}
+
 /**
  * Returns SUPPORTED_LOCALES sorted for the language picker:
  *   1. currentLocale  (user's active locale)
@@ -166,4 +174,5 @@ export {
   orderedLocales,
   setAppLocale,
   SUPPORTED_LOCALES,
+  translateIn,
 };

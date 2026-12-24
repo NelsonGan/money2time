@@ -6,6 +6,7 @@ import {
   CurrencyPickerSheet,
   FormFieldError,
   type FormValidation,
+  InfoTooltipButton,
   Input,
   Text,
 } from '~/components/ui';
@@ -92,9 +93,18 @@ export function BudgetTotalField({
         </View>
         {canPick ? (
           <View className="w-[110px]">
-            <Text variant="label" tone="muted" className="mb-2.5 px-1">
-              {I18n.t('budget.currency_label')}
-            </Text>
+            <View className="mb-2.5 flex-row items-center gap-1.5 px-1">
+              <Text variant="label" tone="muted">
+                {I18n.t('budget.currency_label')}
+              </Text>
+              {hintText && rate != null ? (
+                <InfoTooltipButton
+                  title={I18n.t('budget.currency_label')}
+                  infoTooltip={hintText}
+                  iconSize={14}
+                />
+              ) : null}
+            </View>
             <Pressable
               onPress={() => {
                 void triggerHaptic('selection');
@@ -111,13 +121,9 @@ export function BudgetTotalField({
         ) : null}
       </View>
       <FormFieldError message={error} className="mt-2" />
-      {hintText ? (
-        <Text
-          variant="caption"
-          className="mt-2 px-1"
-          tone={rate == null ? undefined : 'muted'}
-          style={rate == null ? { color: themeColors.accent } : undefined}
-        >
+      {/* Without a rate some spending is left out, so that is said outright. */}
+      {hintText && rate == null ? (
+        <Text variant="caption" className="mt-2 px-1" style={{ color: themeColors.accent }}>
           {hintText}
         </Text>
       ) : null}

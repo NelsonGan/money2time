@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Text } from '~/components/ui';
+import { TurningText } from '~/components/ui/turning-text';
 
 export interface OnboardingSecondaryAction {
   label: string;
@@ -13,6 +14,8 @@ interface OnboardingActionBarProps {
   onPrimary: () => void;
   primaryLabel: string;
   primaryDisabled?: boolean;
+  /** The label turns over when it changes, for the step that picks the language. */
+  turning?: boolean;
   /** A quiet text link under the button ("Not now", "Skip for now"). */
   secondary?: OnboardingSecondaryAction;
 }
@@ -26,13 +29,18 @@ export function OnboardingActionBar({
   onPrimary,
   primaryLabel,
   primaryDisabled = false,
+  turning = false,
   secondary,
 }: OnboardingActionBarProps) {
   return (
     <SafeAreaView edges={['bottom']} className="bg-background">
       <View className="px-5 pt-3">
         <Button haptic="none" disabled={primaryDisabled} onPress={onPrimary}>
-          <Text>{primaryLabel}</Text>
+          {turning ? (
+            <TurningText delay={200}>{primaryLabel}</TurningText>
+          ) : (
+            <Text>{primaryLabel}</Text>
+          )}
         </Button>
         {/* The link row is always there, empty when a step has no link, so the
             button sits at the same height on every step. */}

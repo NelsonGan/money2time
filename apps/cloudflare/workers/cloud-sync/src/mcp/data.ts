@@ -179,6 +179,7 @@ const choices: Record<string, readonly Value[]> = {
   display_mode: ['money', 'time'],
   theme_mode: ['system', 'light', 'dark'],
   icon_style: ['clay', 'flat'],
+  recurring_calendar_design: ['spiral', 'kuda', 'journal', 'poster', 'graph', 'midnight'],
   week_starts_on: [0, 1, 2, 3, 4, 5, 6],
   'exchange_rates.source': ['manual'],
 };
@@ -195,6 +196,7 @@ const flags = new Set([
   'show_transaction_time',
   'show_transaction_person',
   'show_investments_in_accounts',
+  'include_investments_in_totals',
   'include_in_totals',
   'loan_count_as_expense',
   'is_default',

@@ -1377,6 +1377,7 @@
         "nextContribution": "Следующий взнос: {amount}, {date}",
         "interestRate": "{rate} годовых",
         "matures": "Срок до {date}",
+        "matured": "Срок истёк {date}",
         "kinds": {
           "stock": "Акции",
           "etf": "ETF",

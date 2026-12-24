@@ -97,7 +97,8 @@ export function decodeRow(
   return row;
 }
 
-function parseStored(json: string | null): Row {
+/** A stored row's JSON; empty when it cannot be read. */
+export function parseStored(json: string | null): Row {
   if (!json) return {};
   try {
     const parsed: unknown = JSON.parse(json);

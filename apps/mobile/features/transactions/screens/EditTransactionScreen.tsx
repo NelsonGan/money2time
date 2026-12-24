@@ -685,11 +685,6 @@ function TransactionEditor({
         albumOption={transactionAlbum.option}
         groupMembers={groupMembers}
         instalmentOptions={instalmentOptions}
-        subtitleOverride={
-          isBalanceAdjustment
-            ? I18n.t('transactions.editor.subtitle_edit_balance_adjustment')
-            : undefined
-        }
         initialValues={{
           id: transaction.id,
           albumGroupId: transaction.albumGroupId,

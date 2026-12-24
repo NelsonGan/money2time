@@ -31,7 +31,8 @@ interface TransactionOptionsCardProps {
   type: TransactionType;
   /** The longer note, previewed on one line; tapping it expands it for typing. */
   details: string;
-  onEditDetails: () => void;
+  /** Absent when the entry keeps no longer note (a recurring rule's). */
+  onEditDetails?: () => void;
   /** Shared ledgers: whose entry this is (null = the owner) and who added it. */
   people: LedgerPeople | null;
   memberId: string | null;
@@ -86,17 +87,19 @@ export function TransactionOptionsCard({
 
   return (
     <OptionsCard>
-      <OptionRow
-        icon={<FileText {...tile} />}
-        label={I18n.t('transactions.editor.details.title')}
-        accessibilityValue={trimmedDetails || undefined}
-        value={
-          <Text variant="body" tone="muted" numberOfLines={1} className="shrink">
-            {trimmedDetails || I18n.t('transactions.editor.details.empty')}
-          </Text>
-        }
-        onPress={onEditDetails}
-      />
+      {onEditDetails ? (
+        <OptionRow
+          icon={<FileText {...tile} />}
+          label={I18n.t('transactions.editor.details.title')}
+          accessibilityValue={trimmedDetails || undefined}
+          value={
+            <Text variant="body" tone="muted" numberOfLines={1} className="shrink">
+              {trimmedDetails || I18n.t('transactions.editor.details.empty')}
+            </Text>
+          }
+          onPress={onEditDetails}
+        />
+      ) : null}
       {people ? (
         <BelongsToPicker
           divider
@@ -159,7 +162,11 @@ export function TransactionOptionsCard({
         />
       ) : null}
       {type === 'transfer' ? (
-        <TransferReportingRow value={reporting} onPress={onPickReporting} />
+        <TransferReportingRow
+          divider={!!onEditDetails}
+          value={reporting}
+          onPress={onPickReporting}
+        />
       ) : null}
       {type === 'transfer' && reporting !== 'none' ? (
         /* The category a counted transfer is filed under: a row rather than the
@@ -198,10 +205,12 @@ function reportingLabel(value: TransferReportingChoice) {
   );
 }
 
-export function TransferReportingRow({
+function TransferReportingRow({
+  divider,
   value,
   onPress,
 }: {
+  divider: boolean;
   value: TransferReportingChoice;
   onPress: () => void;
 }) {
@@ -209,7 +218,7 @@ export function TransferReportingRow({
   const label = reportingLabel(value);
   return (
     <OptionRow
-      divider
+      divider={divider}
       icon={<Wallet size={16} color={colors.primary} />}
       label={I18n.t('transactions.editor.transfer_count_as')}
       accessibilityValue={label}

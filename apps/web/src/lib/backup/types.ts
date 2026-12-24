@@ -244,6 +244,8 @@ export type ExchangeRateRow = Row & {
   quote_currency: string;
   rate: number;
   as_of_date?: string | null;
+  /** "manual" when the user typed it; absent from older apps. */
+  source?: string | null;
 };
 
 export type RecurringRuleRow = Row & {
@@ -289,6 +291,10 @@ export type SettingsRow = Row & {
   fx_currencies_json?: string | null;
   /** Tint entries a recurring rule made (the app's migration 086). Absent from older apps: off. */
   highlight_recurring_transactions?: number | null;
+  /** Whether investments count in net worth. Missing before the app asked, when they did. */
+  include_investments_in_totals?: number | null;
+  /** The currency account totals show in; null for the main one. Absent from older apps. */
+  totals_currency?: string | null;
   /** Saved offline split-bill friend group presets (the app's migration 103); absent from older apps. */
   split_presets_json?: string | null;
 };

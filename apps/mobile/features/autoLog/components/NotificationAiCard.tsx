@@ -130,7 +130,6 @@ export function NotificationAiCard() {
           accessibilityLabel={I18n.t('payment_alerts.ai_settings')}
           accessibilityHint={subtitle}
           testID="notification-ai-settings"
-          disabled={exhausted}
           onPress={openSettings}
           className="flex-1 flex-row items-center gap-3"
         >

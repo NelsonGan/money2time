@@ -11,7 +11,8 @@
  * - the first check waits until the app has been up a while
  *   (FIRST_CHECK_DELAY_MS), so it never competes with startup;
  * - later checks run on return to the foreground, plus one early retry
- *   for an interrupted download. Checks and downloads start only while active;
+ *   for a check or download the network interrupted. Checks and downloads
+ *   start only while active;
  * - a found update downloads without blocking and runs at the next cold
  *   start. Only a bundle deployed with force update reloads sooner, and then
  *   only when the user comes back to the app, never in the middle of a task.
@@ -51,7 +52,12 @@ const IS_DEVELOPMENT = typeof __DEV__ !== 'undefined' && __DEV__;
 export const FIRST_CHECK_DELAY_MS = 15_000;
 /** Usual interval for foreground checks, except for one network retry. */
 export const FOREGROUND_CHECK_INTERVAL_MS = 30 * 60_000;
-const DOWNLOAD_RETRY_MS = 30_000;
+const NETWORK_RETRY_MS = 30_000;
+/**
+ * How long one request may take. HotUpdater's default of 5 seconds gave up on
+ * slow mobile connections. Only a check from the Version page shows the wait.
+ */
+const REQUEST_TIMEOUT_MS = 15_000;
 
 const API_KEY = process.env.EXPO_PUBLIC_HOT_UPDATER_API_KEY?.trim() ?? '';
 
@@ -69,6 +75,21 @@ function reportLifecycleError(error: unknown): void {
   if (!IS_DEVELOPMENT) report(error, { stage: 'lifecycle' });
 }
 
+/**
+ * Whether a request failed without an answer from the server: offline, cut off
+ * as the user left, or timed out. HotUpdater gives these no code, only the
+ * messages it matches itself (`updateError.ts`): its own timeout, and what
+ * Expo's fetch (iOS, with a translated reason) and XMLHttpRequest (Android)
+ * reject with. An HTTP error is an answer. A connection lost partway through
+ * the answer on iOS has only a translated message, so it is not matched.
+ */
+function isNetworkFailure(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    /^(Request timed out$|fetch failed:|Network request (failed|timed out)$)/.test(error.message)
+  );
+}
+
 function initHotUpdater(): HotUpdaterInstance | null {
   if (TurboModuleRegistry.get('HotUpdater') == null) return null;
   const { HotUpdater, insights } =
@@ -77,6 +98,7 @@ function initHotUpdater(): HotUpdaterInstance | null {
   return HotUpdater.init({
     baseURL: OTA_BASE_URL,
     requestHeaders: API_KEY ? { 'x-api-key': API_KEY } : {},
+    requestTimeout: REQUEST_TIMEOUT_MS,
     plugins: [insights()],
     onError: reportLifecycleError,
     onNotifyAppReady: (result) => {
@@ -195,7 +217,12 @@ export function updateChannel(instance: HotUpdaterInstance): string | undefined 
 let checking: Promise<void> | null = null;
 /** No check starts before this: startOtaUpdates() sets it to the first check. */
 let nextCheckAt = Number.POSITIVE_INFINITY;
-let nextIsRetry = false;
+/**
+ * What the next check retries. A failed check and a failed download each get
+ * one early retry, so a cycle makes at most two.
+ */
+type Retry = 'check' | 'download' | null;
+let nextRetry: Retry = null;
 let checkTimer: ReturnType<typeof setTimeout> | null = null;
 /** A forced update is staged and waits for the user to come back to the app. */
 let reloadOnReturn = false;
@@ -216,10 +243,10 @@ let started = false;
 // iOS can suspend the app between the catalog request and the download.
 // Recheck on return rather than keeping a stale selection or spending the
 // normal half-hour interval on a transfer we never started.
-function deferIfInactive(isRetry: boolean): boolean {
+function deferIfInactive(retry: Retry): boolean {
   if (AppState.currentState === 'active') return false;
   nextCheckAt = 0;
-  nextIsRetry = isRetry;
+  nextRetry = retry;
   showSettled('idle');
   return true;
 }
@@ -235,7 +262,12 @@ function scheduleCheck(delay: number): void {
   }, delay);
 }
 
-async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Promise<void> {
+function scheduleNetworkRetry(retry: Retry): void {
+  nextRetry = retry;
+  scheduleCheck(NETWORK_RETRY_MS);
+}
+
+async function checkAndStage(instance: HotUpdaterInstance, retry: Retry): Promise<void> {
   nextCheckAt = Date.now() + FOREGROUND_CHECK_INTERVAL_MS;
   // A staged update stays on the page while the next check runs.
   if (!staged) setOtaStatus({ phase: 'checking' });
@@ -251,21 +283,27 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
       reloadOnReturn = false;
       setOtaStatus({ phase: 'checking' });
     }
-    if (deferIfInactive(isRetry)) return;
+    if (deferIfInactive(retry)) return;
   }
   let checkFailed = false;
+  let retryCheck = false;
   const update = await instance.checkForUpdate({
     updateStrategy: OTA_UPDATE_STRATEGY,
     ...(channel ? { channel } : {}),
     onError: (error) => {
       checkFailed = true;
-      reportLifecycleError(error);
+      // Phones lose their connection all the time, so the first failure is
+      // only retried. One that fails again is reported, which keeps an update
+      // server nobody can reach visible.
+      retryCheck = retry === null && isNetworkFailure(error);
+      if (!retryCheck) reportLifecycleError(error);
     },
   });
-  // null: nothing to do, or a failure onError already reported.
-  if (deferIfInactive(isRetry)) return;
+  // null: nothing to do, or a failure onError already handled.
+  if (deferIfInactive(retryCheck ? 'check' : retry)) return;
   if (!update) {
     showSettled(checkFailed ? 'failed' : 'up_to_date');
+    if (retryCheck) scheduleNetworkRetry('check');
     return;
   }
   // What the Version page shows for this one. A rollback (a disabled bundle,
@@ -290,11 +328,13 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
     // Native keeps any bundle staged earlier, so the page goes back to it.
     showSettled('failed');
     // The SDK also uses DOWNLOAD_FAILED for storage and protocol errors.
-    // Only its native network classification earns a single early retry.
+    // Only its native network classification, or the request for the download
+    // links going unanswered, earns a single early retry.
     const info = (error as { userInfo?: { stage?: string; reason?: string } } | null)?.userInfo;
-    if (!isRetry && info?.stage === 'download' && info.reason === 'network') {
-      nextIsRetry = true;
-      scheduleCheck(DOWNLOAD_RETRY_MS);
+    const interrupted =
+      (info?.stage === 'download' && info.reason === 'network') || isNetworkFailure(error);
+    if (retry !== 'download' && interrupted) {
+      scheduleNetworkRetry('download');
     }
     report(error, { stage: 'download', bundle_id: update.id });
     return;
@@ -328,7 +368,7 @@ async function checkAndStage(instance: HotUpdaterInstance, isRetry: boolean): Pr
 /**
  * Starts a check unless one is running; never throws. `manual` is a tap on
  * the Version page: it gets its own early retry rather than using up one an
- * interrupted download is waiting on.
+ * interrupted check or download is waiting on.
  */
 export function checkForOtaUpdate({ manual = false }: { manual?: boolean } = {}): Promise<void> {
   if (checking) return checking;
@@ -337,9 +377,9 @@ export function checkForOtaUpdate({ manual = false }: { manual?: boolean } = {})
   }
   if (checkTimer !== null) clearTimeout(checkTimer);
   checkTimer = null;
-  const isRetry = manual ? false : nextIsRetry;
-  nextIsRetry = false;
-  checking = checkAndStage(hotUpdater, isRetry)
+  const retry = manual ? null : nextRetry;
+  nextRetry = null;
+  checking = checkAndStage(hotUpdater, retry)
     .catch((error: unknown) => {
       showSettled('failed');
       report(error, { stage: 'check' });

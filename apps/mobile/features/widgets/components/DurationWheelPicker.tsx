@@ -19,6 +19,12 @@ interface DurationWheelPickerProps {
   onChange: (value: number) => void;
 }
 
+/** Hours as they are read out: 8h 30m. */
+export function formatDuration(value: number): string {
+  const { hours, minutes } = durationPartsFromHours(value);
+  return `${hours}${I18n.t('common.hour_unit')} ${minutes}${I18n.t('common.minute_unit')}`;
+}
+
 export function DurationWheelPicker({
   label,
   value,
@@ -30,9 +36,7 @@ export function DurationWheelPicker({
     () => (parts.hours === LIVE_EARNINGS_MAX_HOURS ? [0] : LIVE_EARNINGS_DURATION_MINUTE_OPTIONS),
     [parts.hours],
   );
-  const valueLabel = `${parts.hours}${I18n.t('common.hour_unit')} ${parts.minutes}${I18n.t(
-    'common.minute_unit',
-  )}`;
+  const valueLabel = formatDuration(value);
 
   const handleHourChange = useCallback(
     (index: number) => {

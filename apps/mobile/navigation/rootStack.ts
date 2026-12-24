@@ -90,7 +90,7 @@ export type RootStackParamList = {
   /** An investment account: its holdings. Its cash movements stay on AccountDetail. */
   InvestmentAccount: { accountId: string };
   /** How investments have done: one portfolio's, or all of them. */
-  InvestmentInsights: { accountId?: string } | undefined;
+  InvestmentInsights: { accountId: string };
   /**
    * Pick what to add; InvestmentEditor then asks how much of it. With no
    * `accountId` it becomes an account of its own, in `accountGroup`.
@@ -142,7 +142,14 @@ export type RootStackParamList = {
   AccountGroupEditor: undefined;
   CategoryEditor: { categoryId?: string; parentId?: string; type?: CategoryType } | undefined;
   InsightsDrilldown: InsightsDrilldownPayload;
-  RecurringEditor: { ruleId?: string } | undefined;
+  /**
+   * The transaction a recurring rule writes, in the transaction editor: a new
+   * rule's first page, or a saved rule's, which hands it over through
+   * recurringTemplateBridge.
+   */
+  RecurringEditor: undefined;
+  /** When a rule repeats: a saved one, or a new one through newRecurringRuleBridge. */
+  RecurringRule: { ruleId: string } | undefined;
   SettingsRecurring: undefined;
   SettingsRecurringSettings: undefined;
   /** Investment settings, from the gear on their tab. */
@@ -165,7 +172,10 @@ export type RootStackParamList = {
   /** No month: add one, picked on the page. */
   SettingsWageEditor: { monthKey?: string } | undefined;
   ShareAndEarn: undefined;
-  ProPaywall: { source?: string; flashMessage?: string } | undefined;
+  /** `subscriptionsOnly`: without Lifetime, for a member the Lifetime sale sent here. */
+  ProPaywall: { source?: string; flashMessage?: string; subscriptionsOnly?: boolean } | undefined;
+  /** The Lifetime sale; opens `ProPaywall` in its place when it cannot be sold. */
+  LifetimeSale: { source: string };
   /** `group`: New Group, a shared album (the Albums page's Groups tab). */
   CreateAlbum: { initialTransactionIds?: string[]; group?: boolean } | undefined;
   AlbumDetail: { albumId: string };

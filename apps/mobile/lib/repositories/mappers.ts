@@ -1,4 +1,5 @@
 import { DEFAULT_APP_ICON_ID, isAppIconId } from '~/constants/appIcons';
+import { asRecurringCalendarDesign } from '~/constants/recurringCalendarDesigns';
 import { albumCategoryIcon, albumCategoryLabel } from '~/features/albums/lib/albumCategoryName';
 import { parseSplitWithJson } from '~/features/albums/lib/albumPeople';
 import { parseAlbumRates } from '~/features/albums/lib/albumRates';
@@ -1462,11 +1463,14 @@ export function toSettings(row: SettingsRow): UserSettings {
     showTransactionAccount: row.showTransactionAccount ?? true,
     showTransactionTime: row.showTransactionTime ?? false,
     showTransactionPerson: row.showTransactionPerson ?? true,
-    showInvestmentsInAccounts: row.showInvestmentsInAccounts ?? true,
+    showInvestmentsInAccounts: row.showInvestmentsInAccounts ?? false,
+    includeInvestmentsInTotals: row.includeInvestmentsInTotals ?? false,
+    totalsCurrency: row.totalsCurrency ?? null,
     showAccountPickerBalances: row.showAccountPickerBalances ?? true,
     hideAccountBalances: row.hideAccountBalances ?? false,
     hideNetAssets: row.hideNetAssets ?? false,
     highlightRecurringTransactions: row.highlightRecurringTransactions ?? false,
+    recurringCalendarDesign: asRecurringCalendarDesign(row.recurringCalendarDesign),
     navTabsJson: row.navTabsJson ?? null,
     splitPresetsJson: row.splitPresetsJson ?? null,
     activeLedgerId: row.activeLedgerId || DEFAULT_LEDGER_ID,

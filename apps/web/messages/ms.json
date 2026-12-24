@@ -1377,6 +1377,7 @@
         "nextContribution": "Caruman seterusnya: {amount}, {date}",
         "interestRate": "{rate} setahun",
         "matures": "Matang {date}",
+        "matured": "Telah matang {date}",
         "kinds": {
           "stock": "Saham",
           "etf": "ETF",

@@ -2,6 +2,7 @@ import {
   assetHistoryExcludedAccountIds,
   assetHistoryTotalForMonth,
   buildAssetHistoryLedger,
+  countAssetHistoryOverrides,
   includeAllAssetHistoryAccounts,
   parseAssetHistoryAccountOverrides,
   pruneAssetHistoryOverrides,
@@ -123,6 +124,20 @@ describe('asset history account visibility', () => {
     expect(pruneAssetHistoryOverrides(overrides, accounts)).toEqual({ counted: false });
     const clean = { counted: false };
     expect(pruneAssetHistoryOverrides(clean, accounts)).toBe(clean);
+  });
+
+  it('keeps an investment hidden by hand while all of them are left out', () => {
+    const own = [account('epf', { type: 'investment' })];
+    const leftOut = [{ ...own[0]!, includeInTotals: false }];
+    const hidden = { epf: false };
+    expect(pruneAssetHistoryOverrides(hidden, leftOut, own)).toBe(hidden);
+    expect(countAssetHistoryOverrides(hidden, leftOut)).toBe(0);
+    // Counted again, the choice still holds.
+    expect(assetHistoryExcludedAccountIds(own, hidden)).toEqual(['epf']);
+    expect(countAssetHistoryOverrides(hidden, own)).toBe(1);
+    // One shown by hand while they are left out stays shown.
+    const shown = { epf: true };
+    expect(pruneAssetHistoryOverrides(shown, leftOut, own)).toBe(shown);
   });
 
   it('reads the new shape and ignores the retired hidden list', () => {

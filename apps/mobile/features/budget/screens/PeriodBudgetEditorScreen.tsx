@@ -192,11 +192,10 @@ export function PeriodBudgetEditorScreen({
           />
 
           <AllocationOptionRow
-            title={I18n.t('budget.count_unbudgeted_title')}
-            caption={I18n.t(`budget.count_unbudgeted_caption_${target.period}`)}
+            label={I18n.t('budget.count_unbudgeted_title')}
+            info={I18n.t(`budget.count_unbudgeted_caption_${target.period}`)}
             value={countUnbudgeted}
-            onChange={setCountUnbudgeted}
-            themeColors={themeColors}
+            onValueChange={setCountUnbudgeted}
           />
         </View>
       </Animated.ScrollView>
