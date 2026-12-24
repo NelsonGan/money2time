@@ -67,15 +67,17 @@ list_page() { # <platform> [--cursor <id>]
 
 pending=()
 for p in $1; do
-  # The newest enabled release, as "<id> <rollout cohorts of 1000> <commit>",
-  # or nothing. The list is newest first (release ids are time-ordered), a
-  # page at a time, so an enabled release behind a hundred disabled ones is
-  # still found. <commit> is the "(<sha7>)" the whole message ends with, or
-  # "-" when it ends with none.
+  # The native build this commit's update is for.
   if ! fingerprint=$(git show "$GITHUB_SHA:apps/mobile/fingerprint.json" | jq -er ".$p.hash"); then
     echo "::error::Could not read the $p fingerprint of ${GITHUB_SHA::7}, so this run cannot tell which releases its phones get." >&2
     exit 1
   fi
+
+  # The newest enabled release on that fingerprint, as "<id> <rollout cohorts of 1000> <commit>",
+  # or nothing. The list is newest first (release ids are time-ordered), a
+  # page at a time, so an enabled release behind a hundred disabled ones is
+  # still found. <commit> is the "(<sha7>)" the whole message ends with, or
+  # "-" when it ends with none.
   newest="" cursor=() pages=0
   while :; do
     if ! releases=$(list_page "$p" ${cursor[@]+"${cursor[@]}"}); then
