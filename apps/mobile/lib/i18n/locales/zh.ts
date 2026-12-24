@@ -159,6 +159,25 @@ const zh = {
     },
   },
   news: {
+    calendar_cards_search_totals: {
+      title: '账单日历、缴款卡等新功能',
+      calendar: {
+        title: '在日历上看账单',
+        body: '每笔订阅和账单都显示在应付的那一天。滑动即可翻页，共有 {{count}} 款设计可选。',
+      },
+      paymentCards: {
+        title: '每期分期盖个章',
+        body: '每个分期计划现在都是一张缴款卡。点击“立即还款”，印章就会盖上去。已还、下一期和剩余金额一目了然。',
+      },
+      search: {
+        title: '快速找到任何设置',
+        body: '点击“设置”里的搜索按钮，用你习惯的说法来找，比如“深色模式”。“个性化”现已并入“显示”。',
+      },
+      totals: {
+        title: '用任意货币查看总额',
+        body: '使用多种货币？选择“账户”和“投资”的总额以哪种货币显示。你的记录和主货币保持不变。',
+      },
+    },
     investments_tags_cards_loans: {
       title: '投资、标签等新功能',
       investments: {

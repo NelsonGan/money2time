@@ -126,6 +126,10 @@ interface PaymentCardProps {
   meta: string;
   /** At the foot of a plan still being paid, beside Pay now. */
   figure: { amount: string; label: string };
+  /** For a sample outside the Instalments page: art for a plan with no category. */
+  icon?: string;
+  /** What lies over the page's background behind the card, seen through its notches. */
+  tint?: string;
   /** Pressing the card: opens a closed one, and the plan behind an open one. */
   onPress?: () => void;
   onPay?: () => void;
@@ -145,6 +149,8 @@ export function PaymentCard({
   isShown,
   meta,
   figure,
+  icon,
+  tint,
   onPress,
   onPay,
   onPressEntry,
@@ -244,7 +250,7 @@ export function PaymentCard({
         >
           <View style={[styles.tile, { backgroundColor: stock.blank }]}>
             <CategoryEmoji
-              icon={category?.icon}
+              icon={category?.icon ?? icon}
               parentIcon={parent?.icon}
               size={Math.round(TILE * 0.7)}
             />
@@ -347,8 +353,12 @@ export function PaymentCard({
 
       <Animated.View pointerEvents="none" style={[styles.seam, { width }, seamStyle]}>
         <Perforation stock={stock} width={width} />
-        <View style={[styles.notch, { left: -NOTCH, backgroundColor: pageColor }]} />
-        <View style={[styles.notch, { right: -NOTCH, backgroundColor: pageColor }]} />
+        <View style={[styles.notch, { left: -NOTCH, backgroundColor: pageColor }]}>
+          {tint ? <View style={[styles.notchTint, { backgroundColor: tint }]} /> : null}
+        </View>
+        <View style={[styles.notch, { right: -NOTCH, backgroundColor: pageColor }]}>
+          {tint ? <View style={[styles.notchTint, { backgroundColor: tint }]} /> : null}
+        </View>
       </Animated.View>
     </Animated.View>
   );
@@ -457,5 +467,9 @@ const styles = StyleSheet.create({
     width: NOTCH * 2,
     height: NOTCH * 2,
     borderRadius: NOTCH,
+    overflow: 'hidden',
+  },
+  notchTint: {
+    flex: 1,
   },
 });

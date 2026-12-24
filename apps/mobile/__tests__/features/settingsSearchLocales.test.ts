@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { NEWS_SEARCH_EXAMPLES } from '~/features/news/newsSearchExamples';
 import {
   INDEXED_SETTINGS,
   searchSettings,
@@ -115,6 +116,15 @@ describe.each(LOCALES)('%s', (locale) => {
     );
     expect(low).toEqual([]);
   });
+});
+
+it("finds what the What's New card on it shows, first", () => {
+  for (const locale of LOCALES) {
+    for (const { id } of NEWS_SEARCH_EXAMPLES) {
+      const query = settingsSearchAliases(id, locale)[0]!;
+      expect([locale, query, first(locale, query)]).toEqual([locale, query, id]);
+    }
+  }
 });
 
 const first = (locale: string, query: string) => searchSettings(entriesOf(locale), query)[0]?.id;

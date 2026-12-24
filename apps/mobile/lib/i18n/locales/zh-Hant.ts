@@ -159,6 +159,25 @@ const zhHant = {
     },
   },
   news: {
+    calendar_cards_search_totals: {
+      title: '帳單日曆、繳款卡等新功能',
+      calendar: {
+        title: '在日曆上看帳單',
+        body: '每筆訂閱和帳單都顯示在應付的那一天。滑動即可翻頁，共有 {{count}} 款設計可選。',
+      },
+      paymentCards: {
+        title: '每期分期蓋個章',
+        body: '每個分期計畫現在都是一張繳款卡。點選「立即還款」，印章就會蓋上去。已還、下一期和剩餘金額一目了然。',
+      },
+      search: {
+        title: '快速找到任何設定',
+        body: '點選「設定」裡的搜尋按鈕，用你習慣的說法來找，例如「深色模式」。「個人化」現已併入「顯示」。',
+      },
+      totals: {
+        title: '用任意貨幣查看總額',
+        body: '使用多種貨幣？選擇「帳戶」和「投資」的總額以哪種貨幣顯示。你的記錄和主貨幣保持不變。',
+      },
+    },
     investments_tags_cards_loans: {
       title: '投資、標籤等新功能',
       investments: {

@@ -1,4 +1,5 @@
 import { PRO_LIMITS } from '~/constants/proLimits';
+import { RECURRING_CALENDAR_DESIGNS } from '~/constants/recurringCalendarDesigns';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
 
@@ -95,7 +96,11 @@ export interface FeatureAnnouncementPage {
     | 'transactionTags'
     | 'bankDesigns'
     | 'billReminders'
-    | 'loansAhead';
+    | 'loansAhead'
+    | 'recurringCalendar'
+    | 'paymentCard'
+    | 'settingsSearch'
+    | 'displayCurrency';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -218,6 +223,9 @@ export function announcementPageBody(
   if (announcement.i18nKey === 'budgets_splits_scans_archive' && page.key === 'batchScan') {
     // The album pick limit comes from the scan code, never from the copy.
     return I18n.t(key, { count: MAX_RECEIPT_BATCH });
+  }
+  if (announcement.i18nKey === 'calendar_cards_search_totals' && page.key === 'calendar') {
+    return I18n.t(key, { count: RECURRING_CALENDAR_DESIGNS.length });
   }
   return I18n.t(key);
 }

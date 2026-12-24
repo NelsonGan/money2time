@@ -185,6 +185,25 @@ const id = {
       'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Kalender tagihan, kartu pembayaran, dan lainnya',
+      calendar: {
+        title: 'Tagihan Anda di kalender',
+        body: 'Lihat setiap langganan dan tagihan pada hari jatuh temponya. Geser untuk membalik halaman, dan pilih dari {{count}} desain.',
+      },
+      paymentCards: {
+        title: 'Cap setiap cicilan',
+        body: 'Setiap rencana cicilan kini menjadi kartu pembayaran. Ketuk Bayar sekarang dan sebuah cap akan mendarat di atasnya. Lihat yang sudah dibayar, yang berikutnya, dan sisanya.',
+      },
+      search: {
+        title: 'Temukan pengaturan apa pun',
+        body: 'Ketuk tombol cari di Pengaturan dan pakai kata Anda sendiri, seperti "mode gelap". Personalisasi kini menjadi bagian dari Tampilan.',
+      },
+      totals: {
+        title: 'Total dalam mata uang apa pun',
+        body: 'Memakai lebih dari satu mata uang? Pilih mata uang untuk total di Akun dan Investasi. Entri dan mata uang utama Anda tetap sama.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Investasi, tag, dan lainnya',
       investments: {

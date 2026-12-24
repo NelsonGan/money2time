@@ -187,6 +187,25 @@ const fil = {
       'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Kalendaryo ng bayarin, payment card at iba pa',
+      calendar: {
+        title: 'Mga bayarin mo sa kalendaryo',
+        body: 'Tingnan ang bawat subscription at bayarin sa araw na dapat itong bayaran. Mag-swipe para ilipat ang pahina, at pumili sa {{count}} disenyo.',
+      },
+      paymentCards: {
+        title: 'Tatak sa bawat hulog',
+        body: 'Isa nang payment card ang bawat planong hulugan. I-tap ang Bayaran ngayon at may tatak na lalapag dito. Tingnan kung ano ang bayad na, ang susunod at ang natitira.',
+      },
+      search: {
+        title: 'Hanapin ang anumang setting',
+        body: 'I-tap ang search button sa Mga setting at gamitin ang sarili mong salita, gaya ng "madilim". Bahagi na ng Display ang Personalisasyon.',
+      },
+      totals: {
+        title: 'Mga kabuuan sa anumang currency',
+        body: 'Higit sa isa ang currency mo? Piliin kung alin ang gagamitin sa mga kabuuan sa Mga account at Mga investment. Hindi magbabago ang mga entry at pangunahing currency mo.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Mga investment, tag at iba pa',
       investments: {

@@ -188,6 +188,25 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Räkningskalender, betalkort och mer',
+      calendar: {
+        title: 'Dina räkningar i en kalender',
+        body: 'Se varje prenumeration och räkning på förfallodagen. Svep för att vända blad och välj bland {{count}} designer.',
+      },
+      paymentCards: {
+        title: 'Stämpla varje delbetalning',
+        body: 'Varje delbetalningsplan är nu ett kort att stämpla. Tryck på Betala nu så landar en stämpel på det. Se vad som är betalt, vad som är näst på tur och vad som återstår.',
+      },
+      search: {
+        title: 'Hitta vilken inställning som helst',
+        body: 'Tryck på sökknappen i Inställningar och använd dina egna ord, till exempel "mörkt läge". Personalisering är nu en del av Visning.',
+      },
+      totals: {
+        title: 'Summor i valfri valuta',
+        body: 'Använder du mer än en valuta? Välj vilken dina summor under Konton och Investeringar visas i. Dina poster och din huvudvaluta förblir desamma.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Investeringar, taggar och mer',
       investments: {

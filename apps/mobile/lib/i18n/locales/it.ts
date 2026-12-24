@@ -188,6 +188,25 @@ const it = {
       'Questo tasso può differire da quelli originali. Conti, movimenti e budget manterranno importi e valute originali.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Calendario delle spese, schede e altro',
+      calendar: {
+        title: 'Le tue scadenze sul calendario',
+        body: 'Vedi ogni abbonamento e bolletta nel giorno in cui scade. Scorri per girare pagina e scegli tra {{count}} stili.',
+      },
+      paymentCards: {
+        title: 'Un timbro per ogni rata',
+        body: 'Ogni piano a rate è ora una scheda dei pagamenti. Tocca Paga ora e arriva un timbro. Vedi cosa hai pagato, cosa viene dopo e quanto manca.',
+      },
+      search: {
+        title: 'Trova qualsiasi impostazione',
+        body: 'Tocca il pulsante di ricerca in Impostazioni e usa parole tue, come "modalità scura". Personalizzazione ora fa parte di Visualizzazione.',
+      },
+      totals: {
+        title: 'Totali in qualsiasi valuta',
+        body: 'Usi più di una valuta? Scegli in quale mostrare i totali in Conti e Investimenti. I tuoi movimenti e la valuta principale restano gli stessi.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Investimenti, tag e altro',
       investments: {

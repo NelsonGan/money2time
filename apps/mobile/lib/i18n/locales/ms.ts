@@ -186,6 +186,25 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Kalendar bil, kad bayaran dan banyak lagi',
+      calendar: {
+        title: 'Bil anda pada kalendar',
+        body: 'Lihat setiap langganan dan bil pada hari ia perlu dibayar. Leret untuk menyelak halaman, dan pilih daripada {{count}} reka bentuk.',
+      },
+      paymentCards: {
+        title: 'Cop setiap ansuran',
+        body: 'Setiap pelan ansuran kini ialah kad bayaran. Ketik Bayar sekarang dan cop akan hinggap padanya. Lihat apa yang sudah dibayar, yang seterusnya dan bakinya.',
+      },
+      search: {
+        title: 'Cari apa-apa tetapan',
+        body: 'Ketik butang carian dalam Tetapan dan guna perkataan anda sendiri, seperti "mod gelap". Penyesuaian kini sebahagian daripada Paparan.',
+      },
+      totals: {
+        title: 'Jumlah dalam mana-mana mata wang',
+        body: 'Guna lebih daripada satu mata wang? Pilih mata wang untuk jumlah di Akaun dan Pelaburan. Entri dan mata wang utama anda tidak berubah.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Pelaburan, tag dan banyak lagi',
       investments: {
