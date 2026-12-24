@@ -29,14 +29,14 @@ import {
   CLOCK_SIZE,
   isAtRest,
   leanOf,
-  lengthOf,
   MOST,
   NEW_PAY_LANDS_MS,
   NOTE_SIZE,
   PAN_FLOOR,
   PILE,
   PIVOT,
-  type Pose,
+  type Plan,
+  planOf,
   poseOf,
   restOf,
   SCENE,
@@ -83,15 +83,6 @@ const PILE_READY_MS = 2800;
 const LEAN = { beam: 16, mostBeam: 5, pan: 24, mostPan: 8 } as const;
 const SWAY = { mass: 1, stiffness: 55, damping: 7 };
 
-type Poses = Record<Side, Pose[]>;
-const NOWHERE: Pose[] = Array.from({ length: MOST + 1 }, () => ({
-  x: 0,
-  y: 0,
-  scale: 1,
-  turn: 0,
-  opacity: 0,
-}));
-
 function leaning(lean: number, by: number, most: number): number {
   'worklet';
   return -Math.max(-most, Math.min(most, lean * by));
@@ -120,9 +111,9 @@ function LeanSensor({ lean }: { lean: SharedValue<number> }) {
 }
 
 interface Motion {
-  weighing: SharedValue<Weighing>;
+  plan: SharedValue<Plan>;
+  /** How far it is, in ms. */
   time: SharedValue<number>;
-  start: SharedValue<Poses>;
   swing: SharedValue<Swing>;
   lean: SharedValue<number>;
 }
@@ -131,7 +122,7 @@ interface Motion {
 function Load({
   side,
   index,
-  motion: { weighing, time, start },
+  motion: { plan, time },
   scale,
   size,
   children,
@@ -144,8 +135,7 @@ function Load({
   children: React.ReactNode;
 }) {
   const style = useAnimatedStyle(() => {
-    const from = start.value[side][index]!;
-    const pose = poseOf(weighing.value, side, index, time.value, from);
+    const pose = poseOf(plan.value, side, index, time.value);
     return {
       opacity: pose.opacity,
       transform: [
@@ -368,6 +358,8 @@ interface ScalesProps {
   /** "188h" and "RM4,800", beside the foot. */
   hours: string;
   pay: string;
+  /** Read out for `pay`, which may be shortened. */
+  exactPay?: string;
   money: PanMoney;
   /** How many minutes of the hour are paid. The rest is tinted on a single clock. */
   paidMinutes: number;
@@ -389,6 +381,7 @@ export function Scales({
   rate,
   hours,
   pay,
+  exactPay = pay,
   money,
   paidMinutes,
   hasPay = true,
@@ -400,27 +393,28 @@ export function Scales({
 
   const [scene, setScene] = useState(() => {
     const kind = reduceMotion ? 'still' : 'open';
-    const weighing: Weighing = { kind, from: period, to: period, hasPay, isRaise: false };
+    const weighing: Weighing = { kind, to: period, hasPay, isRaise: false };
     return { period, payKey, rate, weighing };
   });
   if (scene.payKey !== payKey || scene.period !== period) {
     const kind = reduceMotion ? 'still' : scene.payKey !== payKey ? 'pay' : 'count';
-    const isRaise = rate >= scene.rate;
-    const weighing: Weighing = { kind, from: scene.period, to: period, hasPay, isRaise };
+    const weighing: Weighing = { kind, to: period, hasPay, isRaise: rate >= scene.rate };
     setScene({ period, payKey, rate, weighing });
+  } else if (scene.rate !== rate) {
+    // The same pay in another currency, or at today's exchange rate.
+    setScene({ ...scene, rate });
   }
-  const { weighing: next } = scene;
+  const { weighing } = scene;
 
-  const weighing = useSharedValue(next);
-  const start = useSharedValue<Poses>({ time: NOWHERE, money: NOWHERE });
-  const length = useSharedValue(lengthOf(next));
-  const time = useSharedValue(reduceMotion ? lengthOf(next) : 0);
+  const [first] = useState(() => planOf(weighing));
+  const plan = useSharedValue(first);
+  const time = useSharedValue(reduceMotion ? first.length : 0);
   const swing = useSharedValue<Swing>(
-    reduceMotion ? restOf(next) : { time: 0, tilt: 0, speed: 0, hang: 0, hangSpeed: 0, sign: 0 },
+    reduceMotion ? restOf(first) : { time: 0, tilt: 0, speed: 0, hang: 0, hangSpeed: 0, sign: 0 },
   );
   const lean = useSharedValue(0);
   const push = useSharedValue(0);
-  const motion: Motion = { weighing, time, start, swing, lean };
+  const motion: Motion = { plan, time, swing, lean };
 
   // The loop runs only while something moves. `woken` tells an old wish to stop
   // it from the one that followed a new tap.
@@ -431,10 +425,10 @@ export function Scales({
   };
   const loop = useFrameCallback(({ timeSincePreviousFrame }) => {
     const ms = Math.min(32, timeSincePreviousFrame ?? 16);
-    const now = swingOn(swing.value, weighing.value, ms, push.value);
-    time.value = Math.min(length.value, now.time);
-    if (push.value === 0 && isAtRest(now, weighing.value)) {
-      swing.value = restOf(weighing.value);
+    const now = swingOn(swing.value, plan.value, ms, push.value);
+    time.value = Math.min(plan.value.length, now.time);
+    if (push.value === 0 && isAtRest(now, plan.value)) {
+      swing.value = restOf(plan.value);
       scheduleOnRN(stop, wake.value);
     } else {
       swing.value = now;
@@ -446,36 +440,34 @@ export function Scales({
     loop.setActive(true);
   };
 
+  const isFirst = useRef(true);
   useEffect(() => {
-    const sides: Side[] = ['time', 'money'];
-    scheduleOnUI(() => {
-      'worklet';
-      // From where everything is now, which is in the air after a quick second tap.
-      const [timeNow, moneyNow] = sides.map((side) =>
-        start.value[side].map((from, index) =>
-          poseOf(weighing.value, side, index, time.value, from),
-        ),
-      );
-      start.value = { time: timeNow!, money: moneyNow! };
-      weighing.value = next;
-      length.value = lengthOf(next);
-      time.value = next.kind === 'still' ? length.value : 0;
-      swing.value = next.kind === 'still' ? restOf(next) : { ...swing.value, time: 0 };
-    });
-    if (next.kind !== 'still') run();
-    if (next.kind !== 'pay') return undefined;
+    // The first one is under way as the scales are drawn.
+    if (!isFirst.current) {
+      scheduleOnUI(() => {
+        'worklet';
+        const next = planOf(weighing, plan.value, time.value);
+        plan.value = next;
+        time.value = weighing.kind === 'still' ? next.length : 0;
+        swing.value = weighing.kind === 'still' ? restOf(next) : { ...swing.value, time: 0 };
+      });
+    }
+    isFirst.current = false;
+    if (weighing.kind !== 'still') run();
+    if (weighing.kind !== 'pay') return undefined;
     const lands = setTimeout(() => void triggerHaptic('medium'), NEW_PAY_LANDS_MS);
     return () => clearTimeout(lands);
-    // Everything else here is shared values and a ref.
+    // Everything else here is shared values and refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [next]);
+  }, [weighing]);
 
-  const [isPileReady, setIsPileReady] = useState(false);
+  /** How many clocks and notes there are to move. The rest of the pile is built later. */
+  const [built, setBuilt] = useState(PILE[period]);
+  if (built < PILE[period]) setBuilt(PILE[period]);
   useEffect(() => {
-    const ready = setTimeout(() => setIsPileReady(true), PILE_READY_MS);
+    const ready = setTimeout(() => setBuilt(MOST), PILE_READY_MS);
     return () => clearTimeout(ready);
   }, []);
-  const most = isPileReady ? MOST : PILE[period];
 
   const pushPan = ({ nativeEvent }: GestureResponderEvent) => {
     if (reduceMotion) return;
@@ -495,7 +487,7 @@ export function Scales({
         push.value = 0;
       }}
       accessibilityRole="image"
-      accessibilityLabel={hasPay ? `${hours} = ${pay}` : hours}
+      accessibilityLabel={hasPay ? `${hours} = ${exactPay}` : hours}
       style={{ width, height: SCENE.height * scale }}
     >
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -510,7 +502,7 @@ export function Scales({
         <SignStroke half={-1} swing={swing} scale={scale} />
         <SignStroke half={1} swing={swing} scale={scale} />
         <Pan side="time" motion={motion} scale={scale}>
-          {Array.from({ length: most }, (_, index) => (
+          {Array.from({ length: built }, (_, index) => (
             <Load
               key={index}
               side="time"
@@ -545,7 +537,7 @@ export function Scales({
         <Pan side="money" motion={motion} scale={scale}>
           {/* The first note lies in front, and the one it replaces leaves over the others. */}
           {hasPay
-            ? [...Array.from({ length: most - 1 }, (_, i) => most - 1 - i), MOST, 0].map(
+            ? [...Array.from({ length: built - 1 }, (_, i) => built - 1 - i), MOST, 0].map(
                 (index) => (
                   <Load
                     key={index}

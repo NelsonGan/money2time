@@ -64,14 +64,15 @@ export function HourlyValueHero({
   const worth = worthByPeriod(wage);
   const { commuteHoursPerWeek } = computeHourlyRates(wage);
 
+  const exactMoney = (amount: number) => formatPay(amount, money.symbol);
   const shortMoney = (amount: number) => {
-    const exact = formatPay(amount, money.symbol);
+    const exact = exactMoney(amount);
     return exact.length > AMOUNT_LENGTH ? formatCompactCurrency(amount, money.symbol) : exact;
   };
   const weighedMoney = (amount: number) => {
-    const exact = formatPay(amount, money.symbol);
+    const exact = exactMoney(amount);
     if (exact.length <= WEIGHED_LENGTH) return exact;
-    const whole = formatPay(Math.round(amount), money.symbol);
+    const whole = exactMoney(Math.round(amount));
     return whole.length <= WEIGHED_LENGTH ? whole : formatCompactCurrency(amount, money.symbol);
   };
   const paySuffix = I18n.t(WAGE_SUFFIX_KEY[wage.wageType]);
@@ -91,6 +92,7 @@ export function HourlyValueHero({
           period === 'hour' ? 1 : hoursFor(worth[period], wage.trueHourlyRate),
         )}
         pay={weighedMoney(worth[period])}
+        exactPay={exactMoney(worth[period])}
         money={money}
         paidMinutes={paidMinutes(wage)}
         width={width}
@@ -100,6 +102,7 @@ export function HourlyValueHero({
         period={period}
         labels={perPeriod((key) => I18n.t(LABEL_KEY[key]))}
         amounts={perPeriod((key) => shortMoney(worth[key]))}
+        exactAmounts={perPeriod((key) => exactMoney(worth[key]))}
         width={width}
         onChange={setPeriod}
       />
@@ -110,7 +113,7 @@ export function HourlyValueHero({
             icon: 'insights/wallet-cash',
             value: `${shortMoney(wage.wageAmount)}${paySuffix}`,
             label: payLabel,
-            accessibilityLabel: `${payLabel}, ${formatPay(wage.wageAmount, money.symbol)}${paySuffix}`,
+            accessibilityLabel: `${payLabel}, ${exactMoney(wage.wageAmount)}${paySuffix}`,
             onPress: onChangePay,
           },
           {

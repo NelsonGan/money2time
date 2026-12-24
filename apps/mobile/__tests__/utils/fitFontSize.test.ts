@@ -1,4 +1,4 @@
-import { fitFontSize } from '~/utils/fitFontSize';
+import { fitFontSize, lineEms } from '~/utils/fitFontSize';
 
 describe('fitFontSize', () => {
   // The paper's inner width on a 402 pt iPhone, and on a 360 pt Android.
@@ -20,5 +20,12 @@ describe('fitFontSize', () => {
 
   it('is full size until the paper is measured', () => {
     expect(fitFontSize('Rp 759,000.00', 0, 44)).toBe(44);
+  });
+});
+
+describe('lineEms', () => {
+  it('gives a character of a wide script its whole square', () => {
+    expect(lineEms('40h', 0.5)).toBe(1.5);
+    expect(lineEms('40時間', 0.5)).toBe(3);
   });
 });

@@ -1,3 +1,8 @@
+/** Roughly how wide a line is, in ems. A character of a wide script fills its square. */
+export function lineEms(text: string, characterEm: number): number {
+  return [...text].reduce((ems, character) => ems + (character > '\u2fff' ? 1 : characterEm), 0);
+}
+
 /** How wide a character of the heavy type is, in ems (on the wide side). */
 function characterEms(character: string): number {
   // Marks sit on the letter before them (Hindi, Thai).

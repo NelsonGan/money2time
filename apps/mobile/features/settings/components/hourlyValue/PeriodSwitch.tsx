@@ -23,12 +23,21 @@ interface PeriodSwitchProps {
   labels: Record<Period, string>;
   /** What each one pays, short enough for a quarter of the row. */
   amounts: Record<Period, string>;
+  /** The same in full, to be read out. */
+  exactAmounts: Record<Period, string>;
   width: number;
   onChange: (period: Period) => void;
 }
 
 /** An hour, a week, a month or a year of the user's work, each with what it pays. */
-export function PeriodSwitch({ period, labels, amounts, width, onChange }: PeriodSwitchProps) {
+export function PeriodSwitch({
+  period,
+  labels,
+  amounts,
+  exactAmounts,
+  width,
+  onChange,
+}: PeriodSwitchProps) {
   const reduceMotion = useReducedMotion();
   const segment = (width - PADDING * 2) / PERIODS.length;
   const place = PERIODS.indexOf(period) * segment;
@@ -85,7 +94,7 @@ export function PeriodSwitch({ period, labels, amounts, width, onChange }: Perio
           }}
           accessibilityRole="tab"
           accessibilityState={{ selected: key === period }}
-          accessibilityLabel={`${labels[key]}, ${amounts[key]}`}
+          accessibilityLabel={`${labels[key]}, ${exactAmounts[key]}`}
           style={[styles.segment, { width: segment }]}
         >
           {print(key, false)}

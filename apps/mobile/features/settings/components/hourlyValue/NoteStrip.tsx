@@ -8,7 +8,7 @@ import type { CardStock } from '~/features/instalments/lib/paymentCard';
 import { minutesPath, noteLength, wavesPath } from '~/features/settings/lib/hourlyValue';
 import { usePressScale } from '~/hooks/usePressScale';
 import { withColorAlpha } from '~/utils/color';
-import { fitFontSize } from '~/utils/fitFontSize';
+import { fitFontSize, lineEms } from '~/utils/fitFontSize';
 
 /** The waves are drawn for a note this wide, then stretched over the longest. */
 const DRAWN_WIDTH = 362;
@@ -82,8 +82,8 @@ export function NoteStrip({
   const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.985 });
   const chrome = SIDE * 2 + DIAL + GAP * 2;
   const text =
-    Math.max(title.length * TITLE_SIZE * TITLE_EM, detail.length * DETAIL_SIZE * DETAIL_EM) +
-    worthLabel.length * TITLE_SIZE * TITLE_EM;
+    Math.max(lineEms(title, TITLE_EM) * TITLE_SIZE, lineEms(detail, DETAIL_EM) * DETAIL_SIZE) +
+    lineEms(worthLabel, TITLE_EM) * TITLE_SIZE;
   const length = noteLength(worth, highest, { width, least: chrome + text });
   // Millions of rupiah on a small phone: smaller text rather than a cut line.
   const fit = Math.min(1, (width - chrome) / text);

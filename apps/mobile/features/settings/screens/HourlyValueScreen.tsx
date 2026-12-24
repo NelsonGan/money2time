@@ -105,8 +105,9 @@ export function HourlyValueScreen({
     [currencyCode, currencySymbol, currentMonthWage],
   );
   const held = useWhenShown(now, isShown);
-  // Nothing to wait for with the first pay, or without any.
-  const current = held && now ? held : now;
+  // Nothing to wait for with the first pay or without any, nor for another
+  // currency, which the notes below are in already.
+  const current = held && now && held.currencyCode === now.currencyCode ? held : now;
   const shownCode = current?.currencyCode ?? currencyCode;
   const shownSymbol = current?.currencySymbol ?? currencySymbol;
   const money = useMemo<PanMoney>(

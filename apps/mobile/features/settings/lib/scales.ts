@@ -93,27 +93,42 @@ export const LYING: Record<Side, Record<Period, readonly Pose[]>> = {
 
 export interface Weighing {
   /**
-   * `still`: everything lies there, for Reduce Motion. `open`: an hour is
-   * weighed as the page opens. `count`: from one period to another. `pay`: the
-   * money is changed for more, or for less.
+   * `still`: everything lies there at once, for Reduce Motion. `open`: an hour
+   * is weighed once the page has slid in. `count`: another period. `pay`: the
+   * money is changed for new pay.
    */
   kind: 'still' | 'open' | 'count' | 'pay';
-  from: Period;
   to: Period;
   /** Without any pay yet, time alone tips the scales. */
   hasPay: boolean;
   isRaise: boolean;
 }
 
+/** What one clock or note does in a weighing. */
 interface Move {
   kind: 'glide' | 'land' | 'leave' | 'none';
-  /** When it starts and how long it takes, in ms. */
+  /** Where it is when the weighing begins. */
+  start: Pose;
+  /** When it starts to move and how long it takes, in ms. */
   at: number;
   time: number;
+  /** While it lies in its pan, and weighs. */
+  lies: { from: number; until: number };
 }
 
-/** The page has slid in by then. */
+/** A weighing worked out: what every clock and note does, from where it is. */
+export interface Plan {
+  weighing: Weighing;
+  moves: Record<Side, readonly Move[]>;
+  /** The most that lies in one pan, which is all of a side's weight. */
+  whole: number;
+  /** Everything is still from then on, but for the beam. */
+  length: number;
+}
+
 const OPEN_MS = 520;
+/** Time goes first, and money answers. */
+const ANSWER_MS = { open: 600, count: 330 } as const;
 const CLOCK_FALL_MS = 360;
 const NOTE_FALL_MS = 430;
 const LEAVE_MS = 300;
@@ -122,33 +137,6 @@ const GLIDE_MS = 340;
 const NEW_PAY_MS = 210;
 export const NEW_PAY_LANDS_MS = NEW_PAY_MS + NOTE_FALL_MS;
 const NEW_PAY_WEIGHS = { from: 640, to: 1250 } as const;
-
-/** What one clock or note does in a weighing. Time goes first, and money answers. */
-function moveOf({ kind, from, to, hasPay }: Weighing, side: Side, index: number): Move {
-  'worklet';
-  const isMoney = side === 'money';
-  const none: Move = { kind: 'none', at: 0, time: 0 };
-  if (isMoney && !hasPay) return none;
-  const before = PILE[from];
-  const after = PILE[to];
-  const fall = isMoney ? NOTE_FALL_MS : CLOCK_FALL_MS;
-  if (index === MOST) {
-    return kind === 'pay' && isMoney ? { kind: 'leave', at: 0, time: LEAVE_MS } : none;
-  }
-  if (kind === 'open') {
-    return index < after ? { kind: 'land', at: OPEN_MS + (isMoney ? 600 : 0), time: fall } : none;
-  }
-  if (kind === 'pay' && isMoney && index === 0) {
-    return { kind: 'land', at: NEW_PAY_MS, time: fall };
-  }
-  if (kind !== 'count') return index < after ? { kind: 'glide', at: 0, time: 0 } : none;
-  const apart = Math.min(80, 420 / Math.max(1, Math.abs(after - before)));
-  const wait = isMoney ? 330 + Math.abs(after - before) * apart * 0.55 : 0;
-  if (index < before && index < after) return { kind: 'glide', at: wait * 0.6, time: GLIDE_MS };
-  if (index < after) return { kind: 'land', at: 60 + wait + (index - before) * apart, time: fall };
-  if (index >= before) return none;
-  return { kind: 'leave', at: (wait + (before - 1 - index) * apart) * 0.8, time: LEAVE_MS };
-}
 
 /** From where it falls into its pan, and to where it goes when it is taken off. */
 const FALLS = {
@@ -162,6 +150,8 @@ const LEAVES = {
 /** The note that new pay replaces is pushed out to the side. */
 const PUSHED_OUT = { x: 120, y: -60, turn: 30, scale: 1 } as const;
 
+const GONE: Pose = { x: 0, y: 0, scale: 1, turn: 0, opacity: 0 };
+
 function between(from: Pose, to: Pose, share: number): Pose {
   'worklet';
   return {
@@ -173,80 +163,122 @@ function between(from: Pose, to: Pose, share: number): Pose {
   };
 }
 
-/** `place`, moved by one of the paths above. */
-function away(
-  place: Pose,
-  by: { x: number; y: number; turn: number; scale: number },
-  opacity: number,
-): Pose {
+/** `place`, moved by one of the paths above and out of sight. */
+function away(place: Pose, by: { x: number; y: number; turn: number; scale: number }): Pose {
   'worklet';
   return {
     x: place.x + by.x,
     y: place.y + by.y,
     scale: place.scale * by.scale,
     turn: place.turn + by.turn,
-    opacity,
+    opacity: 0,
   };
 }
 
-const GONE: Pose = { x: 0, y: 0, scale: 1, turn: 0, opacity: 0 };
-
-/**
- * Where one clock or note is, `time` ms into a weighing. `start` is where it
- * was when the weighing began, which is in the air after a quick second tap.
- */
-export function poseOf(
-  weighing: Weighing,
-  side: Side,
-  index: number,
-  time: number,
-  start: Pose,
-): Pose {
+/** Where one clock or note is, `time` ms into a weighing. */
+export function poseOf(plan: Plan, side: Side, index: number, time: number): Pose {
   'worklet';
-  const move = moveOf(weighing, side, index);
-  if (move.kind === 'none') return GONE;
-  // What a second tap catches in the air does not hang there until its turn.
-  const lay = LYING[side][weighing.from][index];
-  const isAloft =
-    move.kind !== 'land' && start.opacity > 0 && lay !== undefined && Math.abs(start.y - lay.y) > 1;
-  const at = isAloft ? 0 : move.at;
-  const t = move.time === 0 ? 1 : Math.min(1, Math.max(0, (time - at) / move.time));
-  if (move.kind === 'leave') {
-    const from = index === MOST ? LYING[side][weighing.from][0]! : start;
-    const path = index === MOST ? PUSHED_OUT : LEAVES[side];
-    return between(from, away(from, path, 0), t * t);
+  const { kind, start, at, time: takes } = plan.moves[side][index]!;
+  if (kind === 'none') return GONE;
+  const t = takes === 0 ? 1 : Math.min(1, Math.max(0, (time - at) / takes));
+  if (kind === 'leave') {
+    return between(start, away(start, index === MOST ? PUSHED_OUT : LEAVES[side]), t * t);
   }
-  const place = LYING[side][weighing.to][index]!;
+  const place = LYING[side][plan.weighing.to][index]!;
   const left = 1 - t;
   // Paper is slowed by the air. A clock is not.
-  const share = move.kind === 'land' && side === 'time' ? t * t : 1 - left * left * left;
-  if (move.kind === 'glide') return between(start, place, share);
-  const pose = between(away(place, FALLS[side], 0), place, share);
+  const share = kind === 'land' && side === 'time' ? t * t : 1 - left * left * left;
+  if (kind === 'glide') return between(start, place, share);
+  const pose = between(away(place, FALLS[side]), place, share);
   return { ...pose, opacity: Math.min(1, t * 4) };
 }
 
-/** Everything is still from then on, but for the beam. */
-export function lengthOf(weighing: Weighing): number {
+function isLying({ lies }: Move, time: number): boolean {
   'worklet';
-  let length = weighing.kind === 'pay' ? NEW_PAY_WEIGHS.to : 0;
-  for (let index = 0; index <= MOST; index += 1) {
-    const [time, money] = [moveOf(weighing, 'time', index), moveOf(weighing, 'money', index)];
-    length = Math.max(length, time.at + time.time, money.at + money.time);
-  }
-  return length;
+  return time >= lies.from && time < lies.until;
 }
 
 /** How many of a side lie in its pan at `time`. */
-function lyingAt(weighing: Weighing, side: Side, time: number): number {
+function lyingAt(plan: Plan, side: Side, time: number): number {
   'worklet';
-  let lying = 0;
+  return plan.moves[side].filter((move, index) => index < MOST && isLying(move, time)).length;
+}
+
+function movesOf(weighing: Weighing, side: Side, before: Plan | null, now: number): Move[] {
+  'worklet';
+  const { kind, to, hasPay } = weighing;
+  const isMoney = side === 'money';
+  const stay = isMoney && !hasPay ? 0 : PILE[to];
+  const starts: Pose[] = [];
+  let [coming, going] = [0, 0];
   for (let index = 0; index < MOST; index += 1) {
-    const move = moveOf(weighing, side, index);
-    if (move.kind === 'glide') lying += 1;
-    else if (move.kind === 'land' && time >= move.at + move.time) lying += 1;
-    else if (move.kind === 'leave' && time < move.at) lying += 1;
+    const start = before ? poseOf(before, side, index, now) : GONE;
+    starts.push(start);
+    if (index < stay && start.opacity === 0) coming += 1;
+    if (index >= stay && start.opacity > 0) going += 1;
   }
-  return lying;
+  const changes = coming + going;
+  const apart = Math.min(80, 420 / Math.max(1, changes));
+  const wait = !isMoney
+    ? 0
+    : kind === 'open'
+      ? ANSWER_MS.open
+      : ANSWER_MS.count + changes * apart * 0.55;
+  const fall = isMoney ? NOTE_FALL_MS : CLOCK_FALL_MS;
+  const always = { from: -Infinity, until: Infinity };
+  const never = { from: Infinity, until: Infinity };
+
+  let landed = 0;
+  const moves = starts.map((start, index): Move => {
+    const isThere = start.opacity > 0;
+    // Not so for what a quick second tap catches in the air. That does not
+    // hang there until its turn, and weighs nothing before it has landed.
+    const lay = before !== null && isLying(before.moves[side][index]!, now);
+    if (index >= stay) {
+      if (!isThere || kind === 'still') return { kind: 'none', start, at: 0, time: 0, lies: never };
+      const at = lay ? (wait + (stay + going - 1 - index) * apart) * 0.8 : 0;
+      const lies = lay ? { from: -Infinity, until: at } : never;
+      return { kind: 'leave', start, at, time: LEAVE_MS, lies };
+    }
+    if (kind === 'still') return { kind: 'glide', start, at: 0, time: 0, lies: always };
+    const isNewPay = kind === 'pay' && isMoney && index === 0;
+    if (isThere && !isNewPay) {
+      if (lay) return { kind: 'glide', start, at: wait * 0.6, time: GLIDE_MS, lies: always };
+      return { kind: 'glide', start, at: 0, time: fall, lies: { from: fall, until: Infinity } };
+    }
+    const at = isNewPay ? NEW_PAY_MS : (kind === 'open' ? OPEN_MS : 60) + wait + landed * apart;
+    landed += 1;
+    return { kind: 'land', start, at, time: fall, lies: { from: at + fall, until: Infinity } };
+  });
+  // The old note is taken over by the one more there is.
+  const isReplaced = kind === 'pay' && isMoney && starts[0]!.opacity > 0;
+  moves.push({
+    kind: isReplaced ? 'leave' : 'none',
+    start: starts[0]!,
+    at: 0,
+    time: LEAVE_MS,
+    lies: never,
+  });
+  return moves;
+}
+
+/** Works a weighing out from where everything is `now` ms into the one `before`. */
+export function planOf(weighing: Weighing, before: Plan | null = null, now = 0): Plan {
+  'worklet';
+  const moves = {
+    time: movesOf(weighing, 'time', before, now),
+    money: movesOf(weighing, 'money', before, now),
+  };
+  const lay = before ? Math.max(lyingAt(before, 'time', now), lyingAt(before, 'money', now)) : 0;
+  const ends = [...moves.time, ...moves.money].map(({ kind, at, time }) =>
+    kind === 'none' ? 0 : at + time,
+  );
+  return {
+    weighing,
+    moves,
+    whole: Math.max(PILE[weighing.to], lay),
+    length: Math.max(weighing.kind === 'pay' ? NEW_PAY_WEIGHS.to : 0, ...ends),
+  };
 }
 
 /** How the scales hang. Angles in degrees, clockwise, so the money's pan is down above 0. */
@@ -272,27 +304,26 @@ const KNOCK = 22;
 const STEP_MS = 8;
 
 /** Where the beam is headed at `time`. */
-function pullAt(weighing: Weighing, time: number): number {
+function pullAt(plan: Plan, time: number): number {
   'worklet';
-  const whole = Math.max(PILE[weighing.from], PILE[weighing.to]);
-  const lying = lyingAt(weighing, 'money', time) - lyingAt(weighing, 'time', time);
-  const weighsIn =
-    weighing.kind === 'pay' && time >= NEW_PAY_WEIGHS.from && time < NEW_PAY_WEIGHS.to;
-  const more = weighsIn ? (weighing.isRaise ? 0.5 : -0.5) : 0;
-  return Math.max(-1, Math.min(1, lying / whole + more)) * FULL_TILT;
+  const { kind, isRaise } = plan.weighing;
+  const weighsIn = kind === 'pay' && time >= NEW_PAY_WEIGHS.from && time < NEW_PAY_WEIGHS.to;
+  const more = weighsIn ? (isRaise ? 0.5 : -0.5) : 0;
+  const lying = (lyingAt(plan, 'money', time) - lyingAt(plan, 'time', time)) / plan.whole;
+  return Math.max(-1, Math.min(1, lying + more)) * FULL_TILT;
 }
 
 /** The swing `ms` later. `push` is a finger on a pan: -1 on time's, 1 on the money's. */
-export function swingOn(swing: Swing, weighing: Weighing, ms: number, push: number): Swing {
+export function swingOn(swing: Swing, plan: Plan, ms: number, push: number): Swing {
   'worklet';
   const time = swing.time + ms;
-  const pull = pullAt(weighing, time) + push * FULL_TILT * 0.65;
+  const pull = pullAt(plan, time) + push * FULL_TILT * 0.65;
   const knocks =
-    lyingAt(weighing, 'money', time) -
-    lyingAt(weighing, 'money', swing.time) -
-    (lyingAt(weighing, 'time', time) - lyingAt(weighing, 'time', swing.time));
+    lyingAt(plan, 'money', time) -
+    lyingAt(plan, 'money', swing.time) -
+    (lyingAt(plan, 'time', time) - lyingAt(plan, 'time', swing.time));
   let { tilt, hang, hangSpeed } = swing;
-  let speed = swing.speed + (knocks * KNOCK) / Math.max(2, PILE[weighing.to]);
+  let speed = swing.speed + (knocks * KNOCK) / Math.max(2, PILE[plan.weighing.to]);
   const steps = Math.max(1, Math.round(ms / STEP_MS));
   const dt = ms / steps / 1000;
   for (let step = 0; step < steps; step += 1) {
@@ -315,22 +346,21 @@ export function swingOn(swing: Swing, weighing: Weighing, ms: number, push: numb
 }
 
 /** How the scales hang once a weighing is over. */
-export function restOf(weighing: Weighing): Swing {
+export function restOf(plan: Plan): Swing {
   'worklet';
-  const time = lengthOf(weighing);
-  const pull = pullAt(weighing, time);
+  const pull = pullAt(plan, plan.length);
   const isOver = Math.abs(pull) > STOP;
   // Pulled past its stop, the beam lies against it.
   const tilt = isOver
     ? (BEAM.stiffness * pull + BEAM.stop * Math.sign(pull) * STOP) / (BEAM.stiffness + BEAM.stop)
     : pull;
-  return { time, tilt, speed: 0, hang: 0, hangSpeed: 0, sign: Math.sign(tilt) };
+  return { time: plan.length, tilt, speed: 0, hang: 0, hangSpeed: 0, sign: Math.sign(tilt) };
 }
 
 /** Whether there is nothing left to see moving. */
-export function isAtRest(swing: Swing, weighing: Weighing): boolean {
+export function isAtRest(swing: Swing, plan: Plan): boolean {
   'worklet';
-  const rest = restOf(weighing);
+  const rest = restOf(plan);
   return (
     swing.time >= rest.time &&
     Math.abs(swing.tilt - rest.tilt) < 0.05 &&

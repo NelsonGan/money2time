@@ -8,6 +8,7 @@ import { RollingNumber } from '~/components/ui/RollingNumber';
 import { Text } from '~/components/ui/text';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
+import { lineEms } from '~/utils/fitFontSize';
 
 const FIGURE_SIZE = 46;
 const PILL_CLASS =
@@ -30,10 +31,7 @@ function pillFigureSize(value: string): number {
 
 /** The size, up to `largest`, that keeps `text` on one line `room` wide. */
 function fittingSize(text: string, room: number, largest: number, characterEm: number): number {
-  let ems = 0;
-  // A character of a wide script fills its square.
-  for (const character of text) ems += character > '\u2fff' ? 1 : characterEm;
-  return Math.min(largest, room / Math.max(ems, 1));
+  return Math.min(largest, room / Math.max(lineEms(text, characterEm), 1));
 }
 
 export interface HeadlineStat {
