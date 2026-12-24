@@ -15,8 +15,8 @@ import { NOTE_CORNER } from './NoteFace';
 /** A tucked note's whole height, and how much of it the next one leaves showing. */
 const STRIP_HEIGHT = 74;
 const STRIP_SHOWN = 60;
-/** The last one, which nothing covers. */
-const LAST_HEIGHT = 66;
+/** The last one, which nothing covers: all of it shows, down to the frame's foot. */
+const LAST_HEIGHT = 63;
 /** The printed frame, this far in from the edge. */
 const FRAME = 4.5;
 const SIDE = 13;
@@ -106,7 +106,15 @@ export function NoteStrip({
         ]}
       >
         <View style={styles.paper}>
-          <View style={[styles.frame, { borderColor: withColorAlpha(stock.ink, 0.3) }]}>
+          <View
+            style={[
+              styles.frame,
+              {
+                height: isLast ? LAST_HEIGHT - FRAME * 2 : STRIP_HEIGHT,
+                borderColor: withColorAlpha(stock.ink, 0.3),
+              },
+            ]}
+          >
             <Svg
               width={width}
               height={STRIP_HEIGHT}
@@ -217,7 +225,6 @@ const styles = StyleSheet.create({
     top: FRAME,
     left: FRAME,
     right: FRAME,
-    height: STRIP_HEIGHT,
     borderWidth: 1,
     borderRadius: 8,
     overflow: 'hidden',
