@@ -10,24 +10,29 @@ export default defineConfig({
   accountId: "1807480618facf8aedfbbe714a0707b7",
   worker: defineWorker({
     name: "money2time-workers-web",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./src/worker.ts",
     compatibilityDate: "2026-10-27",
 
     /* The Node built-ins the server expects (`Buffer` in the OG cards), and `process.env`. */
     compatibilityFlags: ["nodejs_compat"],
 
     /*
-     * Every request reaches the Worker first except hashed build output and
-     * the Web Dashboard's art in `public/dashboard-assets`, which come straight from
-     * Static Assets with `public/_headers` applied. Worker-first covers
-     * `/_vinext/static-cache/*`, where the prerendered pages are kept, so
-     * nobody can fetch a raw cache file, and it means the `next.config.ts`
-     * headers (the dashboard's CSP) and redirects apply to every page.
+     * A file in the build output is served straight from Static Assets, with
+     * `public/_headers` applied, and everything else reaches the Worker: every
+     * page, and a build file that is missing, so its 404 is not cached
+     * (`src/worker.ts`). An excluded path (`"!/_next/static/*"`) would answer
+     * that 404 itself, with the year-long header.
+     *
+     * The files listed here go through the Worker although they exist.
+     * `/_vinext/static-cache/*` is where the prerendered pages are kept, so
+     * nobody can fetch a raw cache file; the others are the rest of the output's
+     * root, which gets the `next.config.ts` headers. Add any new file in
+     * `public/` that needs those headers or the host rules.
      */
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*", "!/dashboard-assets/*"],
+      runWorkerFirst: ["/_vinext/*", "/favicon.png", "/vinext-client-entry-manifest.json"],
     },
 
     /*
