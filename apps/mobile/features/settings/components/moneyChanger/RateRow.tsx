@@ -81,7 +81,7 @@ export const RateRow = memo(function RateRowImpl({
   const spoken = /\d/.test(figure) ? figure : null;
   return (
     <View style={[styles.row, { width, backgroundColor: machine.board }]}>
-      {canReorder ? <Lifted color={machine.rule} /> : null}
+      {canReorder ? <Lifted color={machine.lifted} /> : null}
       {canReorder ? (
         <Sortable.Handle>
           <View

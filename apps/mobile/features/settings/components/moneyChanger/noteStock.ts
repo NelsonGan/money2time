@@ -21,66 +21,66 @@ type StockName =
   | 'slate';
 
 const LIGHT: Record<StockName, NoteStock> = {
-  blue: { paper: ['#DDE6F8', '#E9DDF3'], ink: '#33418C' },
-  violet: { paper: ['#EADDF4', '#F6DDE8'], ink: '#61388F' },
-  green: { paper: ['#DCEBDA', '#EEF0D6'], ink: '#27583A' },
-  sepia: { paper: ['#F1E4CE', '#F6DCCB'], ink: '#6E4824' },
-  rose: { paper: ['#F8DDDC', '#F6E2EE'], ink: '#8E2F43' },
-  orange: { paper: ['#FBDDC4', '#FBEAC6'], ink: '#8A4513' },
-  teal: { paper: ['#D3ECE9', '#DDE8F6'], ink: '#1B5961' },
-  red: { paper: ['#F9D9CF', '#F8E3D0'], ink: '#9A2F22' },
-  gold: { paper: ['#F6E7B9', '#F3EFD2'], ink: '#6B4E0E' },
-  slate: { paper: ['#DFE5EA', '#E8E3EC'], ink: '#3D4A5C' },
+  blue: { paper: ['#CBDDF5', '#DDE0F6'], ink: '#264A88' },
+  violet: { paper: ['#DCD0F1', '#EFDAEB'], ink: '#4F2F86' },
+  green: { paper: ['#CFE5CE', '#E6EDCE'], ink: '#22573A' },
+  sepia: { paper: ['#E9D9C0', '#F3E0CE'], ink: '#674222' },
+  rose: { paper: ['#F5D0DC', '#F3DDEC'], ink: '#8A2A52' },
+  orange: { paper: ['#FAD3AF', '#FBE6C0'], ink: '#84400F' },
+  teal: { paper: ['#C4E5E2', '#D5E5F3'], ink: '#17545D' },
+  red: { paper: ['#F7CBC4', '#F9DDD8'], ink: '#93281F' },
+  gold: { paper: ['#F3DF9F', '#F3EBC6'], ink: '#654709' },
+  slate: { paper: ['#D7DEE6', '#E3DEE9'], ink: '#3A4759' },
 };
 
 const DARK: Record<StockName, NoteStock> = {
-  blue: { paper: ['#2A3558', '#3A3058'], ink: '#C3CFF8' },
-  violet: { paper: ['#3B2D55', '#4C2E46'], ink: '#DEC8F7' },
-  green: { paper: ['#233E2F', '#353F27'], ink: '#B4E2BD' },
-  sepia: { paper: ['#443524', '#4D3624'], ink: '#EFD2A8' },
-  rose: { paper: ['#4D2E36', '#4B2E43'], ink: '#F8C4CB' },
-  orange: { paper: ['#4F3622', '#4E4122'], ink: '#FCCFA6' },
-  teal: { paper: ['#1F4244', '#283A51'], ink: '#A9E1E1' },
-  red: { paper: ['#502C24', '#4F3824'], ink: '#FBC2B1' },
-  gold: { paper: ['#473C1D', '#433F27'], ink: '#F2DC95' },
+  blue: { paper: ['#22396A', '#333770'], ink: '#C3D2FA' },
+  violet: { paper: ['#432F6E', '#562F57'], ink: '#E0CCFA' },
+  green: { paper: ['#1C4832', '#33492A'], ink: '#B4E2BD' },
+  sepia: { paper: ['#45372A', '#4F3B2E'], ink: '#EBD3B0' },
+  rose: { paper: ['#5C2A46', '#552E54'], ink: '#F8C6D8' },
+  orange: { paper: ['#663A14', '#624719'], ink: '#FFD2A6' },
+  teal: { paper: ['#15494E', '#22425E'], ink: '#A9E1E1' },
+  red: { paper: ['#642923', '#5C312A'], ink: '#FBC5B8' },
+  gold: { paper: ['#50430F', '#4B4522'], ink: '#F2DC95' },
   slate: { paper: ['#313942', '#3A3542'], ink: '#CFD9E4' },
 };
 
-/** The colour of a note people know the currency by, where there is one. */
+/** The colour of a real note people know the currency by: which one is beside it. */
 const STOCK_OF: Record<string, StockName> = {
-  AED: 'violet',
-  AUD: 'gold',
-  BDT: 'green',
-  BRL: 'teal',
-  CAD: 'red',
-  CHF: 'blue',
-  CNY: 'red',
-  DKK: 'gold',
-  EUR: 'slate',
-  GBP: 'teal',
-  HKD: 'red',
-  IDR: 'orange',
-  INR: 'violet',
-  JPY: 'sepia',
-  KRW: 'gold',
-  MOP: 'sepia',
-  MXN: 'rose',
-  MYR: 'blue',
-  NOK: 'sepia',
-  NZD: 'orange',
-  PHP: 'orange',
-  PKR: 'red',
-  PLN: 'green',
-  RUB: 'orange',
-  SEK: 'violet',
-  SGD: 'violet',
-  THB: 'rose',
-  TRY: 'rose',
-  TWD: 'blue',
-  UAH: 'gold',
-  USD: 'green',
-  VND: 'teal',
-  ZAR: 'orange',
+  AED: 'rose', // 100
+  AUD: 'gold', // 50
+  BDT: 'green', // 500
+  BRL: 'teal', // 100
+  CAD: 'red', // 50
+  CHF: 'blue', // 100
+  CNY: 'red', // 100
+  DKK: 'gold', // 100
+  EUR: 'blue', // 20
+  GBP: 'violet', // 20
+  HKD: 'red', // 100
+  IDR: 'blue', // 50,000
+  INR: 'violet', // 100
+  JPY: 'sepia', // 10,000
+  KRW: 'gold', // 50,000
+  MOP: 'blue', // 100
+  MXN: 'rose', // 50
+  MYR: 'violet', // 100
+  NOK: 'blue', // 200
+  NZD: 'orange', // 5
+  PHP: 'blue', // 1,000
+  PKR: 'red', // 100
+  PLN: 'green', // 100
+  RUB: 'red', // 5,000
+  SEK: 'violet', // 20
+  SGD: 'orange', // 100
+  THB: 'red', // 100
+  TRY: 'rose', // 200
+  TWD: 'blue', // 1,000
+  UAH: 'gold', // 100
+  USD: 'green', // any
+  VND: 'teal', // 500,000
+  ZAR: 'orange', // 200
 };
 
 export const NOTE_STOCKS = { light: LIGHT, dark: DARK };
@@ -109,6 +109,8 @@ export interface Machine {
   /** The shade its edge casts on it. */
   recess: string;
   rule: string;
+  /** A row while it is being moved: between the board and its flaps, so that both show. */
+  lifted: string;
   /** A flap's upper and lower half, and the gap they fold at. */
   flap: string;
   flapLow: string;
@@ -132,6 +134,7 @@ const LIGHT_MACHINE: Machine = {
   board: '#FFFCF5',
   recess: 'rgba(122, 100, 58, 0.2)',
   rule: '#EFE6D6',
+  lifted: '#FAF3E6',
   flap: '#F3EBDC',
   flapLow: '#EADFCB',
   fold: '#D3C5AB',
@@ -152,6 +155,7 @@ const DARK_MACHINE: Machine = {
   board: '#12161E',
   recess: 'rgba(0, 0, 0, 0.5)',
   rule: '#232936',
+  lifted: '#1D222D',
   flap: '#2E3543',
   flapLow: '#262C39',
   fold: '#0B0D12',
