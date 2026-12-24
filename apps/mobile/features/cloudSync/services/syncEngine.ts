@@ -58,6 +58,7 @@ import {
   encodeRow,
   generatedElsewhere,
   makeRev,
+  parseStored,
   type RevEntry,
   type Row,
   rowKey,
@@ -665,22 +666,33 @@ export function enableCapture(): void {
     create();
     return;
   }
+  // An app from before the signature was kept says nothing of its columns.
   const justMigrated =
-    !!previous && !hasColumnNamed(previous, COUNTED) && hasColumnNamed(signature, COUNTED);
+    hasColumnNamed(signature, COUNTED) &&
+    (previous
+      ? !hasColumnNamed(previous, COUNTED)
+      : !!db.getFirstSync(
+          `SELECT 1 FROM sync_row_meta WHERE table_name = 'settings' AND channel = '${PERSONAL_CHANNEL}'`,
+        ));
   // Triggers an earlier app version (or schema) made are replaced, once.
   db.withTransactionSync(() => {
     for (const table of SYNC_TABLES) db.execSync(dropCaptureTriggersSql(table));
     create();
     setState('capture_version', signature);
-    if (justMigrated) setState(MIGRATED_SETTINGS_KEY, columnsIn(previous));
+    if (justMigrated) setState(MIGRATED_SETTINGS_KEY, columnsIn(previous ?? ''));
   });
 }
 
 /** What migration 118 added, and what it turned off. */
 const COUNTED = 'include_investments_in_totals';
 const SHOWN = 'show_investments_in_accounts';
+/** Settings that only make sense together: a change to one keeps the others with it. */
+const LINKED_SETTINGS: readonly (readonly string[])[] = [
+  ['currency_code', 'currency_symbol'],
+  ['first_day_of_month', 'first_day_overrides_json'],
+];
 /** The columns in a `captureSignature`. */
-const columnsIn = (signature: string) => signature.slice(signature.indexOf(':') + 1);
+const columnsIn = (signature: string) => signature.split(':')[1] ?? '';
 const hasColumnNamed = (signature: string, column: string) =>
   columnsIn(signature).split(',').includes(column);
 
@@ -702,15 +714,16 @@ function mergeMigratedSettings(
   if (table !== 'settings' || !seenRev) return null;
   const known = getState(MIGRATED_SETTINGS_KEY);
   if (known === null) return null;
-  const cloud = JSON.parse(stored.data) as Row;
+  const cloud = parseStored(stored.data);
   const savedBase = getState(MIGRATED_BASE_KEY);
-  const base = savedBase ? (JSON.parse(savedBase) as Row) : null;
+  const base = savedBase ? parseStored(savedBase) : null;
   const cloudIsNewer = String(cloud.updated_at ?? '') >= String(local.updated_at ?? '');
   // Without the copy last synced, all there is to go by is when each was saved.
   if (!base && !cloudIsNewer) return null;
-  const had = new Set(known.split(','));
+  const had = new Set(known ? known.split(',') : Object.keys(base ?? {}));
   const defaults = columnDefaults('settings');
-  const changedHere = (column: string, value: RowValue): boolean => {
+  const changed = (column: string): boolean => {
+    const value = local[column] ?? null;
     if (column === COUNTED || column === SHOWN) return value !== 0;
     if (!base) return false;
     // One the update added starts at its default here, whatever the base has:
@@ -719,15 +732,42 @@ function mergeMigratedSettings(
       ? value !== base[column]
       : value !== (defaults.get(column) ?? null);
   };
+  const changedHere = (column: string) =>
+    (LINKED_SETTINGS.find((group) => group.includes(column)) ?? [column]).some(changed);
   const merged: Row = { ...local };
-  for (const [column, value] of Object.entries(local)) {
+  for (const column of Object.keys(local)) {
     if (column === 'id' || isDeviceLocalColumn(table, column) || !(column in cloud)) continue;
     // An app before the migration still has its old default.
     if (column === SHOWN && !(COUNTED in cloud)) continue;
-    if (column === 'updated_at' ? cloudIsNewer : !changedHere(column, value))
+    if (column === 'updated_at' ? cloudIsNewer : !changedHere(column))
       merged[column] = cloud[column];
+    // Holds the use counts beside the choices, so its keys are told apart.
+    else if (column === 'quick_entry_prefs_json')
+      merged[column] = mergeJsonKeys(base?.[column], local[column], cloud[column]);
   }
   return merged;
+}
+
+/** The cloud's JSON object with the keys changed here; this phone's if either is no object. */
+function mergeJsonKeys(base: RowValue | undefined, local: RowValue, cloud: RowValue): RowValue {
+  const read = (json: RowValue | undefined): Record<string, unknown> | null => {
+    try {
+      const value: unknown = JSON.parse(String(json ?? '{}'));
+      return value && typeof value === 'object' && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  };
+  const [was, here, there] = [read(base), read(local), read(cloud)];
+  if (!was || !here || !there) return local;
+  for (const key of new Set([...Object.keys(was), ...Object.keys(here)])) {
+    if (JSON.stringify(was[key]) === JSON.stringify(here[key])) continue;
+    if (key in here) there[key] = here[key];
+    else delete there[key];
+  }
+  return JSON.stringify(there);
 }
 
 /** Each column's default, for the plain values settings use (`0`, `'spiral'`). */
@@ -1462,6 +1502,9 @@ export class SyncEngine {
     // pull: a change pushed by another phone after it comes with that phone's
     // live nudge, or the next scheduled sync.
     const pulled = !attaching && (await this.pullOrRebuild());
+    // Until it is applied below: a push that fails first must not lose sight of it.
+    const pendingKey = this.isPersonal ? 'apply_pending' : `apply_pending:${this.channel}`;
+    if (pulled) setState(pendingKey, '1');
     const droppedRows =
       this.isPersonal && getState(REPLACE_STATE_KEY) === '1'
         ? await this.dropCloudRowsNotHere()
@@ -1489,7 +1532,6 @@ export class SyncEngine {
     if (attaching) setState(attachedKey(this.channel), '1');
     // Also re-applies after an apply that failed, which a later pull with no
     // new changes would otherwise never retry.
-    const pendingKey = this.isPersonal ? 'apply_pending' : `apply_pending:${this.channel}`;
     if (pulled || this.applyFailure || getState(pendingKey) !== '0') {
       setState(pendingKey, '1');
       this.removalsDeferred = false;
@@ -1854,7 +1896,8 @@ export class SyncEngine {
               // A setting saved while this ran stays, and its own entry sends it.
               const now = db.getFirstSync<Row>(`SELECT * FROM "${table}" WHERE id = ?`, [id]);
               for (const column of Object.keys(row))
-                if (column !== 'id' && now && now[column] !== from[column]) delete row[column];
+                if (column !== 'id' && now && now[column] !== from[column])
+                  row[column] = now[column];
             }
             if (!row || writeRowSafely(table, row, !this.isPersonal) !== true) {
               // Not written: forget the revision, so the next pull applies it.

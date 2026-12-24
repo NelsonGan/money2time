@@ -454,6 +454,58 @@ describe('the settings row migration 118 queues', () => {
     expect(app.prepare(`SELECT ${column} AS v FROM settings`).get()?.v).toBe(value);
   });
 
+  it.each(['profile_name', 'totals_currency'])(
+    'keeps %s, which can be empty, when saved while the sync runs',
+    async (column) => {
+      savedElsewhere({ include_investments_in_totals: 1 });
+      migrate();
+      duringFlush = () => app.exec(`UPDATE settings SET ${column} = 'SGD'`);
+      await engine.syncNow();
+      await engine.syncNow();
+      expect(app.prepare('SELECT * FROM settings').get()).toMatchObject({
+        [column]: 'SGD',
+        include_investments_in_totals: 1,
+      });
+      expect(cloudRow('primary')).toMatchObject({
+        [column]: 'SGD',
+        include_investments_in_totals: 1,
+      });
+    },
+  );
+
+  it("keeps another phone's quick entry choices beside a use counted here", async () => {
+    fromOlderApp({ quick_entry_prefs_json: '{"autoLogUsageCount":4,"account":"a"}' });
+    app.exec(
+      'UPDATE settings SET quick_entry_prefs_json = \'{"autoLogUsageCount":5,"account":"a"}\'',
+    );
+    savedElsewhere({ quick_entry_prefs_json: '{"autoLogUsageCount":4,"account":"b"}' });
+    migrate();
+    await engine.syncNow();
+    expect(JSON.parse(String(cloudRow('primary')?.quick_entry_prefs_json))).toEqual({
+      autoLogUsageCount: 5,
+      account: 'b',
+    });
+  });
+
+  it('keeps a currency changed here with its own symbol', async () => {
+    fromOlderApp({ currency_code: 'SEK', currency_symbol: 'kr' });
+    app.exec("UPDATE settings SET currency_code = 'NOK', currency_symbol = 'kr'");
+    savedElsewhere({ currency_code: 'EUR', currency_symbol: '€' });
+    migrate();
+    await engine.syncNow();
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'NOK', currency_symbol: 'kr' });
+  });
+
+  it.each([null, '1'])('covers an app that kept no columns (%s)', async (version) => {
+    savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
+    app.exec("UPDATE settings SET last_rate_fetch_at = 'x', updated_at = '2026-11-08T10:00:00Z'");
+    migrate();
+    app.prepare("UPDATE sync_state SET value = ? WHERE key = 'capture_version'").run(version);
+    await engine.syncNow();
+    expect(local()).toMatchObject({ currency_code: 'SGD', counted: 1 });
+    expect(cloudRow('primary')).toMatchObject({ currency_code: 'SGD' });
+  });
+
   it('keeps a setting saved while the sync was taking the cloud copy', async () => {
     savedElsewhere({ currency_code: 'SGD', include_investments_in_totals: 1 });
     migrate();
@@ -513,6 +565,24 @@ it('sends whether investments count after taking a cloud copy from before that s
     include_investments_in_totals: 0,
     show_investments_in_accounts: 0,
   });
+});
+
+it('still applies what a pull brought when the push after it failed', async () => {
+  await engine.uploadAllReplacingCloud();
+  await engine.syncNow();
+  arriving = () => {
+    const { rev: _rev, ...settings } = cloudRow('primary')!;
+    cloud
+      .prepare("UPDATE sync_rows SET data = ?, rev = 'rev-other' WHERE row_id = 'primary'")
+      .run(JSON.stringify({ ...settings, profile_name: 'Sam' }));
+    remoteChanged = true;
+  };
+  addTransaction('lunch', 12);
+  pushError = new Error('offline');
+  await expect(engine.syncNow()).rejects.toThrow('offline');
+  pushError = null;
+  await engine.syncNow();
+  expect(app.prepare('SELECT profile_name AS name FROM settings').get()?.name).toBe('Sam');
 });
 
 it('pushes a change already in the replica that an earlier push did not carry', async () => {
