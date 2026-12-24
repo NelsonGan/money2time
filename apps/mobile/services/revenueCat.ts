@@ -23,7 +23,7 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
 
 export async function fetchRevenueCatOfferingByIdentifier(
   _identifier: string,
-): Promise<RevenueCatOffering | null> {
+): Promise<RevenueCatOffering | null | undefined> {
   return null;
 }
 

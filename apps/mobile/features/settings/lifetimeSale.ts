@@ -51,8 +51,9 @@ export function subscribeLifetimeSaleAvailability(listener: Listener): () => voi
 
 /**
  * The sale price beside the member's regular one; null when it cannot be sold.
- * No regular prices means the load failed (offline, store down), which says
- * nothing about the sale: what was known of it, or not, stays.
+ * No regular prices, or a sale that could not be read, means the load failed
+ * (offline, store down), which says nothing about the sale: what was known of
+ * it, or not, stays. Else one failed read would list the regular Lifetime.
  */
 export async function loadLifetimeSaleOffer(
   appUserId: string | null,
@@ -60,12 +61,19 @@ export async function loadLifetimeSaleOffer(
   let offer: LifetimeSaleOffer | null = null;
   let failed = true;
   try {
-    const [regular, sale] = await Promise.all([
+    const [regular, firstRead] = await Promise.all([
       fetchRevenueCatOfferings(),
       fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier),
     ]);
-    failed = !regular;
-    offer = buildLifetimeSaleOffer(regular, sale);
+    // Both prices come in one answer from the store, so once the regular one is
+    // in, the sale's is too. Without this, a member who has the sale would find
+    // neither price to buy: the paywall lists the sale in Lifetime's place.
+    const sale =
+      regular && firstRead === undefined
+        ? await fetchRevenueCatOfferingByIdentifier(LIFETIME_SALE.offeringIdentifier)
+        : firstRead;
+    failed = !regular || sale === undefined;
+    offer = buildLifetimeSaleOffer(regular, sale ?? null);
     return offer;
   } finally {
     if (!failed) {

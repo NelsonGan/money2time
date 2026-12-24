@@ -981,11 +981,12 @@ function toRevenueCatPackage(
 /**
  * One named offering that is never anyone's default, such as a sale. Null when
  * it does not exist or the store sells nothing in it (a product Apple has not
- * approved yet). One-time products only: it reads no free trials.
+ * approved yet), `undefined` when the load failed, which says neither. One-time
+ * products only: it reads no free trials.
  */
 export async function fetchRevenueCatOfferingByIdentifier(
   identifier: string,
-): Promise<RevenueCatOffering | null> {
+): Promise<RevenueCatOffering | null | undefined> {
   const environment = getRevenueCatEnvironment();
   const unavailable = () => (__DEV__ ? DEV_MOCK_SALE_OFFERING : null);
   if (!environment.isConfigured || !environment.canMakePurchases) return unavailable();
@@ -998,7 +999,7 @@ export async function fetchRevenueCatOfferingByIdentifier(
       packages: offering.availablePackages.map((pkg) => toRevenueCatPackage(pkg, null)),
     };
   } catch {
-    return unavailable();
+    return unavailable() ?? undefined;
   }
 }
 
