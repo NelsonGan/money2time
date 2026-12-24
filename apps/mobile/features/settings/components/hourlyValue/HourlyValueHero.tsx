@@ -25,6 +25,8 @@ const LABEL_KEY: Record<Period, string> = {
 };
 /** A longer amount is shortened, "Rp449.4M", where there is little room. */
 const AMOUNT_LENGTH = 12;
+/** Beside the scales it loses its cents first, to stay large. */
+const WEIGHED_LENGTH = 10;
 
 /** `value` for each period. */
 function perPeriod<T>(value: (period: Period) => T): Record<Period, T> {
@@ -66,6 +68,12 @@ export function HourlyValueHero({
     const exact = formatPay(amount, money.symbol);
     return exact.length > AMOUNT_LENGTH ? formatCompactCurrency(amount, money.symbol) : exact;
   };
+  const weighedMoney = (amount: number) => {
+    const exact = formatPay(amount, money.symbol);
+    if (exact.length <= WEIGHED_LENGTH) return exact;
+    const whole = formatPay(Math.round(amount), money.symbol);
+    return whole.length <= WEIGHED_LENGTH ? whole : formatCompactCurrency(amount, money.symbol);
+  };
   const paySuffix = I18n.t(WAGE_SUFFIX_KEY[wage.wageType]);
   const payLabel = I18n.t('wage.pay_label');
   const hours = formatHours(wage.hoursWorkedPerWeek);
@@ -82,7 +90,7 @@ export function HourlyValueHero({
         hours={formatWeighedHours(
           period === 'hour' ? 1 : hoursFor(worth[period], wage.trueHourlyRate),
         )}
-        pay={shortMoney(worth[period])}
+        pay={weighedMoney(worth[period])}
         money={money}
         paidMinutes={paidMinutes(wage)}
         width={width}
