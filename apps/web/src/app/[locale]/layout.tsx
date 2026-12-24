@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { Analytics } from "@/components/analytics";
 import { isLocale, routing } from "@/i18n/routing";
+import { LOAD_RECOVERY_SCRIPT } from "@/lib/build-files";
 import { htmlLang, SITE_METADATA_BASE, SITE_NAME } from "@/lib/seo";
 
 import "../globals.css";
@@ -74,6 +75,9 @@ export default async function LocaleLayout({
       data-scroll-behavior="smooth"
       className={`${dmSans.variable} ${dmMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOAD_RECOVERY_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
           <Analytics />
