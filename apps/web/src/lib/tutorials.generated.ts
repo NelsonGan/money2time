@@ -121,7 +121,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "see-prices-in-hours-2",
           "title": "Read your true hourly rate",
-          "body": "The big number is what you actually earn per hour, and the note is one hour of your work. Tap the pay or the hours under the number to change them, or Weekly, Monthly or Yearly to count the note into more."
+          "body": "The scales weigh an hour of your work against what it really pays. Tap Weekly, Monthly or Yearly to weigh more of it, or the pay and the hours below to change them."
         },
         {
           "image": "see-prices-in-hours-3",

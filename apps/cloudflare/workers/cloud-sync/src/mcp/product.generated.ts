@@ -94,7 +94,7 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Read your true hourly rate",
-        "The big number is what you actually earn per hour, and the note is one hour of your work. Tap the pay or the hours under the number to change them, or Weekly, Monthly or Yearly to count the note into more."
+        "The scales weigh an hour of your work against what it really pays. Tap Weekly, Monthly or Yearly to weigh more of it, or the pay and the hours below to change them."
       ],
       [
         "Enter what you earn",

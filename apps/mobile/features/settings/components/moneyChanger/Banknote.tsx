@@ -7,7 +7,16 @@ import type { PlaceId } from '~/components/postcard/scenes.generated';
 import { Text } from '~/components/ui/text';
 import { useResolvedTheme } from '~/context/ThemeContext';
 
-import { ENGRAVINGS, NOTE_HEIGHT, NOTE_WIDTH, PICTURE, PLATE } from './engravings.generated';
+import {
+  ENGRAVINGS,
+  NOTE_HEIGHT,
+  NOTE_WIDTH,
+  PICTURE,
+  PLATE,
+  SMALL_ENGRAVINGS,
+  SMALL_PLATE,
+  SMALL_WIDTH,
+} from './engravings.generated';
 import { type NoteStock, noteStock } from './noteStock';
 
 /** A note `width` wide is this tall. */
@@ -30,6 +39,7 @@ export const Banknote = memo(function BanknoteImpl({
   shadow?: string;
 }) {
   const scale = width / NOTE_WIDTH;
+  const isSmall = width <= SMALL_WIDTH;
   return (
     <View style={{ width, height: noteHeight(width), borderRadius: corner, boxShadow: shadow }}>
       <LinearGradient
@@ -39,13 +49,13 @@ export const Banknote = memo(function BanknoteImpl({
         style={[StyleSheet.absoluteFill, { borderRadius: corner }]}
       />
       <Image
-        source={PLATE}
+        source={isSmall ? SMALL_PLATE : PLATE}
         tintColor={stock.ink}
         contentFit="fill"
         style={StyleSheet.absoluteFill}
       />
       <Image
-        source={ENGRAVINGS[place]}
+        source={(isSmall ? SMALL_ENGRAVINGS : ENGRAVINGS)[place]}
         tintColor={stock.ink}
         contentFit="fill"
         style={{

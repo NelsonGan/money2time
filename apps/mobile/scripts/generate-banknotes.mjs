@@ -6,7 +6,8 @@
 // Every place of the postcards (scripts/postcards/places) becomes the picture on
 // the notes of its currency, and all of them share one plate: the frame and the
 // woven lines behind the figures. Each is only a mask, assets/banknotes/*.webp,
-// which the app prints in the note's own ink. Run it again when a postcard
+// which the app prints in the note's own ink, and has a small one beside it for
+// the notes on the scales of the Hourly value page. Run it again when a postcard
 // changes. Where the files are goes to engravings.generated.ts.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -28,6 +29,11 @@ const outFile = path.join(
 
 /** Pixels to the point. */
 const SCALE = 3;
+/**
+ * A small print, against a large one, and the widest note it is for, in points.
+ * Android shrinks a picture by leaving pixels out, which breaks lines this fine.
+ */
+const SMALL = { scale: 0.3, width: 160 };
 /** The picture on the note, in points: its foot stands on the frame's. */
 const PICTURE = { h: 128, right: 16, bottom: 16 };
 
@@ -42,21 +48,36 @@ async function mask(file, { data, info }) {
   return size;
 }
 
+/** The large and the small print of one engraving. */
+async function print(id, engraving) {
+  const { data, info } = engraving;
+  const { width, height, channels } = info;
+  const small = await sharp(data, { raw: { width, height, channels } })
+    .resize({ width: Math.round(width * SMALL.scale) })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return Promise.all([mask(id, engraving), mask(`${id}-small`, small)]);
+}
+
 await fs.mkdir(outDir, { recursive: true });
 const plate = await sharp(plateSvg(SCALE)).extractChannel('alpha').raw().toBuffer({
   resolveWithObject: true,
 });
-const sizes = [await mask('plate', plate)];
+const sizes = await print('plate', plate);
 for (let i = 0; i < places.length; i += 6) {
   sizes.push(
-    ...(await Promise.all(
-      places
-        .slice(i, i + 6)
-        .map(async (place) => mask(place.id, await engrave(place, PICTURE.h * SCALE))),
-    )),
+    ...(
+      await Promise.all(
+        places
+          .slice(i, i + 6)
+          .map(async (place) => print(place.id, await engrave(place, PICTURE.h * SCALE))),
+      )
+    ).flat(),
   );
 }
-const wanted = new Set(['plate', ...places.map(({ id }) => id)].map((id) => `${id}.webp`));
+const wanted = new Set(
+  ['plate', ...places.map(({ id }) => id)].flatMap((id) => [`${id}.webp`, `${id}-small.webp`]),
+);
 for (const file of await fs.readdir(outDir)) {
   if (!wanted.has(file)) await fs.rm(path.join(outDir, file));
 }
@@ -81,6 +102,14 @@ export const PLATE: number = require('~/assets/banknotes/plate.webp');
 
 export const ENGRAVINGS: Record<PlaceId, number> = {
 ${places.map(({ id }) => `'${id}': require('~/assets/banknotes/${id}.webp'),`).join('\n')}
+};
+
+/** The same in small, for a note up to \`SMALL_WIDTH\` points wide. */
+export const SMALL_WIDTH = ${SMALL.width};
+export const SMALL_PLATE: number = require('~/assets/banknotes/plate-small.webp');
+
+export const SMALL_ENGRAVINGS: Record<PlaceId, number> = {
+${places.map(({ id }) => `'${id}': require('~/assets/banknotes/${id}-small.webp'),`).join('\n')}
 };
 `;
 await fs.mkdir(path.dirname(outFile), { recursive: true });
