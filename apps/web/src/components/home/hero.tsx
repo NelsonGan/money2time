@@ -8,15 +8,11 @@ export function Hero() {
   const t = useTranslations("home.hero");
 
   return (
-    <TwoNumbers
-      title={<h1 className="heading max-w-[9.5em]">{t("title")}</h1>}
-      phone={<Phone screen="home" eager />}
-      get={
-        <>
-          <p className="lead">{t("subtitle")}</p>
-          <StoreButtons location="home_hero" className="mt-6" />
-        </>
-      }
-    />
+    <section className="opening">
+      <h1 className="heading">{t("title")}</h1>
+      <p className="lead">{t("subtitle")}</p>
+      <StoreButtons location="home_hero" />
+      <TwoNumbers phone={<Phone screen="home" eager />} />
+    </section>
   );
 }

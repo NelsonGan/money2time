@@ -70,7 +70,7 @@ export function Logging() {
   };
 
   return (
-    <section id="logging" className="on-ink logging">
+    <section id="logging" className="panel on-ink logging">
       <h2 className="heading">{t("title")}</h2>
 
       <ul ref={films} className="shelf films">

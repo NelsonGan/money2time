@@ -31,7 +31,7 @@ export function Features() {
   const tg = useTranslations("screenshotGallery");
 
   return (
-    <section id="features" className="features py-18 lg:py-36">
+    <section id="features" className="features">
       <Shelf
         title={<h2 className="heading max-w-[11em]">{t("title")}</h2>}
         label={tg("ariaLabel")}
@@ -46,11 +46,11 @@ export function Features() {
       >
         {SHOWN.map(({ feature, screen }) => (
           <li key={feature}>
-            <div className="screens-view">
+            <div className="screens-view panel">
               <Phone screen={screen} />
             </div>
-            <h3 className="item-title mt-7">{t(`${feature}.title`)}</h3>
-            <p className="mt-2 max-w-[22em] pr-6 text-foreground-soft text-pretty">
+            <h3 className="item-title mt-5">{t(`${feature}.title`)}</h3>
+            <p className="mt-1.5 max-w-[24em] pr-4 text-foreground-soft text-pretty">
               {t(`${feature}.body`)}
             </p>
           </li>

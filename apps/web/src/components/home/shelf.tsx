@@ -97,7 +97,7 @@ export function Shelf({
       aria-label={t(by === 1 ? "next" : "previous")}
       disabled={disabled}
       onClick={() => move(by)}
-      className="grid size-12 place-items-center rounded-full border border-border transition-colors enabled:hover:border-foreground disabled:text-foreground/25"
+      className="grid size-11 place-items-center rounded-full bg-background-subtle transition-colors enabled:hover:bg-border disabled:text-foreground/25"
     >
       <Icon
         name="arrowRight"
@@ -120,7 +120,7 @@ export function Shelf({
         )}
       </div>
       {/* In the tab order, so it can be scrolled by key. */}
-      <ul ref={row} tabIndex={0} aria-label={label} className={`shelf mt-9 lg:mt-20 ${className}`}>
+      <ul ref={row} tabIndex={0} aria-label={label} className={`shelf mt-8 lg:mt-12 ${className}`}>
         {children}
       </ul>
     </>

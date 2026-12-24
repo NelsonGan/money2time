@@ -20,6 +20,7 @@ export const OG_CONTENT_TYPE = "image/png";
 /** From `site.css`, where the one colour always means time. */
 export const OG_COLORS = {
   background: "#FFFFFF",
+  panel: "#F7F4F0",
   foreground: "#171412",
   foregroundSoft: "#67605B",
   time: "#B1525F",

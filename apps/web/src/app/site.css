@@ -1,9 +1,10 @@
 /*
  * The marketing site. Three rules make its look:
  *
- * - White paper, near-black ink and the app's own typeface, with a dark and a
- *   warm ground between them so the page has rooms rather than one long sheet.
- * - One colour, the brand's rosewood, and it only ever means time.
+ * - White paper, near-black ink and the app's own typeface at a middling weight,
+ *   with soft panels set into the page for what deserves a room of its own.
+ * - One colour, the brand's rosewood, and it only ever means time. Time is drawn
+ *   as ticks, ten minutes each.
  * - The app is shown with the app: real screens and real footage.
  *
  * Everything is nested under `.site`, because the framework also links this
@@ -29,8 +30,11 @@ body:has(> .site) {
   --wordmark-time: var(--primary);
 
   --gutter: clamp(20px, 4.2vw, 64px);
-  --tracking: -0.045em;
-  --leading: 1.02;
+  /* How far a panel stands in from the page's edge. */
+  --inset: clamp(10px, 1.7vw, 24px);
+  --space: clamp(80px, 9vw, 136px);
+  --tracking: -0.04em;
+  --leading: 1.06;
 
   background: var(--background);
   color: var(--foreground);
@@ -51,13 +55,13 @@ body:has(> .site) {
   .title,
   .heading,
   .figure {
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: var(--tracking);
     line-height: var(--leading);
   }
 
   .title {
-    font-size: clamp(42px, 7vw, 100px);
+    font-size: clamp(40px, 5.6vw, 80px);
     overflow-wrap: break-word;
     text-wrap: balance;
   }
@@ -70,29 +74,29 @@ body:has(> .site) {
   }
 
   .heading {
-    font-size: clamp(34px, 4.5vw, 64px);
+    font-size: clamp(32px, 3.7vw, 52px);
     text-wrap: balance;
   }
 
   .lead {
     max-width: 34em;
     color: var(--foreground-soft);
-    font-size: clamp(17px, 1.4vw, 20px);
+    font-size: clamp(17px, 1.3vw, 19px);
     line-height: 1.5;
     text-wrap: pretty;
   }
 
   .subheading {
-    font-size: clamp(24px, 2.1vw, 30px);
-    font-weight: 600;
+    font-size: clamp(21px, 1.7vw, 24px);
+    font-weight: 500;
     letter-spacing: calc(var(--tracking) * 0.7);
     line-height: 1.2;
     text-wrap: balance;
   }
 
   .item-title {
-    font-size: 21px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 500;
     letter-spacing: calc(var(--tracking) * 0.5);
     line-height: 1.3;
   }
@@ -242,10 +246,8 @@ body:has(> .site) {
 
   /* ------------------------------------------------------ two numbers ---- */
 
-  /* A figure as large as its column. `--ems` is how wide the widest one sets. */
   .figure {
-    font-size: min(calc(var(--column) / var(--ems)), 30svh);
-    letter-spacing: -0.055em;
+    letter-spacing: -0.045em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -288,499 +290,410 @@ body:has(> .site) {
     }
   }
 
-  /* ---------------------------------------------------------- opening ---- */
+  /* ----------------------------------------------------- panels, ticks ---- */
 
-  .opening-frame {
-    container-type: inline-size;
-  }
+  /* A soft room of its own, set in from the page's edge. */
+  .panel {
+    border-radius: clamp(22px, 2.2vw, 32px);
+    background-color: var(--background-subtle);
 
-  /*
-   * Up to a small tablet: the headline, then the two halves with the app across
-   * them, so a phone's first screen holds the whole idea. The rest follows.
-   */
-  .opening {
-    --phone: min(62cqi, 300px);
-    --column: calc(50cqi - var(--gutter) - 8px);
+    &.on-ink {
+      background-color: var(--foreground);
+    }
 
-    position: relative;
-    display: grid;
-    grid-template: "title title" "price hours" "phone phone" "things things" "get get" / minmax(
-        0,
-        1fr
-      ) minmax(0, 1fr);
-    padding: 8px var(--gutter) 0;
-    overflow: clip;
-
-    .heading {
-      font-size: clamp(34px, 3.7cqi, 58px);
+    &.on-time {
+      background-color: var(--primary);
     }
   }
 
-  .opening-title {
-    grid-area: title;
-    padding-bottom: 22px;
+  /* One tick is ten minutes of work, wherever it is drawn: lit in the colour of time. */
+  .ticks {
+    --tick: 0.2;
+
+    fill: none;
+    stroke: #ddd6ce;
+    stroke-dasharray: var(--tick) calc(1 - var(--tick));
+    stroke-dashoffset: calc((var(--tick) - 1) / 2);
   }
 
-  .opening-price {
-    grid-area: price;
-    padding-top: 16px;
-  }
+  .dial {
+    display: block;
+    overflow: visible;
 
-  .opening-time {
-    display: contents;
-  }
+    /* Drawn large there is room for finer ones, of five minutes. */
+    @media (min-width: 640px) {
+      .ticks {
+        --tick: 0.13;
 
-  .opening-hours {
-    grid-area: hours;
-    padding-top: 16px;
-    color: var(--primary);
-    text-align: right;
-  }
-
-  .opening-get {
-    grid-area: get;
-  }
-
-  /* One line that scrolls, straight under what it changes. */
-  .opening-things {
-    display: flex;
-    grid-area: things;
-    gap: 4px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 14px calc(var(--gutter) - 14px);
-    overflow-x: auto;
-    border-top: 1px solid var(--foreground);
-    color: var(--foreground-soft);
-    font-weight: 500;
-    white-space: nowrap;
-    scrollbar-width: none;
-
-    button {
-      padding: 9px 14px;
-      border-radius: 999px;
-      transition: color 0.2s;
-    }
-
-    button[aria-pressed="true"] {
-      background: var(--foreground);
-      color: #fff;
+        stroke-dasharray: var(--tick) calc(0.5 - var(--tick));
+        stroke-dashoffset: calc((var(--tick) - 0.5) / 2);
+      }
     }
   }
 
-  .opening-rate {
-    display: none;
-    color: var(--foreground-muted);
-    font-weight: 500;
+  .ticks-lit {
+    /* Paler ring by ring, as light is further from where it comes from. */
+    stroke: color-mix(in oklab, var(--primary), #f0b9a6 calc(var(--ring) * 9%));
   }
 
-  .opening .lead {
-    margin-top: 14px;
-  }
-
-  .opening-field {
-    grid-area: hours / hours / phone / hours;
-    margin-right: calc(var(--gutter) * -1);
-    padding-right: var(--gutter);
-    background: var(--primary);
-    clip-path: inset(calc(100% - var(--level) * 100%) 0 0);
-    transition: clip-path 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
-
-    .opening-hours {
-      color: #fff;
-    }
-
-    .opening-get {
-      display: none;
-    }
-
-    .opening-time {
-      display: block;
-    }
+  .dial-reach {
+    fill: none;
+    stroke: #fff;
+    stroke-dasharray: var(--lit) 2;
+    transition: stroke-dasharray 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--ring) * 45ms);
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
   }
 
-  .opening-phone {
+  .tick-line {
     position: relative;
-    grid-area: phone;
-    height: min(calc(var(--phone) * 1.52), 52svh);
-    margin: 22px auto 0;
-    /* Cut at its foot only, so the shadow still falls to either side. */
-    clip-path: inset(-120px -120px 0);
+    display: block;
+    height: 14px;
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      stroke-width: 14px;
+    }
   }
 
-  @media (min-width: 1024px) {
-    .opening {
-      --phone: min(25cqi, 460px, calc((100svh - 130px) * 0.47));
-      --gap: clamp(24px, 3cqi, 52px);
-      --column: calc((100cqi - var(--phone)) / 2 - var(--gutter) - var(--gap));
-      --top: 1.5svh;
+  .tick-line-lit {
+    clip-path: inset(0 calc(100% - var(--lit) * 100%) 0 0);
 
-      grid-template:
-        "price phone ." auto "things phone ." 1fr "title phone ." auto / minmax(0, 1fr)
-        var(--phone) minmax(0, 1fr);
-      column-gap: var(--gap);
-      height: clamp(540px, calc(100svh - 72px), 1080px);
-      padding-block: var(--top) 0;
+    .ticks {
+      stroke: var(--primary);
+    }
+  }
+
+  /* ---------------------------------------------------------- opening ---- */
+
+  .opening {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(10px, 2.4svh, 32px) var(--inset) 0;
+    text-align: center;
+
+    > .heading {
+      max-width: 12em;
+      font-size: clamp(38px, 4.6vw, 66px);
     }
 
-    .opening-title,
-    .opening-get {
-      padding-bottom: 44px;
+    > .lead {
+      max-width: 36em;
+      text-wrap: balance;
+      margin-block: 14px 22px;
     }
 
-    .opening-price,
-    .opening-hours {
-      padding-top: 0;
+    > :is(.heading, .lead) {
+      padding-inline: calc(var(--gutter) - var(--inset));
     }
 
-    .opening-title {
-      align-self: end;
+    > .panel {
+      width: 100%;
+      margin-top: clamp(22px, 3svh, 40px);
     }
 
-    .opening-things {
-      flex-direction: column;
-      gap: 2px;
-      margin: 18px 0 0;
-      padding: 0;
-      overflow: visible;
-      border: 0;
-      color: var(--foreground-muted);
-      font-size: 17px;
-
-      button {
-        padding: 4px 0;
+    @media (min-width: 640px) {
+      > .heading {
+        max-width: none;
       }
+    }
+  }
 
-      button:is(:hover, [aria-pressed="true"]) {
-        background: none;
+  .scene-frame {
+    container-type: inline-size;
+    overflow: clip;
+  }
+
+  /*
+   * Everything hangs off the dial: `--r` is its radius, and its two feet stand
+   * on the line the price and the hours are set under.
+   */
+  .scene {
+    --r: min(45cqi, 400px, max(36svh, 230px));
+    --phone: calc(var(--r) * 0.84);
+    --feet: calc(var(--r) + 38px);
+    --side: calc(50cqi - var(--phone) / 2 - 18px);
+
+    position: relative;
+    height: calc(var(--feet) + 158px);
+
+    /* The light behind it, up as the hours are. */
+    &::before {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle calc(var(--r) * 1.5) at 50% var(--feet),
+        #e9a08e8c,
+        #f0b9a63d 48%,
+        transparent
+      );
+      content: "";
+      opacity: var(--level);
+      transition: opacity 0.9s;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    > .dial {
+      position: absolute;
+      top: 38px;
+      left: calc(50% - var(--r));
+      width: calc(var(--r) * 2);
+    }
+
+    @media (min-width: 640px) {
+      --phone: calc(var(--r) * 0.72);
+      --side: calc(var(--r) * 1.08 - var(--phone) / 2 - 24px);
+
+      height: calc(var(--feet) + 198px);
+    }
+  }
+
+  .scene-mark {
+    position: absolute;
+    top: var(--feet);
+    left: 50%;
+    color: var(--foreground-soft);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(var(--turn)) translateY(calc(var(--r) * -1 - 15px))
+      rotate(calc(var(--turn) * -1));
+  }
+
+  .scene-phone {
+    position: absolute;
+    top: calc(var(--feet) - var(--r) * 0.36);
+    bottom: 0;
+    left: calc(50% - var(--phone) / 2);
+    clip-path: inset(-120px -120px 0);
+
+    .phone {
+      box-shadow:
+        0 0 0 calc(var(--phone) * 0.022) var(--foreground),
+        0 30px 60px -20px #3a241466;
+    }
+
+    @media (min-width: 640px) {
+      top: calc(var(--feet) - var(--r) * 0.42);
+    }
+  }
+
+  .scene-side {
+    position: absolute;
+    top: calc(var(--feet) + 12px);
+    right: calc(50% + var(--phone) / 2 + 9px);
+    width: var(--side);
+    color: var(--foreground-soft);
+    font-size: 13px;
+    line-height: 1.3;
+
+    + .scene-side {
+      right: auto;
+      left: calc(50% + var(--phone) / 2 + 9px);
+    }
+
+    .figure {
+      display: grid;
+      justify-content: center;
+      margin-bottom: 5px;
+      color: var(--foreground);
+      font-size: min(calc(var(--side) / var(--ems)), 72px);
+
+      &.text-primary {
+        color: var(--primary);
+      }
+    }
+
+    @media (min-width: 640px) {
+      top: calc(var(--feet) + 20px);
+      font-size: 15px;
+    }
+  }
+
+  /* A switch that floats over the foot of the scene. */
+  .scene-things {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    display: flex;
+    max-width: calc(100% - 24px);
+    padding: 4px;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px #3a24140f,
+      0 1px 2px #3a241414,
+      0 12px 32px -6px #3a241440;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    scrollbar-width: none;
+
+    button {
+      height: 40px;
+      padding-inline: 15px;
+      border-radius: 999px;
+      color: var(--foreground-soft);
+      transition:
+        color 0.2s,
+        background-color 0.2s;
+
+      &:hover {
         color: var(--foreground);
       }
-    }
 
-    /* Placed from the page's edge, so the copy inside the field lands on it exactly. */
-    .opening-time,
-    .opening-field .opening-time {
-      position: absolute;
-      top: var(--top);
-      right: var(--gutter);
-      bottom: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      width: var(--column);
-    }
-
-    .opening-rate {
-      display: block;
-      margin-top: 22px;
-      font-size: 17px;
-      text-align: right;
-    }
-
-    /* As wide as the buttons, so the words above them share their edge. */
-    .opening-get {
-      width: min-content;
-      min-width: min(340px, 100%);
-      margin-top: auto;
-    }
-
-    .opening .lead {
-      margin-top: 0;
-    }
-
-    /* The field covers the words it repeats, but never the buttons. */
-    .opening-get a {
-      position: relative;
-      z-index: 1;
-    }
-
-    .opening-field {
-      position: absolute;
-      grid-area: auto;
-      inset: 0 0 0 50%;
-      margin: 0;
-      padding: 0;
-
-      :is(.opening-rate, .lead) {
+      &[aria-pressed="true"] {
+        background: var(--foreground);
         color: #fff;
       }
 
-      .opening-get {
-        display: block;
+      &:focus-visible {
+        outline-offset: -3px;
       }
 
-      a {
-        visibility: hidden;
+      &[aria-pressed="true"]:focus-visible {
+        outline-color: #fff;
       }
     }
 
-    .opening-phone {
-      align-self: end;
-      height: auto;
-      margin: 0 0 calc(var(--phone) * -0.1);
-      clip-path: none;
+    @media (min-width: 640px) {
+      bottom: 22px;
     }
   }
 
   /* ------------------------------------------------------------- cost ---- */
 
   .cost {
-    padding-top: clamp(72px, 10vw, 144px);
-    /* Not hidden: that would make it the scroller the bars below watch. */
-    overflow: clip;
-  }
-
-  /* Names and prices take what they need in each language, and the bars the rest. */
-  .cost-list {
-    --row: 42px;
-
     display: grid;
-    grid-template-columns: fit-content(8.5em) auto 1fr;
-    grid-auto-rows: minmax(var(--row), auto);
-    align-items: center;
-    column-gap: 10px;
-    font-weight: 500;
-
-    dt {
-      padding-block: 5px;
-      line-height: 1.25;
-    }
+    gap: 40px;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: var(--space) var(--gutter);
 
     @media (min-width: 1024px) {
-      --row: 50px;
-
-      grid-template-columns: 11em 6em 1fr;
-      column-gap: 0;
-      font-size: 19px;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: 104px;
     }
   }
 
-  .cost-row {
-    display: contents;
-
-    > * {
-      transition: opacity 0.25s;
-    }
-  }
-
-  /* The one pointed at, and the rest step back. The marks stay for all of them. */
-  @media (hover: hover) {
-    .cost-list:has(.cost-row:hover) .cost-row:not(:hover) > :is(dt, .tabular),
-    .cost-list:has(.cost-row:hover) .cost-row:not(:hover) > .cost-bar > :is(i, b) {
-      opacity: 0.35;
-    }
-  }
-
-  .cost-mark {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    color: var(--foreground-muted);
-    font-size: 14px;
-    white-space: nowrap;
-    transform: translateX(-50%);
-  }
-
-  .cost-bar {
-    --hour: calc(100% / 14);
-    --length: calc(var(--rest) * 100%);
-
-    position: relative;
-    display: grid;
-    align-items: center;
-    align-self: stretch;
-    container-type: inline-size;
-    color: var(--primary);
-    /* The marks, carried down through every row. */
-    background: repeating-linear-gradient(
-      90deg,
-      transparent 0 calc(var(--hour) * 4 - 1px),
-      var(--border) calc(var(--hour) * 4 - 1px) calc(var(--hour) * 4)
-    );
-
-    > :is(i, b) {
-      grid-area: 1 / 1;
-    }
-
-    /* As wide as a line, a cell to the hour, and cut to length. */
-    i {
-      align-self: stretch;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          transparent 0 calc(var(--hour) - 1px),
-          #ffffff4d calc(var(--hour) - 1px) var(--hour)
-        ),
-        currentColor;
-      clip-path: inset(1px calc(100% - max(var(--length), 2px)) 1px 0);
-    }
-
-    b {
-      z-index: 1;
-      justify-self: start;
-      margin-left: calc(var(--length) + 6px);
-      padding-inline: 4px;
-      background: #fff;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    /* White on the bar, and the bar's own colour where a phone's shorter bar ends first. */
-    &[data-size="roomy"] b {
-      justify-self: stretch;
-      margin: 0;
-      padding: 0 0 0 12px;
-      background: linear-gradient(90deg, #fff var(--length), currentColor var(--length));
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* Whole lines first, then what is left on a line of its own. */
-    &[data-size="folded"] {
-      --full: calc(var(--lines) * var(--row));
-
+  /* Stays beside the list it redraws. */
+  .cost-pay {
+    @media (min-width: 1024px) {
+      position: sticky;
+      top: 120px;
       align-self: start;
-      height: calc((var(--lines) + 1) * var(--row));
-
-      i {
-        background:
-          repeating-linear-gradient(
-            transparent 0 calc(var(--row) - 1px),
-            #ffffff4d calc(var(--row) - 1px) var(--row)
-          ),
-          repeating-linear-gradient(
-            90deg,
-            transparent 0 calc(var(--hour) - 1px),
-            #ffffff4d calc(var(--hour) - 1px) var(--hour)
-          ),
-          currentColor;
-        clip-path: polygon(
-          0 1px,
-          100% 1px,
-          100% var(--full),
-          var(--length) var(--full),
-          var(--length) 100%,
-          0 100%
-        );
-      }
-
-      b {
-        align-self: start;
-        margin: 0;
-        padding: 0 0 0 12px;
-        background: none;
-        color: #fff;
-        font-size: min(var(--full) * 0.74, (100cqi - 28px) / var(--ems), 230px);
-        letter-spacing: -0.05em;
-        line-height: var(--full);
-      }
     }
   }
 
-  /* On a phone a name and its time share a line, and the bar has the next to itself. */
-  @media (max-width: 639px) {
-    .cost-list {
-      --row: 40px;
-
-      display: block;
-    }
-
-    .cost-row {
+  .cost-list {
+    > div {
       display: grid;
-      grid-template-columns: auto 1fr;
+      grid-template-columns: max-content 1fr max-content;
       align-items: baseline;
-      gap: 0 10px;
-      margin-bottom: 16px;
+      gap: 9px 10px;
+      padding-block: 15px;
+      font-weight: 500;
+      /* Safari would otherwise break a name rather than widen its column. */
+      white-space: nowrap;
 
-      &[data-extra] {
-        display: none;
+      @media (max-width: 359px) {
+        column-gap: 8px;
+        font-size: 14px;
       }
 
-      &:last-child {
-        margin-bottom: 0;
+      &:first-child {
+        padding-top: 0;
       }
 
-      dt {
-        padding: 0;
-      }
-
-      /* Room for the time, which is set at the line's far end. */
-      &:not(:has([data-size="folded"])) > .tabular {
-        padding-right: 6em;
+      @media (min-width: 1024px) {
+        padding-block: 17px;
+        font-size: 17px;
       }
     }
 
-    .cost-mark {
-      display: none;
-    }
-
-    .cost-bar {
-      grid-column: 1 / -1;
-      height: 18px;
-      margin-top: 5px;
-      background: none;
-
-      &:not([data-size="folded"]) b {
-        position: absolute;
-        right: var(--gutter);
-        bottom: calc(100% + 5px);
-        margin: 0;
-        padding: 0;
-        background: none;
-        -webkit-text-fill-color: currentColor;
-      }
+    .cost-time {
+      color: var(--primary);
+      text-align: right;
     }
   }
 
-  /* A name and its price stay level with the first line of a folded bar. */
-  @media (min-width: 640px) {
-    .cost-row:has([data-size="folded"]) > :is(dt, .tabular) {
-      display: flex;
-      align-items: center;
-      align-self: start;
-      min-height: var(--row);
-    }
+  .cost-ticks {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 5px;
   }
 
-  /* The bars run out from the left as they come into view, where the browser can. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .cost-bar i {
-        animation: bar-out linear backwards;
-        animation-timeline: view();
-        animation-range: entry 0% entry 220%;
-      }
-
-      /* A block is there from the start: half of one would cut its figure up. */
-      .cost-bar[data-size="folded"] i {
-        animation: none;
-      }
-    }
-  }
-
+  /* A ruler to drag along. Money, so it is in ink. */
   .pay {
-    height: 28px;
-    appearance: none;
-    background: linear-gradient(var(--foreground), var(--foreground)) center / 100% 2px no-repeat;
-    cursor: grab;
+    position: relative;
+    height: 48px;
+    margin-top: 14px;
 
-    &::-webkit-slider-thumb {
-      width: 28px;
-      height: 28px;
-      appearance: none;
-      border: 2px solid var(--foreground);
-      border-radius: 50%;
-      background: #fff;
+    svg {
+      position: absolute;
+      inset: 14px 0;
+      width: 100%;
+      height: 20px;
+      stroke-width: 20px;
     }
 
-    &::-moz-range-thumb {
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--foreground);
-      border-radius: 50%;
-      background: #fff;
+    .ticks {
+      stroke: #b9b0a7;
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 48px;
+      appearance: none;
+      background: none;
+      cursor: grab;
+
+      &:active {
+        cursor: grabbing;
+      }
+
+      &::-webkit-slider-thumb {
+        width: 26px;
+        height: 44px;
+        appearance: none;
+        border: 0;
+        border-radius: 13px;
+        background:
+          linear-gradient(var(--foreground), var(--foreground)) center / 2px 16px no-repeat,
+          #fff;
+        box-shadow:
+          0 0 0 1px #3a24141f,
+          0 2px 3px #3a241414,
+          0 8px 18px -4px #3a24144d;
+      }
+
+      &::-moz-range-thumb {
+        width: 26px;
+        height: 44px;
+        border: 0;
+        border-radius: 13px;
+        background:
+          linear-gradient(var(--foreground), var(--foreground)) center / 2px 16px no-repeat,
+          #fff;
+        box-shadow:
+          0 0 0 1px #3a24141f,
+          0 2px 3px #3a241414,
+          0 8px 18px -4px #3a24144d;
+      }
     }
   }
 
@@ -815,7 +728,7 @@ body:has(> .site) {
 
   .compare-figure {
     font-size: clamp(30px, 4.4vw, 60px);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: var(--tracking);
     line-height: 1.1;
     color: var(--primary);
@@ -856,9 +769,9 @@ body:has(> .site) {
   /* A row that scrolls sideways where it does not fit, from gutter to page edge. */
   .shelf {
     display: grid;
-    grid-auto-columns: min(74vw, 330px);
+    grid-auto-columns: min(76vw, 330px);
     grid-auto-flow: column;
-    gap: 24px;
+    gap: 14px;
     overflow-x: auto;
     padding: 0 var(--gutter);
     scroll-padding: 0 var(--gutter);
@@ -870,137 +783,64 @@ body:has(> .site) {
     }
 
     @media (min-width: 1024px) {
-      grid-auto-columns: calc((100% - 48px) / 3);
-    }
-  }
-
-  /* The rating holds one side, and the row runs off the other. */
-  .testimonials {
-    padding-block: clamp(72px, 10vw, 144px);
-
-    @media (min-width: 1024px) {
-      display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-
-      > :first-child {
-        flex-direction: column;
-        align-items: flex-start;
-        padding-right: 0;
-      }
-
-      > .shelf {
-        margin: 0;
-        padding-left: 24px;
-        scroll-padding-left: 24px;
-      }
-    }
-  }
-
-  /* On a phone the rating shares the heading's line, and each review has a panel as tall as the rest. */
-  @media (max-width: 1023px) {
-    .testimonials > :first-child > :first-child {
-      display: flex;
-      flex: 1;
-      flex-wrap: wrap;
+      grid-auto-columns: 372px;
       gap: 20px;
-      align-items: flex-end;
-      justify-content: space-between;
-
-      .rating {
-        margin: 0;
-        font-size: clamp(76px, 20vw, 132px);
-        line-height: 0.8;
-      }
-    }
-
-    .reviews > li {
-      padding: 24px;
-      border: 0;
-      border-radius: 20px;
-      background: var(--background-subtle);
-
-      figure {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-      }
-
-      blockquote {
-        font-size: 16px;
-        line-height: 1.45;
-      }
-
-      figcaption {
-        margin-top: auto;
-        padding-top: 24px;
-      }
-    }
-  }
-
-  .rating {
-    display: flex;
-    gap: 0.06em;
-    margin: 0.12em 0 0 -0.04em;
-    font-size: clamp(132px, 17vw, 260px);
-    line-height: 0.92;
-
-    svg {
-      width: 0.36em;
-      height: 0.36em;
-      margin-top: 0.1em;
-    }
-  }
-
-  .reviews {
-    grid-auto-columns: min(82vw, 380px);
-    gap: 12px;
-
-    @media (min-width: 1024px) {
-      grid-auto-columns: 420px;
-      gap: 48px;
-    }
-  }
-
-  .screens {
-    --phone: min(62vw, 284px);
-
-    grid-auto-columns: min(74vw, 330px);
-    gap: 0;
-
-    @media (min-width: 1024px) {
-      --phone: 300px;
-
-      grid-auto-columns: 368px;
     }
   }
 
   .features {
-    background: var(--background-subtle);
+    padding-block: var(--space);
+  }
+
+  .screens {
+    --phone: min(56vw, 248px);
+
+    @media (min-width: 1024px) {
+      --phone: 264px;
+    }
+  }
+
+  /* Each screen rises from the foot of its panel, and steps up when pointed at. */
+  .screens-view {
+    display: grid;
+    justify-content: center;
+    height: calc(var(--phone) * 1.62);
+    padding-top: calc(var(--phone) * 0.17);
+    overflow: hidden;
+
+    .phone {
+      box-shadow:
+        0 0 0 calc(var(--phone) * 0.022) var(--foreground),
+        0 24px 44px -12px #3a241459;
+
+      @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+
+        li:hover > .screens-view > & {
+          transform: translateY(-10px);
+        }
+      }
+    }
   }
 
   /* What there is no picture for: two short columns on a phone. */
   .also {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px 18px;
+    gap: 28px 20px;
     margin-top: 56px;
     padding-inline: var(--gutter);
 
-    > div {
-      padding-top: 14px;
-      border-top: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
-    }
-
     dt {
       hyphens: auto;
-      font-size: 17px;
+      font-size: 16px;
     }
 
     dd {
-      margin-top: 6px;
+      margin-top: 4px;
       color: var(--foreground-soft);
       font-size: 15px;
-      line-height: 1.4;
+      line-height: 1.45;
       text-wrap: pretty;
     }
 
@@ -1008,51 +848,66 @@ body:has(> .site) {
       gap: 40px 48px;
 
       dt {
-        font-size: 21px;
+        font-size: 18px;
       }
 
       dd {
         max-width: 27em;
-        font-size: inherit;
-        line-height: inherit;
+        font-size: 16px;
       }
     }
 
     @media (min-width: 1024px) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin-top: 112px;
+      margin-top: 80px;
     }
   }
 
-  /* The phones stand behind one line that runs under all of them, and step up when pointed at. */
-  .screens-view {
-    height: calc(var(--phone) * 1.62);
-    padding: 24px 10px 0;
-    overflow: hidden;
-    border-bottom: 1px solid var(--foreground);
+  .testimonials {
+    padding-bottom: var(--space);
+  }
 
-    .phone {
-      box-shadow:
-        0 0 0 calc(var(--phone) * 0.024) var(--foreground),
-        0 24px 44px -8px #3a24148c;
+  .reviews-title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    align-items: baseline;
+  }
+
+  .rating {
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    color: var(--foreground-soft);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 500;
+
+    svg {
+      width: 0.72em;
+      height: 0.72em;
+    }
+  }
+
+  .reviews > li {
+    padding: 26px;
+
+    figure {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .phone {
-        transform: translateY(26px);
-        transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
-      }
-
-      li:hover > & .phone {
-        transform: none;
-      }
+    figcaption {
+      margin-top: auto;
+      padding-top: 24px;
     }
   }
 
   /* ------------------------------------------------------------ films ---- */
 
   .logging {
-    padding-block: clamp(72px, 10vw, 144px);
+    margin-inline: var(--inset);
+    padding-block: clamp(56px, 7vw, 104px);
     overflow: clip;
 
     > .heading {
@@ -1197,8 +1052,9 @@ body:has(> .site) {
     /* The heading, the book with its line beside it, then the letter. */
     grid-template: "title title" "book quote" "text text" / auto minmax(0, 1fr);
     gap: 32px 34px;
-    padding: clamp(72px, 10vw, 144px) var(--gutter);
-    background: var(--background-subtle);
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 0 var(--gutter) var(--space);
 
     > .book {
       grid-area: book;
@@ -1238,8 +1094,8 @@ body:has(> .site) {
 
   .letter-quote {
     max-width: 15em;
-    font-size: clamp(30px, 3vw, 44px);
-    font-weight: 600;
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 500;
     letter-spacing: calc(var(--tracking) * 0.8);
     line-height: calc(var(--leading) + 0.1);
     text-wrap: balance;
@@ -1310,32 +1166,116 @@ body:has(> .site) {
 
   /* Both store buttons across a phone's width. */
   @media (max-width: 639px) {
-    :is(.opening-get, .closing-half) a {
-      flex: 1 1 auto;
-      justify-content: center;
-      padding-inline: 12px;
+    :is(.opening > div:not(.panel), .closing-text > div) {
+      width: 100%;
+      padding-inline: calc(var(--gutter) - var(--inset));
+
+      a {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding-inline: 12px;
+      }
     }
   }
 
   .closing {
     display: grid;
+    justify-items: center;
+    margin: 0 var(--inset) var(--inset);
+    padding: clamp(36px, 5vw, 72px) 14px clamp(36px, 4vw, 56px);
+    background-image: linear-gradient(transparent 30%, #7a33418c);
+    text-align: center;
+    container-type: inline-size;
 
-    .figure {
-      font-size: min(calc(100cqi / var(--ems)), 340px);
+    .ticks {
+      stroke: #ffffff70;
     }
 
-    @media (min-width: 1024px) {
-      grid-template-columns: 1fr 1fr;
-      min-height: min(100svh, 940px);
+    .heading {
+      max-width: 13em;
+      margin-inline: auto;
+    }
+
+    .lead {
+      margin: 12px auto 26px;
+    }
+
+    .closing-text > div {
+      justify-content: center;
+    }
+
+    a {
+      background: #fff;
+      color: var(--foreground);
+
+      &:hover {
+        background: #ffffffe0;
+      }
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 28px;
+      justify-content: center;
+      margin-top: 30px;
+      font-size: 15px;
+      font-weight: 500;
     }
   }
 
-  .closing-half {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(40px, 6vw, 72px);
-    padding: clamp(44px, 6vw, 96px) var(--gutter);
-    container-type: inline-size;
+  /* The opening's dial, empty, with the app's price at its feet. */
+  .closing-dial {
+    --r: min(46cqi, 580px);
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: calc(var(--r) * 2);
+
+    .dial {
+      grid-column: 1 / -1;
+    }
+
+    /* Each centred under its foot of the arc. */
+    p {
+      justify-self: start;
+      width: calc(var(--r) * 0.42);
+      margin-top: 12px;
+      font-size: clamp(21px, 2.4vw, 32px);
+      font-weight: 500;
+      letter-spacing: var(--tracking);
+      line-height: 1.1;
+      white-space: nowrap;
+
+      + p {
+        justify-self: end;
+      }
+    }
+  }
+
+  .closing-text {
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  /* With room for it, the words stand inside the arc. */
+  @media (min-width: 1024px) {
+    .closing-dial,
+    .closing-text {
+      grid-area: 1 / 1;
+    }
+
+    .closing-text {
+      z-index: 1;
+      align-self: end;
+      width: auto;
+      margin: 0;
+    }
+
+    .closing .heading {
+      max-width: 12em;
+      font-size: clamp(32px, 3vw, 44px);
+    }
   }
 
   /* ------------------------------------------------------------ phone ---- */
@@ -1380,12 +1320,5 @@ body:has(> .site) {
   to {
     opacity: 0;
     transform: translateY(-45%);
-  }
-}
-
-/* From nothing to the length each bar is cut to. */
-@keyframes bar-out {
-  from {
-    clip-path: inset(1px 100% 1px 0);
   }
 }

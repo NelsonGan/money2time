@@ -14,10 +14,10 @@ export function Reviews() {
     <section className="testimonials">
       <Shelf
         title={
-          <div>
+          <div className="reviews-title">
             <h2 className="heading">{t("eyebrow")}</h2>
             {SOCIAL_PROOF.rating ? (
-              <p className="rating figure">
+              <p className="rating">
                 {format.number(SOCIAL_PROOF.rating, {
                   maximumFractionDigits: 1,
                   minimumFractionDigits: 1,
@@ -31,9 +31,9 @@ export function Reviews() {
         className="reviews"
       >
         {TESTIMONIALS.map((review) => (
-          <li key={`${review.author}-${review.date}`} className="border-t border-foreground pt-6">
+          <li key={`${review.author}-${review.date}`} className="panel">
             <figure>
-              <blockquote className="text-[clamp(18px,1.4vw,20px)] leading-[1.5] text-pretty">{review.quote}</blockquote>
+              <blockquote className="text-[17px] leading-[1.5] text-pretty">{review.quote}</blockquote>
               <figcaption className="mt-5 text-[15px] text-foreground-muted">
                 {review.author}
                 <br />

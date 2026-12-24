@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
+import { Dial } from "@/components/home/dial";
 import { Roll } from "@/components/home/roll";
 import { figureEms } from "@/lib/figure";
 import { LINE_HOURS, useMoney, type PriceKey } from "@/lib/money";
@@ -11,24 +12,16 @@ import { LINE_HOURS, useMoney, type PriceKey } from "@/lib/money";
 const THINGS: readonly PriceKey[] = ["coffee", "lunch", "tshirt", "groceries", "flight", "rent"];
 
 /**
- * The page's opening, and the product in one line: a price on the left, the
- * same price in working hours on the right, and the app that does it between
- * them. Behind the app a field of time rises with the hours, on the scale the
- * bars further down use: a sliver for a coffee, and the rent fills it. It runs
- * up from one to the other once, then stays put; picking something from the
- * list shows that instead.
+ * The page's opening, and the product in one line: a price on one side, the
+ * same price in working hours on the other, and a dial of ten-minute ticks
+ * that joins the two over the app that does it. It runs up from a coffee to
+ * the rent once, then stays put; picking something shows that instead.
  */
-export function TwoNumbers({
-  title,
-  phone,
-  get,
-}: {
-  title: ReactNode;
-  phone: ReactNode;
-  get: ReactNode;
-}) {
+export function TwoNumbers({ phone }: { phone: ReactNode }) {
   const names = useTranslations("home.ticker");
   const t = useTranslations("home.cost");
+  const units = useTranslations("home.units");
+  const format = useFormatter();
   const money = useMoney();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(false);
@@ -44,7 +37,7 @@ export function TwoNumbers({
     return () => window.clearTimeout(timer);
   }, [index, picked]);
 
-  // On a phone the list is one line that scrolls, so it follows what is shown.
+  // Where the list does not fit it scrolls, so it follows what is shown.
   useEffect(() => {
     const row = list.current;
     const shown = row?.children[index] as HTMLElement | undefined;
@@ -64,43 +57,55 @@ export function TwoNumbers({
   const figures = THINGS.map((key) => ({
     hours: money.priceDuration(key),
     key,
-    level: Math.min(1, money.hoursFor(money.prices[key]) / LINE_HOURS),
+    length: money.hoursFor(money.prices[key]),
     price: money.price(key),
   }));
   const widest = Math.max(
     ...figures.flatMap(({ hours, price }) => [figureEms(hours), figureEms(price)]),
   );
 
-  const { hours, level, price } = figures[index];
-
-  const time = (
-    <div className="opening-time">
-      <p className="figure opening-hours" aria-hidden="true">
-        <Roll text={hours} />
-      </p>
-      <p className="opening-rate">
-        {t("rate", { amount: money.amount(Math.round(money.perHour * 100) / 100) })}
-      </p>
-      <div className="opening-get">{get}</div>
-    </div>
-  );
+  const { hours, key, length, price } = figures[index];
+  const rings = Math.ceil(Math.max(...figures.map((figure) => figure.length)) / LINE_HOURS);
 
   return (
-    <section className="opening-frame">
+    <div className="scene-frame panel">
       <div
-        className="opening"
-        style={{ "--ems": widest, "--level": level.toFixed(3) } as CSSProperties}
+        className="scene"
+        style={
+          { "--ems": widest, "--level": Math.min(1, length / 72).toFixed(3) } as CSSProperties
+        }
       >
-        <div className="opening-title">{title}</div>
+        <Dial hours={length} rings={rings} />
+        {[3, 6, 9].map((mark) => (
+          <span
+            key={mark}
+            aria-hidden="true"
+            className="scene-mark"
+            style={{ "--turn": `${mark * 15 - 90}deg` } as CSSProperties}
+          >
+            {units("hours", { value: format.number(mark) })}
+          </span>
+        ))}
+
+        <div className="scene-phone">{phone}</div>
 
         {/* The list says all of this in words. */}
-        <p className="figure opening-price" aria-hidden="true">
-          <Roll text={price} />
-        </p>
+        <div className="scene-side" aria-hidden="true">
+          <p className="figure">
+            <Roll text={price} />
+          </p>
+          <p>{names(key)}</p>
+        </div>
+        <div className="scene-side" aria-hidden="true">
+          <p className="figure text-primary">
+            <Roll text={hours} />
+          </p>
+          <p>{t("rate", { amount: money.amount(Math.round(money.perHour * 100) / 100) })}</p>
+        </div>
 
-        <ul ref={list} className="opening-things">
-          {figures.map(({ hours, key, price }, thing) => (
-            <li key={key}>
+        <ul ref={list} className="scene-things">
+          {figures.map((figure, thing) => (
+            <li key={figure.key}>
               <button
                 type="button"
                 aria-pressed={thing === index}
@@ -109,22 +114,15 @@ export function TwoNumbers({
                   if (event.pointerType === "mouse") pick(thing);
                 }}
               >
-                {names(key)}
+                {names(figure.key)}
                 <span className="sr-only">
-                  : {price}, {hours}
+                  : {figure.price}, {figure.hours}
                 </span>
               </button>
             </li>
           ))}
         </ul>
-
-        {time}
-        {/* The same words in white, seen only where the field has reached them. */}
-        <div className="opening-field" aria-hidden="true" inert>
-          {time}
-        </div>
-        <div className="opening-phone">{phone}</div>
       </div>
-    </section>
+    </div>
   );
 }

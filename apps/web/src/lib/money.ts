@@ -9,8 +9,8 @@ import type { Locale } from "@/i18n/routing";
  */
 export const WORK_HOURS_PER_MONTH = 178;
 
-/** The hours one line of the home page's bars holds, and the opening's field when full. */
-export const LINE_HOURS = 14;
+/** The hours in one ring of the home page's dial, and in one line of its ticks. */
+export const LINE_HOURS = 12;
 
 /** The things the home page prices up. */
 export type PriceKey =
