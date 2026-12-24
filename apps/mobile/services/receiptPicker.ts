@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
+import { File, FileMode } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert, Platform } from 'react-native';
 
@@ -20,15 +20,34 @@ const MAX_RECEIPT_FILE_BYTES = 15 * 1024 * 1024;
  */
 const PICKER_TYPES = Platform.OS === 'ios' ? ['*/*'] : ['application/pdf', 'image/*'];
 
-/** Whether a picked file is a PDF or an image, by its type or else its name; null for neither. */
-function receiptFileKind(asset: DocumentPicker.DocumentPickerAsset): 'pdf' | 'image' | null {
+type ReceiptFileKind = 'pdf' | 'image';
+
+/** What a file is by its first bytes, for one whose name does not say. */
+function kindFromContents(uri: string): ReceiptFileKind | null {
+  try {
+    const handle = new File(uri).open(FileMode.ReadOnly);
+    try {
+      const start = String.fromCharCode(...handle.readBytesSync(12));
+      if (start.startsWith('%PDF')) return 'pdf';
+      // JPEG, PNG, and HEIC.
+      return /^(\xff\xd8\xff|\x89PNG|.{4}ftyp(hei|mif))/s.test(start) ? 'image' : null;
+    } finally {
+      handle.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
+/** Whether a picked file is a PDF or an image; null for neither. */
+function receiptFileKind(asset: DocumentPicker.DocumentPickerAsset): ReceiptFileKind | null {
   const type = asset.mimeType ?? '';
   const name = asset.name ?? '';
   if (type === 'application/pdf' || /\.pdf$/i.test(name)) return 'pdf';
   if (type.startsWith('image/') || /\.(jpe?g|png|hei[cf]|webp|gif|tiff?|bmp)$/i.test(name)) {
     return 'image';
   }
-  return null;
+  return kindFromContents(asset.uri);
 }
 
 /**
@@ -202,20 +221,21 @@ async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResul
     );
     // The file picker has no limit of its own: past it, files are left out,
     // and the user is told.
-    const chosen = result.canceled ? [] : (result.assets ?? []);
-    const assets = chosen.slice(0, limit);
-    if (assets.length === 0) return { status: 'cancelled' };
+    const picked = result.canceled ? [] : (result.assets ?? []);
+    if (picked.length === 0) return { status: 'cancelled' };
+    // Other files go first, so they take no receipt's place in the limit.
+    const chosen = picked.flatMap((asset) => {
+      const kind = receiptFileKind(asset);
+      return kind ? [{ asset, kind }] : [];
+    });
+    if (chosen.length < picked.length) {
+      Alert.alert(I18n.t('transactions.editor.receipt.file_wrong_type'));
+    }
     if (chosen.length > limit) {
       Alert.alert(I18n.t('transactions.editor.receipt.too_many', { count: limit }));
     }
     let tooLarge = false;
-    let wrongType = false;
-    for (const asset of assets) {
-      const kind = receiptFileKind(asset);
-      if (!kind) {
-        wrongType = true;
-        continue;
-      }
+    for (const { asset, kind } of chosen.slice(0, limit)) {
       if (kind === 'image') {
         paths.push(await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }));
         continue;
@@ -228,7 +248,6 @@ async function pickAndSaveReceiptFiles(limit: number): Promise<PickReceiptsResul
       }
       paths.push(saveReceiptImage(asset.uri, true));
     }
-    if (wrongType) Alert.alert(I18n.t('transactions.editor.receipt.file_wrong_type'));
     if (tooLarge) Alert.alert(I18n.t('transactions.editor.receipt.file_too_large'));
   } catch {
     Alert.alert(I18n.t('accounts.logo.upload_failed'));

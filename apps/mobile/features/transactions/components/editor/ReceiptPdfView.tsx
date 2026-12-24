@@ -1,13 +1,55 @@
-import React from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import type { ComponentType } from 'react';
+import React, { useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { WebViewProps } from 'react-native-webview';
 
 import { CategoryEmoji, Text } from '~/components/ui';
+import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { usePdfPreview } from '~/hooks/usePdfPreview';
 
 import { ZoomableReceiptImage } from './ZoomableReceiptImage';
 
-/** The document card, while the PDF is drawn and when it cannot be. */
-function PdfCard() {
+/**
+ * `react-native-webview`, if this binary has it. Required, not imported: a
+ * build made before the dependency landed throws at import time (see
+ * features/cloudSync/components/Turnstile.tsx).
+ */
+function loadWebView(): ComponentType<WebViewProps> | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- see above
+    return require('react-native-webview').default as ComponentType<WebViewProps>;
+  } catch {
+    return null;
+  }
+}
+
+const styles = StyleSheet.create({
+  web: { flex: 1, width: '100%', backgroundColor: '#000' },
+});
+
+/**
+ * A PDF its first page cannot be drawn from. iOS's web view asks for the
+ * password of a locked one; otherwise a document card, whose Share still works.
+ */
+function UndrawnPdf({ fileUri }: { fileUri: string }) {
+  const WebView = Platform.OS === 'ios' ? loadWebView() : null;
+  const [failed, setFailed] = useState(false);
+  if (WebView && !failed) {
+    return (
+      <View {...REPLAY_PRIVATE} style={styles.web}>
+        <WebView
+          source={{ uri: fileUri }}
+          originWhitelist={['*']}
+          allowingReadAccessToURL={fileUri}
+          // Only files on the phone: a web link inside the PDF does not
+          // navigate the viewer.
+          onShouldStartLoadWithRequest={(request) => request.url.startsWith('file://')}
+          onError={() => setFailed(true)}
+          style={styles.web}
+        />
+      </View>
+    );
+  }
   return (
     <View className="items-center gap-3 rounded-3xl bg-white/10 px-10 py-8">
       <CategoryEmoji icon="document" size={72} />
@@ -21,16 +63,17 @@ function PdfCard() {
 /**
  * A receipt kept as a PDF, in the full-screen receipt viewer: its first page
  * drawn as an image, zoomable like a photo receipt. Share opens the whole
- * document in another app. Not a web view, even on iOS, where one shows every
- * page: on a user's iPhone (iOS 27.3.1) it stayed black and reported no error,
- * though the same file's thumbnail drew.
+ * document in another app. Not a web view first, even on iOS, where one shows
+ * every page: on a user's iPhone (iOS 27.3.1) it stayed black and reported no
+ * error, though the same file's thumbnail drew.
  */
 export function ReceiptPdfView({ fileUri }: { fileUri: string }) {
   // The screen's longer side, so turning the phone keeps the same drawing
   // (and the zoom); it fills the page's shorter side, so a long receipt stays
-  // sharp when zoomed.
+  // readable when zoomed.
   const { width, height } = useWindowDimensions();
   const preview = usePdfPreview(fileUri, Math.max(width, height), { cover: true });
-  if (!preview.uri) return <PdfCard />;
+  if (preview.failed) return <UndrawnPdf fileUri={fileUri} />;
+  if (!preview.uri) return <ActivityIndicator color="#FFFFFF" />;
   return <ZoomableReceiptImage fileUri={preview.uri} onError={preview.onError} fullResolution />;
 }

@@ -26,6 +26,8 @@ function previewFor(key: string, fileUri: string, maxSize: number, cover: boolea
 export interface PdfPreview {
   /** The drawing's file URI; null while it is drawn, or when it cannot be. */
   uri: string | null;
+  /** It cannot be drawn, rather than not yet. */
+  failed: boolean;
   /**
    * For the Image's onError: the drawing went missing (the system cleared
    * the cache), so it is drawn again, once.
@@ -66,12 +68,16 @@ export function usePdfPreview(
 
   const onError = useCallback(() => {
     if (!key) return;
+    if (redrawn.has(key)) {
+      setShown(fileUri ? { fileUri, uri: null } : null);
+      return;
+    }
     setShown(null);
-    if (redrawn.has(key)) return;
     redrawn.add(key);
     previews.delete(key);
     setAttempt((current) => current + 1);
-  }, [key]);
+  }, [fileUri, key]);
 
-  return { uri: shown && shown.fileUri === fileUri ? shown.uri : null, onError };
+  const current = shown && shown.fileUri === fileUri ? shown : null;
+  return { uri: current?.uri ?? null, failed: !!current && !current.uri, onError };
 }

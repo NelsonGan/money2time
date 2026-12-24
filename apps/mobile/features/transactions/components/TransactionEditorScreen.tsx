@@ -191,6 +191,7 @@ import {
 import { newId } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { perfInteraction } from '~/utils/perfTrace';
+import { editorViewfinderHeight } from '~/utils/receiptCameraSize';
 import { allReceipts, splitReceipts } from '~/utils/receiptList';
 import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
@@ -3198,6 +3199,7 @@ export function TransactionEditorScreen({
     showOptionsButton;
   // Compact 4-row pad with flat, short keys; save row owns the bottom inset.
   const numpadBodyHeight = numpadBodyHeightFor(windowHeight);
+  const viewfinderHeight = editorViewfinderHeight(windowHeight, numpadBodyHeight + 12);
   const numpadFooterBottomPad = numpadFooterPadFor(safeAreaInsets.bottom);
   // Bottom padding for the sticky background so its last row clears the pinned
   // panel. Keyed only on the measured panel height (NOT the collapse state) so
@@ -4342,14 +4344,14 @@ export function TransactionEditorScreen({
                   fallback={
                     <View
                       className="mx-4 items-center justify-center rounded-[22px] bg-black"
-                      style={{ height: numpadBodyHeight + 12 }}
+                      style={{ height: viewfinderHeight }}
                     >
                       <ActivityIndicator color="#fff" />
                     </View>
                   }
                 >
                   <InlineReceiptCamera
-                    viewfinderHeight={numpadBodyHeight + 12}
+                    viewfinderHeight={viewfinderHeight}
                     onCaptured={handleReceiptCaptured}
                     albumPickLimit={receiptPickMax}
                     onSavedMany={handleReceiptsSaved}

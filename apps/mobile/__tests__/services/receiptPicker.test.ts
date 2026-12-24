@@ -10,7 +10,20 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('expo-image-picker', () => ({}));
-jest.mock('expo-file-system', () => ({ File: class {} }));
+const mockContents: Record<string, string> = {};
+jest.mock('expo-file-system', () => ({
+  FileMode: { ReadOnly: 'r' },
+  File: class {
+    constructor(private uri: string) {}
+    open() {
+      const text = mockContents[this.uri] ?? '';
+      return {
+        readBytesSync: () => Uint8Array.from(text, (char) => char.charCodeAt(0)),
+        close: () => {},
+      };
+    }
+  },
+}));
 jest.mock('~/lib/i18n', () => ({ I18n: { t: (key: string) => key } }));
 jest.mock('~/services/overlayPresence', () => ({
   withReportedOverlay: (open: () => unknown) => open(),
@@ -58,6 +71,27 @@ describe('receipts picked from Files', () => {
     });
     expect(saveReceiptImage).toHaveBeenCalledTimes(1);
     expect(alert).toHaveBeenCalledWith('transactions.editor.receipt.file_wrong_type');
+  });
+
+  it('gives no place in the limit to a file it skips', async () => {
+    picks({ name: 'notes.docx' }, { name: 'a.pdf' }, { name: 'b.pdf' });
+    await expect(pickAndSaveReceipts('file', 2)).resolves.toEqual({
+      status: 'saved',
+      paths: ['a.pdf:pdf', 'b.pdf:pdf'],
+    });
+    expect(alert).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the contents of a file whose name does not say what it is', async () => {
+    mockContents.bill = '%PDF-1.7';
+    mockContents.photo = '\xff\xd8\xff\xe0';
+    mockContents.iphone = '\0\0\0\x18ftypheic';
+    mockContents.movie = '\0\0\0\x18ftypqt  ';
+    picks({ name: 'bill' }, { name: 'photo' }, { name: 'iphone' }, { name: 'movie' });
+    await expect(pickAndSaveReceipts('file', 5)).resolves.toEqual({
+      status: 'saved',
+      paths: ['bill:pdf', 'photo:image', 'iphone:image'],
+    });
   });
 
   it('saves nothing when the only file is another kind', async () => {

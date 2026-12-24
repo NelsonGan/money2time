@@ -1,6 +1,6 @@
 import { Check, ChevronDown, ChevronLeft, Settings2 } from 'lucide-react-native';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import PagerView, { type PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,6 +28,7 @@ import {
 } from '~/services/voiceCaptureBridge';
 import type { Account, AccountGroup, AddButtonAction } from '~/types';
 import { cn } from '~/utils';
+import { sheetViewfinderHeight } from '~/utils/receiptCameraSize';
 
 // expo-camera is a native module; lazy-load the viewfinder so it stays off the
 // cold-start path and a dev client without the pod can still open this sheet.
@@ -39,9 +40,6 @@ const InlineReceiptCamera = lazy(() =>
 
 type SheetTab = 'add' | 'split';
 const TAB_ORDER: SheetTab[] = ['add', 'split'];
-
-/** Viewfinder height when the camera takes over the sheet's tile grid. */
-const VIEWFINDER_HEIGHT = 296;
 
 // Fixed height for the swipeable grid pager (two rows of tiles). The Add tab
 // fills both rows; the shorter Split tab is centered within the same height so
@@ -154,6 +152,7 @@ export function AddActionSheet({
   // Non-null while the viewfinder has taken over the tile grid. The scan tiles
   // swap this sheet's body rather than dismissing it and raising a second one,
   // so the account chip stays put and cancelling lands back on the tiles.
+  const viewfinderHeight = sheetViewfinderHeight(useWindowDimensions().height);
   const [scanIntent, setScanIntent] = useState<ScanIntent | null>(null);
   // Same idea for voice: the Voice tile swaps the grid for the listening panel
   // rather than dimming the whole app behind a floating mic.
@@ -604,14 +603,14 @@ export function AddActionSheet({
                     fallback={
                       <View
                         className="mx-4 items-center justify-center rounded-[22px] bg-black"
-                        style={{ height: VIEWFINDER_HEIGHT }}
+                        style={{ height: viewfinderHeight }}
                       >
                         <ActivityIndicator color="#fff" />
                       </View>
                     }
                   >
                     <InlineReceiptCamera
-                      viewfinderHeight={VIEWFINDER_HEIGHT}
+                      viewfinderHeight={viewfinderHeight}
                       onCaptured={handleScanCaptured}
                       albumPickLimit={receiptPickLimit(scanIntent)}
                       onPickedBatch={handleScanBatch}
