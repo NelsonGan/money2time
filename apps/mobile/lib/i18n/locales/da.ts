@@ -175,7 +175,6 @@ const da = {
     manual_badge: 'Manuel',
     use_automatic: 'Brug automatisk kurs',
     add_currency: 'Tilføj valuta',
-    add: 'Tilføj',
     choose_currency: 'Vælg valuta',
     search_currency: 'Søg valuta',
     no_currency_match: 'Ingen matchende valuta',

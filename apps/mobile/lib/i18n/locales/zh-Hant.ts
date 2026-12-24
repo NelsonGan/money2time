@@ -3101,7 +3101,6 @@ const zhHant = {
     manual_badge: '手動',
     use_automatic: '使用自動匯率',
     add_currency: '新增貨幣',
-    add: '新增',
     choose_currency: '選擇貨幣',
     search_currency: '搜尋貨幣',
     no_currency_match: '沒有相符的貨幣',

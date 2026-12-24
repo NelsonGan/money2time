@@ -888,7 +888,8 @@ export const tutorials: Tutorial[] = [
       "foreign",
       "fx",
       "travel money",
-      "conversion"
+      "conversion",
+      "converter"
     ],
     "steps": [
       [
@@ -897,15 +898,19 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Confirm your main currency",
-        "Every chart and total is reported in this one. Everything else converts into it."
+        "It is the note at the top. Every chart and total is reported in this one, and everything else converts into it."
       ],
       [
         "Add the one you need",
-        "Tap Add and choose it. The free plan includes one extra currency."
+        "Tap + and choose it. The free plan includes one extra currency."
+      ],
+      [
+        "Check a price on a trip",
+        "Tap a currency to put its note at the top, then type what the price tag says. The board shows what that is in yours."
       ],
       [
         "Keep rates fresh",
-        "Update rates pulls the latest. You can also tap a currency and type a rate yourself."
+        "The round button gets the latest. To use a rate of your own, tap the one on the note."
       ],
       [
         "Log in either one",

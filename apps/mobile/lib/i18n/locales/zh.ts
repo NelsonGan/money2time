@@ -3100,7 +3100,6 @@ const zh = {
     manual_badge: '手动',
     use_automatic: '使用自动汇率',
     add_currency: '添加货币',
-    add: '添加',
     choose_currency: '选择货币',
     search_currency: '搜索货币',
     no_currency_match: '没有匹配的货币',

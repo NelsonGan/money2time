@@ -175,7 +175,6 @@ const ja = {
     manual_badge: '手動',
     use_automatic: '自動レートを使う',
     add_currency: '通貨を追加',
-    add: '追加',
     choose_currency: '通貨を選択',
     search_currency: '通貨を検索',
     no_currency_match: '一致する通貨がありません',

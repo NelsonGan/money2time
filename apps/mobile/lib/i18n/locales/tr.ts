@@ -175,7 +175,6 @@ const tr = {
     manual_badge: 'Manuel',
     use_automatic: 'Otomatik kuru kullan',
     add_currency: 'Para birimi ekle',
-    add: 'Ekle',
     choose_currency: 'Para birimi seç',
     search_currency: 'Para birimi ara',
     no_currency_match: 'Eşleşen para birimi yok',

@@ -3207,7 +3207,6 @@ const en = {
     manual_badge: 'Manual',
     use_automatic: 'Use automatic rate',
     add_currency: 'Add currency',
-    add: 'Add',
     choose_currency: 'Choose currency',
     search_currency: 'Search currency',
     no_currency_match: 'No matching currency',

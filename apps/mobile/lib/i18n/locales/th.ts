@@ -172,7 +172,6 @@ const th = {
     manual_badge: 'กำหนดเอง',
     use_automatic: 'ใช้อัตราอัตโนมัติ',
     add_currency: 'เพิ่มสกุลเงิน',
-    add: 'เพิ่ม',
     choose_currency: 'เลือกสกุลเงิน',
     search_currency: 'ค้นหาสกุลเงิน',
     no_currency_match: 'ไม่พบสกุลเงินที่ตรงกัน',

@@ -133,6 +133,7 @@ export const TUTORIAL_IMAGE_SOURCES: Record<string, ImageRequireSource> = {
   'multi-currency-3': require('~/assets/tutorials/multi-currency-3.webp'),
   'multi-currency-4': require('~/assets/tutorials/multi-currency-4.webp'),
   'multi-currency-5': require('~/assets/tutorials/multi-currency-5.webp'),
+  'multi-currency-6': require('~/assets/tutorials/multi-currency-6.webp'),
   'notifications-1': require('~/assets/tutorials/notifications-1.webp'),
   'notifications-2': require('~/assets/tutorials/notifications-2.webp'),
   'notifications-3': require('~/assets/tutorials/notifications-3.webp'),

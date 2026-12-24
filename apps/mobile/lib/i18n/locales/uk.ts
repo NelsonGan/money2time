@@ -175,7 +175,6 @@ const uk = {
     manual_badge: 'Вручну',
     use_automatic: 'Використовувати автоматичний курс',
     add_currency: 'Додати валюту',
-    add: 'Додати',
     choose_currency: 'Вибрати валюту',
     search_currency: 'Пошук валюти',
     no_currency_match: 'Немає відповідної валюти',

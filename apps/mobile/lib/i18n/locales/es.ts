@@ -176,7 +176,6 @@ const es = {
     manual_badge: 'Manual',
     use_automatic: 'Usar tasa automática',
     add_currency: 'Añadir moneda',
-    add: 'Añadir',
     choose_currency: 'Elegir moneda',
     search_currency: 'Buscar moneda',
     no_currency_match: 'Ninguna moneda coincide',

@@ -175,7 +175,6 @@ const ru = {
     manual_badge: 'Вручную',
     use_automatic: 'Использовать автоматический курс',
     add_currency: 'Добавить валюту',
-    add: 'Добавить',
     choose_currency: 'Выбрать валюту',
     search_currency: 'Поиск валюты',
     no_currency_match: 'Нет подходящей валюты',

@@ -8,6 +8,7 @@ import { PostcardSheet } from '~/components/postcard/PostcardSheet';
 import { Button, Text } from '~/components/ui';
 import { CurrencyList } from '~/components/ui/CurrencyList';
 import { useApp } from '~/context/AppContext';
+import { renderCurrencyNote } from '~/features/settings/components/moneyChanger/Banknote';
 import { useKeyboardHeight } from '~/hooks/useKeyboardHeight';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getDeviceRegionCode, I18n } from '~/lib/i18n';
@@ -84,6 +85,7 @@ export function MainCurrencySheet({ visible, onClose }: { visible: boolean; onCl
         <CurrencyList
           selectedCode={reporting}
           pinnedCodes={pinned}
+          renderSymbol={renderCurrencyNote}
           onSelect={(to) => {
             void triggerHaptic('selection');
             Keyboard.dismiss();

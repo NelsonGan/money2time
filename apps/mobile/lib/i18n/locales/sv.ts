@@ -176,7 +176,6 @@ const sv = {
     manual_badge: 'Manuell',
     use_automatic: 'Använd automatisk kurs',
     add_currency: 'Lägg till valuta',
-    add: 'Lägg till',
     choose_currency: 'Välj valuta',
     search_currency: 'Sök valuta',
     no_currency_match: 'Ingen matchande valuta',
