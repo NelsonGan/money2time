@@ -179,6 +179,7 @@ const nb = {
     search_currency: 'Søk valuta',
     no_currency_match: 'Ingen samsvarende valuta',
     edit_rate_title: 'Rediger kurs',
+    convert_from: 'Regn om fra {{code}}',
     remove_currency: 'Fjern',
     change_title: 'Endre hovedvaluta?',
     change_warning: 'Tidligere summer kan endre seg selv om du bytter tilbake.',

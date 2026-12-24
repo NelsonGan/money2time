@@ -180,6 +180,7 @@ const es = {
     search_currency: 'Buscar moneda',
     no_currency_match: 'Ninguna moneda coincide',
     edit_rate_title: 'Editar tasa',
+    convert_from: 'Convertir desde {{code}}',
     remove_currency: 'Quitar',
     change_title: '¿Cambiar la moneda principal?',
     change_warning: 'Los totales anteriores pueden cambiar aunque vuelvas a la moneda original.',

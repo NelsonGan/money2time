@@ -179,6 +179,7 @@ const fil = {
     search_currency: 'Maghanap ng currency',
     no_currency_match: 'Walang tugmang currency',
     edit_rate_title: 'I-edit ang rate',
+    convert_from: 'Mag-convert mula sa {{code}}',
     remove_currency: 'Alisin',
     change_title: 'Palitan ang pangunahing currency?',
     change_warning: 'Maaaring magbago ang mga dating kabuuan kahit bumalik ka sa dating pera.',

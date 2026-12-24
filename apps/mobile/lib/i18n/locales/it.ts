@@ -180,6 +180,7 @@ const it = {
     search_currency: 'Cerca valuta',
     no_currency_match: 'Nessuna valuta corrispondente',
     edit_rate_title: 'Modifica tasso',
+    convert_from: 'Converti da {{code}}',
     remove_currency: 'Rimuovi',
     change_title: 'Cambiare la valuta principale?',
     change_warning: 'I totali passati possono cambiare anche se torni alla valuta precedente.',

@@ -179,6 +179,7 @@ const uk = {
     search_currency: 'Пошук валюти',
     no_currency_match: 'Немає відповідної валюти',
     edit_rate_title: 'Змінити курс',
+    convert_from: 'Перерахувати з {{code}}',
     remove_currency: 'Видалити',
     change_title: 'Змінити основну валюту?',
     change_warning:

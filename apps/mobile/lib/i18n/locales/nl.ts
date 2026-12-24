@@ -180,6 +180,7 @@ const nl = {
     search_currency: 'Valuta zoeken',
     no_currency_match: 'Geen overeenkomende valuta',
     edit_rate_title: 'Koers bewerken',
+    convert_from: 'Omrekenen vanuit {{code}}',
     remove_currency: 'Verwijderen',
     change_title: 'Hoofdvaluta wijzigen?',
     change_warning: 'Eerdere totalen kunnen veranderen, ook als je terugschakelt.',

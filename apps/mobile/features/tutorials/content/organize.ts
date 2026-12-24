@@ -271,12 +271,12 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'multi-currency-4',
         title: 'Check a price on a trip',
-        body: 'Tap a currency to put its note at the top, then type what the price tag says. The board shows what that is in yours.',
+        body: "Tap a currency's small note to put it at the top, then type what the price tag says. The board shows what that is in yours.",
       },
       {
         image: 'multi-currency-5',
         title: 'Keep rates fresh',
-        body: 'The round button gets the latest. To use a rate of your own, tap the one on the note.',
+        body: 'The round button gets the latest. To use a rate of your own, tap the currency and type it.',
       },
       {
         image: 'multi-currency-6',

@@ -906,11 +906,11 @@ export const tutorials: Tutorial[] = [
       ],
       [
         "Check a price on a trip",
-        "Tap a currency to put its note at the top, then type what the price tag says. The board shows what that is in yours."
+        "Tap a currency's small note to put it at the top, then type what the price tag says. The board shows what that is in yours."
       ],
       [
         "Keep rates fresh",
-        "The round button gets the latest. To use a rate of your own, tap the one on the note."
+        "The round button gets the latest. To use a rate of your own, tap the currency and type it."
       ],
       [
         "Log in either one",

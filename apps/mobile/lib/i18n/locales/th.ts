@@ -176,6 +176,7 @@ const th = {
     search_currency: 'ค้นหาสกุลเงิน',
     no_currency_match: 'ไม่พบสกุลเงินที่ตรงกัน',
     edit_rate_title: 'แก้ไขอัตรา',
+    convert_from: 'แปลงจาก {{code}}',
     remove_currency: 'นำออก',
     change_title: 'เปลี่ยนสกุลเงินหลัก?',
     change_warning: 'ยอดรวมที่ผ่านมาอาจเปลี่ยนไปแม้จะสลับกลับ',

@@ -179,6 +179,7 @@ const pl = {
     search_currency: 'Szukaj waluty',
     no_currency_match: 'Brak pasującej waluty',
     edit_rate_title: 'Edytuj kurs',
+    convert_from: 'Przelicz z {{code}}',
     remove_currency: 'Usuń',
     change_title: 'Zmienić walutę główną?',
     change_warning: 'Wcześniejsze sumy mogą się zmienić nawet po powrocie do poprzedniej waluty.',

@@ -90,8 +90,9 @@ const LIKELY_CURRENCIES = [
 /**
  * Settings › Multi currency, as a money changer's counter. The note in the
  * machine is the money in hand, the main currency's to begin with, and the
- * board shows what it is worth in every other one. A tap on a row puts that
- * currency's note on the counter, which is also where its rate is changed.
+ * board shows what it is worth in every other one. A tap on a row opens that
+ * currency, to change its rate, convert from it or remove it, and a tap on the
+ * row's small note puts that note on the counter straight away.
  */
 export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   const {
@@ -182,7 +183,14 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
     updateCounter({ type: 'set', code: onCounter, amount: value });
     Keyboard.dismiss();
   };
-  const pressRow = useCallback(
+  const openCurrency = useCallback(
+    (code: string) => {
+      stopTyping();
+      setEditCode(code);
+    },
+    [stopTyping],
+  );
+  const convertFrom = useCallback(
     (code: string) => {
       updateCounter({ type: 'put', code: code === reporting ? null : code });
       Keyboard.dismiss();
@@ -298,9 +306,12 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   );
 
   const pressNote = () => {
+    if (!isMainOut) {
+      openCurrency(onCounter);
+      return;
+    }
     stopTyping();
-    if (isMainOut) setMainPickerVisible(true);
-    else setEditCode(onCounter);
+    setMainPickerVisible(true);
   };
 
   const editRow = editCode ? rateByQuote.get(editCode) : undefined;
@@ -415,7 +426,8 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
                         startAfter={startAfter}
                         canReorder={slots.length > 1}
                         machine={machine}
-                        onPress={pressRow}
+                        onOpen={code === reporting ? null : openCurrency}
+                        onConvert={convertFrom}
                       />
                     );
                   })}
@@ -450,6 +462,7 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
           !!editCode && isAutoRateSupported(editCode) && isAutoRateSupported(reporting)
         }
         canRemove={editCode ? !currenciesInUse.has(editCode) : false}
+        onConvert={editCode === onCounter ? null : convertFrom}
         onClose={() => setEditCode(null)}
         onSave={handleSaveRate}
         onUseAutomatic={handleUseAutomatic}

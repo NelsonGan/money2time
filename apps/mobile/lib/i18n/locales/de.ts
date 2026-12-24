@@ -181,6 +181,7 @@ const de = {
     search_currency: 'Währung suchen',
     no_currency_match: 'Keine passende Währung',
     edit_rate_title: 'Kurs bearbeiten',
+    convert_from: 'Von {{code}} umrechnen',
     remove_currency: 'Entfernen',
     change_title: 'Hauptwährung ändern?',
     change_warning: 'Frühere Summen können sich ändern, auch wenn du zurückwechselst.',

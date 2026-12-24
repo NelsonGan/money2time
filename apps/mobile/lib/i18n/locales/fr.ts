@@ -180,6 +180,7 @@ const fr = {
     search_currency: 'Rechercher une devise',
     no_currency_match: 'Aucune devise correspondante',
     edit_rate_title: 'Modifier le taux',
+    convert_from: 'Convertir depuis {{code}}',
     remove_currency: 'Retirer',
     change_title: 'Changer la devise principale ?',
     change_warning: 'Les totaux passés peuvent changer, même si vous revenez à la devise initiale.',

@@ -179,6 +179,7 @@ const ja = {
     search_currency: '通貨を検索',
     no_currency_match: '一致する通貨がありません',
     edit_rate_title: 'レートを編集',
+    convert_from: '{{code}}から換算',
     remove_currency: '削除',
     change_title: 'メイン通貨を変更しますか？',
     change_warning: '元の通貨に戻しても、過去の合計が変わる場合があります。',
