@@ -30,6 +30,7 @@ import { taxReliefAnnouncement } from './029_tax_relief';
 import { groupsTimesReceiptsAnnouncement } from './030_groups_times_receipts';
 import { assistantsReceiptsAlbumsAnnouncement } from './031_assistants_receipts_albums';
 import { investmentsTagsCardsLoansAnnouncement } from './032_investments_tags_cards_loans';
+import { calendarCardsSearchTotalsAnnouncement } from './033_calendar_cards_search_totals';
 
 export const FEATURE_ANNOUNCEMENTS = [
   homeWidgetsAnnouncement,
@@ -64,4 +65,5 @@ export const FEATURE_ANNOUNCEMENTS = [
   groupsTimesReceiptsAnnouncement,
   assistantsReceiptsAlbumsAnnouncement,
   investmentsTagsCardsLoansAnnouncement,
+  calendarCardsSearchTotalsAnnouncement,
 ] as const;

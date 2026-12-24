@@ -187,6 +187,25 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Calendário de contas, cartões e mais',
+      calendar: {
+        title: 'Suas contas em um calendário',
+        body: 'Veja cada assinatura e conta no dia do vencimento. Deslize para virar a página e escolha entre {{count}} estilos.',
+      },
+      paymentCards: {
+        title: 'Um carimbo em cada parcela',
+        body: 'Cada parcelamento agora é um cartão de pagamentos. Toque em Pagar agora e um carimbo cai sobre ele. Veja o que foi pago, o que vem a seguir e o que falta.',
+      },
+      search: {
+        title: 'Encontre qualquer configuração',
+        body: 'Toque no botão de busca em Configurações e use suas próprias palavras, como "modo escuro". Personalização agora faz parte de Exibição.',
+      },
+      totals: {
+        title: 'Totais em qualquer moeda',
+        body: 'Usa mais de uma moeda? Escolha em qual mostrar os totais em Contas e Investimentos. Seus lançamentos e sua moeda principal continuam iguais.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Investimentos, tags e mais',
       investments: {

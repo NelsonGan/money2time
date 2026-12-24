@@ -13,6 +13,7 @@ import {
   insightsCtaFocus,
   notificationReviewCtaTarget,
 } from '~/features/news/featureAnnouncements';
+import { settingsSearchAliases } from '~/features/settings/lib/settingsSearchAliases';
 import { MAX_RECEIPT_BATCH } from '~/features/transactions/lib/receiptScanBatch';
 import { I18n } from '~/lib/i18n';
 import {
@@ -53,8 +54,48 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces investments, tags, card designs, bill reminders and loans on both platforms', () => {
+  it('announces the calendar, payment cards, settings search and display currency on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'calendar_cards_search_totals_2026_12',
+      i18nKey: 'calendar_cards_search_totals',
+      announcementNumber: 33,
+      pages: [
+        { key: 'calendar', visual: 'recurringCalendar', cta: 'openRecurring' },
+        { key: 'paymentCards', visual: 'paymentCard', cta: 'openInstalments' },
+        { key: 'search', visual: 'settingsSearch' },
+        { key: 'totals', visual: 'displayCurrency', cta: 'openDisplaySettings' },
+      ],
+    });
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
+  });
+
+  it('uses the real feature labels in every language for announcement 33', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.calendar_cards_search_totals;
+      const expectNames = (text: string, names: string[]) => {
+        for (const name of names) {
+          expect([locale, text]).toEqual([locale, expect.stringContaining(name)]);
+        }
+      };
+      expectNames(news.calendar.body, ['{{count}}']);
+      expectNames(news.paymentCards.body, [strings.instalments.pay_now]);
+      // The showcase types this word first, so the copy names it.
+      expectNames(news.search.body, [
+        settingsSearchAliases('settings.theme', locale)[0]!,
+        strings.nav.tab_settings,
+        strings.settings.display,
+      ]);
+      expectNames(news.totals.body, [strings.nav.tab_accounts, strings.assets.tab_investments]);
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces investments, tags, card designs, bill reminders and loans on both platforms', () => {
+    const latest = getFeatureAnnouncementById('investments_tags_cards_loans_2026_12')!;
     expect(latest).toMatchObject({
       id: 'investments_tags_cards_loans_2026_12',
       i18nKey: 'investments_tags_cards_loans',

@@ -188,6 +188,25 @@ const es = {
       'Este tipo de cambio puede ser distinto al original. Las cuentas, los movimientos y los presupuestos conservarán sus importes y monedas.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Calendario de pagos, tarjetas y más',
+      calendar: {
+        title: 'Tus pagos en un calendario',
+        body: 'Ve cada suscripción y factura en el día en que vence. Desliza para pasar la página y elige entre {{count}} diseños.',
+      },
+      paymentCards: {
+        title: 'Un sello en cada cuota',
+        body: 'Cada plan de cuotas es ahora una tarjeta de pagos. Toca Pagar ahora y cae un sello sobre ella. Ve lo que has pagado, lo que sigue y lo que falta.',
+      },
+      search: {
+        title: 'Encuentra cualquier ajuste',
+        body: 'Toca el botón de búsqueda en Ajustes y usa tus propias palabras, como «modo oscuro». Personalización ahora forma parte de Pantalla.',
+      },
+      totals: {
+        title: 'Totales en cualquier moneda',
+        body: '¿Usas más de una moneda? Elige en cuál se muestran tus totales en Cuentas e Inversiones. Tus movimientos y tu moneda principal no cambian.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Inversiones, etiquetas y más',
       investments: {

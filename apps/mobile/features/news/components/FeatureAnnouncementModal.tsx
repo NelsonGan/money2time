@@ -84,6 +84,12 @@ import {
   SplitPartPaymentsShowcase,
 } from './BudgetsSplitsScansArchiveShowcases';
 import {
+  DisplayCurrencyShowcase,
+  PaymentCardShowcase,
+  RecurringCalendarShowcase,
+  SettingsSearchShowcase,
+} from './CalendarCardsSearchTotalsShowcases';
+import {
   CloudSyncShowcase,
   LedgersShowcase,
   SharedLedgersShowcase,
@@ -557,7 +563,18 @@ export function FeatureAnnouncementModal({
                 </View>
               ) : null}
               <View style={styles.showcaseSlot}>
-                {page.visual === 'investments' ? (
+                {page.visual === 'recurringCalendar' ? (
+                  <RecurringCalendarShowcase width={showcaseWidth} />
+                ) : page.visual === 'paymentCard' ? (
+                  <PaymentCardShowcase
+                    width={Math.round(showcaseWidth * 0.92)}
+                    tint={withColorAlpha(accentColor, 0.1)}
+                  />
+                ) : page.visual === 'settingsSearch' ? (
+                  <SettingsSearchShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'displayCurrency' ? (
+                  <DisplayCurrencyShowcase width={Math.round(showcaseWidth * 0.92)} />
+                ) : page.visual === 'investments' ? (
                   <InvestmentsShowcase width={Math.round(showcaseWidth * 0.92)} />
                 ) : page.visual === 'transactionTags' ? (
                   <TransactionTagsShowcase width={Math.round(showcaseWidth * 0.92)} />
@@ -775,7 +792,13 @@ export function FeatureAnnouncementModal({
             ) : null}
             <View style={[styles.footer, secondaryCta ? styles.footerWithCta : null]}>
               {pageIndex > 0 ? (
-                <Button variant="ghost" size="sm" className="flex-1" onPress={handlePrevious}>
+                // Only as wide as its word beside a page's own button, whose label is long.
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={ctaIsPrimary ? undefined : 'flex-1'}
+                  onPress={handlePrevious}
+                >
                   <Text>{I18n.t('common.back')}</Text>
                 </Button>
               ) : null}

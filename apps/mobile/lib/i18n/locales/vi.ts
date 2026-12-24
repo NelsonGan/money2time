@@ -186,6 +186,25 @@ const vi = {
       'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Lịch hóa đơn, thẻ trả góp và hơn thế',
+      calendar: {
+        title: 'Hóa đơn của bạn trên lịch',
+        body: 'Xem mọi gói đăng ký và hóa đơn vào đúng ngày đến hạn. Vuốt để lật trang và chọn trong {{count}} kiểu.',
+      },
+      paymentCards: {
+        title: 'Đóng dấu từng kỳ trả góp',
+        body: 'Mỗi khoản trả góp giờ là một tấm thẻ. Chạm Trả ngay và một con dấu sẽ đóng lên thẻ. Xem đã trả bao nhiêu, kỳ tiếp theo và còn lại bao nhiêu.',
+      },
+      search: {
+        title: 'Tìm mọi cài đặt',
+        body: 'Chạm nút tìm kiếm trong Cài đặt và gõ theo cách nói của bạn, như "chế độ tối". Cá nhân hóa giờ nằm trong Hiển thị.',
+      },
+      totals: {
+        title: 'Tổng số theo loại tiền bạn chọn',
+        body: 'Bạn dùng nhiều loại tiền? Chọn loại tiền cho tổng số ở Tài khoản và Đầu tư. Các giao dịch và tiền tệ chính của bạn vẫn giữ nguyên.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Đầu tư, thẻ và hơn thế',
       investments: {

@@ -188,6 +188,25 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Calendrier des factures, cartes et plus',
+      calendar: {
+        title: 'Vos factures sur un calendrier',
+        body: 'Voyez chaque abonnement et facture le jour de son échéance. Balayez pour tourner la page et choisissez parmi {{count}} styles.',
+      },
+      paymentCards: {
+        title: 'Un tampon à chaque paiement',
+        body: 'Chaque paiement en plusieurs fois devient une carte. Touchez Payer maintenant et un tampon s’y pose. Voyez ce qui est payé, ce qui vient ensuite et ce qu’il reste.',
+      },
+      search: {
+        title: 'Trouvez n’importe quel réglage',
+        body: 'Touchez la recherche dans Réglages et utilisez vos propres mots, comme « mode sombre ». La page Personnalisation se trouve maintenant dans Affichage.',
+      },
+      totals: {
+        title: 'Des totaux dans toutes vos devises',
+        body: 'Vous utilisez plusieurs devises ? Choisissez celle des totaux dans Comptes et Placements. Vos opérations et votre devise principale ne changent pas.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Placements, tags et plus',
       investments: {

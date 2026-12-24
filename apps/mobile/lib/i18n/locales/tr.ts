@@ -187,6 +187,25 @@ const tr = {
       'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Fatura takvimi, ödeme kartları ve dahası',
+      calendar: {
+        title: 'Faturaların takvimde',
+        body: 'Her aboneliği ve faturayı ödeme gününde gör. Sayfayı çevirmek için kaydır ve {{count}} tasarım arasından seç.',
+      },
+      paymentCards: {
+        title: 'Her taksite bir damga',
+        body: 'Her taksit planı artık bir ödeme kartı. Şimdi öde seçeneğine dokun, üzerine bir damga insin. Neyin ödendiğini, sırada ne olduğunu ve ne kaldığını gör.',
+      },
+      search: {
+        title: 'İstediğin ayarı bul',
+        body: 'Ayarlar sayfasındaki arama düğmesine dokun ve "karanlık mod" gibi kendi sözcüklerini kullan. Kişiselleştirme artık Görünüm içinde.',
+      },
+      totals: {
+        title: 'Toplamlar istediğin para biriminde',
+        body: 'Birden fazla para birimi mi kullanıyorsun? Hesaplar ve Yatırımlar toplamlarının hangisinde gösterileceğini seç. Kayıtların ve ana para birimin aynı kalır.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Yatırımlar, etiketler ve daha fazlası',
       investments: {

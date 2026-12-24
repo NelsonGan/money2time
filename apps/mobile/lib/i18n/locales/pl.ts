@@ -187,6 +187,25 @@ const pl = {
       'Ten kurs może różnić się od pierwotnych kursów. Konta, wpisy i budżety zachowają pierwotne kwoty i waluty.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Kalendarz rachunków, karty płatności i więcej',
+      calendar: {
+        title: 'Twoje rachunki w kalendarzu',
+        body: 'Zobacz każdą subskrypcję i rachunek w dniu płatności. Przesuń, aby przewrócić stronę, i wybierz wygląd. Dostępne wzory: {{count}}.',
+      },
+      paymentCards: {
+        title: 'Pieczątka za każdą ratę',
+        body: 'Każdy plan ratalny jest teraz kartą płatności. Dotknij Zapłać teraz, a pojawi się na niej pieczątka. Zobacz, co opłacono, co jest następne i ile zostało.',
+      },
+      search: {
+        title: 'Znajdź każde ustawienie',
+        body: 'Dotknij przycisku wyszukiwania w sekcji Ustawienia i wpisz własne słowa, na przykład „tryb ciemny”. Personalizacja jest teraz częścią sekcji Wyświetlanie.',
+      },
+      totals: {
+        title: 'Sumy w dowolnej walucie',
+        body: 'Używasz więcej niż jednej waluty? Wybierz, w której mają być sumy w zakładkach Konta i Inwestycje. Twoje wpisy i waluta główna się nie zmienią.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Inwestycje, tagi i więcej',
       investments: {

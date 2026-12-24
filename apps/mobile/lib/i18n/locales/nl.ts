@@ -188,6 +188,25 @@ const nl = {
       'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Rekeningenkalender, betaalkaarten en meer',
+      calendar: {
+        title: 'Je rekeningen op een kalender',
+        body: 'Zie elk abonnement en elke rekening op de dag dat die betaald moet worden. Veeg om de pagina om te slaan en kies uit {{count}} ontwerpen.',
+      },
+      paymentCards: {
+        title: 'Een stempel voor elke termijn',
+        body: 'Elk termijnplan is nu een betaalkaart. Tik op Nu betalen en er komt een stempel op. Zie wat betaald is, wat volgt en wat er nog openstaat.',
+      },
+      search: {
+        title: 'Vind elke instelling',
+        body: 'Tik op de zoekknop in Instellingen en gebruik je eigen woorden, zoals "donkere modus". Personalisatie hoort nu bij Weergave.',
+      },
+      totals: {
+        title: 'Totalen in elke valuta',
+        body: 'Gebruik je meer dan één valuta? Kies in welke je totalen bij Rekeningen en Beleggingen worden getoond. Je transacties en hoofdvaluta blijven hetzelfde.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Beleggingen, tags en meer',
       investments: {

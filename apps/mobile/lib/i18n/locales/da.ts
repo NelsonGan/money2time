@@ -187,6 +187,25 @@ const da = {
       'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Regningskalender, betalingskort og mere',
+      calendar: {
+        title: 'Dine regninger i en kalender',
+        body: 'Se hvert abonnement og hver regning på forfaldsdagen. Stryg for at vende siden, og vælg mellem {{count}} design.',
+      },
+      paymentCards: {
+        title: 'Stempl hvert afdrag',
+        body: 'Hver afbetalingsplan er nu et betalingskort. Tryk på Betal nu, og et stempel lander på det. Se, hvad der er betalt, hvad der er det næste, og hvad der mangler.',
+      },
+      search: {
+        title: 'Find enhver indstilling',
+        body: 'Tryk på søgeknappen i Indstillinger, og brug dine egne ord, f.eks. "mørk tilstand". Personalisering er nu en del af Visning.',
+      },
+      totals: {
+        title: 'Totaler i enhver valuta',
+        body: 'Bruger du mere end én valuta? Vælg, hvilken dine totaler under Konti og Investeringer vises i. Dine posteringer og din hovedvaluta forbliver de samme.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Investeringer, tags og mere',
       investments: {

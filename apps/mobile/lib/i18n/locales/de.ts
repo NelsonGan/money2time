@@ -189,6 +189,25 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Rechnungskalender, Zahlungskarten und mehr',
+      calendar: {
+        title: 'Deine Rechnungen im Kalender',
+        body: 'Sieh jedes Abo und jede Rechnung am Tag der Fälligkeit. Wische zum Umblättern und wähle aus {{count}} Designs.',
+      },
+      paymentCards: {
+        title: 'Ein Stempel für jede Rate',
+        body: 'Jeder Ratenplan ist jetzt eine Zahlungskarte. Tippe auf Jetzt zahlen und ein Stempel landet darauf. Du siehst, was bezahlt ist, was als Nächstes kommt und was noch offen ist.',
+      },
+      search: {
+        title: 'Finde jede Einstellung',
+        body: 'Tippe in den Einstellungen auf die Suche und nutze deine eigenen Worte, zum Beispiel „dunkelmodus“. Personalisierung gehört jetzt zu Anzeige.',
+      },
+      totals: {
+        title: 'Summen in jeder Währung',
+        body: 'Nutzt du mehr als eine Währung? Wähle, in welcher deine Summen unter Konten und Anlagen erscheinen. Deine Buchungen und deine Hauptwährung bleiben gleich.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Anlagen, Tags und mehr',
       investments: {

@@ -163,6 +163,25 @@ const en = {
     },
   },
   news: {
+    calendar_cards_search_totals: {
+      title: 'Bill calendar, payment cards and more',
+      calendar: {
+        title: 'Your bills on a calendar',
+        body: 'See every subscription and bill on the day it is due. Swipe to turn the page, and pick from {{count}} designs.',
+      },
+      paymentCards: {
+        title: 'Stamp every instalment',
+        body: 'Each instalment plan is now a payment card. Tap Pay now and a stamp lands on it. See what is paid, what is next and what is left.',
+      },
+      search: {
+        title: 'Find any setting',
+        body: 'Tap the search button in Settings and use your own words, like "dark mode". Personalize is now part of Display.',
+      },
+      totals: {
+        title: 'Totals in any currency',
+        body: 'Using more than one currency? Pick which one your totals on Accounts and Investments show in. Your entries and main currency stay the same.',
+      },
+    },
     investments_tags_cards_loans: {
       title: 'Investments, tags and more',
       investments: {
@@ -611,7 +630,7 @@ const en = {
       open_reimbursements: 'Open Reimbursements',
       open_accounts_tab: 'Open Accounts',
       open_friend_groups: 'Open friend groups',
-      open_display_settings: 'Open Display settings',
+      open_display_settings: 'Open Display',
       open_mcp: 'Set up MCP',
       open_receipts: 'Open Receipts',
       open_investments: 'Open Investments',
